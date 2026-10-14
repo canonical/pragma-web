@@ -51,6 +51,8 @@
 @import url("./component/QueryInput/common/Entry/styles.css");
 @import url("./component/QueryInput/common/Suggestions/styles.css");
 @import url("./component/QueryInput/styles.css");
+@import url("./_work_in_progress/Timeline/common/DateTime/styles.css");
+@import url("./_work_in_progress/Timeline/common/Marker/styles.css");
 @import url("./common/Announcer/styles.css");
 @import url("./common/AssistiveText/styles.css");
 @import url("./common/ConditionMark/styles.css");
