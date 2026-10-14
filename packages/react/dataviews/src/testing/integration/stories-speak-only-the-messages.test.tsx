@@ -21,6 +21,7 @@ import * as graphqlStories from "../../docs/data-sources/Graphql.stories.js";
 import * as restStories from "../../docs/data-sources/Rest.stories.js";
 import * as buildARendererStories from "../../docs/guides/BuildARenderer/BuildARenderer.stories.js";
 import * as compositionStories from "../../docs/guides/Composition.stories.js";
+import * as timelineStories from "../../lib/_work_in_progress/Timeline/Timeline.stories.js";
 import * as actionBarStories from "../../lib/pattern/DataViews/common/controls/ActionBar/ActionBar.stories.js";
 import * as filtersStories from "../../lib/pattern/DataViews/common/controls/Filters/Filters.stories.js";
 import * as paginationStories from "../../lib/pattern/DataViews/common/controls/Pagination/Pagination.stories.js";
@@ -70,6 +71,7 @@ const parts = {
   DataChart: composeStories(dataChartStories),
   DataChartWithTable: composeStories(dataChartWithTableStories),
   "Build your own renderer": composeStories(buildARendererStories),
+  Timeline: composeStories(timelineStories),
 };
 
 /**
@@ -95,6 +97,9 @@ const AUTHORED: Readonly<Record<string, readonly string[]>> = {
     "Table",
     "Waiting on an address from the upstream pool.",
   ],
+  // The timeline's story names its own switch, and the table it offers,
+  // the same way.
+  Timeline: ["Show review activity as", "Table"],
 };
 
 /** List every phrase a part's stories author, the shared ones included. */
