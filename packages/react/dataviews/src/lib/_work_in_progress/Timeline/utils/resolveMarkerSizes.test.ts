@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveMarkerSizes as resolveMarkerSizesWithItems } from "./resolveMarkerSizes.js";
+import resolveMarkerSizesWithItems from "./resolveMarkerSizes.js";
 
 const resolveMarkerSizes = (
   ...args: Parameters<typeof resolveMarkerSizesWithItems>
