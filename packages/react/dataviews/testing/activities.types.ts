@@ -6,6 +6,8 @@
 import type {
   Collection,
   DataViewsProvider,
+  DataViewsProviderConfig,
+  QueryLocation,
   SourceCapabilities,
 } from "@canonical/dataviews-core";
 import type {
@@ -38,6 +40,11 @@ export type ActivityProviderConfig = Omit<
   readonly capabilities?: SourceCapabilities | undefined;
   /** The rows every request is answered with at once; by hand when left out. */
   readonly rows?: readonly Activity[] | undefined;
+  readonly location?: QueryLocation | undefined;
+  /** The facets the provider asks for. Defaults to the actor and the kind. */
+  readonly facets?:
+    | DataViewsProviderConfig<ActivityFields, Activity>["facets"]
+    | undefined;
 };
 
 /** An activity provider over a manual source, with the source to answer it. */

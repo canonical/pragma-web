@@ -1,14 +1,12 @@
 import { createDataViewsProvider } from "@canonical/dataviews-core";
-import {
-  buildPage,
-  createManualSource,
-} from "@canonical/dataviews-core/testing";
+import { createManualSource } from "@canonical/dataviews-core/testing";
 import { ACTIVITY_CAPABILITIES, activities } from "./activities.js";
 import type {
   Activity,
   ActivityFixture,
   ActivityProviderConfig,
 } from "./activities.types.js";
+import pageOfActivities from "./pageOfActivities.js";
 
 /**
  * A provider over the activity collection and a manual source. Given `rows`,
@@ -19,17 +17,20 @@ import type {
 export default function createActivityProvider({
   rows,
   capabilities = ACTIVITY_CAPABILITIES,
+  location,
+  facets = ["actor", "kind"],
   ...rest
 }: ActivityProviderConfig = {}): ActivityFixture {
   const source = createManualSource<Activity>({
     ...rest,
     capabilities,
-    ...(rows === undefined ? {} : { answer: () => buildPage(rows) }),
+    ...(rows === undefined ? {} : { answer: () => pageOfActivities(rows) }),
   });
   const provider = createDataViewsProvider({
     collection: activities,
     source: source.source,
-    facets: ["actor", "kind"],
+    facets,
+    ...(location === undefined ? {} : { location }),
   });
   return { provider, collection: activities, source };
 }
