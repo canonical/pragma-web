@@ -1,16 +1,11 @@
 import type {
+  SizedEvent,
   TimelineItem,
   TimelineMarkerCombination,
   TimelineMarkerSize,
 } from "../types.js";
 
 type SizedItem = Pick<TimelineItem, "actorId" | "eventType" | "marker">;
-
-/** One event, with the size its marker is drawn at. */
-export type SizedEvent<TItem> = {
-  readonly item: TItem;
-  readonly size: TimelineMarkerSize;
-};
 
 const sizeFor = (
   combination: TimelineMarkerCombination,
@@ -42,7 +37,7 @@ const sizeFor = (
  * own size. An event without an actor ends the actor's run, and an actor's
  * run restarts the count of type runs.
  */
-export function resolveMarkerSizes<TItem extends SizedItem>(
+export default function resolveMarkerSizes<TItem extends SizedItem>(
   items: readonly TItem[],
   combination: TimelineMarkerCombination,
 ): SizedEvent<TItem>[] {

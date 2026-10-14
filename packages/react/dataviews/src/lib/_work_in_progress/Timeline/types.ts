@@ -162,3 +162,9 @@ export type TimelineDateTimeFormats = {
   /** Hovering a date shows its alternate form. Defaults to true. */
   readonly tooltip?: boolean;
 };
+
+/** One event, with the size its marker is drawn at. */
+export type SizedEvent<TItem> = {
+  readonly item: TItem;
+  readonly size: TimelineMarkerSize;
+};
