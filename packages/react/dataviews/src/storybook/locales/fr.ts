@@ -428,6 +428,16 @@ const fr: DataViewsMessages = {
     `${count(events)} ${choosePlural(events, "masqué", "masqués")}`,
   showMoreEvents: (events) => `Afficher ${count(events)} de plus`,
   showAllEvents: "Tout afficher",
+  filterBy: "Filtrer par :",
+  actorFilter: "Acteur",
+  eventFilter: "Événement",
+  eventDate: "Date",
+  filterByField: (label) => `Filtrer par ${label}`,
+  resetFilters: "Réinitialiser les filtres",
+  reset: "Réinitialiser",
+  sortLatest: "Plus récents",
+  sortEarliest: "Plus anciens",
+  orderByDate: "Trier par date",
 };
 
 /** The record, frozen: a story cannot change it for the next. */

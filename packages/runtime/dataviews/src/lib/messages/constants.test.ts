@@ -770,4 +770,27 @@ describe("constants", () => {
     expect(m.showMoreEvents(4)).toBe("Show 4 more");
     expect(m.showAllEvents).toBe("Show all");
   });
+
+  it("words the timeline's controls", () => {
+    expect(m.filterBy).toBe("Filter by:");
+    expect([m.actorFilter, m.eventFilter, m.eventDate]).toEqual([
+      "Actor",
+      "Event",
+      "Date",
+    ]);
+    expect(m.filterByField("Reviewer")).toBe("Filter by Reviewer");
+    expect([
+      m.resetFilters,
+      m.reset,
+      m.sortLatest,
+      m.sortEarliest,
+      m.orderByDate,
+    ]).toEqual([
+      "Reset filters",
+      "Reset",
+      "Latest",
+      "Earliest",
+      "Order by date",
+    ]);
+  });
 });
