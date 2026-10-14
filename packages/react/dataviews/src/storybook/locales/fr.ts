@@ -423,6 +423,11 @@ const fr: DataViewsMessages = {
 
   chartRenderer: "Graphique",
   tableRenderer: "Tableau",
+
+  eventsHidden: (events) =>
+    `${count(events)} ${choosePlural(events, "masqué", "masqués")}`,
+  showMoreEvents: (events) => `Afficher ${count(events)} de plus`,
+  showAllEvents: "Tout afficher",
 };
 
 /** The record, frozen: a story cannot change it for the next. */
