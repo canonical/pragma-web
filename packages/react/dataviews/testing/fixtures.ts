@@ -1008,6 +1008,10 @@ export const MESSAGE_SAMPLES: {
   countUnknown: null,
   chartLowest: null,
   chartHighest: null,
+  eventsShown: [
+    [{ shown: 1, total: 1 }],
+    [{ shown: 8, total: 20 }],
+  ],
   eventsHidden: [[1], [12]],
   showMoreEvents: [[1], [4]],
   showAllEvents: null,

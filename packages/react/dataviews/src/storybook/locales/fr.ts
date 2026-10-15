@@ -438,6 +438,8 @@ const fr: DataViewsMessages = {
   sortLatest: "Plus récents",
   sortEarliest: "Plus anciens",
   orderByDate: "Trier par date",
+  eventsShown: ({ shown, total }) =>
+    `${count(shown)} ${plural(shown, "événement affiché", "événements affichés")} sur ${count(total)}`,
 };
 
 /** The record, frozen: a story cannot change it for the next. */
