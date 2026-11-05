@@ -19,11 +19,16 @@ const Option = ({
   name,
   type,
   option,
+  showDescription = true,
   checked,
   disabled,
   onChange,
 }: OptionProps): React.ReactElement => {
-  const ariaProps = useOptionAriaProperties(name, option.value);
+  const ariaProps = useOptionAriaProperties(
+    name,
+    option.value,
+    Boolean(option.description),
+  );
   return (
     <div
       className={[componentCssClassName, disabled && "disabled"]
@@ -55,6 +60,11 @@ const Option = ({
       <Label name={name} isOptional className="p" {...ariaProps.label}>
         {option.label}
       </Label>
+      {option.description && showDescription ? (
+        <p className="ds option-description" {...ariaProps.description}>
+          {option.description}
+        </p>
+      ) : null}
     </div>
   );
 };

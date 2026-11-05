@@ -3,31 +3,44 @@ import { useId, useMemo } from "react";
 /**
  * Generates ARIA properties for a specific option in a choice-style field.
  * Pure (no react-hook-form) — lives in the presentational tier so option-group
- * inputs (Choices, RichChoices) can use it standalone. Options carry no
- * `aria-describedby`: the field description describes the whole group, so it is
- * referenced from the group's fieldset instead.
+ * inputs (Choices, RichChoices) can use it standalone. The field description
+ * describes the whole group, so it is referenced from the group's fieldset
+ * instead; an option's input carries `aria-describedby` only when the option
+ * renders its own description, so it never references an id that is not in
+ * the DOM.
  * @param {string} name - The base name of the input field.
  * @param {string} optionValue - The value of the specific option.
+ * @param {boolean} hasDescription - Whether the option renders a description.
  * @returns An object containing ARIA attributes for the option.
  */
-const useOptionAriaProps = (name: string, optionValue: string) => {
+const useOptionAriaProps = (
+  name: string,
+  optionValue: string,
+  hasDescription = false,
+) => {
   const uniqueId = useId();
   const props = useMemo(() => {
     const baseId = `${uniqueId}-${name}`;
     const optionBaseId = `${baseId}-${optionValue}`;
     const optionLabelId = `${optionBaseId}-label`;
+    const descriptionId = `${optionBaseId}-description`;
 
     return {
       input: {
         id: optionBaseId,
         "aria-labelledby": optionLabelId,
+        // Undefined, and so not rendered, unless the description exists.
+        "aria-describedby": hasDescription ? descriptionId : undefined,
       },
       label: {
         id: optionLabelId,
         htmlFor: optionBaseId,
       },
+      description: {
+        id: descriptionId,
+      },
     };
-  }, [name, optionValue, uniqueId]);
+  }, [name, optionValue, hasDescription, uniqueId]);
   return props;
 };
 
