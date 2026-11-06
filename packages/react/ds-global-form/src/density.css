@@ -115,8 +115,11 @@
       .ds.field-label,
       .ds.field-description,
       .ds.field-error,
-      .ds.option > input,
-      .field-toggle-control > input
+      /* The choice and toggle MARKS join the seated text by their own classes
+         (RadioInput/CheckboxInput/SwitchInput), not by their group ancestry. */
+      .ds.form-radio,
+      .ds.form-checkbox,
+      .ds.form-switch
     ) {
     line-height: 1;
     /* Baseline within a line-height:1 box (font-relative cap approximation). */
@@ -315,8 +318,11 @@
       .ds.field-label,
       .ds.field-description,
       .ds.field-error,
-      .ds.option > input,
-      .field-toggle-control > input
+      /* The choice and toggle MARKS join the seated text by their own classes
+         (RadioInput/CheckboxInput/SwitchInput), not by their group ancestry. */
+      .ds.form-radio,
+      .ds.form-checkbox,
+      .ds.form-switch
     ) {
     --seat-after: max(
       0px,
