@@ -8,7 +8,10 @@
     */
     flex: none;
 
-    padding-inline: var(--side-panel-padding-inline);
+    padding-inline: var(
+      --side-panel-padding-inline,
+      var(--ds-spacing-inset-surface-major-inline)
+    );
 
     /*
       Actions start at the inline-start edge, and the consumer renders the
