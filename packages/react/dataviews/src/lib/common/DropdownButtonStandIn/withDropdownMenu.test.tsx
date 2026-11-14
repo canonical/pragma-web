@@ -91,7 +91,9 @@ describe("withDropdownMenu", () => {
       );
       const trigger = screen.getByRole("button", { name: "Settings" });
       expect(trigger).toHaveAttribute("aria-haspopup", "menu");
-      expect(trigger.className).toBe("ds button tertiary ds icon-button");
+      expect(trigger.className).toBe(
+        "ds button tertiary spacing-control-seat stroke-paint stroke ds icon-button",
+      );
       fireEvent.click(trigger);
       await waitFor(() =>
         expect(screen.getByRole("menu", { name: "Settings" })).toBeVisible(),
@@ -128,7 +130,9 @@ describe("withDropdownMenu", () => {
         importance: "secondary",
         disabled: true,
       } as Partial<ComponentProps<typeof EditTrigger>>);
-      expect(trigger.className).toBe("ds button secondary active");
+      expect(trigger.className).toBe(
+        "ds button secondary spacing-control-seat stroke-paint stroke active",
+      );
       expect(trigger).toHaveAttribute("data-active", "true");
       expect(trigger).toBeDisabled();
     });

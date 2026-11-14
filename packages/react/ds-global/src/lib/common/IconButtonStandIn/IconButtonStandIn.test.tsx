@@ -21,7 +21,7 @@ describe("IconButtonStandIn", () => {
       />,
     );
     expect(screen.getByRole("button").className).toBe(
-      "ds button tertiary close",
+      "ds button tertiary spacing-control-seat stroke-paint stroke close",
     );
   });
 

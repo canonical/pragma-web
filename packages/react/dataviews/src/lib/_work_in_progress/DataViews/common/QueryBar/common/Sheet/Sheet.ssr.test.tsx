@@ -64,7 +64,7 @@ describe("Sheet SSR", () => {
     const formId = /<form id="([^"]+)"[^>]*method="get"/.exec(html)?.[1];
     expect(formId).toBeDefined();
     expect(html).toContain(
-      `<button class="ds button primary results" type="submit" form="${formId}">`,
+      `<button class="ds button primary spacing-control-seat stroke-paint stroke results" type="submit" form="${formId}">`,
     );
     expect(html).toContain("Apply filters");
     expect(html).not.toContain("Show results");
