@@ -11,9 +11,8 @@
    * - layout.align: center -> align-items: center
    *
    * Tokens follow the Figma spec: links use color-text-link, the current item
-   * and the separator use color-text, and the spacing around the separator
-   * uses the dimension scale (Figma specs 6px, which is not on the scale; the
-   * nearest token is dimension-100 = 8px).
+   * and the separator use color-text. The spacing around the separator
+   * follows the product context's mark-inline relationship.
    */
   .ds.breadcrumbs-item {
     /* Component tokens — pure aliases to semantic tokens, component-scoped
