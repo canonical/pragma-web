@@ -9,8 +9,8 @@
  * 2×3 matrix and the value table.
  *
  * THIS file is the FORM APPLICATION layer for controls that have not moved to
- * the semantic spacing seats. Single-line inputs opt out below; labels and the
- * multiline textarea keep the established density model.
+ * the semantic spacing seats. Single-line inputs and shared-seat field labels
+ * opt out below; unmigrated owners keep the established density model.
  *
  * Migrated controls compute their local cap nudge from spacing-seat.css and do
  * not subscribe to `.dense` or `.comfortable` geometry here.
@@ -137,8 +137,8 @@
   /* Body font tier for the field label plus the toggle control row (its own
      line metrics must match the label's so the control row centres exactly),
      which lost `.p`. The description and the error read the secondary ramp,
-     so they stay out of this seat. Migrated Toggle/Choices body owners supply
-     their own complete semantic seats; other labels keep density seating. */
+     so they stay out of this seat. Shared-seat labels and option owners opt
+     out below; standalone unmigrated labels retain density seating. */
   :is(.comfortable, .dense, .app, .site, .docs)
     :is(.ds.field-label, .ds.field-toggle, .ds.option) {
     font-size: var(--typography-text-primary-font-size);
