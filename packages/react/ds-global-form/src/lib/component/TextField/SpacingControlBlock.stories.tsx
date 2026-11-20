@@ -901,7 +901,7 @@ const RootTextComparison = ({ tier }: { tier: TierName }) => {
         );
         equal(
           fields.adopted.labelToInputTop,
-          (tier === "site" ? 48 : 32) * rootScale,
+          expectedOneLine,
           "Adopted field label to input top",
         );
         equal(
@@ -909,24 +909,17 @@ const RootTextComparison = ({ tier }: { tier: TierName }) => {
           (tier === "site" ? 8 : 4) * rootScale,
           "Before field layout gap",
         );
-        equal(
-          fields.adopted.layoutGap,
-          (tier === "site" ? 8 : 0) * rootScale,
-          "Adopted field layout gap",
-        );
-        // The wrapper absorbs the label's end inset in its layout gap. The
-        // label keeps its full seat while its text-to-input distances stay
-        // unchanged, including the browser's native-input baseline offset.
+        equal(fields.adopted.layoutGap, 0, "Adopted field layout gap");
+        const removedGap = fields.before.layoutGap;
         equal(
           fields.adopted.labelBaselineToInputTop,
-          fields.before.labelBaselineToInputTop,
-          "label baseline to input top unchanged",
+          fields.before.labelBaselineToInputTop + inset - removedGap,
+          "label baseline to input top follows the seat and zero row gap",
         );
         equal(
-          fields.adopted.labelToInputBaseline -
-            fields.before.labelToInputBaseline,
-          0,
-          "field baseline separation unchanged",
+          fields.adopted.labelToInputBaseline,
+          fields.before.labelToInputBaseline + inset - removedGap,
+          "label to input baseline separation",
         );
         equal(
           fields.adopted.labelBaselineOffset -
@@ -1018,8 +1011,8 @@ const RootTextComparison = ({ tier }: { tier: TierName }) => {
       <p>
         Body and root-size headings gain the tier-default inset on both metric
         edges. Larger headings keep their previous occupied size. Text in cells
-        keeps the same default seat. Stacked fields absorb the label's trailing
-        inset in their layout gap, preserving the label-text-to-input distance.
+        keeps the same default seat. Stacked labels and controls abut, with the
+        label's occupied seat including its closing compensation.
       </p>
       {(["before", "adopted"] as const).map((phase) => (
         <div

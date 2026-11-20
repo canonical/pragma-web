@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { expect, waitFor } from "storybook/test";
 import { assertRootTextSeats } from "../../../storybook/spacingRootTextSeatProof.js";
 import { Field, Form } from "../../index.js";
 import "../../../index.css";
@@ -472,7 +473,28 @@ const Tier = ({ title, className }: { title: string; className: string }) => (
 );
 
 export const SiteDocsApp: Story = {
-  play: async ({ canvasElement }) => assertRootTextSeats(canvasElement, 9),
+  play: async ({ canvasElement }) => {
+    await assertRootTextSeats(canvasElement, 9);
+    await waitFor(() => {
+      const fields = canvasElement.querySelectorAll(
+        ".gaps-tier .field:not(.field-choices)",
+      );
+      expect(fields.length).toBeGreaterThan(0);
+      for (const field of fields) {
+        const payload = field.querySelector(":scope > .payload");
+        expect(getComputedStyle(field).rowGap).toBe("0px");
+        expect(payload).not.toBeNull();
+        if (payload) {
+          expect(getComputedStyle(payload).rowGap).toBe("0px");
+          expect(
+            payload.querySelectorAll(".field-description, .field-error"),
+          ).toHaveLength(
+            field.querySelectorAll(".field-description, .field-error").length,
+          );
+        }
+      }
+    });
+  },
   render: () => (
     <main className="spacing-gaps">
       <h1>05 Gaps</h1>
@@ -481,8 +503,8 @@ export const SiteDocsApp: Story = {
         browser baseline. Help leads text/select controls and follows toggle
         controls, as shipped. Card uses the adopted frame and section group.
         Inline items use the selected gap. One-line Body occupies 40px in Site
-        and 32px in Docs/App (previously 24px); wrapped lines add 24/20px. Item,
-        group and section gaps are unchanged.
+        and 32px in Docs/App (previously 24px); wrapped lines add 24/20px. Field
+        rows abut. Groups and page sections keep their semantic gaps.
       </p>
       <Tier title="Site" className="site" />
       <Tier title="Docs" className="docs" />

@@ -389,7 +389,7 @@ describe("root-size text seating", () => {
   );
 
   it.each([16, 20])(
-    "absorbs the label's end inset into the stacked field gap at %spx rem",
+    "closes the seated label against its control at %spx rem",
     async (rootSize) => {
       const scale = rootSize / 16;
       for (const css of [PRAGMA_CSS, MIXED_PRAGMA_CSS]) {
@@ -452,10 +452,7 @@ describe("root-size text seating", () => {
             (tier === "site" ? 8 : 4) * scale,
             2,
           );
-          expect(readings[1].gap, `${tier} absorbed item gap`).toBeCloseTo(
-            (tier === "site" ? 8 : 0) * scale,
-            2,
-          );
+          expect(readings[1].gap, `${tier} adopted field gap`).toBe(0);
           expect(
             readings[0].controlTop,
             `${tier} original label to control`,
@@ -463,25 +460,25 @@ describe("root-size text seating", () => {
           expect(
             readings[1].controlTop,
             `${tier} adopted label to control`,
-          ).toBeCloseTo((tier === "site" ? 48 : 32) * scale, 2);
+          ).toBeCloseTo((tier === "site" ? 40 : 32) * scale, 2);
           expect(
             readings[1].baselineToControl,
-            `${tier} label baseline to control is preserved`,
-          ).toBeCloseTo(readings[0].baselineToControl, 2);
+            `${tier} label baseline to control follows the new seat and gap`,
+          ).toBeCloseTo(
+            readings[0].baselineToControl + inset - readings[0].gap,
+            2,
+          );
         }
       }
     },
   );
 
-  it.each([
-    "custom",
-    "leading-description",
-    "chrome-opt-out",
-    "toggle",
-    "side-by-side",
-  ] as const)(
-    "retains the public and composition gap contract for %s fields",
+  it.each(["text", "toggle", "side-by-side", "choices"] as const)(
+    "keeps the field and group row relationships for %s",
     async (variant) => {
+      const isToggle = variant === "toggle";
+      const isChoice = variant === "choices";
+      const isSideBySide = variant === "side-by-side";
       const doc = await render({
         root: "site",
         styles: [
@@ -490,135 +487,90 @@ describe("root-size text seating", () => {
           labelCss,
           toggleCss,
           checkboxCss,
-          beforeCss,
+          choicesCss,
           fixtureCss,
-          `.before .ds.field {row-gap:var(--form-field-label-gap)}
-           .before .ds.field:has(> .payload > .ds.field-description:first-child) {row-gap:var(--form-field-label-description-gap,var(--form-field-label-gap))}`,
         ],
         body: tiers
-          .map(
-            (tier) =>
-              `<section class="${tier}">${["before", "adopted"]
-                .map((phase) => {
-                  const prefix = `${tier}-${phase}`;
-                  const heading = text(
-                    `${prefix}-gap-label`,
-                    "label",
-                    'class="ds field-label spacing-text-seat text-test"',
-                  );
-                  const control = `<div id="${prefix}-gap-control" class="ds input text chrome spacing-control-seat"><input value="Value"/></div>`;
-                  const description = `<p id="${prefix}-gap-description" class="ds field-description p text-test">Description<i></i></p>`;
-                  const style =
-                    variant === "custom" || variant === "side-by-side"
-                      ? "--form-field-label-gap:12px"
-                      : variant === "leading-description"
-                        ? "--form-field-label-description-gap:12px"
-                        : variant === "chrome-opt-out"
-                          ? "--_text-seat-inset:0px"
-                          : "";
-                  const content =
-                    variant === "toggle"
-                      ? `${heading}<div id="${prefix}-gap-control" class="ds field-toggle-control spacing-text-seat"><input class="ds form-checkbox" type="checkbox"/><label class="ds field-label field-toggle-inline-label">Toggle</label></div>${description}`
-                      : `${heading}<div id="${prefix}-gap-payload" class="payload">${variant === "leading-description" ? description : ""}${control}</div>`;
-                  const columns =
-                    variant === "side-by-side"
-                      ? "grid-template-columns:1fr 1fr;--form-label-columns:1;--form-payload-columns:2"
-                      : "grid-template-columns:1fr";
-                  return `<form class="${phase} ds form"><div id="${prefix}-gap-field" class="ds field${variant === "toggle" ? " field-toggle" : ""}" style="${columns};${style}">${content}</div></form>`;
-                })
-                .join("")}</section>`,
-          )
+          .map((tier) => {
+            const heading = text(
+              `${tier}-label`,
+              isToggle || isChoice ? "span" : "label",
+              'class="ds field-label spacing-text-seat text-test"',
+            );
+            const control = isToggle
+              ? '<div class="ds field-toggle-control spacing-text-seat"><input class="ds form-checkbox" type="checkbox"/><label class="ds field-label field-toggle-inline-label">Toggle</label></div>'
+              : isChoice
+                ? '<fieldset class="ds form-choices stacked"><div class="ds option spacing-text-seat">One</div><div class="ds option spacing-text-seat">Two</div></fieldset>'
+                : '<div class="ds input text chrome spacing-control-seat"><input value="Value"/></div>';
+            const help = '<p class="ds field-description p">Description</p>';
+            const error = '<p class="ds field-error p">Error</p>';
+            const columns = isSideBySide
+              ? "grid-template-columns:1fr 1fr;--form-label-columns:1;--form-payload-columns:2"
+              : "grid-template-columns:1fr";
+            return `<section class="${tier}"><form class="ds form"><div id="${tier}-field" class="ds field${isToggle ? " field-toggle" : ""}" style="${columns}">
+              ${heading}<div class="payload">${isToggle || isChoice ? control + help : help + control}${error}</div>
+            </div><div class="ds field">Next field</div></form>${isChoice ? `<div id="${tier}-reference" class="ds input text chrome spacing-control-seat"><input value="Value"/></div>` : ""}</section>`;
+          })
           .join(""),
       });
       for (const tier of tiers) {
+        const field = doc.getElementById(`${tier}-field`);
+        const label = doc.getElementById(`${tier}-label`);
+        const payload = field?.querySelector(":scope > .payload");
+        const form = field?.parentElement;
+        const nextField = field?.nextElementSibling;
+        if (!field || !label || !payload || !form || !nextField)
+          throw new Error("missing field composition");
         const itemGap = tier === "site" ? 8 : 4;
         const inset = tier === "site" ? 0 : 4;
-        const baselineToPayload: number[] = [];
-        for (const phase of ["before", "adopted"]) {
-          const prefix = `${tier}-${phase}`;
-          const field = doc.getElementById(`${prefix}-gap-field`);
-          const label = doc.getElementById(`${prefix}-gap-label`);
-          const control = doc.getElementById(`${prefix}-gap-control`);
-          if (!field || !label || !control)
-            throw new Error("missing actual field composition");
-          const publicGap =
-            variant === "custom" ||
-            variant === "leading-description" ||
-            variant === "side-by-side"
-              ? 12
-              : itemGap;
-          const absorbs = variant !== "toggle" && variant !== "chrome-opt-out";
-          const expectedGap =
-            phase === "adopted" && absorbs ? publicGap - inset : publicGap;
+        const fieldGap = isChoice ? itemGap - inset : 0;
+        expect(number(computed(doc, field).rowGap)).toBe(fieldGap);
+        expect(number(computed(doc, payload).rowGap)).toBe(0);
+        expect(number(computed(doc, form).rowGap)).toBe(
+          tier === "site" ? 24 : 20,
+        );
+        expect(
+          nextField.getBoundingClientRect().top -
+            field.getBoundingClientRect().bottom,
+        ).toBeCloseTo(number(computed(doc, form).rowGap), 2);
+
+        const parts = Array.from(payload.children);
+        if (!isSideBySide) parts.unshift(label);
+        const fieldGaps = parts.slice(1).map((next, index) => {
+          const previous = parts[index];
+          return (
+            next.getBoundingClientRect().top -
+            previous.getBoundingClientRect().bottom -
+            number(computed(doc, previous).marginBlockEnd)
+          );
+        });
+        const expectedGaps = [...(isSideBySide ? [] : [fieldGap]), 0, 0];
+        fieldGaps.forEach((gap, index) => {
+          expect(gap, `${tier} ${variant} gap ${index + 1}`).toBeCloseTo(
+            expectedGaps[index],
+            2,
+          );
+        });
+
+        if (isChoice) {
+          const options = payload.querySelector(".form-choices");
+          if (!options) throw new Error("missing choice list");
+          expect(number(computed(doc, options).rowGap)).toBe(0);
+          const reference = doc.getElementById(`${tier}-reference`);
+          if (!reference) throw new Error("missing reference text input");
+          const seat =
+            reference.getBoundingClientRect().height +
+            number(computed(doc, reference).marginBlockEnd);
+          const [one, two] = Array.from(options.children);
           expect(
-            number(computed(doc, field).rowGap),
-            `${tier} ${phase} ${variant} row gap`,
-          ).toBeCloseTo(expectedGap, 2);
-          if (variant === "toggle") {
-            const description = doc.getElementById(`${prefix}-gap-description`);
-            if (!description)
-              throw new Error("missing actual toggle description");
-            for (const [previous, next] of [
-              [label, control],
-              [control, description],
-            ]) {
-              expect(
-                next.getBoundingClientRect().top -
-                  previous.getBoundingClientRect().bottom -
-                  number(computed(doc, previous).marginBlockEnd),
-                `${tier} ${phase} toggle relationship gap`,
-              ).toBeCloseTo(itemGap, 2);
-            }
-          } else {
-            const payload = doc.getElementById(`${prefix}-gap-payload`);
-            if (!payload) throw new Error("missing actual field payload");
-            expect(
-              number(computed(doc, payload).rowGap),
-              `${tier} payload internal gap remains independent`,
-            ).toBeCloseTo(itemGap, 2);
-            if (variant === "chrome-opt-out") {
-              expect(
-                metrics(doc, `${prefix}-gap-label`).occupied,
-                `${tier} chrome-owned label remains unseated`,
-              ).toBeCloseTo(tier === "site" ? 40 : 24, 2);
-              expect(
-                control.getBoundingClientRect().top -
-                  label.getBoundingClientRect().top,
-                `${tier} opted-out field keeps original relationship`,
-              ).toBeCloseTo(tier === "site" ? 48 : 28, 2);
-            } else if (variant === "side-by-side") {
-              const before = {
-                label: label.getBoundingClientRect().top,
-                control: control.getBoundingClientRect().top,
-                height: field.getBoundingClientRect().height,
-              };
-              field.style.rowGap = "99px";
-              expect(
-                label.getBoundingClientRect().top,
-                `${tier} same-row label ignores row gap`,
-              ).toBeCloseTo(before.label, 2);
-              expect(
-                control.getBoundingClientRect().top,
-                `${tier} same-row control ignores row gap`,
-              ).toBeCloseTo(before.control, 2);
-              expect(
-                field.getBoundingClientRect().height,
-                `${tier} same-row field height ignores row gap`,
-              ).toBeCloseTo(before.height, 2);
-            } else {
-              baselineToPayload.push(
-                payload.getBoundingClientRect().top -
-                  label.getBoundingClientRect().top -
-                  metrics(doc, `${prefix}-gap-label`).baseline,
-              );
-            }
-          }
+            two.getBoundingClientRect().top -
+              one.getBoundingClientRect().bottom -
+              number(computed(doc, one).marginBlockEnd),
+          ).toBeCloseTo(0, 2);
+          expect(
+            two.getBoundingClientRect().top - one.getBoundingClientRect().top,
+          ).toBeCloseTo(seat, 2);
         }
-        if (baselineToPayload.length)
-          expect(
-            baselineToPayload[1],
-            `${tier} ${variant} preserves label-baseline relationship`,
-          ).toBeCloseTo(baselineToPayload[0], 2);
       }
     },
   );
@@ -660,6 +612,7 @@ describe("root-size text seating", () => {
         styles: [
           PRAGMA_CSS,
           spacingSeatCss,
+          wrapperCss,
           toggleCss,
           checkboxCss,
           choicesCss,
@@ -677,7 +630,7 @@ describe("root-size text seating", () => {
               `<section class="${tier} proof">${["before", "adopted"]
                 .map(
                   (phase) => `<div class="${phase}">
-      <div class="ds field field-toggle"><div id="${tier}-${phase}-toggle" class="ds field-toggle-control spacing-text-seat"><input type="checkbox" class="ds form-checkbox"/><label class="ds field-label field-toggle-inline-label">Text<i></i></label></div></div>
+      <div class="ds field field-toggle"><div class="payload"><div id="${tier}-${phase}-toggle" class="ds field-toggle-control spacing-text-seat"><input type="checkbox" class="ds form-checkbox"/><label class="ds field-label field-toggle-inline-label">Text<i></i></label></div></div></div>
       <div class="ds accordion"><details class="ds accordion-item" open><summary class="header"><span class="chevron"></span><span class="heading" id="${tier}-${phase}-heading">Heading</span></summary><div class="content editorial"><p id="${tier}-${phase}-content" class="p text-test">Text<i></i></p></div></details></div>
       <ul><li class="ds side-navigation-item"><a class="ds row spacing-control-seat-metrics"><span class="start"></span><span id="${tier}-${phase}-nav" class="ds side-navigation-label spacing-control-seat">Text<i></i></span></a></li></ul>
       </div>`,
