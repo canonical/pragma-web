@@ -425,7 +425,9 @@ const fr: DataViewsMessages = {
   tableRenderer: "Tableau",
 
   eventsHidden: (events) =>
-    `${count(events)} ${choosePlural(events, "masqué", "masqués")}`,
+    events.kind === "unknown"
+      ? "D’autres ne sont pas encore affichés"
+      : `${events.kind === "at-least" ? "Au moins " : ""}${count(events.value)} ${choosePlural(events.value, "masqué", "masqués")}`,
   showMoreEvents: (events) => `Afficher ${count(events)} de plus`,
   showAllEvents: "Tout afficher",
   filterBy: "Filtrer par :",
@@ -438,8 +440,10 @@ const fr: DataViewsMessages = {
   sortLatest: "Plus récents",
   sortEarliest: "Plus anciens",
   orderByDate: "Trier par date",
-  eventsShown: ({ shown, total }) =>
-    `${count(shown)} ${plural(shown, "événement affiché", "événements affichés")} sur ${count(total)}`,
+  eventsShown: ({ shown, total: events }) =>
+    events.kind === "unknown"
+      ? `${count(shown)} ${plural(shown, "événement affiché", "événements affichés")}`
+      : `${count(shown)} ${plural(shown, "événement affiché", "événements affichés")} sur ${spellTotal(events)}`,
 };
 
 /** The record, frozen: a story cannot change it for the next. */
