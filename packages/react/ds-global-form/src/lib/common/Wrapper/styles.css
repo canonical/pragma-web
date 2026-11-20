@@ -7,39 +7,24 @@
     display: grid;
     grid-template-columns: subgrid;
     grid-column: var(--form-field-columns, 1 / -1);
-    /* The wrapper owns the item gap between its label and payload. */
-    row-gap: var(--form-field-label-gap);
+    row-gap: 0;
     align-items: baseline;
 
-    /* A seated label already supplies the trailing control inset. Absorb it
-       into the following item gap while keeping both label metric edges. */
-    &:has(> .payload):has(> .ds.field-label.spacing-text-seat) {
+    /* Choice legends still use the item gap above their option group. */
+    &:not(.field-toggle):has(> legend.ds.field-label) {
+      --_choice-legend-gap: var(--form-field-label-gap);
       row-gap: max(
         0px,
         calc(
-          var(--form-field-label-gap) -
+          var(--_choice-legend-gap) -
           var(--_text-seat-inset, var(--ds-spacing-control-inset, 0px))
         )
       );
-    }
 
-    /* Retain the public leading-description carrier for consumer overrides. */
-    &:has(> .payload > .ds.field-description:first-child) {
-      row-gap: var(
-        --form-field-label-description-gap,
-        var(--form-field-label-gap)
-      );
-
-      &:has(> .ds.field-label.spacing-text-seat) {
-        row-gap: max(
-          0px,
-          calc(
-            var(
-              --form-field-label-description-gap,
-              var(--form-field-label-gap)
-            ) -
-            var(--_text-seat-inset, var(--ds-spacing-control-inset, 0px))
-          )
+      &:has(> .payload > .ds.field-description:first-child) {
+        --_choice-legend-gap: var(
+          --form-field-label-description-gap,
+          var(--form-field-label-gap)
         );
       }
     }
@@ -52,7 +37,7 @@
       grid-column: var(--form-payload-columns, 1 / -1);
       display: grid;
       grid-template-columns: subgrid;
-      row-gap: var(--ds-spacing-item-block);
+      row-gap: 0;
     }
 
     /* Inputs that don't need columns span the full payload width */
