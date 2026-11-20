@@ -105,7 +105,7 @@
   /* Body font tier for the field label/description/error, which lost `.p`. Scoped
      to just these (NOT the headings, which keep their own tier). */
   :is(.comfortable, .dense, .app, .site, .docs)
-  :is(.ds.field-label, .ds.field-description, .ds.field-error) {
+    :is(.ds.field-label, .ds.field-description, .ds.field-error) {
     font-size: var(--typography-text-primary-font-size);
     font-family: var(--typography-text-primary-font-family);
   }
@@ -115,13 +115,13 @@
      them as margin-block only; the padding seat (below) applies to text only,
      so the marks keep their own sheets' `padding: 0`. */
   :is(.comfortable, .dense, .app, .site, .docs)
-  :is(
-    .ds.field-label,
-    .ds.field-description,
-    .ds.field-error,
-    .ds.option > input,
-    .field-toggle-control > input
-  ) {
+    :is(
+      .ds.field-label,
+      .ds.field-description,
+      .ds.field-error,
+      .ds.option > input,
+      .field-toggle-control > input
+    ) {
     line-height: 1;
     /* Baseline within a line-height:1 box (font-relative cap approximation). */
     --natural-baseline: calc((1em + 1cap) / 2);
@@ -139,7 +139,7 @@
 
   /* Padding seat: seated text only. */
   :is(.comfortable, .dense, .app, .site, .docs)
-  :is(.ds.field-label, .ds.field-description, .ds.field-error) {
+    :is(.ds.field-label, .ds.field-description, .ds.field-error) {
     padding-block-start: var(--space-before);
     padding-block-end: 0;
   }
@@ -341,7 +341,7 @@
 
   /* The padding fill: seated text only. */
   :is(.comfortable, .dense, .app, .site, .docs)
-  :is(.ds.field-label, .ds.field-description, .ds.field-error) {
+    :is(.ds.field-label, .ds.field-description, .ds.field-error) {
     padding-block-end: var(--seat-after);
   }
 
