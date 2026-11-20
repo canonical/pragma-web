@@ -8,10 +8,15 @@
   .ds.field.field-toggle {
     display: flex;
     flex-direction: column;
+    row-gap: 0;
+
+    & > .payload {
+      grid-template-columns: minmax(0, 1fr);
+    }
 
     /* The control row owns the text seat. Its column gap separates the
        control and label, and the surrounding field rows abut. */
-    & > .payload > .field-toggle-control {
+    & > .field-toggle-control {
       display: flex;
       flex-direction: row;
       align-items: center;
@@ -56,10 +61,10 @@
        an opacity dim of the whole row. State-driven via :has so no disabled
        plumbing is needed on the wrapper (same idiom as the choices Option's
        `.disabled` and RatingInput). */
-    &:has(> .payload > .field-toggle-control input:disabled) {
+    &:has(> .field-toggle-control input:disabled) {
       cursor: not-allowed;
 
-      & > .payload > .field-toggle-control > .ds.field-label {
+      & > .field-toggle-control > .ds.field-label {
         color: var(--form-label-color-disabled, var(--color-text-disabled));
         &[data-required]::after {
           color: var(

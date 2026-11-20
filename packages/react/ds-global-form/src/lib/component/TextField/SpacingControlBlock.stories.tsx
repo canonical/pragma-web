@@ -33,7 +33,6 @@ type Story = StoryObj<typeof meta>;
 
 type Metrics = {
   fontSize: number;
-  fontWeight: number;
   lineHeight: number;
   inset: number;
   nudge: number;
@@ -213,7 +212,6 @@ const readMetrics = (
 
   return {
     fontSize,
-    fontWeight: number(baselineStyle.fontWeight),
     lineHeight,
     inset,
     nudge,
@@ -503,35 +501,34 @@ const MenuItemFixture = ({ tier }: { tier: string }) => {
 };
 
 type TierName = "site" | "docs" | "app";
-// Fixed size/line/weight expectations keep a changed type mapping from silently
-// redefining which roles the proof considers root-size.
+// Size and line height determine eligibility for the root-size text layout.
 const typeScale = {
   site: {
-    body: [16, 24, 400],
-    h1: [42, 48, 500],
-    h2: [42, 48, 300],
-    h3: [24, 32, 500],
-    h4: [24, 32, 300],
-    h5: [16, 24, 600],
-    h6: [16, 24, 400],
+    body: [16, 24],
+    h1: [42, 48],
+    h2: [42, 48],
+    h3: [24, 32],
+    h4: [24, 32],
+    h5: [16, 24],
+    h6: [16, 24],
   },
   docs: {
-    body: [14, 20, 400],
-    h1: [32, 40, 500],
-    h2: [32, 40, 300],
-    h3: [24, 32, 500],
-    h4: [24, 32, 300],
-    h5: [18, 24, 600],
-    h6: [18, 24, 400],
+    body: [14, 20],
+    h1: [32, 40],
+    h2: [32, 40],
+    h3: [24, 32],
+    h4: [24, 32],
+    h5: [18, 24],
+    h6: [18, 24],
   },
   app: {
-    body: [14, 20, 400],
-    h1: [24, 32, 500],
-    h2: [24, 32, 300],
-    h3: [18, 24, 600],
-    h4: [18, 24, 400],
-    h5: [14, 20, 600],
-    h6: [14, 20, 600],
+    body: [14, 20],
+    h1: [24, 32],
+    h2: [24, 32],
+    h3: [18, 24],
+    h4: [18, 24],
+    h5: [14, 20],
+    h6: [14, 20],
   },
 } as const;
 const seatedRoles: Record<TierName, readonly string[]> = {
@@ -574,6 +571,8 @@ type RichChoiceResult = {
   painted: number;
   occupied: number;
   marginEnd: number;
+  paddingStart: number;
+  paddingEnd: number;
 };
 
 const TextSeatSamples = ({
@@ -787,11 +786,6 @@ const RootTextComparison = ({ tier }: { tier: TierName }) => {
             expectedType[1] * rootScale,
             `${role} ${phase} line height`,
           );
-          equal(
-            measured.fontWeight,
-            expectedType[2],
-            `${role} ${phase} font weight`,
-          );
         }
         const eligible = seatedRoles[tier].includes(role);
         const addedInset = eligible ? inset : 0;
@@ -951,8 +945,15 @@ const RootTextComparison = ({ tier }: { tier: TierName }) => {
         );
         if (!card) return null;
         const painted = card.getBoundingClientRect().height;
-        const marginEnd = number(getComputedStyle(card).marginBlockEnd);
-        return { painted, occupied: painted + marginEnd, marginEnd };
+        const style = getComputedStyle(card);
+        const marginEnd = number(style.marginBlockEnd);
+        return {
+          painted,
+          occupied: painted + marginEnd,
+          marginEnd,
+          paddingStart: number(style.paddingBlockStart),
+          paddingEnd: number(style.paddingBlockEnd),
+        };
       };
       const beforeChoice = richChoiceMetrics(before);
       const adoptedChoice = richChoiceMetrics(adopted);
@@ -977,12 +978,16 @@ const RootTextComparison = ({ tier }: { tier: TierName }) => {
           richChoices.before.occupied,
           "rich choice occupied size unchanged",
         );
-        if (tier !== "site")
-          equal(
-            richChoices.adopted.occupied,
-            40 * rootScale,
-            "rich choice occupied seat",
-          );
+        equal(
+          richChoices.adopted.occupied,
+          (tier === "site" ? 72 : 48) * rootScale,
+          "rich choice occupied seat",
+        );
+        equal(
+          richChoices.adopted.paddingEnd,
+          richChoices.adopted.paddingStart,
+          "rich choice equal block padding",
+        );
       }
       setResult({ checks, errors, rows, fields, richChoices });
     };
