@@ -115,3 +115,23 @@
 .spacing-gaps :is(.field-label, .field-description) {
   white-space: pre-line;
 }
+
+.gaps-choice-tiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.gaps-choice-tiers .ds.form {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A narrow plain list wraps its middle option onto a second line. */
+.gaps-choice-tiers .form-choices.stacked {
+  max-inline-size: 12rem;
+}
+
+/* A narrow wrapped list puts its options on several rows. */
+.gaps-choice-tiers .form-choices:not(.stacked, .columns) {
+  max-inline-size: 7rem;
+}

@@ -96,41 +96,41 @@ const ToggleWrapper = <ComponentProps extends BaseInputProps>({
         </Label>
       )}
 
-      <div className="payload">
-        {/* The control and its inline true label, side by side. The label is
-            often a full sentence, so it wraps as prose beside the control. DOM
-            order stays control-then-label; `labelPosition: "before"` visually
-            moves the label to the LEFT via CSS (the switch convention), keeping
-            the accessible order stable. */}
-        <div
-          className={[
-            "ds field-toggle-control spacing-text-seat",
-            `label-${labelPosition}`,
-          ].join(" ")}
+      {/* The control and its inline true label, side by side. The label is
+          often a full sentence, so it wraps as prose beside the control. DOM
+          order stays control-then-label; `labelPosition: "before"` visually
+          moves the label to the LEFT via CSS (the switch convention), keeping
+          the accessible order stable. */}
+      <div
+        className={[
+          "ds field-toggle-control spacing-text-seat",
+          `label-${labelPosition}`,
+        ].join(" ")}
+      >
+        <Component {...componentProps} />
+        <Label
+          className="field-toggle-inline-label"
+          name={name}
+          isOptional={isOptional}
+          requiredIndicator={requiredIndicator}
+          {...ariaProps.label}
         >
-          <Component {...componentProps} />
-          <Label
-            className="field-toggle-inline-label"
-            name={name}
-            isOptional={isOptional}
-            requiredIndicator={requiredIndicator}
-            {...ariaProps.label}
-          >
-            {inlineLabel}
-          </Label>
-        </div>
-
-        {/* Description sits after the control on toggle fields. */}
-        {description && (
-          <Description {...ariaProps.description}>{description}</Description>
-        )}
-
-        {isError && (
-          <FieldError {...ariaProps.error}>
-            {fieldError?.message?.toString()}
-          </FieldError>
-        )}
+          {inlineLabel}
+        </Label>
       </div>
+
+      {(description || isError) && (
+        <div className="payload">
+          {description && (
+            <Description {...ariaProps.description}>{description}</Description>
+          )}
+          {isError && (
+            <FieldError {...ariaProps.error}>
+              {fieldError?.message?.toString()}
+            </FieldError>
+          )}
+        </div>
+      )}
     </div>
   );
 };

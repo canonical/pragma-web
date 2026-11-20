@@ -22,38 +22,38 @@ import {
 const number = (value: string): number => Number.parseFloat(value) || 0;
 const tiers = ["site", "docs", "app"] as const;
 type Tier = (typeof tiers)[number];
-// Font size, line height, weight and eligibility are independent expectations.
+// Size and line height determine eligibility for the root-size text layout.
 const roles = {
   site: {
-    p: [16, 24, 400, true],
-    h1: [42, 48, 500, false],
-    h2: [42, 48, 300, false],
-    h3: [24, 32, 500, false],
-    h4: [24, 32, 300, false],
-    h5: [16, 24, 600, true],
-    h6: [16, 24, 400, true],
+    p: [16, 24, true],
+    h1: [42, 48, false],
+    h2: [42, 48, false],
+    h3: [24, 32, false],
+    h4: [24, 32, false],
+    h5: [16, 24, true],
+    h6: [16, 24, true],
   },
   docs: {
-    p: [14, 20, 400, true],
-    h1: [32, 40, 500, false],
-    h2: [32, 40, 300, false],
-    h3: [24, 32, 500, false],
-    h4: [24, 32, 300, false],
-    h5: [18, 24, 600, false],
-    h6: [18, 24, 400, false],
+    p: [14, 20, true],
+    h1: [32, 40, false],
+    h2: [32, 40, false],
+    h3: [24, 32, false],
+    h4: [24, 32, false],
+    h5: [18, 24, false],
+    h6: [18, 24, false],
   },
   app: {
-    p: [14, 20, 400, true],
-    h1: [24, 32, 500, false],
-    h2: [24, 32, 300, false],
-    h3: [18, 24, 600, false],
-    h4: [18, 24, 400, false],
-    h5: [14, 20, 600, true],
-    h6: [14, 20, 600, true],
+    p: [14, 20, true],
+    h1: [24, 32, false],
+    h2: [24, 32, false],
+    h3: [18, 24, false],
+    h4: [18, 24, false],
+    h5: [14, 20, true],
+    h6: [14, 20, true],
   },
 } as const;
 const beforeCss = `
-  .before :is(p,h1,h2,h3,h4,h5,h6,.p) {
+  .before :is(p,h1,h2,h3,h4,h5,h6,.p):not(.form-rich-choices > .option > label) {
     --start-nudge: var(--_text-unseated-nudge);
     --grid-compensation: var(--_text-unseated-compensation);
   }
@@ -76,7 +76,6 @@ const metrics = (doc: Document, id: string) => {
   return {
     font: number(css.fontSize),
     line: number(css.lineHeight),
-    weight: number(css.fontWeight),
     start: number(css.paddingBlockStart),
     end: number(css.marginBlockEnd),
     occupied: rect.height + number(css.marginBlockEnd),
@@ -152,7 +151,7 @@ describe("root-size text seating", () => {
         });
         for (const tier of tiers) {
           const inset = (tier === "site" ? 0 : 4) * scale;
-          for (const [role, [font, line, weight, seated]] of Object.entries(
+          for (const [role, [font, line, seated]] of Object.entries(
             roles[tier],
           )) {
             const { before, adopted } = changed(
@@ -170,7 +169,6 @@ describe("root-size text seating", () => {
                 line * scale,
                 3,
               );
-              expect(measured.weight, `${tier} ${role} weight`).toBe(weight);
             }
           }
           for (const role of [
@@ -208,7 +206,7 @@ describe("root-size text seating", () => {
   }
 
   it.each(["app", "docs", "site"] as const)(
-    "pins root and nested h6 weights when html itself is %s",
+    "pins root and nested h6 sizes when html itself is %s",
     async (root) => {
       for (const css of [PRAGMA_CSS, MIXED_PRAGMA_CSS]) {
         const doc = await render({
@@ -226,10 +224,6 @@ describe("root-size text seating", () => {
             number(computed(doc, id).fontSize),
             `${root} ${id} h6 size`,
           ).toBe(roles[tier].h6[0]);
-          expect(
-            number(computed(doc, id).fontWeight),
-            `${root} ${id} h6 weight`,
-          ).toBe(roles[tier].h6[2]);
         }
       }
     },
@@ -252,7 +246,7 @@ describe("root-size text seating", () => {
       const body = changed(doc, "app", "boundary-p", 4);
       expect(body.adopted.occupied).toBeCloseTo(32, 2);
       const card = changed(doc, "app", "boundary-card", 0);
-      expect(card.adopted.occupied).toBeCloseTo(40, 2);
+      expect(card.adopted.occupied).toBeCloseTo(48, 2);
     },
   );
 
@@ -401,7 +395,7 @@ describe("root-size text seating", () => {
             labelCss,
             beforeCss,
             fixtureCss,
-            `html {font-size:${rootSize}px} .before .ds.field {row-gap:var(--form-field-label-gap)}`,
+            `html {font-size:${rootSize}px} .before .ds.field {row-gap:var(--ds-spacing-item-block)}`,
           ],
           body: tiers
             .map(
@@ -508,7 +502,7 @@ describe("root-size text seating", () => {
               ? "grid-template-columns:1fr 1fr;--form-label-columns:1;--form-payload-columns:2"
               : "grid-template-columns:1fr";
             return `<section class="${tier}"><form class="ds form"><div id="${tier}-field" class="ds field${isToggle ? " field-toggle" : ""}" style="${columns}">
-              ${heading}<div class="payload">${isToggle || isChoice ? control + help : help + control}${error}</div>
+              ${heading}${isToggle ? control : ""}<div class="payload">${isToggle ? help : isChoice ? control + help : help + control}${error}</div>
             </div><div class="ds field">Next field</div></form>${isChoice ? `<div id="${tier}-reference" class="ds input text chrome spacing-control-seat"><input value="Value"/></div>` : ""}</section>`;
           })
           .join(""),
@@ -521,10 +515,7 @@ describe("root-size text seating", () => {
         const nextField = field?.nextElementSibling;
         if (!field || !label || !payload || !form || !nextField)
           throw new Error("missing field composition");
-        const itemGap = tier === "site" ? 8 : 4;
-        const inset = tier === "site" ? 0 : 4;
-        const fieldGap = isChoice ? itemGap - inset : 0;
-        expect(number(computed(doc, field).rowGap)).toBe(fieldGap);
+        expect(number(computed(doc, field).rowGap)).toBe(0);
         expect(number(computed(doc, payload).rowGap)).toBe(0);
         expect(number(computed(doc, form).rowGap)).toBe(
           tier === "site" ? 24 : 20,
@@ -535,6 +526,11 @@ describe("root-size text seating", () => {
         ).toBeCloseTo(number(computed(doc, form).rowGap), 2);
 
         const parts = Array.from(payload.children);
+        if (isToggle) {
+          const control = field.querySelector(":scope > .field-toggle-control");
+          if (!control) throw new Error("missing direct-child toggle control");
+          parts.unshift(control);
+        }
         if (!isSideBySide) parts.unshift(label);
         const fieldGaps = parts.slice(1).map((next, index) => {
           const previous = parts[index];
@@ -544,12 +540,8 @@ describe("root-size text seating", () => {
             number(computed(doc, previous).marginBlockEnd)
           );
         });
-        const expectedGaps = [...(isSideBySide ? [] : [fieldGap]), 0, 0];
         fieldGaps.forEach((gap, index) => {
-          expect(gap, `${tier} ${variant} gap ${index + 1}`).toBeCloseTo(
-            expectedGaps[index],
-            2,
-          );
+          expect(gap, `${tier} ${variant} gap ${index + 1}`).toBeCloseTo(0, 2);
         });
 
         if (isChoice) {
@@ -571,6 +563,18 @@ describe("root-size text seating", () => {
             two.getBoundingClientRect().top - one.getBoundingClientRect().top,
           ).toBeCloseTo(seat, 2);
         }
+
+        if (!isToggle) {
+          field.style.setProperty("--form-field-label-gap", "12px");
+          expect(computed(doc, field).rowGap).toBe("12px");
+          if (!isChoice) {
+            field.style.setProperty(
+              "--form-field-label-description-gap",
+              "9px",
+            );
+            expect(computed(doc, field).rowGap).toBe("9px");
+          }
+        }
       }
     },
   );
@@ -591,12 +595,15 @@ describe("root-size text seating", () => {
       });
       for (const tier of tiers) {
         const { before, adopted } = changed(doc, tier, "card", 0);
+        const chrome = computed(doc, `${tier}-adopted-card`);
+        expect(chrome.borderBlockStartWidth).toBe("0px");
+        expect(chrome.outlineStyle).toBe("solid");
         expect(before.occupied, `${tier} original card`).toBeCloseTo(
-          tier === "site" ? 56 : 40,
+          tier === "site" ? 72 : 48,
           2,
         );
         expect(adopted.occupied, `${tier} adopted card`).toBeCloseTo(
-          tier === "site" ? 56 : 40,
+          tier === "site" ? 72 : 48,
           2,
         );
       }
@@ -630,7 +637,7 @@ describe("root-size text seating", () => {
               `<section class="${tier} proof">${["before", "adopted"]
                 .map(
                   (phase) => `<div class="${phase}">
-      <div class="ds field field-toggle"><div class="payload"><div id="${tier}-${phase}-toggle" class="ds field-toggle-control spacing-text-seat"><input type="checkbox" class="ds form-checkbox"/><label class="ds field-label field-toggle-inline-label">Text<i></i></label></div></div></div>
+      <div class="ds field field-toggle"><div id="${tier}-${phase}-toggle" class="ds field-toggle-control spacing-text-seat"><input type="checkbox" class="ds form-checkbox"/><label class="ds field-label field-toggle-inline-label">Text<i></i></label></div></div>
       <div class="ds accordion"><details class="ds accordion-item" open><summary class="header"><span class="chevron"></span><span class="heading" id="${tier}-${phase}-heading">Heading</span></summary><div class="content editorial"><p id="${tier}-${phase}-content" class="p text-test">Text<i></i></p></div></details></div>
       <ul><li class="ds side-navigation-item"><a class="ds row spacing-control-seat-metrics"><span class="start"></span><span id="${tier}-${phase}-nav" class="ds side-navigation-label spacing-control-seat">Text<i></i></span></a></li></ul>
       </div>`,

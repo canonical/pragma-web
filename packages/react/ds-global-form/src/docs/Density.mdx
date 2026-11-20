@@ -127,9 +127,7 @@ The model is layered so each layer knows only about the one below it:
 --form-input-padding-inline:       var(--ds-spacing-field); /* inline */
 --form-field-inline-gap:           var(--density-padding-inline); /* inline */
 --form-field-block-gap:            var(--ds-spacing-group); /* between fields */
---form-field-label-gap:             var(--ds-spacing-item-block); /* choice legend and options */
 --form-group-gap:                   var(--density-space-sm); /* legacy Range and choice layouts */
---form-field-label-description-gap: var(--ds-spacing-item-block); /* choice legend and leading help */
 ```
 
 ### Why the layering direction matters
@@ -155,8 +153,10 @@ The form's gap tokens are separated by direction so a density tier can tune each
 axis independently, and so a token's name never lies about its axis:
 
 - **Block (vertical):** `--form-field-block-gap` separates complete fields.
-  `--form-field-label-gap` and `--form-field-label-description-gap`
-  apply to choice legends.
+  Fields and choice legends have a default row gap of 0. Set
+  `--form-field-label-gap` on a form or field to override the gap beneath its
+  stacked label or legend. `--form-field-label-description-gap` overrides the
+  gap when help comes first.
 - **Inline (horizontal):** `--form-field-inline-gap`.
 
 A field's label, control, help and validation message abut. Their text seats

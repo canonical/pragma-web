@@ -7,26 +7,14 @@
     display: grid;
     grid-template-columns: subgrid;
     grid-column: var(--form-field-columns, 1 / -1);
-    row-gap: 0;
+    row-gap: var(--form-field-label-gap, 0px);
     align-items: baseline;
 
-    /* Choice legends still use the item gap above their option group. */
-    &:not(.field-toggle):has(> legend.ds.field-label) {
-      --_choice-legend-gap: var(--form-field-label-gap);
-      row-gap: max(
-        0px,
-        calc(
-          var(--_choice-legend-gap) -
-          var(--_text-seat-inset, var(--ds-spacing-control-inset, 0px))
-        )
+    &:has(> .payload > .ds.field-description:first-child) {
+      row-gap: var(
+        --form-field-label-description-gap,
+        var(--form-field-label-gap, 0px)
       );
-
-      &:has(> .payload > .ds.field-description:first-child) {
-        --_choice-legend-gap: var(
-          --form-field-label-description-gap,
-          var(--form-field-label-gap)
-        );
-      }
     }
 
     & > .ds.field-label {
