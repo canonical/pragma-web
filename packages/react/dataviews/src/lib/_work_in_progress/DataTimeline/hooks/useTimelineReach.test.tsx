@@ -1,10 +1,9 @@
 import { createMemoryLocation, createPage } from "@canonical/dataviews-core";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, onTestFinished } from "vitest";
-import {
-  activity,
-  createActivityProvider,
-} from "../../../../../testing/activities.js";
+import activity from "../../../../../testing/activity.js";
+import createActivityProvider from "../../../../../testing/createActivityProvider.js";
+
 import useTimelineReach from "./useTimelineReach.js";
 
 const TEN = Array.from({ length: 10 }, (_unused, at) =>
