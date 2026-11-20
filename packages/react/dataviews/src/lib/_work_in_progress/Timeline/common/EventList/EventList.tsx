@@ -87,7 +87,7 @@ export default function EventList({
       <p className="showing" aria-live="polite">
         {messages.eventsShown({
           shown: topCount + bottomCount,
-          total: events.length,
+          total: { kind: "exact", value: events.length },
         })}
       </p>
       {events.length === 0 ? null : (

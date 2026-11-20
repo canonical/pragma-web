@@ -1059,10 +1059,15 @@ export const MESSAGE_SAMPLES: {
   chartLowest: null,
   chartHighest: null,
   eventsShown: [
-    [{ shown: 1, total: 1 }],
-    [{ shown: 8, total: 20 }],
+    [{ shown: 1, total: { kind: "exact", value: 1 } }],
+    [{ shown: 8, total: { kind: "at-least", value: 20 } }],
+    [{ shown: 8, total: { kind: "unknown" } }],
   ],
-  eventsHidden: [[1], [12]],
+  eventsHidden: [
+    [{ kind: "exact", value: 1 }],
+    [{ kind: "at-least", value: 12 }],
+    [{ kind: "unknown" }],
+  ],
   showMoreEvents: [[1], [4]],
   showAllEvents: null,
   filterBy: null,
