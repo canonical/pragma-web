@@ -133,7 +133,9 @@ function Measure({
   const ref = useRef<HTMLDivElement>(null);
   const [metrics, setMetrics] = useState<unknown>(null);
   const [guides, setGuides] = useState<number[]>([]);
-  const [ticks, setTicks] = useState<{ x: number; seats: number[] }[]>([]);
+  const [ticks, setTicks] = useState<
+    { key: string; x: number; seats: number[] }[]
+  >([]);
   useEffect(() => {
     const host = ref.current;
     if (!host) return;
@@ -343,18 +345,17 @@ function Measure({
           (rect.top < origin.top || rect.bottom > origin.bottom)
         )
           return [];
-        return [
-          {
-            x: rect.left - origin.left,
-            seats: [
-              rect.top - origin.top,
-              baseline(text) - origin.top,
-              rect.bottom - origin.top,
-            ],
-          },
+        const x = rect.left - origin.left;
+        const seats = [
+          rect.top - origin.top,
+          baseline(text) - origin.top,
+          rect.bottom - origin.top,
         ];
+        return [{ key: `${x}:${seats.join(",")}`, x, seats }];
       });
-      setTicks(peerSeats);
+      setTicks([
+        ...new Map(peerSeats.map((peer) => [peer.key, peer])).values(),
+      ]);
       const textSeats = rootTextSeats(host);
       if (textSeats.length)
         host.dataset.rootTextSeatProof = textSeats.every((seat) => seat.pass)
@@ -410,7 +411,7 @@ function Measure({
         {ticks.flatMap((peer) =>
           peer.seats.map((top, index) => (
             <b
-              key={`${peer.x}-${["start", "baseline", "end"][index]}`}
+              key={`${peer.key}-${["start", "baseline", "end"][index]}`}
               data-guide={["start", "baseline", "end"][index]}
               style={{ left: peer.x, top }}
             />
