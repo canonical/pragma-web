@@ -476,14 +476,18 @@ export const SiteDocsApp: Story = {
   play: async ({ canvasElement }) => {
     await assertRootTextSeats(canvasElement, 9);
     await waitFor(() => {
-      const fields = canvasElement.querySelectorAll(
-        ".gaps-tier .field:not(.field-choices)",
-      );
+      const fields = canvasElement.querySelectorAll(".gaps-tier .field");
       expect(fields.length).toBeGreaterThan(0);
       for (const field of fields) {
         const payload = field.querySelector(":scope > .payload");
         expect(getComputedStyle(field).rowGap).toBe("0px");
-        expect(payload).not.toBeNull();
+        if (field.matches(".field-toggle")) {
+          expect(
+            field.querySelector(":scope > .field-toggle-control"),
+          ).not.toBeNull();
+        } else {
+          expect(payload).not.toBeNull();
+        }
         if (payload) {
           expect(getComputedStyle(payload).rowGap).toBe("0px");
           expect(
@@ -511,4 +515,197 @@ export const SiteDocsApp: Story = {
       <Tier title="App" className="app" />
     </main>
   ),
+};
+
+const choiceLegendTiers = [
+  { name: "Sites", className: "site" },
+  { name: "Documentation", className: "docs" },
+  { name: "Applications", className: "app" },
+] as const;
+const plans = [
+  { value: "standard", label: "Standard" },
+  { value: "extended", label: "Extended" },
+];
+const quarters = ["One", "Two", "Three", "Four"].map((label) => ({
+  value: label.toLowerCase(),
+  label,
+}));
+
+/** Plain option rows of a wrapped or column list, by first option. */
+const optionRows = (list: Element): HTMLElement[] => {
+  const rows = new Map<number, HTMLElement>();
+  for (const option of Array.from(
+    list.querySelectorAll<HTMLElement>(":scope > .ds.option"),
+  )) {
+    const top = Math.round(box(option).top);
+    if (!rows.has(top)) rows.set(top, option);
+  }
+  return [...rows.entries()].sort(([a], [b]) => a - b).map(([, row]) => row);
+};
+const plainPlans = [
+  plans[0],
+  { value: "custom", label: "Custom plan with a label that wraps" },
+  plans[1],
+];
+
+/** The first and last browser baselines of an option's label. */
+const optionBaselines = (option: Element): [number, number] => {
+  const label = option.querySelector("label");
+  if (!label) throw new Error("Missing option label");
+  const first = document.createElement("i");
+  const last = document.createElement("i");
+  first.className = "gaps-baseline-marker";
+  last.className = "gaps-baseline-marker";
+  label.prepend(first);
+  label.append(last);
+  const baselines: [number, number] = [box(first).top, box(last).top];
+  first.remove();
+  last.remove();
+  return baselines;
+};
+
+export const ChoiceLegends: Story = {
+  render: () => (
+    <main className="spacing-gaps">
+      <h1>Choice legend spacing</h1>
+      <p className="gaps-note">
+        0px row gap below the legend in every tier. Plain options abut, and each
+        label keeps its root-text seat, so consecutive options step one control
+        seat apart: the occupied height of the tier's one-line Text input, plus
+        one body line for each extra line of a wrapped label. Wrapped and column
+        lists abut the same way, one seat per row. Rich choices keep a
+        box-to-box gap.
+      </p>
+      <div className="gaps-choice-tiers">
+        {choiceLegendTiers.map(({ name, className }) => (
+          <section
+            className={`gaps-tier ${className} comfortable`}
+            key={className}
+          >
+            <h2>{name}</h2>
+            <Form
+              defaultValues={{
+                [`${className}-plain`]: "standard",
+                [`${className}-wrapped`]: "one",
+                [`${className}-columns`]: ["one"],
+                [`${className}-rich`]: "standard",
+              }}
+              onSubmit={() => undefined}
+            >
+              <Field
+                inputType="choices"
+                name={`${className}-plain`}
+                label="Plain choices"
+                layout="stacked"
+                options={plainPlans}
+              />
+              <Field
+                inputType="choices"
+                name={`${className}-wrapped`}
+                label="Wrapped choices"
+                options={quarters}
+              />
+              <Field
+                inputType="choices"
+                name={`${className}-columns`}
+                label="Column choices"
+                isMultiple
+                layout="columns"
+                columns={2}
+                options={quarters}
+              />
+              <Field
+                inputType="rich-choices"
+                name={`${className}-rich`}
+                label="Rich choices"
+                options={plans}
+              />
+              <Field
+                inputType="text"
+                name={`${className}-reference`}
+                label="Reference text input"
+              />
+            </Form>
+          </section>
+        ))}
+      </div>
+    </main>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const { className } of choiceLegendTiers) {
+      const tier = canvasElement.querySelector(`.${className}`);
+      const plain = tier?.querySelector(".form-choices.stacked");
+      const rich = tier?.querySelector(".form-rich-choices");
+      if (!plain || !rich) throw new Error(`Missing choices for ${className}`);
+      for (const [options, gap] of [
+        [plain, "0px"],
+        [rich, "8px"],
+      ] as const) {
+        const field = options.closest(".field");
+        if (!field) throw new Error(`Missing choice field for ${className}`);
+        const legend = field.querySelector(":scope > .ds.field-label");
+        if (!legend) throw new Error(`Missing choice legend for ${className}`);
+        const compensation = numeric(getComputedStyle(legend).marginBlockEnd);
+        await expect(getComputedStyle(field).rowGap).toBe("0px");
+        await expect(
+          box(options).top - box(legend).bottom - compensation,
+        ).toBeCloseTo(0, 1);
+        await expect(getComputedStyle(options).rowGap).toBe(gap);
+      }
+      const reference = tier?.querySelector<HTMLElement>(
+        ".field:has(input[type=text]) .spacing-control-seat",
+      );
+      if (!reference) throw new Error(`Missing reference input ${className}`);
+      const seat =
+        box(reference).height +
+        numeric(getComputedStyle(reference).marginBlockEnd);
+      const rows = Array.from(plain.querySelectorAll(":scope > .ds.option"));
+      const baselines = rows.map(optionBaselines);
+      const lines = rows.map((row, index) => {
+        const label = row.querySelector("label");
+        if (!label) throw new Error("Missing option label");
+        const line = numeric(getComputedStyle(label).lineHeight);
+        return {
+          line,
+          count:
+            Math.round((baselines[index][1] - baselines[index][0]) / line) + 1,
+        };
+      });
+      await expect(lines[1].count).toBe(2);
+      for (let index = 1; index < rows.length; index += 1) {
+        const previous = rows[index - 1];
+        await expect(
+          box(rows[index]).top -
+            box(previous).bottom -
+            numeric(getComputedStyle(previous).marginBlockEnd),
+        ).toBeCloseTo(0, 1);
+        await expect(baselines[index][0] - baselines[index - 1][0]).toBeCloseTo(
+          seat + (lines[index - 1].count - 1) * lines[index - 1].line,
+          1,
+        );
+      }
+      for (const selector of [
+        ".form-choices.columns",
+        ".form-choices:not(.stacked, .columns)",
+      ]) {
+        const list = tier?.querySelector(selector);
+        if (!list) throw new Error(`Missing ${selector} in ${className}`);
+        await expect(getComputedStyle(list).rowGap).toBe("0px");
+        const rowStarts = optionRows(list);
+        await expect(rowStarts.length).toBeGreaterThan(1);
+        const rowBaselines = rowStarts.map(optionBaselines);
+        for (let index = 1; index < rowStarts.length; index += 1) {
+          const previous = rowStarts[index - 1];
+          await expect(
+            box(rowStarts[index]).top -
+              box(previous).bottom -
+              numeric(getComputedStyle(previous).marginBlockEnd),
+          ).toBeCloseTo(0, 1);
+          await expect(
+            rowBaselines[index][0] - rowBaselines[index - 1][0],
+          ).toBeCloseTo(seat, 1);
+        }
+      }
+    }
+  },
 };

@@ -256,8 +256,7 @@
 
 /* The comparison reconstructs the old text geometry locally. Controls and
    product values are identical in the two phases; shipped CSS has no switch. */
-.bucket-text-phase[data-text-seat-phase="before"]
-  :is([data-root-seat-role], .bucket-rich-choice-fixture .p) {
+.bucket-text-phase[data-text-seat-phase="before"] [data-root-seat-role] {
   --start-nudge: var(--_text-unseated-nudge);
   --grid-compensation: var(--_text-unseated-compensation);
 }
@@ -272,7 +271,7 @@
 .bucket-text-phase[data-text-seat-phase="before"]
   .bucket-field-fixture
   .ds.field {
-  row-gap: var(--form-field-label-gap);
+  row-gap: var(--ds-spacing-item-block);
 }
 
 /* All remaining roles stay in normal flow so their first baselines, wraps and
