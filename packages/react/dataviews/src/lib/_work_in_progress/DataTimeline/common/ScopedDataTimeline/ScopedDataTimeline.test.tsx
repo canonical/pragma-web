@@ -6,13 +6,13 @@ import {
   ACTIVITY_PAGE,
 } from "../../../../../../testing/activities.js";
 import createActivityProvider from "../../../../../../testing/createActivityProvider.js";
-import { ScopedTimeline } from "./index.js";
+import { ScopedDataTimeline } from "./index.js";
 
 describe("ScopedTimeline", () => {
   it("draws the provider's records as events, in order", () => {
     const { provider } = createActivityProvider({ rows: ACTIVITY_PAGE });
     render(
-      <ScopedTimeline
+      <ScopedDataTimeline
         provider={provider}
         mapping={ACTIVITY_MAPPING}
         label="Activity"

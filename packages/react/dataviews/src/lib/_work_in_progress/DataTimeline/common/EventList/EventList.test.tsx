@@ -45,6 +45,12 @@ describe("EventList", () => {
         formats={formats}
         expansion={false}
         selection={null}
+        renderItem={null}
+        order={null}
+        isFiltered={false}
+        total={{ kind: "exact", value: 2 }}
+        requestMore={null}
+        moreHref={null}
       />,
     );
     const list = screen.getByRole("list");
@@ -66,6 +72,12 @@ describe("EventList", () => {
         formats={formats}
         expansion={false}
         selection={provider.selection}
+        renderItem={null}
+        order={null}
+        isFiltered={false}
+        total={{ kind: "exact", value: 2 }}
+        requestMore={null}
+        moreHref={null}
       />,
     );
     expect(screen.getAllByRole("checkbox")).toHaveLength(2);
