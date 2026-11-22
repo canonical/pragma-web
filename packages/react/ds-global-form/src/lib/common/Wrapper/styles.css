@@ -10,7 +10,7 @@
     row-gap: var(--form-field-label-gap, 0px);
     align-items: baseline;
 
-    &:has(> .payload > .ds.field-description:first-child) {
+    &:not(.field-toggle):has(> .payload > .ds.field-description:first-child) {
       row-gap: var(
         --form-field-label-description-gap,
         var(--form-field-label-gap, 0px)
