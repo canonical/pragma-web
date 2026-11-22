@@ -1,5 +1,6 @@
 import spacingSeatCss from "@canonical/styles/spacing-seat.css?inline";
 import { describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import navItemCss from "../../../react/ds-app/src/lib/SideNavigation/common/Item/styles.css?inline";
 import navCss from "../../../react/ds-app/src/lib/SideNavigation/styles.css?inline";
 import accordionItemCss from "../../../react/ds-global/src/lib/component/Accordion/common/Item/styles.css?inline";
@@ -237,7 +238,7 @@ describe("root-size text seating", () => {
         body: ["before", "adopted"]
           .map(
             (phase) =>
-              `<div class="${phase}"><div class="p-content-card__author-and-date">${text(`app-${phase}-boundary-p`, "p", 'class="ds p text-test"')}</div><fieldset class="ds form-rich-choices"><div class="ds option p-content-card__author-and-date"><label id="app-${phase}-boundary-card" class="ds p text-test">Text<i></i></label></div></fieldset></div>`,
+              `<div class="${phase}"><div class="p-content-card__author-and-date">${text(`app-${phase}-boundary-p`, "p", 'class="ds p text-test"')}</div><fieldset class="ds form-rich-choices"><div class="ds option p-content-card__author-and-date"><label id="app-${phase}-boundary-card" class="ds p stroke-paint stroke text-test">Text<i></i></label></div></fieldset></div>`,
           )
           .join(""),
       });
@@ -330,7 +331,7 @@ describe("root-size text seating", () => {
                   </span></summary><div class="content editorial"></div>
                 </details></div>
                 <fieldset class="ds form-rich-choices"><div class="ds option"><input type="radio" id="${tier}-${phase}-nested-input"/>
-                  <label id="${tier}-${phase}-nested-card-shell" class="p" for="${tier}-${phase}-nested-input">
+                  <label id="${tier}-${phase}-nested-card-shell" class="ds p stroke-paint stroke" for="${tier}-${phase}-nested-input">
                     ${text(`${tier}-${phase}-card-helper`, "span", 'class="ds field-label spacing-text-seat text-test"')}
                   </label>
                 </div></fieldset>
@@ -564,7 +565,13 @@ describe("root-size text seating", () => {
           ).toBeCloseTo(seat, 2);
         }
 
-        if (!isToggle) {
+        if (isToggle) {
+          field.style.setProperty("--form-field-label-gap", "12px");
+          field.style.setProperty("--form-field-label-description-gap", "9px");
+          expect(computed(doc, field).rowGap).toBe("0px");
+          payload.remove();
+          expect(computed(doc, field).rowGap).toBe("0px");
+        } else {
           field.style.setProperty("--form-field-label-gap", "12px");
           expect(computed(doc, field).rowGap).toBe("12px");
           if (!isChoice) {
@@ -589,7 +596,7 @@ describe("root-size text seating", () => {
         body: tiers
           .map(
             (tier) =>
-              `<section class="${tier}">${["before", "adopted"].map((phase) => `<div class="${phase}"><fieldset class="ds form-rich-choices"><div class="ds option"><input type="radio" id="${tier}-${phase}-input"/><label id="${tier}-${phase}-card" class="p text-test" for="${tier}-${phase}-input">Text<i></i></label></div></fieldset></div>`).join("")}</section>`,
+              `<section class="${tier}">${["before", "adopted"].map((phase) => `<div class="${phase}"><fieldset class="ds form-rich-choices"><div class="ds option"><input type="radio" id="${tier}-${phase}-input"/><label id="${tier}-${phase}-card" class="ds p stroke-paint stroke text-test" for="${tier}-${phase}-input">Text<i></i></label></div></fieldset></div>`).join("")}</section>`,
           )
           .join(""),
       });
@@ -597,7 +604,9 @@ describe("root-size text seating", () => {
         const { before, adopted } = changed(doc, tier, "card", 0);
         const chrome = computed(doc, `${tier}-adopted-card`);
         expect(chrome.borderBlockStartWidth).toBe("0px");
-        expect(chrome.outlineStyle).toBe("solid");
+        expect(chrome.outlineStyle).toBe(
+          forcedColors === "active" ? "solid" : "none",
+        );
         expect(before.occupied, `${tier} original card`).toBeCloseTo(
           tier === "site" ? 72 : 48,
           2,
@@ -606,6 +615,115 @@ describe("root-size text seating", () => {
           tier === "site" ? 72 : 48,
           2,
         );
+      }
+    },
+  );
+
+  it.each(["none", "active"] as const)(
+    "keeps the RichChoices state paint without layout in forced colors %s",
+    async (forcedColors) => {
+      await emulate({ forcedColors, reducedMotion: "reduce" });
+      for (const css of [PRAGMA_CSS, MIXED_PRAGMA_CSS]) {
+        const doc = await render({
+          root: "docs",
+          styles: [
+            css,
+            richChoicesCss,
+            ".form-rich-choices { --motion-duration-fast: 0s; }",
+          ],
+          body: `
+            <button id="start">Start</button>
+            <fieldset class="ds form-rich-choices">
+              <div class="ds option"><input type="radio" id="idle-input" name="idle"><label for="idle-input" id="idle" class="ds p stroke-paint stroke">Idle</label></div>
+              <div class="ds option"><input type="radio" id="selected-input" name="selected" checked><label for="selected-input" id="selected" class="ds p stroke-paint stroke">Selected</label></div>
+              <div class="ds option"><input type="radio" id="disabled-input" name="disabled" checked disabled><label for="disabled-input" id="disabled" class="ds p stroke-paint stroke">Disabled</label></div>
+            </fieldset>
+            <i id="canvas-text" style="color:CanvasText"></i>
+            <i id="selection" style="color:SelectedItem"></i>
+            <i id="highlight" style="color:Highlight"></i>
+            <i id="disabled-text" style="color:GrayText"></i>
+          `,
+        });
+        const read = (id: string) => {
+          const label = doc.getElementById(id);
+          if (!label || !doc.defaultView)
+            throw new Error(`missing ${id} label`);
+          const face = computed(doc, label);
+          const ring = doc.defaultView.getComputedStyle(label, "::after");
+          expect(face.borderBlockStartWidth).toBe("0px");
+          expect(
+            label.getBoundingClientRect().height + number(face.marginBlockEnd),
+          ).toBeCloseTo(48, 2);
+          return {
+            shadow: face.boxShadow,
+            stroke: face.getPropertyValue("--ds-stroke-color"),
+            selection: face.getPropertyValue("--ds-selection-slot"),
+            focus: face.getPropertyValue("--ds-focus-slot"),
+            outline: face.outlineColor,
+            outlineWidth: face.outlineWidth,
+            outlineOffset: face.outlineOffset,
+            frame: [ring.borderTopWidth, ring.borderTopColor],
+            ring:
+              ring.content === "none" || ring.outlineStyle === "none"
+                ? null
+                : [ring.outlineColor, ring.outlineWidth],
+          };
+        };
+        const idle = read("idle");
+        const selected = read("selected");
+        const disabled = read("disabled");
+        doc.getElementById("start")?.focus();
+        await userEvent.keyboard("{Tab}");
+        expect(doc.activeElement?.id).toBe("idle-input");
+        expect(doc.activeElement?.matches(":focus-visible")).toBe(true);
+        const focused = read("idle");
+        await userEvent.keyboard("{Tab}");
+        expect(doc.activeElement?.id).toBe("selected-input");
+        expect(doc.activeElement?.matches(":focus-visible")).toBe(true);
+        const focusedSelected = read("selected");
+
+        const canvasText = computed(doc, "canvas-text").color;
+        if (forcedColors === "active") {
+          for (const state of [
+            idle,
+            selected,
+            disabled,
+            focused,
+            focusedSelected,
+          ]) {
+            expect(state.outline).toBe(canvasText);
+            expect(state.outlineWidth).toBe("1px");
+            expect(state.outlineOffset).toBe("-1px");
+            expect(state.frame[0]).toBe("0px");
+            expect(state.ring).toBeNull();
+          }
+        } else {
+          const outward = (shadow: string) =>
+            shadow
+              .split(/,(?![^(]*\))/)
+              .filter(
+                (layer) =>
+                  !layer.includes("inset") && !/0px 0px 0px 0px/.test(layer),
+              );
+          for (const state of [idle, selected, disabled])
+            expect(state.frame[0]).toBe("1px");
+          expect(idle.shadow).not.toMatch(/inset/);
+          expect(outward(idle.shadow)).toHaveLength(0);
+          expect(focused.stroke).not.toBe(idle.stroke);
+          expect(focused.focus).toContain("1px");
+          expect(focused.focus).not.toMatch(/inset/);
+          expect(selected.stroke).toBe(focused.stroke);
+          expect(selected.frame[1]).not.toBe(idle.frame[1]);
+          expect(selected.shadow).not.toMatch(/inset/);
+          expect(outward(selected.shadow)).toHaveLength(1);
+          expect(selected.selection).toContain("1px");
+          expect(selected.selection).not.toMatch(/inset/);
+          expect(focusedSelected.shadow).toBe(selected.shadow);
+          expect(disabled.stroke).not.toBe(idle.stroke);
+          expect(disabled.selection).toBe(selected.selection);
+        }
+        await userEvent.keyboard("{Tab}");
+        expect(doc.activeElement?.id).not.toBe("disabled-input");
       }
     },
   );
