@@ -1,0 +1,142 @@
+@layer ds.components.apps-workplace {
+  .ds.dropdown-button {
+    --dropdown-button-menu-background: var(
+      --surface-color-background,
+      var(--color-background, #fff)
+    );
+    --dropdown-button-menu-color: var(
+      --surface-color-text,
+      var(--color-text, #000)
+    );
+    --dropdown-button-menu-hover: var(
+      --hover--color-foreground-ghost,
+      var(--color-background-active, rgb(0 0 0 / 8%))
+    );
+
+    display: inline-flex;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
+    > .trigger {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+
+      > .label {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+      }
+    }
+
+    .trigger-content {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--dimension-100, 8px);
+      max-inline-size: 100%;
+      vertical-align: top;
+    }
+
+    .trigger-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chevron {
+      display: block;
+      flex: none;
+      inline-size: 1em;
+      block-size: 1em;
+    }
+
+    > .menu {
+      position: fixed;
+      inset: auto;
+      box-sizing: border-box;
+      min-inline-size: min(12rem, calc(100vw - 16px));
+      max-inline-size: min(24rem, calc(100vw - 16px));
+      max-block-size: calc(100dvh - 16px);
+      margin: 0;
+      padding: var(--dimension-050, 4px) 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      color: var(--dropdown-button-menu-color);
+      font: inherit;
+      background: var(--dropdown-button-menu-background);
+      border: var(--dimension-stroke-thickness-medium, 1px) solid
+        var(--color-border-muted, rgb(0 0 0 / 20%));
+      border-radius: 0;
+      box-shadow: var(
+        --dropdown-button-menu-shadow,
+        0 2px 8px rgb(0 0 0 / 15%)
+      );
+
+      > hr {
+        margin: var(--dimension-050, 4px) 0;
+        border: 0;
+        border-block-start: var(--dimension-stroke-thickness-medium, 1px) solid
+          var(--color-border-muted, rgb(0 0 0 / 20%));
+      }
+
+      > .item {
+        display: flex;
+        align-items: baseline;
+        gap: var(--dimension-100, 8px);
+        inline-size: 100%;
+        padding: var(--dimension-050, 4px) var(--dimension-150, 12px);
+        color: inherit;
+        font: inherit;
+        text-align: start;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        cursor: pointer;
+
+        &:hover,
+        &[aria-checked="true"] {
+          background: var(--dropdown-button-menu-hover);
+        }
+
+        &:focus-visible {
+          outline: var(--focus-outline-width, 2px) solid
+            var(--color-focus-ring, currentColor);
+          outline-offset: -2px;
+        }
+
+        &[aria-disabled="true"] {
+          color: var(--color-text-disabled, GrayText);
+          cursor: not-allowed;
+        }
+
+        > .selection-indicator {
+          flex: none;
+          align-self: center;
+          box-sizing: border-box;
+          inline-size: var(--dimension-100, 8px);
+          block-size: var(--dimension-100, 8px);
+          border: 1px solid currentColor;
+          border-radius: 50%;
+        }
+
+        &[aria-checked="true"] > .selection-indicator {
+          background: currentColor;
+        }
+
+        > .item-label {
+          min-inline-size: 0;
+          overflow-wrap: anywhere;
+        }
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ds.dropdown-button > .menu {
+      border-color: CanvasText;
+      box-shadow: none;
+
+      > .item[aria-checked="true"] {
+        text-decoration: underline;
+      }
+    }
+  }
+}
