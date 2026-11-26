@@ -122,11 +122,14 @@ export const svelteOnlyStories: Readonly<Record<string, readonly string[]>> = {
 /**
  * Stories a React file has that its Svelte counterpart does not mirror yet, by
  * React path. The image preview shows the whole image in a design-system
- * tooltip, which the Svelte global package does not have yet.
+ * tooltip, which the Svelte global package does not have yet. The standalone
+ * input story demonstrates the `Field.Label` and `Field.Description` statics,
+ * which only the React pattern attaches.
  */
 export const pendingSvelteStories: Readonly<Record<string, readonly string[]>> =
   {
     "lib/subcomponent/FileUploadInput/FileUploadInput.stories.tsx": [
       "Image Preview",
     ],
+    "lib/subcomponent/Field/Label/Label.stories.tsx": ["With Standalone Input"],
   };
