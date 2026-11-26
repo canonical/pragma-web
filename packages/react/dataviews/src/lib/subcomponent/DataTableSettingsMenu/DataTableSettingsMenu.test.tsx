@@ -147,6 +147,24 @@ describe("DataTable.SettingsMenu", () => {
     );
   });
 
+  it.fails("passes a button's props to its trigger, merging the class name", () => {
+    const { provider } = createProvider();
+    const triggerProps = { className: "x", "data-testid": "settings" };
+    render(
+      <DataViews provider={provider}>
+        <DataViews.DataTable
+          id="t"
+          columns={columns}
+          label="Machines"
+          settings={<DataTable.SettingsMenu {...triggerProps} />}
+        />
+      </DataViews>,
+    );
+    const trigger = findTrigger();
+    expect(trigger).toHaveClass("ds", "data-table-settings-menu", "x");
+    expect(trigger).toHaveAttribute("data-testid", "settings");
+  });
+
   it("ends the header in a settings cell holding the menu, and a table without it has none", () => {
     const { provider } = createProvider();
     const view = render(<Composition provider={provider} />);
