@@ -1532,7 +1532,7 @@
       "version": "0.48.0",
       "dependencies": {
         "@canonical/svelte-icons": "0.1.0",
-        "@floating-ui/dom": "^1.7.4",
+        "@floating-ui/dom": "^1.7.6",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",

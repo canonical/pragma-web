@@ -96,6 +96,6 @@
   },
   "dependencies": {
     "@canonical/svelte-icons": "0.1.0",
-    "@floating-ui/dom": "^1.7.4"
+    "@floating-ui/dom": "^1.7.6"
   }
 }
