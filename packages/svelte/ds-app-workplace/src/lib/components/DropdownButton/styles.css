@@ -107,20 +107,6 @@
           cursor: not-allowed;
         }
 
-        > .selection-indicator {
-          flex: none;
-          align-self: center;
-          box-sizing: border-box;
-          inline-size: var(--dimension-100, 8px);
-          block-size: var(--dimension-100, 8px);
-          border: 1px solid currentColor;
-          border-radius: 50%;
-        }
-
-        &[aria-checked="true"] > .selection-indicator {
-          background: currentColor;
-        }
-
         > .item-label {
           min-inline-size: 0;
           overflow-wrap: anywhere;

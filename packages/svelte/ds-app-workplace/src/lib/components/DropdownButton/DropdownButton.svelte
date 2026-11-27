@@ -236,7 +236,6 @@
           onclick={() => choose(entry.item)}
           onkeydown={(event) => handleItemKeydown(event, entry.index)}
         >
-          <span class="selection-indicator" aria-hidden="true"></span>
           <span class="item-label">{entry.item.label}</span>
         </button>
       {/each}

@@ -37,6 +37,7 @@ describe("DropdownButton SSR", () => {
     expect(choices[2].getAttribute("aria-disabled")).toBe("true");
     expect(choices[2].getAttribute("tabindex")).toBe("-1");
     expect(page.container.querySelectorAll("hr")).toHaveLength(1);
+    expect(page.container.querySelector(".selection-indicator")).toBeNull();
   });
 
   it("omits empty groups without adding extra separators", () => {
