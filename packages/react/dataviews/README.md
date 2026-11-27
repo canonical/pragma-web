@@ -35,7 +35,7 @@ Under active development; the public surface grows change by change. Prototype r
 - **`QueryInput`** — the field where people type text beside a group of query chips: a toolbar of the chips and the free-text entry with one tab stop, suggestions from downshift's combobox that a chip's Entry borrows, and a clear control. Without scripts it is a plain search input in the host's GET form when given a `name`.
 - **`DataViews.DataTable`** — the connected table: the `DataTable` bound to the enclosing root's provider, with the same props less that provider.
 - **`DataTable.SettingsMenu`** — the table's column settings, passed as `settings` to a table with an `id`: each column's visibility, its place, and a reset, kept under that id, URI-encoded (`table.<id>.order`, `table.<id>.hidden`, `table.<id>.width.<column>`; `a.b` gives `table.a%2Eb.order`, `order` gives `table.%6Frder.order`).
-- **`DataTable`** — the row renderer: a native table whose rows share one column track list, sorting, selection and resizing. It observes its provider for as long as it is mounted, so a standalone table is a complete screen on its own. Each table keeps which columns it shows, in what order and at what width under its `id` in the provider's presentation, and a column may declare `hideable: false`. A column's `sortable` is honoured only on a field the provider's source declares sortable — the same declaration `DataViews.Filters` reads — so the table never offers an ordering the source would refuse. Activating a header sorts by that column alone, cycling ascending, descending and back to the source's own order; Shift with a click, Enter or Space adds it as a further term. The headers show the ordering in force, the source's default included, and exactly one carries `aria-sort`. Without scripting each sortable header is a real link to the next ordering. Once scripts run, a menu beside each sortable header sorts it ascending or descending, or removes it from the ordering.
+- **`DataTable`** — the row renderer: a native table whose rows share one column track list, sorting, selection and resizing, with an optional `footer`, such as the pagination bar. It observes its provider for as long as it is mounted, so a standalone table is a complete screen on its own. Each table keeps which columns it shows, in what order and at what width under its `id` in the provider's presentation, and a column may declare `hideable: false`. A column's `sortable` is honoured only on a field the provider's source declares sortable — the same declaration `DataViews.Filters` reads — so the table never offers an ordering the source would refuse. Activating a header sorts by that column alone, cycling ascending, descending and back to the source's own order; Shift with a click, Enter or Space adds it as a further term. The headers show the ordering in force, the source's default included, and exactly one carries `aria-sort`. Without scripting each sortable header is a real link to the next ordering. Once scripts run, a menu beside each sortable header sorts it ascending or descending, or removes it from the ordering.
 
 The remaining connected part, Summary, lands in a later change. The pagination bar already carries the result summary and the action bar the selection count, so `Summary` is designed not to repeat either.
 
@@ -105,9 +105,9 @@ export function MachinesPage({ rows }: { rows: readonly Machine[] }) {
         label="Machines"
         selectable
         getRowLabel={nameMachine}
+        footer={<DataViews.Pagination label="Machines pagination" />}
       />
       <ExportNames />
-      <DataViews.Pagination label="Machines pagination" />
     </DataViews>
   );
 }
