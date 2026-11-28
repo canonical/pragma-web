@@ -13,10 +13,11 @@ import {
   type SparseMachine as Machine,
   NOTHING_DECLARED,
   type VirtualMachineInstance as VirtualMachine,
+  waitForState,
 } from "../../../testing/index.js";
 import type { ActionOutcome } from "../action/index.js";
 import { createCollection } from "../collection/index.js";
-import { createMemoryLocation } from "../location/index.js";
+import { createMemoryLocation, type QueryLocation } from "../location/index.js";
 import type { PresentationStore } from "../presentation/index.js";
 import {
   DEFAULT_WINDOW,
@@ -648,6 +649,181 @@ describe("createDataViewsProvider", () => {
       host.adopt(query, "revert", null);
       expect(heard).toEqual(["view:v1:push", "revert:null:replace"]);
       expect(host.view.get()).toBeNull();
+    });
+  });
+
+  describe("createDataViewsProvider linked arrangement", () => {
+    /** A link a no-JS Settings form left: a foreign key, a query and an arrangement. */
+    const LINKED =
+      "tab=overview&table.t.order=cpu&table.t.order=status&table.t.hidden=owner&status=failed&page=1&size=50";
+
+    /** The arrangement `LINKED` carries, as presentation keys. */
+    const ARRANGED = {
+      "table.t.order": ["cpu", "status"],
+      "table.t.hidden": ["owner"],
+    };
+
+    /** A provider keeping views over a location standing on `href`. */
+    const createLinkedProvider = (location: QueryLocation) =>
+      createDataViewsProvider({
+        collection: machines,
+        source: createManualSource<Machine>({ capabilities: permissive })
+          .source,
+        location,
+        views: createCountingViewStore().store,
+      });
+
+    it.fails("moves the link's arrangement into preferences on a scripted load and strips it", () => {
+      const recording = createRecordingLocation({
+        href: `/machines?${LINKED}`,
+      });
+      const provider = createLinkedProvider(recording.location);
+      const release = provider.observe();
+      expect(provider.presentation.state.get().own).toEqual(ARRANGED);
+      // One replace, the query and the foreign key as spelled.
+      expect(recording.writes).toEqual([
+        ["tab=overview&status=failed&page=1&size=50", "replace"],
+      ]);
+      release();
+    });
+
+    it.fails("adopts a link's arrangement on every read, not only the first", () => {
+      const recording = createRecordingLocation({ href: "/machines" });
+      const provider = createLinkedProvider(recording.location);
+      const release = provider.observe();
+      // A link the viewer follows once scripts run, then another.
+      recording.move(LINKED);
+      expect(provider.presentation.state.get().own).toEqual(ARRANGED);
+      expect(recording.location.read().toString()).toBe(
+        "tab=overview&status=failed&page=1&size=50",
+      );
+      recording.location.write(
+        new URLSearchParams("table.t.hidden=status&page=1&size=50"),
+        { history: "push" },
+      );
+      expect(provider.presentation.state.get().own).toEqual({
+        ...ARRANGED,
+        "table.t.hidden": ["status"],
+      });
+      expect(recording.location.read().toString()).toBe("page=1&size=50");
+      release();
+    });
+
+    it.fails("adopts a link's arrangement read as an observation starts again", () => {
+      const recording = createRecordingLocation({ href: "/machines" });
+      const provider = createLinkedProvider(recording.location);
+      provider.observe()();
+      // Followed while nothing observes: the next observation reads it.
+      recording.move(LINKED);
+      const release = provider.observe();
+      expect(provider.presentation.state.get().own).toEqual(ARRANGED);
+      expect(recording.location.read().toString()).toBe(
+        "tab=overview&status=failed&page=1&size=50",
+      );
+      release();
+    });
+
+    it.fails("writes a link's arrangement to the view it names before the views list", async () => {
+      let list: () => void = () => {};
+      const listed = new Promise<void>((resolve) => {
+        list = resolve;
+      });
+      const v1 = {
+        id: "v1",
+        name: "Failed",
+        query: "status=failed",
+        presentation: {},
+        revision: 1,
+        pinned: false,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      };
+      const recording = createRecordingLocation({ href: "/machines" });
+      const provider = createDataViewsProvider({
+        collection: machines,
+        source: createManualSource<Machine>({ capabilities: permissive })
+          .source,
+        location: recording.location,
+        views: createStandInViewStore({
+          list: () => listed.then(() => ({ views: [v1], unreadable: [] })),
+          get: async () => ({ status: "found", view: v1 }),
+        }),
+      });
+      const release = provider.observe();
+      recording.move("view=v1&status=failed&table.t.hidden=owner");
+      list();
+      const { views } = provider;
+      if (views === null) {
+        throw new Error("the provider keeps views");
+      }
+      await waitForState(
+        views.state.subscribe,
+        () => views.state.get().current?.id === "v1",
+        "the view opened",
+      );
+      expect(provider.presentation.state.get().presentation).toEqual({
+        "table.t.hidden": ["owner"],
+      });
+      release();
+    });
+
+    it.fails("keeps the view a link opened as it strips the arrangement", () => {
+      const recording = createRecordingLocation({
+        href: `/machines?view=v1&${LINKED}`,
+      });
+      const release = createLinkedProvider(recording.location).observe();
+      expect(recording.writes).toEqual([
+        ["view=v1&tab=overview&status=failed&page=1&size=50", "replace"],
+      ]);
+      release();
+    });
+
+    it.fails("strips the arrangement from a link whose refused clause stands", () => {
+      const recording = createRecordingLocation({
+        href: "/machines?status=melted&table.t.hidden=owner&page=1&size=50",
+      });
+      const provider = createLinkedProvider(recording.location);
+      const release = provider.observe();
+      expect(provider.issues.get()).toHaveLength(1);
+      expect(recording.writes).toEqual([
+        ["status=melted&page=1&size=50", "replace"],
+      ]);
+      release();
+    });
+
+    it("draws the link's arrangement on the server, writing nothing", () => {
+      const recording = createRecordingLocation({
+        href: `/machines?${LINKED}`,
+      });
+      const provider = createLinkedProvider(recording.location);
+      expect(provider.presentation.state.get().presentation).toEqual(ARRANGED);
+      // A no-JS reader's destinations keep the arrangement.
+      expect(
+        readProviderHost(provider)
+          .spellQuery({ slice: EMPTY_SLICE, window: DEFAULT_WINDOW })
+          ?.toString(),
+      ).toBe(
+        "tab=overview&table.t.order=cpu&table.t.order=status&table.t.hidden=owner&page=1&size=50",
+      );
+      expect(recording.writes).toEqual([]);
+    });
+
+    it.fails("spells no arrangement into a scripted viewer's destinations while the location still carries it", () => {
+      // A location whose writes land later: it still reads the link.
+      const write = vi.fn<QueryLocation["write"]>();
+      const provider = createLinkedProvider({
+        read: () => new URLSearchParams(`view=v1&${LINKED}`),
+        write,
+        subscribe: () => () => {},
+      });
+      const release = provider.observe();
+      expect(write).toHaveBeenCalledTimes(1);
+      expect(
+        readProviderHost(provider)
+          .spellQuery({ slice: EMPTY_SLICE, window: DEFAULT_WINDOW })
+          ?.toString(),
+      ).toBe("view=v1&tab=overview&page=1&size=50");
+      release();
     });
   });
 
