@@ -5,7 +5,7 @@
 #
 # PROVISIONAL. A work-in-progress spike: no design exists for data cards, so
 # this file records what the spike draws rather than what a design specifies,
-# and is rewritten when one does.
+# and is redrawn when one does.
 #
 # Anatomy DSL. Checked in review against the DSL's JSON schema; no validator
 # runs on it in this repository. The root and the cards reference the design

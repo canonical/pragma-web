@@ -419,7 +419,7 @@ import { platform } from "./router.js";`,
   }),
   render: function RenderWithTheQueryInTheUrl(args) {
     // A memory location stands in for the browser's here, so the story
-    // never rewrites the page's own address.
+    // never moves the page's own address.
     const [navigation] = useState(() => createMemoryNavigation());
     const { store } = useStoryViewStore({ seed: [failedMachines] });
     const provider = useMachineProvider({

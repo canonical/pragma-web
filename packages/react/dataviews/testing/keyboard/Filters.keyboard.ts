@@ -5,7 +5,7 @@
  * text narrows the rows as it is typed, focus follows text an arrow key
  * moves to another operator, and Enter on a further restriction's Clear
  * removes that one alone. One history step per input session is pinned by
- * the filters' unit tests: a story never rewrites the page's address, so
+ * the filters' unit tests: a story never moves the page's address, so
  * there is no Back to press here.
  *
  * Necessary evidence, not a conformance claim: it proves what a keyboard
