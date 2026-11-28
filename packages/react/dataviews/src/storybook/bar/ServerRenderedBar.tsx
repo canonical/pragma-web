@@ -3,7 +3,7 @@ import {
   createDataViewsProvider,
   createRequestNavigation,
 } from "@canonical/dataviews-core";
-import { type ReactElement, useState } from "react";
+import { type ReactElement, useCallback, useState } from "react";
 import { renderToString } from "react-dom/server";
 import QueryBar from "../../lib/pattern/DataViews/common/controls/QueryBar/QueryBar.js";
 import DataViews from "../../lib/pattern/DataViews/Provider.js";
@@ -73,13 +73,21 @@ export default function ServerRenderedBar({
       </DataViews>,
     );
   });
+  // The server's markup, parsed as a browser parses a page and moved in:
+  // React keeps no children here, so it never touches them.
+  const place = useCallback(
+    (element: HTMLDivElement) => {
+      const page = new DOMParser().parseFromString(markup, "text/html");
+      element.replaceChildren(...page.body.childNodes);
+      return followWithinFrame(element);
+    },
+    [markup],
+  );
   return (
     <div
-      ref={followWithinFrame}
+      ref={place}
       className="no-scripts"
       style={inlineSize === undefined ? undefined : { inlineSize }}
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: the story shows the server's own markup, before any script takes it over
-      dangerouslySetInnerHTML={{ __html: markup }}
     />
   );
 }
