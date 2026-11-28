@@ -2,20 +2,31 @@ import type {
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import type { ReactElement } from "react";
+import { lazy, type ReactElement } from "react";
 import { RendererSwitch } from "../../../../../common/RendererSwitch/index.js";
 import { useMessages } from "../../../../../hooks/index.js";
 import { DataChart } from "../DataChart/index.js";
-import { DataTable } from "../DataTable/index.js";
+import type { DataTable as EagerTable } from "../DataTable/index.js";
 import type { DataChartWithTableProps } from "./types.js";
 
 const componentCssClassName = "ds data-chart-with-table";
 
 /**
+ * The table, loaded only once chosen: the chart draws first. `lazy` erases
+ * the table's type parameters, so it is typed back as the table it loads.
+ */
+const DataTable = lazy(() =>
+  import("../DataTable/index.js").then(({ DataTable: table }) => ({
+    default: table,
+  })),
+) as unknown as typeof EagerTable;
+
+/**
  * A chart and the table of its records, behind one switch: the chart shown
  * first, the table a press away. Both read one provider, so choosing asks
  * the source for nothing, and a selection made in the table holds when the
- * chart is shown and the table comes back.
+ * chart is shown and the table comes back. The table's code loads the first
+ * time it is chosen.
  *
  * The switch is the renderer switch's segmented choice, after the drawing at
  * the inline end: a "Chart" and a "Table" button, the chosen one pressed, in

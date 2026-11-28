@@ -166,7 +166,7 @@ export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
     expect(css).toContain(".ds.data-table > .table.bounded");
   });
 
-  it.fails("loads the table a chart switches to as a chunk of its own", async () => {
+  it("loads the table a chart switches to as a chunk of its own", async () => {
     const { chunks, modules } = await bundle(
       `export { DataChartWithTable } from ${quotePath("pattern/DataViews/common/renderers/DataChartWithTable/index.ts")};`,
     );
