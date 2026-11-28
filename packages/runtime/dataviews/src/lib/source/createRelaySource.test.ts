@@ -1544,7 +1544,7 @@ describe("createRelaySource", () => {
       const { environment, fetches, fetchAt } = createRelay();
       const { released, wrapped } = countReleases(environment);
       const { provider, release } = createBound(wrapped);
-      readProviderHost(provider).reset();
+      provider.store.reset();
       expect(released).toEqual({ retentions: 1, subscriptions: 1, fetches: 1 });
       expect(fetchAt(0).cancelled).toBe(true);
       // Still observed, the provider asks for the new generation's first page.

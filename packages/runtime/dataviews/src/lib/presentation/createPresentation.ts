@@ -9,10 +9,12 @@ import { NO_PRESENTATION } from "./constants.js";
 import createMemoryPersistor from "./createMemoryPersistor.js";
 import createPreferenceLayer from "./createPreferenceLayer.js";
 import createPreferenceWriter from "./createPreferenceWriter.js";
+import isInPreferenceScope from "./isInPreferenceScope.js";
 import spellTargetKey from "./spellTargetKey.js";
 import type {
   KeptLayer,
   OwnedPresentation,
+  PreferenceScope,
   PreferencesState,
   PresentationConfig,
   ViewPresentation,
@@ -22,34 +24,12 @@ import type {
 type ReadKey = "default" | "view";
 
 /**
- * Create a provider's presentation: the arrangement in force, merged key
- * by key. With a view open it is the view's saved presentation under the
- * viewer's own changes to that view; with none, the viewer's default
- * arrangement. The columns' declared defaults sit beneath and are the
- * renderer's to fill.
- *
- * Each target's preferences are read when the presentation is observed,
- * when the store changes and when the open view changes; a change not yet
- * sent when a read began, still in flight, or whose write failed wins over
- * it. Changes are written behind, batched per target after `WRITE_DELAY`,
- * and every change still gathering is written when the last observer
- * releases. Every target's layer is kept for the session, so a view shown
- * again keeps the changes made to it, and a write that failed is reported
- * and retried whichever view is shown. Without a store the same record
- * runs over one kept in memory for the session, and nothing claims it was
- * saved.
- *
- * A linked arrangement — one a followed link carries — is drawn over every
- * layer from the start. The first observation writes it as the viewer's own
- * change to the view the link named, or to the default arrangement, and it
- * stops being drawn apart once that view, or none, is shown: from then on it
- * is the viewer's own layer, which no later read undoes.
- *
- * Constructing it reads and subscribes to nothing: the store is first read
- * when something observes the presentation, or a view is shown.
+ * Create a provider's presentation: the open view's saved arrangement
+ * under your changes to it, or your default arrangement with none open,
+ * read from the persistor and written behind.
  *
  * @note Impure by design: the presentation holds the layers and the changes
- * gathering to be written; observing subscribes to the store.
+ * gathering to be written; observing subscribes to the persistor.
  */
 export default function createPresentation(
   config: PresentationConfig = {},
@@ -61,6 +41,8 @@ export default function createPresentation(
    * has been adopted and its view, or none, is shown.
    */
   let linked: ViewPresentation = config.linked?.presentation ?? NO_PRESENTATION;
+  /** The arrangement the link carried when built on, before any clear. */
+  const builtOn = linked;
   /** Whether the link's arrangement is the viewer's own change yet. */
   let adopted = config.linked === undefined;
   const store = config.store ?? createMemoryPersistor();
@@ -163,12 +145,13 @@ export default function createPresentation(
     const key: ReadKey = target === "default" ? "default" : "view";
     const token = ++reads[key];
     const since = writer.flushed;
+    const began = writer.changed;
     void store.readPresentation(target).then(
       (read) => {
         if (reads[key] !== token) {
           return;
         }
-        layer.settle(read, since);
+        layer.settle(read, since, began);
         readFailures[key] = null;
         publish();
       },
@@ -220,8 +203,50 @@ export default function createPresentation(
     return made;
   };
 
+  /**
+   * A view's own layer, the defaults' for null, or the one a change is
+   * written to now when left out; undefined for a view with none kept.
+   */
+  const readKept = (view: string | null | undefined): KeptLayer | undefined => {
+    if (view === undefined) {
+      return own;
+    }
+    return view === null ? defaults : layers.get(spellTargetKey({ view }));
+  };
+
+  /** The keys a kept layer holds in the scopes. */
+  const listKeys = (
+    kept: KeptLayer | undefined,
+    scopes: readonly PreferenceScope[] | undefined,
+  ): readonly string[] =>
+    Object.keys(kept?.layer.values ?? NO_PRESENTATION).filter((key) =>
+      isInPreferenceScope(key, scopes),
+    );
+
   return {
     state: protectChannel(state),
+
+    listOwnKeys: (scopes, view) => listKeys(readKept(view), scopes),
+
+    clear(scopes, view) {
+      // A view never shown has a layer from here, so the clear reaches it.
+      const kept =
+        view === undefined
+          ? own
+          : view === null
+            ? defaults
+            : findOrCreateLayer(view);
+      const fromKept = listKeys(kept, scopes);
+      // Until a read settles, the store may hold keys the layer lacks.
+      if (fromKept.length > 0 || !kept.layer.settled) {
+        writer.clear(kept, scopes);
+      }
+      if (fromKept.length === 0) {
+        return false;
+      }
+      publish();
+      return true;
+    },
 
     observe() {
       observers += 1;
@@ -296,6 +321,18 @@ export default function createPresentation(
     },
 
     adoptLink({ view, presentation }) {
+      if (!adopted) {
+        // The link built on, read again, is adopted as the first observer
+        // comes; a newer one takes its place.
+        if (
+          view === linkedView &&
+          arePresentationsEqual(presentation, builtOn)
+        ) {
+          return;
+        }
+        adopted = true;
+        linked = NO_PRESENTATION;
+      }
       writer.persist(
         view === null ? defaults : findOrCreateLayer(view),
         presentation,

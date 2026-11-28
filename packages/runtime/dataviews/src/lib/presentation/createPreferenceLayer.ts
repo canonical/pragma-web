@@ -1,5 +1,20 @@
 import { NO_PRESENTATION } from "./constants.js";
-import type { JsonValue, PreferenceLayer, ViewPresentation } from "./types.js";
+import isInPreferenceScope from "./isInPreferenceScope.js";
+import type {
+  JsonValue,
+  PreferenceLayer,
+  PreferencePatch,
+  PreferenceScope,
+  ViewPresentation,
+} from "./types.js";
+
+/** One clear, with the change it was and whether the store has it yet. */
+type Cleared = {
+  readonly scopes: readonly PreferenceScope[] | undefined;
+  readonly token: number;
+  /** A retried clear is still reported until it settles. */
+  readonly status: "sent" | "landed" | "failed" | "retrying";
+};
 
 /**
  * Create one target's preference layer: its values, the change that last
@@ -19,23 +34,69 @@ export default function createPreferenceLayer(
   const changed = new Map<string, number>();
   const sent = new Set<string>();
   const failed = new Set<string>();
+  /** The clears a read may not know yet: unlanded, or landed after it began. */
+  let cleared: readonly Cleared[] = [];
+  let settled = false;
+
+  const change = (patch: PreferencePatch, token: number): void => {
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === undefined) {
+        delete values[key];
+      } else {
+        values[key] = value;
+      }
+      changed.set(key, token);
+    }
+  };
 
   return {
     get values() {
       return values;
     },
-    change(patch, token) {
-      for (const [key, value] of Object.entries(patch)) {
-        if (value === undefined) {
-          delete values[key];
-        } else {
-          values[key] = value;
-        }
-        changed.set(key, token);
-      }
+    get settled() {
+      return settled;
     },
-    settle(read, since) {
-      const next: Record<string, JsonValue> = { ...read };
+    change,
+    clear(scopes, token) {
+      const keys = Object.keys(values).filter((key) =>
+        isInPreferenceScope(key, scopes),
+      );
+      change(Object.fromEntries(keys.map((key) => [key, undefined])), token);
+      cleared = [...cleared, { scopes, token, status: "sent" }];
+      return keys;
+    },
+    markCleared(token, isFailed) {
+      cleared = cleared.map((clear) =>
+        clear.token === token
+          ? { ...clear, status: isFailed ? "failed" : "landed" }
+          : clear,
+      );
+    },
+    retryClears(token) {
+      const failing = cleared.filter(({ status }) => status === "failed");
+      cleared = cleared.map((clear) =>
+        clear.status === "failed"
+          ? { ...clear, token, status: "retrying" }
+          : clear,
+      );
+      return failing.map(({ scopes }) => scopes);
+    },
+    settle(read, since, began) {
+      // A clear landed before the read began is one it knows.
+      cleared = cleared.filter(
+        ({ token, status }) => status !== "landed" || token > began,
+      );
+      // A clear hides a read key only while the key is unchanged since.
+      const next: Record<string, JsonValue> = Object.fromEntries(
+        Object.entries(read).filter(
+          ([key]) =>
+            !cleared.some(
+              ({ scopes, token }) =>
+                isInPreferenceScope(key, scopes) &&
+                (changed.get(key) ?? 0) <= token,
+            ),
+        ),
+      );
       for (const [key, token] of changed) {
         if (token <= since && !sent.has(key) && !failed.has(key)) {
           continue;
@@ -50,6 +111,7 @@ export default function createPreferenceLayer(
         }
       }
       values = next;
+      settled = true;
     },
     readChangeToken(key) {
       return changed.get(key);
@@ -75,7 +137,12 @@ export default function createPreferenceLayer(
       return Object.fromEntries([...failed].map((key) => [key, values[key]]));
     },
     hasFailed() {
-      return failed.size > 0;
+      return (
+        failed.size > 0 ||
+        cleared.some(
+          ({ status }) => status === "failed" || status === "retrying",
+        )
+      );
     },
   };
 }

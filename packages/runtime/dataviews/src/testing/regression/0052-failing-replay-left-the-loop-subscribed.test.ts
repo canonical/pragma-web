@@ -85,7 +85,7 @@ describe("regression 0052 — a failing replay left the loop subscribed", () => 
     // Nor does the loop still hear the host: a later reset, whose spelling the
     // location does not carry, writes nothing.
     const before = written;
-    readProviderHost(provider).reset();
+    provider.store.reset();
     expect(written).toBe(before);
   });
 });

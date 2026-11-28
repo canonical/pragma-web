@@ -21,6 +21,9 @@ import shouldAdoptLocation from "./shouldAdoptLocation.js";
 import spellLocation from "./spellLocation.js";
 import type { LocationSync, LocationSyncConfig, Transition } from "./types.js";
 
+/** What a reset that lands leaves refused. */
+const NO_ISSUES: readonly QueryIssue[] = Object.freeze([]);
+
 /** The clauses of a decoding that narrow the result, which withhold it. */
 const listNarrowing = (decoded: DecodedQuery): readonly QueryIssue[] =>
   decoded.issues.filter(isNarrowingIssue);
@@ -375,6 +378,7 @@ export default function syncLocation<
   const runFirstPass = (
     params: URLSearchParams,
     adoptsLocation: boolean,
+    unheardReset: boolean,
   ): void => {
     const standing = navigation.read().toString();
     const target = adoptsLocation
@@ -384,8 +388,8 @@ export default function syncLocation<
       writeLocation(target, "replace");
     }
     readLocation(target, decodeAt(target));
-    // The construction's read is the link the presentation was built on.
-    if (releasedAt !== null) {
+    // A reset nothing heard came after the link.
+    if (!unheardReset) {
       adoptArrangement(params);
     }
     readUnheardMoves(standing);
@@ -422,6 +426,7 @@ export default function syncLocation<
   const runRecordedFirstPass = (
     params: URLSearchParams,
     adoptsLocation: boolean,
+    unheardReset: boolean,
   ): Transition | null => {
     let recorded: Transition | null = null;
     const stopRecording = host.transitions.subscribe(() => {
@@ -431,7 +436,7 @@ export default function syncLocation<
       }
     });
     try {
-      runFirstPass(params, adoptsLocation);
+      runFirstPass(params, adoptsLocation, unheardReset);
     } finally {
       stopRecording();
     }
@@ -534,6 +539,10 @@ export default function syncLocation<
       writeLocation(next, history);
       readLocation(next, decodeAt(next));
     },
+    forgetRefused(): void {
+      keptIssues = null;
+      issues.set(NO_ISSUES);
+    },
     observe(): () => void {
       let live = true;
       settleAwaited();
@@ -546,6 +555,7 @@ export default function syncLocation<
       const unwritten = runRecordedFirstPass(
         params,
         carriesQuery && !unheardReset,
+        unheardReset,
       );
       heard = host.transitions.get();
       const stop = listen();

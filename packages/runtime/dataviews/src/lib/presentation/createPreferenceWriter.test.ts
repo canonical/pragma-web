@@ -43,6 +43,7 @@ describe("createPreferenceWriter", () => {
     ]);
     expect(publish).toHaveBeenCalledTimes(2);
     expect(writer.flushed).toBe(3);
+    expect(writer.changed).toBe(3);
     expect(writer.failure).toBe("");
   });
 
@@ -128,5 +129,85 @@ describe("createPreferenceWriter", () => {
     await vi.runAllTimersAsync();
     expect(writes.mock.calls).toEqual([[{ view: "v1" }, { "table.t.a": 1 }]]);
     expect(failed.hasFailed()).toBe(false);
+  });
+
+  it("clears a scope at once in one call, dropping the changes gathering in it", async () => {
+    const store = createStandInPersistor();
+    const clears = vi.spyOn(store, "clearPresentation");
+    const { writer, writes } = createWriterOver(store);
+    const kept = { layer: createPreferenceLayer(), target: "default" as const };
+    writer.persist(kept, { "table.t.hidden": ["a"], "table.u.order": ["b"] });
+    writer.clear(kept, ["table.t", "table.v"]);
+    expect(kept.layer.values).toEqual({ "table.u.order": ["b"] });
+    expect(clears.mock.calls).toEqual([["default", ["table.t", "table.v"]]]);
+    writer.flush();
+    expect(writes.mock.calls).toEqual([
+      ["default", { "table.u.order": ["b"] }],
+    ]);
+    // A scope over everything gathered leaves nothing to write.
+    writer.persist(kept, { "table.u.order": ["c"] });
+    writer.clear(kept, undefined);
+    writer.flush();
+    expect(writes).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(kept.layer.hasFailed()).toBe(false);
+  });
+
+  it("retries a failed clear, then writes again the keys changed since", async () => {
+    const failing = createDeferred<PreferenceResult>();
+    const store = createStandInPersistor({
+      clearPresentation: () => failing.promise,
+    });
+    const clears = vi.spyOn(store, "clearPresentation");
+    const { writer, writes } = createWriterOver(store);
+    const kept = { layer: createPreferenceLayer(), target: "default" as const };
+    writer.clear(kept, ["table.t"]);
+    failing.reject(new Error("storage is full"));
+    await vi.advanceTimersByTimeAsync(0);
+    writer.persist(kept, { "table.t.width": 90 });
+    writer.flush();
+    writer.resend(kept);
+    writer.flush();
+    expect(clears.mock.calls).toEqual([
+      ["default", ["table.t"]],
+      ["default", ["table.t"]],
+    ]);
+    expect(writes.mock.calls.at(-1)).toEqual([
+      "default",
+      { "table.t.width": 90 },
+    ]);
+  });
+
+  it("keeps a failed clear's keys to clear again, and forgets a missing target", async () => {
+    const failing = createDeferred<PreferenceResult>();
+    const store = createStandInPersistor({
+      clearPresentation: () => failing.promise,
+    });
+    const { writer, writes, forget } = createWriterOver(store);
+    const kept = { layer: createPreferenceLayer(), target: "default" as const };
+    writer.persist(kept, { "table.t.hidden": ["a"] });
+    writer.flush();
+    writer.clear(kept, ["table.t.hidden"]);
+    failing.reject(new Error("storage is full"));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(kept.layer.hasFailed()).toBe(true);
+    expect(writer.failure).toBe("storage is full");
+    writer.resend(kept);
+    writer.flush();
+    expect(writes.mock.calls.at(-1)).toEqual([
+      "default",
+      { "table.t.hidden": undefined },
+    ]);
+    const view = { layer: createPreferenceLayer(), target: { view: "gone" } };
+    const missing = createWriterOver(
+      createStandInPersistor({
+        clearPresentation: async () => ({ status: "missing" }),
+      }),
+    );
+    missing.writer.persist(view, { "table.t.hidden": ["a"] });
+    missing.writer.clear(view, ["table"]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(missing.forget).toHaveBeenCalledWith({ view: "gone" });
+    expect(forget).not.toHaveBeenCalled();
   });
 });

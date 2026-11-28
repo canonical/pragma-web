@@ -761,7 +761,7 @@ describe("runSource", () => {
       const source = createManual();
       const { provider, host, release } = startRun(source.source);
       host.refresh();
-      readProviderHost(provider).reset();
+      provider.store.reset();
       expect(source.callAt(0).releases).toBe(1);
       expect(host.state.get().result.status).toBe("idle");
 
@@ -783,7 +783,7 @@ describe("runSource", () => {
       const host = readProviderHost(provider);
       const release = provider.observe();
       // An observed provider asks for the new generation's first page itself.
-      readProviderHost(provider).reset();
+      provider.store.reset();
       expect(listIds(host.state.get())).toEqual(["a", "b", "c"]);
 
       source.setRows([{ id: "z", name: "Zed", cpu: 1 }]);

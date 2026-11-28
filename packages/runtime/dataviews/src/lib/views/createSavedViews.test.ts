@@ -1116,7 +1116,7 @@ describe("createSavedViews", () => {
       const { provider, host, views } = await observeFreshProvider();
       filterFailedOnly(host);
       await views.saveAs("Failed");
-      readProviderHost(provider).reset();
+      provider.store.reset();
       expect(views.state.get()).toMatchObject({ current: null, command: null });
     });
 
@@ -1263,7 +1263,7 @@ describe("createSavedViews", () => {
       await vi.waitFor(() => {
         expect(views.state.get().command?.status).toBe("pending");
       });
-      readProviderHost(provider).reset();
+      provider.store.reset();
       gate.resolve();
       expect((await opening).status).toBe("opened");
       expect(views.state.get()).toMatchObject({ current: null, command: null });

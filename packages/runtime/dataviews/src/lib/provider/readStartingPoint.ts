@@ -98,6 +98,7 @@ export default function readStartingPoint<
     withheld: fromLocation?.decoded.issues.filter(isNarrowingIssue) ?? [],
     // A provider keeping no views can show none, so it stands on none.
     view: keepsViews ? view : null,
+    startView: keepsViews ? (fromInitial?.view ?? null) : null,
     linked:
       located === null
         ? undefined

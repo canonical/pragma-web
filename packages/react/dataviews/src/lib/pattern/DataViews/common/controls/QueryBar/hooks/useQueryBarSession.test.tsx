@@ -155,7 +155,7 @@ describe("useQueryBarSession", () => {
       });
     });
     act(() => {
-      readProviderHost(provider).reset();
+      provider.store.reset();
     });
     expect(hook.result.current.session.draft).toBeNull();
   });

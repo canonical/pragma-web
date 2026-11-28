@@ -197,7 +197,7 @@ describe("createFilterInputs", () => {
     });
     // Released: the query moves on without the records.
     stop();
-    readProviderHost(p).reset();
+    p.store.reset();
     expect(inputs.handles.cpu.gte.applied.get()).toEqual({
       kind: "value",
       value: 8,

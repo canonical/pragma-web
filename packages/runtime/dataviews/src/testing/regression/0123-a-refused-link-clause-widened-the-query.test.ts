@@ -20,10 +20,7 @@ import {
 import { createCollection } from "../../lib/collection/index.js";
 import { resolveDisplayStatus } from "../../lib/display/index.js";
 import { createMemoryNavigation } from "../../lib/navigation/index.js";
-import {
-  createDataViewsProvider,
-  readProviderHost,
-} from "../../lib/provider/index.js";
+import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const machines = createCollection({
   identify: readId,
@@ -89,7 +86,7 @@ describe("regression 0123 — a refused link clause widened the query", () => {
     // Changing the sort does not quietly drop what was refused.
     expect(navigation.read().get("status")).toBe("melted");
     expect(calls).toHaveLength(0);
-    readProviderHost(provider).reset();
+    provider.store.reset();
     expect(navigation.read().has("status")).toBe(false);
     expect(calls).toHaveLength(1);
     expect(calls.at(0)?.request.slice.filter).toEqual([]);

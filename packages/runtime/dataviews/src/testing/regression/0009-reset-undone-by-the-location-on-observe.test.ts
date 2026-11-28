@@ -16,10 +16,7 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import { createMemoryNavigation } from "../../lib/navigation/index.js";
-import {
-  createDataViewsProvider,
-  readProviderHost,
-} from "../../lib/provider/index.js";
+import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const machines = createCollection({
   identify: readId,
@@ -41,7 +38,7 @@ describe("regression 0009 — a reset nothing observed wins over the location", 
     expect(navigation.read().getAll("sort")).toEqual(["cpu__desc"]);
     first();
 
-    readProviderHost(provider).reset();
+    provider.store.reset();
     const second = provider.observe();
     expect(provider.store.query.state.get().slice.sort).toEqual([]);
     expect(navigation.read().getAll("sort")).toEqual([]);

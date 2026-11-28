@@ -902,7 +902,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     // Reset while nothing observed: no port ran, so the location still carries
     // the ordering. The next observation reads that the last move was a reset
     // and writes where the provider started over it rather than adopting it.
-    readProviderHost(provider).reset();
+    provider.store.reset();
     writes.length = 0;
     const again = sync.observe();
     expect(provider.store.query.state.get().slice.sort).toEqual([]);
@@ -910,7 +910,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     again();
     // Reset again, unheard, with the location standing where the provider
     // started already: the next observation has nothing to write.
-    readProviderHost(provider).reset();
+    provider.store.reset();
     writes.length = 0;
     sync.observe()();
     expect(writes).toEqual([]);
@@ -920,7 +920,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const { navigation, writes } = createRecording("/machines");
     const { provider, sync } = setUp({ navigation });
     // Reset while nothing observed: unheard, written on the next observe.
-    readProviderHost(provider).reset();
+    provider.store.reset();
     const first = sync.observe();
     expect(writes).toEqual([["page=1&size=50", "replace"]]);
     first();
@@ -964,7 +964,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const release = sync.observe();
     provider.store.query.setSort([{ field: "cpu", direction: "desc" }]);
     // Reset while observed: heard, and written at once, replacing.
-    readProviderHost(provider).reset();
+    provider.store.reset();
     expect(writes.at(-1)).toEqual(["page=1&size=50", "replace"]);
     release();
     // Unobserved, the reader goes somewhere else — Back, a bookmark. The
