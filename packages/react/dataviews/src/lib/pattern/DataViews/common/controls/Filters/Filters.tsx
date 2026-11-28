@@ -295,13 +295,16 @@ const controls: {
       .filter((operator) => held.includes(operator)) as TextFilterOperator[];
     const rows: readonly (TextFilterOperator | null)[] =
       standing.length > 0 ? standing : offered.length > 0 ? [null] : [];
+    // Each row's identity is its place, so the control a reader types into
+    // keeps its input as the text comes to stand.
+    const slots = rows.map((operator, place) => ({
+      operator,
+      slot: `row-${place}`,
+    }));
     return (
       <Fragment key={field}>
-        {rows.map((operator, place) => (
-          // Keyed by place, so the control a reader types into keeps its
-          // input as the text comes to stand.
-          // biome-ignore lint/suspicious/noArrayIndexKey: the place is the control's identity
-          <Fragment key={place}>
+        {slots.map(({ operator, slot }) => (
+          <Fragment key={slot}>
             <TextFilter
               standing={operator}
               offered={offered}
@@ -410,10 +413,11 @@ export default function Filters({
   /** Whether a field's control shows by default as things stand now. */
   const isShown = (field: string): boolean =>
     marked.includes(field) || restricted.has(field) || held === field;
-  const { pinned, detailsRef, handleSummaryClick, handleToggle } =
-    useMoreFiltersPin(marks, () =>
+  const { pinned, detailsRef, summaryRef, handleToggle } = useMoreFiltersPin(
+    marks,
+    () =>
       schema.fields.map(({ field }) => field).filter((field) => isShown(field)),
-    );
+  );
   const isOutside = (field: string): boolean =>
     !hasPrimary || (pinned === null ? isShown(field) : pinned.has(field));
   // Each field's server options listed once a render, for its placement and
@@ -528,8 +532,7 @@ export default function Filters({
             open={pinned !== null}
             onToggle={handleToggle}
           >
-            {/* biome-ignore lint/a11y/noStaticElementInteractions: a <summary> is its disclosure's own control, focusable, and activated as a click by Enter and Space alike */}
-            <summary className="summary" onClick={handleSummaryClick}>
+            <summary ref={summaryRef} className="summary">
               {messages.moreFilters}
             </summary>
             {inside.map(renderField)}

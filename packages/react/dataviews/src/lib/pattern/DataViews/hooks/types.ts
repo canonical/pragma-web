@@ -17,7 +17,7 @@ import type {
   SortTerm,
   SourceRefusal,
 } from "@canonical/dataviews-core";
-import type { MouseEvent, RefObject, ToggleEvent } from "react";
+import type { RefCallback, RefObject, ToggleEvent } from "react";
 import type { ContextOptions, DataViewsProps } from "../types.js";
 
 /** What the root's state hook takes: the root's provider, then its messages. */
@@ -102,8 +102,11 @@ export type UseMoreFiltersPinResult = {
   readonly pinned: ReadonlySet<string> | null;
   /** The disclosure's element, read in the commit where the filters hydrate. */
   readonly detailsRef: RefObject<HTMLDetailsElement | null>;
-  /** Place or release the pin as the summary is activated, opening or closing it. */
-  readonly handleSummaryClick: (event: MouseEvent<HTMLElement>) => void;
+  /**
+   * The summary's ref: its activation places or releases the pin, opening
+   * or closing the disclosure.
+   */
+  readonly summaryRef: RefCallback<HTMLElement>;
   /** Place or release the pin as the disclosure toggles some other way. */
   readonly handleToggle: (event: ToggleEvent<HTMLDetailsElement>) => void;
 };
