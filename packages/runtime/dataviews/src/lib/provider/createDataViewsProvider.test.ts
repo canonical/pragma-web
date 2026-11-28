@@ -142,9 +142,12 @@ describe("createDataViewsProvider", () => {
     const { store } = provider;
     expect(Object.keys(store).sort()).toEqual([
       "answer",
+      "listChanges",
+      "listResetRefusals",
       "preferences",
       "query",
       "readSnapshot",
+      "reset",
       "visit",
     ]);
     expect(Object.keys(store.query).sort()).toEqual([
@@ -786,6 +789,19 @@ describe("createDataViewsProvider", () => {
       expect(recording.navigation.read().toString()).toBe(
         "tab=overview&status=failed&page=1&size=50",
       );
+      release();
+    });
+
+    it.fails("adopts the arrangement of a location moved before the first observation", () => {
+      const recording = createRecordingNavigation({ params: LINKED });
+      const provider = createLinkedProvider(recording.navigation);
+      // Moved after the provider read it, before anything observed.
+      recording.move("table.t.hidden=status&page=1&size=50");
+      const release = provider.observe();
+      expect(provider.store.preferences.state.get().own).toEqual({
+        "table.t.hidden": ["status"],
+      });
+      expect(recording.navigation.read().toString()).toBe("page=1&size=50");
       release();
     });
 

@@ -10,6 +10,7 @@ import type { ResultState } from "../coordinator/index.js";
 import type { ReadonlyChannel } from "../observable/index.js";
 import type {
   PreferencePatch,
+  PreferenceScope,
   PreferencesState,
 } from "../presentation/index.js";
 import type {
@@ -28,7 +29,7 @@ import type { RowModel, RowRecord } from "../rows/index.js";
 import type { SelectionState } from "../selection/index.js";
 
 /**
- * Where a store starts: the query spelled as canonical parameter text,
+ * Where a store starts and where a reset lands: the query spelled as canonical parameter text,
  * `view=` included when a view is open. Plain JSON, with no arrangement:
  * neither a server nor the first client frame reads the viewer's
  * preferences, so both draw the declared columns until the first read.
@@ -219,6 +220,45 @@ export type AnswerGroup<TRow extends object = RowRecord> = {
 };
 
 /**
+ * Where a reset lands in the preferences: all of them, the `table`
+ * namespace, one table's keys up to its dot, or one exact key, which never
+ * reaches a longer key it prefixes.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type PreferencePath = "preferences" | `preferences.${PreferenceScope}`;
+
+/**
+ * One path a reset removes your changes under: the whole query, the open
+ * view included, or a preference path.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type ResetPath = "query" | PreferencePath;
+
+/**
+ * What a reset removes. With no `at`, everything: the query, your
+ * preferences at the target left in force, the selection, and the answer's
+ * generation. `to` is allowed only where the query is reset.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type ResetConfig =
+  | {
+      /** "query" first, so the compiler can allow `to`. */
+      readonly at?: "query" | readonly ["query", ...PreferencePath[]];
+      /** The query to land on, for this call only; `initialState` never moves. */
+      readonly to?: InitialState;
+    }
+  | {
+      readonly at: PreferencePath | readonly PreferencePath[];
+      readonly to?: never;
+    };
+
+/**
  * A provider's store: the one place its state lives, in four groups.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
@@ -229,6 +269,17 @@ export type DataViewsStore<TRow extends object = RowRecord> = {
   readonly preferences: PreferencesGroup;
   readonly visit: VisitGroup;
   readonly answer: AnswerGroup<TRow>;
+  /**
+   * Remove your changes under `at` in one commit that replaces the adapter's
+   * entry; false when nothing changed or the source refuses `to`.
+   */
+  readonly reset: (config?: ResetConfig) => boolean;
+  /** The paths `reset(config)` would change now; empty when none. */
+  readonly listChanges: (config?: ResetConfig) => readonly ResetPath[];
+  /** Why `reset(config)` would refuse its `to`; empty when it would run. */
+  readonly listResetRefusals: (
+    config?: ResetConfig,
+  ) => readonly SourceRefusal[];
   /**
    * The query as it stands, spelled: the `query` a server hands the client
    * beside its `initialState`, or what an application keeps. Never the
