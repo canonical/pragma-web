@@ -253,6 +253,14 @@ export type Profile = {
   readonly record: () => void;
 };
 
+/** One chunk of a bundle: whether it is the entry, and its modules. */
+export type BundleChunk = {
+  /** Whether the chunk is an entry. */
+  readonly entry: boolean;
+  /** The modules the chunk holds. */
+  readonly modules: readonly string[];
+};
+
 /** What a bundle of one consumer module writes: its chunks and assets. */
 export type BundleOutput = {
   readonly output: readonly (
