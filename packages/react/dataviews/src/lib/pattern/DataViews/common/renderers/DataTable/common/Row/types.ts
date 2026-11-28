@@ -23,6 +23,8 @@ type OwnProps<TRow extends object> = {
   readonly selectable: boolean;
   /** Names the record for its checkbox. */
   readonly getRowLabel: (row: TRow, rowId: string) => string;
+  /** Whether these are the row's current channels, so it takes commands. */
+  readonly isCurrent: (channels: RowChannels<TRow>) => boolean;
   /** Whether a field applies to a record, from the provider's host. */
   readonly readApplicability: ProviderHost<
     readonly SchemaFieldDefinition[],

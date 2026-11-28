@@ -11,6 +11,7 @@ import {
   createGridInteraction,
   isDataViewsProvider,
   listDisplayEntries,
+  type RowChannels,
   readProviderHost,
   readSizingBounds,
   resolveDisplayStatus,
@@ -21,8 +22,10 @@ import {
   type ReactElement,
   type ReactNode,
   useCallback,
+  useDeferredValue,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
 } from "react";
@@ -69,7 +72,7 @@ import {
   useTableGeometry,
   useTabStop,
 } from "./hooks/index.js";
-import type { ScopedDataTableProps } from "./types.js";
+import type { DrawnBody, ScopedDataTableProps } from "./types.js";
 import "./styles.css";
 
 /** The root: one border around the table and its footer. */
@@ -239,9 +242,6 @@ export default function ScopedDataTable<
     () => listDisplayEntries({ rowIds: ids, status }),
     [ids, status],
   );
-  // Busy while a request is in flight, and only then: the root says so
-  // over retained rows as over none.
-  const busy = state.pendingRequestId !== null;
 
   // The header row's sort: the ordering in force and what each column shows
   // of it, the column that claims it, refusals, no-JS destinations, and the
@@ -347,10 +347,38 @@ export default function ScopedDataTable<
   // The tracks a row renders: selection, the columns, the settings cell.
   const tracks = Number(selectable) + rendered.length + Number(hasSettings);
 
-  // One renderer for either body, held while what it closes over holds:
-  // the bodies key, place and measure rows without knowing them.
-  const renderEntry = useCallback<EntryRenderer>(
-    (entry, placement) =>
+  // The body is the expensive render: every row and its cells. It is built
+  // with the channels of its rows, read from the registry as it stands now,
+  // and its renderer reads those alone: a body drawn later, deferred, never
+  // reads the registry, which may have dropped its rows since.
+  const channels = useMemo(
+    () =>
+      new Map(
+        entries.flatMap((entry) =>
+          entry.kind === "record"
+            ? [[entry.rowId, scopes.readRow(entry.rowId)] as const]
+            : [],
+        ),
+      ),
+    [entries, scopes],
+  );
+  // Whether a drawn row's channels are the ones the committed body holds: a
+  // row the model dropped, or dropped and minted anew, takes no command. A
+  // render that has not committed, such as a pending transition, moves
+  // nothing.
+  const committed = useRef(channels);
+  useLayoutEffect(() => {
+    committed.current = channels;
+  }, [channels]);
+  const isCurrent = useCallback(
+    (drawnChannels: RowChannels<object>) =>
+      committed.current.get(drawnChannels.id) === drawnChannels,
+    [],
+  );
+  const body = useMemo<DrawnBody>(() => {
+    // One renderer for either body: the bodies key, place and measure rows
+    // without knowing them.
+    const renderEntry: EntryRenderer = (entry, placement) =>
       entry.kind === "status" ? (
         <StatusRow
           ref={placement?.ref}
@@ -365,24 +393,62 @@ export default function ScopedDataTable<
           position={placement?.position}
           gap={placement?.gap}
           provider={provider}
-          channels={scopes.readRow(entry.rowId)}
+          channels={assertInvariant(
+            channels.get(entry.rowId),
+            "the channels of every row the body draws",
+          )}
           columns={rendered}
           selectable={selectable}
           getRowLabel={getRowLabel}
           readApplicability={readApplicability}
+          isCurrent={isCurrent}
         />
-      ),
-    [
-      renderer,
-      provider,
-      scopes,
-      rendered,
-      selectable,
-      getRowLabel,
-      readApplicability,
-      tracks,
-    ],
-  );
+      );
+    return { entries, renderEntry, model, selectable, scopes, channels };
+  }, [
+    entries,
+    channels,
+    isCurrent,
+    scopes,
+    renderer,
+    tracks,
+    provider,
+    rendered,
+    model,
+    selectable,
+    getRowLabel,
+    readApplicability,
+  ]);
+  // New entries draw at transition priority, so input in the same event
+  // commits first. A body draws at once when its entries are the current
+  // ones, when the columns, the selection column or the registry changed,
+  // so the header and the cells always agree, and when virtualized, since
+  // its range bounds it.
+  const deferred = useDeferredValue(body);
+  const drawn =
+    virtualization !== undefined ||
+    deferred.entries === entries ||
+    deferred.model !== model ||
+    deferred.selectable !== selectable ||
+    deferred.scopes !== scopes
+      ? body
+      : deferred;
+  // Busy while a request is in flight or the rows drawn are not yet the
+  // answer's: the root says so over retained rows as over none.
+  const busy = state.pendingRequestId !== null || drawn !== body;
+  // What select-all acts on: the drawn rows whose channels are current.
+  // While old rows are still drawn, none the model dropped is selectable.
+  const drawnIds = useMemo(() => {
+    if (drawn === body) {
+      return ids;
+    }
+    return drawn.entries.flatMap((entry) =>
+      entry.kind === "record" &&
+      drawn.channels.get(entry.rowId) === channels.get(entry.rowId)
+        ? [entry.rowId]
+        : [],
+    );
+  }, [drawn, body, ids, channels]);
 
   // The table's own attributes; its class name and style merge with its
   // own, and the geometry is written after the caller's style.
@@ -438,7 +504,7 @@ export default function ScopedDataTable<
               {selectable ? (
                 <SelectAllCell
                   selection={provider.selection}
-                  ids={scopes.ids}
+                  ids={drawnIds}
                   reserve={geometry.reserve}
                 />
               ) : null}
@@ -493,11 +559,15 @@ export default function ScopedDataTable<
             </tr>
           </thead>
           {virtualization === undefined ? (
-            <TableBody entries={entries} renderEntry={renderEntry} />
+            <TableBody
+              entries={drawn.entries}
+              renderEntry={drawn.renderEntry}
+            />
           ) : (
+            // Bounded by its range, the virtualized body draws at once.
             renderVirtualizedBody(virtualization, {
-              entries,
-              renderEntry,
+              entries: body.entries,
+              renderEntry: body.renderEntry,
               rows: provider.rows,
               tracks: geometry.template,
             })

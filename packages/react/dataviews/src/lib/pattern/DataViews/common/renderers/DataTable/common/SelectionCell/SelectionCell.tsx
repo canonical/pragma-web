@@ -20,6 +20,7 @@ export default function SelectionCell<TRow extends object>({
   channels,
   selected,
   getRowLabel,
+  isCurrent,
   className,
   ...rest
 }: SelectionCellProps<TRow>): ReactElement {
@@ -37,7 +38,10 @@ export default function SelectionCell<TRow extends object>({
         disabled={!hydrated}
         aria-label={messages.selectRow(getRowLabel(record, channels.id))}
         onChange={() => {
-          provider.selection.toggle(channels.id);
+          // A row still drawn after the model dropped it takes no command.
+          if (isCurrent(channels)) {
+            provider.selection.toggle(channels.id);
+          }
         }}
       />
     </td>

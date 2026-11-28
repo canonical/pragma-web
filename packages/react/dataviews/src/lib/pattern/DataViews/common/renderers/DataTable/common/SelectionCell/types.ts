@@ -17,6 +17,11 @@ type OwnProps<TRow extends object> = {
   readonly selected: boolean;
   /** The record's name, which the checkbox's name is built from. */
   readonly getRowLabel: (row: TRow, rowId: string) => string;
+  /**
+   * Whether these are the row's current channels: a row the model dropped,
+   * though still drawn, takes no command.
+   */
+  readonly isCurrent: (channels: RowChannels<TRow>) => boolean;
 };
 
 /**
