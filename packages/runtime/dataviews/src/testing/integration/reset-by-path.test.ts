@@ -14,6 +14,7 @@ import {
   createManualSource,
   createRecordingNavigation,
   createStandInPersistor,
+  createStandInViewStore,
   declare,
   declareSort,
   flushPreferences,
@@ -530,6 +531,43 @@ describe("reset by path", () => {
       ["default", undefined],
       ["default", ["table.u", "table.t.hidden"]],
     ]);
+  });
+
+  it.fails("counts a link's arrangement as a change before anything observes", () => {
+    const recording = createRecordingNavigation({
+      params: "table.t.hidden=status",
+    });
+    const { store } = createDataViewsProvider({
+      collection: machines,
+      source: createManualSource({ capabilities }).source,
+      navigation: recording.navigation,
+    });
+    expect(store.listChanges({ at: "preferences.table.t" })).toEqual([
+      "preferences.table.t",
+    ]);
+    expect(store.listChanges({ at: "preferences.table.u" })).toEqual([]);
+    expect(store.reset({ at: "preferences.table.t" })).toBe(true);
+    expect(store.preferences.state.get().presentation).toEqual({});
+    expect(store.listChanges({ at: "preferences.table.t" })).toEqual([]);
+  });
+
+  it.fails("clears the linked view's arrangement before anything observes", () => {
+    const recording = createRecordingNavigation({
+      params: "view=a&table.t.hidden=status",
+    });
+    const { store } = createDataViewsProvider({
+      collection: machines,
+      source: createManualSource({ capabilities }).source,
+      navigation: recording.navigation,
+      views: createSavedViews(createStandInViewStore()),
+    });
+    const config: ResetConfig = {
+      at: ["query", "preferences.table.t"],
+      to: { query: "view=a" },
+    };
+    expect(store.listChanges(config)).toEqual(["preferences.table.t"]);
+    expect(store.reset(config)).toBe(true);
+    expect(store.preferences.state.get().presentation).toEqual({});
   });
 
   it("knows the query's changes on the server's first frame", () => {

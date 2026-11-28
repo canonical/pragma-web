@@ -246,6 +246,9 @@ export default function createDataViewsProvider<
     view: protectChannel(openView),
     transitions: protectChannel(transitions),
     navigation: readSideOf(navigation),
+    spellResetHref: () => {
+      throw new Error("The reset href is declared, not built yet.");
+    },
     clearRefused(parameter: string): void {
       const issue = sync.issues
         .get()

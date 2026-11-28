@@ -125,6 +125,18 @@ describe("PresenceFilter", () => {
     expect(findRadio("Any")).toBeChecked();
   });
 
+  it.fails("groups its radios under one name of its own in memory, once scripts run", () => {
+    // Radios group by their name: without one, Tab stops on each radio.
+    mount(makeProvider());
+    const names = screen
+      .getAllByRole("radio")
+      .map((radio) => radio.getAttribute("name"));
+    expect(names).toHaveLength(3);
+    expect(new Set(names).size).toBe(1);
+    expect(names.at(0)).toBeTruthy();
+    expect(names.at(0)).not.toBe("owner__isSet");
+  });
+
   it("names each radio as the wire spells presence, with the encoder's value", () => {
     // The values the encoder writes for each operand, and none for Any.
     mount(makeProvider());
