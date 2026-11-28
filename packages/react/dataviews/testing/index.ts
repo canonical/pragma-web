@@ -6,6 +6,7 @@ export { default as answerOverHttp2 } from "./answerOverHttp2.js";
 export { default as awaitDelivery } from "./awaitDelivery.js";
 export { default as buildFleet } from "./buildFleet.js";
 export { default as buildMachine } from "./buildMachine.js";
+export { default as Contained } from "./Contained.js";
 export { CHART_FACETS, MOCK_API_ORIGIN } from "./constants.js";
 export { default as createCuedSource } from "./createCuedSource.js";
 export { default as createFacetedFleet } from "./createFacetedFleet.js";
@@ -14,6 +15,7 @@ export { default as createFakeChannel } from "./createFakeChannel.js";
 export { default as createListing } from "./createListing.js";
 export { default as createMachineProvider } from "./createMachineProvider.js";
 export { default as createMemoryViewStore } from "./createMemoryViewStore.js";
+export { default as createProfile } from "./createProfile.js";
 export { default as createQuickFilterProvider } from "./createQuickFilterProvider.js";
 export { default as createTokenMessages } from "./createTokenMessages.js";
 export { default as createWorkloadProvider } from "./createWorkloadProvider.js";
@@ -43,6 +45,7 @@ export {
 } from "./fixtures.js";
 export { default as installPopoverStandIn } from "./installPopoverStandIn.js";
 export { default as installResizeObserverStandIn } from "./installResizeObserverStandIn.js";
+export { default as leaveAct } from "./leaveAct.js";
 export { default as listIds } from "./listIds.js";
 export { default as MachineComposition } from "./MachineComposition.js";
 export {
