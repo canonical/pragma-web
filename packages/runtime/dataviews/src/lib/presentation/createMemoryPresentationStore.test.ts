@@ -62,4 +62,74 @@ describe("createMemoryPresentationStore", () => {
     await store.patchPresentation("default", { width: 2 });
     expect(listener).toHaveBeenCalledTimes(1);
   });
+
+  describe("clearPresentation", () => {
+    const stored = {
+      "table.t.width.owner": 120,
+      "table.t.width.owner.name": 80,
+      "table.t.order": ["owner", "name"],
+      "table.tt.hidden": ["cpu"],
+      "table.u.hidden": ["name"],
+    };
+
+    it.fails.each([
+      {
+        scopes: ["table.t.width.owner"],
+        left: [
+          "table.t.width.owner.name",
+          "table.t.order",
+          "table.tt.hidden",
+          "table.u.hidden",
+        ],
+      },
+      { scopes: ["table.t"], left: ["table.tt.hidden", "table.u.hidden"] },
+      {
+        scopes: ["table.t.width.owner", "table.u"],
+        left: ["table.t.width.owner.name", "table.t.order", "table.tt.hidden"],
+      },
+      { scopes: ["table"], left: [] },
+      { scopes: undefined, left: [] },
+    ] as const)("clears $scopes and leaves $left", async ({ scopes, left }) => {
+      const store = createMemoryPresentationStore();
+      await store.patchPresentation("default", stored);
+      await store.patchPresentation({ view: "v1" }, stored);
+      expect(await store.clearPresentation("default", scopes)).toEqual({
+        status: "saved",
+      });
+      expect(Object.keys(await store.readPresentation("default"))).toEqual(
+        left,
+      );
+      // Another target keeps every key.
+      expect(await store.readPresentation({ view: "v1" })).toEqual(stored);
+    });
+
+    it.fails("answers a clear as saved, whatever view it names", async () => {
+      const store = createMemoryPresentationStore();
+      expect(await store.clearPresentation({ view: "nothing" })).toEqual({
+        status: "saved",
+      });
+    });
+
+    it.fails("tells its listeners of a clear before it resolves", async () => {
+      const store = createMemoryPresentationStore();
+      await store.patchPresentation("default", stored);
+      const listener = vi.fn();
+      store.subscribe(listener);
+      const clearing = store.clearPresentation("default", ["table.t"]);
+      expect(listener).toHaveBeenCalledTimes(1);
+      await clearing;
+    });
+
+    it.fails("lets a later patch win for its key", async () => {
+      const store = createMemoryPresentationStore();
+      await store.patchPresentation("default", stored);
+      await store.clearPresentation("default", ["table.t"]);
+      await store.patchPresentation("default", { "table.t.order": ["name"] });
+      expect(await store.readPresentation("default")).toEqual({
+        "table.t.order": ["name"],
+        "table.tt.hidden": ["cpu"],
+        "table.u.hidden": ["name"],
+      });
+    });
+  });
 });
