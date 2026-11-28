@@ -226,7 +226,11 @@ export type HeaderCellCaseProps = Partial<HeaderCellProps>;
 /** What a bundle of one consumer module writes: its chunks and assets. */
 export type BundleOutput = {
   readonly output: readonly (
-    | { readonly type: "chunk"; readonly moduleIds: readonly string[] }
+    | {
+        readonly type: "chunk";
+        readonly moduleIds: readonly string[];
+        readonly code: string;
+      }
     | {
         readonly type: "asset";
         readonly fileName: string;
