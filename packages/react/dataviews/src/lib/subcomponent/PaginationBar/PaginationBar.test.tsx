@@ -589,6 +589,18 @@ describe("PaginationBar", () => {
     expect(screen.queryByRole("button", { name: "Next page" })).toBeNull();
   });
 
+  it.fails("spells no table arrangement into a scripted viewer's page links", () => {
+    const location = createMemoryLocation({
+      href: "/machines?table.t.hidden=status&tab=overview&page=2&size=2",
+    });
+    const { provider, source } = createMachineProvider({ location });
+    mount(provider);
+    load(source, buildMachines(2), 6);
+    expect(
+      screen.getByRole("link", { name: "Next page" }).getAttribute("href"),
+    ).toBe("?tab=overview&page=3&size=2");
+  });
+
   it("follows the location's other parameters into its destinations", () => {
     const location = createMemoryLocation({
       href: "/machines?tab=overview&page=1&size=2",

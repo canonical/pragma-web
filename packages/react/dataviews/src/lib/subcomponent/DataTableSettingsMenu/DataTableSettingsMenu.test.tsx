@@ -550,5 +550,23 @@ describe("DataTable.SettingsMenu", () => {
         within(container).getByRole("menuitem", { name: "Hide Status" }),
       );
     });
+
+    it.fails("keeps a followed link's columns once scripts run, and drops them from the location", async () => {
+      const recording = createRecordingLocation({
+        href: "/machines?table.t.hidden=status&tab=inventory",
+      });
+      const { provider } = createProvider(recording.location);
+      const view = render(<Composition provider={provider} />);
+      expect(listShown()).toEqual(["Name", "Cores"]);
+      expect(provider.presentation.state.get().own).toEqual({
+        "table.t.hidden": ["status"],
+      });
+      expect(recording.location.read().toString()).toBe(
+        "tab=inventory&page=1&size=50",
+      );
+      // Every item acts in place: none is a link to carry the columns.
+      await openMenuFrom(findTrigger());
+      expect(view.baseElement.querySelector("a[href]")).toBeNull();
+    });
   });
 });
