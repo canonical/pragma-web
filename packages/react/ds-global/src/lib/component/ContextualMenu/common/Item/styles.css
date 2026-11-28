@@ -4,11 +4,10 @@
 
 @layer ds.components.global {
   /* Component tokens — sourced from @canonical/design-tokens.
-     Mapped strictly to the Figma "Contextual menu item" frame:
-     px = dimension-200 (16px), py = dimension-050 (4px), gap = dimension-050 (4px)
-     between icon<->text and text<->caret, text = color-text (black),
-     fills = color-foreground-ghost/-active, line-height 24px.
-     No min-height — the item is padding + line-height. */
+     Mapped to the Figma "Contextual menu item" frame: px = the action inset,
+     fills = color-foreground-ghost/-active, line-height 24px. The gap between
+     icon<->text and text<->caret is the mark gap. No min-height — the item is
+     padding + line-height. */
   :root {
     --contextual-menu-item-color-text: var(--color-text);
     --contextual-menu-item-color-text-disabled: var(--color-text-disabled);
@@ -20,8 +19,6 @@
       --color-foreground-ghost-active
     );
     --contextual-menu-item-padding-inline: var(--ds-spacing-action);
-    /* 4px gap: icon<->text and text<->caret (per the spec). */
-    --contextual-menu-item-gap: var(--dimension-050);
     /* De-emphasised slot text (badge / shortcut) — muted, matching
        KeyboardKey / Tabs. */
     --contextual-menu-item-slot-color: var(--color-text-muted);
@@ -41,7 +38,9 @@
     display: flex;
     /* Icon and first line of text are centre-aligned (Figma annotation). */
     align-items: center;
-    gap: var(--contextual-menu-item-gap);
+    /* The icon<->text and text<->caret gap is the mark gap of the context the
+       item renders in; --contextual-menu-item-gap stays a public override. */
+    gap: var(--contextual-menu-item-gap, var(--ds-spacing-mark));
     padding-inline: var(--contextual-menu-item-padding-inline);
     color: var(--contextual-menu-item-color-text);
     background-color: var(--contextual-menu-item-color-background);
