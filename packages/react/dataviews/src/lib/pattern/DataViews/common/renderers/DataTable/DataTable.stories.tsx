@@ -1396,7 +1396,7 @@ ${columns}`,
   selectable
   getRowLabel={nameMachine}
   virtualization={virtualization}
-  style={{ maxBlockSize: "24rem" }}
+  tableProps={{ style: { maxBlockSize: "24rem" } }}
 />`,
   });
 
@@ -1429,7 +1429,10 @@ export const Virtualized: Story = {
     { field: "owner", header: "Owner" },
   ],
 });`),
-  args: { selectable: true, style: { maxBlockSize: "24rem" } },
+  args: {
+    selectable: true,
+    tableProps: { style: { maxBlockSize: "24rem" } },
+  },
   render: renderVirtualized(sortableColumns),
   play: async ({ canvas }) => {
     const table = canvas.getByRole("table");
@@ -1480,7 +1483,10 @@ const columns = createColumns({
 });`,
     ["DataTable", "type DisplayFieldCellProps", "createColumns"],
   ),
-  args: { selectable: true, style: { maxBlockSize: "24rem" } },
+  args: {
+    selectable: true,
+    tableProps: { style: { maxBlockSize: "24rem" } },
+  },
   decorators: [withFrame("40rem")],
   render: renderVirtualized(
     createColumns({
@@ -1510,7 +1516,7 @@ const columns = createColumns({
         1000,
       ),
     );
-    const header = table.querySelector(".ds.data-table > .header");
+    const header = table.querySelector(".ds.data-table > .table > .header");
     const body = table.querySelector(".ds.data-table-body");
     const listRows = () => [
       ...table.querySelectorAll(".ds.data-table-body > tr"),
@@ -1562,7 +1568,10 @@ export const VirtualizedKeepsFocus: Story = {
     { field: "owner", header: "Owner" },
   ],
 });`),
-  args: { selectable: true, style: { maxBlockSize: "24rem" } },
+  args: {
+    selectable: true,
+    tableProps: { style: { maxBlockSize: "24rem" } },
+  },
   render: renderVirtualized(plainColumns),
   play: async ({ canvas }) => {
     const checkbox = await canvas.findByRole("checkbox", {

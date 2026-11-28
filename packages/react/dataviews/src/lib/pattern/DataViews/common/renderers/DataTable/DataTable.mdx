@@ -8,7 +8,7 @@ import * as Stories from "./DataTable.stories";
 
 `DataTable` renders the rows of one collection and nothing else: it does not fetch, own the URL or decide where views persist. A provider owns the collection's query, result and selection and drives the source that answers it; the table observes the provider and shows what it holds. Each recipe below is the smallest complete code for one job, followed by the live story that shows it.
 
-The table is dense wherever it sits: its root carries the design system's `.dense` class, and its rows and cells take their height and padding from the density channel of `@canonical/styles`, so load that stylesheet on the page. Its sort chevrons and checkbox marks are `@canonical/ds-assets` icons, which the page serves at `/icons`, as for every other design-system icon.
+The table sits in `div.ds.data-table`, which draws the border and is its parent's layout item; `className`, `style` and `ref` land on the root, and the `<table>`'s own attributes go in `tableProps`. It is dense wherever it sits: it carries the design system's `.dense` class, and its rows and cells take their height and padding from the density channel of `@canonical/styles`, so load that stylesheet on the page. Its sort chevrons and checkbox marks are `@canonical/ds-assets` icons, which the page serves at `/icons`, as for every other design-system icon.
 
 ## A table over a provider
 
@@ -361,13 +361,13 @@ export function Machines() {
       columns={columns}
       label="Machines"
       virtualization={virtualization}
-      style={{ maxBlockSize: "24rem" }}
+      tableProps={{ style: { maxBlockSize: "24rem" } }}
     />
   );
 }
 ```
 
-- **Give the table its height.** The table becomes its own scroll viewport, with the header held above its rows. It is no taller than the screen unless its style says otherwise; a table as tall as its content would mount every row.
+- **Give the table its height.** The table becomes its own scroll viewport, with the header held above its rows. It is no taller than the screen unless `tableProps.style` says otherwise; a table as tall as its content would mount every row.
 - **The estimate is only an estimate.** `estimatedRowHeight` places a row until it is mounted, and then the row is measured. Rows may differ in height: a cell that wraps grows its row, and the rows around it make room. When a row above the viewport turns out taller than estimated, the view stays on the rows being read.
 - **Every row still counts.** The table reports how many rows it has and each mounted row its position among them, so assistive technology knows there is more above and below. Selection, the header's select-all and sorting act on every row of the result window, mounted or not.
 - **Focus stays put.** The row holding focus stays mounted however far the table scrolls, with a neighbour on each side, and is let go when focus leaves the table.
