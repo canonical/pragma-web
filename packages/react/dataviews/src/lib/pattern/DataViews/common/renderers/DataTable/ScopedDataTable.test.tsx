@@ -16,12 +16,9 @@ import {
   installResizeObserverStandIn,
   openMenuFrom,
 } from "../../../../../../../testing/index.js";
-
+import { DataTableSettingsMenu } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import type { DataTableColumn } from "./common/index.js";
 import ScopedDataTable from "./ScopedDataTable.js";
-
-/** Stands in for `DataTable.SettingsMenu`. */
-const Menu = (): null => null;
 
 const columns: readonly DataTableColumn[] = [
   { id: "name", header: "Name", resizable: true },
@@ -35,7 +32,6 @@ describe("ScopedDataTable", () => {
       render(
         <ScopedDataTable
           id="t"
-          settingsMenu={Menu}
           provider={{} as never}
           columns={columns}
           label="Machines"
@@ -56,7 +52,6 @@ describe("ScopedDataTable", () => {
     render(
       <ScopedDataTable
         id="t"
-        settingsMenu={Menu}
         provider={provider}
         columns={columns}
         label="Machines"
@@ -89,12 +84,11 @@ describe("ScopedDataTable", () => {
     render(
       <ScopedDataTable
         id="t"
-        settingsMenu={Menu}
         provider={provider}
         columns={columns}
         label="Machines"
         selectable
-        settings={<Menu />}
+        settings={<DataTableSettingsMenu />}
         messages={resolveMessages()}
         announce={() => {}}
       />,
@@ -113,7 +107,6 @@ describe("ScopedDataTable", () => {
     render(
       <ScopedDataTable
         id="t"
-        settingsMenu={Menu}
         provider={provider}
         columns={columns}
         label="Machines"
@@ -134,7 +127,6 @@ describe("ScopedDataTable", () => {
     render(
       <ScopedDataTable
         id="t"
-        settingsMenu={Menu}
         provider={provider}
         columns={columns}
         label="Machines"
@@ -160,7 +152,6 @@ describe("ScopedDataTable", () => {
     const { rerender } = render(
       <ScopedDataTable
         id="t"
-        settingsMenu={Menu}
         provider={provider}
         columns={columns}
         label="Machines"
@@ -173,7 +164,6 @@ describe("ScopedDataTable", () => {
     rerender(
       <ScopedDataTable
         id="t"
-        settingsMenu={Menu}
         provider={provider}
         columns={columns}
         label="Machines"
@@ -198,11 +188,10 @@ describe("ScopedDataTable", () => {
     render(
       <ScopedDataTable
         id="t"
-        settingsMenu={Menu}
         provider={provider}
         columns={columns}
         label="Machines"
-        settings={<Menu />}
+        settings={<DataTableSettingsMenu />}
         messages={resolveMessages()}
         announce={() => {}}
       />,
@@ -229,7 +218,6 @@ describe("ScopedDataTable", () => {
     render(
       <ScopedDataTable
         id="t"
-        settingsMenu={Menu}
         provider={provider}
         columns={columns}
         label="Machines"
@@ -262,11 +250,10 @@ describe("ScopedDataTable", () => {
     render(
       <ScopedDataTable
         id="t"
-        settingsMenu={Menu}
         provider={provider}
         columns={columns}
         label="Machines"
-        settings={<Menu />}
+        settings={<DataTableSettingsMenu />}
         messages={resolveMessages()}
         announce={() => {}}
       />,
@@ -283,7 +270,6 @@ describe("ScopedDataTable", () => {
     const { provider } = createMachineProvider({ rows: [] });
     const { container } = render(
       <ScopedDataTable
-        settingsMenu={Menu}
         provider={provider}
         columns={columns}
         label="Machines"
@@ -312,7 +298,6 @@ describe("ScopedDataTable", () => {
     const { provider } = createMachineProvider({ rows: [] });
     const draw = (footer: string | null) => (
       <ScopedDataTable
-        settingsMenu={Menu}
         provider={provider}
         columns={columns}
         label="Machines"
@@ -343,7 +328,6 @@ describe("ScopedDataTable", () => {
     render(
       <ScopedDataTable
         id="t"
-        settingsMenu={Menu}
         provider={provider}
         columns={columns}
         label="Machines"

@@ -36,6 +36,10 @@ import {
   useStableValue,
 } from "../../../../../hooks/index.js";
 import {
+  DataTableSettingsMenu,
+  type SettingsMenuFacts,
+} from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
+import {
   assertColumnsOver,
   describeStatus,
   readFieldName,
@@ -52,7 +56,6 @@ import {
   Row,
   SelectAllCell,
   SettingsCell,
-  type SettingsMenuProps,
   StatusRow,
   TableBody,
 } from "./common/index.js";
@@ -137,7 +140,6 @@ export default function ScopedDataTable<
   messages,
   announce,
   announcer,
-  settingsMenu,
   id,
   tableProps,
   className,
@@ -284,7 +286,7 @@ export default function ScopedDataTable<
   );
   // One value while none of it changes, so a frame of a resize re-renders
   // no settings menu.
-  const menu = useMemo<SettingsMenuProps>(
+  const menu = useMemo<SettingsMenuFacts>(
     () => ({
       settings: columnSettings,
       resettable,
@@ -339,7 +341,7 @@ export default function ScopedDataTable<
     headerRow,
     rendered,
     isSortable,
-    hasSettings && settings.type === settingsMenu,
+    hasSettings && settings.type === DataTableSettingsMenu,
   );
 
   // The tracks a row renders: selection, the columns, the settings cell.
@@ -484,7 +486,6 @@ export default function ScopedDataTable<
               {hasSettings ? (
                 <SettingsCell
                   settings={settings}
-                  settingsMenu={settingsMenu}
                   menu={menu}
                   reserve={geometry.reserve}
                 />

@@ -20,11 +20,13 @@ import type {
 import type { ReactNode, RefObject } from "react";
 import type { AnnouncerTopic } from "../../../../../../common/index.js";
 import type {
-  AnyDataTableColumn,
   ColumnChange,
   ColumnSetting,
-  DataTableColumn,
   SettingsDestinations,
+} from "../../../../../../subcomponent/DataTableSettingsMenu/index.js";
+import type {
+  AnyDataTableColumn,
+  DataTableColumn,
   SortPrecedence,
 } from "../common/index.js";
 
