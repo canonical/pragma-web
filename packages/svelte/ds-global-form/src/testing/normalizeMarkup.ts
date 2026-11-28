@@ -23,7 +23,8 @@ function normalizeStyle(style: string): string {
  * collapsed to one space, attributes are sorted, styles are respelled, and
  * generated IDs are
  * replaced by their order of first appearance, so `_R_0_-name-label` (React)
- * and `s1-name-label` (Svelte) both become `id1`.
+ * and `s1-name-label` (Svelte) both become `id1`. Local references to an ID
+ * (`href="#…"`, `url(#…)`) are replaced the same way.
  * @note Pure: reads the given node only.
  */
 export default function normalizeMarkup(root: Node): string {
@@ -47,6 +48,10 @@ export default function normalizeMarkup(root: Node): string {
         if (ID_ATTRIBUTES.has(name))
           return `${name}="${value.split(/\s+/).filter(Boolean).map(mapId).join(" ")}"`;
         if (name === "style") return `${name}="${normalizeStyle(value)}"`;
+        if (name === "href" && value.startsWith("#"))
+          return `${name}="#${mapId(value.slice(1))}"`;
+        const reference = value.match(/^url\(#(.+)\)$/);
+        if (reference) return `${name}="url(#${mapId(reference[1])})"`;
         return `${name}="${value}"`;
       })
       .sort();

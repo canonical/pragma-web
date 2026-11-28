@@ -1,5 +1,16 @@
 <script lang="ts">
-  import { Button, Icon, Spinner } from "@canonical/svelte-ds-global";
+  import {
+    Button,
+    ChangeVersionIcon,
+    CloseIcon,
+    ErrorFillIcon,
+    ErrorIcon,
+    Spinner,
+    SuccessFillIcon,
+    WarningFillIcon,
+    WarningIcon,
+  } from "@canonical/svelte-ds-global";
+  import type { Component } from "svelte";
   import useObjectUrl from "../../hooks/useObjectUrl.svelte.js";
   import type { FileMessage } from "../../types.js";
   import { Thumbnail } from "../Thumbnail/index.js";
@@ -42,29 +53,29 @@
   const result = $derived.by(() => {
     if (upload?.status === "failed") {
       return {
-        icon: "error-fill" as const,
+        Glyph: ErrorFillIcon,
         label: messages.statusFailed(file.name),
         progress: upload.progress,
       };
     }
     if (message?.level === "warning") {
       return {
-        icon: "warning-fill" as const,
+        Glyph: WarningFillIcon,
         label: messages.statusUploadedWithWarning(file.name),
         progress: 1,
       };
     }
     return {
-      icon: "success-fill" as const,
+      Glyph: SuccessFillIcon,
       label: messages.statusUploaded(file.name),
       progress: 1,
     };
   });
 </script>
 
-{#snippet action(name: "change-version" | "close", label: string, onclick: () => void)}<Button type="button" importance="tertiary" class="file-action" aria-label={label} aria-describedby={actionDescribedBy} {onclick}>{#snippet icon()}<Icon icon={name} />{/snippet}</Button>{/snippet}
+{#snippet action(Glyph: Component, label: string, onclick: () => void)}<Button type="button" importance="tertiary" class="file-action" aria-label={label} aria-describedby={actionDescribedBy} {onclick}>{#snippet icon()}<Glyph />{/snippet}</Button>{/snippet}
 
-<li class={["file-item", message?.level]} aria-describedby={describedBy}><div class="tile">{#if isImage}<Thumbnail url={image.url} />{/if}<div class="tile-details"><div class="file-info"><span class="file-name" title={file.name}>{file.name}</span>{#if showFileSize}<span class="file-size">{messages.fileSize(file.size)}</span>{/if}</div><div class="status-and-actions"><!-- Polite: progress and the upload result are announced without interrupting. Rendered for every live tile, so the region exists before its content changes. -->{#if live}<span class="file-status" aria-live="polite">{#if upload?.status === "uploading"}<span class="upload-progress">{messages.progress(upload.progress)}</span><Spinner aria-label={messages.statusUploading(file.name)} />{:else if upload?.showResult}<span class="upload-progress">{messages.progress(result.progress)}</span><Icon icon={result.icon} aria-label={result.label} />{/if}</span>{/if}<div class="file-actions">{#if isFailed}{@render action("change-version", messages.retryUpload(file.name), () => onretry(file))}{/if}<!-- Cancelling a running upload removes the file: removing it from the files aborts the upload. -->{@render action("close", isUploading ? messages.cancelUpload(file.name) : messages.remove(file.name), () => onremove(file))}</div></div></div></div>{#if message}<p class="file-message" id={messageId}><Icon icon={message.level === "error" ? "error" : "warning"} aria-label={messages.messageLevel(message.level)} /><span class="message-text">{message.message}</span></p>{/if}</li>
+<li class={["file-item", message?.level]} aria-describedby={describedBy}><div class="tile">{#if isImage}<Thumbnail url={image.url} />{/if}<div class="tile-details"><div class="file-info"><span class="file-name" title={file.name}>{file.name}</span>{#if showFileSize}<span class="file-size">{messages.fileSize(file.size)}</span>{/if}</div><div class="status-and-actions"><!-- Polite: progress and the upload result are announced without interrupting. Rendered for every live tile, so the region exists before its content changes. -->{#if live}<span class="file-status" aria-live="polite">{#if upload?.status === "uploading"}<span class="upload-progress">{messages.progress(upload.progress)}</span><Spinner aria-label={messages.statusUploading(file.name)} />{:else if upload?.showResult}<span class="upload-progress">{messages.progress(result.progress)}</span><result.Glyph aria-label={result.label} />{/if}</span>{/if}<div class="file-actions">{#if isFailed}{@render action(ChangeVersionIcon, messages.retryUpload(file.name), () => onretry(file))}{/if}<!-- Cancelling a running upload removes the file: removing it from the files aborts the upload. -->{@render action(CloseIcon, isUploading ? messages.cancelUpload(file.name) : messages.remove(file.name), () => onremove(file))}</div></div></div></div>{#if message}<p class="file-message" id={messageId}>{#if message.level === "error"}<ErrorIcon aria-label={messages.messageLevel(message.level)} />{:else}<WarningIcon aria-label={messages.messageLevel(message.level)} />{/if}<span class="message-text">{message.message}</span></p>{/if}</li>
 
 <!-- @component
 One chosen file: its tile (thumbnail, name, size, upload status, retry and

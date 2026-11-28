@@ -82,8 +82,8 @@ describe("FileUploadInput (presentational)", () => {
     expect(choose.textContent).toBe("Choose file");
     expect(choose.type).toBe("button");
     expect(choose.className).toBe("ds button secondary");
-    expect(choose.querySelector("use")?.getAttribute("href")).toBe(
-      "/icons/upload.svg#upload",
+    expect(choose.querySelector("use")?.getAttribute("href")).toMatch(
+      /^#\w+-upload$/,
     );
   });
 
@@ -675,8 +675,8 @@ describe("FileUploadInput (live upload)", () => {
     const icon = region.querySelector("svg") as SVGElement;
     expect(icon.getAttribute("class")).toBe("ds icon");
     expect(icon.getAttribute("aria-label")).toBe("a.txt uploaded");
-    expect(icon.querySelector("use")?.getAttribute("href")).toBe(
-      "/icons/success-fill.svg#success-fill",
+    expect(icon.querySelector("use")?.getAttribute("href")).toMatch(
+      /^#\w+-success-fill$/,
     );
     expect(button(page.container, "Remove a.txt")).not.toBeNull();
 
@@ -752,8 +752,8 @@ describe("FileUploadInput (live upload)", () => {
     expect(retry.getAttribute("aria-describedby")).toBe(
       page.container.querySelector(".file-message")?.id,
     );
-    expect(retry.querySelector("use")?.getAttribute("href")).toBe(
-      "/icons/change-version.svg#change-version",
+    expect(retry.querySelector("use")?.getAttribute("href")).toMatch(
+      /^#\w+-change-version$/,
     );
     retry.click();
     await settle();

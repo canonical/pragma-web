@@ -1,4 +1,6 @@
+import * as globalComponents from "@canonical/svelte-ds-global";
 import { render } from "@canonical/svelte-ssr-test";
+import type { Component } from "svelte";
 import { describe, expect, it } from "vitest";
 import Field from "../../lib/pattern/Field/Field.svelte";
 import { goldenCases } from "../fixtures.goldenCases.js";
@@ -25,6 +27,38 @@ function createSvelteProps(key: string) {
 
 const caseKeys = Object.keys(goldenCases);
 
+/** `"success-fill"` → the generated `SuccessFillIcon` of the Svelte package. */
+function glyphOf(icon: string): Component {
+  const name = `${icon
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("")}Icon`;
+  return (globalComponents as unknown as Record<string, Component>)[name];
+}
+
+/**
+ * The documented difference from React, applied to React's markup: React
+ * references each icon from its sprite file (`<use href="/icons/x.svg#x">`),
+ * while Svelte draws the glyph inline, stamped as a symbol, and the Spinner is
+ * an icon (`ds icon spinner`). The symbol is taken from the server rendering
+ * of the Svelte icon component.
+ */
+function inlineIcons(root: Element) {
+  for (const use of root.querySelectorAll('svg > use[href^="/icons/"]')) {
+    const svg = use.parentElement as Element;
+    const icon = (use.getAttribute("href") as string).replace(
+      /^\/icons\/([\w-]+)\.svg#.*$/,
+      "$1",
+    );
+    const symbol = render(glyphOf(icon)).container.querySelector("symbol");
+    if (!symbol) throw new Error(`no Svelte icon component for ${icon}`);
+    use.setAttribute("href", `#${symbol.id}`);
+    use.insertAdjacentHTML("beforebegin", symbol.outerHTML);
+    if (svg.getAttribute("class") === "ds spinner")
+      svg.setAttribute("class", "ds icon spinner");
+  }
+}
+
 describe("React markup parity", () => {
   const { window } = render(Field, {
     props: { inputType: "text", name: "probe" },
@@ -37,6 +71,7 @@ describe("React markup parity", () => {
     });
     const react = window.document.createElement("div");
     react.innerHTML = reactGolden[key];
+    inlineIcons(react);
     expect(normalizeMarkup(svelte.container)).toBe(normalizeMarkup(react));
   });
 
