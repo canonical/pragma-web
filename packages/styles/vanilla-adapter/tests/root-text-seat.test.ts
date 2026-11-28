@@ -620,7 +620,7 @@ describe("root-size text seating", () => {
   );
 
   it.each(["none", "active"] as const)(
-    "keeps the RichChoices state paint without layout in forced colors %s",
+    "paints RichChoices states inside the card in forced colors %s",
     async (forcedColors) => {
       await emulate({ forcedColors, reducedMotion: "reduce" });
       for (const css of [PRAGMA_CSS, MIXED_PRAGMA_CSS]) {
@@ -665,6 +665,7 @@ describe("root-size text seating", () => {
             outlineOffset: face.outlineOffset,
             color: face.color,
             frame: [ring.borderTopWidth, ring.borderTopColor],
+            disabledColor: face.getPropertyValue("--form-input-color-disabled"),
             ring:
               ring.content === "none" || ring.outlineStyle === "none"
                 ? null
@@ -687,6 +688,18 @@ describe("root-size text seating", () => {
 
         const canvasText = computed(doc, "canvas-text").color;
         if (forcedColors === "active") {
+          const highlight = computed(doc, "highlight").color;
+          expect(idle.outline).toBe(canvasText);
+          expect(selected.outline).toBe(computed(doc, "selection").color);
+          expect(disabled.outline).toBe(computed(doc, "disabled-text").color);
+          expect(idle.outlineWidth).toBe("1px");
+          expect(selected.outlineWidth).toBe("1px");
+          expect(selected.outlineOffset).toBe("-1px");
+          expect(disabled.outlineWidth).toBe("1px");
+          expect(disabled.color).toBe(computed(doc, "disabled-text").color);
+          expect(disabledSelected.color).toBe(disabled.color);
+          expect(disabledSelected.outline).toBe(disabled.outline);
+          expect(disabledSelected.outlineWidth).toBe("1px");
           for (const state of [
             idle,
             selected,
@@ -695,39 +708,55 @@ describe("root-size text seating", () => {
             focused,
             focusedSelected,
           ]) {
-            expect(state.outline).toBe(canvasText);
-            expect(state.outlineWidth).toBe("1px");
-            expect(state.outlineOffset).toBe("-1px");
             expect(state.frame[0]).toBe("0px");
             expect(state.ring).toBeNull();
           }
-          expect(disabled.color).toBe(idle.color);
+          for (const state of [focused, focusedSelected]) {
+            expect(state.outline).toBe(highlight);
+            expect(state.outlineWidth).toBe("2px");
+            expect(state.outlineOffset).toBe("-2px");
+          }
         } else {
           const outward = (shadow: string) =>
             shadow
               .split(/,(?![^(]*\))/)
-              .filter(
-                (layer) =>
-                  !layer.includes("inset") && !/0px 0px 0px 0px/.test(layer),
+              .filter((layer) => !layer.includes("inset"))
+              .some((layer) =>
+                (layer.match(/-?[\d.]+px/g) ?? []).some(
+                  (length) => Number.parseFloat(length) !== 0,
+                ),
               );
           for (const state of [idle, selected, disabled, disabledSelected])
             expect(state.frame[0]).toBe("1px");
+          expect(
+            new Set(
+              [idle, selected, disabled, disabledSelected].map(
+                (state) => state.frame[1],
+              ),
+            ).size,
+          ).toBe(4);
           expect(idle.shadow).not.toMatch(/inset/);
-          expect(outward(idle.shadow)).toHaveLength(0);
-          expect(focused.stroke).not.toBe(idle.stroke);
-          expect(focused.focus).toContain("1px");
-          expect(focused.focus).not.toMatch(/inset/);
-          expect(selected.stroke).toBe(focused.stroke);
-          expect(selected.frame[1]).not.toBe(idle.frame[1]);
-          expect(selected.shadow).not.toMatch(/inset/);
-          expect(outward(selected.shadow)).toHaveLength(1);
-          expect(selected.selection).toContain("1px");
-          expect(selected.selection).not.toMatch(/inset/);
-          expect(focusedSelected.shadow).toBe(selected.shadow);
+          expect(selected.stroke).not.toBe(idle.stroke);
+          expect(selected.selection).toBe(idle.selection);
+          expect(focused.shadow).not.toMatch(/inset/);
+          expect(focused.frame[0]).toBe("2px");
+          expect(focused.frame[1]).not.toBe(idle.frame[1]);
+          expect(focusedSelected.frame).toEqual(focused.frame);
+          expect(focusedSelected.shadow).toBe(focused.shadow);
           expect(disabled.selection).toBe(idle.selection);
           expect(disabled.stroke).not.toBe(idle.stroke);
-          expect(disabledSelected.stroke).toBe(disabled.stroke);
-          expect(disabledSelected.selection).toBe(selected.selection);
+          expect(disabledSelected.stroke).toBe(disabled.disabledColor);
+          expect(disabledSelected.stroke).not.toBe(disabled.stroke);
+          for (const state of [
+            idle,
+            focused,
+            selected,
+            focusedSelected,
+            disabled,
+            disabledSelected,
+          ]) {
+            expect(outward(state.shadow)).toBe(false);
+          }
         }
         await userEvent.keyboard("{Tab}");
         expect(doc.activeElement?.id).not.toBe("disabled-input");
