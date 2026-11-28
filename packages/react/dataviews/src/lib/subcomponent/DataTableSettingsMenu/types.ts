@@ -4,6 +4,8 @@
  */
 
 import type { ReactNode } from "react";
+import type { WithDropdownMenuProps } from "../../common/DropdownButtonStandIn/index.js";
+import type { IconButtonStandInProps } from "../../common/IconButtonStandIn/index.js";
 
 /** One change to one column that the table's menus offer. */
 export type ColumnChange = "hide" | "show" | "move-left" | "move-right";
@@ -75,3 +77,25 @@ export type SettingsMenuFacts = {
    */
   readonly listDestinations: () => SettingsDestinations | null;
 };
+
+/**
+ * Props of `DataTable.SettingsMenu`: an icon button's, less its content,
+ * state and name, which the menu owns, and the keys its menu sets.
+ * `className` merges with its own.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type DataTableSettingsMenuProps = Omit<
+  WithDropdownMenuProps<IconButtonStandInProps>,
+  | "items"
+  | "onSelect"
+  | "label"
+  | "labelledBy"
+  | "children"
+  | "icon"
+  | "importance"
+  | "disabled"
+  | "aria-label"
+  | "aria-labelledby"
+>;
