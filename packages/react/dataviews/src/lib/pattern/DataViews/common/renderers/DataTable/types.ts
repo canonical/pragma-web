@@ -51,7 +51,11 @@ type OwnProps<
   readonly id?: string | undefined;
   /** Beneath the rows, inside the table's border; sticky, its content flush. */
   readonly footer?: ReactNode;
-  /** The `<table>`'s own attributes; `className` and `style` merge with its own. */
+  /**
+   * The `<table>`'s own attributes, less what the table sets itself: its
+   * id, name, role, busy state, row count, tab stop and ref. `className`
+   * and `style` merge with its own.
+   */
   readonly tableProps?: Omit<
     ComponentProps<"table">,
     | "children"
@@ -67,8 +71,8 @@ type OwnProps<
 };
 
 /**
- * Props of the table's body within its UI scope: the table's own and a
- * native table's, with the words and the announcer it speaks through
+ * Props of the table's body within its UI scope: the table's own and its
+ * root's, with the words and the announcer it speaks through
  * supplied rather than resolved. Never exported from the package.
  */
 export type ScopedDataTableProps<
@@ -76,14 +80,12 @@ export type ScopedDataTableProps<
   TRow extends object = RowRecord,
 > = OwnProps<TFields, TRow> &
   Omit<
-    ComponentProps<"table">,
+    ComponentProps<"div">,
     | keyof OwnProps<TFields, TRow>
     | "children"
     | "role"
     | "aria-label"
     | "aria-labelledby"
-    | "aria-busy"
-    | "aria-rowcount"
   > & {
     /** Every message the table renders and announces, resolved. */
     readonly messages: DataViewsMessages;
@@ -96,9 +98,9 @@ export type ScopedDataTableProps<
   };
 
 /**
- * DataTable props: a native table's, less `children` and the ARIA naming
- * and state the table sets. `className`, `style` and `ref` merge with the
- * table's own.
+ * DataTable props: the root's, less `children`, `role` and the ARIA
+ * naming the table takes from `label`. `className` and `style` merge with
+ * the root's own; the `<table>`'s attributes go in `tableProps`.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
