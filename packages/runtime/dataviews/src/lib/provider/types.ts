@@ -334,6 +334,8 @@ export type ProviderHost<
    * the query it then carries is read.
    */
   readonly clearRefused: (parameter: string) => void;
+  /** Where a reset lands as the adapter's href, declared for its tests; it throws. */
+  readonly spellResetHref: (config?: ResetConfig) => string | null;
   /**
    * The adapter's read side, with its `spellHref` when it has one; never
    * `navigate`, since the location sync is the one writer.

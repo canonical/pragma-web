@@ -1,19 +1,13 @@
-/**
- * Hook domain types for the hooks every part shares: the value hook that
- * observes one channel, the cell hook a column's own renderer reads, whether
- * scripts have taken over, the focus a server's link hands to the button
- * replacing it, the focus a disabled control strands, and the words a root
- * speaks. Each hook declares its result type here, and its props type where
- * it takes arguments, as a labelled tuple: required inputs positional,
- * optional ones in a trailing options object.
- */
+/** Hook domain types for the hooks every part shares. */
 
 import type {
   Collection,
   DataViewsMessages,
   DataViewsProvider,
+  DataViewsStore,
   Facet,
   ReadonlyChannel,
+  ResetConfig,
   RowRecord,
   SchemaFieldDefinition,
   VisitGroup,
@@ -283,3 +277,31 @@ export type UseRedrawOnDestinationInputsProps<
 
 /** What the redraw hook returns: nothing, since it only redraws. */
 export type UseRedrawOnDestinationInputsResult = undefined;
+
+/**
+ * What `useReset` takes: the store, then the reset's config, every
+ * preference and the query when left out.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type UseResetProps<TRow extends object = RowRecord> = readonly [
+  store: DataViewsStore<TRow>,
+  options?: ResetConfig,
+];
+
+/**
+ * What `useReset` returns: whether the reset would change anything, the
+ * reset, and where it leads without scripts.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type UseResetResult = {
+  /** Whether a reset would change anything; a boolean, so React compares it by value. */
+  readonly resettable: boolean;
+  /** The reset; one identity while the config is spelled the same. */
+  readonly reset: () => boolean;
+  /** Where the reset lands as the adapter's href, or null without one. */
+  readonly href: string | null;
+};
