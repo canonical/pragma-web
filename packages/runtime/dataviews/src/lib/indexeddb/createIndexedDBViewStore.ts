@@ -308,6 +308,10 @@ export default function createIndexedDBViewStore(
       );
     },
 
+    clearPresentation() {
+      throw new Error("clearPresentation is declared, not built yet.");
+    },
+
     patchPresentation(target, patch) {
       const key = spellTargetKey(target);
       const apply = (preferences: Stores["preferences"]): void => {
