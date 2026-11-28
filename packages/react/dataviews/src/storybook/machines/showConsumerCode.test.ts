@@ -80,7 +80,7 @@ export function Machines() {
       'import { createIndexedDBViewStore } from "@canonical/dataviews-core/indexeddb";',
     );
     expect(code).toContain('database: "operations-console-views",');
-    expect(code).toContain("      views: store,\n      presentation: store,");
+    expect(code).toContain("      views: store,\n      persistor: store,");
   });
 
   it("carries the starting query, navigation and facets", () => {

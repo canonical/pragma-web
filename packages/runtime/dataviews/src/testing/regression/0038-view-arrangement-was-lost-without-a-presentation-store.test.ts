@@ -22,7 +22,7 @@ import {
   settleCalls,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
-import { createMemoryPresentationStore } from "../../lib/presentation/index.js";
+import { createMemoryPersistor } from "../../lib/presentation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const collection = createCollection({
@@ -50,7 +50,7 @@ describe("regression 0038 — a view arrangement was lost without a presentation
     // The store a provider given none keeps in memory, holding the
     // snapshot's arrangement under its view as that one does, given here so
     // the case can wait for the view's own read to settle.
-    const memory = createMemoryPresentationStore({
+    const memory = createMemoryPersistor({
       restored: { view: "a", presentation: drawn },
     });
     const readPresentation = vi.fn(memory.readPresentation);
@@ -60,7 +60,7 @@ describe("regression 0038 — a view arrangement was lost without a presentation
         .source,
       navigation,
       views,
-      presentation: { ...memory, readPresentation },
+      persistor: { ...memory, readPresentation },
       snapshot: { query, presentation: drawn },
     });
     const session = provider.views;

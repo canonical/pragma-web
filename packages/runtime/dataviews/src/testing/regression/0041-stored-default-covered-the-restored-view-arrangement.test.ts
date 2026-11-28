@@ -9,19 +9,19 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
-import { createStandInPresentationStore } from "../../../testing/index.js";
+import { createStandInPersistor } from "../../../testing/index.js";
 import {
   createPresentation,
-  type PresentationStore,
+  type Persistor,
 } from "../../lib/presentation/index.js";
 
 describe("regression 0041 — a stored default covered the restored view arrangement", () => {
   it("draws the arrangement restored under a view over the stored default", async () => {
-    const readPresentation = vi.fn<PresentationStore["readPresentation"]>(
+    const readPresentation = vi.fn<Persistor["readPresentation"]>(
       async (target) => (target === "default" ? { "table.t.hidden": [] } : {}),
     );
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ readPresentation }),
+      store: createStandInPersistor({ readPresentation }),
       restored: { view: "v1", presentation: { "table.t.hidden": ["cores"] } },
     });
     const release = presentation.observe();

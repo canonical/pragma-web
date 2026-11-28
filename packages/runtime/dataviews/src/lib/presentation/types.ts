@@ -2,7 +2,7 @@
  * The presentation contract: the arrangement in force — column widths,
  * order and visibility as keyed JSON — layered from the columns' declared
  * defaults, the viewer's default arrangement, the open view's saved
- * arrangement and the viewer's own changes to it; the store port that keeps
+ * arrangement and the viewer's own changes to it; the persistor that keeps
  * the viewer's layers; the record the provider owns over them, with the
  * layers and the write-behind it is built from; and the columns a renderer
  * declares and the arrangement places.
@@ -86,28 +86,13 @@ export type PreferenceKey = `table.${string}.${string}`;
 export type PreferenceScope = "table" | `table.${string}` | PreferenceKey;
 
 /**
- * A scoped presentation store: one record per key, per target. Its scope —
- * collection and viewer — is fixed when it is constructed, so no call
- * names it. The IndexedDB view store implements it; an application may pass
- * a `localStorage`-backed store or its own server preferences instead, or
- * nothing, in which case the presentation lives in memory for the session.
- *
- * What an implementation guarantees: `readPresentation` resolves the keys
- * stored at the target, and an empty record for a target with none or a
- * view that does not exist; `patchPresentation` applies every key of the
- * patch atomically, the last committed write winning for one key only, so
- * patches of different keys never overwrite each other, and a key patched
- * to `undefined` is removed; `patchPresentation` resolves `missing` for a
- * view the store does not have, whereupon the presentation drops that
- * view's changes and retries nothing; storage failures reject, and never
- * resolve as saved; `subscribe` hears every change, here or in another tab,
- * before the write that made it resolves, so a read begun after a write was
- * called sees it.
+ * One viewer's preferences per target: writes are atomic, failures reject,
+ * and `subscribe` hears every change.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export type PresentationStore = {
+export type Persistor = {
   /** The preferences at a target; empty for a view that does not exist. */
   readonly readPresentation: (
     target: PresentationTarget,
@@ -115,8 +100,8 @@ export type PresentationStore = {
   /**
    * Apply a patch atomically. The last committed write wins for one key
    * only: patches of different keys never overwrite each other. Resolves
-   * `missing` for a view the store does not have; the presentation then
-   * drops that view's changes and retries nothing.
+   * `missing` for a view the persistor does not have; the presentation
+   * then drops that view's changes and retries nothing.
    */
   readonly patchPresentation: (
     target: PresentationTarget,
@@ -124,14 +109,14 @@ export type PresentationStore = {
   ) => Promise<PreferenceResult>;
   /**
    * Remove in one transaction every key at the target, or those in the
-   * scopes. Declared only: every store throws until it is built.
+   * scopes; `missing` for a view the persistor does not have.
    */
   readonly clearPresentation: (
     target: PresentationTarget,
     scopes?: readonly PreferenceScope[],
   ) => Promise<PreferenceResult>;
   /**
-   * Hear that the store changed, here or in another tab; read again to see
+   * Hear that the persistor changed, here or in another tab; read again to see
    * how. The storage stays the authority. A write's own notice comes before
    * the write resolves, and a read begun after a write was called sees it.
    */
@@ -158,11 +143,7 @@ export type PresentationState = {
    * reset can clear, since everything beneath it is the view's or declared.
    */
   readonly own: ViewPresentation;
-  /**
-   * Why presentation changes are not being read or saved, or null. Never
-   * set without a store: the in-memory presentation is kept for the session
-   * and claims nothing about durability.
-   */
+  /** Why preferences are not being read or saved; null without a persistor. */
   readonly presentationReason: string | null;
 };
 
@@ -225,7 +206,7 @@ export type OwnedPresentation = Presentation & {
 /** Configuration of one provider's presentation. */
 export type PresentationConfig = {
   /** Where the viewer's layers live; in memory for the session when left out. */
-  readonly store?: PresentationStore | undefined;
+  readonly store?: Persistor | undefined;
   /**
    * The arrangement a snapshot put back, with the view it was in force
    * under; none when left out. With no view it is the default arrangement:
@@ -294,7 +275,7 @@ export type KeptLayer = {
 
 /** Configuration of one preference writer: the store and what to tell after a write settles. */
 export type PreferenceWriterConfig = {
-  readonly store: PresentationStore;
+  readonly store: Persistor;
   /** Publish the presentation after a write settled, well or badly. */
   readonly publish: () => void;
   /**

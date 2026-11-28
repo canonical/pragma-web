@@ -21,7 +21,7 @@ export default function createMachineProvider({
   capabilities = MACHINE_CAPABILITIES,
   navigation,
   views,
-  presentation,
+  persistor,
   snapshot,
   ...rest
 }: MachineProviderConfig = {}): MachineFixture {
@@ -35,7 +35,7 @@ export default function createMachineProvider({
     source: source.source,
     ...(navigation === undefined ? {} : { navigation }),
     ...(views === undefined ? {} : { views }),
-    ...(presentation === undefined ? {} : { presentation }),
+    ...(persistor === undefined ? {} : { persistor }),
     ...(snapshot === undefined ? {} : { snapshot }),
   });
   return { provider, collection: machines, source };

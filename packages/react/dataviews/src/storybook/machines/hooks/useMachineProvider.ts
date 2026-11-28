@@ -19,7 +19,7 @@ export default function useMachineProvider(
       prepare,
       navigation,
       views,
-      presentation,
+      persistor,
       facets,
     } = {},
   ]: UseMachineProviderProps
@@ -30,7 +30,7 @@ export default function useMachineProvider(
       source: source(),
       ...(navigation === undefined ? {} : { navigation }),
       ...(views === undefined ? {} : { views }),
-      ...(presentation === undefined ? {} : { presentation }),
+      ...(persistor === undefined ? {} : { persistor }),
       ...(facets === undefined ? {} : { facets }),
       ...(query === undefined ? {} : { snapshot: { query, presentation: {} } }),
     });

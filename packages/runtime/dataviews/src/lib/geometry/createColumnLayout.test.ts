@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { createStandInPresentationStore } from "../../../testing/index.js";
+import { createStandInPersistor } from "../../../testing/index.js";
 import {
   createPresentation,
   type JsonValue,
   type OwnedPresentation,
-  type PresentationStore,
+  type Persistor,
   resolveColumnArrangement,
   spellWidthKey,
 } from "../presentation/index.js";
@@ -124,11 +124,11 @@ describe("createColumnLayout", () => {
   });
 
   it("writes nothing for an override the presentation already implies", () => {
-    const patchPresentation = vi.fn<PresentationStore["patchPresentation"]>(
+    const patchPresentation = vi.fn<Persistor["patchPresentation"]>(
       async () => ({ status: "saved" }),
     );
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ patchPresentation }),
+      store: createStandInPersistor({ patchPresentation }),
     });
     const layout = createColumnLayout({
       table: "t",

@@ -14,7 +14,7 @@ export { default as createCountingViewStore } from "./createCountingViewStore.js
 export { default as createDeferred } from "./createDeferred.js";
 export { default as createManualSource } from "./createManualSource.js";
 export { default as createRecordingNavigation } from "./createRecordingNavigation.js";
-export { default as createStandInPresentationStore } from "./createStandInPresentationStore.js";
+export { default as createStandInPersistor } from "./createStandInPersistor.js";
 export { default as createStandInViewStore } from "./createStandInViewStore.js";
 export { default as declare } from "./declare.js";
 export { default as declareSort } from "./declareSort.js";
@@ -29,7 +29,7 @@ export {
   LINKS_VALID_TODAY,
   NOTHING_DECLARED,
 } from "./fixtures.js";
-export { default as flushPresentation } from "./flushPresentation.js";
+export { default as flushPreferences } from "./flushPreferences.js";
 export { default as installFakeClock } from "./installFakeClock.js";
 export { default as listFileRuleFindings } from "./listFileRuleFindings.js";
 export { default as listUnmarkedNames } from "./listUnmarkedNames.js";

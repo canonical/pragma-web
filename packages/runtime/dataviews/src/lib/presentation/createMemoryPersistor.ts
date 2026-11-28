@@ -1,10 +1,11 @@
+import isInPreferenceScope from "./isInPreferenceScope.js";
 import spellTargetKey from "./spellTargetKey.js";
-import type { JsonValue, PresentationStore, ViewArrangement } from "./types.js";
+import type { JsonValue, Persistor, ViewArrangement } from "./types.js";
 
-/** Configuration of one memory presentation store. */
-type MemoryPresentationStoreConfig = {
+/** Configuration of one memory persistor. */
+type MemoryPersistorConfig = {
   /**
-   * The arrangement a snapshot put back, which the store starts holding at
+   * The arrangement a snapshot put back, which the persistor starts holding at
    * the view it was drawn under, or as the default arrangement; none when
    * left out.
    */
@@ -12,20 +13,14 @@ type MemoryPresentationStoreConfig = {
 };
 
 /**
- * Create a presentation store in memory: what the provider keeps the
- * arrangement in when the application gives it no store. It honours the
- * whole contract — one record per key, per target; patches applied
- * atomically; its own writes announced before they resolve — and lasts for
- * the session only, which nothing here labels as saved. It knows no views,
- * so a view's target is never `missing` and a removed view's keys are kept
- * until the session ends. It starts holding the arrangement a snapshot put
- * back, at the view it was drawn under or as the default arrangement.
+ * Create a persistor in memory for the session, the provider's default:
+ * it knows no views and starts holding the arrangement a snapshot put back.
  *
- * @note Impure by design: the store is the memory the preferences live in.
+ * @note Impure by design: the persistor is the memory the preferences live in.
  */
-export default function createMemoryPresentationStore(
-  config: MemoryPresentationStoreConfig = {},
-): PresentationStore {
+export default function createMemoryPersistor(
+  config: MemoryPersistorConfig = {},
+): Persistor {
   const targets = new Map<string, Map<string, JsonValue>>();
   if (config.restored !== undefined) {
     const { view, presentation } = config.restored;
@@ -35,15 +30,18 @@ export default function createMemoryPresentationStore(
     );
   }
   const listeners = new Set<() => void>();
+  /** Tell every listener of a write, before the write resolves. */
+  const announce = (): void => {
+    for (const listener of listeners) {
+      listener();
+    }
+  };
 
   return {
     readPresentation(target) {
       return Promise.resolve(
         Object.fromEntries(targets.get(spellTargetKey(target)) ?? []),
       );
-    },
-    clearPresentation() {
-      throw new Error("clearPresentation is declared, not built yet.");
     },
     patchPresentation(target, patch) {
       const key = spellTargetKey(target);
@@ -56,9 +54,17 @@ export default function createMemoryPresentationStore(
           entries.set(name, value);
         }
       }
-      for (const listener of listeners) {
-        listener();
+      announce();
+      return Promise.resolve({ status: "saved" });
+    },
+    clearPresentation(target, scopes) {
+      const entries = targets.get(spellTargetKey(target)) ?? new Map();
+      for (const name of [...entries.keys()]) {
+        if (isInPreferenceScope(name, scopes)) {
+          entries.delete(name);
+        }
       }
+      announce();
       return Promise.resolve({ status: "saved" });
     },
     subscribe(listener) {
