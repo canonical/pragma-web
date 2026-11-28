@@ -227,6 +227,11 @@ export type PresentationConfig = {
    * change: no read of the store after it can undo it.
    */
   readonly linked?: ViewArrangement | undefined;
+  /**
+   * The view the provider opens on, declared for its tests; nothing reads
+   * it yet.
+   */
+  readonly opening?: string | null | undefined;
 };
 
 /**

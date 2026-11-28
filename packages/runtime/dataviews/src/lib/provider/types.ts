@@ -41,6 +41,7 @@ import type {
   Source,
   SourceCapabilities,
 } from "../source/index.js";
+import type { DataViewsStore, InitialState } from "../store/index.js";
 import type {
   SavedViews,
   ViewAdoptionCause,
@@ -70,6 +71,8 @@ export type DataViewsProvider<
    * refused at the boundary and moves nothing.
    */
   readonly capabilities: SourceCapabilities;
+  /** The store, declared for its tests; every group throws. */
+  readonly store: DataViewsStore<TRow>;
   /**
    * The collection's snapshot: query, window, result and pending request,
    * published at every mutation boundary. Read-only at runtime.
@@ -266,6 +269,8 @@ export type DataViewsProviderConfig<
    * empty query at the first page.
    */
   readonly snapshot?: DataViewsSnapshot | undefined;
+  /** Where the store starts, declared for its tests; nothing reads it yet. */
+  readonly initialState?: InitialState | undefined;
   /**
    * The fields whose facets every request asks the source for — the options
    * and counts Filters shows beside a choice, the range beside a number or a
@@ -454,6 +459,8 @@ export type ProviderHost<
    * the query it then carries is read.
    */
   readonly clearRefused: (parameter: string) => void;
+  /** The internal reset, declared for its tests; it throws. */
+  readonly reset: () => void;
   /**
    * The adapter's read side, with its `spellHref` when it has one; never
    * `navigate`, since the location sync is the one writer.
