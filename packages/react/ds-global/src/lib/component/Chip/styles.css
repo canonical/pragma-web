@@ -30,6 +30,9 @@
     --ds-control-seat-line-height: var(--chip-line-height);
     --ds-stroke-width: var(--chip-border-width);
     --ds-stroke-color: var(--modifier-color-border, var(--chip-color-border));
+    --ds-focus-width: var(--focus-outline-width, 2px);
+    --ds-focus-color: var(--color-focus-ring, currentColor);
+    --ds-focus-offset: calc(-1 * var(--ds-focus-width));
     border-color: var(--modifier-color-border, var(--chip-color-border));
     border-style: solid;
     border-radius: var(--chip-border-radius);
@@ -50,6 +53,24 @@
 
     margin-inline-end: var(--chip-margin-left);
     padding-inline: var(--chip-padding-horizontal);
+
+    /* Keyboard focus: a 2px ring inside the chip, so a clipping parent never
+       cuts it off. The ring replaces the stroke while focused. */
+    &:focus-visible {
+      --ds-stroke-slot: 0 0 0 0 transparent;
+      outline: var(--ds-focus-width) solid var(--ds-focus-color);
+      outline-offset: var(--ds-focus-offset);
+    }
+
+    @media (forced-colors: active) {
+      &:focus-visible {
+        outline-color: Highlight;
+      }
+
+      &:focus-visible::after {
+        border-width: 0;
+      }
+    }
 
     & > .lead {
       font-variant-caps: all-small-caps;
