@@ -304,6 +304,9 @@
         --form-input-border-color-bottom,
         var(--form-input-border-color, var(--color-border))
       );
+      --ds-focus-width: var(--focus-outline-width, 2px);
+      --ds-focus-color: var(--form-focus-ring-color, currentColor);
+      --ds-focus-offset: calc(-1 * var(--ds-focus-width));
       block-size: auto;
       min-block-size: var(--ds-control-occupied-size);
     }
@@ -316,14 +319,15 @@
       margin-block: calc(-1 * var(--ds-control-padding-block));
     }
 
-    /* Focus keeps the unseated chrome's focus: all four edges in the focus
-       colour and a 1px ring outside. The stroke paints the edges. */
+    /* Focus: a 2px ring inside the control replaces the stroke on every
+       edge, so a clipping parent never cuts it off. The transparent outline
+       gives forced colours a system-colour ring. */
     &.spacing-control-seat.stroke-paint:focus-visible,
     &.spacing-control-seat.stroke-paint:focus-within {
-      --ds-stroke-slot: inset 0 0 0 var(--ds-stroke-width)
-        var(--form-input-border-color-focus);
-      --ds-focus-slot: 0 0 0 1px var(--form-focus-ring-color);
-      outline: none;
+      --ds-stroke-slot: 0 0 0 0 transparent;
+      --ds-focus-slot: inset 0 0 0 var(--ds-focus-width) var(--ds-focus-color);
+      outline: var(--ds-focus-width) solid transparent;
+      outline-offset: var(--ds-focus-offset);
     }
 
     &.spacing-control-seat.stroke-paint-overlay:focus-visible,
@@ -393,11 +397,8 @@
     box-shadow: 0 0 0 1px var(--form-focus-ring-color-error);
   }
 
-  .danger > .payload .ds.input.chrome.spacing-control-seat:focus-visible,
-  .danger > .payload .ds.input.chrome.spacing-control-seat:focus-within {
-    --ds-stroke-slot: inset 0 0 0 var(--ds-stroke-width)
-      var(--form-focus-ring-color-error);
-    --ds-focus-slot: 0 0 0 1px var(--form-focus-ring-color-error);
+  .danger > .payload .ds.input.chrome.spacing-control-seat {
+    --ds-focus-color: var(--form-focus-ring-color-error);
   }
 
   /* Forced colours: chrome shows all four edges at rest and on focus, as
@@ -421,6 +422,26 @@
       > .payload
       button.ds.input.chrome.spacing-control-seat.stroke-paint-overlay:focus::after {
       border-color: CanvasText;
+    }
+
+    /* The ring: on the overlay it paints above the overlay's own stroke; on a
+       native control it takes the outline. */
+    .ds.input.chrome.spacing-control-seat.stroke-paint:focus-visible,
+    .ds.input.chrome.spacing-control-seat.stroke-paint:focus-within {
+      outline-color: Highlight;
+    }
+
+    .ds.input.chrome.spacing-control-seat.stroke-paint-overlay:focus-visible::after,
+    .ds.input.chrome.spacing-control-seat.stroke-paint-overlay:focus-within::after {
+      outline: var(--ds-focus-width) solid Highlight;
+      outline-offset: var(--ds-focus-offset);
+    }
+
+    .ds.input.chrome.spacing-control-seat.stroke-paint:not(
+        .stroke-paint-overlay
+      ):is(:focus-visible, :focus-within) {
+      outline: var(--ds-focus-width) solid Highlight;
+      outline-offset: var(--ds-focus-offset);
     }
 
     .ds.input.chrome.spacing-control-seat.stroke-paint:not(
