@@ -332,4 +332,30 @@ describe("DataTable SSR", () => {
     expect(markup).not.toContain("<button");
     expect(markup).toContain('class="label">Name</span>');
   });
+
+  it("draws the column order and hidden columns a followed link carries", () => {
+    const { provider } = createMachineProvider({
+      location: createMemoryLocation({
+        href: "/machines?table.t.order=status&table.t.order=name&table.t.hidden=cores",
+      }),
+    });
+    const markup = renderToString(
+      <DataTable
+        id="t"
+        provider={provider}
+        columns={[
+          { id: "name", header: "Name" },
+          { id: "status", header: "Status" },
+          { id: "cores", header: "Cores" },
+        ]}
+        label="Machines"
+      />,
+    );
+    // Each header's label, in the order the link named, Cores hidden.
+    expect(
+      [...markup.matchAll(/<th [^>]*><span [^>]*class="label">([^<]*)</g)].map(
+        (match) => match.at(1),
+      ),
+    ).toEqual(["Status", "Name"]);
+  });
 });
