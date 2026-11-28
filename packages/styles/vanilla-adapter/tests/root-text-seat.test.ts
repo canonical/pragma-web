@@ -636,7 +636,8 @@ describe("root-size text seating", () => {
             <fieldset class="ds form-rich-choices">
               <div class="ds option"><input type="radio" id="idle-input" name="idle"><label for="idle-input" id="idle" class="ds p stroke-paint stroke">Idle</label></div>
               <div class="ds option"><input type="radio" id="selected-input" name="selected" checked><label for="selected-input" id="selected" class="ds p stroke-paint stroke">Selected</label></div>
-              <div class="ds option"><input type="radio" id="disabled-input" name="disabled" checked disabled><label for="disabled-input" id="disabled" class="ds p stroke-paint stroke">Disabled</label></div>
+              <div class="ds option"><input type="radio" id="disabled-input" name="disabled" disabled><label for="disabled-input" id="disabled" class="ds p stroke-paint stroke">Disabled</label></div>
+              <div class="ds option"><input type="radio" id="disabled-selected-input" name="disabled-selected" checked disabled><label for="disabled-selected-input" id="disabled-selected" class="ds p stroke-paint stroke">Disabled selected</label></div>
             </fieldset>
             <i id="canvas-text" style="color:CanvasText"></i>
             <i id="selection" style="color:SelectedItem"></i>
@@ -662,6 +663,7 @@ describe("root-size text seating", () => {
             outline: face.outlineColor,
             outlineWidth: face.outlineWidth,
             outlineOffset: face.outlineOffset,
+            color: face.color,
             frame: [ring.borderTopWidth, ring.borderTopColor],
             ring:
               ring.content === "none" || ring.outlineStyle === "none"
@@ -672,6 +674,7 @@ describe("root-size text seating", () => {
         const idle = read("idle");
         const selected = read("selected");
         const disabled = read("disabled");
+        const disabledSelected = read("disabled-selected");
         doc.getElementById("start")?.focus();
         await userEvent.keyboard("{Tab}");
         expect(doc.activeElement?.id).toBe("idle-input");
@@ -688,6 +691,7 @@ describe("root-size text seating", () => {
             idle,
             selected,
             disabled,
+            disabledSelected,
             focused,
             focusedSelected,
           ]) {
@@ -697,6 +701,7 @@ describe("root-size text seating", () => {
             expect(state.frame[0]).toBe("0px");
             expect(state.ring).toBeNull();
           }
+          expect(disabled.color).toBe(idle.color);
         } else {
           const outward = (shadow: string) =>
             shadow
@@ -705,7 +710,7 @@ describe("root-size text seating", () => {
                 (layer) =>
                   !layer.includes("inset") && !/0px 0px 0px 0px/.test(layer),
               );
-          for (const state of [idle, selected, disabled])
+          for (const state of [idle, selected, disabled, disabledSelected])
             expect(state.frame[0]).toBe("1px");
           expect(idle.shadow).not.toMatch(/inset/);
           expect(outward(idle.shadow)).toHaveLength(0);
@@ -719,11 +724,14 @@ describe("root-size text seating", () => {
           expect(selected.selection).toContain("1px");
           expect(selected.selection).not.toMatch(/inset/);
           expect(focusedSelected.shadow).toBe(selected.shadow);
+          expect(disabled.selection).toBe(idle.selection);
           expect(disabled.stroke).not.toBe(idle.stroke);
-          expect(disabled.selection).toBe(selected.selection);
+          expect(disabledSelected.stroke).toBe(disabled.stroke);
+          expect(disabledSelected.selection).toBe(selected.selection);
         }
         await userEvent.keyboard("{Tab}");
         expect(doc.activeElement?.id).not.toBe("disabled-input");
+        expect(doc.activeElement?.id).not.toBe("disabled-selected-input");
       }
     },
   );
