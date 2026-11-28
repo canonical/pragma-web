@@ -117,6 +117,30 @@ describe("createPresentation", () => {
     });
   });
 
+  it.fails("opens on a view without drawing the stored default, before or after it is read", async () => {
+    const readPresentation = vi.fn<Persistor["readPresentation"]>(
+      async (target) =>
+        target === "default"
+          ? { "table.t.width.name": 240 }
+          : { "table.t.width.cpu": 60 },
+    );
+    const presentation = createPresentation({
+      store: createStandInPersistor({ readPresentation }),
+      opening: "v1",
+    });
+    const drawn = [readArrangement(presentation)];
+    presentation.state.subscribe(() => {
+      drawn.push(readArrangement(presentation));
+    });
+    observeUntilFinished(presentation);
+    await settleCalls(readPresentation);
+    expect(readPresentation).toHaveBeenCalledWith("default");
+    for (const arrangement of drawn) {
+      expect(arrangement).not.toHaveProperty(["table.t.width.name"]);
+    }
+    expect(readArrangement(presentation)).toEqual({ "table.t.width.cpu": 60 });
+  });
+
   it("draws an open view as saved under the viewer's changes, without the default arrangement", async () => {
     const defaults = {
       "table.t.width.name": 240,
