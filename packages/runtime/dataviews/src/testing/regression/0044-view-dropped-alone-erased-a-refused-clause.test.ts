@@ -3,7 +3,7 @@
  *
  * Before the fix, the location loop spelled every move it wrote from the
  * host's query. Dropping a view the store did not have moves the view alone,
- * yet the loop rewrote the whole location: a refused clause the location
+ * yet the loop respelled the whole location: a refused clause the location
  * carried vanished from it and from the report, and a snapshot's kept
  * refusals were cleared — a reload showed a broader query nobody asked for.
  */

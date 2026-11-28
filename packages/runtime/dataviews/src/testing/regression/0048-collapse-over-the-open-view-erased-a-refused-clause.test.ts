@@ -5,7 +5,7 @@
  * Before the fix, a transition was read as moving the view alone only when
  * the view differed from the location's. Opening or reverting to the view
  * already open, with a group collapsed, moves only what has no spelling:
- * yet the loop rewrote the whole location, erasing a refused clause and its
+ * yet the loop respelled the whole location, erasing a refused clause and its
  * report.
  */
 
