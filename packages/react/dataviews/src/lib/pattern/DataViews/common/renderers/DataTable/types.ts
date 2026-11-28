@@ -5,12 +5,7 @@ import type {
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import type {
-  ComponentProps,
-  JSXElementConstructor,
-  ReactElement,
-  ReactNode,
-} from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import type { AnnouncerTopic } from "../../../../../common/index.js";
 import type { DataTableVirtualization } from "../../../../../virtualization/types.js";
 import type { ConnectedColumns } from "../../../types.js";
@@ -91,8 +86,6 @@ export type ScopedDataTableProps<
     readonly messages: DataViewsMessages;
     /** Say an outcome through the announcer of the table's UI scope. */
     readonly announce: (message: ReactNode, topic?: AnnouncerTopic) => void;
-    /** `DataTable.SettingsMenu`, drawn as the menu when given as `settings`. */
-    readonly settingsMenu: JSXElementConstructor<never>;
     /** A standalone table's own live region. */
     readonly announcer?: ReactNode;
   };
@@ -110,7 +103,7 @@ export type DataTableProps<
   TRow extends object = RowRecord,
 > = Omit<
   ScopedDataTableProps<TFields, TRow>,
-  "messages" | "announce" | "settingsMenu" | "announcer"
+  "messages" | "announce" | "announcer"
 > & {
   /** The words the table renders and announces, over the English record. */
   readonly messages?: Partial<DataViewsMessages>;

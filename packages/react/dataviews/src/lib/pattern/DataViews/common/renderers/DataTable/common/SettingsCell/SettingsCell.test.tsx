@@ -6,7 +6,11 @@
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { SettingsMenuProps } from "../SettingsMenu/index.js";
+import { silenceRenderErrors } from "../../../../../../../../../testing/index.js";
+import {
+  DataTableSettingsMenu,
+  type SettingsMenuFacts,
+} from "../../../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import SettingsCell from "./SettingsCell.js";
 import type { SettingsCellProps } from "./types.js";
 
@@ -19,11 +23,8 @@ const HeaderRow = ({ children }: { readonly children: ReactNode }) => (
   </table>
 );
 
-/** Stands in for `DataTable.SettingsMenu`. */
-const Menu = (): null => null;
-
 /** A menu over no columns, every callback a spy. */
-const MENU: SettingsMenuProps = {
+const MENU: SettingsMenuFacts = {
   settings: [],
   resettable: false,
   reason: null,
@@ -40,8 +41,7 @@ const mount = (props: Partial<SettingsCellProps> = {}) => {
   const view = render(
     <HeaderRow>
       <SettingsCell
-        settings={<Menu />}
-        settingsMenu={Menu}
+        settings={<DataTableSettingsMenu />}
         menu={MENU}
         reserve={reserve}
         {...props}
@@ -55,6 +55,14 @@ describe("SettingsCell", () => {
   it("is a column header drawing the settings it was given", () => {
     mount({ settings: <span>Arrange</span> });
     expect(screen.getByRole("columnheader")).toHaveTextContent("Arrange");
+  });
+
+  it("hands its facts to DataTable.SettingsMenu alone: a wrapped menu still throws", () => {
+    silenceRenderErrors();
+    const Wrapped = () => <DataTableSettingsMenu />;
+    expect(() => mount({ settings: <Wrapped /> })).toThrow(
+      "DataTable.SettingsMenu must be given to a DataTable as its settings",
+    );
   });
 
   it("draws the table's menu", () => {
