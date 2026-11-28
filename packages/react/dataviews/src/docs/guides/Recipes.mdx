@@ -9,7 +9,7 @@ A `DataViews` root mounts one provider for the parts inside it. The parts read t
 
 ## A whole screen
 
-Three declarations at module scope, one provider in state, and the parts. The **collection** is the schema and the record identity, declared once and named by every hook as its witness. The **provider** is built once over the collection, a source, and the ports it drives — a location for the URL, a store for saved views, a store for the viewer's arrangement — and it starts nothing until something reads it: the first part to mount observes it, and that adopts the location, runs the source and asks for the first page. Your own children read the root through `useDataViews(collection)`, at module scope, and take no provider prop.
+Three declarations at module scope, one provider in state, and the parts. The **collection** is the schema and the record identity, declared once and named by every hook as its witness. The **provider** is built once over the collection, a source, and the ports it drives — a navigation adapter for the URL, a store for saved views, a store for the viewer's arrangement — and it starts nothing until something reads it: the first part to mount observes it, and that adopts the URL, runs the source and asks for the first page. Your own children read the root through `useDataViews(collection)`, at module scope, and take no provider prop.
 
 Each part comes in one of two forms. A **connected** part — every `DataViews.*` — reads the enclosing root and throws outside one. A **standalone** part — `DataTable`, `PaginationBar` — takes its provider explicitly and never reads context, so it behaves the same alone as it does here. Each standalone part has a connected twin taking its props less the provider: `DataViews.DataTable` and `DataViews.Pagination` below are exactly that. Use the connected form inside a root, and the standalone form when there is no root to read.
 
@@ -210,7 +210,7 @@ export function Machines({
 
 ## Keeping the query in the URL
 
-With a location, the URL is the query's other home. The provider owns the loop: every edit the search and the filters make writes the canonical query to the location, and back, forward or a pasted URL is adopted — one authority, no mirroring effect and nothing to wire. A clause the grammar, the collection or the source refuses is left out of the adopted query and kept in the URL, with its reasons and codes published as `refused` on the query state (`provider.store.query.state`), and the filters list each one under "Not applied from the link". A refused filter or search would have narrowed the result, so nothing runs while it stands: the table says "This link could not be followed", with the reason, and the filters offer a Clear for it — a link to the URL without it before scripts run. A refused sort, page or view falls back to its default and is listed only.
+Over a navigation adapter, the URL is the query's other home. The provider owns the loop: every edit the search and the filters make writes the canonical query to the URL, and back, forward or a pasted URL is adopted — one authority, no mirroring effect and nothing to wire. A clause the grammar, the collection or the source refuses is left out of the adopted query and kept in the URL, with its reasons and codes published as `refused` on the query state (`provider.store.query.state`), and the filters list each one under "Not applied from the link". A refused filter or search would have narrowed the result, so nothing runs while it stands: the table says "This link could not be followed", with the reason, and the filters offer a Clear for it — a link to the URL without it before scripts run. A refused sort, page or view falls back to its default and is listed only.
 
 A link can AND several restrictions on one field, `tags=ex-gpu&tags__isAny__1=ex-nvme`, and `provider.store.query.clear(paths)` empties the filter or the search in one transition.
 
@@ -230,7 +230,7 @@ createDataViewsProvider({
 
 The search, the filters and the pagination bar are real HTML first. The search and the filters are GET forms whose controls are named as the URL spells their clauses — `q`, `status`, `cores__gte` — with a number bound a native number input carrying the schema's `min` and `max`; every page the bar can reach is a link the same encoder spelled; and the page size and the page select each sit in a GET form. Each form also carries the rest of the applied query hidden, so a submission lands on the destination the provider would have written. Once scripting is enabled the parts intercept a click or a submission and apply the same command in place, the baseline's submit controls are hidden with `@media (scripting: enabled)`, and controls only the enhancement can drive — the clear buttons, page controls with no location to lead to — appear.
 
-A server renders the page from the request's URL. It gives the provider a memory location over that URL, which the provider reads when it is built, and calls `refresh()` before rendering: a source that answers within the call — the array source, or a server-side source already holding its rows — has published the page by then, so the markup carries the rows, the ordering and the page the URL asks for, and the forms and links are the ones the browser would have built. Nothing is subscribed. A source that cannot answer within the call renders pending, and the client asks for the page once it runs.
+A server renders the page from the request's URL. It gives the provider `createRequestNavigation({ url })` over that URL, which the provider reads when it is built, and calls `refresh()` before rendering: a source that answers within the call — the array source, or a server-side source already holding its rows — has published the page by then, so the markup carries the rows, the ordering and the page the URL asks for, and the forms and links are the ones the browser would have built. Nothing is subscribed. A source that cannot answer within the call renders pending, and the client asks for the page once it runs.
 
 The server hands the client its `initialState` and `provider.store.readSnapshot()` — the query as canonical text, never the selection or the arrangement, which comes from a saved view or the persistor. The screen takes the provider it is handed, so one component renders on both sides:
 
@@ -326,6 +326,28 @@ const [provider] = useState(() =>
 );
 ```
 
-The story below arrives on a location carrying `status=failed`. The location wins when it carries a query, so the provider adopts it, and the filters and the table show only failed machines. It uses a memory adapter, so the story never moves this page's own address.
+The story below arrives on a URL carrying `status=failed`. The URL wins when it carries a query, so the provider adopts it, and the filters and the table show only failed machines. It uses a memory adapter, so the story never moves this page's own address.
 
 <Canvas of={Stories.QueryInTheUrl} sourceState="none" />
+
+## Start over
+
+`useReset(store, options?)` gives `{ resettable, reset, href }`: whether a reset would change anything, the reset, and the adapter's href of the query it lands on. A bare reset is collection-wide: the query lands on the initial state, the viewer's preferences at the target in force clear, the selection empties and the generation ends. It ends the generation even while `resettable` is false. `href` is null in memory, and where `at` leaves the query out, so the link renders only where it leads somewhere:
+
+```tsx
+import { useReset } from "@canonical/dataviews-react";
+
+function StartOver({ provider }: { readonly provider: MachineProvider }) {
+  const { resettable, reset, href } = useReset(provider.store);
+  const hydrated = useIsHydrated(); // false on the server and the first client frame
+  if (!resettable) return <span>Start over</span>;
+  if (!hydrated && href !== null) return <a href={href}>Start over</a>;
+  return (
+    <button type="button" onClick={reset}>
+      Start over
+    </button>
+  );
+}
+```
+
+Pass a config inline: it is keyed by its spelling, so `useReset(store, { at: ["query", "preferences.table.machines"] })` keeps `reset` stable across renders.

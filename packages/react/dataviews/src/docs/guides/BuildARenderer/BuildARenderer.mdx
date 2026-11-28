@@ -69,7 +69,7 @@ The smallest renderer observes the provider and lists its rows.
 
 <Source code={spellPublicImports(plainListSource)} language="tsx" />
 
-`provider.observe()` starts the provider: the first observer runs the source and the ports, such as the location. It returns the function that stops observing, so the effect returns it as its cleanup. Observing is counted: two renderers on one provider share one source, and the source stops when the last one unmounts. Call it from an effect, never during render. React can discard a render, and a subscription made there would never be released. A server render runs no effects, so it starts nothing.
+`provider.observe()` starts the provider: the first observer runs the source and the ports, such as the navigation adapter. It returns the function that stops observing, so the effect returns it as its cleanup. Observing is counted: two renderers on one provider share one source, and the source stops when the last one unmounts. Call it from an effect, never during render. React can discard a render, and a subscription made there would never be released. A server render runs no effects, so it starts nothing.
 
 `useDataViewsValue(provider.store.answer.state)` re-renders the list each time the answer changes. Each item is keyed by the row's identity, never by its position: sorting and paging move records between positions.
 
@@ -143,7 +143,7 @@ The server's markup and a browser without scripts see the list and its status. A
 
 <Source code={spellPublicImports(useIsScriptedSource)} language="ts" />
 
-The package's own parts work before scripts run: the search and the filters are GET forms, and, where the provider has a location, the pagination bar's pages are links. Place `DataViews.Search` and `DataViews.Pagination` beside your renderer, give the provider a location, and the page can be searched and paged without scripts.
+The package's own parts work before scripts run: the search and the filters are GET forms, and, where the navigation adapter spells hrefs, the pagination bar's pages are links. Place `DataViews.Search` and `DataViews.Pagination` beside your renderer, give the provider a navigation adapter with `spellHref`, and the page can be searched and paged without scripts.
 
 The list body, with all of step 3:
 
