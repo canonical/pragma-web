@@ -11,6 +11,7 @@ import type { HistoryMode, NavigationAdapter } from "../navigation/index.js";
 import type { Batch, Channel, ReadonlyChannel } from "../observable/index.js";
 import type {
   Persistor,
+  PreferenceScope,
   Presentation,
   ViewArrangement,
 } from "../presentation/index.js";
@@ -38,7 +39,10 @@ import type {
 import type {
   DataViewsStore,
   InitialState,
+  PreferencePath,
   QueryGroup,
+  ResetConfig,
+  ResetPath,
 } from "../store/index.js";
 import type {
   SavedViews,
@@ -241,14 +245,6 @@ export type ProviderHost<
   readonly state: ReadonlyChannel<DataViewsState<TRow>>;
   /** Every refusal a query would incur; empty means executable. */
   readonly listRefusals: (query: Query) => readonly SourceRefusal[];
-  /**
-   * Begin the next generation: query, window, result, rows and selection
-   * return to where the provider started — the initial state's query, or
-   * the empty query — with no saved view open, even when the initial state
-   * named one, and a completion of the old generation never publishes into
-   * the new one. One commit.
-   */
-  readonly reset: () => void;
   /**
    * Replace the conjunct at `nth` of the predicate's address, 0 when left
    * out, or add it where the address holds none, as one transition; the
@@ -461,8 +457,28 @@ export type StartingPoint = {
   readonly withheld: readonly QueryIssue[];
   /** The saved view open beside the query the provider stands on. */
   readonly view: string | null;
+  /** The saved view the initial state names, which a reset opens. */
+  readonly startView: string | null;
   /** The arrangement a followed link carries, with the view it named, if any. */
   readonly linked: ViewArrangement | undefined;
+};
+
+/** One preference path a reset clears, with its scope: none for all. */
+export type PlannedPreference = {
+  readonly path: PreferencePath;
+  readonly scope: PreferenceScope | undefined;
+};
+
+/** What a reset's config removes, read once per call. */
+export type ResetPlan = {
+  /** No `at`: the selection empties and the generation ends too. */
+  readonly bare: boolean;
+  /** Whether the query lands. */
+  readonly query: boolean;
+  /** The preference paths it clears, none covering another. */
+  readonly preferences: readonly PlannedPreference[];
+  /** What the one persistor clear removes: undefined for every key. */
+  readonly scopes: readonly PreferenceScope[] | undefined;
 };
 
 /** One port's run: starts on `observe()`, stops through its release. */
@@ -550,6 +566,8 @@ export type LocationSync = PortRun & {
    * the URL without that parameter makes.
    */
   readonly clearRefused: (parameter: string, history: HistoryMode) => void;
+  /** Forget every refused parameter, those the provider was built with too. */
+  readonly forgetRefused: () => void;
 };
 
 /**
@@ -571,6 +589,11 @@ export type ProviderStoreConfig<TRow extends object = RowRecord> = {
   readonly presentation: Presentation;
   /** The query group's commands and reads. */
   readonly commands: Omit<QueryGroup, "state">;
+  /** The store's reset, run as one commit. */
+  readonly reset: DataViewsStore["reset"];
+  /** The paths a reset would change. */
+  readonly listChanges: (config?: ResetConfig) => readonly ResetPath[];
+  readonly listResetRefusals: DataViewsStore["listResetRefusals"];
   readonly readSnapshot: () => InitialState;
 };
 

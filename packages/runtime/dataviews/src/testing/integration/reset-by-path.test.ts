@@ -144,7 +144,7 @@ const CONFIGS: readonly { readonly config?: ResetConfig }[] = [
 ];
 
 describe("reset by path", () => {
-  it.fails("lists exactly what a reset on every path changes", () => {
+  it("lists exactly what a reset on every path changes", () => {
     const draw = createDraw(7);
     for (let round = 0; round < 80; round += 1) {
       const { store } = harness({
@@ -166,7 +166,7 @@ describe("reset by path", () => {
     }
   });
 
-  it.fails("resets one key and leaves a longer key it prefixes", () => {
+  it("resets one key and leaves a longer key it prefixes", () => {
     const { clears, persistor } = recordClears();
     const { store } = harness({ persistor });
     store.preferences.arrange({
@@ -183,7 +183,7 @@ describe("reset by path", () => {
     expect(clears).toEqual([["default", ["table.t.width.owner"]]]);
   });
 
-  it.fails("commits nothing for a to the source refuses", () => {
+  it("commits nothing for a to the source refuses", () => {
     const { store, writes } = harness({ params: "status=failed" });
     store.visit.selection.set(["m1"]);
     const query = store.query.state.get();
@@ -192,7 +192,7 @@ describe("reset by path", () => {
     const config: ResetConfig = { to: { query: "status=bogus" } };
     expect(store.listChanges(config)).toEqual([]);
     expect(store.listResetRefusals(config)).toEqual([
-      expect.objectContaining({ part: "filter", field: "status" }),
+      expect.objectContaining({ parameter: "status", field: "status" }),
     ]);
     expect(store.reset(config)).toBe(false);
     // Nothing reaches the refused clauses, so no Clear drops the live filter.
@@ -202,7 +202,7 @@ describe("reset by path", () => {
     expect(writes).toHaveLength(written);
   });
 
-  it.fails("a to the source's own check refuses commits nothing", () => {
+  it("a to the source's own check refuses commits nothing", () => {
     const refusal: SourceRefusal = {
       part: "search",
       code: "unsupported-combination",
@@ -224,7 +224,7 @@ describe("reset by path", () => {
     expect(writes).toHaveLength(written);
   });
 
-  it.fails("a refused to keeps the refusals the location stands on", () => {
+  it("a refused to keeps the refusals the location stands on", () => {
     const { store } = harness({ params: "status=melted&q=alder" });
     const query = store.query.state.get();
     expect(query.refused).toEqual([
@@ -234,18 +234,18 @@ describe("reset by path", () => {
     expect(store.reset(config)).toBe(false);
     expect(store.query.state.get()).toBe(query);
     expect(store.listResetRefusals(config)).toEqual([
-      expect.objectContaining({ part: "filter", field: "cores" }),
+      expect.objectContaining({ parameter: "cores__gte", field: "cores" }),
     ]);
   });
 
-  it.fails("lists no refusal for a reset that would run", () => {
+  it("lists no refusal for a reset that would run", () => {
     const { store } = harness({ params: "status=melted" });
     expect(store.listResetRefusals()).toEqual([]);
     expect(store.listResetRefusals({ to: { query: "q=alder" } })).toEqual([]);
     expect(store.listResetRefusals({ at: "preferences" })).toEqual([]);
   });
 
-  it.fails("opens the view a to names", async () => {
+  it("opens the view a to names", async () => {
     const tab = openIndexedDBTab(new IDBFactory());
     await tab.create({
       id: "a",
@@ -273,7 +273,7 @@ describe("reset by path", () => {
     expect(views.state.get().modified).toBe(false);
   });
 
-  it.fails("replaces history as it leaves a deleted view", async () => {
+  it("replaces history as it leaves a deleted view", async () => {
     const tab = openIndexedDBTab(new IDBFactory());
     const { provider, store, writes, back } = harness({
       params: "status=running",
@@ -315,7 +315,7 @@ describe("reset by path", () => {
     });
   });
 
-  it.fails("resets table settings under a view to the view as saved", async () => {
+  it("resets table settings under a view to the view as saved", async () => {
     const tab = openIndexedDBTab(new IDBFactory());
     await tab.create({
       id: "a",
@@ -347,7 +347,7 @@ describe("reset by path", () => {
     expect(store.query.state.get().view).toBe("a");
   });
 
-  it.fails("starts over, emptying the selection and ending the generation", () => {
+  it("starts over, emptying the selection and ending the generation", () => {
     const { store } = harness({
       params: "status=failed",
       initialState: { query: "sort=cores__desc" },
@@ -366,7 +366,7 @@ describe("reset by path", () => {
     expect(store.preferences.state.get().own).toEqual({});
   });
 
-  it.fails("still resets after a failed persistor read", async () => {
+  it("still resets after a failed persistor read", async () => {
     const { store } = harness({
       persistor: createStandInPersistor({
         readPresentation: () => Promise.reject(new Error("storage is gone")),
@@ -385,7 +385,7 @@ describe("reset by path", () => {
     expect(store.preferences.state.get().own).toEqual({});
   });
 
-  it.fails("clears what the persistor holds for a view no read has settled", async () => {
+  it("clears what the persistor holds for a view no read has settled", async () => {
     const tab = openIndexedDBTab(new IDBFactory());
     await tab.create({ id: "b", name: "Running", query: "", presentation: {} });
     await tab.patchPresentation({ view: "b" }, { "table.t.hidden": ["name"] });
@@ -409,7 +409,7 @@ describe("reset by path", () => {
     expect(store.preferences.state.get().own).toEqual({});
   });
 
-  it.fails("reports a failed clear of a view no read has settled, and retries it", async () => {
+  it("reports a failed clear of a view no read has settled, and retries it", async () => {
     const tab = openIndexedDBTab(new IDBFactory());
     await tab.create({ id: "b", name: "Running", query: "", presentation: {} });
     await tab.patchPresentation({ view: "b" }, { "table.t.hidden": ["name"] });
@@ -452,7 +452,7 @@ describe("reset by path", () => {
     expect(store.preferences.state.get().own).toEqual({});
   });
 
-  it.fails("clears what the persistor holds after a failed read", async () => {
+  it("clears what the persistor holds after a failed read", async () => {
     const held = createMemoryPersistor();
     await held.patchPresentation("default", { "table.t.hidden": ["name"] });
     let failing = true;
@@ -481,7 +481,7 @@ describe("reset by path", () => {
     expect(await held.readPresentation("default")).toEqual({});
   });
 
-  it.fails("writes the adapter once, replacing, for every reset", () => {
+  it("writes the adapter once, replacing, for every reset", () => {
     const { store, writes } = harness({ params: "status=failed" });
     const configs: readonly (ResetConfig | undefined)[] = [
       undefined,
@@ -502,7 +502,7 @@ describe("reset by path", () => {
     expect(writes).toHaveLength(written);
   });
 
-  it.fails("sends the persistor one clear per reset", () => {
+  it("sends the persistor one clear per reset", () => {
     const { clears, persistor } = recordClears();
     const { store } = harness({ persistor });
     store.preferences.arrange({
@@ -530,7 +530,7 @@ describe("reset by path", () => {
     ]);
   });
 
-  it.fails("knows the query's changes on the server's first frame", () => {
+  it("knows the query's changes on the server's first frame", () => {
     const recording = createRecordingNavigation({ params: "status=failed" });
     const provider = createDataViewsProvider({
       collection: machines,
@@ -542,7 +542,7 @@ describe("reset by path", () => {
     expect(provider.store.listChanges({ at: "preferences" })).toEqual([]);
   });
 
-  it.fails("lists a to's decode refusals as the issues they are", () => {
+  it("lists a to's decode refusals as the issues they are", () => {
     const { store } = harness();
     expect(
       store.listResetRefusals({ to: { query: "status=bogus&page=abc" } }),
@@ -556,7 +556,7 @@ describe("reset by path", () => {
     ]);
   });
 
-  it.fails("keeps a change made after a failed clear through a read and the retry", async () => {
+  it("keeps a change made after a failed clear through a read and the retry", async () => {
     installFakeClock();
     const held = createMemoryPersistor();
     const patchPresentation = vi.fn(held.patchPresentation);
@@ -608,7 +608,7 @@ describe("reset by path", () => {
     expect(await held.readPresentation("default")).toEqual(arranged);
   });
 
-  it.fails("retries a target's failed clears as one, reported if it fails", async () => {
+  it("retries a target's failed clears as one, reported if it fails", async () => {
     const clears: (readonly PreferenceScope[] | undefined)[] = [];
     const persistor = createStandInPersistor({
       clearPresentation: async (_target, scopes) => {
@@ -643,7 +643,7 @@ describe("reset by path", () => {
     );
   });
 
-  it.fails("reports a retried clear until it lands", async () => {
+  it("reports a retried clear until it lands", async () => {
     const retried = Promise.withResolvers<PreferenceResult>();
     let clears = 0;
     const persistor = createStandInPersistor({
@@ -676,7 +676,7 @@ describe("reset by path", () => {
     );
   });
 
-  it.fails("keeps a reset nothing heard over an old link's arrangement", () => {
+  it("keeps a reset nothing heard over an old link's arrangement", () => {
     const recording = createRecordingNavigation({ params: "status=failed" });
     const provider = createDataViewsProvider({
       collection: machines,

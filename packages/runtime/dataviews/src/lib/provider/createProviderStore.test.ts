@@ -58,6 +58,14 @@ const createHarness = () => {
       listRefusals,
       spellHref,
     },
+    // One reset that moves two groups.
+    reset: () => {
+      view.set("v3");
+      selection.set(["m-1"]);
+      return true;
+    },
+    listChanges: () => ["query"],
+    listResetRefusals: () => [],
     readSnapshot: () => ({ query: "page=1" }),
   });
   return { store, state, view, refused, rows, selection, listRefusals };
@@ -92,6 +100,18 @@ describe("createProviderStore", () => {
     });
     expect(store.query.setSearch("web")).toEqual([]);
     expect(heard).toBe(1);
+  });
+
+  it("resets in one commit, and hands its reading through", () => {
+    const { store } = createHarness();
+    const heard: (string | null)[] = [];
+    store.query.state.subscribe(() => {
+      heard.push(store.query.state.get().view);
+      expect(store.visit.state.get().selection.ids).toEqual(new Set(["m-1"]));
+    });
+    expect(store.listChanges()).toEqual(["query"]);
+    expect(store.reset()).toBe(true);
+    expect(heard).toEqual(["v3"]);
   });
 
   it("edits the selection in one commit each, answering whether it changed", () => {

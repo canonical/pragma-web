@@ -89,7 +89,7 @@ describe("regression 0060 — observing again forgot a write in flight", () => {
 
   it("keeps a reset made before observing, adopting nothing it wrote over", () => {
     const { memory, provider, landAll } = buildLagging("status=running");
-    readProviderHost(provider).reset();
+    provider.store.reset();
     const filters: (readonly Predicate[])[] = [];
     const stop = readProviderHost(provider).state.subscribe(() => {
       filters.push(provider.store.query.state.get().slice.filter);

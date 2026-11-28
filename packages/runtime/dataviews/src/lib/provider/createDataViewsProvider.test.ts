@@ -473,7 +473,7 @@ describe("createDataViewsProvider", () => {
         source,
         navigation: createMemoryNavigation({ params: "status=failed" }),
       });
-      readProviderHost(provider).reset();
+      provider.store.reset();
       expect(provider.store.query.state.get().slice).toEqual(EMPTY_SLICE);
     });
   });
@@ -679,11 +679,11 @@ describe("createDataViewsProvider", () => {
           createDataViewsProvider({ collection: machines, source }),
         ).view.get(),
       ).toBeNull();
-      // Handed outward read-only, and gone with a reset.
+      // Handed outward read-only; a reset lands on the initial state's.
       expect(Object.isFrozen(host.view)).toBe(true);
       expect(host.view).not.toHaveProperty("set");
-      readProviderHost(located).reset();
-      expect(host.view.get()).toBeNull();
+      located.store.reset();
+      expect(host.view.get()).toBe("v2");
     });
 
     it("publishes the adopted query before the open view moves", () => {
@@ -792,7 +792,7 @@ describe("createDataViewsProvider", () => {
       release();
     });
 
-    it.fails("adopts the arrangement of a location moved before the first observation", () => {
+    it("adopts the arrangement of a location moved before the first observation", () => {
       const recording = createRecordingNavigation({ params: LINKED });
       const provider = createLinkedProvider(recording.navigation);
       // Moved after the provider read it, before anything observed.
@@ -962,7 +962,7 @@ describe("createDataViewsProvider", () => {
       // What it reads back is what it was handed.
       expect(provider.store.readSnapshot()).toEqual(initialState);
       provider.store.query.setSearch("web");
-      readProviderHost(provider).reset();
+      provider.store.reset();
       expect(provider.store.query.state.get().slice).toEqual(started.slice);
       expect(provider.store.query.state.get().window).toEqual(started.window);
     });
@@ -1399,7 +1399,7 @@ describe("createDataViewsProvider", () => {
         "view",
         null,
       );
-      readProviderHost(provider).reset();
+      provider.store.reset();
       // A refused command and a move to the same place announce nothing.
       expect(
         provider.store.query.setSort([{ field: "owner", direction: "asc" }]),
@@ -1949,7 +1949,7 @@ describe("createDataViewsProvider", () => {
       const stale = callAt(2);
       const generation = provider.store.answer.state.get().generation;
 
-      readProviderHost(provider).reset();
+      provider.store.reset();
 
       const reset = readProviderHost(provider).state.get();
       expect(reset.generation).toBe(generation + 1);
@@ -1978,7 +1978,7 @@ describe("createDataViewsProvider", () => {
     it("waits for the first observer when reset while unobserved", () => {
       const { provider, host, calls, callAt } = createMachineProvider();
       host.complete(host.refresh(), buildDelivered([{ id: "m-1" }]));
-      readProviderHost(provider).reset();
+      provider.store.reset();
       expect(calls).toHaveLength(0);
       expect(provider.store.answer.state.get().result.status).toBe("idle");
       expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
@@ -2274,7 +2274,7 @@ describe("createDataViewsProvider", () => {
       provider.store.visit.selection.set(["v-1"]);
       host.complete(host.refresh(), buildDelivered([]));
       expect(host.readRecordType("v-1")).toBe("virtual-machine");
-      readProviderHost(provider).reset();
+      provider.store.reset();
       provider.store.visit.selection.set(["v-1"]);
       expect(host.readRecordType("v-1")).toBeNull();
     });

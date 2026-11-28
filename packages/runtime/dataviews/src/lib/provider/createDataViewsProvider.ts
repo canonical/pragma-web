@@ -14,10 +14,14 @@ import {
   protectChannel,
 } from "../observable/index.js";
 import { createPresentation } from "../presentation/index.js";
-import type {
-  Predicate,
-  PredicateOperator,
-  PredicateRef,
+import {
+  DEFAULT_WINDOW,
+  EMPTY_SLICE,
+  type Predicate,
+  type PredicateOperator,
+  type PredicateRef,
+  type Query,
+  spellQueryKey,
 } from "../query/index.js";
 import {
   type Applicability,
@@ -28,9 +32,19 @@ import {
 import type { SchemaFieldDefinition } from "../schema/index.js";
 import { createSelection } from "../selection/index.js";
 import { copyCapabilities } from "../source/index.js";
-import type { QueryDestination } from "../store/index.js";
+import type {
+  InitialState,
+  QueryDestination,
+  ResetConfig,
+  ResetPath,
+  ResetRefusal,
+} from "../store/index.js";
 import { createSavedViews } from "../views/index.js";
-import { omitArrangementParams } from "../wire/index.js";
+import {
+  decodeQuery,
+  omitArrangementParams,
+  readOpenView,
+} from "../wire/index.js";
 import createActionRunner from "./createActionRunner.js";
 import createProviderStore from "./createProviderStore.js";
 import createQueryCommands from "./createQueryCommands.js";
@@ -38,6 +52,7 @@ import createRecordTyping from "./createRecordTyping.js";
 import createRequestCompleter from "./createRequestCompleter.js";
 import listCarriedIssues from "./listCarriedIssues.js";
 import observePorts from "./observePorts.js";
+import planReset from "./planReset.js";
 import readStartingPoint from "./readStartingPoint.js";
 import registerProviderHost from "./registerProviderHost.js";
 import resolveHistoryPolicy from "./resolveHistoryPolicy.js";
@@ -49,8 +64,23 @@ import type {
   DataViewsProviderConfig,
   PortRun,
   ProviderHost,
+  ResetPlan,
   Transition,
 } from "./types.js";
+
+/** Where a reset lands: a query, the view beside it, and what was refused. */
+type Landing = {
+  readonly query: Query;
+  readonly view: string | null;
+  /** Why the declaration or the source refuses `to`; empty when it runs. */
+  readonly refusals: readonly ResetRefusal[];
+};
+
+/** What a reset with nothing to change lists. */
+const NO_CHANGES: readonly ResetPath[] = Object.freeze([]);
+
+/** What a reset that would run is refused for. */
+const NO_REFUSALS: readonly ResetRefusal[] = Object.freeze([]);
 
 /**
  * The read side of a navigation adapter, its `spellHref` included when it has
@@ -74,29 +104,11 @@ const readSideOf = (
 };
 
 /**
- * Create the DataViews provider: the one owner of a collection's state and
- * of the ports that feed it. It assembles the query coordinator, the
- * selection, the row model and the record typing over the collection it is
- * given, holds their state in one store, reads the source's capabilities
- * once, and drives the source, the navigation, the persistor and the saved
- * views itself — an application hands it the ports and mounts. Given no
- * navigation, it keeps the query in a memory adapter of its own, which
- * spells no destination. Every move commits once: the store's groups take
- * their values, and only then does any listener hear.
+ * Create the provider that owns a collection's state in one store;
+ * construction starts nothing, and `observe()` starts its ports.
  *
- * Construction reads the location once — the query it carries, decoded as the
- * location loop decodes it, is where the provider stands and what it refused is
- * on the query state's `refused` — and starts nothing: no subscription and no request, so a server
- * render carries the URL's query and stays quiet. `observe()` is ref-counted:
- * the first observer adopts the location, starts source execution, the location
- * loop, the presentation and the views, and asks for a page when nothing is
- * pending after that — the first page from idle, the current one again after a
- * problem, while ready rows nothing ran are taken up; the last release stops
- * all of it, and the next observer starts it again.
- *
- * @note Impure by design: the provider is the one place the collection's
- * state lives, and observing it starts its ports — subscriptions on the
- * location, the store and the source's client.
+ * @note Impure by design: observing subscribes to the navigation adapter,
+ * the persistor and the source's client.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -250,9 +262,6 @@ export default function createDataViewsProvider<
     },
     complete: (requestId, completion) =>
       batch.run(() => complete(requestId, completion)),
-    reset: () => {
-      batch.run(reset);
-    },
     readApplicability(field: string, row: TRow): Applicability {
       return recordTyping?.readApplicability(field, row) ?? "applies";
     },
@@ -373,30 +382,148 @@ export default function createDataViewsProvider<
     return href.call(navigation, spelled);
   };
 
-  /** The next generation, from where the provider started. */
-  function reset(): void {
-    coordinator.reset();
+  /** Where a reset lands without a `to`: the initial state's query and view. */
+  const start: Landing = {
+    query: starting.start ?? { slice: EMPTY_SLICE, window: DEFAULT_WINDOW },
+    view: starting.startView,
+    refusals: NO_REFUSALS,
+  };
+
+  /** Where a reset lands: `to` read as the adapter's parameters are, or the start. */
+  const readLanding = (to: InitialState | undefined): Landing => {
+    if (to === undefined) {
+      return start;
+    }
+    const params = new URLSearchParams(to.query ?? "");
+    const decoded = decodeQuery({
+      schema: collection.schema,
+      params,
+      capabilities,
+    });
+    const query = { slice: decoded.slice, window: decoded.window };
+    return {
+      query,
+      view: keepsViews ? readOpenView(params) : null,
+      // The source's own check too, as a command's.
+      refusals: Object.freeze([...decoded.issues, ...listRefusals(query)]),
+    };
+  };
+
+  /**
+   * Whether landing would move the query: its canonical spelling, the open
+   * view, or a refused clause the query carries or is withheld for.
+   */
+  const isQueryMoved = (landing: Landing): boolean => {
+    const { slice, window } = coordinator.state;
+    return (
+      spellQueryKey({ slice, window }) !== spellQueryKey(landing.query) ||
+      openView.get() !== landing.view ||
+      readWithheld(coordinator.state).length > 0 ||
+      sync.issues.get().length > 0
+    );
+  };
+
+  /**
+   * The paths a plan would change, over where it lands: the query, then the
+   * preference paths holding keys at the target in force once it has landed.
+   */
+  const listPlanned = (
+    plan: ResetPlan,
+    landing: Landing,
+  ): readonly ResetPath[] => {
+    const view = plan.query ? landing.view : undefined;
+    return Object.freeze([
+      ...(plan.query && isQueryMoved(landing) ? ["query" as const] : []),
+      ...plan.preferences
+        .filter(
+          ({ scope }) =>
+            presentation.listOwnKeys(
+              scope === undefined ? undefined : [scope],
+              view,
+            ).length > 0,
+        )
+        .map(({ path }) => path),
+    ]);
+  };
+
+  const listChanges = (config?: ResetConfig): readonly ResetPath[] => {
+    const plan = planReset(config);
+    const landing = readLanding(config?.to);
+    return plan.query && landing.refusals.length > 0
+      ? NO_CHANGES
+      : listPlanned(plan, landing);
+  };
+
+  const listResetRefusals = (config?: ResetConfig): readonly ResetRefusal[] =>
+    planReset(config).query ? readLanding(config?.to).refusals : NO_REFUSALS;
+
+  /** Land the query where a reset does, keeping the generation. */
+  const landQuery = (landing: Landing): void => {
+    coordinator.adopt(landing.query, []);
+    publishState();
+    openView.set(landing.view);
+  };
+
+  /** Land the query on the next generation, every visit's part emptied. */
+  const startOver = (landing: Landing): void => {
+    coordinator.reset(landing.query);
     rows.set(EMPTY_ROW_MODEL);
     selection.clear();
     recordTyping?.forget();
     views?.forget();
-    openView.set(null);
+    openView.set(landing.view);
     publishState();
-    // Announced whether or not anything observes: the next observation
-    // reads that the last move was a reset, and writes where the provider
-    // started over a location still carrying the query from before.
-    const { slice, window } = coordinator.state;
-    transitions.set({
-      query: { slice, window },
-      cause: "reset",
-      history: history.reset,
-    });
-    // An observed provider is asked for the new generation's first page
-    // as it was for the first one; an unobserved one waits for its
-    // first observer, which asks then.
-    if (observation.observers > 0) {
-      issueRefresh();
+  };
+
+  /**
+   * Clear every path's keys in one persistor call, at the target in force
+   * once the query has landed.
+   */
+  const clearPreferences = (plan: ResetPlan, landing: Landing): void => {
+    if (plan.preferences.length > 0) {
+      presentation.clear(plan.scopes, plan.query ? landing.view : undefined);
     }
+  };
+
+  function reset(config?: ResetConfig): boolean {
+    const plan = planReset(config);
+    const landing = readLanding(config?.to);
+    // Its reason is read with `listResetRefusals`, never reported as the
+    // adapter's: a Clear of it would drop what the adapter holds.
+    if (plan.query && landing.refusals.length > 0) {
+      return false;
+    }
+    const changes = listPlanned(plan, landing);
+    if (!plan.bare && changes.length === 0) {
+      // Nothing held moves, but a target no read has settled may hold keys.
+      clearPreferences(plan, landing);
+      return false;
+    }
+    if (plan.bare) {
+      startOver(landing);
+    } else if (changes.includes("query")) {
+      landQuery(landing);
+    }
+    if (plan.bare || changes.includes("query")) {
+      sync.forgetRefused();
+      // Announced whether or not anything observes: the next observation
+      // reads that the last move was a reset, and writes where it landed
+      // over a location still carrying the query from before.
+      const { slice, window } = coordinator.state;
+      transitions.set({
+        query: { slice, window },
+        cause: "reset",
+        history: history.reset,
+      });
+      // An observed provider is asked for the new generation's first page
+      // as it was for the first one; an unobserved one waits for its first
+      // observer, which asks then.
+      if (plan.bare && observation.observers > 0) {
+        issueRefresh();
+      }
+    }
+    clearPreferences(plan, landing);
+    return true;
   }
 
   const store = createProviderStore({
@@ -424,6 +551,9 @@ export default function createDataViewsProvider<
       listRefusals,
       spellHref,
     },
+    reset,
+    listChanges,
+    listResetRefusals,
     readSnapshot: () => {
       const { slice, window } = coordinator.state;
       return Object.freeze({

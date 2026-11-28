@@ -134,7 +134,7 @@ describe("regression 0051 — a command during the first pass went unwritten", (
   it("keeps a reset's cause, respelling a refused clause away", () => {
     const steps: (() => void)[] = [];
     const { navigation, provider } = buildProvider("status=melted", steps);
-    steps.push(() => readProviderHost(provider).reset());
+    steps.push(() => provider.store.reset());
     observeUntilFinished(provider);
     expect(navigation.read().has("status")).toBe(false);
     expect(provider.store.query.state.get().refused).toEqual([]);

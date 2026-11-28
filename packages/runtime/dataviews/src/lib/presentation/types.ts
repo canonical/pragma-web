@@ -199,8 +199,28 @@ export type OwnedPresentation = Presentation & {
    * keeps them, and a view shown again keeps the changes made to it before.
    */
   readonly show: (view: ShownView | null) => void;
-  /** Write a followed link's arrangement as your change to the view it names. */
+  /**
+   * Write a followed link's arrangement as your change to the view it
+   * names, in place of the link not yet adopted.
+   */
   readonly adoptLink: (arrangement: ViewArrangement) => void;
+  /**
+   * The keys you hold in a scope, every key without one, at a view's
+   * target, the defaults' for null, or where a change is written now when
+   * left out.
+   */
+  readonly listOwnKeys: (
+    scopes: readonly PreferenceScope[] | undefined,
+    view?: string | null,
+  ) => readonly string[];
+  /**
+   * Remove the keys you hold in a scope at the same target, in one clear
+   * the store is sent; false when there were none.
+   */
+  readonly clear: (
+    scopes: readonly PreferenceScope[] | undefined,
+    view?: string | null,
+  ) => boolean;
 };
 
 /** Configuration of one provider's presentation. */
@@ -239,14 +259,37 @@ export type ViewArrangement = {
 export type PreferenceLayer = {
   /** The values, as the viewer last changed them or the store last read. */
   readonly values: Readonly<Record<string, JsonValue>>;
+  /** Whether a read has settled here; before one, the store may hold more. */
+  readonly settled: boolean;
   /** Change keys at once; the change is numbered for the next read to weigh. */
   readonly change: (patch: PreferencePatch, token: number) => void;
   /**
-   * Take a read into the layer. A key not yet sent when the read began,
-   * sent but not yet answered, or whose write failed keeps its value here:
-   * the read cannot know it.
+   * Remove the keys in the scopes as change `token`, kept from every read
+   * until the clear lands; the keys it held.
    */
-  readonly settle: (read: ViewPresentation, since: number) => void;
+  readonly clear: (
+    scopes: readonly PreferenceScope[] | undefined,
+    token: number,
+  ) => readonly string[];
+  /**
+   * Take a read begun after change `began` into the layer. A key not yet
+   * sent when it began, still in flight, or whose write failed keeps its
+   * value here, as does a clear not landed when it began.
+   */
+  readonly settle: (
+    read: ViewPresentation,
+    since: number,
+    began: number,
+  ) => void;
+  /** Mark clear `token` landed in the store, or failed. */
+  readonly markCleared: (token: number, isFailed: boolean) => void;
+  /**
+   * Send the failed clears again as change `token`, each reported until it
+   * settles; their scopes.
+   */
+  readonly retryClears: (
+    token: number,
+  ) => readonly (readonly PreferenceScope[] | undefined)[];
   /** The change that last wrote a key, or undefined for a key never changed. */
   readonly readChangeToken: (key: string) => number | undefined;
   /** Mark keys as sent to the store and not yet answered. */
@@ -257,7 +300,7 @@ export type PreferenceLayer = {
   readonly markFailed: (keys: readonly string[]) => void;
   /** The keys whose last write failed, with their values, as a patch. */
   readonly listUnsaved: () => PreferencePatch;
-  /** Whether any key's last write failed. */
+  /** Whether any key's last write, or any clear, failed and is not yet saved. */
   readonly hasFailed: () => boolean;
 };
 
@@ -290,8 +333,18 @@ export type PreferenceWriter = {
   readonly flush: () => void;
   /** Write again every key of a layer whose last write failed. */
   readonly resend: (kept: KeptLayer) => void;
+  /**
+   * Remove a layer's keys in a scope at once, every key without one, with
+   * the changes in it still gathering, and send one clear of the scope.
+   */
+  readonly clear: (
+    kept: KeptLayer,
+    scopes: readonly PreferenceScope[] | undefined,
+  ) => void;
   /** The last change a flush has sent: what a read begun now cannot know past. */
   readonly flushed: number;
+  /** The last change made: a read begun now knows every clear up to it. */
+  readonly changed: number;
   /** Why the latest failed write failed, or empty before any. */
   readonly failure: string;
 };

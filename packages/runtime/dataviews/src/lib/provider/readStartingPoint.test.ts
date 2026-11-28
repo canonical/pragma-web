@@ -47,6 +47,7 @@ describe("readStartingPoint", () => {
     });
     expect(point.initial).toBeUndefined();
     expect(point.view).toBe("v2");
+    expect(point.startView).toBe("v2");
     expect(point.issues.map(({ parameter }) => parameter)).toEqual([
       "cores__gte",
     ]);
@@ -64,6 +65,7 @@ describe("readStartingPoint", () => {
       issues: [],
       withheld: [],
       view: null,
+      startView: null,
       linked: undefined,
     });
   });

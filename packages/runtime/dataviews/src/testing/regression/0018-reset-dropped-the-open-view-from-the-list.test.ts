@@ -60,7 +60,7 @@ describe("regression 0018 — a reset dropped the open view from the list", () =
       operands: ["failed"],
     });
     expect((await views.saveAs("Failed")).status).toBe("saved");
-    readProviderHost(provider).reset();
+    provider.store.reset();
     expect(views.state.get().current).toBeNull();
     expect(views.state.get().views.map((view) => view.name)).toEqual([
       "Failed",
