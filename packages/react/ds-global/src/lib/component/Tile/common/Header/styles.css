@@ -7,10 +7,6 @@
    *
    * The Tile frame owns standard insets; sections add no default padding.
    */
-  :root {
-    --tile-header-gap: var(--dimension-100);
-  }
-
   .ds.tile-header {
     display: flex;
     flex-direction: row;
@@ -18,7 +14,9 @@
 
     padding-block: var(--tile-header-padding-block, 0);
     padding-inline: var(--tile-header-padding-inline, 0);
-    gap: var(--tile-header-gap);
+    /* Header items are peers of one unit; --tile-header-gap stays a public
+       override. */
+    gap: var(--tile-header-gap, var(--ds-spacing-item-inline));
 
     font-weight: var(--font-weight-default, 400);
   }

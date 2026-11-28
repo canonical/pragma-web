@@ -38,6 +38,7 @@
   --tile-content-padding-top: 0.5rem;
   --tile-content-padding-bottom: 1rem;
   --tile-content-padding-inline: 1rem;
+  --tile-header-gap: 0.5rem;
 }
 .surfaces06 h1,
 .surfaces06 h2,
