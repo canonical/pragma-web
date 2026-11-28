@@ -119,6 +119,49 @@ describe("createPresentation", () => {
     });
   });
 
+  it.fails("draws an open view as saved under the viewer's changes, without the default arrangement", async () => {
+    const defaults = {
+      "table.t.width.name": 240,
+      "table.t.hidden": ["cpu"],
+    };
+    const store = createMemoryPersistor();
+    await store.patchPresentation("default", defaults);
+    const presentation = createPresentation({ store });
+    observeUntilFinished(presentation);
+    await waitForState(
+      presentation.state.subscribe,
+      () => readArrangement(presentation)["table.t.width.name"] === 240,
+      "the default arrangement read",
+    );
+    presentation.show({
+      id: "v1",
+      presentation: { "table.t.order": ["owner", "name"] },
+    });
+    presentation.arrange({ "table.t.width.owner": 90 });
+    expect(readArrangement(presentation)).toEqual({
+      "table.t.order": ["owner", "name"],
+      "table.t.width.owner": 90,
+    });
+    presentation.show(null);
+    expect(readArrangement(presentation)).toEqual(defaults);
+  });
+
+  it.fails("draws an arrangement restored under a view without the default arrangement", async () => {
+    const readPresentation = vi.fn<Persistor["readPresentation"]>(
+      async (target) =>
+        target === "default" ? { "table.t.width.name": 240 } : {},
+    );
+    const presentation = createPresentation({
+      store: createStandInPersistor({ readPresentation }),
+      restored: { view: "v1", presentation: { "table.t.hidden": ["cores"] } },
+    });
+    observeUntilFinished(presentation);
+    await settleCalls(readPresentation);
+    expect(readArrangement(presentation)).toEqual({
+      "table.t.hidden": ["cores"],
+    });
+  });
+
   it("keeps the same view's own changes when the view is revised, and shows another view's own", async () => {
     const readPresentation = vi.fn(async () => ({}));
     const presentation = createPresentation({
