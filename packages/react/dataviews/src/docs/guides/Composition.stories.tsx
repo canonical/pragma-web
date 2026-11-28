@@ -148,7 +148,7 @@ ${nameMachineCode}`,
   }),
   render: function RenderConnectedParts(args) {
     // A memory location and a story's own store stand in for the browser's
-    // here, so the story never rewrites the page's own address or its views.
+    // here, so the story never moves the page's own address or its views.
     const [navigation] = useState(() => createMemoryNavigation());
     const { store } = useStoryViewStore({ seed: [failedMachines] });
     const provider = useMachineProvider({
@@ -214,7 +214,7 @@ export const QueryInTheUrl: Story = {
   parameters: queryInTheUrlCode,
   render: function RenderQueryInTheUrl(args) {
     // A memory location stands in for the browser's here, so the story
-    // never rewrites the page's own address.
+    // never moves the page's own address.
     const [navigation] = useState(() =>
       createMemoryNavigation({ params: "status=failed" }),
     );

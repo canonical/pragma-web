@@ -186,7 +186,7 @@ import { platform } from "./router.js";`,
   }),
   render: function Render(args) {
     // A memory location stands in for the browser's here, so the story
-    // never rewrites the page's own address.
+    // never moves the page's own address.
     const [navigation] = useState(() => createMemoryNavigation());
     return <SearchedMachines {...args} navigation={navigation} />;
   },
