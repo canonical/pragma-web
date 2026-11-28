@@ -75,7 +75,7 @@ describe("createPresentation", () => {
     expect(state).not.toHaveProperty("set");
   });
 
-  it("layers the default arrangement, the view's saved presentation and the viewer's changes to it", async () => {
+  it("layers the view's saved presentation and the viewer's changes to it, or the default arrangement with none open", async () => {
     installFakeClock();
     const store = openIndexedDBTab(new IDBFactory());
     await store.create({
@@ -99,15 +99,13 @@ describe("createPresentation", () => {
       presentation: { width: 200, order: ["name"] },
     });
     // The saved presentation applies at once; the view's own preferences
-    // follow once read.
+    // follow once read. The default arrangement stays beneath no view.
     expect(readArrangement(presentation)).toEqual({
-      density: "dense",
       width: 200,
       order: ["name"],
     });
     await vi.waitFor(() => {
       expect(readArrangement(presentation)).toEqual({
-        density: "dense",
         width: 200,
         order: ["owner"],
       });
@@ -119,7 +117,7 @@ describe("createPresentation", () => {
     });
   });
 
-  it.fails("draws an open view as saved under the viewer's changes, without the default arrangement", async () => {
+  it("draws an open view as saved under the viewer's changes, without the default arrangement", async () => {
     const defaults = {
       "table.t.width.name": 240,
       "table.t.hidden": ["cpu"],
@@ -146,7 +144,7 @@ describe("createPresentation", () => {
     expect(readArrangement(presentation)).toEqual(defaults);
   });
 
-  it.fails("draws an arrangement restored under a view without the default arrangement", async () => {
+  it("draws an arrangement restored under a view without the default arrangement", async () => {
     const readPresentation = vi.fn<Persistor["readPresentation"]>(
       async (target) =>
         target === "default" ? { "table.t.width.name": 240 } : {},
@@ -412,12 +410,14 @@ describe("createPresentation", () => {
     reads.at(2)?.resolve({ width: 90 });
     reads.at(3)?.resolve({ own: 1 });
     await vi.waitFor(() => {
-      expect(readArrangement(presentation)).toEqual({ width: 90, own: 1 });
+      expect(readArrangement(presentation)).toEqual({ own: 1 });
     });
     reads.at(0)?.resolve({ stale: 1 });
     reads.at(1)?.resolve({ stale: 2 });
     await Promise.allSettled(reads.map(({ promise }) => promise));
-    expect(readArrangement(presentation)).toEqual({ width: 90, own: 1 });
+    expect(readArrangement(presentation)).toEqual({ own: 1 });
+    presentation.show(null);
+    expect(readArrangement(presentation)).toEqual({ width: 90 });
   });
 
   it("reports preferences it cannot read, and clears the report once it can", async () => {
@@ -857,8 +857,8 @@ describe("createPresentation", () => {
       });
       expect(states.map((state) => state.presentation)).toEqual([
         { width: 100, density: "dense" },
-        { width: 200, density: "dense" },
-        { width: 150, density: "dense" },
+        { width: 200 },
+        { width: 150 },
         { width: 100, density: "dense" },
         { width: 100 },
         { width: 150 },
