@@ -583,6 +583,31 @@ export const StaticIndicators: Story = {
             "keyboard-focused Badge tab does not match :focus-visible",
           );
         }
+        const focusStyle = proofWindow.getComputedStyle(focusBadgeLink);
+        const focusOutlineWidth = px(
+          focusStyle.outlineWidth,
+          "focus outline width",
+        );
+        const focusOutlineOffset = px(
+          focusStyle.outlineOffset,
+          "focus outline offset",
+        );
+        if (
+          focusStyle.outlineStyle === "none" ||
+          focusOutlineWidth <= 0 ||
+          focusOutlineOffset >= 0 ||
+          focusStyle.outlineColor === "transparent" ||
+          focusStyle.outlineColor === "rgba(0, 0, 0, 0)"
+        ) {
+          throw new Error(
+            "keyboard-focused Badge tab has no inward visible outline paint",
+          );
+        }
+        near(
+          focusOutlineOffset,
+          -focusOutlineWidth,
+          "focus outline inward offset",
+        );
         const afterKeyboardFocus = focusBadgeLink.getBoundingClientRect();
         near(
           afterKeyboardFocus.width,
