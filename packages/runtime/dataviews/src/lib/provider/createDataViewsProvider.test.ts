@@ -18,6 +18,10 @@ import {
 import type { ActionOutcome } from "../action/index.js";
 import { createCollection } from "../collection/index.js";
 import { createMemoryLocation, type QueryLocation } from "../location/index.js";
+import {
+  createMemoryNavigation,
+  createRequestNavigation,
+} from "../navigation/index.js";
 import type { PresentationStore } from "../presentation/index.js";
 import {
   DEFAULT_WINDOW,
@@ -2218,6 +2222,57 @@ describe("createDataViewsProvider", () => {
       expect(provider.state.get().result.status).toBe("ready");
       provider.selection.set(["m-1"]);
       expect(host.readRecordType("m-1")).toBeNull();
+    });
+  });
+  describe("createDataViewsProvider navigation", () => {
+    const query = {
+      slice: { ...EMPTY_SLICE, filter: [STATUS_FAILED] },
+      window: DEFAULT_WINDOW,
+    };
+
+    it.fails("stands on a memory adapter without navigation, spelling no destination", () => {
+      const { provider, host } = createMachineProvider();
+      const release = provider.observe();
+      host.setPredicate(STATUS_FAILED);
+      expect(host.navigation.read().toString()).toBe(
+        `status=failed&${DEFAULT_PARAMS}`,
+      );
+      expect(host.spellQuery(query)).toBeNull();
+      release();
+    });
+
+    it.fails("pushes each query move onto a memory stack that Back undoes", () => {
+      const navigation = createMemoryNavigation();
+      const provider = createDataViewsProvider({
+        collection: machines,
+        source: createManualSource<Machine>({ capabilities: permissive })
+          .source,
+        navigation,
+      });
+      const host = readProviderHost(provider);
+      const release = provider.observe();
+      host.setPredicate(STATUS_FAILED);
+      provider.setSort([{ field: "cpu", direction: "asc" }]);
+      expect(navigation.back()).toBe(true);
+      expect(provider.state.get().slice.sort).toEqual([]);
+      expect(provider.state.get().slice.filter).toEqual([STATUS_FAILED]);
+      expect(navigation.back()).toBe(true);
+      expect(provider.state.get().slice.filter).toEqual([]);
+      expect(navigation.forward()).toBe(true);
+      expect(provider.state.get().slice.filter).toEqual([STATUS_FAILED]);
+      release();
+    });
+
+    it.fails("spells destinations only over an adapter with an href", () => {
+      const provider = createDataViewsProvider({
+        collection: machines,
+        source: createManualSource<Machine>({ capabilities: permissive })
+          .source,
+        navigation: createRequestNavigation({ url: "/machines?tab=overview" }),
+      });
+      expect(readProviderHost(provider).spellQuery(query)?.toString()).toBe(
+        `tab=overview&status=failed&${DEFAULT_PARAMS}`,
+      );
     });
   });
 });
