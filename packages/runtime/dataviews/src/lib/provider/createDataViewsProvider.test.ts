@@ -150,6 +150,7 @@ describe("createDataViewsProvider", () => {
       "setSearch",
       "setSort",
       "state",
+      "store",
       "views",
     ]);
     for (const removed of [

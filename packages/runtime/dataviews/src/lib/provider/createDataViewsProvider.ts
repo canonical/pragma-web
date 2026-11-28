@@ -31,6 +31,7 @@ import type { SchemaFieldDefinition } from "../schema/index.js";
 import { createSelection } from "../selection/index.js";
 import { createSnapshot, type DataViewsSnapshot } from "../snapshot/index.js";
 import { copyCapabilities } from "../source/index.js";
+import type { DataViewsStore } from "../store/index.js";
 import { createSavedViews } from "../views/index.js";
 import { omitArrangementParams } from "../wire/index.js";
 import createActionRunner from "./createActionRunner.js";
@@ -71,6 +72,28 @@ const readSideOf = (
           spellHref: (params: URLSearchParams) =>
             spellHref.call(navigation, params),
         }),
+  };
+};
+
+/** The store, declared for its tests: every group throws. */
+const declareStore = <TRow extends object>(): DataViewsStore<TRow> => {
+  const absent = (): never => {
+    throw new Error("The store is declared, not built yet.");
+  };
+  return {
+    get query() {
+      return absent();
+    },
+    get preferences() {
+      return absent();
+    },
+    get visit() {
+      return absent();
+    },
+    get answer() {
+      return absent();
+    },
+    readSnapshot: absent,
   };
 };
 
@@ -199,6 +222,9 @@ export default function createDataViewsProvider<
   });
 
   const host: ProviderHost<TFields, TRow> = {
+    reset: () => {
+      throw new Error("The internal reset is declared, not built yet.");
+    },
     collection,
     capabilities,
     state: protectChannel(state),
@@ -342,6 +368,7 @@ export default function createDataViewsProvider<
   const provider: DataViewsProvider<TFields, TRow> = {
     collection,
     capabilities,
+    store: declareStore(),
     state: host.state,
     rows: rowsView,
     issues: sync.issues,
