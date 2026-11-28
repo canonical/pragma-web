@@ -16,6 +16,7 @@
   --card-content-padding-inline: 1rem;
   --card-footer-padding-block: 1rem;
   --card-footer-padding-inline: 1rem;
+  --card-footer-gap: 0.5rem;
 }
 .surfaces-card-before > .card-header:has(+ .card-content) {
   padding-block-end: 0;

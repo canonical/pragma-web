@@ -7,10 +7,6 @@
    *
    * The Card frame owns block seating; this section owns standard inline insets.
    */
-  :root {
-    --card-footer-gap: var(--dimension-100);
-  }
-
   .ds.card-footer {
     /* Inline flow: badges, chips and inline text sit on a line and wrap. Children
      * keep their natural width (`flex: 0 0 auto` — no grow, no shrink) and are
@@ -19,7 +15,9 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    row-gap: var(--card-footer-gap);
+    /* Wrapped rows are items of one unit; --card-footer-gap stays a public
+       override. */
+    row-gap: var(--card-footer-gap, var(--ds-spacing-item-block));
     column-gap: var(--ds-spacing-item-inline);
 
     padding-block: var(--card-footer-padding-block, 0);
