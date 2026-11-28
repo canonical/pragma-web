@@ -5,8 +5,18 @@
  */
 import { createMemoryLocation } from "@canonical/dataviews-core";
 import { resolveMessages } from "@canonical/dataviews-core/bindings";
-import { createStandInViewStore } from "@canonical/dataviews-core/testing";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  buildPage,
+  createStandInViewStore,
+} from "@canonical/dataviews-core/testing";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { createRef } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
@@ -14,6 +24,7 @@ import {
   createMachineProvider,
   installPopoverStandIn,
   installResizeObserverStandIn,
+  leaveAct,
   openMenuFrom,
 } from "../../../../../../../testing/index.js";
 import { DataTableSettingsMenu } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
@@ -100,6 +111,51 @@ describe("ScopedDataTable", () => {
       "colspan",
       String(tracks.length),
     );
+  });
+
+  it.fails("stays busy over the rows it still draws until the new ones are drawn", async () => {
+    const { provider, source } = createMachineProvider();
+    render(
+      <>
+        <button
+          type="button"
+          onClick={() => {
+            provider.refresh();
+            source.readLatest().deliver({
+              status: "succeeded",
+              page: buildPage([buildMachine("m-2", "beta")]),
+            });
+          }}
+        >
+          Next
+        </button>
+        <ScopedDataTable
+          provider={provider}
+          columns={columns}
+          label="Machines"
+          messages={resolveMessages()}
+          announce={() => {}}
+        />
+      </>,
+    );
+    act(() => {
+      source.readLatest().deliver({
+        status: "succeeded",
+        page: buildPage([buildMachine("m-1", "alpha")]),
+      });
+    });
+    // Out of act, the provider's change commits in a microtask, and the new
+    // rows wait for the scheduler.
+    leaveAct();
+    screen.getByRole("button", { name: "Next" }).click();
+    await Promise.resolve();
+    const table = screen.getByRole("table", { name: "Machines" });
+    expect(table).toHaveAttribute("aria-busy", "true");
+    expect(within(table).getByText("alpha")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(table).toHaveAttribute("aria-busy", "false");
+    });
+    expect(within(table).getByText("beta")).toBeInTheDocument();
   });
 
   it("speaks the words it is handed", () => {

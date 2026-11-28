@@ -17,7 +17,9 @@ import type {
   ManualSourceConfig,
 } from "@canonical/dataviews-core/testing";
 import type { RenderHookResult } from "@testing-library/react";
+import type { ReactElement } from "react";
 import type { Mock } from "vitest";
+import type { DisplayFieldCellProps } from "../src/lib/common/index.js";
 import type { BoundFilterProps } from "../src/lib/pattern/DataViews/common/controls/Filters/common/BoundFilter/types.js";
 import type { PresenceFilterProps } from "../src/lib/pattern/DataViews/common/controls/Filters/common/PresenceFilter/types.js";
 import type { TextFilterProps } from "../src/lib/pattern/DataViews/common/controls/Filters/common/TextFilter/types.js";
@@ -223,10 +225,42 @@ export type TaggedRecord = { readonly id: string; readonly tag: unknown };
 /** What a header cell case sets; the rest is a plain, unsorted column. */
 export type HeaderCellCaseProps = Partial<HeaderCellProps>;
 
+/** What one commit drew, as a Profiler records it. */
+export type ProfiledCommit = {
+  /** The quick input's text. */
+  readonly text: string;
+  /** How many cells the commit rendered. */
+  readonly cells: number;
+  /** The table's aria-busy. */
+  readonly busy: string | null;
+  /** The first body row's text. */
+  readonly first: string | null;
+  /** The header cells' text, in order. */
+  readonly headers: readonly string[];
+  /** How many cells the first body row holds. */
+  readonly rowCells: number;
+};
+
+/** A profile of one table: its counting cell, its commits and its recorder. */
+export type Profile = {
+  /** A column's cell that counts its renders. */
+  readonly countCell: (
+    props: Pick<DisplayFieldCellProps, "value">,
+  ) => ReactElement;
+  /** What each recorded commit drew, in order. */
+  readonly commits: ProfiledCommit[];
+  /** The Profiler callback: records the commit just made. */
+  readonly record: () => void;
+};
+
 /** What a bundle of one consumer module writes: its chunks and assets. */
 export type BundleOutput = {
   readonly output: readonly (
-    | { readonly type: "chunk"; readonly moduleIds: readonly string[] }
+    | {
+        readonly type: "chunk";
+        readonly isEntry: boolean;
+        readonly moduleIds: readonly string[];
+      }
     | {
         readonly type: "asset";
         readonly fileName: string;
