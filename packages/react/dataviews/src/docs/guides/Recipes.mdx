@@ -327,3 +327,24 @@ const [provider] = useState(() =>
 The story below arrives on a location carrying `status=failed`. The location wins when it carries a query, so the provider adopts it, and the filters and the table show only failed machines. It uses a memory location, so the story never rewrites this page's own address.
 
 <Canvas of={Stories.QueryInTheUrl} sourceState="none" />
+
+## Streaming the first page
+
+A host that streams can send the page before the source answers. Give the table `streamFirstPage`, ask for the page, and start the stream. The shell goes first: the table's frame, header and pending row. Once your data library holds the page, ask again; `refresh()` reads it within the call, and the rows follow through a Suspense boundary.
+
+```tsx
+// In MachinesPage: <DataViews.DataTable streamFirstPage columns={columns} label="Machines" />
+provider.refresh();
+const stream = await renderToReadableStream(<MachinesPage provider={provider} />, {
+  // The snapshot reaches the client before its bundle runs.
+  bootstrapScriptContent: `window.machinesSnapshot = ${snapshot};`,
+});
+// Fill your data library's cache for this URL, then ask again.
+loadMachines(request.url).then(() => {
+  provider.refresh();
+});
+```
+
+The client reads `window.machinesSnapshot` and asks for its page before hydrating, as above. If its cache is cold, the streamed rows stay as the server sent them until the source answers, then hydrate. A source that answers at once never waits, and the rows stream in place. Once scripts run, the table never waits again: a later request keeps the rows and says it is busy. Without `streamFirstPage` the table renders what the provider holds.
+
+React places streamed rows with an inline script. A reader without scripts sees the pending shell, so send the awaited page, `await stream.allReady` before the first byte, to a reader you do not know runs scripts.
