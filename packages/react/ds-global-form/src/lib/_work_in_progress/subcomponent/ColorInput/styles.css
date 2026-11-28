@@ -177,4 +177,9 @@
   .danger > .payload .ds.input.color.inline > .hex-input-row {
     --ds-stroke-color: var(--form-input-border-color-error);
   }
+
+  .danger > .payload .ds.input.color > .color-trigger:focus-visible,
+  .danger > .payload .ds.input.color.inline > .hex-input-row:focus-within {
+    --ds-focus-color: var(--form-focus-ring-color-error);
+  }
 }
