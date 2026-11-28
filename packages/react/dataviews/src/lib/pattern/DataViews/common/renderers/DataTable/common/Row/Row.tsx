@@ -22,6 +22,7 @@ const Row = <TRow extends object>({
   columns,
   selectable,
   getRowLabel,
+  isCurrent,
   readApplicability,
   position,
   gap,
@@ -50,6 +51,7 @@ const Row = <TRow extends object>({
           channels={channels}
           selected={selected}
           getRowLabel={getRowLabel}
+          isCurrent={isCurrent}
         />
       ) : null}
       {columns.map((column) => (

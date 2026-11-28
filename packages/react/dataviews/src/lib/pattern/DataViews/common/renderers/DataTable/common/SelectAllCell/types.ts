@@ -1,15 +1,14 @@
-import type { ReadonlyChannel, Selection } from "@canonical/dataviews-core";
+import type { Selection } from "@canonical/dataviews-core";
 import type { ComponentProps } from "react";
 
 type OwnProps = {
   /** The collection's selection, which the checkbox adds to and removes from. */
   readonly selection: Selection;
   /**
-   * The displayed row identities — the scope this control acts on. Passed
-   * as the channel, not its value: this is the only consumer of it, so a
-   * table rendering no selection column must not re-render for it.
+   * The drawn row identities the model still holds: the scope this control
+   * acts on.
    */
-  readonly ids: ReadonlyChannel<readonly string[]>;
+  readonly ids: readonly string[];
   /**
    * Attaches this cell to the table's geometry. The stylesheet sizes the
    * selection track, and the columns share whatever width it leaves.

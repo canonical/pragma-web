@@ -113,7 +113,7 @@ describe("ScopedDataTable", () => {
     );
   });
 
-  it.fails("stays busy over the rows it still draws until the new ones are drawn", async () => {
+  it("stays busy over the rows it still draws until the new ones are drawn", async () => {
     const { provider, source } = createMachineProvider();
     render(
       <>

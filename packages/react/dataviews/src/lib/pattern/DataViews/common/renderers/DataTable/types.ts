@@ -5,11 +5,15 @@ import type {
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import type { RowChannels } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import type { AnnouncerTopic } from "../../../../../common/index.js";
-import type { DataTableVirtualization } from "../../../../../virtualization/types.js";
+import type {
+  BodyProps,
+  DataTableVirtualization,
+} from "../../../../../virtualization/types.js";
 import type { ConnectedColumns } from "../../../types.js";
-import type { DataTableColumn } from "./common/index.js";
+import type { AnyDataTableColumn, DataTableColumn } from "./common/index.js";
 
 type OwnProps<
   TFields extends readonly SchemaFieldDefinition[],
@@ -136,4 +140,21 @@ export type DataViewsDataTableProps<TRow extends object = RowRecord> = Omit<
 > & {
   /** The columns, in declared order. */
   readonly columns: ConnectedColumns<TRow, DataTableColumn<NoInfer<TRow>>>;
+};
+
+/**
+ * A body the table draws: its entries and their renderer, and what it was
+ * built over, so a deferred body is drawn only over the same columns, the
+ * same selection column and the same row registry. Never exported from the
+ * package.
+ */
+export type DrawnBody = BodyProps & {
+  /** The column model the rows were built with. */
+  readonly model: readonly AnyDataTableColumn[];
+  /** Whether the rows carry a selection cell. */
+  readonly selectable: boolean;
+  /** The registry the rows' channels were read from. */
+  readonly scopes: object;
+  /** Each drawn row's channels, as the registry held them. */
+  readonly channels: ReadonlyMap<string, RowChannels<object>>;
 };

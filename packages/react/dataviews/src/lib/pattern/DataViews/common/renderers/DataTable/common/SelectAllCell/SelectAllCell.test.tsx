@@ -6,10 +6,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import {
-  createFakeChannel,
-  createMachineProvider,
-} from "../../../../../../../../../testing/index.js";
+import { createMachineProvider } from "../../../../../../../../../testing/index.js";
 import SelectAllCell from "./SelectAllCell.js";
 import type { SelectAllCellProps } from "./types.js";
 
@@ -34,7 +31,7 @@ const mount = (
     <HeaderRow>
       <SelectAllCell
         selection={provider.selection}
-        ids={createFakeChannel(displayed)}
+        ids={displayed}
         reserve={reserve}
         {...props}
       />

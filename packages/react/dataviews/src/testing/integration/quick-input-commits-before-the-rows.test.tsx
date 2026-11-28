@@ -77,7 +77,7 @@ const typeNatively = (text: string): void => {
 describe("quick input over a large table", () => {
   afterEach(cleanup);
 
-  it.fails("commits the input first, then draws the rows", () => {
+  it("commits the input first, then draws the rows", () => {
     const provider = createFleetProvider();
     const { countCell, commits, record } = createProfile("Machines", "Quick");
     const columns: readonly DataTableColumn[] = [
@@ -121,7 +121,7 @@ describe("quick input over a large table", () => {
     expect(commits.at(drawn)).toMatchObject({ cells: 50, busy: "false" });
   });
 
-  it.fails("takes no command from the rows it still draws", async () => {
+  it("takes no command from the rows it still draws", async () => {
     const provider = createFleetProvider();
     const columns: readonly DataTableColumn[] = [
       { id: "name", header: "Name" },
@@ -165,7 +165,7 @@ describe("quick input over a large table", () => {
     expect(provider.selection.state.get().ids.size).toBe(0);
   });
 
-  it.fails("takes no command from a row that left and came back while still drawn", async () => {
+  it("takes no command from a row that left and came back while still drawn", async () => {
     const provider = createFleetProvider();
     const columns: readonly DataTableColumn[] = [
       { id: "name", header: "Name" },

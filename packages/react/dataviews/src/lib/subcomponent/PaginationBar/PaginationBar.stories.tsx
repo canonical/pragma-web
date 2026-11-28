@@ -343,6 +343,10 @@ export const StickyInAScrollingFrame: Story = {
         "Showing 1–12 out of 12 rows",
       ),
     );
+    // The rows are drawn once the table is no longer busy.
+    await waitFor(() =>
+      expect(canvas.getByRole("table")).toHaveAttribute("aria-busy", "false"),
+    );
     const bar = canvas.getByRole("navigation", { name: "Pagination" });
     const frame = bar.parentElement;
     if (frame === null) {
