@@ -73,7 +73,7 @@ describe("RendererSwitch", () => {
       expect(screen.queryByText("the table")).toBeNull();
     });
 
-    it.fails("loads a lazy renderer once chosen, saying it is loading meanwhile", async () => {
+    it("loads a lazy renderer once chosen, saying it is loading meanwhile", async () => {
       const { promise, resolve } = Promise.withResolvers<{
         default: () => ReactElement;
       }>();

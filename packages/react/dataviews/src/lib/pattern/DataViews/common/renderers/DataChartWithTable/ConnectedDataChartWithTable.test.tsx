@@ -34,7 +34,7 @@ describe("DataViews DataChartWithTable", () => {
     ).toBeInTheDocument();
   });
 
-  it("names each table row from a record typed by its columns", () => {
+  it("names each table row from a record typed by its columns", async () => {
     render(
       <DataViews provider={createFacetedFleet({ count: 1 })}>
         <DataChartWithTable
@@ -53,7 +53,7 @@ describe("DataViews DataChartWithTable", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Table" }));
     expect(
-      screen.getByRole("checkbox", { name: /^Select \S+, \d+ cores$/ }),
+      await screen.findByRole("checkbox", { name: /^Select \S+, \d+ cores$/ }),
     ).toBeInTheDocument();
   });
 
