@@ -58,7 +58,7 @@ export interface TooltipProps extends BaseProps {
   /**
    * An optional leading icon, rendered before the text and top-aligned with the
    * first line (Figma: 16px glyph, dimension-100 gap). Pass any glyph (e.g. an
-   * `<Icon>` or inline SVG).
+   * icon component such as `<InformationIcon />`, or inline SVG).
    */
   icon?: Snippet;
   /** Whether the tooltip is open or not */

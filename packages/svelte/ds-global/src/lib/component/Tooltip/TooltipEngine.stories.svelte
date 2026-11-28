@@ -3,7 +3,7 @@
   import TooltipStage from "../../../storybook/TooltipStage.svelte";
   import type { WindowFitmentSide } from "../../hooks/index.js";
   import { Button } from "../Button/index.js";
-  import { Icon } from "../Icon/index.js";
+  import { DragIcon, InformationIcon } from "../Icon/index.js";
   import TooltipEngine from "./TooltipEngine.svelte";
 
   /**
@@ -68,7 +68,7 @@
   };
 </script>
 
-{#snippet informationIcon()}<Icon icon="information" />{/snippet}
+{#snippet informationIcon()}<InformationIcon />{/snippet}
 
 <!--
   The minimal form: wrap a target with a message. Hover the button to reveal
@@ -215,7 +215,7 @@
               event.currentTarget.setPointerCapture?.(event.pointerId);
             }}
           >
-            {#snippet icon()}<Icon icon="drag" />{/snippet}
+            {#snippet icon()}<DragIcon />{/snippet}
             Move me
           </Button>
         </TooltipEngine>

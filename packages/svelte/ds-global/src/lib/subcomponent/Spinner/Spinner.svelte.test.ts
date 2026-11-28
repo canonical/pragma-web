@@ -4,17 +4,19 @@ import { render } from "vitest-browser-svelte";
 import Component from "./Spinner.svelte";
 
 describe("Spinner subcomponent", () => {
-  it("renders the spinner icon", async () => {
+  it("renders the spinner icon inline", async () => {
     const { container } = await render(Component);
+    const symbol = container.querySelector("symbol");
+    expect(symbol?.querySelector("path")).not.toBeNull();
     expect(container.querySelector("use")).toHaveAttribute(
       "href",
-      "/icons/spinner.svg#spinner",
+      `#${symbol?.id}`,
     );
   });
 
-  it("applies the spinner class", async () => {
+  it("applies the icon and spinner classes", async () => {
     const { container } = await render(Component);
-    expect(container.querySelector("svg")).toHaveClass("ds", "spinner");
+    expect(container.querySelector("svg")).toHaveClass("ds", "icon", "spinner");
   });
 
   it("is decorative by default", async () => {
@@ -55,14 +57,13 @@ describe("Spinner subcomponent", () => {
     expect(container.querySelector("svg")).toHaveClass("spinner", "test-class");
   });
 
-  it("resolves the icon from a custom rootPath", async () => {
+  it("sizes itself from --spinner-size over the icon size", async () => {
     const { container } = await render(Component, {
-      rootPath: "/assets/icons",
+      style: "--spinner-size: 40px",
     });
-    expect(container.querySelector("use")).toHaveAttribute(
-      "href",
-      "/assets/icons/spinner.svg#spinner",
-    );
+    const spinner = container.querySelector("svg");
+    if (!spinner) throw new Error("spinner not rendered");
+    expect(getComputedStyle(spinner).width).toBe("40px");
   });
 
   describe("motion preference", () => {

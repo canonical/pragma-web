@@ -39,6 +39,7 @@
     "build:all": "bun run build",
     "build": "svelte-package -o dist -i src/lib --tsconfig ./tsconfig.build.json",
     "build:storybook": "storybook build",
+    "generate:icons": "bun scripts/generateIcons.ts",
     "check": "bun run check:biome && bun run check:ts && bun run check:webarchitect",
     "check:fix": "bun run check:biome:fix && bun run check:ts",
     "check:biome": "biome check",

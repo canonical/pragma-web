@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { Icon } from "../Icon/index.js";
+  import { InformationIcon } from "../Icon/index.js";
 
   export const messageText = "Tooltip Message";
   export const contentText = "Tooltip Content";
@@ -11,7 +11,7 @@
 
 {#snippet message()}{messageText}{/snippet}
 
-{#snippet icon()}<Icon icon="information" />{/snippet}
+{#snippet icon()}<InformationIcon />{/snippet}
 
 {#snippet target()}<span>{targetText}</span>{/snippet}
 

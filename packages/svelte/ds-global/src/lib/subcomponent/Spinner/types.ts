@@ -1,19 +1,13 @@
-import type { SvelteHTMLElements } from "svelte/elements";
-
-type BaseProps = Omit<SvelteHTMLElements["svg"], "children">;
+import type { IconComponentProps } from "../../component/Icon/index.js";
 
 /**
- * The Spinner has no props of its own beyond `rootPath` and those of the
- * underlying icon `<svg>`: it always renders the `spinner` icon and animates
- * it. The `icon` name is fixed, so it is not part of the public surface.
+ * The Spinner has no props of its own beyond those of the icon it renders:
+ * it always renders the `spinner` icon and animates it.
  *
- * Like `Icon`, the Spinner is decorative by default (`aria-hidden="true"`).
+ * Like every icon, the Spinner is decorative by default (`aria-hidden="true"`).
  * Pass an `aria-label` (or `aria-labelledby`) when the spinner is the only
  * indication that work is in progress; it is then exposed as a named `img`.
  * When the spinner sits inside a control that already announces its busy
  * state (e.g. a submitting Button), leave it decorative.
  */
-export interface SpinnerProps extends BaseProps {
-  /** Root path to the icons (default: /icons). Must be exposed to the user. */
-  rootPath?: string;
-}
+export type SpinnerProps = IconComponentProps;
