@@ -97,7 +97,7 @@ describe("one commit per move", () => {
     const heard = count();
     // The view goes, the selection empties, the query starts over and the
     // answer begins its next generation: one move over every group.
-    readProviderHost(provider).reset();
+    provider.store.reset();
     expect(heard).toEqual({ query: 1, preferences: 1, visit: 1, answer: 1 });
     expect(store.query.state.get().view).toBeNull();
     expect(store.visit.state.get().selection.ids.size).toBe(0);
@@ -123,7 +123,7 @@ describe("one commit per move", () => {
     store.visit.state.subscribe(() => {
       generations.push(store.answer.state.get().generation);
     });
-    readProviderHost(provider).reset();
+    provider.store.reset();
     expect(generations).toEqual([before + 1]);
   });
 

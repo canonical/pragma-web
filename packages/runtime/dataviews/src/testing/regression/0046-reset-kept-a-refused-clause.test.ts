@@ -19,10 +19,7 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import { createMemoryNavigation } from "../../lib/navigation/index.js";
-import {
-  createDataViewsProvider,
-  readProviderHost,
-} from "../../lib/provider/index.js";
+import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -51,7 +48,7 @@ describe("regression 0046 — a reset kept a refused clause", () => {
         .get()
         .refused.map(({ parameter }) => parameter),
     ).toEqual(["status"]);
-    readProviderHost(provider).reset();
+    provider.store.reset();
     expect(navigation.read().has("status")).toBe(false);
     expect(provider.store.query.state.get().refused).toEqual([]);
   });
@@ -73,7 +70,7 @@ describe("regression 0046 — a reset kept a refused clause", () => {
         .get()
         .refused.map(({ parameter }) => parameter),
     ).toEqual(["status"]);
-    readProviderHost(provider).reset();
+    provider.store.reset();
     expect(navigation.read().toString()).toBe("page=1&size=50");
     expect(provider.store.query.state.get().refused).toEqual([]);
   });

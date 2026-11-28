@@ -171,7 +171,7 @@ describe("regression 0053 — a late-landing write cleared kept refusals", () =>
       }).source,
       navigation,
     });
-    readProviderHost(provider).reset();
+    provider.store.reset();
     observeUntilFinished(provider);
     expect(writes).toEqual([]);
   });

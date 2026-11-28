@@ -239,6 +239,15 @@ export type PreferencePath = "preferences" | `preferences.${PreferenceScope}`;
 export type ResetPath = "query" | PreferencePath;
 
 /**
+ * Why a reset refuses its `to`: a decode issue of its query, or a refusal by
+ * the source's own check.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type ResetRefusal = QueryIssue | SourceRefusal;
+
+/**
  * What a reset removes. With no `at`, everything: the query, your
  * preferences at the target left in force, the selection, and the answer's
  * generation. `to` is allowed only where the query is reset.
@@ -277,9 +286,7 @@ export type DataViewsStore<TRow extends object = RowRecord> = {
   /** The paths `reset(config)` would change now; empty when none. */
   readonly listChanges: (config?: ResetConfig) => readonly ResetPath[];
   /** Why `reset(config)` would refuse its `to`; empty when it would run. */
-  readonly listResetRefusals: (
-    config?: ResetConfig,
-  ) => readonly SourceRefusal[];
+  readonly listResetRefusals: (config?: ResetConfig) => readonly ResetRefusal[];
   /**
    * The query as it stands, spelled: the `query` a server hands the client
    * beside its `initialState`, or what an application keeps. Never the

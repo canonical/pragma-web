@@ -50,7 +50,7 @@ describe("regression 0054 — a replayed reset erased a later refused clause", (
       history: "replace",
     });
     const steps = [
-      () => readProviderHost(provider).reset(),
+      () => provider.store.reset(),
       () =>
         navigation.navigate(new URLSearchParams("status=melted&size=25"), {
           history: "replace",
