@@ -20,6 +20,7 @@ import SettingsMenuContext from "./SettingsMenuContext.js";
 import type {
   ColumnChange,
   ColumnSetting,
+  DataTableSettingsMenuProps,
   SettingsDestinations,
   SettingsMenuFacts,
 } from "./types.js";
@@ -157,7 +158,7 @@ const listItems = (
  * This part, `DataTable.SettingsMenu`, is placed in a table as its child,
  * the `settings`: it covers each column's visibility and place and the
  * reset, with no pinning, and reads its columns from the table's settings
- * cell; its table needs an id.
+ * cell; its table needs an id. Its trigger takes a button's native props.
  *
  * `import { DataTable } from "@canonical/dataviews-react";`
  *
@@ -166,7 +167,10 @@ const listItems = (
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export default function DataTableSettingsMenu(): ReactElement {
+export default function DataTableSettingsMenu({
+  className,
+  ...rest
+}: DataTableSettingsMenuProps): ReactElement {
   const menu = useContext(SettingsMenuContext);
   if (menu === null) {
     throw new Error(
@@ -207,9 +211,10 @@ export default function DataTableSettingsMenu(): ReactElement {
   return (
     <LabelsContext value={labels}>
       <MenuTrigger
+        {...rest}
         icon="settings"
         importance="tertiary"
-        className={componentCssClassName}
+        className={[componentCssClassName, className].filter(Boolean).join(" ")}
         aria-label={messages.tableSettings}
         disabled={disabled}
         items={items}
