@@ -12,7 +12,9 @@ import {
 } from "@canonical/dataviews-core/bindings";
 import {
   buildStoredView,
+  createStandInPersistor,
   createStandInViewStore,
+  waitForState,
 } from "@canonical/dataviews-core/testing";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createRef, type ReactNode } from "react";
@@ -36,6 +38,7 @@ const columns: readonly DataTableColumn[] = [
 const mountHook = (
   row: HTMLTableRowElement | null = null,
   declared: readonly DataTableColumn[] = columns,
+  table = "t",
 ) => {
   const { provider } = createMachineProvider({
     rows: [buildMachine("m-1", "a")],
@@ -46,7 +49,7 @@ const mountHook = (
   const hook = renderHook(() =>
     useColumnManagement(
       provider,
-      { table: "t", preferences: provider.store.preferences, shared: true },
+      { table, preferences: provider.store.preferences, shared: true },
       declared,
       headerRow,
       resolveMessages(),
@@ -227,6 +230,85 @@ describe("useColumnManagement", () => {
     expect(announce).not.toHaveBeenCalled();
     expect(hook.result.current.resettable).toBe(false);
   });
+
+  it.fails("resets the table's settings in one clear, onto the open view as saved", async () => {
+    const view = buildStoredView({
+      query: "",
+      presentation: { "table.t.hidden": ["status"] },
+    });
+    const clears: (readonly string[] | undefined)[] = [];
+    let patches = 0;
+    const { provider } = createMachineProvider({
+      rows: [buildMachine("m-1", "a")],
+      navigation: createMemoryNavigation({ params: "view=v1" }),
+      views: createStandInViewStore({
+        list: async () => ({ views: [view], unreadable: [] }),
+        get: async () => ({ status: "found", view }),
+      }),
+      persistor: createStandInPersistor({
+        patchPresentation: async () => {
+          patches += 1;
+          return { status: "saved" };
+        },
+        clearPresentation: async (_target, scopes) => {
+          clears.push(scopes);
+          return { status: "saved" };
+        },
+      }),
+    });
+    onTestFinished(provider.observe());
+    const { preferences } = provider.store;
+    const announce = vi.fn<(message: ReactNode) => void>();
+    const hook = renderHook(() =>
+      useColumnManagement(
+        provider,
+        { table: "t", preferences, shared: true },
+        columns,
+        createRef<HTMLTableRowElement>(),
+        resolveMessages(),
+        announce,
+      ),
+    );
+    await waitForState(
+      preferences.state.subscribe,
+      () =>
+        preferences.state.get().presentation["table.t.hidden"] !== undefined,
+      "the view's arrangement drawn",
+    );
+    act(() => {
+      hook.result.current.changeColumn("status", "show");
+    });
+    expect(hook.result.current.resettable).toBe(true);
+    const patched = patches;
+    act(() => {
+      hook.result.current.resetColumns();
+    });
+    expect(preferences.state.get()).toMatchObject({
+      presentation: { "table.t.hidden": ["status"] },
+      own: {},
+    });
+    expect(provider.store.query.state.get().view).toBe("v1");
+    expect(clears).toEqual([["table.t"]]);
+    expect(patches).toBe(patched);
+    expect(announce).toHaveBeenLastCalledWith("Table settings reset");
+    expect(hook.result.current.resettable).toBe(false);
+  });
+
+  it.each(["a.b", "order"])(
+    "resets the settings of a table with id %s, spelled as its keys are",
+    (table) => {
+      const { provider, hook } = mountHook(null, columns, table);
+      act(() => {
+        hook.result.current.changeColumn("status", "hide");
+      });
+      expect(hook.result.current.resettable).toBe(true);
+      act(() => {
+        hook.result.current.resetColumns();
+      });
+      expect(provider.store.preferences.state.get().presentation).toEqual({});
+      expect(hook.result.current.resettable).toBe(false);
+    },
+  );
 
   it("reads each declared column's offers, and throws for a column it does not declare", () => {
     const { hook } = mountHook();
