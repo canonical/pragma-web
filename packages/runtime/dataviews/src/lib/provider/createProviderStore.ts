@@ -7,6 +7,11 @@ import type {
 } from "../store/index.js";
 import type { ProviderStoreConfig } from "./types.js";
 
+/** Reset by path, declared for its tests: it throws. */
+const resetDeclared = (): never => {
+  throw new Error("Reset by path is declared, not built yet.");
+};
+
 /**
  * Create a provider's store: one channel per group, projected from the
  * parts it reads, and its commands, each run as one commit.
@@ -132,6 +137,12 @@ export default function createProviderStore<TRow extends object>(
       }),
     }),
     answer: Object.freeze({ state: protectChannel(answerState) }),
+    reset: resetDeclared,
+    listChanges: resetDeclared,
     readSnapshot: config.readSnapshot,
+    // Declared for its tests: it throws until a refused reset is built.
+    listResetRefusals: (): never => {
+      throw new Error("listResetRefusals is declared, not built yet.");
+    },
   });
 }
