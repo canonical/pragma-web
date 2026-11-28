@@ -1,4 +1,5 @@
 export * from "./BodyCell/index.js";
+export * from "./FirstPageBoundary/index.js";
 export * from "./HeaderCell/index.js";
 export * from "./HeaderMenu/index.js";
 export * from "./ResizeHandle/index.js";

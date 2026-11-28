@@ -48,6 +48,25 @@ describe("DataViews.DataTable", () => {
     expect(screen.getByRole("cell", { name: "alpha" })).toBeInTheDocument();
   });
 
+  it("streaming its first page, draws the pending table at once on the client", () => {
+    const { provider, source } = createMachineProvider();
+    render(
+      <DataViews provider={provider}>
+        <DataTable columns={columns} label="Machines" streamFirstPage />
+      </DataViews>,
+    );
+    const table = screen.getByRole("table", { name: "Machines" });
+    expect(table).toHaveAttribute("aria-busy", "true");
+    expect(table).toHaveTextContent("Loading…");
+    act(() => {
+      source.readLatest().deliver({
+        status: "succeeded",
+        page: buildPage([buildMachine("m1", "alpha")]),
+      });
+    });
+    expect(screen.getByRole("cell", { name: "alpha" })).toBeInTheDocument();
+  });
+
   it("frames the table with no footer and no announcer of its own", () => {
     const { provider } = createMachineProvider();
     render(

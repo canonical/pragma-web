@@ -3292,6 +3292,30 @@ describe("DataTable", () => {
     );
   });
 
+  describe("streaming its first page", () => {
+    it("draws the pending table at once on the client", () => {
+      const { provider, source } = createMachineProvider();
+      render(
+        <DataTable
+          provider={provider}
+          columns={[{ id: "name", header: "Name" }]}
+          label="Machines"
+          streamFirstPage
+        />,
+      );
+      const table = screen.getByRole("table", { name: "Machines" });
+      expect(table).toHaveAttribute("aria-busy", "true");
+      expect(table).toHaveTextContent("Loading…");
+      act(() => {
+        source.readLatest().deliver({
+          status: "succeeded",
+          page: buildPage([buildMachine("m-1", "alpha")]),
+        });
+      });
+      expect(screen.getByRole("cell", { name: "alpha" })).toBeInTheDocument();
+    });
+  });
+
   describe("accessibility", () => {
     it("has no axe violation over loaded rows with sorting and resizing offered", async () => {
       const { view } = renderLoadedTable(undefined, {

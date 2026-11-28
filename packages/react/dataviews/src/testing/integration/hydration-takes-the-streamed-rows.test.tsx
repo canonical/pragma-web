@@ -72,7 +72,7 @@ const listNames = (container: HTMLElement): readonly string[] =>
   );
 
 describe("hydrating a streamed table", () => {
-  it.fails.each(pages)(
+  it.each(pages)(
     "takes the rows the server streamed in %s once its own source answers",
     async (_name, page, again) => {
       const spies = (["error", "warn"] as const).map((method) =>

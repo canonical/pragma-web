@@ -6,6 +6,7 @@ import type { ReactElement } from "react";
 import { Announcer } from "../../../../../common/index.js";
 import { useAnnouncer, useMessages } from "../../../../../hooks/index.js";
 import { DataTableSettingsMenu } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
+import { FirstPageBoundary } from "./common/index.js";
 import ScopedDataTable from "./ScopedDataTable.js";
 import type { DataTableProps } from "./types.js";
 
@@ -18,8 +19,9 @@ import type { DataTableProps } from "./types.js";
  * its parts is documented as a separate subcomponent.
  *
  * This implementation renders one provider's rows as a native table, with
- * sorting, selection, resizing, column settings, a footer and optional
- * virtualization; no inline editing or grouping yet.
+ * sorting, selection, resizing, column settings, a footer, optional
+ * virtualization and an optional streamed first page; no inline editing or
+ * grouping yet.
  *
  * `import { DataTable } from "@canonical/dataviews-react";`
  *
@@ -31,16 +33,25 @@ import type { DataTableProps } from "./types.js";
 export default function DataTable<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
->({ messages, ...props }: DataTableProps<TFields, TRow>): ReactElement {
+>({
+  messages,
+  streamFirstPage = false,
+  ...props
+}: DataTableProps<TFields, TRow>): ReactElement {
   const words = useMessages({ messages });
   const { ref, announce } = useAnnouncer();
-  return (
+  const table = (
     <ScopedDataTable
       {...props}
       messages={words}
       announce={announce}
       announcer={<Announcer ref={ref} />}
     />
+  );
+  return streamFirstPage ? (
+    <FirstPageBoundary provider={props.provider}>{table}</FirstPageBoundary>
+  ) : (
+    table
   );
 }
 

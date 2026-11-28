@@ -36,7 +36,7 @@ const renderStreamedPage = (provider: MachineProvider) => (
 );
 
 describe("a server streaming the first page", () => {
-  it.fails("sends the shell first, then the rows", async () => {
+  it("sends the shell first, then the rows", async () => {
     const { source, warm } = createWarmingSource(rows);
     const provider = createDataViewsProvider({ collection: machines, source });
     provider.refresh();
@@ -59,7 +59,7 @@ describe("a server streaming the first page", () => {
     expect(rest).not.toContain("Loading…");
   });
 
-  it.fails("streams the rows in place when the source answers at once", async () => {
+  it("streams the rows in place when the source answers at once", async () => {
     const { provider } = createMachineProvider({ rows });
     provider.refresh();
     const stream = await renderToReadableStream(renderStreamedPage(provider));
