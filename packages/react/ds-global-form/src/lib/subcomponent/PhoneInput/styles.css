@@ -22,8 +22,9 @@
       font-size: inherit;
       line-height: inherit;
       padding-block: 0;
+      /* The country selector is a text owner in the field: the field inline
+         inset on both edges. */
       padding-inline: var(--form-input-padding-inline);
-      padding-inline-end: var(--form-field-inline-gap);
       border-inline-end: var(--form-input-border-width) solid
         var(--form-input-border-color);
       cursor: pointer;

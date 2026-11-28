@@ -34,7 +34,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding-inline: var(--form-field-inline-gap);
+      /* The reveal action sits in the field: it takes the field inline inset
+         on both edges, as the input's own text does. */
+      padding-inline: var(--form-input-padding-inline);
       border: none;
       background: transparent;
       cursor: pointer;

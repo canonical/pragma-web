@@ -33,7 +33,9 @@
     & > .suffix {
       display: flex;
       align-items: center;
-      padding-inline: var(--form-field-inline-gap);
+      /* An affix is a text owner in the field: it takes the field inline
+         inset on both edges, as the input's own text does. */
+      padding-inline: var(--form-input-padding-inline);
       color: var(--color-text-muted);
       white-space: nowrap;
       user-select: none;
