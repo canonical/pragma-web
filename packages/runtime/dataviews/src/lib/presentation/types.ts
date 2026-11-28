@@ -67,6 +67,25 @@ export type PreferenceResult =
   | { readonly status: "missing" };
 
 /**
+ * One exact preference key: `table.<id>.order`, `table.<id>.hidden` or
+ * `table.<id>.width.<column>`. A table id has no dot.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type PreferenceKey = `table.${string}.${string}`;
+
+/**
+ * What a clear removes: every table's keys (`table`), one table's
+ * (`table.<id>`), or one exact key, which never matches a longer key it
+ * prefixes.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type PreferenceScope = "table" | `table.${string}` | PreferenceKey;
+
+/**
  * A scoped presentation store: one record per key, per target. Its scope —
  * collection and viewer — is fixed when it is constructed, so no call
  * names it. The IndexedDB view store implements it; an application may pass
@@ -102,6 +121,14 @@ export type PresentationStore = {
   readonly patchPresentation: (
     target: PresentationTarget,
     patch: PresentationPatch,
+  ) => Promise<PreferenceResult>;
+  /**
+   * Remove in one transaction every key at the target, or those in the
+   * scopes. Declared only: every store throws until it is built.
+   */
+  readonly clearPresentation: (
+    target: PresentationTarget,
+    scopes?: readonly PreferenceScope[],
   ) => Promise<PreferenceResult>;
   /**
    * Hear that the store changed, here or in another tab; read again to see

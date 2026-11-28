@@ -42,6 +42,9 @@ export default function createMemoryPresentationStore(
         Object.fromEntries(targets.get(spellTargetKey(target)) ?? []),
       );
     },
+    clearPresentation() {
+      throw new Error("clearPresentation is declared, not built yet.");
+    },
     patchPresentation(target, patch) {
       const key = spellTargetKey(target);
       const entries = targets.get(key) ?? new Map<string, JsonValue>();
