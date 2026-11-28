@@ -147,7 +147,7 @@ describe("DataTable.SettingsMenu", () => {
     );
   });
 
-  it.fails("passes a button's props to its trigger, merging the class name", () => {
+  it("passes a button's props to its trigger, merging the class name", () => {
     const { provider } = createProvider();
     const triggerProps = { className: "x", "data-testid": "settings" };
     render(
