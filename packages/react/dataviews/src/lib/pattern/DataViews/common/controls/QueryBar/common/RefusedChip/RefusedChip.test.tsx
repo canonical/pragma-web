@@ -91,9 +91,10 @@ describe("RefusedChip", () => {
     expect(document.querySelector(".ds.query-chip")).toBeNull();
   });
 
-  it("offers no clear without a location, its reason read inline", () => {
+  it.fails("offers a clear in memory, its reason as its description", () => {
     mount({ query: "status=melted" });
-    expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.getByText(/^status: .*melted/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Clear status" }),
+    ).toHaveAccessibleDescription(/melted/);
   });
 });

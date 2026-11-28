@@ -8,6 +8,7 @@ import type { ActionRequest, ActionRun } from "../action/index.js";
 import type { Collection } from "../collection/index.js";
 import type { DataViewsState, QueryCoordinator } from "../coordinator/index.js";
 import type { HistoryMode, QueryLocation } from "../location/index.js";
+import type { NavigationAdapter } from "../navigation/index.js";
 import type { Channel, ReadonlyChannel } from "../observable/index.js";
 import type {
   Presentation,
@@ -229,6 +230,8 @@ export type DataViewsProviderConfig<
    * out, the query lives in the provider alone.
    */
   readonly location?: QueryLocation | undefined;
+  /** The navigation port, declared for its tests; nothing reads it yet. */
+  readonly navigation?: NavigationAdapter | undefined;
   /**
    * How each query transition enters the location's history. By default a
    * search replaces, so typing never floods history, and every other
@@ -467,6 +470,11 @@ export type ProviderHost<
    * the location sync is the one writer.
    */
   readonly location: Pick<QueryLocation, "read" | "subscribe"> | null;
+  /** The navigation port's read side, declared for its tests; it throws. */
+  readonly navigation: Pick<
+    NavigationAdapter,
+    "read" | "subscribe" | "spellHref"
+  >;
   /** Complete the pending request; false when it is not the one pending. */
   readonly complete: (
     requestId: string,

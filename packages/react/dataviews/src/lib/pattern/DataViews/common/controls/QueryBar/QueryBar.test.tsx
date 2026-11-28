@@ -1464,24 +1464,14 @@ describe("QueryBar", () => {
       expect(readStatus()).not.toContain("melted");
     });
 
-    it("offers no clear in memory, where there is no parameter to remove", async () => {
+    it.fails("clears a refused clause in memory, where its parameter is kept too", async () => {
       mount({ query: "status=melted&pool=gpu" });
-      await waitFor(() =>
-        expect(document.querySelector(".ds.query-chip.error")).not.toBeNull(),
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Clear status" }),
       );
-      expect(screen.queryByRole("button", { name: "Clear status" })).toBeNull();
-      // Backspace on the empty entry lands on the last chip that holds a
-      // stop, and a removal hands it on past the refused chip.
-      act(() => findEntry().focus());
-      press(findEntry(), "Backspace");
       await waitFor(() =>
-        expect(screen.getByRole("button", { name: "pool" })).toHaveAttribute(
-          "tabindex",
-          "0",
-        ),
+        expect(document.querySelector(".ds.query-chip.error")).toBeNull(),
       );
-      press(screen.getByRole("button", { name: "pool" }), "Delete");
-      await waitFor(() => expect(findEntry()).toHaveAttribute("tabindex", "0"));
     });
 
     it("says nothing more when an open clause on its field replaces it", async () => {

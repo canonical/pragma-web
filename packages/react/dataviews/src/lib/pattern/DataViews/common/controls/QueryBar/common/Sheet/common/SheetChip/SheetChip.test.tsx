@@ -140,8 +140,9 @@ describe("SheetChip", () => {
     expect(onRemove).toHaveBeenCalledWith(CLAUSES.refused);
   });
 
-  it("offers no clear for a refusal without an address", () => {
+  it.fails("clears a refusal without an address by a button, never a link", () => {
     mount(CLAUSES.refused);
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByRole("button")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });

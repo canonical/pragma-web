@@ -73,6 +73,16 @@ const NO_ISSUES: ReadonlyChannel<readonly QueryIssue[]> = protectChannel(
   createChannel<readonly QueryIssue[]>(Object.freeze([])),
 );
 
+/** The navigation port's read side, declared for its tests: it throws. */
+const DECLARED_NAVIGATION: ProviderHost["navigation"] = {
+  read: () => {
+    throw new Error("The navigation port is declared, not built yet.");
+  },
+  subscribe: () => {
+    throw new Error("The navigation port is declared, not built yet.");
+  },
+};
+
 /**
  * Create the DataViews provider: the one owner of a collection's state and
  * of the ports that feed it. It assembles the query coordinator, the
@@ -226,6 +236,7 @@ export default function createDataViewsProvider<
     view: protectChannel(openView),
     transitions: protectChannel(transitions),
     location: readSideOf(config.location),
+    navigation: DECLARED_NAVIGATION,
     spellQuery(query: Query): URLSearchParams | null {
       if (config.location === undefined) {
         return null;
