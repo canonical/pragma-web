@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ColumnSetting, DataTableColumn } from "../types.js";
+import type { ColumnSetting } from "../../../../../../../subcomponent/DataTableSettingsMenu/index.js";
+import type { DataTableColumn } from "../types.js";
 import areColumnSettingsEqual from "./areColumnSettingsEqual.js";
 
 const name: DataTableColumn = { id: "name", header: "Name" };

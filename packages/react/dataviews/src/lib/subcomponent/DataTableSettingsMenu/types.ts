@@ -1,9 +1,38 @@
 /**
- * The settings menu's contract — its props — and where each change leads
- * without scripting, which the table spells for the menu alone.
+ * The settings menu's contract: the columns it lists, the changes each
+ * takes, its facts, and where each change leads without scripting.
  */
 
-import type { ColumnChange, ColumnSetting } from "../types.js";
+import type { ReactNode } from "react";
+
+/** One change to one column that the table's menus offer. */
+export type ColumnChange = "hide" | "show" | "move-left" | "move-right";
+
+/** Which changes a column takes now, each true where it would do something. */
+export type ColumnOffers = Readonly<Record<ColumnChange, boolean>>;
+
+/** A column as the settings menu names it. */
+export type SettingsMenuColumn = {
+  /** The column's id, which keys its items. */
+  readonly id: string;
+  /** The column's heading, which names its items. */
+  readonly header: ReactNode;
+  /** False where the column is always shown. */
+  readonly hideable?: boolean | undefined;
+};
+
+/** One declared column as the settings menu offers it. */
+export type ColumnSetting = {
+  readonly column: SettingsMenuColumn;
+  /** Whether the arrangement in force hides the column. */
+  readonly hidden: boolean;
+  /**
+   * Which changes the column takes now, each true only where it would change
+   * the arrangement: never hiding the last column shown or one declared
+   * `hideable: false`, never moving a hidden column or one past either end.
+   */
+  readonly offers: ColumnOffers;
+};
 
 /**
  * Where every change leads without scripting — the same query, carrying the
@@ -21,13 +50,10 @@ export type SettingsDestinations = {
 };
 
 /**
- * Props of the table's settings menu.
- *
- * Exempt from the native-prop extension convention: an internal renderer
- * with no single native root (a trigger and its menu as siblings),
- * forwarding no caller's native props.
+ * The facts and commands the table's settings menu draws from, which the
+ * table's settings cell hands it.
  */
-export type SettingsMenuProps = {
+export type SettingsMenuFacts = {
   /** Every declared column, in the arrangement's order, hidden ones included. */
   readonly settings: readonly ColumnSetting[];
   /** Whether a reset would change the viewer's own layer. */
