@@ -39,7 +39,6 @@ export default function DataTable<
       {...props}
       messages={words}
       announce={announce}
-      settingsMenu={DataTableSettingsMenu}
       announcer={<Announcer ref={ref} />}
     />
   );
