@@ -1,11 +1,11 @@
 /**
  * The presentation contract: the arrangement in force — column widths,
  * order and visibility as keyed JSON — layered from the columns' declared
- * defaults, the viewer's default arrangement, the open view's saved
- * arrangement and the viewer's own changes to it; the persistor that keeps
- * the viewer's layers; the record the provider owns over them, with the
- * layers and the write-behind it is built from; and the columns a renderer
- * declares and the arrangement places.
+ * defaults, then the viewer's default arrangement with no view open, or
+ * the open view's saved arrangement and the viewer's own changes to it;
+ * the persistor that keeps the viewer's layers; the record the provider
+ * owns over them, with the layers and the write-behind it is built from;
+ * and the columns a renderer declares and the arrangement places.
  */
 
 import type { ReadonlyChannel } from "../observable/index.js";
@@ -131,10 +131,10 @@ export type Persistor = {
  */
 export type PresentationState = {
   /**
-   * The arrangement in force: the viewer's default arrangement, under the
-   * open view's saved presentation, under the viewer's own changes to that
-   * view, merged key by key. A renderer's declared defaults fill every key
-   * left out.
+   * The arrangement in force: the open view's saved presentation under the
+   * viewer's own changes to that view, or the viewer's default arrangement
+   * with no view open, merged key by key. A renderer's declared defaults
+   * fill every key left out.
    */
   readonly presentation: ViewPresentation;
   /**

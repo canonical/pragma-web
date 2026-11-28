@@ -22,10 +22,11 @@ import type {
 type ReadKey = "default" | "view";
 
 /**
- * Create a provider's presentation: the arrangement in force, layered from
- * the viewer's default arrangement, the open view's saved presentation and
- * the viewer's own changes to that view, merged key by key. The columns'
- * declared defaults sit beneath all three and are the renderer's to fill.
+ * Create a provider's presentation: the arrangement in force, merged key
+ * by key. With a view open it is the view's saved presentation under the
+ * viewer's own changes to that view; with none, the viewer's default
+ * arrangement. The columns' declared defaults sit beneath and are the
+ * renderer's to fill.
  *
  * Each target's preferences are read when the presentation is observed,
  * when the store changes and when the open view changes; a change not yet
@@ -41,8 +42,8 @@ type ReadKey = "default" | "view";
  * A restored arrangement with no view is the default arrangement until the
  * store is first read, and decides nothing after: the store is the
  * authority once it answers. Without a store it is kept for the session. One
- * restored under a view is drawn over the default arrangement, beneath the
- * view's saved arrangement and the viewer's own changes, until that view's
+ * restored under a view is drawn in place of the default arrangement,
+ * beneath the view's saved arrangement and the viewer's own changes, until that view's
  * own preferences are read, or another view or none is shown, and then let
  * go, so it never becomes the default. Without a store the session keeps it
  * as that view's own preferences.
@@ -101,10 +102,16 @@ export default function createPresentation(
   /** The view whose own layer `own` is, or null while `own` is the defaults. */
   let shown: string | null = null;
 
-  /** The arrangement in force, and the viewer's own layer beneath the link. */
+  /**
+   * The arrangement in force, and the viewer's own layer beneath the link.
+   * An open view, shown or restored, draws no default arrangement beneath
+   * it.
+   */
   const compose = (): Pick<PresentationState, "presentation" | "own"> => ({
     presentation: Object.freeze({
-      ...defaults.layer.values,
+      ...(shown === null && restoredUnderView === NO_PRESENTATION
+        ? defaults.layer.values
+        : {}),
       ...restoredUnderView,
       ...saved,
       ...(shown === null ? {} : own.layer.values),
