@@ -65,6 +65,9 @@
           ) -
           var(--_rich-choice-occupied-size)
         );
+        --ds-focus-width: var(--focus-outline-width, 2px);
+        --ds-focus-color: var(--form-focus-ring-color);
+        --ds-focus-offset: calc(-1 * var(--ds-focus-width));
         position: relative;
         display: flex;
         flex-direction: column;
@@ -106,22 +109,10 @@
         );
       }
 
-      /* Focus: the stroke takes the focus colour and a 1px ring sits
-         outside the card. */
-      & > input:focus-visible + label {
-        --ds-stroke-color: var(--form-input-border-color-focus);
-        --ds-focus-slot: 0 0 0 1px var(--form-focus-ring-color);
-      }
-
-      /* Checked / selected: the frame takes the selected colour and a 1px
-         band sits outside the card, so the pair straddles its edge as the
-         former border and shadow did, without taking layout space. The band
-         stays 1px whatever the frame width. Selection takes the focus ring's
-         place. */
+      /* Checked / selected: the stroke takes the selected colour over the
+         selected fill. */
       & > input:checked + label {
         --ds-stroke-color: var(--form-input-border-color-focus);
-        --ds-selection-slot: 0 0 0 1px var(--form-input-border-color-focus);
-        --ds-focus-slot: 0 0 0 0 transparent;
         background-color: var(
           --hover--color-foreground-input,
           var(--color-foreground-input-hover)
@@ -136,10 +127,42 @@
         cursor: not-allowed;
       }
 
-      /* Forced colours keep the stroke helper's CanvasText outline as the
-         only frame. */
+      & > input:disabled:checked + label {
+        --ds-stroke-color: var(--form-input-color-disabled);
+      }
+
+      /* Focus: the hidden input owns focus, and its card paints the ring
+         inside its own border edge. The ring is the frame itself at the focus
+         width and colour, so it replaces the stroke on every edge, on the same
+         device pixels, and nothing paints outside the card. */
+      & > input:focus-visible + label::after {
+        border-width: var(--ds-focus-width);
+        border-color: var(--ds-focus-color);
+      }
+
+      /* Forced colours keep the stroke helper's outline as the frame. */
       @media (forced-colors: active) {
         & > label::after {
+          border-width: 0;
+        }
+
+        & > input:checked + label {
+          outline: var(--ds-stroke-width) solid SelectedItem;
+          outline-offset: calc(-1 * var(--ds-stroke-width));
+        }
+
+        & > input:disabled + label {
+          outline: var(--ds-stroke-width) solid GrayText;
+          outline-offset: calc(-1 * var(--ds-stroke-width));
+          color: GrayText;
+        }
+
+        & > input:focus-visible + label {
+          outline: var(--ds-focus-width) solid Highlight;
+          outline-offset: var(--ds-focus-offset);
+        }
+
+        & > input:focus-visible + label::after {
           border-width: 0;
         }
       }
