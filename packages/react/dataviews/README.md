@@ -170,6 +170,7 @@ The recipes, with consumer code and the live stories beside them, are the Storyb
 - **A cell handed its record** — a module-scope renderer handed its typed value and record, reading the row's selection through `useDataViewsCell(collection)`.
 - **Records of several types** — containers and virtual machines in one table: a field that does not apply draws a dash read as "Not applicable", and a cell narrows on the record's type.
 - **The outcomes** — pending, failed, refused — a followed link's filter or search refused, so nothing ran — no access, empty and no match in place of the rows; a failed refresh and retained rows that no longer answer the current query (`refresh-failed`, `stale`) above them, with `renderStatus` over the core's `DisplayStatus`.
+- **Typing while rows draw** — new rows follow the input that asked for them; the old rows stay, and the table is busy, until they are drawn.
 - **Mounting only the rows in view** — `virtualization={virtualizeRows({ estimatedRowHeight })}`, from `@canonical/dataviews-react/virtualization`, for a result window of thousands of rows: the table becomes its own scroll viewport and every row still counts.
 
 ## Build your own renderer
