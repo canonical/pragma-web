@@ -9,7 +9,7 @@ import type {
   DataViewsProvider,
   DataViewsProviderConfig,
   NavigationAdapter,
-  PresentationStore,
+  Persistor,
   SortTerm,
   Source,
   ViewDraft,
@@ -93,7 +93,7 @@ export type MachineProviderConfig = {
   /** Where the collection's saved views live; none by default. */
   readonly views?: ViewStore | undefined;
   /** Where the viewer's arrangement lives; in memory for the session by default. */
-  readonly presentation?: PresentationStore | undefined;
+  readonly persistor?: Persistor | undefined;
   /** The fields whose facets every request asks for; none by default. */
   readonly facets?: DataViewsProviderConfig<MachineFields, Machine>["facets"];
 };
@@ -103,8 +103,8 @@ export type MachineProviderConfig = {
  * and a way to open another tab over it.
  */
 export type StoryViewStore = {
-  readonly store: ViewStore & PresentationStore;
-  readonly openAnotherTab: () => ViewStore & PresentationStore;
+  readonly store: ViewStore & Persistor;
+  readonly openAnotherTab: () => ViewStore & Persistor;
 };
 
 /** How one story's saved-view store is set up. Read once, when it mounts. */

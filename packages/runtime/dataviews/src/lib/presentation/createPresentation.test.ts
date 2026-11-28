@@ -2,9 +2,9 @@ import { IDBFactory } from "fake-indexeddb";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createDeferred,
-  createStandInPresentationStore,
+  createStandInPersistor,
   type Deferred,
-  flushPresentation,
+  flushPreferences,
   installFakeClock,
   observeUntilFinished,
   openIndexedDBTab,
@@ -13,13 +13,13 @@ import {
   waitForState,
 } from "../../../testing/index.js";
 import { WRITE_DEADLINE, WRITE_DELAY } from "./constants.js";
-import createMemoryPresentationStore from "./createMemoryPresentationStore.js";
+import createMemoryPersistor from "./createMemoryPersistor.js";
 import createPresentation from "./createPresentation.js";
 import type {
   OwnedPresentation,
+  Persistor,
   PreferenceResult,
   PresentationState,
-  PresentationStore,
 } from "./types.js";
 
 /**
@@ -41,7 +41,7 @@ describe("createPresentation", () => {
     const readPresentation = vi.fn(async () => ({}));
     const subscribe = vi.fn(() => () => {});
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ readPresentation, subscribe }),
+      store: createStandInPersistor({ readPresentation, subscribe }),
     });
     expect(presentation.state.get()).toEqual({
       presentation: {},
@@ -122,7 +122,7 @@ describe("createPresentation", () => {
   it("keeps the same view's own changes when the view is revised, and shows another view's own", async () => {
     const readPresentation = vi.fn(async () => ({}));
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ readPresentation }),
+      store: createStandInPersistor({ readPresentation }),
     });
     observeUntilFinished(presentation);
     presentation.show({ id: "v1", presentation: {} });
@@ -151,11 +151,11 @@ describe("createPresentation", () => {
     observeUntilFinished(presentation);
     presentation.arrange({ width: 120 });
     expect(readArrangement(presentation)).toEqual({ width: 120 });
-    await flushPresentation(writes);
+    await flushPreferences(writes);
     expect(await store.readPresentation("default")).toEqual({ width: 120 });
     presentation.arrange({ width: undefined });
     expect(readArrangement(presentation)).toEqual({});
-    await flushPresentation(writes);
+    await flushPreferences(writes);
     expect(await store.readPresentation("default")).toEqual({});
   });
 
@@ -174,7 +174,7 @@ describe("createPresentation", () => {
     observeUntilFinished(presentation);
     presentation.show({ id: "v1", presentation: { width: 120 } });
     presentation.arrange({ width: 180 });
-    await flushPresentation(writes);
+    await flushPreferences(writes);
     expect(await store.readPresentation({ view: "v1" })).toEqual({
       width: 180,
     });
@@ -190,7 +190,7 @@ describe("createPresentation", () => {
     const presentation = createPresentation({ store });
     observeUntilFinished(presentation);
     presentation.arrange({ width: 120 });
-    await flushPresentation(writes);
+    await flushPreferences(writes);
     expect(await store.readPresentation("default")).toEqual({ width: 120 });
     await openIndexedDBTab(indexedDB).patchPresentation("default", {
       width: 200,
@@ -214,8 +214,8 @@ describe("createPresentation", () => {
     mine.arrange({ "table.t.width.name": 120 });
     theirs.arrange({ "table.t.width.status": 80 });
     // Both writes go out and land; each tab then hears the other's.
-    await flushPresentation(mineWrites);
-    await flushPresentation(theirsWrites);
+    await flushPreferences(mineWrites);
+    await flushPreferences(theirsWrites);
     await vi.waitFor(() => {
       expect(readArrangement(mine)).toEqual({
         "table.t.width.name": 120,
@@ -228,7 +228,7 @@ describe("createPresentation", () => {
   it("keeps changes made while a read was out, removals included", async () => {
     const read = createDeferred<Record<string, number>>();
     const presentation = createPresentation({
-      store: createStandInPresentationStore({
+      store: createStandInPersistor({
         readPresentation: () => read.promise,
       }),
     });
@@ -244,7 +244,7 @@ describe("createPresentation", () => {
     installFakeClock();
     const read = createDeferred<Record<string, number>>();
     const presentation = createPresentation({
-      store: createStandInPresentationStore({
+      store: createStandInPersistor({
         readPresentation: () => read.promise,
       }),
     });
@@ -264,13 +264,13 @@ describe("createPresentation", () => {
     const older = createDeferred<PreferenceResult>();
     const newer = createDeferred<PreferenceResult>();
     const patchPresentation = vi
-      .fn<PresentationStore["patchPresentation"]>()
+      .fn<Persistor["patchPresentation"]>()
       .mockReturnValueOnce(older.promise)
       .mockReturnValueOnce(newer.promise)
       .mockResolvedValue({ status: "saved" });
     let notifyChange = (): void => {};
     const presentation = createPresentation({
-      store: createStandInPresentationStore({
+      store: createStandInPersistor({
         readPresentation: async () => ({ width: 120, seen: 1 }),
         patchPresentation,
         subscribe: (listener) => {
@@ -303,14 +303,14 @@ describe("createPresentation", () => {
 
   it("reports the defaults' read failure before the shown view's", async () => {
     const readPresentation = vi
-      .fn<PresentationStore["readPresentation"]>()
+      .fn<Persistor["readPresentation"]>()
       .mockImplementation(async (target) => {
         throw new Error(
           target === "default" ? "defaults locked" : "view locked",
         );
       });
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ readPresentation }),
+      store: createStandInPersistor({ readPresentation }),
     });
     observeUntilFinished(presentation);
     presentation.show({ id: "v1", presentation: {} });
@@ -325,12 +325,12 @@ describe("createPresentation", () => {
   });
 
   it("keeps a change not yet written through a read that began before it was", async () => {
-    const readPresentation = vi.fn<PresentationStore["readPresentation"]>(
-      async () => ({ width: 90 }),
-    );
+    const readPresentation = vi.fn<Persistor["readPresentation"]>(async () => ({
+      width: 90,
+    }));
     let notifyChange = (): void => {};
     const presentation = createPresentation({
-      store: createStandInPresentationStore({
+      store: createStandInPersistor({
         readPresentation,
         subscribe: (listener) => {
           notifyChange = listener;
@@ -352,7 +352,7 @@ describe("createPresentation", () => {
   it("takes only the latest read, whichever answers first", async () => {
     const reads: Deferred<Record<string, number>>[] = [];
     const presentation = createPresentation({
-      store: createStandInPresentationStore({
+      store: createStandInPersistor({
         readPresentation: () => {
           const read = createDeferred<Record<string, number>>();
           reads.push(read);
@@ -379,11 +379,11 @@ describe("createPresentation", () => {
 
   it("reports preferences it cannot read, and clears the report once it can", async () => {
     const readPresentation = vi
-      .fn<PresentationStore["readPresentation"]>()
+      .fn<Persistor["readPresentation"]>()
       .mockRejectedValueOnce(new Error("view storage is unavailable: blocked"))
       .mockResolvedValue({});
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ readPresentation }),
+      store: createStandInPersistor({ readPresentation }),
     });
     observeUntilFinished(presentation);
     await vi.waitFor(() => {
@@ -399,7 +399,7 @@ describe("createPresentation", () => {
 
   it("reports the shown view's preferences it cannot read, apart from the defaults", async () => {
     const readPresentation = vi
-      .fn<PresentationStore["readPresentation"]>()
+      .fn<Persistor["readPresentation"]>()
       .mockImplementation(async (target) => {
         if (target !== "default") {
           throw new Error("view storage failed: the view's record is locked");
@@ -407,7 +407,7 @@ describe("createPresentation", () => {
         return {};
       });
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ readPresentation }),
+      store: createStandInPersistor({ readPresentation }),
     });
     observeUntilFinished(presentation);
     presentation.show({ id: "v1", presentation: {} });
@@ -426,12 +426,12 @@ describe("createPresentation", () => {
   it("drops a view's read that fails after the view has left", async () => {
     const late = createDeferred<Record<string, number>>();
     const readPresentation = vi
-      .fn<PresentationStore["readPresentation"]>()
+      .fn<Persistor["readPresentation"]>()
       .mockImplementation((target) =>
         target === "default" ? Promise.resolve({}) : late.promise,
       );
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ readPresentation }),
+      store: createStandInPersistor({ readPresentation }),
     });
     observeUntilFinished(presentation);
     presentation.show({ id: "v1", presentation: {} });
@@ -444,11 +444,11 @@ describe("createPresentation", () => {
   it("ignores a read failure an earlier read reports late", async () => {
     const early = createDeferred<Record<string, number>>();
     const readPresentation = vi
-      .fn<PresentationStore["readPresentation"]>()
+      .fn<Persistor["readPresentation"]>()
       .mockReturnValueOnce(early.promise)
       .mockResolvedValue({});
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ readPresentation }),
+      store: createStandInPersistor({ readPresentation }),
     });
     observeUntilFinished(presentation);
     presentation.refresh();
@@ -459,16 +459,16 @@ describe("createPresentation", () => {
 
   it("drops a change to a view the store no longer has: nothing reported, nothing retried", async () => {
     installFakeClock();
-    const patchPresentation = vi.fn<PresentationStore["patchPresentation"]>(
+    const patchPresentation = vi.fn<Persistor["patchPresentation"]>(
       async () => ({ status: "missing" }),
     );
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ patchPresentation }),
+      store: createStandInPersistor({ patchPresentation }),
     });
     const release = observeUntilFinished(presentation);
     presentation.show({ id: "gone", presentation: {} });
     presentation.arrange({ width: 120 });
-    await flushPresentation(patchPresentation);
+    await flushPreferences(patchPresentation);
     expect(patchPresentation).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(WRITE_DEADLINE);
     // The session hears the view is gone and leaves it; the change left
@@ -490,7 +490,7 @@ describe("createPresentation", () => {
 
   it("reports the shown view's read failure for that view alone", async () => {
     const readPresentation = vi
-      .fn<PresentationStore["readPresentation"]>()
+      .fn<Persistor["readPresentation"]>()
       .mockImplementation(async (target) => {
         if (target !== "default" && target.view === "a") {
           throw new Error("view storage failed: locked");
@@ -498,7 +498,7 @@ describe("createPresentation", () => {
         return {};
       });
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ readPresentation }),
+      store: createStandInPersistor({ readPresentation }),
     });
     const release = presentation.observe();
     presentation.show({ id: "a", presentation: {} });
@@ -517,12 +517,12 @@ describe("createPresentation", () => {
   it("keeps a change it could not save, reported, through later reads, until retried", async () => {
     installFakeClock();
     const patchPresentation = vi
-      .fn<PresentationStore["patchPresentation"]>()
+      .fn<Persistor["patchPresentation"]>()
       .mockRejectedValueOnce(new Error("view storage failed: quota exceeded"))
       .mockResolvedValue({ status: "saved" });
     let notifyChange = (): void => {};
     const presentation = createPresentation({
-      store: createStandInPresentationStore({
+      store: createStandInPersistor({
         patchPresentation,
         subscribe: (listener) => {
           notifyChange = listener;
@@ -532,14 +532,14 @@ describe("createPresentation", () => {
     });
     observeUntilFinished(presentation);
     presentation.arrange({ width: 120 });
-    await flushPresentation(patchPresentation);
+    await flushPreferences(patchPresentation);
     expect(presentation.state.get().presentationReason).toBe(
       "view storage failed: quota exceeded",
     );
     // Read again, and another key written: still unsaved, still reported.
     notifyChange();
     presentation.arrange({ height: 1 });
-    await flushPresentation(patchPresentation);
+    await flushPreferences(patchPresentation);
     expect(patchPresentation).toHaveBeenCalledTimes(2);
     await vi.advanceTimersByTimeAsync(WRITE_DEADLINE);
     expect(presentation.state.get()).toEqual({
@@ -548,7 +548,7 @@ describe("createPresentation", () => {
       presentationReason: "view storage failed: quota exceeded",
     });
     presentation.refresh();
-    await flushPresentation(patchPresentation);
+    await flushPreferences(patchPresentation);
     expect(presentation.state.get().presentationReason).toBeNull();
     expect(patchPresentation).toHaveBeenLastCalledWith("default", {
       width: 120,
@@ -558,20 +558,20 @@ describe("createPresentation", () => {
   it("writes again the shown view's preferences whose write failed", async () => {
     installFakeClock();
     const patchPresentation = vi
-      .fn<PresentationStore["patchPresentation"]>()
+      .fn<Persistor["patchPresentation"]>()
       .mockRejectedValueOnce(new Error("view storage failed"))
       .mockResolvedValue({ status: "saved" });
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ patchPresentation }),
+      store: createStandInPersistor({ patchPresentation }),
     });
     presentation.show({ id: "v1", presentation: {} });
     presentation.arrange({ width: 120 });
-    await flushPresentation(patchPresentation);
+    await flushPreferences(patchPresentation);
     expect(presentation.state.get().presentationReason).toBe(
       "view storage failed",
     );
     presentation.refresh();
-    await flushPresentation(patchPresentation);
+    await flushPreferences(patchPresentation);
     expect(presentation.state.get().presentationReason).toBeNull();
     expect(patchPresentation).toHaveBeenLastCalledWith(
       { view: "v1" },
@@ -583,12 +583,12 @@ describe("createPresentation", () => {
     installFakeClock();
     const older = createDeferred<PreferenceResult>();
     const patchPresentation = vi
-      .fn<PresentationStore["patchPresentation"]>()
+      .fn<Persistor["patchPresentation"]>()
       .mockReturnValueOnce(older.promise)
       // The later write never settles: only the older one can report.
       .mockReturnValue(new Promise(() => {}));
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ patchPresentation }),
+      store: createStandInPersistor({ patchPresentation }),
     });
     presentation.arrange({ width: 120 });
     await vi.advanceTimersByTimeAsync(WRITE_DELAY);
@@ -609,11 +609,11 @@ describe("createPresentation", () => {
 
   it("writes a burst of changes to one target once, merged", async () => {
     installFakeClock();
-    const patchPresentation = vi.fn<PresentationStore["patchPresentation"]>(
+    const patchPresentation = vi.fn<Persistor["patchPresentation"]>(
       async () => ({ status: "saved" }),
     );
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ patchPresentation }),
+      store: createStandInPersistor({ patchPresentation }),
     });
     presentation.arrange({ width: 100 });
     presentation.arrange({ width: 110, height: 20 });
@@ -630,11 +630,11 @@ describe("createPresentation", () => {
 
   it("writes a burst that keeps coming at the deadline, then the rest when it stops", async () => {
     installFakeClock();
-    const patchPresentation = vi.fn<PresentationStore["patchPresentation"]>(
+    const patchPresentation = vi.fn<Persistor["patchPresentation"]>(
       async () => ({ status: "saved" }),
     );
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ patchPresentation }),
+      store: createStandInPersistor({ patchPresentation }),
     });
     // A key held down: a change every 100ms, each restarting the timer.
     for (let step = 1; step <= 12; step += 1) {
@@ -652,11 +652,11 @@ describe("createPresentation", () => {
 
   it("writes a burst held past its deadline on the next turn, never after a negative delay", async () => {
     installFakeClock();
-    const patchPresentation = vi.fn<PresentationStore["patchPresentation"]>(
+    const patchPresentation = vi.fn<Persistor["patchPresentation"]>(
       async () => ({ status: "saved" }),
     );
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ patchPresentation }),
+      store: createStandInPersistor({ patchPresentation }),
     });
     const schedule = vi.spyOn(globalThis, "setTimeout");
     presentation.arrange({ width: 100 });
@@ -670,11 +670,11 @@ describe("createPresentation", () => {
 
   it("writes the changes still gathering when the last observer releases, once", async () => {
     installFakeClock();
-    const patchPresentation = vi.fn<PresentationStore["patchPresentation"]>(
+    const patchPresentation = vi.fn<Persistor["patchPresentation"]>(
       async () => ({ status: "saved" }),
     );
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ patchPresentation }),
+      store: createStandInPersistor({ patchPresentation }),
     });
     const first = presentation.observe();
     const second = presentation.observe();
@@ -692,11 +692,11 @@ describe("createPresentation", () => {
   it("settles a write still in flight at release into the layer it was made in", async () => {
     const writing = createDeferred<PreferenceResult>();
     const patchPresentation = vi
-      .fn<PresentationStore["patchPresentation"]>()
+      .fn<Persistor["patchPresentation"]>()
       .mockReturnValueOnce(writing.promise)
       .mockResolvedValue({ status: "saved" });
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ patchPresentation }),
+      store: createStandInPersistor({ patchPresentation }),
     });
     const release = presentation.observe();
     presentation.arrange({ width: 100 });
@@ -717,7 +717,7 @@ describe("createPresentation", () => {
     const unsubscribe = vi.fn();
     const subscribe = vi.fn(() => unsubscribe);
     const presentation = createPresentation({
-      store: createStandInPresentationStore({ subscribe }),
+      store: createStandInPersistor({ subscribe }),
     });
     const first = presentation.observe();
     const second = presentation.observe();
@@ -770,7 +770,7 @@ describe("createPresentation", () => {
       [
         "in memory",
         async (): Promise<Scripted> => {
-          const store = createMemoryPresentationStore();
+          const store = createMemoryPersistor();
           return { store, presentation: createPresentation({ store }) };
         },
       ],
@@ -804,7 +804,7 @@ describe("createPresentation", () => {
       presentation.arrange({ density: undefined });
       // The view's own change lands before the view is shown again, so
       // its read finds it.
-      await flushPresentation(writes);
+      await flushPreferences(writes);
       expect(await store.readPresentation({ view: "v1" })).toEqual({
         width: 150,
       });
@@ -843,7 +843,7 @@ describe("createPresentation", () => {
       // The store a presentation given none keeps in memory, holding the
       // restored arrangement as that one does, given here so the case can
       // wait for the read it starts to settle.
-      const memory = createMemoryPresentationStore({
+      const memory = createMemoryPersistor({
         restored: { view: null, presentation: restored },
       });
       const readPresentation = vi.fn(memory.readPresentation);
@@ -896,7 +896,7 @@ describe("createPresentation", () => {
     });
 
     it("lets the store decide once it answers", async () => {
-      const store = createMemoryPresentationStore();
+      const store = createMemoryPersistor();
       await store.patchPresentation("default", { "table.t.order": ["cores"] });
       const presentation = createPresentation({
         store,
@@ -917,7 +917,7 @@ describe("createPresentation", () => {
     it("draws an arrangement restored under a view until that view's own preferences answer, never as the default", async () => {
       const readPresentation = vi.fn(async () => ({}));
       const presentation = createPresentation({
-        store: createStandInPresentationStore({ readPresentation }),
+        store: createStandInPersistor({ readPresentation }),
         restored: { view: "v1", presentation: { "table.t.hidden": ["cores"] } },
       });
       expect(readArrangement(presentation)).toEqual({
@@ -963,7 +963,7 @@ describe("createPresentation", () => {
 
     it("lets go of an arrangement restored under a view when the view's own preferences fail to read", async () => {
       const presentation = createPresentation({
-        store: createStandInPresentationStore({
+        store: createStandInPersistor({
           readPresentation: async (target) => {
             if (target === "default") {
               return {};

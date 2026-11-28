@@ -6,7 +6,7 @@ import {
   createCountingViewStore,
   createManualSource,
   createRecordingNavigation,
-  createStandInPresentationStore,
+  createStandInPersistor,
   createStandInViewStore,
   type Instance,
   type UuidRow as Keyed,
@@ -22,7 +22,7 @@ import {
   createRequestNavigation,
   type NavigationAdapter,
 } from "../navigation/index.js";
-import type { PresentationStore } from "../presentation/index.js";
+import type { Persistor } from "../presentation/index.js";
 import {
   DEFAULT_WINDOW,
   EMPTY_SLICE,
@@ -260,14 +260,14 @@ describe("createDataViewsProvider", () => {
           "tab=inventory&status=failed&sort=cpu__desc&page=2&size=10&owner__isSet=1",
       });
       const views = createCountingViewStore();
-      const readPresentation = vi.fn<PresentationStore["readPresentation"]>();
-      const hearPresentation = vi.fn<PresentationStore["subscribe"]>();
+      const readPresentation = vi.fn<Persistor["readPresentation"]>();
+      const hearPresentation = vi.fn<Persistor["subscribe"]>();
       const provider = createDataViewsProvider({
         collection: machines,
         source,
         navigation: recorded.navigation,
         views: views.store,
-        presentation: createStandInPresentationStore({
+        persistor: createStandInPersistor({
           readPresentation,
           subscribe: hearPresentation,
         }),
@@ -301,13 +301,13 @@ describe("createDataViewsProvider", () => {
       });
       const list = vi.fn<ViewStore["list"]>();
       const listen = vi.fn<ViewStore["subscribe"]>();
-      const readPresentation = vi.fn<PresentationStore["readPresentation"]>();
-      const hear = vi.fn<PresentationStore["subscribe"]>();
+      const readPresentation = vi.fn<Persistor["readPresentation"]>();
+      const hear = vi.fn<Persistor["subscribe"]>();
       const provider = createDataViewsProvider({
         collection: machines,
         source,
         views: createStandInViewStore({ list, subscribe: listen }),
-        presentation: createStandInPresentationStore({
+        persistor: createStandInPersistor({
           readPresentation,
           subscribe: hear,
         }),

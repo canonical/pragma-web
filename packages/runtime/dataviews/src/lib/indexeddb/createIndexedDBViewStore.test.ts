@@ -10,7 +10,7 @@ import {
   openIndexedDBTab,
   waitForState,
 } from "../../../testing/index.js";
-import type { JsonValue, PresentationStore } from "../presentation/index.js";
+import type { JsonValue, Persistor } from "../presentation/index.js";
 import type { SavedView, ViewStore } from "../views/index.js";
 import createIndexedDBViewStore from "./createIndexedDBViewStore.js";
 import type { IndexedDBFactory, IndexedDBViewStoreConfig } from "./types.js";
@@ -29,7 +29,7 @@ import type { IndexedDBFactory, IndexedDBViewStoreConfig } from "./types.js";
 /** A fake-indexeddb factory, driven directly as another client would. */
 type Factory = InstanceType<typeof IDBFactory>;
 
-const opened: (ViewStore & PresentationStore)[] = [];
+const opened: (ViewStore & Persistor)[] = [];
 
 afterEach(() => {
   for (const store of opened.splice(0)) {
@@ -42,7 +42,7 @@ afterEach(() => {
 const openStoreOver = (
   indexedDB: IndexedDBFactory,
   overrides: Partial<IndexedDBViewStoreConfig> = {},
-): ViewStore & PresentationStore => {
+): ViewStore & Persistor => {
   const store = createIndexedDBViewStore({
     indexedDB,
     database: "operations-console",
@@ -562,7 +562,7 @@ describe("createIndexedDBViewStore", () => {
       "table.u.hidden": ["name"],
     };
 
-    it.fails.each([
+    it.each([
       {
         scopes: ["table.t.width.owner"],
         left: [
@@ -596,7 +596,7 @@ describe("createIndexedDBViewStore", () => {
       expect(await store.readPresentation("default")).toEqual(stored);
     });
 
-    it.fails("clears in one transaction, locking the preferences alone for the default arrangement", async () => {
+    it("clears in one transaction, locking the preferences alone for the default arrangement", async () => {
       const store = openStoreOver(new IDBFactory());
       await store.create(failed);
       const transaction = vi.spyOn(IDBDatabase.prototype, "transaction");
@@ -612,14 +612,14 @@ describe("createIndexedDBViewStore", () => {
       ]);
     });
 
-    it.fails("clears nothing for a view that does not exist", async () => {
+    it("clears nothing for a view that does not exist", async () => {
       const store = openStoreOver(new IDBFactory());
       expect(await store.clearPresentation({ view: "gone" })).toEqual({
         status: "missing",
       });
     });
 
-    it.fails("announces a clear that removed keys, and only that", async () => {
+    it("announces a clear that removed keys, and only that", async () => {
       const store = openStoreOver(new IDBFactory());
       await store.patchPresentation("default", stored);
       const listener = vi.fn();
@@ -630,7 +630,7 @@ describe("createIndexedDBViewStore", () => {
       expect(listener).toHaveBeenCalledTimes(1);
     });
 
-    it.fails("reaches another tab, and a later patch there wins for its key", async () => {
+    it("reaches another tab, and a later patch there wins for its key", async () => {
       const indexedDB = new IDBFactory();
       const first = openIndexedDBTab(indexedDB);
       const second = openIndexedDBTab(indexedDB);
@@ -653,7 +653,7 @@ describe("createIndexedDBViewStore", () => {
       });
     });
 
-    it.fails("rejects a clear storage fails mid-way, leaving every key in place", async () => {
+    it("rejects a clear storage fails mid-way, leaving every key in place", async () => {
       const store = openStoreOver(new IDBFactory());
       await store.patchPresentation("default", stored);
       const remove = IDBObjectStore.prototype.delete;
@@ -675,7 +675,7 @@ describe("createIndexedDBViewStore", () => {
       expect(await store.readPresentation("default")).toEqual(stored);
     });
 
-    it.fails("rejects a clear when storage is unavailable", async () => {
+    it("rejects a clear when storage is unavailable", async () => {
       const store = openStoreOver(createRefusingFactory());
       await expect(store.clearPresentation("default")).rejects.toThrow(
         /^view storage is unavailable: /,

@@ -92,7 +92,7 @@ export function MachinesPage({ rows }: { rows: readonly Machine[] }) {
       source: createArraySource({ rows, collection: machines, searchFields: ["name"] }),
       navigation: createWindowNavigation({ platform }),
       views: store,
-      presentation: store,
+      persistor: store,
     }),
   );
   return (

@@ -8,7 +8,7 @@ import {
   createRecordingNavigation,
   createStandInViewStore,
   declare,
-  flushPresentation,
+  flushPreferences,
   installFakeClock,
   observeUntilFinished,
   openIndexedDBTab,
@@ -16,10 +16,7 @@ import {
   settleCalls,
 } from "../../../testing/index.js";
 import { createCollection } from "../collection/index.js";
-import {
-  createPresentation,
-  type PresentationStore,
-} from "../presentation/index.js";
+import { createPresentation, type Persistor } from "../presentation/index.js";
 import {
   createDataViewsProvider,
   type ProviderHost,
@@ -65,18 +62,15 @@ afterEach(() => {
 
 /**
  * A provider over the store, started on the third page of five. The
- * presentation store is the same object when the view store is a real one,
+ * persistor is the same object when the view store is a real one,
  * as an application passes it; a stand-in leaves it in memory.
  */
-const createProviderOver = (
-  store: ViewStore,
-  presentation?: PresentationStore,
-) =>
+const createProviderOver = (store: ViewStore, persistor?: Persistor) =>
   createDataViewsProvider({
     collection,
     source: createManualSource({ capabilities, answer: answerWith([]) }).source,
     views: store,
-    ...(presentation === undefined ? {} : { presentation }),
+    ...(persistor === undefined ? {} : { persistor }),
     snapshot: { query: "page=3&size=5", presentation: {} },
   });
 
@@ -647,7 +641,7 @@ describe("createSavedViews", () => {
         collection,
         source: source.source,
         views: store,
-        presentation: store,
+        persistor: store,
         navigation: recorded.navigation,
       });
       const views = readViews(provider);
@@ -1326,7 +1320,7 @@ describe("createSavedViews", () => {
       expect(provider.presentation.state.get().presentation).toEqual({
         "table.t.width.name": 150,
       });
-      await flushPresentation(writes);
+      await flushPreferences(writes);
       expect(await real.readPresentation({ view: view.id })).toEqual({
         "table.t.width.name": 150,
       });
@@ -1456,7 +1450,7 @@ describe("createSavedViews", () => {
       expect(provider.presentation.state.get().presentation).toEqual({
         "table.t.width.name": null,
       });
-      await flushPresentation(writes);
+      await flushPreferences(writes);
       expect(await real.readPresentation({ view: view.id })).toEqual({
         "table.t.width.name": null,
       });
@@ -1476,7 +1470,7 @@ describe("createSavedViews", () => {
       filterCoresAtLeast(host, 8);
       const saved = readView(await views.save());
       expect(saved.presentation).toEqual({ "table.t.width.name": 120 });
-      await flushPresentation(writes);
+      await flushPreferences(writes);
       expect(await store.readPresentation({ view: view.id })).toEqual({
         "table.t.width.name": 180,
       });
@@ -1521,7 +1515,7 @@ describe("createSavedViews", () => {
         "table.t.width.name": 240,
         "table.t.hidden": ["dense"],
       });
-      await flushPresentation(writes);
+      await flushPreferences(writes);
       expect(await store.readPresentation({ view: "wide" })).toEqual({
         "table.t.hidden": ["dense"],
       });

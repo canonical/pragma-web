@@ -6,7 +6,7 @@ import type {
 } from "../src/lib/navigation/index.js";
 import type {
   OwnedPresentation,
-  PresentationStore,
+  Persistor,
 } from "../src/lib/presentation/index.js";
 import type { HistoryPolicy } from "../src/lib/provider/index.js";
 import type { Query, Slice } from "../src/lib/query/index.js";
@@ -242,7 +242,7 @@ export type ExportRecord = {
 
 /** A presentation with the store it runs over, for one script to run twice. */
 export type ScriptedPresentation = {
-  readonly store: PresentationStore;
+  readonly store: Persistor;
   readonly presentation: OwnedPresentation;
 };
 

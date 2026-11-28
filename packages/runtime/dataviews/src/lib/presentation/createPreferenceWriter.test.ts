@@ -1,20 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createDeferred,
-  createStandInPresentationStore,
+  createStandInPersistor,
   installFakeClock,
 } from "../../../testing/index.js";
 import { WRITE_DEADLINE, WRITE_DELAY } from "./constants.js";
 import createPreferenceLayer from "./createPreferenceLayer.js";
 import createPreferenceWriter from "./createPreferenceWriter.js";
-import type { PreferenceResult, PresentationStore } from "./types.js";
+import type { Persistor, PreferenceResult } from "./types.js";
 
 beforeEach(() => {
   installFakeClock();
 });
 
 /** A writer over a stand-in store, with its write and the two callbacks spied. */
-const createWriterOver = (store: PresentationStore) => {
+const createWriterOver = (store: Persistor) => {
   const writes = vi.spyOn(store, "patchPresentation");
   const publish = vi.fn();
   const forget = vi.fn();
@@ -25,7 +25,7 @@ const createWriterOver = (store: PresentationStore) => {
 describe("createPreferenceWriter", () => {
   it("applies a change at once and writes a burst merged by target after the delay", async () => {
     const { writer, writes, publish } = createWriterOver(
-      createStandInPresentationStore(),
+      createStandInPersistor(),
     );
     const kept = { layer: createPreferenceLayer(), target: "default" as const };
     const view = { layer: createPreferenceLayer(), target: { view: "v1" } };
@@ -47,9 +47,7 @@ describe("createPreferenceWriter", () => {
   });
 
   it("writes a burst that keeps coming once its deadline passes", async () => {
-    const { writer, writes } = createWriterOver(
-      createStandInPresentationStore(),
-    );
+    const { writer, writes } = createWriterOver(createStandInPersistor());
     const kept = { layer: createPreferenceLayer(), target: "default" as const };
     for (let step = 0; step < WRITE_DEADLINE / 100; step += 1) {
       writer.persist(kept, { width: step });
@@ -59,9 +57,7 @@ describe("createPreferenceWriter", () => {
   });
 
   it("writes on the next turn a burst held past its deadline", async () => {
-    const { writer, writes } = createWriterOver(
-      createStandInPresentationStore(),
-    );
+    const { writer, writes } = createWriterOver(createStandInPersistor());
     const kept = { layer: createPreferenceLayer(), target: "default" as const };
     writer.persist(kept, { a: 1 });
     vi.setSystemTime(Date.now() + WRITE_DEADLINE * 2);
@@ -72,7 +68,7 @@ describe("createPreferenceWriter", () => {
 
   it("writes on demand, and forgets a target the store no longer has", async () => {
     const { writer, writes, forget } = createWriterOver(
-      createStandInPresentationStore({
+      createStandInPersistor({
         patchPresentation: async () => ({ status: "missing" }),
       }),
     );
@@ -88,7 +84,7 @@ describe("createPreferenceWriter", () => {
 
   it("marks a failed write's keys failed, and reports why", async () => {
     const { writer, publish } = createWriterOver(
-      createStandInPresentationStore({
+      createStandInPersistor({
         patchPresentation: async () => {
           throw new Error("quota exceeded");
         },
@@ -106,7 +102,7 @@ describe("createPreferenceWriter", () => {
   it("leaves a key changed since its write to the change that owns it", async () => {
     const answer = createDeferred<PreferenceResult>();
     const { writer } = createWriterOver(
-      createStandInPresentationStore({
+      createStandInPersistor({
         patchPresentation: () => answer.promise,
       }),
     );
@@ -120,9 +116,7 @@ describe("createPreferenceWriter", () => {
   });
 
   it("rewrites a layer's failed keys, and nothing for a layer with none", async () => {
-    const { writer, writes } = createWriterOver(
-      createStandInPresentationStore(),
-    );
+    const { writer, writes } = createWriterOver(createStandInPersistor());
     const failed = createPreferenceLayer();
     failed.change({ a: 1 }, 1);
     failed.markFailed(["a"]);
