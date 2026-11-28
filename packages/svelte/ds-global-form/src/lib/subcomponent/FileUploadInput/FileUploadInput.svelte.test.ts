@@ -641,7 +641,7 @@ describe("FileUploadInput (live upload)", () => {
     expect(region.getAttribute("aria-live")).toBe("polite");
     expect(region.textContent).toBe("0%");
     const spinner = region.querySelector("svg") as SVGElement;
-    expect(spinner.getAttribute("class")).toBe("ds spinner");
+    expect(spinner.getAttribute("class")).toBe("ds icon spinner");
     expect(spinner.getAttribute("aria-label")).toBe("Uploading a.txt");
     expect(button(page.container, "Cancel upload of a.txt")).not.toBeNull();
 

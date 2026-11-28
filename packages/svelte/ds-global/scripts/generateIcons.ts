@@ -80,6 +80,13 @@ function scopeIds(iconName: string, content: string) {
       .replaceAll(`url(#${id})`, `url(#{id}-${id})`)
       .replaceAll(`href="#${id}"`, `href="#{id}-${id}"`);
   }
+  // An attribute that embeds the id becomes a template literal expression:
+  // unlike a quoted value, it compiles without a fallback for a missing id.
+  scoped = scoped.replace(
+    /([\w:-]+)="([^"]*\{id\}[^"]*)"/g,
+    (_, name: string, value: string) =>
+      `${name}={\`${value.replaceAll("{id}", "${id}")}\`}`,
+  );
   return { content: scoped, hasInternalIds: internal.length > 0 };
 }
 
