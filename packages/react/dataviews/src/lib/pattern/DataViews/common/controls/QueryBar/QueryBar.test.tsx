@@ -258,6 +258,38 @@ describe("QueryBar", () => {
       );
     });
 
+    it("runs a caller's root handlers beside its own", async () => {
+      const onKeyDown = vi.fn();
+      const onBlur = vi.fn();
+      const onPointerDownCapture = vi.fn();
+      const provider = createDataViewsProvider({
+        collection,
+        source: createArraySource({ rows: hosts, collection }),
+        initialState: { query: "status=deployed" },
+      });
+      render(
+        <DataViews provider={provider}>
+          <QueryBar
+            onKeyDown={onKeyDown}
+            onBlur={onBlur}
+            onPointerDownCapture={onPointerDownCapture}
+          />
+          <button type="button">Elsewhere</button>
+        </DataViews>,
+      );
+      const first = await screen.findByRole("button", { name: "status" });
+      const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
+      act(() => first.focus());
+      expect(press(first, "ArrowRight")).toBe(false);
+      expect(onKeyDown).toHaveBeenCalledOnce();
+      // The bar's own listener moved the stop.
+      expect(findEntry()).toHaveAttribute("tabindex", "0");
+      fireEvent.pointerDown(first);
+      expect(onPointerDownCapture).toHaveBeenCalledOnce();
+      act(() => elsewhere.focus());
+      expect(onBlur).toHaveBeenCalled();
+    });
+
     it("throws on a quick filter the schema lacks", () => {
       const provider = createDataViewsProvider({
         collection,

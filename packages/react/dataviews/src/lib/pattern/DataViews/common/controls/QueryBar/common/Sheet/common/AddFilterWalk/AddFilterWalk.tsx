@@ -4,7 +4,10 @@ import type {
   PredicateOperator,
   QueryGroup,
 } from "@canonical/dataviews-core";
-import { listConjuncts } from "@canonical/dataviews-core/bindings";
+import {
+  assertInvariant,
+  listConjuncts,
+} from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import {
   type KeyboardEvent,
@@ -224,25 +227,31 @@ export default function AddFilterWalk({
       );
     }
     dispatch({ type: "leave" });
-    const id = findChipId(group, predicate);
-    /* v8 ignore next -- unreachable: the conjunct just written, or held, stands in a chip */
-    if (id !== undefined) onAdded(id);
+    onAdded(
+      assertInvariant(
+        findChipId(group, predicate),
+        "the conjunct just written, or held, stands in a chip",
+      ),
+    );
   };
 
   /** Add the values chosen, or the value typed, once Add is pressed. */
   const addValue = (): void => {
-    /* v8 ignore next -- unreachable: the value step follows a field and an operator */
-    if (walk.field === null || walk.operator === null) return;
+    const field = assertInvariant(walk.field, "the value step follows a field");
+    const operator = assertInvariant(
+      walk.operator,
+      "the value step follows an operator",
+    );
     if (isListedValue) {
       if (walk.operands.length === 0) {
         markInvalid(messages.filterIncomplete(false));
         return;
       }
-      add(walk.field, walk.operator, walk.operands);
+      add(field, operator, walk.operands);
       return;
     }
     const read = schema.validateInput(
-      walk.field,
+      field,
       walk.typed,
       messages.decimalSeparator,
     );
@@ -254,7 +263,7 @@ export default function AddFilterWalk({
       );
       return;
     }
-    add(walk.field, walk.operator, read.operands);
+    add(field, operator, read.operands);
   };
 
   /** A step's option chosen: the next step, or the filter added. */
@@ -273,11 +282,13 @@ export default function AddFilterWalk({
         return;
       }
       case "operator":
-        /* v8 ignore next -- unreachable: an operator is offered once a field is chosen */
-        if (walk.field === null) return;
         // An operator that brings its value, as presence does, completes it.
         if (choice.operands !== null) {
-          add(walk.field, choice.operator, choice.operands);
+          add(
+            assertInvariant(walk.field, "an operator follows a field"),
+            choice.operator,
+            choice.operands,
+          );
           return;
         }
         dispatch({ type: "chooseOperator", operator: choice.operator });
@@ -294,8 +305,11 @@ export default function AddFilterWalk({
     }
   };
 
-  /** Escape leaves the walk, its default prevented so the sheet stays. */
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+  /**
+   * Escape leaves the walk, its default prevented so the sheet stays:
+   * heard on each step's own controls, where focus is.
+   */
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
     if (event.key !== "Escape") return;
     event.preventDefault();
     leave();
@@ -342,6 +356,7 @@ export default function AddFilterWalk({
         }
         aria-busy={isLoading || undefined}
         onChoose={(option) => choose(option as QueryBarOption)}
+        onKeyDown={handleKeyDown}
         aria-describedby={walk.invalid === null ? undefined : invalidId}
       />
     ) : (
@@ -369,6 +384,7 @@ export default function AddFilterWalk({
             dispatch({ type: "type", text: event.target.value })
           }
           onKeyDown={(event) => {
+            handleKeyDown(event);
             if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
             event.preventDefault();
             addValue();
@@ -383,17 +399,13 @@ export default function AddFilterWalk({
     );
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: the walk hears Escape from the step that has focus
-    <div
-      ref={rootRef}
-      className={[componentCssClassName, "open"].join(" ")}
-      onKeyDown={handleKeyDown}
-    >
+    <div ref={rootRef} className={[componentCssClassName, "open"].join(" ")}>
       <div className="bar">
         <Button
           type="button"
           importance="tertiary"
           className="back"
+          onKeyDown={handleKeyDown}
           onClick={() => {
             refocusRef.current = step === "field";
             dispatch({ type: "back" });
@@ -414,6 +426,7 @@ export default function AddFilterWalk({
           selected={walk.field === null ? NO_SELECTION : new Set([walk.field])}
           emptyText={messages.noSuggestions}
           onChoose={(option) => choose(option as QueryBarOption)}
+          onKeyDown={handleKeyDown}
         />
       )}
       {step === "operator" && (
@@ -426,6 +439,7 @@ export default function AddFilterWalk({
           }
           emptyText={messages.noSuggestions}
           onChoose={(option) => choose(option as QueryBarOption)}
+          onKeyDown={handleKeyDown}
         />
       )}
       {step === "value" && renderValue()}
@@ -439,6 +453,7 @@ export default function AddFilterWalk({
           type="button"
           importance="primary"
           className="commit"
+          onKeyDown={handleKeyDown}
           onClick={addValue}
         >
           {messages.addClause}
