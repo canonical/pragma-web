@@ -151,6 +151,6 @@ export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
       modules.filter((id) => id.includes("/runtime/dataviews/src/")),
     ).toEqual([]);
     // A virtualized table's root rules ship with the table's own sheet.
-    expect(css).toContain(".ds.data-table.bounded");
+    expect(css).toContain(".ds.data-table > .table.bounded");
   });
 });

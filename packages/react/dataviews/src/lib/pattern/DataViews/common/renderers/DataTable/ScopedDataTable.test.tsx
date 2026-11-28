@@ -279,7 +279,7 @@ describe("ScopedDataTable", () => {
     );
   });
 
-  it.fails("frames the table, then the footer, then the announcer it is handed", () => {
+  it("frames the table, then the footer, then the announcer it is handed", () => {
     const { provider } = createMachineProvider({ rows: [] });
     const { container } = render(
       <ScopedDataTable
@@ -306,7 +306,7 @@ describe("ScopedDataTable", () => {
     expect(frame.children.item(1)).toHaveTextContent("1 of 1");
   });
 
-  it.fails("writes its footer's measured height on the frame while it has one", () => {
+  it("writes its footer's measured height on the frame while it has one", () => {
     const standIn = installResizeObserverStandIn();
     onTestFinished(standIn.uninstall);
     const { provider } = createMachineProvider({ rows: [] });
@@ -337,9 +337,9 @@ describe("ScopedDataTable", () => {
     );
   });
 
-  it("takes the native props of its root, merging the class name, style and ref", () => {
+  it("takes its root's native props, merging the class name, style and ref, and the table's from tableProps", () => {
     const { provider } = createMachineProvider({ rows: [] });
-    const ref = createRef<HTMLTableElement>();
+    const ref = createRef<HTMLDivElement>();
     render(
       <ScopedDataTable
         id="t"
@@ -353,12 +353,19 @@ describe("ScopedDataTable", () => {
         style={{ maxHeight: "20rem" }}
         title="All machines"
         ref={ref}
+        tableProps={{ className: "rows", title: "Machines table" }}
       />,
     );
     const table = screen.getByRole("table", { name: "Machines" });
-    expect(table).toHaveClass("ds", "data-table", "dense", "inventory");
-    expect(table.style.maxHeight).toBe("20rem");
-    expect(table).toHaveAttribute("title", "All machines");
-    expect(ref.current).toBe(table);
+    const frame = table.parentElement;
+    if (!(frame instanceof HTMLElement)) {
+      throw new Error("expected the frame");
+    }
+    expect(frame).toHaveClass("ds", "data-table", "inventory");
+    expect(frame.style.maxHeight).toBe("20rem");
+    expect(frame).toHaveAttribute("title", "All machines");
+    expect(ref.current).toBe(frame);
+    expect(table).toHaveClass("table", "dense", "rows");
+    expect(table).toHaveAttribute("title", "Machines table");
   });
 });

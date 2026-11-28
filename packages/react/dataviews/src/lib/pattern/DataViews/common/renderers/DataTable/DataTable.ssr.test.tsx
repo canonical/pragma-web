@@ -72,8 +72,8 @@ describe("DataTable SSR", () => {
     expect(html).toContain("--data-table-columns:minmax(120px, 2fr) 80px");
     expect(readPresentation).not.toHaveBeenCalled();
     expect(heard).not.toHaveBeenCalled();
-    expect(html).toContain('class="ds data-table dense"');
-    expect(html).toMatch(/<table[^>]* class="ds data-table dense"/);
+    expect(html).toContain('class="table dense"');
+    expect(html).toMatch(/<table[^>]* class="table dense"/);
     expect(html).toContain('aria-label="Machines"');
     // A resize handle's keys work only once scripts run, so none is sent.
     expect(html).not.toContain('role="separator"');
@@ -81,7 +81,7 @@ describe("DataTable SSR", () => {
     expect(html).toContain("alpha");
   });
 
-  it.fails("sends the frame: the table, then the footer, then the announcer", () => {
+  it("sends the frame: the table, then the footer, then the announcer", () => {
     const { provider } = createMachineProvider();
     const html = renderToString(
       <DataTable
