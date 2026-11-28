@@ -65,7 +65,7 @@ The provider started on a query searching for `ex:a`, and the input shows it. Th
 
 ## Typing never floods history
 
-With a location, every keystroke is written to the URL and each write replaces the history entry rather than pushing one, so Back returns to the page the reader arrived from, not through every letter typed; a filter, a sort or a page move pushes, so Back returns from those one step at a time. `history` on the provider config changes that per transition. Back itself restores the applied search into the input.
+Over a navigation adapter, every keystroke is written to the URL and each write replaces the history entry rather than pushing one, so Back returns to the page the reader arrived from, not through every letter typed; a filter, a sort or a page move pushes, so Back returns from those one step at a time. `history` on the provider config changes that per transition. Back itself restores the applied search into the input.
 
 <Canvas of={Stories.SearchInTheUrl} sourceState="none" />
 

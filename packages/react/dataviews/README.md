@@ -116,13 +116,18 @@ export function MachinesPage({ rows }: { rows: readonly Machine[] }) {
 
 ## Working without JavaScript
 
-Each part renders a baseline before scripts run, and works once they do.
+Each part renders a baseline before scripts run, and works once they do. What it can do before scripts depends on the provider's navigation adapter: memory, the default, spells no address, so every control renders inert, showing the state, and works once the page hydrates. An adapter with `spellHref`, the window, a router's or the server's request adapter, turns on the links and GET forms below.
 
 | Part | Before scripts |
 |---|---|
-| `DataViews.QueryBar` | With a location that spells addresses: a GET search form around a plain input holding the search as `q`, the other parameters in hidden fields; each chip's remove control, the clear control and a refused filter's clear as links; a contradiction's Merge as a link to the merged query; and the full filters form in a disclosure, "Filters (n)". In memory, the remove and clear controls render inert, with no address, name or method; there is no Filters disclosure, and Merge waits for scripts. Once scripts run, the links become buttons. |
-| `DataViews.QueryBar`, narrow | Below a container width of 37.5rem, under any location: the summary button opens the sheet's modal dialog through its invoker command, and its close buttons close it. With a location that spells addresses, each chip's remove control and Clear all are links, and Apply submits the filters' GET form with the search kept as `q`. In memory, the sheet opens on inert chips, with no filters form, no address, name or method. A browser without invoker commands opens the sheet only once scripts run. The sheet's own status region, and "Add filter", exist only once scripts run. |
-| `DataViews.QueryBar` quick filters | With a location that spells addresses: each `FilterOptions` word is a link to the query with its condition set or removed, and each `FilterButton` panel is a GET form whose Apply submits its field, the search `q` and every other clause riding in hidden fields. In memory, the words are inert text with the current one still marked, the popover still opens, and its controls have no name. Once scripts run, the words become buttons, Apply and the hidden fields go, and each choice commits as it is made. |
+| `DataViews.Search` | With `spellHref`: a GET search form, the search as `q`, the rest of the query in hidden fields, and a submit. In memory: the input holds the search, with no name and no submit; the form has no method and carries the `scripted` class. |
+| `DataViews.Filters` | With `spellHref`: a GET form of named controls, the rest of the query in hidden fields, Apply filters, and links for Match none and each refused clause's Clear. In memory: the controls show the filter, with no name, no submit and no links; the form has no method and carries the `scripted` class. |
+| `DataViews.SortPanel`, the header sort | With `spellHref`: each sortable header is a link, and so is each move of a sort term. In memory: the ordering is plain text. |
+| `DataViews.Pagination`, `PaginationBar` | With `spellHref`: each reachable page is a link, and the page size and the page sit in GET forms. In memory: the selects show the page and size, with no name and no submit; the forms carry the `scripted` class, and so do the page buttons, which show once scripting is enabled. |
+| `DataTable` settings | With `spellHref`: the Settings form writes `table.<id>.order` and `table.<id>.hidden`, and the server draws them. With scripts, they move into the viewer's preferences and leave the address. |
+| `DataViews.QueryBar` | With `spellHref`: a GET search form holding `q`; each chip's remove, Clear and a refused filter's Clear as links; Merge as a link; the filters form in a "Filters (n)" disclosure. In memory: those controls are inert, there is no disclosure, and Merge waits for scripts. |
+| `DataViews.QueryBar`, narrow | Below a container width of 37.5rem, the summary button opens the sheet's dialog through its invoker command, or once scripts run where a browser has none. With `spellHref`: each chip's remove and Clear all are links, and Apply submits the filters' GET form. In memory: the chips are inert, with no filters form. "Add filter" and the sheet's status region wait for scripts. |
+| `DataViews.QueryBar` quick filters | With `spellHref`: each `FilterOptions` word is a link, and each `FilterButton` panel is a GET form. In memory: the words are inert text, the current one marked, and the popover's controls have no name. |
 | `FilterOptions` | A word with an `href` is a link; one without is inert text, still marked current, until scripts run and it becomes a button. |
 
 ## Composition recipes
@@ -131,7 +136,8 @@ The recipes, with consumer code and the live stories beside them, are the Storyb
 
 - **The connected parts** — one root, every part reading its provider; place them in any order and any wrapper.
 - **Your own words** — `<DataViews provider={provider} messages={{ search: "Rechercher", rowsShown: ({ first, shown, total }) => … }}>`: the parts left out keep English, and a record typed `DataViewsMessages` replaces them all. Keep the record at module scope, or its functions stable: the root holds its words while their members stay the same.
-- **Keeping the query in the URL** — hand the provider a location and the URL is the query's other home, adopted before the first page is asked for; a refused link reports its reasons in `refused` on `provider.store.query.state`.
+- **Keeping the query in the URL** — hand the provider `navigation: createWindowNavigation()` and the URL is the query's other home, adopted before the first page is asked for; a refused link reports its reasons in `refused` on `provider.store.query.state`.
+- **Start over** — `useReset(store, options?)` gives `{ resettable, reset, href }`; a bare reset is collection-wide.
 
 The parts have recipe pages of their own: [`Filters.mdx`](src/lib/pattern/DataViews/common/controls/Filters/Filters.mdx), [`ActionBar.mdx`](src/lib/pattern/DataViews/common/controls/ActionBar/ActionBar.mdx), [`Pagination.mdx`](src/lib/pattern/DataViews/common/controls/Pagination/Pagination.mdx) and [`PaginationBar.mdx`](src/lib/subcomponent/PaginationBar/PaginationBar.mdx).
 
