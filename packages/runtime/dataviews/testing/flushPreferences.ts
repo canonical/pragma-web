@@ -1,8 +1,5 @@
 import { type MockInstance, vi } from "vitest";
-import {
-  type PresentationStore,
-  WRITE_DELAY,
-} from "../src/lib/presentation/index.js";
+import { type Persistor, WRITE_DELAY } from "../src/lib/presentation/index.js";
 
 /**
  * Send the presentation changes still gathering and wait for each write to
@@ -14,8 +11,8 @@ import {
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export default async function flushPresentation(
-  writes: MockInstance<PresentationStore["patchPresentation"]>,
+export default async function flushPreferences(
+  writes: MockInstance<Persistor["patchPresentation"]>,
 ): Promise<void> {
   await vi.advanceTimersByTimeAsync(WRITE_DELAY);
   await Promise.allSettled(writes.mock.results.map(({ value }) => value));

@@ -70,7 +70,7 @@ describe("regression 0003 — a stored preference is read unchecked", () => {
     const provider = createDataViewsProvider({
       collection: machines,
       source: createManualSource().source,
-      presentation: store,
+      persistor: store,
     });
     const { presentation } = provider;
     const release = presentation.observe();

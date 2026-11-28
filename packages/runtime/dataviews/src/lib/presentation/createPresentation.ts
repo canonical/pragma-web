@@ -6,7 +6,7 @@ import {
 import { describeError } from "../source/index.js";
 import arePresentationsEqual from "./arePresentationsEqual.js";
 import { NO_PRESENTATION } from "./constants.js";
-import createMemoryPresentationStore from "./createMemoryPresentationStore.js";
+import createMemoryPersistor from "./createMemoryPersistor.js";
 import createPreferenceLayer from "./createPreferenceLayer.js";
 import createPreferenceWriter from "./createPreferenceWriter.js";
 import spellTargetKey from "./spellTargetKey.js";
@@ -87,7 +87,7 @@ export default function createPresentation(
   let linked: ViewPresentation = config.linked?.presentation ?? NO_PRESENTATION;
   /** Whether the link's arrangement is the viewer's own change yet. */
   let adopted = config.linked === undefined;
-  const store = config.store ?? createMemoryPresentationStore({ restored });
+  const store = config.store ?? createMemoryPersistor({ restored });
   const defaults: KeptLayer = {
     layer: createPreferenceLayer(restoredDefaults),
     target: "default",

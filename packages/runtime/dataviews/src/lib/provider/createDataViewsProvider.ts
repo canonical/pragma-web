@@ -269,7 +269,7 @@ export default function createDataViewsProvider<
   };
 
   const presentation = createPresentation({
-    store: config.presentation,
+    store: config.persistor,
     // The snapshot's arrangement, with the view it was drawn under, or none.
     restored: starting.restored,
     // The arrangement a followed link carries, with the view it named.

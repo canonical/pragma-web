@@ -1,7 +1,10 @@
 import {
+  isInPreferenceScope,
   type JsonValue,
+  type Persistor,
   type PreferenceResult,
-  type PresentationStore,
+  type PreferenceScope,
+  type PresentationTarget,
   pickTableKeys,
   spellTargetKey,
 } from "../presentation/index.js";
@@ -33,14 +36,15 @@ import type {
 /**
  * Create a local-first view store over IndexedDB, scoped at construction
  * to one collection and one partition of one application's database. It
- * implements both the view store and the presentation store, so one object
- * may serve a provider's `views` and its `presentation`.
+ * implements both the view store and the persistor, so one object may
+ * serve a provider's `views` and its `persistor`.
  *
  * View edits are transactional: an update or removal names the revision it
  * was made against, and a stale one is an explicit conflict rather than a
  * silent overwrite — so two tabs editing one view conflict. Presentation
  * preferences are stored one record per key and patched atomically, so two
- * tabs changing different keys both keep their change. Records in a format
+ * tabs changing different keys both keep their change; a clear removes its
+ * scope's keys at one target in one transaction. Records in a format
  * this store does not know are reported and left untouched, so an older
  * client never destroys a newer one's data.
  *
@@ -58,7 +62,7 @@ import type {
  */
 export default function createIndexedDBViewStore(
   config: IndexedDBViewStoreConfig,
-): ViewStore & PresentationStore {
+): ViewStore & Persistor {
   const scope = JSON.stringify([config.collection, config.partition]);
   const { transact, read, subscribe, dispose } = createIndexedDBConnection({
     indexedDB: config.indexedDB,
@@ -140,6 +144,40 @@ export default function createIndexedDBViewStore(
       });
       return () => ({ status: exists ? "saved" : "missing" });
     });
+
+  /**
+   * Write one target's preferences in one transaction: over the
+   * preferences alone for the default arrangement, which names no view,
+   * and only while the view exists for a view's own.
+   */
+  const writePreferences = (
+    target: PresentationTarget,
+    apply: (preferences: Stores["preferences"], step: Step) => void,
+  ): Promise<PreferenceResult> => {
+    if (target === "default") {
+      return transact<PreferenceResult>(
+        "readwrite",
+        ({ preferences }, step) => {
+          apply(preferences, step);
+          return () => ({ status: "saved" });
+        },
+        [PREFERENCES],
+      );
+    }
+    return transact<PreferenceResult>(
+      "readwrite",
+      ({ views, preferences }, step) => {
+        let exists = false;
+        step(views.get([scope, target.view]), (record) => {
+          exists = record !== undefined;
+          if (exists) {
+            apply(preferences, step);
+          }
+        });
+        return () => ({ status: exists ? "saved" : "missing" });
+      },
+    );
+  };
 
   /**
    * The moment a write happens, as the store records it.
@@ -308,13 +346,9 @@ export default function createIndexedDBViewStore(
       );
     },
 
-    clearPresentation() {
-      throw new Error("clearPresentation is declared, not built yet.");
-    },
-
     patchPresentation(target, patch) {
       const key = spellTargetKey(target);
-      const apply = (preferences: Stores["preferences"]): void => {
+      return writePreferences(target, (preferences) => {
         for (const [name, value] of Object.entries(patch)) {
           if (value === undefined) {
             preferences.delete([scope, key, name]);
@@ -322,31 +356,21 @@ export default function createIndexedDBViewStore(
             preferences.put({ scope, target: key, key: name, value });
           }
         }
-      };
-      if (target === "default") {
-        // The default arrangement names no view: the preferences alone.
-        return transact<PreferenceResult>(
-          "readwrite",
-          ({ preferences }) => {
-            apply(preferences);
-            return () => ({ status: "saved" });
-          },
-          [PREFERENCES],
-        );
-      }
-      return transact<PreferenceResult>(
-        "readwrite",
-        ({ views, preferences }, step) => {
-          let exists = false;
-          step(views.get([scope, target.view]), (record) => {
-            exists = record !== undefined;
-            if (exists) {
-              apply(preferences);
+      });
+    },
+
+    clearPresentation(target, cleared?: readonly PreferenceScope[]) {
+      const key = spellTargetKey(target);
+      return writePreferences(target, (preferences, step) => {
+        step(preferences.index("target").getAll([scope, key]), (records) => {
+          // A record in a format this store does not know is left untouched.
+          for (const record of records.filter(isStoredPreference)) {
+            if (isInPreferenceScope(record.key, cleared)) {
+              preferences.delete([scope, key, record.key]);
             }
-          });
-          return () => ({ status: exists ? "saved" : "missing" });
-        },
-      );
+          }
+        });
+      });
     },
 
     subscribe,

@@ -11,7 +11,7 @@ A saved view is a named query. Opening one applies its query on the first page; 
 
 ## Saved views in a composition
 
-Views live in a store the application creates and gives to the provider. `createIndexedDBViewStore` keeps them in the browser's IndexedDB, and it is imported from its own entry point, `@canonical/dataviews-core/indexeddb`, so an application without views never bundles it. The same store keeps the viewer's arrangement, so it is given to the provider twice — as `views` and as `presentation` — as the code beneath this story does. Declare one store for as long as the application runs, and give it to each provider built for the collection.
+Views live in a store the application creates and gives to the provider. `createIndexedDBViewStore` keeps them in the browser's IndexedDB, and it is imported from its own entry point, `@canonical/dataviews-core/indexeddb`, so an application without views never bundles it. The same store keeps the viewer's arrangement, so it is given to the provider twice — as `views` and as `persistor` — as the code beneath this story does. Declare one store for as long as the application runs, and give it to each provider built for the collection.
 
 <Canvas of={Stories.SavedViews} sourceState="shown" />
 
@@ -50,7 +50,7 @@ The arrangement in force — column widths, column order and which columns are h
 
 It is the provider's `presentation`, and every table on the provider keeps its arrangement there under its id: two tables with one id never disagree on a width, and opening a view re-arranges them all at once. A resize is saved as the viewer's own: to the open view's preferences, or to the default arrangement while no view is open. It never changes the arrangement a view was saved with, so a view stays the same for anyone who opens it again from its saved state. Save as carries the arrangement in force into the new view; Save writes the query alone. A width outside a column's declared bounds is held to them; an order naming a column the table does not have ignores it, and a column the order does not name keeps its declared place; a column declared `hideable: false` is never hidden, and at least one column always shows. The URL carries no arrangement: a link opens with the viewer's own, beneath the saved arrangement of any view it names.
 
-The arrangement lives in the store given as `presentation` — the IndexedDB store here, a `localStorage`-backed store or the application's own server preferences, anything with `readPresentation`, `patchPresentation` and `subscribe`. Given none, it lives in memory for the session: resizing and returning a column to its declared width still work, and nothing claims they were saved.
+The arrangement lives in the persistor given as `persistor` — the IndexedDB store here, a `localStorage`-backed persistor or the application's own server preferences, anything with `readPresentation`, `patchPresentation`, `clearPresentation` and `subscribe`. Given none, it lives in memory for the session: resizing and returning a column to its declared width still work, and nothing claims they were saved.
 
 <Canvas of={Stories.AViewsArrangement} sourceState="none" />
 
@@ -70,4 +70,4 @@ On the server, and in a browser without JavaScript, the control renders only a n
 
 ## No store, no views
 
-A provider created without `views` has none: `provider.views` is `null`, and `DataViews.SavedViews` throws inside its root rather than keep views in memory that a reload would lose. The arrangement is not views: it exists on every provider, in memory without a `presentation` store. To keep views elsewhere — a backend of your own — implement the `ViewStore` contract, which the package root exports, and pass that instead.
+A provider created without `views` has none: `provider.views` is `null`, and `DataViews.SavedViews` throws inside its root rather than keep views in memory that a reload would lose. The arrangement is not views: it exists on every provider, in memory without a `persistor`. To keep views elsewhere — a backend of your own — implement the `ViewStore` contract, which the package root exports, and pass that instead.

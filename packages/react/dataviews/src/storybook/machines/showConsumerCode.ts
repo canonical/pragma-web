@@ -24,7 +24,7 @@ type ConsumerCode = {
   readonly query?: string | undefined;
   /** Commands issued once the provider is built, as source text. */
   readonly prepare?: string | undefined;
-  /** Give the provider the browser's store, as `views` and `presentation`. */
+  /** Give the provider the browser's store, as `views` and `persistor`. */
   readonly store?: boolean | undefined;
   /** Give the provider a navigation adapter, as source text. */
   readonly navigation?: string | undefined;
@@ -86,7 +86,7 @@ const spellProviderState = ({
     "collection: machineCollection,",
     `source: ${source},`,
     ...(navigation === undefined ? [] : [`navigation: ${navigation},`]),
-    ...(store === true ? ["views: store,", "presentation: store,"] : []),
+    ...(store === true ? ["views: store,", "persistor: store,"] : []),
     ...snapshot,
     ...(facets === undefined
       ? []

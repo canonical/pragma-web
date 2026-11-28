@@ -5,11 +5,11 @@
  * observe the provider: a server render starts no request.
  */
 
-import { decodeQuery, type PresentationStore } from "@canonical/dataviews-core";
+import { decodeQuery, type Persistor } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   createRecordingNavigation,
-  createStandInPresentationStore,
+  createStandInPersistor,
 } from "@canonical/dataviews-core/testing";
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
@@ -45,12 +45,12 @@ describe("DataTable SSR", () => {
     // Rows the server already holds, fed to the provider by hand: nothing
     // observes it, so nothing else would ask the source.
     // A stored width the server never reads: the tracks stay declarative.
-    const readPresentation = vi.fn<PresentationStore["readPresentation"]>(
-      async () => ({ "table.t.width.name": 300 }),
-    );
-    const heard = vi.fn<PresentationStore["subscribe"]>();
+    const readPresentation = vi.fn<Persistor["readPresentation"]>(async () => ({
+      "table.t.width.name": 300,
+    }));
+    const heard = vi.fn<Persistor["subscribe"]>();
     const { provider } = createMachineProvider({
-      presentation: createStandInPresentationStore({
+      persistor: createStandInPersistor({
         readPresentation,
         subscribe: heard,
       }),

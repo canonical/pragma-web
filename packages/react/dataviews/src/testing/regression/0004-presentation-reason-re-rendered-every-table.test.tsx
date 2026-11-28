@@ -9,7 +9,7 @@
  */
 
 import {
-  createStandInPresentationStore,
+  createStandInPersistor,
   createStandInViewStore,
 } from "@canonical/dataviews-core/testing";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
@@ -26,7 +26,7 @@ describe("regression 0004 — a presentation reason re-rendered every table", ()
     let commits = 0;
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "alpha")],
-      presentation: createStandInPresentationStore({
+      persistor: createStandInPersistor({
         patchPresentation: async () => {
           throw new Error("view storage failed");
         },
@@ -67,7 +67,7 @@ describe("regression 0004 — a presentation reason re-rendered every table", ()
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "alpha")],
       views: createStandInViewStore(),
-      presentation: createStandInPresentationStore({
+      persistor: createStandInPersistor({
         patchPresentation: async () => {
           throw new Error("view storage failed");
         },

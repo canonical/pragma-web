@@ -28,7 +28,7 @@ import {
   buildStoredView,
   createManualSource,
   createRecordingNavigation,
-  createStandInPresentationStore,
+  createStandInPersistor,
   createStandInViewStore,
 } from "@canonical/dataviews-core/testing";
 import {
@@ -2299,7 +2299,7 @@ describe("DataTable", () => {
   it("keeps each table's widths under its own id, written once", async () => {
     const patchPresentation = vi.fn(async () => ({ status: "saved" }) as const);
     const { provider } = createMachineProvider({
-      presentation: createStandInPresentationStore({ patchPresentation }),
+      persistor: createStandInPersistor({ patchPresentation }),
     });
     const resizable: readonly DataTableColumn[] = [
       { id: "name", header: "Name", resizable: true },
@@ -2431,7 +2431,7 @@ describe("DataTable", () => {
         list: async () => ({ views: [view], unreadable: [] }),
         get: async () => ({ status: "found", view }),
       }),
-      presentation: createStandInPresentationStore({ patchPresentation }),
+      persistor: createStandInPersistor({ patchPresentation }),
     });
     const { unmount } = render(
       <>

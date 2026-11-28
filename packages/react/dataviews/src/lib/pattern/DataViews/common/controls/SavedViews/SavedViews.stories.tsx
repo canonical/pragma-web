@@ -135,7 +135,7 @@ function SavedMachines({
   const provider = useMachineProvider({
     query: "page=1&size=5",
     views: store,
-    presentation: store,
+    persistor: store,
   });
   return <Collection provider={provider} {...words} />;
 }
@@ -264,7 +264,7 @@ export const AConflictBetweenTabs: Story = {
     const provider = useMachineProvider({
       query: "page=1&size=5",
       views: store,
-      presentation: store,
+      persistor: store,
     });
     return (
       <Collection provider={provider} {...pickStoryWords(args)}>
@@ -425,7 +425,7 @@ import { platform } from "./router.js";`,
     const provider = useMachineProvider({
       query: "page=1&size=5",
       views: store,
-      presentation: store,
+      persistor: store,
       navigation,
     });
     return (

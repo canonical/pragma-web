@@ -58,11 +58,13 @@ export {
 export type { ReadonlyChannel } from "./observable/index.js";
 export type {
   JsonValue,
+  Persistor,
+  PreferenceKey,
   PreferenceResult,
+  PreferenceScope,
   Presentation,
   PresentationPatch,
   PresentationState,
-  PresentationStore,
   PresentationTarget,
   ViewPresentation,
 } from "./presentation/index.js";

@@ -12,14 +12,14 @@
 
 import { describe, expect, it, vi } from "vitest";
 import {
-  createStandInPresentationStore,
-  flushPresentation,
+  createStandInPersistor,
+  flushPreferences,
   installFakeClock,
 } from "../../../testing/index.js";
 import {
   createPresentation,
+  type Persistor,
   type PreferenceResult,
-  type PresentationStore,
   WRITE_DELAY,
 } from "../../lib/presentation/index.js";
 
@@ -28,7 +28,7 @@ describe("regression 0017 — a read outran a failing write", () => {
     installFakeClock();
     let failWrite: (error: Error) => void = () => {};
     const patchPresentation = vi
-      .fn<PresentationStore["patchPresentation"]>()
+      .fn<Persistor["patchPresentation"]>()
       .mockImplementationOnce(
         () =>
           new Promise<PreferenceResult>((_, reject) => {
@@ -38,7 +38,7 @@ describe("regression 0017 — a read outran a failing write", () => {
       .mockResolvedValue({ status: "saved" });
     let notifyChange = (): void => {};
     const presentation = createPresentation({
-      store: createStandInPresentationStore({
+      store: createStandInPersistor({
         readPresentation: async () => ({ width: 90 }),
         patchPresentation,
         subscribe: (listener) => {
@@ -60,11 +60,11 @@ describe("regression 0017 — a read outran a failing write", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(presentation.state.get().presentation).toEqual({ width: 120 });
     failWrite(new Error("500"));
-    await flushPresentation(patchPresentation);
+    await flushPreferences(patchPresentation);
     expect(presentation.state.get().presentationReason).toBe("500");
     expect(presentation.state.get().presentation).toEqual({ width: 120 });
     presentation.refresh();
-    await flushPresentation(patchPresentation);
+    await flushPreferences(patchPresentation);
     expect(presentation.state.get().presentationReason).toBeNull();
     expect(patchPresentation).toHaveBeenLastCalledWith("default", {
       width: 120,

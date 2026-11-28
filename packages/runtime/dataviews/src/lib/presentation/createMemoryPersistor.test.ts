@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import createMemoryPresentationStore from "./createMemoryPresentationStore.js";
+import createMemoryPersistor from "./createMemoryPersistor.js";
 
-describe("createMemoryPresentationStore", () => {
+describe("createMemoryPersistor", () => {
   it("starts holding a restored arrangement at the view it was drawn under, or as the default", async () => {
     const presentation = { "table.t.width.name": 240 };
-    const store = createMemoryPresentationStore({
+    const store = createMemoryPersistor({
       restored: { view: null, presentation },
     });
     expect(await store.readPresentation("default")).toEqual(presentation);
@@ -15,7 +15,7 @@ describe("createMemoryPresentationStore", () => {
     expect(await store.readPresentation("default")).toEqual({});
     // The arrangement given is copied, never written through.
     expect(presentation).toEqual({ "table.t.width.name": 240 });
-    const underView = createMemoryPresentationStore({
+    const underView = createMemoryPersistor({
       restored: { view: "v1", presentation },
     });
     expect(await underView.readPresentation({ view: "v1" })).toEqual(
@@ -25,13 +25,13 @@ describe("createMemoryPresentationStore", () => {
   });
 
   it("reads nothing at a target until something is written there", async () => {
-    const store = createMemoryPresentationStore();
+    const store = createMemoryPersistor();
     expect(await store.readPresentation("default")).toEqual({});
     expect(await store.readPresentation({ view: "v1" })).toEqual({});
   });
 
   it("keeps one record per key per target, and removes a key set to undefined", async () => {
-    const store = createMemoryPresentationStore();
+    const store = createMemoryPersistor();
     await store.patchPresentation("default", { width: 100, density: "dense" });
     await store.patchPresentation({ view: "v1" }, { width: 200 });
     await store.patchPresentation("default", {
@@ -45,14 +45,14 @@ describe("createMemoryPresentationStore", () => {
   });
 
   it("answers every write as saved, whatever view it names", async () => {
-    const store = createMemoryPresentationStore();
+    const store = createMemoryPersistor();
     expect(
       await store.patchPresentation({ view: "nothing" }, { width: 1 }),
     ).toEqual({ status: "saved" });
   });
 
   it("tells its listeners of a write before the write resolves, until they unsubscribe", async () => {
-    const store = createMemoryPresentationStore();
+    const store = createMemoryPersistor();
     const listener = vi.fn();
     const stop = store.subscribe(listener);
     const writing = store.patchPresentation("default", { width: 1 });
@@ -72,7 +72,7 @@ describe("createMemoryPresentationStore", () => {
       "table.u.hidden": ["name"],
     };
 
-    it.fails.each([
+    it.each([
       {
         scopes: ["table.t.width.owner"],
         left: [
@@ -90,7 +90,7 @@ describe("createMemoryPresentationStore", () => {
       { scopes: ["table"], left: [] },
       { scopes: undefined, left: [] },
     ] as const)("clears $scopes and leaves $left", async ({ scopes, left }) => {
-      const store = createMemoryPresentationStore();
+      const store = createMemoryPersistor();
       await store.patchPresentation("default", stored);
       await store.patchPresentation({ view: "v1" }, stored);
       expect(await store.clearPresentation("default", scopes)).toEqual({
@@ -103,15 +103,15 @@ describe("createMemoryPresentationStore", () => {
       expect(await store.readPresentation({ view: "v1" })).toEqual(stored);
     });
 
-    it.fails("answers a clear as saved, whatever view it names", async () => {
-      const store = createMemoryPresentationStore();
+    it("answers a clear as saved, whatever view it names", async () => {
+      const store = createMemoryPersistor();
       expect(await store.clearPresentation({ view: "nothing" })).toEqual({
         status: "saved",
       });
     });
 
-    it.fails("tells its listeners of a clear before it resolves", async () => {
-      const store = createMemoryPresentationStore();
+    it("tells its listeners of a clear before it resolves", async () => {
+      const store = createMemoryPersistor();
       await store.patchPresentation("default", stored);
       const listener = vi.fn();
       store.subscribe(listener);
@@ -120,8 +120,8 @@ describe("createMemoryPresentationStore", () => {
       await clearing;
     });
 
-    it.fails("lets a later patch win for its key", async () => {
-      const store = createMemoryPresentationStore();
+    it("lets a later patch win for its key", async () => {
+      const store = createMemoryPersistor();
       await store.patchPresentation("default", stored);
       await store.clearPresentation("default", ["table.t"]);
       await store.patchPresentation("default", { "table.t.order": ["name"] });

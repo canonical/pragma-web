@@ -10,8 +10,8 @@ import type { DataViewsState, QueryCoordinator } from "../coordinator/index.js";
 import type { HistoryMode, NavigationAdapter } from "../navigation/index.js";
 import type { Channel, ReadonlyChannel } from "../observable/index.js";
 import type {
+  Persistor,
   Presentation,
-  PresentationStore,
   ViewArrangement,
 } from "../presentation/index.js";
 import type {
@@ -50,8 +50,8 @@ import type {
 /**
  * The provider: the one owner of a collection's state and of the ports
  * that feed it. Built once per page over a module-scope collection, a
- * source and, optionally, a location, a view store and a presentation
- * store; every mount that reads it calls `observe()`.
+ * source and, optionally, a location, a view store and a persistor;
+ * every mount that reads it calls `observe()`.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -101,7 +101,7 @@ export type DataViewsProvider<
   /**
    * The collection's presentation — column widths, order and visibility —
    * the one authority every table on this provider reads and a resize
-   * writes. Over the presentation store the provider was given, or in
+   * writes. Over the persistor the provider was given, or in
    * memory for the session without one, which is never labelled saved.
    */
   readonly presentation: Presentation;
@@ -242,12 +242,12 @@ export type DataViewsProviderConfig<
   readonly views?: ViewStore | undefined;
   /**
    * Where the viewer's arrangement lives — the same IndexedDB store, which
-   * implements both ports, a `localStorage`-backed store or the
+   * implements both ports, a `localStorage`-backed persistor or the
    * application's own server preferences. Left out, the arrangement lives
    * in memory for the session: widths, order and visibility still work, and
    * nothing claims they were saved.
    */
-  readonly presentation?: PresentationStore | undefined;
+  readonly persistor?: Persistor | undefined;
   /**
    * What the provider starts from, and returns to on `reset()`: the
    * snapshot a server rendered with — `readSnapshot()` on the provider it
@@ -260,7 +260,7 @@ export type DataViewsProviderConfig<
    * has moved since — a reset is such a move; a saved view opened, reverted
    * to or left, or a group collapsed, over the same query is not. Its
    * arrangement is the default arrangement until the
-   * presentation store is first read — or, when it names an open view, that
+   * persistor is first read — or, when it names an open view, that
    * view's arrangement as drawn, until the view's own preferences are read
    * or another view, or none, is shown. Left out, the provider starts on the
    * empty query at the first page.

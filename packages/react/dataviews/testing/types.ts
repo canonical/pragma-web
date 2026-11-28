@@ -4,7 +4,7 @@ import type {
   DataViewsProviderConfig,
   FieldKindOperators,
   NavigationAdapter,
-  PresentationStore,
+  Persistor,
   ReadonlyChannel,
   SavedView,
   Source,
@@ -130,7 +130,7 @@ export type MachineProviderConfig = Omit<
   readonly rows?: readonly Machine[] | undefined;
   readonly navigation?: NavigationAdapter | undefined;
   readonly views?: ViewStore | undefined;
-  readonly presentation?: PresentationStore | undefined;
+  readonly persistor?: Persistor | undefined;
   readonly snapshot?: DataViewsProviderConfig<
     MachineFields,
     Machine

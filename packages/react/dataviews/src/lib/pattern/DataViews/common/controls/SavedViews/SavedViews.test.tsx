@@ -10,14 +10,14 @@ import {
   createCollection,
   createDataViewsProvider,
   type DataViewsProvider,
-  type PresentationStore,
+  type Persistor,
   type SavedView,
   type ViewStore,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   buildStoredView,
-  createStandInPresentationStore,
+  createStandInPersistor,
 } from "@canonical/dataviews-core/testing";
 import {
   act,
@@ -73,17 +73,17 @@ const running = buildStoredView({
 
 /**
  * A provider over an empty local source, with its views in `store` and its
- * arrangement in `presentation`, or in memory.
+ * arrangement in `persistor`, or in memory.
  */
 const createProviderOver = (
   store: ViewStore,
-  presentation?: PresentationStore,
+  persistor?: Persistor,
 ): DataViewsProvider<Fields, Row> =>
   createDataViewsProvider({
     collection,
     source: createArraySource({ rows: [], collection }),
     views: store,
-    ...(presentation === undefined ? {} : { presentation }),
+    ...(persistor === undefined ? {} : { persistor }),
   });
 
 /** The control over `provider`, in StrictMode as an application mounts it. */
@@ -101,7 +101,7 @@ const composeControl = (
 const mount = (
   store: ViewStore,
   props: { label?: string } = {},
-  presentation?: PresentationStore,
+  presentation?: Persistor,
 ) => {
   const provider = createProviderOver(store, presentation);
   const rendered = render(composeControl(provider, props));
@@ -109,10 +109,7 @@ const mount = (
 };
 
 /** The control once it is no longer busy: its views are listed. */
-const mountListed = async (
-  store: ViewStore,
-  presentation?: PresentationStore,
-) => {
+const mountListed = async (store: ViewStore, presentation?: Persistor) => {
   const provider = createProviderOver(store, presentation);
   const rendered = await renderAtRest(composeControl(provider));
   return { provider, ...rendered };
@@ -684,9 +681,9 @@ describe("DataViews.SavedViews", () => {
           ],
         }),
       },
-      createStandInPresentationStore({
+      createStandInPersistor({
         patchPresentation: vi
-          .fn<PresentationStore["patchPresentation"]>()
+          .fn<Persistor["patchPresentation"]>()
           .mockRejectedValueOnce(
             new Error("view storage failed: quota exceeded"),
           )

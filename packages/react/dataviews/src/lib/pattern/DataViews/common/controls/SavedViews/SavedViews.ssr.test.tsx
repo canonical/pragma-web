@@ -4,9 +4,9 @@
  * nothing from the store.
  */
 
-import type { PresentationStore, ViewStore } from "@canonical/dataviews-core";
+import type { Persistor, ViewStore } from "@canonical/dataviews-core";
 import {
-  createStandInPresentationStore,
+  createStandInPersistor,
   createStandInViewStore,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
@@ -23,11 +23,11 @@ describe("DataViews.SavedViews SSR", () => {
     });
     const list = vi.fn<ViewStore["list"]>();
     const subscribe = vi.fn<ViewStore["subscribe"]>();
-    const readPresentation = vi.fn<PresentationStore["readPresentation"]>();
-    const heard = vi.fn<PresentationStore["subscribe"]>();
+    const readPresentation = vi.fn<Persistor["readPresentation"]>();
+    const heard = vi.fn<Persistor["subscribe"]>();
     const { provider, source } = createMachineProvider({
       views: createStandInViewStore({ list, subscribe }),
-      presentation: createStandInPresentationStore({
+      persistor: createStandInPersistor({
         readPresentation,
         subscribe: heard,
       }),
