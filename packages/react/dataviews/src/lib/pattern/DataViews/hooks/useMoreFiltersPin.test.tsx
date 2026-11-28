@@ -6,8 +6,10 @@ import useMoreFiltersPin from "./useMoreFiltersPin.js";
 
 /** More filters, drawn as the filters draw it, listing its pinned fields. */
 const MoreFilters = ({ marks = "name", shown = ["name", "status"] }) => {
-  const { pinned, detailsRef, handleSummaryClick, handleToggle } =
-    useMoreFiltersPin(marks, () => shown);
+  const { pinned, detailsRef, summaryRef, handleToggle } = useMoreFiltersPin(
+    marks,
+    () => shown,
+  );
   return (
     <details
       ref={detailsRef}
@@ -15,8 +17,7 @@ const MoreFilters = ({ marks = "name", shown = ["name", "status"] }) => {
       open={pinned !== null}
       onToggle={handleToggle}
     >
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: a summary is its disclosure's own control */}
-      <summary onClick={handleSummaryClick}>More filters</summary>
+      <summary ref={summaryRef}>More filters</summary>
       <output>{pinned === null ? "unpinned" : [...pinned].join(",")}</output>
     </details>
   );
