@@ -346,6 +346,13 @@ export type QuickFilterProviderConfig = {
     | undefined;
 };
 
+/** A source over a cache that is cold until warmed. */
+export type WarmingSource = {
+  readonly source: Source<Machine>;
+  /** Fill the cache: answer every waiting execution, and read from now on. */
+  readonly warm: () => void;
+};
+
 /** A source that hands each delivery on cue, counting its stops. */
 export type CuedSource = {
   readonly source: Source<Machine>;
