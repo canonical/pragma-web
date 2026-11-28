@@ -44,7 +44,8 @@ function glyphOf(icon: string): Component {
  * of the Svelte icon component.
  */
 function inlineIcons(root: Element) {
-  for (const use of root.querySelectorAll('svg > use[href^="/icons/"]')) {
+  const uses = root.querySelectorAll('svg > use[href^="/icons/"]');
+  for (const [index, use] of [...uses].entries()) {
     const svg = use.parentElement as Element;
     const icon = (use.getAttribute("href") as string).replace(
       /^\/icons\/([\w-]+)\.svg#.*$/,
@@ -52,8 +53,14 @@ function inlineIcons(root: Element) {
     );
     const symbol = render(glyphOf(icon)).container.querySelector("symbol");
     if (!symbol) throw new Error(`no Svelte icon component for ${icon}`);
-    use.setAttribute("href", `#${symbol.id}`);
-    use.insertAdjacentHTML("beforebegin", symbol.outerHTML);
+    // Every Svelte instance outside a provider stamps its own symbol, so
+    // each React icon gets an id of its own, its internal ids included.
+    const id = `react${index}-${icon}`;
+    use.setAttribute("href", `#${id}`);
+    use.insertAdjacentHTML(
+      "beforebegin",
+      symbol.outerHTML.replaceAll(symbol.id, id),
+    );
     if (svg.getAttribute("class") === "ds spinner")
       svg.setAttribute("class", "ds icon spinner");
   }
