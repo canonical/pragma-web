@@ -51,7 +51,14 @@ const fixture: Pick<
   },
   footerRoot: {
     key: "footer",
-    items: [{ label: "Help", icon: "folder", control: "button" }],
+    items: [
+      { label: "Help", icon: "folder", control: "button" },
+      {
+        label: "Account",
+        icon: "folder",
+        items: [{ url: "#profile", label: "Profile" }],
+      },
+    ],
   },
 };
 
@@ -194,6 +201,24 @@ const assertCollapsed = async (section: HTMLElement) => {
   await expect(box(toggle).height).toBeCloseTo(side, 1);
   await assertBlockEnd(nav);
   await assertSkipLink(nav);
+
+  // An expandable's popover attaches to its summary.
+  const details = nav.querySelector<HTMLDetailsElement>(
+    ":scope > .side-navigation-footer details",
+  );
+  if (!details) throw new Error("Missing footer expandable");
+  details.open = true;
+  try {
+    const popup = find(details, ".children");
+    await waitFor(() =>
+      expect(getComputedStyle(popup).display).not.toBe("none"),
+    );
+    await expect(
+      box(popup).left - box(find(details, "summary")).right,
+    ).toBeCloseTo(0, 1);
+  } finally {
+    details.open = false;
+  }
 };
 
 /** The create-context action is an icon beside its label. */
