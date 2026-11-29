@@ -315,3 +315,13 @@ export type CuedSource = {
   readonly send: (delivery: SourceDelivery<Machine>) => void;
   readonly stop: Mock<() => void>;
 };
+
+/** A workload whose memory applies to virtual machines alone. */
+export type TypedWorkload = {
+  readonly id: string;
+  readonly type: "container" | "virtual-machine";
+  readonly memory?: number;
+};
+
+/** A record of one choices field, for typing values by label or value. */
+export type Kinded = { readonly id: string; readonly kind: string };

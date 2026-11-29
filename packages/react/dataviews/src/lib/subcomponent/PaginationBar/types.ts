@@ -1,4 +1,5 @@
 import type {
+  DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
   RowRecord,
@@ -19,6 +20,8 @@ type OwnProps<
    * worded message once: a new function on every render re-renders the bar.
    */
   readonly messages?: Partial<DataViewsMessages>;
+  /** The names of the collection's data, in the reader's language. */
+  readonly labels?: DataViewsLabels<TFields>;
   /** The navigation's accessible name. Defaults to the messages' `pagination`. */
   readonly label?: string;
   /**

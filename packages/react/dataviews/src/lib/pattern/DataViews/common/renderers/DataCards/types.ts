@@ -1,4 +1,5 @@
 import type {
+  DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
   DisplayStatus,
@@ -50,6 +51,8 @@ type OwnProps<
    * root and take them here; the connected cards take their root's.
    */
   readonly messages?: Partial<DataViewsMessages>;
+  /** The names of the collection's data, in the reader's language. */
+  readonly labels?: DataViewsLabels<TFields>;
 };
 
 /**
@@ -85,7 +88,7 @@ export type DataCardsProps<
  */
 export type DataViewsDataCardsProps<TRow extends object = RowRecord> = Omit<
   DataCardsProps<readonly SchemaFieldDefinition[], NoInfer<TRow>>,
-  "provider" | "messages" | "fields"
+  "provider" | "messages" | "labels" | "fields"
 > & {
   /** The fields each card shows, in order. */
   readonly fields: ConnectedColumns<TRow, DisplayField<NoInfer<TRow>>>;
