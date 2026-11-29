@@ -27,7 +27,8 @@
     --file-tree-node-indent-width: 16px;
     --file-tree-node-indent-bar-color: #efefef;
     --file-tree-node-indent-bar-width: 1px;
-    --file-tree-node-items-gap: 8px;
+    /* The node icon is a mark beside its name; indentation follows it. */
+    --file-tree-node-items-gap: var(--ds-spacing-mark);
     --file-tree-node-horizontal-padding: var(--ds-spacing-field);
     --file-tree-node-vertical-padding: 0.25rem;
 
