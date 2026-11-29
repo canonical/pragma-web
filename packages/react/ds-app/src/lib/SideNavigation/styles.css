@@ -135,18 +135,22 @@
         width: auto;
         height: auto;
         margin: 0;
-        /* Root-size text on the control seat's block padding (SP-16), set in
-          from the panel gutter. */
         font-size: var(--ds-typography-body-font-size);
         line-height: var(--ds-typography-body-line-height);
-        padding-block: var(--ds-control-padding-block);
-        padding-inline: var(--sidenav-surface-inset-inline);
         overflow: visible;
         clip-path: none;
         white-space: normal;
 
         color: var(--color-text-default, #111);
         background: var(--color-background-default, #fff);
+      }
+
+      /* Root-size text on the control seat's block padding (SP-16), set in
+        from the panel gutter. */
+      & > .spacing-control-seat-metrics {
+        display: block;
+        padding-block: var(--ds-control-padding-block);
+        padding-inline: var(--sidenav-surface-inset-inline);
       }
     }
 
