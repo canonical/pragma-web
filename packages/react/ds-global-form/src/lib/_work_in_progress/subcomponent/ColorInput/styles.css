@@ -105,7 +105,9 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    padding-block: var(--form-group-gap);
+    /* A divided section is a surface part: it pads its own block edges with
+       the popover's compact block inset. */
+    padding-block: var(--ds-spacing-inset-surface-compact-block);
     border-block-start: var(--form-input-border-width) solid
       var(--form-input-border-color);
   }
