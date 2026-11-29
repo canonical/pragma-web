@@ -95,6 +95,17 @@
   block-size: 100%;
   flex: none;
 }
+/* Frozen pre-adoption navigation: 8px region and group gaps and the group
+   header's 8px top inset. */
+.surfaces-nav-fixture:is([data-variant="current"], [data-variant="before"]) {
+  gap: 0.5rem;
+  & > .side-navigation-content {
+    --sidenav-content-gap: 0.5rem;
+  }
+  & .side-navigation-group-header {
+    padding-block-start: 0.5rem;
+  }
+}
 .surfaces-caption {
   margin-block: 16px 32px;
   max-inline-size: 80ch;
