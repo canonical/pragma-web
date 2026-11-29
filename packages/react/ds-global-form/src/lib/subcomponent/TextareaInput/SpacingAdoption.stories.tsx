@@ -52,6 +52,30 @@ const assertTier = async (section: HTMLElement) => {
       1,
     );
     await expect(Number.parseFloat(style.borderBlockEndWidth)).toBe(0);
+    // The block-end stroke is painted: an inset shadow in normal colours, a
+    // border image in forced colours, and focus repaints it.
+    const forced = window.matchMedia("(forced-colors: active)").matches;
+    const stroke = (current: CSSStyleDeclaration) =>
+      forced ? current.borderImageSource : current.boxShadow;
+    if (forced) await expect(style.borderImageSource).toMatch(/gradient/);
+    else
+      await expect(
+        style.boxShadow
+          .split(/,(?![^(]*\))/)
+          .some(
+            (layer) =>
+              layer.includes("inset") &&
+              !/rgba\([^)]*,\s*0\)/.test(layer) &&
+              /\)\s+0px\s+-[\d.]+px/.test(layer),
+          ),
+      ).toBe(true);
+    const rest = stroke(style);
+    textarea.focus();
+    try {
+      await expect(stroke(getComputedStyle(textarea))).not.toBe(rest);
+    } finally {
+      textarea.blur();
+    }
     // Each line adds one whole body line, and the occupied size closes on the
     // baseline grid.
     const height = textarea.getBoundingClientRect().height;
