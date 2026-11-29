@@ -114,7 +114,6 @@
     &
       > :is(
         .side-navigation-header,
-        .side-navigation-context-switcher,
         .side-navigation-content,
         .side-navigation-footer
       ) {
