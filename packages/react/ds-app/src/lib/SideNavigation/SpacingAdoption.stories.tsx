@@ -173,6 +173,16 @@ const assertCollapsed = async (section: HTMLElement) => {
   const brand = find(nav, ".brand-container");
   const toggle = find(nav, ".collapse-toggle");
   await expect(box(toggle).top - box(brand).bottom).toBeCloseTo(mark, 1);
+  // Known limit: on Sites the square reaches 0.45px into each compact inset.
+  // It must stay inside the rail's border box and centred within 0.5px.
+  await expect(box(toggle).left).toBeGreaterThanOrEqual(box(nav).left);
+  await expect(box(toggle).right).toBeLessThanOrEqual(box(nav).right);
+  await expect(
+    Math.abs(
+      (box(toggle).left + box(toggle).right) / 2 -
+        (box(nav).left + box(nav).right) / 2,
+    ),
+  ).toBeLessThanOrEqual(0.5);
 
   const style = getComputedStyle(toggle);
   const seat = resolve(toggle, "var(--ds-control-padding-block)");
