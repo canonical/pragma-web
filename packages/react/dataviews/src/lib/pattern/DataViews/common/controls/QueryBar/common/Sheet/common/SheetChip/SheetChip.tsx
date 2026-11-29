@@ -1,5 +1,4 @@
 import { readCondition } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import type { ReactElement } from "react";
 import { QueryChip } from "../../../../../../../../../component/QueryChip/index.js";
 import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
@@ -20,7 +19,7 @@ import type { SheetChipProps } from "./types.js";
  * removing it leads. It stands in no toolbar, so it takes no id;
  * it carries its clause's id as `data-clause`, for focus to find it. A
  * refused filter or search is the error tone, its reason describing the
- * remove control, which it has only where the parameter can be cleared.
+ * remove control.
  * Every word is the messages' or the data's.
  */
 export default function SheetChip({
@@ -32,20 +31,15 @@ export default function SheetChip({
   const { schema } = provider.collection;
   const labels = readLabelsStandIn();
   const spoken = speakChip(clause, schema, labels, messages);
-  // A refused parameter can be cleared only where there is an address.
-  const isRemovable =
-    clause.kind !== "refused" || readProviderHost(provider).location !== null;
-  const removeProps = isRemovable
-    ? {
-        onRemove: () => onRemove(clause),
-        ...(removeHref == null ? {} : { removeHref }),
-        // A refusal is cleared, as the bar's own chip says.
-        removeLabel:
-          clause.kind === "refused"
-            ? messages.clearFilter(spoken)
-            : messages.removeClause(spoken),
-      }
-    : {};
+  const removeProps = {
+    onRemove: () => onRemove(clause),
+    ...(removeHref == null ? {} : { removeHref }),
+    // A refusal is cleared, as the bar's own chip says.
+    removeLabel:
+      clause.kind === "refused"
+        ? messages.clearFilter(spoken)
+        : messages.removeClause(spoken),
+  };
 
   const renderParts = (shown: QueryClause): ReactElement | ReactElement[] => {
     switch (shown.kind) {

@@ -1,6 +1,9 @@
-import { createMemoryLocation, createPage } from "@canonical/dataviews-core";
+import { createPage } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import { createStandInViewStore } from "@canonical/dataviews-core/testing";
+import {
+  createRecordingNavigation,
+  createStandInViewStore,
+} from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -44,10 +47,10 @@ describe("PaginationBar SSR", () => {
   });
 
   it("renders the baseline's links and forms from the query the location carries", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?tab=overview&page=2&size=2",
-    });
-    const { provider, source } = createMachineProvider({ location });
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     const host = readProviderHost(provider);
     host.complete(host.refresh(), {
       status: "succeeded",
@@ -69,11 +72,11 @@ describe("PaginationBar SSR", () => {
   });
 
   it("carries the open view in every link and form it spells", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?view=x&page=2&size=2",
-    });
+    }).navigation;
     const { provider } = createMachineProvider({
-      location,
+      navigation,
       views: createStandInViewStore(),
     });
     const host = readProviderHost(provider);

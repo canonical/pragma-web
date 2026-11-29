@@ -6,14 +6,16 @@
 import {
   createCollection,
   createDataViewsProvider,
-  createMemoryLocation,
   DEFAULT_WINDOW,
   declareCapabilities,
   decodeQuery,
   EMPTY_SLICE,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+import {
+  createManualSource,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -50,7 +52,7 @@ const follow = (href: string) =>
   createDataViewsProvider({
     collection,
     source: createManualSource<IdentifiedRecord>({ capabilities }).source,
-    location: createMemoryLocation({ href }),
+    navigation: createRecordingNavigation({ href }).navigation,
   });
 
 /** Build the filters over a provider, in a root. */

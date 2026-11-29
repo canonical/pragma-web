@@ -5,13 +5,12 @@
  * observe the provider: a server render starts no request.
  */
 
-import {
-  createMemoryLocation,
-  decodeQuery,
-  type PresentationStore,
-} from "@canonical/dataviews-core";
+import { decodeQuery, type PresentationStore } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import { createStandInPresentationStore } from "@canonical/dataviews-core/testing";
+import {
+  createRecordingNavigation,
+  createStandInPresentationStore,
+} from "@canonical/dataviews-core/testing";
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -138,7 +137,7 @@ describe("DataTable SSR", () => {
   }): string => {
     const { provider } = createMachineProvider({
       capabilities: declareMachineOrdering(3, []),
-      location: createMemoryLocation({ href: "/machines" }),
+      navigation: createRecordingNavigation({ href: "/machines" }).navigation,
     });
     return renderToString(
       <DataTable
@@ -235,11 +234,11 @@ describe("DataTable SSR", () => {
     // The page the reader is on, a host parameter the grammar does not own,
     // and the query the request carries, which the provider reads when it
     // is built.
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?tab=inventory&status=failed&q=al&sort=name__asc&page=3&size=25",
-    });
+    }).navigation;
     const { provider } = createMachineProvider({
-      location,
+      navigation,
       capabilities: declareMachineOrdering(3),
     });
     const markup = renderToString(
@@ -291,7 +290,7 @@ describe("DataTable SSR", () => {
     // The default is not a term of the reader's: the header shows it, and
     // its link starts the column's own cycle rather than stepping past it.
     const { provider } = createMachineProvider({
-      location: createMemoryLocation({ href: "/machines" }),
+      navigation: createRecordingNavigation({ href: "/machines" }).navigation,
       capabilities: declareMachineOrdering(3, [
         { field: "name", direction: "asc" },
       ]),
@@ -335,9 +334,9 @@ describe("DataTable SSR", () => {
 
   it("draws the column order and hidden columns a followed link carries", () => {
     const { provider } = createMachineProvider({
-      location: createMemoryLocation({
+      navigation: createRecordingNavigation({
         href: "/machines?table.t.order=status&table.t.order=name&table.t.hidden=cores",
-      }),
+      }).navigation,
     });
     const markup = renderToString(
       <DataTable

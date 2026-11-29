@@ -2,8 +2,8 @@ import {
   type ArraySource,
   createArraySource,
   createDataViewsProvider,
-  createMemoryLocation,
-  createPlatformLocation,
+  createMemoryNavigation,
+  createWindowNavigation,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import { type ReactElement, useState } from "react";
@@ -19,7 +19,7 @@ import {
   pooledMachines,
 } from "../machines/index.js";
 import pickStoryWords from "../pickStoryWords.js";
-import { BAR_COLUMNS, POOLED_COLUMNS, WINDOW_PLATFORM } from "./fixtures.js";
+import { BAR_COLUMNS, POOLED_COLUMNS } from "./fixtures.js";
 import startFrameAt from "./startFrameAt.js";
 import type { BarConfig, BarProvider, BarStoryArgs } from "./types.js";
 
@@ -29,7 +29,7 @@ export default function BarMachines({
   inlineSize,
   withOutsideChange = false,
   withHistory = false,
-  href,
+  params,
   withPools = false,
   messages,
   selected,
@@ -65,12 +65,10 @@ export default function BarMachines({
     };
     const built = createDataViewsProvider({
       ...data,
-      ...(withHistory
-        ? { location: createPlatformLocation(WINDOW_PLATFORM) }
-        : {}),
-      ...(href === undefined
+      ...(withHistory ? { navigation: createWindowNavigation() } : {}),
+      ...(params === undefined
         ? {}
-        : { location: createMemoryLocation({ href }) }),
+        : { navigation: createMemoryNavigation({ params }) }),
       ...(query === undefined ? {} : { snapshot: { query, presentation: {} } }),
     });
     if (selected !== undefined) built.selection.add(selected);

@@ -71,7 +71,7 @@ afterEach(() => {
 
 describe("createWindowNavigation", () => {
   describe("URL transport over the platform adapter", () => {
-    it.fails("preserves repeated query values through navigate and read", () => {
+    it("preserves repeated query values through navigate and read", () => {
       const { navigation } = createHarness();
       const next = new URLSearchParams();
       next.append("status", "failed");
@@ -84,7 +84,7 @@ describe("createWindowNavigation", () => {
       ]);
     });
 
-    it.fails("preserves repeated values when paging and sorting", () => {
+    it("preserves repeated values when paging and sorting", () => {
       const { navigation } = createHarness();
       go(navigation, "status=failed&status=cancelled");
       const paged = navigation.read();
@@ -103,7 +103,7 @@ describe("createWindowNavigation", () => {
       ]);
     });
 
-    it.fails("preserves repeated values through back and forward", () => {
+    it("preserves repeated values through back and forward", () => {
       const { adapter, navigation } = createHarness();
       go(navigation, "status=failed&status=cancelled", "push");
       go(navigation, "status=failed", "push");
@@ -116,7 +116,7 @@ describe("createWindowNavigation", () => {
       expect(navigation.read().getAll("status")).toEqual(["failed"]);
     });
 
-    it.fails("pushes or replaces as asked", () => {
+    it("pushes or replaces as asked", () => {
       const { adapter, navigation } = createHarness();
       go(navigation, "status=failed", "replace");
       go(navigation, "status=cancelled", "push");
@@ -127,7 +127,7 @@ describe("createWindowNavigation", () => {
       expect(navigation.read().getAll("status")).toEqual(["deployed"]);
     });
 
-    it.fails("navigates to an empty query as a clean href", () => {
+    it("navigates to an empty query as a clean href", () => {
       const { adapter, navigation } = createHarness();
       go(navigation, "status=failed");
       go(navigation, "");
@@ -135,7 +135,7 @@ describe("createWindowNavigation", () => {
       expect(adapter.getLocation().search).toBe("");
     });
 
-    it.fails("propagates a throwing listener to the caller", () => {
+    it("propagates a throwing listener to the caller", () => {
       const { navigation } = createHarness();
       navigation.subscribe(() => {
         throw new Error("listener exploded");
@@ -146,7 +146,7 @@ describe("createWindowNavigation", () => {
       expect(navigation.read().get("status")).toBe("failed");
     });
 
-    it.fails("preserves the host's hash across navigations", () => {
+    it("preserves the host's hash across navigations", () => {
       const { adapter, navigation } = createHarness();
       adapter.navigate("/machines#table");
       go(navigation, "status=failed");
@@ -154,7 +154,7 @@ describe("createWindowNavigation", () => {
       expect(adapter.getLocation().pathname).toBe("/machines");
     });
 
-    it.fails("notifies subscribers of its own navigations", () => {
+    it("notifies subscribers of its own navigations", () => {
       const { navigation } = createHarness();
       let notifications = 0;
       navigation.subscribe(() => {
@@ -164,7 +164,7 @@ describe("createWindowNavigation", () => {
       expect(notifications).toBe(1);
     });
 
-    it.fails("spells an href as the current path and the parameters", () => {
+    it("spells an href as the current path and the parameters", () => {
       const { adapter, navigation } = createHarness();
       adapter.navigate("/machines?q=yak#table");
       expect(navigation.spellHref?.(new URLSearchParams("status=failed"))).toBe(
@@ -196,33 +196,33 @@ describe("createWindowNavigation", () => {
       return createWindowNavigation({ platform });
     };
 
-    it.fails("resolves URL instances", () => {
+    it("resolves URL instances", () => {
       const navigation = createPlatform(
         new URL("/machines?status=failed", "http://localhost"),
       );
       expect(navigation.read().get("status")).toBe("failed");
     });
 
-    it.fails("resolves absolute URL strings", () => {
+    it("resolves absolute URL strings", () => {
       const navigation = createPlatform(
         "http://localhost/machines?status=failed",
       );
       expect(navigation.read().get("status")).toBe("failed");
     });
 
-    it.fails("resolves relative hrefs against the local base", () => {
+    it("resolves relative hrefs against the local base", () => {
       const navigation = createPlatform("/machines?status=failed");
       expect(navigation.read().get("status")).toBe("failed");
     });
   });
 
   describe("over the browser's frame", () => {
-    it.fails("reads the frame's address", () => {
+    it("reads the frame's address", () => {
       stubFrame("https://example.com/machines?status=failed");
       expect(createWindowNavigation().read().get("status")).toBe("failed");
     });
 
-    it.fails("pushes a step of the frame's history, or replaces it", () => {
+    it("pushes a step of the frame's history, or replaces it", () => {
       const { steps } = stubFrame("https://example.com/machines");
       const navigation = createWindowNavigation();
       go(navigation, "status=failed", "push");
@@ -233,7 +233,7 @@ describe("createWindowNavigation", () => {
       ]);
     });
 
-    it.fails("tells a subscriber of its navigations and of Back until it unsubscribes", () => {
+    it("tells a subscriber of its navigations and of Back until it unsubscribes", () => {
       const frame = stubFrame("https://example.com/machines");
       const navigation = createWindowNavigation();
       const heard: string[] = [];
@@ -248,7 +248,7 @@ describe("createWindowNavigation", () => {
       expect(heard).toEqual(["status=failed", ""]);
     });
 
-    it.fails("throws where there is no frame to stand on", () => {
+    it("throws where there is no frame to stand on", () => {
       vi.stubGlobal("window", undefined);
       expect(() => createWindowNavigation().read()).toThrow(
         "createWindowNavigation needs a browser window, or a platform",

@@ -6,6 +6,7 @@ import {
   useDataViewsValue,
   useIsHydrated,
 } from "../../../../../../../hooks/index.js";
+import { hasDestinations } from "../../../../../../../utils/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import type { QueryStateStandIn } from "../../types.js";
 import {
@@ -24,8 +25,8 @@ const isSameIssue = (a: QueryIssue | null, b: QueryIssue | null): boolean =>
  * a read-only chip in the error tone: named by its field, or as the
  * search, with the reason as its description, and a clear control that
  * removes that one parameter. It holds no part to edit, so its clear
- * control is its one toolbar item. Without a location there is no
- * parameter to remove, and no clear control. It reads its own refusal
+ * control is its one toolbar item: before scripts, a link to the address
+ * less the parameter, over an adapter with an href. It reads its own refusal
  * from the query state, so a link that refuses the same parameter for
  * another reason shows that reason.
  */
@@ -51,19 +52,16 @@ const RefusedChip = ({
   // A refusal cleared reads nothing until the bar drops its chip.
   if (issue === null) return null;
   const name = nameRefused(issue, readLabelsStandIn(), messages);
-  const { location } = readProviderHost(provider);
+  const host = readProviderHost(provider);
   // Before scripts, clearing is a link to the address less the parameter.
-  const cleared = hydrated || location === null ? null : location.read();
-  const href = cleared === null ? null : new URLSearchParams(cleared);
+  const href =
+    hydrated || !hasDestinations(host) ? null : host.navigation.read();
   href?.delete(issue.parameter);
-  const clearProps =
-    location === null
-      ? {}
-      : {
-          onRemove: () => onClear(clause),
-          removeLabel: messages.clearFilter(name),
-          ...(href === null ? {} : { removeHref: `?${href.toString()}` }),
-        };
+  const clearProps = {
+    onRemove: () => onClear(clause),
+    removeLabel: messages.clearFilter(name),
+    ...(href === null ? {} : { removeHref: `?${href.toString()}` }),
+  };
   return (
     <QueryChip id={clause.id} label={name} criticality="error" {...clearProps}>
       <QueryChip.Segment

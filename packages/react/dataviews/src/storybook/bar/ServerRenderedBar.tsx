@@ -1,7 +1,7 @@
 import {
   createArraySource,
   createDataViewsProvider,
-  createMemoryLocation,
+  createRequestNavigation,
 } from "@canonical/dataviews-core";
 import { type ReactElement, useState } from "react";
 import { renderToString } from "react-dom/server";
@@ -34,7 +34,7 @@ export default function ServerRenderedBar({
       }),
       ...(href === undefined
         ? { snapshot: { query: "status=deployed&q=web", presentation: {} } }
-        : { location: createMemoryLocation({ href }) }),
+        : { navigation: createRequestNavigation({ url: href }) }),
     });
     return renderToString(
       <DataViews provider={provider} {...words}>

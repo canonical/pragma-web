@@ -5,7 +5,7 @@
  * through the settings part.
  */
 
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createMemoryNavigation } from "@canonical/dataviews-core";
 import {
   createMemoryPresentation,
   resolveMessages,
@@ -81,7 +81,7 @@ describe("useColumnManagement", () => {
   it("says why no column can change while the view a link opened is listed", () => {
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "a")],
-      location: createMemoryLocation({ href: "/machines?view=v1" }),
+      navigation: createMemoryNavigation({ params: "view=v1" }),
       views: createStandInViewStore({ list: () => new Promise(() => {}) }),
     });
     onTestFinished(provider.observe());
@@ -107,7 +107,7 @@ describe("useColumnManagement", () => {
     let listed = false;
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "a")],
-      location: createMemoryLocation({ href: "/machines?view=v1" }),
+      navigation: createMemoryNavigation({ params: "view=v1" }),
       views: createStandInViewStore({
         list: async () => {
           if (!listed) {
@@ -146,7 +146,7 @@ describe("useColumnManagement", () => {
   it("never waits for a table keeping its arrangement to itself", () => {
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "a")],
-      location: createMemoryLocation({ href: "/machines?view=v1" }),
+      navigation: createMemoryNavigation({ params: "view=v1" }),
       views: createStandInViewStore({ list: () => new Promise(() => {}) }),
     });
     onTestFinished(provider.observe());
@@ -171,7 +171,7 @@ describe("useColumnManagement", () => {
     const view = buildStoredView({ query: "" });
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "a")],
-      location: createMemoryLocation({ href: "/machines?view=v1" }),
+      navigation: createMemoryNavigation({ params: "view=v1" }),
       views: createStandInViewStore({
         list: async () => ({ views: [view], unreadable: [] }),
         get: async () => ({ status: "found", view }),
@@ -197,7 +197,7 @@ describe("useColumnManagement", () => {
   it("says nothing while views are listed and the location opens none", () => {
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "a")],
-      location: createMemoryLocation({ href: "/machines" }),
+      navigation: createMemoryNavigation(),
       views: createStandInViewStore({ list: () => new Promise(() => {}) }),
     });
     onTestFinished(provider.observe());
@@ -248,7 +248,7 @@ describe("useColumnManagement", () => {
 
   it("spells no destination for a table keeping its arrangement to itself", () => {
     const { provider } = createMachineProvider({
-      location: createMemoryLocation({ href: "/machines" }),
+      navigation: createMemoryNavigation(),
     });
     const { result } = renderHook(() =>
       useColumnManagement(

@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   createStandInViewStore,
   declare,
   observeUntilFinished,
@@ -34,8 +34,8 @@ const collection = createCollection({
 
 describe("regression 0048 — a collapse over the open view erased a refused clause", () => {
   it("writes nothing and keeps the refused clause and its report", () => {
-    const { location, writes } = createRecordingLocation({
-      href: "/machines?view=v1&status=melted",
+    const { navigation, writes } = createRecordingNavigation({
+      params: "view=v1&status=melted",
     });
     const provider = createDataViewsProvider({
       collection,
@@ -43,7 +43,7 @@ describe("regression 0048 — a collapse over the open view erased a refused cla
         capabilities: declare({ filter: { status: ["isAny"] } }),
         answer: answerWith([]),
       }).source,
-      location,
+      navigation,
       // The listing still loading: the view stays named.
       views: createStandInViewStore({ list: () => new Promise(() => {}) }),
     });
@@ -56,7 +56,7 @@ describe("regression 0048 — a collapse over the open view erased a refused cla
       "v1",
     );
     expect(writes).toEqual([]);
-    expect(location.read().get("status")).toBe("melted");
+    expect(navigation.read().get("status")).toBe("melted");
     expect(provider.issues.get().map(({ parameter }) => parameter)).toEqual([
       "status",
     ]);

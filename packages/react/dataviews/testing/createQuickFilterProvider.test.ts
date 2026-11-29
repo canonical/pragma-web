@@ -1,5 +1,5 @@
-import { createMemoryLocation } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { describe, expect, it, onTestFinished } from "vitest";
 import createQuickFilterProvider from "./createQuickFilterProvider.js";
 import { quickHostCollection, quickHosts } from "./fixtures.js";
@@ -18,7 +18,8 @@ describe("createQuickFilterProvider", () => {
   it("starts on a query, at a location, counting the fields asked for", () => {
     const provider = createQuickFilterProvider({
       query: "status=ready",
-      location: createMemoryLocation({ href: "/hosts?status=ready" }),
+      navigation: createRecordingNavigation({ href: "/machines?status=ready" })
+        .navigation,
       facets: ["status"],
     });
     onTestFinished(provider.observe());

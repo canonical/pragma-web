@@ -1,4 +1,4 @@
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createMachineProvider } from "../../../../../../../../../testing/index.js";
@@ -8,7 +8,7 @@ import SearchForm from "./SearchForm.js";
 describe("SearchForm", () => {
   it("wraps the field in a GET form whose submission is held once scripts run", () => {
     const { provider } = createMachineProvider({
-      location: createMemoryLocation({ href: "/m?status=failed" }),
+      navigation: createMemoryNavigation({ params: "status=failed" }),
     });
     render(
       <DataViews provider={provider}>

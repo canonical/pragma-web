@@ -11,13 +11,13 @@ import type {
 } from "./types.js";
 
 /**
- * Redraw when the saved view open beside the query, or the location's other
- * parameters, move — either can move without the query, and the
+ * Redraw when the saved view open beside the query, or the navigation's
+ * other parameters, move — either can move without the query, and the
  * destinations a render spells read both. Their text is what React
  * compares, so a notification that leaves both as they were redraws
- * nothing; without a location, only the open view is watched.
+ * nothing.
  *
- * @note Impure: subscribes to the open view and the location while mounted.
+ * @note Impure: subscribes to the open view and the navigation while mounted.
  */
 export default function useRedrawOnDestinationInputs<
   TFields extends readonly SchemaFieldDefinition[],
@@ -25,15 +25,15 @@ export default function useRedrawOnDestinationInputs<
 >(
   ...[provider]: UseRedrawOnDestinationInputsProps<TFields, TRow>
 ): UseRedrawOnDestinationInputsResult {
-  const { location, view } = readProviderHost(provider);
+  const { navigation, view } = readProviderHost(provider);
   const subscribe = useCallback(
     (listener: () => void) =>
-      subscribeToDestinationInputs({ view, location }, listener),
-    [view, location],
+      subscribeToDestinationInputs({ view, navigation }, listener),
+    [view, navigation],
   );
   const read = useCallback(
-    () => `${view.get() ?? ""}\u0000${location?.read().toString() ?? ""}`,
-    [view, location],
+    () => `${view.get() ?? ""}\u0000${navigation.read().toString()}`,
+    [view, navigation],
   );
   useSyncExternalStore(subscribe, read, read);
   return undefined;

@@ -191,6 +191,8 @@ export type OwnedPresentation = Presentation & {
    * keeps them, and a view shown again keeps the changes made to it before.
    */
   readonly show: (view: ShownView | null) => void;
+  /** Write a followed link's arrangement as your change to the view it names. */
+  readonly adoptLink: (arrangement: ViewArrangement) => void;
 };
 
 /** Configuration of one provider's presentation. */

@@ -17,7 +17,7 @@ Each part comes in one of two forms. A **connected** part — every `DataViews.*
 import {
   createArraySource,
   createDataViewsProvider,
-  createPlatformLocation,
+  createWindowNavigation,
 } from "@canonical/dataviews-core";
 import { createIndexedDBViewStore } from "@canonical/dataviews-core/indexeddb";
 import {
@@ -61,7 +61,7 @@ export function Machines() {
         collection: machineCollection,
         searchFields: ["name", "owner"],
       }),
-      location: createPlatformLocation(platform),
+      navigation: createWindowNavigation({ platform }),
       views: store,
       presentation: store,
       snapshot: { query: "page=1&size=5", presentation: {} },
@@ -219,7 +219,7 @@ History follows the transition. A search replaces the entry, so typing never flo
 createDataViewsProvider({
   collection: machineCollection,
   source,
-  location: createPlatformLocation(platform),
+  navigation: createWindowNavigation({ platform }),
   // Every filter keystroke is a step of its own here; make edits replace.
   history: { filter: "replace" },
 });
@@ -277,7 +277,7 @@ On the server, for each request, the provider reads the request's URL and `refre
 const provider = createDataViewsProvider({
   collection: machineCollection,
   source,
-  location: createMemoryLocation({ href: request.url }),
+  navigation: createRequestNavigation({ url: request.url }),
 });
 provider.refresh();
 const markup = renderToString(<MachinesPage provider={provider} />);
@@ -299,7 +299,7 @@ if (embedded !== null && container !== null) {
   const provider = createDataViewsProvider({
     collection: machineCollection,
     source,
-    location: createPlatformLocation(platform),
+    navigation: createWindowNavigation({ platform }),
     snapshot: JSON.parse(embedded),
   });
   provider.refresh();
@@ -311,7 +311,7 @@ Rows never travel in the snapshot. The client's first render matches the server'
 
 The same snapshot puts a collection back as an application left it: pass one kept earlier as `snapshot`, and the provider starts from its query and arrangement, and returns to that query on `reset()`.
 
-`createPlatformLocation` comes from `@canonical/dataviews-core`. The platform is your router's platform surface — anything with `getLocation`, `navigate` and `subscribe`. `createMemoryLocation` is the same port in memory, for a secondary collection on the page or a test.
+`createWindowNavigation`, `createRequestNavigation` and `createMemoryNavigation` come from `@canonical/dataviews-core`. The platform is your router's platform surface — anything with `getLocation`, `navigate` and `subscribe` — and without one the window adapter stands on the browser's own address. A provider given no `navigation` keeps its query in `createMemoryNavigation`, with a Back and Forward of its own and no address, so no link or GET form renders before scripts run. On a server, `createRequestNavigation({ url })` stands on the request and spells its links.
 
 ```tsx
 const [provider] = useState(() =>
@@ -319,11 +319,11 @@ const [provider] = useState(() =>
     collection: machineCollection,
     source,
     // The URL: adopted when it carries a query, written on every edit.
-    location: createPlatformLocation(platform),
+    navigation: createWindowNavigation({ platform }),
   }),
 );
 ```
 
-The story below arrives on a location carrying `status=failed`. The location wins when it carries a query, so the provider adopts it, and the filters and the table show only failed machines. It uses a memory location, so the story never rewrites this page's own address.
+The story below arrives on a location carrying `status=failed`. The location wins when it carries a query, so the provider adopts it, and the filters and the table show only failed machines. It uses a memory adapter, so the story never moves this page's own address.
 
 <Canvas of={Stories.QueryInTheUrl} sourceState="none" />

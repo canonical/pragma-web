@@ -24,10 +24,9 @@ describe("readLocatedArrangement", () => {
     ).toEqual({ "table.t.order": ["cores"], "table.t.hidden": [] });
   });
 
-  it("reads no arrangement from a location carrying none, or from no location", () => {
+  it("reads no arrangement from a location carrying none", () => {
     expect(
       readLocatedArrangement(new URLSearchParams("status=running")),
     ).toBeNull();
-    expect(readLocatedArrangement(undefined)).toBeNull();
   });
 });

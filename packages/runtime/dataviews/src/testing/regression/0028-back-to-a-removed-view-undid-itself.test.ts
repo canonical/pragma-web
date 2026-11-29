@@ -14,7 +14,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   observeUntilFinished,
   openIndexedDBTab,
@@ -43,9 +43,7 @@ describe("regression 0028 — Back to a removed view undid itself", () => {
       query: "status=failed",
       presentation: {},
     });
-    const { location, writes, move } = createRecordingLocation({
-      href: "/machines",
-    });
+    const { navigation, writes, move } = createRecordingNavigation();
     const provider = createDataViewsProvider({
       collection,
       source: createManualSource({
@@ -54,7 +52,7 @@ describe("regression 0028 — Back to a removed view undid itself", () => {
         }),
         answer: answerWith([]),
       }).source,
-      location,
+      navigation,
       views: store,
     });
     const views = provider.views;
@@ -80,7 +78,7 @@ describe("regression 0028 — Back to a removed view undid itself", () => {
     expect(provider.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
-    expect(location.read().toString()).toBe("status=failed&page=1&size=50");
+    expect(navigation.read().toString()).toBe("status=failed&page=1&size=50");
     expect(writes).toEqual([["status=failed&page=1&size=50", "replace"]]);
   });
 });

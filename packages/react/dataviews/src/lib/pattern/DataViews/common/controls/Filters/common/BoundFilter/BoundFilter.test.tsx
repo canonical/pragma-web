@@ -9,12 +9,12 @@ import {
   createDataViewsProvider,
   DEFAULT_WINDOW,
   declareCapabilities,
-  type QueryLocation,
+  type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -47,7 +47,7 @@ const collection = createCollection({
   ],
 });
 
-const makeProvider = (location?: QueryLocation) =>
+const makeProvider = (navigation?: NavigationAdapter) =>
   createDataViewsProvider({
     collection,
     source: createManualSource<Row>({
@@ -56,7 +56,7 @@ const makeProvider = (location?: QueryLocation) =>
         counts: COUNTED_EXACTLY,
       }),
     }).source,
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
   });
 
 type Provider = ReturnType<typeof makeProvider>;
@@ -222,8 +222,8 @@ describe("BoundFilter", () => {
   });
 
   it("types a bound as one history step, until the input is left", () => {
-    const recorded = createRecordingLocation({ href: "/machines" });
-    mount(makeProvider(recorded.location));
+    const recorded = createRecordingNavigation();
+    mount(makeProvider(recorded.navigation));
     const from = screen.getByRole("spinbutton", { name: "cpu from" });
     const before = recorded.writes.length;
     fireEvent.change(from, { target: { value: "4" } });

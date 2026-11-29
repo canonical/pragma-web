@@ -17,7 +17,7 @@ export default function useMachineProvider(
       source = createMachineSource,
       query,
       prepare,
-      location,
+      navigation,
       views,
       presentation,
       facets,
@@ -28,7 +28,7 @@ export default function useMachineProvider(
     const built = createDataViewsProvider({
       collection: machineCollection,
       source: source(),
-      ...(location === undefined ? {} : { location }),
+      ...(navigation === undefined ? {} : { navigation }),
       ...(views === undefined ? {} : { views }),
       ...(presentation === undefined ? {} : { presentation }),
       ...(facets === undefined ? {} : { facets }),

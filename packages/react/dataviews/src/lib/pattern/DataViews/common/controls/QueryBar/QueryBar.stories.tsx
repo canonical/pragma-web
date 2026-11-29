@@ -365,7 +365,7 @@ export const InvalidInput: Story = {
  */
 export const RefusedLink: Story = {
   name: "Refused link",
-  render: renderBarWith({ href: "/machines?status=melted&tags=ex-gpu" }),
+  render: renderBarWith({ params: "status=melted&tags=ex-gpu" }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(

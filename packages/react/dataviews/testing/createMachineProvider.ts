@@ -19,7 +19,7 @@ import type {
 export default function createMachineProvider({
   rows,
   capabilities = MACHINE_CAPABILITIES,
-  location,
+  navigation,
   views,
   presentation,
   snapshot,
@@ -33,7 +33,7 @@ export default function createMachineProvider({
   const provider = createDataViewsProvider({
     collection: machines,
     source: source.source,
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
     ...(views === undefined ? {} : { views }),
     ...(presentation === undefined ? {} : { presentation }),
     ...(snapshot === undefined ? {} : { snapshot }),

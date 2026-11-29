@@ -1,4 +1,4 @@
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { describe, expect, it, onTestFinished } from "vitest";
 import buildMachine from "./buildMachine.js";
 import createMachineProvider from "./createMachineProvider.js";
@@ -25,7 +25,7 @@ describe("createMachineProvider", () => {
 
   it("takes a location, a view store and a snapshot", () => {
     const { provider } = createMachineProvider({
-      location: createMemoryLocation({ href: "/machines?status=failed" }),
+      navigation: createMemoryNavigation({ params: "status=failed" }),
       views: createMemoryViewStore().store,
       snapshot: { query: "status=running", presentation: {} },
     });

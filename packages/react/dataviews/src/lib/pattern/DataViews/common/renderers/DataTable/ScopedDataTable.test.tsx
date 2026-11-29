@@ -3,7 +3,7 @@
  * given and through the announcer it is given, never resolving its own,
  * and takes its root's native props.
  */
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { resolveMessages } from "@canonical/dataviews-core/bindings";
 import { createStandInViewStore } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
@@ -182,7 +182,7 @@ describe("ScopedDataTable", () => {
     onTestFinished(installPopoverStandIn());
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "alpha")],
-      location: createMemoryLocation({ href: "/machines?view=v1" }),
+      navigation: createMemoryNavigation({ params: "view=v1" }),
       views: createStandInViewStore({ list: () => new Promise(() => {}) }),
     });
     render(
@@ -211,7 +211,7 @@ describe("ScopedDataTable", () => {
   it("draws no resize handle while a linked view is listed, keeping its place", () => {
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "alpha")],
-      location: createMemoryLocation({ href: "/machines?view=v1" }),
+      navigation: createMemoryNavigation({ params: "view=v1" }),
       views: createStandInViewStore({ list: () => new Promise(() => {}) }),
     });
     onTestFinished(provider.observe());
@@ -238,7 +238,7 @@ describe("ScopedDataTable", () => {
     onTestFinished(installPopoverStandIn());
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "alpha")],
-      location: createMemoryLocation({ href: "/machines?view=v1" }),
+      navigation: createMemoryNavigation({ params: "view=v1" }),
       views: createStandInViewStore({
         list: () => Promise.reject(new Error("offline")),
       }),

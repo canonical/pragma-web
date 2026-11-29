@@ -5,8 +5,8 @@
  */
 
 import {
-  createMemoryLocation,
-  type QueryLocation,
+  createMemoryNavigation,
+  type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import { buildPage } from "@canonical/dataviews-core/testing";
 import { act } from "@testing-library/react";
@@ -15,11 +15,11 @@ import { buildMachine, renderInRoot } from "../../../../../testing/index.js";
 import useAppliedSort from "./useAppliedSort.js";
 
 /** A root over the machine provider, and a hook reading its sort through it. */
-const mount = (location?: QueryLocation) =>
+const mount = (navigation?: NavigationAdapter) =>
   renderInRoot(
     "SortPanel",
     (provider) => useAppliedSort(provider),
-    location === undefined ? {} : { location },
+    navigation === undefined ? {} : { navigation },
   );
 
 describe("useAppliedSort", () => {
@@ -53,8 +53,8 @@ describe("useAppliedSort", () => {
   });
 
   it("keeps the terms' reference when a new state carries an equal ordering", () => {
-    const location = createMemoryLocation({ href: "/machines" });
-    const { provider, hook, readRenders } = mount(location);
+    const navigation = createMemoryNavigation();
+    const { provider, hook, readRenders } = mount(navigation);
     act(() => {
       provider.setSort([{ field: "name", direction: "asc" }]);
     });
@@ -62,10 +62,10 @@ describe("useAppliedSort", () => {
     const renders = readRenders();
     // The location moves to a new search under the same ordering: the
     // provider reads the query back from it, with a new array of equal terms.
-    const moved = location.read();
+    const moved = navigation.read();
     moved.set("q", "beta");
     act(() => {
-      location.write(moved);
+      navigation.navigate(moved, { history: "replace" });
     });
     expect(provider.state.get().slice.search).toBe("beta");
     expect(provider.state.get().slice.sort).not.toBe(terms);

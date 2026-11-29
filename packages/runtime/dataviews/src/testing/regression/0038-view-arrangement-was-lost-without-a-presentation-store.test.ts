@@ -14,7 +14,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   observeUntilFinished,
   openIndexedDBTab,
@@ -46,9 +46,7 @@ describe("regression 0038 — a view arrangement was lost without a presentation
     });
     const query = "view=a&status=failed&page=1&size=50";
     const drawn = { "table.t.order": ["name"], "table.t.width.cores": 120 };
-    const { location } = createRecordingLocation({
-      href: `/machines?${query}`,
-    });
+    const { navigation } = createRecordingNavigation({ params: `${query}` });
     // The store a provider given none keeps in memory, holding the
     // snapshot's arrangement under its view as that one does, given here so
     // the case can wait for the view's own read to settle.
@@ -60,7 +58,7 @@ describe("regression 0038 — a view arrangement was lost without a presentation
       collection,
       source: createManualSource({ capabilities, answer: answerWith([]) })
         .source,
-      location,
+      navigation,
       views,
       presentation: { ...memory, readPresentation },
       snapshot: { query, presentation: drawn },

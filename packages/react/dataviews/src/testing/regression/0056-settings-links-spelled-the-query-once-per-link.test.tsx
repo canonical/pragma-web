@@ -8,8 +8,8 @@
  * now spelled over one reading of the query.
  */
 
-import { createMemoryLocation } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { buildMachine, createMachineProvider } from "../../../testing/index.js";
@@ -19,7 +19,9 @@ describe("regression 0056 — settings links spelled the query once per link", (
   it("spells the query once for every link the menu offers", () => {
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "alpha")],
-      location: createMemoryLocation({ href: "/machines?status=running" }),
+      navigation: createRecordingNavigation({
+        href: "/machines?status=running",
+      }).navigation,
     });
     const spellQuery = vi.spyOn(readProviderHost(provider), "spellQuery");
     const markup = renderToString(
