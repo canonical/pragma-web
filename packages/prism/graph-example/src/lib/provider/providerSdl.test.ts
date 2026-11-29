@@ -28,7 +28,7 @@ describe("resolveExtensionSchemaPath", () => {
 
   it("falls back to a real, expected path when the file is missing", () => {
     expect(resolveExtensionSchemaPath("/nowhere/a/b/c")).toBe(
-      "/nowhere/schema/extension.graphql",
+      resolve("/nowhere/schema/extension.graphql"),
     );
   });
 });
