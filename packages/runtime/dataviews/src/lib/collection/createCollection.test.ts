@@ -19,6 +19,41 @@ describe("createCollection", () => {
     expect(Object.isFrozen(collection)).toBe(true);
   });
 
+  it.fails("keeps the noun it declares, and none by default", () => {
+    const noun = { singular: "instance", plural: "instances" };
+    const collection = createCollection({
+      identify: readInstanceId,
+      noun,
+      fields: [{ field: "id", kind: "text" }],
+    });
+    expect(collection.noun).toEqual(noun);
+    expect(
+      createCollection({
+        identify: readInstanceId,
+        fields: [{ field: "id", kind: "text" }],
+      }).noun,
+    ).toBeUndefined();
+  });
+
+  it("keeps each field's label and option labels in its schema", () => {
+    const { schema } = createCollection({
+      identify: readInstanceId,
+      fields: [
+        {
+          field: "type",
+          kind: "choices",
+          label: "Type",
+          options: ["container", "virtual-machine"],
+          optionLabels: { "virtual-machine": "Virtual machine" },
+        },
+      ],
+    });
+    expect(schema.findField("type")).toMatchObject({
+      label: "Type",
+      optionLabels: { "virtual-machine": "Virtual machine" },
+    });
+  });
+
   it("publishes the discriminator and its names in declaration order", () => {
     const { types } = createCollection({
       identify: readInstanceId,

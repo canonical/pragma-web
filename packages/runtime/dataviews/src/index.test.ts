@@ -163,6 +163,7 @@ describe("public surface", () => {
       "resolveColumns",
       "resolveDisplayStatus",
       "resolveEffectiveOrdering",
+      "resolveLabels",
       "resolveMessages",
       "resolvePagination",
       "showColumn",
