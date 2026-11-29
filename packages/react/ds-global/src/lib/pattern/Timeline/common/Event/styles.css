@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -71,7 +73,9 @@
   /**
    * Event content container
    * DSL: layout.type: flow, layout.direction: horizontal
-   * The edges (actor, datetime, payload) flow horizontally per DSL spec
+   * The edges (actor, datetime, payload) flow horizontally per DSL spec.
+   * Its text is root-size text on the text seat: the seat owns its block-start
+   * padding (control inset plus nudge) and its block-end compensation.
    */
   .ds.timeline-event > .content {
     flex: 1;
