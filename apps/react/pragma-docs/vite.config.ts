@@ -23,7 +23,13 @@ const PORT = Number(process.env.PORT) || undefined;
 // `dist/server/renderer.js` (the JSX app) + `dist/server/sitemap.js` (the XML
 // sitemap), which the preview servers import directly. Client builds require an
 // explicit GraphQL endpoint unless they opt into `preview` mode for local use.
+// The root `build` script opts in through PRAGMA_DOCS_BUILD_MODE; it is read
+// here rather than expanded in package.json because Bun's Windows shell has no
+// `${VAR:-default}`. An explicit `--mode` still takes precedence.
+const buildMode = process.env.PRAGMA_DOCS_BUILD_MODE;
+
 export default defineConfig(({ mode }) => ({
+  ...(buildMode ? { mode: buildMode } : {}),
   // Relay's `graphql\`...\`` tags must be rewritten into imports of the
   // compiler-generated artifacts. `@vitejs/plugin-react` v6 is OXC-based (no
   // Babel), so the classic `babel-plugin-relay` route would need the
