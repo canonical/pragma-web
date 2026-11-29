@@ -48,6 +48,15 @@ const assertTier = async (section: HTMLElement) => {
   ).toBeCloseTo(itemInline, 1);
   await expect(box(name).left - box(collapse).right).toBeCloseTo(itemInline, 1);
 
+  // Both children of the right group are items of one row.
+  const right = part(header, ".right-content");
+  await expect(
+    Number.parseFloat(getComputedStyle(right).columnGap),
+  ).toBeCloseTo(itemInline, 1);
+  const count = part(right, ".change-count");
+  const extra = part(right, ".right-extra");
+  await expect(box(extra).left - box(count).right).toBeCloseTo(itemInline, 1);
+
   // The collapse action is the icon-only square of the control seat.
   const seat = resolve(collapse, "var(--ds-control-padding-block)");
   await expect(seat).toBeGreaterThan(0);
@@ -102,7 +111,10 @@ export const Relationships: Story = {
             isCollapsed={false}
             onCollapseToggle={() => undefined}
           >
-            <GitDiffViewer.FileHeader showChangeCount />
+            <GitDiffViewer.FileHeader
+              showChangeCount
+              rightContent={<span className="right-extra">Extra</span>}
+            />
           </GitDiffViewer>
         </section>
       ))}
