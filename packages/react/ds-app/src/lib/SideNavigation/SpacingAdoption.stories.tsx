@@ -563,10 +563,12 @@ const assertFades = async (nav: HTMLElement) => {
     box(groups[0]).top +
     px(style.paddingBlockStart) +
     px(style.paddingBlockEnd);
-  const end = content.scrollHeight - content.clientHeight;
+  // The browser clamps an oversized offset to the real end, which at browser
+  // zoom is a fraction beyond scrollHeight - clientHeight.
+  const end = content.scrollHeight;
   for (const [scrollTop, before, after] of [
     [0, false, true],
-    [Math.round(end / 2), true, true],
+    [Math.round((content.scrollHeight - content.clientHeight) / 2), true, true],
     [end, true, false],
   ] as const) {
     content.scrollTop = scrollTop;
