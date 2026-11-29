@@ -71,6 +71,26 @@ const assertTier = async (section: HTMLElement) => {
       );
   }
 
+  // In "Rows per page [select]" and "Page [input] of N", each label and its
+  // control are items of one row.
+  for (const group of bar.querySelectorAll<HTMLElement>(
+    ":scope > .sizing > .page-size, :scope > .paging > .page",
+  )) {
+    await expect(
+      Number.parseFloat(getComputedStyle(group).columnGap),
+    ).toBeCloseTo(itemInline, 1);
+    const items = [...group.children].filter((child) => box(child).width > 0);
+    await expect(items.length).toBeGreaterThan(1);
+    for (const [index, current] of items.entries()) {
+      const previous = items[index - 1];
+      if (previous)
+        await expect(box(current).left - box(previous).right).toBeCloseTo(
+          itemInline,
+          1,
+        );
+    }
+  }
+
   // A reachable page link is the icon-only square of the control seat, the
   // same box as the icon button an unreachable page gets.
   const link = part(bar, "a.page-control");
