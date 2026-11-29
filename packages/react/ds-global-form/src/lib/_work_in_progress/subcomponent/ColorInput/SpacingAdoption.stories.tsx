@@ -34,17 +34,20 @@ const resolve = (host: Element, value: string): number => {
 const box = (element: Element) => element.getBoundingClientRect();
 const px = (value: string) => Number.parseFloat(value);
 
-/** The control seat's block padding, resolved with the tier's body metrics. */
-const seat = (host: Element): number => {
+/** A control-seat metric, resolved with the tier's body metrics. */
+const seatMetric = (host: Element, name: string): number => {
   const probe = document.createElement("div");
   probe.className = "ds spacing-control-seat-metrics";
-  probe.style.cssText =
-    "display:block;position:absolute;visibility:hidden;font-size:var(--ds-typography-body-font-size);line-height:var(--ds-typography-body-line-height);inline-size:var(--ds-control-padding-block)";
+  probe.style.cssText = `display:block;position:absolute;visibility:hidden;font-size:var(--ds-typography-body-font-size);line-height:var(--ds-typography-body-line-height);inline-size:var(${name})`;
   host.append(probe);
   const size = probe.getBoundingClientRect().width;
   probe.remove();
   return size;
 };
+
+/** The control seat's block padding, resolved with the tier's body metrics. */
+const seat = (host: Element): number =>
+  seatMetric(host, "--ds-control-padding-block");
 
 const part = (host: Element, selector: string): HTMLElement => {
   const element = host.querySelector<HTMLElement>(selector);
@@ -85,42 +88,52 @@ const assertTier = async (section: HTMLElement) => {
     await expect(Number.parseFloat(style[side])).toBeCloseTo(compactInline, 1);
 
   const grid = part(popover, ".swatch-grid");
-  await expect(Number.parseFloat(getComputedStyle(grid).columnGap)).toBeCloseTo(
-    itemInline,
-    1,
-  );
   const swatches = [...grid.querySelectorAll<HTMLElement>(".swatch")];
   const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
   await expect(swatches.length).toBeGreaterThan(columns);
+  // The visible gaps between swatches are the item gaps, whatever sets the
+  // popover's width.
+  for (let index = 1; index < columns; index += 1)
+    await expect(
+      box(swatches[index]).left - box(swatches[index - 1]).right,
+    ).toBeCloseTo(itemInline, 1);
   await expect(
     box(swatches[columns]).top - box(swatches[0]).bottom,
   ).toBeCloseTo(itemBlock, 1);
 
-  // The popover attaches to its anchor, and its sections meet. Every picker
-  // shares one anchor name, which resolves to the last trigger, so the
-  // attachment is measured where that trigger is this picker's own.
+  // The popover attaches to its own trigger, and its sections meet.
   await expect(px(style.marginBlockStart)).toBe(0);
-  const triggers = section.ownerDocument.querySelectorAll(".color-trigger");
-  if (triggers[triggers.length - 1] === trigger)
-    await expect(box(popover).top - box(trigger).bottom).toBeCloseTo(0, 1);
+  await expect(box(popover).top - box(trigger).bottom).toBeCloseTo(0, 1);
+  await expect(box(popover).left).toBeCloseTo(box(trigger).left, 1);
   const row = part(popover, ".hex-input-row");
   await expect(box(row).top - box(grid).bottom).toBeCloseTo(0, 1);
   // The divided hex row pads its own block edges with the compact inset.
   const rowStyle = getComputedStyle(row);
   await expect(px(rowStyle.paddingBlockStart)).toBeCloseTo(compactBlock, 1);
   await expect(px(rowStyle.paddingBlockEnd)).toBeCloseTo(compactBlock, 1);
-  // The # is an affix, and the hex input a seated field with a paint frame.
+  // The # is an affix that meets the hex input, and the hex input a seated
+  // field with a paint frame that closes to the grid.
   const field = resolve(section, "var(--ds-spacing-field)");
-  const prefix = getComputedStyle(part(row, ".hex-prefix"));
+  const prefixElement = part(row, ".hex-prefix");
+  const hexElement = part(row, ".hex-input");
+  const prefix = getComputedStyle(prefixElement);
   await expect(px(prefix.paddingInlineStart)).toBeCloseTo(field, 1);
   await expect(px(prefix.paddingInlineEnd)).toBeCloseTo(field, 1);
-  const hex = getComputedStyle(part(row, ".hex-input"));
+  await expect(box(hexElement).left - box(prefixElement).right).toBeCloseTo(
+    0,
+    1,
+  );
+  const hex = getComputedStyle(hexElement);
   const padding = seat(row);
   await expect(padding).toBeGreaterThan(0);
   await expect(px(hex.paddingInlineStart)).toBeCloseTo(field, 1);
   await expect(px(hex.paddingInlineEnd)).toBeCloseTo(field, 1);
   await expect(px(hex.paddingBlockStart)).toBeCloseTo(padding, 1);
   await expect(px(hex.paddingBlockEnd)).toBeCloseTo(padding, 1);
+  await expect(px(hex.marginBlockEnd)).toBeCloseTo(
+    seatMetric(row, "--ds-control-grid-compensation"),
+    1,
+  );
   for (const side of [
     "borderTopWidth",
     "borderRightWidth",
@@ -128,7 +141,28 @@ const assertTier = async (section: HTMLElement) => {
     "borderLeftWidth",
   ] as const)
     await expect(px(hex[side])).toBe(0);
-  await expect(hex.boxShadow).toContain("inset");
+
+  // In forced colours the shadows drop out: the resting frame is an outline
+  // and the focused one a border image, and focus must change its colour.
+  if (window.matchMedia("(forced-colors: active)").matches) {
+    const frameColour = (style: CSSStyleDeclaration) =>
+      style.borderImageSource !== "none"
+        ? (style.borderImageSource.match(/rgba?\([^)]*\)/)?.[0] ?? "")
+        : style.outlineStyle !== "none"
+          ? style.outlineColor
+          : "";
+    const rest = frameColour(hex);
+    await expect(rest).not.toBe("");
+    hexElement.focus();
+    try {
+      await expect(hexElement.matches(":focus-visible")).toBe(true);
+      const focus = frameColour(getComputedStyle(hexElement));
+      await expect(focus).not.toBe("");
+      await expect(focus).not.toBe(rest);
+    } finally {
+      hexElement.blur();
+    }
+  } else await expect(hex.boxShadow).toContain("inset");
 };
 
 const meta = {
@@ -139,11 +173,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * The colour preview is a mark beside the value. The popover is a compact
- * surface attached to its trigger, and its swatches are items of one unit.
- * Its divided hex row meets the swatches and pads its own block edges; the #
- * is an affix and the hex input a seated field with a paint-only frame. Each check then repeats
- * with distinct role values that no tier uses.
+ * The colour preview is a mark beside the value. Each popover is a compact
+ * surface attached to its own trigger, and its swatches are items of one unit
+ * with visible item gaps between them. Its divided hex row meets the
+ * swatches and pads its own block edges; the # is an affix that meets the hex
+ * input, a seated field with a paint-only frame that closes to the grid. Each
+ * check then repeats with distinct role values that no tier uses.
  */
 export const Relationships: Story = {
   tags: ["!autodocs"],

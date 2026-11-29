@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { UseComboboxPropGetters } from "downshift";
 import { useState } from "react";
 import * as fixtures from "storybook/fixtures.options.js";
-import { expect, waitFor } from "storybook/test";
+import { expect, userEvent, waitFor } from "storybook/test";
 import { SelectInput } from "../../../subcomponent/SelectInput/index.js";
 import { TextInput } from "../../../subcomponent/TextInput/index.js";
 import type { Option } from "../../../subcomponent/types.js";
@@ -82,15 +82,41 @@ const Selected = ({ tier }: { tier: string }) => {
 
 const px = (value: string) => Number.parseFloat(value);
 
-/** Where a text-bearing leaf's text starts and ends, from its field's edges. */
+/**
+ * Where a text-bearing leaf's text box sits in its field. A single-line input
+ * centres its text in its content box, so the content box's block edges fix
+ * the text baseline.
+ */
 const textInsets = (field: Element, leaf: Element) => {
   const style = getComputedStyle(leaf);
+  const edge = (side: "Top" | "Bottom") =>
+    px(style[`padding${side}`]) + px(style[`border${side}Width`]);
   return {
     top: box(leaf).top - box(field).top,
     height: box(leaf).height,
+    contentTop: box(leaf).top + edge("Top") - box(field).top,
+    contentBottom: box(field).bottom - (box(leaf).bottom - edge("Bottom")),
+    lineHeight: style.lineHeight,
+    font: style.font,
     start: box(leaf).left + px(style.paddingInlineStart) - box(field).left,
     end: box(field).right - (box(leaf).right - px(style.paddingInlineEnd)),
   };
+};
+
+/** Whether every point of a 24px square centred on `element` hits it. */
+const hitsMinimumTarget = (element: HTMLElement) => {
+  element.scrollIntoView({ block: "center", inline: "center" });
+  const { left, top, width, height } = box(element);
+  const x = left + width / 2;
+  const y = top + height / 2;
+  const reach = 12 - 0.5;
+  return [-reach, 0, reach].every((dx) =>
+    [-reach, 0, reach].every((dy) =>
+      element.contains(
+        element.ownerDocument.elementFromPoint(x + dx, y + dy) ?? null,
+      ),
+    ),
+  );
 };
 
 /** The reset displaces nothing and reads like a Select's chevron. */
@@ -107,15 +133,57 @@ const assertReset = async (section: HTMLElement) => {
   const withoutAction = textInsets(plain, part(plain, ":scope > input"));
   await expect(withAction.top).toBeCloseTo(withoutAction.top, 1);
   await expect(withAction.height).toBeCloseTo(withoutAction.height, 1);
+  await expect(withAction.contentTop).toBeCloseTo(withoutAction.contentTop, 1);
+  await expect(withAction.contentBottom).toBeCloseTo(
+    withoutAction.contentBottom,
+    1,
+  );
+  await expect(withAction.lineHeight).toBe(withoutAction.lineHeight);
+  await expect(withAction.font).toBe(withoutAction.font);
   await expect(withAction.start).toBeCloseTo(withoutAction.start, 1);
   await expect(withAction.start).toBeCloseTo(
     px(selectStyle.paddingInlineStart),
     1,
   );
   await expect(withAction.end).toBeCloseTo(px(selectStyle.paddingInlineEnd), 1);
-  const glyph = part(field, ".combobox-reset-button > .reset-glyph");
+  const reset = part(field, ".combobox-reset-button");
+  const glyph = part(reset, ":scope > .reset-glyph");
   await expect(box(glyph).width).toBeCloseTo(caret, 1);
   await expect(box(field).right - box(glyph).right).toBeCloseTo(inset, 1);
+  // The reset's target spans the field's height and the insets around its
+  // glyph, so a 24px square centred on it lands on the reset alone.
+  await expect(reset.getAttribute("aria-label")).toBe("Clear selection");
+  await expect(box(reset).height).toBeCloseTo(box(field).height, 1);
+  await expect(box(reset).width).toBeCloseTo(caret + 2 * inset, 1);
+  await expect(box(reset).width).toBeGreaterThanOrEqual(24);
+  await expect(box(reset).height).toBeGreaterThanOrEqual(24);
+  await expect(hitsMinimumTarget(reset)).toBe(true);
+};
+
+/**
+ * Each real combobox's list attaches to its own input with no gap, aligned on
+ * the input's inline edges, however many comboboxes the page holds.
+ */
+const assertAttached = async (section: HTMLElement) => {
+  const combobox = part(section, ".form-combobox");
+  const field = part(combobox, ":scope > .combobox-input");
+  const input = part(field, ":scope > input");
+  const list = part(combobox, ":scope > .combobox-list");
+  input.scrollIntoView({ block: "center" });
+  await userEvent.click(input);
+  await waitFor(() => expect(list.matches(":popover-open")).toBe(true));
+  try {
+    // An anchored popup follows a scrolled anchor on the next frame.
+    await waitFor(() =>
+      expect(box(list).top - box(field).bottom).toBeCloseTo(0, 1),
+    );
+    await expect(box(list).left).toBeCloseTo(box(field).left, 1);
+    await expect(box(list).right).toBeCloseTo(box(field).right, 1);
+  } finally {
+    await userEvent.keyboard("{Escape}");
+    input.blur();
+    await waitFor(() => expect(list.matches(":popover-open")).toBe(false));
+  }
 };
 
 const assertTier = async (section: HTMLElement) => {
@@ -146,16 +214,12 @@ const assertTier = async (section: HTMLElement) => {
     box(part(combobox, ".combobox-input")).top - box(row).bottom,
   ).toBeCloseTo(itemBlock, 1);
 
-  // Option rows: the control seat on both edges, the action inline inset,
-  // and no gap or closure between rows.
-  const rows = [
-    ...section.querySelectorAll<HTMLElement>(".adoption-list > li"),
-  ];
+  // Option rows: the control seat on both edges, the action inline inset on
+  // both, and no gap or closure between rows.
+  const list = part(section, ".adoption-list");
+  const rows = [...list.querySelectorAll<HTMLElement>(":scope > li")];
   await expect(rows.length).toBeGreaterThan(2);
-  // The list attaches to its anchor.
-  await expect(
-    px(getComputedStyle(part(section, ".adoption-list")).marginBlockStart),
-  ).toBe(0);
+  await expect(px(getComputedStyle(list).marginBlockStart)).toBe(0);
   const seat = resolve(rows[0], "var(--ds-control-padding-block)");
   await expect(seat).toBeGreaterThan(0);
   for (const [index, option] of rows.entries()) {
@@ -169,10 +233,29 @@ const assertTier = async (section: HTMLElement) => {
       action,
       1,
     );
+    await expect(Number.parseFloat(style.paddingInlineEnd)).toBeCloseTo(
+      action,
+      1,
+    );
     await expect(Number.parseFloat(style.marginBlockEnd)).toBe(0);
     if (index > 0)
       await expect(box(option).top).toBeCloseTo(box(rows[index - 1]).bottom, 1);
   }
+  // The list closes once: its border box rounds the rows up to the next
+  // baseline unit.
+  const baseline = resolve(list, "var(--ds-spacing-baseline)");
+  const listStyle = getComputedStyle(list);
+  const content =
+    box(rows[rows.length - 1]).bottom -
+    box(rows[0]).top +
+    px(listStyle.borderTopWidth) +
+    px(listStyle.borderBottomWidth);
+  await expect(box(list).height).toBeCloseTo(
+    Math.ceil(content / baseline - 0.001) * baseline,
+    1,
+  );
+
+  await assertAttached(section);
 };
 
 const meta = {
@@ -185,15 +268,24 @@ type Story = StoryObj<typeof meta>;
 /**
  * Selected values are items of one unit and sit one block item gap above the
  * input. Option rows are text-bearing rows painted as one set: each takes the
- * control seat and the action inline inset, and the list closes once and
- * attaches to its anchor. The reset is an in-field action that reads like a
- * Select's chevron and displaces nothing. Each check then repeats with
- * distinct role values that no tier uses.
+ * control seat and the action inline inset, and the list closes once. Each
+ * real list attaches to its own input. The reset is an in-field action that
+ * reads like a Select's chevron, displaces nothing and has a target at least
+ * 24px square. Each check then repeats with distinct role values that no tier
+ * uses.
  */
 export const Relationships: Story = {
   tags: ["!autodocs"],
   render: () => (
-    <main style={{ display: "grid", gap: "1.5rem", padding: "1rem" }}>
+    <main
+      style={{
+        display: "grid",
+        gap: "1.5rem",
+        padding: "1rem",
+        // Room to scroll each field to the middle, so its list fits below it.
+        paddingBlockEnd: "20rem",
+      }}
+    >
       {tiers.map((tier) => (
         <section
           className={tier}
@@ -207,6 +299,9 @@ export const Relationships: Story = {
           <SelectInput name={`${tier}-select`} options={fixtures.fruits} />
           <List
             className="adoption-list"
+            style={{
+              inset: `auto 1rem ${1 + tiers.indexOf(tier) * 10}rem auto`,
+            }}
             items={fixtures.fruits.slice(0, 4)}
             getMenuProps={getMenuProps}
             getItemProps={getItemProps}
