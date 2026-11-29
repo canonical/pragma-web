@@ -182,7 +182,7 @@ export const Multiline: StoryFn = () => (
 /**
  * The tooltip's max-width is a token (--tooltip-max-width, Figma 284px). This
  * story exposes it as a control so the wrapping width can be tested. The value
- * is applied to the message element via `messageElementStyle`.
+ * is passed through `WithTooltipOptions.maxWidth` to the positioning hook.
  */
 export const MaxWidth: StoryFn<{ maxWidth: number }> = ({ maxWidth }) => (
   <Demo
@@ -194,7 +194,7 @@ export const MaxWidth: StoryFn<{ maxWidth: number }> = ({ maxWidth }) => (
     Message="The standard tooltip explains an icon or control, or adds a short clarification that wraps at the configured maximum width."
     options={{
       preferredDirections: ["block-start"],
-      messageElementStyle: { maxWidth },
+      maxWidth: `${maxWidth}px`,
     }}
   />
 );
