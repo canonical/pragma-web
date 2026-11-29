@@ -66,9 +66,23 @@
         & li.task-list-item {
           list-style: none;
         }
+        /* The checkbox is a mark: body-sized, one mark gap before the item
+           text. It hangs into the list indent by its size plus that gap, so
+           the item text keeps the list's text keyline. Floating it drops the
+           space before the text, and it sits centred on the first line. */
         & input[type="checkbox"] {
-          margin-inline-start: -1.25em;
-          margin-right: 0.313em;
+          --_task-mark-size: var(--ds-typography-body-font-size);
+          float: inline-start;
+          /* The item's own line metrics, so it centres on the first line. */
+          font: inherit;
+          inline-size: var(--_task-mark-size);
+          block-size: var(--_task-mark-size);
+          margin-block: calc((1lh - var(--_task-mark-size)) / 2) 0;
+          margin-inline: calc(
+              -1 *
+              (var(--_task-mark-size) + var(--ds-spacing-mark))
+            )
+            var(--ds-spacing-mark);
         }
       }
     }
