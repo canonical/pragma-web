@@ -11,7 +11,8 @@
   .ds.input.color > .color-trigger {
     display: flex;
     align-items: baseline;
-    gap: var(--form-field-inline-gap);
+    /* The colour preview is a mark beside the value. */
+    gap: var(--ds-spacing-mark);
     width: 100%;
     box-sizing: border-box;
     padding-inline: var(--form-input-padding-inline);
