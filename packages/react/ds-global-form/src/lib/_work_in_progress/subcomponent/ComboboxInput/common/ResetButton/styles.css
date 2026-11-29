@@ -7,9 +7,10 @@
     align-items: center;
     justify-content: center;
     /* An in-field action reads like a Select's chevron: a caret-sized glyph
-       one field inset from the text (the input's own end inset) and one from
-       the field edge. */
-    padding-inline: 0 var(--form-input-padding-inline);
+       one field inset from the text and one from the field edge. Both insets
+       belong to the button, so its target spans the field's height and the
+       insets around the glyph. */
+    padding-inline: var(--form-input-padding-inline);
     cursor: pointer;
     color: var(--color-text-muted);
     font-size: inherit;
