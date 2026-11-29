@@ -148,7 +148,12 @@ export const ColorInput = ({
       </span>
       <input
         type="text"
-        className="hex-input"
+        className={[
+          "hex-input",
+          hasSwatches && "ds spacing-control-seat stroke-paint stroke",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         value={hexText}
         onChange={handleHexChange}
         maxLength={computeMaxLength(hexFormats)}
