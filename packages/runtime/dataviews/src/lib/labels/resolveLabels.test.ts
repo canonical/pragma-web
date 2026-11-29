@@ -29,7 +29,7 @@ const bare = createCollection({
 });
 
 describe("resolveLabels", () => {
-  it.fails("names each field by its label, else by its name", () => {
+  it("names each field by its label, else by its name", () => {
     const labels = resolveLabels(machines);
     expect(labels.readFieldLabel("status")).toBe("Status");
     expect(labels.readFieldLabel("config.region")).toBe("Region");
@@ -37,7 +37,7 @@ describe("resolveLabels", () => {
     expect(labels.readFieldLabel("unknown")).toBe("unknown");
   });
 
-  it.fails("names each option by its label, else by its value", () => {
+  it("names each option by its label, else by its value", () => {
     const labels = resolveLabels(machines);
     expect(labels.readOptionLabel("status", "ready")).toBe("Ready");
     expect(labels.readOptionLabel("status", "broken")).toBe("broken");
@@ -45,7 +45,7 @@ describe("resolveLabels", () => {
     expect(labels.readOptionLabel("name", "alpha")).toBe("alpha");
   });
 
-  it.fails("takes the collection's noun, or none", () => {
+  it("takes the collection's noun, or none", () => {
     expect(resolveLabels(machines).noun).toEqual({
       singular: "machine",
       plural: "machines",
@@ -53,7 +53,7 @@ describe("resolveLabels", () => {
     expect(resolveLabels(bare).noun).toBeUndefined();
   });
 
-  it.fails("lets the root's labels override the collection's", () => {
+  it("lets the root's labels override the collection's", () => {
     const labels = resolveLabels(machines, {
       noun: { singular: "machine", plural: "machines", gender: "feminine" },
       fields: { status: "État", "config.region": undefined },
@@ -66,7 +66,7 @@ describe("resolveLabels", () => {
     expect(labels.readOptionLabel("status", "broken")).toBe("En panne");
   });
 
-  it.fails("names no option of a field that is not a choices field", () => {
+  it("names no option of a field that is not a choices field", () => {
     const fields: readonly SchemaFieldDefinition[] = [
       { field: "name", kind: "text" },
     ];
@@ -77,13 +77,13 @@ describe("resolveLabels", () => {
     expect(labels.readOptionLabel("name", "alpha")).toBe("alpha");
   });
 
-  it.fails("never names data by what a record inherits", () => {
+  it("never names data by what a record inherits", () => {
     const labels = resolveLabels(machines, { fields: {}, options: {} });
     expect(labels.readFieldLabel("constructor")).toBe("constructor");
     expect(labels.readOptionLabel("status", "toString")).toBe("toString");
   });
 
-  it.fails("is frozen", () => {
+  it("is frozen", () => {
     expect(Object.isFrozen(resolveLabels(machines))).toBe(true);
   });
 });
