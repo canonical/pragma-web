@@ -315,8 +315,8 @@ function Row({
             title: "Context header",
             currentContext: context,
             contexts: [
-              { key: "one", name: "Context one" },
-              { key: "two", name: "Context two" },
+              { key: "one", name: "Context one", description: "First" },
+              { key: "two", name: "Context two", description: "Second" },
             ],
             onContextChange: setContext,
           }}
