@@ -18,7 +18,8 @@
        bar by setting them, and the anatomy names what each binds. */
     /* The bar's groups and their parts are items of one row. */
     --data-table-pagination-bar-gap: var(--ds-spacing-item-inline);
-    --data-table-pagination-bar-gap-control: var(--space-050);
+    /* A label and its control are items of one row too. */
+    --data-table-pagination-bar-gap-control: var(--ds-spacing-item-inline);
     /* The inset a control keeps from the divider beside it. */
     --data-table-pagination-bar-inset-inline: var(--space-100);
     /* shim: design-tokens stroke */
