@@ -121,7 +121,8 @@
     .children {
       position: absolute;
       inset-block-start: 0;
-      inset-inline-start: calc(100% + var(--dimension-100));
+      /* Anchored popups attach to their anchor. */
+      inset-inline-start: 100%;
       z-index: var(--z-index-overlay, 100);
 
       display: none;
@@ -180,8 +181,6 @@
         inset-inline-start: anchor(right);
         inset-block-end: auto;
         inset-inline-end: auto;
-
-        margin-inline-start: var(--dimension-100);
 
         position-try-fallbacks: flip-block;
 
