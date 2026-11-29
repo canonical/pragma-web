@@ -123,6 +123,104 @@ export const NodeMarkGap: Story = {
   },
 };
 
+/** Distinct type, inset and mark values that no tier uses. */
+const testType = {
+  "--ds-typography-body-font-size": "15px",
+  "--ds-typography-body-line-height": "28px",
+  "--ds-spacing-control-inset": "3px",
+  "--ds-spacing-mark": "11px",
+};
+
+const assertTypeTier = async (section: HTMLElement) => {
+  const size = resolve(section, "var(--ds-typography-body-font-size)");
+  const line = resolve(section, "var(--ds-typography-body-line-height)");
+  const mark = resolve(section, "var(--ds-spacing-mark)");
+  const grid = resolve(section, "var(--ds-spacing-baseline)");
+  const nodes = [...section.querySelectorAll<HTMLElement>(".ds.node")];
+  await expect(nodes.length).toBeGreaterThan(2);
+  for (const node of nodes) {
+    // Names are root-size text, and each row sits on the control seat.
+    const style = getComputedStyle(node);
+    await expect(Number.parseFloat(style.fontSize)).toBeCloseTo(size, 1);
+    await expect(Number.parseFloat(style.lineHeight)).toBeCloseTo(line, 1);
+    const seat = resolve(node, "var(--ds-control-padding-block)");
+    await expect(seat).toBeGreaterThan(0);
+    const name = part(node, ":scope > .nodename");
+    await expect(box(node).height).toBeCloseTo(line + 2 * seat, 1);
+    await expect(box(name).top - box(node).top).toBeCloseTo(seat, 1);
+    // The icon is body-sized.
+    await expect(box(part(node, ":scope > .icon")).width).toBeCloseTo(size, 1);
+  }
+  // Each depth steps one icon plus one mark gap: a child's icon sits under
+  // its parent's name.
+  const [folder, child] = nodes;
+  if (!folder || !child) throw new Error("Missing folder or child");
+  await expect(box(part(child, ":scope > .icon")).left).toBeCloseTo(
+    box(part(folder, ":scope > .nodename")).left,
+    1,
+  );
+  await expect(
+    box(part(child, ":scope > .icon")).left -
+      box(part(folder, ":scope > .icon")).left,
+  ).toBeCloseTo(size + mark, 1);
+  // The abutting rows close once, on the grid.
+  const tree = part(section, "ul[role='tree']");
+  const rows = nodes.reduce((sum, node) => sum + box(node).height, 0);
+  await expect(box(tree).height).toBeGreaterThanOrEqual(rows - 0.05);
+  await expect(box(tree).height / grid).toBeCloseTo(
+    Math.round(box(tree).height / grid),
+    2,
+  );
+};
+
+/**
+ * Node names take the tier's root type, icons the body size, and each row
+ * the control seat; the rows close once on the grid. The check then repeats
+ * with a type size, line height, control inset and mark gap that no tier
+ * uses.
+ */
+export const TierType: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <main style={{ display: "grid", gap: "1.5rem", padding: "1rem" }}>
+      {tiers.map((tier) => (
+        <section
+          className={tier}
+          data-tree-tier={tier}
+          key={tier}
+          style={{ maxInlineSize: "20rem" }}
+        >
+          <h2>{tierLabels[tier]}</h2>
+          <FileTree>
+            <FileTree.Folder name="src" defaultOpen>
+              <FileTree.File name="alpha.ts" />
+              <FileTree.File name="beta.ts" />
+            </FileTree.Folder>
+          </FileTree>
+        </section>
+      ))}
+    </main>
+  ),
+  play: async ({ canvasElement }) => {
+    await canvasElement.ownerDocument.fonts.ready;
+    const sections = [
+      ...canvasElement.querySelectorAll<HTMLElement>("[data-tree-tier]"),
+    ];
+    await expect(sections).toHaveLength(tiers.length);
+    for (const section of sections) await assertTypeTier(section);
+    for (const section of sections)
+      for (const [name, value] of Object.entries(testType))
+        section.style.setProperty(name, value);
+    try {
+      for (const section of sections) await assertTypeTier(section);
+    } finally {
+      for (const section of sections)
+        for (const name of Object.keys(testType))
+          section.style.removeProperty(name);
+    }
+  },
+};
+
 const box = (element: Element) => element.getBoundingClientRect();
 const px = (value: string) => Number.parseFloat(value);
 
