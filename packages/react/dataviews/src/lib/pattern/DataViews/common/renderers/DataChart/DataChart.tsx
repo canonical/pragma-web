@@ -67,7 +67,7 @@ export default function DataChart<
   provider,
   type,
   field,
-  label,
+  label: given,
   renderStatus,
   messages,
   className,
@@ -95,6 +95,8 @@ export default function DataChart<
     );
   }
   const words = useMessages({ messages });
+  // Declared for the pins: the caption falls back to the field's name.
+  const label = given ?? field;
   useEffect(() => provider.observe(), [provider]);
   const answered = useAnsweredFacets(provider);
   const query = useDataViewsValue(provider.store.query.state);

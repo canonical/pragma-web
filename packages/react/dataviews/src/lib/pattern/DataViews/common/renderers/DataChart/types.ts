@@ -1,4 +1,5 @@
 import type {
+  DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
   DisplayStatus,
@@ -33,8 +34,11 @@ type OwnProps<
   readonly type: DataChartType;
   /** The field the chart draws, one the provider asks the source to facet. */
   readonly field: string;
-  /** The chart's caption and the stem of its accessible name. */
-  readonly label: string;
+  /**
+   * The chart's caption and the stem of its accessible name; the field's
+   * label by default.
+   */
+  readonly label?: string | undefined;
   /** Replaces the default text of the chart's status. */
   readonly renderStatus?: (status: DisplayStatus) => ReactNode;
   /**
@@ -42,6 +46,8 @@ type OwnProps<
    * root and takes them here; the connected chart takes its root's.
    */
   readonly messages?: Partial<DataViewsMessages>;
+  /** The names of the collection's data, in the reader's language. */
+  readonly labels?: DataViewsLabels<TFields>;
 };
 
 /**
@@ -74,5 +80,5 @@ export type DataChartProps<
  */
 export type DataViewsDataChartProps = Omit<
   DataChartProps<readonly SchemaFieldDefinition[]>,
-  "provider" | "messages"
+  "provider" | "messages" | "labels"
 >;

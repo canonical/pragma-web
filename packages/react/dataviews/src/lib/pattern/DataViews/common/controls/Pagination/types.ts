@@ -10,5 +10,5 @@ import type { PaginationBarProps } from "../../../../../subcomponent/PaginationB
  */
 export type DataViewsPaginationProps = Omit<
   PaginationBarProps<readonly SchemaFieldDefinition[]>,
-  "provider" | "messages"
+  "provider" | "messages" | "labels"
 >;

@@ -86,7 +86,7 @@ function MachineChart({
 }: StoryWords & {
   readonly type: DataChartType;
   readonly field: string;
-  readonly label: string;
+  readonly label?: string | undefined;
   readonly options?: MachineProviderConfig | undefined;
 }): ReactElement {
   const provider = useMachineProvider({
@@ -170,7 +170,7 @@ export const CoresRange: Story = {
 function CountsBesideFiltersMachines({
   label,
 }: {
-  readonly label: string;
+  readonly label?: string | undefined;
 }): ReactElement {
   return (
     <>
@@ -247,7 +247,7 @@ export const CountsBesideFilters: Story = {
 function RangeBesideFiltersMachines({
   label,
 }: {
-  readonly label: string;
+  readonly label?: string | undefined;
 }): ReactElement {
   return (
     <>

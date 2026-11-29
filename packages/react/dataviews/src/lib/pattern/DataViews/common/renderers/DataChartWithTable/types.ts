@@ -1,4 +1,5 @@
 import type {
+  DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
   RowRecord,
@@ -18,17 +19,19 @@ type OwnProps<
   /** The chart's own props, less the provider and the words, which it takes from here. */
   readonly chartProps: Omit<
     DataChartProps<TFields, TRow>,
-    "provider" | "messages"
+    "provider" | "messages" | "labels"
   >;
   /** The table's own props, less the provider and the words, which it takes from here. */
   readonly tableProps: Omit<
     DataTableProps<TFields, TRow>,
-    "provider" | "messages"
+    "provider" | "messages" | "labels"
   >;
   /** The switch's accessible name, naming its choice too. Defaults to the messages' `renderer`. */
   readonly label?: string;
   /** The words the chart, the table and the switch render, over English. */
   readonly messages?: Partial<DataViewsMessages>;
+  /** The names of the collection's data, in the reader's language. */
+  readonly labels?: DataViewsLabels<TFields>;
 };
 
 /**
@@ -67,7 +70,7 @@ type Standalone<TRow extends object> = DataChartWithTableProps<
  * the package root; its shape may change or it may be withdrawn.
  */
 export type DataViewsDataChartWithTableProps<TRow extends object = RowRecord> =
-  Omit<Standalone<TRow>, "provider" | "messages" | "tableProps"> & {
+  Omit<Standalone<TRow>, "provider" | "messages" | "labels" | "tableProps"> & {
     /** The table's own props, less the provider and the words. */
     readonly tableProps: Omit<Standalone<TRow>["tableProps"], "columns"> & {
       /** The table's columns, in declared order. */
