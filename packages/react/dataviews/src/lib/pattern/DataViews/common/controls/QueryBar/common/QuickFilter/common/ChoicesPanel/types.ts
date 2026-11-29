@@ -1,4 +1,11 @@
+import type { ComponentProps } from "react";
 import type { QuickFilterPanelProps } from "../../types.js";
 
-/** The props of a choice's panel: a checkbox list of its options. */
-export type ChoicesPanelProps = QuickFilterPanelProps<"choices">;
+type OwnProps = QuickFilterPanelProps<"choices">;
+
+/**
+ * The props of a choice's panel, a checkbox list of its options: its own,
+ * and the native props of its root fieldset.
+ */
+export type ChoicesPanelProps = OwnProps &
+  Omit<ComponentProps<"fieldset">, keyof OwnProps | "children">;

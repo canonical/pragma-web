@@ -81,6 +81,7 @@ function Bar({
             onRefused={onRefused}
             onCommitted={onCommitted}
             onInvalid={vi.fn()}
+            title={`${field} filter`}
           />
         </Profiler>
       ))}
@@ -123,6 +124,15 @@ const readFilter = (provider: Provider) =>
   provider.store.query.state.get().slice.filter;
 
 describe("QuickFilter", () => {
+  it.fails("passes a caller's native props to its words and to its button", () => {
+    mount([
+      ["status", "words"],
+      ["pool", "button"],
+    ]);
+    expect(screen.getByTitle("status filter")).toBeInTheDocument();
+    expect(screen.getByTitle("pool filter")).toBeInTheDocument();
+  });
+
   describe("as words", () => {
     it("commits a word, moves the mark, and clears with All", () => {
       const { provider, onCommitted } = mount([["status", "words"]]);

@@ -24,10 +24,17 @@ type MountConfig = {
   readonly query?: string;
   readonly alter?: (group: QueryGroup) => QueryGroup;
   readonly provider?: ReturnType<typeof createMachineProvider>["provider"];
+  /** Native props for the walk's root. */
+  readonly root?: Readonly<Record<string, string>>;
 };
 
 /** The walk inside a dialog, over the machines or a given provider. */
-const mount = ({ query, alter, provider: given }: MountConfig = {}) => {
+const mount = ({
+  query,
+  alter,
+  provider: given,
+  root: native = {},
+}: MountConfig = {}) => {
   const provider =
     given ??
     createMachineProvider(
@@ -46,6 +53,7 @@ const mount = ({ query, alter, provider: given }: MountConfig = {}) => {
           group={alter === undefined ? group : alter(group)}
           announceOutcome={announceOutcome}
           onAdded={onAdded}
+          {...native}
         />
       </Context>
     );
@@ -71,6 +79,18 @@ const readFilter = (provider: NonNullable<MountConfig["provider"]>) =>
   provider.store.query.state.get().slice.filter;
 
 describe("AddFilterWalk", () => {
+  it.fails("takes a caller's native props on its root, closed and open", () => {
+    const { dialog } = mount({ root: { id: "walk", className: "mine" } });
+    const walk = () => dialog.querySelector("#walk");
+    expect(walk()).toHaveClass(
+      "ds",
+      "data-views-query-bar-add-filter-walk",
+      "mine",
+    );
+    openWalk();
+    expect(walk()).toHaveClass("open", "mine");
+  });
+
   it("walks field, operator and values by keys, and adds one filter", () => {
     const { provider, announce, announceOutcome, onAdded } = mount();
     openWalk();

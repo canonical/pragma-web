@@ -28,6 +28,7 @@ import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";
 import { isSameConjuncts, listFieldConjuncts } from "../../utils/index.js";
 import BoundsPanel from "./BoundsPanel.js";
+import type { BoundsPanelProps } from "./types.js";
 
 type Provider = DataViewsProvider<readonly SchemaFieldDefinition[]>;
 
@@ -38,12 +39,15 @@ function Host({
   named,
   onCommit,
   onInvalid,
+  root,
 }: {
   readonly provider: Provider;
   readonly field: string;
   readonly named: boolean;
   readonly onCommit: (refusals: readonly SourceRefusal[]) => void;
   readonly onInvalid: (message: string) => void;
+  /** What a caller hands the panel's root. */
+  readonly root?: Partial<BoundsPanelProps>;
 }) {
   const group = provider.store.query;
   const select = useMemo(
@@ -60,6 +64,7 @@ function Host({
   >;
   return (
     <BoundsPanel
+      {...root}
       definition={definition}
       label={field}
       conjuncts={conjuncts}
@@ -292,5 +297,24 @@ describe("BoundsPanel", () => {
       expect(readFilter(provider)).toEqual([]);
       expect(findInput("memory from")).toHaveValue("");
     });
+  });
+
+  it.fails("takes a caller's native props on its root", () => {
+    const provider = createQuickFilterProvider({}) as unknown as Provider;
+    render(
+      <DataViews provider={provider}>
+        <Host
+          provider={provider}
+          field="memory"
+          named={false}
+          onCommit={vi.fn()}
+          onInvalid={vi.fn()}
+          root={{ id: "panel", className: "mine", title: "Memory" }}
+        />
+      </DataViews>,
+    );
+    const panel = document.getElementById("panel");
+    expect(panel).toHaveClass("ds", "data-views-quick-filter-bounds", "mine");
+    expect(panel).toHaveAttribute("title", "Memory");
   });
 });

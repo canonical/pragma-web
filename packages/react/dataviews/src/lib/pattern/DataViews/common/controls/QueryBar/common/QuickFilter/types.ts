@@ -8,7 +8,7 @@ import type {
   SchemaFieldDefinition,
   SourceRefusal,
 } from "@canonical/dataviews-core";
-import type { Ref } from "react";
+import type { ComponentProps, Ref } from "react";
 import type { FilterButtonPanelHandle } from "../../../../../../../component/FilterButton/index.js";
 import type { PlacedConjunct } from "../../types.js";
 
@@ -46,8 +46,6 @@ export type QuickFilterApplied = {
  * What every panel of a quick filter's button is drawn from: its field,
  * the field's conjuncts as the quick filter reads them, the query group it
  * commits to, and whether its controls carry the wire's names for a form.
- * Exempt from the native-prop extension: a private part of the quick
- * filter, whose root takes only what the quick filter hands it.
  */
 export type QuickFilterPanelProps<TKind extends FieldKind> = {
   readonly definition: Extract<SchemaFieldDefinition, { readonly kind: TKind }>;
@@ -67,11 +65,7 @@ export type QuickFilterPanelProps<TKind extends FieldKind> = {
   readonly onInvalid: (message: string) => void;
 };
 
-/**
- * The props of one quick filter. Exempt from the native-prop extension: a
- * private part of the query bar, which renders it whole.
- */
-export type QuickFilterProps = {
+type OwnProps = {
   /** The field it filters, which the schema declares. */
   readonly field: string;
   /** How it shows the field. */
@@ -91,3 +85,13 @@ export type QuickFilterProps = {
   /** Say why a typed value cannot apply. */
   readonly onInvalid: (message: string) => void;
 };
+
+/**
+ * The props of one quick filter: its own, and the native props both its
+ * roots take, the words' group and the filter button.
+ */
+export type QuickFilterProps = OwnProps &
+  Omit<
+    ComponentProps<"div"> & ComponentProps<"button">,
+    keyof OwnProps | "children"
+  >;

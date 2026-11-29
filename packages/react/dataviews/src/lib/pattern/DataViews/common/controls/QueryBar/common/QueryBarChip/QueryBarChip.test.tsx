@@ -41,6 +41,7 @@ const mount = (
   clause: QueryPredicateClause | QuerySearchClause,
   query: string,
   props: Partial<QueryBarChipProps> = {},
+  native: Readonly<Record<string, string>> = {},
 ) => {
   const handlers = {
     onActivate: vi.fn(),
@@ -67,6 +68,7 @@ const mount = (
             edit={null}
             {...handlers}
             {...props}
+            {...native}
           />
         </QueryChips>
       </QueryInput>
@@ -81,6 +83,13 @@ const mount = (
 };
 
 describe("QueryBarChip", () => {
+  it.fails("takes a caller's native props on its chip", () => {
+    mount(running, "status=running", {}, { title: "Mine", className: "mine" });
+    const chip = document.querySelector(".ds.query-chip");
+    expect(chip).toHaveAttribute("title", "Mine");
+    expect(chip).toHaveClass("mine");
+  });
+
   it("shows its conjunct as it applies, and hands it to the bar", () => {
     const { handlers } = mount(running, "status=running");
     expect(

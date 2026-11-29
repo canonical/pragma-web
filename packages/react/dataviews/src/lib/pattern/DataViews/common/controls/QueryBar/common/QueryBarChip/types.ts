@@ -6,6 +6,7 @@ import type {
   QueryPredicateClause,
   QuerySearchClause,
 } from "../../types.js";
+import type { DraftChipProps } from "../DraftChip/index.js";
 
 /** The session's Entry, while it stands in this chip. */
 export type QueryBarChipEdit = {
@@ -15,8 +16,7 @@ export type QueryBarChipEdit = {
   readonly invalid: string | null;
 };
 
-/** Props of one applied clause's chip. */
-export type QueryBarChipProps = {
+type OwnProps = {
   /** Where the clause stands: its id and the conjunct it reads. */
   readonly clause: QueryPredicateClause | QuerySearchClause;
   /** The query group the chip reads its clause from. */
@@ -32,3 +32,16 @@ export type QueryBarChipProps = {
   /** The Entry's keys, which the bar handles. */
   readonly onEntryKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
 };
+
+/** Props of one applied clause's chip, and its chip's. */
+export type QueryBarChipProps = OwnProps &
+  Omit<
+    DraftChipProps,
+    | keyof OwnProps
+    | "id"
+    | "draft"
+    | "part"
+    | "typed"
+    | "invalid"
+    | "removeHref"
+  >;

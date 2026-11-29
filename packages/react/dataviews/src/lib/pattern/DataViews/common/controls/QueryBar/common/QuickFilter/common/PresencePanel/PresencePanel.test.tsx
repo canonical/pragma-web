@@ -27,6 +27,7 @@ import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";
 import { isSameConjuncts, listFieldConjuncts } from "../../utils/index.js";
 import PresencePanel from "./PresencePanel.js";
+import type { PresencePanelProps } from "./types.js";
 
 type Provider = DataViewsProvider<readonly SchemaFieldDefinition[]>;
 
@@ -34,10 +35,13 @@ function Host({
   provider,
   named,
   onCommit,
+  root,
 }: {
   readonly provider: Provider;
   readonly named: boolean;
   readonly onCommit: () => void;
+  /** What a caller hands the panel's root. */
+  readonly root?: Partial<PresencePanelProps>;
 }) {
   const group = provider.store.query;
   const select = useMemo(
@@ -50,6 +54,7 @@ function Host({
   });
   return (
     <PresencePanel
+      {...root}
       definition={{ field: "owner", kind: "presence" }}
       label="owner"
       conjuncts={conjuncts}
@@ -61,9 +66,14 @@ function Host({
   );
 }
 
-const tree = (provider: Provider, named = false, onCommit = vi.fn()) => (
+const tree = (
+  provider: Provider,
+  named = false,
+  onCommit = vi.fn(),
+  root: Partial<PresencePanelProps> = {},
+) => (
   <DataViews provider={provider}>
-    <Host provider={provider} named={named} onCommit={onCommit} />
+    <Host provider={provider} named={named} onCommit={onCommit} root={root} />
   </DataViews>
 );
 
@@ -173,5 +183,20 @@ describe("PresencePanel", () => {
     // Any, already chosen, commits nothing.
     fireEvent.click(screen.getByRole("radio", { name: "Any" }));
     expect(onCommit).toHaveBeenCalledTimes(1);
+  });
+
+  it.fails("takes a caller's native props on its root fieldset", () => {
+    const provider = createQuickFilterProvider({}) as unknown as Provider;
+    render(
+      tree(provider, false, vi.fn(), {
+        id: "panel",
+        className: "mine",
+        title: "Owner",
+      }),
+    );
+    const panel = screen.getByRole("group", { name: "owner" });
+    expect(panel).toHaveAttribute("id", "panel");
+    expect(panel).toHaveClass("ds", "data-views-quick-filter-presence", "mine");
+    expect(panel).toHaveAttribute("title", "Owner");
   });
 });
