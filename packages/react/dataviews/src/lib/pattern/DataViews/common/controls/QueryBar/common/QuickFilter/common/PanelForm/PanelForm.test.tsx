@@ -26,6 +26,25 @@ describe("PanelForm", () => {
     expect(submit.defaultPrevented).toBe(true);
   });
 
+  it.fails("takes a caller's native props on its form", () => {
+    const provider = createQuickFilterProvider({
+      navigation: createMemoryNavigation({ params: "status=ready" }),
+    });
+    const props = { id: "panel-form", className: "mine", title: "Status" };
+    const { container } = render(
+      <DataViews provider={provider}>
+        <PanelForm claimed={[]} hasHref {...props}>
+          <input type="checkbox" aria-label="deployed" />
+        </PanelForm>
+      </DataViews>,
+    );
+    const form = container.querySelector("form") as HTMLFormElement;
+    expect(form).toHaveAttribute("id", "panel-form");
+    expect(form).toHaveAttribute("title", "Status");
+    expect(form).toHaveClass("ds", "data-views-quick-filter-form", "mine");
+    expect(form).toHaveAttribute("method", "get");
+  });
+
   it("renders the controls alone without an address", () => {
     const provider = createQuickFilterProvider();
     const { container } = render(

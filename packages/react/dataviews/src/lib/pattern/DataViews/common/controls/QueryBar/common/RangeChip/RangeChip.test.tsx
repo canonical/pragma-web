@@ -37,7 +37,10 @@ const cores: QueryRangeClause = {
 };
 
 /** The chip over a provider standing on a query, inside a field. */
-const mount = (props: Partial<RangeChipProps> = {}) => {
+const mount = (
+  props: Partial<RangeChipProps> = {},
+  native: Readonly<Record<string, string>> = {},
+) => {
   const handlers = {
     onActivate: vi.fn(),
     onRemove: vi.fn(),
@@ -63,6 +66,7 @@ const mount = (props: Partial<RangeChipProps> = {}) => {
             edit={null}
             {...handlers}
             {...props}
+            {...native}
             {...extra}
           />
         </QueryChips>
@@ -84,6 +88,13 @@ const mount = (props: Partial<RangeChipProps> = {}) => {
 };
 
 describe("RangeChip", () => {
+  it.fails("takes a caller's native props on its chip", () => {
+    mount({}, { title: "Mine", className: "mine" });
+    const chip = document.querySelector(".ds.query-chip");
+    expect(chip).toHaveAttribute("title", "Mine");
+    expect(chip).toHaveClass("mine");
+  });
+
   it("shows both bounds in one chip, and hands each bound to the bar", () => {
     const { handlers } = mount();
     expect(

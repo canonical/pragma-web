@@ -23,6 +23,24 @@ const renderControl = (props: Partial<PageControlProps> = {}) => {
 };
 
 describe("PageControl", () => {
+  it.fails("passes a caller's native props to the link and to the button", () => {
+    const { rerender } = renderControl({ title: "Onwards" });
+    expect(screen.getByRole("link")).toHaveAttribute("title", "Onwards");
+    rerender(
+      <PageControl
+        label="Next page"
+        icon="chevron-right"
+        className="next"
+        destination={null}
+        reachable
+        onNavigate={vi.fn()}
+        LinkComponent="a"
+        title="Onwards"
+      />,
+    );
+    expect(screen.getByRole("button")).toHaveAttribute("title", "Onwards");
+  });
+
   describe("a reachable page with a destination", () => {
     it("is a link to the destination, named by its label", () => {
       renderControl();
@@ -68,6 +86,24 @@ describe("PageControl", () => {
       const link = screen.getByRole("link", { name: "Next page" });
       expect(link).toHaveAttribute("data-router-link");
       expect(link).toHaveAttribute("href", "?page=2");
+    });
+
+    it.fails("hands a router link a caller's aria-current, all its contract carries", () => {
+      const RouterLink = ({
+        href,
+        className,
+        children,
+        "aria-current": current,
+      }: LinkComponentProps) => (
+        <a href={href} className={className} aria-current={current}>
+          {children}
+        </a>
+      );
+      renderControl({ LinkComponent: RouterLink, "aria-current": "page" });
+      expect(screen.getByRole("link", { name: "Next page" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
     });
 
     it("wears its own root class, not Button's", () => {

@@ -47,6 +47,7 @@ function Host({
       named={named}
       onCommit={vi.fn()}
       onInvalid={vi.fn()}
+      className="caller"
     />
   );
 }
@@ -68,6 +69,13 @@ const findInput = () =>
   screen.getByRole<HTMLInputElement>("textbox", { name: "name contains" });
 
 describe("TypedInput", () => {
+  it.fails("keeps a caller's class beside its own on its root", () => {
+    mount();
+    expect(
+      findInput().closest(".ds.data-views-quick-filter-typed"),
+    ).toHaveClass("caller");
+  });
+
   it("abandons what is typed on Escape: the blur after commits nothing", () => {
     const provider = mount("name__contains=web");
     fireEvent.change(findInput(), { target: { value: "host-9" } });
