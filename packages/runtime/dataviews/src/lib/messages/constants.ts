@@ -98,6 +98,15 @@ export const OPERATORS_SHOWN: OperatorWords = {
   isSet: OPERATORS_SPOKEN.isSet,
 };
 
+/**
+ * What the query bar's messages called the records before they were
+ * handed an optional noun. Declared for the pins.
+ */
+const RECORDS: RecordNoun = Object.freeze({
+  singular: "record",
+  plural: "records",
+});
+
 /** English's own grouping of numbers, so a large count reads as one. */
 const NUMBERS = new Intl.NumberFormat("en");
 
@@ -110,7 +119,7 @@ const formatCount = (value: number): string => NUMBERS.format(value);
  */
 const formatRecords = (
   count: FacetCountWords,
-  noun: RecordNoun,
+  noun: RecordNoun = RECORDS,
   bound = "at least",
 ): string => {
   const records = `${formatCount(count.value)} ${noun.counted?.(count.value) ?? choosePlural(count.value, noun.singular, noun.plural)}`;
@@ -121,7 +130,7 @@ const formatRecords = (
 const composeOutcome = (
   sentence: string,
   count: Count,
-  noun: RecordNoun,
+  noun: RecordNoun | undefined,
 ): string =>
   count.kind === "unknown"
     ? sentence
@@ -136,19 +145,19 @@ const formatSortTerm = (name: string, direction: SortDirection): string =>
  */
 export const DEFAULT_MESSAGES: DataViewsMessages = Object.freeze({
   statusPending: "Loading…",
-  statusFailed: (reason) =>
+  statusFailed: ({ reason }) =>
     composeStatus("These rows could not be loaded", reason),
   statusRefused: (reason) =>
     composeStatus("This link could not be followed", reason),
-  statusRefreshFailed: (reason) =>
+  statusRefreshFailed: ({ reason }) =>
     composeStatus("These rows could not be refreshed", reason),
-  statusStale: (reason) =>
+  statusStale: ({ reason }) =>
     composeStatus("These rows do not match the current query", reason),
-  statusNoAccess: "You do not have permission to see these rows.",
-  statusNoResults: "No rows match this query.",
+  statusNoAccess: () => "You do not have permission to see these rows.",
+  statusNoResults: () => "No rows match this query.",
   statusNoData: "There is nothing here yet.",
 
-  selectAllRows: "Select all displayed rows",
+  selectAllRows: () => "Select all displayed rows",
   selectRow: (name) => `Select ${name}`,
   columnWidth: (pixels) =>
     `${formatCount(pixels)} ${choosePlural(pixels, "pixel", "pixels")}`,
@@ -255,7 +264,7 @@ export const DEFAULT_MESSAGES: DataViewsMessages = Object.freeze({
     return label === undefined ? words : `${label} ${words}`;
   },
 
-  queryBar: (noun) => `Filter ${noun.plural}`,
+  queryBar: ({ noun = RECORDS }) => `Filter ${noun.plural}`,
   queryBarDescription:
     "Left and Right to move between filters, Enter to edit, Backspace or Delete to remove",
   queryBarPlaceholder: "Search or filter",
@@ -301,9 +310,9 @@ export const DEFAULT_MESSAGES: DataViewsMessages = Object.freeze({
   decimalSeparator: ".",
 
   filtersApplied: ({ applied }) => `${formatCount(applied)} applied`,
-  searchEntry: ({ noun }) => `Search ${noun.plural}`,
+  searchEntry: ({ noun = RECORDS }) => `Search ${noun.plural}`,
   searchEntryPlaceholder: "Search",
-  filterSheet: ({ noun }) => `Filter ${noun.plural}`,
+  filterSheet: ({ noun = RECORDS }) => `Filter ${noun.plural}`,
   closeFilters: "Close filters",
   addFilter: "Add filter",
   chooseField: "Choose a field",
@@ -338,7 +347,7 @@ export const DEFAULT_MESSAGES: DataViewsMessages = Object.freeze({
   submitQuickFilter: "Apply",
 
   pagination: "Pagination",
-  rowsPerPage: "Rows per page",
+  rowsPerPage: () => "Rows per page",
   submitPageSize: "Apply page size",
   rowsShown: ({ first, shown, total }) => {
     const range =
@@ -420,8 +429,8 @@ export const DEFAULT_MESSAGES: DataViewsMessages = Object.freeze({
     `${NOT_DONE[command]}: ${composeClause(reason)}.`,
 
   actionBar: "Selection actions",
-  rowsSelected: (count) => `${formatCount(count)} selected`,
-  clearSelection: (count) =>
+  rowsSelected: ({ count }) => `${formatCount(count)} selected`,
+  clearSelection: ({ count }) =>
     `Deselect ${formatCount(count)} ${choosePlural(count, "row", "rows")}`,
 
   chartPending: "Loading…",

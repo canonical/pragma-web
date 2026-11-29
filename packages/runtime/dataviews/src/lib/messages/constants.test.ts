@@ -22,28 +22,28 @@ describe("constants", () => {
     });
 
     it("ends each status with a full stop, and a blank reason plainly", () => {
-      expect(m.statusRefreshFailed(" . ")).toBe(
+      expect(m.statusRefreshFailed({ reason: " . " })).toBe(
         "These rows could not be refreshed.",
       );
-      expect(m.statusStale("")).toBe(
+      expect(m.statusStale({ reason: "" })).toBe(
         "These rows do not match the current query.",
       );
     });
 
     it("words the table's status row", () => {
       expect(m.statusPending).toBe("Loading…");
-      expect(m.statusFailed("timeout")).toBe(
+      expect(m.statusFailed({ reason: "timeout" })).toBe(
         "These rows could not be loaded: timeout.",
       );
-      expect(m.statusRefreshFailed("timeout")).toBe(
+      expect(m.statusRefreshFailed({ reason: "timeout" })).toBe(
         "These rows could not be refreshed: timeout.",
       );
-      expect(m.statusStale("offline")).toBe(
+      expect(m.statusStale({ reason: "offline" })).toBe(
         "These rows do not match the current query: offline.",
       );
-      expect(m.statusNoResults).toBe("No rows match this query.");
+      expect(m.statusNoResults({})).toBe("No rows match this query.");
       expect(m.statusNoData).toBe("There is nothing here yet.");
-      expect(m.statusNoAccess).toBe(
+      expect(m.statusNoAccess({})).toBe(
         "You do not have permission to see these rows.",
       );
       expect(m.statusRefused('"melted" is not an option')).toBe(
@@ -72,7 +72,7 @@ describe("constants", () => {
     });
 
     it("words the table's selection and resize controls, with the width's plural", () => {
-      expect(m.selectAllRows).toBe("Select all displayed rows");
+      expect(m.selectAllRows({})).toBe("Select all displayed rows");
       expect(m.selectRow("alder")).toBe("Select alder");
       expect(m.columnWidth(1)).toBe("1 pixel");
       expect(m.columnWidth(120)).toBe("120 pixels");
@@ -124,13 +124,13 @@ describe("constants", () => {
     });
 
     it("runs a status on from its reason, stripped of the stop it came with", () => {
-      expect(m.statusFailed("timeout.")).toBe(
+      expect(m.statusFailed({ reason: "timeout." })).toBe(
         "These rows could not be loaded: timeout.",
       );
-      expect(m.statusRefreshFailed("timeout.")).toBe(
+      expect(m.statusRefreshFailed({ reason: "timeout." })).toBe(
         "These rows could not be refreshed: timeout.",
       );
-      expect(m.statusStale("offline.")).toBe(
+      expect(m.statusStale({ reason: "offline." })).toBe(
         "These rows do not match the current query: offline.",
       );
     });
@@ -278,7 +278,7 @@ describe("constants", () => {
     it("words the pagination bar, counting rows rather than items, with no colon in a name", () => {
       expect([
         m.pagination,
-        m.rowsPerPage,
+        m.rowsPerPage({}),
         m.submitPageSize,
         m.page,
         m.submitPage,
@@ -333,7 +333,7 @@ describe("constants", () => {
         m.rowsShown({ first: 1, shown: 50, total: buildExact(12345) }),
       ).toBe("Showing 1–50 out of 12,345 rows");
       expect(m.pageCount(1200)).toBe("of 1,200 pages");
-      expect(m.rowsSelected(2500)).toBe("2,500 selected");
+      expect(m.rowsSelected({ count: 2500 })).toBe("2,500 selected");
       expect(m.columnWidth(1024)).toBe("1,024 pixels");
     });
 
@@ -503,9 +503,9 @@ describe("constants", () => {
 
     it("words the action bar, counting rows", () => {
       expect(m.actionBar).toBe("Selection actions");
-      expect(m.rowsSelected(3)).toBe("3 selected");
-      expect(m.clearSelection(1)).toBe("Deselect 1 row");
-      expect(m.clearSelection(3)).toBe("Deselect 3 rows");
+      expect(m.rowsSelected({ count: 3 })).toBe("3 selected");
+      expect(m.clearSelection({ count: 1 })).toBe("Deselect 1 row");
+      expect(m.clearSelection({ count: 3 })).toBe("Deselect 3 rows");
     });
   });
 
@@ -622,7 +622,7 @@ describe("constants", () => {
 
   it("words the query bar, its clauses and what its commits did", () => {
     const noun = { singular: "machine", plural: "machines" };
-    expect(m.queryBar(noun)).toBe("Filter machines");
+    expect(m.queryBar({ noun: noun })).toBe("Filter machines");
     expect(m.queryBarDescription).toBe(
       "Left and Right to move between filters, Enter to edit, Backspace or Delete to remove",
     );

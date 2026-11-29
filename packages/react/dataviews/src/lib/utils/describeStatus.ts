@@ -16,17 +16,17 @@ export default function describeStatus(
     case "pending":
       return messages.statusPending;
     case "failed":
-      return messages.statusFailed(status.reason);
+      return messages.statusFailed({ reason: status.reason });
     case "refused":
       return messages.statusRefused(status.reason);
     case "refresh-failed":
-      return messages.statusRefreshFailed(status.reason);
+      return messages.statusRefreshFailed({ reason: status.reason });
     case "stale":
-      return messages.statusStale(status.reason);
+      return messages.statusStale({ reason: status.reason });
     case "no-access":
-      return messages.statusNoAccess;
+      return messages.statusNoAccess({});
     case "no-results":
-      return messages.statusNoResults;
+      return messages.statusNoResults({});
     case "no-data":
       return messages.statusNoData;
   }

@@ -797,7 +797,7 @@ describe("PaginationBar", () => {
     mount(provider, {
       messages: {
         pagination: "Pages",
-        rowsPerPage: "Lignes par page",
+        rowsPerPage: () => "Lignes par page",
         page: "Feuille",
         pageCount: (pages) => `sur ${pages}`,
         rowsShown: ({ first, shown }) => `${first} + ${shown}`,

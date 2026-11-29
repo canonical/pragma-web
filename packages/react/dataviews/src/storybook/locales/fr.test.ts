@@ -10,22 +10,22 @@ describe("fr", () => {
   });
 
   it("ends each status with a full stop, and a blank reason plainly", () => {
-    expect(fr.statusFailed("timeout.")).toBe(
+    expect(fr.statusFailed({ reason: "timeout." })).toBe(
       "Ces lignes n’ont pas pu être chargées : timeout.",
     );
-    expect(fr.statusFailed(" . ")).toBe(
+    expect(fr.statusFailed({ reason: " . " })).toBe(
       "Ces lignes n’ont pas pu être chargées.",
     );
-    expect(fr.statusRefreshFailed("timeout")).toBe(
+    expect(fr.statusRefreshFailed({ reason: "timeout" })).toBe(
       "Ces lignes n’ont pas pu être actualisées : timeout.",
     );
-    expect(fr.statusRefreshFailed("")).toBe(
+    expect(fr.statusRefreshFailed({ reason: "" })).toBe(
       "Ces lignes n’ont pas pu être actualisées.",
     );
-    expect(fr.statusStale("moved")).toBe(
+    expect(fr.statusStale({ reason: "moved" })).toBe(
       "Ces lignes ne correspondent pas à la requête actuelle : moved.",
     );
-    expect(fr.statusStale(" ")).toBe(
+    expect(fr.statusStale({ reason: " " })).toBe(
       "Ces lignes ne correspondent pas à la requête actuelle.",
     );
   });
@@ -43,10 +43,10 @@ describe("fr", () => {
     expect(fr.columnWidth(12345)).toBe("12 345 pixels");
     expect(fr.pageCount(1)).toBe("sur 1 page");
     expect(fr.pageCount(3)).toBe("sur 3 pages");
-    expect(fr.rowsSelected(1)).toBe("1 sélectionnée");
-    expect(fr.rowsSelected(2)).toBe("2 sélectionnées");
-    expect(fr.clearSelection(1)).toBe("Désélectionner 1 ligne");
-    expect(fr.clearSelection(2)).toBe("Désélectionner 2 lignes");
+    expect(fr.rowsSelected({ count: 1 })).toBe("1 sélectionnée");
+    expect(fr.rowsSelected({ count: 2 })).toBe("2 sélectionnées");
+    expect(fr.clearSelection({ count: 1 })).toBe("Désélectionner 1 ligne");
+    expect(fr.clearSelection({ count: 2 })).toBe("Désélectionner 2 lignes");
     expect(fr.viewsUnreadable(1)).toBe("1 vue enregistrée est illisible.");
     expect(fr.viewsUnreadable(2)).toBe("2 vues enregistrées sont illisibles.");
   });
@@ -274,7 +274,7 @@ describe("fr", () => {
 
   it("words the query bar, its clauses and what its commits did", () => {
     const noun = { singular: "machine", plural: "machines" };
-    expect(fr.queryBar(noun)).toBe("Filtrer les machines");
+    expect(fr.queryBar({ noun })).toBe("Filtrer les machines");
     expect(fr.queryCleared({ count: { kind: "exact", value: 2 }, noun })).toBe(
       "Filtres et recherche effacés. 2 machines.",
     );
