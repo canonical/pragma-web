@@ -24,7 +24,7 @@
     --markdown-editor-toolbar-horizontal-padding: 8px;
     --markdown-editor-toolbar-vert-padding: 4px;
 
-    --markdown-editor-input-horizontal-padding: 8px;
+    --markdown-editor-input-horizontal-padding: var(--ds-spacing-field);
     --markdown-editor-input-vert-padding: 6px;
 
     container-type: inline-size;
