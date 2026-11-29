@@ -54,7 +54,7 @@ const FileHeader = ({
         {leftContent}
         {shouldRenderCollapse && (
           <button
-            className={`collapse-button ${isCollapsed ? "collapsed" : ""}`}
+            className={`ds collapse-button spacing-control-seat ${isCollapsed ? "collapsed" : ""}`}
             onClick={() => onCollapseToggle(!isCollapsed)}
             aria-label="Collapse file"
             type="button"
