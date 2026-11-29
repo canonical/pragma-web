@@ -5,7 +5,8 @@
   .ds.file-tree {
     --file-tree-container-border-color: #c4c4c4;
 
-    --file-tree-node-icon-size: 16px;
+    /* Standard icons match the tier's body text size (SP-15). */
+    --file-tree-node-icon-size: var(--ds-typography-body-font-size);
 
     /* Node names are in the tier's root type. */
     --file-tree-node-text-size: var(--ds-typography-body-font-size);
@@ -25,7 +26,9 @@
     --file-tree-node-border-color-hover: transparent;
     --file-tree-node-border-color-active: black;
 
-    --file-tree-node-indent-width: 16px;
+    /* Each depth steps one icon plus one mark gap, so a child's icon sits
+       under its parent's name (SP-10). */
+    --file-tree-node-indent-width: var(--file-tree-node-icon-size);
     --file-tree-node-indent-bar-color: #efefef;
     --file-tree-node-indent-bar-width: 1px;
     /* The node icon is a mark beside its name; indentation follows it. */
