@@ -2,6 +2,7 @@ import { Accordion } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { assertRootTextSeats } from "../../storybook/spacingRootTextSeatProof.js";
+import type { ContextSwitcherItem } from "./common/index.js";
 import { SideNavigation } from "./index.js";
 import "./SpacingKeylines.css";
 
@@ -12,6 +13,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 const tiers = ["site", "docs", "app"] as const;
+const firstContext: ContextSwitcherItem = {
+  key: "one",
+  name: "Context one",
+  description: "First",
+};
+const contexts: ContextSwitcherItem[] = [
+  firstContext,
+  { key: "two", name: "Context two", description: "Second" },
+];
 
 function Row({
   tier,
@@ -31,7 +41,7 @@ function Row({
     [],
   );
   const [expanded, setExpanded] = useState(true);
-  const [context, setContext] = useState({ key: "one", name: "Context one" });
+  const [context, setContext] = useState(firstContext);
   useEffect(() => {
     const host = ref.current;
     if (!host) return;
@@ -314,10 +324,7 @@ function Row({
           contextSwitcher={{
             title: "Context header",
             currentContext: context,
-            contexts: [
-              { key: "one", name: "Context one", description: "First" },
-              { key: "two", name: "Context two", description: "Second" },
-            ],
+            contexts,
             onContextChange: setContext,
           }}
         />
