@@ -848,6 +848,7 @@ function Page() {
                   className="surfaces-nav-fixture"
                   defaultExpanded={true}
                   data-owner="side-navigation"
+                  data-variant={proposed ? "proposed" : "current"}
                   applicationName="UI"
                   keyboardShortcut={false}
                   style={

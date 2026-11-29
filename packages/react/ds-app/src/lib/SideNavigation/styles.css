@@ -82,9 +82,9 @@
     background: var(--color-foreground-navigation-primary);
     display: flex;
     flex-direction: column;
-    /* Deliberate deviation from the upstream design's per-seam 1rem: one flex
-      gap, 0.5rem, so the rail reads tight. */
-    gap: var(--dimension-100); /* 0.5rem */
+    /* The panel owns the gap between its regions: one group gap, so no
+      region carries block padding of its own toward a neighbour. */
+    gap: var(--ds-spacing-group);
 
     inline-size: var(--sidenav-rail-inline-size);
     /* Region padding keeps the inherited gutter inside each scroll/paint window. */

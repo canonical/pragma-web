@@ -3,9 +3,8 @@
 @layer ds.components.apps {
   .ds.side-navigation-group {
     /* Vertical rhythm between groups is owned by the scroller, not the group:
-     Content's flex `gap: 0.5rem` spaces adjacent Groups (and GroupHeader
-     carries its own top padding for the gap above a group's first item),
-     so this rule declares no spacing of its own. */
+     Content's group gap spaces adjacent Groups, so neither the group nor
+     its header declares spacing of its own. */
 
     > .list {
       display: flex;
