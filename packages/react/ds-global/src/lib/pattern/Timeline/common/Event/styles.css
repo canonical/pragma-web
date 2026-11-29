@@ -10,6 +10,12 @@
    * - layout.direction: horizontal -> flex-direction: row
    */
   .ds.timeline-event {
+    /* Events are separated by one group gap; the content's block-end padding
+       and the connector share it. */
+    --_timeline-event-spacing: var(
+      --timeline-event-spacing,
+      var(--ds-spacing-group)
+    );
     /* layout.type: flow, layout.direction: horizontal */
     display: flex;
     flex-direction: row;
@@ -54,10 +60,7 @@
       var(--timeline-marker-size, 12px) +
       var(--timeline-marker-offset, 0.25rem)
     );
-    bottom: calc(
-      -1 *
-      var(--timeline-event-spacing, var(--spacing-large, 1.5rem))
-    );
+    bottom: calc(-1 * var(--_timeline-event-spacing));
     width: var(--timeline-line-width, 2px);
     background-color: var(--timeline-line-color, var(--color-border, #e0e0e0));
   }
@@ -75,7 +78,7 @@
   .ds.timeline-event > .content {
     flex: 1;
     min-width: 0;
-    padding-bottom: var(--timeline-event-spacing, var(--spacing-large, 1.5rem));
+    padding-bottom: var(--_timeline-event-spacing);
 
     /* DSL edges flow horizontally: actor → datetime → payload */
     display: flex;
