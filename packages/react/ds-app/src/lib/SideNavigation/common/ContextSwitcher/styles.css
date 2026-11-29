@@ -82,7 +82,8 @@
       flex-direction: column;
       align-items: flex-start;
       width: 100%;
-      gap: var(--dimension-025);
+      /* A label and its description abut; their text carries the separation. */
+      gap: 0;
 
       & .description {
         color: var(--color-text-muted);
