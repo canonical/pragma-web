@@ -6,7 +6,10 @@
  * the action bar and the table's menus included.
  */
 
-import { createMemoryNavigation } from "@canonical/dataviews-core";
+import {
+  createMemoryNavigation,
+  type DataViewsMessages,
+} from "@canonical/dataviews-core";
 import { resolveMessages } from "@canonical/dataviews-core/bindings";
 import {
   act,
@@ -42,6 +45,7 @@ import {
   type DataTableColumn,
 } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import ar from "../../storybook/locales/ar.js";
 
 const english = resolveMessages();
 
@@ -58,25 +62,36 @@ const columns: readonly DataTableColumn[] = [
   { id: "cores", header: "Cores" },
 ];
 
+/** The columns, headed in Arabic, as an application would head them. */
+const ARABIC_COLUMNS: readonly DataTableColumn[] = [
+  { id: "name", header: "الاسم", sortable: true, resizable: true },
+  { id: "status", header: "الحالة", sortable: true, hideable: false },
+  { id: "cores", header: "الأنوية" },
+];
+
 /** A provider over two machines, standing on a location, keeping views. */
-const createProvider = (): MachineProvider =>
+const createProvider = (params = "sort=name"): MachineProvider =>
   createMachineProvider({
     rows: [
       buildMachine("m-1", "alpha"),
       buildMachine("m-2", "beta", "failed", 8),
     ],
     capabilities: declareMachineOrdering(2),
-    navigation: createMemoryNavigation({ params: "sort=name" }),
+    navigation: createMemoryNavigation({ params }),
     views: createMemoryViewStore().store,
   }).provider;
 
 /** Every part of the composition, over one provider, in the whole replacement. */
 const Composition = ({
   provider,
+  messages = whole,
+  shown = columns,
 }: {
   readonly provider: MachineProvider;
+  readonly messages?: DataViewsMessages;
+  readonly shown?: readonly DataTableColumn[];
 }): ReactElement => (
-  <DataViews provider={provider} messages={whole}>
+  <DataViews provider={provider} messages={messages}>
     <DataViews.Search />
     <DataViews.Filters />
     <DataViews.SortPanel />
@@ -84,7 +99,7 @@ const Composition = ({
     <DataViews.ActionBar />
     <DataViews.DataTable
       id="t"
-      columns={columns}
+      columns={shown}
       label="Machines"
       selectable
       settings={<DataTable.SettingsMenu />}
@@ -115,6 +130,31 @@ describe("a whole replacement leaves no English", () => {
   });
   afterAll(() => {
     uninstallPopovers();
+  });
+
+  it.fails("in the Arabic record, before scripts run and with rows selected", async () => {
+    const markup = document.createElement("div");
+    // The source's reasons are the source's own words, so the link follows
+    // nothing it refuses; the headings are the application's, in Arabic.
+    markup.innerHTML = renderToString(
+      <Composition
+        provider={createProvider("")}
+        messages={ar}
+        shown={ARABIC_COLUMNS}
+      />,
+    );
+    expect(findEnglish(markup, english)).toEqual([]);
+    const provider = createProvider("");
+    render(
+      <Composition provider={provider} messages={ar} shown={ARABIC_COLUMNS} />,
+    );
+    await waitFor(() => {
+      expect(provider.views?.state.get().listing.status).toBe("ready");
+    });
+    act(() => {
+      provider.store.visit.selection.add(["m-1"]);
+    });
+    expect(findEnglish(document.body, english)).toEqual([]);
   });
 
   it("in what a server renders before any script runs", () => {
