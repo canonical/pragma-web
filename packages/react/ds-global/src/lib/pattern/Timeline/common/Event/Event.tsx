@@ -30,7 +30,7 @@ const Event = ({
     <div className="marker" aria-hidden="true" />
 
     {/* Event content container */}
-    <div className="content">
+    <div className="ds content spacing-text-seat">
       {/* edges[0]: actor (cardinality: 0..1) */}
       {actor && <div className="actor">{actor}</div>}
 
