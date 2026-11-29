@@ -95,8 +95,8 @@
   block-size: 100%;
   flex: none;
 }
-/* Frozen pre-adoption navigation: 8px region and group gaps and the group
-   header's 8px top inset. */
+/* Frozen pre-adoption navigation: 8px region and group gaps, the group
+   header's 8px top inset and the 36 × 32px collapse toggle. */
 .surfaces-nav-fixture:is([data-variant="current"], [data-variant="before"]) {
   gap: 0.5rem;
   & > .side-navigation-content {
@@ -104,6 +104,19 @@
   }
   & .side-navigation-group-header {
     padding-block-start: 0.5rem;
+  }
+  & .collapse-toggle {
+    inline-size: 2.25rem;
+    block-size: 2rem;
+    padding-block: 1px;
+    margin-block: 0;
+    @media (width < 620px) {
+      inline-size: auto;
+      block-size: auto;
+      padding: 0.5rem;
+      font-size: inherit;
+      line-height: 1.15;
+    }
   }
 }
 .surfaces-caption {

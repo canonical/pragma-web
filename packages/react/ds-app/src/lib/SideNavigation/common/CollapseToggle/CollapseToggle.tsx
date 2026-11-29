@@ -4,7 +4,7 @@ import { DEFAULT_MESSAGES } from "./constants.js";
 import type { CollapseToggleProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds collapse-toggle";
+const componentCssClassName = "ds collapse-toggle spacing-control-seat";
 
 // 1s hover before the tooltip shows (design-ratified value pending final
 // confirmation with design).
