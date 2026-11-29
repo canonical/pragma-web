@@ -51,7 +51,9 @@
     border: var(--form-input-border-width) solid var(--form-input-border-color);
     border-radius: var(--form-input-border-radius);
     background-color: var(--form-input-background);
-    padding: var(--form-input-padding-inline);
+    /* A compact surface: the control block inset and the field inline inset. */
+    padding: var(--ds-spacing-inset-surface-compact-block)
+      var(--ds-spacing-inset-surface-compact-inline);
     box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
     display: flex;
     flex-direction: column;
