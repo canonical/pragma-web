@@ -25,7 +25,7 @@ import type { EditMode, MarkdownEditorProps } from "./types.js";
 
 ("react-markdown");
 
-const componentCssClassName = "ds markdown-editor";
+const componentCssClassName = "ds markdown-editor spacing-control-seat-metrics";
 const borderCssClassName = "bordered";
 
 /**

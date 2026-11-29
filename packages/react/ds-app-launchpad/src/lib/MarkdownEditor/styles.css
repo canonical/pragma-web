@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* @canonical/generator-ds 0.9.0-experimental.4
  * Layer: ds.components.apps-launchpad (@canonical/styles README, "Cascade layers"). */
 
@@ -33,7 +35,10 @@
     );
 
     --markdown-editor-input-horizontal-padding: var(--ds-spacing-field);
-    --markdown-editor-input-vert-padding: 6px;
+    /* The editor's text is root-size text on the control seat (SP-16), so a
+       line in it shares its first baseline with a body paragraph or a field
+       that starts at the same top. */
+    --markdown-editor-input-vert-padding: var(--ds-control-padding-block);
 
     container-type: inline-size;
     display: flex;
