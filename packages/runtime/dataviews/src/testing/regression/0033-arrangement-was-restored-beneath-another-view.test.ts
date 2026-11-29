@@ -24,6 +24,7 @@ import {
 import { createCollection } from "../../lib/collection/index.js";
 import { createMemoryNavigation } from "../../lib/navigation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const machines = createCollection({
   identify: readId,
@@ -40,7 +41,7 @@ describe("regression 0033 — an arrangement was restored beneath another view",
         capabilities: declare({ filter: { status: ["isAny"] } }),
       }).source,
       navigation: createMemoryNavigation({ params: "status=failed" }),
-      views: createStandInViewStore(),
+      views: createSavedViews(createStandInViewStore()),
       initialState,
     });
     expect(provider.store.preferences.state.get().presentation).toEqual({});

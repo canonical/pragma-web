@@ -9,6 +9,7 @@ import {
   createArraySource,
   createCollection,
   createDataViewsProvider,
+  createSavedViews,
   type DataViewsProvider,
   type Persistor,
   type SavedView,
@@ -82,7 +83,7 @@ const createProviderOver = (
   createDataViewsProvider({
     collection,
     source: createArraySource({ rows: [], collection }),
-    views: store,
+    views: createSavedViews(store),
     ...(persistor === undefined ? {} : { persistor }),
   });
 
@@ -173,7 +174,7 @@ describe("DataViews.SavedViews", () => {
         </DataViews>,
       ),
     ).toThrow(
-      "DataViews.SavedViews requires a provider given a view store; pass one to createDataViewsProvider",
+      "DataViews.SavedViews requires the views port; pass views: createSavedViews(store) to createDataViewsProvider",
     );
   });
 

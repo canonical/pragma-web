@@ -667,7 +667,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       href: "/machines?status=melted",
     });
     const release = sync.observe();
-    // Not rewritten: a reload must show the same error, not a broader query.
+    // Left as it is: a reload must show the same error, not a broader query.
     expect(navigation.read().toString()).toBe("status=melted");
     // Nothing ran: the unfiltered query is wider than the link asked for.
     expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
@@ -796,7 +796,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       href: "/machines?status=melted&page=2",
     });
     const release = sync.observe();
-    // The adoption is never written back, so the refusal is not rewritten
+    // The adoption is never written back, so the refusal is not spelled
     // away and its report stands.
     expect(navigation.read().toString()).toBe("status=melted&page=2");
     expect(sync.issues.get()).toEqual([MELTED]);
@@ -1410,7 +1410,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     adoptSearch(host, "abc");
     expect(sync.issues.get()).toEqual([SEARCH_REFUSED]);
     expect(provider.store.query.state.get().slice.search).toBeNull();
-    // Standing: a publication at the adopted position rewrites nothing, and
+    // Standing: a publication at the adopted position writes nothing, and
     // the refused link stays for a reload to refuse again.
     provider.refresh();
     expect(navigation.read().toString()).toBe("q=abc&page=1&size=50");

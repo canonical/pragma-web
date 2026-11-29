@@ -131,17 +131,17 @@ describe("bundle isolation", () => {
     expect(css).not.toContain("virtual");
   });
 
-  it.fails("ships a bare provider without saved views or actions", async () => {
+  it("ships a bare provider without saved views or actions", async () => {
     const { code } = await bundle(tableOver(""));
     expect(code).toContain("createDataViewsProvider");
     expect(code).not.toContain(SAVED_VIEWS);
     expect(code).not.toContain(ACTION_RUNNER);
   });
 
-  it.fails("ships saved views and actions to a provider given them", async () => {
+  it("ships saved views and actions to a provider given them", async () => {
     const { code } = await bundle(
       tableOver(
-        `, views: createSavedViews({ list: async () => ({ views: [], unreadable: [] }) }), actions: createActionRunner(source)`,
+        `, views: createSavedViews({ list: async () => ({ views: [], unreadable: [] }) }), actions: createActionRunner`,
         ", createActionRunner, createSavedViews",
       ),
     );
