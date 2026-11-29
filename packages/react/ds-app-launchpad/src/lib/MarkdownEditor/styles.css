@@ -61,7 +61,6 @@
         align-items: center;
         /* The checkbox is a mark beside its label. */
         gap: var(--ds-spacing-mark);
-        font-size: 0.75rem;
         font-weight: 400;
         cursor: pointer;
         padding: var(--markdown-editor-toolbar-vert-padding)
