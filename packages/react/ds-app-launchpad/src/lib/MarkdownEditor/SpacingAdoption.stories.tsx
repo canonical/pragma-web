@@ -131,6 +131,102 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
+ * The line boxes of the first non-blank text node from `start` on, from its
+ * first non-space character.
+ */
+const textRects = (start: Node | null) => {
+  let node = start;
+  while (
+    node &&
+    (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim())
+  )
+    node = node.nextSibling;
+  if (!node) throw new Error("Missing item text");
+  const data = node.textContent ?? "";
+  const range = document.createRange();
+  range.setStart(node, data.length - data.trimStart().length);
+  range.setEnd(node, data.length);
+  return [...range.getClientRects()].filter((rect) => rect.width > 0);
+};
+
+const assertTaskTier = async (section: HTMLElement) => {
+  const mark = resolve(section, "var(--ds-spacing-mark)");
+  const size = resolve(section, "var(--ds-typography-body-font-size)");
+  const preview = part(section, "div.editor-content");
+  const plain = part(preview, "ul:not(.contains-task-list) > li");
+  const keyline = textRects(plain.firstChild)[0].left;
+  const tasks = [...preview.querySelectorAll<HTMLElement>("li.task-list-item")];
+  await expect(tasks.length).toBeGreaterThan(1);
+  for (const task of tasks) {
+    const checkbox = part(task, ":scope > input[type='checkbox']");
+    const lines = textRects(checkbox.nextSibling);
+    // The checkbox is a body-sized mark, one mark gap before the text.
+    await expect(box(checkbox).width).toBeCloseTo(size, 1);
+    await expect(box(checkbox).height).toBeCloseTo(size, 1);
+    await expect(lines[0].left - box(checkbox).right).toBeCloseTo(mark, 1);
+    // The hang is derived, so every line of the item text keeps the list's
+    // text keyline, and the checkbox sits centred on the first line.
+    for (const line of lines) await expect(line.left).toBeCloseTo(keyline, 1);
+    await expect(box(checkbox).top + box(checkbox).height / 2).toBeCloseTo(
+      lines[0].top + lines[0].height / 2,
+      0,
+    );
+  }
+};
+
+const taskMarkdown = [
+  "- A plain item",
+  "",
+  "* [ ] An open task",
+  "* [x] A done task whose label is long enough to wrap onto a second line",
+].join("\n");
+
+/**
+ * A task list's checkbox is a mark one mark gap before its text, hung into
+ * the list indent by its own size plus that gap, so task text keeps the
+ * list's text keyline. The check then repeats with a mark gap that no tier
+ * uses.
+ */
+export const TaskList: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <main style={{ display: "grid", gap: "1.5rem", padding: "1rem" }}>
+      {tiers.map((tier) => (
+        <section
+          className={tier}
+          data-task-tier={tier}
+          key={tier}
+          style={{ maxInlineSize: "18rem" }}
+        >
+          <h2>{tierLabels[tier]}</h2>
+          <MarkdownEditor
+            id={`${tier}-tasks`}
+            editMode="preview"
+            defaultValue={taskMarkdown}
+          />
+        </section>
+      ))}
+    </main>
+  ),
+  play: async ({ canvasElement }) => {
+    await canvasElement.ownerDocument.fonts.ready;
+    const sections = [
+      ...canvasElement.querySelectorAll<HTMLElement>("[data-task-tier]"),
+    ];
+    await expect(sections).toHaveLength(tiers.length);
+    for (const section of sections) await assertTaskTier(section);
+    for (const section of sections)
+      section.style.setProperty("--ds-spacing-mark", "11px");
+    try {
+      for (const section of sections) await assertTaskTier(section);
+    } finally {
+      for (const section of sections)
+        section.style.removeProperty("--ds-spacing-mark");
+    }
+  },
+};
+
+/**
  * Toolbar buttons are icon-only squares of the control seat, one inline item
  * gap apart. View tabs follow the Tabs construction. The editor keeps the
  * field inline inset, and the preview checkbox sits one mark gap from its
