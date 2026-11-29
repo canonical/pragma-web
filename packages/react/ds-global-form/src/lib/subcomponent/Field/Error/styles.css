@@ -2,6 +2,14 @@
 
 @layer ds.components.global {
   .ds.field-error {
+    /* The icon is a mark that hangs before the first line, so a wrapped
+       message keeps the text's keyline instead of returning under the icon.
+       The hang is derived from the icon size and its gap. */
+    --_field-error-mark-gap: var(--space-050);
+    --_field-error-hang: calc(
+      var(--icon-size, var(--ds-typography-body-font-size)) +
+      var(--_field-error-mark-gap)
+    );
     color: var(--form-error-color);
     font-size: var(--form-error-font-size);
     font-weight: var(--form-error-font-weight);
@@ -9,10 +17,19 @@
     letter-spacing: var(--form-error-letter-spacing);
     /* Align to the field edge like the label (no side padding by default), not
      * to the input's inner padding. Overridable via the shared variable. */
-    padding-inline: var(--form-label-padding-inline, 0);
+    padding-inline: calc(
+        var(--form-label-padding-inline, 0px) +
+        var(--_field-error-hang)
+      )
+      var(--form-label-padding-inline, 0px);
+    text-indent: calc(-1 * var(--_field-error-hang));
+
+    & > * {
+      text-indent: 0;
+    }
 
     & > .ds.icon {
-      margin-inline-end: var(--space-050);
+      margin-inline-end: var(--_field-error-mark-gap);
     }
   }
 }
