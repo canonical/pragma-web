@@ -441,7 +441,7 @@ describe("ChoicesPanel", () => {
   });
 
   describe("its root", () => {
-    it.fails("is the fieldset grouping the options, and takes a caller's native props", () => {
+    it("is the fieldset grouping the options, and takes a caller's native props", () => {
       mount({ root: { id: "panel", className: "mine", title: "Status" } });
       const panel = screen.getByRole("group", { name: "status is any of" });
       expect(panel.tagName).toBe("FIELDSET");
@@ -456,7 +456,7 @@ describe("ChoicesPanel", () => {
       expect(panel.querySelector("fieldset")).toBeNull();
     });
 
-    it.fails("hands a caller's key handler each key, Up and Down already handled", () => {
+    it("hands a caller's key handler each key, Up and Down already handled", () => {
       const onKeyDown = vi.fn((event: { isDefaultPrevented: () => boolean }) =>
         event.isDefaultPrevented(),
       );

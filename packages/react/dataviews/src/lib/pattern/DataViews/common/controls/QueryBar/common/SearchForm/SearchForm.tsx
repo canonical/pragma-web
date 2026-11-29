@@ -29,21 +29,15 @@ export default function SearchForm({
   const { provider } = useDataViewsRoot("QueryBar");
   if (!hasHref) return <>{children}</>;
   return (
-    // The `search` element would say this natively, but jsdom and browsers
-    // before 2023 do not know it.
-    // biome-ignore lint/a11y/useSemanticElements: `<search>` is unknown to jsdom and to browsers before 2023
-    <form
-      method="get"
-      role="search"
-      className="search"
-      onSubmit={interceptSubmit}
-    >
-      {children}
-      <HiddenQueryFields
-        provider={provider}
-        readDestination={readDestination}
-        omit={OWN_KEYS}
-      />
-    </form>
+    <search className="search">
+      <form method="get" onSubmit={interceptSubmit}>
+        {children}
+        <HiddenQueryFields
+          provider={provider}
+          readDestination={readDestination}
+          omit={OWN_KEYS}
+        />
+      </form>
+    </search>
   );
 }

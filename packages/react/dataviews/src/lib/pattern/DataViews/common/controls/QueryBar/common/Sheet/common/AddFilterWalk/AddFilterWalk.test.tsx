@@ -79,7 +79,7 @@ const readFilter = (provider: NonNullable<MountConfig["provider"]>) =>
   provider.store.query.state.get().slice.filter;
 
 describe("AddFilterWalk", () => {
-  it.fails("takes a caller's native props on its root, closed and open", () => {
+  it("takes a caller's native props on its root, closed and open", () => {
     const { dialog } = mount({ root: { id: "walk", className: "mine" } });
     const walk = () => dialog.querySelector("#walk");
     expect(walk()).toHaveClass(

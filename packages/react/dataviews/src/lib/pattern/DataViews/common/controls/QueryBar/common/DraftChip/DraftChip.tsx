@@ -31,6 +31,7 @@ export default function DraftChip({
   removeHref,
   onTypedChange,
   onEntryKeyDown,
+  ...rest
 }: DraftChipProps): ReactElement {
   const { provider, messages } = useDataViewsRoot("QueryBar");
   const { schema } = provider.collection;
@@ -122,6 +123,7 @@ export default function DraftChip({
 
   return (
     <QueryChip
+      {...rest}
       id={id}
       label={spoken}
       onRemove={onRemove}

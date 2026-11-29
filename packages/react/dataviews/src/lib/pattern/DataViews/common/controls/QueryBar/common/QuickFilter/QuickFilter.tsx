@@ -71,6 +71,7 @@ const QuickFilter = ({
   onRefused,
   onCommitted,
   onInvalid,
+  ...rest
 }: QuickFilterProps): ReactElement => {
   const { provider, messages } = useDataViewsRoot("QueryBar");
   const hydrated = useIsHydrated();
@@ -136,6 +137,7 @@ const QuickFilter = ({
     const isLinked = hasHref && !hydrated;
     return (
       <FilterOptions
+        {...rest}
         id={wordsId}
         label={label}
         multiple={definition.multiple === true}
@@ -170,6 +172,7 @@ const QuickFilter = ({
     appliedLabel === undefined ? {} : { applied: count, appliedLabel };
   return (
     <FilterButton
+      {...rest}
       label={label}
       condition={condition}
       {...appliedProps}

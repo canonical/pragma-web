@@ -71,46 +71,43 @@ export default function Search({
   // The GET form needs a destination; without one, scripts alone search.
   const linked = hasDestinations(readProviderHost(provider));
   return (
-    // The `search` element would say this natively, but jsdom and browsers
-    // before 2023 do not know it and React warns on every render; the role
-    // on the form is the same landmark everywhere.
-    // biome-ignore lint/a11y/useSemanticElements: `<search>` is unknown to jsdom and to browsers before 2023
-    <form
-      method={linked ? "get" : undefined}
-      role="search"
-      className={[componentCssClassName, !linked && "scripted"]
-        .filter(Boolean)
-        .join(" ")}
-      onSubmit={interceptSubmit}
-    >
-      <label htmlFor={inputId} className="label">
-        {label ?? messages.search}
-      </label>
-      <input
-        {...rest}
-        id={inputId}
-        // The props are the input's, the class name with them; the
-        // landmark keeps the component's own.
-        className={["input", className].filter(Boolean).join(" ")}
-        type="search"
-        name={linked ? QUERY_KEYS.search : undefined}
-        value={applied}
-        onChange={(event) => {
-          provider.store.query.setSearch(event.target.value);
-        }}
-      />
-      {linked && (
-        <>
-          <HiddenQueryFields
-            provider={provider}
-            readDestination={readDestination}
-            omit={OWN_KEYS}
-          />
-          <Button type="submit" importance="secondary" className="submit">
-            {messages.submitSearch}
-          </Button>
-        </>
-      )}
-    </form>
+    <search>
+      <form
+        method={linked ? "get" : undefined}
+        className={[componentCssClassName, !linked && "scripted"]
+          .filter(Boolean)
+          .join(" ")}
+        onSubmit={interceptSubmit}
+      >
+        <label htmlFor={inputId} className="label">
+          {label ?? messages.search}
+        </label>
+        <input
+          {...rest}
+          id={inputId}
+          // The props are the input's, the class name with them; the form
+          // keeps the component's own.
+          className={["input", className].filter(Boolean).join(" ")}
+          type="search"
+          name={linked ? QUERY_KEYS.search : undefined}
+          value={applied}
+          onChange={(event) => {
+            provider.store.query.setSearch(event.target.value);
+          }}
+        />
+        {linked && (
+          <>
+            <HiddenQueryFields
+              provider={provider}
+              readDestination={readDestination}
+              omit={OWN_KEYS}
+            />
+            <Button type="submit" importance="secondary" className="submit">
+              {messages.submitSearch}
+            </Button>
+          </>
+        )}
+      </form>
+    </search>
   );
 }

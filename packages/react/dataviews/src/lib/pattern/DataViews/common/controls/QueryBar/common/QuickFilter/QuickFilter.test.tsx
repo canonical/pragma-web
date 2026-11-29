@@ -124,7 +124,7 @@ const readFilter = (provider: Provider) =>
   provider.store.query.state.get().slice.filter;
 
 describe("QuickFilter", () => {
-  it.fails("passes a caller's native props to its words and to its button", () => {
+  it("passes a caller's native props to its words and to its button", () => {
     mount([
       ["status", "words"],
       ["pool", "button"],

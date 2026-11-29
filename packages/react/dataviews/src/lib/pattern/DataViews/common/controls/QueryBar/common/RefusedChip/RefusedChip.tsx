@@ -32,6 +32,7 @@ const RefusedChip = ({
   clause,
   group,
   onClear,
+  ...rest
 }: RefusedChipProps): ReactElement | null => {
   const { provider, messages } = useDataViewsRoot("QueryBar");
   const read = useMemo(
@@ -61,7 +62,13 @@ const RefusedChip = ({
     ...(spell === undefined ? {} : { removeHref: spell(params) }),
   };
   return (
-    <QueryChip id={clause.id} label={name} criticality="error" {...clearProps}>
+    <QueryChip
+      {...rest}
+      id={clause.id}
+      label={name}
+      criticality="error"
+      {...clearProps}
+    >
       <QueryChip.Segment
         data-part="field"
         description={messages.clauseRefused({ name, reason: issue.reason })}

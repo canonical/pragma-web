@@ -35,7 +35,7 @@ const readHref = (html: string, name: string): string | undefined =>
     ?.replaceAll("&amp;", "&");
 
 describe("DataViews.QueryBar SSR", () => {
-  it.fails("renders a search form and links where the location spells addresses", () => {
+  it("renders a search form and links where the location spells addresses", () => {
     const navigation = createRecordingNavigation({
       href: "/machines?status=failed&cores__gte=2&cores__lte=8&q=alder&status__isNone=melted",
     }).navigation;
