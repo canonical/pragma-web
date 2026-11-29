@@ -46,8 +46,8 @@
   .ds.input.color > .color-popover {
     position-anchor: --color-trigger;
     position-area: block-end span-inline-end;
+    /* Anchored popups attach to their anchor. */
     margin: 0;
-    margin-block-start: var(--form-group-gap);
     border: var(--form-input-border-width) solid var(--form-input-border-color);
     border-radius: var(--form-input-border-radius);
     background-color: var(--form-input-background);
