@@ -68,7 +68,8 @@ export type PreferenceResult =
 
 /**
  * One exact preference key: `table.<id>.order`, `table.<id>.hidden` or
- * `table.<id>.width.<column>`. A table id has no dot.
+ * `table.<id>.width.<column>`, `<id>` being the table id as `spellTableId`
+ * spells it.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -207,7 +208,7 @@ export type OwnedPresentation = Presentation & {
   /**
    * The keys you hold in a scope, every key without one, at a view's
    * target, the defaults' for null, or where a change is written now when
-   * left out.
+   * left out. A followed link's keys count while not yet adopted.
    */
   readonly listOwnKeys: (
     scopes: readonly PreferenceScope[] | undefined,
@@ -215,7 +216,8 @@ export type OwnedPresentation = Presentation & {
   ) => readonly string[];
   /**
    * Remove the keys you hold in a scope at the same target, in one clear
-   * the store is sent; false when there were none.
+   * the store is sent, a followed link's among them; false when there
+   * were none.
    */
   readonly clear: (
     scopes: readonly PreferenceScope[] | undefined,

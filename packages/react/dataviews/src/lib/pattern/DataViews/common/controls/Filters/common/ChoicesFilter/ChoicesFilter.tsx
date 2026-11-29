@@ -1,5 +1,8 @@
 import type { PredicateOperand } from "@canonical/dataviews-core";
-import { spellWireKey } from "@canonical/dataviews-core/bindings";
+import {
+  readProviderHost,
+  spellWireKey,
+} from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import { type ReactElement, useId } from "react";
 import {
@@ -7,7 +10,10 @@ import {
   useHydrationFocusHandoff,
   useIsHydrated,
 } from "../../../../../../../hooks/index.js";
-import { spellCount } from "../../../../../../../utils/index.js";
+import {
+  hasDestinations,
+  spellCount,
+} from "../../../../../../../utils/index.js";
 import {
   useDataViewsRoot,
   useFilterHandle,
@@ -150,7 +156,12 @@ export default function ChoicesFilter({
             <label>
               <input
                 type="checkbox"
-                name={spellWireKey(fieldName, operator)}
+                // Named only where a GET form submits it.
+                name={
+                  hasDestinations(readProviderHost(provider))
+                    ? spellWireKey(fieldName, operator)
+                    : undefined
+                }
                 value={String(option)}
                 checked={selected.has(option)}
                 // Undeclared, the set may only shrink: adding an option would

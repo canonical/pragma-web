@@ -308,9 +308,7 @@ export const SortLimitedToOneTerm: Story = {
  * Text a host must contain, typed into the filters: each edit is a request
  * the endpoint answers case-insensitively and literally, so `ELM` finds
  * `elm.example.com`. The owner has no text input: the endpoint cannot look
- * through it, and says so by leaving it out of what it declares. Before any
- * script runs the input is a GET form control named `name__contains`, and a
- * submission reaches the same query.
+ * through it, and says so by leaving it out of what it declares.
  */
 export const TextApplied: Story = {
   name: "Text applied",
@@ -329,7 +327,6 @@ export const TextApplied: Story = {
       ),
     );
     const host = canvas.getByRole("textbox", { name: "Host contains" });
-    await expect(host).toHaveAttribute("name", "name__contains");
     await expect(
       canvas.queryByRole("textbox", { name: "Owner contains" }),
     ).toBeNull();
@@ -344,7 +341,6 @@ export const TextApplied: Story = {
       canvas.getByRole("cell", { name: "elm.example.com" }),
     ).toBeVisible();
     await expect(host).toHaveFocus();
-    await expect(host).toHaveAttribute("name", "name__contains");
   },
 };
 
@@ -409,9 +405,8 @@ export const CountsAndNoneOf: Story = {
 
 /**
  * Text a host name starts with: `B` keeps `birch.example.com` alone, where
- * text it contains would keep every host holding a `b`. Chosen beside the
- * input, the operator renames it: a GET form control named
- * `name__startsWith`.
+ * text it contains would keep every host holding a `b`, chosen beside the
+ * input.
  */
 export const StartsWithApplied: Story = {
   name: "Starts with applied",
@@ -434,7 +429,6 @@ export const StartsWithApplied: Story = {
       "startsWith",
     );
     const host = canvas.getByRole("textbox", { name: "Host starts with" });
-    await expect(host).toHaveAttribute("name", "name__startsWith");
     await expect(
       canvas.queryByRole("textbox", { name: "Owner starts with" }),
     ).toBeNull();

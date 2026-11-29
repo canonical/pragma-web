@@ -223,10 +223,27 @@ export default function createPresentation(
       isInPreferenceScope(key, scopes),
     );
 
+  /**
+   * The keys a followed link carries in a scope, while they are not adopted
+   * yet and its view is the target: the viewer's own choice already.
+   */
+  const listLinkedKeys = (
+    scopes: readonly PreferenceScope[] | undefined,
+    view: string | null | undefined,
+  ): readonly string[] =>
+    !adopted && (view === undefined ? shown : view) === linkedView
+      ? Object.keys(linked).filter((key) => isInPreferenceScope(key, scopes))
+      : [];
+
   return {
     state: protectChannel(state),
 
-    listOwnKeys: (scopes, view) => listKeys(readKept(view), scopes),
+    listOwnKeys: (scopes, view) => [
+      ...new Set([
+        ...listKeys(readKept(view), scopes),
+        ...listLinkedKeys(scopes, view),
+      ]),
+    ],
 
     clear(scopes, view) {
       // A view never shown has a layer from here, so the clear reaches it.
@@ -237,13 +254,20 @@ export default function createPresentation(
             ? defaults
             : findOrCreateLayer(view);
       const fromKept = listKeys(kept, scopes);
+      const fromLink = listLinkedKeys(scopes, view);
       // Until a read settles, the store may hold keys the layer lacks.
       if (fromKept.length > 0 || !kept.layer.settled) {
         writer.clear(kept, scopes);
       }
-      if (fromKept.length === 0) {
+      if (fromKept.length === 0 && fromLink.length === 0) {
         return false;
       }
+      // A link's keys not adopted yet leave with the viewer's own.
+      linked = Object.freeze(
+        Object.fromEntries(
+          Object.entries(linked).filter(([key]) => !fromLink.includes(key)),
+        ),
+      );
       publish();
       return true;
     },

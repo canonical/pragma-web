@@ -1,7 +1,11 @@
 import type { DataViewsMessages } from "@canonical/dataviews-core";
-import { spellWireKey } from "@canonical/dataviews-core/bindings";
+import {
+  readProviderHost,
+  spellWireKey,
+} from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import { type ReactElement, useId, useRef } from "react";
+import { hasDestinations } from "../../../../../../../utils/index.js";
 import {
   useDataViewsRoot,
   useFilterHandle,
@@ -52,7 +56,9 @@ export default function BoundFilter({
   className,
   ...rest
 }: BoundFilterProps): ReactElement | null {
-  const { messages, endSessions } = useDataViewsRoot("Filters");
+  const { provider, messages, endSessions } = useDataViewsRoot("Filters");
+  // Named only where a GET form submits it.
+  const named = hasDestinations(readProviderHost(provider));
   const field = useFilterHandle(handle);
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -105,7 +111,7 @@ export default function BoundFilter({
         id={inputId}
         className="input"
         {...native}
-        name={spellWireKey(definition.field, bound)}
+        name={named ? spellWireKey(definition.field, bound) : undefined}
         value={field.input}
         // Undeclared, the bound can only be cleared, never replaced.
         readOnly={!declared}

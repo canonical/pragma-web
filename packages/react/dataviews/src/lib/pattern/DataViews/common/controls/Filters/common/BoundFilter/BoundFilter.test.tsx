@@ -118,7 +118,9 @@ const adoptLowerBound = (provider: Provider): void => {
 
 describe("BoundFilter", () => {
   it("names a number with units by its base unit, and reads a display unit typed", () => {
-    const provider = makeProvider();
+    const provider = makeProvider(
+      createRecordingNavigation({ href: "/m" }).navigation,
+    );
     mount(provider, { field: "memory" });
     const input = screen.getByRole("textbox", { name: "memory from (MiB)" });
     // A full keyboard, so a display unit can be typed after the digits.
@@ -150,7 +152,7 @@ describe("BoundFilter", () => {
   });
 
   it("is a native number input carrying the schema's bounds, named as the wire spells it", () => {
-    mount(makeProvider());
+    mount(makeProvider(createRecordingNavigation({ href: "/m" }).navigation));
     const from = screen.getByRole("spinbutton", { name: "cpu from" });
     expect(from).toHaveAttribute("min", "0");
     expect(from).toHaveAttribute("max", "64");
@@ -158,10 +160,13 @@ describe("BoundFilter", () => {
   });
 
   it("is a native date input for a date field's upper bound", () => {
-    const { container } = mount(makeProvider(), {
-      field: "updated",
-      bound: "lte",
-    });
+    const { container } = mount(
+      makeProvider(createRecordingNavigation({ href: "/m" }).navigation),
+      {
+        field: "updated",
+        bound: "lte",
+      },
+    );
     const to = screen.getByLabelText("updated to");
     expect(to).toHaveAttribute("type", "date");
     expect(to).toHaveAttribute("name", "updated__lte");

@@ -10,12 +10,16 @@ import {
   createDataViewsProvider,
   DEFAULT_WINDOW,
   declareCapabilities,
+  type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import {
   readProviderHost,
   spellWireValues,
 } from "@canonical/dataviews-core/bindings";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+import {
+  createManualSource,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -33,9 +37,10 @@ const collection = createCollection({
   fields: [{ field: "owner", kind: "presence" }],
 });
 
-const makeProvider = () =>
+const makeProvider = (navigation?: NavigationAdapter) =>
   createDataViewsProvider({
     collection,
+    ...(navigation === undefined ? {} : { navigation }),
     source: createManualSource<Row>({
       capabilities: declareCapabilities(collection, {
         filter: { owner: true },
@@ -125,7 +130,7 @@ describe("PresenceFilter", () => {
     expect(findRadio("Any")).toBeChecked();
   });
 
-  it.fails("groups its radios under one name of its own in memory, once scripts run", () => {
+  it("groups its radios under one name of its own in memory, once scripts run", () => {
     // Radios group by their name: without one, Tab stops on each radio.
     mount(makeProvider());
     const names = screen
@@ -139,7 +144,7 @@ describe("PresenceFilter", () => {
 
   it("names each radio as the wire spells presence, with the encoder's value", () => {
     // The values the encoder writes for each operand, and none for Any.
-    mount(makeProvider());
+    mount(makeProvider(createRecordingNavigation({ href: "/m" }).navigation));
     for (const radio of screen.getAllByRole("radio")) {
       expect(radio).toHaveAttribute("name", "owner__isSet");
     }

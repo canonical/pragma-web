@@ -279,8 +279,8 @@ export type UseRedrawOnDestinationInputsProps<
 export type UseRedrawOnDestinationInputsResult = undefined;
 
 /**
- * What `useReset` takes: the store, then the reset's config, every
- * preference and the query when left out.
+ * What `useReset` takes: the store, then the reset's config; a bare reset
+ * when left out.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -302,6 +302,9 @@ export type UseResetResult = {
   readonly resettable: boolean;
   /** The reset; one identity while the config is spelled the same. */
   readonly reset: () => boolean;
-  /** Where the reset lands as the adapter's href, or null without one. */
+  /**
+   * Where the reset lands as the adapter's href; null without `spellHref`,
+   * a query path, or a runnable `to`.
+   */
   readonly href: string | null;
 };

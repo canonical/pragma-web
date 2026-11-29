@@ -533,7 +533,7 @@ describe("reset by path", () => {
     ]);
   });
 
-  it.fails("counts a link's arrangement as a change before anything observes", () => {
+  it("counts a link's arrangement as a change before anything observes", () => {
     const recording = createRecordingNavigation({
       params: "table.t.hidden=status",
     });
@@ -551,7 +551,7 @@ describe("reset by path", () => {
     expect(store.listChanges({ at: "preferences.table.t" })).toEqual([]);
   });
 
-  it.fails("clears the linked view's arrangement before anything observes", () => {
+  it("clears the linked view's arrangement before anything observes", () => {
     const recording = createRecordingNavigation({
       params: "view=a&table.t.hidden=status",
     });
