@@ -31,5 +31,7 @@ export default function createCollection<
       config.discriminator === undefined
         ? null
         : readRecordTypes(schema, config.discriminator),
+    // Declared for its tests: the noun is not kept yet.
+    noun: undefined,
   });
 }
