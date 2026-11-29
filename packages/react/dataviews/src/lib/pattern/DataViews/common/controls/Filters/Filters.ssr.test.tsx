@@ -63,6 +63,7 @@ const renderWithTextApplied = (capabilities: SourceCapabilities): string => {
   const provider = createDataViewsProvider({
     collection,
     source: createManualSource<Row>({ capabilities }).source,
+    navigation: createRecordingNavigation({ href: "/machines" }).navigation,
   });
   readProviderHost(provider).adopt(
     {
@@ -212,7 +213,9 @@ describe("DataViews.Filters SSR", () => {
         <Filters />
       </DataViews>,
     );
-    expect(html).toContain('name="status" checked="" value="failed"');
+    // Inert: the standing set shows, with no name and no link.
+    expect(html).toMatch(/<input type="checkbox" checked="" value="failed"/);
+    expect(html).not.toContain(' name="');
     expect(html).not.toContain("Match none of these instead");
   });
 

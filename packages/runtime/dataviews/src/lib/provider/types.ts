@@ -334,7 +334,10 @@ export type ProviderHost<
    * the query it then carries is read.
    */
   readonly clearRefused: (parameter: string) => void;
-  /** Where a reset lands as the adapter's href, declared for its tests; it throws. */
+  /**
+   * Where `reset(config)` lands as the adapter's href; null without one,
+   * where `at` leaves the query out, or where the source refuses `to`.
+   */
   readonly spellResetHref: (config?: ResetConfig) => string | null;
   /**
    * The adapter's read side, with its `spellHref` when it has one; never

@@ -62,7 +62,7 @@ const REQUEST =
   "https://example.test/machines?status=failed&tab=x&table.t.hidden=cores";
 
 describe("the reset href", () => {
-  it.fails("leads to the initial state with the view it names, the arrangement left out", () => {
+  it("leads to the initial state with the view it names, the arrangement left out", () => {
     const { store } = build(createRequestNavigation({ url: REQUEST }), {
       query: "view=a&sort=cores__desc",
     });
@@ -76,7 +76,7 @@ describe("the reset href", () => {
     ).toBe("/machines?view=a&tab=x&sort=cores__desc&page=1&size=50");
   });
 
-  it.fails("keeps the arrangement where only the query is reset, until observed", () => {
+  it("keeps the arrangement where only the query is reset, until observed", () => {
     const recording = createRecordingNavigation({
       href: "/machines?status=failed&table.t.hidden=cores",
     });
@@ -90,7 +90,7 @@ describe("the reset href", () => {
     );
   });
 
-  it.fails("leaves out only the arrangement in the reset's scope, until observed", () => {
+  it("leaves out only the arrangement in the reset's scope, until observed", () => {
     const { store } = build(
       createRequestNavigation({
         url: "https://example.test/machines?status=failed&table.t.hidden=cores&table.u.hidden=status",
@@ -103,7 +103,7 @@ describe("the reset href", () => {
     ).toBe("/machines?table.u.hidden=status&page=1&size=50");
   });
 
-  it.fails("leads to `to` over the initial state", () => {
+  it("leads to `to` over the initial state", () => {
     const { store } = build(createRequestNavigation({ url: REQUEST }), {
       query: "sort=cores__desc",
     });
@@ -117,7 +117,7 @@ describe("the reset href", () => {
     ).toBe("/machines?tab=x&table.t.hidden=cores&page=1&size=50");
   });
 
-  it.fails("carries no refused clause", () => {
+  it("carries no refused clause", () => {
     const { store } = build(
       createRequestNavigation({
         url: "https://example.test/machines?status=bogus&sort=cores__desc",
@@ -129,7 +129,7 @@ describe("the reset href", () => {
     );
   });
 
-  it.fails("is null without an href, a query reset, or a `to` the source accepts", () => {
+  it("is null without an href, a query reset, or a `to` the source accepts", () => {
     expect(
       readProviderHost(build(createMemoryNavigation())).spellResetHref(),
     ).toBeNull();

@@ -90,6 +90,8 @@ const makeProvider = (
   createDataViewsProvider({
     collection,
     source: createManualSource<Row>({ capabilities }).source,
+    // An adapter that spells hrefs, so the GET form's names are drawn.
+    navigation: createRecordingNavigation({ href: "/machines" }).navigation,
   });
 
 // Generic in the record: it reads none, and the facet cases build their
@@ -727,7 +729,9 @@ describe("DataViews.Filters", () => {
       const provider = createDataViewsProvider({
         collection,
         source: createManualSource<Row>({ capabilities: withText }).source,
-        initialState: { query: "name__contains=web" },
+        navigation: createRecordingNavigation({
+          href: "/machines?name__contains=web",
+        }).navigation,
       });
       document.body.innerHTML = renderToString(
         <DataViews provider={provider}>
@@ -826,6 +830,7 @@ describe("DataViews.Filters", () => {
         collection,
         source: createArraySource({ rows: records, collection }),
         facets: ["status", "cpu"],
+        navigation: createRecordingNavigation({ href: "/machines" }).navigation,
       });
 
     it("shows beside each option how many matching records hold it, without renaming it", () => {
@@ -1031,6 +1036,8 @@ describe("DataViews.Filters", () => {
             collection: zoned,
             source: answering.source,
             facets: ["region", "zone"],
+            navigation: createRecordingNavigation({ href: "/zones" })
+              .navigation,
           })}
         >
           <Filters primary={["region"]} />
@@ -1793,7 +1800,7 @@ describe("DataViews.Filters", () => {
   });
 
   it("types a bound as one history step, until the input is left or the form submitted", () => {
-    const recorded = createRecordingNavigation();
+    const recorded = createRecordingNavigation({ href: "/machines" });
     mount(
       createDataViewsProvider({
         collection,

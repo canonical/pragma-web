@@ -12,14 +12,15 @@ import {
   type ColumnCommandConfig,
   hideColumn,
   moveColumn,
-  resetColumnArrangement,
   resolveColumnArrangement,
   showColumn,
   spellColumnArrangement,
+  spellTableId,
 } from "@canonical/dataviews-core/bindings";
 import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import {
   useDataViewsValue,
+  useReset,
   useStableCallback,
   useStableValue,
 } from "../../../../../../hooks/index.js";
@@ -172,17 +173,13 @@ export default function useColumnManagement<
     },
     [offersById],
   );
-  // The viewer's own changes where a change is written now: what a reset can
-  // clear, so an open view's saved arrangement beneath never keeps it on.
-  const own = useDataViewsValue(preferences.state, {
-    select: (shown) => shown.own,
+  // The viewer's own changes to this table, at the target in force: what a
+  // reset clears, so an open view's saved arrangement beneath never keeps
+  // it on. A table keeping its arrangement to itself has no settings.
+  const tableReset = useReset(provider.store, {
+    at: `preferences.table.${spellTableId(table)}`,
   });
-  const resettable = useMemo(
-    () =>
-      Object.keys(resetColumnArrangement({ table, presentation: own })).length >
-      0,
-    [own, table],
-  );
+  const resettable = shared && tableReset.resettable;
 
   // Where a hidden column stood among the shown ones, until the render that
   // removed it has recovered the focus it may have taken. Run after every
@@ -284,15 +281,9 @@ export default function useColumnManagement<
   );
 
   const resetColumns = useStableCallback(() => {
-    const patch = resetColumnArrangement({
-      table,
-      presentation: preferences.state.get().own,
-    });
-    if (Object.keys(patch).length === 0) {
-      return;
+    if (shared && tableReset.reset()) {
+      announce(messages.tableSettingsReset);
     }
-    preferences.arrange(patch);
-    announce(messages.tableSettingsReset);
   });
 
   const listDestinations = useStableCallback(

@@ -221,8 +221,8 @@ export type AnswerGroup<TRow extends object = RowRecord> = {
 
 /**
  * Where a reset lands in the preferences: all of them, the `table`
- * namespace, one table's keys up to its dot, or one exact key, which never
- * reaches a longer key it prefixes.
+ * namespace, one table's keys (its id spelled as they spell it), or one
+ * exact key, which never reaches a longer key it prefixes.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
