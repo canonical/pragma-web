@@ -39,6 +39,11 @@ describe("CollapseToggle", () => {
     expect(element.className).toContain("custom-class");
   });
 
+  it("takes the shared control seat", () => {
+    render(<CollapseToggle />);
+    expect(screen.getByRole("button")).toHaveClass("spacing-control-seat");
+  });
+
   it("wires a tooltip naming the action for each state", () => {
     const { rerender } = render(<CollapseToggle expanded />);
     expect(screen.getByRole("tooltip", { hidden: true })).toHaveTextContent(
