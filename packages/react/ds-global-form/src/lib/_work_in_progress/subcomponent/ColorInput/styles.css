@@ -57,7 +57,8 @@
     box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
     display: flex;
     flex-direction: column;
-    gap: var(--form-field-inline-gap);
+    /* The swatches and the hex row meet; seams don't add up. */
+    gap: 0;
   }
 
   .ds.input.color > .color-popover > .swatch-grid {
