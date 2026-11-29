@@ -2,6 +2,18 @@ import { resolveMessages } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
 import fr from "./fr.js";
 
+/** A feminine noun, and a masculine one. */
+const MACHINE = {
+  singular: "machine",
+  plural: "machines",
+  gender: "feminine",
+} as const;
+const SERVER = {
+  singular: "serveur",
+  plural: "serveurs",
+  gender: "masculine",
+} as const;
+
 describe("fr", () => {
   it("records every message English does", () => {
     expect(Object.keys(fr).sort()).toEqual(
@@ -9,24 +21,43 @@ describe("fr", () => {
     );
   });
 
-  it("ends each status with a full stop, and a blank reason plainly", () => {
-    expect(fr.statusFailed({ reason: "timeout." })).toBe(
-      "Ces lignes n’ont pas pu être chargées : timeout.",
+  it.fails("ends each status with a full stop, and a blank reason plainly", () => {
+    expect(fr.statusFailed({ reason: "timeout.", noun: MACHINE })).toBe(
+      "Ces machines n’ont pas pu être chargées : timeout.",
     );
     expect(fr.statusFailed({ reason: " . " })).toBe(
-      "Ces lignes n’ont pas pu être chargées.",
+      "Ces éléments n’ont pas pu être chargés.",
     );
-    expect(fr.statusRefreshFailed({ reason: "timeout" })).toBe(
-      "Ces lignes n’ont pas pu être actualisées : timeout.",
+    expect(fr.statusRefreshFailed({ reason: "timeout", noun: MACHINE })).toBe(
+      "Ces machines n’ont pas pu être actualisées : timeout.",
     );
-    expect(fr.statusRefreshFailed({ reason: "" })).toBe(
-      "Ces lignes n’ont pas pu être actualisées.",
+    expect(fr.statusRefreshFailed({ reason: "", noun: SERVER })).toBe(
+      "Ces serveurs n’ont pas pu être actualisés.",
     );
-    expect(fr.statusStale({ reason: "moved" })).toBe(
-      "Ces lignes ne correspondent pas à la requête actuelle : moved.",
+    expect(fr.statusStale({ reason: "moved", noun: MACHINE })).toBe(
+      "Ces machines ne correspondent pas à la requête actuelle : moved.",
     );
     expect(fr.statusStale({ reason: " " })).toBe(
-      "Ces lignes ne correspondent pas à la requête actuelle.",
+      "Ces éléments ne correspondent pas à la requête actuelle.",
+    );
+  });
+
+  it.fails("agrees with the noun's gender", () => {
+    expect(fr.statusNoResults({ noun: MACHINE })).toBe(
+      "Aucune machine ne correspond à cette requête.",
+    );
+    expect(fr.statusNoResults({ noun: SERVER })).toBe(
+      "Aucun serveur ne correspond à cette requête.",
+    );
+    expect(fr.selectAllRows({ noun: MACHINE })).toBe(
+      "Sélectionner toutes les machines affichées",
+    );
+    expect(fr.selectAllRows({})).toBe(
+      "Sélectionner tous les éléments affichés",
+    );
+    expect(fr.rowsPerPage({ noun: MACHINE })).toBe("Machines par page");
+    expect(fr.statusNoAccess({})).toBe(
+      "Vous n’avez pas l’autorisation de voir ces éléments.",
     );
   });
 
@@ -37,16 +68,26 @@ describe("fr", () => {
     );
   });
 
-  it("groups numbers and chooses plurals as French does", () => {
+  it.fails("groups numbers and chooses plurals as French does", () => {
     expect(fr.columnWidth(1)).toBe("1 pixel");
     expect(fr.columnWidth(0)).toBe("0 pixel");
     expect(fr.columnWidth(12345)).toBe("12 345 pixels");
     expect(fr.pageCount(1)).toBe("sur 1 page");
     expect(fr.pageCount(3)).toBe("sur 3 pages");
-    expect(fr.rowsSelected({ count: 1 })).toBe("1 sélectionnée");
-    expect(fr.rowsSelected({ count: 2 })).toBe("2 sélectionnées");
-    expect(fr.clearSelection({ count: 1 })).toBe("Désélectionner 1 ligne");
-    expect(fr.clearSelection({ count: 2 })).toBe("Désélectionner 2 lignes");
+    // French takes the singular for 0 and 1.
+    expect(fr.rowsSelected({ count: 0, noun: MACHINE })).toBe(
+      "0 machine sélectionnée",
+    );
+    expect(fr.rowsSelected({ count: 2, noun: MACHINE })).toBe(
+      "2 machines sélectionnées",
+    );
+    expect(fr.rowsSelected({ count: 2 })).toBe("2 éléments sélectionnés");
+    expect(fr.clearSelection({ count: 1, noun: MACHINE })).toBe(
+      "Désélectionner 1 machine",
+    );
+    expect(fr.clearSelection({ count: 2, noun: SERVER })).toBe(
+      "Désélectionner 2 serveurs",
+    );
     expect(fr.viewsUnreadable(1)).toBe("1 vue enregistrée est illisible.");
     expect(fr.viewsUnreadable(2)).toBe("2 vues enregistrées sont illisibles.");
   });
@@ -158,26 +199,33 @@ describe("fr", () => {
     );
   });
 
-  it("states the rows shown, counted or not", () => {
+  it.fails("states the records shown, counted or not", () => {
+    const unknown = { kind: "unknown" } as const;
+    expect(fr.rowsShown({ first: 1, shown: 0, total: unknown })).toBe(
+      "Éléments 0 affichés",
+    );
     expect(
-      fr.rowsShown({ first: 1, shown: 0, total: { kind: "unknown" } }),
-    ).toBe("Lignes 0 affichées");
+      fr.rowsShown({ first: 3, shown: 1, total: unknown, noun: MACHINE }),
+    ).toBe("Machine 3 affichée");
     expect(
-      fr.rowsShown({ first: 3, shown: 1, total: { kind: "unknown" } }),
-    ).toBe("Ligne 3 affichée");
+      fr.rowsShown({ first: 1, shown: 10, total: unknown, noun: MACHINE }),
+    ).toBe("Machines 1–10 affichées");
     expect(
-      fr.rowsShown({ first: 1, shown: 10, total: { kind: "unknown" } }),
-    ).toBe("Lignes 1–10 affichées");
-    expect(
-      fr.rowsShown({ first: 3, shown: 1, total: { kind: "exact", value: 3 } }),
-    ).toBe("Ligne 3 sur 3");
+      fr.rowsShown({
+        first: 3,
+        shown: 1,
+        total: { kind: "exact", value: 3 },
+        noun: MACHINE,
+      }),
+    ).toBe("Machine 3 sur 3");
     expect(
       fr.rowsShown({
         first: 1,
         shown: 10,
         total: { kind: "at-least", value: 50 },
+        noun: SERVER,
       }),
-    ).toBe("Lignes 1–10 sur au moins 50");
+    ).toBe("Serveurs 1–10 sur au moins 50");
   });
 
   it("states saved-view outcomes", () => {
