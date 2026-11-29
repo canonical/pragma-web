@@ -63,7 +63,8 @@
   .ds.input.color > .color-popover > .swatch-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: var(--form-group-gap);
+    /* Swatches are items of one unit. */
+    gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
   }
 
   .ds.input.color > .color-popover > .swatch-grid > .swatch {
