@@ -45,6 +45,12 @@
         padding-inline: var(--form-input-padding-inline);
       }
 
+      /* The reset takes over the text's end inset as part of its target, so
+         the text still ends one field inset before the glyph. */
+      & > input:has(+ .combobox-reset-button) {
+        padding-inline-end: 0;
+      }
+
       & > .ds.combobox-reset-button {
         flex-shrink: 0;
       }
