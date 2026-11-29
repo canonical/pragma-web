@@ -111,6 +111,12 @@ export type DataTableProps<
 > & {
   /** The words the table renders and announces, over the English record. */
   readonly messages?: Partial<DataViewsMessages>;
+  /**
+   * On a streaming server, send the shell before the first page and the
+   * rows once it is in; on the client, wait only while hydrating. Omitted,
+   * the table renders what the provider holds.
+   */
+  readonly streamFirstPage?: boolean;
 };
 
 /** The brand of a column list `createColumns` returned; never exported. */

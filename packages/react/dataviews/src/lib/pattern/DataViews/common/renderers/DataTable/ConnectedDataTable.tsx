@@ -2,6 +2,7 @@ import type { RowRecord } from "@canonical/dataviews-core";
 import type { ReactElement } from "react";
 import { useDataViewsRoot } from "../../../hooks/index.js";
 import { narrowRootRecords } from "../../utils/index.js";
+import { FirstPageBoundary } from "./common/index.js";
 import ScopedDataTable from "./ScopedDataTable.js";
 import type { DataViewsDataTableProps } from "./types.js";
 
@@ -24,17 +25,23 @@ import type { DataViewsDataTableProps } from "./types.js";
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export default function ConnectedDataTable<TRow extends object = RowRecord>(
-  props: DataViewsDataTableProps<TRow>,
-): ReactElement {
+export default function ConnectedDataTable<TRow extends object = RowRecord>({
+  streamFirstPage = false,
+  ...props
+}: DataViewsDataTableProps<TRow>): ReactElement {
   const { provider, messages, announce } = useDataViewsRoot("DataTable");
-  return (
+  const table = (
     <ScopedDataTable
       {...props}
       provider={narrowRootRecords(provider, props.columns, "DataTable")}
       messages={messages}
       announce={announce}
     />
+  );
+  return streamFirstPage ? (
+    <FirstPageBoundary provider={provider}>{table}</FirstPageBoundary>
+  ) : (
+    table
   );
 }
 
