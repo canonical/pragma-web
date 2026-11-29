@@ -66,6 +66,25 @@ const assertTier = async (section: HTMLElement) => {
   await expect(
     Number.parseFloat(getComputedStyle(events[0], "::before").bottom),
   ).toBeCloseTo(-group, 1);
+
+  // The public hook still overrides the gap where it is set: on the event,
+  // padding and connector follow it; on the content, the padding does.
+  const content = part(events[0], ":scope > .content");
+  const payload = part(events[0], ".payload");
+  for (const [owner, connector] of [
+    [events[0], true],
+    [content, false],
+  ] as const) {
+    owner.style.setProperty("--timeline-event-spacing", "31px");
+    try {
+      await expect(box(events[1]).top - box(payload).bottom).toBeCloseTo(31, 1);
+      await expect(
+        Number.parseFloat(getComputedStyle(events[0], "::before").bottom),
+      ).toBeCloseTo(connector ? -31 : -group, 1);
+    } finally {
+      owner.style.removeProperty("--timeline-event-spacing");
+    }
+  }
 };
 
 const meta = {
