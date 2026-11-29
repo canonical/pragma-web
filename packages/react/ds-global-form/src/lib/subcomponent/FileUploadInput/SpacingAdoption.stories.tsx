@@ -106,6 +106,26 @@ const assertTier = async (section: HTMLElement) => {
   const style = getComputedStyle(dropZone);
   await expect(Number.parseFloat(style.paddingBlockStart)).toBeCloseTo(seat, 1);
   await expect(Number.parseFloat(style.paddingBlockEnd)).toBeCloseTo(seat, 1);
+
+  // Its dashed frame takes no layout space: the box is the larger of its
+  // minimum and its seated content, and a layout-free overlay paints the dash.
+  for (const side of [
+    "borderTopWidth",
+    "borderRightWidth",
+    "borderBottomWidth",
+    "borderLeftWidth",
+  ] as const)
+    await expect(Number.parseFloat(style[side])).toBe(0);
+  const content = box(part(dropZone, ".drop-zone-text")).height;
+  await expect(box(dropZone).height).toBeCloseTo(
+    Math.max(Number.parseFloat(style.minHeight), content + 2 * seat),
+    1,
+  );
+  const frame = getComputedStyle(dropZone, "::after");
+  await expect(frame.position).toBe("absolute");
+  await expect(frame.pointerEvents).toBe("none");
+  await expect(frame.borderTopStyle).toBe("dashed");
+  await expect(Number.parseFloat(frame.borderTopWidth)).toBeGreaterThan(0);
 };
 
 const meta = {
