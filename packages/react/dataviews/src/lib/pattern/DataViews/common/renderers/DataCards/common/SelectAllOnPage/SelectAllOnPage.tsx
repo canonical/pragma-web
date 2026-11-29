@@ -50,7 +50,7 @@ export default function SelectAllOnPage({
         checked={checked}
         onChange={toggle}
       />
-      <label htmlFor={inputId}>{messages.selectAllRows}</label>
+      <label htmlFor={inputId}>{messages.selectAllRows({})}</label>
     </div>
   );
 }

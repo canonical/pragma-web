@@ -120,7 +120,7 @@ describe("PaginationBar SSR", () => {
     const html = renderToString(
       <PaginationBar
         provider={provider}
-        messages={{ rowsPerPage: "Lignes par page", pagination: "Pages" }}
+        messages={{ rowsPerPage: () => "Lignes par page", pagination: "Pages" }}
       />,
     );
     expect(html).toContain('aria-label="Pages"');
