@@ -551,7 +551,7 @@ describe("DataTable.SettingsMenu", () => {
       );
     });
 
-    it.fails("keeps a followed link's columns once scripts run, and drops them from the location", async () => {
+    it("keeps a followed link's columns once scripts run, and drops them from the location", async () => {
       const recording = createRecordingLocation({
         href: "/machines?table.t.hidden=status&tab=inventory",
       });

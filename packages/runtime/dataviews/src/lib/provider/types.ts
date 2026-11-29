@@ -13,6 +13,7 @@ import type {
   Presentation,
   PresentationStore,
   ViewArrangement,
+  ViewPresentation,
 } from "../presentation/index.js";
 import type {
   GroupPath,
@@ -222,8 +223,10 @@ export type DataViewsProviderConfig<
    * Where the applied query lives — a URL through `createPlatformLocation`
    * or a memory location. Read once at construction: a location carrying a
    * query is where the provider stands before anything observes it, with
-   * what it refused on `issues`. Left out, the query lives in the provider
-   * alone.
+   * what it refused on `issues`. A table's order or hidden columns it
+   * carries are drawn from the start, moved into the viewer's preferences
+   * once observed, and dropped from it in that observation's replace. Left
+   * out, the query lives in the provider alone.
    */
   readonly location?: QueryLocation | undefined;
   /**
@@ -445,7 +448,9 @@ export type ProviderHost<
    * parameters preserved — the destination a link or a form leads to. Null
    * without a location: there is nowhere for a destination to lead. The
    * refused clauses the query is withheld for are carried as the location
-   * spells them, so a link drawn over a refused link widens nothing.
+   * spells them, so a link drawn over a refused link widens nothing. A
+   * table's arrangement the location carries is kept only while nothing
+   * observes: a scripted viewer's destinations never carry it.
    */
   readonly spellQuery: (query: Query) => URLSearchParams | null;
   /**
@@ -548,6 +553,12 @@ export type LocationSyncConfig<
    * location has moved since.
    */
   readonly issues: readonly QueryIssue[];
+  /**
+   * Move a table's order and hidden columns a read carries into the
+   * viewer's preferences: every read after the construction's, whose own
+   * the presentation adopts as the link it was built on.
+   */
+  readonly arrange: (presentation: ViewPresentation) => void;
 };
 
 /**

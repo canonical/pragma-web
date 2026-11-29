@@ -33,6 +33,7 @@ import { createSelection } from "../selection/index.js";
 import { createSnapshot, type DataViewsSnapshot } from "../snapshot/index.js";
 import { copyCapabilities } from "../source/index.js";
 import { createSavedViews } from "../views/index.js";
+import { omitArrangementParams } from "../wire/index.js";
 import createActionRunner from "./createActionRunner.js";
 import createQueryCommands from "./createQueryCommands.js";
 import createRecordTyping from "./createRecordTyping.js";
@@ -226,24 +227,29 @@ export default function createDataViewsProvider<
     transitions: protectChannel(transitions),
     location: readSideOf(config.location),
     spellQuery(query: Query): URLSearchParams | null {
-      return config.location === undefined
-        ? null
-        : spellLocation({
-            schema: collection.schema,
-            query,
-            view: openView.get(),
-            preserve: config.location.read(),
-            // A destination drawn over a withheld query keeps the refused
-            // clauses it does not replace, so following it widens nothing.
-            carry: {
-              keys: listCarriedIssues(
-                readWithheld(coordinator.state),
-                coordinator.state.slice,
-                query.slice,
-              ).map((issue) => issue.parameter),
-              applied: coordinator.state.slice,
-            },
-          });
+      if (config.location === undefined) {
+        return null;
+      }
+      const params = config.location.read();
+      return spellLocation({
+        schema: collection.schema,
+        query,
+        view: openView.get(),
+        // A table's arrangement is the server's alone to carry, for a
+        // reader without scripts: observed, it lives in the preferences.
+        preserve:
+          observation.observers > 0 ? omitArrangementParams(params) : params,
+        // A destination drawn over a withheld query keeps the refused
+        // clauses it does not replace, so following it widens nothing.
+        carry: {
+          keys: listCarriedIssues(
+            readWithheld(coordinator.state),
+            coordinator.state.slice,
+            query.slice,
+          ).map((issue) => issue.parameter),
+          applied: coordinator.state.slice,
+        },
+      });
     },
     clearRefused(parameter: string): void {
       const issue = location?.issues
@@ -297,6 +303,9 @@ export default function createDataViewsProvider<
           location: config.location,
           keepsViews,
           issues: starting.issues,
+          arrange: (arranged) => {
+            presentation.arrange(arranged);
+          },
         });
   const run = runSource({ host, source, facets });
 
