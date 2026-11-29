@@ -58,26 +58,36 @@ const assertTier = async (section: HTMLElement) => {
     ).toBeCloseTo(itemBlock, 1);
   }
 
-  // The next event starts one group gap below the previous payload, and the
-  // connector reaches across that gap.
+  // The next event starts one group gap below the previous payload, after the
+  // text seat's block-end compensation, and the connector reaches across
+  // that gap.
+  const content = part(events[0], ":scope > .content");
   await expect(
     box(events[1]).top - box(part(events[0], ".payload")).bottom,
-  ).toBeCloseTo(group, 1);
+  ).toBeCloseTo(
+    group + Number.parseFloat(getComputedStyle(content).marginBlockEnd),
+    1,
+  );
   await expect(
     Number.parseFloat(getComputedStyle(events[0], "::before").bottom),
   ).toBeCloseTo(-group, 1);
 
   // The public hook still overrides the gap where it is set: on the event,
   // padding and connector follow it; on the content, the padding does.
-  const content = part(events[0], ":scope > .content");
   const payload = part(events[0], ".payload");
+  const compensation = Number.parseFloat(
+    getComputedStyle(content).marginBlockEnd,
+  );
   for (const [owner, connector] of [
     [events[0], true],
     [content, false],
   ] as const) {
     owner.style.setProperty("--timeline-event-spacing", "31px");
     try {
-      await expect(box(events[1]).top - box(payload).bottom).toBeCloseTo(31, 1);
+      await expect(box(events[1]).top - box(payload).bottom).toBeCloseTo(
+        31 + compensation,
+        1,
+      );
       await expect(
         Number.parseFloat(getComputedStyle(events[0], "::before").bottom),
       ).toBeCloseTo(connector ? -31 : -group, 1);
@@ -93,6 +103,108 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+/** Distinct type and inset values that no tier uses. */
+const testType = {
+  "--ds-typography-body-font-size": "15px",
+  "--ds-typography-body-line-height": "28px",
+  "--ds-spacing-control-inset": "3px",
+};
+
+const assertType = async (section: HTMLElement) => {
+  const size = resolve(section, "var(--ds-typography-body-font-size)");
+  const line = resolve(section, "var(--ds-typography-body-line-height)");
+  const events = [...section.querySelectorAll<HTMLElement>(".timeline-event")];
+  await expect(events).toHaveLength(2);
+  for (const event of events) {
+    // Every text part is in the tier's root type.
+    for (const text of [
+      event,
+      part(event, ".actor"),
+      part(event, ".datetime"),
+      part(event, ".payload"),
+    ]) {
+      const style = getComputedStyle(text);
+      await expect(Number.parseFloat(style.fontSize)).toBeCloseTo(size, 1);
+      await expect(Number.parseFloat(style.lineHeight)).toBeCloseTo(line, 1);
+    }
+    // The text sits on the control seat: its first line starts at the
+    // control inset plus the nudge.
+    const content = part(event, ":scope > .content");
+    const seat = resolve(event, "var(--ds-control-padding-block)");
+    const start = Number.parseFloat(getComputedStyle(content).paddingTop);
+    await expect(start).toBeCloseTo(seat, 1);
+    // The marker is centred on the first line, and the connector leaves
+    // from the marker's block end.
+    const marker = part(event, ":scope > .marker");
+    await expect(box(marker).top + box(marker).height / 2).toBeCloseTo(
+      box(content).top + start + line / 2,
+      1,
+    );
+    await expect(
+      Number.parseFloat(getComputedStyle(event, "::before").top),
+    ).toBeCloseTo(box(marker).bottom - box(event).top, 1);
+    // A marker size set on the marker itself takes effect, and the marker
+    // stays centred on the first line.
+    marker.style.setProperty("--timeline-marker-size", "20px");
+    try {
+      await expect(box(marker).width).toBeCloseTo(20, 1);
+      await expect(box(marker).top + box(marker).height / 2).toBeCloseTo(
+        box(content).top + start + line / 2,
+        1,
+      );
+    } finally {
+      marker.style.removeProperty("--timeline-marker-size");
+    }
+  }
+};
+
+/**
+ * Event text takes the tier's root type and the control seat, and the marker
+ * is centred on the first line, (line − marker) / 2 below the seat's
+ * block-start padding. The check then repeats with a type size, line height
+ * and control inset that no tier uses.
+ */
+export const TierType: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <main style={{ display: "grid", gap: "1.5rem", padding: "1rem" }}>
+      {tiers.map((tier) => (
+        <section className={tier} data-timeline-tier={tier} key={tier}>
+          <h2>{tierLabels[tier]}</h2>
+          <Timeline>
+            <Timeline.Content>
+              <Timeline.Event actor="John Doe" datetime="January 15, 2024">
+                Created the initial document draft
+              </Timeline.Event>
+              <Timeline.Event actor="Jane Smith" datetime="January 16, 2024">
+                Reviewed and added comments
+              </Timeline.Event>
+            </Timeline.Content>
+          </Timeline>
+        </section>
+      ))}
+    </main>
+  ),
+  play: async ({ canvasElement }) => {
+    await canvasElement.ownerDocument.fonts.ready;
+    const sections = [
+      ...canvasElement.querySelectorAll<HTMLElement>("[data-timeline-tier]"),
+    ];
+    await expect(sections).toHaveLength(tiers.length);
+    for (const section of sections) await assertType(section);
+    for (const section of sections)
+      for (const [name, value] of Object.entries(testType))
+        section.style.setProperty(name, value);
+    try {
+      for (const section of sections) await assertType(section);
+    } finally {
+      for (const section of sections)
+        for (const name of Object.keys(testType))
+          section.style.removeProperty(name);
+    }
+  },
+};
 
 /**
  * The marker sits one mark gap from its content; actor, datetime and payload
