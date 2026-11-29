@@ -30,15 +30,22 @@
       padding-inline: var(--form-input-padding-inline);
     }
 
+    /* The reveal action takes over the text's end inset as part of its own
+       target, so the text still ends one field inset before the icon. */
+    & > input:has(+ .reveal-toggle) {
+      padding-inline-end: 0;
+    }
+
     & > .reveal-toggle {
       display: flex;
       align-items: center;
       justify-content: center;
       /* An in-field action reads like a Select's chevron: a caret-sized icon
-         one field inset from the text (the input's own end inset) and one
-         from the field edge. The field's height, baseline and text insets are
-         those of the same field without the action. */
-      padding-inline: 0 var(--form-input-padding-inline);
+         one field inset from the text and one from the field edge. The field's
+         height, baseline and text insets are those of the same field without
+         the action. Both insets belong to the button, so its target spans the
+         field's height and the insets around the icon. */
+      padding-inline: var(--form-input-padding-inline);
       border: none;
       background: transparent;
       cursor: pointer;
