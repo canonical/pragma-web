@@ -95,12 +95,29 @@
   block-size: 100%;
   flex: none;
 }
-/* Frozen pre-adoption navigation: 8px region and group gaps, the group
-   header's 8px top inset, the 36 × 32px collapse toggle and the 8px bottom
-   inset on the footer, or on the menu-closed mobile header. */
+/* Frozen navigation as main ships it: the panel's 8px inline inset with no
+   region padding, 8px region and group gaps, the group header's 8px top and
+   inline insets in its bold weight, the brand's 4px gap and 8px inset, 32px
+   rows with an 8px inset, a 24px icon column and an 8px icon gap, 16px icons,
+   inherited type, the 36 × 32px collapse toggle, and the 8px bottom inset on
+   the footer, or on the menu-closed mobile header. */
 .surfaces-nav-fixture:is([data-variant="current"], [data-variant="before"]) {
   gap: 0.5rem;
   padding-block-end: 0;
+  padding-inline: 0.5rem;
+  font-size: inherit;
+  --sidenav-icon-gap: 0.5rem;
+  --sidenav-icon-column-inline-size: 1.5rem;
+  --icon-size: 1rem;
+  &
+    > :is(
+      .side-navigation-header,
+      .side-navigation-context-switcher,
+      .side-navigation-content,
+      .side-navigation-footer
+    ) {
+    padding-inline: 0;
+  }
   & > .side-navigation-footer {
     padding-block-end: 0.5rem;
   }
@@ -112,8 +129,55 @@
   & > .side-navigation-content {
     --sidenav-content-gap: 0.5rem;
   }
+  & .brand-container {
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+    & > .title {
+      /* main's heading nudges, on its 4px step. */
+      --surfaces-main-title-end-nudge: mod(
+        calc((var(--line-height) + 1cap) / 2),
+        0.25rem
+      );
+      padding-block: calc(0.25rem - var(--surfaces-main-title-end-nudge))
+        var(--surfaces-main-title-end-nudge);
+    }
+  }
+  & > .side-navigation-header[data-expanded="false"] {
+    align-items: flex-start;
+  }
   & .side-navigation-group-header {
     padding-block-start: 0.5rem;
+    padding-inline: 0.5rem;
+    font-weight: var(--typography-text-tertiary-bold-font-weight);
+  }
+  & :is(.side-navigation-item, .side-navigation-item-button) {
+    block-size: 2rem;
+    & > .row {
+      block-size: 100%;
+      padding-inline: 0.5rem;
+      align-items: center;
+    }
+    & .start {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      align-self: auto;
+      margin-block-start: 0;
+    }
+    & .side-navigation-label {
+      padding-block: 0;
+      margin-block: 0;
+      font-size: inherit;
+      line-height: normal;
+    }
+    & .end {
+      align-items: center;
+    }
+  }
+  &[data-expanded="false"] > .side-navigation-footer .row {
+    justify-content: normal;
+    & .side-navigation-label {
+      display: none;
+    }
   }
   & .collapse-toggle {
     inline-size: 2.25rem;
