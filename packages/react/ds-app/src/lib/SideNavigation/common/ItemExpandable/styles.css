@@ -176,9 +176,11 @@
       .children {
         position: fixed;
 
-        /* Top-left at the summary's top-right, growing down/right. */
+        /* Its block-start at the summary's top, and its inline-start at the
+          summary's inline-end in the popup's own direction, so it attaches
+          in either direction. */
         inset-block-start: anchor(top);
-        inset-inline-start: anchor(right);
+        inset-inline-start: anchor(self-end);
         inset-block-end: auto;
         inset-inline-end: auto;
 
