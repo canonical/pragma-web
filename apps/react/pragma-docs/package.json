@@ -39,7 +39,7 @@
     "preview": "bun run build:client:preview && bun src/server/withGraph.ts vite preview --outDir dist/client",
     "preview:bun": "bun run build:client:preview && bun run build:server && bun src/server/withGraph.ts bun src/server/preview.bun.ts",
     "preview:express": "bun run build:client:preview && bun run build:server && bun src/server/withGraph.ts node --import tsx src/server/preview.express.ts",
-    "build": "bun run build:client",
+    "build": "bun src/server/build.ts",
     "build:all": "bun run build:client:preview && bun run build:server && bun run build:storybook",
     "build:client": "vite build --ssrManifest --outDir dist/client",
     "build:client:preview": "bun run build:client --mode preview",
