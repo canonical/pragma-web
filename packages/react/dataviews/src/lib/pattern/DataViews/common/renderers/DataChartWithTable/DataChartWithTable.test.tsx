@@ -36,24 +36,26 @@ describe("DataChartWithTable", () => {
     expect(screen.queryByRole("region", { name: "Table" })).toBeNull();
   });
 
-  it("draws the table in place of the chart when Table is pressed, keeping the focus on it", () => {
+  it("draws the table in place of the chart when Table is pressed, keeping the focus on it", async () => {
     mount();
     const table = screen.getByRole("button", { name: "Table" });
     table.focus();
     fireEvent.click(table);
     const region = screen.getByRole("region", { name: "Table" });
     expect(
-      within(region).getByRole("table", { name: "Machines" }),
+      await within(region).findByRole("table", { name: "Machines" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("figure")).toBeNull();
     expect(table).toHaveAttribute("aria-pressed", "true");
     expect(table).toHaveFocus();
   });
 
-  it("keeps a row selected in the table across a trip to the chart", () => {
+  it("keeps a row selected in the table across a trip to the chart", async () => {
     mount();
     fireEvent.click(screen.getByRole("button", { name: "Table" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Select m-001" }));
+    fireEvent.click(
+      await screen.findByRole("checkbox", { name: "Select m-001" }),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Chart" }));
     expect(screen.queryByRole("table", { name: "Machines" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Table" }));

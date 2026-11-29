@@ -4,8 +4,9 @@
  * one rendering DataTable without virtualization ships no part of the
  * virtualization and none of the composition, one importing the
  * virtualization ships the implementation over a single copy of the core
- * both share, and the virtualized body loads no part of the table it is
- * rendered into. React and the design system's own packages stay external;
+ * both share, the virtualized body loads no part of the table it is
+ * rendered into, and a renderer a switch draws only once chosen is a chunk
+ * of its own. React and the design system's own packages stay external;
  * the DataViews core is bundled, so its modules are in the graph to be
  * counted.
  */
@@ -13,7 +14,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import { describe, expect, it } from "vitest";
-import type { BundleOutput as Output } from "../../../testing/index.js";
+import type {
+  BundleChunk,
+  BundleOutput as Output,
+} from "../../../testing/index.js";
 
 /** The library folder, two levels up from `src/testing/integration`. */
 const lib = path.resolve(
@@ -21,10 +25,14 @@ const lib = path.resolve(
   "../../lib",
 );
 
-/** Bundle one consumer module; return its module graph and its CSS. */
+/** Bundle one consumer module; return its chunks, module graph and CSS. */
 const bundle = async (
   source: string,
-): Promise<{ readonly modules: string[]; readonly css: string }> => {
+): Promise<{
+  readonly chunks: readonly BundleChunk[];
+  readonly modules: string[];
+  readonly css: string;
+}> => {
   const result = (await build({
     configFile: false,
     logLevel: "silent",
@@ -53,10 +61,14 @@ const bundle = async (
   const files = (Array.isArray(result) ? result : [result]).flatMap(
     (output) => output.output,
   );
+  const chunks = files.flatMap((file) =>
+    file.type === "chunk"
+      ? [{ entry: file.isEntry, modules: file.moduleIds }]
+      : [],
+  );
   return {
-    modules: files.flatMap((file) =>
-      file.type === "chunk" ? file.moduleIds : [],
-    ),
+    chunks,
+    modules: chunks.flatMap((chunk) => chunk.modules),
     css: files
       .flatMap((file) =>
         file.type === "asset" && file.fileName.endsWith(".css")
@@ -152,5 +164,30 @@ export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
     ).toEqual([]);
     // A virtualized table's root rules ship with the table's own sheet.
     expect(css).toContain(".ds.data-table > .table.bounded");
+  });
+
+  it("loads the table a chart switches to as a chunk of its own", async () => {
+    const { chunks, modules } = await bundle(
+      `export { DataChartWithTable } from ${quotePath("pattern/DataViews/common/renderers/DataChartWithTable/index.ts")};`,
+    );
+    const [entry, ...rest] = [...chunks].sort(
+      (a, b) => Number(b.entry) - Number(a.entry),
+    );
+    // The chart draws first, before scripts and until another is chosen.
+    expect(
+      entry?.modules.some((id) => id.endsWith("/DataChart/DataChart.tsx")),
+    ).toBe(true);
+    expect(
+      entry?.modules.filter((id) => id.includes("/renderers/DataTable/")),
+    ).toEqual([]);
+    expect(
+      rest.filter((chunk) =>
+        chunk.modules.some((id) => id.endsWith("/DataTable/DataTable.tsx")),
+      ),
+    ).toHaveLength(1);
+    // Over one copy of the core, which both chunks read.
+    expect(
+      modules.filter((id) => id.endsWith("/observable/createChannel.js")),
+    ).toHaveLength(1);
   });
 });

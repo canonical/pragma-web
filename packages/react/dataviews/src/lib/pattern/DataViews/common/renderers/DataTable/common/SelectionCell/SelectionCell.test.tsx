@@ -4,11 +4,13 @@
  */
 import {
   createRowScopes,
+  type RowChannels,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { userEvent } from "storybook/test";
+import { describe, expect, it, onTestFinished } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
@@ -37,6 +39,11 @@ const mount = (props: Partial<SelectionCellProps<Machine>> = {}) => {
     selection: provider.selection,
     fields: ["name"],
   });
+  onTestFinished(scopes.observe());
+  // Current while the registry holds these very channels, as the table asks.
+  const isCurrent = (channels: RowChannels<Machine>): boolean =>
+    scopes.ids.get().includes(channels.id) &&
+    scopes.readRow(channels.id) === channels;
   const view = render(
     <BodyRow>
       <SelectionCell
@@ -44,11 +51,12 @@ const mount = (props: Partial<SelectionCellProps<Machine>> = {}) => {
         channels={scopes.readRow("m-1")}
         selected={false}
         getRowLabel={(row) => row.name}
+        isCurrent={isCurrent}
         {...props}
       />
     </BodyRow>,
   );
-  return { ...view, provider };
+  return { ...view, provider, host };
 };
 
 describe("SelectionCell", () => {
@@ -67,6 +75,28 @@ describe("SelectionCell", () => {
   it("toggles the row's identity in the provider's selection", () => {
     const { provider } = mount();
     fireEvent.click(screen.getByRole("checkbox"));
+    expect([...provider.selection.state.get().ids]).toEqual(["m-1"]);
+  });
+
+  it("takes no click once the model has dropped its row", () => {
+    const { provider, host } = mount();
+    host.complete(host.refresh(), deliverRows([buildMachine("m-2", "beta")]));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select alpha" }));
+    expect([...provider.selection.state.get().ids]).toEqual([]);
+  });
+
+  it("takes no Space once the model has dropped its row", async () => {
+    const { provider, host } = mount();
+    host.complete(host.refresh(), deliverRows([buildMachine("m-2", "beta")]));
+    screen.getByRole("checkbox", { name: "Select alpha" }).focus();
+    await userEvent.keyboard(" ");
+    expect([...provider.selection.state.get().ids]).toEqual([]);
+  });
+
+  it("toggles its row on Space while the model holds it", async () => {
+    const { provider } = mount();
+    screen.getByRole("checkbox", { name: "Select alpha" }).focus();
+    await userEvent.keyboard(" ");
     expect([...provider.selection.state.get().ids]).toEqual(["m-1"]);
   });
 

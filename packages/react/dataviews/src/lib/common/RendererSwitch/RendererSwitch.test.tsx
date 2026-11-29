@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { createRef } from "react";
+import { createRef, lazy, type ReactElement } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
@@ -71,6 +71,57 @@ describe("RendererSwitch", () => {
         "the cards",
       );
       expect(screen.queryByText("the table")).toBeNull();
+    });
+
+    it("loads a lazy renderer once chosen, saying it is loading meanwhile", async () => {
+      const { promise, resolve } = Promise.withResolvers<{
+        default: () => ReactElement;
+      }>();
+      const load = vi.fn(() => promise);
+      const Chart = lazy(load);
+      render(
+        <RendererSwitch
+          label="Show machines as"
+          renderers={[
+            { id: "table", label: "Table", content: <p>the table</p> },
+            { id: "chart", label: "Chart", content: <Chart /> },
+          ]}
+        />,
+      );
+      expect(load).not.toHaveBeenCalled();
+      const chart = screen.getByRole("button", { name: "Chart" });
+      chart.focus();
+      // Every change to the switch, to tell an empty status from its words.
+      const records: MutationRecord[] = [];
+      const observer = new MutationObserver((batch) => {
+        records.push(...batch);
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      fireEvent.click(chart);
+      records.push(...observer.takeRecords());
+      observer.disconnect();
+      expect(chart).toHaveFocus();
+      expect(load).toHaveBeenCalledOnce();
+      expect(
+        within(screen.getByRole("region", { name: "Chart" })).getByRole(
+          "status",
+        ),
+      ).toHaveTextContent("Loading…");
+      // The status was on the page before its words came into it.
+      const status = screen.getByRole("status");
+      expect(
+        records.some(
+          (record) =>
+            record.target === status &&
+            [...record.addedNodes].some((node) => node.nodeType === 3),
+        ),
+      ).toBe(true);
+      await act(async () => {
+        resolve({ default: () => <p>the chart</p> });
+      });
+      expect(screen.getByRole("region", { name: "Chart" })).toHaveTextContent(
+        "the chart",
+      );
     });
 
     it("changes nothing when the pressed button is pressed again", () => {

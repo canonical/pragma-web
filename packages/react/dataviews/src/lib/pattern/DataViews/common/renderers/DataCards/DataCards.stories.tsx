@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { ReactElement } from "react";
+import { lazy, type ReactElement } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
   withAppScope,
@@ -319,8 +319,18 @@ import { DataCards } from "./DataViews/DataCards.js";`,
 };
 
 /**
+ * The cards, loaded the first time they are chosen, as an application would.
+ * `lazy` erases their type parameters, so they are typed back as the cards.
+ */
+const LazyCards = lazy(() =>
+  import("./index.js").then(({ ConnectedDataCards: cards }) => ({
+    default: cards,
+  })),
+) as unknown as typeof ConnectedCards;
+
+/**
  * A table and cards over one root, through the renderer switch, which is its
- * own root and so takes the story's words itself.
+ * own root and so takes the story's words itself. The cards load once chosen.
  */
 function TableOrCardsMachines({
   label,
@@ -350,7 +360,7 @@ function TableOrCardsMachines({
             id: "cards",
             label: "Cards",
             content: (
-              <ConnectedCards
+              <LazyCards
                 fields={fields}
                 title="name"
                 label={label}
@@ -380,10 +390,15 @@ export const TableOrCards: Story = {
   ),
   parameters: showConsumerCode({
     parts: ["DataViews", "createColumns"],
-    imports: `import { machineCollection, machines } from "./machines.js";
+    imports: `import { lazy } from "react";
+import { machineCollection, machines } from "./machines.js";
 // Internal to the package and not exported: shown for their shape.
-import { DataCards } from "./DataViews/DataCards.js";
-import { RendererSwitch } from "./RendererSwitch.js";`,
+import { RendererSwitch } from "./RendererSwitch.js";
+
+// Loaded the first time Cards is chosen; the table, drawn first, is not lazy.
+const DataCards = lazy(() =>
+  import("./DataViews/DataCards.js").then(({ DataCards }) => ({ default: DataCards })),
+);`,
     query: "page=1&size=5",
     declarations: fieldsCode,
     render: `<DataViews provider={provider}>

@@ -461,10 +461,10 @@ export const NewOperators: Story = {
       canvas.getByRole("textbox", { name: "Memory from (MiB)" }),
     ).toHaveValue("8192");
     await expect(canvas.getByText("Tags is any of ex-nvme")).toBeVisible();
-    await waitFor(() => expect(recordRows(canvas)).toBe(1));
     await expect(
-      canvas.getByRole("cell", { name: "cache-01.example.com" }),
+      await canvas.findByRole("cell", { name: "cache-01.example.com" }),
     ).toBeVisible();
+    await expect(recordRows(canvas)).toBe(1);
     const owner = within(canvas.getByRole("group", { name: "Owner" }));
     await userEvent.click(owner.getByRole("radio", { name: "Has no value" }));
     // Its one machine has an owner, so none is left.

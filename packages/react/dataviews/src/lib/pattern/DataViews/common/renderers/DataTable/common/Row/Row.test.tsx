@@ -51,6 +51,7 @@ const mountRow = ({
       columns={COLUMNS}
       selectable={selectable}
       getRowLabel={(row) => row.name}
+      isCurrent={() => true}
       position={position}
       gap={gap}
       ref={ref}

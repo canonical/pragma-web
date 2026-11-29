@@ -2,7 +2,6 @@ import { CheckboxInput } from "@canonical/react-ds-global-form";
 import { type ReactElement, useContext } from "react";
 import { MessagesContext } from "../../../../../../../common/index.js";
 import {
-  useDataViewsValue,
   useIsHydrated,
   useSelectAllOnPage,
 } from "../../../../../../../hooks/index.js";
@@ -19,13 +18,12 @@ const componentCssClassName = "ds data-table-select-all-cell";
  */
 export default function SelectAllCell({
   selection,
-  ids: displayed,
+  ids,
   reserve,
   className,
   ...rest
 }: SelectAllCellProps): ReactElement {
   const messages = useContext(MessagesContext);
-  const ids = useDataViewsValue(displayed);
   const { checked, mixed, toggle } = useSelectAllOnPage(selection, ids);
   // Selection works once scripts run: until then the box draws disabled.
   const hydrated = useIsHydrated();

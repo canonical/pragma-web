@@ -332,6 +332,10 @@ const statusText = (status: DisplayStatus): string => {
 
 <Canvas of={Stories.NoMatch} sourceState="none" />
 
+## Typing while rows draw
+
+New rows draw behind quick input. When one event both edits an input and replaces the rows, the input commits first and the rows follow; a keystroke can interrupt them. Until the new rows are drawn the old ones stay, those the model has dropped take no selection, and the table is `aria-busy`, as it is while a request is in flight. A change of columns or of `selectable` draws at once, with or without new rows. A table with `virtualization` already draws few rows, so it draws them at once.
+
 ## Mounting only the rows in view
 
 A table renders every row of its result window, which is the right default: a page of fifty is small, and every row is in the page for the browser's own search and for a reader without JavaScript. When a result window holds thousands of rows, give the table `virtualization`, and it mounts only the rows near its viewport. `virtualizeRows` comes from its own entry point, `@canonical/dataviews-react/virtualization`, so an application that never imports it never ships it. The window the provider starts on is in its `snapshot`.

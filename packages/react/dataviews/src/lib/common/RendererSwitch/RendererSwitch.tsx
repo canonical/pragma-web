@@ -1,6 +1,7 @@
 import { Button } from "@canonical/react-ds-global";
-import { type ReactElement, useState } from "react";
+import { type ReactElement, Suspense, useState } from "react";
 import { useIsHydrated, useMessages } from "../../hooks/index.js";
+import { PendingStatus } from "./common/index.js";
 import type { RendererSwitchProps } from "./types.js";
 import "./styles.css";
 
@@ -22,6 +23,10 @@ const componentCssClassName = "ds renderer-switch";
  * is a Tab stop that Enter and Space press. The design system names a
  * SegmentedControlInput that no library implements yet; the switch adopts
  * it when one does.
+ *
+ * A renderer may be `lazy()`: its region shows `statusPending` as a status
+ * until it loads. Keep the first one eager: a server render draws it, and
+ * `renderToString` does not wait.
  *
  * @experimental Pre-release: a work-in-progress spike, internal to the
  * package and not exported; its shape may change or it may be withdrawn.
@@ -73,7 +78,11 @@ export default function RendererSwitch({
             data-renderer={renderer.id}
             aria-label={renderer.label}
           >
-            {renderer.content}
+            <Suspense
+              fallback={<PendingStatus>{words.statusPending}</PendingStatus>}
+            >
+              {renderer.content}
+            </Suspense>
           </section>
         ) : null,
       )}
