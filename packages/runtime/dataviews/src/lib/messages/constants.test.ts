@@ -13,8 +13,65 @@ const buildExact = (value: number) => ({ kind: "exact", value }) as const;
 const buildAtLeast = (value: number) => ({ kind: "at-least", value }) as const;
 const unknown = { kind: "unknown" } as const;
 
+/** A noun the record messages name machines by. */
+const MACHINE = { singular: "machine", plural: "machines" } as const;
+
 describe("constants", () => {
   describe("DEFAULT_MESSAGES", () => {
+    it.fails("names the records by the noun it is handed, else as items", () => {
+      expect(m.statusNoResults({ noun: MACHINE })).toBe(
+        "No machines match this query.",
+      );
+      expect(m.statusNoResults({})).toBe("No items match this query.");
+      expect(m.statusFailed({ reason: "timeout", noun: MACHINE })).toBe(
+        "These machines could not be loaded: timeout.",
+      );
+      expect(m.statusNoAccess({ noun: MACHINE })).toBe(
+        "You do not have permission to see these machines.",
+      );
+      expect(m.selectAllRows({ noun: MACHINE })).toBe(
+        "Select all displayed machines",
+      );
+      expect(m.rowsPerPage({ noun: MACHINE })).toBe("Machines per page");
+      expect(m.rowsPerPage({})).toBe("Items per page");
+      expect(
+        m.rowsShown({
+          first: 6,
+          shown: 5,
+          total: buildExact(12),
+          noun: MACHINE,
+        }),
+      ).toBe("Showing 6–10 out of 12 machines");
+      expect(
+        m.rowsShown({
+          first: 6,
+          shown: 1,
+          total: buildExact(6),
+          noun: MACHINE,
+        }),
+      ).toBe("Showing machine 6 out of 6");
+      expect(m.rowsSelected({ count: 1, noun: MACHINE })).toBe(
+        "1 machine selected",
+      );
+      expect(m.rowsSelected({ count: 3 })).toBe("3 items selected");
+      expect(m.clearSelection({ count: 3, noun: MACHINE })).toBe(
+        "Deselect 3 machines",
+      );
+      expect(
+        m.clearSelection({
+          count: 3,
+          noun: {
+            ...MACHINE,
+            counted: (n) => (n === 3 ? "machine-trio" : "machines"),
+          },
+        }),
+      ).toBe("Deselect 3 machine-trio");
+      expect(m.queryBar({})).toBe("Filter items");
+      expect(m.queryCleared({ count: buildExact(1) })).toBe(
+        "Cleared the filters and the search. 1 item.",
+      );
+    });
+
     it("words an ordering from terms already worded", () => {
       expect(m.sortApplied(["Name, descending"])).toBe(
         "Sorted by Name, descending.",
