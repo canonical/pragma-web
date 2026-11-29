@@ -36,6 +36,30 @@ const part = (host: Element, selector: string): HTMLElement => {
   return element;
 };
 
+/** Where a seated text's line box starts; equal fonts then share a baseline. */
+const textTop = (text: Element) =>
+  box(text).top + Number.parseFloat(getComputedStyle(text).paddingTop);
+
+/** Whether a computed colour paints anything. */
+const isPainted = (colour: string) =>
+  colour !== "transparent" && !/rgba\([^)]*,\s*0\)$/.test(colour);
+
+/** Whether every point of a 24px square centred on `element` hits it. */
+const hitsMinimumTarget = (element: HTMLElement) => {
+  element.scrollIntoView({ block: "center", inline: "center" });
+  const { left, top, width, height } = box(element);
+  const x = left + width / 2;
+  const y = top + height / 2;
+  const reach = 12 - 0.5;
+  return [-reach, 0, reach].every((dx) =>
+    [-reach, 0, reach].every((dy) =>
+      element.contains(
+        element.ownerDocument.elementFromPoint(x + dx, y + dy) ?? null,
+      ),
+    ),
+  );
+};
+
 const Upload = ({ tier }: { tier: string }) => {
   const [value, setValue] = useState<File[]>(() => [
     new File(["first"], "first-report.txt", { type: "text/plain" }),
@@ -71,29 +95,81 @@ const assertTier = async (section: HTMLElement) => {
   }
 
   // The remove action reads like a Select's chevron: a caret-sized slot one
-  // field inset from the text before it and from the row's inner edge.
+  // field inset from the text before it and from the row's inner edge. The
+  // button owns both insets and its row's height, so its target is at least
+  // 24px each way, stays inside its own row, and its glyph shares the row's
+  // text baseline.
   const fieldInset = resolve(section, "var(--ds-spacing-field)");
   const caret = resolve(section, "var(--ds-typography-body-font-size)");
-  for (const item of items) {
+  for (const [index, item] of items.entries()) {
     const remove = part(item, ".file-remove");
     const name = part(item, ".file-name");
+    const size = part(item, ".file-size");
+    const glyph = part(remove, ":scope > .p");
+    const removeStyle = getComputedStyle(remove);
     const border = Number.parseFloat(getComputedStyle(item).borderRightWidth);
-    await expect(box(remove).width).toBeCloseTo(caret, 1);
-    await expect(
-      box(remove).left - box(part(item, ".file-size")).right,
-    ).toBeCloseTo(fieldInset, 1);
-    await expect(box(item).right - border - box(remove).right).toBeCloseTo(
+    await expect(remove.getAttribute("aria-label")).toMatch(/^Remove .+/);
+    await expect(Number.parseFloat(removeStyle.paddingInlineStart)).toBeCloseTo(
       fieldInset,
       1,
     );
-    // It displaces nothing: the row and its name keep the box they have
-    // without the action.
-    const withAction = [box(item).height, box(name).top, box(name).height];
+    await expect(Number.parseFloat(removeStyle.paddingInlineEnd)).toBeCloseTo(
+      fieldInset,
+      1,
+    );
+    await expect(box(remove).width).toBeCloseTo(caret + 2 * fieldInset, 1);
+    await expect(box(remove).left).toBeCloseTo(box(size).right, 1);
+    await expect(box(item).right - border - box(remove).right).toBeCloseTo(
+      0,
+      1,
+    );
+    await expect(box(remove).top).toBeCloseTo(box(item).top, 1);
+    await expect(box(remove).bottom).toBeCloseTo(box(item).bottom, 1);
+    await expect(box(remove).width).toBeGreaterThanOrEqual(24);
+    await expect(box(remove).height).toBeGreaterThanOrEqual(24);
+    await expect(hitsMinimumTarget(remove)).toBe(true);
+    // Below its row, in the gap, no remove action takes the hit.
+    const gapPoint = item.ownerDocument.elementFromPoint(
+      box(remove).left + box(remove).width / 2,
+      box(item).bottom + 1,
+    );
+    await expect(
+      items.some((other) =>
+        part(other, ".file-remove").contains(gapPoint ?? null),
+      ),
+    ).toBe(false);
+    if (index > 0)
+      await expect(box(remove).top).toBeGreaterThanOrEqual(
+        box(part(items[index - 1], ".file-remove")).bottom,
+      );
+    for (const text of [name, size])
+      await expect(textTop(glyph)).toBeCloseTo(textTop(text), 1);
+    await expect(getComputedStyle(glyph).font).toBe(
+      getComputedStyle(name).font,
+    );
+    // It displaces nothing: the row, its name's box and start, and the text
+    // baselines are those without the action; the action's end slot stays
+    // reserved.
+    const withAction = [
+      box(item).height,
+      box(name).top,
+      box(name).height,
+      box(name).left,
+      textTop(name),
+      textTop(size),
+    ];
     remove.style.display = "none";
     try {
-      const withoutAction = [box(item).height, box(name).top, box(name).height];
-      for (const [index, value] of withAction.entries())
-        await expect(value).toBeCloseTo(withoutAction[index] ?? Number.NaN, 1);
+      const withoutAction = [
+        box(item).height,
+        box(name).top,
+        box(name).height,
+        box(name).left,
+        textTop(name),
+        textTop(size),
+      ];
+      for (const [i, value] of withAction.entries())
+        await expect(value).toBeCloseTo(withoutAction[i] ?? Number.NaN, 1);
     } finally {
       remove.style.removeProperty("display");
     }
@@ -126,6 +202,27 @@ const assertTier = async (section: HTMLElement) => {
   await expect(frame.pointerEvents).toBe("none");
   await expect(frame.borderTopStyle).toBe("dashed");
   await expect(Number.parseFloat(frame.borderTopWidth)).toBeGreaterThan(0);
+  // The dash is painted: the overlay and the zone are shown, opaque and
+  // visible, in a colour that isn't transparent.
+  for (const style of [frame, getComputedStyle(dropZone)]) {
+    await expect(style.visibility).toBe("visible");
+    await expect(style.display).not.toBe("none");
+    await expect(Number.parseFloat(style.opacity)).toBe(1);
+  }
+  await expect(frame.content).not.toBe("none");
+  await expect(isPainted(frame.borderTopColor)).toBe(true);
+  // Keyboard focus repaints the dash in a distinct colour, in normal and
+  // forced colours alike.
+  const rest = frame.borderTopColor;
+  dropZone.focus();
+  try {
+    await expect(dropZone.matches(":focus-visible")).toBe(true);
+    const focus = getComputedStyle(dropZone, "::after").borderTopColor;
+    await expect(isPainted(focus)).toBe(true);
+    await expect(focus).not.toBe(rest);
+  } finally {
+    dropZone.blur();
+  }
 };
 
 const meta = {
@@ -143,13 +240,22 @@ type Story = StoryObj<typeof meta>;
 export const Relationships: Story = {
   tags: ["!autodocs"],
   render: () => (
-    <main style={{ display: "grid", gap: "1.5rem", padding: "1rem" }}>
+    // Side by side: the upload root keeps a legacy fixed block size, so its
+    // zone and list overflow it and would overlap a tier stacked below.
+    <main
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(3, minmax(0, 28rem))",
+        gap: "1.5rem",
+        padding: "1rem",
+      }}
+    >
       {tiers.map((tier) => (
         <section
           className={tier}
           data-upload-tier={tier}
           key={tier}
-          style={{ display: "grid", gap: "0.5rem", maxInlineSize: "28rem" }}
+          style={{ display: "grid", gap: "0.5rem", alignContent: "start" }}
         >
           <h2>{tierLabels[tier]}</h2>
           <Upload tier={tier} />
