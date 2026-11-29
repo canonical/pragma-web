@@ -2,7 +2,7 @@ import type React from "react";
 import type { EventProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds timeline-event";
+const componentCssClassName = "ds timeline-event spacing-control-seat-metrics";
 
 /**
  * Timeline.Event subcomponent
