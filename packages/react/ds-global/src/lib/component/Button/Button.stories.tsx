@@ -95,6 +95,89 @@ export const TextContexts: Story = {
   },
 };
 
+const typographyTiers = [
+  { tier: "app", size: 0.875, line: 1.25 },
+  { tier: "site", size: 1, line: 1.5 },
+  { tier: "docs", size: 0.875, line: 1.25 },
+] as const;
+
+/**
+ * Each tier's default label against a nested typography context and inherited
+ * Button overrides. By default the label takes the tier body size, its body
+ * seat line and the 400 weight. A wrapper that resizes
+ * `--typography-text-primary-font-size` resizes the label, and its line grows
+ * to the baseline-rounded line of that size. A wrapper that sets
+ * `--button-font-size` and `--button-line-height` replaces both.
+ */
+export const TypographyOverrides: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      {typographyTiers.map(({ tier }) => (
+        <div
+          key={tier}
+          className={tier}
+          style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}
+        >
+          <span>
+            <Component {...args}>{`${tier} default`}</Component>
+          </span>
+          <span
+            style={
+              {
+                "--typography-text-primary-font-size": "19px",
+              } as React.CSSProperties
+            }
+          >
+            <Component {...args}>{`${tier} nested`}</Component>
+          </span>
+          <span
+            style={
+              {
+                "--button-font-size": "21px",
+                "--button-line-height": "31px",
+              } as React.CSSProperties
+            }
+          >
+            <Component {...args}>{`${tier} override`}</Component>
+          </span>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const { tier, size, line } of typographyTiers) {
+      const button = (label: string) =>
+        getComputedStyle(
+          canvas.getByRole("button", { name: `${tier} ${label}` }),
+        );
+      const rem = Number.parseFloat(
+        getComputedStyle(document.documentElement).fontSize,
+      );
+      const stock = button("default");
+      await expect(stock.fontSize).toBe(`${size * rem}px`);
+      await expect(stock.lineHeight).toBe(`${line * rem}px`);
+      await expect(stock.fontWeight).toBe("400");
+
+      const nested = button("nested");
+      const ratio = Number.parseFloat(
+        nested.getPropertyValue("--typography-text-primary-line-height"),
+      );
+      const baseline = 0.25 * rem;
+      await expect(nested.fontSize).toBe("19px");
+      await expect(nested.lineHeight).toBe(
+        `${Math.ceil((19 * ratio) / baseline) * baseline}px`,
+      );
+
+      const override = button("override");
+      await expect(override.fontSize).toBe("21px");
+      await expect(override.lineHeight).toBe("31px");
+      await expect(override.getPropertyValue("--line-height").trim()).toBe(
+        "31px",
+      );
+    }
+  },
+};
+
 /** The importance × anticipation grid: importance as rows, the neutral base
  *  plus every anticipation as columns. Shared by the Matrix and DisabledMatrix
  *  stories. */
