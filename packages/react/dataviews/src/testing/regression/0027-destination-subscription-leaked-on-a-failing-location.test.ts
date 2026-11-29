@@ -27,7 +27,7 @@ describe("regression 0027 — a destination subscription leaked on a failing loc
     };
     const { provider } = createMachineProvider({ navigation });
     const host = readProviderHost(provider);
-    const { slice, window } = provider.state.get();
+    const { slice, window } = provider.store.query.state.get();
     const listener = vi.fn();
     expect(() => subscribeToDestinationInputs(host, listener)).toThrow(
       "location unavailable",

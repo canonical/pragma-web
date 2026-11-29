@@ -39,7 +39,10 @@ describe("regression 0051 — settings links dropped another table's columns", (
     const hide = [...container.querySelectorAll("[popover] a[href]")].find(
       (link) => link.textContent === "Hide Status",
     );
-    const params = new URLSearchParams(hide?.getAttribute("href") ?? "");
+    const { searchParams: params } = new URL(
+      hide?.getAttribute("href") ?? "",
+      "https://example.com",
+    );
     expect(params.getAll("table.t.hidden")).toEqual(["owner", "status"]);
     expect(params.getAll("table.t.order")).toEqual(["owner", "name"]);
     expect(params.getAll("table.other.hidden")).toEqual(["name"]);

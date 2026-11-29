@@ -7,7 +7,7 @@ afterEach(cleanup);
 describe("renderRefusingTable", () => {
   it("draws a table sorted by Name whose Status, added with Shift, is refused", () => {
     const { provider, status, findReason } = renderRefusingTable();
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "asc" },
     ]);
     expect(findReason()).toHaveTextContent("");

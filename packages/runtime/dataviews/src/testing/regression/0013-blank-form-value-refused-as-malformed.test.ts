@@ -38,8 +38,8 @@ describe("regression 0013 — a blank form value is no clause", () => {
       navigation,
     });
     const release = provider.observe();
-    expect(provider.issues.get()).toEqual([]);
-    expect(provider.state.get().slice).toEqual({
+    expect(provider.store.query.state.get().refused).toEqual([]);
+    expect(provider.store.query.state.get().slice).toEqual({
       filter: [{ field: "status", operator: "isAny", operands: ["failed"] }],
       search: null,
       sort: [],

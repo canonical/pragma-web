@@ -16,14 +16,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMachineProvider } from "../../../../../../../../../testing/index.js";
 import ResizeHandle from "./ResizeHandle.js";
 
-/** A layout over a fresh provider's presentation, kept in memory. */
+/** A layout over a fresh provider's preferences, kept in memory. */
 const createLayoutOf = (
   columns: Parameters<typeof createColumnLayout>[0]["columns"],
 ): ColumnLayout =>
   createColumnLayout({
     table: "t",
     columns,
-    presentation: createMachineProvider().provider.presentation,
+    presentation: createMachineProvider().provider.store.preferences,
   });
 
 /**

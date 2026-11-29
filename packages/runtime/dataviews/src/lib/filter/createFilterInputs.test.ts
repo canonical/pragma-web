@@ -80,10 +80,10 @@ describe("createFilterInputs", () => {
     const p = createProvider();
     const { handles } = createFilterInputs({ host: readProviderHost(p) });
     handles.cpu.gte.edit("4");
-    expect(p.state.get().slice.filter).toEqual([
+    expect(p.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [4] },
     ]);
-    expect(p.state.get().result.status).toBe("pending");
+    expect(p.store.answer.state.get().result.status).toBe("pending");
     expect(handles.cpu.gte.state.get().feedback).toEqual({
       status: "applied",
     });
@@ -99,14 +99,14 @@ describe("createFilterInputs", () => {
       navigation,
     });
     const release = p.observe();
-    const before = p.state.get();
+    const before = readProviderHost(p).state.get();
     const { handles } = createFilterInputs({ host: readProviderHost(p) });
     handles.cpu.gte.edit("4");
     expect(handles.cpu.gte.state.get().feedback).toMatchObject({
       status: "refused",
       refusals: [{ part: "filter", code: "undeclared-field", field: "cpu" }],
     });
-    expect(p.state.get()).toBe(before);
+    expect(readProviderHost(p).state.get()).toBe(before);
     expect(navigation.read().has("cpu__gte")).toBe(false);
     release();
   });
@@ -156,7 +156,7 @@ describe("createFilterInputs", () => {
           sort: [],
           group: [],
         },
-        window: p.state.get().window,
+        window: p.store.query.state.get().window,
       },
       "adopt",
       null,
@@ -179,7 +179,7 @@ describe("createFilterInputs", () => {
           sort: [],
           group: [],
         },
-        window: p.state.get().window,
+        window: p.store.query.state.get().window,
       },
       "adopt",
       null,
@@ -197,7 +197,7 @@ describe("createFilterInputs", () => {
     });
     // Released: the query moves on without the records.
     stop();
-    p.reset();
+    readProviderHost(p).reset();
     expect(inputs.handles.cpu.gte.applied.get()).toEqual({
       kind: "value",
       value: 8,
@@ -218,7 +218,7 @@ describe("createFilterInputs", () => {
           sort: [],
           group: [],
         },
-        window: p.state.get().window,
+        window: p.store.query.state.get().window,
       },
       "adopt",
       null,
@@ -277,10 +277,12 @@ describe("createFilterInputs", () => {
       expect(bound.others.get()).toEqual([{ nth: 0, operands: [8] }]);
       expect(bound.nth.get()).toBe(1);
       bound.edit("2");
-      expect(canonicalizeSlice(p.state.get().slice).filter).toEqual([
-        { field: "cpu", operator: "gte", operands: [2] },
-        { field: "cpu", operator: "gte", operands: [8] },
-      ]);
+      expect(canonicalizeSlice(p.store.query.state.get().slice).filter).toEqual(
+        [
+          { field: "cpu", operator: "gte", operands: [2] },
+          { field: "cpu", operator: "gte", operands: [8] },
+        ],
+      );
       expect(bound.others.get()).toEqual([{ nth: 1, operands: [8] }]);
       expect(bound.nth.get()).toBe(0);
       stop();
@@ -291,7 +293,7 @@ describe("createFilterInputs", () => {
         "cpu__gte=4&cpu__gte__1=8&page=1&size=50",
       );
       expect(bound.clear()).toEqual([]);
-      expect(p.state.get().slice.filter).toEqual([
+      expect(p.store.query.state.get().slice.filter).toEqual([
         { field: "cpu", operator: "gte", operands: [8] },
       ]);
       expect(bound.state.get().input).toBe("8");
@@ -324,7 +326,7 @@ describe("createFilterInputs", () => {
       );
       const seen = vi.fn();
       bound.others.subscribe(seen);
-      p.setSort([{ field: "cpu", direction: "desc" }]);
+      p.store.query.setSort([{ field: "cpu", direction: "desc" }]);
       host.setPredicate({
         field: "status",
         operator: "isAny",
@@ -358,7 +360,7 @@ describe("createFilterInputs", () => {
     });
     // A move the reader makes through the records ends nothing.
     inputs.handles.cpu.gte.edit("4e");
-    p.navigateWindow({ page: 3 });
+    p.store.query.navigateWindow({ page: 3 });
     expect(inputs.handles.cpu.gte.state.get().input).toBe("4e");
     stop();
     // Released: a later move leaves the records alone.
@@ -400,8 +402,8 @@ describe("createFilterInputs", () => {
     const seen = vi.fn();
     inputs.handles.cpu.gte.state.subscribe(seen);
     // Rows arriving, a sort, a page: the filter records stay as they are.
-    p.setSort([{ field: "cpu", direction: "desc" }]);
-    p.navigateWindow({ page: 2 });
+    p.store.query.setSort([{ field: "cpu", direction: "desc" }]);
+    p.store.query.navigateWindow({ page: 2 });
     expect(seen).not.toHaveBeenCalled();
     expect(inputs.handles.cpu.gte.state.get().feedback).toEqual({
       status: "applied",
@@ -412,9 +414,9 @@ describe("createFilterInputs", () => {
     const p = createProvider();
     const inputs = createFilterInputs({ host: readProviderHost(p) });
     inputs.handles.owner.isSet.set([true]);
-    expect(p.state.get().slice.filter).toHaveLength(1);
+    expect(p.store.query.state.get().slice.filter).toHaveLength(1);
     expect(inputs.handles.owner.isSet.clear()).toEqual([]);
-    expect(p.state.get().slice.filter).toEqual([]);
+    expect(p.store.query.state.get().slice.filter).toEqual([]);
     expect(inputs.handles.owner.isSet.applied.get()).toEqual({ kind: "empty" });
   });
 });

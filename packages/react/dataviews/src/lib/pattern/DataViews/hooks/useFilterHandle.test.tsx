@@ -44,7 +44,7 @@ describe("useFilterHandle", () => {
     expect(hook.result.current.input).toBe("4");
     expect(hook.result.current.applied).toEqual({ kind: "value", value: 4 });
     expect(hook.result.current.feedback).toEqual({ status: "applied" });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cores", operator: "gte", operands: [4] },
     ]);
     act(() => {

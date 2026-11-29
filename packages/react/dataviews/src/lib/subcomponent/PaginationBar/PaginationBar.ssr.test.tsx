@@ -43,7 +43,7 @@ describe("PaginationBar SSR", () => {
     const html = renderToString(<PaginationBar provider={provider} />);
     expect(renderToString(<PaginationBar provider={provider} />)).toBe(html);
     expect(source.calls).toHaveLength(0);
-    expect(provider.state.get().pendingRequestId).toBe(null);
+    expect(provider.store.answer.state.get().pendingRequestId).toBe(null);
   });
 
   it("renders the baseline's links and forms from the query the location carries", () => {
@@ -61,8 +61,12 @@ describe("PaginationBar SSR", () => {
     });
     const html = renderToString(<PaginationBar provider={provider} />);
     // Every reachable page is a link the encoder spelled, host parameter kept.
-    expect(html).toContain('href="?tab=overview&amp;page=1&amp;size=2"');
-    expect(html).toContain('href="?tab=overview&amp;page=3&amp;size=2"');
+    expect(html).toContain(
+      'href="/machines?tab=overview&amp;page=1&amp;size=2"',
+    );
+    expect(html).toContain(
+      'href="/machines?tab=overview&amp;page=3&amp;size=2"',
+    );
     // The two GET forms, their selects named as the wire spells them.
     expect(html.match(/<form [^>]*method="get"/g)).toHaveLength(2);
     expect(html).toContain('name="size"');
@@ -88,13 +92,13 @@ describe("PaginationBar SSR", () => {
       }),
     });
     const html = renderToString(<PaginationBar provider={provider} />);
-    expect(html).toContain('href="?view=x&amp;page=1&amp;size=2"');
+    expect(html).toContain('href="/machines?view=x&amp;page=1&amp;size=2"');
     expect(html).toContain('type="hidden" name="view" value="x"');
   });
 
   it("renders results the provider already holds", () => {
     const { provider, source } = createMachineProvider({
-      snapshot: { query: "page=1&size=2", presentation: {} },
+      initialState: { query: "page=1&size=2" },
     });
     // Fed through the host by hand: nothing observes the provider here.
     const host = readProviderHost(provider);

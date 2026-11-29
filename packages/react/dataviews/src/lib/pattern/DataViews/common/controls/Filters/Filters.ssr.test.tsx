@@ -177,7 +177,7 @@ describe("DataViews.Filters SSR", () => {
       );
     const href = link?.at(1)?.replaceAll("&amp;", "&");
     expect(href).toBeDefined();
-    const params = new URLSearchParams(href?.slice(1));
+    const params = new URL(href ?? "", "http://localhost").searchParams;
     // The set moved, the host's own parameter kept, from the first page.
     expect(params.getAll("status__isNone")).toEqual(["failed"]);
     expect(params.has("status")).toBe(false);
@@ -248,7 +248,7 @@ describe("DataViews.Filters SSR", () => {
       .exec(html)
       ?.at(1)
       ?.replaceAll("&amp;", "&");
-    const params = new URLSearchParams(href?.slice(1));
+    const params = new URL(href ?? "", "http://localhost").searchParams;
     expect(params.getAll("status__isNone")).toEqual(["failed"]);
     expect(params.get("status__contains")).toBe("fail");
   });

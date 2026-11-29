@@ -9,7 +9,7 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../collection/index.js";
 import { createChannel } from "../observable/index.js";
-import { createPresentation } from "../presentation/index.js";
+import { createPresentation, type JsonValue } from "../presentation/index.js";
 import {
   createDataViewsProvider,
   readProviderHost,
@@ -290,7 +290,12 @@ describe("createViewCommands", () => {
     const { commands, presentation } = createCommandsOver(
       createStandInViewStore({ create }),
     );
-    presentation.arrange({ "table.order": ["a"], "table.t.hidden": ["b"] });
+    // A key no table owns, as a store may hold one.
+    const held: Readonly<Record<string, JsonValue>> = {
+      "table.order": ["a"],
+      "table.t.hidden": ["b"],
+    };
+    presentation.arrange(held);
     await commands.saveAs("Mine");
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({ presentation: { "table.t.hidden": ["b"] } }),
@@ -304,7 +309,12 @@ describe("createViewCommands", () => {
     const { commands, presentation } = createCommandsOver(
       createStandInViewStore({ create }),
     );
-    presentation.arrange({ "table.order": ["a"], "table.t.hidden": ["b"] });
+    // A key no table owns, as a store may hold one.
+    const held: Readonly<Record<string, JsonValue>> = {
+      "table.order": ["a"],
+      "table.t.hidden": ["b"],
+    };
+    presentation.arrange(held);
     await commands.saveAs("Mine").catch(() => {});
     await commands.saveAs("Mine").catch(() => {});
     const [first, second] = create.mock.calls.map(([draft]) => draft.id);
@@ -317,17 +327,20 @@ describe("createViewCommands", () => {
     const { commands, presentation } = createCommandsOver(
       createStandInViewStore({ create: () => answer.promise }),
     );
-    presentation.arrange({ width: 1 });
+    presentation.arrange({ "table.t.width": 1 });
     const saving = commands.saveAs("Mine");
-    presentation.arrange({ width: undefined, order: ["a"] });
+    presentation.arrange({
+      "table.t.width": undefined,
+      "table.t.order": ["a"],
+    });
     answer.resolve({
       status: "saved",
-      view: buildStoredView({ id: "v9", presentation: { width: 1 } }),
+      view: buildStoredView({ id: "v9", presentation: { "table.t.width": 1 } }),
     });
     await saving;
     expect(presentation.state.get().presentation).toEqual({
-      width: null,
-      order: ["a"],
+      "table.t.width": null,
+      "table.t.order": ["a"],
     });
   });
 

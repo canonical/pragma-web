@@ -35,7 +35,7 @@ describe("regression 0016 — a view's change lost with its layer", () => {
     });
     const release = presentation.observe();
     presentation.show({ id: "a", presentation: {} });
-    presentation.arrange({ width: 150 });
+    presentation.arrange({ "table.t.width": 150 });
     presentation.show({ id: "b", presentation: {} });
     await flushPreferences(patchPresentation);
     expect(presentation.state.get().presentationReason).toBe(
@@ -46,11 +46,13 @@ describe("regression 0016 — a view's change lost with its layer", () => {
     expect(presentation.state.get().presentationReason).toBeNull();
     expect(patchPresentation).toHaveBeenLastCalledWith(
       { view: "a" },
-      { width: 150 },
+      { "table.t.width": 150 },
     );
     // Shown again, the view keeps the change made to it before.
     presentation.show({ id: "a", presentation: {} });
-    expect(presentation.state.get().presentation).toEqual({ width: 150 });
+    expect(presentation.state.get().presentation).toEqual({
+      "table.t.width": 150,
+    });
     release();
   });
 });

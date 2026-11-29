@@ -76,9 +76,9 @@ const buildQueued = () => {
       });
     },
     record: () =>
-      provider.state.subscribe(() => {
+      readProviderHost(provider).state.subscribe(() => {
         operands.push(
-          ...provider.state
+          ...provider.store.query.state
             .get()
             .slice.filter.flatMap(({ operands }) => operands),
         );
@@ -124,7 +124,9 @@ describe("regression 0062 — a write landing while released jumped the query ba
     stop();
     expect(operands).not.toContain("failed");
     expect(
-      provider.state.get().slice.filter.flatMap(({ operands }) => operands),
+      provider.store.query.state
+        .get()
+        .slice.filter.flatMap(({ operands }) => operands),
     ).toEqual(["running"]);
   });
 

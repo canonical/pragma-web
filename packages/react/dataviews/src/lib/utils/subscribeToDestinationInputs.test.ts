@@ -9,7 +9,7 @@ describe("subscribeToDestinationInputs", () => {
     const navigation = createMemoryNavigation();
     const { provider } = createMachineProvider({ navigation });
     const host = readProviderHost(provider);
-    const { slice, window } = provider.state.get();
+    const { slice, window } = provider.store.query.state.get();
     const listener = vi.fn();
     const release = subscribeToDestinationInputs(host, listener);
     host.adopt({ slice, window }, "view", "v1");
@@ -25,10 +25,32 @@ describe("subscribeToDestinationInputs", () => {
     expect(listener).toHaveBeenCalledTimes(2);
   });
 
+  it("leaves nothing subscribed when the location refuses the subscription", () => {
+    const navigation = createMemoryNavigation();
+    const { provider } = createMachineProvider({ navigation });
+    const host = readProviderHost(provider);
+    const { slice, window } = provider.store.query.state.get();
+    const refusing = {
+      ...host,
+      navigation: {
+        ...host.navigation,
+        subscribe: () => {
+          throw new Error("refused");
+        },
+      },
+    };
+    const listener = vi.fn();
+    expect(() => subscribeToDestinationInputs(refusing, listener)).toThrow(
+      "refused",
+    );
+    host.adopt({ slice, window }, "view", "v1");
+    expect(listener).not.toHaveBeenCalled();
+  });
+
   it("hears the open view alone without a location", () => {
     const { provider } = createMachineProvider();
     const host = readProviderHost(provider);
-    const { slice, window } = provider.state.get();
+    const { slice, window } = provider.store.query.state.get();
     const listener = vi.fn();
     const release = subscribeToDestinationInputs(host, listener);
     host.adopt({ slice, window }, "view", "v1");

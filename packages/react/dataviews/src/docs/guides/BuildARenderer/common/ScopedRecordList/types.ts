@@ -16,7 +16,7 @@ export type RecordListScope<
   TRow extends object = RowRecord,
 > = Pick<
   DataViewsProvider<TFields, TRow>,
-  "collection" | "state" | "rows" | "selection" | "capabilities" | "setSort"
+  "collection" | "store" | "capabilities"
 >;
 
 /** The field a list offers to sort by, and the name of its sort controls. */

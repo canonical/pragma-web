@@ -6,7 +6,6 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createQuickFilterProvider } from "../../../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { useQueryGroup } from "../../../../hooks/index.js";
 import TypedInput from "./TypedInput.js";
 
 type Provider = DataViewsProvider<readonly SchemaFieldDefinition[]>;
@@ -19,7 +18,7 @@ function Host({
   readonly provider: Provider;
   readonly named: boolean;
 }) {
-  const group = useQueryGroup(provider);
+  const group = provider.store.query;
   return (
     <TypedInput
       definition={

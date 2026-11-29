@@ -37,8 +37,8 @@ const mountRow = ({
     deliverRows([buildMachine("m-1", "alpha", "failed")]),
   );
   const scopes = createRowScopes({
-    rows: provider.rows,
-    selection: provider.selection,
+    answer: provider.store.answer.state,
+    visit: provider.store.visit.state,
     fields: ["name", "status"],
   });
   onTestFinished(scopes.observe());
@@ -89,7 +89,7 @@ describe("Row", () => {
     const row = screen.getByRole("row");
     expect(row).toHaveAttribute("aria-selected", "false");
     act(() => {
-      provider.selection.toggle("m-1");
+      provider.store.visit.selection.toggle("m-1");
     });
     expect(row).toHaveAttribute("aria-selected", "true");
     expect(row.className).toBe("ds data-table-row");

@@ -40,12 +40,11 @@ const buildWindow = (page: number, size: number) => ({
 /** A provider started on `window`, over a source each case answers by hand. */
 const makeProvider = (window = buildWindow(1, 2)): MachineFixture =>
   createMachineProvider({
-    snapshot: {
+    initialState: {
       query: new URLSearchParams({
         page: String(window.page),
         size: String(window.size),
       }).toString(),
-      presentation: {},
     },
   });
 
@@ -101,7 +100,8 @@ const getNext = () => getButton("Next page");
 const getLast = () => getButton("Last page");
 const listValues = (select: HTMLElement) =>
   [...select.querySelectorAll("option")].map((option) => option.value);
-const readWindow = (provider: Provider) => provider.state.get().window;
+const readWindow = (provider: Provider) =>
+  provider.store.query.state.get().window;
 
 describe("PaginationBar", () => {
   it("refuses anything but a provider", () => {
@@ -331,7 +331,7 @@ describe("PaginationBar", () => {
     mount(provider);
     load(source, buildMachines(2), 5);
     act(() => {
-      provider.navigateWindow({ page: 2 });
+      provider.store.query.navigateWindow({ page: 2 });
     });
     // The rows still on screen are an earlier page's, so they are not
     // summarised as this one's; the count is this query's all the same, so
@@ -368,7 +368,7 @@ describe("PaginationBar", () => {
     mount(provider);
     load(source, buildMachines(2), 5);
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     // The previous query's total does not describe the pending one, and the
     // rows still on screen are not the ones Next would page past.
@@ -404,7 +404,7 @@ describe("PaginationBar", () => {
     expect(listValues(getPageSelect())).toEqual(["1", "2", "3"]);
     load(source, buildMachines(2), 6);
     act(() => {
-      provider.setSearch("m1");
+      provider.store.query.setSearch("m1");
     });
     expect(listValues(getPageSelect())).toEqual(["1"]);
     expect(screen.queryByText(/^of /)).toBeNull();
@@ -415,7 +415,7 @@ describe("PaginationBar", () => {
     mount(provider);
     load(source, buildMachines(2), 5);
     act(() => {
-      provider.setSearch("m1");
+      provider.store.query.setSearch("m1");
     });
     act(() => {
       source.readLatest().deliver({
@@ -479,7 +479,7 @@ describe("PaginationBar", () => {
     getNext().focus();
     getNext().blur();
     act(() => {
-      provider.navigateWindow({ page: 2 });
+      provider.store.query.navigateWindow({ page: 2 });
     });
     expect(getNext()).toBeDisabled();
     expect(getPageSelect()).not.toHaveFocus();
@@ -511,7 +511,7 @@ describe("PaginationBar", () => {
     // the source knows which pages its tokens reach, so it has to answer
     // for refusals itself; this one refuses nothing.
     const { provider, source } = createMachineProvider({
-      snapshot: { query: "page=1&size=2", presentation: {} },
+      initialState: { query: "page=1&size=2" },
       capabilities: declareCapabilities(collection, {
         counts: { pageable: "exact" },
         pagination: { kind: "cursor", backward: false, durable: false },
@@ -571,16 +571,16 @@ describe("PaginationBar", () => {
     // Each carries the whole query and the host's own parameter; only the
     // window moves.
     expect(readHref("First page")).toBe(
-      "?tab=overview&status=failed&page=1&size=2",
+      "/machines?tab=overview&status=failed&page=1&size=2",
     );
     expect(readHref("Previous page")).toBe(
-      "?tab=overview&status=failed&page=1&size=2",
+      "/machines?tab=overview&status=failed&page=1&size=2",
     );
     expect(readHref("Next page")).toBe(
-      "?tab=overview&status=failed&page=3&size=2",
+      "/machines?tab=overview&status=failed&page=3&size=2",
     );
     expect(readHref("Last page")).toBe(
-      "?tab=overview&status=failed&page=3&size=2",
+      "/machines?tab=overview&status=failed&page=3&size=2",
     );
     // A link is a link: nothing is marked for the enhancement alone.
     expect(screen.getByRole("link", { name: "Next page" })).not.toHaveClass(
@@ -598,7 +598,7 @@ describe("PaginationBar", () => {
     load(source, buildMachines(2), 6);
     expect(
       screen.getByRole("link", { name: "Next page" }).getAttribute("href"),
-    ).toBe("?tab=overview&page=3&size=2");
+    ).toBe("/machines?tab=overview&page=3&size=2");
   });
 
   it("follows the location's other parameters into its destinations", () => {
@@ -610,7 +610,7 @@ describe("PaginationBar", () => {
     load(source, buildMachines(2), 6);
     const readHref = (name: string) =>
       screen.getByRole("link", { name }).getAttribute("href");
-    expect(readHref("Next page")).toBe("?tab=overview&page=2&size=2");
+    expect(readHref("Next page")).toBe("/machines?tab=overview&page=2&size=2");
     // The host moves its own parameter; the query stands, so no state is
     // published — the bar redraws on the location itself.
     act(() => {
@@ -618,7 +618,7 @@ describe("PaginationBar", () => {
         history: "replace",
       });
     });
-    expect(readHref("Next page")).toBe("?tab=details&page=2&size=2");
+    expect(readHref("Next page")).toBe("/machines?tab=details&page=2&size=2");
   });
 
   it("intercepts a plain click on a link and pages in place, leaving other clicks to the browser", () => {
@@ -678,11 +678,11 @@ describe("PaginationBar", () => {
     load(source, buildMachines(2), 6);
     const next = screen.getByRole("link", { name: "Next page" });
     expect(next).toHaveAttribute("data-router-link");
-    expect(next).toHaveAttribute("href", "?page=2&size=2");
+    expect(next).toHaveAttribute("href", "/machines?page=2&size=2");
     expect(next).toHaveClass("ds", "page-control", "next");
     fireEvent.click(next);
     // The router's link saw the click; the bar moved nothing itself.
-    expect(seen).toEqual(["?page=2&size=2"]);
+    expect(seen).toEqual(["/machines?page=2&size=2"]);
     expect(readWindow(provider).page).toBe(1);
   });
 

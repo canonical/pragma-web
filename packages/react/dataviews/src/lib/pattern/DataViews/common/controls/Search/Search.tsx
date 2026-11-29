@@ -1,4 +1,4 @@
-import type { DataViewsState, Query } from "@canonical/dataviews-core";
+import type { QueryDestination, QueryState } from "@canonical/dataviews-core";
 import { QUERY_KEYS } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import { type ReactElement, useId } from "react";
@@ -18,7 +18,7 @@ const OWN_KEYS: readonly string[] = [QUERY_KEYS.search];
  * the input submits itself, from the first page, as a search command would
  * leave it.
  */
-const readDestination = ({ slice, window }: DataViewsState<object>): Query => ({
+const readDestination = ({ slice, window }: QueryState): QueryDestination => ({
   slice: { ...slice, search: null },
   window: { ...window, page: 1, cursor: null },
 });
@@ -85,7 +85,7 @@ export default function Search({
         name={QUERY_KEYS.search}
         value={applied}
         onChange={(event) => {
-          provider.setSearch(event.target.value);
+          provider.store.query.setSearch(event.target.value);
         }}
       />
       <HiddenQueryFields

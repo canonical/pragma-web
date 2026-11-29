@@ -1,5 +1,6 @@
 import type {
   PredicateEdit,
+  QueryState,
   SchemaFieldDefinition,
   SourceRefusal,
 } from "@canonical/dataviews-core";
@@ -13,8 +14,8 @@ import {
   useIsHydrated,
 } from "../../../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
-import type { QueryStateStandIn } from "../../types.js";
-import { readLabelsStandIn, spellCommandHref } from "../../utils/index.js";
+import { spellCommandHref } from "../../../../utils/index.js";
+import { readLabelsStandIn } from "../../utils/index.js";
 import { BoundsPanel } from "./common/BoundsPanel/index.js";
 import { ChoicesPanel } from "./common/ChoicesPanel/index.js";
 import { PanelForm } from "./common/PanelForm/index.js";
@@ -74,7 +75,7 @@ const QuickFilter = ({
   const bodyRef = useRef<HTMLDivElement>(null);
   useFocusRescue(bodyRef);
   const select = useMemo(
-    () => (state: QueryStateStandIn) => listFieldConjuncts(state, field),
+    () => (state: QueryState) => listFieldConjuncts(state, field),
     [field],
   );
   const conjuncts = useDataViewsValue(group.state, {

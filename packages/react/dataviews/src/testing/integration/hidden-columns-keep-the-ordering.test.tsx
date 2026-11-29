@@ -84,21 +84,21 @@ const renderOrdered = (arrangement?: ViewPresentation) => {
     </DataViews>,
   );
   act(() => {
-    provider.setSort([
+    provider.store.query.setSort([
       { field: "status", direction: "desc" },
       { field: "cores", direction: "asc" },
     ]);
   });
-  const sort = provider.state.get().slice.sort;
+  const sort = provider.store.query.state.get().slice.sort;
   const requests = source.calls.length;
   if (arrangement !== undefined) {
     act(() => {
-      provider.presentation.arrange(arrangement);
+      provider.store.preferences.arrange(arrangement);
     });
   }
   /** Nothing of the columns' arrangement reached the query or the source. */
   const expectOrderingKept = (): void => {
-    expect(provider.state.get().slice.sort).toBe(sort);
+    expect(provider.store.query.state.get().slice.sort).toBe(sort);
     expect(source.calls).toHaveLength(requests);
   };
   return { expectOrderingKept };

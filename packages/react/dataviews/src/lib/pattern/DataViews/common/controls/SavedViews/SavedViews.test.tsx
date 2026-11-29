@@ -259,7 +259,7 @@ describe("DataViews.SavedViews", () => {
       createMemoryViewStore([failed, running]).store,
     );
     await choose(failed);
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
     await waitFor(() => {
@@ -533,7 +533,7 @@ describe("DataViews.SavedViews", () => {
     });
     expect(getSelect()).toHaveValue("");
     expect(getSelect()).toHaveFocus();
-    expect(provider.state.get().slice.filter).toHaveLength(1);
+    expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
   });
 
   it("returns the focus to Delete when the deletion fails", async () => {
@@ -587,9 +587,9 @@ describe("DataViews.SavedViews", () => {
       expect(getButton("Discard changes")).toBeEnabled();
     });
     fireEvent.click(getButton("Discard changes"));
-    expect(provider.state.get().slice.filter.at(0)?.operands).toEqual([
-      "running",
-    ]);
+    expect(
+      provider.store.query.state.get().slice.filter.at(0)?.operands,
+    ).toEqual(["running"]);
     expect(screen.queryByText("Modified")).toBeNull();
     expect(queryStatus()).toHaveTextContent("");
     expect(getButton("Save")).toBeDisabled();
@@ -692,7 +692,7 @@ describe("DataViews.SavedViews", () => {
     );
     expect(queryNotices()).toHaveTextContent("1 saved view cannot be read.");
     act(() => {
-      provider.presentation.arrange({ "table.t.width.name": 120 });
+      provider.store.preferences.arrange({ "table.t.width.name": 120 });
     });
     await waitFor(() => {
       expect(queryNotices()).toHaveTextContent(

@@ -2,7 +2,7 @@ import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { createMachineProvider } from "../../../../../testing/index.js";
+import { createMachineProvider } from "../../../testing/index.js";
 import useRedrawOnDestinationInputs from "./useRedrawOnDestinationInputs.js";
 
 describe("useRedrawOnDestinationInputs", () => {
@@ -16,7 +16,7 @@ describe("useRedrawOnDestinationInputs", () => {
     });
     const drawn = renders;
     const host = readProviderHost(provider);
-    const { slice, window } = provider.state.get();
+    const { slice, window } = provider.store.query.state.get();
     act(() => {
       host.adopt({ slice, window }, "view", "v1");
     });
@@ -43,7 +43,7 @@ describe("useRedrawOnDestinationInputs", () => {
       useRedrawOnDestinationInputs(provider);
     });
     const drawn = renders;
-    const { slice, window } = provider.state.get();
+    const { slice, window } = provider.store.query.state.get();
     act(() => {
       readProviderHost(provider).adopt({ slice, window }, "view", "v1");
     });

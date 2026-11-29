@@ -10,10 +10,10 @@ import type { ComponentProps, Ref } from "react";
 import type { DataTableColumn } from "../types.js";
 
 type OwnProps<TRow extends object> = {
-  /** The provider's collection and selection, all its cells read. */
+  /** The provider's collection, and the store holding the selection its cells read. */
   readonly provider: Pick<
     DataViewsProvider<readonly SchemaFieldDefinition[], TRow>,
-    "collection" | "selection"
+    "collection" | "store"
   >;
   /** The row's channels, from the table's row scopes. */
   readonly channels: RowChannels<TRow>;

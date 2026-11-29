@@ -1,8 +1,8 @@
+import type { QueryState } from "@canonical/dataviews-core";
 import { Badge, Button } from "@canonical/react-ds-global";
 import type { MouseEvent, ReactElement } from "react";
 import { useDataViewsValue } from "../../../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
-import type { QueryStateStandIn } from "../../types.js";
 import {
   countAppliedFilters,
   listChipClauses,
@@ -15,7 +15,7 @@ import "./styles.css";
 const componentCssClassName = "ds data-views-query-bar-summary-button";
 
 /** How many filter chips apply, as the query state stands. */
-const countApplied = (state: QueryStateStandIn): number =>
+const countApplied = (state: QueryState): number =>
   countAppliedFilters(listChipClauses(state));
 
 /**

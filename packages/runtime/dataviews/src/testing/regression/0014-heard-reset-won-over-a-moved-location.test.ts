@@ -18,7 +18,10 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import { createMemoryNavigation } from "../../lib/navigation/index.js";
-import { createDataViewsProvider } from "../../lib/provider/index.js";
+import {
+  createDataViewsProvider,
+  readProviderHost,
+} from "../../lib/provider/index.js";
 
 const machines = createCollection({
   identify: readId,
@@ -36,8 +39,8 @@ describe("regression 0014 — a reset the loop heard leaves a moved location to 
       navigation,
     });
     const first = provider.observe();
-    provider.setSort([{ field: "cpu", direction: "desc" }]);
-    provider.reset();
+    provider.store.query.setSort([{ field: "cpu", direction: "desc" }]);
+    readProviderHost(provider).reset();
     expect(navigation.read().getAll("sort")).toEqual([]);
     first();
 
@@ -46,7 +49,7 @@ describe("regression 0014 — a reset the loop heard leaves a moved location to 
       history: "replace",
     });
     const second = provider.observe();
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "cpu", direction: "desc" },
     ]);
     expect(navigation.read().getAll("sort")).toEqual(["cpu__desc"]);

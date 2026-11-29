@@ -8,7 +8,7 @@
  */
 
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
@@ -22,42 +22,42 @@ describe("regression 0022 — a refusal was recorded over a later ordering", () 
       rows: [buildMachine("m-1", "alpha")],
       capabilities: declareMachineOrdering(1),
     });
+    // A host listener reacting to the same Shift-click, after the header:
+    // the ordering it meets, and what its own sort was refused.
+    const seen: { sort: readonly unknown[]; refused: number }[] = [];
+    const sortOnShift = (event: MouseEvent) => {
+      if (event.shiftKey) {
+        const { sort } = provider.store.query.state.get().slice;
+        const refused = provider.store.query.setSort([
+          { field: "name", direction: "desc" },
+        ]).length;
+        seen.push({ sort, refused });
+      }
+    };
+    document.addEventListener("click", sortOnShift);
+    onTestFinished(() => {
+      document.removeEventListener("click", sortOnShift);
+    });
     render(
-      // A host control reacting to the same Shift-click, after the header.
-      // biome-ignore lint/a11y/noStaticElementInteractions: a test harness standing in for a host listener
-      // biome-ignore lint/a11y/useKeyWithClickEvents: only the click is under test
-      <div
-        onClick={(event) => {
-          if (event.shiftKey) {
-            provider.setSort([{ field: "name", direction: "desc" }]);
-          }
-        }}
-      >
-        <DataTable
-          id="t"
-          provider={provider}
-          columns={[
-            { id: "name", header: "Name", sortable: true },
-            { id: "status", header: "Status", sortable: true },
-          ]}
-          label="Machines"
-        />
-      </div>,
+      <DataTable
+        id="t"
+        provider={provider}
+        columns={[
+          { id: "name", header: "Name", sortable: true },
+          { id: "status", header: "Status", sortable: true },
+        ]}
+        label="Machines"
+      />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Name" }));
     const status = screen.getByRole("button", { name: "Status" });
-    const setSort = vi.spyOn(provider, "setSort");
-    onTestFinished(() => {
-      setSort.mockRestore();
-    });
     fireEvent.click(status, { shiftKey: true });
-    // The header's own Shift-click was refused, then the host's sort accepted.
-    expect(
-      setSort.mock.results.map(
-        (result) => (result.value as readonly unknown[]).length,
-      ),
-    ).toEqual([1, 0]);
-    expect(provider.state.get().slice.sort).toEqual([
+    // The header's own Shift-click was refused, leaving the ordering as it
+    // stood, then the host's sort accepted.
+    expect(seen).toEqual([
+      { sort: [{ field: "name", direction: "asc" }], refused: 0 },
+    ]);
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "desc" },
     ]);
     const header = screen.getByRole("columnheader", { name: "Status" });

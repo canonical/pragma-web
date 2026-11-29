@@ -2,6 +2,7 @@
  * A presence's panel over the quick filters' hosts: three radios, each
  * committing at once.
  */
+import type { QueryState } from "@canonical/dataviews-core";
 import {
   createDataViewsProvider,
   type DataViewsProvider,
@@ -24,8 +25,6 @@ import {
 } from "../../../../../../../../../../../testing/index.js";
 import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { useQueryGroup } from "../../../../hooks/index.js";
-import type { QueryStateStandIn } from "../../../../types.js";
 import { isSameConjuncts, listFieldConjuncts } from "../../utils/index.js";
 import PresencePanel from "./PresencePanel.js";
 
@@ -40,9 +39,9 @@ function Host({
   readonly named: boolean;
   readonly onCommit: () => void;
 }) {
-  const group = useQueryGroup(provider);
+  const group = provider.store.query;
   const select = useMemo(
-    () => (state: QueryStateStandIn) => listFieldConjuncts(state, "owner"),
+    () => (state: QueryState) => listFieldConjuncts(state, "owner"),
     [],
   );
   const conjuncts = useDataViewsValue(group.state, {
@@ -77,11 +76,11 @@ describe("PresencePanel", () => {
     expect(screen.getByRole("group", { name: "owner" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Has no value" })).toBeChecked();
     fireEvent.click(screen.getByRole("radio", { name: "Has a value" }));
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "owner", operator: "isSet", operands: [true] },
     ]);
     fireEvent.click(screen.getByRole("radio", { name: "Any" }));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     // Once scripts run, the radios share a name of the panel's own.
     const names = screen
       .getAllByRole("radio")

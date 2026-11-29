@@ -92,9 +92,7 @@ export function Machines() {
       render: "<DataTable />",
     });
     expect(code).toContain("      navigation: createWindowNavigation(),");
-    expect(code).toContain(
-      '      snapshot: { query: "status=failed", presentation: {} },',
-    );
+    expect(code).toContain('      initialState: { query: "status=failed" },');
     expect(code).toContain('      facets: ["status", "cores"],');
   });
 

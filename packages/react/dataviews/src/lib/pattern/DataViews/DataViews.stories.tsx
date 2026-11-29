@@ -1,3 +1,4 @@
+import type { AnswerState } from "@canonical/dataviews-core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement } from "react";
 import { expect, waitFor, within } from "storybook/test";
@@ -6,6 +7,7 @@ import {
   withMachineRoot,
 } from "../../../storybook/decorators/index.js";
 import {
+  type Machine,
   machineCollection,
   showConsumerCode,
 } from "../../../storybook/machines/index.js";
@@ -84,10 +86,14 @@ export const Default: Story = {
   },
 };
 
+/** How many rows an answer puts on the page. */
+const countShown = (answer: AnswerState<Machine>): number =>
+  answer.rows.entries.length;
+
 /** A child of the application's own, reading the rows the root holds. */
 function MachineCount(): ReactElement {
-  const { rows } = useDataViews(machineCollection);
-  const shown = useDataViewsValue(rows).entries.length;
+  const { store } = useDataViews(machineCollection);
+  const shown = useDataViewsValue(store.answer.state, { select: countShown });
   return <p>{`${shown} machines on this page`}</p>;
 }
 
@@ -103,9 +109,11 @@ export const OwnChild: Story = {
     imports: `import { machineCollection, machines } from "./machines.js";`,
     declarations: `${columnsCode}
 
+const countShown = (answer) => answer.rows.entries.length;
+
 function MachineCount() {
-  const { rows } = useDataViews(machineCollection);
-  const shown = useDataViewsValue(rows).entries.length;
+  const { store } = useDataViews(machineCollection);
+  const shown = useDataViewsValue(store.answer.state, { select: countShown });
   return <p>{\`\${shown} machines on this page\`}</p>;
 }`,
     query: "page=1&size=5",

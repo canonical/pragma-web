@@ -5,7 +5,6 @@ import {
   createMemoryNavigation,
   createWindowNavigation,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import { type ReactElement, useState } from "react";
 import { ActionBar } from "../../lib/pattern/DataViews/common/controls/ActionBar/index.js";
 import QueryBar from "../../lib/pattern/DataViews/common/controls/QueryBar/QueryBar.js";
@@ -69,9 +68,9 @@ export default function BarMachines({
       ...(params === undefined
         ? {}
         : { navigation: createMemoryNavigation({ params }) }),
-      ...(query === undefined ? {} : { snapshot: { query, presentation: {} } }),
+      ...(query === undefined ? {} : { initialState: { query } }),
     });
-    if (selected !== undefined) built.selection.add(selected);
+    if (selected !== undefined) built.store.visit.selection.add(selected);
     return built;
   });
   return (
@@ -89,7 +88,7 @@ export default function BarMachines({
           onPointerDown={(event) => event.preventDefault()}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() =>
-            readProviderHost(provider).setPredicate({
+            provider.store.query.setPredicate({
               field: "tags",
               operator: "isAny",
               operands: ["ex-ssd"],

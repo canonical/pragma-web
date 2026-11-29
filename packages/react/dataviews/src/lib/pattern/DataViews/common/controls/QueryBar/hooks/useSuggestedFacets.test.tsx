@@ -58,7 +58,7 @@ describe("useSuggestedFacets", () => {
     expect(answered.latest).toBe(answered.answered);
     // While another query is pending, the latest stay and none answer.
     act(() => {
-      provider.setSearch("beta");
+      provider.store.query.setSearch("beta");
     });
     expect(hook.result.current.answered).toBeNull();
     expect(hook.result.current.latest).toEqual(facetedPage().facets);

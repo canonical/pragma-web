@@ -421,7 +421,7 @@ describe("runSource", () => {
       const release = provider.observe();
       expect(source.calls).toHaveLength(1);
       expect(source.callAt(0).request.requestId).toBe(
-        provider.state.get().pendingRequestId,
+        provider.store.answer.state.get().pendingRequestId,
       );
       release();
       expect(source.callAt(0).releases).toBe(1);
@@ -467,8 +467,8 @@ describe("runSource", () => {
         operator: "isAny",
         operands: ["failed"],
       });
-      provider.setSearch("web");
-      provider.navigateWindow({ page: 2, size: 10 });
+      provider.store.query.setSearch("web");
+      provider.store.query.navigateWindow({ page: 2, size: 10 });
       const last = source.readLatest().request;
       expect(last.slice).toEqual({
         filter: [{ field: "status", operator: "isAny", operands: ["failed"] }],
@@ -503,7 +503,7 @@ describe("runSource", () => {
       const source = createManual();
       const { provider, host, release } = startRun(source.source);
       host.refresh();
-      provider.setSearch("web");
+      provider.store.query.setSearch("web");
       expect(source.calls).toHaveLength(2);
       expect(source.callAt(0).releases).toBe(1);
       expect(source.callAt(1).releases).toBe(0);
@@ -514,7 +514,7 @@ describe("runSource", () => {
       const source = createManual();
       const { provider, host, release } = startRun(source.source);
       host.refresh();
-      provider.setSearch("web");
+      provider.store.query.setSearch("web");
       const pending = host.state.get().pendingRequestId;
 
       source.callAt(0).deliver(buildSucceeded(rows));
@@ -575,7 +575,7 @@ describe("runSource", () => {
       const { provider, host, release } = startRun(source.source);
       host.refresh();
       source.callAt(0).deliver(buildSucceeded(rows));
-      provider.setSearch("web");
+      provider.store.query.setSearch("web");
       source.callAt(1).deliver(buildFailed("503 from ex:api"));
       expect(host.state.get().result).toMatchObject({
         rows,
@@ -623,7 +623,7 @@ describe("runSource", () => {
             // Settle this request and move the query on, so a second
             // execution is already running when this call fails.
             deliver(buildSucceeded([]));
-            provider.setSearch("moved");
+            provider.store.query.setSearch("moved");
             throw new Error("late failure");
           }
           live = deliver;
@@ -761,7 +761,7 @@ describe("runSource", () => {
       const source = createManual();
       const { provider, host, release } = startRun(source.source);
       host.refresh();
-      provider.reset();
+      readProviderHost(provider).reset();
       expect(source.callAt(0).releases).toBe(1);
       expect(host.state.get().result.status).toBe("idle");
 
@@ -783,7 +783,7 @@ describe("runSource", () => {
       const host = readProviderHost(provider);
       const release = provider.observe();
       // An observed provider asks for the new generation's first page itself.
-      provider.reset();
+      readProviderHost(provider).reset();
       expect(listIds(host.state.get())).toEqual(["a", "b", "c"]);
 
       source.setRows([{ id: "z", name: "Zed", cpu: 1 }]);
@@ -847,7 +847,7 @@ describe("runSource", () => {
       host.state.subscribe(() => {
         if (armed && host.state.get().pendingRequestId !== null) {
           armed = false;
-          provider.setSearch("web");
+          provider.store.query.setSearch("web");
         }
       });
       const release = run.observe();
@@ -872,7 +872,7 @@ describe("runSource", () => {
       host.state.subscribe(() => {
         if (armed && host.state.get().result.status === "refreshing") {
           armed = false;
-          provider.setSearch("web");
+          provider.store.query.setSearch("web");
         }
       });
       source.callAt(0).deliver(buildSucceeded(rows.slice(0, 1)));
@@ -901,7 +901,7 @@ describe("runSource", () => {
       host.state.subscribe(() => {
         if (armed && host.state.get().result.status === "ready") {
           armed = false;
-          provider.setSearch("web");
+          provider.store.query.setSearch("web");
         }
       });
 
@@ -1327,7 +1327,7 @@ describe("runSource", () => {
         facets: ["status", "status"],
       });
       provider.refresh();
-      expect(provider.state.get().result.facets).toEqual({
+      expect(provider.store.answer.state.get().result.facets).toEqual({
         status: { kind: "values", values: [] },
       });
     });

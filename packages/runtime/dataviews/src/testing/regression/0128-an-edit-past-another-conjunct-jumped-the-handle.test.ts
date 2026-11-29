@@ -51,7 +51,7 @@ describe("regression 0128 — an edit past another conjunct jumped the handle", 
     expect(bound.state.get().input).toBe("9");
     bound.edit("90");
     expect(bound.state.get().input).toBe("90");
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [8] },
       { field: "cpu", operator: "gte", operands: [90] },
     ]);

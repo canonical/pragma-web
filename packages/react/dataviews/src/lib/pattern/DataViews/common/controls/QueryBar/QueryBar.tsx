@@ -2,10 +2,10 @@ import type {
   Predicate,
   PredicateOperand,
   QueryIssue,
+  QueryState,
   SourceRefusal,
 } from "@canonical/dataviews-core";
 import {
-  isNarrowingIssue,
   listOfferedOperators,
   QUERY_KEYS,
   readProviderHost,
@@ -58,7 +58,6 @@ import {
   useLinkFocusHandoff,
   useNarrowMode,
   useQueryBarSession,
-  useQueryGroup,
   useQuickFilterPanels,
   useSheetAnnouncer,
   useSuggestedFacets,
@@ -76,7 +75,6 @@ import type {
   QueryRangeClause,
   QueryRefusedClause,
   QuerySearchClause,
-  QueryStateStandIn,
   TypedSymbolReading,
 } from "./types.js";
 import {
@@ -96,12 +94,12 @@ import {
   resolveTypedSymbol,
   speakClause,
   speakRange,
-  spellCommandHref,
   spellOperand,
   suggestOptions,
   writeChoice,
 } from "./utils/index.js";
 import "./styles.css";
+import { dropRefusedParams, spellCommandHref } from "../../utils/index.js";
 
 const componentCssClassName = "ds data-views-query-bar";
 
@@ -168,12 +166,12 @@ const findNextPartOf = (
   isRangeBound(draft) ? null : findNextPart(draft, part, backward);
 
 /** The search that applies, empty for none. */
-const readAppliedSearch = (state: QueryStateStandIn): string =>
+const readAppliedSearch = (state: QueryState): string =>
   state.slice.search ?? "";
 
 /** Each refused filter or search, by its chip's id. */
 const readRefusedIssues = (
-  state: QueryStateStandIn,
+  state: QueryState,
 ): readonly { readonly id: string; readonly issue: QueryIssue }[] =>
   listChipClauses(state).flatMap((clause) =>
     clause.kind === "refused" ? [{ id: clause.id, issue: clause.issue }] : [],
@@ -306,9 +304,9 @@ export default function QueryBar({
     }
   }
   const labels = readLabelsStandIn();
-  const group = useQueryGroup(provider);
+  const group = provider.store.query;
   const hydrated = useIsHydrated();
-  // Whether the location spells addresses, which every baseline link needs.
+  // Whether the navigation adapter spells hrefs, as baseline links need.
   const hasHref = useMemo(
     () => group.spellHref(group.state.get()) !== null,
     [group],
@@ -323,7 +321,7 @@ export default function QueryBar({
   const { session, dispatch } = useQueryBarSession(provider, rootRef);
   const clauses = useClauseIds(group);
   const readContradictions = useMemo(
-    () => (state: QueryStateStandIn) => findContradictions(state.slice, schema),
+    () => (state: QueryState) => findContradictions(state.slice, schema),
     [schema],
   );
   const refusedIssues = useDataViewsValue(group.state, {
@@ -1586,16 +1584,11 @@ export default function QueryBar({
    * carries dropped too, as clearing them with scripts does.
    */
   function spellClearHref(): string | null {
-    const href = spellCommandHref(group, {
-      kind: "clear",
-      paths: ["filter", "search"],
-    });
-    if (href === null) return null;
-    const params = new URLSearchParams(href);
-    for (const issue of group.state.get().refused) {
-      if (isNarrowingIssue(issue)) params.delete(issue.parameter);
-    }
-    return `?${params.toString()}`;
+    return dropRefusedParams(
+      spellCommandHref(group, { kind: "clear", paths: ["filter", "search"] }),
+      group.state.get().refused,
+      [],
+    );
   }
   // The clear control shows only while there is something to clear.
   const clearProps =

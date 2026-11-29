@@ -475,7 +475,7 @@ describe("createIndexedDBViewStore", () => {
       await store.pin("ready");
       await store.patchPresentation(
         { view: "failed" },
-        { "table.t.width.name": 1, zoom: 2 },
+        { "table.t.width.name": 1, "table.t.zoom": 2 },
       );
       await store.patchPresentation(
         { view: "ready" },
@@ -713,12 +713,12 @@ describe("createIndexedDBViewStore", () => {
       const first = openStoreOver(indexedDB);
       const second = openStoreOver(indexedDB);
       await Promise.all([
-        first.patchPresentation("default", { "width:name": 240 }),
-        second.patchPresentation("default", { "width:cpu": 80 }),
+        first.patchPresentation("default", { "table.t.width.name": 240 }),
+        second.patchPresentation("default", { "table.t.width.cpu": 80 }),
       ]);
       expect(await first.readPresentation("default")).toEqual({
-        "width:name": 240,
-        "width:cpu": 80,
+        "table.t.width.name": 240,
+        "table.t.width.cpu": 80,
       });
     });
 

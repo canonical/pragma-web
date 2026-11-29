@@ -29,6 +29,6 @@ export default function createFacetedFleet({
     ...(href === undefined
       ? {}
       : { navigation: createRecordingNavigation({ href }).navigation }),
-    ...(query === undefined ? {} : { snapshot: { query, presentation: {} } }),
+    ...(query === undefined ? {} : { initialState: { query } }),
   });
 }

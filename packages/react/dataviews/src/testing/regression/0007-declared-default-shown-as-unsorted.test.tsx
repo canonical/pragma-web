@@ -35,7 +35,7 @@ describe("regression 0007 — a declared default shown as unsorted", () => {
         label="Machines"
       />,
     );
-    expect(provider.state.get().slice.sort).toEqual([]);
+    expect(provider.store.query.state.get().slice.sort).toEqual([]);
     expect(screen.getByRole("columnheader", { name: "Cores" })).toHaveAttribute(
       "aria-sort",
       "descending",

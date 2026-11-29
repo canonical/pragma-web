@@ -1,7 +1,7 @@
 import type {
-  DataViewsState,
   PredicateRef,
-  Query,
+  QueryDestination,
+  QueryState,
 } from "@canonical/dataviews-core";
 import {
   spellWireKey,
@@ -28,8 +28,8 @@ const isSameRef = (a: PredicateRef, b: PredicateRef): boolean =>
   a.field === b.field && a.operator === b.operator && a.nth === b.nth;
 
 /**
- * A quick filter's panel as a GET form, where the location spells
- * addresses: its controls submit the clauses they stand for, a further
+ * A quick filter's panel as a GET form, where the navigation adapter
+ * spells hrefs: its controls submit the clauses they stand for, a further
  * clause at a control's address rides hidden at its own place, and every
  * other parameter, the search `q`, each other clause and each clause of the
  * field the panel has no control for among them, rides in hidden fields,
@@ -49,9 +49,9 @@ export default function PanelForm({
   // destination, which the hidden fields follow by identity.
   const claimKey = JSON.stringify(claimed.map(({ ref }) => ref));
   // The query less the clauses the controls stand for, from the first page.
-  const destinationOf = useMemo(() => {
+  const readDestination = useMemo(() => {
     const held = JSON.parse(claimKey) as readonly PredicateRef[];
-    return ({ slice, window }: DataViewsState<object>): Query => ({
+    return ({ slice, window }: QueryState): QueryDestination => ({
       slice: {
         ...slice,
         filter: placeConjuncts(slice)
@@ -73,7 +73,7 @@ export default function PanelForm({
         <>
           <HiddenQueryFields
             provider={provider}
-            readDestination={destinationOf}
+            readDestination={readDestination}
             omit={NO_KEYS}
           />
           {/* A further conjunct at a control's address keeps its own place,

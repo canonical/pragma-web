@@ -51,8 +51,8 @@ export type PresentationTarget = "default" | { readonly view: string };
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export type PresentationPatch = {
-  readonly [key: string]: JsonValue | undefined;
+export type PreferencePatch = {
+  readonly [key: PreferenceKey]: JsonValue | undefined;
 };
 
 /**
@@ -105,7 +105,7 @@ export type Persistor = {
    */
   readonly patchPresentation: (
     target: PresentationTarget,
-    patch: PresentationPatch,
+    patch: PreferencePatch,
   ) => Promise<PreferenceResult>;
   /**
    * Remove in one transaction every key at the target, or those in the
@@ -129,7 +129,7 @@ export type Persistor = {
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export type PresentationState = {
+export type PreferencesState = {
   /**
    * The arrangement in force: the open view's saved presentation under the
    * viewer's own changes to that view, or the viewer's default arrangement
@@ -158,7 +158,7 @@ export type PresentationState = {
  * name may change or move before the first release.
  */
 export type Presentation = {
-  readonly state: ReadonlyChannel<PresentationState>;
+  readonly state: ReadonlyChannel<PreferencesState>;
   /**
    * Read the store and hear its changes until the release is called; the
    * last release writes every change still gathering. Nothing reads the
@@ -174,9 +174,10 @@ export type Presentation = {
    * Change the arrangement: the open view's own preferences, or the default
    * arrangement when none is open. Applied at once and saved behind; a save
    * that fails is reported on `presentationReason`, never undone. A key set
-   * to undefined is removed, so the layer beneath shows through.
+   * to undefined is removed, so the layer beneath shows through. True when
+   * the arrangement in force, or the viewer's own, changed.
    */
-  readonly arrange: (patch: PresentationPatch) => void;
+  readonly arrange: (patch: PreferencePatch) => boolean;
 };
 
 /**
@@ -192,8 +193,7 @@ export type ShownView = {
 /** The provider's presentation, with what only the provider and its views call. */
 export type OwnedPresentation = Presentation & {
   /**
-   * Layer the open view, or none; another view, or none, lets go of an
-   * arrangement restored under a view. Its saved presentation goes under the
+   * Layer the open view, or none. Its saved presentation goes under the
    * viewer's own preferences for it, which are read from the store when
    * the view's identity changes while observed; the same view revised
    * keeps them, and a view shown again keeps the changes made to it before.
@@ -208,17 +208,6 @@ export type PresentationConfig = {
   /** Where the viewer's layers live; in memory for the session when left out. */
   readonly store?: Persistor | undefined;
   /**
-   * The arrangement a snapshot put back, with the view it was in force
-   * under; none when left out. With no view it is the default arrangement:
-   * the store decides it once read, and without a store it is kept for the
-   * session. With a view it is that view's arrangement as it was drawn, shown
-   * until the view's own preferences are read or another view, or none, is
-   * shown, whereupon the view's own layers take over and nothing of it
-   * becomes the default. Without a store it is kept as that view's own
-   * preferences for the session.
-   */
-  readonly restored?: ViewArrangement | undefined;
-  /**
    * The arrangement a followed link carries, with the view the link named;
    * none when left out. It is the viewer's explicit choice, so it is drawn
    * over every layer from the first render, and once the presentation is
@@ -228,15 +217,15 @@ export type PresentationConfig = {
    */
   readonly linked?: ViewArrangement | undefined;
   /**
-   * The view the provider opens on, declared for its tests; nothing reads
-   * it yet.
+   * The view the provider opens on, shown before it is listed, so the
+   * default arrangement is never drawn beneath it; none when left out.
    */
   readonly opening?: string | null | undefined;
 };
 
 /**
  * An arrangement with the saved view it belongs to, or null for the default
- * arrangement: what a snapshot put back or a followed link carries.
+ * arrangement: what a followed link carries.
  */
 export type ViewArrangement = {
   readonly view: string | null;
@@ -251,7 +240,7 @@ export type PreferenceLayer = {
   /** The values, as the viewer last changed them or the store last read. */
   readonly values: Readonly<Record<string, JsonValue>>;
   /** Change keys at once; the change is numbered for the next read to weigh. */
-  readonly change: (patch: PresentationPatch, token: number) => void;
+  readonly change: (patch: PreferencePatch, token: number) => void;
   /**
    * Take a read into the layer. A key not yet sent when the read began,
    * sent but not yet answered, or whose write failed keeps its value here:
@@ -267,7 +256,7 @@ export type PreferenceLayer = {
   /** Mark keys as failed to write; they are kept and reported until retried. */
   readonly markFailed: (keys: readonly string[]) => void;
   /** The keys whose last write failed, with their values, as a patch. */
-  readonly listUnsaved: () => PresentationPatch;
+  readonly listUnsaved: () => PreferencePatch;
   /** Whether any key's last write failed. */
   readonly hasFailed: () => boolean;
 };
@@ -296,11 +285,11 @@ export type PreferenceWriterConfig = {
  */
 export type PreferenceWriter = {
   /** Change a target's preferences at once, and write the change behind. */
-  readonly persist: (kept: KeptLayer, patch: PresentationPatch) => void;
+  readonly persist: (kept: KeptLayer, patch: PreferencePatch) => void;
   /** Write every change gathered so far, each target's merged into one. */
   readonly flush: () => void;
   /** Write again every key of a layer whose last write failed. */
-  readonly rewrite: (kept: KeptLayer) => void;
+  readonly resend: (kept: KeptLayer) => void;
   /** The last change a flush has sent: what a read begun now cannot know past. */
   readonly flushed: number;
   /** Why the latest failed write failed, or empty before any. */

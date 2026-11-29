@@ -31,13 +31,13 @@ import {
 } from "../query/index.js";
 import type { Completion, SourceDelivery } from "../result/index.js";
 import type { RowIdentifier } from "../rows/index.js";
-import type { DataViewsSnapshot } from "../snapshot/index.js";
 import {
   createArraySource,
   declareCapabilities,
   type SourceActionRunner,
   type SourceCapabilities,
 } from "../source/index.js";
+import type { InitialState } from "../store/index.js";
 import type { ViewStore } from "../views/index.js";
 import createDataViewsProvider from "./createDataViewsProvider.js";
 import isDataViewsProvider from "./isDataViewsProvider.js";
@@ -117,42 +117,64 @@ describe("createDataViewsProvider", () => {
     expect(isDataViewsProvider(provider)).toBe(true);
     expect(isDataViewsProvider({ ...provider })).toBe(false);
     expect(provider.collection).toBe(machines);
-    expect(provider.selection.state.get().ids.size).toBe(0);
+    expect(provider.store.visit.state.get().selection.ids.size).toBe(0);
     expect(provider.views).toBeNull();
     // The presentation is always there: in memory, with nothing to report.
-    expect(provider.presentation.state.get()).toEqual({
+    expect(provider.store.preferences.state.get()).toEqual({
       presentation: {},
       own: {},
       presentationReason: null,
     });
-    expect(provider.state.get().result.status).toBe("idle");
+    expect(provider.store.answer.state.get().result.status).toBe("idle");
   });
 
   it("exposes only the public surface", () => {
     const { provider } = createMachineProvider();
     expect(Object.keys(provider).sort()).toEqual([
       "capabilities",
-      "clear",
       "collection",
-      "issues",
-      "listRefusals",
-      "navigateWindow",
       "observe",
-      "presentation",
-      "readSnapshot",
       "refresh",
-      "reset",
-      "rows",
       "runAction",
-      "selection",
-      "setCollapsed",
-      "setGroup",
-      "setSearch",
-      "setSort",
-      "state",
       "store",
       "views",
     ]);
+    const { store } = provider;
+    expect(Object.keys(store).sort()).toEqual([
+      "answer",
+      "preferences",
+      "query",
+      "readSnapshot",
+      "visit",
+    ]);
+    expect(Object.keys(store.query).sort()).toEqual([
+      "addPredicate",
+      "clear",
+      "editPredicates",
+      "listRefusals",
+      "navigateWindow",
+      "removePredicate",
+      "setCollapsed",
+      "setGroup",
+      "setPredicate",
+      "setSearch",
+      "setSort",
+      "spellHref",
+      "state",
+    ]);
+    expect(Object.keys(store.preferences).sort()).toEqual([
+      "arrange",
+      "refresh",
+      "state",
+    ]);
+    expect(Object.keys(store.visit.selection).sort()).toEqual([
+      "add",
+      "clear",
+      "remove",
+      "set",
+      "toggle",
+    ]);
+    expect(Object.keys(store.answer)).toEqual(["state"]);
     for (const removed of [
       "dispose",
       "complete",
@@ -172,9 +194,9 @@ describe("createDataViewsProvider", () => {
   it("hands every channel outward read-only", () => {
     const { provider, host } = createMachineProvider();
     for (const channel of [
-      provider.state,
-      provider.rows,
-      provider.issues,
+      provider.store.query.state,
+      provider.store.answer.state,
+      provider.store.visit.state,
       host.state,
     ]) {
       expect(Object.isFrozen(channel)).toBe(true);
@@ -197,14 +219,39 @@ describe("createDataViewsProvider", () => {
       throw new Error("expected views over the store given");
     }
     for (const channel of [
-      provider.selection.state,
       provider.views.state,
-      provider.presentation.state,
+      provider.store.preferences.state,
     ]) {
       expect(Object.isFrozen(channel)).toBe(true);
       expect(channel).not.toHaveProperty("set");
       expect(Object.keys(channel)).toEqual(["get", "subscribe"]);
     }
+  });
+
+  it("moves the query by its predicates through the store, one commit each", () => {
+    const { provider } = createMachineProvider();
+    const { query } = provider.store;
+    let heard = 0;
+    query.state.subscribe(() => {
+      heard += 1;
+    });
+    expect(query.addPredicate(STATUS_FAILED)).toEqual([]);
+    expect(query.state.get().slice.filter).toEqual([STATUS_FAILED]);
+    expect(
+      query.setPredicate({ ...STATUS_FAILED, operands: ["cancelled"] }, 0),
+    ).toEqual([]);
+    expect(
+      query.editPredicates({
+        remove: [{ field: "status", operator: "isAny", nth: 0 }],
+        add: [STATUS_FAILED],
+      }),
+    ).toEqual([]);
+    expect(query.state.get().slice.filter).toEqual([STATUS_FAILED]);
+    expect(
+      query.removePredicate({ field: "status", operator: "isAny", nth: 0 }),
+    ).toEqual([]);
+    expect(query.state.get().slice.filter).toEqual([]);
+    expect(heard).toBe(4);
   });
 
   it("carries the source's declaration as a frozen copy, never null", () => {
@@ -223,7 +270,6 @@ describe("createDataViewsProvider", () => {
     expect(readProviderHost(provider)).toBe(host);
     expect(host.collection).toBe(machines);
     expect(host.capabilities).toBe(provider.capabilities);
-    expect(host.state).toBe(provider.state);
     expect(() => readProviderHost({} as never)).toThrow(
       "readProviderHost requires a provider created by createDataViewsProvider",
     );
@@ -246,8 +292,8 @@ describe("createDataViewsProvider", () => {
     expect(calls).toHaveLength(0);
     expect(countSubscriptions()).toBe(0);
     expect(views.subscribers).toBe(0);
-    expect(provider.state.get().result.status).toBe("idle");
-    expect(provider.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.answer.state.get().result.status).toBe("idle");
+    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
     expect(navigation.read().toString()).toBe("");
   });
 
@@ -280,7 +326,7 @@ describe("createDataViewsProvider", () => {
       expect(recorded.writes).toEqual([]);
       expect(views.subscribers).toBe(0);
       expect(calls).toHaveLength(0);
-      const state = provider.state.get();
+      const state = readProviderHost(provider).state.get();
       expect(state.slice.filter).toEqual([
         { field: "status", operator: "isAny", operands: ["failed"] },
       ]);
@@ -289,14 +335,16 @@ describe("createDataViewsProvider", () => {
       expect(state.pendingRequestId).toBeNull();
       // The clause the source cannot filter by is left out and reported, and
       // the query it would have narrowed is withheld rather than run wider.
-      expect(provider.issues.get().map((issue) => issue.parameter)).toEqual([
-        "owner__isSet",
-      ]);
+      expect(
+        provider.store.query.state
+          .get()
+          .refused.map((issue) => issue.parameter),
+      ).toEqual(["owner__isSet"]);
       expect(state.result.status).toBe("failed");
       expect(state.result.problem?.status).toBe("refused");
     });
 
-    it("reads no store when built from a snapshot naming an open view", () => {
+    it("reads no store when built from an initial state naming an open view", () => {
       const { source, calls } = createManualSource<Machine>({
         capabilities: permissive,
       });
@@ -312,9 +360,8 @@ describe("createDataViewsProvider", () => {
           readPresentation,
           subscribe: hear,
         }),
-        snapshot: {
+        initialState: {
           query: "view=v1&status=failed",
-          presentation: { "table.t.hidden": ["cpu"] },
         },
       });
       expect(list).not.toHaveBeenCalled();
@@ -322,14 +369,13 @@ describe("createDataViewsProvider", () => {
       expect(readPresentation).not.toHaveBeenCalled();
       expect(hear).not.toHaveBeenCalled();
       expect(calls).toHaveLength(0);
-      // What it stands on, read from the snapshot alone.
+      // What it stands on, read from the initial state alone; no
+      // arrangement comes with it.
       expect(readProviderHost(provider).view.get()).toBe("v1");
-      expect(provider.presentation.state.get().presentation).toEqual({
-        "table.t.hidden": ["cpu"],
-      });
+      expect(provider.store.preferences.state.get().presentation).toEqual({});
     });
 
-    it("stands on the snapshot's query when the location carries no query", () => {
+    it("stands on the initial state's query when the location carries no query", () => {
       const { source } = createManualSource<Machine>({
         capabilities: permissive,
       });
@@ -337,10 +383,10 @@ describe("createDataViewsProvider", () => {
         collection: machines,
         source,
         navigation: createMemoryNavigation({ params: "tab=inventory" }),
-        snapshot: { query: "q=web", presentation: {} },
+        initialState: { query: "q=web" },
       });
-      expect(provider.state.get().slice.search).toBe("web");
-      expect(provider.issues.get()).toEqual([]);
+      expect(provider.store.query.state.get().slice.search).toBe("web");
+      expect(provider.store.query.state.get().refused).toEqual([]);
     });
 
     it("asks once for the query it stood on, writing nothing back", () => {
@@ -355,7 +401,7 @@ describe("createDataViewsProvider", () => {
         source,
         navigation: recorded.navigation,
       });
-      const constructed = provider.state.get();
+      const constructed = readProviderHost(provider).state.get();
       const release = provider.observe();
       expect(calls).toHaveLength(1);
       expect(calls.at(0)?.request.slice).toBe(constructed.slice);
@@ -409,9 +455,9 @@ describe("createDataViewsProvider", () => {
         { field: "status", operator: "isAny", operands: ["cancelled"] },
       ]);
       expect(calls.at(0)?.request.window.page).toBe(1);
-      expect(provider.state.get().slice.filter.at(0)?.operands).toEqual([
-        "cancelled",
-      ]);
+      expect(
+        provider.store.query.state.get().slice.filter.at(0)?.operands,
+      ).toEqual(["cancelled"]);
       release();
     });
 
@@ -424,8 +470,8 @@ describe("createDataViewsProvider", () => {
         source,
         navigation: createMemoryNavigation({ params: "status=failed" }),
       });
-      provider.reset();
-      expect(provider.state.get().slice).toEqual(EMPTY_SLICE);
+      readProviderHost(provider).reset();
+      expect(provider.store.query.state.get().slice).toEqual(EMPTY_SLICE);
     });
   });
 
@@ -472,7 +518,7 @@ describe("createDataViewsProvider", () => {
         new URLSearchParams(`status=failed&${DEFAULT_PARAMS}`),
         { history: "replace" },
       );
-      expect(provider.state.get().slice.filter).toEqual([]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([]);
       expect(calls).toHaveLength(2);
     });
 
@@ -492,8 +538,10 @@ describe("createDataViewsProvider", () => {
       expect(calls).toHaveLength(1);
       expect(callAt(0).request.slice.filter).toEqual([STATUS_FAILED]);
       expect(callAt(0).request.window).toEqual(DEFAULT_WINDOW);
-      expect(provider.state.get().slice.filter).toEqual([STATUS_FAILED]);
-      expect(provider.state.get().pendingRequestId).toBe(
+      expect(provider.store.query.state.get().slice.filter).toEqual([
+        STATUS_FAILED,
+      ]);
+      expect(provider.store.answer.state.get().pendingRequestId).toBe(
         callAt(0).request.requestId,
       );
       expect(navigation.read().toString()).toBe(
@@ -526,26 +574,28 @@ describe("createDataViewsProvider", () => {
       const { provider, callAt, calls } = createMachineProvider();
       const release = provider.observe();
       callAt(0).deliver(buildDelivered([{ id: "m-1" }]));
-      expect(provider.state.get().result.status).toBe("ready");
-      expect(provider.rows.get().ids).toEqual(["m-1"]);
+      expect(provider.store.answer.state.get().result.status).toBe("ready");
+      expect(provider.store.answer.state.get().rows.ids).toEqual(["m-1"]);
       expect(provider.refresh()).toBeUndefined();
       expect(calls).toHaveLength(2);
-      expect(provider.state.get().result.status).toBe("refreshing");
-      expect(provider.rows.get().ids).toEqual(["m-1"]);
+      expect(provider.store.answer.state.get().result.status).toBe(
+        "refreshing",
+      );
+      expect(provider.store.answer.state.get().rows.ids).toEqual(["m-1"]);
       callAt(1).deliver(buildDelivered([{ id: "m-2" }]));
-      expect(provider.rows.get().ids).toEqual(["m-2"]);
+      expect(provider.store.answer.state.get().rows.ids).toEqual(["m-2"]);
       release();
     });
 
     it("reports no issues over the memory default, on a channel that stays empty", () => {
       const { provider } = createMachineProvider();
-      expect(provider.issues.get()).toEqual([]);
-      expect(Object.isFrozen(provider.issues.get())).toBe(true);
-      expect(Object.isFrozen(provider.issues)).toBe(true);
-      expect(provider.issues).not.toHaveProperty("set");
+      expect(provider.store.query.state.get().refused).toEqual([]);
+      expect(Object.isFrozen(provider.store.query.state.get().refused)).toBe(
+        true,
+      );
       const release = provider.observe();
-      provider.setSearch("yak");
-      expect(provider.issues.get()).toEqual([]);
+      provider.store.query.setSearch("yak");
+      expect(provider.store.query.state.get().refused).toEqual([]);
       release();
     });
 
@@ -568,9 +618,9 @@ describe("createDataViewsProvider", () => {
         },
       ];
       // Reported from the read at construction, and again once observed.
-      expect(provider.issues.get()).toEqual(refused);
+      expect(provider.store.query.state.get().refused).toEqual(refused);
       const release = provider.observe();
-      expect(provider.issues.get()).toEqual(refused);
+      expect(provider.store.query.state.get().refused).toEqual(refused);
       // The refused clause never reaches the source, and nor does the wider
       // query leaving it out would make: nothing runs while it stands.
       expect(calls).toHaveLength(0);
@@ -579,11 +629,11 @@ describe("createDataViewsProvider", () => {
   });
 
   describe("createDataViewsProvider open view", () => {
-    it("reads the open view with the query it stands on: the location's, or else the snapshot's", () => {
+    it("reads the open view with the query it stands on: the location's, or else the initial state's", () => {
       const { source } = createManualSource<Machine>({
         capabilities: permissive,
       });
-      const snapshot = { query: "view=v2&status=cancelled", presentation: {} };
+      const initialState = { query: "view=v2&status=cancelled" };
       const located = createDataViewsProvider({
         collection: machines,
         source,
@@ -591,25 +641,34 @@ describe("createDataViewsProvider", () => {
           url: "/machines?view=v1&status=failed",
         }),
         views: createStandInViewStore(),
-        snapshot,
+        initialState,
       });
       const host = readProviderHost(located);
       expect(host.view.get()).toBe("v1");
       // Carried in what a server hands the client, and in every destination.
-      expect(located.readSnapshot().query).toBe(
-        "view=v1&status=failed&page=1&size=50",
-      );
+      expect(located.store.readSnapshot()).toEqual({
+        query: "view=v1&status=failed&page=1&size=50",
+      });
       expect(
-        host
-          .spellQuery({ slice: EMPTY_SLICE, window: DEFAULT_WINDOW })
-          ?.toString(),
-      ).toBe("view=v1&page=1&size=50");
+        located.store.query.spellHref({
+          slice: EMPTY_SLICE,
+          window: DEFAULT_WINDOW,
+        }),
+      ).toBe("/machines?view=v1&page=1&size=50");
+      // A destination naming another view, or none, spells that one.
+      expect(
+        located.store.query.spellHref({
+          slice: EMPTY_SLICE,
+          window: DEFAULT_WINDOW,
+          view: null,
+        }),
+      ).toBe("/machines?page=1&size=50");
       const restored = createDataViewsProvider({
         collection: machines,
         source,
         navigation: createMemoryNavigation(),
         views: createStandInViewStore(),
-        snapshot,
+        initialState,
       });
       expect(readProviderHost(restored).view.get()).toBe("v2");
       expect(
@@ -620,7 +679,7 @@ describe("createDataViewsProvider", () => {
       // Handed outward read-only, and gone with a reset.
       expect(Object.isFrozen(host.view)).toBe(true);
       expect(host.view).not.toHaveProperty("set");
-      located.reset();
+      readProviderHost(located).reset();
       expect(host.view.get()).toBeNull();
     });
 
@@ -686,7 +745,7 @@ describe("createDataViewsProvider", () => {
       const recording = createRecordingNavigation({ params: LINKED });
       const provider = createLinkedProvider(recording.navigation);
       const release = provider.observe();
-      expect(provider.presentation.state.get().own).toEqual(ARRANGED);
+      expect(provider.store.preferences.state.get().own).toEqual(ARRANGED);
       // One replace, the query and the foreign key as spelled.
       expect(recording.writes).toEqual([
         ["tab=overview&status=failed&page=1&size=50", "replace"],
@@ -700,7 +759,7 @@ describe("createDataViewsProvider", () => {
       const release = provider.observe();
       // A link the viewer follows once scripts run, then another.
       recording.move(`${LINKED}`);
-      expect(provider.presentation.state.get().own).toEqual(ARRANGED);
+      expect(provider.store.preferences.state.get().own).toEqual(ARRANGED);
       expect(recording.navigation.read().toString()).toBe(
         "tab=overview&status=failed&page=1&size=50",
       );
@@ -708,7 +767,7 @@ describe("createDataViewsProvider", () => {
         new URLSearchParams("table.t.hidden=status&page=1&size=50"),
         { history: "push" },
       );
-      expect(provider.presentation.state.get().own).toEqual({
+      expect(provider.store.preferences.state.get().own).toEqual({
         ...ARRANGED,
         "table.t.hidden": ["status"],
       });
@@ -723,7 +782,7 @@ describe("createDataViewsProvider", () => {
       // Followed while nothing observes: the next observation reads it.
       recording.move(LINKED);
       const release = provider.observe();
-      expect(provider.presentation.state.get().own).toEqual(ARRANGED);
+      expect(provider.store.preferences.state.get().own).toEqual(ARRANGED);
       expect(recording.navigation.read().toString()).toBe(
         "tab=overview&status=failed&page=1&size=50",
       );
@@ -768,7 +827,7 @@ describe("createDataViewsProvider", () => {
         () => views.state.get().current?.id === "v1",
         "the view opened",
       );
-      expect(provider.presentation.state.get().presentation).toEqual({
+      expect(provider.store.preferences.state.get().presentation).toEqual({
         "table.t.hidden": ["owner"],
       });
       release();
@@ -791,7 +850,7 @@ describe("createDataViewsProvider", () => {
       });
       const provider = createLinkedProvider(recording.navigation);
       const release = provider.observe();
-      expect(provider.issues.get()).toHaveLength(1);
+      expect(provider.store.query.state.get().refused).toHaveLength(1);
       expect(recording.writes).toEqual([
         ["status=melted&page=1&size=50", "replace"],
       ]);
@@ -804,14 +863,17 @@ describe("createDataViewsProvider", () => {
         href: "/machines",
       });
       const provider = createLinkedProvider(recording.navigation);
-      expect(provider.presentation.state.get().presentation).toEqual(ARRANGED);
+      expect(provider.store.preferences.state.get().presentation).toEqual(
+        ARRANGED,
+      );
       // A no-JS reader's destinations keep the arrangement.
       expect(
-        readProviderHost(provider)
-          .spellQuery({ slice: EMPTY_SLICE, window: DEFAULT_WINDOW })
-          ?.toString(),
+        provider.store.query.spellHref({
+          slice: EMPTY_SLICE,
+          window: DEFAULT_WINDOW,
+        }),
       ).toBe(
-        "tab=overview&table.t.order=cpu&table.t.order=status&table.t.hidden=owner&page=1&size=50",
+        "/machines?tab=overview&table.t.order=cpu&table.t.order=status&table.t.hidden=owner&page=1&size=50",
       );
       expect(recording.writes).toEqual([]);
     });
@@ -828,16 +890,17 @@ describe("createDataViewsProvider", () => {
       const release = provider.observe();
       expect(write).toHaveBeenCalledTimes(1);
       expect(
-        readProviderHost(provider)
-          .spellQuery({ slice: EMPTY_SLICE, window: DEFAULT_WINDOW })
-          ?.toString(),
-      ).toBe("view=v1&tab=overview&page=1&size=50");
+        provider.store.query.spellHref({
+          slice: EMPTY_SLICE,
+          window: DEFAULT_WINDOW,
+        }),
+      ).toBe("/machines?view=v1&tab=overview&page=1&size=50");
       release();
     });
   });
 
-  describe("createDataViewsProvider snapshot", () => {
-    it("reads the query, its window and the arrangement in force, never the selection", () => {
+  describe("createDataViewsProvider initial state", () => {
+    it("reads the query and its window, never the arrangement or the selection", () => {
       const { source } = createManualSource<Machine>({
         capabilities: permissive,
         answer: answerWith([{ id: "m-1" }, { id: "m-2" }]),
@@ -850,78 +913,79 @@ describe("createDataViewsProvider", () => {
         }),
       });
       provider.refresh();
-      provider.selection.set(["m-1"]);
-      provider.presentation.arrange({ "table.t.width.cpu": 120 });
-      const snapshot = provider.readSnapshot();
+      provider.store.visit.selection.set(["m-1"]);
+      provider.store.preferences.arrange({ "table.t.width.cpu": 120 });
+      const snapshot = provider.store.readSnapshot();
+      // One member, plain JSON: nothing of the arrangement or the selection
+      // rides along.
       expect(snapshot).toEqual({
         query: "status=failed&sort=cpu__desc&page=2&size=10",
-        presentation: { "table.t.width.cpu": 120 },
       });
-      // Two members, both plain JSON: nothing of the selection rides along.
-      expect(Object.keys(snapshot).sort()).toEqual(["presentation", "query"]);
+      expect(Object.isFrozen(snapshot)).toBe(true);
       expect(JSON.stringify(snapshot)).not.toContain("m-1");
     });
 
-    it("starts from a snapshot's query and arrangement, and resets to its query", () => {
+    it("starts from an initial state's query, and resets to it", () => {
       const { source } = createManualSource<Machine>({
         capabilities: permissive,
       });
-      const snapshot = {
-        query: "status=failed&page=3&size=10",
-        presentation: { "table.t.hidden": ["cpu"] },
-      };
+      const initialState = { query: "status=failed&page=3&size=10" };
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        snapshot,
+        initialState,
       });
-      const started = provider.state.get();
+      const started = provider.store.query.state.get();
       expect(started.slice.filter).toEqual([
         { field: "status", operator: "isAny", operands: ["failed"] },
       ]);
       expect(started.window).toMatchObject({ page: 3, size: 10 });
-      expect(started.result.status).toBe("idle");
-      expect(provider.presentation.state.get().presentation).toEqual({
-        "table.t.hidden": ["cpu"],
-      });
-      expect(provider.issues.get()).toEqual([]);
+      expect(provider.store.answer.state.get().result.status).toBe("idle");
+      expect(provider.store.preferences.state.get().presentation).toEqual({});
+      expect(started.refused).toEqual([]);
       // What it reads back is what it was handed.
-      expect(provider.readSnapshot()).toEqual(snapshot);
-      provider.setSearch("web");
-      provider.reset();
-      expect(provider.state.get().slice).toEqual(started.slice);
-      expect(provider.state.get().window).toEqual(started.window);
+      expect(provider.store.readSnapshot()).toEqual(initialState);
+      provider.store.query.setSearch("web");
+      readProviderHost(provider).reset();
+      expect(provider.store.query.state.get().slice).toEqual(started.slice);
+      expect(provider.store.query.state.get().window).toEqual(started.window);
     });
 
-    it("reports what a snapshot's query was refused for, and leaves it out", () => {
+    it("reports what an initial state's query was refused for, and leaves it out", () => {
       const { source } = createManualSource<Machine>({
         capabilities: permissive,
       });
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        snapshot: { query: "status=failed&owner__isSet=1", presentation: {} },
+        initialState: { query: "status=failed&owner__isSet=1" },
       });
       expect(
-        provider.state.get().slice.filter.map(({ field }) => field),
+        provider.store.query.state.get().slice.filter.map(({ field }) => field),
       ).toEqual(["status"]);
-      expect(provider.issues.get().map(({ parameter }) => parameter)).toEqual([
-        "owner__isSet",
-      ]);
-      expect(Object.isFrozen(provider.issues.get())).toBe(true);
+      expect(
+        provider.store.query.state
+          .get()
+          .refused.map(({ parameter }) => parameter),
+      ).toEqual(["owner__isSet"]);
+      expect(Object.isFrozen(provider.store.query.state.get().refused)).toBe(
+        true,
+      );
       // Reported through the location sync when there is a location instead.
       const located = createDataViewsProvider({
         collection: machines,
         source,
         navigation: createMemoryNavigation(),
-        snapshot: { query: "owner__isSet=1", presentation: {} },
+        initialState: { query: "owner__isSet=1" },
       });
-      expect(located.issues.get().map(({ parameter }) => parameter)).toEqual([
-        "owner__isSet",
-      ]);
+      expect(
+        located.store.query.state
+          .get()
+          .refused.map(({ parameter }) => parameter),
+      ).toEqual(["owner__isSet"]);
     });
 
-    it("reports what the location carrying the query refused, never the snapshot's refusals", () => {
+    it("reports what the location carrying the query refused, never the initial state's refusals", () => {
       const { source } = createManualSource<Machine>({
         capabilities: permissive,
       });
@@ -929,12 +993,12 @@ describe("createDataViewsProvider", () => {
         collection: machines,
         source,
         navigation: createMemoryNavigation({ params: "status=failed" }),
-        snapshot: { query: "owner__isSet=1", presentation: {} },
+        initialState: { query: "owner__isSet=1" },
       });
-      expect(provider.issues.get()).toEqual([]);
+      expect(provider.store.query.state.get().refused).toEqual([]);
     });
 
-    it("lets a location carrying a query win over the snapshot's, keeping its arrangement", () => {
+    it("lets a location carrying a query win over the initial state's", () => {
       const { source } = createManualSource<Machine>({
         capabilities: permissive,
       });
@@ -942,37 +1006,37 @@ describe("createDataViewsProvider", () => {
         collection: machines,
         source,
         navigation: createMemoryNavigation({ params: "status=cancelled" }),
-        snapshot: {
+        initialState: {
           query: "status=failed",
-          presentation: { "table.t.width.cpu": 80 },
         },
       });
-      expect(provider.state.get().slice.filter.at(0)?.operands).toEqual([
-        "cancelled",
-      ]);
-      expect(provider.presentation.state.get().presentation).toEqual({
-        "table.t.width.cpu": 80,
-      });
+      expect(
+        provider.store.query.state.get().slice.filter.at(0)?.operands,
+      ).toEqual(["cancelled"]);
     });
 
-    it("puts a provider back as another left it", () => {
-      const build = (snapshot?: DataViewsSnapshot) =>
+    it("puts a provider's query back as another left it, and never its arrangement", () => {
+      const build = (initialState?: InitialState) =>
         createDataViewsProvider({
           collection: machines,
           source: createManualSource<Machine>({ capabilities: permissive })
             .source,
-          ...(snapshot === undefined ? {} : { snapshot }),
+          initialState,
         });
       const first = build();
-      first.setSort([{ field: "updated", direction: "asc" }]);
-      first.navigateWindow({ page: 4 });
-      first.presentation.arrange({ "table.t.order": ["cpu", "status"] });
-      const second = build(JSON.parse(JSON.stringify(first.readSnapshot())));
-      expect(second.state.get().slice).toEqual(first.state.get().slice);
-      expect(second.state.get().window).toEqual(first.state.get().window);
-      expect(second.presentation.state.get()).toEqual(
-        first.presentation.state.get(),
+      first.store.query.setSort([{ field: "updated", direction: "asc" }]);
+      first.store.query.navigateWindow({ page: 4 });
+      first.store.preferences.arrange({ "table.t.order": ["cpu", "status"] });
+      const second = build(
+        JSON.parse(JSON.stringify(first.store.readSnapshot())),
       );
+      expect(second.store.query.state.get().slice).toEqual(
+        first.store.query.state.get().slice,
+      );
+      expect(second.store.query.state.get().window).toEqual(
+        first.store.query.state.get().window,
+      );
+      expect(second.store.preferences.state.get().presentation).toEqual({});
     });
   });
 
@@ -996,17 +1060,17 @@ describe("createDataViewsProvider", () => {
         views: views.store,
       });
       provider.refresh();
-      const state = provider.state.get();
+      const state = readProviderHost(provider).state.get();
       expect(state.result.status).toBe("ready");
       expect(state.result.rows).toEqual([{ id: "m-2", cpu: 8 }]);
       expect(state.resultMatchesQuery).toBe(true);
       expect(state.pendingRequestId).toBeNull();
-      expect(provider.rows.get().ids).toEqual(["m-2"]);
+      expect(provider.store.answer.state.get().rows.ids).toEqual(["m-2"]);
       expect(countSubscriptions()).toBe(0);
       expect(views.subscribers).toBe(0);
       // The execution was released: rows changing in the source reach no one.
       source.setRows([{ id: "m-3", cpu: 16 }]);
-      expect(provider.state.get()).toBe(state);
+      expect(readProviderHost(provider).state.get()).toBe(state);
     });
 
     it("starts nothing for a source that must wait, leaving the request to the first observer", () => {
@@ -1019,7 +1083,7 @@ describe("createDataViewsProvider", () => {
       });
       provider.refresh();
       expect(calls).toHaveLength(0);
-      const { pendingRequestId, result } = provider.state.get();
+      const { pendingRequestId, result } = provider.store.answer.state.get();
       expect(result.status).toBe("pending");
       expect(pendingRequestId).not.toBeNull();
       // The first observer executes the request still pending, once.
@@ -1027,7 +1091,7 @@ describe("createDataViewsProvider", () => {
       expect(calls).toHaveLength(1);
       expect(callAt(0).request.requestId).toBe(pendingRequestId);
       callAt(0).deliver(buildDelivered([{ id: "m-1" }]));
-      expect(provider.state.get().result.status).toBe("ready");
+      expect(provider.store.answer.state.get().result.status).toBe("ready");
       release();
     });
 
@@ -1042,7 +1106,7 @@ describe("createDataViewsProvider", () => {
       });
       provider.refresh();
       expect(calls).toHaveLength(0);
-      const drawn = provider.state.get();
+      const drawn = readProviderHost(provider).state.get();
       const release = provider.observe();
       // Observed, the source is live again under the drawn rows' request.
       expect(calls).toHaveLength(1);
@@ -1050,7 +1114,7 @@ describe("createDataViewsProvider", () => {
       expect(calls.at(0)?.request.requestId).toBe(
         drawn.result.provenance?.requestId,
       );
-      expect(provider.state.get()).toBe(drawn);
+      expect(readProviderHost(provider).state.get()).toBe(drawn);
       provider.refresh();
       // Observed, a refresh goes through the live run alone.
       expect(calls).toHaveLength(2);
@@ -1079,8 +1143,10 @@ describe("createDataViewsProvider", () => {
       });
       provider.refresh();
       expect(calls).toHaveLength(0);
-      expect(provider.state.get().result.status).toBe("failed");
-      expect(provider.state.get().result.problem?.status).toBe("refused");
+      expect(provider.store.answer.state.get().result.status).toBe("failed");
+      expect(provider.store.answer.state.get().result.problem?.status).toBe(
+        "refused",
+      );
     });
   });
 
@@ -1088,25 +1154,25 @@ describe("createDataViewsProvider", () => {
     it("navigates the window and replaces sort and search", () => {
       const { provider, calls } = createMachineProvider();
       const release = provider.observe();
-      expect(provider.navigateWindow({ page: 2 })).toEqual([]);
-      expect(provider.state.get().window).toEqual({
+      expect(provider.store.query.navigateWindow({ page: 2 })).toEqual([]);
+      expect(provider.store.query.state.get().window).toEqual({
         ...DEFAULT_WINDOW,
         page: 2,
       });
-      expect(provider.navigateWindow({ size: 25 })).toEqual([]);
-      expect(provider.state.get().window).toEqual({
+      expect(provider.store.query.navigateWindow({ size: 25 })).toEqual([]);
+      expect(provider.store.query.state.get().window).toEqual({
         ...DEFAULT_WINDOW,
         page: 2,
         size: 25,
       });
       expect(
-        provider.setSort([{ field: "updated", direction: "desc" }]),
+        provider.store.query.setSort([{ field: "updated", direction: "desc" }]),
       ).toEqual([]);
-      expect(provider.state.get().slice.sort).toEqual([
+      expect(provider.store.query.state.get().slice.sort).toEqual([
         { field: "updated", direction: "desc" },
       ]);
-      expect(provider.setSearch("yak")).toEqual([]);
-      expect(provider.state.get().slice.search).toBe("yak");
+      expect(provider.store.query.setSearch("yak")).toEqual([]);
+      expect(provider.store.query.state.get().slice.search).toBe("yak");
       // One request per accepted transition, after the first page's.
       expect(calls).toHaveLength(5);
       release();
@@ -1116,12 +1182,12 @@ describe("createDataViewsProvider", () => {
       const { provider, calls } = createMachineProvider();
       const release = provider.observe();
       let notifications = 0;
-      provider.state.subscribe(() => {
+      readProviderHost(provider).state.subscribe(() => {
         notifications += 1;
       });
-      expect(provider.setSearch("")).toEqual([]);
-      expect(provider.navigateWindow({ page: 1 })).toEqual([]);
-      expect(provider.setSort([])).toEqual([]);
+      expect(provider.store.query.setSearch("")).toEqual([]);
+      expect(provider.store.query.navigateWindow({ page: 1 })).toEqual([]);
+      expect(provider.store.query.setSort([])).toEqual([]);
       expect(notifications).toBe(0);
       expect(calls).toHaveLength(1);
       release();
@@ -1138,13 +1204,13 @@ describe("createDataViewsProvider", () => {
         navigation,
       });
       const release = provider.observe();
-      const before = provider.state.get();
+      const before = readProviderHost(provider).state.get();
       let notifications = 0;
-      provider.state.subscribe(() => {
+      readProviderHost(provider).state.subscribe(() => {
         notifications += 1;
       });
 
-      expect(provider.setGroup([{ field: "status" }])).toEqual([
+      expect(provider.store.query.setGroup([{ field: "status" }])).toEqual([
         {
           part: "group",
           code: "too-many-levels",
@@ -1153,7 +1219,7 @@ describe("createDataViewsProvider", () => {
           reason: "this source cannot group",
         },
       ]);
-      expect(provider.setCollapsed([["failed"]])).toEqual([
+      expect(provider.store.query.setCollapsed([["failed"]])).toEqual([
         {
           part: "window",
           code: "unsupported-collapse",
@@ -1162,7 +1228,9 @@ describe("createDataViewsProvider", () => {
           reason: "this source cannot leave collapsed groups out of a page",
         },
       ]);
-      expect(provider.setSort([{ field: "name", direction: "asc" }])).toEqual([
+      expect(
+        provider.store.query.setSort([{ field: "name", direction: "asc" }]),
+      ).toEqual([
         {
           part: "sort",
           code: "undeclared-field",
@@ -1173,7 +1241,7 @@ describe("createDataViewsProvider", () => {
       ]);
 
       // Nothing moved: no publication, no request, no location write.
-      expect(provider.state.get()).toBe(before);
+      expect(readProviderHost(provider).state.get()).toBe(before);
       expect(notifications).toBe(0);
       expect(calls).toHaveLength(1);
       expect(navigation.read().has("group")).toBe(false);
@@ -1181,9 +1249,9 @@ describe("createDataViewsProvider", () => {
       expect(navigation.read().toString()).toBe(DEFAULT_PARAMS);
 
       // An accepted command moves everything.
-      expect(provider.setSort([{ field: "cpu", direction: "asc" }])).toEqual(
-        [],
-      );
+      expect(
+        provider.store.query.setSort([{ field: "cpu", direction: "asc" }]),
+      ).toEqual([]);
       expect(notifications).toBe(1);
       expect(calls).toHaveLength(2);
       expect(navigation.read().getAll("sort")).toEqual(["cpu__asc"]);
@@ -1211,7 +1279,7 @@ describe("createDataViewsProvider", () => {
         source,
       });
       const search: Slice = { ...EMPTY_SLICE, search: "yak" };
-      const refused = provider.listRefusals({
+      const refused = provider.store.query.listRefusals({
         slice: search,
         window: DEFAULT_WINDOW,
       });
@@ -1221,23 +1289,23 @@ describe("createDataViewsProvider", () => {
       expect(Object.isFrozen(refused)).toBe(true);
       // The declaration's refusal answers alone: the source is not asked.
       expect(
-        provider.listRefusals({
+        provider.store.query.listRefusals({
           slice: { ...search, sort: [{ field: "name", direction: "asc" }] },
           window: DEFAULT_WINDOW,
         }),
       ).toEqual([expect.objectContaining({ code: "undeclared-field" })]);
-      expect(provider.setSearch("yak")).toEqual([
+      expect(provider.store.query.setSearch("yak")).toEqual([
         expect.objectContaining({ code: "unsupported-combination" }),
       ]);
-      expect(provider.state.get().slice.search).toBeNull();
+      expect(provider.store.query.state.get().slice.search).toBeNull();
     });
 
     it("throws on a command the grammar rejects", () => {
       const { provider } = createMachineProvider();
-      expect(() => provider.navigateWindow({ page: 0 })).toThrow(
+      expect(() => provider.store.query.navigateWindow({ page: 0 })).toThrow(
         "page must be a positive integer",
       );
-      expect(() => provider.navigateWindow({ size: -1 })).toThrow(
+      expect(() => provider.store.query.navigateWindow({ size: -1 })).toThrow(
         "size must be a positive integer",
       );
     });
@@ -1257,16 +1325,20 @@ describe("createDataViewsProvider", () => {
         null,
       );
       expect(requestId).not.toBeNull();
-      expect(provider.state.get().pendingRequestId).toBe(requestId);
-      expect(provider.state.get().slice.filter).toEqual([STATUS_FAILED]);
-      expect(provider.state.get().slice.search).toBe("yak");
-      expect(provider.state.get().result.status).toBe("pending");
+      expect(provider.store.answer.state.get().pendingRequestId).toBe(
+        requestId,
+      );
+      expect(provider.store.query.state.get().slice.filter).toEqual([
+        STATUS_FAILED,
+      ]);
+      expect(provider.store.query.state.get().slice.search).toBe("yak");
+      expect(provider.store.answer.state.get().result.status).toBe("pending");
     });
 
     it("adopts an identical query without notifying", () => {
       const { provider, host } = createMachineProvider();
       let notifications = 0;
-      provider.state.subscribe(() => {
+      readProviderHost(provider).state.subscribe(() => {
         notifications += 1;
       });
       expect(
@@ -1298,25 +1370,25 @@ describe("createDataViewsProvider", () => {
       });
       expect(host.transitions.get()).toBeNull();
       host.setPredicate(STATUS_FAILED);
-      provider.setSearch("yak");
-      provider.setSort([{ field: "cpu", direction: "asc" }]);
-      provider.navigateWindow({ page: 2 });
+      provider.store.query.setSearch("yak");
+      provider.store.query.setSort([{ field: "cpu", direction: "asc" }]);
+      provider.store.query.navigateWindow({ page: 2 });
       host.removePredicate("status", "isAny");
-      provider.setGroup([{ field: "status" }]);
-      provider.setCollapsed([["failed"]]);
-      provider.setGroup([]);
+      provider.store.query.setGroup([{ field: "status" }]);
+      provider.store.query.setCollapsed([["failed"]]);
+      provider.store.query.setGroup([]);
       host.adopt({ slice: EMPTY_SLICE, window: DEFAULT_WINDOW }, "adopt", null);
       host.adopt(
         { slice: { ...EMPTY_SLICE, search: "web" }, window: DEFAULT_WINDOW },
         "view",
         null,
       );
-      provider.reset();
+      readProviderHost(provider).reset();
       // A refused command and a move to the same place announce nothing.
       expect(
-        provider.setSort([{ field: "owner", direction: "asc" }]),
+        provider.store.query.setSort([{ field: "owner", direction: "asc" }]),
       ).not.toEqual([]);
-      provider.setSearch("");
+      provider.store.query.setSearch("");
       expect(heard).toEqual([
         "filter:push",
         "search:replace",
@@ -1355,9 +1427,9 @@ describe("createDataViewsProvider", () => {
       const makeMoves = (
         provider: ReturnType<typeof createMachineProvider>["provider"],
       ) => {
-        provider.setSearch("yak");
-        provider.setSort([{ field: "cpu", direction: "asc" }]);
-        provider.navigateWindow({ page: 2 });
+        provider.store.query.setSearch("yak");
+        provider.store.query.setSort([{ field: "cpu", direction: "asc" }]);
+        provider.store.query.navigateWindow({ page: 2 });
       };
       const uniform = createDataViewsProvider({
         collection: machines,
@@ -1387,59 +1459,53 @@ describe("createDataViewsProvider", () => {
       const navigation = createRequestNavigation({
         url: "/machines?status=melted&cpu__gte=4",
       });
-      const host = readProviderHost(
-        createDataViewsProvider({
-          collection: machines,
-          source: createManualSource<Machine>({ capabilities: permissive })
-            .source,
-          navigation,
-        }),
-      );
-      const { slice, window } = host.state.get();
+      const { query } = createDataViewsProvider({
+        collection: machines,
+        source: createManualSource<Machine>({ capabilities: permissive })
+          .source,
+        navigation,
+      }).store;
+      const { slice, window } = query.state.get();
       // A new sort over the withheld query keeps what the link was refused.
       expect(
-        host
-          .spellQuery({
-            slice: { ...slice, sort: [{ field: "cpu", direction: "desc" }] },
-            window,
-          })
-          ?.toString(),
-      ).toBe("status=melted&cpu__gte=4&sort=cpu__desc&page=1&size=50");
+        query.spellHref({
+          slice: { ...slice, sort: [{ field: "cpu", direction: "desc" }] },
+          window,
+        }),
+      ).toBe(
+        "/machines?status=melted&cpu__gte=4&sort=cpu__desc&page=1&size=50",
+      );
     });
 
     it("carries no refused clause into a destination that replaces it", () => {
       const navigation = createRequestNavigation({
         url: "/machines?status=failed&status=melted",
       });
-      const host = readProviderHost(
-        createDataViewsProvider({
-          collection: machines,
-          source: createManualSource<Machine>({ capabilities: permissive })
-            .source,
-          navigation,
-        }),
-      );
-      const { slice, window } = host.state.get();
+      const { query } = createDataViewsProvider({
+        collection: machines,
+        source: createManualSource<Machine>({ capabilities: permissive })
+          .source,
+        navigation,
+      }).store;
+      const { slice, window } = query.state.get();
       // The status the link applied, `failed`, and the one it was refused,
       // `melted`, both stand while the destination leaves the status alone.
-      expect(host.spellQuery({ slice, window })?.toString()).toBe(
-        "status=failed&status=melted&page=1&size=50",
+      expect(query.spellHref({ slice, window })).toBe(
+        "/machines?status=failed&status=melted&page=1&size=50",
       );
       // A destination moving the status replaces the refused clause, and
       // brings back neither value.
       expect(
-        host
-          .spellQuery({
-            slice: {
-              ...slice,
-              filter: [
-                { field: "status", operator: "isNone", operands: ["failed"] },
-              ],
-            },
-            window,
-          })
-          ?.toString(),
-      ).toBe("status__isNone=failed&page=1&size=50");
+        query.spellHref({
+          slice: {
+            ...slice,
+            filter: [
+              { field: "status", operator: "isNone", operands: ["failed"] },
+            ],
+          },
+          window,
+        }),
+      ).toBe("/machines?status__isNone=failed&page=1&size=50");
     });
 
     it("clears one refused clause as the link without it does, and nothing else", () => {
@@ -1457,7 +1523,7 @@ describe("createDataViewsProvider", () => {
       });
       const release = provider.observe();
       const host = readProviderHost(provider);
-      expect(provider.state.get().pendingRequestId).toBeNull();
+      expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
       // Not a refused parameter, or not one the location carries: nothing moves.
       host.clearRefused("status");
       host.clearRefused("cpu__gte");
@@ -1467,11 +1533,11 @@ describe("createDataViewsProvider", () => {
       host.clearRefused("status__isNone");
       // The applied set and the page stay, as the no-JS link keeps them.
       expect(navigation.read().toString()).toBe("status=failed&page=2");
-      expect(provider.issues.get()).toEqual([]);
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().refused).toEqual([]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "status", operator: "isAny", operands: ["failed"] },
       ]);
-      expect(provider.state.get().pendingRequestId).not.toBeNull();
+      expect(provider.store.answer.state.get().pendingRequestId).not.toBeNull();
       release();
     });
 
@@ -1486,7 +1552,7 @@ describe("createDataViewsProvider", () => {
       const release = provider.observe();
       readProviderHost(provider).clearRefused("q");
       expect(navigation.read().has("q")).toBe(false);
-      expect(provider.issues.get()).toEqual([]);
+      expect(provider.store.query.state.get().refused).toEqual([]);
       release();
       // A refusal kept from the snapshot names nothing the location carries.
       const unlinked = createMemoryNavigation();
@@ -1495,10 +1561,10 @@ describe("createDataViewsProvider", () => {
         source: createManualSource<Machine>({ capabilities: permissive })
           .source,
         navigation: unlinked,
-        snapshot: { query: "status=melted", presentation: {} },
+        initialState: { query: "status=melted" },
       });
       const stop = snapshotted.observe();
-      expect(snapshotted.issues.get()).toHaveLength(1);
+      expect(snapshotted.store.query.state.get().refused).toHaveLength(1);
       const before = unlinked.read().toString();
       readProviderHost(snapshotted).clearRefused("status");
       expect(unlinked.read().toString()).toBe(before);
@@ -1510,10 +1576,10 @@ describe("createDataViewsProvider", () => {
         collection: machines,
         source: createManualSource<Machine>({ capabilities: permissive })
           .source,
-        snapshot: { query: "status=melted", presentation: {} },
+        initialState: { query: "status=melted" },
       });
       readProviderHost(provider).clearRefused("status");
-      expect(provider.issues.get()).toHaveLength(1);
+      expect(provider.store.query.state.get().refused).toHaveLength(1);
     });
 
     it("spells a query as the location carries it, and nothing without an href", () => {
@@ -1521,7 +1587,9 @@ describe("createDataViewsProvider", () => {
         slice: { ...EMPTY_SLICE, filter: [STATUS_FAILED] },
         window: { ...DEFAULT_WINDOW, page: 2 },
       };
-      expect(createMachineProvider().host.spellQuery(query)).toBeNull();
+      expect(
+        createMachineProvider().provider.store.query.spellHref(query),
+      ).toBeNull();
       const { navigation } = createRecordingNavigation({
         params: "tab=overview&q=old",
         href: "/machines",
@@ -1533,8 +1601,8 @@ describe("createDataViewsProvider", () => {
         navigation,
       });
       // The host's own parameter survives; the grammar's are the query's.
-      expect(readProviderHost(located).spellQuery(query)?.toString()).toBe(
-        "tab=overview&status=failed&page=2&size=50",
+      expect(located.store.query.spellHref(query)).toBe(
+        "/machines?tab=overview&status=failed&page=2&size=50",
       );
       // The read side alone, called through so an adapter keeps its `this`:
       // the location sync is the one writer.
@@ -1560,7 +1628,9 @@ describe("createDataViewsProvider", () => {
     it("edits the filter through predicate commands", () => {
       const { provider, host } = createMachineProvider();
       expect(host.setPredicate(STATUS_FAILED)).toEqual([]);
-      expect(provider.state.get().slice.filter).toEqual([STATUS_FAILED]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([
+        STATUS_FAILED,
+      ]);
       expect(
         host.setPredicate({
           field: "owner",
@@ -1568,9 +1638,11 @@ describe("createDataViewsProvider", () => {
           operands: [true],
         }),
       ).toEqual([expect.objectContaining({ code: "undeclared-field" })]);
-      expect(provider.state.get().slice.filter).toEqual([STATUS_FAILED]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([
+        STATUS_FAILED,
+      ]);
       expect(host.removePredicate("status", "isAny")).toEqual([]);
-      expect(provider.state.get().slice.filter).toEqual([]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([]);
     });
 
     it("adds a conjunct beside one at its address, as one filter transition", () => {
@@ -1587,14 +1659,14 @@ describe("createDataViewsProvider", () => {
       });
       expect(host.addPredicate(buildAtLeast(4))).toEqual([]);
       expect(host.addPredicate(buildAtLeast(8), "replace")).toEqual([]);
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         buildAtLeast(4),
         buildAtLeast(8),
       ]);
       // A conjunct already held commits nothing and writes no entry.
-      const before = provider.state.get();
+      const before = readProviderHost(provider).state.get();
       expect(host.addPredicate(buildAtLeast(4))).toEqual([]);
-      expect(provider.state.get()).toBe(before);
+      expect(readProviderHost(provider).state.get()).toBe(before);
       expect(heard).toEqual(["filter:push", "filter:replace"]);
       // A conjunct the source cannot run is refused, and nothing moves.
       expect(
@@ -1610,7 +1682,7 @@ describe("createDataViewsProvider", () => {
           operator: "isNone",
         }),
       ]);
-      expect(provider.state.get()).toBe(before);
+      expect(readProviderHost(provider).state.get()).toBe(before);
       expect(() =>
         host.addPredicate({ field: "cpu", operator: "gte", operands: [] }),
       ).toThrow("gte predicate needs exactly one operand");
@@ -1624,13 +1696,15 @@ describe("createDataViewsProvider", () => {
         operands: [cores],
       });
       host.editPredicates([], [buildAtLeast(8), buildAtLeast(4)]);
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         buildAtLeast(8),
         buildAtLeast(4),
       ]);
       // Conjunct 1 in canonical order is the bound at 8.
       expect(host.removePredicate("cpu", "gte", 1)).toEqual([]);
-      expect(provider.state.get().slice.filter).toEqual([buildAtLeast(4)]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([
+        buildAtLeast(4),
+      ]);
       const heard: string[] = [];
       host.transitions.subscribe(() => {
         heard.push(String(host.transitions.get()?.cause));
@@ -1641,7 +1715,7 @@ describe("createDataViewsProvider", () => {
           [buildAtLeast(2), STATUS_FAILED],
         ),
       ).toEqual([]);
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         buildAtLeast(2),
         STATUS_FAILED,
       ]);
@@ -1678,7 +1752,7 @@ describe("createDataViewsProvider", () => {
           [{ field: "status", operator: "isNone", operands: ["failed"] }],
         ),
       ).toEqual([]);
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "status", operator: "isNone", operands: ["failed"] },
       ]);
       // One step Back returns from, and one write carrying it.
@@ -1695,7 +1769,7 @@ describe("createDataViewsProvider", () => {
       expect(host.complete(requestId, buildDelivered([{ id: "m-1" }]))).toBe(
         true,
       );
-      const { result } = provider.state.get();
+      const { result } = provider.store.answer.state.get();
       expect(result.status).toBe("ready");
       expect(result.rows).toEqual([{ id: "m-1" }]);
       expect(result.counts).toEqual({
@@ -1708,15 +1782,15 @@ describe("createDataViewsProvider", () => {
     it("ignores completions of requests it never issued", () => {
       const { provider, host } = createMachineProvider();
       let notifications = 0;
-      provider.state.subscribe(() => {
+      readProviderHost(provider).state.subscribe(() => {
         notifications += 1;
       });
       expect(host.complete("i999:r9", buildDelivered([{ id: "ghost" }]))).toBe(
         false,
       );
       expect(notifications).toBe(0);
-      expect(provider.state.get().result.status).toBe("idle");
-      expect(provider.rows.get().ids).toEqual([]);
+      expect(provider.store.answer.state.get().result.status).toBe("idle");
+      expect(provider.store.answer.state.get().rows.ids).toEqual([]);
     });
 
     it("builds nothing for a delivery of a request already settled", () => {
@@ -1733,7 +1807,7 @@ describe("createDataViewsProvider", () => {
       host.complete(settled, buildDelivered([{ id: "m-1" }]));
       identify.mockClear();
       let notifications = 0;
-      provider.state.subscribe(() => {
+      readProviderHost(provider).state.subscribe(() => {
         notifications += 1;
       });
       expect(host.complete(settled, buildDelivered([{ id: "m-2" }]))).toBe(
@@ -1741,7 +1815,7 @@ describe("createDataViewsProvider", () => {
       );
       expect(identify).not.toHaveBeenCalled();
       expect(notifications).toBe(0);
-      expect(provider.rows.get().ids).toEqual(["m-1"]);
+      expect(provider.store.answer.state.get().rows.ids).toEqual(["m-1"]);
     });
   });
 
@@ -1752,17 +1826,22 @@ describe("createDataViewsProvider", () => {
         host.refresh(),
         buildDelivered([{ id: "m-1" }, { id: "m-2" }]),
       );
-      expect(provider.rows.get().ids).toEqual(["m-1", "m-2"]);
-      expect(provider.rows.get().findRecord("m-2")).toEqual({ id: "m-2" });
+      expect(provider.store.answer.state.get().rows.ids).toEqual([
+        "m-1",
+        "m-2",
+      ]);
+      expect(provider.store.answer.state.get().rows.findRecord("m-2")).toEqual({
+        id: "m-2",
+      });
     });
 
     it("carries the model across a republication of the same records", () => {
       const { provider, host } = createMachineProvider();
       const rows = [{ id: "m-1" }];
       host.complete(host.refresh(), buildDelivered(rows));
-      const first = provider.rows.get();
+      const first = provider.store.answer.state.get().rows;
       host.complete(host.refresh(), buildDelivered([...rows]));
-      expect(provider.rows.get()).toBe(first);
+      expect(provider.store.answer.state.get().rows).toBe(first);
     });
 
     it("fails the whole completion when a record has no usable identity", () => {
@@ -1773,8 +1852,8 @@ describe("createDataViewsProvider", () => {
           buildDelivered([{ id: "" }, { id: "m-1" }]),
         ),
       ).toBe(true);
-      expect(provider.rows.get().ids).toEqual([]);
-      const { result } = provider.state.get();
+      expect(provider.store.answer.state.get().rows.ids).toEqual([]);
+      const { result } = provider.store.answer.state.get();
       expect(result.problem).toMatchObject({
         status: "failed",
         failure: {
@@ -1788,15 +1867,15 @@ describe("createDataViewsProvider", () => {
     it("fails a completion whose records claim one identity", () => {
       const { provider, host } = createMachineProvider();
       host.complete(host.refresh(), buildDelivered([{ id: "m-1" }]));
-      const retained = provider.rows.get();
+      const retained = provider.store.answer.state.get().rows;
       host.complete(
         host.refresh(),
         buildDelivered([{ id: "m-2" }, { id: "m-2" }]),
       );
       // The rows still answer the query, so they are kept and the refresh is
       // reported as failed over them — never replaced by rows nothing can key.
-      expect(provider.rows.get()).toBe(retained);
-      expect(provider.state.get().result.problem).toMatchObject({
+      expect(provider.store.answer.state.get().rows).toBe(retained);
+      expect(provider.store.answer.state.get().result.problem).toMatchObject({
         status: "failed",
         failure: { reason: 'duplicate row id "m-2"' },
       });
@@ -1811,27 +1890,27 @@ describe("createDataViewsProvider", () => {
       const provider = createDataViewsProvider({ collection: keyed, source });
       const host = readProviderHost(provider);
       host.complete(host.refresh(), buildDelivered([{ uuid: "a" }]));
-      expect(provider.rows.get().ids).toEqual(["a"]);
+      expect(provider.store.answer.state.get().rows.ids).toEqual(["a"]);
     });
 
     it("retains the row model when a request fails or is refused", () => {
       const { provider, host } = createMachineProvider();
       host.complete(host.refresh(), buildDelivered([{ id: "m-1" }]));
-      const retained = provider.rows.get();
+      const retained = provider.store.answer.state.get().rows;
       host.complete(host.refresh(), FAILED);
-      expect(provider.rows.get()).toBe(retained);
-      expect(provider.state.get().result.problem).toEqual(FAILED);
+      expect(provider.store.answer.state.get().rows).toBe(retained);
+      expect(provider.store.answer.state.get().result.problem).toEqual(FAILED);
       host.complete(host.refresh(), REFUSED);
-      expect(provider.rows.get()).toBe(retained);
-      expect(provider.state.get().result.problem).toEqual(REFUSED);
+      expect(provider.store.answer.state.get().rows).toBe(retained);
+      expect(provider.store.answer.state.get().result.problem).toEqual(REFUSED);
     });
 
     it("discards the row model of a superseded request", () => {
       const { provider, host } = createMachineProvider();
       const stale = host.refresh();
-      provider.setSearch("failed");
+      provider.store.query.setSearch("failed");
       expect(host.complete(stale, buildDelivered([{ id: "m-1" }]))).toBe(false);
-      expect(provider.rows.get().ids).toEqual([]);
+      expect(provider.store.answer.state.get().rows.ids).toEqual([]);
     });
   });
 
@@ -1843,25 +1922,25 @@ describe("createDataViewsProvider", () => {
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        snapshot: { query: "q=yak", presentation: {} },
+        initialState: { query: "q=yak" },
       });
       const release = provider.observe();
       expect(callAt(0).request.slice.search).toBe("yak");
       callAt(0).deliver(buildDelivered([{ id: "m-1" }]));
-      provider.selection.set(["m-1"]);
-      provider.setSearch("zebra");
-      provider.navigateWindow({ page: 3 });
+      provider.store.visit.selection.set(["m-1"]);
+      provider.store.query.setSearch("zebra");
+      provider.store.query.navigateWindow({ page: 3 });
       const stale = callAt(2);
-      const generation = provider.state.get().generation;
+      const generation = provider.store.answer.state.get().generation;
 
-      provider.reset();
+      readProviderHost(provider).reset();
 
-      const reset = provider.state.get();
+      const reset = readProviderHost(provider).state.get();
       expect(reset.generation).toBe(generation + 1);
       expect(reset.slice.search).toBe("yak");
       expect(reset.window).toEqual(DEFAULT_WINDOW);
-      expect(provider.rows.get().ids).toEqual([]);
-      expect(provider.selection.state.get().ids.size).toBe(0);
+      expect(provider.store.answer.state.get().rows.ids).toEqual([]);
+      expect(provider.store.visit.state.get().selection.ids.size).toBe(0);
       // Observed, so the new generation's first page is requested at once.
       expect(calls).toHaveLength(4);
       expect(callAt(3).request.slice.search).toBe("yak");
@@ -1871,27 +1950,27 @@ describe("createDataViewsProvider", () => {
 
       // The old generation's delivery publishes nothing into the new one.
       stale.deliver(buildDelivered([{ id: "ghost" }]));
-      expect(provider.state.get()).toBe(reset);
-      expect(provider.rows.get().ids).toEqual([]);
+      expect(readProviderHost(provider).state.get()).toBe(reset);
+      expect(provider.store.answer.state.get().rows.ids).toEqual([]);
 
       callAt(3).deliver(buildDelivered([{ id: "m-2" }]));
-      expect(provider.rows.get().ids).toEqual(["m-2"]);
-      expect(provider.state.get().result.status).toBe("ready");
+      expect(provider.store.answer.state.get().rows.ids).toEqual(["m-2"]);
+      expect(provider.store.answer.state.get().result.status).toBe("ready");
       release();
     });
 
     it("waits for the first observer when reset while unobserved", () => {
       const { provider, host, calls, callAt } = createMachineProvider();
       host.complete(host.refresh(), buildDelivered([{ id: "m-1" }]));
-      provider.reset();
+      readProviderHost(provider).reset();
       expect(calls).toHaveLength(0);
-      expect(provider.state.get().result.status).toBe("idle");
-      expect(provider.state.get().pendingRequestId).toBeNull();
-      expect(provider.rows.get().ids).toEqual([]);
+      expect(provider.store.answer.state.get().result.status).toBe("idle");
+      expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
+      expect(provider.store.answer.state.get().rows.ids).toEqual([]);
       const release = provider.observe();
       expect(calls).toHaveLength(1);
       expect(callAt(0).request.requestId).toBe(
-        provider.state.get().pendingRequestId,
+        provider.store.answer.state.get().pendingRequestId,
       );
       release();
     });
@@ -1929,7 +2008,7 @@ describe("createDataViewsProvider", () => {
 
     it("runs over the selection and keeps only the failures selected", async () => {
       const { provider, runAction } = createActingProvider();
-      provider.selection.set(["m-1", "m-2"]);
+      provider.store.visit.selection.set(["m-1", "m-2"]);
       const run = await provider.runAction({ action: "stop" });
       expect(runAction).toHaveBeenCalledWith({
         action: "stop",
@@ -1943,7 +2022,9 @@ describe("createDataViewsProvider", () => {
         succeeded: ["m-1"],
         failed: [{ target: "m-2", reason: "busy" }],
       });
-      expect([...provider.selection.state.get().ids]).toEqual(["m-2"]);
+      expect([...provider.store.visit.state.get().selection.ids]).toEqual([
+        "m-2",
+      ]);
     });
 
     it("captures the targets when the run begins, whatever the selection does after", async () => {
@@ -1960,9 +2041,9 @@ describe("createDataViewsProvider", () => {
         collection: machines,
         source,
       });
-      provider.selection.set(["m-1"]);
+      provider.store.visit.selection.set(["m-1"]);
       const pending = provider.runAction({ action: "stop" });
-      provider.selection.add(["m-2"]);
+      provider.store.visit.selection.add(["m-2"]);
       if (settle === null) {
         throw new Error("the runner was not called");
       }
@@ -1971,12 +2052,14 @@ describe("createDataViewsProvider", () => {
       ]);
       const run = await pending;
       expect(run.targets).toEqual(["m-1"]);
-      expect([...provider.selection.state.get().ids]).toEqual(["m-2"]);
+      expect([...provider.store.visit.state.get().selection.ids]).toEqual([
+        "m-2",
+      ]);
     });
 
     it("takes explicit targets over the selection, with the payload", async () => {
       const { provider, runAction } = createActingProvider();
-      provider.selection.set(["m-1"]);
+      provider.store.visit.selection.set(["m-1"]);
       const run = await provider.runAction({
         action: "stop",
         targets: ["m-3"],
@@ -1989,7 +2072,9 @@ describe("createDataViewsProvider", () => {
       });
       expect(run.status).toBe("succeeded");
       expect(run.targets).toEqual(["m-3"]);
-      expect([...provider.selection.state.get().ids]).toEqual(["m-1"]);
+      expect([...provider.store.visit.state.get().selection.ids]).toEqual([
+        "m-1",
+      ]);
     });
 
     it("rejects an undeclared action, no targets and too many targets", async () => {
@@ -2014,14 +2099,14 @@ describe("createDataViewsProvider", () => {
       const { provider } = createActingProvider(async () => {
         throw new Error("gateway down");
       });
-      provider.selection.set(["m-1", "m-2"]);
+      provider.store.visit.selection.set(["m-1", "m-2"]);
       const run = await provider.runAction({ action: "stop" });
       expect(run.status).toBe("failed");
       expect(run.failed).toEqual([
         { target: "m-1", reason: "gateway down" },
         { target: "m-2", reason: "gateway down" },
       ]);
-      expect(provider.selection.state.get().ids.size).toBe(2);
+      expect(provider.store.visit.state.get().selection.ids.size).toBe(2);
     });
 
     it("fails a target the source reports no outcome for", async () => {
@@ -2108,13 +2193,13 @@ describe("createDataViewsProvider", () => {
     it("fails a completion carrying a row of an undeclared type", () => {
       const { provider, host } = createInstanceProvider();
       host.complete(host.refresh(), buildDelivered([buildMachine("v-1")]));
-      const retained = provider.rows.get();
+      const retained = provider.store.answer.state.get().rows;
       const rogue = { id: "x-1", type: "sandbox" } as unknown as Instance;
       expect(host.complete(host.refresh(), buildDelivered([rogue]))).toBe(true);
       // Never displayed: the rows already on screen stay, and the refresh is
       // reported as failed over them.
-      expect(provider.rows.get()).toBe(retained);
-      expect(provider.state.get().result.problem).toMatchObject({
+      expect(provider.store.answer.state.get().rows).toBe(retained);
+      expect(provider.store.answer.state.get().result.problem).toMatchObject({
         status: "failed",
         failure: {
           reason: 'record type "sandbox" of row "x-1" is not declared',
@@ -2152,27 +2237,29 @@ describe("createDataViewsProvider", () => {
         host.refresh(),
         buildDelivered([buildMachine("v-1"), buildContainer("c-1")]),
       );
-      provider.selection.set(["v-1", "c-1"]);
+      provider.store.visit.selection.set(["v-1", "c-1"]);
       host.complete(host.refresh(), buildDelivered([buildMachine("v-2")]));
-      expect(provider.rows.get().findRecord("v-1")).toBeUndefined();
+      expect(
+        provider.store.answer.state.get().rows.findRecord("v-1"),
+      ).toBeUndefined();
       expect(host.readRecordType("v-1")).toBe("virtual-machine");
       expect(host.readRecordType("c-1")).toBe("container");
     });
 
     it("knows no type for a selection restored over rows it never saw", () => {
       const { provider, host } = createInstanceProvider();
-      provider.selection.set(["unseen"]);
+      provider.store.visit.selection.set(["unseen"]);
       expect(host.readRecordType("unseen")).toBeNull();
     });
 
     it("forgets every remembered type on reset", () => {
       const { provider, host } = createInstanceProvider();
       host.complete(host.refresh(), buildDelivered([buildMachine("v-1")]));
-      provider.selection.set(["v-1"]);
+      provider.store.visit.selection.set(["v-1"]);
       host.complete(host.refresh(), buildDelivered([]));
       expect(host.readRecordType("v-1")).toBe("virtual-machine");
-      provider.reset();
-      provider.selection.set(["v-1"]);
+      readProviderHost(provider).reset();
+      provider.store.visit.selection.set(["v-1"]);
       expect(host.readRecordType("v-1")).toBeNull();
     });
   });
@@ -2185,7 +2272,7 @@ describe("createDataViewsProvider", () => {
       const { provider, host } = createMachineProvider();
       expect(provider.collection.types).toBeNull();
       host.complete(host.refresh(), buildDelivered([{ id: "m-1" }]));
-      provider.selection.set(["m-1"]);
+      provider.store.visit.selection.set(["m-1"]);
       expect(host.readRecordType("m-1")).toBeNull();
       expect(host.readApplicability("status", { id: "m-1" })).toBe("applies");
       expect(host.readApplicability("anything", { id: "m-1" })).toBe("applies");
@@ -2233,8 +2320,8 @@ describe("createDataViewsProvider", () => {
       expect(host.complete(host.refresh(), buildDelivered([record]))).toBe(
         true,
       );
-      expect(provider.state.get().result.status).toBe("ready");
-      provider.selection.set(["m-1"]);
+      expect(provider.store.answer.state.get().result.status).toBe("ready");
+      provider.store.visit.selection.set(["m-1"]);
       expect(host.readRecordType("m-1")).toBeNull();
     });
   });
@@ -2251,7 +2338,7 @@ describe("createDataViewsProvider", () => {
       expect(host.navigation.read().toString()).toBe(
         `status=failed&${DEFAULT_PARAMS}`,
       );
-      expect(host.spellQuery(query)).toBeNull();
+      expect(provider.store.query.spellHref(query)).toBeNull();
       release();
     });
 
@@ -2266,14 +2353,18 @@ describe("createDataViewsProvider", () => {
       const host = readProviderHost(provider);
       const release = provider.observe();
       host.setPredicate(STATUS_FAILED);
-      provider.setSort([{ field: "cpu", direction: "asc" }]);
+      provider.store.query.setSort([{ field: "cpu", direction: "asc" }]);
       expect(navigation.back()).toBe(true);
-      expect(provider.state.get().slice.sort).toEqual([]);
-      expect(provider.state.get().slice.filter).toEqual([STATUS_FAILED]);
+      expect(provider.store.query.state.get().slice.sort).toEqual([]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([
+        STATUS_FAILED,
+      ]);
       expect(navigation.back()).toBe(true);
-      expect(provider.state.get().slice.filter).toEqual([]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([]);
       expect(navigation.forward()).toBe(true);
-      expect(provider.state.get().slice.filter).toEqual([STATUS_FAILED]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([
+        STATUS_FAILED,
+      ]);
       release();
     });
 
@@ -2284,8 +2375,8 @@ describe("createDataViewsProvider", () => {
           .source,
         navigation: createRequestNavigation({ url: "/machines?tab=overview" }),
       });
-      expect(readProviderHost(provider).spellQuery(query)?.toString()).toBe(
-        `tab=overview&status=failed&${DEFAULT_PARAMS}`,
+      expect(provider.store.query.spellHref(query)).toBe(
+        `/machines?tab=overview&status=failed&${DEFAULT_PARAMS}`,
       );
     });
   });

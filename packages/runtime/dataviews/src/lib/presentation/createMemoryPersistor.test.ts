@@ -2,28 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import createMemoryPersistor from "./createMemoryPersistor.js";
 
 describe("createMemoryPersistor", () => {
-  it("starts holding a restored arrangement at the view it was drawn under, or as the default", async () => {
-    const presentation = { "table.t.width.name": 240 };
-    const store = createMemoryPersistor({
-      restored: { view: null, presentation },
-    });
-    expect(await store.readPresentation("default")).toEqual(presentation);
-    expect(await store.readPresentation({ view: "v1" })).toEqual({});
-    await store.patchPresentation("default", {
-      "table.t.width.name": undefined,
-    });
-    expect(await store.readPresentation("default")).toEqual({});
-    // The arrangement given is copied, never written through.
-    expect(presentation).toEqual({ "table.t.width.name": 240 });
-    const underView = createMemoryPersistor({
-      restored: { view: "v1", presentation },
-    });
-    expect(await underView.readPresentation({ view: "v1" })).toEqual(
-      presentation,
-    );
-    expect(await underView.readPresentation("default")).toEqual({});
-  });
-
   it("reads nothing at a target until something is written there", async () => {
     const store = createMemoryPersistor();
     expect(await store.readPresentation("default")).toEqual({});
@@ -32,22 +10,30 @@ describe("createMemoryPersistor", () => {
 
   it("keeps one record per key per target, and removes a key set to undefined", async () => {
     const store = createMemoryPersistor();
-    await store.patchPresentation("default", { width: 100, density: "dense" });
-    await store.patchPresentation({ view: "v1" }, { width: 200 });
     await store.patchPresentation("default", {
-      width: 120,
-      density: undefined,
+      "table.t.width": 100,
+      "table.t.density": "dense",
     });
-    expect(await store.readPresentation("default")).toEqual({ width: 120 });
+    await store.patchPresentation({ view: "v1" }, { "table.t.width": 200 });
+    await store.patchPresentation("default", {
+      "table.t.width": 120,
+      "table.t.density": undefined,
+    });
+    expect(await store.readPresentation("default")).toEqual({
+      "table.t.width": 120,
+    });
     expect(await store.readPresentation({ view: "v1" })).toEqual({
-      width: 200,
+      "table.t.width": 200,
     });
   });
 
   it("answers every write as saved, whatever view it names", async () => {
     const store = createMemoryPersistor();
     expect(
-      await store.patchPresentation({ view: "nothing" }, { width: 1 }),
+      await store.patchPresentation(
+        { view: "nothing" },
+        { "table.t.width": 1 },
+      ),
     ).toEqual({ status: "saved" });
   });
 
@@ -55,11 +41,11 @@ describe("createMemoryPersistor", () => {
     const store = createMemoryPersistor();
     const listener = vi.fn();
     const stop = store.subscribe(listener);
-    const writing = store.patchPresentation("default", { width: 1 });
+    const writing = store.patchPresentation("default", { "table.t.width": 1 });
     expect(listener).toHaveBeenCalledTimes(1);
     await writing;
     stop();
-    await store.patchPresentation("default", { width: 2 });
+    await store.patchPresentation("default", { "table.t.width": 2 });
     expect(listener).toHaveBeenCalledTimes(1);
   });
 

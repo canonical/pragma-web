@@ -1,10 +1,10 @@
+import type { QueryState } from "@canonical/dataviews-core";
 import { readCondition, type Slice } from "@canonical/dataviews-core";
 import type {
   QueryClause,
   QueryPredicateClause,
   QueryRangeClause,
   QueryRefusedClause,
-  QueryStateStandIn,
 } from "../types.js";
 import compareBounds from "./compareBounds.js";
 import placeConjuncts from "./placeConjuncts.js";
@@ -102,7 +102,7 @@ const readPredicateClauses = (slice: Slice): QueryPredicateClause[] =>
   }));
 
 /** Each refused parameter as its own clause, a repeated one numbered. */
-const readRefusedClauses = (state: QueryStateStandIn): QueryRefusedClause[] => {
+const readRefusedClauses = (state: QueryState): QueryRefusedClause[] => {
   const counts = new Map<string, number>();
   return state.refused.map((issue) => {
     const k = counts.get(issue.parameter) ?? 0;
@@ -125,9 +125,7 @@ const readRefusedClauses = (state: QueryStateStandIn): QueryRefusedClause[] => {
  * per refused parameter. Each carries the conjuncts it stands for and a
  * stable id. Derived on every read and never stored. Pure.
  */
-export default function readClauses(
-  state: QueryStateStandIn,
-): readonly QueryClause[] {
+export default function readClauses(state: QueryState): readonly QueryClause[] {
   const search = state.slice.search;
   return [
     ...groupRanges(readPredicateClauses(state.slice)),

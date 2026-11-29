@@ -14,7 +14,6 @@ import {
   createDataViewsProvider,
   declareCapabilities,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import { createManualSource } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -60,7 +59,7 @@ describe("regression 0035 — changing primary while open duplicated a control",
       target: { value: "4" },
     });
     expect(screen.getAllByLabelText("cpu from")).toHaveLength(1);
-    expect(readProviderHost(provider).state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [4] },
     ]);
   });

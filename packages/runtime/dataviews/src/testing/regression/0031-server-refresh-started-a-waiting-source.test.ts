@@ -27,12 +27,12 @@ describe("regression 0031 — a server refresh started a waiting source", () => 
     });
     provider.refresh();
     expect(source.calls).toHaveLength(0);
-    expect(provider.state.get().result.status).toBe("pending");
+    expect(provider.store.answer.state.get().result.status).toBe("pending");
 
     const release = provider.observe();
     expect(source.calls).toHaveLength(1);
     expect(source.callAt(0).request.requestId).toBe(
-      provider.state.get().pendingRequestId,
+      provider.store.answer.state.get().pendingRequestId,
     );
     release();
   });

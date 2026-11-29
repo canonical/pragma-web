@@ -3,6 +3,7 @@
  * committed on Enter or on leaving its input, removed when emptied, and a
  * value that does not read keeping the bound that applied.
  */
+import type { QueryState } from "@canonical/dataviews-core";
 import {
   createDataViewsProvider,
   type DataViewsProvider,
@@ -25,8 +26,6 @@ import {
 } from "../../../../../../../../../../../testing/index.js";
 import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { useQueryGroup } from "../../../../hooks/index.js";
-import type { QueryStateStandIn } from "../../../../types.js";
 import { isSameConjuncts, listFieldConjuncts } from "../../utils/index.js";
 import BoundsPanel from "./BoundsPanel.js";
 
@@ -46,9 +45,9 @@ function Host({
   readonly onCommit: (refusals: readonly SourceRefusal[]) => void;
   readonly onInvalid: (message: string) => void;
 }) {
-  const group = useQueryGroup(provider);
+  const group = provider.store.query;
   const select = useMemo(
-    () => (state: QueryStateStandIn) => listFieldConjuncts(state, field),
+    () => (state: QueryState) => listFieldConjuncts(state, field),
     [field],
   );
   const conjuncts = useDataViewsValue(group.state, {
@@ -101,7 +100,8 @@ const mount = ({
   return { provider, onCommit, onInvalid };
 };
 
-const readFilter = (provider: Provider) => provider.state.get().slice.filter;
+const readFilter = (provider: Provider) =>
+  provider.store.query.state.get().slice.filter;
 const findInput = (name: string) =>
   screen.getByRole<HTMLInputElement>("textbox", { name });
 const type = (input: HTMLInputElement, value: string) =>

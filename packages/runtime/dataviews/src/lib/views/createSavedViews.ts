@@ -19,6 +19,7 @@ import type {
   SavedView,
   SavedViewsConfig,
   SavedViewsHost,
+  ViewList,
   ViewsState,
 } from "./types.js";
 
@@ -59,7 +60,7 @@ const isSameListing = (a: SavedView, b: SavedView): boolean =>
 export default function createSavedViews(
   config: SavedViewsConfig,
 ): OwnedSavedViews {
-  const { host, store, presentation } = config;
+  const { host, store, presentation, batch } = config;
   const state = createChannel<ViewsState>(INITIAL_VIEWS_STATE, {
     equals: areFieldsEqual,
   });
@@ -88,7 +89,7 @@ export default function createSavedViews(
     }
   };
 
-  const queue = createCommandQueue({ publish });
+  const queue = createCommandQueue({ publish, batch });
 
   /** Whether the live query has moved from the open view's, republished. */
   const followHost = (): void => {
@@ -177,27 +178,34 @@ export default function createSavedViews(
     presentation.show(null);
   };
 
+  /** Take a listing in: the views it holds, and the open one followed. */
+  const settleListing = ({ views, unreadable }: ViewList): void => {
+    const { current, views: listed } = state.get();
+    const sorted = Object.freeze([...views].sort(compareByName));
+    publish({
+      // Deleted elsewhere: the identity goes, the query stays.
+      ...(current !== null && !views.some(({ id }) => id === current.id)
+        ? dropView(current.id)
+        : {}),
+      listing: { status: "ready" },
+      // A listing that says the same thing keeps its identity, so a
+      // store notice about something else re-renders no picker.
+      views: areListsEqual(listed, sorted, isSameListing) ? listed : sorted,
+      unreadable,
+    });
+    followView();
+  };
+
   const list = (): void => {
     const token = ++listRead;
     void store.list().then(
-      ({ views, unreadable }) => {
+      (listing) => {
         if (token !== listRead) {
           return;
         }
-        const { current, views: listed } = state.get();
-        const sorted = Object.freeze([...views].sort(compareByName));
-        publish({
-          // Deleted elsewhere: the identity goes, the query stays.
-          ...(current !== null && !views.some(({ id }) => id === current.id)
-            ? dropView(current.id)
-            : {}),
-          listing: { status: "ready" },
-          // A listing that says the same thing keeps its identity, so a
-          // store notice about something else re-renders no picker.
-          views: areListsEqual(listed, sorted, isSameListing) ? listed : sorted,
-          unreadable,
+        batch.run(() => {
+          settleListing(listing);
         });
-        followView();
       },
       (error: unknown) => {
         if (token === listRead) {
@@ -276,19 +284,23 @@ export default function createSavedViews(
     refresh: list,
 
     revert() {
-      if (baseline !== null) {
+      if (baseline === null) {
+        return false;
+      }
+      const reverted = { slice: baseline, window: readFirstPage() };
+      const query = host.state.get();
+      const session = state.get();
+      // One commit, as every other command is.
+      batch.run(() => {
         // The view reverted to stays open beside its query.
-        moveHost(
-          { slice: baseline, window: readFirstPage() },
-          "revert",
-          host.view.get(),
-        );
+        moveHost(reverted, "revert", host.view.get());
         // Discarding the changes settles what the last command left, but
         // not one still running.
         publish(
           state.get().command?.status === "pending" ? {} : { command: null },
         );
-      }
+      });
+      return host.state.get() !== query || state.get() !== session;
     },
 
     forget() {

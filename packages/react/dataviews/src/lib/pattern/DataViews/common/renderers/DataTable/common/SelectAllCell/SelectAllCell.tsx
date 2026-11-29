@@ -18,7 +18,7 @@ const componentCssClassName = "ds data-table-select-all-cell";
  * @implements ds:apps.subcomponent.data_table-select_all_cell
  */
 export default function SelectAllCell({
-  selection,
+  visit,
   ids: displayed,
   reserve,
   className,
@@ -26,7 +26,7 @@ export default function SelectAllCell({
 }: SelectAllCellProps): ReactElement {
   const messages = useContext(MessagesContext);
   const ids = useDataViewsValue(displayed);
-  const { checked, mixed, toggle } = useSelectAllOnPage(selection, ids);
+  const { checked, mixed, toggle } = useSelectAllOnPage(visit, ids);
   // Selection works once scripts run: until then the box draws disabled.
   const hydrated = useIsHydrated();
   return (

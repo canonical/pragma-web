@@ -131,7 +131,7 @@ const createMachinesProvider = (
   createDataViewsProvider({
     collection: machines,
     source: createSource(capabilities).source,
-    ...(query === undefined ? {} : { snapshot: { query, presentation: {} } }),
+    ...(query === undefined ? {} : { initialState: { query } }),
     ...(history === undefined ? {} : { history }),
   });
 
@@ -225,7 +225,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
 
   it("subscribes to nothing until it is observed", () => {
     const { provider, navigation } = setUp({ href: "/machines?status=failed" });
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(navigation.read().toString()).toBe("status=failed");
   });
 
@@ -234,10 +234,12 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       href: "/machines?status=failed&status=cancelled&page=2",
     });
     const release = sync.observe();
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed", "cancelled"] },
     ]);
-    expect(provider.state.get().window).toEqual(buildWindow({ page: 2 }));
+    expect(provider.store.query.state.get().window).toEqual(
+      buildWindow({ page: 2 }),
+    );
     release();
   });
 
@@ -250,7 +252,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     expect(navigation.read().toString()).toBe(
       "tab=overview&cpu__gte=4&sort=cpu__desc&page=1&size=50",
     );
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [4] },
     ]);
     release();
@@ -282,9 +284,9 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const release = sync.observe();
     createFilterInputs({ host }).handles.cpu.gte.edit("4");
     expect(navigation.read().get("cpu__gte")).toBe("4");
-    provider.navigateWindow({ page: 3 });
+    provider.store.query.navigateWindow({ page: 3 });
     expect(navigation.read().get("page")).toBe("3");
-    provider.setSearch("yak");
+    provider.store.query.setSearch("yak");
     expect(navigation.read().get("q")).toBe("yak");
     // A changed query resets the window, and the location says so.
     expect(navigation.read().get("page")).toBe("1");
@@ -297,7 +299,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       capabilities: byToken,
     });
     const release = sync.observe();
-    expect(provider.state.get().window).toEqual(
+    expect(provider.store.query.state.get().window).toEqual(
       buildWindow({ page: 2, cursor: "after-page-one" }),
     );
     // Adopted verbatim, so a reload reaches the same page start.
@@ -305,15 +307,15 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       "page=2&size=50&cursor=after-page-one",
     );
 
-    provider.navigateWindow({ page: 3, cursor: "after-page-two" });
+    provider.store.query.navigateWindow({ page: 3, cursor: "after-page-two" });
     expect(navigation.read().toString()).toBe(
       "page=3&size=50&cursor=after-page-two",
     );
 
     // Paging without a token leaves none behind to address the page.
-    provider.navigateWindow({ page: 4 });
+    provider.store.query.navigateWindow({ page: 4 });
     expect(navigation.read().toString()).toBe("page=4&size=50");
-    expect(provider.state.get().window.cursor).toBeNull();
+    expect(provider.store.query.state.get().window.cursor).toBeNull();
     release();
   });
 
@@ -326,7 +328,10 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       capabilities: byToken,
     });
     const release = sync.observe();
-    provider.navigateWindow({ page: 2, cursor: "after-page-one-again" });
+    provider.store.query.navigateWindow({
+      page: 2,
+      cursor: "after-page-one-again",
+    });
     expect(navigation.read().toString()).toBe(
       "page=2&size=50&cursor=after-page-one-again",
     );
@@ -353,7 +358,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       REPLACE,
     );
     expect(adopt).toHaveBeenCalledTimes(1);
-    expect(provider.state.get().window.cursor).toBe("elsewhere");
+    expect(provider.store.query.state.get().window.cursor).toBe("elsewhere");
     release();
   });
 
@@ -401,7 +406,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       arrange: NO_ARRANGEMENT,
     }).observe();
     read.mockClear();
-    provider.navigateWindow({ page: 2 });
+    provider.store.query.navigateWindow({ page: 2 });
     expect(navigation.read().get("page")).toBe("2");
     expect(read).toHaveBeenCalledTimes(2);
     release();
@@ -414,10 +419,12 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const stopInputs = inputs.observe();
     inputs.handles.cpu.gte.edit("4");
     navigation.navigate(new URLSearchParams("status=ready&page=2"), REPLACE);
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["ready"] },
     ]);
-    expect(provider.state.get().window).toEqual(buildWindow({ page: 2 }));
+    expect(provider.store.query.state.get().window).toEqual(
+      buildWindow({ page: 2 }),
+    );
     // The authoritative query wins: the stale input session is discarded.
     expect(inputs.handles.cpu.gte.state.get().input).toBe("");
     stopInputs();
@@ -431,14 +438,14 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const { navigation, writes, move } = createRecording("/machines");
     const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
-    provider.navigateWindow({ page: 2 });
-    provider.navigateWindow({ page: 3 });
+    provider.store.query.navigateWindow({ page: 2 });
+    provider.store.query.navigateWindow({ page: 3 });
     writes.length = 0;
     // Back, then Forward, as the browser replays them through the port.
     move("page=2&size=50");
-    expect(provider.state.get().window.page).toBe(2);
+    expect(provider.store.query.state.get().window.page).toBe(2);
     move("page=3&size=50");
-    expect(provider.state.get().window.page).toBe(3);
+    expect(provider.store.query.state.get().window.page).toBe(3);
     // Both adopted, neither written back.
     expect(writes).toEqual([]);
     release();
@@ -455,7 +462,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       navigation,
     });
     const release = provider.observe();
-    provider.setSearch("ya");
+    provider.store.query.setSearch("ya");
     expect(write).toHaveBeenLastCalledWith(expect.anything(), {
       history: "replace",
     });
@@ -468,7 +475,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       history: { search: "push" },
     });
     const releasePushing = pushing.observe();
-    pushing.setSearch("yak");
+    pushing.store.query.setSearch("yak");
     expect(write).toHaveBeenLastCalledWith(expect.anything(), {
       history: "push",
     });
@@ -485,9 +492,9 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       operator: "isAny",
       operands: ["ready"],
     });
-    provider.setSearch("yak");
-    provider.setSort([{ field: "cpu", direction: "asc" }]);
-    provider.navigateWindow({ page: 2 });
+    provider.store.query.setSearch("yak");
+    provider.store.query.setSort([{ field: "cpu", direction: "asc" }]);
+    provider.store.query.navigateWindow({ page: 2 });
     host.removePredicate("status", "isAny");
     expect(writes.map(([, mode]) => mode)).toEqual([
       "push",
@@ -509,9 +516,9 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const release = sync.observe();
     writes.length = 0;
     notifications.length = 0;
-    provider.setSearch("ya");
-    provider.setSearch("yak");
-    provider.setSort([{ field: "cpu", direction: "asc" }]);
+    provider.store.query.setSearch("ya");
+    provider.store.query.setSearch("yak");
+    provider.store.query.setSort([{ field: "cpu", direction: "asc" }]);
     expect(writes).toEqual([
       ["q=ya&page=1&size=50", "replace"],
       ["q=yak&page=1&size=50", "replace"],
@@ -522,9 +529,9 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     // Back, then Forward, arrive through the port's subscribe.
     writes.length = 0;
     move("q=yak&page=1&size=50");
-    expect(provider.state.get().slice.sort).toEqual([]);
+    expect(provider.store.query.state.get().slice.sort).toEqual([]);
     move("q=yak&sort=cpu__asc&page=1&size=50");
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "cpu", direction: "asc" },
     ]);
     // Adopted, and nothing written back.
@@ -542,8 +549,8 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       operator: "isAny",
       operands: ["ready"],
     });
-    provider.setSort([{ field: "cpu", direction: "asc" }]);
-    provider.navigateWindow({ page: 2 });
+    provider.store.query.setSort([{ field: "cpu", direction: "asc" }]);
+    provider.store.query.navigateWindow({ page: 2 });
     expect(writes.map(([, mode]) => mode)).toEqual([
       "replace",
       "replace",
@@ -649,7 +656,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
         reason: 'unknown operator "near"',
       },
     ]);
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     // The host's parameter survives, and so does the refused clause.
     expect(navigation.read().get("tab")).toBe("overview");
     release();
@@ -663,21 +670,21 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     // Not rewritten: a reload must show the same error, not a broader query.
     expect(navigation.read().toString()).toBe("status=melted");
     // Nothing ran: the unfiltered query is wider than the link asked for.
-    expect(provider.state.get().pendingRequestId).toBeNull();
-    expect(provider.state.get().result.problem).toEqual({
+    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.answer.state.get().result.problem).toEqual({
       status: "refused",
       issues: [MELTED],
     });
     // A refresh asks for nothing while the clause stands.
     provider.refresh();
-    expect(provider.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
 
     // Moving another member carries the refused clause as it was spelled.
-    provider.setSort([{ field: "cpu", direction: "desc" }]);
+    provider.store.query.setSort([{ field: "cpu", direction: "desc" }]);
     expect(navigation.read().toString()).toBe(
       "status=melted&sort=cpu__desc&page=1&size=50",
     );
-    expect(provider.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
     expect(sync.issues.get()).toEqual([MELTED]);
 
     // A write to the field replaces what was refused, and the query runs.
@@ -690,8 +697,8 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       "status=ready&sort=cpu__desc&page=1&size=50",
     );
     expect(sync.issues.get()).toEqual([]);
-    expect(provider.state.get().pendingRequestId).not.toBeNull();
-    expect(provider.state.get().result.problem).toBeNull();
+    expect(provider.store.answer.state.get().pendingRequestId).not.toBeNull();
+    expect(provider.store.answer.state.get().result.problem).toBeNull();
     release();
   });
 
@@ -700,10 +707,10 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       href: "/machines?status=failed&status=melted",
     });
     const release = sync.observe();
-    provider.setSort([{ field: "cpu", direction: "desc" }]);
+    provider.store.query.setSort([{ field: "cpu", direction: "desc" }]);
     // `failed` is applied, and `melted` stands beside it, refused.
     expect(navigation.read().getAll("status")).toEqual(["failed", "melted"]);
-    expect(provider.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
     expect(sync.issues.get()).toEqual([MELTED]);
     release();
   });
@@ -714,9 +721,9 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       capabilities: declare({ sort: declareSort(["cpu"]) }),
     });
     const release = sync.observe();
-    provider.setSort([{ field: "cpu", direction: "desc" }]);
+    provider.store.query.setSort([{ field: "cpu", direction: "desc" }]);
     expect(navigation.read().get("status__isAny")).toBe("failed");
-    expect(provider.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
     expect(sync.issues.get().map(({ parameter }) => parameter)).toEqual([
       "status__isAny",
     ]);
@@ -731,7 +738,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     host.removePredicate("status", "isAny");
     expect(navigation.read().toString()).toBe("q=al&page=1&size=50");
     expect(sync.issues.get()).toEqual([]);
-    expect(provider.state.get().pendingRequestId).not.toBeNull();
+    expect(provider.store.answer.state.get().pendingRequestId).not.toBeNull();
     release();
   });
 
@@ -751,7 +758,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
         reason: "not a number",
       },
     ]);
-    expect(provider.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
     release();
   });
 
@@ -761,8 +768,8 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     });
     const release = sync.observe();
     expect(sync.issues.get()).toHaveLength(2);
-    expect(provider.state.get().result.problem).toBeNull();
-    expect(provider.state.get().pendingRequestId).not.toBeNull();
+    expect(provider.store.answer.state.get().result.problem).toBeNull();
+    expect(provider.store.answer.state.get().pendingRequestId).not.toBeNull();
     release();
   });
 
@@ -773,10 +780,14 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       new URLSearchParams("status=melted&page=1&size=50"),
       REPLACE,
     );
-    expect(provider.state.get().pendingRequestId).toBeNull();
-    expect(provider.state.get().result.problem?.status).toBe("refused");
+    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.answer.state.get().result.problem?.status).toBe(
+      "refused",
+    );
     navigation.navigate(new URLSearchParams("page=1&size=50"), REPLACE);
-    expect(provider.state.get().result.problem?.status).not.toBe("refused");
+    expect(provider.store.answer.state.get().result.problem?.status).not.toBe(
+      "refused",
+    );
     release();
   });
 
@@ -789,7 +800,9 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     // away and its report stands.
     expect(navigation.read().toString()).toBe("status=melted&page=2");
     expect(sync.issues.get()).toEqual([MELTED]);
-    expect(provider.state.get().window).toEqual(buildWindow({ page: 2 }));
+    expect(provider.store.query.state.get().window).toEqual(
+      buildWindow({ page: 2 }),
+    );
     release();
   });
 
@@ -804,7 +817,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       new URLSearchParams("status=ready&page=1&size=50"),
       REPLACE,
     );
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["ready"] },
     ]);
     second();
@@ -820,7 +833,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     }
     expect(read).not.toHaveBeenCalled();
     // A query that does move is still written.
-    provider.navigateWindow({ page: 2 });
+    provider.store.query.navigateWindow({ page: 2 });
     expect(navigation.read().get("page")).toBe("2");
     release();
   });
@@ -861,7 +874,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       href: "/machines?tab=a&status=failed&status=cancelled&tab=b",
     });
     const release = sync.observe();
-    provider.navigateWindow({ page: 2 });
+    provider.store.query.navigateWindow({ page: 2 });
     expect(navigation.read().toString()).toBe(
       "tab=a&tab=b&status=cancelled&status=failed&page=2&size=50",
     );
@@ -872,7 +885,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const { provider, navigation, sync } = setUp({ href: "/machines" });
     sync.observe()();
     const release = sync.observe();
-    provider.navigateWindow({ page: 2 });
+    provider.store.query.navigateWindow({ page: 2 });
     release();
     navigation.navigate(new URLSearchParams("tab=x"), REPLACE);
     const again = sync.observe();
@@ -884,20 +897,20 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const { navigation, writes } = createRecording("/machines");
     const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
-    provider.setSort([{ field: "cpu", direction: "desc" }]);
+    provider.store.query.setSort([{ field: "cpu", direction: "desc" }]);
     release();
     // Reset while nothing observed: no port ran, so the location still carries
     // the ordering. The next observation reads that the last move was a reset
     // and writes where the provider started over it rather than adopting it.
-    provider.reset();
+    readProviderHost(provider).reset();
     writes.length = 0;
     const again = sync.observe();
-    expect(provider.state.get().slice.sort).toEqual([]);
+    expect(provider.store.query.state.get().slice.sort).toEqual([]);
     expect(writes).toEqual([["page=1&size=50", "replace"]]);
     again();
     // Reset again, unheard, with the location standing where the provider
     // started already: the next observation has nothing to write.
-    provider.reset();
+    readProviderHost(provider).reset();
     writes.length = 0;
     sync.observe()();
     expect(writes).toEqual([]);
@@ -907,7 +920,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const { navigation, writes } = createRecording("/machines");
     const { provider, sync } = setUp({ navigation });
     // Reset while nothing observed: unheard, written on the next observe.
-    provider.reset();
+    readProviderHost(provider).reset();
     const first = sync.observe();
     expect(writes).toEqual([["page=1&size=50", "replace"]]);
     first();
@@ -915,7 +928,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     navigation.navigate(new URLSearchParams("status=failed"), REPLACE);
     writes.length = 0;
     const second = sync.observe();
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
     expect(writes).toEqual([["status=failed&page=1&size=50", "replace"]]);
@@ -949,9 +962,9 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const { navigation, writes } = createRecording("/machines");
     const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
-    provider.setSort([{ field: "cpu", direction: "desc" }]);
+    provider.store.query.setSort([{ field: "cpu", direction: "desc" }]);
     // Reset while observed: heard, and written at once, replacing.
-    provider.reset();
+    readProviderHost(provider).reset();
     expect(writes.at(-1)).toEqual(["page=1&size=50", "replace"]);
     release();
     // Unobserved, the reader goes somewhere else — Back, a bookmark. The
@@ -960,7 +973,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     navigation.navigate(new URLSearchParams("status=failed"), REPLACE);
     writes.length = 0;
     const again = sync.observe();
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
     expect(writes).toEqual([["status=failed&page=1&size=50", "replace"]]);
@@ -989,7 +1002,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       new URLSearchParams("status=failed&status=melted"),
       REPLACE,
     );
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
     // Back where the loop last wrote — but the location has moved since,
@@ -1014,7 +1027,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       history: "replace",
     });
     expect(navigation.read().toString()).toBe("status=ready&page=1&size=50");
-    provider.navigateWindow({ page: 2 });
+    provider.store.query.navigateWindow({ page: 2 });
     expect(write).toHaveBeenLastCalledWith(expect.anything(), {
       history: "push",
     });
@@ -1026,9 +1039,9 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
     // Reacting to the adoption, something pages on.
-    const stop = provider.state.subscribe(() => {
-      if (provider.state.get().window.page === 7) {
-        provider.navigateWindow({ page: 8 });
+    const stop = readProviderHost(provider).state.subscribe(() => {
+      if (provider.store.query.state.get().window.page === 7) {
+        provider.store.query.navigateWindow({ page: 8 });
       }
     });
     writes.length = 0;
@@ -1070,7 +1083,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       capabilities: declare({ filter: { status: ["isAny"], cpu: ["lte"] } }),
     });
     const release = sync.observe();
-    expect(provider.state.get().slice).toEqual({
+    expect(provider.store.query.state.get().slice).toEqual({
       filter: [{ field: "status", operator: "isAny", operands: ["ready"] }],
       search: null,
       sort: [],
@@ -1126,7 +1139,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
         reason: 'field "cpu" cannot be sorted',
       },
     ]);
-    const state = provider.state.get();
+    const state = readProviderHost(provider).state.get();
     expect(state.slice.sort).toEqual([]);
     expect(state.result.status).toBe("ready");
     expect(state.resultMatchesQuery).toBe(true);
@@ -1159,13 +1172,13 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       issues: [],
       arrange: NO_ARRANGEMENT,
     }).observe();
-    expect(provider.state.get().result.status).toBe("ready");
+    expect(provider.store.answer.state.get().result.status).toBe("ready");
 
     navigation.navigate(
       new URLSearchParams("status=ready&sort=cpu__asc"),
       REPLACE,
     );
-    const refused = provider.state.get();
+    const refused = readProviderHost(provider).state.get();
     expect(refused.slice.sort).toEqual([{ field: "cpu", direction: "asc" }]);
     expect(refused.result.status).toBe("stale");
     expect(refused.resultMatchesQuery).toBe(false);
@@ -1176,7 +1189,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     });
 
     navigation.navigate(new URLSearchParams("status=ready"), REPLACE);
-    const recovered = provider.state.get();
+    const recovered = readProviderHost(provider).state.get();
     expect(recovered.result.status).toBe("ready");
     expect(recovered.resultMatchesQuery).toBe(true);
     expect(recovered.result.rows).toHaveLength(3);
@@ -1188,13 +1201,13 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const { navigation, writes } = createRecording("/machines");
     const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
-    provider.setSort([{ field: "cpu", direction: "asc" }]);
-    provider.setSort([{ field: "cpu", direction: "desc" }]);
-    provider.setSort([
+    provider.store.query.setSort([{ field: "cpu", direction: "asc" }]);
+    provider.store.query.setSort([{ field: "cpu", direction: "desc" }]);
+    provider.store.query.setSort([
       { field: "cpu", direction: "desc" },
       { field: "status", direction: "asc" },
     ]);
-    provider.setSort([{ field: "status", direction: "asc" }]);
+    provider.store.query.setSort([{ field: "status", direction: "asc" }]);
     expect(writes).toEqual([
       ["page=1&size=50", "replace"],
       ["sort=cpu__asc&page=1&size=50", "push"],
@@ -1210,7 +1223,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
     const before = writes.length;
-    provider.setSort([
+    provider.store.query.setSort([
       { field: "cpu", direction: "asc" },
       { field: "cpu", direction: "desc" },
     ]);
@@ -1223,7 +1236,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const { navigation, writes } = createRecording("/machines?sort=cpu__asc");
     const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
-    provider.setSearch("yak");
+    provider.store.query.setSearch("yak");
     expect(writes).toEqual([
       ["sort=cpu__asc&page=1&size=50", "replace"],
       ["q=yak&sort=cpu__asc&page=1&size=50", "replace"],
@@ -1239,7 +1252,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     );
     const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "cpu", direction: "asc" },
     ]);
     expect(writes).toEqual([["sort=cpu__asc&page=1&size=50", "replace"]]);
@@ -1254,14 +1267,14 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       .mockImplementationOnce(() => {
         throw new Error("history refused");
       });
-    expect(() => provider.navigateWindow({ page: 2 })).toThrow(
+    expect(() => provider.store.query.navigateWindow({ page: 2 })).toThrow(
       "history refused",
     );
     expect(navigation.read().get("page")).toBe("1");
     // A publication that moves nothing owes nothing; the next move writes.
     provider.refresh();
     expect(write).toHaveBeenCalledTimes(1);
-    provider.navigateWindow({ page: 3 });
+    provider.store.query.navigateWindow({ page: 3 });
     expect(write).toHaveBeenCalledTimes(2);
     expect(navigation.read().get("page")).toBe("3");
     release();
@@ -1273,25 +1286,27 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     vi.spyOn(navigation, "navigate").mockImplementationOnce(() => {
       throw new Error("history refused");
     });
-    expect(() => provider.navigateWindow({ page: 2 })).toThrow(
+    expect(() => provider.store.query.navigateWindow({ page: 2 })).toThrow(
       "history refused",
     );
     // Back to page one under the host: the failed spelling is no echo to
     // await, so the same text arriving from outside is a move.
     navigation.navigate(new URLSearchParams("page=1&size=50"), REPLACE);
-    expect(provider.state.get().window.page).toBe(1);
+    expect(provider.store.query.state.get().window.page).toBe(1);
     navigation.navigate(new URLSearchParams("page=2&size=50"), REPLACE);
-    expect(provider.state.get().window.page).toBe(2);
+    expect(provider.store.query.state.get().window.page).toBe(2);
     release();
   });
 
   it("writes and adopts a change of page size alone", () => {
     const { provider, navigation, sync } = setUp({ href: "/machines" });
     const release = sync.observe();
-    provider.navigateWindow({ page: 1, size: 25 });
+    provider.store.query.navigateWindow({ page: 1, size: 25 });
     expect(navigation.read().toString()).toBe("page=1&size=25");
     navigation.navigate(new URLSearchParams("page=1&size=10"), REPLACE);
-    expect(provider.state.get().window).toEqual(buildWindow({ size: 10 }));
+    expect(provider.store.query.state.get().window).toEqual(
+      buildWindow({ size: 10 }),
+    );
     release();
   });
 
@@ -1328,16 +1343,16 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const release = sync.observe();
     expect(writes).toEqual([["page=1&size=50", "replace"]]);
 
-    expect(provider.setSort([{ field: "cpu", direction: "asc" }])).toEqual([
-      CPU_UNSORTABLE,
-    ]);
-    expect(provider.setSearch("yak")).toEqual([
+    expect(
+      provider.store.query.setSort([{ field: "cpu", direction: "asc" }]),
+    ).toEqual([CPU_UNSORTABLE]);
+    expect(provider.store.query.setSearch("yak")).toEqual([
       expect.objectContaining({ part: "search" }),
     ]);
     expect(writes).toHaveLength(1);
     expect(navigation.read().toString()).toBe("page=1&size=50");
     expect(sync.issues.get()).toEqual([]);
-    expect(provider.state.get().slice).toEqual({
+    expect(provider.store.query.state.get().slice).toEqual({
       filter: [],
       search: null,
       sort: [],
@@ -1345,9 +1360,9 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     });
 
     // A command the source does execute still writes.
-    expect(provider.setSort([{ field: "status", direction: "asc" }])).toEqual(
-      [],
-    );
+    expect(
+      provider.store.query.setSort([{ field: "status", direction: "asc" }]),
+    ).toEqual([]);
     expect(navigation.read().toString()).toBe(
       "sort=status__asc&page=1&size=50",
     );
@@ -1372,7 +1387,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     // The source honours collapse, so the command passes the boundary: the
     // window moved, the transition enters no history, and the location
     // hears nothing.
-    expect(provider.setCollapsed([["failed"]])).toEqual([]);
+    expect(provider.store.query.setCollapsed([["failed"]])).toEqual([]);
     expect(host.state.get().window.collapsed).toEqual([["failed"]]);
     expect(host.transitions.get()).toMatchObject({
       cause: "collapse",
@@ -1394,7 +1409,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const release = sync.observe();
     adoptSearch(host, "abc");
     expect(sync.issues.get()).toEqual([SEARCH_REFUSED]);
-    expect(provider.state.get().slice.search).toBeNull();
+    expect(provider.store.query.state.get().slice.search).toBeNull();
     // Standing: a publication at the adopted position rewrites nothing, and
     // the refused link stays for a reload to refuse again.
     provider.refresh();
@@ -1408,12 +1423,12 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       capabilities: NOTHING_DECLARED,
     });
     const release = sync.observe();
-    expect(provider.state.get().slice.search).toBeNull();
+    expect(provider.store.query.state.get().slice.search).toBeNull();
     // The encode matches what the location already says, so nothing is
     // written and nothing echoes — the refusal must still hold.
     adoptSearch(host, "abc");
     expect(sync.issues.get()).toEqual([SEARCH_REFUSED]);
-    expect(provider.state.get().slice.search).toBeNull();
+    expect(provider.store.query.state.get().slice.search).toBeNull();
     expect(navigation.read().toString()).toBe("q=abc&page=1&size=50");
     release();
   });
@@ -1433,7 +1448,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     });
     expect(() => adoptSearch(host, "abc")).toThrow("listener failed");
     expect(sync.issues.get()).toEqual([SEARCH_REFUSED]);
-    expect(provider.state.get().slice.search).toBeNull();
+    expect(provider.store.query.state.get().slice.search).toBeNull();
     // Written, so not retried: the refused link stands.
     provider.refresh();
     expect(navigation.read().toString()).toBe("q=abc&page=1&size=50");
@@ -1460,7 +1475,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     armed = true;
     expect(() => adoptSearch(host, "abc")).toThrow("listener failed");
     expect(sync.issues.get()).toEqual([SEARCH_REFUSED]);
-    expect(provider.state.get().slice.search).toBeNull();
+    expect(provider.store.query.state.get().slice.search).toBeNull();
     stop();
     release();
   });
@@ -1475,12 +1490,12 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
         throw new Error("listener failed");
       }
     });
-    expect(() => provider.navigateWindow({ page: 2 })).toThrow(
+    expect(() => provider.store.query.navigateWindow({ page: 2 })).toThrow(
       "listener failed",
     );
     // Written, so not retried: the loop's own listener heard the echo.
     expect(navigation.read().toString()).toBe("page=2&size=50");
-    provider.navigateWindow({ page: 3 });
+    provider.store.query.navigateWindow({ page: 3 });
     expect(navigation.read().toString()).toBe("page=3&size=50");
     stop();
     release();
@@ -1500,16 +1515,16 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
     armed = true;
-    expect(() => provider.navigateWindow({ page: 2 })).toThrow(
+    expect(() => provider.store.query.navigateWindow({ page: 2 })).toThrow(
       "listener failed",
     );
     expect(navigation.read().toString()).toBe("page=2&size=50");
     // The unheard echo is still the loop's own write: an external move to
     // another spelling is adopted, the same spelling is not re-adopted.
-    provider.navigateWindow({ page: 3 });
+    provider.store.query.navigateWindow({ page: 3 });
     expect(navigation.read().toString()).toBe("page=3&size=50");
     navigation.navigate(new URLSearchParams("page=4&size=50"), REPLACE);
-    expect(provider.state.get().window.page).toBe(4);
+    expect(provider.store.query.state.get().window.page).toBe(4);
     stop();
     release();
   });
@@ -1523,14 +1538,14 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     adoptSearch(host, "abc");
     // Refused again by the read-back — and, reacting to that, something
     // else pages on. That move is the user's, not the read-back's.
-    const stop = provider.state.subscribe(() => {
-      const { slice, window } = provider.state.get();
+    const stop = readProviderHost(provider).state.subscribe(() => {
+      const { slice, window } = provider.store.query.state.get();
       if (slice.search === null && window.page === 1) {
-        provider.navigateWindow({ page: 2 });
+        provider.store.query.navigateWindow({ page: 2 });
       }
     });
     adoptSearch(host, "abc");
-    expect(provider.state.get().window.page).toBe(2);
+    expect(provider.store.query.state.get().window.page).toBe(2);
     // The refused search is carried: it stands until the reader removes it.
     expect(navigation.read().toString()).toBe("q=abc&page=2&size=50");
     stop();
@@ -1545,14 +1560,17 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const release = sync.observe();
     adoptSearch(host, "abc");
     let respelled = false;
-    const stop = provider.state.subscribe(() => {
-      if (!respelled && provider.state.get().slice.search === null) {
+    const stop = readProviderHost(provider).state.subscribe(() => {
+      if (
+        !respelled &&
+        provider.store.query.state.get().slice.search === null
+      ) {
         respelled = true;
         navigation.navigate(new URLSearchParams("page=007&size=50"), REPLACE);
       }
     });
     adoptSearch(host, "abc");
-    expect(provider.state.get().window.page).toBe(7);
+    expect(provider.store.query.state.get().window.page).toBe(7);
     expect(navigation.read().toString()).toBe("page=7&size=50");
     stop();
     release();
@@ -1570,8 +1588,8 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const release = sync.observe();
     adoptSearch(host, "abc");
     let step = 0;
-    const stop = provider.state.subscribe(() => {
-      const { slice } = provider.state.get();
+    const stop = readProviderHost(provider).state.subscribe(() => {
+      const { slice } = provider.store.query.state.get();
       if (step === 0 && slice.search === null) {
         step = 1;
         move("page=007&size=50");
@@ -1595,10 +1613,10 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     });
     const release = sync.observe();
     adoptSearch(host, "abc");
-    const pager = provider.state.subscribe(() => {
-      const { slice, window } = provider.state.get();
+    const pager = readProviderHost(provider).state.subscribe(() => {
+      const { slice, window } = provider.store.query.state.get();
       if (slice.search === null && window.page === 1) {
-        provider.navigateWindow({ page: 2 });
+        provider.store.query.navigateWindow({ page: 2 });
       }
     });
     writes.length = 0;
@@ -1620,16 +1638,19 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const release = sync.observe();
     adoptSearch(host, "abc");
     let respelled = false;
-    const respell = provider.state.subscribe(() => {
-      if (!respelled && provider.state.get().slice.search === null) {
+    const respell = readProviderHost(provider).state.subscribe(() => {
+      if (
+        !respelled &&
+        provider.store.query.state.get().slice.search === null
+      ) {
         respelled = true;
         move("page=007&size=50");
       }
     });
     // Subscribed after the loop: it moves once the respelling is adopted.
     const mover = navigation.subscribe(() => {
-      if (provider.state.get().window.page === 7) {
-        provider.navigateWindow({ page: 8 });
+      if (provider.store.query.state.get().window.page === 7) {
+        provider.store.query.navigateWindow({ page: 8 });
       }
     });
     writes.length = 0;
@@ -1657,8 +1678,11 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const release = sync.observe();
     adoptSearch(host, "abc");
     let respelled = false;
-    const respell = provider.state.subscribe(() => {
-      if (!respelled && provider.state.get().slice.search === null) {
+    const respell = readProviderHost(provider).state.subscribe(() => {
+      if (
+        !respelled &&
+        provider.store.query.state.get().slice.search === null
+      ) {
         respelled = true;
         move("page=007&size=50");
       }
@@ -1666,7 +1690,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     // Publishes without moving once the respelling is adopted.
     let refreshed = false;
     const republish = navigation.subscribe(() => {
-      if (!refreshed && provider.state.get().window.page === 7) {
+      if (!refreshed && provider.store.query.state.get().window.page === 7) {
         refreshed = true;
         provider.refresh();
       }
@@ -1687,15 +1711,15 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const release = sync.observe();
     adoptSearch(host, "abc");
     let armed = true;
-    const stop = provider.state.subscribe(() => {
-      if (armed && provider.state.get().slice.search === null) {
+    const stop = readProviderHost(provider).state.subscribe(() => {
+      if (armed && provider.store.query.state.get().slice.search === null) {
         armed = false;
         throw new Error("listener failed");
       }
     });
     expect(() => adoptSearch(host, "abc")).toThrow("listener failed");
     stop();
-    provider.navigateWindow({ page: 3 });
+    provider.store.query.navigateWindow({ page: 3 });
     expect(navigation.read().get("page")).toBe("3");
     release();
   });
@@ -1743,7 +1767,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     // Refused when the snapshot was read, as a location's clause would be;
     // the location then takes the query the host stands on, which carries
     // nothing refused.
-    expect(provider.issues.get()).toEqual([
+    expect(provider.store.query.state.get().refused).toEqual([
       {
         parameter: "status",
         field: "status",
@@ -1753,7 +1777,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     ]);
     const release = sync.observe();
     expect(sync.issues.get()).toEqual([]);
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(navigation.read().toString()).toBe("page=1&size=50");
     release();
   });
@@ -1777,7 +1801,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     ]);
     expect(manual.callAt(0).request.window).toEqual(buildWindow());
     expect(navigation.read().toString()).toBe("status=failed&page=1&size=50");
-    expect(provider.issues.get()).toEqual([]);
+    expect(provider.store.query.state.get().refused).toEqual([]);
     release();
   });
 
@@ -1795,7 +1819,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     release();
     release();
 
-    provider.navigateWindow({ page: 4 });
+    provider.store.query.navigateWindow({ page: 4 });
     expect(navigation.read().get("page")).toBe("1");
     navigation.navigate(new URLSearchParams("status=ready"), REPLACE);
     expect(adopt).not.toHaveBeenCalled();
@@ -1807,10 +1831,10 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const second = sync.observe();
     first();
 
-    provider.navigateWindow({ page: 2 });
+    provider.store.query.navigateWindow({ page: 2 });
     expect(navigation.read().get("page")).toBe("2");
     second();
-    provider.navigateWindow({ page: 3 });
+    provider.store.query.navigateWindow({ page: 3 });
     expect(navigation.read().get("page")).toBe("2");
   });
 
@@ -1825,7 +1849,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
         navigation,
       });
       const release = provider.observe();
-      expect(provider.issues.get()).not.toEqual([]);
+      expect(provider.store.query.state.get().refused).not.toEqual([]);
       vi.spyOn(navigation, "navigate").mockImplementationOnce(() => {
         throw new Error("history refused");
       });
@@ -1840,7 +1864,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
         new URLSearchParams("status=ready&page=1&size=50"),
         REPLACE,
       );
-      expect(provider.issues.get()).toEqual([]);
+      expect(provider.store.query.state.get().refused).toEqual([]);
       release();
     });
 
@@ -1852,21 +1876,25 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
           capabilities: declare({ filter: { status: ["isAny"] } }),
         }).source,
         navigation,
-        snapshot: { query: "status=failed&owner__isSet=1", presentation: {} },
+        initialState: { query: "status=failed&owner__isSet=1" },
       });
       const release = provider.observe();
-      expect(provider.issues.get().map(({ parameter }) => parameter)).toEqual([
-        "owner__isSet",
-      ]);
+      expect(
+        provider.store.query.state
+          .get()
+          .refused.map(({ parameter }) => parameter),
+      ).toEqual(["owner__isSet"]);
       // The location notifies of the pass's own write, as a router notifying
       // late does: nothing moved, so the snapshot's refusals stay reported.
       navigation.navigate(navigation.read(), REPLACE);
-      expect(provider.issues.get().map(({ parameter }) => parameter)).toEqual([
-        "owner__isSet",
-      ]);
+      expect(
+        provider.store.query.state
+          .get()
+          .refused.map(({ parameter }) => parameter),
+      ).toEqual(["owner__isSet"]);
       // A move of the reader's own is read as one.
       navigation.navigate(new URLSearchParams("status=ready"), REPLACE);
-      expect(provider.issues.get()).toEqual([]);
+      expect(provider.store.query.state.get().refused).toEqual([]);
       release();
     });
   });

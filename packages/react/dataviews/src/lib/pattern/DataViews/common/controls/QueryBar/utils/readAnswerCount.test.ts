@@ -6,7 +6,7 @@ import {
 } from "../../../../../../../../testing/index.js";
 import readAnswerCount from "./readAnswerCount.js";
 
-/** A provider's state, settled on a page of two machines. */
+/** A provider settled on a page of two machines. */
 const settle = () => {
   const { provider, source } = createMachineProvider();
   const stop = provider.observe();
@@ -21,12 +21,12 @@ describe("readAnswerCount", () => {
   it("reads null while a request is pending", () => {
     const { provider } = createMachineProvider();
     provider.observe();
-    expect(readAnswerCount(provider.state.get())).toBeNull();
+    expect(readAnswerCount(provider.store.answer.state.get())).toBeNull();
   });
 
   it("reads the matched count once the result answers the query", () => {
     const { provider } = settle();
-    expect(readAnswerCount(provider.state.get())).toEqual({
+    expect(readAnswerCount(provider.store.answer.state.get())).toEqual({
       kind: "exact",
       value: 2,
     });
@@ -34,7 +34,7 @@ describe("readAnswerCount", () => {
 
   it("reads unknown where the result answers another query, failed or counts nothing", () => {
     const { provider } = settle();
-    const settled = provider.state.get();
+    const settled = provider.store.answer.state.get();
     expect(readAnswerCount({ ...settled, resultMatchesQuery: false })).toEqual({
       kind: "unknown",
     });

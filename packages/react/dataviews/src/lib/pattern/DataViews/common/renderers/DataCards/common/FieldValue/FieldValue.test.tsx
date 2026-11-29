@@ -30,8 +30,8 @@ const observeRow = (fields: readonly string[]) => {
   });
   const releaseProvider = provider.observe();
   const scopes = createRowScopes({
-    rows: provider.rows,
-    selection: provider.selection,
+    answer: provider.store.answer.state,
+    visit: provider.store.visit.state,
     fields,
   });
   const releaseScopes = scopes.observe();

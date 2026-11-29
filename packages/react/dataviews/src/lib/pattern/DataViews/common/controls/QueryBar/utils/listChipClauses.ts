@@ -1,5 +1,6 @@
+import type { QueryState } from "@canonical/dataviews-core";
 import { isNarrowingIssue } from "@canonical/dataviews-core/bindings";
-import type { QueryClause, QueryStateStandIn } from "../types.js";
+import type { QueryClause } from "../types.js";
 import readClauses from "./readClauses.js";
 
 /**
@@ -12,7 +13,7 @@ import readClauses from "./readClauses.js";
  * @returns The chips' clauses.
  */
 export default function listChipClauses(
-  state: QueryStateStandIn,
+  state: QueryState,
 ): readonly QueryClause[] {
   return readClauses(state).filter(
     (clause) => clause.kind !== "refused" || isNarrowingIssue(clause.issue),

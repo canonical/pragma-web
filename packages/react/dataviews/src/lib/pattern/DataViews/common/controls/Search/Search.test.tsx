@@ -93,7 +93,7 @@ describe("DataViews.Search", () => {
     writes.length = 0;
     for (const typed of ["y", "ya", "yak"]) {
       fireEvent.change(getSearchbox(), { target: { value: typed } });
-      expect(provider.state.get().slice.search).toBe(typed);
+      expect(provider.store.query.state.get().slice.search).toBe(typed);
     }
     expect(writes).toEqual([
       ["q=y&page=1&size=50", "replace"],
@@ -102,7 +102,7 @@ describe("DataViews.Search", () => {
     ]);
     // Emptying the input clears the search rather than searching for nothing.
     fireEvent.change(getSearchbox(), { target: { value: "" } });
-    expect(provider.state.get().slice.search).toBeNull();
+    expect(provider.store.query.state.get().slice.search).toBeNull();
     expect(writes.at(-1)).toEqual(["page=1&size=50", "replace"]);
   });
 
@@ -122,7 +122,7 @@ describe("DataViews.Search", () => {
       });
     });
     expect(getSearchbox()).toHaveValue("alder");
-    expect(provider.state.get().slice.search).toBe("alder");
+    expect(provider.store.query.state.get().slice.search).toBe("alder");
   });
 
   it("reads the applied search without re-rendering on every result", () => {
@@ -213,7 +213,7 @@ describe("DataViews.Search", () => {
         { history: "replace" },
       );
     });
-    expect(provider.state.get().slice.filter).toHaveLength(1);
+    expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
     expect(readHiddenTab()).toBe("details");
   });
 

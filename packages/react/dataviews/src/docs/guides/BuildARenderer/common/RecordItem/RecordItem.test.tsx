@@ -25,8 +25,8 @@ const readChannels = () => {
   // Unobserved, an array source answers within the call.
   provider.refresh();
   const scopes = createRowScopes({
-    rows: provider.rows,
-    selection: provider.selection,
+    answer: provider.store.answer.state,
+    visit: provider.store.visit.state,
     fields: [],
   });
   return { provider, scopes, channels: scopes.readRow("m-1") };
@@ -39,7 +39,7 @@ describe("RecordItem", () => {
       <ul>
         <RecordItem
           channels={channels}
-          selection={provider.selection}
+          visit={provider.store.visit}
           nameRecord={(record) => record.name}
           selectable={false}
           messages={english}
@@ -57,7 +57,7 @@ describe("RecordItem", () => {
       <ul>
         <RecordItem
           channels={channels}
-          selection={provider.selection}
+          visit={provider.store.visit}
           nameRecord={(record) => record.name}
           selectable
           messages={english}
@@ -69,7 +69,7 @@ describe("RecordItem", () => {
     fireEvent.click(checkbox);
     expect(checkbox).toBeChecked();
     act(() => {
-      provider.selection.clear();
+      provider.store.visit.selection.clear();
     });
     expect(checkbox).not.toBeChecked();
     detach();
@@ -81,7 +81,7 @@ describe("RecordItem", () => {
       <ul>
         <RecordItem
           channels={channels}
-          selection={provider.selection}
+          visit={provider.store.visit}
           nameRecord={(record) => record.name}
           selectable={false}
           messages={english}

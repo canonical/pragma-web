@@ -37,7 +37,7 @@ describe("regression 0005 — a settled provider observed again keeps its source
       source: source.source,
     });
     const rehearsal = provider.observe();
-    expect(provider.state.get().result.status).toBe("ready");
+    expect(provider.store.answer.state.get().result.status).toBe("ready");
     rehearsal();
     expect(source.callAt(0).releases).toBe(1);
 
@@ -46,8 +46,8 @@ describe("regression 0005 — a settled provider observed again keeps its source
     // holds a live execution for it.
     expect(source.calls).toHaveLength(2);
     expect(source.callAt(1).releases).toBe(0);
-    expect(provider.state.get().result.status).toBe("ready");
-    expect(provider.rows.get().ids).toEqual(["a"]);
+    expect(provider.store.answer.state.get().result.status).toBe("ready");
+    expect(provider.store.answer.state.get().rows.ids).toEqual(["a"]);
     release();
     expect(source.callAt(1).releases).toBe(1);
   });

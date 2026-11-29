@@ -36,10 +36,12 @@ describe("regression 0043 — a lone view id hid the snapshot's query", () => {
         answer: answerWith([]),
       }).source,
       navigation,
-      snapshot: { query: "status=failed", presentation: {} },
+      initialState: { query: "status=failed" },
     });
     const readStatus = () =>
-      provider.state.get().slice.filter.map(({ operands }) => operands);
+      provider.store.query.state
+        .get()
+        .slice.filter.map(({ operands }) => operands);
     expect(readStatus()).toEqual([["failed"]]);
     observeUntilFinished(provider);
     expect(readStatus()).toEqual([["failed"]]);

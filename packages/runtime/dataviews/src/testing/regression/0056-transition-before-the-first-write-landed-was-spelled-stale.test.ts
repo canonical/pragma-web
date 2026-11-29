@@ -57,7 +57,7 @@ const buildLagging = () => {
       answer: answerWith([]),
     }).source,
     navigation,
-    snapshot: { query: "status=failed", presentation: {} },
+    initialState: { query: "status=failed" },
   });
   return {
     memory,
@@ -66,7 +66,9 @@ const buildLagging = () => {
     provider,
     host: readProviderHost(provider),
     readFilter: () =>
-      provider.state.get().slice.filter.map(({ operands }) => operands),
+      provider.store.query.state
+        .get()
+        .slice.filter.map(({ operands }) => operands),
   };
 };
 
