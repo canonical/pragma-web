@@ -82,30 +82,70 @@ const find = (host: Element, selector: string): HTMLElement => {
 
 const px = (value: string) => Number.parseFloat(value);
 
-/** The panel owns its block-end inset; the footer carries none. */
-const assertBlockEnd = async (nav: HTMLElement) => {
+/**
+ * The panel owns its block-end inset and the footer carries none; its
+ * block-start stays flush.
+ */
+const assertBlockEdges = async (nav: HTMLElement) => {
   const inset = resolve(nav, "var(--ds-spacing-inset-surface-compact-block)");
   const footer = find(nav, ":scope > .side-navigation-footer");
   await expect(px(getComputedStyle(nav).paddingBlockEnd)).toBeCloseTo(inset, 1);
   await expect(px(getComputedStyle(footer).paddingBlockEnd)).toBe(0);
   await expect(box(nav).bottom - box(footer).bottom).toBeCloseTo(inset, 1);
+  await expect(px(getComputedStyle(nav).paddingBlockStart)).toBe(0);
+  await expect(box(regions(nav)[0]).top).toBeCloseTo(box(nav).top, 1);
 };
 
-/** A focused skip link seats its text and sits in from the panel gutter. */
+const outline = (element: Element) => {
+  const style = getComputedStyle(element);
+  return [
+    style.outlineStyle,
+    style.outlineWidth,
+    style.outlineOffset,
+    style.outlineColor,
+  ].join(" ");
+};
+
+/**
+ * A focused skip link appears, seats its text and sits in from the panel
+ * gutter. Its focus paint is the browser's, as on a plain link, so it matches
+ * no shared skip-link rule.
+ */
 const assertSkipLink = async (nav: HTMLElement) => {
   const link = find(nav, ":scope > .skip-link");
-  link.focus();
+  const text = find(link, ":scope > .spacing-control-seat-metrics");
+  const reference = document.createElement("a");
+  reference.href = "#reference";
+  reference.textContent = "Reference";
+  reference.style.cssText = "position:absolute;inset:0 auto auto 0";
+  nav.parentElement?.append(reference);
   try {
-    const style = getComputedStyle(link);
+    reference.focus();
+    const plain = outline(reference);
+    link.focus();
+    link.scrollIntoView({ block: "center" });
+    await expect(link.matches(":focus-visible")).toBe(true);
+    await expect(outline(link)).toBe(plain);
+    const { left, top, width, height } = box(link);
+    await expect(width).toBeGreaterThan(1);
+    await expect(height).toBeGreaterThan(1);
+    await expect(
+      link.contains(
+        link.ownerDocument.elementFromPoint(left + width / 2, top + height / 2),
+      ),
+    ).toBe(true);
+    const style = getComputedStyle(text);
     const gutter = resolve(nav, "var(--sidenav-surface-inset-inline)");
-    const seat = resolve(link, "var(--ds-control-padding-block)");
+    const seat = resolve(text, "var(--ds-control-padding-block)");
     await expect(seat).toBeGreaterThan(0);
     await expect(px(style.paddingInlineStart)).toBeCloseTo(gutter, 1);
     await expect(px(style.paddingInlineEnd)).toBeCloseTo(gutter, 1);
     await expect(px(style.paddingBlockStart)).toBeCloseTo(seat, 1);
     await expect(px(style.paddingBlockEnd)).toBeCloseTo(seat, 1);
+    await expect(box(text).height).toBeCloseTo(height, 1);
   } finally {
     link.blur();
+    reference.remove();
   }
 };
 
@@ -156,8 +196,84 @@ const assertExpanded = async (section: HTMLElement) => {
   await expect(
     Number.parseFloat(getComputedStyle(header).columnGap),
   ).toBeCloseTo(mark, 1);
-  await assertBlockEnd(nav);
+  await assertBlockEdges(nav);
   await assertSkipLink(nav);
+};
+
+/**
+ * Runs `check` with every anchor-positioning `@supports` block removed from
+ * the document's stylesheets, so the popup takes its absolute fallback.
+ */
+const withoutAnchorPositioning = async (
+  document: Document,
+  check: () => Promise<void>,
+) => {
+  type Parent = { cssRules: CSSRuleList } & Pick<
+    CSSGroupingRule,
+    "deleteRule" | "insertRule"
+  >;
+  const removed: { parent: Parent; index: number; text: string }[] = [];
+  const visit = (parent: Parent) => {
+    for (let index = parent.cssRules.length - 1; index >= 0; index -= 1) {
+      const rule = parent.cssRules[index];
+      if (
+        rule instanceof CSSSupportsRule &&
+        rule.conditionText.includes("anchor-name")
+      ) {
+        removed.push({ parent, index, text: rule.cssText });
+        parent.deleteRule(index);
+      } else if ("cssRules" in rule) visit(rule as unknown as Parent);
+    }
+  };
+  for (const sheet of document.styleSheets) visit(sheet);
+  try {
+    await check();
+  } finally {
+    for (const { parent, index, text } of removed.reverse())
+      parent.insertRule(text, index);
+  }
+};
+
+/**
+ * An expandable's popover attaches to its summary's inline-end edge, in
+ * either direction, on the anchored path and on its absolute fallback.
+ */
+const assertPopupAttached = async (nav: HTMLElement) => {
+  const details = nav.querySelector<HTMLDetailsElement>(
+    ":scope > .side-navigation-footer details",
+  );
+  if (!details) throw new Error("Missing footer expandable");
+  const summary = find(details, "summary");
+  const popup = find(details, ".children");
+  const measure = (direction: "ltr" | "rtl", position: string) => async () => {
+    summary.scrollIntoView({ block: "center" });
+    details.open = true;
+    try {
+      await waitFor(() =>
+        expect(getComputedStyle(popup).display).not.toBe("none"),
+      );
+      await expect(getComputedStyle(popup).position).toBe(position);
+      await expect(
+        direction === "ltr"
+          ? box(popup).left - box(summary).right
+          : box(summary).left - box(popup).right,
+      ).toBeCloseTo(0, 1);
+    } finally {
+      details.open = false;
+    }
+  };
+  for (const direction of ["ltr", "rtl"] as const) {
+    nav.dir = direction;
+    try {
+      await measure(direction, "fixed")();
+      await withoutAnchorPositioning(
+        nav.ownerDocument,
+        measure(direction, "absolute"),
+      );
+    } finally {
+      nav.removeAttribute("dir");
+    }
+  }
 };
 
 /** Collapsed rail: compact inset, logo-to-toggle gap and the square toggle. */
@@ -199,26 +315,9 @@ const assertCollapsed = async (section: HTMLElement) => {
     resolve(toggle, "var(--ds-typography-body-line-height)") + 2 * seat;
   await expect(box(toggle).width).toBeCloseTo(side, 1);
   await expect(box(toggle).height).toBeCloseTo(side, 1);
-  await assertBlockEnd(nav);
+  await assertBlockEdges(nav);
   await assertSkipLink(nav);
-
-  // An expandable's popover attaches to its summary.
-  const details = nav.querySelector<HTMLDetailsElement>(
-    ":scope > .side-navigation-footer details",
-  );
-  if (!details) throw new Error("Missing footer expandable");
-  details.open = true;
-  try {
-    const popup = find(details, ".children");
-    await waitFor(() =>
-      expect(getComputedStyle(popup).display).not.toBe("none"),
-    );
-    await expect(
-      box(popup).left - box(find(details, "summary")).right,
-    ).toBeCloseTo(0, 1);
-  } finally {
-    details.open = false;
-  }
+  await assertPopupAttached(nav);
 };
 
 /** The create-context action is an icon beside its label. */
@@ -315,9 +414,11 @@ type Story = StoryObj<typeof meta>;
  * gap. The toggle sits one mark gap from the title (or, collapsed, from the
  * logo); the collapsed rail takes the compact surface inset; and the toggle
  * is the icon-only square of the control seat. The panel owns its block-end
- * inset, a focused skip link seats its text inside the panel gutter, and a
- * context's name and description abut. Each check then repeats with distinct
- * role values that no tier uses.
+ * inset and keeps a flush block-start; a focused skip link appears with the
+ * browser's focus paint and seats its text inside the panel gutter; a
+ * collapsed expandable's popover attaches to its row in either direction,
+ * anchored or on its fallback; and a context's name and description abut.
+ * Each check then repeats with distinct role values that no tier uses.
  */
 export const Relationships: Story = {
   tags: ["!autodocs"],
@@ -383,6 +484,10 @@ export const MobileToggle: Story = {
           seat,
           1,
         );
+        await expect(Number.parseFloat(style.paddingBlockEnd)).toBeCloseTo(
+          seat,
+          1,
+        );
         // The panel, not the menu-closed header, owns the block-end inset.
         const nav = find(section, ".side-navigation");
         await expect(
@@ -419,6 +524,116 @@ export const MobileToggle: Story = {
           "--ds-spacing-inset-surface-compact-block",
         );
       }
+    }
+  },
+};
+
+const longRoot: SideNavigationProps["root"] = {
+  key: "root",
+  items: Array.from({ length: 6 }, (_, group) => ({
+    key: `group-${group}`,
+    label: `Group ${group + 1}`,
+    items: Array.from({ length: 3 }, (_, item) => ({
+      key: `group-${group}-item-${item}`,
+      url: `#group-${group}-item-${item}`,
+      label: `Item ${item + 1}`,
+    })),
+  })),
+};
+
+const fadeActive = (content: Element, side: "::before" | "::after") =>
+  getComputedStyle(content, side).content !== "none";
+
+/**
+ * In an overflowing panel each scroll fade takes no room, including the gap
+ * beside it: at the top, midpoint and bottom, the scroll extent is exactly
+ * the groups' own extent, and the first group starts at the scroll origin.
+ */
+const assertFades = async (nav: HTMLElement) => {
+  const content = find(nav, ":scope > .side-navigation-content");
+  const groups = [
+    ...content.querySelectorAll<HTMLElement>(".side-navigation-group"),
+  ];
+  await expect(content.scrollHeight).toBeGreaterThan(
+    content.clientHeight + 100,
+  );
+  const style = getComputedStyle(content);
+  const extent =
+    box(groups[groups.length - 1]).bottom -
+    box(groups[0]).top +
+    px(style.paddingBlockStart) +
+    px(style.paddingBlockEnd);
+  const end = content.scrollHeight - content.clientHeight;
+  for (const [scrollTop, before, after] of [
+    [0, false, true],
+    [Math.round(end / 2), true, true],
+    [end, true, false],
+  ] as const) {
+    content.scrollTop = scrollTop;
+    await waitFor(() => {
+      expect(fadeActive(content, "::before")).toBe(before);
+      expect(fadeActive(content, "::after")).toBe(after);
+    });
+    await expect(Math.abs(content.scrollHeight - extent)).toBeLessThanOrEqual(
+      1,
+    );
+    await expect(
+      box(groups[0]).top -
+        (box(content).top - content.scrollTop) -
+        px(style.paddingBlockStart),
+    ).toBeCloseTo(0, 1);
+  }
+  content.scrollTop = 0;
+};
+
+/**
+ * The content scrolls under fades that cover its edges without moving or
+ * spacing its groups, then repeats with distinct role values that no tier
+ * uses.
+ */
+export const ScrollFades: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <main
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(3, max-content)",
+        gap: "2rem",
+        padding: "1rem",
+      }}
+    >
+      {tiers.map((tier) => (
+        <section className={tier} data-sidenav-tier={tier} key={tier}>
+          <h2>{tierLabels[tier]}</h2>
+          <div style={{ blockSize: "20rem" }}>
+            <SideNavigation
+              root={longRoot}
+              applicationName="Application"
+              defaultExpanded
+              keyboardShortcut={false}
+            />
+          </div>
+        </section>
+      ))}
+    </main>
+  ),
+  play: async ({ canvasElement }) => {
+    await canvasElement.ownerDocument.fonts.ready;
+    const sections = [
+      ...canvasElement.querySelectorAll<HTMLElement>("[data-sidenav-tier]"),
+    ];
+    for (const section of sections)
+      await assertFades(find(section, ".side-navigation"));
+    for (const section of sections)
+      for (const [name, value] of Object.entries(testRoles))
+        section.style.setProperty(name, value);
+    try {
+      for (const section of sections)
+        await assertFades(find(section, ".side-navigation"));
+    } finally {
+      for (const section of sections)
+        for (const name of Object.keys(testRoles))
+          section.style.removeProperty(name);
     }
   },
 };
