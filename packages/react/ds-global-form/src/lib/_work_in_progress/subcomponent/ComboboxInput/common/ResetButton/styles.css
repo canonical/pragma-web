@@ -6,8 +6,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-inline: var(--component-padding-inline);
-    /* The smallest pointer target WCAG 2.2 allows (2.5.8, AA). */
+    /* An in-field action reads like a Select's chevron: a caret-sized glyph
+       one field inset from the text (the input's own end inset) and one from
+       the field edge. */
+    padding-inline: 0 var(--form-input-padding-inline);
+    /* The smallest pointer target WCAG 2.2 allows (2.5.8, AA), measured on
+       the whole button, insets included. */
+    box-sizing: border-box;
     min-inline-size: 1.5rem;
     min-block-size: 1.5rem;
     cursor: pointer;
@@ -16,6 +21,9 @@
     line-height: inherit;
 
     > .reset-glyph {
+      display: inline-flex;
+      justify-content: center;
+      inline-size: var(--ds-typography-body-font-size);
       font-size: 1rem;
       line-height: 1;
     }
