@@ -120,10 +120,10 @@ export default function SavedViews({
   };
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset groups form controls under a legend; this groups a control's parts under the name its label gives it
-    <div
+    // The fieldset is the group: its controls under the name the label
+    // gives it, with no legend drawn.
+    <fieldset
       {...rest}
-      role="group"
       aria-label={label ?? messages.savedViews}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       onFocus={(event) => {
@@ -291,6 +291,6 @@ export default function SavedViews({
           </div>
         </>
       )}
-    </div>
+    </fieldset>
   );
 }
