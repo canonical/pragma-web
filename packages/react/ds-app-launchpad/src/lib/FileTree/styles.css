@@ -7,11 +7,12 @@
 
     --file-tree-node-icon-size: 16px;
 
-    --file-tree-node-text-size: 0.875rem;
+    /* Node names are in the tier's root type. */
+    --file-tree-node-text-size: var(--ds-typography-body-font-size);
     --file-tree-node-text-weight: 400;
     --file-tree-node-text-weight-active: 400;
 
-    --file-tree-node-text-line-height: 1.25rem;
+    --file-tree-node-text-line-height: var(--ds-typography-body-line-height);
 
     --file-tree-node-text-color-active: #000000;
     --file-tree-node-text-color-default: #000000;
