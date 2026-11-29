@@ -12,6 +12,16 @@
    * - layout.direction: horizontal -> flex-direction: row
    */
   .ds.timeline-event {
+    /* The centre of the content's first line, below the seat's block-start
+       padding. The marker centres on it; its hooks are read where they are
+       used, so a value set on the marker takes effect. */
+    /* The marker's default size; its hook is read where it is used. */
+    --_timeline-marker-default-size: 12px;
+    --_timeline-first-line-centre: calc(
+      var(--ds-control-padding-block) +
+      var(--ds-typography-body-line-height) /
+      2
+    );
     /* layout.type: flow, layout.direction: horizontal */
     display: flex;
     flex-direction: row;
@@ -31,8 +41,8 @@
    */
   .ds.timeline-event > .marker {
     flex-shrink: 0;
-    width: var(--timeline-marker-size, 12px);
-    height: var(--timeline-marker-size, 12px);
+    width: var(--timeline-marker-size, var(--_timeline-marker-default-size));
+    height: var(--timeline-marker-size, var(--_timeline-marker-default-size));
     border-radius: 50%;
     background-color: var(
       --modifier-color-foreground-primary,
@@ -43,7 +53,15 @@
         --modifier-color-border,
         var(--timeline-marker-border-color, var(--color-surface, #fff))
       );
-    margin-top: var(--timeline-marker-offset, 0.25rem);
+    /* Centred on the content's first line. */
+    margin-top: var(
+      --timeline-marker-offset,
+      calc(
+        var(--_timeline-first-line-centre) -
+        var(--timeline-marker-size, var(--_timeline-marker-default-size)) /
+        2
+      )
+    );
 
     /* Position for connecting line */
     position: relative;
@@ -54,10 +72,22 @@
   .ds.timeline-event::before {
     content: "";
     position: absolute;
-    left: calc(var(--timeline-marker-size, 12px) / 2 - 1px);
+    left: calc(
+      var(--timeline-marker-size, var(--_timeline-marker-default-size)) /
+      2 -
+      1px
+    );
+    /* The connector leaves from the marker's block end. */
     top: calc(
-      var(--timeline-marker-size, 12px) +
-      var(--timeline-marker-offset, 0.25rem)
+      var(--timeline-marker-size, var(--_timeline-marker-default-size)) +
+      var(
+        --timeline-marker-offset,
+        calc(
+          var(--_timeline-first-line-centre) -
+          var(--timeline-marker-size, var(--_timeline-marker-default-size)) /
+          2
+        )
+      )
     );
     /* The connector reaches across the group gap to the next event. */
     bottom: calc(-1 * var(--timeline-event-spacing, var(--ds-spacing-group)));

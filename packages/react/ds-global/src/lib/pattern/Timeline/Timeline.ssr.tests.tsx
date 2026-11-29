@@ -31,7 +31,9 @@ describe("Timeline SSR", () => {
       </Timeline>,
     );
     expect(html).toContain('class="ds timeline-content"');
-    expect(html).toContain('class="ds timeline-event"');
+    expect(html).toContain(
+      'class="ds timeline-event spacing-control-seat-metrics"',
+    );
   });
 
   it("renders Event with criticality on server", () => {
