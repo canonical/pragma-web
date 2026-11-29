@@ -1,3 +1,6 @@
+@import url("@canonical/styles/spacing-seat.css");
+@import url("@canonical/styles/stroke-paint.css");
+
 /* @canonical/generator-ds 0.9.0-experimental.4
  * Layer: ds.components.apps-launchpad (@canonical/styles README, "Cascade layers"). */
 
@@ -5,11 +8,21 @@
   .ds.view-mode-tabs {
     display: flex;
 
+    /* Tabs follow the Tabs construction: the control seat, the action inline
+       inset and paint-only strokes. Only the selected tab draws its frame, on
+       the block-start and both inline edges. */
     & > .tab {
-      padding: var(--markdown-editor-tabs-vert-padding)
-        var(--markdown-editor-tabs-horizontal-padding);
-      border: 1px solid var(--markdown-editor-tabs-inactive-border-color);
-      border-width: 1px 1px 0 1px;
+      --ds-control-seat-padding-block: var(
+        --markdown-editor-tabs-vert-padding,
+        var(--ds-control-padding-block)
+      );
+      --ds-stroke-width: 0px;
+      --ds-stroke-color: var(--markdown-editor-tabs-inactive-border-color);
+      --ds-stroke-slot:
+        inset 0 var(--ds-stroke-width) 0 0 var(--ds-stroke-color),
+        inset var(--ds-stroke-width) 0 0 0 var(--ds-stroke-color),
+        inset calc(-1 * var(--ds-stroke-width)) 0 0 0 var(--ds-stroke-color);
+      padding-inline: var(--markdown-editor-tabs-horizontal-padding);
       color: var(--markdown-editor-tabs-inactive-color);
       background-color: var(--markdown-editor-tabs-inactive-background-color);
       cursor: pointer;
@@ -24,8 +37,9 @@
       }
 
       &.selected {
+        --ds-stroke-width: 1px;
+        --ds-stroke-color: var(--markdown-editor-editor-border-color);
         color: var(--markdown-editor-editor-color);
-        border-color: var(--markdown-editor-editor-border-color);
         background-color: var(--markdown-editor-editor-background-color);
         position: relative;
 

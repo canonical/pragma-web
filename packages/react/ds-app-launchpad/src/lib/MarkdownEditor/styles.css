@@ -14,8 +14,8 @@
     --markdown-editor-tabs-inactive-color: #737373;
     --markdown-editor-tabs-inactive-border-color: transparent;
     --markdown-editor-tabs-inactive-background-color: #ebeaeb;
-    --markdown-editor-tabs-horizontal-padding: 12px;
-    --markdown-editor-tabs-vert-padding: 8px;
+    /* Tabs keep the action inline inset; the control seat owns their block. */
+    --markdown-editor-tabs-horizontal-padding: var(--ds-spacing-action);
 
     --markdown-editor-toolbar-hover-background-color: #f2f2f2;
     --markdown-editor-toolbar-separator-color: rgba(0, 0, 0, 0.2);
@@ -38,6 +38,12 @@
       flex-wrap: nowrap;
       margin-bottom: -1px;
       background-color: var(--markdown-editor-top-bar-background-color);
+
+      /* The tabs meet the editor at the bar's block end, whatever the toolbar's
+         height, so the selected tab still opens into the editor. */
+      > .view-mode-tabs {
+        align-self: flex-end;
+      }
 
       > .preview-switch {
         display: flex;
