@@ -6,8 +6,9 @@ type OwnProps = {
 };
 
 /**
- * Props of the connected saved-views control. The root is a `div` grouping
- * the collection's saved-view controls, so it extends native div props.
+ * Props of the connected saved-views control. The root is a `fieldset`
+ * grouping the collection's saved-view controls, so it extends native
+ * fieldset props.
  * `children` and `role` are the control's own; `aria-busy` would hide its
  * statuses; `aria-label` and `aria-labelledby` would override the name from
  * `label`.
@@ -16,9 +17,8 @@ type OwnProps = {
  * name may change or move before the first release.
  */
 export type DataViewsSavedViewsProps = OwnProps &
-  Pick<ComponentProps<"fieldset">, "disabled"> &
   Omit<
-    ComponentProps<"div">,
+    ComponentProps<"fieldset">,
     | keyof OwnProps
     | "children"
     | "role"

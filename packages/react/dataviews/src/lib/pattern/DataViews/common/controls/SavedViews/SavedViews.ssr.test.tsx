@@ -16,7 +16,7 @@ import DataViews from "../../../Provider.js";
 import SavedViews from "./SavedViews.js";
 
 describe("DataViews.SavedViews SSR", () => {
-  it.fails("renders only the no-script notice, and never reads the store", () => {
+  it("renders only the no-script notice, and never reads the store", () => {
     const errors = vi.spyOn(console, "error");
     onTestFinished(() => {
       errors.mockRestore();
