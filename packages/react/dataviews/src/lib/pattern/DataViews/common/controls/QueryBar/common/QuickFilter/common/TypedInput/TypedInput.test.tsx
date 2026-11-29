@@ -69,7 +69,7 @@ const findInput = () =>
   screen.getByRole<HTMLInputElement>("textbox", { name: "name contains" });
 
 describe("TypedInput", () => {
-  it.fails("keeps a caller's class beside its own on its root", () => {
+  it("keeps a caller's class beside its own on its root", () => {
     mount();
     expect(
       findInput().closest(".ds.data-views-quick-filter-typed"),

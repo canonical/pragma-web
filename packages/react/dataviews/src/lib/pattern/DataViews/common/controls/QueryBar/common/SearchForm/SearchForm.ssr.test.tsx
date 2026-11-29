@@ -6,7 +6,7 @@ import DataViews from "../../../../../Provider.js";
 import SearchForm from "./SearchForm.js";
 
 describe("SearchForm SSR", () => {
-  it.fails("sends every parameter but the search, a refused clause among them, as hidden fields", () => {
+  it("sends every parameter but the search, a refused clause among them, as hidden fields", () => {
     const { provider } = createMachineProvider({
       navigation: createRecordingNavigation({
         href: "/machines?status=failed&status__isNone=melted&q=alder",

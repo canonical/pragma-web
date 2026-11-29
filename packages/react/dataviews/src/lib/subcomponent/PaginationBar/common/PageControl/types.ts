@@ -21,20 +21,23 @@ type OwnProps = {
   readonly LinkComponent: LinkComponent;
 };
 
+/** A native prop both roots take, the link and the button. */
+type SharedKey = keyof ComponentProps<"a"> & keyof ComponentProps<"button">;
+
 /**
- * Props of one page control of the bar: its own, and the native props both
- * its roots take, the link and the button. It owns where each leads, what
- * a press does and its name. A router link takes only the shared link
- * contract.
+ * Props of one page control of the bar: its own, and the native props its
+ * two roots share, the link and the button. It owns where each leads, what
+ * a press does and its name. A router link takes only what the shared link
+ * contract carries, `aria-current`.
  */
 export type PageControlProps = OwnProps &
   Omit<
-    ComponentProps<"a"> & ComponentProps<"button">,
+    Pick<ComponentProps<"a">, SharedKey> &
+      Pick<ComponentProps<"button">, SharedKey>,
     | keyof OwnProps
+    | "ref"
     | "children"
-    | "href"
     | "onClick"
-    | "disabled"
     | "type"
     | "aria-label"
     | "aria-labelledby"

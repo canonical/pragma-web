@@ -88,7 +88,7 @@ const mount = (
 };
 
 describe("RangeChip", () => {
-  it.fails("takes a caller's native props on its chip", () => {
+  it("takes a caller's native props on its chip", () => {
     mount({}, { title: "Mine", className: "mine" });
     const chip = document.querySelector(".ds.query-chip");
     expect(chip).toHaveAttribute("title", "Mine");

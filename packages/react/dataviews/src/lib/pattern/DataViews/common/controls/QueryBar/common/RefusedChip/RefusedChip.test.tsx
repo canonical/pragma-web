@@ -76,7 +76,7 @@ const mount = (config: {
 };
 
 describe("RefusedChip", () => {
-  it.fails("takes a caller's native props on its chip", () => {
+  it("takes a caller's native props on its chip", () => {
     mount({
       query: "status=melted",
       root: { title: "Mine", className: "mine" },

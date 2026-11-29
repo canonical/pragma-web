@@ -77,7 +77,7 @@ describe("DataViews.Search", () => {
     );
   });
 
-  it.fails("names the input from the label, inside an unnamed search landmark", () => {
+  it("names the input from the label, inside an unnamed search landmark", () => {
     const { provider } = createMachineProvider({ rows: [] });
     const { container } = mount(provider, { label: "Find machines" });
     expect(
@@ -172,7 +172,7 @@ describe("DataViews.Search", () => {
     expect(getSearchbox()).toHaveValue("cedar");
   });
 
-  it.fails("is a GET form carrying the rest of the query hidden, from the first page", () => {
+  it("is a GET form carrying the rest of the query hidden, from the first page", () => {
     const navigation = createRecordingNavigation({
       href: "/machines?tab=overview&status=failed&q=old&sort=name__asc&page=3&size=10",
     }).navigation;
