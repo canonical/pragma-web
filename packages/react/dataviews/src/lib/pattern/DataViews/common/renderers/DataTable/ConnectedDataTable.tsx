@@ -2,7 +2,6 @@ import type { RowRecord } from "@canonical/dataviews-core";
 import type { ReactElement } from "react";
 import { useDataViewsRoot } from "../../../hooks/index.js";
 import { narrowRootRecords } from "../../utils/index.js";
-import DataTable from "./DataTable.js";
 import ScopedDataTable from "./ScopedDataTable.js";
 import type { DataViewsDataTableProps } from "./types.js";
 
@@ -35,7 +34,6 @@ export default function ConnectedDataTable<TRow extends object = RowRecord>(
       provider={narrowRootRecords(provider, props.columns, "DataTable")}
       messages={messages}
       announce={announce}
-      settingsMenu={DataTable.SettingsMenu}
     />
   );
 }

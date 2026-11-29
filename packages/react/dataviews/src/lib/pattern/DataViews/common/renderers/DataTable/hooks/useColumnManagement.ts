@@ -23,18 +23,20 @@ import {
   useStableCallback,
   useStableValue,
 } from "../../../../../../hooks/index.js";
-import { composeMessage } from "../../../../../../utils/index.js";
 import type {
-  AnyDataTableColumn,
   ColumnChange,
   ColumnSetting,
-  SettingsDestinations,
-} from "../common/index.js";
+} from "../../../../../../subcomponent/DataTableSettingsMenu/index.js";
+import {
+  type SettingsDestinations,
+  spellDestinationKey,
+} from "../../../../../../subcomponent/DataTableSettingsMenu/index.js";
+import { composeMessage } from "../../../../../../utils/index.js";
+import type { AnyDataTableColumn } from "../common/index.js";
 import {
   areColumnSettingsEqual,
   areColumnsEqual,
   listColumnSettings,
-  spellDestinationKey,
 } from "../common/utils/index.js";
 import type {
   UseColumnManagementProps,

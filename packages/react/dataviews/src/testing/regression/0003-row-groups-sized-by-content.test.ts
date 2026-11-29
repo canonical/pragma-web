@@ -24,7 +24,7 @@ const sheet = readFileSync(
 describe("regression 0003 — row groups sized by their content", () => {
   it("sizes a row group by min-content and writes max-content nowhere", () => {
     const rule = sheet.match(
-      /\.ds\.data-table > \.header,\s*\.ds\.data-table-body\s*\{[^}]*\}/,
+      /\.ds\.data-table > \.table > \.header,\s*\.ds\.data-table-body\s*\{[^}]*\}/,
     );
     expect(rule?.at(0)).toMatch(/min-inline-size:\s*min-content;/);
     expect(sheet).not.toMatch(/max-content/);

@@ -1,7 +1,8 @@
 /**
- * The table's settings menu, given its props: an icon button opening a
- * popover menu of each column's toggle and moves, then the reset; the change
- * chosen handed back and focus returned; and, before scripts run, links.
+ * The table's settings menu, given its facts by the settings cell: an icon
+ * button opening a popover menu of each column's toggle and moves, then the
+ * reset; the change chosen handed back and focus returned; and, before
+ * scripts run, links.
  */
 
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -10,10 +11,21 @@ import {
   expectNoAxeViolations,
   installPopoverStandIn,
   openMenuFrom,
-} from "../../../../../../../../../testing/index.js";
-import type { ColumnChange, ColumnSetting } from "../types.js";
-import SettingsMenu from "./SettingsMenu.js";
-import type { SettingsMenuProps } from "./types.js";
+} from "../../../../testing/index.js";
+import DataTableSettingsMenu from "./DataTableSettingsMenu.js";
+import SettingsMenuContext from "./SettingsMenuContext.js";
+import type {
+  ColumnChange,
+  ColumnSetting,
+  SettingsMenuFacts,
+} from "./types.js";
+
+/** The menu as the settings cell draws it, handed these facts. */
+const WithFacts = (props: SettingsMenuFacts) => (
+  <SettingsMenuContext value={props}>
+    <DataTableSettingsMenu />
+  </SettingsMenuContext>
+);
 
 /** What a column takes, every change offered unless said otherwise. */
 const offer = (
@@ -44,8 +56,8 @@ const settings: readonly ColumnSetting[] = [
 ];
 
 /** The menu over these settings, every callback a spy. */
-const mount = (overrides: Partial<SettingsMenuProps> = {}) => {
-  const props: SettingsMenuProps = {
+const mount = (overrides: Partial<SettingsMenuFacts> = {}) => {
+  const props: SettingsMenuFacts = {
     settings,
     resettable: true,
     reason: null,
@@ -64,7 +76,7 @@ const mount = (overrides: Partial<SettingsMenuProps> = {}) => {
     })),
     ...overrides,
   };
-  const view = render(<SettingsMenu {...props} />);
+  const view = render(<WithFacts {...props} />);
   return { props, view };
 };
 
@@ -81,7 +93,7 @@ const choose = async (name: string): Promise<void> => {
   await waitFor(() => expect(findTrigger()).toHaveFocus());
 };
 
-describe("SettingsMenu", () => {
+describe("DataTableSettingsMenu", () => {
   let uninstall: () => void;
   beforeAll(() => {
     uninstall = installPopoverStandIn();
@@ -258,12 +270,12 @@ describe("SettingsMenu", () => {
     // button: proven through a real hydration in the settings part's tests.
     it("leaves focus alone as scripts take over", () => {
       const { props, view } = mount({ hydrated: false });
-      view.rerender(<SettingsMenu {...props} hydrated />);
+      view.rerender(<WithFacts {...props} hydrated />);
       expect(findTrigger()).not.toHaveFocus();
       // Without a disclosure at all, as without a location, nothing moves.
       const unlocated = { ...props, listDestinations: () => null };
-      view.rerender(<SettingsMenu {...unlocated} hydrated={false} />);
-      view.rerender(<SettingsMenu {...unlocated} hydrated />);
+      view.rerender(<WithFacts {...unlocated} hydrated={false} />);
+      view.rerender(<WithFacts {...unlocated} hydrated />);
       expect(findTrigger()).not.toHaveFocus();
     });
   });
