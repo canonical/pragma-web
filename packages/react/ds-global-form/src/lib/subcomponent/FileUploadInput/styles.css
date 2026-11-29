@@ -132,17 +132,26 @@
       background: none;
       color: var(--color-text-muted);
       cursor: pointer;
-      /* An in-field action reads like a Select's chevron: a caret-sized slot
-         one field inset from the text before it and, through the row's own
-         inline padding, one from the row's edge. */
+      /* An in-field action reads like a Select's chevron: a caret-sized glyph
+         one field inset from the text before it and one from the row's edge,
+         which reserves the same end slot as before. The button owns both
+         insets and spans its row's border box, so its target is at least
+         24px each way and stays inside its own row. Its glyph keeps the
+         row's text seat and baseline, and takes no hits of its own. */
       display: inline-flex;
       justify-content: center;
+      align-self: stretch;
+      box-sizing: content-box;
       inline-size: var(--ds-typography-body-font-size);
-      padding: 0;
-      margin-inline-start: calc(
-        var(--form-input-padding-inline) -
-        var(--ds-spacing-item-inline)
-      );
+      padding-block: var(--form-input-border-width) 0;
+      padding-inline: var(--form-input-padding-inline);
+      margin-block: calc(-1 * var(--form-input-border-width));
+      margin-inline: calc(-1 * var(--ds-spacing-item-inline))
+        calc(-1 * var(--form-input-padding-inline));
+
+      & > * {
+        pointer-events: none;
+      }
 
       &:hover {
         color: var(--color-text);
