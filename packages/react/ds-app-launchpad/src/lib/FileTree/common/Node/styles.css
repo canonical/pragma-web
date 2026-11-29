@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.apps-launchpad (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.apps-launchpad {
@@ -11,7 +13,7 @@
     font-weight: var(--file-tree-node-text-weight);
     line-height: var(--file-tree-node-text-line-height);
 
-    /* vertical padding is set on the indentation level */
+    /* The control seat's block padding is set on the indentation level. */
     padding: 0 var(--file-tree-node-horizontal-padding);
     cursor: default;
     color: var(--file-tree-node-text-color-default);
