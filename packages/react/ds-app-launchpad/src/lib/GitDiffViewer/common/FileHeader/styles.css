@@ -6,7 +6,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--git-diff-file-header-items-gap);
+    /* Header contents are items of one row. */
+    --_file-header-items-gap: var(
+      --git-diff-file-header-items-gap,
+      var(--ds-spacing-item-inline)
+    );
+    gap: var(--_file-header-items-gap);
     background-color: var(--git-diff-file-header-background-color);
     padding: var(--git-diff-file-header-vertical-padding)
       var(--git-diff-file-header-horizontal-padding);
@@ -19,7 +24,7 @@
     & > .right-content {
       display: flex;
       align-items: center;
-      gap: var(--git-diff-file-header-items-gap);
+      gap: var(--_file-header-items-gap);
     }
 
     & > .left-content {

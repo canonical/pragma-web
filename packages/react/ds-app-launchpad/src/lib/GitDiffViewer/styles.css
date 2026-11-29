@@ -19,7 +19,6 @@
     --git-diff-file-header-horizontal-padding: 1em;
     --git-diff-file-header-vertical-padding: 0.4em;
     --git-diff-file-header-background-color: #ebebeb;
-    --git-diff-file-header-items-gap: 0.5em;
 
     --git-diff-file-header-button-background: transparent;
     --git-diff-file-header-button-hover-background: rgba(0, 0, 0, 0.1);
