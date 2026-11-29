@@ -18,9 +18,9 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import {
-  createMemoryLocation,
-  type QueryLocation,
-} from "../../lib/location/index.js";
+  createMemoryNavigation,
+  type NavigationAdapter,
+} from "../../lib/navigation/index.js";
 import {
   createDataViewsProvider,
   readProviderHost,
@@ -35,17 +35,17 @@ const collection = createCollection({
 
 describe("regression 0052 — a failing replay left the loop subscribed", () => {
   it("releases the location and the host when the replayed write throws", () => {
-    const memory = createMemoryLocation({ href: "/machines?status=running" });
+    const memory = createMemoryNavigation({ params: "status=running" });
     let subscribed = 0;
     let written = 0;
-    const location: QueryLocation = {
+    const navigation: NavigationAdapter = {
       ...memory,
-      write(next, options) {
+      navigate(next, options) {
         if (next.get("status") === "running") {
           throw new Error("navigation refused");
         }
         written += 1;
-        memory.write(next, options);
+        memory.navigate(next, options);
       },
       subscribe(listener) {
         subscribed += 1;
@@ -62,10 +62,12 @@ describe("regression 0052 — a failing replay left the loop subscribed", () => 
         capabilities: declare({ filter: { status: ["isAny"] } }),
         answer: answerWith([]),
       }).source,
-      location,
+      navigation,
     });
     // Moved while nothing observed, so the first pass adopts.
-    location.write(new URLSearchParams("status=failed"));
+    navigation.navigate(new URLSearchParams("status=failed"), {
+      history: "replace",
+    });
     const host = readProviderHost(provider);
     let commanded = false;
     provider.state.subscribe(() => {

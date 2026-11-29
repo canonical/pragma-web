@@ -3,7 +3,8 @@
  * which commits every change as it is made, says what each did through its
  * own status region, and moves focus on from what it removes.
  */
-import { createMemoryLocation } from "@canonical/dataviews-core";
+
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import {
   act,
   fireEvent,
@@ -42,11 +43,13 @@ type MountConfig = {
 
 /** The sheet over the machines, with an opener, opened or not. */
 const mount = ({ query, href, alter, dialogProps }: MountConfig = {}) => {
-  const location =
-    href === undefined ? undefined : createMemoryLocation({ href });
+  const navigation =
+    href === undefined
+      ? undefined
+      : createRecordingNavigation({ href }).navigation;
   const { provider } = createMachineProvider({
     rows: ROWS,
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
     ...(query === undefined ? {} : { snapshot: { query, presentation: {} } }),
   });
   const onOpenChange = vi.fn();

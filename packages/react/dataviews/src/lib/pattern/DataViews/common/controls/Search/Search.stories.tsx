@@ -1,6 +1,6 @@
 import {
-  createMemoryLocation,
-  type QueryLocation,
+  createMemoryNavigation,
+  type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState, useSyncExternalStore } from "react";
@@ -63,12 +63,12 @@ const parts = ["DataTable", "DataViews", "createColumns"];
 
 /** The query the location carries, shown the way an address bar would. */
 function QueryInTheLocation({
-  location,
+  navigation,
 }: {
-  readonly location: QueryLocation;
+  readonly navigation: NavigationAdapter;
 }): ReactElement {
-  const query = useSyncExternalStore(location.subscribe, () =>
-    location.read().toString(),
+  const query = useSyncExternalStore(navigation.subscribe, () =>
+    navigation.read().toString(),
   );
   return (
     <p>
@@ -80,20 +80,20 @@ function QueryInTheLocation({
 /** A composed collection: a root, its search and its table, in its words. */
 function SearchedMachines({
   options,
-  location,
+  navigation,
   messages,
   ...args
 }: StoryArgs & {
   readonly options?: MachineProviderConfig | undefined;
-  readonly location?: QueryLocation | undefined;
+  readonly navigation?: NavigationAdapter | undefined;
 }): ReactElement {
-  const provider = useMachineProvider({ ...options, location });
+  const provider = useMachineProvider({ ...options, navigation });
   const words = pickStoryWords({ messages });
   return (
     <DataViews provider={provider} {...words}>
       <Component {...args} />
-      {location === undefined ? null : (
-        <QueryInTheLocation location={location} />
+      {navigation === undefined ? null : (
+        <QueryInTheLocation navigation={navigation} />
       )}
       <DataTable
         provider={provider}
@@ -175,20 +175,18 @@ export const SearchInTheUrl: Story = {
   name: "Search in the URL",
   parameters: showConsumerCode({
     parts,
-    core: ["createPlatformLocation"],
+    core: ["createWindowNavigation"],
     imports: `import { machineCollection, machines } from "./machines.js";
 import { platform } from "./router.js";`,
     declarations: columnsCode,
-    location: "createPlatformLocation(platform)",
+    navigation: "createWindowNavigation({ platform })",
     render: composition,
   }),
   render: function Render(args) {
     // A memory location stands in for the browser's here, so the story
     // never rewrites the page's own address.
-    const [location] = useState(() =>
-      createMemoryLocation({ href: "/machines" }),
-    );
-    return <SearchedMachines {...args} location={location} />;
+    const [navigation] = useState(() => createMemoryNavigation());
+    return <SearchedMachines {...args} navigation={navigation} />;
   },
   play: async ({ canvas }) => {
     const input = canvas.getByRole("searchbox", { name: "Search machines" });

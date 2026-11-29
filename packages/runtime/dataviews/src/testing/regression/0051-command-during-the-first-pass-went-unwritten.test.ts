@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   observeUntilFinished,
   readId,
@@ -44,8 +44,8 @@ const RUNNING: Predicate = {
  * publication runs the next of `steps`.
  */
 const buildProvider = (moved: string, steps: (() => void)[]) => {
-  const { location, writes } = createRecordingLocation({
-    href: "/machines?status=running",
+  const { navigation, writes } = createRecordingNavigation({
+    params: "status=running",
   });
   const provider = createDataViewsProvider({
     collection,
@@ -53,24 +53,27 @@ const buildProvider = (moved: string, steps: (() => void)[]) => {
       capabilities: declare({ filter: { status: ["isAny"] } }),
       answer: answerWith([]),
     }).source,
-    location,
+    navigation,
   });
-  location.write(new URLSearchParams(moved));
+  navigation.navigate(new URLSearchParams(moved), { history: "replace" });
   writes.length = 0;
   provider.state.subscribe(() => {
     steps.shift()?.();
   });
-  return { location, writes, provider, host: readProviderHost(provider) };
+  return { navigation, writes, provider, host: readProviderHost(provider) };
 };
 
 describe("regression 0051 — a command during the first pass went unwritten", () => {
   it("writes a command a listener issues while the pass adopts", () => {
     const steps: (() => void)[] = [];
-    const { location, provider, host } = buildProvider("status=failed", steps);
+    const { navigation, provider, host } = buildProvider(
+      "status=failed",
+      steps,
+    );
     steps.push(() => host.setPredicate(RUNNING));
     observeUntilFinished(provider);
     expect(provider.state.get().slice.filter).toEqual([RUNNING]);
-    expect(location.read().get("status")).toBe("running");
+    expect(navigation.read().get("status")).toBe("running");
   });
 
   it("writes it once, entering history as a command does", () => {
@@ -85,20 +88,23 @@ describe("regression 0051 — a command during the first pass went unwritten", (
 
   it("writes the host as it stands, keeping a move made after the command", () => {
     const steps: (() => void)[] = [];
-    const { location, writes, provider, host } = buildProvider(
+    const { navigation, writes, provider, host } = buildProvider(
       "status=failed",
       steps,
     );
     steps.push(
       () => host.setPredicate(RUNNING),
-      () => location.write(new URLSearchParams("status=failed&size=25")),
+      () =>
+        navigation.navigate(new URLSearchParams("status=failed&size=25"), {
+          history: "replace",
+        }),
     );
     observeUntilFinished(provider);
     expect(
       provider.state.get().slice.filter.map(({ operands }) => operands),
     ).toEqual([["failed"]]);
     expect(provider.state.get().window.size).toBe(25);
-    expect(location.read().toString()).toBe("status=failed&page=1&size=25");
+    expect(navigation.read().toString()).toBe("status=failed&page=1&size=25");
     expect(
       writes.some(([spelling]) => spelling.includes("status=running")),
     ).toBe(false);
@@ -106,14 +112,17 @@ describe("regression 0051 — a command during the first pass went unwritten", (
 
   it("pushes nothing when the location already carries the command's spelling", () => {
     const steps: (() => void)[] = [];
-    const { location, writes, provider, host } = buildProvider(
+    const { navigation, writes, provider, host } = buildProvider(
       "status=failed",
       steps,
     );
     steps.push(
       () => host.setPredicate(RUNNING),
       () =>
-        location.write(new URLSearchParams("status=running&page=1&size=50")),
+        navigation.navigate(
+          new URLSearchParams("status=running&page=1&size=50"),
+          { history: "replace" },
+        ),
     );
     observeUntilFinished(provider);
     expect(provider.state.get().slice.filter).toEqual([RUNNING]);
@@ -122,10 +131,10 @@ describe("regression 0051 — a command during the first pass went unwritten", (
 
   it("keeps a reset's cause, respelling a refused clause away", () => {
     const steps: (() => void)[] = [];
-    const { location, provider } = buildProvider("status=melted", steps);
+    const { navigation, provider } = buildProvider("status=melted", steps);
     steps.push(() => provider.reset());
     observeUntilFinished(provider);
-    expect(location.read().has("status")).toBe(false);
+    expect(navigation.read().has("status")).toBe(false);
     expect(provider.issues.get()).toEqual([]);
   });
 });

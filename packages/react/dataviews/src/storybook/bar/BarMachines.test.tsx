@@ -68,8 +68,8 @@ describe("BarMachines", () => {
     await waitFor(() => expect(countRecords()).toBe(50));
   });
 
-  it("reads an address of its own", async () => {
-    render(<BarMachines href="/machines?status=deployed" />);
+  it("stands on parameters of its own", async () => {
+    render(<BarMachines params="status=deployed" />);
     expect(
       await screen.findByRole("group", { name: "status is deployed" }),
     ).toBeInTheDocument();

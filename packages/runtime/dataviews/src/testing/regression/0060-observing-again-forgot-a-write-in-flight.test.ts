@@ -21,9 +21,9 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import {
-  createMemoryLocation,
-  type QueryLocation,
-} from "../../lib/location/index.js";
+  createMemoryNavigation,
+  type NavigationAdapter,
+} from "../../lib/navigation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
 import type { Predicate } from "../../lib/query/index.js";
 import type { DataViewsSnapshot } from "../../lib/snapshot/index.js";
@@ -37,12 +37,12 @@ const collection = createCollection({
 });
 
 /** A provider over a location at `href` whose writes wait in `pending`. */
-const buildLagging = (href: string, snapshot?: DataViewsSnapshot) => {
-  const memory = createMemoryLocation({ href });
+const buildLagging = (params: string, snapshot?: DataViewsSnapshot) => {
+  const memory = createMemoryNavigation({ params });
   const pending: URLSearchParams[] = [];
-  const location: QueryLocation = {
+  const navigation: NavigationAdapter = {
     ...memory,
-    write(next) {
+    navigate(next) {
       pending.push(next);
     },
   };
@@ -52,7 +52,7 @@ const buildLagging = (href: string, snapshot?: DataViewsSnapshot) => {
       capabilities: declare({ filter: { status: ["isAny"] } }),
       answer: answerWith([]),
     }).source,
-    location,
+    navigation,
     snapshot,
   });
   return {
@@ -61,7 +61,7 @@ const buildLagging = (href: string, snapshot?: DataViewsSnapshot) => {
     provider,
     landAll: () => {
       for (const next of pending.splice(0)) {
-        memory.write(next);
+        memory.navigate(next, { history: "replace" });
       }
     },
   };
@@ -69,7 +69,7 @@ const buildLagging = (href: string, snapshot?: DataViewsSnapshot) => {
 
 describe("regression 0060 — observing again forgot a write in flight", () => {
   it("writes once, and keeps reporting the snapshot's refusals when it lands", () => {
-    const { pending, provider, landAll } = buildLagging("/machines", {
+    const { pending, provider, landAll } = buildLagging("", {
       query: "status=failed&owner__isSet=1",
       presentation: {},
     });
@@ -84,9 +84,7 @@ describe("regression 0060 — observing again forgot a write in flight", () => {
   });
 
   it("keeps a reset made before observing, adopting nothing it wrote over", () => {
-    const { memory, provider, landAll } = buildLagging(
-      "/machines?status=running",
-    );
+    const { memory, provider, landAll } = buildLagging("status=running");
     provider.reset();
     const filters: (readonly Predicate[])[] = [];
     const stop = provider.state.subscribe(() => {

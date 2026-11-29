@@ -7,7 +7,6 @@
  */
 
 import {
-  createMemoryLocation,
   DEFAULT_WINDOW,
   declareCapabilities,
   EMPTY_SLICE,
@@ -15,7 +14,7 @@ import {
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   buildPage,
-  createRecordingLocation,
+  createRecordingNavigation,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Profiler, StrictMode } from "react";
@@ -88,8 +87,8 @@ describe("DataViews.Search", () => {
   });
 
   it("applies every edit as it is typed, and each replaces the history entry", () => {
-    const { location, writes } = createRecordingLocation({ href: "/machines" });
-    const { provider } = createMachineProvider({ rows: [], location });
+    const { navigation, writes } = createRecordingNavigation();
+    const { provider } = createMachineProvider({ rows: [], navigation });
     mount(provider);
     writes.length = 0;
     for (const typed of ["y", "ya", "yak"]) {
@@ -108,15 +107,19 @@ describe("DataViews.Search", () => {
   });
 
   it("shows the applied search, so Back restores it into the input", () => {
-    const location = createMemoryLocation({ href: "/machines?q=alder" });
-    const { provider } = createMachineProvider({ rows: [], location });
+    const navigation = createRecordingNavigation({
+      href: "/machines?q=alder",
+    }).navigation;
+    const { provider } = createMachineProvider({ rows: [], navigation });
     mount(provider);
     expect(getSearchbox()).toHaveValue("alder");
     fireEvent.change(getSearchbox(), { target: { value: "birch" } });
     expect(getSearchbox()).toHaveValue("birch");
     // Back: the location moves, the provider adopts, the input follows.
     act(() => {
-      location.write(new URLSearchParams("q=alder&page=1&size=50"));
+      navigation.navigate(new URLSearchParams("q=alder&page=1&size=50"), {
+        history: "replace",
+      });
     });
     expect(getSearchbox()).toHaveValue("alder");
     expect(provider.state.get().slice.search).toBe("alder");
@@ -166,10 +169,10 @@ describe("DataViews.Search", () => {
   });
 
   it("is a GET form carrying the rest of the query hidden, from the first page", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?tab=overview&status=failed&q=old&sort=name__asc&page=3&size=10",
-    });
-    const { provider } = createMachineProvider({ rows: [], location });
+    }).navigation;
+    const { provider } = createMachineProvider({ rows: [], navigation });
     const { container } = mount(provider);
     const form = container.querySelector("form");
     expect(form).toHaveAttribute("method", "get");
@@ -196,17 +199,18 @@ describe("DataViews.Search", () => {
   it("follows the location's other parameters into its hidden controls", () => {
     // A host parameter can move without the query moving — a tab switch,
     // say — and the destination a submission reaches must carry the new one.
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?tab=overview&status=failed",
-    });
-    const { provider } = createMachineProvider({ rows: [], location });
+    }).navigation;
+    const { provider } = createMachineProvider({ rows: [], navigation });
     const { container } = mount(provider);
     const readHiddenTab = () =>
       container.querySelector<HTMLInputElement>('input[name="tab"]')?.value;
     expect(readHiddenTab()).toBe("overview");
     act(() => {
-      location.write(
+      navigation.navigate(
         new URLSearchParams("tab=details&status=failed&page=1&size=50"),
+        { history: "replace" },
       );
     });
     expect(provider.state.get().slice.filter).toHaveLength(1);
@@ -253,10 +257,8 @@ describe("DataViews.Search", () => {
   });
 
   it("edits and follows the provider under StrictMode", () => {
-    const { location, writes, move } = createRecordingLocation({
-      href: "/machines",
-    });
-    const { provider } = createMachineProvider({ rows: [], location });
+    const { navigation, writes, move } = createRecordingNavigation();
+    const { provider } = createMachineProvider({ rows: [], navigation });
     render(
       <StrictMode>
         <DataViews provider={provider}>

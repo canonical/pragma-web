@@ -18,7 +18,7 @@ import {
   readId,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
-import { createMemoryLocation } from "../../lib/location/index.js";
+import { createMemoryNavigation } from "../../lib/navigation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const machines = createCollection({
@@ -38,7 +38,7 @@ describe("regression 0033 — an arrangement was restored beneath another view",
       source: createManualSource({
         capabilities: declare({ filter: { status: ["isAny"] } }),
       }).source,
-      location: createMemoryLocation({ href: "/machines?status=failed" }),
+      navigation: createMemoryNavigation({ params: "status=failed" }),
       views: createStandInViewStore(),
       snapshot,
     });

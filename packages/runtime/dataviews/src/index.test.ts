@@ -19,12 +19,13 @@ describe("public surface", () => {
       "createArraySource",
       "createCollection",
       "createDataViewsProvider",
-      "createMemoryLocation",
+      "createMemoryNavigation",
       "createPage",
-      "createPlatformLocation",
       "createQuerySource",
       "createRelaySource",
+      "createRequestNavigation",
       "createSchema",
+      "createWindowNavigation",
       "declareCapabilities",
       "decodeQuery",
       "encodeQuery",
@@ -74,19 +75,19 @@ describe("public surface", () => {
       fields: [{ field: "status", kind: "choices", options: ["failed"] }],
     });
     const { schema } = machines;
-    const location = dataviews.createMemoryLocation({
-      href: "/machines?status=failed",
+    const navigation = dataviews.createMemoryNavigation({
+      params: "status=failed",
     });
     const provider = dataviews.createDataViewsProvider({
       collection: machines,
       source: dataviews.createArraySource({ rows: [], collection: machines }),
-      location,
+      navigation,
     });
     const release = provider.observe();
     expect(provider.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
-    expect(location.read().toString()).toBe("status=failed&page=1&size=50");
+    expect(navigation.read().toString()).toBe("status=failed&page=1&size=50");
     expect(provider.issues.get()).toEqual([]);
     release();
 

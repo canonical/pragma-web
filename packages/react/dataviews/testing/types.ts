@@ -3,8 +3,8 @@ import type {
   DataViewsProvider,
   DataViewsProviderConfig,
   FieldKindOperators,
+  NavigationAdapter,
   PresentationStore,
-  QueryLocation,
   ReadonlyChannel,
   SavedView,
   Source,
@@ -128,7 +128,7 @@ export type MachineProviderConfig = Omit<
   readonly capabilities?: SourceCapabilities | undefined;
   /** The rows every request is answered with at once; by hand when left out. */
   readonly rows?: readonly Machine[] | undefined;
-  readonly location?: QueryLocation | undefined;
+  readonly navigation?: NavigationAdapter | undefined;
   readonly views?: ViewStore | undefined;
   readonly presentation?: PresentationStore | undefined;
   readonly snapshot?: DataViewsProviderConfig<
@@ -297,7 +297,7 @@ export type QuickFilterProviderConfig = {
   /** The query the provider starts on, as canonical text. */
   readonly query?: string | undefined;
   /** A location, which spells addresses for links. */
-  readonly location?: QueryLocation | undefined;
+  readonly navigation?: NavigationAdapter | undefined;
   /** The fields the source counts beside `zone`, which it always counts. */
   readonly facets?:
     | readonly Exclude<keyof QuickHost, "id" | "name">[]

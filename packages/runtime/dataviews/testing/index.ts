@@ -13,7 +13,7 @@ export { default as createCountedRows } from "./createCountedRows.js";
 export { default as createCountingViewStore } from "./createCountingViewStore.js";
 export { default as createDeferred } from "./createDeferred.js";
 export { default as createManualSource } from "./createManualSource.js";
-export { default as createRecordingLocation } from "./createRecordingLocation.js";
+export { default as createRecordingNavigation } from "./createRecordingNavigation.js";
 export { default as createStandInPresentationStore } from "./createStandInPresentationStore.js";
 export { default as createStandInViewStore } from "./createStandInViewStore.js";
 export { default as declare } from "./declare.js";

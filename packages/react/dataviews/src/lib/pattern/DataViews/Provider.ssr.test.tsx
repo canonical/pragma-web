@@ -4,7 +4,7 @@
  * is never asked, since observing happens in an effect the server does not
  * run.
  */
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { createMachineProvider, machines } from "../../../../testing/index.js";
@@ -49,12 +49,12 @@ describe("DataViews SSR", () => {
   });
 
   it("starts no port on the server: the location's query is read, never subscribed to or written", () => {
-    const memory = createMemoryLocation({ href: "/machines?status=failed" });
+    const memory = createMemoryNavigation({ params: "status=failed" });
     const subscribe = vi.fn(memory.subscribe);
-    const write = vi.fn(memory.write);
+    const write = vi.fn(memory.navigate);
     const { provider, source } = createMachineProvider({
       rows: [],
-      location: { ...memory, subscribe, write },
+      navigation: { ...memory, subscribe, navigate: write },
     });
     const html = renderToString(
       <DataViews provider={provider}>

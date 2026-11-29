@@ -1,8 +1,8 @@
 import {
   createArraySource,
   createDataViewsProvider,
-  createMemoryLocation,
 } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import buildFleet from "./buildFleet.js";
 import { CHART_FACETS } from "./constants.js";
 import { machines } from "./machines.js";
@@ -26,7 +26,9 @@ export default function createFacetedFleet({
       collection: machines,
     }),
     facets,
-    ...(href === undefined ? {} : { location: createMemoryLocation({ href }) }),
+    ...(href === undefined
+      ? {}
+      : { navigation: createRecordingNavigation({ href }).navigation }),
     ...(query === undefined ? {} : { snapshot: { query, presentation: {} } }),
   });
 }

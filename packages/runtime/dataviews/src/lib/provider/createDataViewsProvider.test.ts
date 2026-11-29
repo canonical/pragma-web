@@ -5,7 +5,7 @@ import {
   type ContainerInstance as Container,
   createCountingViewStore,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   createStandInPresentationStore,
   createStandInViewStore,
   type Instance,
@@ -17,10 +17,10 @@ import {
 } from "../../../testing/index.js";
 import type { ActionOutcome } from "../action/index.js";
 import { createCollection } from "../collection/index.js";
-import { createMemoryLocation, type QueryLocation } from "../location/index.js";
 import {
   createMemoryNavigation,
   createRequestNavigation,
+  type NavigationAdapter,
 } from "../navigation/index.js";
 import type { PresentationStore } from "../presentation/index.js";
 import {
@@ -234,14 +234,12 @@ describe("createDataViewsProvider", () => {
     const { source, calls } = createManualSource<Machine>({
       capabilities: permissive,
     });
-    const { location, countSubscriptions } = createRecordingLocation({
-      href: "/",
-    });
+    const { navigation, countSubscriptions } = createRecordingNavigation();
     const views = createCountingViewStore();
     const provider = createDataViewsProvider({
       collection: machines,
       source,
-      location,
+      navigation,
       views: views.store,
     });
     expect(calls).toHaveLength(0);
@@ -249,7 +247,7 @@ describe("createDataViewsProvider", () => {
     expect(views.subscribers).toBe(0);
     expect(provider.state.get().result.status).toBe("idle");
     expect(provider.state.get().pendingRequestId).toBeNull();
-    expect(location.read().toString()).toBe("");
+    expect(navigation.read().toString()).toBe("");
   });
 
   describe("createDataViewsProvider construction", () => {
@@ -257,8 +255,9 @@ describe("createDataViewsProvider", () => {
       const { source, calls } = createManualSource<Machine>({
         capabilities: permissive,
       });
-      const recorded = createRecordingLocation({
-        href: "/machines?tab=inventory&status=failed&sort=cpu__desc&page=2&size=10&owner__isSet=1",
+      const recorded = createRecordingNavigation({
+        params:
+          "tab=inventory&status=failed&sort=cpu__desc&page=2&size=10&owner__isSet=1",
       });
       const views = createCountingViewStore();
       const readPresentation = vi.fn<PresentationStore["readPresentation"]>();
@@ -266,7 +265,7 @@ describe("createDataViewsProvider", () => {
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        location: recorded.location,
+        navigation: recorded.navigation,
         views: views.store,
         presentation: createStandInPresentationStore({
           readPresentation,
@@ -336,7 +335,7 @@ describe("createDataViewsProvider", () => {
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        location: createMemoryLocation({ href: "/machines?tab=inventory" }),
+        navigation: createMemoryNavigation({ params: "tab=inventory" }),
         snapshot: { query: "q=web", presentation: {} },
       });
       expect(provider.state.get().slice.search).toBe("web");
@@ -347,13 +346,13 @@ describe("createDataViewsProvider", () => {
       const { source, calls } = createManualSource<Machine>({
         capabilities: permissive,
       });
-      const recorded = createRecordingLocation({
-        href: "/machines?status=failed&page=2&size=10",
+      const recorded = createRecordingNavigation({
+        params: "status=failed&page=2&size=10",
       });
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        location: recorded.location,
+        navigation: recorded.navigation,
       });
       const constructed = provider.state.get();
       const release = provider.observe();
@@ -369,13 +368,13 @@ describe("createDataViewsProvider", () => {
         capabilities: permissive,
         answer: answerWith([{ id: "m-1" }]),
       });
-      const recorded = createRecordingLocation({
-        href: "/machines?status=failed&page=1&size=50",
+      const recorded = createRecordingNavigation({
+        params: "status=failed&page=1&size=50",
       });
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        location: recorded.location,
+        navigation: recorded.navigation,
       });
       provider.refresh();
       expect(calls).toHaveLength(0);
@@ -394,13 +393,13 @@ describe("createDataViewsProvider", () => {
       const { source, calls } = createManualSource<Machine>({
         capabilities: permissive,
       });
-      const recorded = createRecordingLocation({
-        href: "/machines?status=failed&page=2&size=10",
+      const recorded = createRecordingNavigation({
+        params: "status=failed&page=2&size=10",
       });
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        location: recorded.location,
+        navigation: recorded.navigation,
       });
       recorded.move("status=cancelled&size=10");
       const release = provider.observe();
@@ -422,7 +421,7 @@ describe("createDataViewsProvider", () => {
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        location: createMemoryLocation({ href: "/machines?status=failed" }),
+        navigation: createMemoryNavigation({ params: "status=failed" }),
       });
       provider.reset();
       expect(provider.state.get().slice).toEqual(EMPTY_SLICE);
@@ -434,12 +433,12 @@ describe("createDataViewsProvider", () => {
       const { source, calls, callAt } = createManualSource<Machine>({
         capabilities: permissive,
       });
-      const location = createMemoryLocation();
+      const navigation = createMemoryNavigation();
       const views = createCountingViewStore();
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        location,
+        navigation,
         views: views.store,
       });
       const releaseFirst = provider.observe();
@@ -468,7 +467,10 @@ describe("createDataViewsProvider", () => {
       expect(callAt(1).releases).toBe(1);
 
       // The location loop is stopped too: an external change is not adopted.
-      location.write(new URLSearchParams(`status=failed&${DEFAULT_PARAMS}`));
+      navigation.navigate(
+        new URLSearchParams(`status=failed&${DEFAULT_PARAMS}`),
+        { history: "replace" },
+      );
       expect(provider.state.get().slice.filter).toEqual([]);
       expect(calls).toHaveLength(2);
     });
@@ -477,11 +479,11 @@ describe("createDataViewsProvider", () => {
       const { source, calls, callAt } = createManualSource<Machine>({
         capabilities: permissive,
       });
-      const location = createMemoryLocation({ href: "/?status=failed" });
+      const navigation = createMemoryNavigation({ params: "status=failed" });
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        location,
+        navigation,
       });
       const release = provider.observe();
       // No request for the default query followed by a second fetch for the
@@ -493,7 +495,7 @@ describe("createDataViewsProvider", () => {
       expect(provider.state.get().pendingRequestId).toBe(
         callAt(0).request.requestId,
       );
-      expect(location.read().toString()).toBe(
+      expect(navigation.read().toString()).toBe(
         `status=failed&${DEFAULT_PARAMS}`,
       );
       release();
@@ -503,17 +505,19 @@ describe("createDataViewsProvider", () => {
       const { source, calls, callAt } = createManualSource<Machine>({
         capabilities: permissive,
       });
-      const location = createMemoryLocation({ href: "/?tab=machines" });
+      const navigation = createMemoryNavigation({ params: "tab=machines" });
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        location,
+        navigation,
       });
       const release = provider.observe();
       expect(calls).toHaveLength(1);
       expect(callAt(0).request.slice).toEqual(EMPTY_SLICE);
       // The host's own parameter survives beside the default query.
-      expect(location.read().toString()).toBe(`tab=machines&${DEFAULT_PARAMS}`);
+      expect(navigation.read().toString()).toBe(
+        `tab=machines&${DEFAULT_PARAMS}`,
+      );
       release();
     });
 
@@ -532,7 +536,7 @@ describe("createDataViewsProvider", () => {
       release();
     });
 
-    it("reports no issues without a location, on a channel that stays empty", () => {
+    it("reports no issues over the memory default, on a channel that stays empty", () => {
       const { provider } = createMachineProvider();
       expect(provider.issues.get()).toEqual([]);
       expect(Object.isFrozen(provider.issues.get())).toBe(true);
@@ -548,11 +552,11 @@ describe("createDataViewsProvider", () => {
       const { source, calls } = createManualSource<Machine>({
         capabilities: NOTHING_DECLARED,
       });
-      const location = createMemoryLocation({ href: "/?status=failed" });
+      const navigation = createMemoryNavigation({ params: "status=failed" });
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        location,
+        navigation,
       });
       const refused = [
         {
@@ -582,8 +586,8 @@ describe("createDataViewsProvider", () => {
       const located = createDataViewsProvider({
         collection: machines,
         source,
-        location: createMemoryLocation({
-          href: "/machines?view=v1&status=failed",
+        navigation: createRequestNavigation({
+          url: "/machines?view=v1&status=failed",
         }),
         views: createStandInViewStore(),
         snapshot,
@@ -602,7 +606,7 @@ describe("createDataViewsProvider", () => {
       const restored = createDataViewsProvider({
         collection: machines,
         source,
-        location: createMemoryLocation({ href: "/machines" }),
+        navigation: createMemoryNavigation(),
         views: createStandInViewStore(),
         snapshot,
       });
@@ -668,20 +672,18 @@ describe("createDataViewsProvider", () => {
     };
 
     /** A provider keeping views over a location standing on `href`. */
-    const createLinkedProvider = (location: QueryLocation) =>
+    const createLinkedProvider = (navigation: NavigationAdapter) =>
       createDataViewsProvider({
         collection: machines,
         source: createManualSource<Machine>({ capabilities: permissive })
           .source,
-        location,
+        navigation,
         views: createCountingViewStore().store,
       });
 
     it("moves the link's arrangement into preferences on a scripted load and strips it", () => {
-      const recording = createRecordingLocation({
-        href: `/machines?${LINKED}`,
-      });
-      const provider = createLinkedProvider(recording.location);
+      const recording = createRecordingNavigation({ params: LINKED });
+      const provider = createLinkedProvider(recording.navigation);
       const release = provider.observe();
       expect(provider.presentation.state.get().own).toEqual(ARRANGED);
       // One replace, the query and the foreign key as spelled.
@@ -692,16 +694,16 @@ describe("createDataViewsProvider", () => {
     });
 
     it("adopts a link's arrangement on every read, not only the first", () => {
-      const recording = createRecordingLocation({ href: "/machines" });
-      const provider = createLinkedProvider(recording.location);
+      const recording = createRecordingNavigation({ href: "/machines" });
+      const provider = createLinkedProvider(recording.navigation);
       const release = provider.observe();
       // A link the viewer follows once scripts run, then another.
-      recording.move(LINKED);
+      recording.move(`${LINKED}`);
       expect(provider.presentation.state.get().own).toEqual(ARRANGED);
-      expect(recording.location.read().toString()).toBe(
+      expect(recording.navigation.read().toString()).toBe(
         "tab=overview&status=failed&page=1&size=50",
       );
-      recording.location.write(
+      recording.navigation.navigate(
         new URLSearchParams("table.t.hidden=status&page=1&size=50"),
         { history: "push" },
       );
@@ -709,19 +711,19 @@ describe("createDataViewsProvider", () => {
         ...ARRANGED,
         "table.t.hidden": ["status"],
       });
-      expect(recording.location.read().toString()).toBe("page=1&size=50");
+      expect(recording.navigation.read().toString()).toBe("page=1&size=50");
       release();
     });
 
     it("adopts a link's arrangement read as an observation starts again", () => {
-      const recording = createRecordingLocation({ href: "/machines" });
-      const provider = createLinkedProvider(recording.location);
+      const recording = createRecordingNavigation({ href: "/machines" });
+      const provider = createLinkedProvider(recording.navigation);
       provider.observe()();
       // Followed while nothing observes: the next observation reads it.
       recording.move(LINKED);
       const release = provider.observe();
       expect(provider.presentation.state.get().own).toEqual(ARRANGED);
-      expect(recording.location.read().toString()).toBe(
+      expect(recording.navigation.read().toString()).toBe(
         "tab=overview&status=failed&page=1&size=50",
       );
       release();
@@ -742,12 +744,12 @@ describe("createDataViewsProvider", () => {
         createdAt: "2026-01-01T00:00:00.000Z",
         updatedAt: "2026-01-01T00:00:00.000Z",
       };
-      const recording = createRecordingLocation({ href: "/machines" });
+      const recording = createRecordingNavigation({ href: "/machines" });
       const provider = createDataViewsProvider({
         collection: machines,
         source: createManualSource<Machine>({ capabilities: permissive })
           .source,
-        location: recording.location,
+        navigation: recording.navigation,
         views: createStandInViewStore({
           list: () => listed.then(() => ({ views: [v1], unreadable: [] })),
           get: async () => ({ status: "found", view: v1 }),
@@ -772,10 +774,10 @@ describe("createDataViewsProvider", () => {
     });
 
     it("keeps the view a link opened as it strips the arrangement", () => {
-      const recording = createRecordingLocation({
-        href: `/machines?view=v1&${LINKED}`,
+      const recording = createRecordingNavigation({
+        params: `view=v1&${LINKED}`,
       });
-      const release = createLinkedProvider(recording.location).observe();
+      const release = createLinkedProvider(recording.navigation).observe();
       expect(recording.writes).toEqual([
         ["view=v1&tab=overview&status=failed&page=1&size=50", "replace"],
       ]);
@@ -783,10 +785,10 @@ describe("createDataViewsProvider", () => {
     });
 
     it("strips the arrangement from a link whose refused clause stands", () => {
-      const recording = createRecordingLocation({
-        href: "/machines?status=melted&table.t.hidden=owner&page=1&size=50",
+      const recording = createRecordingNavigation({
+        params: "status=melted&table.t.hidden=owner&page=1&size=50",
       });
-      const provider = createLinkedProvider(recording.location);
+      const provider = createLinkedProvider(recording.navigation);
       const release = provider.observe();
       expect(provider.issues.get()).toHaveLength(1);
       expect(recording.writes).toEqual([
@@ -796,10 +798,11 @@ describe("createDataViewsProvider", () => {
     });
 
     it("draws the link's arrangement on the server, writing nothing", () => {
-      const recording = createRecordingLocation({
-        href: `/machines?${LINKED}`,
+      const recording = createRecordingNavigation({
+        params: LINKED,
+        href: "/machines",
       });
-      const provider = createLinkedProvider(recording.location);
+      const provider = createLinkedProvider(recording.navigation);
       expect(provider.presentation.state.get().presentation).toEqual(ARRANGED);
       // A no-JS reader's destinations keep the arrangement.
       expect(
@@ -814,11 +817,12 @@ describe("createDataViewsProvider", () => {
 
     it("spells no arrangement into a scripted viewer's destinations while the location still carries it", () => {
       // A location whose writes land later: it still reads the link.
-      const write = vi.fn<QueryLocation["write"]>();
+      const write = vi.fn<NavigationAdapter["navigate"]>();
       const provider = createLinkedProvider({
         read: () => new URLSearchParams(`view=v1&${LINKED}`),
-        write,
+        navigate: write,
         subscribe: () => () => {},
+        spellHref: (params) => `/machines?${params}`,
       });
       const release = provider.observe();
       expect(write).toHaveBeenCalledTimes(1);
@@ -840,8 +844,8 @@ describe("createDataViewsProvider", () => {
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        location: createMemoryLocation({
-          href: "/machines?tab=inventory&status=failed&sort=cpu__desc&page=2&size=10",
+        navigation: createMemoryNavigation({
+          params: "tab=inventory&status=failed&sort=cpu__desc&page=2&size=10",
         }),
       });
       provider.refresh();
@@ -908,7 +912,7 @@ describe("createDataViewsProvider", () => {
       const located = createDataViewsProvider({
         collection: machines,
         source,
-        location: createMemoryLocation({ href: "/machines" }),
+        navigation: createMemoryNavigation(),
         snapshot: { query: "owner__isSet=1", presentation: {} },
       });
       expect(located.issues.get().map(({ parameter }) => parameter)).toEqual([
@@ -923,7 +927,7 @@ describe("createDataViewsProvider", () => {
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        location: createMemoryLocation({ href: "/machines?status=failed" }),
+        navigation: createMemoryNavigation({ params: "status=failed" }),
         snapshot: { query: "owner__isSet=1", presentation: {} },
       });
       expect(provider.issues.get()).toEqual([]);
@@ -936,7 +940,7 @@ describe("createDataViewsProvider", () => {
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        location: createMemoryLocation({ href: "/machines?status=cancelled" }),
+        navigation: createMemoryNavigation({ params: "status=cancelled" }),
         snapshot: {
           query: "status=failed",
           presentation: { "table.t.width.cpu": 80 },
@@ -973,8 +977,8 @@ describe("createDataViewsProvider", () => {
 
   describe("createDataViewsProvider refresh", () => {
     it("publishes a page the source answers within the call, and holds nothing after", () => {
-      const { location, countSubscriptions } = createRecordingLocation({
-        href: "/machines?cpu__gte=4",
+      const { navigation, countSubscriptions } = createRecordingNavigation({
+        params: "cpu__gte=4",
       });
       const views = createCountingViewStore();
       const source = createArraySource({
@@ -987,7 +991,7 @@ describe("createDataViewsProvider", () => {
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        location,
+        navigation,
         views: views.store,
       });
       provider.refresh();
@@ -1126,11 +1130,11 @@ describe("createDataViewsProvider", () => {
       const { source, calls } = createManualSource<Machine>({
         capabilities: permissive,
       });
-      const location = createMemoryLocation();
+      const navigation = createMemoryNavigation();
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        location,
+        navigation,
       });
       const release = provider.observe();
       const before = provider.state.get();
@@ -1171,9 +1175,9 @@ describe("createDataViewsProvider", () => {
       expect(provider.state.get()).toBe(before);
       expect(notifications).toBe(0);
       expect(calls).toHaveLength(1);
-      expect(location.read().has("group")).toBe(false);
-      expect(location.read().has("sort")).toBe(false);
-      expect(location.read().toString()).toBe(DEFAULT_PARAMS);
+      expect(navigation.read().has("group")).toBe(false);
+      expect(navigation.read().has("sort")).toBe(false);
+      expect(navigation.read().toString()).toBe(DEFAULT_PARAMS);
 
       // An accepted command moves everything.
       expect(provider.setSort([{ field: "cpu", direction: "asc" }])).toEqual(
@@ -1181,7 +1185,7 @@ describe("createDataViewsProvider", () => {
       );
       expect(notifications).toBe(1);
       expect(calls).toHaveLength(2);
-      expect(location.read().getAll("sort")).toEqual(["cpu__asc"]);
+      expect(navigation.read().getAll("sort")).toEqual(["cpu__asc"]);
       release();
     });
 
@@ -1379,15 +1383,15 @@ describe("createDataViewsProvider", () => {
     });
 
     it("carries a withheld query's refused clauses into every destination it spells", () => {
-      const location = createMemoryLocation({
-        href: "/machines?status=melted&cpu__gte=4",
+      const navigation = createRequestNavigation({
+        url: "/machines?status=melted&cpu__gte=4",
       });
       const host = readProviderHost(
         createDataViewsProvider({
           collection: machines,
           source: createManualSource<Machine>({ capabilities: permissive })
             .source,
-          location,
+          navigation,
         }),
       );
       const { slice, window } = host.state.get();
@@ -1403,15 +1407,15 @@ describe("createDataViewsProvider", () => {
     });
 
     it("carries no refused clause into a destination that replaces it", () => {
-      const location = createMemoryLocation({
-        href: "/machines?status=failed&status=melted",
+      const navigation = createRequestNavigation({
+        url: "/machines?status=failed&status=melted",
       });
       const host = readProviderHost(
         createDataViewsProvider({
           collection: machines,
           source: createManualSource<Machine>({ capabilities: permissive })
             .source,
-          location,
+          navigation,
         }),
       );
       const { slice, window } = host.state.get();
@@ -1438,8 +1442,8 @@ describe("createDataViewsProvider", () => {
     });
 
     it("clears one refused clause as the link without it does, and nothing else", () => {
-      const location = createMemoryLocation({
-        href: "/machines?status=failed&status__isNone=melted&page=2",
+      const navigation = createMemoryNavigation({
+        params: "status=failed&status__isNone=melted&page=2",
       });
       const provider = createDataViewsProvider({
         collection: machines,
@@ -1448,7 +1452,7 @@ describe("createDataViewsProvider", () => {
             filter: { status: ["isAny", "isNone"] },
           }),
         }).source,
-        location,
+        navigation,
       });
       const release = provider.observe();
       const host = readProviderHost(provider);
@@ -1456,12 +1460,12 @@ describe("createDataViewsProvider", () => {
       // Not a refused parameter, or not one the location carries: nothing moves.
       host.clearRefused("status");
       host.clearRefused("cpu__gte");
-      expect(location.read().toString()).toBe(
+      expect(navigation.read().toString()).toBe(
         "status=failed&status__isNone=melted&page=2",
       );
       host.clearRefused("status__isNone");
       // The applied set and the page stay, as the no-JS link keeps them.
-      expect(location.read().toString()).toBe("status=failed&page=2");
+      expect(navigation.read().toString()).toBe("status=failed&page=2");
       expect(provider.issues.get()).toEqual([]);
       expect(provider.state.get().slice.filter).toEqual([
         { field: "status", operator: "isAny", operands: ["failed"] },
@@ -1471,25 +1475,25 @@ describe("createDataViewsProvider", () => {
     });
 
     it("clears a refused search, and nothing the location does not carry", () => {
-      const location = createMemoryLocation({ href: "/machines?q=a&q=b" });
+      const navigation = createMemoryNavigation({ params: "q=a&q=b" });
       const provider = createDataViewsProvider({
         collection: machines,
         source: createManualSource<Machine>({ capabilities: permissive })
           .source,
-        location,
+        navigation,
       });
       const release = provider.observe();
       readProviderHost(provider).clearRefused("q");
-      expect(location.read().has("q")).toBe(false);
+      expect(navigation.read().has("q")).toBe(false);
       expect(provider.issues.get()).toEqual([]);
       release();
       // A refusal kept from the snapshot names nothing the location carries.
-      const unlinked = createMemoryLocation({ href: "/machines" });
+      const unlinked = createMemoryNavigation();
       const snapshotted = createDataViewsProvider({
         collection: machines,
         source: createManualSource<Machine>({ capabilities: permissive })
           .source,
-        location: unlinked,
+        navigation: unlinked,
         snapshot: { query: "status=melted", presentation: {} },
       });
       const stop = snapshotted.observe();
@@ -1500,7 +1504,7 @@ describe("createDataViewsProvider", () => {
       stop();
     });
 
-    it("clears nothing without a location", () => {
+    it("clears nothing the memory default does not carry", () => {
       const provider = createDataViewsProvider({
         collection: machines,
         source: createManualSource<Machine>({ capabilities: permissive })
@@ -1511,21 +1515,21 @@ describe("createDataViewsProvider", () => {
       expect(provider.issues.get()).toHaveLength(1);
     });
 
-    it("spells a query as the location carries it, and nothing without one", () => {
+    it("spells a query as the location carries it, and nothing without an href", () => {
       const query = {
         slice: { ...EMPTY_SLICE, filter: [STATUS_FAILED] },
         window: { ...DEFAULT_WINDOW, page: 2 },
       };
       expect(createMachineProvider().host.spellQuery(query)).toBeNull();
-      expect(createMachineProvider().host.location).toBeNull();
-      const location = createMemoryLocation({
-        href: "/machines?tab=overview&q=old",
+      const { navigation } = createRecordingNavigation({
+        params: "tab=overview&q=old",
+        href: "/machines",
       });
       const located = createDataViewsProvider({
         collection: machines,
         source: createManualSource<Machine>({ capabilities: permissive })
           .source,
-        location,
+        navigation,
       });
       // The host's own parameter survives; the grammar's are the query's.
       expect(readProviderHost(located).spellQuery(query)?.toString()).toBe(
@@ -1533,14 +1537,23 @@ describe("createDataViewsProvider", () => {
       );
       // The read side alone, called through so an adapter keeps its `this`:
       // the location sync is the one writer.
-      const side = readProviderHost(located).location;
-      expect(side).not.toHaveProperty("write");
-      expect(side?.read().toString()).toBe("tab=overview&q=old");
+      const side = readProviderHost(located).navigation;
+      expect(Object.keys(side).sort()).toEqual([
+        "read",
+        "spellHref",
+        "subscribe",
+      ]);
+      expect(side.spellHref?.(new URLSearchParams("q=a"))).toBe(
+        "/machines?q=a",
+      );
+      expect(side.read().toString()).toBe("tab=overview&q=old");
       const heard = vi.fn();
-      const stop = side?.subscribe(heard);
-      location.write(new URLSearchParams("tab=details"));
+      const stop = side.subscribe(heard);
+      navigation.navigate(new URLSearchParams("tab=details"), {
+        history: "replace",
+      });
       expect(heard).toHaveBeenCalledTimes(1);
-      stop?.();
+      stop();
     });
 
     it("edits the filter through predicate commands", () => {
@@ -1639,7 +1652,7 @@ describe("createDataViewsProvider", () => {
     });
 
     it("moves a set from one operator to another on its field as one transition", () => {
-      const recorded = createRecordingLocation({ href: "/machines" });
+      const recorded = createRecordingNavigation();
       const provider = createDataViewsProvider({
         collection: machines,
         source: createManualSource<Machine>({
@@ -1647,7 +1660,7 @@ describe("createDataViewsProvider", () => {
             filter: { status: ["isAny", "isNone"] },
           }),
         }).source,
-        location: recorded.location,
+        navigation: recorded.navigation,
       });
       const release = provider.observe();
       const host = readProviderHost(provider);
@@ -2230,7 +2243,7 @@ describe("createDataViewsProvider", () => {
       window: DEFAULT_WINDOW,
     };
 
-    it.fails("stands on a memory adapter without navigation, spelling no destination", () => {
+    it("stands on a memory adapter without navigation, spelling no destination", () => {
       const { provider, host } = createMachineProvider();
       const release = provider.observe();
       host.setPredicate(STATUS_FAILED);
@@ -2241,7 +2254,7 @@ describe("createDataViewsProvider", () => {
       release();
     });
 
-    it.fails("pushes each query move onto a memory stack that Back undoes", () => {
+    it("pushes each query move onto a memory stack that Back undoes", () => {
       const navigation = createMemoryNavigation();
       const provider = createDataViewsProvider({
         collection: machines,
@@ -2263,7 +2276,7 @@ describe("createDataViewsProvider", () => {
       release();
     });
 
-    it.fails("spells destinations only over an adapter with an href", () => {
+    it("spells destinations only over an adapter with an href", () => {
       const provider = createDataViewsProvider({
         collection: machines,
         source: createManualSource<Machine>({ capabilities: permissive })

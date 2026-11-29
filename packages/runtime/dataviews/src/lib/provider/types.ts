@@ -7,14 +7,12 @@
 import type { ActionRequest, ActionRun } from "../action/index.js";
 import type { Collection } from "../collection/index.js";
 import type { DataViewsState, QueryCoordinator } from "../coordinator/index.js";
-import type { HistoryMode, QueryLocation } from "../location/index.js";
-import type { NavigationAdapter } from "../navigation/index.js";
+import type { HistoryMode, NavigationAdapter } from "../navigation/index.js";
 import type { Channel, ReadonlyChannel } from "../observable/index.js";
 import type {
   Presentation,
   PresentationStore,
   ViewArrangement,
-  ViewPresentation,
 } from "../presentation/index.js";
 import type {
   GroupPath,
@@ -87,9 +85,8 @@ export type DataViewsProvider<
    * The owned parameters the location carries that were refused — a clause
    * the grammar, the schema or the source cannot run. Read with the
    * location at construction, so a server render reports them too. Empty
-   * while the query is clean. Without a location, what the snapshot's query
-   * was refused for, and otherwise nothing; with a location carrying no
-   * query, those refusals too, while neither the provider's query nor the
+   * while the query is clean. With a location carrying no query, what the
+   * snapshot's query was refused for, while neither the provider's query nor the
    * location has moved since — a reset is such a move; a saved view opened,
    * reverted to or left, or a group collapsed, over the same query is not.
    */
@@ -221,26 +218,20 @@ export type DataViewsProviderConfig<
   /** The source that executes the requests; its capabilities are read here. */
   readonly source: Source<TRow>;
   /**
-   * Where the applied query lives — a URL through `createPlatformLocation`
-   * or a memory location. Read once at construction: a location carrying a
-   * query is where the provider stands before anything observes it, with
-   * what it refused on `issues`. A table's order or hidden columns it
-   * carries are drawn from the start, moved into the viewer's preferences
-   * once observed, and dropped from it in that observation's replace. Left
-   * out, the query lives in the provider alone.
+   * Where the applied query is projected: the address through
+   * `createWindowNavigation`, a request through `createRequestNavigation`,
+   * or a router's adapter. Read once at construction: one carrying a query
+   * is where the provider stands before anything observes it, with what it
+   * refused on `issues`. A table's order or hidden columns it carries are
+   * drawn from the start, moved into the viewer's preferences once
+   * observed, and dropped from it in that observation's replace. Left out,
+   * a `createMemoryNavigation()` of its own: the query keeps its history in
+   * memory, and no destination is spelled, so no no-JS link or form renders.
    */
-  readonly location?: QueryLocation | undefined;
-  /** The navigation port, declared for its tests; nothing reads it yet. */
   readonly navigation?: NavigationAdapter | undefined;
   /**
-   * How each query transition enters the location's history. By default a
-   * search replaces, so typing never floods history, and every other
-   * transition — a filter, a sort, a grouping, a window move, a saved view
-   * opened, written with its `view` beside the query in one entry — pushes
-   * an entry Back returns from. One mode sets every transition; a record
-   * overrides the default per transition. Adopting the location writes
-   * nothing back; a canonical respelling, a reset, and a saved view reverted
-   * to or left replace; and collapse has no spelling, whatever this says.
+   * How each query transition enters the adapter's history; by default a search
+   * replaces and every other transition pushes.
    */
   readonly history?: HistoryPolicy | undefined;
   /**
@@ -304,9 +295,8 @@ export type QueryTransition =
   | "view";
 
 /**
- * How query transitions enter the location's history: one mode for every
- * transition, or overrides per transition over the default — search
- * replaces, everything else pushes.
+ * How query transitions enter the adapter's history: one mode for every
+ * transition, or overrides per transition over the default.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -449,7 +439,8 @@ export type ProviderHost<
   /**
    * A query spelled as the location would carry it, the location's other
    * parameters preserved — the destination a link or a form leads to. Null
-   * without a location: there is nowhere for a destination to lead. The
+   * when the adapter has no `href`: there is nowhere for a destination to
+   * lead. The
    * refused clauses the query is withheld for are carried as the location
    * spells them, so a link drawn over a refused link widens nothing. A
    * table's arrangement the location carries is kept only while nothing
@@ -460,17 +451,13 @@ export type ProviderHost<
    * Remove one refused parameter of the location — a filter or the search
    * a followed link carried — as the link to the URL without it does: the
    * location moves, entering history as a filter or the search does, and
-   * the query it then carries is read. Nothing happens without a location.
+   * the query it then carries is read.
    */
   readonly clearRefused: (parameter: string) => void;
   /**
-   * The read side of the location port the provider was given, or null:
-   * what a control spelling destinations watches, since the location's
-   * other parameters can move without the query moving. Never its write:
-   * the location sync is the one writer.
+   * The adapter's read side, with its `spellHref` when it has one; never
+   * `navigate`, since the location sync is the one writer.
    */
-  readonly location: Pick<QueryLocation, "read" | "subscribe"> | null;
-  /** The navigation port's read side, declared for its tests; it throws. */
   readonly navigation: Pick<
     NavigationAdapter,
     "read" | "subscribe" | "spellHref"
@@ -543,13 +530,13 @@ export type SourceRunConfig<
   readonly facets: readonly string[];
 };
 
-/** Configuration of the location sync: the host and the location. */
+/** Configuration of the location sync: the host and the adapter. */
 export type LocationSyncConfig<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 > = {
   readonly host: ProviderHost<TFields, TRow>;
-  readonly location: QueryLocation;
+  readonly navigation: NavigationAdapter;
   /**
    * Whether the provider keeps saved views. Without, a view the location
    * names is read as none, and spelled out of it.
@@ -563,10 +550,9 @@ export type LocationSyncConfig<
   readonly issues: readonly QueryIssue[];
   /**
    * Move a table's order and hidden columns a read carries into the
-   * viewer's preferences: every read after the construction's, whose own
-   * the presentation adopts as the link it was built on.
+   * preferences of the view it names: every read after the construction's.
    */
-  readonly arrange: (presentation: ViewPresentation) => void;
+  readonly arrange: (arrangement: ViewArrangement) => void;
 };
 
 /**

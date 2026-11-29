@@ -8,13 +8,15 @@ import {
   type Count,
   createCollection,
   createDataViewsProvider,
-  createMemoryLocation,
   declareCapabilities,
+  type NavigationAdapter,
   type PredicateOperand,
-  type QueryLocation,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+import {
+  createManualSource,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -69,11 +71,11 @@ const StatusFilter = ({
 };
 
 /** A provider over the machines, declaring both set operators on status. */
-const buildProvider = (location?: QueryLocation) =>
+const buildProvider = (navigation?: NavigationAdapter) =>
   createMachineProvider({
     rows: [],
     capabilities: BOTH_DECLARED,
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
   }).provider;
 
 /** The filter mounted in a root over the provider. */
@@ -116,7 +118,7 @@ const tags = createCollection({
 });
 
 /** A provider over the tags collection at a link. */
-const buildTagsProvider = (href: string) =>
+const buildTagsProvider = (params: string) =>
   createDataViewsProvider({
     collection: tags,
     source: createManualSource<IdentifiedRecord>({
@@ -124,7 +126,8 @@ const buildTagsProvider = (href: string) =>
         filter: { tags: true, cpu: true },
       }),
     }).source,
-    location: createMemoryLocation({ href }),
+    navigation: createRecordingNavigation({ params, href: "/machines" })
+      .navigation,
   });
 
 /** The any-of filter on `tags`, beside its none-of alternative. */
@@ -342,7 +345,7 @@ describe("ChoicesFilter", () => {
 
   it("draws the move as a link before scripts take over", () => {
     const provider = buildProvider(
-      createMemoryLocation({ href: "/machines?status=failed" }),
+      createRecordingNavigation({ href: "/machines?status=failed" }).navigation,
     );
     const html = renderToString(
       <DataViews provider={provider}>
@@ -373,7 +376,7 @@ describe("ChoicesFilter", () => {
   });
 
   it("moves a standing set to none-of in one edit, and leaves with it", () => {
-    const provider = buildTagsProvider("/machines?tags=ex-gpu&cpu__gte=4");
+    const provider = buildTagsProvider("tags=ex-gpu&cpu__gte=4");
     const host = readProviderHost(provider);
     const heard: string[] = [];
     host.transitions.subscribe(() => {
@@ -393,9 +396,7 @@ describe("ChoicesFilter", () => {
   });
 
   it("moves the set it shows, whichever conjunct at its address that is", () => {
-    const provider = buildTagsProvider(
-      "/machines?tags=ex-gpu&tags__isAny__1=ex-nvme",
-    );
+    const provider = buildTagsProvider("tags=ex-gpu&tags__isAny__1=ex-nvme");
     mountTagsFilter(provider, () => {}, ["ex-gpu", "ex-nvme", "ex-ssd"]);
     // The control's set becomes ex-ssd, which sorts after ex-nvme's.
     fireEvent.click(screen.getByRole("checkbox", { name: "ex-ssd" }));
@@ -411,9 +412,7 @@ describe("ChoicesFilter", () => {
 
   it("links to where the move leads before any script runs", () => {
     const html = renderToString(
-      <DataViews
-        provider={buildTagsProvider("/machines?tags=ex-gpu&cpu__gte=4")}
-      >
+      <DataViews provider={buildTagsProvider("tags=ex-gpu&cpu__gte=4")}>
         <TagsFilter onLeave={() => {}} />
       </DataViews>,
     );
@@ -426,7 +425,7 @@ describe("ChoicesFilter", () => {
 
   it("passes native props to its group, keeping its own class first", () => {
     render(
-      <DataViews provider={buildTagsProvider("/machines")}>
+      <DataViews provider={buildTagsProvider("")}>
         <TagsFilter onLeave={() => {}} className="extra" id="tags-filter" />
       </DataViews>,
     );

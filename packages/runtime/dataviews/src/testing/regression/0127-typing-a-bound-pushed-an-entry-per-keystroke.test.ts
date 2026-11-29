@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   readId,
 } from "../../../testing/index.js";
@@ -31,14 +31,14 @@ const machines = createCollection({
 
 describe("regression 0127 — typing a bound pushed an entry per keystroke", () => {
   it("pushes the session's first change and replaces with the rest", () => {
-    const { location, writes } = createRecordingLocation({ href: "/machines" });
+    const { navigation, writes } = createRecordingNavigation();
     const provider = createDataViewsProvider({
       collection: machines,
       source: createManualSource({
         capabilities: declare({ filter: { cpu: ["gte"] } }),
         answer: answerWith([]),
       }).source,
-      location,
+      navigation,
     });
     const release = provider.observe();
     const inputs = createFilterInputs({ host: readProviderHost(provider) });

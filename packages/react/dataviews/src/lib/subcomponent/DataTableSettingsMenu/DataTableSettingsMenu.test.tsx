@@ -5,12 +5,9 @@
  * links whose destinations draw the arrangement the enhanced menu makes.
  */
 
-import {
-  createMemoryLocation,
-  type QueryLocation,
-} from "@canonical/dataviews-core";
+import type { NavigationAdapter } from "@canonical/dataviews-core";
 import { assertInvariant } from "@canonical/dataviews-core/bindings";
-import { createRecordingLocation } from "@canonical/dataviews-core/testing";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
@@ -52,11 +49,11 @@ const columns: readonly DataTableColumn[] = [
 ];
 
 /** A provider over one machine, ordering by every field. */
-const createProvider = (location?: QueryLocation) =>
+const createProvider = (navigation?: NavigationAdapter) =>
   createMachineProvider({
     rows: [buildMachine("m-1", "alpha")],
     capabilities: declareMachineOrdering(null),
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
   });
 
 /** The composition a reader meets: a root, its table, the settings in it. */
@@ -209,8 +206,8 @@ describe("DataTable.SettingsMenu", () => {
 
   it("hides a column, announces it and returns focus to its button, asking the source for nothing", async () => {
     fakeAnnouncerClock();
-    const recording = createRecordingLocation({ href: "/machines" });
-    const { provider, source } = createProvider(recording.location);
+    const recording = createRecordingNavigation();
+    const { provider, source } = createProvider(recording.navigation);
     render(<Composition provider={provider} />);
     const requests = source.calls.length;
     const writes = recording.writes.length;
@@ -301,8 +298,8 @@ describe("DataTable.SettingsMenu", () => {
    * its source and the location's record.
    */
   const renderArranged = async () => {
-    const recording = createRecordingLocation({ href: "/machines" });
-    const { provider, source } = createProvider(recording.location);
+    const recording = createRecordingNavigation();
+    const { provider, source } = createProvider(recording.navigation);
     render(<Composition provider={provider} />);
     await choose("Hide Status");
     await choose("Move Cores left");
@@ -337,7 +334,8 @@ describe("DataTable.SettingsMenu", () => {
 
   it("resets the columns a followed link chose, back to the arrangement declared", async () => {
     const { provider } = createProvider(
-      createMemoryLocation({ href: "/machines?table.t.hidden=status" }),
+      createRecordingNavigation({ href: "/machines?table.t.hidden=status" })
+        .navigation,
     );
     render(<Composition provider={provider} />);
     expect(listShown()).toEqual(["Name", "Cores"]);
@@ -412,7 +410,10 @@ describe("DataTable.SettingsMenu", () => {
     const renderMarkup = (href: string): string =>
       renderToString(
         <Composition
-          provider={createProvider(createMemoryLocation({ href })).provider}
+          provider={
+            createProvider(createRecordingNavigation({ href }).navigation)
+              .provider
+          }
         />,
       );
 
@@ -431,7 +432,8 @@ describe("DataTable.SettingsMenu", () => {
     /** The columns a provider standing on a destination shows, in order. */
     const listShownAt = (destination: string): readonly (string | null)[] => {
       const { provider } = createProvider(
-        createMemoryLocation({ href: `/machines${destination}` }),
+        createRecordingNavigation({ params: destination, href: "/machines" })
+          .navigation,
       );
       const view = render(
         <DataTable
@@ -476,7 +478,9 @@ describe("DataTable.SettingsMenu", () => {
     it.each(offeredLinks)(
       "leads $name from $href to the arrangement the menu's own item makes",
       async ({ href, name, destination }) => {
-        const { provider } = createProvider(createMemoryLocation({ href }));
+        const { provider } = createProvider(
+          createRecordingNavigation({ href }).navigation,
+        );
         const view = render(<Composition provider={provider} />);
         await choose(name);
         const enhanced = listShown();
@@ -532,7 +536,10 @@ describe("DataTable.SettingsMenu", () => {
         root = hydrateRoot(
           container,
           <Composition
-            provider={createProvider(createMemoryLocation({ href })).provider}
+            provider={
+              createProvider(createRecordingNavigation({ href }).navigation)
+                .provider
+            }
           />,
         );
       });
@@ -552,16 +559,16 @@ describe("DataTable.SettingsMenu", () => {
     });
 
     it("keeps a followed link's columns once scripts run, and drops them from the location", async () => {
-      const recording = createRecordingLocation({
-        href: "/machines?table.t.hidden=status&tab=inventory",
+      const recording = createRecordingNavigation({
+        params: "table.t.hidden=status&tab=inventory",
       });
-      const { provider } = createProvider(recording.location);
+      const { provider } = createProvider(recording.navigation);
       const view = render(<Composition provider={provider} />);
       expect(listShown()).toEqual(["Name", "Cores"]);
       expect(provider.presentation.state.get().own).toEqual({
         "table.t.hidden": ["status"],
       });
-      expect(recording.location.read().toString()).toBe(
+      expect(recording.navigation.read().toString()).toBe(
         "tab=inventory&page=1&size=50",
       );
       // Every item acts in place: none is a link to carry the columns.

@@ -1,4 +1,4 @@
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -7,8 +7,8 @@ import useRedrawOnDestinationInputs from "./useRedrawOnDestinationInputs.js";
 
 describe("useRedrawOnDestinationInputs", () => {
   it("redraws when the open view or the location moves, and not for a notification that moves neither", () => {
-    const location = createMemoryLocation({ href: "/machines" });
-    const { provider } = createMachineProvider({ location });
+    const navigation = createMemoryNavigation();
+    const { provider } = createMachineProvider({ navigation });
     let renders = 0;
     renderHook(() => {
       renders += 1;
@@ -22,11 +22,15 @@ describe("useRedrawOnDestinationInputs", () => {
     });
     expect(renders).toBe(drawn + 1);
     act(() => {
-      location.write(new URLSearchParams("tab=history"));
+      navigation.navigate(new URLSearchParams("tab=history"), {
+        history: "replace",
+      });
     });
     expect(renders).toBe(drawn + 2);
     act(() => {
-      location.write(new URLSearchParams("tab=history"));
+      navigation.navigate(new URLSearchParams("tab=history"), {
+        history: "replace",
+      });
     });
     expect(renders).toBe(drawn + 2);
   });

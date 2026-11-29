@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   observeUntilFinished,
   readId,
@@ -33,20 +33,22 @@ const isNamingView = (query: string) => new URLSearchParams(query).has("view");
 
 describe("regression 0040 — a view id was kept without views", () => {
   it("reads no view from the location, and spells the id out of it", () => {
-    const { location } = createRecordingLocation({
-      href: "/machines?view=x&status=failed",
+    const { navigation } = createRecordingNavigation({
+      params: "view=x&status=failed",
     });
     const provider = createDataViewsProvider({
       collection,
       source: createManualSource({ capabilities, answer: answerWith([]) })
         .source,
-      location,
+      navigation,
     });
     expect(isNamingView(provider.readSnapshot().query)).toBe(false);
     observeUntilFinished(provider);
-    expect(location.read().has("view")).toBe(false);
-    location.write(new URLSearchParams("view=y&status=failed"));
-    expect(location.read().has("view")).toBe(false);
+    expect(navigation.read().has("view")).toBe(false);
+    navigation.navigate(new URLSearchParams("view=y&status=failed"), {
+      history: "replace",
+    });
+    expect(navigation.read().has("view")).toBe(false);
     expect(isNamingView(provider.readSnapshot().query)).toBe(false);
   });
 

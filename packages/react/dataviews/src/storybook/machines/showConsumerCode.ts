@@ -26,8 +26,8 @@ type ConsumerCode = {
   readonly prepare?: string | undefined;
   /** Give the provider the browser's store, as `views` and `presentation`. */
   readonly store?: boolean | undefined;
-  /** Give the provider a location, as source text. */
-  readonly location?: string | undefined;
+  /** Give the provider a navigation adapter, as source text. */
+  readonly navigation?: string | undefined;
   /** The fields whose facets the provider asks for. */
   readonly facets?: readonly string[] | undefined;
   /** React hooks the declarations use beyond `useState`. */
@@ -68,11 +68,11 @@ const spellProviderState = ({
   query,
   prepare,
   store,
-  location,
+  navigation,
   facets,
 }: Pick<
   ConsumerCode,
-  "source" | "query" | "prepare" | "store" | "location" | "facets"
+  "source" | "query" | "prepare" | "store" | "navigation" | "facets"
 >): string => {
   const commands =
     prepare === undefined
@@ -85,7 +85,7 @@ const spellProviderState = ({
   const config = [
     "collection: machineCollection,",
     `source: ${source},`,
-    ...(location === undefined ? [] : [`location: ${location},`]),
+    ...(navigation === undefined ? [] : [`navigation: ${navigation},`]),
     ...(store === true ? ["views: store,", "presentation: store,"] : []),
     ...snapshot,
     ...(facets === undefined
@@ -119,7 +119,7 @@ export default function showConsumerCode({
   query,
   prepare,
   store = false,
-  location,
+  navigation,
   facets,
   hooks = [],
   render,
@@ -144,7 +144,7 @@ ${imports ?? `import { machineCollection, machines } from "./machines.js";`}`,
           store ? viewStore : undefined,
           declarations,
           `export function Machines() {
-${spellProviderState({ source, query, prepare, store, location, facets })}
+${spellProviderState({ source, query, prepare, store, navigation, facets })}
   return (
 ${indent(render, 4)}
   );

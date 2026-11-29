@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   observeUntilFinished,
   readId,
@@ -33,21 +33,23 @@ const capabilities = declare({ filter: { status: ["isAny"] } });
 
 describe("regression 0039 — a snapshot's refusals went unreported once observed", () => {
   it("keeps reporting them until the location carries a query of its own", () => {
-    const { location } = createRecordingLocation({ href: "/machines" });
+    const { navigation } = createRecordingNavigation();
     const provider = createDataViewsProvider({
       collection,
       source: createManualSource({ capabilities, answer: answerWith([]) })
         .source,
-      location,
+      navigation,
       snapshot: { query: "status=failed&owner__isSet=1", presentation: {} },
     });
     const readRefused = () =>
       provider.issues.get().map(({ parameter }) => parameter);
     expect(readRefused()).toEqual(["owner__isSet"]);
     observeUntilFinished(provider);
-    expect(location.read().has("owner__isSet")).toBe(false);
+    expect(navigation.read().has("owner__isSet")).toBe(false);
     expect(readRefused()).toEqual(["owner__isSet"]);
-    location.write(new URLSearchParams("status=failed"));
+    navigation.navigate(new URLSearchParams("status=failed"), {
+      history: "replace",
+    });
     expect(readRefused()).toEqual([]);
   });
 });

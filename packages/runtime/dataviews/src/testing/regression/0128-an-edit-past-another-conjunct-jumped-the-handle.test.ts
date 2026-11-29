@@ -19,7 +19,7 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import { createFilterInputs } from "../../lib/filter/index.js";
-import { createMemoryLocation } from "../../lib/location/index.js";
+import { createMemoryNavigation } from "../../lib/navigation/index.js";
 import {
   createDataViewsProvider,
   readProviderHost,
@@ -38,8 +38,8 @@ describe("regression 0128 — an edit past another conjunct jumped the handle", 
         capabilities: declare({ filter: { cpu: ["gte"] } }),
         answer: answerWith([]),
       }).source,
-      location: createMemoryLocation({
-        href: "/machines?cpu__gte=4&cpu__gte__1=8&page=1&size=50",
+      navigation: createMemoryNavigation({
+        params: "cpu__gte=4&cpu__gte__1=8&page=1&size=50",
       }),
     });
     const release = provider.observe();

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { declare, readId } from "../../../testing/index.js";
 import { createCollection } from "../collection/index.js";
-import { createMemoryLocation } from "../location/index.js";
+import { createMemoryNavigation } from "../navigation/index.js";
 import type { DataViewsSnapshot } from "../snapshot/index.js";
 import readStartingPoint from "./readStartingPoint.js";
 
@@ -20,8 +20,8 @@ describe("readStartingPoint", () => {
     const point = readStartingPoint({
       collection: machines,
       capabilities,
-      location: createMemoryLocation({
-        href: "/machines?view=v1&status=failed&cores__gte=2",
+      navigation: createMemoryNavigation({
+        params: "view=v1&status=failed&cores__gte=2",
       }),
       snapshot: { query: "view=v2&status=running", presentation: {} },
       keepsViews: true,
@@ -43,7 +43,7 @@ describe("readStartingPoint", () => {
     const point = readStartingPoint({
       collection: machines,
       capabilities,
-      location: createMemoryLocation({ href: "/machines?tab=inventory" }),
+      navigation: createMemoryNavigation({ params: "tab=inventory" }),
       snapshot: { query: "view=v2&cores__gte=2", presentation: {} },
       keepsViews: true,
     });
@@ -56,7 +56,7 @@ describe("readStartingPoint", () => {
       readStartingPoint({
         collection: machines,
         capabilities,
-        location: undefined,
+        navigation: createMemoryNavigation(),
         snapshot: undefined,
         keepsViews: false,
       }),
@@ -71,46 +71,45 @@ describe("readStartingPoint", () => {
   });
 
   it("restores an arrangement under a view only where the provider stands on it and keeps views", () => {
-    const restore = (href: string, keepsViews: boolean) =>
+    const restore = (params: string, keepsViews: boolean) =>
       readStartingPoint({
         collection: machines,
         capabilities,
-        location: createMemoryLocation({ href }),
+        navigation: createMemoryNavigation({ params }),
         snapshot: {
           query: "view=v1&status=failed",
           presentation: { "table.t.hidden": ["cores"] },
         },
         keepsViews,
       }).restored;
-    expect(restore("/machines", true)).toEqual({
+    expect(restore("", true)).toEqual({
       view: "v1",
       presentation: { "table.t.hidden": ["cores"] },
     });
-    expect(restore("/machines?view=v1&status=failed", true)?.view).toBe("v1");
-    expect(restore("/machines?status=failed", true)).toBeUndefined();
-    expect(restore("/machines?view=v2", true)).toBeUndefined();
-    expect(restore("/machines", false)).toBeUndefined();
+    expect(restore("view=v1&status=failed", true)?.view).toBe("v1");
+    expect(restore("status=failed", true)).toBeUndefined();
+    expect(restore("view=v2", true)).toBeUndefined();
+    expect(restore("", false)).toBeUndefined();
   });
 
   it("reads the arrangement a location carries as the linked one, beside the snapshot's own", () => {
     const read = (
-      href: string,
+      params: string,
       keepsViews = false,
       snapshot?: DataViewsSnapshot,
     ) =>
       readStartingPoint({
         collection: machines,
         capabilities,
-        location: createMemoryLocation({ href }),
+        navigation: createMemoryNavigation({ params }),
         snapshot,
         keepsViews,
       });
     // A link spelled where no script keeps the arrangement: the order whole,
     // with its hidden columns, asking the source for nothing.
     expect(
-      read(
-        "/machines?table.t.order=cores&table.t.order=status&table.t.hidden=status",
-      ).linked,
+      read("table.t.order=cores&table.t.order=status&table.t.hidden=status")
+        .linked,
     ).toEqual({
       view: null,
       presentation: {
@@ -118,14 +117,14 @@ describe("readStartingPoint", () => {
         "table.t.hidden": ["status"],
       },
     });
-    expect(read("/machines?table.t.hidden=cores").linked).toEqual({
+    expect(read("table.t.hidden=cores").linked).toEqual({
       view: null,
       presentation: { "table.t.hidden": ["cores"] },
     });
     // The snapshot's arrangement stays its own; the link names the view the
     // provider stands on, where it keeps views.
     const withSnapshot = read(
-      "/machines?view=v1&status=failed&table.t.hidden=cores",
+      "view=v1&status=failed&table.t.hidden=cores",
       true,
       {
         query: "view=v1",
@@ -140,10 +139,8 @@ describe("readStartingPoint", () => {
       view: "v1",
       presentation: { "table.t.hidden": ["cores"] },
     });
-    expect(
-      read("/machines?view=v1&table.t.hidden=cores").linked?.view,
-    ).toBeNull();
-    expect(read("/machines?status=failed").linked).toBeUndefined();
+    expect(read("view=v1&table.t.hidden=cores").linked?.view).toBeNull();
+    expect(read("status=failed").linked).toBeUndefined();
   });
 
   it("reads a snapshot query that is not text as no query", () => {
@@ -153,7 +150,7 @@ describe("readStartingPoint", () => {
     const point = readStartingPoint({
       collection: machines,
       capabilities,
-      location: undefined,
+      navigation: createMemoryNavigation(),
       snapshot,
       keepsViews: false,
     });
@@ -170,7 +167,7 @@ describe("readStartingPoint", () => {
       return readStartingPoint({
         collection: machines,
         capabilities,
-        location: undefined,
+        navigation: createMemoryNavigation(),
         snapshot,
         keepsViews: false,
       }).restored?.presentation;
@@ -188,7 +185,7 @@ describe("readStartingPoint", () => {
     const point = readStartingPoint({
       collection: machines,
       capabilities,
-      location: undefined,
+      navigation: createMemoryNavigation(),
       snapshot,
       keepsViews: false,
     });

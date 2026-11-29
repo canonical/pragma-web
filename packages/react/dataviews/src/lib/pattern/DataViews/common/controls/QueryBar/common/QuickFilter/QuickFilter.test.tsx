@@ -5,10 +5,10 @@
  */
 import {
   createDataViewsProvider,
-  createMemoryLocation,
+  createMemoryNavigation,
   type DataViewsProvider,
   declareCapabilities,
-  type QueryLocation,
+  type NavigationAdapter,
   type SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
@@ -93,14 +93,14 @@ const mount = (
   filters: readonly (readonly [string, QuickFilterArrangement])[],
   {
     query,
-    location,
+    navigation,
     provider = createQuickFilterProvider({
       ...(query === undefined ? {} : { query }),
-      ...(location === undefined ? {} : { location }),
+      ...(navigation === undefined ? {} : { navigation }),
     }) as unknown as Provider,
   }: {
     readonly query?: string;
-    readonly location?: QueryLocation;
+    readonly navigation?: NavigationAdapter;
     readonly provider?: Provider;
   } = {},
 ) => {
@@ -111,7 +111,7 @@ const mount = (
       <Bar
         provider={provider}
         filters={filters}
-        hasHref={location !== undefined}
+        hasHref={navigation !== undefined}
         onRefused={onRefused}
         onCommitted={onCommitted}
       />
@@ -198,7 +198,7 @@ describe("QuickFilter", () => {
 
     it("draws buttons, not links, once scripts run, at an address too", () => {
       mount([["status", "words"]], {
-        location: createMemoryLocation({ href: "/hosts" }),
+        navigation: createMemoryNavigation(),
       });
       expect(screen.queryAllByRole("link")).toHaveLength(0);
       expect(screen.getByRole("button", { name: "ready" })).toBeInTheDocument();
@@ -308,7 +308,7 @@ describe("QuickFilter", () => {
 
     it("puts its panel in a form at an address", () => {
       mount([["status", "button"]], {
-        location: createMemoryLocation({ href: "/hosts" }),
+        navigation: createMemoryNavigation(),
       });
       expect(
         document.querySelector(".ds.filter-button-panel form[method=get]"),

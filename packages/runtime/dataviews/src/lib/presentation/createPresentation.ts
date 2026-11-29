@@ -324,5 +324,13 @@ export default function createPresentation(
       }
       publish();
     },
+
+    adoptLink({ view, presentation }) {
+      writer.persist(
+        view === null ? defaults : findOrCreateLayer(view),
+        presentation,
+      );
+      publish();
+    },
   };
 }

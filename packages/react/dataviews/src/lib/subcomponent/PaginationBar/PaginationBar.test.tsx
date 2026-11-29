@@ -8,11 +8,11 @@
 
 import {
   type Count,
-  createMemoryLocation,
   DEFAULT_WINDOW,
   declareCapabilities,
 } from "@canonical/dataviews-core";
 import type { ManualSource } from "@canonical/dataviews-core/testing";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import type { LinkComponentProps } from "@canonical/react-ds-global";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type ReactElement, StrictMode } from "react";
@@ -560,10 +560,10 @@ describe("PaginationBar", () => {
   });
 
   it("offers every reachable page as a real link the encoder spelled", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?tab=overview&status=failed&page=2&size=2",
-    });
-    const { provider, source } = createMachineProvider({ location });
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     mount(provider);
     load(source, buildMachines(2), 6);
     const readHref = (name: string) =>
@@ -590,10 +590,10 @@ describe("PaginationBar", () => {
   });
 
   it("spells no table arrangement into a scripted viewer's page links", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?table.t.hidden=status&tab=overview&page=2&size=2",
-    });
-    const { provider, source } = createMachineProvider({ location });
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     mount(provider);
     load(source, buildMachines(2), 6);
     expect(
@@ -602,10 +602,10 @@ describe("PaginationBar", () => {
   });
 
   it("follows the location's other parameters into its destinations", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?tab=overview&page=1&size=2",
-    });
-    const { provider, source } = createMachineProvider({ location });
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     mount(provider);
     load(source, buildMachines(2), 6);
     const readHref = (name: string) =>
@@ -614,14 +614,18 @@ describe("PaginationBar", () => {
     // The host moves its own parameter; the query stands, so no state is
     // published — the bar redraws on the location itself.
     act(() => {
-      location.write(new URLSearchParams("tab=details&page=1&size=2"));
+      navigation.navigate(new URLSearchParams("tab=details&page=1&size=2"), {
+        history: "replace",
+      });
     });
     expect(readHref("Next page")).toBe("?tab=details&page=2&size=2");
   });
 
   it("intercepts a plain click on a link and pages in place, leaving other clicks to the browser", () => {
-    const location = createMemoryLocation({ href: "/machines?page=1&size=2" });
-    const { provider, source } = createMachineProvider({ location });
+    const navigation = createRecordingNavigation({
+      href: "/machines?page=1&size=2",
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     mount(provider);
     load(source, buildMachines(2), 6);
     const link = screen.getByRole("link", { name: "Next page" });
@@ -641,7 +645,7 @@ describe("PaginationBar", () => {
     // follows with a history entry, and the browser does not navigate.
     expect(fireEvent.click(link)).toBe(false);
     expect(readWindow(provider).page).toBe(2);
-    expect(location.read().get("page")).toBe("2");
+    expect(navigation.read().get("page")).toBe("2");
   });
 
   it("renders its links through the consumer's router link, which navigates itself", () => {
@@ -666,8 +670,10 @@ describe("PaginationBar", () => {
         {children}
       </a>
     );
-    const location = createMemoryLocation({ href: "/machines?page=1&size=2" });
-    const { provider, source } = createMachineProvider({ location });
+    const navigation = createRecordingNavigation({
+      href: "/machines?page=1&size=2",
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     mount(provider, { LinkComponent: RouterLink });
     load(source, buildMachines(2), 6);
     const next = screen.getByRole("link", { name: "Next page" });
@@ -681,8 +687,10 @@ describe("PaginationBar", () => {
   });
 
   it("disables the control to a page it cannot reach, named for where it would go", () => {
-    const location = createMemoryLocation({ href: "/machines?page=1&size=2" });
-    const { provider, source } = createMachineProvider({ location });
+    const navigation = createRecordingNavigation({
+      href: "/machines?page=1&size=2",
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     mount(provider);
     load(source, buildMachines(2), 6);
     // From the first page there is no earlier one: a disabled button, not a
@@ -697,8 +705,10 @@ describe("PaginationBar", () => {
   });
 
   it("moves focus to the page select when the focused link becomes unreachable", () => {
-    const location = createMemoryLocation({ href: "/machines?page=2&size=2" });
-    const { provider, source } = createMachineProvider({ location });
+    const navigation = createRecordingNavigation({
+      href: "/machines?page=2&size=2",
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     mount(provider);
     load(source, buildMachines(2), 6);
     const link = screen.getByRole("link", { name: "Previous page" });
@@ -713,10 +723,10 @@ describe("PaginationBar", () => {
   });
 
   it("puts the page size and the page in GET forms carrying the rest of the query", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?tab=overview&status=failed&page=2&size=2",
-    });
-    const { provider, source } = createMachineProvider({ location });
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     const { container } = mount(provider);
     load(source, buildMachines(2), 6);
     const forms = container.querySelectorAll("form");

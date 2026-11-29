@@ -20,7 +20,10 @@ import {
   useDataViewsValue,
   useFacets,
 } from "../../../../../hooks/index.js";
-import { interceptSubmit } from "../../../../../utils/index.js";
+import {
+  hasDestinations,
+  interceptSubmit,
+} from "../../../../../utils/index.js";
 import type { UseStandingOperatorsResult } from "../../../hooks/index.js";
 import {
   useDataViewsRoot,
@@ -526,7 +529,8 @@ export default function Filters({
       <LinkRefusals
         issues={issues}
         nameField={nameField}
-        params={context.host.location?.read() ?? null}
+        params={context.host.navigation.read()}
+        hasDestinations={hasDestinations(context.host)}
         onClear={(issue) => {
           context.host.clearRefused(issue.parameter);
         }}
