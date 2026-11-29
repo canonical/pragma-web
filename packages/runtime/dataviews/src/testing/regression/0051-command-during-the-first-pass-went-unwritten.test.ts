@@ -57,7 +57,7 @@ const buildProvider = (moved: string, steps: (() => void)[]) => {
   });
   navigation.navigate(new URLSearchParams(moved), { history: "replace" });
   writes.length = 0;
-  provider.state.subscribe(() => {
+  readProviderHost(provider).state.subscribe(() => {
     steps.shift()?.();
   });
   return { navigation, writes, provider, host: readProviderHost(provider) };
@@ -72,7 +72,7 @@ describe("regression 0051 — a command during the first pass went unwritten", (
     );
     steps.push(() => host.setPredicate(RUNNING));
     observeUntilFinished(provider);
-    expect(provider.state.get().slice.filter).toEqual([RUNNING]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([RUNNING]);
     expect(navigation.read().get("status")).toBe("running");
   });
 
@@ -101,9 +101,11 @@ describe("regression 0051 — a command during the first pass went unwritten", (
     );
     observeUntilFinished(provider);
     expect(
-      provider.state.get().slice.filter.map(({ operands }) => operands),
+      provider.store.query.state
+        .get()
+        .slice.filter.map(({ operands }) => operands),
     ).toEqual([["failed"]]);
-    expect(provider.state.get().window.size).toBe(25);
+    expect(provider.store.query.state.get().window.size).toBe(25);
     expect(navigation.read().toString()).toBe("status=failed&page=1&size=25");
     expect(
       writes.some(([spelling]) => spelling.includes("status=running")),
@@ -125,16 +127,16 @@ describe("regression 0051 — a command during the first pass went unwritten", (
         ),
     );
     observeUntilFinished(provider);
-    expect(provider.state.get().slice.filter).toEqual([RUNNING]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([RUNNING]);
     expect(writes.filter(([, history]) => history === "push")).toEqual([]);
   });
 
   it("keeps a reset's cause, respelling a refused clause away", () => {
     const steps: (() => void)[] = [];
     const { navigation, provider } = buildProvider("status=melted", steps);
-    steps.push(() => provider.reset());
+    steps.push(() => readProviderHost(provider).reset());
     observeUntilFinished(provider);
     expect(navigation.read().has("status")).toBe(false);
-    expect(provider.issues.get()).toEqual([]);
+    expect(provider.store.query.state.get().refused).toEqual([]);
   });
 });

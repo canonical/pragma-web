@@ -118,7 +118,7 @@ const renderWith =
 const goTo =
   (page: number) =>
   (provider: MachineProvider): void => {
-    provider.navigateWindow({ page });
+    provider.store.query.navigateWindow({ page });
   };
 
 /** The canvas a story's play function queries. */
@@ -170,7 +170,7 @@ export const MiddlePage: Story = {
     parts: ["DataTable", "PaginationBar", "createColumns"],
     declarations: columnsCode,
     query: "page=1&size=5",
-    prepare: "provider.navigateWindow({ page: 2 });",
+    prepare: "provider.store.query.navigateWindow({ page: 2 });",
     render: pageCode,
   }),
   render: renderWith({ prepare: goTo(2) }),
@@ -194,7 +194,7 @@ export const LastPage: Story = {
     parts: ["DataTable", "PaginationBar", "createColumns"],
     declarations: columnsCode,
     query: "page=1&size=5",
-    prepare: "provider.navigateWindow({ page: 3 });",
+    prepare: "provider.store.query.navigateWindow({ page: 3 });",
     render: pageCode,
   }),
   render: renderWith({ prepare: goTo(3) }),
@@ -241,10 +241,10 @@ import { platform } from "./router.js";`,
       ),
     );
     const next = canvas.getByRole("link", { name: "Next page" });
-    await expect(next).toHaveAttribute("href", "?page=2&size=5");
+    await expect(next).toHaveAttribute("href", "/machines?page=2&size=5");
     await expect(
       canvas.getByRole("link", { name: "Last page" }),
-    ).toHaveAttribute("href", "?page=3&size=5");
+    ).toHaveAttribute("href", "/machines?page=3&size=5");
     // Scripting is enabled here: the forms' submit controls are hidden.
     await expect(getHiddenButton(canvas, "Go to page")).not.toBeVisible();
     // A plain click pages in place.
@@ -256,7 +256,7 @@ import { platform } from "./router.js";`,
     );
     await expect(
       canvas.getByRole("link", { name: "Previous page" }),
-    ).toHaveAttribute("href", "?page=1&size=5");
+    ).toHaveAttribute("href", "/machines?page=1&size=5");
   },
 };
 

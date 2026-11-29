@@ -32,7 +32,7 @@ export default function useMachineProvider(
       ...(views === undefined ? {} : { views }),
       ...(persistor === undefined ? {} : { persistor }),
       ...(facets === undefined ? {} : { facets }),
-      ...(query === undefined ? {} : { snapshot: { query, presentation: {} } }),
+      ...(query === undefined ? {} : { initialState: { query } }),
     });
     prepare?.(built);
     return built;

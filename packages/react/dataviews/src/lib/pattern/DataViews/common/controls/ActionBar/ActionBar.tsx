@@ -1,3 +1,4 @@
+import type { VisitState } from "@canonical/dataviews-core";
 import { TooltipEngine } from "@canonical/react-ds-global";
 import { type FocusEvent, type ReactElement, useCallback, useRef } from "react";
 import { IconButtonStandIn } from "../../../../../common/IconButtonStandIn/index.js";
@@ -12,6 +13,9 @@ import "./styles.css";
  * own.
  */
 const componentCssClassName = "ds data-table-action-bar contrasted";
+
+/** How many rows the visit has selected, across pages. */
+const countSelected = ({ selection }: VisitState): number => selection.ids.size;
 
 /**
  * When one or more rows are selected in the table, a bulk action bar
@@ -52,8 +56,9 @@ export default function ActionBar({
   ...rest
 }: DataViewsActionBarProps): ReactElement | null {
   const { provider, messages } = useDataViewsRoot("ActionBar");
-  const { selection } = provider;
-  const count = useDataViewsValue(selection.state).ids.size;
+  const count = useDataViewsValue(provider.store.visit.state, {
+    select: countSelected,
+  });
 
   // Where focus entered the bar from. React releases the bar's ref before
   // it removes the bar, so a bar leaving with the focus inside it can still
@@ -110,7 +115,7 @@ export default function ActionBar({
           className="deselect"
           aria-label={messages.clearSelection(count)}
           onClick={() => {
-            selection.clear();
+            provider.store.visit.selection.clear();
           }}
         />
       </TooltipEngine>

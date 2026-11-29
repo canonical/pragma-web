@@ -18,7 +18,10 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import { createMemoryNavigation } from "../../lib/navigation/index.js";
-import { createDataViewsProvider } from "../../lib/provider/index.js";
+import {
+  createDataViewsProvider,
+  readProviderHost,
+} from "../../lib/provider/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -44,14 +47,14 @@ describe("regression 0049 — a second move during the first pass went unheard",
     });
     // The first move already canonical, the second respelled when read.
     const moves = ["page=1&size=25", "size=10"];
-    provider.state.subscribe(() => {
+    readProviderHost(provider).state.subscribe(() => {
       const next = moves.shift();
       if (next !== undefined) {
         navigation.navigate(new URLSearchParams(next), { history: "replace" });
       }
     });
     observeUntilFinished(provider);
-    expect(provider.state.get().window.size).toBe(10);
+    expect(provider.store.query.state.get().window.size).toBe(10);
     expect(navigation.read().toString()).toBe("page=1&size=10");
   });
 });

@@ -24,6 +24,11 @@ export default function createChannel<T>(
   const equals = config.equals ?? isStrictlyEqual;
   const listeners = new Set<() => void>();
   let current = initial;
+  const notify = (): void => {
+    for (const listener of [...listeners]) {
+      listener();
+    }
+  };
 
   return {
     get: () => current,
@@ -32,8 +37,8 @@ export default function createChannel<T>(
         return false;
       }
       current = next;
-      for (const listener of [...listeners]) {
-        listener();
+      if (config.batch?.hold(notify) !== true) {
+        notify();
       }
       return true;
     },

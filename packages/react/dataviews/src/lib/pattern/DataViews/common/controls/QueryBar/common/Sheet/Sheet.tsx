@@ -1,6 +1,5 @@
 import type { Predicate, QueryIssue } from "@canonical/dataviews-core";
 import {
-  isNarrowingIssue,
   QUERY_KEYS,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
@@ -24,10 +23,7 @@ import {
 import Context from "../../../../../Context.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import { Filters } from "../../../Filters/index.js";
-import {
-  useAnnounceOutcome,
-  useAnswerCountStandIn,
-} from "../../hooks/index.js";
+import { useAnnounceOutcome, useAnswerCount } from "../../hooks/index.js";
 import type { QueryClause } from "../../types.js";
 import {
   findFirstControl,
@@ -35,13 +31,16 @@ import {
   readLabelsStandIn,
   runInvokerFallback,
   speakChip,
-  spellCommandHref,
   spellInvoker,
 } from "../../utils/index.js";
 import { AddFilterWalk } from "./common/AddFilterWalk/index.js";
 import { SheetChip } from "./common/SheetChip/index.js";
 import type { SheetProps } from "./types.js";
 import "./styles.css";
+import {
+  dropRefusedParams,
+  spellCommandHref,
+} from "../../../../utils/index.js";
 
 const componentCssClassName = "ds data-views-query-bar-sheet";
 
@@ -86,7 +85,7 @@ const isSameChips = (
  * status region, since the page behind it is inert. Its body renders while
  * it is open once scripts run, and always before they do.
  *
- * Before scripts, where the location spells addresses, each chip's remove
+ * Before scripts, where the navigation adapter spells hrefs, each chip's remove
  * control is a link to the query without its clause, Clear all a link to
  * the query without its filters, and the footer's Apply submits the
  * filters' GET form, which carries the search. Under the in-memory
@@ -118,7 +117,7 @@ export default function Sheet({
     select: listChipClauses,
     isEqual: isSameChips,
   });
-  const count = useAnswerCountStandIn(provider);
+  const count = useAnswerCount(provider);
   const announceOutcome = useAnnounceOutcome(provider, announce);
   // Whether the sheet is writing a commit of its own, which says its own
   // outcome; any other commit made inside it, as the filters form's, says
@@ -291,18 +290,12 @@ export default function Sheet({
    * every refused filter the address carries dropped too, and the search
    * kept.
    */
-  const spellClearAllHref = (): string | null => {
-    const href = spellCommandHref(group, { kind: "clear", paths: ["filter"] });
-    /* v8 ignore next -- unreachable: drawn only where the location spells addresses */
-    if (href === null) return null;
-    const params = new URLSearchParams(href);
-    for (const issue of group.state.get().refused) {
-      if (isNarrowingIssue(issue) && issue.parameter !== QUERY_KEYS.search) {
-        params.delete(issue.parameter);
-      }
-    }
-    return `?${params.toString()}`;
-  };
+  const spellClearAllHref = (): string | null =>
+    dropRefusedParams(
+      spellCommandHref(group, { kind: "clear", paths: ["filter"] }),
+      group.state.get().refused,
+      [QUERY_KEYS.search],
+    );
 
   // Before scripts, with an address: links, and the filters' GET form,
   // which the footer's Apply submits.

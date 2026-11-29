@@ -11,7 +11,6 @@ import {
 import { QueryInput } from "../../../../../../../component/QueryInput/index.js";
 import { QueryChips } from "../../../../../../../group/QueryChips/index.js";
 import DataViews from "../../../../../Provider.js";
-import useQueryGroup from "../../hooks/useQueryGroup.js";
 import type { QueryPredicateClause, QuerySearchClause } from "../../types.js";
 import QueryBarChip from "./QueryBarChip.js";
 import type { QueryBarChipProps } from "./types.js";
@@ -50,10 +49,10 @@ const mount = (
     onEntryKeyDown: vi.fn(),
   };
   const fixture = createMachineProvider({
-    snapshot: { query, presentation: {} },
+    initialState: { query },
   });
   const Chip = () => {
-    const group = useQueryGroup(fixture.provider as never);
+    const group = fixture.provider.store.query;
     return (
       <QueryInput
         label="Filter"
@@ -109,13 +108,13 @@ describe("QueryBarChip", () => {
   it("follows its conjunct, and shows nothing once it is gone", () => {
     const { provider } = mount(running, "status=running");
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     expect(
       screen.getByRole("group", { name: "status is running" }),
     ).toBeInTheDocument();
     act(() => {
-      provider.clear(["filter"]);
+      provider.store.query.clear(["filter"]);
     });
     expect(screen.queryByRole("group")).toBeNull();
   });
@@ -126,13 +125,13 @@ describe("QueryBarChip", () => {
       screen.getByRole("group", { name: "Search for web" }),
     ).toBeInTheDocument();
     act(() => {
-      provider.setSearch("db");
+      provider.store.query.setSearch("db");
     });
     expect(
       screen.getByRole("group", { name: "Search for db" }),
     ).toBeInTheDocument();
     act(() => {
-      provider.setSearch("");
+      provider.store.query.setSearch("");
     });
     expect(
       screen.getByRole("group", { name: "Search for" }),

@@ -63,7 +63,7 @@ const buildLagging = (drops = false) => {
       answer: answerWith([]),
     }).source,
     navigation,
-    snapshot: { query: "status=failed&owner__isSet=1", presentation: {} },
+    initialState: { query: "status=failed&owner__isSet=1" },
   });
   return {
     memory,
@@ -76,9 +76,14 @@ const buildLagging = (drops = false) => {
         memory.navigate(next, { history: "replace" });
       }
     },
-    readRefused: () => provider.issues.get().map(({ parameter }) => parameter),
+    readRefused: () =>
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
     readFilter: () =>
-      provider.state.get().slice.filter.map(({ operands }) => operands),
+      provider.store.query.state
+        .get()
+        .slice.filter.map(({ operands }) => operands),
   };
 };
 
@@ -166,7 +171,7 @@ describe("regression 0053 — a late-landing write cleared kept refusals", () =>
       }).source,
       navigation,
     });
-    provider.reset();
+    readProviderHost(provider).reset();
     observeUntilFinished(provider);
     expect(writes).toEqual([]);
   });

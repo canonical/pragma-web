@@ -105,7 +105,7 @@ describe("LinkRefusals", () => {
     const provider = createDataViewsProvider({
       collection,
       source,
-      snapshot: { query: "group=status", presentation: {} },
+      initialState: { query: "group=status" },
     });
     render(
       <DataViews provider={provider}>
@@ -136,7 +136,7 @@ describe("LinkRefusals", () => {
         <Filters />
       </DataViews>,
     );
-    expect(html).toContain('href="?status=failed"');
+    expect(html).toContain('href="/machines?status=failed"');
   });
 
   it("hands a focused Clear link's focus to its button once scripts take over", async () => {
@@ -233,7 +233,7 @@ describe("LinkRefusals", () => {
       </DataViews>,
     );
     expect(html).toContain("Not applied from the link");
-    expect(html).toContain('href="?tab=a&amp;sort=nope__desc"');
+    expect(html).toContain('href="/machines?tab=a&amp;sort=nope__desc"');
     expect(html).not.toContain('<button type="button"');
   });
 
@@ -244,7 +244,7 @@ describe("LinkRefusals", () => {
         <Filters />
       </DataViews>,
     );
-    expect(html).toContain('href="?"');
+    expect(html).toContain('href="/machines"');
   });
 
   it("offers no link without a location to lead from", () => {
@@ -252,7 +252,7 @@ describe("LinkRefusals", () => {
     const provider = createDataViewsProvider({
       collection,
       source,
-      snapshot: { query: "status=melted", presentation: {} },
+      initialState: { query: "status=melted" },
     });
     const html = renderToString(
       <DataViews provider={provider}>
@@ -269,7 +269,7 @@ describe("LinkRefusals", () => {
       collection,
       source,
       navigation: createRecordingNavigation({ href: "/machines" }).navigation,
-      snapshot: { query: "status=melted", presentation: {} },
+      initialState: { query: "status=melted" },
     });
     render(
       <DataViews provider={provider}>
@@ -293,10 +293,10 @@ describe("LinkRefusals", () => {
     const { container } = render(
       <DataViews provider={provider}>
         <LinkRefusals
-          issues={provider.issues.get()}
+          issues={provider.store.query.state.get().refused}
           nameField={(field) => field}
           params={new URLSearchParams()}
-          hasDestinations={false}
+          spellHref={null}
           onClear={() => {}}
           focusGroup={() => {}}
           className="mine"

@@ -19,7 +19,10 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import { createMemoryNavigation } from "../../lib/navigation/index.js";
-import { createDataViewsProvider } from "../../lib/provider/index.js";
+import {
+  createDataViewsProvider,
+  readProviderHost,
+} from "../../lib/provider/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -47,20 +50,22 @@ describe("regression 0054 — a replayed reset erased a later refused clause", (
       history: "replace",
     });
     const steps = [
-      () => provider.reset(),
+      () => readProviderHost(provider).reset(),
       () =>
         navigation.navigate(new URLSearchParams("status=melted&size=25"), {
           history: "replace",
         }),
     ];
-    provider.state.subscribe(() => {
+    readProviderHost(provider).state.subscribe(() => {
       steps.shift()?.();
     });
     observeUntilFinished(provider);
-    expect(provider.state.get().window.size).toBe(25);
+    expect(provider.store.query.state.get().window.size).toBe(25);
     expect(navigation.read().get("status")).toBe("melted");
-    expect(provider.issues.get().map(({ parameter }) => parameter)).toEqual([
-      "status",
-    ]);
+    expect(
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
+    ).toEqual(["status"]);
   });
 });

@@ -13,8 +13,8 @@ import spellTargetKey from "./spellTargetKey.js";
 import type {
   KeptLayer,
   OwnedPresentation,
+  PreferencesState,
   PresentationConfig,
-  PresentationState,
   ViewPresentation,
 } from "./types.js";
 
@@ -39,15 +39,6 @@ type ReadKey = "default" | "view";
  * runs over one kept in memory for the session, and nothing claims it was
  * saved.
  *
- * A restored arrangement with no view is the default arrangement until the
- * store is first read, and decides nothing after: the store is the
- * authority once it answers. Without a store it is kept for the session. One
- * restored under a view is drawn in place of the default arrangement,
- * beneath the view's saved arrangement and the viewer's own changes, until that view's
- * own preferences are read, or another view or none is shown, and then let
- * go, so it never becomes the default. Without a store the session keeps it
- * as that view's own preferences.
- *
  * A linked arrangement — one a followed link carries — is drawn over every
  * layer from the start. The first observation writes it as the viewer's own
  * change to the view the link named, or to the default arrangement, and it
@@ -63,22 +54,6 @@ type ReadKey = "default" | "view";
 export default function createPresentation(
   config: PresentationConfig = {},
 ): OwnedPresentation {
-  const { restored } = config;
-  /** The view an arrangement was restored under, or null. */
-  const restoredView = restored?.view ?? null;
-  /** The arrangement restored as the defaults, when it names no view. */
-  const restoredDefaults =
-    restored !== undefined && restoredView === null
-      ? restored.presentation
-      : undefined;
-  /**
-   * The arrangement restored under a view, drawn until another view is shown
-   * or none is, or the restored view's own preferences are first read.
-   */
-  let restoredUnderView: ViewPresentation =
-    restored !== undefined && restoredView !== null
-      ? restored.presentation
-      : NO_PRESENTATION;
   /** The view a followed link named, whose own changes its arrangement becomes. */
   const linkedView = config.linked?.view ?? null;
   /**
@@ -88,39 +63,39 @@ export default function createPresentation(
   let linked: ViewPresentation = config.linked?.presentation ?? NO_PRESENTATION;
   /** Whether the link's arrangement is the viewer's own change yet. */
   let adopted = config.linked === undefined;
-  const store = config.store ?? createMemoryPersistor({ restored });
+  const store = config.store ?? createMemoryPersistor();
   const defaults: KeptLayer = {
-    layer: createPreferenceLayer(restoredDefaults),
+    layer: createPreferenceLayer(),
     target: "default",
   };
   /** Every target's layer, kept for the session, by its store key. */
   const layers = new Map<string, KeptLayer>([["default", defaults]]);
+  /** The view whose own layer `own` is, or null while `own` is the defaults. */
+  let shown: string | null = config.opening ?? null;
   /** The open view's own preferences, or the defaults with none shown. */
   let own: KeptLayer = defaults;
+  if (shown !== null) {
+    own = { layer: createPreferenceLayer(), target: { view: shown } };
+    layers.set(spellTargetKey(own.target), own);
+  }
   /** The arrangement the open view was saved with. */
   let saved: ViewPresentation = NO_PRESENTATION;
-  /** The view whose own layer `own` is, or null while `own` is the defaults. */
-  let shown: string | null = null;
 
   /**
    * The arrangement in force, and the viewer's own layer beneath the link.
-   * An open view, shown or restored, draws no default arrangement beneath
-   * it.
+   * With no view shown, the saved layer is empty and the own layer is the
+   * defaults; with one shown, no default arrangement is drawn beneath it.
    */
-  const compose = (): Pick<PresentationState, "presentation" | "own"> => ({
+  const compose = (): Pick<PreferencesState, "presentation" | "own"> => ({
     presentation: Object.freeze({
-      ...(shown === null && restoredUnderView === NO_PRESENTATION
-        ? defaults.layer.values
-        : {}),
-      ...restoredUnderView,
       ...saved,
-      ...(shown === null ? {} : own.layer.values),
+      ...own.layer.values,
       ...linked,
     }),
     // A link not yet adopted is the viewer's own choice already.
     own: Object.freeze({ ...own.layer.values, ...(adopted ? {} : linked) }),
   });
-  const state = createChannel<PresentationState>(
+  const state = createChannel<PreferencesState>(
     Object.freeze({ ...compose(), presentationReason: null }),
     { equals: areFieldsEqual },
   );
@@ -146,8 +121,11 @@ export default function createPresentation(
     },
   });
 
-  /** Publish the arrangement in force and what there is to report. */
-  function publish(): void {
+  /**
+   * Publish the arrangement in force and what there is to report; true when
+   * anything changed.
+   */
+  function publish(): boolean {
     const current = state.get();
     const composed = compose();
     let unsaved = false;
@@ -157,7 +135,7 @@ export default function createPresentation(
         break;
       }
     }
-    state.set(
+    return state.set(
       Object.freeze({
         presentation: arePresentationsEqual(
           composed.presentation,
@@ -192,20 +170,11 @@ export default function createPresentation(
         }
         layer.settle(read, since);
         readFailures[key] = null;
-        if (key === "view") {
-          // The view's own preferences speak for it now: the arrangement
-          // restored under it goes in the same publication, so no frame is
-          // drawn from its saved arrangement alone.
-          restoredUnderView = NO_PRESENTATION;
-        }
         publish();
       },
       (error: unknown) => {
         if (reads[key] === token) {
           readFailures[key] = describeError(error);
-          if (key === "view") {
-            restoredUnderView = NO_PRESENTATION;
-          }
           publish();
         }
       },
@@ -297,23 +266,17 @@ export default function createPresentation(
 
     refresh() {
       for (const kept of layers.values()) {
-        writer.rewrite(kept);
+        writer.resend(kept);
       }
       readPreferences();
     },
 
     arrange(patch) {
       writer.persist(own, patch);
-      publish();
+      return publish();
     },
 
     show(view) {
-      // Another view, or none: the arrangement restored under the view the
-      // snapshot had open no longer describes anything shown. The restored
-      // view itself keeps it until its own preferences answer.
-      if (view === null || view.id !== restoredView) {
-        restoredUnderView = NO_PRESENTATION;
-      }
       saved = view?.presentation ?? NO_PRESENTATION;
       const id = view?.id ?? null;
       if (id !== shown) {

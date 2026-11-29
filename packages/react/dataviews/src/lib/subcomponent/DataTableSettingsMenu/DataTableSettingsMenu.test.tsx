@@ -211,18 +211,18 @@ describe("DataTable.SettingsMenu", () => {
     render(<Composition provider={provider} />);
     const requests = source.calls.length;
     const writes = recording.writes.length;
-    const slice = provider.state.get().slice;
+    const slice = provider.store.query.state.get().slice;
     await choose("Hide Status");
     expect(listShown()).toEqual(["Name", "Cores"]);
     expect(await readAnnouncement()).toBe("Status hidden");
     await waitForFocus(findTrigger());
-    expect(provider.presentation.state.get().presentation).toEqual({
+    expect(provider.store.preferences.state.get().presentation).toEqual({
       "table.t.hidden": ["status"],
     });
     // Presentation only: no request, no location write, the same query.
     expect(source.calls).toHaveLength(requests);
     expect(recording.writes).toHaveLength(writes);
-    expect(provider.state.get().slice).toBe(slice);
+    expect(provider.store.query.state.get().slice).toBe(slice);
   });
 
   it("shows a hidden column, announcing where it now stands", async () => {
@@ -273,7 +273,7 @@ describe("DataTable.SettingsMenu", () => {
     const hideLast = screen.getByRole("menuitem", { name: "Hide Cores" });
     expect(hideLast).toHaveClass("disabled");
     fireEvent.click(hideLast);
-    expect(other.provider.presentation.state.get().presentation).toEqual({
+    expect(other.provider.store.preferences.state.get().presentation).toEqual({
       "table.t.hidden": ["status"],
     });
   });
@@ -289,7 +289,7 @@ describe("DataTable.SettingsMenu", () => {
     fireEvent.click(reset);
     // A disabled item leaves the menu open.
     expect(reset).toBeInTheDocument();
-    expect(provider.presentation.state.get().presentation).toEqual({});
+    expect(provider.store.preferences.state.get().presentation).toEqual({});
   });
 
   /**
@@ -304,7 +304,7 @@ describe("DataTable.SettingsMenu", () => {
     await choose("Hide Status");
     await choose("Move Cores left");
     act(() => {
-      provider.presentation.arrange({ "table.t.width.name": 240 });
+      provider.store.preferences.arrange({ "table.t.width.name": 240 });
     });
     return { provider, source, recording };
   };
@@ -315,7 +315,7 @@ describe("DataTable.SettingsMenu", () => {
     await readAnnouncement();
     await choose("Reset table settings");
     expect(listShown()).toEqual(["Name", "Status", "Cores"]);
-    expect(provider.presentation.state.get().presentation).toEqual({});
+    expect(provider.store.preferences.state.get().presentation).toEqual({});
     expect(await readAnnouncement()).toBe("Table settings reset");
     await waitForFocus(findTrigger());
   });
@@ -324,12 +324,12 @@ describe("DataTable.SettingsMenu", () => {
     const { provider, source, recording } = await renderArranged();
     const requests = source.calls.length;
     const writes = recording.writes.length;
-    const slice = provider.state.get().slice;
+    const slice = provider.store.query.state.get().slice;
     await choose("Reset table settings");
-    expect(provider.presentation.state.get().presentation).toEqual({});
+    expect(provider.store.preferences.state.get().presentation).toEqual({});
     expect(source.calls).toHaveLength(requests);
     expect(recording.writes).toHaveLength(writes);
-    expect(provider.state.get().slice).toBe(slice);
+    expect(provider.store.query.state.get().slice).toBe(slice);
   });
 
   it("resets the columns a followed link chose, back to the arrangement declared", async () => {
@@ -341,7 +341,7 @@ describe("DataTable.SettingsMenu", () => {
     expect(listShown()).toEqual(["Name", "Cores"]);
     await choose("Reset table settings");
     expect(listShown()).toEqual(["Name", "Status", "Cores"]);
-    expect(provider.presentation.state.get().presentation).toEqual({});
+    expect(provider.store.preferences.state.get().presentation).toEqual({});
   });
 
   it("works under StrictMode's doubled effects: one announcement, focus on its button", async () => {
@@ -565,7 +565,7 @@ describe("DataTable.SettingsMenu", () => {
       const { provider } = createProvider(recording.navigation);
       const view = render(<Composition provider={provider} />);
       expect(listShown()).toEqual(["Name", "Cores"]);
-      expect(provider.presentation.state.get().own).toEqual({
+      expect(provider.store.preferences.state.get().own).toEqual({
         "table.t.hidden": ["status"],
       });
       expect(recording.navigation.read().toString()).toBe(

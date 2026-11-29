@@ -22,7 +22,7 @@ export default function createMachineProvider({
   navigation,
   views,
   persistor,
-  snapshot,
+  initialState,
   ...rest
 }: MachineProviderConfig = {}): MachineFixture {
   const source = createManualSource<Machine>({
@@ -36,7 +36,7 @@ export default function createMachineProvider({
     ...(navigation === undefined ? {} : { navigation }),
     ...(views === undefined ? {} : { views }),
     ...(persistor === undefined ? {} : { persistor }),
-    ...(snapshot === undefined ? {} : { snapshot }),
+    ...(initialState === undefined ? {} : { initialState }),
   });
   return { provider, collection: machines, source };
 }

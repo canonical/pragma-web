@@ -34,7 +34,6 @@ import {
   quickHosts,
 } from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
-import { useQueryGroup } from "../../hooks/index.js";
 import QuickFilter from "./QuickFilter.js";
 import type { QuickFilterArrangement } from "./types.js";
 
@@ -63,7 +62,7 @@ function Bar({
   readonly onRefused: () => void;
   readonly onCommitted: () => void;
 }) {
-  const group = useQueryGroup(provider);
+  const group = provider.store.query;
   return (
     <>
       {filters.map(([field, arrangement]) => (
@@ -120,7 +119,8 @@ const mount = (
   return { provider, onRefused, onCommitted };
 };
 
-const readFilter = (provider: Provider) => provider.state.get().slice.filter;
+const readFilter = (provider: Provider) =>
+  provider.store.query.state.get().slice.filter;
 
 describe("QuickFilter", () => {
   describe("as words", () => {

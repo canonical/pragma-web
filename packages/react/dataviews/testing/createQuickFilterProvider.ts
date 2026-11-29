@@ -28,6 +28,6 @@ export default function createQuickFilterProvider({
     // The server's options of `zone` are listed from its facet.
     facets: [...new Set<(typeof facets)[number]>(["zone", ...facets])],
     ...(navigation === undefined ? {} : { navigation }),
-    ...(query === undefined ? {} : { snapshot: { query, presentation: {} } }),
+    ...(query === undefined ? {} : { initialState: { query } }),
   });
 }

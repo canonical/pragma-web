@@ -1,4 +1,4 @@
-import type { DataViewsState } from "@canonical/dataviews-core";
+import type { QueryState } from "@canonical/dataviews-core";
 import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ import DataViews from "../../../Provider.js";
 import HiddenQueryFields from "./HiddenQueryFields.js";
 
 /** The applied query less its search, from the first page. */
-const leadToSearch = ({ slice, window }: DataViewsState<object>) => ({
+const leadToSearch = ({ slice, window }: QueryState) => ({
   slice: { ...slice, search: null },
   window: { ...window, page: 1, cursor: null },
 });

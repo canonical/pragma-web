@@ -17,11 +17,11 @@ describe("renderInRoot", () => {
   it("builds the provider from the configuration it is given", () => {
     const { provider, source } = renderInRoot(
       "Search",
-      (root) => root.state.get().slice.search,
+      (root) => root.store.query.state.get().slice.search,
       { rows: [] },
     );
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     expect(source.readLatest().request.slice.search).toBe("alpha");
   });

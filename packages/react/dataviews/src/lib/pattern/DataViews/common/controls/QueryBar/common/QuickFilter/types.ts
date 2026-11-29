@@ -4,12 +4,13 @@ import type {
   PredicateCondition,
   PredicateEdit,
   PredicateOperand,
+  QueryGroup,
   SchemaFieldDefinition,
   SourceRefusal,
 } from "@canonical/dataviews-core";
 import type { Ref } from "react";
 import type { FilterButtonPanelHandle } from "../../../../../../../component/FilterButton/index.js";
-import type { PlacedConjunct, QueryGroupStandIn } from "../../types.js";
+import type { PlacedConjunct } from "../../types.js";
 
 /**
  * How a quick filter shows its field: its values as words beside its name,
@@ -54,7 +55,7 @@ export type QuickFilterPanelProps<TKind extends FieldKind> = {
   readonly label: string;
   /** The field's conjuncts, each with its place. */
   readonly conjuncts: readonly PlacedConjunct[];
-  readonly group: QueryGroupStandIn;
+  readonly group: QueryGroup;
   /** Whether each control carries the name the wire spells its clause by. */
   readonly named: boolean;
   /**
@@ -75,8 +76,8 @@ export type QuickFilterProps = {
   readonly field: string;
   /** How it shows the field. */
   readonly arrangement: QuickFilterArrangement;
-  readonly group: QueryGroupStandIn;
-  /** Whether the location spells addresses, which its links and form need. */
+  readonly group: QueryGroup;
+  /** Whether the navigation adapter spells hrefs, for its links and form. */
   readonly hasHref: boolean;
   /** Takes its filter button's panel handle, for a host that takes it over. */
   readonly panelRef?: Ref<FilterButtonPanelHandle> | undefined;

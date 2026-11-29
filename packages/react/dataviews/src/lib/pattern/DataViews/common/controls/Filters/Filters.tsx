@@ -1,10 +1,11 @@
 import type {
-  DataViewsState,
   FieldKind,
   FilterHandles,
   PredicateOperand,
   PredicateOperator,
-  Query,
+  QueryDestination,
+  QueryIssue,
+  QueryState,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import {
@@ -20,10 +21,7 @@ import {
   useDataViewsValue,
   useFacets,
 } from "../../../../../hooks/index.js";
-import {
-  hasDestinations,
-  interceptSubmit,
-} from "../../../../../utils/index.js";
+import { interceptSubmit } from "../../../../../utils/index.js";
 import type { UseStandingOperatorsResult } from "../../../hooks/index.js";
 import {
   useDataViewsRoot,
@@ -54,10 +52,13 @@ const componentCssClassName = "ds data-views-filters";
  * filter, which the controls submit themselves, from the first page, as a
  * filter command would leave it.
  */
-const readDestination = ({ slice, window }: DataViewsState<object>): Query => ({
+const readDestination = ({ slice, window }: QueryState): QueryDestination => ({
   slice: { ...slice, filter: [] },
   window: { ...window, page: 1, cursor: null },
 });
+
+/** The refused parameters, as the query state reports them. */
+const readRefused = (query: QueryState): readonly QueryIssue[] => query.refused;
 
 /**
  * What every control is built against: the root's records, the provider's
@@ -370,7 +371,9 @@ export default function Filters({
   const listSeenOptions = useSeenServerOptions(facets.latest);
   const restricted = useRestrictedFields(provider);
   const standing = useStandingOperators(provider);
-  const issues = useDataViewsValue(provider.issues);
+  const issues = useDataViewsValue(provider.store.query.state, {
+    select: readRefused,
+  });
   // The controls submit every filter themselves, and the refused clauses
   // the query is withheld for are left out: submitting the form removes
   // them, as their Clear does.
@@ -530,7 +533,7 @@ export default function Filters({
         issues={issues}
         nameField={nameField}
         params={context.host.navigation.read()}
-        hasDestinations={hasDestinations(context.host)}
+        spellHref={context.host.navigation.spellHref ?? null}
         onClear={(issue) => {
           context.host.clearRefused(issue.parameter);
         }}

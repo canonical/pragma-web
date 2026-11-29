@@ -53,13 +53,15 @@ describe("regression 0045 — a subscribe notification cleared kept refusals", (
         answer: answerWith([]),
       }).source,
       navigation: createNotifyingLocation(""),
-      snapshot: { query: "status=failed&owner__isSet=1", presentation: {} },
+      initialState: { query: "status=failed&owner__isSet=1" },
     });
     const release = provider.observe();
     release();
     observeUntilFinished(provider);
-    expect(provider.issues.get().map(({ parameter }) => parameter)).toEqual([
-      "owner__isSet",
-    ]);
+    expect(
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
+    ).toEqual(["owner__isSet"]);
   });
 });

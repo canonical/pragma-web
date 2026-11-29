@@ -14,7 +14,7 @@ export type PanelFormProps = {
    * clause rides in the form's hidden fields.
    */
   readonly claimed: readonly PlacedConjunct[];
-  /** Whether the location spells addresses, which the form needs. */
+  /** Whether the navigation adapter spells hrefs, which the form needs. */
   readonly hasHref: boolean;
   /** The panel's controls. */
   readonly children: ReactNode;

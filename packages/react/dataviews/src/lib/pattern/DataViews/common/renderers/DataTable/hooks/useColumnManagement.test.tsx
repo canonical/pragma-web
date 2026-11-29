@@ -46,7 +46,7 @@ const mountHook = (
   const hook = renderHook(() =>
     useColumnManagement(
       provider,
-      { table: "t", presentation: provider.presentation, shared: true },
+      { table: "t", preferences: provider.store.preferences, shared: true },
       declared,
       headerRow,
       resolveMessages(),
@@ -88,7 +88,7 @@ describe("useColumnManagement", () => {
     const hook = renderHook(() =>
       useColumnManagement(
         provider,
-        { table: "t", presentation: provider.presentation, shared: true },
+        { table: "t", preferences: provider.store.preferences, shared: true },
         columns,
         createRef<HTMLTableRowElement>(),
         resolveMessages(),
@@ -122,7 +122,7 @@ describe("useColumnManagement", () => {
     const hook = renderHook(() =>
       useColumnManagement(
         provider,
-        { table: "t", presentation: provider.presentation, shared: true },
+        { table: "t", preferences: provider.store.preferences, shared: true },
         columns,
         createRef<HTMLTableRowElement>(),
         resolveMessages(),
@@ -155,7 +155,7 @@ describe("useColumnManagement", () => {
         provider,
         {
           table: "table",
-          presentation: createMemoryPresentation(),
+          preferences: createMemoryPresentation(),
           shared: false,
         },
         columns,
@@ -181,7 +181,7 @@ describe("useColumnManagement", () => {
     const hook = renderHook(() =>
       useColumnManagement(
         provider,
-        { table: "t", presentation: provider.presentation, shared: true },
+        { table: "t", preferences: provider.store.preferences, shared: true },
         columns,
         createRef<HTMLTableRowElement>(),
         resolveMessages(),
@@ -204,7 +204,7 @@ describe("useColumnManagement", () => {
     const hook = renderHook(() =>
       useColumnManagement(
         provider,
-        { table: "t", presentation: provider.presentation, shared: true },
+        { table: "t", preferences: provider.store.preferences, shared: true },
         columns,
         createRef<HTMLTableRowElement>(),
         resolveMessages(),
@@ -223,7 +223,7 @@ describe("useColumnManagement", () => {
       hook.result.current.changeColumn("name", "show");
       hook.result.current.resetColumns();
     });
-    expect(provider.presentation.state.get().presentation).toEqual({});
+    expect(provider.store.preferences.state.get().presentation).toEqual({});
     expect(announce).not.toHaveBeenCalled();
     expect(hook.result.current.resettable).toBe(false);
   });
@@ -255,7 +255,7 @@ describe("useColumnManagement", () => {
         provider,
         {
           table: "table",
-          presentation: createMemoryPresentation(),
+          preferences: createMemoryPresentation(),
           shared: false,
         },
         columns,
@@ -299,7 +299,7 @@ describe("useColumnManagement", () => {
       hook.result.current.changeColumn("name", "hide");
     });
     expect(announce).toHaveBeenCalledExactlyOnceWith("Name is always shown");
-    expect(provider.presentation.state.get().presentation).toEqual({});
+    expect(provider.store.preferences.state.get().presentation).toEqual({});
   });
 
   it("says every column refused in one moment, not the last alone", () => {
@@ -404,7 +404,9 @@ describe("useColumnManagement", () => {
     act(() => {
       unmounted.hook.result.current.changeColumn("status", "hide");
     });
-    expect(unmounted.provider.presentation.state.get().presentation).toEqual({
+    expect(
+      unmounted.provider.store.preferences.state.get().presentation,
+    ).toEqual({
       "table.t.hidden": ["status"],
     });
   });

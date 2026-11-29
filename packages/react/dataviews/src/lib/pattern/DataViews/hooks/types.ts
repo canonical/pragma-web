@@ -6,14 +6,12 @@
 import type {
   Collection,
   DataViewsProvider,
-  DataViewsState,
   EmptyOr,
   FilterFeedback,
   FilterHandle,
   FilterHandles,
   PredicateOperand,
   PredicateOperator,
-  Query,
   RowRecord,
   SchemaFieldDefinition,
   SortTerm,
@@ -42,7 +40,7 @@ export type UseDataViewsRootResult = ContextOptions;
 
 /** What the applied-search hook takes: the provider whose search it reads. */
 export type UseAppliedSearchProps = readonly [
-  provider: Pick<DataViewsProvider<readonly SchemaFieldDefinition[]>, "state">,
+  provider: Pick<DataViewsProvider<readonly SchemaFieldDefinition[]>, "store">,
 ];
 
 /** What the applied-search hook returns: the applied search, empty for none. */
@@ -50,7 +48,7 @@ export type UseAppliedSearchResult = string;
 
 /** What the applied-sort hook takes: the provider whose ordering it reads. */
 export type UseAppliedSortProps = readonly [
-  provider: Pick<DataViewsProvider<readonly SchemaFieldDefinition[]>, "state">,
+  provider: Pick<DataViewsProvider<readonly SchemaFieldDefinition[]>, "store">,
 ];
 
 /**
@@ -61,7 +59,7 @@ export type UseAppliedSortResult = readonly SortTerm[];
 
 /** What the restricted-fields hook takes: the provider whose query it reads. */
 export type UseRestrictedFieldsProps = readonly [
-  provider: Pick<DataViewsProvider<readonly SchemaFieldDefinition[]>, "state">,
+  provider: Pick<DataViewsProvider<readonly SchemaFieldDefinition[]>, "store">,
 ];
 
 /**
@@ -110,15 +108,6 @@ export type UseMoreFiltersPinResult = {
   readonly handleToggle: (event: ToggleEvent<HTMLDetailsElement>) => void;
 };
 
-/** What the destination hook takes: the provider, and the query a state leads to. */
-export type UseDestinationProps = readonly [
-  provider: DataViewsProvider<readonly SchemaFieldDefinition[]>,
-  readDestination: (state: DataViewsState<object>) => Query,
-];
-
-/** What the destination hook returns: the spelled parameters, or null without a location. */
-export type UseDestinationResult = string | null;
-
 /**
  * What `useDataViews` takes: the module-scope collection the enclosing
  * root's provider was built over, the witness of the record's type.
@@ -134,9 +123,10 @@ export type UseDataViewsProps<
 /**
  * The typed collection scope returned by useDataViews: the provider's own
  * members a child of a root may read and command, plus the root's filter
- * handles. Derived, so a signature is written once; `observe` and `reset`
- * are left out, because the root observes for every child and a child that
- * reset the collection would be resetting every other child's too.
+ * handles. Derived, so a signature is written once; `observe` is left out,
+ * because the root observes for every child. The store is the whole
+ * collection's: a command through it moves every other child's view of
+ * the collection too.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -146,22 +136,7 @@ export type UseDataViewsResult<
   TRow extends object = RowRecord,
 > = Pick<
   DataViewsProvider<TFields, TRow>,
-  | "collection"
-  | "capabilities"
-  | "state"
-  | "rows"
-  | "issues"
-  | "selection"
-  | "views"
-  | "presentation"
-  | "navigateWindow"
-  | "setSort"
-  | "setSearch"
-  | "setGroup"
-  | "setCollapsed"
-  | "refresh"
-  | "listRefusals"
-  | "runAction"
+  "collection" | "capabilities" | "store" | "views" | "refresh" | "runAction"
 > & {
   /** This root's filter handles, one per field and legal operator. */
   readonly filters: FilterHandles<TFields>;

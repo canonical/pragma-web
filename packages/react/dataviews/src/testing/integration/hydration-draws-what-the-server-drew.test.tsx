@@ -1,8 +1,8 @@
 /**
  * A client hydrating a server render draws what the server drew. The server
  * renders the connected composition from the request's URL and hands the
- * client its provider's snapshot; the client's provider starts from that
- * snapshot over the same URL, asks its source for the page before
+ * client its provider's initial state; the client's provider starts from
+ * that state over the same URL, asks its source for the page before
  * hydrating, and the hydration finds the markup it would have rendered: no
  * recoverable error, nothing on the console, and no row of another page
  * ever reaching the document.
@@ -11,7 +11,7 @@
 import {
   createArraySource,
   createDataViewsProvider,
-  type DataViewsSnapshot,
+  type InitialState,
 } from "@canonical/dataviews-core";
 import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { act } from "@testing-library/react";
@@ -40,7 +40,10 @@ describe("hydrating a server render", () => {
       }
     });
     const fleet = buildFleet(130);
-    const build = (snapshot: DataViewsSnapshot) =>
+    // The link carries a hidden status column, as one followed where no
+    // script keeps the arrangement: the server and the hydration both draw it.
+    const href = `${SERVER_RENDER_HREF}&table.t.hidden=status`;
+    const build = (initialState: InitialState) =>
       createDataViewsProvider({
         collection: machines,
         source: createArraySource({
@@ -48,25 +51,19 @@ describe("hydrating a server render", () => {
           collection: machines,
           searchFields: ["name"],
         }),
-        navigation: createRecordingNavigation({ href: SERVER_RENDER_HREF })
-          .navigation,
-        snapshot,
+        navigation: createRecordingNavigation({ href }).navigation,
+        initialState,
       });
 
-    // The server: its arrangement hides the status column, as one restored
-    // from the viewer's own preferences would.
-    const server = build({
-      query: "",
-      presentation: { "table.t.hidden": ["status"] },
-    });
+    // The server hands the query alone: never the arrangement.
+    const server = build({ query: "" });
     server.refresh();
     const markup = renderToString(<MachineComposition provider={server} />);
-    const handed: DataViewsSnapshot = JSON.parse(
-      JSON.stringify(server.readSnapshot()),
+    const handed: InitialState = JSON.parse(
+      JSON.stringify(server.store.readSnapshot()),
     );
     expect(handed).toEqual({
       query: "status=running&sort=cores__desc&page=2&size=50",
-      presentation: { "table.t.hidden": ["status"] },
     });
 
     const container = document.createElement("div");
@@ -91,12 +88,19 @@ describe("hydrating a server render", () => {
       attributeFilter: ["aria-busy"],
     });
 
-    // The client: the server's snapshot, the same URL, the page asked for.
+    // The client: the server's initial state, the same URL, the page asked for.
     const client = build(handed);
     client.refresh();
     // Nothing the client publishes while hydrating: the page drawn stands.
     const published = vi.fn();
-    onTestFinished(client.state.subscribe(published));
+    for (const group of [
+      client.store.query,
+      client.store.answer,
+      client.store.visit,
+      client.store.preferences,
+    ]) {
+      onTestFinished(group.state.subscribe(published));
+    }
     const recoverable = vi.fn();
     const root = await act(async () =>
       hydrateRoot(container, <MachineComposition provider={client} />, {
@@ -136,6 +140,6 @@ describe("hydrating a server render", () => {
     expect(
       [...container.querySelectorAll("th")].map((header) => header.textContent),
     ).not.toContain("Status");
-    expect(client.state.get().window.page).toBe(2);
+    expect(client.store.query.state.get().window.page).toBe(2);
   });
 });

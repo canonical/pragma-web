@@ -11,7 +11,6 @@ import {
 import { QueryInput } from "../../../../../../../component/QueryInput/index.js";
 import { QueryChips } from "../../../../../../../group/QueryChips/index.js";
 import DataViews from "../../../../../Provider.js";
-import useQueryGroup from "../../hooks/useQueryGroup.js";
 import type { QueryRangeClause } from "../../types.js";
 import RangeChip from "./RangeChip.js";
 import type { RangeChipProps } from "./types.js";
@@ -46,10 +45,10 @@ const mount = (props: Partial<RangeChipProps> = {}) => {
     onEntryKeyDown: vi.fn(),
   };
   const fixture = createMachineProvider({
-    snapshot: { query: "cores__gte=2&cores__lte=8", presentation: {} },
+    initialState: { query: "cores__gte=2&cores__lte=8" },
   });
   const Chip = (extra: Partial<RangeChipProps>) => {
-    const group = useQueryGroup(fixture.provider as never);
+    const group = fixture.provider.store.query;
     return (
       <QueryInput
         label="Filter"
@@ -162,11 +161,11 @@ describe("RangeChip", () => {
   it("follows its bounds, and shows nothing once either is gone", () => {
     const { provider } = mount();
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     expect(screen.getByRole("group")).toBeInTheDocument();
     act(() => {
-      provider.clear(["filter"]);
+      provider.store.query.clear(["filter"]);
     });
     expect(screen.queryByRole("group")).toBeNull();
   });

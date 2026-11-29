@@ -75,7 +75,7 @@ describe("regression 0028 — Back to a removed view undid itself", () => {
     // Back, to the entry the view was opened in.
     move("view=a&status=failed&page=1&size=50");
 
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
     expect(navigation.read().toString()).toBe("status=failed&page=1&size=50");

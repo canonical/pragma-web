@@ -52,16 +52,17 @@ export default function ScopedRecordList<
   const scopes = useMemo(
     () =>
       createRowScopes({
-        rows: scope.rows,
-        selection: scope.selection,
+        answer: scope.store.answer.state,
+        visit: scope.store.visit.state,
         fields: NO_FIELDS,
       }),
-    [scope.rows, scope.selection],
+    [scope.store],
   );
   useEffect(() => scopes.observe(), [scopes]);
-  const state = useDataViewsValue(scope.state);
+  const query = useDataViewsValue(scope.store.query.state);
+  const answer = useDataViewsValue(scope.store.answer.state);
   const ids = useDataViewsValue(scopes.ids);
-  const status = resolveDisplayStatus(state);
+  const status = resolveDisplayStatus(query, answer);
   const entries = listDisplayEntries({ rowIds: ids, status });
   // Why the last sort changed nothing, in the source's words.
   const [refused, setRefused] = useState<readonly string[] | null>(null);
@@ -69,14 +70,14 @@ export default function ScopedRecordList<
   const sortable = scope.capabilities.sort.fields.find(
     (field) => field === sortBy?.field,
   );
-  const applied = state.slice.sort.find(
+  const applied = query.slice.sort.find(
     (term) => term.field === sortable,
   )?.direction;
   const sort = (
     field: FieldNameOf<TFields>,
     direction: SortDirection,
   ): void => {
-    const refusals = scope.setSort([{ field, direction }]);
+    const refusals = scope.store.query.setSort([{ field, direction }]);
     setRefused(
       refusals.length === 0 ? null : refusals.map(({ reason }) => reason),
     );
@@ -86,7 +87,7 @@ export default function ScopedRecordList<
       {...rest}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       aria-label={label}
-      aria-busy={state.pendingRequestId !== null}
+      aria-busy={answer.pendingRequestId !== null}
     >
       {scripted && sortBy !== undefined && sortable !== undefined ? (
         <fieldset>
@@ -117,7 +118,7 @@ export default function ScopedRecordList<
             <RecordItem
               key={entry.id}
               channels={scopes.readRow(entry.rowId)}
-              selection={scope.selection}
+              visit={scope.store.visit}
               nameRecord={nameRecord}
               selectable={selectable && scripted}
               messages={words}

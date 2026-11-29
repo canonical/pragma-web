@@ -44,10 +44,10 @@ describe("regression 0010 — a location notifying on subscribe erased the snaps
         capabilities: declare({ filter: { status: ["isAny"] } }),
       }).source,
       navigation,
-      snapshot: { query: "status=failed", presentation: {} },
+      initialState: { query: "status=failed" },
     });
     const release = provider.observe();
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
     expect(navigation.read().getAll("status")).toEqual(["failed"]);

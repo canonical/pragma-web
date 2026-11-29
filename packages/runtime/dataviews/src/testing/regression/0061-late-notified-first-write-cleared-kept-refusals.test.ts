@@ -65,11 +65,14 @@ const buildLateNotifying = () => {
       answer: answerWith([]),
     }).source,
     navigation,
-    snapshot: { query: "status=failed&owner__isSet=1", presentation: {} },
+    initialState: { query: "status=failed&owner__isSet=1" },
   });
   return {
     provider,
-    readRefused: () => provider.issues.get().map(({ parameter }) => parameter),
+    readRefused: () =>
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
     readDelivered: () => delivered,
   };
 };

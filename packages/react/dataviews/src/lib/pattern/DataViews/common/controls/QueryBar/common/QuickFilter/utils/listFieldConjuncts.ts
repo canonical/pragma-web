@@ -1,4 +1,5 @@
-import type { PlacedConjunct, QueryStateStandIn } from "../../../types.js";
+import type { QueryState } from "@canonical/dataviews-core";
+import type { PlacedConjunct } from "../../../types.js";
 import { placeConjuncts } from "../../../utils/index.js";
 
 /**
@@ -10,7 +11,7 @@ import { placeConjuncts } from "../../../utils/index.js";
  * @returns The field's conjuncts.
  */
 export default function listFieldConjuncts(
-  state: QueryStateStandIn,
+  state: QueryState,
   field: string,
 ): readonly PlacedConjunct[] {
   return placeConjuncts(state.slice).filter(

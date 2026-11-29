@@ -83,7 +83,7 @@ export function Machines() {
         // Resolves with one outcome per target: { target, status }.
         runAction: ({ action, targets }) => archiveMachines(action, targets),
       }),
-      snapshot: { query: "page=1&size=5", presentation: {} },
+      initialState: { query: "page=1&size=5" },
     }),
   );
   return (
@@ -135,11 +135,11 @@ import {
 } from "@canonical/dataviews-react";
 import { machineCollection } from "./machines.js";
 
+const countSelected = ({ selection }) => selection.ids.size;
+
 function MachinesSelected() {
-  const { selection } = useDataViews(machineCollection);
-  const count = useDataViewsValue(selection.state, {
-    select: (state) => state.ids.size,
-  });
+  const { store } = useDataViews(machineCollection);
+  const count = useDataViewsValue(store.visit.state, { select: countSelected });
   return (
     <span role="status" className="indicator">
       {`${count} ${count === 1 ? "machine" : "machines"} selected`}

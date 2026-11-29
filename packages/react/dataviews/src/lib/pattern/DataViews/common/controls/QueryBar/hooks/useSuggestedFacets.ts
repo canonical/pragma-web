@@ -1,4 +1,4 @@
-import type { DataViewsState } from "@canonical/dataviews-core";
+import type { AnswerState, QueryState, Slice } from "@canonical/dataviews-core";
 import { useMemo } from "react";
 import { useDataViewsValue } from "../../../../../../hooks/index.js";
 import type {
@@ -6,17 +6,25 @@ import type {
   UseSuggestedFacetsResult,
 } from "./types.js";
 
+/** The facets of a result, by field. */
+type Facets = AnswerState<object>["result"]["facets"];
+
 /** No facets: what is read while no value is suggested. */
 const NO_FACETS: UseSuggestedFacetsResult = Object.freeze({
   answered: null,
   latest: null,
 });
 
-/** The same two facet records. */
-const isSameFacets = (
-  a: UseSuggestedFacetsResult,
-  b: UseSuggestedFacetsResult,
-): boolean => a.answered === b.answered && a.latest === b.latest;
+/** Nothing: what each read selects while no field's values are suggested. */
+const readNothing = (): null => null;
+
+/** The latest result's facets. */
+const readFacets = (answer: AnswerState<object>): Facets =>
+  answer.result.facets;
+
+/** The slice the latest result answered. */
+const readAnsweredSlice = (answer: AnswerState<object>): Slice | null =>
+  answer.result.provenance?.slice ?? null;
 
 /**
  * The facets a field's values are suggested from — those answering the
@@ -29,21 +37,24 @@ const isSameFacets = (
 export default function useSuggestedFacets(
   ...[provider, field]: UseSuggestedFacetsProps
 ): UseSuggestedFacetsResult {
-  const read = useMemo(
-    () =>
-      field === null
-        ? () => NO_FACETS
-        : (state: DataViewsState<object>): UseSuggestedFacetsResult => ({
-            answered:
-              state.result.provenance?.slice === state.slice
-                ? state.result.facets
-                : null,
-            latest: state.result.facets,
-          }),
-    [field],
-  );
-  return useDataViewsValue(provider.state, {
-    select: read,
-    isEqual: isSameFacets,
+  const { query, answer } = provider.store;
+  const reading = field !== null;
+  const latest = useDataViewsValue(answer.state, {
+    select: reading ? readFacets : readNothing,
   });
+  const answeredSlice = useDataViewsValue(answer.state, {
+    select: reading ? readAnsweredSlice : readNothing,
+  });
+  // The latest facets while they answer the applied slice, else null.
+  const readAnswered = useMemo(
+    () =>
+      (state: QueryState): Facets =>
+        state.slice === answeredSlice ? latest : null,
+    [answeredSlice, latest],
+  );
+  const answered = useDataViewsValue(query.state, { select: readAnswered });
+  return useMemo(
+    () => (reading ? { answered, latest } : NO_FACETS),
+    [reading, answered, latest],
+  );
 }

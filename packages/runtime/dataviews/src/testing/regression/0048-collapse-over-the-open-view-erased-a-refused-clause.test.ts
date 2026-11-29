@@ -49,7 +49,7 @@ describe("regression 0048 — a collapse over the open view erased a refused cla
     });
     observeUntilFinished(provider);
     writes.length = 0;
-    const { slice, window } = provider.state.get();
+    const { slice, window } = provider.store.query.state.get();
     readProviderHost(provider).adopt(
       { slice, window: { ...window, collapsed: [["failed"]] } },
       "view",
@@ -57,8 +57,10 @@ describe("regression 0048 — a collapse over the open view erased a refused cla
     );
     expect(writes).toEqual([]);
     expect(navigation.read().get("status")).toBe("melted");
-    expect(provider.issues.get().map(({ parameter }) => parameter)).toEqual([
-      "status",
-    ]);
+    expect(
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
+    ).toEqual(["status"]);
   });
 });

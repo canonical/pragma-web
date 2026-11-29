@@ -43,15 +43,20 @@ const buildProvider = () => {
       answer: answerWith([]),
     }).source,
     navigation,
-    snapshot: { query: "status=failed&owner__isSet=1", presentation: {} },
+    initialState: { query: "status=failed&owner__isSet=1" },
   });
   return {
     navigation,
     provider,
     host: readProviderHost(provider),
-    readRefused: () => provider.issues.get().map(({ parameter }) => parameter),
+    readRefused: () =>
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
     readStatus: () =>
-      provider.state.get().slice.filter.map(({ operands }) => operands),
+      provider.store.query.state
+        .get()
+        .slice.filter.map(({ operands }) => operands),
   };
 };
 

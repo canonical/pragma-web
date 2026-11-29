@@ -97,4 +97,5 @@ export default function useLinkFocusHandoff(
       )?.focus();
     }
   }, [hydrated, rootRef]);
+  return undefined;
 }

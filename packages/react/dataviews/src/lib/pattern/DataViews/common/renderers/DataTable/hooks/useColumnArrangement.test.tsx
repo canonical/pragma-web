@@ -13,9 +13,9 @@ const NAME: DataTableColumn = { id: "name", header: "Name" };
 const STATUS: DataTableColumn = { id: "status", header: "Status" };
 const CORES: DataTableColumn = { id: "cores", header: "Cores" };
 
-/** A hook over a fresh provider's presentation, counting its renders. */
+/** A hook over a fresh provider's preferences, counting its renders. */
 const mount = (columns: readonly DataTableColumn[]) => {
-  const { presentation } = createMachineProvider().provider;
+  const presentation = createMachineProvider().provider.store.preferences;
   let renders = 0;
   const hook = renderHook(
     ({ declared }) => {

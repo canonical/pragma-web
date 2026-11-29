@@ -16,6 +16,7 @@ import {
   settleCalls,
 } from "../../../testing/index.js";
 import { createCollection } from "../collection/index.js";
+import { createBatch } from "../observable/index.js";
 import { createPresentation, type Persistor } from "../presentation/index.js";
 import {
   createDataViewsProvider,
@@ -71,7 +72,7 @@ const createProviderOver = (store: ViewStore, persistor?: Persistor) =>
     source: createManualSource({ capabilities, answer: answerWith([]) }).source,
     views: store,
     ...(persistor === undefined ? {} : { persistor }),
-    snapshot: { query: "page=3&size=5", presentation: {} },
+    initialState: { query: "page=3&size=5" },
   });
 
 type Provider = ReturnType<typeof createProviderOver>;
@@ -94,7 +95,7 @@ const observeFreshProvider = async () => {
   const views = readViews(provider);
   const host = readProviderHost(provider);
   const release = observeUntilFinished(views);
-  observeUntilFinished(provider.presentation);
+  observeUntilFinished(provider);
   await vi.waitFor(() => {
     expect(views.state.get().listing.status).toBe("ready");
   });
@@ -186,13 +187,14 @@ describe("createSavedViews", () => {
       host: {
         schema: collection.schema,
         capabilities: provider.capabilities,
-        state: provider.state,
+        state: readProviderHost(provider).state,
         view: host.view,
         transitions: { subscribe },
         adopt: host.adopt,
       },
       store: createStandInViewStore(),
       presentation: createPresentation(),
+      batch: createBatch(),
     });
     expect(subscribe).not.toHaveBeenCalled();
     const first = views.observe();
@@ -381,7 +383,7 @@ describe("createSavedViews", () => {
       const { provider, host, views } = await observeFreshProvider();
       filterFailedOnly(host);
       await views.saveAs("Failed");
-      provider.navigateWindow({ page: 2 });
+      provider.store.query.navigateWindow({ page: 2 });
       expect(views.state.get().modified).toBe(false);
       filterCoresAtLeast(host, 8);
       expect(views.state.get().modified).toBe(true);
@@ -399,7 +401,7 @@ describe("createSavedViews", () => {
       });
       filterCoresAtLeast(host, 8);
       filterCoresAtLeast(host, 16);
-      provider.navigateWindow({ page: 2 });
+      provider.store.query.navigateWindow({ page: 2 });
       expect(published).toEqual([true]);
     });
 
@@ -412,9 +414,9 @@ describe("createSavedViews", () => {
       // under: neither survives the view's.
       host.adopt(
         {
-          slice: provider.state.get().slice,
+          slice: provider.store.query.state.get().slice,
           window: {
-            ...provider.state.get().window,
+            ...provider.store.query.state.get().window,
             cursor: "page-three",
             collapsed: [["running"]],
           },
@@ -424,10 +426,10 @@ describe("createSavedViews", () => {
       );
       const outcome = await views.open(view.id);
       expect(outcome).toEqual({ status: "opened", view });
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "status", operator: "isAny", operands: ["failed"] },
       ]);
-      expect(provider.state.get().window).toEqual({
+      expect(provider.store.query.state.get().window).toEqual({
         ...DEFAULT_WINDOW,
         page: 1,
         size: 5,
@@ -440,8 +442,8 @@ describe("createSavedViews", () => {
 
     it("reverts to the open view's query, and does nothing with none open", async () => {
       const { provider, host, views } = await observeFreshProvider();
-      views.revert();
-      expect(provider.state.get().window.page).toBe(3);
+      expect(views.revert()).toBe(false);
+      expect(provider.store.query.state.get().window.page).toBe(3);
       filterFailedOnly(host);
       await views.saveAs("Failed");
       host.setPredicate({
@@ -449,12 +451,14 @@ describe("createSavedViews", () => {
         operator: "isAny",
         operands: ["running"],
       });
-      provider.navigateWindow({ page: 4 });
-      views.revert();
-      expect(provider.state.get().slice.filter.at(0)?.operands).toEqual([
-        "failed",
-      ]);
-      expect(provider.state.get().window.page).toBe(1);
+      provider.store.query.navigateWindow({ page: 4 });
+      expect(views.revert()).toBe(true);
+      // Nothing left to discard.
+      expect(views.revert()).toBe(false);
+      expect(
+        provider.store.query.state.get().slice.filter.at(0)?.operands,
+      ).toEqual(["failed"]);
+      expect(provider.store.query.state.get().window.page).toBe(1);
       expect(views.state.get().modified).toBe(false);
     });
 
@@ -722,7 +726,7 @@ describe("createSavedViews", () => {
       );
       expect(host.view.get()).toBeNull();
       expect(views.state.get().current).toBeNull();
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "status", operator: "isAny", operands: ["failed"] },
       ]);
       // Respelt in place without the id: no step of history.
@@ -731,30 +735,6 @@ describe("createSavedViews", () => {
         "replace",
       ]);
       expect(writes.every(([, history]) => history === "replace")).toBe(true);
-    });
-
-    it("lets go of an arrangement a snapshot drew under a view the store does not have", async () => {
-      const hidden = { "table.t.hidden": ["cores"] };
-      const provider = createDataViewsProvider({
-        collection,
-        source: createManualSource({ capabilities, answer: answerWith([]) })
-          .source,
-        views: openIndexedDBTab(new IDBFactory()),
-        navigation: createRecordingNavigation({
-          params: "view=gone&status=failed",
-        }).navigation,
-        snapshot: { query: "view=gone&status=failed", presentation: hidden },
-      });
-      const views = readViews(provider);
-      // What the server drew under the view, before anything observes.
-      expect(provider.presentation.state.get().presentation).toEqual(hidden);
-      observeUntilFinished(provider);
-      await vi.waitFor(() => {
-        expect(views.state.get().listing.status).toBe("ready");
-      });
-      expect(readProviderHost(provider).view.get()).toBeNull();
-      expect(provider.presentation.state.get().presentation).toEqual({});
-      expect(provider.readSnapshot().presentation).toEqual({});
     });
 
     it("loses the id of a view whose stored query it cannot read whole, keeping the URL's query", async () => {
@@ -772,7 +752,7 @@ describe("createSavedViews", () => {
       );
       expect(host.view.get()).toBeNull();
       expect(views.state.get().current).toBeNull();
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "status", operator: "isAny", operands: ["failed"] },
       ]);
       expect(writes.at(-1)).toEqual([
@@ -853,7 +833,7 @@ describe("createSavedViews", () => {
       writes.length = 0;
       expect((await views.remove()).status).toBe("removed");
       expect(writes).toEqual([["status=failed&page=1&size=50", "replace"]]);
-      expect(provider.state.get().slice.filter).toHaveLength(1);
+      expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
     });
 
     it("closes the open view on observing again when its id went while nothing observed", async () => {
@@ -945,7 +925,7 @@ describe("createSavedViews", () => {
       filterCoresAtLeast(host, 8);
       await views.save();
       views.revert();
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "status", operator: "isAny", operands: ["running"] },
       ]);
       expect(views.state.get()).toMatchObject({
@@ -976,7 +956,7 @@ describe("createSavedViews", () => {
       filterCoresAtLeast(host, 8);
       expect(await views.save()).toEqual({ status: "missing" });
       expect(views.state.get().current).toBeNull();
-      expect(provider.state.get().slice.filter).toHaveLength(2);
+      expect(provider.store.query.state.get().slice.filter).toHaveLength(2);
     });
 
     it("hears the other tab's deletion and lets the identity go", async () => {
@@ -987,7 +967,7 @@ describe("createSavedViews", () => {
       await vi.waitFor(() => {
         expect(views.state.get().current).toBeNull();
       });
-      expect(provider.state.get().slice.filter).toHaveLength(1);
+      expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
     });
 
     it("conflicts on rename and on delete, and succeeds on the retry", async () => {
@@ -1009,7 +989,7 @@ describe("createSavedViews", () => {
       expect((await views.remove()).status).toBe("conflict");
       expect(await views.remove()).toEqual({ status: "removed" });
       expect(views.state.get().current).toBeNull();
-      expect(provider.state.get().slice.filter).toHaveLength(1);
+      expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
     });
 
     it("reports an unreadable record on delete", async () => {
@@ -1108,7 +1088,7 @@ describe("createSavedViews", () => {
       await views.saveAs("Failures");
       filterFailedOnly(readProviderHost(provider));
       await views.saveAs("Failures");
-      provider.presentation.arrange({ "table.t.width.name": 120 });
+      provider.store.preferences.arrange({ "table.t.width.name": 120 });
       await views.saveAs("Failures");
       const ids = create.mock.calls.map(([draft]) => draft.id);
       expect(ids.at(0)).toMatch(/^[0-9a-f]{32}$/);
@@ -1136,7 +1116,7 @@ describe("createSavedViews", () => {
       const { provider, host, views } = await observeFreshProvider();
       filterFailedOnly(host);
       await views.saveAs("Failed");
-      provider.reset();
+      readProviderHost(provider).reset();
       expect(views.state.get()).toMatchObject({ current: null, command: null });
     });
 
@@ -1183,7 +1163,7 @@ describe("createSavedViews", () => {
       // command opens the view as it would have with an observer.
       expect((await opening).status).toBe("opened");
       expect(views.state.get().current).toEqual(view);
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "status", operator: "isAny", operands: ["failed"] },
       ]);
     });
@@ -1241,7 +1221,7 @@ describe("createSavedViews", () => {
           },
         ],
       });
-      expect(provider.state.get().slice.filter).toEqual([]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([]);
     });
 
     it("refuses a view naming a renderer: the query names no renderer", async () => {
@@ -1283,11 +1263,11 @@ describe("createSavedViews", () => {
       await vi.waitFor(() => {
         expect(views.state.get().command?.status).toBe("pending");
       });
-      provider.reset();
+      readProviderHost(provider).reset();
       gate.resolve();
       expect((await opening).status).toBe("opened");
       expect(views.state.get()).toMatchObject({ current: null, command: null });
-      expect(provider.state.get().slice.filter).toEqual([]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([]);
     });
 
     it("carries a change made while saving as into the new view", async () => {
@@ -1308,16 +1288,16 @@ describe("createSavedViews", () => {
       );
       const views = readViews(provider);
       await waitForListing(views);
-      provider.presentation.arrange({ "table.t.width.name": 100 });
+      provider.store.preferences.arrange({ "table.t.width.name": 100 });
       const saving = views.saveAs("Wide");
       await vi.waitFor(() => {
         expect(views.state.get().command?.status).toBe("pending");
       });
-      provider.presentation.arrange({ "table.t.width.name": 150 });
+      provider.store.preferences.arrange({ "table.t.width.name": 150 });
       gate.resolve();
       const view = readView(await saving);
       expect(view.presentation).toEqual({ "table.t.width.name": 100 });
-      expect(provider.presentation.state.get().presentation).toEqual({
+      expect(provider.store.preferences.state.get().presentation).toEqual({
         "table.t.width.name": 150,
       });
       await flushPreferences(writes);
@@ -1404,12 +1384,12 @@ describe("createSavedViews", () => {
     it("shows the presentation the open view, and lets it go when the view leaves", async () => {
       const { indexedDB, provider, host, views } = await observeFreshProvider();
       const readArrangement = () =>
-        provider.presentation.state.get().presentation;
-      provider.presentation.arrange({ "table.t.width.name": 100 });
+        provider.store.preferences.state.get().presentation;
+      provider.store.preferences.arrange({ "table.t.width.name": 100 });
       filterFailedOnly(host);
       const view = readView(await views.saveAs("Failed"));
       // The viewer's change to the open view sits over what it was saved with.
-      provider.presentation.arrange({ "table.t.width.name": 150 });
+      provider.store.preferences.arrange({ "table.t.width.name": 150 });
       expect(readArrangement()).toEqual({ "table.t.width.name": 150 });
       await openIndexedDBTab(indexedDB).remove(view);
       await vi.waitFor(() => {
@@ -1436,18 +1416,18 @@ describe("createSavedViews", () => {
       );
       const views = readViews(provider);
       await waitForListing(views);
-      provider.presentation.arrange({ "table.t.width.name": 100 });
+      provider.store.preferences.arrange({ "table.t.width.name": 100 });
       const saving = views.saveAs("Wide");
       await vi.waitFor(() => {
         expect(views.state.get().command?.status).toBe("pending");
       });
       // The viewer takes the width away while the view is being created.
-      provider.presentation.arrange({ "table.t.width.name": undefined });
+      provider.store.preferences.arrange({ "table.t.width.name": undefined });
       gate.resolve();
       const view = readView(await saving);
       expect(view.presentation).toEqual({ "table.t.width.name": 100 });
       // The new view was saved with the width; the viewer's own null masks it.
-      expect(provider.presentation.state.get().presentation).toEqual({
+      expect(provider.store.preferences.state.get().presentation).toEqual({
         "table.t.width.name": null,
       });
       await flushPreferences(writes);
@@ -1460,13 +1440,13 @@ describe("createSavedViews", () => {
       installFakeClock();
       const { provider, host, views, store } = await observeFreshProvider();
       const writes = vi.spyOn(store, "patchPresentation");
-      provider.presentation.arrange({ "table.t.width.name": 120 });
+      provider.store.preferences.arrange({ "table.t.width.name": 120 });
       filterFailedOnly(host);
       const view = readView(await views.saveAs("Failed"));
       expect(view.presentation).toEqual({ "table.t.width.name": 120 });
       // A change to the open view is the viewer's own: the view keeps what it
       // was saved with, and save writes the query alone.
-      provider.presentation.arrange({ "table.t.width.name": 180 });
+      provider.store.preferences.arrange({ "table.t.width.name": 180 });
       filterCoresAtLeast(host, 8);
       const saved = readView(await views.save());
       expect(saved.presentation).toEqual({ "table.t.width.name": 120 });
@@ -1484,7 +1464,7 @@ describe("createSavedViews", () => {
       views.state.subscribe(() => {
         published.push(views.state.get().modified);
       });
-      provider.presentation.arrange({ "table.t.width.name": 300 });
+      provider.store.preferences.arrange({ "table.t.width.name": 300 });
       expect(views.state.get().modified).toBe(false);
       expect(published).toEqual([]);
     });
@@ -1503,7 +1483,7 @@ describe("createSavedViews", () => {
       });
       expect((await views.open("wide")).status).toBe("opened");
       // The viewer's own change to the open view, made before the conflict.
-      provider.presentation.arrange({ "table.t.hidden": ["dense"] });
+      provider.store.preferences.arrange({ "table.t.hidden": ["dense"] });
       await other.update(
         { id: "wide", revision: 1 },
         { query: "status=running" },
@@ -1511,7 +1491,7 @@ describe("createSavedViews", () => {
       filterCoresAtLeast(host, 8);
       expect((await views.save()).status).toBe("conflict");
       // The stored view's saved arrangement layers; the viewer's own stays.
-      expect(provider.presentation.state.get().presentation).toEqual({
+      expect(provider.store.preferences.state.get().presentation).toEqual({
         "table.t.width.name": 240,
         "table.t.hidden": ["dense"],
       });

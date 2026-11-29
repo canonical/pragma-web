@@ -59,9 +59,11 @@ describe("regression 0055 — a write was read back over a listener's move", () 
       operands: ["running"],
     });
     expect(
-      provider.state.get().slice.filter.map(({ operands }) => operands),
+      provider.store.query.state
+        .get()
+        .slice.filter.map(({ operands }) => operands),
     ).toEqual([["failed"]]);
-    expect(provider.state.get().window.size).toBe(25);
+    expect(provider.store.query.state.get().window.size).toBe(25);
     expect(navigation.read().toString()).toBe("status=failed&page=1&size=25");
   });
 });

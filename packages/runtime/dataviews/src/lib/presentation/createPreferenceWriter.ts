@@ -105,7 +105,7 @@ export default function createPreferenceWriter(
   return {
     persist,
     flush,
-    rewrite(kept) {
+    resend(kept) {
       if (kept.layer.hasFailed()) {
         persist(kept, kept.layer.listUnsaved());
       }

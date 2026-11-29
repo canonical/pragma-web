@@ -63,14 +63,14 @@ describe("regression 0059 — a write back to the standing spelling dropped queu
     host.removePredicate("status", "isAny");
     expect(pending).toHaveLength(2);
     let published = 0;
-    provider.state.subscribe(() => {
+    readProviderHost(provider).state.subscribe(() => {
       published += 1;
     });
     for (const next of pending.splice(0)) {
       memory.navigate(next, { history: "replace" });
     }
     expect(published).toBe(0);
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(memory.read().toString()).toBe("page=1&size=50");
   });
 });

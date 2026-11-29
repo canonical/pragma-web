@@ -13,7 +13,6 @@ import {
 import { QueryInput } from "../../../../../../../component/QueryInput/index.js";
 import { QueryChips } from "../../../../../../../group/QueryChips/index.js";
 import DataViews from "../../../../../Provider.js";
-import useQueryGroup from "../../hooks/useQueryGroup.js";
 import type { QueryRefusedClause } from "../../types.js";
 import RefusedChip from "./RefusedChip.js";
 
@@ -42,10 +41,10 @@ const mount = (config: { readonly href?: string; readonly query?: string }) => {
     ...(navigation === undefined ? {} : { navigation }),
     ...(config.query === undefined
       ? {}
-      : { snapshot: { query: config.query, presentation: {} } }),
+      : { initialState: { query: config.query } }),
   });
   const Chip = () => {
-    const group = useQueryGroup(provider as never);
+    const group = provider.store.query;
     return (
       <QueryInput
         label="Filter"

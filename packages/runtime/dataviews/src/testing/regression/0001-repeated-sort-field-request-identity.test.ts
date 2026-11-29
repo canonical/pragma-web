@@ -82,7 +82,7 @@ describe("regression 0001 — a repeated sort field keeps one request identity",
       navigation,
     });
     const release = provider.observe();
-    expect(provider.state.get().slice.sort).toEqual(once);
+    expect(provider.store.query.state.get().slice.sort).toEqual(once);
     expect(navigation.read().getAll("sort")).toEqual(["cpu__asc"]);
     release();
   });

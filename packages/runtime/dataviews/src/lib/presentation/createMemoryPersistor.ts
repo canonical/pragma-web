@@ -1,34 +1,15 @@
 import isInPreferenceScope from "./isInPreferenceScope.js";
 import spellTargetKey from "./spellTargetKey.js";
-import type { JsonValue, Persistor, ViewArrangement } from "./types.js";
-
-/** Configuration of one memory persistor. */
-type MemoryPersistorConfig = {
-  /**
-   * The arrangement a snapshot put back, which the persistor starts holding at
-   * the view it was drawn under, or as the default arrangement; none when
-   * left out.
-   */
-  readonly restored?: ViewArrangement | undefined;
-};
+import type { JsonValue, Persistor } from "./types.js";
 
 /**
  * Create a persistor in memory for the session, the provider's default:
- * it knows no views and starts holding the arrangement a snapshot put back.
+ * it knows no views and starts empty.
  *
  * @note Impure by design: the persistor is the memory the preferences live in.
  */
-export default function createMemoryPersistor(
-  config: MemoryPersistorConfig = {},
-): Persistor {
+export default function createMemoryPersistor(): Persistor {
   const targets = new Map<string, Map<string, JsonValue>>();
-  if (config.restored !== undefined) {
-    const { view, presentation } = config.restored;
-    targets.set(
-      spellTargetKey(view === null ? "default" : { view }),
-      new Map(Object.entries(presentation)),
-    );
-  }
   const listeners = new Set<() => void>();
   /** Tell every listener of a write, before the write resolves. */
   const announce = (): void => {

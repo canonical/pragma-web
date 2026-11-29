@@ -4,6 +4,7 @@
  * the other set operator, and what it says while options load or none are
  * left.
  */
+import type { QueryState } from "@canonical/dataviews-core";
 import {
   createDataViewsProvider,
   type DataViewsProvider,
@@ -26,8 +27,6 @@ import {
 } from "../../../../../../../../../../../testing/index.js";
 import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { useQueryGroup } from "../../../../hooks/index.js";
-import type { QueryStateStandIn } from "../../../../types.js";
 import { isSameConjuncts, listFieldConjuncts } from "../../utils/index.js";
 import ChoicesPanel from "./ChoicesPanel.js";
 
@@ -45,9 +44,9 @@ function Host({
   readonly named: boolean;
   readonly onCommit: (refusals: readonly SourceRefusal[]) => void;
 }) {
-  const group = useQueryGroup(provider);
+  const group = provider.store.query;
   const select = useMemo(
-    () => (state: QueryStateStandIn) => listFieldConjuncts(state, field),
+    () => (state: QueryState) => listFieldConjuncts(state, field),
     [field],
   );
   const conjuncts = useDataViewsValue(group.state, {
@@ -99,7 +98,8 @@ const mount = ({
   return { provider, onCommit };
 };
 
-const readFilter = (provider: Provider) => provider.state.get().slice.filter;
+const readFilter = (provider: Provider) =>
+  provider.store.query.state.get().slice.filter;
 const findBox = (name: RegExp | string) =>
   screen.getByRole("checkbox", { name });
 
@@ -356,7 +356,7 @@ describe("ChoicesPanel", () => {
         collection: quickHostCollection,
         source: source.source,
         facets: ["zone"],
-        snapshot: { query: "zone=north", presentation: {} },
+        initialState: { query: "zone=north" },
       }) as unknown as Provider;
       mount({ field: "zone", provider });
       expect(screen.queryByText("Loading options")).toBeNull();

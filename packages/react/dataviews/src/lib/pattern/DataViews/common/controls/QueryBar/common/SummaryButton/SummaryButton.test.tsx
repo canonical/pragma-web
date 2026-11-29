@@ -4,7 +4,6 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMachineProvider } from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
-import { useQueryGroup } from "../../hooks/index.js";
 import SummaryButton from "./SummaryButton.js";
 import type { SummaryButtonProps } from "./types.js";
 
@@ -25,7 +24,7 @@ function Harness(
 function Connected(
   props: Omit<SummaryButtonProps, "group" | "sheetId">,
 ): React.ReactElement {
-  const group = useQueryGroup(fixture.provider as never);
+  const group = fixture.provider.store.query;
   return <SummaryButton {...props} group={group} sheetId="sheet" />;
 }
 
@@ -98,7 +97,7 @@ describe("SummaryButton", () => {
       "true",
     );
     act(() => {
-      fixture.provider.setSearch("alder");
+      fixture.provider.store.query.setSearch("alder");
     });
     expect(
       screen.getByRole("button", { name: "Filters, 2 applied" }),

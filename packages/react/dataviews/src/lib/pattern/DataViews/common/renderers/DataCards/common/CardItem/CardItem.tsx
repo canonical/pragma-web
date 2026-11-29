@@ -81,7 +81,7 @@ const CardItem = <TRow extends object>({
             checked={selected}
             aria-label={messages.selectRow(name)}
             onChange={() => {
-              provider.selection.toggle(channels.id);
+              provider.store.visit.selection.toggle(channels.id);
             }}
           />
         ) : null}

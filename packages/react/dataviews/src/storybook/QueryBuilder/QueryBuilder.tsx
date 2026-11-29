@@ -54,9 +54,7 @@ export default function QueryBuilder({
     createDataViewsProvider({
       collection,
       source: createArraySource({ rows, collection }),
-      ...(initial === undefined
-        ? {}
-        : { snapshot: { query: initial, presentation: {} } }),
+      ...(initial === undefined ? {} : { initialState: { query: initial } }),
     }),
   );
   return (

@@ -52,7 +52,7 @@ describe("useDataViewsFilter", () => {
     expect(result.current.applied).toEqual({ kind: "value", value: 4 });
     expect(result.current.feedback).toEqual({ status: "applied" });
     // The edit reached the provider's query, and a request went out for it.
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cores", operator: "gte", operands: [4] },
     ]);
     expect(machineProvider.source.readLatest().request.slice.filter).toEqual([
@@ -95,7 +95,7 @@ describe("useDataViewsFilter", () => {
       retainsPredicate: true,
     });
     expect(result.current.applied).toEqual({ kind: "value", value: 4 });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cores", operator: "gte", operands: [4] },
     ]);
   });
@@ -118,7 +118,7 @@ describe("useDataViewsFilter", () => {
     expect(result.current.input).toBe("");
     expect(result.current.applied).toEqual({ kind: "empty" });
     expect(result.current.feedback).toEqual({ status: "none" });
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
   });
 
   it("sets multi-value operands through the binding", () => {
@@ -135,7 +135,7 @@ describe("useDataViewsFilter", () => {
       kind: "value",
       value: new Set(["failed", "running"]),
     });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed", "running"] },
     ]);
   });
@@ -200,8 +200,8 @@ describe("useDataViewsFilter", () => {
         operator: "isAny",
         operands: ["failed"],
       });
-      provider.setSearch("alpha");
-      provider.selection.add(["m1"]);
+      provider.store.query.setSearch("alpha");
+      provider.store.visit.selection.add(["m1"]);
     });
     expect(renders).toBe(mounted);
     act(() => {

@@ -9,7 +9,7 @@
  */
 
 import { IDBFactory } from "fake-indexeddb";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   answerWith,
   createManualSource,
@@ -18,13 +18,14 @@ import {
   observeUntilFinished,
   openIndexedDBTab,
   readId,
+  waitForState,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import {
   createDataViewsProvider,
   readProviderHost,
 } from "../../lib/provider/index.js";
-import type { DataViewsSnapshot } from "../../lib/snapshot/index.js";
+import type { InitialState } from "../../lib/store/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -37,7 +38,7 @@ const collection = createCollection({
 /** A provider keeping views in an empty store, observed until they are listed. */
 const observeWithViewsAt = async (
   params: string,
-  snapshot?: DataViewsSnapshot,
+  initialState?: InitialState,
 ) => {
   const { navigation } = createRecordingNavigation({ params });
   const provider = createDataViewsProvider({
@@ -48,20 +49,25 @@ const observeWithViewsAt = async (
     }).source,
     navigation,
     views: openIndexedDBTab(new IDBFactory()),
-    ...(snapshot === undefined ? {} : { snapshot }),
+    initialState,
   });
   const views = provider.views;
   if (views === null) {
     throw new Error("expected views over the store given");
   }
   observeUntilFinished(provider);
-  await vi.waitFor(() => {
-    expect(views.state.get().listing.status).toBe("ready");
-  });
+  await waitForState(
+    views.state.subscribe,
+    () => views.state.get().listing.status === "ready",
+    "the views listed",
+  );
   return {
     navigation,
     provider,
-    readRefused: () => provider.issues.get().map(({ parameter }) => parameter),
+    readRefused: () =>
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
   };
 };
 
@@ -76,10 +82,9 @@ describe("regression 0044 — a view dropped alone erased a refused clause", () 
     expect(readRefused()).toEqual(["status"]);
   });
 
-  it("keeps reporting what the snapshot's query was refused for", async () => {
+  it("keeps reporting what the initial state's query was refused for", async () => {
     const { navigation, provider, readRefused } = await observeWithViewsAt("", {
       query: "view=gone&status=failed&owner__isSet=1",
-      presentation: {},
     });
     expect(readProviderHost(provider).view.get()).toBeNull();
     expect(navigation.read().has("view")).toBe(false);

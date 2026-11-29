@@ -1,5 +1,5 @@
 import { spellArrangementKey } from "../wire/index.js";
-import type { ColumnCommandConfig, PresentationPatch } from "./types.js";
+import type { ColumnCommandConfig, PreferencePatch } from "./types.js";
 
 /**
  * The change returning a table's order, hidden columns and widths to the
@@ -11,7 +11,7 @@ import type { ColumnCommandConfig, PresentationPatch } from "./types.js";
 export default function resetColumnArrangement({
   table,
   presentation,
-}: Pick<ColumnCommandConfig, "table" | "presentation">): PresentationPatch {
+}: Pick<ColumnCommandConfig, "table" | "presentation">): PreferencePatch {
   const order = spellArrangementKey(table, "order");
   const hidden = spellArrangementKey(table, "hidden");
   const widths = `${spellArrangementKey(table, "width")}.`;

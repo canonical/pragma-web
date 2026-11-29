@@ -35,4 +35,5 @@ export default function useFieldOverflow(
       root.style.removeProperty(PROPERTY);
     };
   }, [rootRef]);
+  return undefined;
 }

@@ -82,8 +82,8 @@ export type MachineProviderConfig = {
   /** The source the table reads; every machine by default. */
   readonly source?: (() => Source<Machine>) | undefined;
   /**
-   * The query the provider starts on, as the canonical text a snapshot
-   * carries; nothing filtered or ordered, on the first page, otherwise.
+   * The query the provider starts on, as the canonical text an initial
+   * state carries; nothing filtered or ordered, on the first page, otherwise.
    */
   readonly query?: string | undefined;
   /** Commands issued once the provider is built: a sort, a search, a selection. */

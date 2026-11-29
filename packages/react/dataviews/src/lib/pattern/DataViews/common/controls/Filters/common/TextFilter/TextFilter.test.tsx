@@ -142,7 +142,7 @@ describe("TextFilter", () => {
     expect(
       screen.getByRole("textbox", { name: "name ends with" }),
     ).toHaveAttribute("name", "name__endsWith");
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
   });
 
   it("matches typed text by the operator last chosen", () => {
@@ -154,7 +154,9 @@ describe("TextFilter", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "name is" }), {
       target: { value: "web" },
     });
-    expect(provider.state.get().slice.filter).toEqual([nameOf("is", "web")]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([
+      nameOf("is", "web"),
+    ]);
   });
 
   it("moves standing text to the operator chosen, as one step", () => {
@@ -173,7 +175,7 @@ describe("TextFilter", () => {
     expect(endsWith).toHaveProperty("disabled", true);
     const before = recorded.writes.length;
     fireEvent.change(select, { target: { value: "contains" } });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       nameOf("endsWith", "01"),
       nameOf("contains", "web"),
     ]);
@@ -204,11 +206,11 @@ describe("TextFilter", () => {
     mount(provider);
     const input = screen.getByRole("textbox", { name: "name contains" });
     fireEvent.change(input, { target: { value: "web" } });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       nameOf("contains", "web"),
     ]);
     fireEvent.change(input, { target: { value: "" } });
-    expect(provider.state.get().slice.filter).toHaveLength(1);
+    expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
     expect(input).toHaveAccessibleDescription(/Enter a value/);
   });
 
@@ -219,7 +221,7 @@ describe("TextFilter", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Clear name contains" }),
     );
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(
       screen.getByRole("textbox", { name: "name contains" }),
     ).toHaveFocus();
@@ -236,7 +238,7 @@ describe("TextFilter", () => {
     expect(screen.queryByRole("combobox")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Clear name is not" }));
     expect(onLeave).toHaveBeenCalledTimes(1);
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
   });
 
   it("refuses to render with no operator to edit", () => {

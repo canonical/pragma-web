@@ -1,9 +1,10 @@
 import type {
   PredicateOperator,
+  QueryGroup,
   SchemaFieldDefinition,
   SourceRefusal,
 } from "@canonical/dataviews-core";
-import type { PlacedConjunct, QueryGroupStandIn } from "../../../../types.js";
+import type { PlacedConjunct } from "../../../../types.js";
 
 /**
  * The props of one typed value of a quick filter's panel. Exempt from the
@@ -23,7 +24,7 @@ export type TypedInputProps = {
   readonly standing: PlacedConjunct | undefined;
   /** The id of a hint the input is described by, if any. */
   readonly hintId?: string | undefined;
-  readonly group: QueryGroupStandIn;
+  readonly group: QueryGroup;
   /** Whether the input carries the name the wire spells its clause by. */
   readonly named: boolean;
   /**

@@ -1,8 +1,8 @@
+import type { QueryGroup } from "@canonical/dataviews-core";
 import type { KeyboardEvent } from "react";
 import type {
   QueryBarDraft,
   QueryBarPart,
-  QueryGroupStandIn,
   QueryRangeClause,
 } from "../../types.js";
 import type { QueryBarChipEdit } from "../QueryBarChip/index.js";
@@ -12,7 +12,7 @@ export type RangeChipProps = {
   /** Where the range stands: its id and its two conjuncts. */
   readonly clause: QueryRangeClause;
   /** The query group the chip reads its bounds from. */
-  readonly group: QueryGroupStandIn;
+  readonly group: QueryGroup;
   /** The edit of one bound standing in the chip, or null. */
   readonly edit: QueryBarChipEdit | null;
   /** Called with a bound as it applies, and the part activated. */

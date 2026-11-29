@@ -125,7 +125,7 @@ describe("BoundFilter", () => {
     expect(input).not.toHaveAttribute("inputmode");
     expect(input).toHaveAttribute("name", "memory__gte");
     fireEvent.change(input, { target: { value: "16 GiB" } });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "memory", operator: "gte", operands: [16_384] },
     ]);
     expect(input).toHaveValue("16 GiB");
@@ -144,7 +144,7 @@ describe("BoundFilter", () => {
       fireEvent.change(input, { target: { value: typed } });
       expect(input).toHaveAttribute("aria-invalid", "false");
     }
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "memory", operator: "gte", operands: [16_384] },
     ]);
   });
@@ -173,11 +173,11 @@ describe("BoundFilter", () => {
     mount(provider);
     const from = screen.getByRole("spinbutton", { name: "cpu from" });
     fireEvent.change(from, { target: { value: "4" } });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [4] },
     ]);
     fireEvent.change(from, { target: { value: "" } });
-    expect(provider.state.get().slice.filter).toHaveLength(1);
+    expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
     expect(from).toHaveAccessibleDescription(/Enter a value/);
   });
 
@@ -193,7 +193,7 @@ describe("BoundFilter", () => {
     mount(provider);
     adoptLowerBound(provider);
     fireEvent.click(screen.getByRole("button", { name: "Clear cpu from" }));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(screen.getByRole("spinbutton", { name: "cpu from" })).toHaveFocus();
   });
 

@@ -36,7 +36,7 @@ describe("regression 0020 — the write at release was read back for nobody", ()
     });
     const release = presentation.observe();
     expect(readPresentation).toHaveBeenCalledTimes(1);
-    presentation.arrange({ width: 120 });
+    presentation.arrange({ "table.t.width": 120 });
     release();
     expect(patchPresentation).toHaveBeenCalledTimes(1);
     await settleCalls(patchPresentation);

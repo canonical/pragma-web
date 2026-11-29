@@ -39,7 +39,9 @@ describe("ConnectedRecordList", () => {
     fireEvent.click(list.getByRole("checkbox", { name: "Select beta" }));
     const table = within(screen.getByRole("table", { name: "Machine table" }));
     expect(table.getByRole("checkbox", { name: "Select beta" })).toBeChecked();
-    expect(provider.selection.state.get().ids.has("m-2")).toBe(true);
+    expect(provider.store.visit.state.get().selection.ids.has("m-2")).toBe(
+      true,
+    );
   });
 
   it("throws outside a DataViews root", () => {

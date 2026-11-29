@@ -41,11 +41,11 @@ describe("regression 0050 — a lagging location hung the first pass", () => {
         answer: answerWith([]),
       }).source,
       navigation,
-      snapshot: { query: "status=failed", presentation: {} },
+      initialState: { query: "status=failed" },
     });
     onTestFinished(provider.observe());
     expect(write).toHaveBeenCalled();
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
   });

@@ -70,7 +70,7 @@ describe("regression 0052 — a failing replay left the loop subscribed", () => 
     });
     const host = readProviderHost(provider);
     let commanded = false;
-    provider.state.subscribe(() => {
+    readProviderHost(provider).state.subscribe(() => {
       if (!commanded) {
         commanded = true;
         host.setPredicate({
@@ -85,7 +85,7 @@ describe("regression 0052 — a failing replay left the loop subscribed", () => 
     // Nor does the loop still hear the host: a later reset, whose spelling the
     // location does not carry, writes nothing.
     const before = written;
-    provider.reset();
+    readProviderHost(provider).reset();
     expect(written).toBe(before);
   });
 });

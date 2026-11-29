@@ -72,7 +72,7 @@ describe("useQueryBarSession", () => {
       });
     });
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     expect(hook.result.current.session.draft).toEqual(draft);
     act(() => {
@@ -121,7 +121,7 @@ describe("useQueryBarSession", () => {
     });
     // A write that keeps the clause keeps the edit.
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     expect(hook.result.current.session.draft).toEqual(edited);
     // A sibling at the same address taking its place ends the edit too.
@@ -143,7 +143,7 @@ describe("useQueryBarSession", () => {
       });
     });
     act(() => {
-      provider.clear(["filter"]);
+      provider.store.query.clear(["filter"]);
     });
     expect(hook.result.current.session.draft).toBeNull();
     act(() => {
@@ -155,7 +155,7 @@ describe("useQueryBarSession", () => {
       });
     });
     act(() => {
-      provider.reset();
+      readProviderHost(provider).reset();
     });
     expect(hook.result.current.session.draft).toBeNull();
   });

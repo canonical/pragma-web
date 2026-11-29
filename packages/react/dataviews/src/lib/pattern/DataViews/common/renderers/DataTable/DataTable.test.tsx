@@ -598,7 +598,7 @@ describe("DataTable", () => {
     const button = within(sortable).getByRole("button", { name: "Name" });
     expect(button).not.toHaveAccessibleDescription();
     fireEvent.click(button);
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "asc" },
     ]);
     expect(elementAt(screen.getAllByRole("columnheader"), 0)).toHaveAttribute(
@@ -635,7 +635,7 @@ describe("DataTable", () => {
     expect(button).toHaveAccessibleDescription("descending");
 
     fireEvent.click(button);
-    expect(provider.state.get().slice.sort).toEqual([]);
+    expect(provider.store.query.state.get().slice.sort).toEqual([]);
     expect(
       elementAt(screen.getAllByRole("columnheader"), 0),
     ).not.toHaveAttribute("aria-sort");
@@ -727,7 +727,7 @@ describe("DataTable", () => {
     const { provider } = renderOrderingTable(3);
     fireEvent.click(findSortButton("Name"));
     fireEvent.click(findSortButton("Status"), { shiftKey: true });
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "asc" },
       { field: "status", direction: "asc" },
     ]);
@@ -749,7 +749,7 @@ describe("DataTable", () => {
     expect(findHeader("Cores").querySelector(".precedence")).toBeNull();
 
     fireEvent.click(findSortButton("Status"), { shiftKey: true });
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "asc" },
       { field: "status", direction: "desc" },
     ]);
@@ -758,7 +758,7 @@ describe("DataTable", () => {
     );
 
     fireEvent.click(findSortButton("Status"), { shiftKey: true });
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "asc" },
     ]);
     // One term again: no numerals, and the description says the direction.
@@ -773,14 +773,14 @@ describe("DataTable", () => {
     fireEvent.click(findSortButton("Name"), { detail: 0 });
     fireEvent.keyDown(findSortButton("Cores"), { key: " ", shiftKey: true });
     fireEvent.click(findSortButton("Cores"), { detail: 0 });
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "asc" },
       { field: "cores", direction: "asc" },
     ]);
     // Without Shift, the same keys sort by the column alone.
     fireEvent.keyDown(findSortButton("Status"), { key: "Enter" });
     fireEvent.click(findSortButton("Status"), { detail: 0 });
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "status", direction: "asc" },
     ]);
   });
@@ -794,13 +794,13 @@ describe("DataTable", () => {
       shiftKey: true,
     });
     fireEvent.click(findSortButton("Status"), { detail: 1 });
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "status", direction: "asc" },
     ]);
     // A key other than Enter or Space leaves no Shift behind either.
     fireEvent.keyDown(findSortButton("Cores"), { key: "Tab", shiftKey: true });
     fireEvent.click(findSortButton("Cores"), { detail: 0 });
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "cores", direction: "asc" },
     ]);
   });
@@ -818,7 +818,7 @@ describe("DataTable", () => {
     await readAnnouncements();
 
     fireEvent.click(findSortButton("Cores"), { shiftKey: true });
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "asc" },
       { field: "status", direction: "asc" },
     ]);
@@ -834,7 +834,7 @@ describe("DataTable", () => {
     // An accepted choice clears it, even one that changes nothing.
     await openMenuOf("Name");
     choose("Sort ascending");
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "asc" },
       { field: "status", direction: "asc" },
     ]);
@@ -848,21 +848,35 @@ describe("DataTable", () => {
   });
 
   it("ends a source's reason with one full stop, whether or not the source ended it", () => {
-    const { provider } = renderOrderingTable(1);
-    fireEvent.click(findSortButton("Name"));
-    const [refusal] = provider.setSort([
-      { field: "name", direction: "asc" },
-      { field: "status", direction: "asc" },
-    ]);
-    if (refusal === undefined) {
-      throw new Error("a source ordering by one term accepted two");
-    }
-    const setSort = vi
-      .spyOn(provider, "setSort")
-      .mockReturnValue([{ ...refusal, reason: "this source is busy." }]);
-    onTestFinished(() => {
-      setSort.mockRestore();
+    // The source refuses a second term in its own words, already stopped.
+    const { provider } = createMachineProvider({
+      rows: [buildMachine("m-1", "alpha")],
+      capabilities: declareMachineOrdering(3, []),
+      listRefusals: ({ slice }) =>
+        slice.sort.length > 1
+          ? [
+              {
+                part: "sort",
+                code: "unsupported-combination",
+                field: null,
+                operator: null,
+                reason: "this source is busy.",
+              },
+            ]
+          : [],
     });
+    render(
+      <DataTable
+        id="t"
+        provider={provider}
+        columns={[
+          { id: "name", header: "Name", sortable: true },
+          { id: "status", header: "Status", sortable: true },
+        ]}
+        label="Machines"
+      />,
+    );
+    fireEvent.click(findSortButton("Name"));
     fireEvent.click(findSortButton("Status"), { shiftKey: true });
     // Exactly: a matcher that trims would hide a second stop or a no-break
     // space.
@@ -873,14 +887,14 @@ describe("DataTable", () => {
 
   it("moves neither focus nor the ordering on arrow keys: the header row is no grid", () => {
     const { provider } = renderOrderingTable(3);
-    const before = provider.state.get().slice.sort;
+    const before = provider.store.query.state.get().slice.sort;
     const button = findSortButton("Status");
     button.focus();
     for (const key of ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"]) {
       fireEvent.keyDown(button, { key });
     }
     expect(button).toHaveFocus();
-    expect(provider.state.get().slice.sort).toBe(before);
+    expect(provider.store.query.state.get().slice.sort).toBe(before);
     expect(
       document.querySelector("[role='grid'], [role='treegrid']"),
     ).not.toBeInTheDocument();
@@ -950,7 +964,7 @@ describe("DataTable", () => {
       ];
       for (const ordering of orderings) {
         act(() => {
-          provider.setSort(ordering);
+          provider.store.query.setSort(ordering);
         });
         const shown = ordering.length > 0 ? ordering : defaultSort;
         const claimed = listClaimed();
@@ -1070,7 +1084,7 @@ describe("DataTable", () => {
           layout.columns,
         );
         act(() => {
-          provider.presentation.arrange({
+          provider.store.preferences.arrange({
             "table.t.hidden": layout.hidden,
             "table.t.order": layout.order,
           });
@@ -1080,7 +1094,7 @@ describe("DataTable", () => {
           : orderingsOfOne;
         for (const ordering of orderings) {
           act(() => {
-            provider.setSort(ordering);
+            provider.store.query.setSort(ordering);
           });
           const first = (ordering.length > 0 ? ordering : defaultSort).at(0);
           const claimed = [
@@ -1163,12 +1177,12 @@ describe("DataTable", () => {
       ],
     );
     act(() => {
-      provider.setSort([{ field: "name", direction: "desc" }]);
+      provider.store.query.setSort([{ field: "name", direction: "desc" }]);
     });
     expect(findHeader("Name")).toHaveAttribute("aria-sort", "descending");
     expect(findHeader("Name again")).not.toHaveAttribute("aria-sort");
     act(() => {
-      provider.setSort([
+      provider.store.query.setSort([
         { field: "cores", direction: "asc" },
         { field: "status", direction: "asc" },
       ]);
@@ -1194,7 +1208,7 @@ describe("DataTable", () => {
       ],
     );
     act(() => {
-      provider.setSort([
+      provider.store.query.setSort([
         { field: "status", direction: "desc" },
         { field: "name", direction: "asc" },
       ]);
@@ -1236,7 +1250,7 @@ describe("DataTable", () => {
     // host's own parameter kept.
     expect(container.querySelector("a.sort")).toHaveAttribute(
       "href",
-      "?tab=inventory&sort=name__asc&page=1&size=50",
+      "/machines?tab=inventory&sort=name__asc&page=1&size=50",
     );
     expect(container.querySelector("button")).toBeNull();
 
@@ -1284,7 +1298,7 @@ describe("DataTable", () => {
     const { provider } = renderOrderingTable(2);
     await openMenuOf("Status");
     choose("Sort descending");
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "status", direction: "desc" },
     ]);
     // Closed, the menu returns focus to its button.
@@ -1299,13 +1313,13 @@ describe("DataTable", () => {
     fireEvent.click(findSortButton("Name"));
     await openMenuOf("Status");
     choose("Sort ascending");
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "asc" },
       { field: "status", direction: "asc" },
     ]);
     await openMenuOf("Cores");
     choose("Sort descending");
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "cores", direction: "desc" },
     ]);
   });
@@ -1313,7 +1327,7 @@ describe("DataTable", () => {
   it("sets an ordered column's direction where it stands from its menu", async () => {
     const { provider } = renderOrderingTable(3);
     act(() => {
-      provider.setSort([
+      provider.store.query.setSort([
         { field: "name", direction: "asc" },
         { field: "status", direction: "asc" },
         { field: "cores", direction: "asc" },
@@ -1321,7 +1335,7 @@ describe("DataTable", () => {
     });
     await openMenuOf("Status");
     choose("Sort descending");
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "asc" },
       { field: "status", direction: "desc" },
       { field: "cores", direction: "asc" },
@@ -1340,14 +1354,14 @@ describe("DataTable", () => {
     ).toBeNull();
     fireEvent.keyDown(document, { key: "Escape" });
     act(() => {
-      provider.setSort([
+      provider.store.query.setSort([
         { field: "status", direction: "asc" },
         { field: "name", direction: "desc" },
       ]);
     });
     await openMenuOf("Status");
     choose("Remove from sort");
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "desc" },
     ]);
     // Closed, the menu returns focus to its button.
@@ -1594,7 +1608,7 @@ describe("DataTable", () => {
         { id: "cores", header: "Cores", sortable: true },
       ],
     );
-    const slice = provider.state.get().slice;
+    const slice = provider.store.query.state.get().slice;
     const requests = source.calls.length;
     await openMenuOf("Status");
     choose("Hide column");
@@ -1604,7 +1618,7 @@ describe("DataTable", () => {
     expect(await readAnnouncements()).toEqual(["Status hidden"]);
     // Cores stands where Status stood: its first control takes the focus.
     expect(findSortButton("Cores")).toHaveFocus();
-    expect(provider.state.get().slice).toBe(slice);
+    expect(provider.store.query.state.get().slice).toBe(slice);
     expect(source.calls).toHaveLength(requests);
     // The last column's menu, once hidden, hands focus to the new last one.
     await openMenuOf("Cores");
@@ -1622,13 +1636,13 @@ describe("DataTable", () => {
       ],
     );
     act(() => {
-      provider.presentation.arrange({ "table.t.hidden": ["status"] });
+      provider.store.preferences.arrange({ "table.t.hidden": ["status"] });
     });
     await openMenuOf("Name");
     const hide = screen.getByRole("menuitem", { name: "Hide column" });
     expect(hide).toHaveClass("disabled");
     fireEvent.click(hide);
-    expect(provider.presentation.state.get().presentation).toEqual({
+    expect(provider.store.preferences.state.get().presentation).toEqual({
       "table.t.hidden": ["status"],
     });
   });
@@ -1664,7 +1678,7 @@ describe("DataTable", () => {
         { id: "cores", header: "Cores" },
       ],
     );
-    const slice = provider.state.get().slice;
+    const slice = provider.store.query.state.get().slice;
     const requests = source.calls.length;
     await openMenuOf("Name");
     choose("Move column right");
@@ -1680,7 +1694,7 @@ describe("DataTable", () => {
     expect(
       screen.getByRole("button", { name: "Column options for Name" }),
     ).toHaveFocus();
-    expect(provider.state.get().slice).toBe(slice);
+    expect(provider.store.query.state.get().slice).toBe(slice);
     expect(source.calls).toHaveLength(requests);
   });
 
@@ -1739,7 +1753,7 @@ describe("DataTable", () => {
     );
     fireEvent.click(findSortButton("Host"));
     fireEvent.click(findSortButton("State"), { shiftKey: true });
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "asc" },
       { field: "status", direction: "asc" },
     ]);
@@ -1751,7 +1765,7 @@ describe("DataTable", () => {
     choose("Sort descending");
     await openMenuOf("State");
     choose("Remove from sort");
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "desc" },
     ]);
     expect(findHeader("Host")).toHaveAttribute("aria-sort", "descending");
@@ -1788,7 +1802,7 @@ describe("DataTable", () => {
     expect(findSortButton("Name")).toHaveAccessibleDescription("ascending");
     // The first activation is still ascending: the default is not a term.
     fireEvent.click(findSortButton("Name"));
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "asc" },
     ]);
   });
@@ -1881,7 +1895,7 @@ describe("DataTable", () => {
     // something, or change the query — so they are never one message.
     const { provider, source } = renderDeliveredTable([]);
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     deliver(source, []);
     expect(
@@ -1944,7 +1958,7 @@ describe("DataTable", () => {
         ),
     });
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     deliver(source, []);
     expect(screen.getByText("nothing: no-results").tagName).toBe("EM");
@@ -1980,7 +1994,9 @@ describe("DataTable", () => {
       "false",
     );
     fireEvent.click(checkbox);
-    expect([...provider.selection.state.get().ids]).toEqual(["m-1"]);
+    expect([...provider.store.visit.state.get().selection.ids]).toEqual([
+      "m-1",
+    ]);
     expect(elementAt(screen.getAllByRole("row"), 1)).toHaveAttribute(
       "aria-selected",
       "true",
@@ -1989,7 +2005,7 @@ describe("DataTable", () => {
       "ds data-table-row",
     );
     fireEvent.click(screen.getByRole("checkbox", { name: "Select alpha" }));
-    expect(provider.selection.state.get().ids.size).toBe(0);
+    expect(provider.store.visit.state.get().selection.ids.size).toBe(0);
   });
 
   it("names a row by its identity when no label is supplied", () => {
@@ -2020,7 +2036,7 @@ describe("DataTable", () => {
       { selectable: true },
     );
     act(() => {
-      provider.selection.add(["elsewhere"]);
+      provider.store.visit.selection.add(["elsewhere"]);
     });
     const selectAll = screen.getByRole("checkbox", {
       name: "Select all displayed rows",
@@ -2029,7 +2045,7 @@ describe("DataTable", () => {
     expect(selectAll.indeterminate).toBe(false);
 
     fireEvent.click(selectAll);
-    expect([...provider.selection.state.get().ids].sort()).toEqual([
+    expect([...provider.store.visit.state.get().selection.ids].sort()).toEqual([
       "elsewhere",
       "m-1",
       "m-2",
@@ -2045,7 +2061,9 @@ describe("DataTable", () => {
     fireEvent.click(
       screen.getByRole("checkbox", { name: "Select all displayed rows" }),
     );
-    expect([...provider.selection.state.get().ids]).toEqual(["elsewhere"]);
+    expect([...provider.store.visit.state.get().selection.ids]).toEqual([
+      "elsewhere",
+    ]);
   });
 
   it("shows a partial selection of the displayed rows as mixed", () => {
@@ -2054,7 +2072,7 @@ describe("DataTable", () => {
       { selectable: true },
     );
     act(() => {
-      provider.selection.add(["m-1"]);
+      provider.store.visit.selection.add(["m-1"]);
     });
     const selectAll = screen.getByRole("checkbox", {
       name: "Select all displayed rows",
@@ -2090,7 +2108,7 @@ describe("DataTable", () => {
     );
     renders.length = 0;
     act(() => {
-      provider.selection.toggle("m-2");
+      provider.store.visit.selection.toggle("m-2");
     });
     expect(renders).toEqual(["m-2"]);
   });
@@ -2232,7 +2250,7 @@ describe("DataTable", () => {
       deliverRows([buildMachine("m-1", "alpha", "failed")]),
     );
     act(() => {
-      provider.selection.toggle("m-1");
+      provider.store.visit.selection.toggle("m-1");
     });
     expect(renders).toEqual([]);
   });
@@ -2270,7 +2288,7 @@ describe("DataTable", () => {
 
   it("keeps the arrangement of a table without an id to itself", () => {
     const { provider } = createMachineProvider();
-    provider.presentation.arrange({ "table.table.hidden": ["status"] });
+    provider.store.preferences.arrange({ "table.table.hidden": ["status"] });
     render(
       <DataTable
         provider={provider}
@@ -2291,7 +2309,7 @@ describe("DataTable", () => {
         .getByRole("table", { name: "Machines" })
         .style.getPropertyValue("--data-table-columns"),
     ).toBe("112px 96px");
-    expect(provider.presentation.state.get().presentation).toEqual({
+    expect(provider.store.preferences.state.get().presentation).toEqual({
       "table.table.hidden": ["status"],
     });
   });
@@ -2334,7 +2352,9 @@ describe("DataTable", () => {
     expect(readTracks("Machines")).toBe("112px 96px");
     expect(readTracks("Elsewhere")).toBe("96px 96px");
     act(() => {
-      provider.presentation.arrange({ "table.elsewhere.width.status": 200 });
+      provider.store.preferences.arrange({
+        "table.elsewhere.width.status": 200,
+      });
     });
     expect(readTracks("Machines")).toBe("112px 96px");
     expect(readTracks("Elsewhere")).toBe("96px 200px");
@@ -2397,7 +2417,7 @@ describe("DataTable", () => {
         .map((header) => header.querySelector(".label")?.textContent ?? "");
     expect(listHeaders()).toEqual(["Name", "Status", "Cores"]);
     act(() => {
-      provider.presentation.arrange({
+      provider.store.preferences.arrange({
         "table.t.order": ["cores", "region", "name"],
         "table.t.hidden": ["status", "name"],
       });
@@ -2691,7 +2711,7 @@ describe("DataTable", () => {
         // pointer travelled 180 from there.
       ).toBe("230px 96px");
       // The authority is untouched until the pointer is released.
-      expect(provider.presentation.state.get().presentation).toEqual({});
+      expect(provider.store.preferences.state.get().presentation).toEqual({});
     } finally {
       vi.unstubAllGlobals();
     }
@@ -2854,7 +2874,7 @@ describe("DataTable", () => {
     expect(source.readLatest().releases).toBe(0);
     expect(screen.getByRole("table", { name: "Inside" })).toBeInTheDocument();
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     expect(source.calls).toHaveLength(2);
     deliver(source, [buildMachine("m-1", "alpha")]);
@@ -3212,7 +3232,7 @@ describe("DataTable", () => {
       buildMachine("m-1", "alpha"),
     ]);
     act(() => {
-      provider.setSearch("beta");
+      provider.store.query.setSearch("beta");
     });
     fail(source, "offline");
     const statusMessage = screen.getByRole("status");
@@ -3225,7 +3245,7 @@ describe("DataTable", () => {
       />,
     );
     act(() => {
-      provider.selection.add(["m-1"]);
+      provider.store.visit.selection.add(["m-1"]);
     });
     expect(screen.getByRole("status")).toBe(statusMessage);
     expect(statusMessage).toHaveTextContent(
@@ -3236,12 +3256,12 @@ describe("DataTable", () => {
   it("returns to a coherent table once the status clears", () => {
     const { provider, source } = renderDeliveredTable();
     act(() => {
-      provider.setSearch("beta");
+      provider.store.query.setSearch("beta");
     });
     fail(source, "offline");
     expect(screen.getByRole("status")).toBeInTheDocument();
     act(() => {
-      provider.setSearch("");
+      provider.store.query.setSearch("");
     });
     deliver(source, [buildMachine("m-2", "beta")]);
     expect(screen.queryByRole("status")).toBeNull();
@@ -3263,13 +3283,13 @@ describe("DataTable", () => {
   it("shows the new reason when a later query fails differently", () => {
     const { provider, source } = renderDeliveredTable();
     act(() => {
-      provider.setSearch("beta");
+      provider.store.query.setSearch("beta");
     });
     fail(source, "offline");
     // One batch, as a synchronous source delivers it: the pending state in
     // between never renders.
     act(() => {
-      provider.setSearch("gamma");
+      provider.store.query.setSearch("gamma");
       source.readLatest().deliver(buildFailure("timed out"));
     });
     expect(screen.getByRole("status")).toHaveTextContent(
@@ -3327,7 +3347,7 @@ describe("DataTable", () => {
         selectable: true,
       });
       act(() => {
-        provider.selection.add(["m-1"]);
+        provider.store.visit.selection.add(["m-1"]);
       });
       await expectNoAxeViolations(view.container);
     });
@@ -3356,7 +3376,7 @@ describe("DataTable", () => {
         />,
       );
       act(() => {
-        provider.setSort([
+        provider.store.query.setSort([
           { field: "name", direction: "asc" },
           { field: "cores", direction: "desc" },
         ]);
@@ -3435,9 +3455,8 @@ describe("DataTable", () => {
       const { provider } = createMachineProvider({
         navigation: createRecordingNavigation({ href: "/machines" }).navigation,
         capabilities: declareMachineOrdering(2),
-        snapshot: {
+        initialState: {
           query: "sort=name__desc&sort=status__asc",
-          presentation: {},
         },
       });
       const container = document.createElement("div");

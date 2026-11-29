@@ -75,7 +75,7 @@ const harness = (params: string) => {
 };
 
 describe("one commit per move", () => {
-  it.fails("a move that touches every group notifies each channel once", async () => {
+  it("a move that touches every group notifies each channel once", async () => {
     const { views, provider, store, count } = harness(
       "view=a&status=failed&page=1&size=50",
     );
@@ -104,7 +104,7 @@ describe("one commit per move", () => {
     expect(store.preferences.state.get().presentation).toEqual({});
   });
 
-  it.fails("a listener of one group reads the other groups at the same commit", () => {
+  it("a listener of one group reads the other groups at the same commit", () => {
     const { provider, store } = harness("");
     observeUntilFinished(provider);
     store.visit.selection.set(["m1"]);
@@ -127,7 +127,7 @@ describe("one commit per move", () => {
     expect(generations).toEqual([before + 1]);
   });
 
-  it.fails("a refused query write commits and navigates nothing", () => {
+  it("a refused query write commits and navigates nothing", () => {
     const { provider, store, writes, count } = harness("status=failed");
     observeUntilFinished(provider);
     const written = writes.length;
@@ -139,7 +139,7 @@ describe("one commit per move", () => {
     expect(writes).toHaveLength(written);
   });
 
-  it.fails("clearing filters keeps sort and view and back restores them", async () => {
+  it("clearing filters keeps sort and view and back restores them", async () => {
     const { views, provider, store, back } = harness(
       "view=a&status=failed&sort=cores__desc&page=1&size=50",
     );
@@ -166,7 +166,7 @@ describe("one commit per move", () => {
     });
   });
 
-  it.fails("a filter edit through the host notifies each channel once", () => {
+  it("a filter edit through the host notifies each channel once", () => {
     const { provider, store, count } = harness("");
     observeUntilFinished(provider);
     const host = readProviderHost(provider);
@@ -182,7 +182,7 @@ describe("one commit per move", () => {
     expect(store.answer.state.get().result.status).toBe("ready");
   });
 
-  it.fails("clearing a refused clause through the host notifies each channel once", () => {
+  it("clearing a refused clause through the host notifies each channel once", () => {
     const { provider, store, count } = harness("status=melted&q=alder");
     observeUntilFinished(provider);
     const heard = count();
@@ -192,7 +192,7 @@ describe("one commit per move", () => {
     expect(store.query.state.get().refused).toEqual([]);
   });
 
-  it.fails("a revert notifies each channel once", async () => {
+  it("a revert notifies each channel once", async () => {
     const { views, provider, store, count } = harness(
       "view=a&status=failed&sort=name__asc",
     );
@@ -221,7 +221,7 @@ describe("one commit per move", () => {
     expect(store.query.state.get().slice.search).toBeNull();
   });
 
-  it.fails("clear with nothing to clear commits nothing", () => {
+  it("clear with nothing to clear commits nothing", () => {
     const { provider, store, writes, count } = harness("sort=cores__desc");
     observeUntilFinished(provider);
     const written = writes.length;

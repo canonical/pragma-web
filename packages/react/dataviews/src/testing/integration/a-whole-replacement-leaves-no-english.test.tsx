@@ -189,7 +189,7 @@ describe("a whole replacement leaves no English", () => {
     const provider = createProvider();
     const container = await renderListed(provider);
     act(() => {
-      provider.selection.add(["m-1"]);
+      provider.store.visit.selection.add(["m-1"]);
     });
     const [trigger] = screen.getAllByRole("button", {
       name: "‹columnOptions›",

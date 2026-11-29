@@ -253,7 +253,7 @@ function StatusAliasInstances({
         rows: instances,
         collection: instanceCollection,
       }),
-      snapshot: { query: "status=Running", presentation: {} },
+      initialState: { query: "status=Running" },
     }),
   );
   return (

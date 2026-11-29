@@ -70,7 +70,7 @@ describe("FurtherConjunct", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Clear Tags is any of ex-nvme" }),
     );
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "tags", operator: "isAny", operands: ["ex-gpu"] },
       { field: "cpu", operator: "gte", operands: [4] },
     ]);
@@ -82,7 +82,7 @@ describe("FurtherConjunct", () => {
   it("leads its Clear to the query without it before scripts run, and carries it in a submission", () => {
     const html = renderToString(buildTree(follow(LINK)));
     expect(html).toContain(
-      'href="?cpu__gte=4&amp;tags=ex-gpu&amp;page=1&amp;size=50"',
+      'href="/machines?cpu__gte=4&amp;tags=ex-gpu&amp;page=1&amp;size=50"',
     );
     expect(html).toContain(
       'type="hidden" name="tags__isAny__1" value="ex-nvme"',

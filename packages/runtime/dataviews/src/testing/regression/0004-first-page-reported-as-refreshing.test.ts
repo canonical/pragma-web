@@ -30,15 +30,17 @@ describe("regression 0004 — the first page is pending, a later one refreshing"
       source: source.source,
     });
     const release = provider.observe();
-    expect(provider.state.get().result.status).toBe("pending");
-    expect(provider.state.get().result.rows).toBeNull();
+    expect(provider.store.answer.state.get().result.status).toBe("pending");
+    expect(provider.store.answer.state.get().result.rows).toBeNull();
     source
       .callAt(0)
       .deliver({ status: "succeeded", page: buildPage([{ id: "a" }]) });
-    expect(provider.state.get().result.status).toBe("ready");
+    expect(provider.store.answer.state.get().result.status).toBe("ready");
     provider.refresh();
-    expect(provider.state.get().result.status).toBe("refreshing");
-    expect(provider.state.get().result.rows).toEqual([{ id: "a" }]);
+    expect(provider.store.answer.state.get().result.status).toBe("refreshing");
+    expect(provider.store.answer.state.get().result.rows).toEqual([
+      { id: "a" },
+    ]);
     release();
   });
 });

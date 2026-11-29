@@ -76,7 +76,7 @@ describe("regression 0063 — a repeated spelling landed writes still in flight"
     }
     filterBy("ready");
     let published = 0;
-    const stop = provider.state.subscribe(() => {
+    const stop = readProviderHost(provider).state.subscribe(() => {
       published += 1;
     });
     for (const next of pending.splice(0)) {

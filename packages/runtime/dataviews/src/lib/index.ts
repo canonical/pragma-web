@@ -23,7 +23,6 @@ export type {
 } from "./collection/index.js";
 export { createCollection } from "./collection/index.js";
 export type {
-  DataViewsState,
   ResultState,
   ResultStatus,
 } from "./coordinator/index.js";
@@ -60,11 +59,10 @@ export type {
   JsonValue,
   Persistor,
   PreferenceKey,
+  PreferencePatch,
   PreferenceResult,
   PreferenceScope,
-  Presentation,
-  PresentationPatch,
-  PresentationState,
+  PreferencesState,
   PresentationTarget,
   ViewPresentation,
 } from "./presentation/index.js";
@@ -141,8 +139,7 @@ export type {
   TextField,
 } from "./schema/index.js";
 export { createSchema } from "./schema/index.js";
-export type { Selection, SelectionState } from "./selection/index.js";
-export type { DataViewsSnapshot } from "./snapshot/index.js";
+export type { SelectionState } from "./selection/index.js";
 export type {
   ActionCapabilities,
   ActionTargets,
@@ -174,6 +171,18 @@ export {
   declareCapabilities,
   readSlice,
 } from "./source/index.js";
+export type {
+  AnswerGroup,
+  AnswerState,
+  DataViewsStore,
+  InitialState,
+  PreferencesGroup,
+  QueryDestination,
+  QueryGroup,
+  QueryState,
+  VisitGroup,
+  VisitState,
+} from "./store/index.js";
 export type {
   SavedView,
   SavedViews,

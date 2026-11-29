@@ -78,13 +78,13 @@ export default function useQueryBarSession(
         end();
       }
     });
-    const stopState = provider.state.subscribe(() => {
+    const stopState = provider.store.query.state.subscribe(() => {
       const origin = draftRef.current?.origin;
       if (origin === undefined || origin === null || origin.ref === null) {
         return;
       }
       const { ref, held } = origin;
-      const { slice } = provider.state.get();
+      const { slice } = provider.store.query.state.get();
       const standing = listConjuncts(slice, ref.field, ref.operator).at(
         ref.nth,
       );

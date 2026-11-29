@@ -86,8 +86,10 @@ describe("regression 0058 — a queued write landing within a write skipped its 
       "view",
       null,
     );
-    expect(provider.issues.get().map(({ parameter }) => parameter)).toContain(
-      "sort",
-    );
+    expect(
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
+    ).toContain("sort");
   });
 });

@@ -50,7 +50,7 @@ const renderSettings = (href: string | null): string =>
 /** The destination of each link in server markup, by its text. */
 const listLinks = (markup: string): ReadonlyMap<string, URLSearchParams> =>
   new Map(
-    [...markup.matchAll(/<a [^>]*href="\?([^"]*)"[^>]*>(.*?)<\/a>/g)].map(
+    [...markup.matchAll(/<a [^>]*href="[^"?]*\?([^"]*)"[^>]*>(.*?)<\/a>/g)].map(
       (match) => [
         (match.at(2) ?? "").replaceAll(/<[^>]*>/g, ""),
         new URLSearchParams((match.at(1) ?? "").replaceAll("&amp;", "&")),
@@ -63,7 +63,8 @@ const listShownAt = (params: URLSearchParams): readonly string[] =>
   resolveColumnArrangement(
     "t",
     columns,
-    createProvider(`/machines?${params}`).presentation.state.get().presentation,
+    createProvider(`/machines?${params}`).store.preferences.state.get()
+      .presentation,
   )
     .filter((placed) => !placed.hidden)
     .map((placed) => String(placed.column.header));

@@ -115,7 +115,7 @@ const columns = createColumns({
 <DataTable provider={provider} columns={columns} label="Machines" />;
 ```
 
-To open on an order, issue it once the provider is built, before anything observes it: `provider.setSort([{ field: "status", direction: "asc" }])` inside the state initializer. The first request then carries it.
+To open on an order, issue it once the provider is built, before anything observes it: `provider.store.query.setSort([{ field: "status", direction: "asc" }])` inside the state initializer. The first request then carries it.
 
 <Canvas of={Stories.Sortable} sourceState="none" />
 
@@ -334,7 +334,7 @@ const statusText = (status: DisplayStatus): string => {
 
 ## Mounting only the rows in view
 
-A table renders every row of its result window, which is the right default: a page of fifty is small, and every row is in the page for the browser's own search and for a reader without JavaScript. When a result window holds thousands of rows, give the table `virtualization`, and it mounts only the rows near its viewport. `virtualizeRows` comes from its own entry point, `@canonical/dataviews-react/virtualization`, so an application that never imports it never ships it. The window the provider starts on is in its `snapshot`.
+A table renders every row of its result window, which is the right default: a page of fifty is small, and every row is in the page for the browser's own search and for a reader without JavaScript. When a result window holds thousands of rows, give the table `virtualization`, and it mounts only the rows near its viewport. `virtualizeRows` comes from its own entry point, `@canonical/dataviews-react/virtualization`, so an application that never imports it never ships it. The window the provider starts on is in its `initialState`.
 
 ```tsx
 import {
@@ -369,7 +369,7 @@ export function Machines() {
         searchFields: ["name", "owner"],
       }),
       // Every machine in one window.
-      snapshot: { query: "page=1&size=10000", presentation: {} },
+      initialState: { query: "page=1&size=10000" },
     }),
   );
   return (

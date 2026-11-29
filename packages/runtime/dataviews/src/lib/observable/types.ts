@@ -13,6 +13,33 @@
 export type ChannelConfig<T> = {
   /** Equality guard: a set that equals the current value notifies nobody. */
   readonly equals?: (a: T, b: T) => boolean;
+  /**
+   * The commit this channel belongs to: a set inside one of its moves is
+   * readable at once and heard once the outermost move ends. Left out, a
+   * set notifies at once.
+   */
+  readonly batch?: Batch;
+};
+
+/**
+ * One commit over several channels: what lets a move set each of them and
+ * have every value readable before any listener hears.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type Batch = {
+  /**
+   * Run a move as one commit, or as part of the one already running, and
+   * answer what it answers. The held notifications run once the outermost
+   * move ends, even when it throws.
+   */
+  readonly run: <T>(move: () => T) => T;
+  /**
+   * Hold a channel's notification until the outermost move ends, once
+   * however often it is held; false, holding nothing, while no move runs.
+   */
+  readonly hold: (notify: () => void) => boolean;
 };
 
 /**

@@ -1,9 +1,9 @@
 import type {
   PredicateOperand,
   PredicateOperator,
+  QueryGroup,
 } from "@canonical/dataviews-core";
 import type { UseAnnounceOutcomeResult } from "../../../../hooks/index.js";
-import type { QueryGroupStandIn } from "../../../../types.js";
 
 /** A step of "Add filter", or none while the walk is closed. */
 export type WalkStep = "closed" | "field" | "operator" | "value";
@@ -40,7 +40,7 @@ export type WalkAction =
 /** Props of the sheet's "Add filter" walk. */
 export type AddFilterWalkProps = {
   /** The query group the filter is added to. */
-  readonly group: QueryGroupStandIn;
+  readonly group: QueryGroup;
   /** Says the clause added, with the count once the result lands. */
   readonly announceOutcome: UseAnnounceOutcomeResult;
   /** Called with the id of the chip the filter added became. */

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../testing/index.js";
+import { createBatch } from "../observable/index.js";
 import createCommandQueue from "./createCommandQueue.js";
 import type { ViewsState } from "./types.js";
 
@@ -10,6 +11,7 @@ describe("createCommandQueue", () => {
       publish: (changed) => {
         published.push(changed);
       },
+      batch: createBatch(),
     });
     const first = createDeferred<void>();
     const started = createDeferred<void>();
@@ -54,7 +56,7 @@ describe("createCommandQueue", () => {
 
   it("answers a refusal at once, publishing it unless it is a refused name", async () => {
     const publish = vi.fn();
-    const queue = createCommandQueue({ publish });
+    const queue = createCommandQueue({ publish, batch: createBatch() });
     expect(
       await queue.run("save-as", () => ({
         status: "invalid",
@@ -76,7 +78,7 @@ describe("createCommandQueue", () => {
 
   it("settles a store that rejects as failed", async () => {
     const publish = vi.fn();
-    const queue = createCommandQueue({ publish });
+    const queue = createCommandQueue({ publish, batch: createBatch() });
     expect(
       await queue.run("remove", () => async () => {
         throw new Error("view storage failed: quota exceeded");
@@ -89,7 +91,7 @@ describe("createCommandQueue", () => {
 
   it("lets a command still in flight when the generation moves answer its caller and change nothing", async () => {
     const publish = vi.fn();
-    const queue = createCommandQueue({ publish });
+    const queue = createCommandQueue({ publish, batch: createBatch() });
     const gate = createDeferred<void>();
     const started = createDeferred<void>();
     const apply = vi.fn(() => ({ current: null }));
@@ -113,7 +115,7 @@ describe("createCommandQueue", () => {
         throw new Error("listener failed");
       })
       .mockImplementation(() => {});
-    const queue = createCommandQueue({ publish });
+    const queue = createCommandQueue({ publish, batch: createBatch() });
     await expect(
       queue.run("save", () => ({ status: "missing" })),
     ).rejects.toThrow("listener failed");

@@ -17,7 +17,10 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import { createMemoryNavigation } from "../../lib/navigation/index.js";
-import { createDataViewsProvider } from "../../lib/provider/index.js";
+import {
+  createDataViewsProvider,
+  readProviderHost,
+} from "../../lib/provider/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -45,7 +48,7 @@ describe("regression 0047 — a move during the first pass went unheard", () => 
       history: "replace",
     });
     let moved = false;
-    provider.state.subscribe(() => {
+    readProviderHost(provider).state.subscribe(() => {
       if (!moved) {
         moved = true;
         navigation.navigate(new URLSearchParams("size=25"), {
@@ -54,8 +57,8 @@ describe("regression 0047 — a move during the first pass went unheard", () => 
       }
     });
     observeUntilFinished(provider);
-    expect(provider.state.get().slice.filter).toEqual([]);
-    expect(provider.state.get().window.size).toBe(25);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().window.size).toBe(25);
     expect(navigation.read().toString()).toBe("page=1&size=25");
   });
 
@@ -71,7 +74,7 @@ describe("regression 0047 — a move during the first pass went unheard", () => 
       history: "replace",
     });
     let moved = false;
-    provider.state.subscribe(() => {
+    readProviderHost(provider).state.subscribe(() => {
       if (!moved) {
         moved = true;
         navigation.navigate(new URLSearchParams("page=1&size=25"), {
@@ -80,13 +83,15 @@ describe("regression 0047 — a move during the first pass went unheard", () => 
       }
     });
     observeUntilFinished(provider);
-    expect(provider.state.get().window.size).toBe(25);
+    expect(provider.store.query.state.get().window.size).toBe(25);
     navigation.navigate(new URLSearchParams("status=failed&page=1&size=50"), {
       history: "replace",
     });
-    expect(provider.state.get().window.size).toBe(50);
+    expect(provider.store.query.state.get().window.size).toBe(50);
     expect(
-      provider.state.get().slice.filter.map(({ operands }) => operands),
+      provider.store.query.state
+        .get()
+        .slice.filter.map(({ operands }) => operands),
     ).toEqual([["failed"]]);
   });
 });

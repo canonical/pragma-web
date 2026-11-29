@@ -6,7 +6,7 @@
  */
 
 import type { DataViewsState } from "../coordinator/index.js";
-import type { ReadonlyChannel } from "../observable/index.js";
+import type { Batch, ReadonlyChannel } from "../observable/index.js";
 import type {
   OwnedPresentation,
   PreferenceResult,
@@ -301,8 +301,11 @@ export type SavedViews = {
    * kept.
    */
   readonly open: (id: string) => Promise<ViewOutcome>;
-  /** Apply the open view's query again, on the first page. */
-  readonly revert: () => void;
+  /**
+   * Apply the open view's query again, on the first page; true when that
+   * changed anything, false with no view open or nothing to discard.
+   */
+  readonly revert: () => boolean;
   /**
    * Save the live query into the open view, provided the view is unchanged
    * since it was read. After a conflict the stored view is the open one, so
@@ -366,6 +369,11 @@ export type SavedViewsConfig = {
   readonly store: ViewStore;
   /** The presentation the session shows the open view to, and snapshots on save-as. */
   readonly presentation: OwnedPresentation;
+  /**
+   * The provider's commit: what a move the session makes once the store
+   * answers runs inside, so it is heard once.
+   */
+  readonly batch: Pick<Batch, "run">;
 };
 
 /** The provider's views, with what only the provider calls. */
@@ -438,4 +446,6 @@ export type ViewCommandsConfig = Pick<
 export type ViewCommandQueueConfig = {
   /** Publish a change to the views' state. */
   readonly publish: (changed: Partial<ViewsState>) => void;
+  /** The provider's commit, which each step of a command runs inside. */
+  readonly batch: Pick<Batch, "run">;
 };

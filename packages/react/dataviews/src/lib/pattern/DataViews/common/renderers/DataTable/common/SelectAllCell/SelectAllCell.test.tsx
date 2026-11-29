@@ -33,7 +33,7 @@ const mount = (
   const view = render(
     <HeaderRow>
       <SelectAllCell
-        selection={provider.selection}
+        visit={provider.store.visit}
         ids={createFakeChannel(displayed)}
         reserve={reserve}
         {...props}
@@ -64,7 +64,7 @@ describe("SelectAllCell", () => {
     const { provider } = mount(["m-1", "m-2"]);
     fireEvent.click(getCheckbox());
     act(() => {
-      provider.selection.remove(["m-2"]);
+      provider.store.visit.selection.remove(["m-2"]);
     });
     expect(getCheckbox().indeterminate).toBe(true);
   });
@@ -72,11 +72,11 @@ describe("SelectAllCell", () => {
   it("adds the displayed rows and keeps a selection made elsewhere", () => {
     const { provider } = mount(["m-1", "m-2"]);
     act(() => {
-      provider.selection.add(["m-9"]);
+      provider.store.visit.selection.add(["m-9"]);
     });
     fireEvent.click(getCheckbox());
     expect(getCheckbox().checked).toBe(true);
-    expect([...provider.selection.state.get().ids].sort()).toEqual([
+    expect([...provider.store.visit.state.get().selection.ids].sort()).toEqual([
       "m-1",
       "m-2",
       "m-9",
@@ -86,10 +86,12 @@ describe("SelectAllCell", () => {
   it("removes only the displayed rows once they are all selected", () => {
     const { provider } = mount(["m-1"]);
     act(() => {
-      provider.selection.add(["m-1", "m-9"]);
+      provider.store.visit.selection.add(["m-1", "m-9"]);
     });
     fireEvent.click(getCheckbox());
-    expect([...provider.selection.state.get().ids]).toEqual(["m-9"]);
+    expect([...provider.store.visit.state.get().selection.ids]).toEqual([
+      "m-9",
+    ]);
   });
 
   it("attaches itself to the table's geometry, and lets go on unmount", () => {

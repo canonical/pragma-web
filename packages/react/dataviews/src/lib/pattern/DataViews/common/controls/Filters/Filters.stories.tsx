@@ -411,7 +411,7 @@ function FilteredSpareMachines({
         rows: spareMachines,
         collection: spareMachineCollection,
       }),
-      snapshot: { query, presentation: {} },
+      initialState: { query },
     }),
   );
   return (
@@ -532,7 +532,7 @@ function ServerRenderedSpareFilters({
         rows: spareMachines,
         collection: spareMachineCollection,
       }),
-      snapshot: { query, presentation: {} },
+      initialState: { query },
     });
     return renderToString(
       <DataViews provider={provider} {...words}>

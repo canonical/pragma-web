@@ -210,15 +210,15 @@ describe("ChoicesFilter", () => {
     mountFilter(provider, { onLeave });
     fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "running" }));
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed", "running"] },
     ]);
     fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["running"] },
     ]);
     fireEvent.click(screen.getByRole("checkbox", { name: "running" }));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(onLeave).not.toHaveBeenCalled();
   });
 
@@ -249,7 +249,7 @@ describe("ChoicesFilter", () => {
     expect(screen.getByRole("checkbox", { name: "failed" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "running" })).toBeDisabled();
     fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(onLeave).toHaveBeenCalledTimes(1);
   });
 
@@ -313,7 +313,7 @@ describe("ChoicesFilter", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Match none of these instead" }),
     );
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isNone", operands: ["failed"] },
     ]);
     expect(onLeave).toHaveBeenCalledTimes(1);
@@ -357,9 +357,10 @@ describe("ChoicesFilter", () => {
     const link = container.querySelector("a.switch");
     expect(link?.textContent).toBe("Match none of these instead");
     expect(
-      new URLSearchParams(link?.getAttribute("href") ?? "").get(
-        "status__isNone",
-      ),
+      new URL(
+        link?.getAttribute("href") ?? "",
+        "http://localhost",
+      ).searchParams.get("status__isNone"),
     ).toBe("failed");
   });
 
@@ -387,7 +388,7 @@ describe("ChoicesFilter", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Match none of these instead" }),
     );
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [4] },
       { field: "tags", operator: "isNone", operands: ["ex-gpu"] },
     ]);
@@ -404,7 +405,7 @@ describe("ChoicesFilter", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Match none of these instead" }),
     );
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "tags", operator: "isAny", operands: ["ex-nvme"] },
       { field: "tags", operator: "isNone", operands: ["ex-ssd"] },
     ]);
@@ -420,7 +421,9 @@ describe("ChoicesFilter", () => {
       .exec(html)
       ?.at(1)
       ?.replaceAll("&amp;", "&");
-    expect(href).toBe("?cpu__gte=4&tags__isNone=ex-gpu&page=1&size=50");
+    expect(href).toBe(
+      "/machines?cpu__gte=4&tags__isNone=ex-gpu&page=1&size=50",
+    );
   });
 
   it("passes native props to its group, keeping its own class first", () => {

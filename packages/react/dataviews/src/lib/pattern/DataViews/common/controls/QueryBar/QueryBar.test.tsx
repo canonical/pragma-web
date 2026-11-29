@@ -10,6 +10,7 @@ import {
   createMemoryNavigation,
   declareCapabilities,
   type NavigationAdapter,
+  type Source,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
@@ -177,21 +178,25 @@ const mount = ({
   query,
   navigation,
   presets,
+  listRefusals,
 }: {
   readonly query?: string;
   readonly navigation?: NavigationAdapter;
   readonly presets?: DataViewsQueryBarProps["presets"];
+  /** Refusals the source adds to its declaration's. */
+  readonly listRefusals?: Source<Host>["listRefusals"];
 } = {}) => {
+  const source = createArraySource({
+    rows: hosts,
+    collection,
+    searchFields: ["name"],
+  });
   const provider = createDataViewsProvider({
     collection,
-    source: createArraySource({
-      rows: hosts,
-      collection,
-      searchFields: ["name"],
-    }),
+    source: listRefusals === undefined ? source : { ...source, listRefusals },
     facets: ["status"],
     ...(navigation === undefined ? {} : { navigation }),
-    ...(query === undefined ? {} : { snapshot: { query, presentation: {} } }),
+    ...(query === undefined ? {} : { initialState: { query } }),
   });
   const view = render(
     <DataViews provider={provider}>
@@ -218,7 +223,7 @@ const findChip = (name: string | RegExp) =>
 const findOption = (name: string | RegExp) =>
   screen.getByRole("option", { hidden: true, name });
 const readFilter = (provider: ReturnType<typeof mount>["provider"]) =>
-  provider.state.get().slice.filter;
+  provider.store.query.state.get().slice.filter;
 const readStatus = () =>
   document.querySelector(".ds.data-views-announcer")?.textContent ?? "";
 
@@ -385,7 +390,7 @@ describe("QueryBar", () => {
         await screen.findByRole("combobox", { name: "Value for memory" }),
         "Enter",
       );
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "memory", operator: "gte", operands: [1536] },
       ]);
       expect(
@@ -1445,7 +1450,7 @@ describe("QueryBar", () => {
           screen.queryByRole("button", { name: "Clear status" }),
         ).toBeNull(),
       );
-      expect(provider.issues.get()).toEqual([]);
+      expect(provider.store.query.state.get().refused).toEqual([]);
       expect(navigation.read().toString()).toBe("pool=gpu");
       await waitFor(() => expect(readStatus()).toContain("Removed status."));
     });
@@ -1520,7 +1525,7 @@ describe("QueryBar", () => {
           screen.queryByRole("button", { name: "Clear status" }),
         ).toBeNull(),
       );
-      expect(provider.issues.get()).toEqual([]);
+      expect(provider.store.query.state.get().refused).toEqual([]);
       expect(readFilter(provider)).toEqual([
         { field: "pool", operator: "isAny", operands: ["gpu"] },
       ]);
@@ -1822,14 +1827,18 @@ describe("QueryBar", () => {
       expect(link).toBeDefined();
       // Neither the refused filter nor the applied one; the refused sort,
       // which narrows nothing, falls back and is not spelled.
-      expect([...new URLSearchParams(link).keys()]).toEqual(["page", "size"]);
+      const url = new URL(link ?? "", "http://localhost");
+      expect(url.pathname).toBe("/hosts");
+      expect([...url.searchParams.keys()]).toEqual(["page", "size"]);
       // With scripts, the clear control removes the refusal too.
       const navigation = createRecordingNavigation({ href }).navigation;
       const { provider } = mount({ navigation });
       fireEvent.click(
         await screen.findByRole("button", { name: "Clear filters and search" }),
       );
-      await waitFor(() => expect(provider.issues.get()).toEqual([]));
+      await waitFor(() =>
+        expect(provider.store.query.state.get().refused).toEqual([]),
+      );
       expect(screen.queryByRole("button", { name: "Clear status" })).toBeNull();
     });
 
@@ -1991,7 +2000,21 @@ describe("QueryBar", () => {
     });
 
     it("leaves the query as it stands when a removal or search is refused", async () => {
-      const { provider } = mount({ query: "status=deployed" });
+      const { provider } = mount({
+        query: "status=deployed",
+        listRefusals: ({ slice }) =>
+          slice.search === "web"
+            ? [
+                {
+                  part: "search",
+                  code: "undeclared-field",
+                  field: null,
+                  operator: null,
+                  reason: "no",
+                },
+              ]
+            : [],
+      });
       await screen.findByRole("button", { name: "deployed" });
       vi.spyOn(readProviderHost(provider), "removePredicate").mockReturnValue([
         {
@@ -1999,15 +2022,6 @@ describe("QueryBar", () => {
           code: "undeclared-operator",
           field: "status",
           operator: "isAny",
-          reason: "no",
-        },
-      ]);
-      vi.spyOn(provider, "setSearch").mockReturnValue([
-        {
-          part: "search",
-          code: "undeclared-field",
-          field: null,
-          operator: null,
           reason: "no",
         },
       ]);
@@ -2084,7 +2098,7 @@ describe("QueryBar", () => {
       act(() => findEntry().focus());
       type(findEntry(), "web");
       press(findEntry(), "Enter");
-      expect(provider.state.get().slice.search).toBe("web");
+      expect(provider.store.query.state.get().slice.search).toBe("web");
       expect(findEntry()).toHaveValue("");
       expect(findChip("Search for web")).toBeInTheDocument();
       await waitFor(() =>
@@ -2093,7 +2107,7 @@ describe("QueryBar", () => {
       // A second search replaces the first.
       type(findEntry(), "db");
       press(findEntry(), "Enter");
-      expect(provider.state.get().slice.search).toBe("db");
+      expect(provider.store.query.state.get().slice.search).toBe("db");
       await waitFor(() =>
         expect(readStatus()).toContain("Changed to Search for db."),
       );
@@ -2117,7 +2131,7 @@ describe("QueryBar", () => {
       });
       event.preventDefault();
       findEntry().dispatchEvent(event);
-      expect(provider.state.get().slice.search).toBeNull();
+      expect(provider.store.query.state.get().slice.search).toBeNull();
     });
 
     it("searches what is only the start of a field's name", async () => {
@@ -2125,7 +2139,7 @@ describe("QueryBar", () => {
       act(() => findEntry().focus());
       type(findEntry(), "sta");
       press(findEntry(), "Enter");
-      expect(provider.state.get().slice.search).toBe("sta");
+      expect(provider.store.query.state.get().slice.search).toBe("sta");
       expect(findChip("status")).toBeNull();
       // A field's name typed whole, case aside, starts its clause.
       type(findEntry(), "STATUS");
@@ -2138,12 +2152,13 @@ describe("QueryBar", () => {
     it("says nothing for a search that already applies", async () => {
       const { provider } = mount({ query: "q=web" });
       await screen.findByRole("button", { name: "web" });
-      const setSearch = vi.spyOn(provider, "setSearch");
+      const { transitions } = readProviderHost(provider);
+      const before = transitions.get();
       type(findEntry(), "web");
       press(findEntry(), "Enter");
-      expect(setSearch).not.toHaveBeenCalled();
+      expect(transitions.get()).toBe(before);
+      expect(readStatus()).toBe("");
       expect(findEntry()).toHaveValue("");
-      vi.restoreAllMocks();
     });
   });
 
@@ -2187,12 +2202,12 @@ describe("QueryBar", () => {
       fireEvent.click(
         screen.getByRole("button", { name: "Remove Search for web" }),
       );
-      expect(provider.state.get().slice.search).toBeNull();
+      expect(provider.store.query.state.get().slice.search).toBeNull();
       // Backspace on the search chip removes it too.
       type(findEntry(), "db");
       press(findEntry(), "Enter");
       press(await screen.findByRole("button", { name: "db" }), "Backspace");
-      expect(provider.state.get().slice.search).toBeNull();
+      expect(provider.store.query.state.get().slice.search).toBeNull();
     });
 
     it("moves the stop by the place a chip holds once an open draft is applied", async () => {
@@ -2226,7 +2241,7 @@ describe("QueryBar", () => {
       fireEvent.click(
         await screen.findByRole("button", { name: "Clear filters and search" }),
       );
-      expect(provider.state.get().slice).toMatchObject({
+      expect(provider.store.query.state.get().slice).toMatchObject({
         filter: [],
         search: null,
       });
@@ -2250,19 +2265,24 @@ describe("QueryBar", () => {
     });
 
     it("says why a clear is refused, keeping the text and the session", async () => {
-      const { provider } = mount({ query: "status=deployed" });
+      mount({
+        query: "status=deployed",
+        listRefusals: ({ slice }) =>
+          slice.filter.length === 0
+            ? [
+                {
+                  part: "filter",
+                  code: "undeclared-field",
+                  field: null,
+                  operator: null,
+                  reason: "no",
+                },
+              ]
+            : [],
+      });
       const clear = await screen.findByRole("button", {
         name: "Clear filters and search",
       });
-      vi.spyOn(provider, "clear").mockReturnValue([
-        {
-          part: "filter",
-          code: "undeclared-field",
-          field: null,
-          operator: null,
-          reason: "no",
-        },
-      ]);
       type(findEntry(), "web");
       fireEvent.click(screen.getByRole("button", { name: "deployed" }));
       await screen.findByRole("combobox", { name: "Value for status" });
@@ -2541,7 +2561,7 @@ describe("QueryBar", () => {
       const { provider } = mount();
       type(findEntry(), "web");
       press(findEntry(), "Enter", { isComposing: true });
-      expect(provider.state.get().slice.search).toBeNull();
+      expect(provider.store.query.state.get().slice.search).toBeNull();
       const operator = await startOn("status");
       press(operator, "Enter", { isComposing: true });
       expect(findPart("Operator for status")).toBeInTheDocument();
@@ -2732,7 +2752,7 @@ describe("QueryBar", () => {
       const provider = createDataViewsProvider({
         collection,
         source: createArraySource({ rows: hosts, collection }),
-        snapshot: { query: "status=deployed&pool=gpu", presentation: {} },
+        initialState: { query: "status=deployed&pool=gpu" },
       });
       render(
         <DataViews provider={provider}>
@@ -2864,7 +2884,7 @@ describe("QueryBar", () => {
       expect(findEntry()).not.toHaveAttribute("aria-controls");
       // Enter searches the text, though it names a field.
       press(findEntry(), "Enter");
-      expect(provider.state.get().slice.search).toBe("status");
+      expect(provider.store.query.state.get().slice.search).toBe("status");
       expect(queryPart("Operator for status")).toBeNull();
       resizeBar(1024);
       expect(screen.getByRole("toolbar")).toHaveAccessibleDescription(
@@ -2878,7 +2898,7 @@ describe("QueryBar", () => {
       act(() => findEntry().focus());
       type(findEntry(), "web");
       press(findEntry(), "Enter");
-      expect(provider.state.get().slice.search).toBe("web");
+      expect(provider.store.query.state.get().slice.search).toBe("web");
       expect(findEntry()).toHaveValue("web");
       // The same search again writes nothing, and keeps it.
       press(findEntry(), "Enter");
@@ -2890,13 +2910,13 @@ describe("QueryBar", () => {
       expect(findEntry()).toHaveValue("web");
       // Moved from elsewhere, the search the entry holds follows.
       act(() => {
-        provider.setSearch("db");
+        provider.store.query.setSearch("db");
       });
       expect(findEntry()).toHaveValue("db");
       // Emptied, Enter clears it.
       type(findEntry(), "");
       press(findEntry(), "Enter");
-      expect(provider.state.get().slice.search).toBeNull();
+      expect(provider.store.query.state.get().slice.search).toBeNull();
       expect(press(findEntry(), "Enter")).toBe(true);
     });
 
@@ -2905,7 +2925,7 @@ describe("QueryBar", () => {
       resizeBar(320);
       type(findEntry(), "draft");
       act(() => {
-        provider.setSearch("db");
+        provider.store.query.setSearch("db");
       });
       expect(findEntry()).toHaveValue("draft");
       resizeBar(1024);
@@ -2913,15 +2933,25 @@ describe("QueryBar", () => {
     });
 
     it("says why clearing the narrow search was refused", async () => {
-      const { provider } = mount({ query: "q=web" });
+      const { provider } = mount({
+        query: "q=web",
+        listRefusals: ({ slice }) =>
+          slice.search === null
+            ? [
+                {
+                  part: "search",
+                  code: "undeclared-field",
+                  field: null,
+                  operator: null,
+                  reason: "the search is required",
+                },
+              ]
+            : [],
+      });
       resizeBar(320);
-      const spy = vi
-        .spyOn(provider, "setSearch")
-        .mockReturnValue([{ reason: "the search is required" } as never]);
-      onTestFinished(() => spy.mockRestore());
       type(findEntry(), "");
       press(findEntry(), "Enter");
-      expect(provider.state.get().slice.search).toBe("web");
+      expect(provider.store.query.state.get().slice.search).toBe("web");
       await waitFor(() =>
         expect(readStatus()).toContain("The search is required"),
       );
@@ -2994,9 +3024,7 @@ describe("QueryBar", () => {
       createDataViewsProvider({
         collection,
         source: createArraySource({ rows: hosts, collection }),
-        ...(query === undefined
-          ? {}
-          : { snapshot: { query, presentation: {} } }),
+        ...(query === undefined ? {} : { initialState: { query } }),
       });
 
     it("shows each beside the field, as its field suits or as asked", () => {

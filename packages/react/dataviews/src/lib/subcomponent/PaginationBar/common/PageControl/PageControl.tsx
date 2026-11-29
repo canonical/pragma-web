@@ -24,7 +24,6 @@ export default function PageControl({
   LinkComponent,
 }: PageControlProps): ReactElement {
   if (reachable && destination !== null) {
-    const href = `?${destination}`;
     const linkClassName = [componentCssClassName, className]
       .filter(Boolean)
       .join(" ");
@@ -39,7 +38,7 @@ export default function PageControl({
       return (
         <a
           className={linkClassName}
-          href={href}
+          href={destination}
           onClick={(event) => {
             if (isPlainClick(event)) {
               event.preventDefault();
@@ -52,7 +51,7 @@ export default function PageControl({
       );
     }
     return (
-      <LinkComponent href={href} className={linkClassName}>
+      <LinkComponent href={destination} className={linkClassName}>
         {content}
       </LinkComponent>
     );

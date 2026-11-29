@@ -90,7 +90,7 @@ describe("a server render of the connected composition", () => {
     );
     // Its links lead where the location loop would write, without scripts.
     expect(pagination).toContain(
-      'href="?status=running&amp;sort=cores__desc&amp;page=1&amp;size=50"',
+      'href="/machines?status=running&amp;sort=cores__desc&amp;page=1&amp;size=50"',
     );
 
     // Read, never subscribed to or written.
@@ -109,6 +109,6 @@ describe("a server render of the connected composition", () => {
     expect(markup).not.toMatch(/host-\d{3}/);
     // Nothing started: only an execution could answer it.
     expect(source.calls).toHaveLength(0);
-    expect(provider.state.get().result.status).toBe("pending");
+    expect(provider.store.answer.state.get().result.status).toBe("pending");
   });
 });

@@ -5,7 +5,7 @@ describe("createFacetedFleet", () => {
   it("answers a fleet of twelve, with the status and cores facets", () => {
     const provider = createFacetedFleet();
     onTestFinished(provider.observe());
-    const { result } = provider.state.get();
+    const { result } = provider.store.answer.state.get();
     expect(result.rows).toHaveLength(12);
     expect(Object.keys(result.facets ?? {}).sort()).toEqual([
       "cores",
@@ -19,11 +19,11 @@ describe("createFacetedFleet", () => {
       href: "/machines?status=failed",
       facets: ["status"],
     });
-    expect(located.state.get().slice.filter).toEqual([
+    expect(located.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
     const started = createFacetedFleet({ query: "status=running" });
-    expect(started.state.get().slice.filter).toEqual([
+    expect(started.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["running"] },
     ]);
   });
