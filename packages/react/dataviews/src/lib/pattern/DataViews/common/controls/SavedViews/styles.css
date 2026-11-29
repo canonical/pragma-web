@@ -25,6 +25,11 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--data-views-saved-views-gap);
+    /* A fieldset's own box, cleared: it groups, it does not frame. */
+    min-inline-size: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
     color: var(--data-views-saved-views-color-text);
     font-family: var(--typography-text-primary-font-family);
     font-size: var(--typography-text-primary-font-size);

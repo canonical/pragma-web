@@ -179,7 +179,7 @@ describe("DataViews.SavedViews", () => {
     );
   });
 
-  it.fails("is a named group that takes its root's native props and focus handlers", async () => {
+  it("is a named group that takes its root's native props and focus handlers", async () => {
     const onFocus = vi.fn();
     const onBlur = vi.fn();
     const provider = createProviderOver(createMemoryViewStore().store);
@@ -212,7 +212,7 @@ describe("DataViews.SavedViews", () => {
     expect(onBlur).toHaveBeenCalledTimes(1);
   });
 
-  it.fails("disables every control it groups when disabled", async () => {
+  it("disables every control it groups when disabled", async () => {
     mount(createMemoryViewStore([failed]).store, { disabled: true });
     await waitFor(() => {
       expect(queryNotices()).toHaveTextContent("");
