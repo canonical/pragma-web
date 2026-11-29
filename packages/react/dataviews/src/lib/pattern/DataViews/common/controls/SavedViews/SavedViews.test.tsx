@@ -37,6 +37,7 @@ import {
 } from "../../../../../../../testing/index.js";
 import DataViews from "../../../Provider.js";
 import SavedViews from "./SavedViews.js";
+import type { DataViewsSavedViewsProps } from "./types.js";
 
 const collection = createCollection({
   identify: (row: Row) => row.id,
@@ -90,7 +91,7 @@ const createProviderOver = (
 /** The control over `provider`, in StrictMode as an application mounts it. */
 const composeControl = (
   provider: DataViewsProvider<Fields, Row>,
-  props: { label?: string } = {},
+  props: DataViewsSavedViewsProps = {},
 ) => (
   <StrictMode>
     <DataViews provider={provider}>
@@ -101,7 +102,7 @@ const composeControl = (
 
 const mount = (
   store: ViewStore,
-  props: { label?: string } = {},
+  props: DataViewsSavedViewsProps = {},
   presentation?: Persistor,
 ) => {
   const provider = createProviderOver(store, presentation);
@@ -178,7 +179,7 @@ describe("DataViews.SavedViews", () => {
     );
   });
 
-  it("is a named group that takes its root's native props and focus handlers", async () => {
+  it.fails("is a named group that takes its root's native props and focus handlers", async () => {
     const onFocus = vi.fn();
     const onBlur = vi.fn();
     const provider = createProviderOver(createMemoryViewStore().store);
@@ -195,6 +196,7 @@ describe("DataViews.SavedViews", () => {
       </DataViews>,
     );
     const root = screen.getByRole("group", { name: "Machine views" });
+    expect(root.tagName).toBe("FIELDSET");
     expect(root).toHaveClass("ds", "data-views-saved-views", "toolbar");
     expect(root).toHaveAttribute("data-testid", "views");
     expect(root).toHaveStyle({ order: "1" });
@@ -208,6 +210,14 @@ describe("DataViews.SavedViews", () => {
     });
     expect(onFocus).toHaveBeenCalledTimes(1);
     expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it.fails("disables every control it groups when disabled", async () => {
+    mount(createMemoryViewStore([failed]).store, { disabled: true });
+    await waitFor(() => {
+      expect(queryNotices()).toHaveTextContent("");
+    });
+    expect(getSelect()).toBeDisabled();
   });
   it("says it is loading until the views are listed", async () => {
     mount(createMemoryViewStore([failed]).store);

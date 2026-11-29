@@ -16,6 +16,7 @@ type OwnProps = {
  * name may change or move before the first release.
  */
 export type DataViewsSavedViewsProps = OwnProps &
+  Pick<ComponentProps<"fieldset">, "disabled"> &
   Omit<
     ComponentProps<"div">,
     | keyof OwnProps
