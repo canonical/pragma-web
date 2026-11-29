@@ -13,8 +13,10 @@
       grid-column: 1 / -1;
       display: flex;
       flex-wrap: wrap;
-      gap: var(--space-050);
-      margin-block-end: var(--space-050);
+      /* Selected values are items of one unit, and the row sits one block
+         item gap above the input. */
+      gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
+      margin-block-end: var(--ds-spacing-item-block);
 
       &:empty {
         display: none;
