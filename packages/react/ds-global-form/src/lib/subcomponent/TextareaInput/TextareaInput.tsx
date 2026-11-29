@@ -2,7 +2,8 @@ import { forwardRef, type ReactElement } from "react";
 import type { TextareaInputProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds input textarea chrome";
+const componentCssClassName =
+  "ds input textarea chrome spacing-control-seat stroke-paint stroke";
 
 /**
  * Presentational textarea input — pure markup, no react-hook-form.

@@ -21,15 +21,15 @@
 @layer ds.components.global {
   /* ── TRANSITIONAL: the fixed-height box (unmigrated input families) ─────────
    * The ORIGINAL density box: a FIXED grid-multiple height with border-box so the
-   * border is absorbed into the height. Semantic single-line owners are
-   * excluded; the textarea has its existing intrinsic rule below.
+   * border is absorbed into the height. Semantic single-line owners and the
+   * textarea, which takes the semantic seat helper, are excluded.
    *
    * Controls no longer carry `.p` — the density system supplies the body font tier
    * (font-size / weight / family) here. */
-  /* NB `.ds.input.textarea` is EXCLUDED: the textarea seats intrinsically (its own
-   * rule below) and must keep its multi-row min-height. `.ds.input.file-upload`
-   * is EXCLUDED too: it is a stack of a drop area and a file list, not one
-   * control box, so it takes no density cell. */
+  /* NB `.ds.input.textarea` is EXCLUDED: it must keep its multi-row
+   * min-height. `.ds.input.file-upload` is EXCLUDED too: it is a stack of a
+   * drop area and a file list, not one control box, so it takes no density
+   * cell. */
   :is(.comfortable, .dense, .app, .site, .docs)
     .ds.input:not(
       .textarea,
@@ -173,63 +173,6 @@
     padding-block-end: 0;
   }
 
-  /* ── Textarea: many rows of the SAME intrinsic seat ──────────────────────────
-   * The textarea is a single element (it carries the chrome itself), so it seats
-   * like the button: the interior line box is `--control-seat-line` — which is a
-   * WHOLE baseline multiple in every cell (cell − 2 bU) — so EVERY row advances
-   * one grid interval, not just the first. The complement pad closes the box so
-   * border + seat-before + N·line + seat-after + border ends on a grid line for
-   * ANY row count N: the N-independent part equals (cell − line) ≡ 0 (mod 1 bU).
-   * One seat, no multi-line special case.
-   *
-   * Two deliberate differences from the single-line input:
-   *   · NO line-height floor — the UA's `normal` clamp is specific to single-line
-   *     <input>; a textarea honours its specified line-height, and a floored
-   *     16.8px line would knock every dense row off the grid.
-   *   · NO drift term — like the single-line input, the old ~2px knob was an
-   *     artifact of the crush-era structure (see the drift note below).
-   *
-   * The previous revision seated the first row via --td-space-before ON TOP of
-   * the chrome's 8px block padding, targeting the OLD round(up) table; under the
-   * round(nearest) targets that formula clamps to zero in every cell (the full
-   * cell line-height puts the natural baseline below the target), which left the
-   * textarea unseated entirely. The interior line box makes the target reachable
-   * again. */
-  :is(.comfortable, .dense, .app, .site, .docs) .ds.input.textarea {
-    line-height: var(--control-seat-line);
-    font-size: var(--typography-text-primary-font-size);
-    font-family: var(--typography-text-primary-font-family);
-
-    --seat-before: round(
-      nearest,
-      max(
-        0px,
-        calc(var(--control-seat-basis) - var(--form-input-border-width, 0px))
-      ),
-      0.25px
-    );
-    --seat-after: max(
-      0px,
-      calc(
-        var(--density-line-height-effective) -
-        var(--control-seat-line) -
-        var(--seat-before) -
-        2 *
-        var(--form-input-border-width, 0px)
-      )
-    );
-
-    block-size: auto;
-    padding-block: var(--seat-before) var(--seat-after);
-    /* Five whole rows + the closing geometry (border-box), so the default box
-       ends on-grid with the last row fully visible: 4·line + cell. */
-    min-block-size: calc(
-      4 *
-      var(--control-seat-line) +
-      var(--density-line-height-effective)
-    );
-  }
-
   /* ── Bottom rhythm: density-seated flow text only (NOT prose) ─────────────────
    * A BORDERED control (button, input wrapper) has a fixed `block-size` that is
    * already a whole baseline multiple, so its bottom rhythm is the box height —
@@ -280,7 +223,6 @@
    * intrinsic seat above) the <input> positions its text exactly like a <span>
    * (measured: input baseline == label baseline to 0.01px with no drift term).
    * That answers TODO(#15)'s "find the structural cause and delete it": the
-   * intrinsic seat carries NO drift anywhere — the textarea's local copy went
-   * with its old parallel seat when it joined the intrinsic model. The knob no
-   * longer exists in this file. */
+   * intrinsic seat carries NO drift anywhere. The knob no longer exists in this
+   * file. */
 }
