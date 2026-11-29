@@ -15,6 +15,9 @@
     flex-direction: row;
     /* The marker sits one mark gap from its content. */
     gap: var(--timeline-event-gap, var(--ds-spacing-mark));
+    /* Components take the tier's root type. */
+    font-size: var(--ds-typography-body-font-size);
+    line-height: var(--ds-typography-body-line-height);
 
     /* Position relative for the connecting line */
     position: relative;
@@ -119,10 +122,6 @@
    */
   .ds.timeline-event > .content > .payload {
     color: var(--timeline-payload-color, var(--color-text-primary, inherit));
-    line-height: var(
-      --timeline-payload-line-height,
-      var(--font-line-height-relaxed, 1.6)
-    );
     /* Allow payload to wrap to full width on its own line when content is long */
     flex-basis: 100%;
   }
