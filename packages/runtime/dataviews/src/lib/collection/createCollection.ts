@@ -14,7 +14,8 @@ import type { Collection, CollectionConfig } from "./types.js";
  * literals from `fields`, so neither is spelled by hand. A discriminator
  * that names no `choices` field of string options, or a field scoped to a
  * type the discriminator does not declare, throws here rather than at the
- * first row.
+ * first row. `noun` and each field's `label` are the defaults a root's
+ * `labels` override per locale.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -31,7 +32,6 @@ export default function createCollection<
       config.discriminator === undefined
         ? null
         : readRecordTypes(schema, config.discriminator),
-    // Declared for its tests: the noun is not kept yet.
-    noun: undefined,
+    noun: config.noun,
   });
 }

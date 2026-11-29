@@ -19,7 +19,7 @@ describe("createCollection", () => {
     expect(Object.isFrozen(collection)).toBe(true);
   });
 
-  it.fails("keeps the noun it declares, and none by default", () => {
+  it("keeps the noun it declares, and none by default", () => {
     const noun = { singular: "instance", plural: "instances" };
     const collection = createCollection({
       identify: readInstanceId,
