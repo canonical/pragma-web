@@ -41,6 +41,12 @@ export type ChoicesField = {
    * each option. Left out, a record holds one option.
    */
   readonly multiple?: true;
+  /**
+   * Each option's default label, in one language, by its value: what a
+   * filter, a cell and the scope text show for it. A root's `labels`
+   * overrides it per locale; an option without one shows its value.
+   */
+  readonly optionLabels?: { readonly [value: string]: string };
 };
 
 /**
@@ -157,12 +163,21 @@ type TypeScoped = {
 };
 
 /**
+ * What a field is called by default, in one language. A root's `labels`
+ * overrides it per locale; left out, the field is called by its name.
+ */
+type Labelled = {
+  readonly label?: string;
+};
+
+/**
  * One schema field definition; any kind may be scoped to record types.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
 export type SchemaFieldDefinition = TypeScoped &
+  Labelled &
   (ChoicesField | NumberField | PresenceField | DateField | TextField);
 
 /**
