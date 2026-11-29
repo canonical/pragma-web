@@ -91,7 +91,7 @@ const SideNavigation = ({
     >
       {/* Skip navigation, first in DOM order — visually hidden until focused,
           then jumps keyboard users past the navigation block. */}
-      <a className="skip-link" href={skipTo}>
+      <a className="ds skip-link spacing-control-seat-metrics" href={skipTo}>
         {messages.skipToContent()}
       </a>
       <Header
