@@ -3,6 +3,8 @@ import type { UseComboboxPropGetters } from "downshift";
 import { useState } from "react";
 import * as fixtures from "storybook/fixtures.options.js";
 import { expect, waitFor } from "storybook/test";
+import { SelectInput } from "../../../subcomponent/SelectInput/index.js";
+import { TextInput } from "../../../subcomponent/TextInput/index.js";
 import type { Option } from "../../../subcomponent/types.js";
 import { ComboboxInput } from "./ComboboxInput.js";
 import List from "./common/List/List.js";
@@ -20,6 +22,7 @@ const testRoles = {
   "--ds-spacing-item-inline": "9px",
   "--ds-spacing-action": "13px",
   "--ds-spacing-control-inset": "3px",
+  "--ds-spacing-field": "13px",
 };
 
 /** Resolves a length in the context of `host`. */
@@ -77,7 +80,46 @@ const Selected = ({ tier }: { tier: string }) => {
   );
 };
 
+const px = (value: string) => Number.parseFloat(value);
+
+/** Where a text-bearing leaf's text starts and ends, from its field's edges. */
+const textInsets = (field: Element, leaf: Element) => {
+  const style = getComputedStyle(leaf);
+  return {
+    top: box(leaf).top - box(field).top,
+    height: box(leaf).height,
+    start: box(leaf).left + px(style.paddingInlineStart) - box(field).left,
+    end: box(field).right - (box(leaf).right - px(style.paddingInlineEnd)),
+  };
+};
+
+/** The reset displaces nothing and reads like a Select's chevron. */
+const assertReset = async (section: HTMLElement) => {
+  const inset = resolve(section, "var(--ds-spacing-field)");
+  const caret = resolve(section, "var(--ds-typography-body-font-size)");
+  const field = part(section, ".form-combobox > .combobox-input");
+  const plain = part(section, ".input.text");
+  const select = part(section, "select.input.select");
+  const selectStyle = getComputedStyle(select);
+  await expect(box(field).height).toBeCloseTo(box(plain).height, 1);
+  await expect(box(field).height).toBeCloseTo(box(select).height, 1);
+  const withAction = textInsets(field, part(field, ":scope > input"));
+  const withoutAction = textInsets(plain, part(plain, ":scope > input"));
+  await expect(withAction.top).toBeCloseTo(withoutAction.top, 1);
+  await expect(withAction.height).toBeCloseTo(withoutAction.height, 1);
+  await expect(withAction.start).toBeCloseTo(withoutAction.start, 1);
+  await expect(withAction.start).toBeCloseTo(
+    px(selectStyle.paddingInlineStart),
+    1,
+  );
+  await expect(withAction.end).toBeCloseTo(px(selectStyle.paddingInlineEnd), 1);
+  const glyph = part(field, ".combobox-reset-button > .reset-glyph");
+  await expect(box(glyph).width).toBeCloseTo(caret, 1);
+  await expect(box(field).right - box(glyph).right).toBeCloseTo(inset, 1);
+};
+
 const assertTier = async (section: HTMLElement) => {
+  await assertReset(section);
   const itemBlock = resolve(section, "var(--ds-spacing-item-block)");
   const itemInline = resolve(section, "var(--ds-spacing-item-inline)");
   const action = resolve(section, "var(--ds-spacing-action)");
@@ -110,6 +152,10 @@ const assertTier = async (section: HTMLElement) => {
     ...section.querySelectorAll<HTMLElement>(".adoption-list > li"),
   ];
   await expect(rows.length).toBeGreaterThan(2);
+  // The list attaches to its anchor.
+  await expect(
+    px(getComputedStyle(part(section, ".adoption-list")).marginBlockStart),
+  ).toBe(0);
   const seat = resolve(rows[0], "var(--ds-control-padding-block)");
   await expect(seat).toBeGreaterThan(0);
   for (const [index, option] of rows.entries()) {
@@ -139,8 +185,10 @@ type Story = StoryObj<typeof meta>;
 /**
  * Selected values are items of one unit and sit one block item gap above the
  * input. Option rows are text-bearing rows painted as one set: each takes the
- * control seat and the action inline inset, and the list closes once. Each
- * check then repeats with distinct role values that no tier uses.
+ * control seat and the action inline inset, and the list closes once and
+ * attaches to its anchor. The reset is an in-field action that reads like a
+ * Select's chevron and displaces nothing. Each check then repeats with
+ * distinct role values that no tier uses.
  */
 export const Relationships: Story = {
   tags: ["!autodocs"],
@@ -155,6 +203,8 @@ export const Relationships: Story = {
         >
           <h2>{tierLabels[tier]}</h2>
           <Selected tier={tier} />
+          <TextInput name={`${tier}-plain`} defaultValue="Apple" />
+          <SelectInput name={`${tier}-select`} options={fixtures.fruits} />
           <List
             className="adoption-list"
             items={fixtures.fruits.slice(0, 4)}

@@ -17,6 +17,8 @@ const testRoles = {
   "--ds-spacing-item-inline": "9px",
   "--ds-spacing-inset-surface-compact-block": "3px",
   "--ds-spacing-inset-surface-compact-inline": "5px",
+  "--ds-spacing-field": "13px",
+  "--ds-spacing-control-inset": "2px",
 };
 
 /** Resolves a length in the context of `host`. */
@@ -30,6 +32,19 @@ const resolve = (host: Element, value: string): number => {
 };
 
 const box = (element: Element) => element.getBoundingClientRect();
+const px = (value: string) => Number.parseFloat(value);
+
+/** The control seat's block padding, resolved with the tier's body metrics. */
+const seat = (host: Element): number => {
+  const probe = document.createElement("div");
+  probe.className = "ds spacing-control-seat-metrics";
+  probe.style.cssText =
+    "display:block;position:absolute;visibility:hidden;font-size:var(--ds-typography-body-font-size);line-height:var(--ds-typography-body-line-height);inline-size:var(--ds-control-padding-block)";
+  host.append(probe);
+  const size = probe.getBoundingClientRect().width;
+  probe.remove();
+  return size;
+};
 
 const part = (host: Element, selector: string): HTMLElement => {
   const element = host.querySelector<HTMLElement>(selector);
@@ -80,6 +95,40 @@ const assertTier = async (section: HTMLElement) => {
   await expect(
     box(swatches[columns]).top - box(swatches[0]).bottom,
   ).toBeCloseTo(itemBlock, 1);
+
+  // The popover attaches to its anchor, and its sections meet. Every picker
+  // shares one anchor name, which resolves to the last trigger, so the
+  // attachment is measured where that trigger is this picker's own.
+  await expect(px(style.marginBlockStart)).toBe(0);
+  const triggers = section.ownerDocument.querySelectorAll(".color-trigger");
+  if (triggers[triggers.length - 1] === trigger)
+    await expect(box(popover).top - box(trigger).bottom).toBeCloseTo(0, 1);
+  const row = part(popover, ".hex-input-row");
+  await expect(box(row).top - box(grid).bottom).toBeCloseTo(0, 1);
+  // The divided hex row pads its own block edges with the compact inset.
+  const rowStyle = getComputedStyle(row);
+  await expect(px(rowStyle.paddingBlockStart)).toBeCloseTo(compactBlock, 1);
+  await expect(px(rowStyle.paddingBlockEnd)).toBeCloseTo(compactBlock, 1);
+  // The # is an affix, and the hex input a seated field with a paint frame.
+  const field = resolve(section, "var(--ds-spacing-field)");
+  const prefix = getComputedStyle(part(row, ".hex-prefix"));
+  await expect(px(prefix.paddingInlineStart)).toBeCloseTo(field, 1);
+  await expect(px(prefix.paddingInlineEnd)).toBeCloseTo(field, 1);
+  const hex = getComputedStyle(part(row, ".hex-input"));
+  const padding = seat(row);
+  await expect(padding).toBeGreaterThan(0);
+  await expect(px(hex.paddingInlineStart)).toBeCloseTo(field, 1);
+  await expect(px(hex.paddingInlineEnd)).toBeCloseTo(field, 1);
+  await expect(px(hex.paddingBlockStart)).toBeCloseTo(padding, 1);
+  await expect(px(hex.paddingBlockEnd)).toBeCloseTo(padding, 1);
+  for (const side of [
+    "borderTopWidth",
+    "borderRightWidth",
+    "borderBottomWidth",
+    "borderLeftWidth",
+  ] as const)
+    await expect(px(hex[side])).toBe(0);
+  await expect(hex.boxShadow).toContain("inset");
 };
 
 const meta = {
@@ -91,13 +140,22 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * The colour preview is a mark beside the value. The popover is a compact
- * surface, and its swatches are items of one unit. Each check then repeats
+ * surface attached to its trigger, and its swatches are items of one unit.
+ * Its divided hex row meets the swatches and pads its own block edges; the #
+ * is an affix and the hex input a seated field with a paint-only frame. Each check then repeats
  * with distinct role values that no tier uses.
  */
 export const Relationships: Story = {
   tags: ["!autodocs"],
   render: () => (
-    <main style={{ display: "grid", gap: "20rem", padding: "1rem" }}>
+    <main
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(3, 1fr)",
+        gap: "1.5rem",
+        padding: "1rem",
+      }}
+    >
       {tiers.map((tier) => (
         <section
           className={tier}
