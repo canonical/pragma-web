@@ -23,7 +23,7 @@ const renderControl = (props: Partial<PageControlProps> = {}) => {
 };
 
 describe("PageControl", () => {
-  it.fails("passes a caller's native props to the link and to the button", () => {
+  it("passes a caller's native props to the link and to the button", () => {
     const { rerender } = renderControl({ title: "Onwards" });
     expect(screen.getByRole("link")).toHaveAttribute("title", "Onwards");
     rerender(
@@ -88,7 +88,7 @@ describe("PageControl", () => {
       expect(link).toHaveAttribute("href", "?page=2");
     });
 
-    it.fails("hands a router link a caller's aria-current, all its contract carries", () => {
+    it("hands a router link a caller's aria-current, all its contract carries", () => {
       const RouterLink = ({
         href,
         className,

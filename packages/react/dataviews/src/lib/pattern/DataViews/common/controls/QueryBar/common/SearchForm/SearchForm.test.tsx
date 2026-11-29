@@ -6,7 +6,7 @@ import DataViews from "../../../../../Provider.js";
 import SearchForm from "./SearchForm.js";
 
 describe("SearchForm", () => {
-  it.fails("wraps the field in a GET form whose submission is held once scripts run", () => {
+  it("wraps the field in a GET form whose submission is held once scripts run", () => {
     const { provider } = createMachineProvider({
       navigation: createMemoryNavigation({ params: "status=failed" }),
     });

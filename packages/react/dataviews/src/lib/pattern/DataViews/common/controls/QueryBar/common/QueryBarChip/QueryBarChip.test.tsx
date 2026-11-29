@@ -83,7 +83,7 @@ const mount = (
 };
 
 describe("QueryBarChip", () => {
-  it.fails("takes a caller's native props on its chip", () => {
+  it("takes a caller's native props on its chip", () => {
     mount(running, "status=running", {}, { title: "Mine", className: "mine" });
     const chip = document.querySelector(".ds.query-chip");
     expect(chip).toHaveAttribute("title", "Mine");

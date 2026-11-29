@@ -22,6 +22,7 @@ export default function PageControl({
   reachable,
   onNavigate,
   LinkComponent,
+  ...rest
 }: PageControlProps): ReactElement {
   if (reachable && destination !== null) {
     const linkClassName = [componentCssClassName, className]
@@ -37,6 +38,7 @@ export default function PageControl({
     if (LinkComponent === "a") {
       return (
         <a
+          {...rest}
           className={linkClassName}
           href={destination}
           onClick={(event) => {
@@ -51,13 +53,18 @@ export default function PageControl({
       );
     }
     return (
-      <LinkComponent href={destination} className={linkClassName}>
+      <LinkComponent
+        href={destination}
+        className={linkClassName}
+        aria-current={rest["aria-current"]}
+      >
         {content}
       </LinkComponent>
     );
   }
   return (
     <IconButtonStandIn
+      {...rest}
       type="button"
       importance="tertiary"
       icon={icon}

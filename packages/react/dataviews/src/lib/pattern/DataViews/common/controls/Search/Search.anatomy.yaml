@@ -24,15 +24,13 @@
 #   --form-input-padding-block   dimension/050
 #   --form-input-padding-inline  dimension/100
 #
-# Transport, which the DSL does not draw: the root is a GET form carrying
-# the search landmark's role, whose one named control is the search input,
+# Transport, which the DSL does not draw: the root is a `search` landmark
+# around a GET form, whose one named control is the search input,
 # spelled `q` as the wire grammar spells it, beside hidden controls carrying
 # the rest of the applied query and the location's other parameters, so a
 # submission is the same destination the provider writes. The submit control
 # is the baseline's; it is hidden once scripting is enabled, when every edit
-# applies as it is typed and a submission is intercepted. The `search`
-# element would say the landmark natively; jsdom and browsers before 2023 do
-# not know it, so the role on the form says it instead.
+# applies as it is typed and a submission is intercepted.
 #
 # Deviations the DSL cannot express, recorded here:
 #   - The part is absent, not disabled, where the source declares no search:

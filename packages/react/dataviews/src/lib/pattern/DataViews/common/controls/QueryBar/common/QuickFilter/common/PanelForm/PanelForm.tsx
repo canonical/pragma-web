@@ -42,6 +42,8 @@ export default function PanelForm({
   claimed,
   hasHref,
   children,
+  className,
+  ...rest
 }: PanelFormProps): ReactElement {
   const { provider, messages } = useDataViewsRoot("QueryBar");
   const hydrated = useIsHydrated();
@@ -64,8 +66,9 @@ export default function PanelForm({
   if (!hasHref) return <>{children}</>;
   return (
     <form
+      {...rest}
       method="get"
-      className={componentCssClassName}
+      className={[componentCssClassName, className].filter(Boolean).join(" ")}
       onSubmit={interceptSubmit}
     >
       {children}

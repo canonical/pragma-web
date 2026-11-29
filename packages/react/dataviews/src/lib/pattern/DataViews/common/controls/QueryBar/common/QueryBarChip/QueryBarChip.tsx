@@ -40,6 +40,7 @@ const QueryBarChip = ({
   onRemove,
   onTypedChange,
   onEntryKeyDown,
+  ...rest
 }: QueryBarChipProps): ReactElement | null => {
   const read = useMemo(() => {
     if (clause.kind === "search") {
@@ -84,6 +85,7 @@ const QueryBarChip = ({
       );
   return (
     <DraftChip
+      {...rest}
       id={clause.id}
       draft={edit?.draft ?? applied}
       part={edit?.part ?? null}

@@ -1901,7 +1901,7 @@ describe("QueryBar", () => {
   });
 
   describe("with an address", () => {
-    it.fails("keeps the search form once scripts run, its submission held, its links now buttons", async () => {
+    it("keeps the search form once scripts run, its submission held, its links now buttons", async () => {
       const navigation = createRecordingNavigation({
         href: "/machines?status=deployed",
       }).navigation;

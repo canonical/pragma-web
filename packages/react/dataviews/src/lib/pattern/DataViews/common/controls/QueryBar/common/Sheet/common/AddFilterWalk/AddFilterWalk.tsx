@@ -88,6 +88,8 @@ export default function AddFilterWalk({
   group,
   announceOutcome,
   onAdded,
+  className,
+  ...rest
 }: AddFilterWalkProps): ReactElement {
   // Inside the sheet, the root's announcer is the sheet's own region.
   const { provider, messages, announce } = useDataViewsRoot("QueryBar");
@@ -317,7 +319,11 @@ export default function AddFilterWalk({
 
   if (!isOpen) {
     return (
-      <div ref={rootRef} className={componentCssClassName}>
+      <div
+        {...rest}
+        ref={rootRef}
+        className={[componentCssClassName, className].filter(Boolean).join(" ")}
+      >
         <Button
           type="button"
           importance="secondary"
@@ -399,7 +405,13 @@ export default function AddFilterWalk({
     );
 
   return (
-    <div ref={rootRef} className={[componentCssClassName, "open"].join(" ")}>
+    <div
+      {...rest}
+      ref={rootRef}
+      className={[componentCssClassName, "open", className]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <div className="bar">
         <Button
           type="button"

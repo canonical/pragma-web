@@ -43,6 +43,7 @@ const RangeChip = ({
   onRemove,
   onTypedChange,
   onEntryKeyDown,
+  ...rest
 }: RangeChipProps): ReactElement | null => {
   const { provider, messages } = useDataViewsRoot("QueryBar");
   const { schema } = provider.collection;
@@ -134,6 +135,7 @@ const RangeChip = ({
 
   return (
     <QueryChip
+      {...rest}
       id={clause.id}
       label={spoken}
       onRemove={() => onRemove(clause)}

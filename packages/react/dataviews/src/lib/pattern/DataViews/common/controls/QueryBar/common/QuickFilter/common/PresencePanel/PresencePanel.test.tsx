@@ -185,7 +185,7 @@ describe("PresencePanel", () => {
     expect(onCommit).toHaveBeenCalledTimes(1);
   });
 
-  it.fails("takes a caller's native props on its root fieldset", () => {
+  it("takes a caller's native props on its root fieldset", () => {
     const provider = createQuickFilterProvider({}) as unknown as Provider;
     render(
       tree(provider, false, vi.fn(), {

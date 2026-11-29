@@ -22,7 +22,7 @@ describe("ServerRenderedBar", () => {
     expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 
-  it.fails("draws the bar's markup at an address, at its width", () => {
+  it("draws the bar's markup at an address, at its width", () => {
     const { container } = render(
       <ServerRenderedBar
         href="/machines?status=deployed"
@@ -49,12 +49,12 @@ describe("ServerRenderedBar", () => {
     ).toBeInTheDocument();
   });
 
-  it.fails("leaves a press outside a link to the page", () => {
+  it("leaves a press outside a link to the page", () => {
     render(<ServerRenderedBar href="/machines?status=deployed" />);
     expect(fireEvent.click(findSearchForm())).toBe(true);
   });
 
-  it.fails("follows a link and a submitted form within the frame", () => {
+  it("follows a link and a submitted form within the frame", () => {
     render(<ServerRenderedBar href="/machines?status=deployed" />);
     expect(
       fireEvent.click(

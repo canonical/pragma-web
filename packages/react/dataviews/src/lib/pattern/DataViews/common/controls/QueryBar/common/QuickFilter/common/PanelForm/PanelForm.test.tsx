@@ -26,7 +26,7 @@ describe("PanelForm", () => {
     expect(submit.defaultPrevented).toBe(true);
   });
 
-  it.fails("takes a caller's native props on its form", () => {
+  it("takes a caller's native props on its form", () => {
     const provider = createQuickFilterProvider({
       navigation: createMemoryNavigation({ params: "status=ready" }),
     });

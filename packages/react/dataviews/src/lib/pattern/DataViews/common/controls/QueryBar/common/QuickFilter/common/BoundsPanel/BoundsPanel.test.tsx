@@ -299,7 +299,7 @@ describe("BoundsPanel", () => {
     });
   });
 
-  it.fails("takes a caller's native props on its root", () => {
+  it("takes a caller's native props on its root", () => {
     const provider = createQuickFilterProvider({}) as unknown as Provider;
     render(
       <DataViews provider={provider}>
