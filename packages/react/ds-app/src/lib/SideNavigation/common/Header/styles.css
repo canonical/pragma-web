@@ -8,10 +8,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    /* 0.5rem — deliberate deviation from the upstream 24.04 design's 1rem
-     to the right of the collapse button, keeping the header reading tight
-     like the rest of the rail. */
-    gap: var(--dimension-100);
+    /* The collapse toggle is an icon beside the title: one mark gap. */
+    gap: var(--ds-spacing-mark);
 
     .brand-container {
       display: flex;
