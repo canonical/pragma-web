@@ -10,6 +10,8 @@
     gap: var(--ds-spacing-item-block);
 
     & > .drop-zone {
+      --_drop-zone-stroke-color: var(--form-input-border-color);
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -17,15 +19,26 @@
       min-height: calc(var(--dimension-400) * 4); /* 128px */
       /* The control seat's block padding, with no border subtraction. */
       padding: var(--ds-control-padding-block) var(--form-input-padding-inline);
-      border: var(--form-input-border-width) dashed
-        var(--form-input-border-color);
+      /* Strokes take no layout space (SP-5). A dashed stroke can't be an
+         inset shadow, so a native dashed border paints on a layout-free
+         overlay; forced colours keep it as a system-colour dashed border. */
+      border: 0;
       border-radius: var(--form-input-border-radius);
       background-color: var(--form-input-background);
       color: var(--color-text-muted);
       cursor: pointer;
-      transition:
-        border-color var(--motion-duration-fast) ease,
-        background-color var(--motion-duration-fast) ease;
+      transition: background-color var(--motion-duration-fast) ease;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        border: var(--form-input-border-width) dashed
+          var(--_drop-zone-stroke-color);
+        border-radius: inherit;
+        pointer-events: none;
+      }
 
       &:hover:not(:disabled) {
         background-color: var(
@@ -36,12 +49,12 @@
 
       &:focus-visible {
         outline: none;
-        border-color: var(--form-input-border-color-focus);
+        --_drop-zone-stroke-color: var(--form-input-border-color-focus);
         box-shadow: 0 0 0 1px var(--form-focus-ring-color);
       }
 
       &.drag-over {
-        border-color: var(--form-input-border-color-focus);
+        --_drop-zone-stroke-color: var(--form-input-border-color-focus);
         background-color: var(
           --hover--color-foreground-input,
           var(--color-foreground-input-hover)
@@ -147,11 +160,11 @@
 
   /* Danger state */
   .danger > .payload .ds.input.file-upload > .drop-zone {
-    border-color: var(--form-input-border-color-error);
+    --_drop-zone-stroke-color: var(--form-input-border-color-error);
   }
 
   .danger > .payload .ds.input.file-upload > .drop-zone:focus-visible {
-    border-color: var(--form-focus-ring-color-error);
+    --_drop-zone-stroke-color: var(--form-focus-ring-color-error);
     box-shadow: 0 0 0 1px var(--form-focus-ring-color-error);
   }
 }
