@@ -1,7 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createRef } from "react";
 import { describe, expect, it } from "vitest";
-import { createFacetedFleet } from "../../../../../../../testing/index.js";
+import {
+  createFacetedFleet,
+  silenceRenderErrors,
+} from "../../../../../../../testing/index.js";
 import type { DataTableColumn } from "../DataTable/index.js";
 import DataChartWithTable from "./DataChartWithTable.js";
 
@@ -21,6 +24,21 @@ const mount = () =>
   );
 
 describe("DataChartWithTable", () => {
+  it.fails("refuses a value that is not a provider", () => {
+    silenceRenderErrors();
+    expect(() =>
+      render(
+        <DataChartWithTable
+          provider={{} as ReturnType<typeof createFacetedFleet>}
+          chartProps={{ type: "bar", field: "status" }}
+          tableProps={{ columns, label: "Machines" }}
+        />,
+      ),
+    ).toThrow(
+      "DataChartWithTable requires a provider created by createDataViewsProvider",
+    );
+  });
+
   it("shows the chart by default, its button pressed", () => {
     mount();
     expect(

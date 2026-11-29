@@ -1,4 +1,5 @@
 import type {
+  DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
   FilterHandles,
@@ -34,6 +35,12 @@ type OwnProps<
    * — at module scope, or held by the application.
    */
   readonly messages?: Partial<DataViewsMessages>;
+  /**
+   * The names of the collection's data, in the reader's language: the
+   * records' noun, each field's label and each option's, over what the
+   * collection declares. Held while its members stay the same.
+   */
+  readonly labels?: DataViewsLabels<TFields>;
   /** The composition's children; optional for host-specific shells. */
   readonly children?: ReactNode;
 };

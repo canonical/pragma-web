@@ -1,4 +1,5 @@
 import type {
+  DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
   DisplayStatus,
@@ -107,6 +108,8 @@ export type DataTableProps<
 > & {
   /** The words the table renders and announces, over the English record. */
   readonly messages?: Partial<DataViewsMessages>;
+  /** The names of the collection's data, in the reader's language. */
+  readonly labels?: DataViewsLabels<TFields>;
 };
 
 /** The brand of a column list `createColumns` returned; never exported. */
@@ -132,7 +135,7 @@ export type DeclaredColumns<TRow extends object> =
  */
 export type DataViewsDataTableProps<TRow extends object = RowRecord> = Omit<
   DataTableProps<readonly SchemaFieldDefinition[], NoInfer<TRow>>,
-  "provider" | "messages" | "columns"
+  "provider" | "messages" | "labels" | "columns"
 > & {
   /** The columns, in declared order. */
   readonly columns: ConnectedColumns<TRow, DataTableColumn<NoInfer<TRow>>>;

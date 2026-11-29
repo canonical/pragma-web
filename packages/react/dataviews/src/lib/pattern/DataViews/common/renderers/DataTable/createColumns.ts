@@ -83,10 +83,7 @@ type Scoped<
 type ColumnMembers<TRow extends object> = Omit<
   DataTableColumn<TRow>,
   "id" | "field" | "header" | "cell"
-> & {
-  /** The column's heading. */
-  readonly header: ReactNode;
-};
+>;
 
 /** One declared column over one field, its content typed by that field. */
 type TypedColumnOf<
@@ -96,6 +93,8 @@ type TypedColumnOf<
 > = ColumnMembers<TRow> & {
   /** The collection field the column shows. */
   readonly field: TName;
+  /** The column's heading. Left out, the field's label. */
+  readonly header?: ReactNode;
   /** The column's identity; the field's name unless two columns show it. */
   readonly id?: string;
   /** The column's own content, handed its field's value at its type. */
@@ -109,6 +108,8 @@ type ExtraColumn<TRow extends object> = ColumnMembers<TRow> & {
   readonly field?: never;
   /** The column's identity. */
   readonly id: string;
+  /** The column's heading. */
+  readonly header: ReactNode;
   /** The column's content, handed the record. */
   readonly cell: FunctionComponent<DisplayFieldCellProps<unknown, TRow>>;
 };
