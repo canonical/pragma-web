@@ -39,7 +39,7 @@ export default function SelectAllCell({
       <CheckboxInput
         checked={checked}
         disabled={!hydrated}
-        aria-label={messages.selectAllRows}
+        aria-label={messages.selectAllRows({})}
         ref={(node) => {
           if (node !== null) {
             node.indeterminate = mixed;

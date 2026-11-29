@@ -30,7 +30,7 @@ const nameParameter = (
     case QUERY_KEYS.cursor:
       return messages.page;
     case QUERY_KEYS.size:
-      return messages.rowsPerPage;
+      return messages.rowsPerPage({});
     default:
       return nameGrouping();
   }

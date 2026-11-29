@@ -107,12 +107,22 @@ const spellTotal = (
 ): string =>
   `${counted.kind === "at-least" ? "au moins " : ""}${count(counted.value)}`;
 
+/** What the query bar's messages call records nothing names. */
+const RECORDS: RecordNoun = {
+  singular: "enregistrement",
+  plural: "enregistrements",
+};
+
 /** The noun after a count, in the form the noun gives for it, if any. */
-const countedNoun = (value: number, noun: RecordNoun): string =>
+const countedNoun = (value: number, noun: RecordNoun = RECORDS): string =>
   noun.counted?.(value) ?? choosePlural(value, noun.singular, noun.plural);
 
 /** An outcome's sentence, then the result count where one is known. */
-const outcome = (sentence: string, counted: Count, noun: RecordNoun): string =>
+const outcome = (
+  sentence: string,
+  counted: Count,
+  noun: RecordNoun | undefined,
+): string =>
   counted.kind === "unknown"
     ? sentence
     : `${sentence} ${counted.kind === "at-least" ? "Au moins " : ""}${count(counted.value)} ${countedNoun(counted.value, noun)}.`;
@@ -120,7 +130,7 @@ const outcome = (sentence: string, counted: Count, noun: RecordNoun): string =>
 /** Every DataViews message, in French. */
 const fr: DataViewsMessages = {
   statusPending: "Chargement…",
-  statusFailed: (reason) =>
+  statusFailed: ({ reason }) =>
     trimClause(reason) === ""
       ? "Ces lignes n’ont pas pu être chargées."
       : `Ces lignes n’ont pas pu être chargées : ${trimClause(reason)}.`,
@@ -128,19 +138,19 @@ const fr: DataViewsMessages = {
     trimClause(reason) === ""
       ? "Ce lien n’a pas pu être suivi."
       : `Ce lien n’a pas pu être suivi : ${trimClause(reason)}.`,
-  statusRefreshFailed: (reason) =>
+  statusRefreshFailed: ({ reason }) =>
     trimClause(reason) === ""
       ? "Ces lignes n’ont pas pu être actualisées."
       : `Ces lignes n’ont pas pu être actualisées : ${trimClause(reason)}.`,
-  statusStale: (reason) =>
+  statusStale: ({ reason }) =>
     trimClause(reason) === ""
       ? "Ces lignes ne correspondent pas à la requête actuelle."
       : `Ces lignes ne correspondent pas à la requête actuelle : ${trimClause(reason)}.`,
-  statusNoAccess: "Vous n’avez pas l’autorisation de voir ces lignes.",
-  statusNoResults: "Aucune ligne ne correspond à cette requête.",
+  statusNoAccess: () => "Vous n’avez pas l’autorisation de voir ces lignes.",
+  statusNoResults: () => "Aucune ligne ne correspond à cette requête.",
   statusNoData: "Il n’y a encore rien ici.",
 
-  selectAllRows: "Sélectionner toutes les lignes affichées",
+  selectAllRows: () => "Sélectionner toutes les lignes affichées",
   selectRow: (name) => `Sélectionner ${name}`,
   columnWidth: (pixels) =>
     `${count(pixels)} ${choosePlural(pixels, "pixel", "pixels")}`,
@@ -234,7 +244,7 @@ const fr: DataViewsMessages = {
     return label === undefined ? words : `${label} ${words}`;
   },
 
-  queryBar: (noun) => `Filtrer les ${noun.plural}`,
+  queryBar: ({ noun = RECORDS }) => `Filtrer les ${noun.plural}`,
   queryBarDescription:
     "Gauche et Droite pour passer d’un filtre à l’autre, Entrée pour modifier, Retour arrière ou Suppr pour retirer",
   queryBarPlaceholder: "Rechercher ou filtrer",
@@ -283,9 +293,9 @@ const fr: DataViewsMessages = {
 
   filtersApplied: ({ applied }) =>
     `${count(applied)} ${choosePlural(applied, "appliqué", "appliqués")}`,
-  searchEntry: ({ noun }) => `Rechercher des ${noun.plural}`,
+  searchEntry: ({ noun = RECORDS }) => `Rechercher des ${noun.plural}`,
   searchEntryPlaceholder: "Rechercher",
-  filterSheet: ({ noun }) => `Filtrer les ${noun.plural}`,
+  filterSheet: ({ noun = RECORDS }) => `Filtrer les ${noun.plural}`,
   closeFilters: "Fermer les filtres",
   addFilter: "Ajouter un filtre",
   chooseField: "Choisir un champ",
@@ -321,7 +331,7 @@ const fr: DataViewsMessages = {
   submitQuickFilter: "Appliquer",
 
   pagination: "Pagination",
-  rowsPerPage: "Lignes par page",
+  rowsPerPage: () => "Lignes par page",
   submitPageSize: "Appliquer la taille de page",
   rowsShown: ({ first, shown, total: counted }) => {
     const range =
@@ -394,9 +404,9 @@ const fr: DataViewsMessages = {
     `${NOT_DONE[command]} : ${trimClause(reason)}.`,
 
   actionBar: "Actions sur la sélection",
-  rowsSelected: (rows) =>
+  rowsSelected: ({ count: rows }) =>
     `${count(rows)} ${choosePlural(rows, "sélectionnée", "sélectionnées")}`,
-  clearSelection: (rows) =>
+  clearSelection: ({ count: rows }) =>
     `Désélectionner ${count(rows)} ${choosePlural(rows, "ligne", "lignes")}`,
 
   chartPending: "Chargement…",

@@ -38,7 +38,7 @@ describe("describeStatus", () => {
   it("words each status in the messages it is given", () => {
     const messages = resolveMessages({
       statusPending: "Chargement…",
-      statusFailed: (reason) => `Échec : ${reason}`,
+      statusFailed: ({ reason }) => `Échec : ${reason}`,
     });
     expect(describeStatus({ status: "pending" }, messages)).toBe("Chargement…");
     expect(

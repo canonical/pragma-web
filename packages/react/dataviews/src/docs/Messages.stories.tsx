@@ -37,7 +37,7 @@ type Story = StoryObj<typeof Component>;
  */
 const OWN_WORDS: Partial<DataViewsMessages> = {
   search: "Find a machine",
-  statusNoResults: "No machine matches this search.",
+  statusNoResults: () => "No machine matches this search.",
   pageCount: (pages) => `of ${pages} ${pages === 1 ? "screen" : "screens"}`,
 };
 

@@ -101,19 +101,19 @@ export default function ActionBar({
     >
       {indicator === undefined ? (
         <span role="status" className="indicator">
-          {messages.rowsSelected(count)}
+          {messages.rowsSelected({ count })}
         </span>
       ) : (
         indicator
       )}
       {children}
-      <TooltipEngine Message={messages.clearSelection(count)}>
+      <TooltipEngine Message={messages.clearSelection({ count })}>
         <IconButtonStandIn
           type="button"
           importance="tertiary"
           icon="close"
           className="deselect"
-          aria-label={messages.clearSelection(count)}
+          aria-label={messages.clearSelection({ count })}
           onClick={() => {
             provider.store.visit.selection.clear();
           }}

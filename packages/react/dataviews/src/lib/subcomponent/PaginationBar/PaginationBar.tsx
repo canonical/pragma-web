@@ -201,7 +201,7 @@ export default function PaginationBar<
     >
       <div className="sizing">
         <form {...readFormProps("page-size")}>
-          <label htmlFor={sizeId}>{messages.rowsPerPage}</label>
+          <label htmlFor={sizeId}>{messages.rowsPerPage({})}</label>
           <SelectInput
             id={sizeId}
             name={linked ? QUERY_KEYS.size : undefined}

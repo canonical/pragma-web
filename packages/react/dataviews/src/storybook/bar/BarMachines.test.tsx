@@ -90,7 +90,9 @@ describe("BarMachines", () => {
   it("speaks the story's words", () => {
     render(
       <BarMachines
-        messages={{ queryBar: (noun) => `Filtrer ${noun.plural}` }}
+        messages={{
+          queryBar: ({ noun }) => `Filtrer ${noun?.plural ?? "tout"}`,
+        }}
       />,
     );
     expect(

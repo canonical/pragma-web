@@ -1744,7 +1744,7 @@ export default function QueryBar({
         label ??
         (isNarrow
           ? messages.searchEntry({ noun: labels.recordNoun })
-          : messages.queryBar(labels.recordNoun))
+          : messages.queryBar({ noun: labels.recordNoun }))
       }
       // Narrow, the keys the description names reach no chip.
       description={isNarrow ? undefined : messages.queryBarDescription}
