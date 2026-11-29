@@ -5,6 +5,8 @@
 
 @layer ds.components.global {
   .ds.input.color {
+    /* Each picker's popover anchors to its own trigger. */
+    anchor-scope: --color-trigger;
     position: relative;
   }
 

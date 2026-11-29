@@ -5,6 +5,8 @@
 
 @layer ds.components.global {
   .ds.form-combobox {
+    /* Each combobox's list anchors to its own input. */
+    anchor-scope: --combobox-input;
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-rows: auto;
