@@ -25,6 +25,11 @@ describe("Link SSR", () => {
         page.window.HTMLAnchorElement,
       );
     });
+
+    it("renders only its children as content", () => {
+      const page = render(Component, { props: { ...baseProps } });
+      expect(componentLocator(page).textContent?.trim()).toBe("Link");
+    });
   });
 
   describe("attributes", () => {
