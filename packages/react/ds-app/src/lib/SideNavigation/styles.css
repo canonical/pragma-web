@@ -25,10 +25,10 @@
     --sidenav-logo-block-size: 2.5rem;
     --sidenav-logo-inline-size: 1.25rem;
 
-    /* ── Row insets (Header + Item, shared so icons/logo/toggle line up) ─ */
-    /* 0.5rem from the left and the right (aligns with the collapse
-     toggle / context-switcher chevron beyond it). */
-    --sidenav-inset-inline: var(--dimension-100);
+    /* ── Compact rail inset ─────────────────────────────────────────── */
+    /* The collapsed desktop rail is a compact surface: its regions take the
+     compact surface inline inset on both edges. */
+    --sidenav-inset-inline: var(--ds-spacing-inset-surface-compact-inline);
     /* Mark-to-label gap, independent of the row inset. */
     --sidenav-icon-gap: var(--ds-spacing-mark);
     /* The leading column follows the tier body icon, whether filled or empty. */
@@ -67,6 +67,7 @@
       --ds-spacing-inset-surface-major-inline
     );
     font-size: var(--ds-typography-body-font-size);
+    --sidenav-inset-inline: var(--ds-spacing-inset-surface-compact-inline);
     --sidenav-icon-gap: var(--ds-spacing-mark);
     --sidenav-icon-column-inline-size: var(--ds-typography-body-font-size);
     /* Row labels follow the reserved mark column, independent of outer padding. */
