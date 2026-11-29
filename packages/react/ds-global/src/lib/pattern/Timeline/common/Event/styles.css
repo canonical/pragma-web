@@ -82,7 +82,11 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--timeline-content-gap, var(--spacing-small, 0.5rem));
+    /* Actor, datetime and payload are items of one unit. */
+    gap: var(
+      --timeline-content-gap,
+      var(--ds-spacing-item-block) var(--ds-spacing-item-inline)
+    );
   }
 
   /**
