@@ -33,6 +33,11 @@ export type DataTableColumn<TRow extends object = RowRecord> =
      * the last column.
      */
     readonly resizable?: boolean;
+    /**
+     * Heads each row: the column's cell renders as the row's header and
+     * names the row. At most one column; never hidden.
+     */
+    readonly rowHeader?: boolean;
   };
 
 /**
