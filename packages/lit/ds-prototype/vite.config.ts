@@ -1,10 +1,14 @@
 import { readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
+import { defineConfig, normalizePath } from "vite";
 import { litCss } from "./vite-plugin-lit-css.js";
 
 const packageDir = dirname(fileURLToPath(import.meta.url));
+// Vite matches module ids with forward slashes. Glob the normalized path
+// instead of building a RegExp from it, whose Windows backslashes would
+// become escape sequences.
+const sourceCss = `${normalizePath(resolve(packageDir, "src"))}/**/*.css`;
 
 // Build a list of library entry points: the root barrel plus every component's
 // own barrel (src/lib/<Component>/index.ts). Treating each component index as
@@ -27,7 +31,7 @@ export default defineConfig({
     litCss({
       verbose: false,
       // Only transform CSS files within this package's own src/ directory
-      include: new RegExp(`^${resolve(packageDir, "src")}`),
+      include: sourceCss,
     }),
   ],
   publicDir: "public",
