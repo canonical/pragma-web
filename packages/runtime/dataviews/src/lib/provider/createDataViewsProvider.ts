@@ -3,12 +3,12 @@ import {
   type DataViewsState,
   readWithheld,
 } from "../coordinator/index.js";
-import type { HistoryMode, QueryLocation } from "../location/index.js";
 import {
-  createChannel,
-  protectChannel,
-  type ReadonlyChannel,
-} from "../observable/index.js";
+  createMemoryNavigation,
+  type HistoryMode,
+  type NavigationAdapter,
+} from "../navigation/index.js";
+import { createChannel, protectChannel } from "../observable/index.js";
 import { createPresentation } from "../presentation/index.js";
 import type {
   GroupPath,
@@ -21,7 +21,6 @@ import type {
   SortTerm,
   WindowNavigation,
 } from "../query/index.js";
-import type { QueryIssue } from "../result/index.js";
 import {
   type Applicability,
   EMPTY_ROW_MODEL,
@@ -55,32 +54,24 @@ import type {
 } from "./types.js";
 
 /**
- * The read side of a location, called through rather than unbound: an
- * adapter may reach its own state through `this`. Null without a location.
+ * The read side of a navigation adapter, its `spellHref` included when it has
+ * one, called through rather than unbound: an adapter may reach its own
+ * state through `this`.
  */
 const readSideOf = (
-  location: QueryLocation | undefined,
-): ProviderHost["location"] =>
-  location === undefined
-    ? null
-    : {
-        read: () => location.read(),
-        subscribe: (listener) => location.subscribe(listener),
-      };
-
-/** The issues a provider with no location and nothing refused publishes: none, ever. */
-const NO_ISSUES: ReadonlyChannel<readonly QueryIssue[]> = protectChannel(
-  createChannel<readonly QueryIssue[]>(Object.freeze([])),
-);
-
-/** The navigation port's read side, declared for its tests: it throws. */
-const DECLARED_NAVIGATION: ProviderHost["navigation"] = {
-  read: () => {
-    throw new Error("The navigation port is declared, not built yet.");
-  },
-  subscribe: () => {
-    throw new Error("The navigation port is declared, not built yet.");
-  },
+  navigation: NavigationAdapter,
+): ProviderHost["navigation"] => {
+  const { spellHref } = navigation;
+  return {
+    read: () => navigation.read(),
+    subscribe: (listener) => navigation.subscribe(listener),
+    ...(spellHref === undefined
+      ? {}
+      : {
+          spellHref: (params: URLSearchParams) =>
+            spellHref.call(navigation, params),
+        }),
+  };
 };
 
 /**
@@ -88,8 +79,9 @@ const DECLARED_NAVIGATION: ProviderHost["navigation"] = {
  * of the ports that feed it. It assembles the query coordinator, the
  * selection, the row model and the record typing over the collection it is
  * given, reads the source's capabilities once, and drives the source, the
- * location, the presentation and the saved views itself — an application
- * hands it the ports and mounts.
+ * navigation, the presentation and the saved views itself — an application
+ * hands it the ports and mounts. Given no navigation, it keeps the query in
+ * a memory adapter of its own, which spells no destination.
  *
  * Construction reads the location once — the query it carries, decoded as the
  * location loop decodes it, is where the provider stands and what it refused is
@@ -141,6 +133,9 @@ export default function createDataViewsProvider<
       );
     }
   }
+  // Where the query is projected: the adapter given, or memory.
+  const navigation: NavigationAdapter =
+    config.navigation ?? createMemoryNavigation();
   // Where the provider starts: the snapshot and the location read once, with
   // nothing subscribed and nothing requested, so a server render carries the
   // URL's query.
@@ -148,20 +143,10 @@ export default function createDataViewsProvider<
   const starting = readStartingPoint({
     collection,
     capabilities,
-    location: config.location,
+    navigation,
     snapshot: config.snapshot,
     keepsViews,
   });
-  // What the query the provider stands on was refused for: the channel a
-  // provider without a location reports, the location sync's otherwise.
-  const snapshotIssues: ReadonlyChannel<readonly QueryIssue[]> =
-    starting.issues.length === 0
-      ? NO_ISSUES
-      : protectChannel(
-          createChannel<readonly QueryIssue[]>(
-            Object.freeze([...starting.issues]),
-          ),
-        );
   const coordinator = createQueryCoordinator<TRow>({
     start: starting.start,
     initial: starting.initial,
@@ -235,13 +220,13 @@ export default function createDataViewsProvider<
     adopt,
     view: protectChannel(openView),
     transitions: protectChannel(transitions),
-    location: readSideOf(config.location),
-    navigation: DECLARED_NAVIGATION,
+    navigation: readSideOf(navigation),
     spellQuery(query: Query): URLSearchParams | null {
-      if (config.location === undefined) {
+      // Without an href there is nowhere for a destination to lead.
+      if (navigation.spellHref === undefined) {
         return null;
       }
-      const params = config.location.read();
+      const params = navigation.read();
       return spellLocation({
         schema: collection.schema,
         query,
@@ -263,13 +248,13 @@ export default function createDataViewsProvider<
       });
     },
     clearRefused(parameter: string): void {
-      const issue = location?.issues
+      const issue = sync.issues
         .get()
         .find((refused) => refused.parameter === parameter);
-      if (location === null || issue === undefined) {
+      if (issue === undefined) {
         return;
       }
-      location.clearRefused(
+      sync.clearRefused(
         parameter,
         issue.field === null ? history.search : history.filter,
       );
@@ -306,18 +291,16 @@ export default function createDataViewsProvider<
           store: config.views,
           presentation,
         });
-  const location =
-    config.location === undefined
-      ? null
-      : syncLocation({
-          host,
-          location: config.location,
-          keepsViews,
-          issues: starting.issues,
-          arrange: (arranged) => {
-            presentation.arrange(arranged);
-          },
-        });
+  const sync = syncLocation({
+    host,
+    navigation,
+    keepsViews,
+    // Frozen, as every report the channel publishes is.
+    issues: Object.freeze([...starting.issues]),
+    arrange: (arranged) => {
+      presentation.adoptLink(arranged);
+    },
+  });
   const run = runSource({ host, source, facets });
 
   const runAction = createActionRunner({ source, capabilities, selection });
@@ -334,11 +317,7 @@ export default function createDataViewsProvider<
    * one the source refused at once, has already answered for the observation
    * and is not asked again.
    */
-  const ports: PortRun[] = [];
-  if (location !== null) {
-    ports.push(location);
-  }
-  ports.push(run, presentation);
+  const ports: PortRun[] = [sync, run, presentation];
   if (views !== null) {
     ports.push(views);
   }
@@ -365,7 +344,7 @@ export default function createDataViewsProvider<
     capabilities,
     state: host.state,
     rows: rowsView,
-    issues: location?.issues ?? snapshotIssues,
+    issues: sync.issues,
     selection,
     views,
     presentation,

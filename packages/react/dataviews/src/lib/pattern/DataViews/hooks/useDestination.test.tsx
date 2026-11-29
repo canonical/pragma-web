@@ -1,8 +1,6 @@
-import {
-  createMemoryLocation,
-  type DataViewsState,
-} from "@canonical/dataviews-core";
+import type { DataViewsState } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { act } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderInRoot } from "../../../../../testing/index.js";
@@ -15,14 +13,17 @@ const leadToFirstPage = ({ slice, window }: DataViewsState<object>) => ({
 });
 
 /** The hook over a provider at the given location, counting its renders. */
-const mountDestination = (href: string) => {
-  const location = createMemoryLocation({ href });
+const mountDestination = (params: string) => {
+  const navigation = createRecordingNavigation({
+    params,
+    href: "/machines",
+  }).navigation;
   return {
-    location,
+    navigation,
     ...renderInRoot(
       "useDestination test",
       (provider) => useDestination(provider, leadToFirstPage),
-      { rows: [], location },
+      { rows: [], navigation },
     ),
   };
 };
@@ -38,14 +39,14 @@ describe("useDestination", () => {
   });
 
   it("spells the destination with the location's other parameters", () => {
-    const { hook } = mountDestination("/machines?tab=overview");
+    const { hook } = mountDestination("tab=overview");
     expect(new URLSearchParams(hook.result.current ?? "").get("tab")).toBe(
       "overview",
     );
   });
 
   it("follows the applied state", () => {
-    const { provider, hook } = mountDestination("/machines");
+    const { provider, hook } = mountDestination("");
     act(() => {
       readProviderHost(provider).setPredicate({
         field: "status",
@@ -59,9 +60,11 @@ describe("useDestination", () => {
   });
 
   it("follows the location's other parameters", () => {
-    const { location, hook } = mountDestination("/machines?tab=overview");
+    const { navigation, hook } = mountDestination("tab=overview");
     act(() => {
-      location.write(new URLSearchParams("tab=details"));
+      navigation.navigate(new URLSearchParams("tab=details"), {
+        history: "replace",
+      });
     });
     expect(new URLSearchParams(hook.result.current ?? "").get("tab")).toBe(
       "details",
@@ -69,7 +72,7 @@ describe("useDestination", () => {
   });
 
   it("re-renders nothing for a publication that leaves it as it was", () => {
-    const { provider, hook, readRenders } = mountDestination("/machines");
+    const { provider, hook, readRenders } = mountDestination("");
     const before = readRenders();
     const spelled = hook.result.current;
     act(() => {
@@ -80,10 +83,12 @@ describe("useDestination", () => {
   });
 
   it("stops listening once unmounted", () => {
-    const { location, hook } = mountDestination("/machines?tab=overview");
+    const { navigation, hook } = mountDestination("tab=overview");
     const spelled = hook.result.current;
     hook.unmount();
-    location.write(new URLSearchParams("tab=details"));
+    navigation.navigate(new URLSearchParams("tab=details"), {
+      history: "replace",
+    });
     expect(hook.result.current).toBe(spelled);
   });
 });

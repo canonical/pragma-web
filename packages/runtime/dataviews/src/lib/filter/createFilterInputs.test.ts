@@ -2,13 +2,16 @@ import { describe, expect, it, vi } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   declareSort,
   readId,
 } from "../../../testing/index.js";
 import { createCollection } from "../collection/index.js";
-import { createMemoryLocation, type QueryLocation } from "../location/index.js";
+import {
+  createMemoryNavigation,
+  type NavigationAdapter,
+} from "../navigation/index.js";
 import {
   createDataViewsProvider,
   readProviderHost,
@@ -28,7 +31,7 @@ const machines = createCollection({
 });
 
 /** A provider whose source executes every filter, over an empty page. */
-const createProvider = (location?: QueryLocation) =>
+const createProvider = (navigation?: NavigationAdapter) =>
   createDataViewsProvider({
     collection: machines,
     source: createManualSource({
@@ -43,7 +46,7 @@ const createProvider = (location?: QueryLocation) =>
       }),
       answer: answerWith([]),
     }).source,
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
   });
 
 describe("createFilterInputs", () => {
@@ -87,13 +90,13 @@ describe("createFilterInputs", () => {
   });
 
   it("refuses an edit the source cannot execute and moves nothing", () => {
-    const location = createMemoryLocation({ href: "/machines" });
+    const navigation = createMemoryNavigation();
     const p = createDataViewsProvider({
       collection: machines,
       source: createManualSource({
         capabilities: declare({ filter: { status: ["isAny"] } }),
       }).source,
-      location,
+      navigation,
     });
     const release = p.observe();
     const before = p.state.get();
@@ -104,7 +107,7 @@ describe("createFilterInputs", () => {
       refusals: [{ part: "filter", code: "undeclared-field", field: "cpu" }],
     });
     expect(p.state.get()).toBe(before);
-    expect(location.read().has("cpu__gte")).toBe(false);
+    expect(navigation.read().has("cpu__gte")).toBe(false);
     release();
   });
 
@@ -229,15 +232,15 @@ describe("createFilterInputs", () => {
   });
 
   describe("further conjuncts", () => {
-    const observeAt = (href: string) => {
-      const location = createMemoryLocation({ href });
-      const p = createProvider(location);
+    const observeAt = (params: string) => {
+      const navigation = createMemoryNavigation({ params });
+      const p = createProvider(navigation);
       const release = p.observe();
       const host = readProviderHost(p);
       const inputs = createFilterInputs({ host });
       const stop = inputs.observe();
       return {
-        location,
+        navigation,
         p,
         host,
         bound: inputs.handles.cpu.gte,
@@ -250,7 +253,7 @@ describe("createFilterInputs", () => {
 
     it("publishes the conjuncts a handle does not edit, read-only", () => {
       const { bound, stop } = observeAt(
-        "/machines?cpu__gte=8&cpu__gte__1=4&page=1&size=50",
+        "cpu__gte=8&cpu__gte__1=4&page=1&size=50",
       );
       expect(bound.applied.get()).toEqual({ kind: "value", value: 4 });
       expect(bound.others.get()).toEqual([{ nth: 1, operands: [8] }]);
@@ -263,7 +266,7 @@ describe("createFilterInputs", () => {
 
     it("keeps the handle on its conjunct when canonical order moves it", () => {
       const { p, bound, stop } = observeAt(
-        "/machines?cpu__gte=4&cpu__gte__1=8&page=1&size=50",
+        "cpu__gte=4&cpu__gte__1=8&page=1&size=50",
       );
       // Canonical order reads numbers as text, so 9 now sorts after 8.
       bound.edit("9");
@@ -285,7 +288,7 @@ describe("createFilterInputs", () => {
 
     it("promotes the next conjunct when the handle clears its own", () => {
       const { p, bound, stop } = observeAt(
-        "/machines?cpu__gte=4&cpu__gte__1=8&page=1&size=50",
+        "cpu__gte=4&cpu__gte__1=8&page=1&size=50",
       );
       expect(bound.clear()).toEqual([]);
       expect(p.state.get().slice.filter).toEqual([
@@ -297,14 +300,15 @@ describe("createFilterInputs", () => {
     });
 
     it("takes the first conjunct again when the location moves", () => {
-      const { location, bound, stop } = observeAt(
-        "/machines?cpu__gte=4&cpu__gte__1=8&page=1&size=50",
+      const { navigation, bound, stop } = observeAt(
+        "cpu__gte=4&cpu__gte__1=8&page=1&size=50",
       );
       bound.edit("9");
       // The handle's conjunct still stands, second; a move of the location
       // is a fresh reading, and the first conjunct is the handle's again.
-      location.write(
+      navigation.navigate(
         new URLSearchParams("cpu__gte=5&cpu__gte__1=9&page=1&size=50"),
+        { history: "replace" },
       );
       expect(bound.state.get()).toEqual({
         input: "5",
@@ -316,7 +320,7 @@ describe("createFilterInputs", () => {
 
     it("publishes them only when they move", () => {
       const { p, host, bound, stop } = observeAt(
-        "/machines?cpu__gte=4&cpu__gte__1=8&page=1&size=50",
+        "cpu__gte=4&cpu__gte__1=8&page=1&size=50",
       );
       const seen = vi.fn();
       bound.others.subscribe(seen);
@@ -335,17 +339,19 @@ describe("createFilterInputs", () => {
   });
 
   it("ends every input session on a move of the location, the predicate kept or not", () => {
-    const location = createMemoryLocation({
-      href: "/machines?cpu__gte=4&page=1&size=50",
+    const navigation = createMemoryNavigation({
+      params: "cpu__gte=4&page=1&size=50",
     });
-    const p = createProvider(location);
+    const p = createProvider(navigation);
     const release = p.observe();
     const inputs = createFilterInputs({ host: readProviderHost(p) });
     const stop = inputs.observe();
     inputs.handles.cpu.gte.edit("4e");
     expect(inputs.handles.cpu.gte.state.get().input).toBe("4e");
     // Back to the same bound on another page: the half-typed value goes.
-    location.write(new URLSearchParams("cpu__gte=4&page=2&size=50"));
+    navigation.navigate(new URLSearchParams("cpu__gte=4&page=2&size=50"), {
+      history: "replace",
+    });
     expect(inputs.handles.cpu.gte.state.get()).toEqual({
       input: "4",
       feedback: { status: "none" },
@@ -356,14 +362,16 @@ describe("createFilterInputs", () => {
     expect(inputs.handles.cpu.gte.state.get().input).toBe("4e");
     stop();
     // Released: a later move leaves the records alone.
-    location.write(new URLSearchParams("cpu__gte=4&page=1&size=50"));
+    navigation.navigate(new URLSearchParams("cpu__gte=4&page=1&size=50"), {
+      history: "replace",
+    });
     expect(inputs.handles.cpu.gte.state.get().input).toBe("4e");
     release();
   });
 
   it("ends every typing session at once, keeping what each input reads", () => {
-    const { location, writes } = createRecordingLocation({ href: "/machines" });
-    const p = createProvider(location);
+    const { navigation, writes } = createRecordingNavigation();
+    const p = createProvider(navigation);
     const release = p.observe();
     const inputs = createFilterInputs({ host: readProviderHost(p) });
     const stop = inputs.observe();

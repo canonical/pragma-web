@@ -1,8 +1,8 @@
+import { createDataViewsProvider } from "@canonical/dataviews-core";
 import {
-  createDataViewsProvider,
-  createMemoryLocation,
-} from "@canonical/dataviews-core";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+  createManualSource,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { Machine } from "../../../../../../../../testing/index.js";
@@ -20,7 +20,9 @@ const readGroup = (href: string | null) => {
     source: createManualSource<Machine>({
       capabilities: MACHINE_CAPABILITIES,
     }).source,
-    ...(href === null ? {} : { location: createMemoryLocation({ href }) }),
+    ...(href === null
+      ? {}
+      : { navigation: createRecordingNavigation({ href }).navigation }),
   });
   return renderHook(() => useQueryGroup(provider as never)).result.current;
 };

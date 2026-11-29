@@ -8,8 +8,8 @@
  */
 
 import {
-  createMemoryLocation,
-  type QueryLocation,
+  createMemoryNavigation,
+  type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it, vi } from "vitest";
@@ -18,14 +18,14 @@ import { subscribeToDestinationInputs } from "../../lib/utils/index.js";
 
 describe("regression 0027 — a destination subscription leaked on a failing location", () => {
   it("releases the view when the location refuses the subscription", () => {
-    const memory = createMemoryLocation({ href: "/machines" });
-    const location: QueryLocation = {
+    const memory = createMemoryNavigation();
+    const navigation: NavigationAdapter = {
       ...memory,
       subscribe() {
         throw new Error("location unavailable");
       },
     };
-    const { provider } = createMachineProvider({ location });
+    const { provider } = createMachineProvider({ navigation });
     const host = readProviderHost(provider);
     const { slice, window } = provider.state.get();
     const listener = vi.fn();

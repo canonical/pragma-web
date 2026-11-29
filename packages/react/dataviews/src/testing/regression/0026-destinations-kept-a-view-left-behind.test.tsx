@@ -10,8 +10,10 @@
  * or a click without scripts reopened the view the reader had left.
  */
 
-import { createMemoryLocation } from "@canonical/dataviews-core";
-import { createStandInViewStore } from "@canonical/dataviews-core/testing";
+import {
+  createRecordingNavigation,
+  createStandInViewStore,
+} from "@canonical/dataviews-core/testing";
 import { act, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { buildMachine, createMachineProvider } from "../../../testing/index.js";
@@ -19,11 +21,11 @@ import { DataViews } from "../../lib/pattern/DataViews/index.js";
 
 describe("regression 0026 — destinations kept a view left behind", () => {
   it("drops the view from the search form and the pagination when the location leaves it", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?view=x&status=failed&page=1&size=50",
-    });
+    }).navigation;
     const { provider } = createMachineProvider({
-      location,
+      navigation,
       rows: [buildMachine("m1", "one"), buildMachine("m2", "two")],
       // The listing still loading: nothing yet says whether the view exists.
       views: createStandInViewStore({ list: () => new Promise(() => {}) }),
@@ -47,7 +49,9 @@ describe("regression 0026 — destinations kept a view left behind", () => {
     expect(queryPaginationView()).not.toBeNull();
 
     act(() => {
-      location.write(new URLSearchParams("status=failed&page=1&size=50"));
+      navigation.navigate(new URLSearchParams("status=failed&page=1&size=50"), {
+        history: "replace",
+      });
     });
 
     expect(querySearchView()).toBeNull();

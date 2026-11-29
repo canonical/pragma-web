@@ -11,10 +11,12 @@
 import {
   createCollection,
   createDataViewsProvider,
-  createMemoryLocation,
   declareCapabilities,
 } from "@canonical/dataviews-core";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+import {
+  createManualSource,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { act, within } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -37,7 +39,8 @@ const buildFilters = () => (
     provider={createDataViewsProvider({
       collection,
       source: createManualSource<Row>({ capabilities }).source,
-      location: createMemoryLocation({ href: "/machines?status=failed" }),
+      navigation: createRecordingNavigation({ href: "/machines?status=failed" })
+        .navigation,
     })}
   >
     <DataViews.Filters />

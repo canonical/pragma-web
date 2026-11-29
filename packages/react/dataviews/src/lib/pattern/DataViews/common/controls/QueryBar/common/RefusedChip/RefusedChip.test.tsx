@@ -2,7 +2,8 @@
  * A refused filter or search as a read-only chip in the error tone, which
  * reads its own refusal from the query state.
  */
-import { createMemoryLocation } from "@canonical/dataviews-core";
+
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
@@ -33,12 +34,12 @@ const status: QueryRefusedClause = {
 /** The chip over a provider at an address, or in memory, inside a field. */
 const mount = (config: { readonly href?: string; readonly query?: string }) => {
   const onClear = vi.fn();
-  const location =
+  const navigation =
     config.href === undefined
       ? undefined
-      : createMemoryLocation({ href: config.href });
+      : createRecordingNavigation({ href: config.href }).navigation;
   const { provider } = createMachineProvider({
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
     ...(config.query === undefined
       ? {}
       : { snapshot: { query: config.query, presentation: {} } }),
@@ -63,7 +64,7 @@ const mount = (config: { readonly href?: string; readonly query?: string }) => {
       <Chip />
     </DataViews>,
   );
-  return { onClear, location };
+  return { onClear, navigation };
 };
 
 describe("RefusedChip", () => {
@@ -77,21 +78,23 @@ describe("RefusedChip", () => {
   });
 
   it("reads its own refusal, so another link's reason shows", () => {
-    const { location } = mount({ href: "/m?status=melted" });
+    const { navigation } = mount({ href: "/m?status=melted" });
     act(() => {
-      location?.write(new URLSearchParams("status=frozen"));
+      navigation?.navigate(new URLSearchParams("status=frozen"), {
+        history: "replace",
+      });
     });
     expect(
       screen.getByRole("button", { name: "Clear status" }),
     ).toHaveAccessibleDescription(/frozen/);
     // Once the refusal is gone, the chip shows nothing.
     act(() => {
-      location?.write(new URLSearchParams(""));
+      navigation?.navigate(new URLSearchParams(""), { history: "replace" });
     });
     expect(document.querySelector(".ds.query-chip")).toBeNull();
   });
 
-  it.fails("offers a clear in memory, its reason as its description", () => {
+  it("offers a clear in memory, its reason as its description", () => {
     mount({ query: "status=melted" });
     expect(
       screen.getByRole("button", { name: "Clear status" }),

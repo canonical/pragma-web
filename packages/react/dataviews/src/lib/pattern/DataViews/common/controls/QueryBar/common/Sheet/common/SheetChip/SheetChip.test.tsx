@@ -2,7 +2,7 @@
  * One applied clause in the sheet, read-only, its remove control its one
  * stop.
  */
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { createMachineProvider } from "../../../../../../../../../../../testing/index.js";
@@ -62,7 +62,10 @@ const mount = (clause: QueryClause, href?: string) => {
   const { provider } = createMachineProvider(
     href === undefined
       ? {}
-      : { location: createMemoryLocation({ href: `/m${href}` }) },
+      : {
+          navigation: createRecordingNavigation({ href: `/m${href}` })
+            .navigation,
+        },
   );
   const view = render(
     <DataViews provider={provider}>
@@ -140,7 +143,7 @@ describe("SheetChip", () => {
     expect(onRemove).toHaveBeenCalledWith(CLAUSES.refused);
   });
 
-  it.fails("clears a refusal without an address by a button, never a link", () => {
+  it("clears a refusal without an address by a button, never a link", () => {
     mount(CLAUSES.refused);
     expect(screen.getByRole("button")).toBeInTheDocument();
     expect(screen.queryByRole("link")).toBeNull();

@@ -11,9 +11,9 @@
 import {
   createArraySource,
   createDataViewsProvider,
-  createMemoryLocation,
   type DataViewsSnapshot,
 } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { act } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -48,7 +48,8 @@ describe("hydrating a server render", () => {
           collection: machines,
           searchFields: ["name"],
         }),
-        location: createMemoryLocation({ href: SERVER_RENDER_HREF }),
+        navigation: createRecordingNavigation({ href: SERVER_RENDER_HREF })
+          .navigation,
         snapshot,
       });
 

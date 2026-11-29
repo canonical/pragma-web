@@ -20,9 +20,9 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import {
-  createMemoryLocation,
-  type QueryLocation,
-} from "../../lib/location/index.js";
+  createMemoryNavigation,
+  type NavigationAdapter,
+} from "../../lib/navigation/index.js";
 import {
   createDataViewsProvider,
   readProviderHost,
@@ -37,11 +37,11 @@ const collection = createCollection({
 
 describe("regression 0059 — a write back to the standing spelling dropped queued writes", () => {
   it("lands a filter set and cleared again without adopting either", () => {
-    const memory = createMemoryLocation({ href: "/machines?page=1&size=50" });
+    const memory = createMemoryNavigation({ params: "page=1&size=50" });
     const pending: URLSearchParams[] = [];
-    const location: QueryLocation = {
+    const navigation: NavigationAdapter = {
       ...memory,
-      write(next) {
+      navigate(next) {
         pending.push(next);
       },
     };
@@ -51,7 +51,7 @@ describe("regression 0059 — a write back to the standing spelling dropped queu
         capabilities: declare({ filter: { status: ["isAny"] } }),
         answer: answerWith([]),
       }).source,
-      location,
+      navigation,
     });
     observeUntilFinished(provider);
     const host = readProviderHost(provider);
@@ -67,7 +67,7 @@ describe("regression 0059 — a write back to the standing spelling dropped queu
       published += 1;
     });
     for (const next of pending.splice(0)) {
-      memory.write(next);
+      memory.navigate(next, { history: "replace" });
     }
     expect(published).toBe(0);
     expect(provider.state.get().slice.filter).toEqual([]);

@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   observeUntilFinished,
   readId,
@@ -35,18 +35,18 @@ const collection = createCollection({
 
 /** A provider started from a refused snapshot over a recording location at `/machines`. */
 const buildProvider = () => {
-  const { location } = createRecordingLocation({ href: "/machines" });
+  const { navigation } = createRecordingNavigation();
   const provider = createDataViewsProvider({
     collection,
     source: createManualSource({
       capabilities: declare({ filter: { status: ["isAny"] } }),
       answer: answerWith([]),
     }).source,
-    location,
+    navigation,
     snapshot: { query: "status=failed&owner__isSet=1", presentation: {} },
   });
   return {
-    location,
+    navigation,
     provider,
     host: readProviderHost(provider),
     readRefused: () => provider.issues.get().map(({ parameter }) => parameter),
@@ -72,9 +72,11 @@ describe("regression 0042 — a snapshot's refusals went unreported when observe
   });
 
   it("drops them once the location moves, and brings none back on the next observation", () => {
-    const { location, provider, readRefused } = buildProvider();
+    const { navigation, provider, readRefused } = buildProvider();
     const release = provider.observe();
-    location.write(new URLSearchParams("status=failed"));
+    navigation.navigate(new URLSearchParams("status=failed"), {
+      history: "replace",
+    });
     expect(readRefused()).toEqual([]);
     release();
     observeUntilFinished(provider);
@@ -99,10 +101,12 @@ describe("regression 0042 — a snapshot's refusals went unreported when observe
   });
 
   it("drops them when the location moved while nothing observed", () => {
-    const { location, provider, readRefused, readStatus } = buildProvider();
+    const { navigation, provider, readRefused, readStatus } = buildProvider();
     const release = provider.observe();
     release();
-    location.write(new URLSearchParams("status=running"));
+    navigation.navigate(new URLSearchParams("status=running"), {
+      history: "replace",
+    });
     observeUntilFinished(provider);
     expect(readStatus()).toEqual([["running"]]);
     expect(readRefused()).toEqual([]);

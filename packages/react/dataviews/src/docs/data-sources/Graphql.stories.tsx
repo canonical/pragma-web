@@ -1,4 +1,4 @@
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createMemoryNavigation } from "@canonical/dataviews-core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
@@ -226,14 +226,14 @@ export const UnreachablePage: Story = {
   name: "Unreachable page",
   parameters: code,
   render: function RenderUnreachablePage(args) {
-    const [location] = useState(() =>
-      createMemoryLocation({ href: "/machines?page=3&size=5" }),
+    const [navigation] = useState(() =>
+      createMemoryNavigation({ params: "page=3&size=5" }),
     );
     return (
       <ServerBackedMachines
         {...pickStoryWords(args)}
         source={() => createGraphQLMachineSource("live")}
-        location={location}
+        navigation={navigation}
       />
     );
   },

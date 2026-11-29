@@ -9,7 +9,7 @@ import {
   createArraySource,
   createCollection,
   createDataViewsProvider,
-  createMemoryLocation,
+  createMemoryNavigation,
   type DataViewsSnapshot,
 } from "@canonical/dataviews-core";
 import { act } from "@testing-library/react";
@@ -38,7 +38,7 @@ const createFaceted = (snapshot?: DataViewsSnapshot) =>
   createDataViewsProvider({
     collection,
     source: createArraySource({ rows, collection }),
-    location: createMemoryLocation({ href: "/machines?status=failed" }),
+    navigation: createMemoryNavigation({ params: "status=failed" }),
     facets: ["status", "cpu"],
     ...(snapshot === undefined ? {} : { snapshot }),
   });

@@ -9,13 +9,13 @@ import {
   createDataViewsProvider,
   DEFAULT_WINDOW,
   declareCapabilities,
+  type NavigationAdapter,
   type Predicate,
-  type QueryLocation,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -35,7 +35,7 @@ const collection = createCollection({
   fields: [{ field: "name", kind: "text" }],
 });
 
-const makeProvider = (location?: QueryLocation) =>
+const makeProvider = (navigation?: NavigationAdapter) =>
   createDataViewsProvider({
     collection,
     source: createManualSource<Row>({
@@ -44,7 +44,7 @@ const makeProvider = (location?: QueryLocation) =>
         counts: COUNTED_EXACTLY,
       }),
     }).source,
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
   });
 
 type Provider = ReturnType<typeof makeProvider>;
@@ -158,8 +158,8 @@ describe("TextFilter", () => {
   });
 
   it("moves standing text to the operator chosen, as one step", () => {
-    const recorded = createRecordingLocation({ href: "/m?name__is=web" });
-    const provider = makeProvider(recorded.location);
+    const recorded = createRecordingNavigation({ params: "name__is=web" });
+    const provider = makeProvider(recorded.navigation);
     const { rerender } = mount(provider, {
       standing: "is",
       taken: ["endsWith"],
@@ -258,8 +258,8 @@ describe("TextFilter", () => {
   });
 
   it("types text as one history step, until the input is left", () => {
-    const recorded = createRecordingLocation({ href: "/machines" });
-    mount(makeProvider(recorded.location));
+    const recorded = createRecordingNavigation();
+    mount(makeProvider(recorded.navigation));
     const input = screen.getByRole("textbox", { name: "name contains" });
     const before = recorded.writes.length;
     fireEvent.change(input, { target: { value: "w" } });

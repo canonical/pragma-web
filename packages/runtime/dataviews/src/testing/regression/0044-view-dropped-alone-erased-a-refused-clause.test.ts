@@ -13,7 +13,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   observeUntilFinished,
   openIndexedDBTab,
@@ -36,17 +36,17 @@ const collection = createCollection({
 
 /** A provider keeping views in an empty store, observed until they are listed. */
 const observeWithViewsAt = async (
-  href: string,
+  params: string,
   snapshot?: DataViewsSnapshot,
 ) => {
-  const { location } = createRecordingLocation({ href });
+  const { navigation } = createRecordingNavigation({ params });
   const provider = createDataViewsProvider({
     collection,
     source: createManualSource({
       capabilities: declare({ filter: { status: ["isAny"] } }),
       answer: answerWith([]),
     }).source,
-    location,
+    navigation,
     views: openIndexedDBTab(new IDBFactory()),
     ...(snapshot === undefined ? {} : { snapshot }),
   });
@@ -59,7 +59,7 @@ const observeWithViewsAt = async (
     expect(views.state.get().listing.status).toBe("ready");
   });
   return {
-    location,
+    navigation,
     provider,
     readRefused: () => provider.issues.get().map(({ parameter }) => parameter),
   };
@@ -67,25 +67,22 @@ const observeWithViewsAt = async (
 
 describe("regression 0044 — a view dropped alone erased a refused clause", () => {
   it("keeps a refused clause the location carries, and its report", async () => {
-    const { location, provider, readRefused } = await observeWithViewsAt(
-      "/machines?view=gone&status=melted",
+    const { navigation, provider, readRefused } = await observeWithViewsAt(
+      "view=gone&status=melted",
     );
     expect(readProviderHost(provider).view.get()).toBeNull();
-    expect(location.read().has("view")).toBe(false);
-    expect(location.read().get("status")).toBe("melted");
+    expect(navigation.read().has("view")).toBe(false);
+    expect(navigation.read().get("status")).toBe("melted");
     expect(readRefused()).toEqual(["status"]);
   });
 
   it("keeps reporting what the snapshot's query was refused for", async () => {
-    const { location, provider, readRefused } = await observeWithViewsAt(
-      "/machines",
-      {
-        query: "view=gone&status=failed&owner__isSet=1",
-        presentation: {},
-      },
-    );
+    const { navigation, provider, readRefused } = await observeWithViewsAt("", {
+      query: "view=gone&status=failed&owner__isSet=1",
+      presentation: {},
+    });
     expect(readProviderHost(provider).view.get()).toBeNull();
-    expect(location.read().has("view")).toBe(false);
+    expect(navigation.read().has("view")).toBe(false);
     expect(readRefused()).toEqual(["owner__isSet"]);
   });
 });

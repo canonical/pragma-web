@@ -75,6 +75,7 @@ export default function LinkRefusals({
   issues,
   nameField,
   params,
+  hasDestinations,
   onClear,
   focusGroup,
   className,
@@ -134,11 +135,7 @@ export default function LinkRefusals({
   // clause that withheld the query and that the location still carries.
   const destinations = new Map<QueryIssue, string>();
   for (const issue of issues) {
-    if (
-      params !== null &&
-      isNarrowingIssue(issue) &&
-      params.has(issue.parameter)
-    ) {
+    if (isNarrowingIssue(issue) && params.has(issue.parameter)) {
       destinations.set(issue, spellClearDestination(params, issue.parameter));
     }
   }
@@ -152,7 +149,7 @@ export default function LinkRefusals({
     onClear(issue);
   };
   const nameGrouping = (): string => {
-    const grouped = params?.getAll(QUERY_KEYS.group) ?? [];
+    const grouped = params.getAll(QUERY_KEYS.group);
     return grouped.length === 0
       ? messages.grouping
       : grouped.map((field) => nameField(field)).join(", ");
@@ -200,7 +197,7 @@ export default function LinkRefusals({
                   {messages.clearFilter(name)}
                 </Button>
               ) : null}
-              {destination !== undefined && !hydrated ? (
+              {destination !== undefined && !hydrated && hasDestinations ? (
                 <a className="clear" data-control={key} href={destination}>
                   {messages.clearFilter(name)}
                 </a>

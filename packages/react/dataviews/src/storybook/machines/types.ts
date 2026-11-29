@@ -8,8 +8,8 @@
 import type {
   DataViewsProvider,
   DataViewsProviderConfig,
+  NavigationAdapter,
   PresentationStore,
-  QueryLocation,
   SortTerm,
   Source,
   ViewDraft,
@@ -89,7 +89,7 @@ export type MachineProviderConfig = {
   /** Commands issued once the provider is built: a sort, a search, a selection. */
   readonly prepare?: ((provider: MachineProvider) => void) | undefined;
   /** Where the applied query lives; in the provider alone by default. */
-  readonly location?: QueryLocation | undefined;
+  readonly navigation?: NavigationAdapter | undefined;
   /** Where the collection's saved views live; none by default. */
   readonly views?: ViewStore | undefined;
   /** Where the viewer's arrangement lives; in memory for the session by default. */

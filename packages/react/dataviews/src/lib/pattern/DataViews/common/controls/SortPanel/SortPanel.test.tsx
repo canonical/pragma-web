@@ -5,7 +5,7 @@
  * states no term.
  */
 
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { Profiler } from "react";
 import { hydrateRoot } from "react-dom/client";
@@ -74,7 +74,7 @@ describe("DataViews.SortPanel", () => {
       const { provider } = createMachineProvider({
         rows: [buildMachine("m-1", "alpha")],
         capabilities: declareMachineOrdering(null),
-        location: createMemoryLocation({ href: "/machines" }),
+        navigation: createRecordingNavigation({ href: "/machines" }).navigation,
       });
       provider.setSort(statusFirst);
       return (

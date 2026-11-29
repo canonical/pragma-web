@@ -13,13 +13,11 @@
  * reader's removal.
  */
 
-import {
-  createDataViewsProvider,
-  createMemoryLocation,
-} from "@canonical/dataviews-core";
+import { createDataViewsProvider } from "@canonical/dataviews-core";
 import {
   buildPage,
   createManualSource,
+  createRecordingNavigation,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -39,7 +37,8 @@ describe("regression 0124 — a refused link drew wider rows on the server", () 
     const provider = createDataViewsProvider({
       collection: machines,
       source,
-      location: createMemoryLocation({ href: "/machines?status=melted" }),
+      navigation: createRecordingNavigation({ href: "/machines?status=melted" })
+        .navigation,
     });
     // What a server render does before rendering.
     provider.refresh();

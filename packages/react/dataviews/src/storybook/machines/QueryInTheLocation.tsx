@@ -1,14 +1,14 @@
-import type { QueryLocation } from "@canonical/dataviews-core";
+import type { NavigationAdapter } from "@canonical/dataviews-core";
 import { type ReactElement, useSyncExternalStore } from "react";
 
 /** The query a location carries, shown the way an address bar would. */
 export default function QueryInTheLocation({
-  location,
+  navigation,
 }: {
-  readonly location: QueryLocation;
+  readonly navigation: NavigationAdapter;
 }): ReactElement {
-  const query = useSyncExternalStore(location.subscribe, () =>
-    location.read().toString(),
+  const query = useSyncExternalStore(navigation.subscribe, () =>
+    navigation.read().toString(),
   );
   return (
     <p>

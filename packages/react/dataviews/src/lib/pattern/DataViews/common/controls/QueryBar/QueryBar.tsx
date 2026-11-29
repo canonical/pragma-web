@@ -1243,13 +1243,9 @@ export default function QueryBar({
     return standing ?? pressed;
   };
 
-  // A refused chip holds a stop only where its parameter can be cleared.
-  const isClearable = readProviderHost(provider).location !== null;
-  const hasStop = (clause: QueryClause): boolean =>
-    clause.kind !== "refused" || isClearable;
   /** The chips that hold a stop, in order, as the query now stands. */
   const listStops = (): readonly QueryClause[] =>
-    listChipClauses(group.state.get()).filter(hasStop);
+    listChipClauses(group.state.get());
 
   /**
    * Remove a chip's clause by a write, and move the stop to the next chip,
@@ -1404,7 +1400,7 @@ export default function QueryBar({
         ? null
         : target.closest<HTMLElement>(".ds.query-chip");
     const chipId = chip?.id;
-    const last = clauses.filter(hasStop).at(-1);
+    const last = clauses.at(-1);
     if (
       item === ENTRY &&
       event.key === "Backspace" &&

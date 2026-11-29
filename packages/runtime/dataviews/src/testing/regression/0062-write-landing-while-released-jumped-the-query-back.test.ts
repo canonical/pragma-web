@@ -19,9 +19,9 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import {
-  createMemoryLocation,
-  type QueryLocation,
-} from "../../lib/location/index.js";
+  createMemoryNavigation,
+  type NavigationAdapter,
+} from "../../lib/navigation/index.js";
 import {
   createDataViewsProvider,
   readProviderHost,
@@ -45,11 +45,11 @@ const collection = createCollection({
  * `record` starts.
  */
 const buildQueued = () => {
-  const memory = createMemoryLocation({ href: "/machines?page=1&size=50" });
+  const memory = createMemoryNavigation({ params: "page=1&size=50" });
   const pending: URLSearchParams[] = [];
-  const location: QueryLocation = {
+  const navigation: NavigationAdapter = {
     ...memory,
-    write(next) {
+    navigate(next) {
       pending.push(next);
     },
   };
@@ -59,7 +59,7 @@ const buildQueued = () => {
       capabilities: declare({ filter: { status: ["isAny"] } }),
       answer: answerWith([]),
     }).source,
-    location,
+    navigation,
   });
   const host = readProviderHost(provider);
   const operands: Predicate["operands"][number][] = [];
@@ -97,12 +97,12 @@ describe("regression 0062 — a write landing while released jumped the query ba
     // The router applies the older write while nothing observes.
     const older = pending.shift();
     if (older !== undefined) {
-      memory.write(older);
+      memory.navigate(older, { history: "replace" });
     }
     const stop = record();
     observeUntilFinished(provider);
     for (const next of pending.splice(0)) {
-      memory.write(next);
+      memory.navigate(next, { history: "replace" });
     }
     stop();
     expect(operands).not.toContain("failed");
@@ -117,7 +117,7 @@ describe("regression 0062 — a write landing while released jumped the query ba
     filterBy("running");
     release();
     for (const next of pending.splice(0)) {
-      memory.write(next);
+      memory.navigate(next, { history: "replace" });
     }
     const stop = record();
     observeUntilFinished(provider);
@@ -138,12 +138,12 @@ describe("regression 0062 — a write landing while released jumped the query ba
     release();
     // The router applies the two older writes while nothing observes.
     for (const next of pending.splice(0, 2)) {
-      memory.write(next);
+      memory.navigate(next, { history: "replace" });
     }
     const stop = record();
     observeUntilFinished(provider);
     for (const next of pending.splice(0)) {
-      memory.write(next);
+      memory.navigate(next, { history: "replace" });
     }
     stop();
     expect(operands).not.toContain("failed");

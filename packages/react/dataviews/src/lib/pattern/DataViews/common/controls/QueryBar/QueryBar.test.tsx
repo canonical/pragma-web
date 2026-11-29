@@ -7,14 +7,15 @@ import {
   createArraySource,
   createCollection,
   createDataViewsProvider,
-  createMemoryLocation,
+  createMemoryNavigation,
   declareCapabilities,
-  type QueryLocation,
+  type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   buildPage,
   createManualSource,
+  createRecordingNavigation,
   installFakeClock,
 } from "@canonical/dataviews-core/testing";
 import {
@@ -174,11 +175,11 @@ const hosts: readonly Host[] = [
 /** The bar over the hosts, with a place outside it for focus to go. */
 const mount = ({
   query,
-  location,
+  navigation,
   presets,
 }: {
   readonly query?: string;
-  readonly location?: QueryLocation;
+  readonly navigation?: NavigationAdapter;
   readonly presets?: DataViewsQueryBarProps["presets"];
 } = {}) => {
   const provider = createDataViewsProvider({
@@ -189,7 +190,7 @@ const mount = ({
       searchFields: ["name"],
     }),
     facets: ["status"],
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
     ...(query === undefined ? {} : { snapshot: { query, presentation: {} } }),
   });
   const view = render(
@@ -1425,10 +1426,10 @@ describe("QueryBar", () => {
 
   describe("refused clauses", () => {
     it("shows a filter the link carried and the source refused, and clears it", async () => {
-      const location = createMemoryLocation({
-        href: "/hosts?status=melted&pool=gpu",
-      });
-      const { provider } = mount({ location });
+      const navigation = createRecordingNavigation({
+        href: "/machines?status=melted&pool=gpu",
+      }).navigation;
+      const { provider } = mount({ navigation });
       const clear = await screen.findByRole("button", {
         name: "Clear status",
       });
@@ -1445,13 +1446,15 @@ describe("QueryBar", () => {
         ).toBeNull(),
       );
       expect(provider.issues.get()).toEqual([]);
-      expect(location.read().toString()).toBe("pool=gpu");
+      expect(navigation.read().toString()).toBe("pool=gpu");
       await waitFor(() => expect(readStatus()).toContain("Removed status."));
     });
 
     it("shows a refused clause's reason below the field, said by nothing", async () => {
-      const location = createMemoryLocation({ href: "/hosts?status=melted" });
-      mount({ location });
+      const navigation = createRecordingNavigation({
+        href: "/machines?status=melted",
+      }).navigation;
+      mount({ navigation });
       const line = await waitFor(() => {
         const found = document.querySelector(
           ".ds.data-views-query-bar-message-line",
@@ -1464,19 +1467,25 @@ describe("QueryBar", () => {
       expect(readStatus()).not.toContain("melted");
     });
 
-    it.fails("clears a refused clause in memory, where its parameter is kept too", async () => {
-      mount({ query: "status=melted&pool=gpu" });
+    it("clears a refused clause in memory, where its parameter is kept too", async () => {
+      const navigation = createMemoryNavigation({
+        params: "status=melted&pool=gpu",
+      });
+      mount({ navigation });
       fireEvent.click(
         await screen.findByRole("button", { name: "Clear status" }),
       );
       await waitFor(() =>
         expect(document.querySelector(".ds.query-chip.error")).toBeNull(),
       );
+      expect(navigation.read().toString()).toBe("pool=gpu");
     });
 
     it("says nothing more when an open clause on its field replaces it", async () => {
-      const location = createMemoryLocation({ href: "/hosts?status=melted" });
-      const { provider } = mount({ location });
+      const navigation = createRecordingNavigation({
+        href: "/machines?status=melted",
+      }).navigation;
+      const { provider } = mount({ navigation });
       const clear = await screen.findByRole("button", { name: "Clear status" });
       const operator = await startOn("status");
       press(operator, "Enter");
@@ -1493,8 +1502,10 @@ describe("QueryBar", () => {
     });
 
     it("clears it by Delete, an open clause applying first", async () => {
-      const location = createMemoryLocation({ href: "/hosts?status=melted" });
-      const { provider } = mount({ location });
+      const navigation = createRecordingNavigation({
+        href: "/machines?status=melted",
+      }).navigation;
+      const { provider } = mount({ navigation });
       await screen.findByRole("button", { name: "Clear status" });
       const operator = await startOn("pool");
       press(operator, "Enter");
@@ -1680,7 +1691,7 @@ describe("QueryBar", () => {
   describe("hydrating the server's markup", () => {
     /** The bar over a location, drawn by the server, then hydrated. */
     const hydrate = async (
-      href: string,
+      params: string,
       beforeHydrating: (container: HTMLElement) => void,
       props: DataViewsQueryBarProps = {},
     ) => {
@@ -1692,7 +1703,8 @@ describe("QueryBar", () => {
             collection,
             searchFields: ["name"],
           }),
-          location: createMemoryLocation({ href }),
+          navigation: createRecordingNavigation({ params, href: "/machines" })
+            .navigation,
         });
       const container = document.createElement("div");
       container.innerHTML = renderToString(
@@ -1721,7 +1733,7 @@ describe("QueryBar", () => {
     };
 
     it("hands a removal link's focus to the button that takes its place", async () => {
-      const { error } = await hydrate("/hosts?status=deployed", (container) => {
+      const { error } = await hydrate("status=deployed", (container) => {
         const link = [...container.querySelectorAll("a")].find(
           (anchor) =>
             anchor.getAttribute("aria-label") === "Remove status is deployed",
@@ -1738,7 +1750,7 @@ describe("QueryBar", () => {
 
     it("hands a word link's focus to its own quick filter's button, not another's", async () => {
       const { error } = await hydrate(
-        "/hosts",
+        "",
         (container) => {
           const [, poolAll] = [...container.querySelectorAll("a")].filter(
             (anchor) => anchor.textContent === "All",
@@ -1756,7 +1768,7 @@ describe("QueryBar", () => {
 
     it("hands focus on a quick filter panel's Apply to the panel's first control", async () => {
       await hydrate(
-        "/hosts",
+        "",
         (container) => {
           const panel = container.querySelector<HTMLElement>(
             ".ds.filter-button-panel",
@@ -1774,15 +1786,12 @@ describe("QueryBar", () => {
     });
 
     it("hands Merge's focus on to its button, by its text", async () => {
-      await hydrate(
-        "/hosts?memory__gte=131072&memory__lte=65536",
-        (container) => {
-          const link = [...container.querySelectorAll("a")].find(
-            (anchor) => anchor.textContent === "Merge the memory filters",
-          );
-          link?.focus();
-        },
-      );
+      await hydrate("memory__gte=131072&memory__lte=65536", (container) => {
+        const link = [...container.querySelectorAll("a")].find(
+          (anchor) => anchor.textContent === "Merge the memory filters",
+        );
+        link?.focus();
+      });
       await waitFor(() =>
         expect(
           screen.getByRole("button", { name: "Merge the memory filters" }),
@@ -1798,7 +1807,7 @@ describe("QueryBar", () => {
           provider={createDataViewsProvider({
             collection,
             source: createArraySource({ rows: hosts, collection }),
-            location: createMemoryLocation({ href }),
+            navigation: createRecordingNavigation({ href }).navigation,
           })}
         >
           <QueryBar />
@@ -1815,8 +1824,8 @@ describe("QueryBar", () => {
       // which narrows nothing, falls back and is not spelled.
       expect([...new URLSearchParams(link).keys()]).toEqual(["page", "size"]);
       // With scripts, the clear control removes the refusal too.
-      const location = createMemoryLocation({ href });
-      const { provider } = mount({ location });
+      const navigation = createRecordingNavigation({ href }).navigation;
+      const { provider } = mount({ navigation });
       fireEvent.click(
         await screen.findByRole("button", { name: "Clear filters and search" }),
       );
@@ -1825,7 +1834,7 @@ describe("QueryBar", () => {
     });
 
     it("hands focus in the filters' disclosure to the entry once it goes", async () => {
-      await hydrate("/hosts?status=deployed", (container) => {
+      await hydrate("status=deployed", (container) => {
         const summary = container.querySelector<HTMLElement>(
           ".ds.data-views-query-bar-filters-disclosure summary",
         );
@@ -1836,13 +1845,13 @@ describe("QueryBar", () => {
 
     it("moves no focus that no link held", async () => {
       const before = document.activeElement;
-      await hydrate("/hosts?status=deployed", () => {});
+      await hydrate("status=deployed", () => {});
       await screen.findByRole("button", { name: "Remove status is deployed" });
       expect(document.activeElement).toBe(before);
     });
 
     it("keeps what was typed in the plain input before scripts ran", async () => {
-      await hydrate("/hosts?q=web", (container) => {
+      await hydrate("q=web", (container) => {
         const input = container.querySelector("input[name=q]");
         if (input instanceof HTMLInputElement) input.value = "web db";
       });
@@ -1852,10 +1861,10 @@ describe("QueryBar", () => {
 
   describe("with an address", () => {
     it("keeps the search form once scripts run, its submission held, its links now buttons", async () => {
-      const location = createMemoryLocation({
-        href: "/hosts?status=deployed",
-      });
-      mount({ location });
+      const navigation = createRecordingNavigation({
+        href: "/machines?status=deployed",
+      }).navigation;
+      mount({ navigation });
       const form = await screen.findByRole("search");
       expect(form).toHaveAttribute("method", "get");
       expect(screen.getByTestId("bar")).toHaveAttribute(
@@ -1863,9 +1872,9 @@ describe("QueryBar", () => {
         "true",
       );
       expect(findEntry()).toHaveAttribute("name", "q");
-      const before = location.read().toString();
+      const before = navigation.read().toString();
       expect(fireEvent.submit(form)).toBe(false);
-      expect(location.read().toString()).toBe(before);
+      expect(navigation.read().toString()).toBe(before);
       expect(
         screen.getByRole("button", { name: "Remove status is deployed" }),
       ).toBeInTheDocument();
@@ -2704,11 +2713,15 @@ describe("QueryBar", () => {
     });
 
     it("ends the session when Back moves the query", async () => {
-      const location = createMemoryLocation({ href: "/hosts" });
-      mount({ location });
+      const navigation = createRecordingNavigation({
+        href: "/machines",
+      }).navigation;
+      mount({ navigation });
       await startOn("status");
       act(() => {
-        location.write(new URLSearchParams("q=web"));
+        navigation.navigate(new URLSearchParams("q=web"), {
+          history: "replace",
+        });
       });
       await waitFor(() => expect(findChip("status")).toBeNull());
     });

@@ -56,7 +56,7 @@ The arrangement lives in the store given as `presentation` — the IndexedDB sto
 
 ## Keeping the query in the URL
 
-Give the provider a `location` — `createPlatformLocation(platform)` over your router's platform surface — and opening a view is an edit like any other: the provider applies the view's query and writes it to the URL itself, with the view's id beside it as `view=<id>`, in one entry Back returns from; reverting to the view, or leaving it, respells that entry in place. Nothing else is wired. A reload reopens the view the URL names once the views are listed, marked modified if the query in the URL has moved from it; the id itself never counts as a change. The query works in any browser, while the view lives in this browser's storage: where no stored view answers to the id — another browser, or a deleted view — the id is dropped from the URL and the query stays.
+Give the provider a `navigation` — `createWindowNavigation({ platform })` over your router's platform surface — and opening a view is an edit like any other: the provider applies the view's query and writes it to the URL itself, with the view's id beside it as `view=<id>`, in one entry Back returns from; reverting to the view, or leaving it, respells that entry in place. Nothing else is wired. A reload reopens the view the URL names once the views are listed, marked modified if the query in the URL has moved from it; the id itself never counts as a change. The query works in any browser, while the view lives in this browser's storage: where no stored view answers to the id — another browser, or a deleted view — the id is dropped from the URL and the query stays.
 
 <Canvas of={Stories.WithTheQueryInTheUrl} sourceState="shown" />
 

@@ -9,20 +9,26 @@
  * observes the provider whole to pin the order its ports start in.
  */
 
+import { createMemoryAdapter } from "@canonical/router-core";
 import { describe, expect, it, vi } from "vitest";
 import {
   buildPage,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   declareSort,
   NOTHING_DECLARED,
   readId,
-  type LocationSetUp as SetUp,
+  type NavigationSetUp as SetUp,
 } from "../../../testing/index.js";
 import { createCollection } from "../collection/index.js";
 import { createFilterInputs } from "../filter/index.js";
-import { createMemoryLocation, type QueryLocation } from "../location/index.js";
+import {
+  createMemoryNavigation,
+  createWindowNavigation,
+  type NavigateOptions,
+  type NavigationAdapter,
+} from "../navigation/index.js";
 import { DEFAULT_WINDOW, type ResultWindow } from "../query/index.js";
 import type { Completion, SourceRefusal } from "../result/index.js";
 import type { RowRecord } from "../rows/index.js";
@@ -129,28 +135,57 @@ const createMachinesProvider = (
     ...(history === undefined ? {} : { history }),
   });
 
+/** The adapters the loop runs over: its own stack, and a router's history. */
+type AdapterKind = "memory" | "window";
+
+const ADAPTER_KINDS: readonly AdapterKind[] = ["memory", "window"];
+
+/** Where an arrangement a read carries goes when no presentation is under test. */
+const NO_ARRANGEMENT = (): void => {};
+
+/** How a move from outside the loop enters the adapter: in place. */
+const REPLACE: NavigateOptions = { history: "replace" };
+
 /**
- * A provider, its host, a location and the loop over the two — built,
- * never observed. The loop alone is under test: nothing else of the
- * provider starts.
+ * An adapter of the given kind standing on `href`: a memory one on its
+ * parameters, or a window one over the router's memory platform.
  */
-const setUp = (options: SetUp = {}) => {
+const buildNavigation = (
+  kind: AdapterKind,
+  href: string,
+): NavigationAdapter => {
+  if (kind === "memory") {
+    return createMemoryNavigation({
+      params: new URL(href, "http://localhost/").search,
+    });
+  }
+  const platform = createMemoryAdapter();
+  platform.navigate(href);
+  return createWindowNavigation({ platform });
+};
+
+/**
+ * A provider, its host, an adapter of the given kind and the loop over the
+ * two — built, never observed. The loop alone is under test: nothing else
+ * of the provider starts.
+ */
+const setUpOver = (kind: AdapterKind, options: SetUp = {}) => {
   const provider = createMachinesProvider(
     options.capabilities,
     options.query,
     options.history,
   );
   const host = readProviderHost(provider);
-  const location =
-    options.location ?? createMemoryLocation({ href: options.href ?? "/" });
+  const navigation =
+    options.navigation ?? buildNavigation(kind, options.href ?? "/");
   const sync = syncLocation({
     host,
-    location,
+    navigation,
     keepsViews: true,
     issues: [],
     arrange: NO_ARRANGEMENT,
   });
-  return { provider, host, location, sync };
+  return { provider, host, navigation, sync };
 };
 
 /** The host behind a counting adopt: adoptions are the observable here. */
@@ -174,22 +209,24 @@ const adoptSearch = (
   host.adopt({ slice: { ...slice, search }, window }, "view", null);
 };
 
-/** A recording port over the given href. */
-const createRecording = (href: string) => createRecordingLocation({ href });
-
-/** Where an arrangement a read carries goes when no presentation is under test. */
-const NO_ARRANGEMENT = (): void => {};
+/** A recording port over the given href's parameters. */
+const createRecording = (href: string) =>
+  createRecordingNavigation({
+    params: new URL(href, "http://localhost/").search,
+  });
 
 const buildWindow = (overrides: Partial<ResultWindow> = {}): ResultWindow => ({
   ...DEFAULT_WINDOW,
   ...overrides,
 });
 
-describe("syncLocation", () => {
+describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
+  const setUp = (options: SetUp = {}) => setUpOver(kind, options);
+
   it("subscribes to nothing until it is observed", () => {
-    const { provider, location } = setUp({ href: "/machines?status=failed" });
+    const { provider, navigation } = setUp({ href: "/machines?status=failed" });
     expect(provider.state.get().slice.filter).toEqual([]);
-    expect(location.read().toString()).toBe("status=failed");
+    expect(navigation.read().toString()).toBe("status=failed");
   });
 
   it("takes the location's query when it carries one", () => {
@@ -205,12 +242,12 @@ describe("syncLocation", () => {
   });
 
   it("writes the snapshot's query to a location carrying no query", () => {
-    const { provider, location, sync } = setUp({
+    const { provider, navigation, sync } = setUp({
       href: "/machines?tab=overview",
       query: "cpu__gte=4&sort=cpu__desc",
     });
     const release = sync.observe();
-    expect(location.read().toString()).toBe(
+    expect(navigation.read().toString()).toBe(
       "tab=overview&cpu__gte=4&sort=cpu__desc&page=1&size=50",
     );
     expect(provider.state.get().slice.filter).toEqual([
@@ -221,13 +258,14 @@ describe("syncLocation", () => {
 
   it("canonicalizes a respelled query on start without adopting it", () => {
     const provider = createMachinesProvider();
-    const location = createMemoryLocation({
-      href: "/machines?status=failed&status=failed",
-    });
+    const navigation = buildNavigation(
+      kind,
+      "/machines?status=failed&status=failed",
+    );
     const { host, adopt } = spyAdopt(readProviderHost(provider));
     const release = syncLocation({
       host,
-      location,
+      navigation,
       keepsViews: true,
       issues: [],
       arrange: NO_ARRANGEMENT,
@@ -235,26 +273,26 @@ describe("syncLocation", () => {
     // Once, for the query the location carried; the respelling is not a
     // second adoption.
     expect(adopt).toHaveBeenCalledTimes(1);
-    expect(location.read().getAll("status")).toEqual(["failed"]);
+    expect(navigation.read().getAll("status")).toEqual(["failed"]);
     release();
   });
 
   it("writes every accepted host transition to the location", () => {
-    const { provider, host, location, sync } = setUp({ href: "/machines" });
+    const { provider, host, navigation, sync } = setUp({ href: "/machines" });
     const release = sync.observe();
     createFilterInputs({ host }).handles.cpu.gte.edit("4");
-    expect(location.read().get("cpu__gte")).toBe("4");
+    expect(navigation.read().get("cpu__gte")).toBe("4");
     provider.navigateWindow({ page: 3 });
-    expect(location.read().get("page")).toBe("3");
+    expect(navigation.read().get("page")).toBe("3");
     provider.setSearch("yak");
-    expect(location.read().get("q")).toBe("yak");
+    expect(navigation.read().get("q")).toBe("yak");
     // A changed query resets the window, and the location says so.
-    expect(location.read().get("page")).toBe("1");
+    expect(navigation.read().get("page")).toBe("1");
     release();
   });
 
   it("carries the page's token through the location and back", () => {
-    const { provider, location, sync } = setUp({
+    const { provider, navigation, sync } = setUp({
       href: "/machines?page=2&size=50&cursor=after-page-one",
       capabilities: byToken,
     });
@@ -263,18 +301,18 @@ describe("syncLocation", () => {
       buildWindow({ page: 2, cursor: "after-page-one" }),
     );
     // Adopted verbatim, so a reload reaches the same page start.
-    expect(location.read().toString()).toBe(
+    expect(navigation.read().toString()).toBe(
       "page=2&size=50&cursor=after-page-one",
     );
 
     provider.navigateWindow({ page: 3, cursor: "after-page-two" });
-    expect(location.read().toString()).toBe(
+    expect(navigation.read().toString()).toBe(
       "page=3&size=50&cursor=after-page-two",
     );
 
     // Paging without a token leaves none behind to address the page.
     provider.navigateWindow({ page: 4 });
-    expect(location.read().toString()).toBe("page=4&size=50");
+    expect(navigation.read().toString()).toBe("page=4&size=50");
     expect(provider.state.get().window.cursor).toBeNull();
     release();
   });
@@ -283,13 +321,13 @@ describe("syncLocation", () => {
     // The token alone decides which rows a page holds, so a page re-issued
     // against a different one is a different place, and the location has to
     // say so or a reload lands somewhere else.
-    const { provider, location, sync } = setUp({
+    const { provider, navigation, sync } = setUp({
       href: "/machines?page=2&size=50&cursor=after-page-one",
       capabilities: byToken,
     });
     const release = sync.observe();
     provider.navigateWindow({ page: 2, cursor: "after-page-one-again" });
-    expect(location.read().toString()).toBe(
+    expect(navigation.read().toString()).toBe(
       "page=2&size=50&cursor=after-page-one-again",
     );
     release();
@@ -297,19 +335,23 @@ describe("syncLocation", () => {
 
   it("adopts a location whose token moved under an unchanged page", () => {
     const provider = createMachinesProvider(byToken);
-    const location = createMemoryLocation({
-      href: "/machines?page=2&size=50&cursor=after-page-one",
-    });
+    const navigation = buildNavigation(
+      kind,
+      "/machines?page=2&size=50&cursor=after-page-one",
+    );
     const { host, adopt } = spyAdopt(readProviderHost(provider));
     const release = syncLocation({
       host,
-      location,
+      navigation,
       keepsViews: true,
       issues: [],
       arrange: NO_ARRANGEMENT,
     }).observe();
     adopt.mockClear();
-    location.write(new URLSearchParams("page=2&size=50&cursor=elsewhere"));
+    navigation.navigate(
+      new URLSearchParams("page=2&size=50&cursor=elsewhere"),
+      REPLACE,
+    );
     expect(adopt).toHaveBeenCalledTimes(1);
     expect(provider.state.get().window.cursor).toBe("elsewhere");
     release();
@@ -317,12 +359,12 @@ describe("syncLocation", () => {
 
   it("does not adopt the echo of its own write", () => {
     const provider = createMachinesProvider();
-    const location = createMemoryLocation({ href: "/machines" });
+    const navigation = buildNavigation(kind, "/machines");
     const host = readProviderHost(provider);
     const watched = spyAdopt(host);
     const release = syncLocation({
       host: watched.host,
-      location,
+      navigation,
       keepsViews: true,
       issues: [],
       arrange: NO_ARRANGEMENT,
@@ -330,7 +372,7 @@ describe("syncLocation", () => {
     const inputs = createFilterInputs({ host });
     const stopInputs = inputs.observe();
     inputs.handles.cpu.gte.edit("4");
-    expect(location.read().get("cpu__gte")).toBe("4");
+    expect(navigation.read().get("cpu__gte")).toBe("4");
     expect(watched.adopt).not.toHaveBeenCalled();
     // The live input session survives: nothing re-synced the input.
     expect(inputs.handles.cpu.gte.state.get().input).toBe("4");
@@ -350,28 +392,28 @@ describe("syncLocation", () => {
       ...host,
       state: { get: read, subscribe: host.state.subscribe },
     };
-    const location = createMemoryLocation({ href: "/machines" });
+    const navigation = buildNavigation(kind, "/machines");
     const release = syncLocation({
       host: watched,
-      location,
+      navigation,
       keepsViews: true,
       issues: [],
       arrange: NO_ARRANGEMENT,
     }).observe();
     read.mockClear();
     provider.navigateWindow({ page: 2 });
-    expect(location.read().get("page")).toBe("2");
+    expect(navigation.read().get("page")).toBe("2");
     expect(read).toHaveBeenCalledTimes(2);
     release();
   });
 
   it("adopts an external location change", () => {
-    const { provider, host, location, sync } = setUp({ href: "/machines" });
+    const { provider, host, navigation, sync } = setUp({ href: "/machines" });
     const release = sync.observe();
     const inputs = createFilterInputs({ host });
     const stopInputs = inputs.observe();
     inputs.handles.cpu.gte.edit("4");
-    location.write(new URLSearchParams("status=ready&page=2"));
+    navigation.navigate(new URLSearchParams("status=ready&page=2"), REPLACE);
     expect(provider.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["ready"] },
     ]);
@@ -386,8 +428,8 @@ describe("syncLocation", () => {
     // Forward after Back lands on the very text the loop wrote earlier. The
     // echo guard forgets every write once the location moves elsewhere, so
     // the return is a move like any other.
-    const { location, writes, move } = createRecording("/machines");
-    const { provider, sync } = setUp({ location });
+    const { navigation, writes, move } = createRecording("/machines");
+    const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
     provider.navigateWindow({ page: 2 });
     provider.navigateWindow({ page: 3 });
@@ -405,12 +447,12 @@ describe("syncLocation", () => {
   it("replaces by default and pushes when asked", () => {
     // The default is the provider's: a search replaces, so typing never
     // floods history; a policy naming the search transition makes it push.
-    const location = createMemoryLocation();
-    const write = vi.spyOn(location, "write");
+    const navigation = buildNavigation(kind, "/");
+    const write = vi.spyOn(navigation, "navigate");
     const provider = createDataViewsProvider({
       collection: machines,
       source: createSource().source,
-      location,
+      navigation,
     });
     const release = provider.observe();
     provider.setSearch("ya");
@@ -422,7 +464,7 @@ describe("syncLocation", () => {
     const pushing = createDataViewsProvider({
       collection: machines,
       source: createSource().source,
-      location,
+      navigation,
       history: { search: "push" },
     });
     const releasePushing = pushing.observe();
@@ -434,8 +476,8 @@ describe("syncLocation", () => {
   });
 
   it("enters history by the transition: search replaces, the rest push", () => {
-    const { location, writes } = createRecording("/machines");
-    const { provider, host, sync } = setUp({ location });
+    const { navigation, writes } = createRecording("/machines");
+    const { provider, host, sync } = setUp({ navigation });
     const release = sync.observe();
     writes.length = 0;
     host.setPredicate({
@@ -461,10 +503,9 @@ describe("syncLocation", () => {
     // Proven against the port's own record, never a browser: every write
     // the loop makes reaches `write` with its mode, every move it learns of
     // arrives through `subscribe`, and the loop touches nothing else.
-    const { location, writes, notifications, move } = createRecordingLocation({
-      href: "/machines",
-    });
-    const { provider, sync } = setUp({ location });
+    const { navigation, writes, notifications, move } =
+      createRecording("/machines");
+    const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
     writes.length = 0;
     notifications.length = 0;
@@ -492,8 +533,8 @@ describe("syncLocation", () => {
   });
 
   it("follows a policy naming one mode for every transition", () => {
-    const { location, writes } = createRecording("/machines");
-    const { provider, host, sync } = setUp({ location, history: "replace" });
+    const { navigation, writes } = createRecording("/machines");
+    const { provider, host, sync } = setUp({ navigation, history: "replace" });
     const release = sync.observe();
     writes.length = 0;
     host.setPredicate({
@@ -512,8 +553,8 @@ describe("syncLocation", () => {
   });
 
   it("pushes a saved view's query and writes nothing for the location's own", () => {
-    const { location, writes } = createRecording("/machines");
-    const { host, sync } = setUp({ location });
+    const { navigation, writes } = createRecording("/machines");
+    const { host, sync } = setUp({ navigation });
     const release = sync.observe();
     writes.length = 0;
     // Opened the way a saved view is: the view's authority, a step Back
@@ -546,8 +587,8 @@ describe("syncLocation", () => {
   });
 
   it("moves the open view with the query in one write: opened pushes, reverted and left replace", () => {
-    const { location, writes } = createRecording("/machines?status=ready");
-    const { host, sync } = setUp({ location });
+    const { navigation, writes } = createRecording("/machines?status=ready");
+    const { host, sync } = setUp({ navigation });
     const release = sync.observe();
     writes.length = 0;
     const opened = host.state.get();
@@ -576,17 +617,17 @@ describe("syncLocation", () => {
   });
 
   it("adopts the view id a location carries and its absence, writing neither back", () => {
-    const { location, writes, move } = createRecording("/machines?view=v1");
-    const { host, sync } = setUp({ location });
+    const { navigation, writes, move } = createRecording("/machines?view=v1");
+    const { host, sync } = setUp({ navigation });
     const release = sync.observe();
     // A name alone is a query carried: read, and respelt canonically.
     expect(host.view.get()).toBe("v1");
-    expect(location.read().toString()).toBe("view=v1&page=1&size=50");
+    expect(navigation.read().toString()).toBe("view=v1&page=1&size=50");
     move("status=ready&page=1&size=50");
     expect(host.view.get()).toBeNull();
     move("status=ready&view=v2&page=1&size=50");
     expect(host.view.get()).toBe("v2");
-    expect(location.read().toString()).toBe(
+    expect(navigation.read().toString()).toBe(
       "view=v2&status=ready&page=1&size=50",
     );
     // Respellings in place only: nothing of the reader's is ever pushed.
@@ -595,7 +636,7 @@ describe("syncLocation", () => {
   });
 
   it("publishes the owned parameters it refused, and narrows nothing", () => {
-    const { provider, location, sync } = setUp({
+    const { provider, navigation, sync } = setUp({
       href: "/machines?status=melted&cpu__near=4&tab=overview",
     });
     const release = sync.observe();
@@ -610,17 +651,17 @@ describe("syncLocation", () => {
     ]);
     expect(provider.state.get().slice.filter).toEqual([]);
     // The host's parameter survives, and so does the refused clause.
-    expect(location.read().get("tab")).toBe("overview");
+    expect(navigation.read().get("tab")).toBe("overview");
     release();
   });
 
   it("withholds the query a refused filter would widen, until the filter moves", () => {
-    const { provider, host, location, sync } = setUp({
+    const { provider, host, navigation, sync } = setUp({
       href: "/machines?status=melted",
     });
     const release = sync.observe();
     // Not rewritten: a reload must show the same error, not a broader query.
-    expect(location.read().toString()).toBe("status=melted");
+    expect(navigation.read().toString()).toBe("status=melted");
     // Nothing ran: the unfiltered query is wider than the link asked for.
     expect(provider.state.get().pendingRequestId).toBeNull();
     expect(provider.state.get().result.problem).toEqual({
@@ -633,7 +674,7 @@ describe("syncLocation", () => {
 
     // Moving another member carries the refused clause as it was spelled.
     provider.setSort([{ field: "cpu", direction: "desc" }]);
-    expect(location.read().toString()).toBe(
+    expect(navigation.read().toString()).toBe(
       "status=melted&sort=cpu__desc&page=1&size=50",
     );
     expect(provider.state.get().pendingRequestId).toBeNull();
@@ -645,7 +686,7 @@ describe("syncLocation", () => {
       operator: "isAny",
       operands: ["ready"],
     });
-    expect(location.read().toString()).toBe(
+    expect(navigation.read().toString()).toBe(
       "status=ready&sort=cpu__desc&page=1&size=50",
     );
     expect(sync.issues.get()).toEqual([]);
@@ -655,26 +696,26 @@ describe("syncLocation", () => {
   });
 
   it("keeps a clause refused for some of its values withheld across a sort", () => {
-    const { provider, location, sync } = setUp({
+    const { provider, navigation, sync } = setUp({
       href: "/machines?status=failed&status=melted",
     });
     const release = sync.observe();
     provider.setSort([{ field: "cpu", direction: "desc" }]);
     // `failed` is applied, and `melted` stands beside it, refused.
-    expect(location.read().getAll("status")).toEqual(["failed", "melted"]);
+    expect(navigation.read().getAll("status")).toEqual(["failed", "melted"]);
     expect(provider.state.get().pendingRequestId).toBeNull();
     expect(sync.issues.get()).toEqual([MELTED]);
     release();
   });
 
   it("keeps a clause the source refuses withheld across a sort, as the link spelled it", () => {
-    const { provider, location, sync } = setUp({
+    const { provider, navigation, sync } = setUp({
       href: "/machines?status__isAny=failed",
       capabilities: declare({ sort: declareSort(["cpu"]) }),
     });
     const release = sync.observe();
     provider.setSort([{ field: "cpu", direction: "desc" }]);
-    expect(location.read().get("status__isAny")).toBe("failed");
+    expect(navigation.read().get("status__isAny")).toBe("failed");
     expect(provider.state.get().pendingRequestId).toBeNull();
     expect(sync.issues.get().map(({ parameter }) => parameter)).toEqual([
       "status__isAny",
@@ -683,25 +724,25 @@ describe("syncLocation", () => {
   });
 
   it("removes a refused filter on clearing its field, and runs the query", () => {
-    const { provider, host, location, sync } = setUp({
+    const { provider, host, navigation, sync } = setUp({
       href: "/machines?status=melted&q=al",
     });
     const release = sync.observe();
     host.removePredicate("status", "isAny");
-    expect(location.read().toString()).toBe("q=al&page=1&size=50");
+    expect(navigation.read().toString()).toBe("q=al&page=1&size=50");
     expect(sync.issues.get()).toEqual([]);
     expect(provider.state.get().pendingRequestId).not.toBeNull();
     release();
   });
 
   it("keeps the query withheld while another refused clause stands", () => {
-    const { provider, host, location, sync } = setUp({
+    const { provider, host, navigation, sync } = setUp({
       href: "/machines?status=melted&cpu__gte=lots",
     });
     const release = sync.observe();
     expect(sync.issues.get()).toHaveLength(2);
     host.removePredicate("status", "isAny");
-    expect(location.read().toString()).toBe("cpu__gte=lots&page=1&size=50");
+    expect(navigation.read().toString()).toBe("cpu__gte=lots&page=1&size=50");
     expect(sync.issues.get()).toEqual([
       {
         parameter: "cpu__gte",
@@ -726,37 +767,43 @@ describe("syncLocation", () => {
   });
 
   it("withholds again on Back to a link with a refused clause, and runs on Forward", () => {
-    const { provider, location, sync } = setUp({ href: "/machines" });
+    const { provider, navigation, sync } = setUp({ href: "/machines" });
     const release = sync.observe();
-    location.write(new URLSearchParams("status=melted&page=1&size=50"));
+    navigation.navigate(
+      new URLSearchParams("status=melted&page=1&size=50"),
+      REPLACE,
+    );
     expect(provider.state.get().pendingRequestId).toBeNull();
     expect(provider.state.get().result.problem?.status).toBe("refused");
-    location.write(new URLSearchParams("page=1&size=50"));
+    navigation.navigate(new URLSearchParams("page=1&size=50"), REPLACE);
     expect(provider.state.get().result.problem?.status).not.toBe("refused");
     release();
   });
 
   it("leaves a refused parameter standing when the location also moves", () => {
-    const { provider, location, sync } = setUp({
+    const { provider, navigation, sync } = setUp({
       href: "/machines?status=melted&page=2",
     });
     const release = sync.observe();
     // The adoption is never written back, so the refusal is not rewritten
     // away and its report stands.
-    expect(location.read().toString()).toBe("status=melted&page=2");
+    expect(navigation.read().toString()).toBe("status=melted&page=2");
     expect(sync.issues.get()).toEqual([MELTED]);
     expect(provider.state.get().window).toEqual(buildWindow({ page: 2 }));
     release();
   });
 
   it("adopts an external change through every live observation", () => {
-    const { provider, location, sync } = setUp({ href: "/machines" });
+    const { provider, navigation, sync } = setUp({ href: "/machines" });
     const first = sync.observe();
     const second = sync.observe();
     // Two observations share no listener registration: releasing one leaves
     // the other reading the location.
     first();
-    location.write(new URLSearchParams("status=ready&page=1&size=50"));
+    navigation.navigate(
+      new URLSearchParams("status=ready&page=1&size=50"),
+      REPLACE,
+    );
     expect(provider.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["ready"] },
     ]);
@@ -764,9 +811,9 @@ describe("syncLocation", () => {
   });
 
   it("re-encodes nothing for a publication that does not move the query", () => {
-    const { provider, host, location, sync } = setUp({ href: "/machines" });
+    const { provider, host, navigation, sync } = setUp({ href: "/machines" });
     const release = sync.observe();
-    const read = vi.spyOn(location, "read");
+    const read = vi.spyOn(navigation, "read");
     for (let cycle = 0; cycle < 3; cycle += 1) {
       const requestId = host.refresh();
       host.complete(requestId, buildDelivered([{ id: "a" }]));
@@ -774,26 +821,35 @@ describe("syncLocation", () => {
     expect(read).not.toHaveBeenCalled();
     // A query that does move is still written.
     provider.navigateWindow({ page: 2 });
-    expect(location.read().get("page")).toBe("2");
+    expect(navigation.read().get("page")).toBe("2");
     release();
   });
 
   it("notifies on a changed issue list and not on a restated one", () => {
-    const { location, sync } = setUp({ href: "/machines?status=melted" });
+    const { navigation, sync } = setUp({ href: "/machines?status=melted" });
     const release = sync.observe();
     const seen = vi.fn();
     const stop = sync.issues.subscribe(seen);
 
-    location.write(new URLSearchParams("status=melted&page=1&size=50"));
+    navigation.navigate(
+      new URLSearchParams("status=melted&page=1&size=50"),
+      REPLACE,
+    );
     expect(seen).not.toHaveBeenCalled();
 
-    location.write(new URLSearchParams("status=liquid&page=1&size=50"));
+    navigation.navigate(
+      new URLSearchParams("status=liquid&page=1&size=50"),
+      REPLACE,
+    );
     expect(seen).toHaveBeenCalledTimes(1);
 
-    location.write(new URLSearchParams("cpu__near=4&page=1&size=50"));
+    navigation.navigate(
+      new URLSearchParams("cpu__near=4&page=1&size=50"),
+      REPLACE,
+    );
     expect(seen).toHaveBeenCalledTimes(2);
 
-    location.write(new URLSearchParams("page=1&size=50"));
+    navigation.navigate(new URLSearchParams("page=1&size=50"), REPLACE);
     expect(sync.issues.get()).toEqual([]);
     expect(seen).toHaveBeenCalledTimes(3);
     stop();
@@ -801,32 +857,32 @@ describe("syncLocation", () => {
   });
 
   it("keeps the host's repeated parameters and their order through the loop", () => {
-    const { provider, location, sync } = setUp({
+    const { provider, navigation, sync } = setUp({
       href: "/machines?tab=a&status=failed&status=cancelled&tab=b",
     });
     const release = sync.observe();
     provider.navigateWindow({ page: 2 });
-    expect(location.read().toString()).toBe(
+    expect(navigation.read().toString()).toBe(
       "tab=a&tab=b&status=cancelled&status=failed&page=2&size=50",
     );
     release();
   });
 
   it("owes a moved location a write when observed again", () => {
-    const { provider, location, sync } = setUp({ href: "/machines" });
+    const { provider, navigation, sync } = setUp({ href: "/machines" });
     sync.observe()();
     const release = sync.observe();
     provider.navigateWindow({ page: 2 });
     release();
-    location.write(new URLSearchParams("tab=x"));
+    navigation.navigate(new URLSearchParams("tab=x"), REPLACE);
     const again = sync.observe();
-    expect(location.read().toString()).toBe("tab=x&page=2&size=50");
+    expect(navigation.read().toString()).toBe("tab=x&page=2&size=50");
     again();
   });
 
   it("lets a reset nothing observed win over the location, once", () => {
-    const { location, writes } = createRecording("/machines");
-    const { provider, sync } = setUp({ location });
+    const { navigation, writes } = createRecording("/machines");
+    const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
     provider.setSort([{ field: "cpu", direction: "desc" }]);
     release();
@@ -848,15 +904,15 @@ describe("syncLocation", () => {
   });
 
   it("hears the reset it writes on observing, so a later move is the reader's", () => {
-    const { location, writes } = createRecording("/machines");
-    const { provider, sync } = setUp({ location });
+    const { navigation, writes } = createRecording("/machines");
+    const { provider, sync } = setUp({ navigation });
     // Reset while nothing observed: unheard, written on the next observe.
     provider.reset();
     const first = sync.observe();
     expect(writes).toEqual([["page=1&size=50", "replace"]]);
     first();
     // Heard then, so the reader's move while nothing observes stands.
-    location.write(new URLSearchParams("status=failed"));
+    navigation.navigate(new URLSearchParams("status=failed"), REPLACE);
     writes.length = 0;
     const second = sync.observe();
     expect(provider.state.get().slice.filter).toEqual([
@@ -869,7 +925,9 @@ describe("syncLocation", () => {
   it("lets only a reset win over a location carrying a query on observe", () => {
     // A view opened while nothing observed moved the host; the location
     // still carries a query, and it is the location that wins on observe.
-    const { host, location, sync } = setUp({ href: "/machines?status=failed" });
+    const { host, navigation, sync } = setUp({
+      href: "/machines?status=failed",
+    });
     host.adopt(
       {
         slice: { filter: [], search: null, sort: [], group: [] },
@@ -883,13 +941,13 @@ describe("syncLocation", () => {
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
     expect(host.state.get().window.page).toBe(1);
-    expect(location.read().toString()).toBe("status=failed&page=1&size=50");
+    expect(navigation.read().toString()).toBe("status=failed&page=1&size=50");
     release();
   });
 
   it("leaves a location moved after a reset it heard to the reader", () => {
-    const { location, writes } = createRecording("/machines");
-    const { provider, sync } = setUp({ location });
+    const { navigation, writes } = createRecording("/machines");
+    const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
     provider.setSort([{ field: "cpu", direction: "desc" }]);
     // Reset while observed: heard, and written at once, replacing.
@@ -899,7 +957,7 @@ describe("syncLocation", () => {
     // Unobserved, the reader goes somewhere else — Back, a bookmark. The
     // reset was written already, so the next observation adopts the
     // location rather than writing where the provider started over it.
-    location.write(new URLSearchParams("status=failed"));
+    navigation.navigate(new URLSearchParams("status=failed"), REPLACE);
     writes.length = 0;
     const again = sync.observe();
     expect(provider.state.get().slice.filter).toEqual([
@@ -910,49 +968,52 @@ describe("syncLocation", () => {
   });
 
   it("reports afresh when observed again", () => {
-    const { location, sync } = setUp({
+    const { navigation, sync } = setUp({
       href: "/machines?status=failed&status=melted",
     });
     sync.observe()();
-    location.write(new URLSearchParams("tab=x"));
+    navigation.navigate(new URLSearchParams("tab=x"), REPLACE);
     const release = sync.observe();
     expect(sync.issues.get()).toEqual([]);
     // Carrying no query, the location takes what the host holds.
-    expect(location.read().toString()).toBe(
+    expect(navigation.read().toString()).toBe(
       "tab=x&status=failed&page=1&size=50",
     );
     release();
   });
 
   it("writes a return to the position it stood at before a refused link", () => {
-    const { provider, host, location, sync } = setUp({ href: "/machines" });
+    const { provider, host, navigation, sync } = setUp({ href: "/machines" });
     const release = sync.observe();
-    location.write(new URLSearchParams("status=failed&status=melted"));
+    navigation.navigate(
+      new URLSearchParams("status=failed&status=melted"),
+      REPLACE,
+    );
     expect(provider.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
     // Back where the loop last wrote — but the location has moved since,
     // so it is owed the write.
     host.removePredicate("status", "isAny");
-    expect(location.read().toString()).toBe("page=1&size=50");
+    expect(navigation.read().toString()).toBe("page=1&size=50");
     expect(sync.issues.get()).toEqual([]);
     release();
   });
 
   it("pushes only the host's transitions, never where it started or a respelling", () => {
-    const location = createMemoryLocation({ href: "/machines" });
-    const write = vi.spyOn(location, "write");
-    const { provider, sync } = setUp({ location, history: "push" });
+    const navigation = buildNavigation(kind, "/machines");
+    const write = vi.spyOn(navigation, "navigate");
+    const { provider, sync } = setUp({ navigation, history: "push" });
     const release = sync.observe();
     expect(write).toHaveBeenLastCalledWith(expect.anything(), {
       history: "replace",
     });
     // Back to an entry spelled another way: canonicalized in place.
-    location.write(new URLSearchParams("status=ready"));
+    navigation.navigate(new URLSearchParams("status=ready"), REPLACE);
     expect(write).toHaveBeenLastCalledWith(expect.anything(), {
       history: "replace",
     });
-    expect(location.read().toString()).toBe("status=ready&page=1&size=50");
+    expect(navigation.read().toString()).toBe("status=ready&page=1&size=50");
     provider.navigateWindow({ page: 2 });
     expect(write).toHaveBeenLastCalledWith(expect.anything(), {
       history: "push",
@@ -961,8 +1022,8 @@ describe("syncLocation", () => {
   });
 
   it("respells a location before adopting it, so a move the adoption provokes lands last", () => {
-    const { location, writes, move } = createRecording("/machines");
-    const { provider, sync } = setUp({ location });
+    const { navigation, writes, move } = createRecording("/machines");
+    const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
     // Reacting to the adoption, something pages on.
     const stop = provider.state.subscribe(() => {
@@ -978,16 +1039,19 @@ describe("syncLocation", () => {
       ["page=7&size=50", "replace"],
       ["page=8&size=50", "push"],
     ]);
-    expect(location.read().toString()).toBe("page=8&size=50");
+    expect(navigation.read().toString()).toBe("page=8&size=50");
     stop();
     release();
   });
 
   it("clears its report on writing, whether or not the location echoes", () => {
-    const memory = createMemoryLocation({ href: "/machines?status=melted" });
+    const memory = buildNavigation(kind, "/machines?status=melted");
     // A location that never notifies: the loop hears no echo.
-    const location: QueryLocation = { ...memory, subscribe: () => () => {} };
-    const { host, sync } = setUp({ location });
+    const navigation: NavigationAdapter = {
+      ...memory,
+      subscribe: () => () => {},
+    };
+    const { host, sync } = setUp({ navigation });
     const release = sync.observe();
     expect(sync.issues.get()).toEqual([MELTED]);
     host.setPredicate({
@@ -995,13 +1059,13 @@ describe("syncLocation", () => {
       operator: "isAny",
       operands: ["ready"],
     });
-    expect(location.read().toString()).toBe("status=ready&page=1&size=50");
+    expect(navigation.read().toString()).toBe("status=ready&page=1&size=50");
     expect(sync.issues.get()).toEqual([]);
     release();
   });
 
   it("refuses a clause the host's source cannot execute rather than adopting it", () => {
-    const { provider, location, sync } = setUp({
+    const { provider, navigation, sync } = setUp({
       href: "/machines?status=ready&cpu__gte=4&sort=cpu__asc",
       capabilities: declare({ filter: { status: ["isAny"], cpu: ["lte"] } }),
     });
@@ -1028,7 +1092,7 @@ describe("syncLocation", () => {
       },
     ]);
     // Standing, like any refusal, until the query moves.
-    expect(location.read().toString()).toBe(
+    expect(navigation.read().toString()).toBe(
       "status=ready&cpu__gte=4&sort=cpu__asc",
     );
     release();
@@ -1042,12 +1106,13 @@ describe("syncLocation", () => {
     const provider = createDataViewsProvider({ collection: machines, source });
     const host = readProviderHost(provider);
     const stopSource = runSource({ host, source, facets: [] }).observe();
-    const location = createMemoryLocation({
-      href: "/machines?status=failed&sort=cpu__asc",
-    });
+    const navigation = buildNavigation(
+      kind,
+      "/machines?status=failed&sort=cpu__asc",
+    );
     const sync = syncLocation({
       host,
-      location,
+      navigation,
       keepsViews: true,
       issues: [],
       arrange: NO_ARRANGEMENT,
@@ -1067,7 +1132,7 @@ describe("syncLocation", () => {
     expect(state.resultMatchesQuery).toBe(true);
     expect(state.result.rows).toHaveLength(2);
     // The refused parameter stands, so the refusal survives a reload.
-    expect(location.read().toString()).toBe("status=failed&sort=cpu__asc");
+    expect(navigation.read().toString()).toBe("status=failed&sort=cpu__asc");
     release();
     stopSource();
   });
@@ -1086,17 +1151,20 @@ describe("syncLocation", () => {
     const provider = createDataViewsProvider({ collection: machines, source });
     const host = readProviderHost(provider);
     const stopSource = runSource({ host, source, facets: [] }).observe();
-    const location = createMemoryLocation({ href: "/machines?status=failed" });
+    const navigation = buildNavigation(kind, "/machines?status=failed");
     const release = syncLocation({
       host,
-      location,
+      navigation,
       keepsViews: true,
       issues: [],
       arrange: NO_ARRANGEMENT,
     }).observe();
     expect(provider.state.get().result.status).toBe("ready");
 
-    location.write(new URLSearchParams("status=ready&sort=cpu__asc"));
+    navigation.navigate(
+      new URLSearchParams("status=ready&sort=cpu__asc"),
+      REPLACE,
+    );
     const refused = provider.state.get();
     expect(refused.slice.sort).toEqual([{ field: "cpu", direction: "asc" }]);
     expect(refused.result.status).toBe("stale");
@@ -1107,7 +1175,7 @@ describe("syncLocation", () => {
       refusals: [CPU_UNSORTABLE],
     });
 
-    location.write(new URLSearchParams("status=ready"));
+    navigation.navigate(new URLSearchParams("status=ready"), REPLACE);
     const recovered = provider.state.get();
     expect(recovered.result.status).toBe("ready");
     expect(recovered.resultMatchesQuery).toBe(true);
@@ -1117,8 +1185,8 @@ describe("syncLocation", () => {
   });
 
   it("pushes a history entry for a sort command, by its own default", () => {
-    const { location, writes } = createRecording("/machines");
-    const { provider, sync } = setUp({ location });
+    const { navigation, writes } = createRecording("/machines");
+    const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
     provider.setSort([{ field: "cpu", direction: "asc" }]);
     provider.setSort([{ field: "cpu", direction: "desc" }]);
@@ -1138,8 +1206,8 @@ describe("syncLocation", () => {
   });
 
   it("writes nothing when a sort command only respells the ordering in force", () => {
-    const { location, writes } = createRecording("/machines?sort=cpu__asc");
-    const { provider, sync } = setUp({ location });
+    const { navigation, writes } = createRecording("/machines?sort=cpu__asc");
+    const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
     const before = writes.length;
     provider.setSort([
@@ -1152,8 +1220,8 @@ describe("syncLocation", () => {
 
   it("replaces rather than pushes when a command leaves the ordering alone", () => {
     // A search beside a standing ordering is still a search: it replaces.
-    const { location, writes } = createRecording("/machines?sort=cpu__asc");
-    const { provider, sync } = setUp({ location });
+    const { navigation, writes } = createRecording("/machines?sort=cpu__asc");
+    const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
     provider.setSearch("yak");
     expect(writes).toEqual([
@@ -1166,10 +1234,10 @@ describe("syncLocation", () => {
   it("replaces when a location respells an ordering it already carries", () => {
     // The first occurrence is the ordering, so the duplicate is a
     // respelling rather than a step the reader took.
-    const { location, writes } = createRecording(
+    const { navigation, writes } = createRecording(
       "/machines?sort=cpu__asc&sort=cpu__desc",
     );
-    const { provider, sync } = setUp({ location });
+    const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
     expect(provider.state.get().slice.sort).toEqual([
       { field: "cpu", direction: "asc" },
@@ -1179,28 +1247,30 @@ describe("syncLocation", () => {
   });
 
   it("retries a write the location threw on at the next transition", () => {
-    const { provider, location, sync } = setUp({ href: "/machines" });
+    const { provider, navigation, sync } = setUp({ href: "/machines" });
     const release = sync.observe();
-    const write = vi.spyOn(location, "write").mockImplementationOnce(() => {
-      throw new Error("history refused");
-    });
+    const write = vi
+      .spyOn(navigation, "navigate")
+      .mockImplementationOnce(() => {
+        throw new Error("history refused");
+      });
     expect(() => provider.navigateWindow({ page: 2 })).toThrow(
       "history refused",
     );
-    expect(location.read().get("page")).toBe("1");
+    expect(navigation.read().get("page")).toBe("1");
     // A publication that moves nothing owes nothing; the next move writes.
     provider.refresh();
     expect(write).toHaveBeenCalledTimes(1);
     provider.navigateWindow({ page: 3 });
     expect(write).toHaveBeenCalledTimes(2);
-    expect(location.read().get("page")).toBe("3");
+    expect(navigation.read().get("page")).toBe("3");
     release();
   });
 
   it("adopts a spelling it failed to write when it later arrives from outside", () => {
-    const { provider, location, sync } = setUp({ href: "/machines" });
+    const { provider, navigation, sync } = setUp({ href: "/machines" });
     const release = sync.observe();
-    vi.spyOn(location, "write").mockImplementationOnce(() => {
+    vi.spyOn(navigation, "navigate").mockImplementationOnce(() => {
       throw new Error("history refused");
     });
     expect(() => provider.navigateWindow({ page: 2 })).toThrow(
@@ -1208,29 +1278,29 @@ describe("syncLocation", () => {
     );
     // Back to page one under the host: the failed spelling is no echo to
     // await, so the same text arriving from outside is a move.
-    location.write(new URLSearchParams("page=1&size=50"));
+    navigation.navigate(new URLSearchParams("page=1&size=50"), REPLACE);
     expect(provider.state.get().window.page).toBe(1);
-    location.write(new URLSearchParams("page=2&size=50"));
+    navigation.navigate(new URLSearchParams("page=2&size=50"), REPLACE);
     expect(provider.state.get().window.page).toBe(2);
     release();
   });
 
   it("writes and adopts a change of page size alone", () => {
-    const { provider, location, sync } = setUp({ href: "/machines" });
+    const { provider, navigation, sync } = setUp({ href: "/machines" });
     const release = sync.observe();
     provider.navigateWindow({ page: 1, size: 25 });
-    expect(location.read().toString()).toBe("page=1&size=25");
-    location.write(new URLSearchParams("page=1&size=10"));
+    expect(navigation.read().toString()).toBe("page=1&size=25");
+    navigation.navigate(new URLSearchParams("page=1&size=10"), REPLACE);
     expect(provider.state.get().window).toEqual(buildWindow({ size: 10 }));
     release();
   });
 
   it("notifies when only the refused parameter changes", () => {
-    const { location, sync } = setUp({ href: "/machines?page=0" });
+    const { navigation, sync } = setUp({ href: "/machines?page=0" });
     const release = sync.observe();
     const seen = vi.fn();
     const stop = sync.issues.subscribe(seen);
-    location.write(new URLSearchParams("size=0"));
+    navigation.navigate(new URLSearchParams("size=0"), REPLACE);
     expect(seen).toHaveBeenCalledTimes(1);
     expect(sync.issues.get()).toEqual([
       {
@@ -1247,9 +1317,9 @@ describe("syncLocation", () => {
   it("refuses a command the source cannot execute at the boundary, and writes nothing", () => {
     // Refused before it moves anything: the provider announces no
     // transition, so the loop hears nothing and the URL is left as it was.
-    const { location, writes } = createRecording("/machines");
+    const { navigation, writes } = createRecording("/machines");
     const { provider, sync } = setUp({
-      location,
+      navigation,
       capabilities: declare({
         filter: { status: ["isAny"] },
         sort: declareSort(["status"]),
@@ -1265,7 +1335,7 @@ describe("syncLocation", () => {
       expect.objectContaining({ part: "search" }),
     ]);
     expect(writes).toHaveLength(1);
-    expect(location.read().toString()).toBe("page=1&size=50");
+    expect(navigation.read().toString()).toBe("page=1&size=50");
     expect(sync.issues.get()).toEqual([]);
     expect(provider.state.get().slice).toEqual({
       filter: [],
@@ -1278,14 +1348,16 @@ describe("syncLocation", () => {
     expect(provider.setSort([{ field: "status", direction: "asc" }])).toEqual(
       [],
     );
-    expect(location.read().toString()).toBe("sort=status__asc&page=1&size=50");
+    expect(navigation.read().toString()).toBe(
+      "sort=status__asc&page=1&size=50",
+    );
     release();
   });
 
   it("writes nothing for a collapse, which has no spelling", () => {
-    const { location, writes } = createRecording("/machines");
+    const { navigation, writes } = createRecording("/machines");
     const { provider, host, sync } = setUp({
-      location,
+      navigation,
       capabilities: declare({
         group: {
           fields: ["status"],
@@ -1315,7 +1387,7 @@ describe("syncLocation", () => {
     // view is, past the boundary: written, echoed at once, and read back
     // from the spelling itself, so the clause is refused and the host
     // narrowed exactly as a reload of that URL would leave them.
-    const { provider, host, location, sync } = setUp({
+    const { provider, host, navigation, sync } = setUp({
       href: "/machines",
       capabilities: NOTHING_DECLARED,
     });
@@ -1326,12 +1398,12 @@ describe("syncLocation", () => {
     // Standing: a publication at the adopted position rewrites nothing, and
     // the refused link stays for a reload to refuse again.
     provider.refresh();
-    expect(location.read().toString()).toBe("q=abc&page=1&size=50");
+    expect(navigation.read().toString()).toBe("q=abc&page=1&size=50");
     release();
   });
 
   it("refuses an unexecutable clause again when the host re-applies it", () => {
-    const { provider, host, location, sync } = setUp({
+    const { provider, host, navigation, sync } = setUp({
       href: "/machines?q=abc&page=1&size=50",
       capabilities: NOTHING_DECLARED,
     });
@@ -1342,18 +1414,18 @@ describe("syncLocation", () => {
     adoptSearch(host, "abc");
     expect(sync.issues.get()).toEqual([SEARCH_REFUSED]);
     expect(provider.state.get().slice.search).toBeNull();
-    expect(location.read().toString()).toBe("q=abc&page=1&size=50");
+    expect(navigation.read().toString()).toBe("q=abc&page=1&size=50");
     release();
   });
 
   it("keeps a refusal when a listener throws after the write landed", () => {
-    const { provider, host, location, sync } = setUp({
+    const { provider, host, navigation, sync } = setUp({
       href: "/machines",
       capabilities: NOTHING_DECLARED,
     });
     const release = sync.observe();
     let thrown = false;
-    const stop = location.subscribe(() => {
+    const stop = navigation.subscribe(() => {
       if (!thrown) {
         thrown = true;
         throw new Error("listener failed");
@@ -1364,24 +1436,24 @@ describe("syncLocation", () => {
     expect(provider.state.get().slice.search).toBeNull();
     // Written, so not retried: the refused link stands.
     provider.refresh();
-    expect(location.read().toString()).toBe("q=abc&page=1&size=50");
+    expect(navigation.read().toString()).toBe("q=abc&page=1&size=50");
     stop();
     release();
   });
 
   it("keeps a refusal when a listener that threw first never let it echo", () => {
-    const location = createMemoryLocation({ href: "/machines" });
+    const navigation = buildNavigation(kind, "/machines");
     // Subscribed before the loop, so its throw stops the location before
     // the loop's own listener hears the write.
     let armed = false;
-    const stop = location.subscribe(() => {
+    const stop = navigation.subscribe(() => {
       if (armed) {
         armed = false;
         throw new Error("listener failed");
       }
     });
     const { provider, host, sync } = setUp({
-      location,
+      navigation,
       capabilities: NOTHING_DECLARED,
     });
     const release = sync.observe();
@@ -1394,10 +1466,10 @@ describe("syncLocation", () => {
   });
 
   it("keeps writing when a listener throws after the write landed", () => {
-    const { provider, location, sync } = setUp({ href: "/machines" });
+    const { provider, navigation, sync } = setUp({ href: "/machines" });
     const release = sync.observe();
     let thrown = false;
-    const stop = location.subscribe(() => {
+    const stop = navigation.subscribe(() => {
       if (!thrown) {
         thrown = true;
         throw new Error("listener failed");
@@ -1407,43 +1479,43 @@ describe("syncLocation", () => {
       "listener failed",
     );
     // Written, so not retried: the loop's own listener heard the echo.
-    expect(location.read().toString()).toBe("page=2&size=50");
+    expect(navigation.read().toString()).toBe("page=2&size=50");
     provider.navigateWindow({ page: 3 });
-    expect(location.read().toString()).toBe("page=3&size=50");
+    expect(navigation.read().toString()).toBe("page=3&size=50");
     stop();
     release();
   });
 
   it("keeps writing when a listener that threw first never let it echo", () => {
-    const location = createMemoryLocation({ href: "/machines" });
+    const navigation = buildNavigation(kind, "/machines");
     // Subscribed before the loop, so its throw stops the location before
     // the loop's own listener hears the write.
     let armed = false;
-    const stop = location.subscribe(() => {
+    const stop = navigation.subscribe(() => {
       if (armed) {
         armed = false;
         throw new Error("listener failed");
       }
     });
-    const { provider, sync } = setUp({ location });
+    const { provider, sync } = setUp({ navigation });
     const release = sync.observe();
     armed = true;
     expect(() => provider.navigateWindow({ page: 2 })).toThrow(
       "listener failed",
     );
-    expect(location.read().toString()).toBe("page=2&size=50");
+    expect(navigation.read().toString()).toBe("page=2&size=50");
     // The unheard echo is still the loop's own write: an external move to
     // another spelling is adopted, the same spelling is not re-adopted.
     provider.navigateWindow({ page: 3 });
-    expect(location.read().toString()).toBe("page=3&size=50");
-    location.write(new URLSearchParams("page=4&size=50"));
+    expect(navigation.read().toString()).toBe("page=3&size=50");
+    navigation.navigate(new URLSearchParams("page=4&size=50"), REPLACE);
     expect(provider.state.get().window.page).toBe(4);
     stop();
     release();
   });
 
   it("writes a host move made while the location was being read back", () => {
-    const { provider, host, location, sync } = setUp({
+    const { provider, host, navigation, sync } = setUp({
       href: "/machines?q=abc&page=1&size=50",
       capabilities: NOTHING_DECLARED,
     });
@@ -1460,13 +1532,13 @@ describe("syncLocation", () => {
     adoptSearch(host, "abc");
     expect(provider.state.get().window.page).toBe(2);
     // The refused search is carried: it stands until the reader removes it.
-    expect(location.read().toString()).toBe("q=abc&page=2&size=50");
+    expect(navigation.read().toString()).toBe("q=abc&page=2&size=50");
     stop();
     release();
   });
 
   it("canonicalizes a location respelled while it was being read back", () => {
-    const { provider, host, location, sync } = setUp({
+    const { provider, host, navigation, sync } = setUp({
       href: "/machines?q=abc&page=1&size=50",
       capabilities: NOTHING_DECLARED,
     });
@@ -1476,22 +1548,22 @@ describe("syncLocation", () => {
     const stop = provider.state.subscribe(() => {
       if (!respelled && provider.state.get().slice.search === null) {
         respelled = true;
-        location.write(new URLSearchParams("page=007&size=50"));
+        navigation.navigate(new URLSearchParams("page=007&size=50"), REPLACE);
       }
     });
     adoptSearch(host, "abc");
     expect(provider.state.get().window.page).toBe(7);
-    expect(location.read().toString()).toBe("page=7&size=50");
+    expect(navigation.read().toString()).toBe("page=7&size=50");
     stop();
     release();
   });
 
   it("owes a read-back respelling a replace, even in push mode", () => {
-    const { location, writes, move } = createRecording(
+    const { navigation, writes, move } = createRecording(
       "/machines?q=abc&page=1&size=50",
     );
     const { provider, host, sync } = setUp({
-      location,
+      navigation,
       capabilities: NOTHING_DECLARED,
       history: "push",
     });
@@ -1513,11 +1585,11 @@ describe("syncLocation", () => {
   });
 
   it("owes a host move made during a read-back the transition's push", () => {
-    const { location, writes } = createRecording(
+    const { navigation, writes } = createRecording(
       "/machines?q=abc&page=1&size=50",
     );
     const { provider, host, sync } = setUp({
-      location,
+      navigation,
       capabilities: NOTHING_DECLARED,
       history: "push",
     });
@@ -1537,11 +1609,11 @@ describe("syncLocation", () => {
   });
 
   it("lets a genuine move after a respelling in one read-back push", () => {
-    const { location, writes, move } = createRecording(
+    const { navigation, writes, move } = createRecording(
       "/machines?q=abc&page=1&size=50",
     );
     const { provider, host, sync } = setUp({
-      location,
+      navigation,
       capabilities: NOTHING_DECLARED,
       history: "push",
     });
@@ -1555,7 +1627,7 @@ describe("syncLocation", () => {
       }
     });
     // Subscribed after the loop: it moves once the respelling is adopted.
-    const mover = location.subscribe(() => {
+    const mover = navigation.subscribe(() => {
       if (provider.state.get().window.page === 7) {
         provider.navigateWindow({ page: 8 });
       }
@@ -1574,11 +1646,11 @@ describe("syncLocation", () => {
   });
 
   it("keeps a read-back respelling a replace when the host republishes in place", () => {
-    const { location, writes, move } = createRecording(
+    const { navigation, writes, move } = createRecording(
       "/machines?q=abc&page=1&size=50",
     );
     const { provider, host, sync } = setUp({
-      location,
+      navigation,
       capabilities: NOTHING_DECLARED,
       history: "push",
     });
@@ -1593,7 +1665,7 @@ describe("syncLocation", () => {
     });
     // Publishes without moving once the respelling is adopted.
     let refreshed = false;
-    const republish = location.subscribe(() => {
+    const republish = navigation.subscribe(() => {
       if (!refreshed && provider.state.get().window.page === 7) {
         refreshed = true;
         provider.refresh();
@@ -1608,7 +1680,7 @@ describe("syncLocation", () => {
   });
 
   it("keeps writing after a listener throws during a read-back", () => {
-    const { provider, host, location, sync } = setUp({
+    const { provider, host, navigation, sync } = setUp({
       href: "/machines?q=abc&page=1&size=50",
       capabilities: NOTHING_DECLARED,
     });
@@ -1624,7 +1696,7 @@ describe("syncLocation", () => {
     expect(() => adoptSearch(host, "abc")).toThrow("listener failed");
     stop();
     provider.navigateWindow({ page: 3 });
-    expect(location.read().get("page")).toBe("3");
+    expect(navigation.read().get("page")).toBe("3");
     release();
   });
 
@@ -1639,19 +1711,17 @@ describe("syncLocation", () => {
         return null;
       },
     };
-    const location = createMemoryLocation({
-      href: "/machines?q=abc&page=1&size=50",
-    });
+    const navigation = buildNavigation(kind, "/machines?q=abc&page=1&size=50");
     const sync = syncLocation({
       host: stubborn,
-      location,
+      navigation,
       keepsViews: true,
       issues: [],
       arrange: NO_ARRANGEMENT,
     });
     const release = sync.observe();
-    const reads = vi.spyOn(location, "read");
-    const writes = vi.spyOn(location, "write");
+    const reads = vi.spyOn(navigation, "read");
+    const writes = vi.spyOn(navigation, "navigate");
     adoptSearch(host, "abc");
     // Once, and it terminates: a publication is not a transition, so a host
     // that publishes on adopt without moving cannot bring the read-back
@@ -1665,7 +1735,7 @@ describe("syncLocation", () => {
   });
 
   it("refuses a snapshot clause its host's source cannot execute, saying so when built", () => {
-    const { provider, location, sync } = setUp({
+    const { provider, navigation, sync } = setUp({
       href: "/machines",
       capabilities: NOTHING_DECLARED,
       query: "status=failed",
@@ -1684,17 +1754,17 @@ describe("syncLocation", () => {
     const release = sync.observe();
     expect(sync.issues.get()).toEqual([]);
     expect(provider.state.get().slice.filter).toEqual([]);
-    expect(location.read().toString()).toBe("page=1&size=50");
+    expect(navigation.read().toString()).toBe("page=1&size=50");
     release();
   });
 
   it("adopts the location before the source runs, so the first request carries its query", () => {
     const manual = createSource();
-    const location = createMemoryLocation({ href: "/machines?status=failed" });
+    const navigation = buildNavigation(kind, "/machines?status=failed");
     const provider = createDataViewsProvider({
       collection: machines,
       source: manual.source,
-      location,
+      navigation,
     });
     // Construction subscribes to nothing and requests nothing.
     expect(manual.calls).toHaveLength(0);
@@ -1706,18 +1776,18 @@ describe("syncLocation", () => {
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
     expect(manual.callAt(0).request.window).toEqual(buildWindow());
-    expect(location.read().toString()).toBe("status=failed&page=1&size=50");
+    expect(navigation.read().toString()).toBe("status=failed&page=1&size=50");
     expect(provider.issues.get()).toEqual([]);
     release();
   });
 
   it("releases both directions, and releases once", () => {
     const provider = createMachinesProvider();
-    const location = createMemoryLocation({ href: "/machines" });
+    const navigation = buildNavigation(kind, "/machines");
     const { host, adopt } = spyAdopt(readProviderHost(provider));
     const release = syncLocation({
       host,
-      location,
+      navigation,
       keepsViews: true,
       issues: [],
       arrange: NO_ARRANGEMENT,
@@ -1726,39 +1796,37 @@ describe("syncLocation", () => {
     release();
 
     provider.navigateWindow({ page: 4 });
-    expect(location.read().get("page")).toBe("1");
-    location.write(new URLSearchParams("status=ready"));
+    expect(navigation.read().get("page")).toBe("1");
+    navigation.navigate(new URLSearchParams("status=ready"), REPLACE);
     expect(adopt).not.toHaveBeenCalled();
   });
 
   it("survives a double observe and releases each independently", () => {
-    const { provider, location, sync } = setUp({ href: "/machines" });
+    const { provider, navigation, sync } = setUp({ href: "/machines" });
     const first = sync.observe();
     const second = sync.observe();
     first();
 
     provider.navigateWindow({ page: 2 });
-    expect(location.read().get("page")).toBe("2");
+    expect(navigation.read().get("page")).toBe("2");
     second();
     provider.navigateWindow({ page: 3 });
-    expect(location.read().get("page")).toBe("2");
+    expect(navigation.read().get("page")).toBe("2");
   });
 
   describe("echoes after the pass", () => {
     it("reads the spelling of a write that threw, when it arrives later, as a move", () => {
-      const location = createMemoryLocation({
-        href: "/machines?status=melted",
-      });
+      const navigation = buildNavigation(kind, "/machines?status=melted");
       const provider = createDataViewsProvider({
         collection: machines,
         source: createManualSource({
           capabilities: declare({ filter: { status: ["isAny"] } }),
         }).source,
-        location,
+        navigation,
       });
       const release = provider.observe();
       expect(provider.issues.get()).not.toEqual([]);
-      vi.spyOn(location, "write").mockImplementationOnce(() => {
+      vi.spyOn(navigation, "navigate").mockImplementationOnce(() => {
         throw new Error("history refused");
       });
       expect(() =>
@@ -1768,19 +1836,22 @@ describe("syncLocation", () => {
           operands: ["ready"],
         }),
       ).toThrow("history refused");
-      location.write(new URLSearchParams("status=ready&page=1&size=50"));
+      navigation.navigate(
+        new URLSearchParams("status=ready&page=1&size=50"),
+        REPLACE,
+      );
       expect(provider.issues.get()).toEqual([]);
       release();
     });
 
     it("takes a notification of the spelling the pass wrote as its echo", () => {
-      const location = createMemoryLocation({ href: "/machines" });
+      const navigation = buildNavigation(kind, "/machines");
       const provider = createDataViewsProvider({
         collection: machines,
         source: createManualSource({
           capabilities: declare({ filter: { status: ["isAny"] } }),
         }).source,
-        location,
+        navigation,
         snapshot: { query: "status=failed&owner__isSet=1", presentation: {} },
       });
       const release = provider.observe();
@@ -1789,12 +1860,12 @@ describe("syncLocation", () => {
       ]);
       // The location notifies of the pass's own write, as a router notifying
       // late does: nothing moved, so the snapshot's refusals stay reported.
-      location.write(location.read());
+      navigation.navigate(navigation.read(), REPLACE);
       expect(provider.issues.get().map(({ parameter }) => parameter)).toEqual([
         "owner__isSet",
       ]);
       // A move of the reader's own is read as one.
-      location.write(new URLSearchParams("status=ready"));
+      navigation.navigate(new URLSearchParams("status=ready"), REPLACE);
       expect(provider.issues.get()).toEqual([]);
       release();
     });

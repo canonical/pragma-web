@@ -11,7 +11,7 @@
 import { describe, expect, it } from "vitest";
 import { createManualSource, declare, readId } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
-import { createMemoryLocation } from "../../lib/location/index.js";
+import { createMemoryNavigation } from "../../lib/navigation/index.js";
 import {
   createDataViewsProvider,
   readProviderHost,
@@ -25,11 +25,11 @@ const machines = createCollection({
 
 describe("regression 0015 — a written adoption is read back", () => {
   it("refuses the unexecutable clause and narrows the query, keeping the URL", () => {
-    const location = createMemoryLocation({ href: "/machines" });
+    const navigation = createMemoryNavigation();
     const provider = createDataViewsProvider({
       collection: machines,
       source: createManualSource({ capabilities: declare({}) }).source,
-      location,
+      navigation,
     });
     const release = provider.observe();
     readProviderHost(provider).adopt(
@@ -47,7 +47,7 @@ describe("regression 0015 — a written adoption is read back", () => {
     ]);
     expect(provider.state.get().slice.search).toBeNull();
     // The refused clause stands in the URL, for a reload to refuse again.
-    expect(location.read().toString()).toBe("q=abc&page=1&size=50");
+    expect(navigation.read().toString()).toBe("q=abc&page=1&size=50");
     release();
   });
 });

@@ -13,7 +13,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   observeUntilFinished,
   openIndexedDBTab,
@@ -41,8 +41,8 @@ describe("regression 0029 — a restored view arrangement became the default", (
       query: "status=failed",
       presentation: hidden,
     });
-    const { location } = createRecordingLocation({
-      href: "/machines?view=a&status=failed&page=1&size=50",
+    const { navigation } = createRecordingNavigation({
+      params: "view=a&status=failed&page=1&size=50",
     });
     const provider = createDataViewsProvider({
       collection,
@@ -50,7 +50,7 @@ describe("regression 0029 — a restored view arrangement became the default", (
         capabilities: declare({ filter: { status: ["isAny"] } }),
         answer: answerWith([]),
       }).source,
-      location,
+      navigation,
       views,
       snapshot: {
         query: "view=a&status=failed&page=1&size=50",
@@ -70,7 +70,9 @@ describe("regression 0029 — a restored view arrangement became the default", (
     expect(provider.presentation.state.get().presentation).toEqual(hidden);
 
     // Back, to before the view was opened.
-    location.write(new URLSearchParams("status=failed&page=1&size=50"));
+    navigation.navigate(new URLSearchParams("status=failed&page=1&size=50"), {
+      history: "replace",
+    });
 
     expect(session.state.get().current).toBeNull();
     expect(provider.presentation.state.get().presentation).toEqual({});

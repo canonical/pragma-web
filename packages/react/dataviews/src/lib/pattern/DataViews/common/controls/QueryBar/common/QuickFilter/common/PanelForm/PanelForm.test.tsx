@@ -1,4 +1,4 @@
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createQuickFilterProvider } from "../../../../../../../../../../../testing/index.js";
@@ -8,7 +8,7 @@ import PanelForm from "./PanelForm.js";
 describe("PanelForm", () => {
   it("keeps the form once scripts run, without Apply or hidden fields, and holds its submission", () => {
     const provider = createQuickFilterProvider({
-      location: createMemoryLocation({ href: "/hosts?status=ready&q=web" }),
+      navigation: createMemoryNavigation({ params: "status=ready&q=web" }),
     });
     const { container } = render(
       <DataViews provider={provider}>

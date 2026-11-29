@@ -1,8 +1,8 @@
+import { createDataViewsProvider } from "@canonical/dataviews-core";
 import {
-  createDataViewsProvider,
-  createMemoryLocation,
-} from "@canonical/dataviews-core";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+  createManualSource,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
@@ -47,7 +47,7 @@ const renderSheet = (query: string, href?: string): string =>
     createMachineProvider(
       href === undefined
         ? { snapshot: { query, presentation: {} } }
-        : { location: createMemoryLocation({ href }) },
+        : { navigation: createRecordingNavigation({ href }).navigation },
     ).provider,
     href !== undefined,
   );
@@ -95,7 +95,7 @@ describe("Sheet SSR", () => {
     );
     // The refused clause's clear drops it alone.
     expect(html).toMatch(
-      /aria-label="Clear status" aria-describedby="[^"]+" href="\?cores__gte=2&amp;cores__lte=8&amp;q=a"/,
+      /aria-label="Clear status" aria-describedby="[^"]+" href="\/m\?cores__gte=2&amp;cores__lte=8&amp;q=a"/,
     );
     // Clear all drops every filter, the refused one too, and keeps the search.
     expect(html).toContain(
@@ -103,7 +103,7 @@ describe("Sheet SSR", () => {
     );
   });
 
-  it.fails("spells the refused clause's clear through the navigation adapter", () => {
+  it("spells the refused clause's clear through the navigation adapter", () => {
     const provider = createDataViewsProvider({
       collection: machines,
       source: createManualSource<Machine>({
@@ -119,5 +119,22 @@ describe("Sheet SSR", () => {
     expect(renderOver(provider, true)).toMatch(
       /aria-label="Clear status" aria-describedby="[^"]+" href="\/#\/machines\?q=a"/,
     );
+  });
+
+  it("links no refused clear over an adapter that spells no href", () => {
+    const provider = createDataViewsProvider({
+      collection: machines,
+      source: createManualSource<Machine>({
+        capabilities: MACHINE_CAPABILITIES,
+      }).source,
+      navigation: {
+        read: () => new URLSearchParams("status=melted&q=a"),
+        navigate: () => {},
+        subscribe: () => () => {},
+      },
+    });
+    const html = renderOver(provider, true);
+    expect(html).toContain('aria-label="Clear status"');
+    expect(html).not.toMatch(/aria-label="Clear status"[^>]*href=/);
   });
 });

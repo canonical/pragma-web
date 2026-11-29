@@ -1,5 +1,5 @@
 import {
-  createMemoryLocation,
+  createMemoryNavigation,
   type ViewDraft,
   type ViewStore,
 } from "@canonical/dataviews-core";
@@ -405,14 +405,14 @@ export const WithTheQueryInTheUrl: Story = {
   name: "With the query in the URL",
   parameters: showConsumerCode({
     parts: ["DataTable", "DataViews", "createColumns"],
-    core: ["createPlatformLocation"],
+    core: ["createWindowNavigation"],
     imports: `import { machineCollection, machines } from "./machines.js";
 import { platform } from "./router.js";`,
     declarations: columnsCode,
     // The router's platform surface: anything with getLocation, navigate
     // and subscribe. Opening a view writes its query there, with
     // `view=<id>` beside it.
-    location: "createPlatformLocation(platform)",
+    navigation: "createWindowNavigation({ platform })",
     query: "page=1&size=5",
     store: true,
     render: composition,
@@ -420,19 +420,17 @@ import { platform } from "./router.js";`,
   render: function RenderWithTheQueryInTheUrl(args) {
     // A memory location stands in for the browser's here, so the story
     // never rewrites the page's own address.
-    const [location] = useState(() =>
-      createMemoryLocation({ href: "/machines" }),
-    );
+    const [navigation] = useState(() => createMemoryNavigation());
     const { store } = useStoryViewStore({ seed: [failedMachines] });
     const provider = useMachineProvider({
       query: "page=1&size=5",
       views: store,
       presentation: store,
-      location,
+      navigation,
     });
     return (
       <Collection provider={provider} {...pickStoryWords(args)}>
-        <QueryInTheLocation location={location} />
+        <QueryInTheLocation navigation={navigation} />
       </Collection>
     );
   },

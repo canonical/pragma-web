@@ -1,5 +1,5 @@
 import { isClauseReplaced, readWithheld } from "../coordinator/index.js";
-import type { HistoryMode } from "../location/index.js";
+import type { HistoryMode } from "../navigation/index.js";
 import {
   applyQueryCommand,
   type Query,

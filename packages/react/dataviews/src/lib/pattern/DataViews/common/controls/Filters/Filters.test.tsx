@@ -9,7 +9,6 @@ import {
   createArraySource,
   createCollection,
   createDataViewsProvider,
-  createMemoryLocation,
   createPage,
   type DataViewsProvider,
   DEFAULT_WINDOW,
@@ -23,7 +22,7 @@ import {
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
 } from "@canonical/dataviews-core/testing";
 import {
   act,
@@ -360,9 +359,9 @@ describe("DataViews.Filters", () => {
   });
 
   it("is a GET form whose controls are named as the wire spells their clauses", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?tab=overview&q=yak&sort=updated__desc&page=3&size=10",
-    });
+    }).navigation;
     // A source that also searches and orders, so the location's clauses
     // are the query's rather than refused.
     const provider = createDataViewsProvider({
@@ -375,7 +374,7 @@ describe("DataViews.Filters", () => {
           counts: COUNTED_EXACTLY,
         }),
       }).source,
-      location,
+      navigation,
     });
     const { container } = mount(provider);
     const form = container.querySelector("form");
@@ -429,7 +428,9 @@ describe("DataViews.Filters", () => {
         provider={createDataViewsProvider({
           collection,
           source: createManualSource<Row>({ capabilities: everything }).source,
-          location: createMemoryLocation({ href: "/machines?status=failed" }),
+          navigation: createRecordingNavigation({
+            href: "/machines?status=failed",
+          }).navigation,
         })}
       >
         <Filters />
@@ -1254,13 +1255,13 @@ describe("DataViews.Filters", () => {
     });
 
     it("moves a standing set through its button as one entry of history", () => {
-      const recorded = createRecordingLocation({ href: "/machines" });
+      const recorded = createRecordingNavigation();
       mount(
         createDataViewsProvider({
           collection,
           source: createArraySource({ rows: records, collection }),
           facets: ["status", "cpu"],
-          location: recorded.location,
+          navigation: recorded.navigation,
         }),
       );
       fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
@@ -1276,16 +1277,16 @@ describe("DataViews.Filters", () => {
     it("leads with its move link, before any script runs, where its button writes the location", () => {
       /** A provider standing on failed machines with a bound, on page three. */
       const createStanding = () => {
-        const location = createMemoryLocation({
+        const navigation = createRecordingNavigation({
           href: "/machines?tab=overview&status=failed&cpu__gte=4&page=3&size=10",
-        });
+        }).navigation;
         return {
-          location,
+          navigation,
           provider: createDataViewsProvider({
             collection,
             source: createManualSource<Row>({ capabilities: everything })
               .source,
-            location,
+            navigation,
           }),
         };
       };
@@ -1310,7 +1311,7 @@ describe("DataViews.Filters", () => {
         screen.getByRole("button", { name: "Match none of these instead" }),
       );
       expect(listParams(new URLSearchParams(href))).toEqual(
-        listParams(client.location.read()),
+        listParams(client.navigation.read()),
       );
     });
 
@@ -1792,12 +1793,12 @@ describe("DataViews.Filters", () => {
   });
 
   it("types a bound as one history step, until the input is left or the form submitted", () => {
-    const recorded = createRecordingLocation({ href: "/machines" });
+    const recorded = createRecordingNavigation();
     mount(
       createDataViewsProvider({
         collection,
         source: createManualSource<Row>({ capabilities: everything }).source,
-        location: recorded.location,
+        navigation: recorded.navigation,
       }),
     );
     const [from] = screen.getAllByRole("spinbutton");
@@ -1827,12 +1828,12 @@ describe("DataViews.Filters", () => {
   });
 
   it("types text as one history step, until the input is left", () => {
-    const recorded = createRecordingLocation({ href: "/machines" });
+    const recorded = createRecordingNavigation();
     mount(
       createDataViewsProvider({
         collection,
         source: createManualSource<Row>({ capabilities: withText }).source,
-        location: recorded.location,
+        navigation: recorded.navigation,
       }),
     );
     const contains = screen.getByRole("textbox", { name: "name contains" });

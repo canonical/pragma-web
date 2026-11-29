@@ -1,4 +1,4 @@
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createMachineProvider } from "../../../../../../../../../testing/index.js";
@@ -8,9 +8,9 @@ import SearchForm from "./SearchForm.js";
 describe("SearchForm SSR", () => {
   it("sends every parameter but the search, a refused clause among them, as hidden fields", () => {
     const { provider } = createMachineProvider({
-      location: createMemoryLocation({
-        href: "/m?status=failed&status__isNone=melted&q=alder",
-      }),
+      navigation: createRecordingNavigation({
+        href: "/machines?status=failed&status__isNone=melted&q=alder",
+      }).navigation,
     });
     const html = renderToString(
       <DataViews provider={provider}>

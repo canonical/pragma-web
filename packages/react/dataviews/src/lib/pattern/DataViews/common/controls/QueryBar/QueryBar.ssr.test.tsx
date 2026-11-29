@@ -4,7 +4,8 @@
  * clear control as links, and a refused filter's clear as a link; under
  * the in-memory default, the same controls, inert.
  */
-import { createMemoryLocation } from "@canonical/dataviews-core";
+
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createMachineProvider } from "../../../../../../../testing/index.js";
@@ -35,10 +36,10 @@ const readHref = (html: string, name: string): string | undefined =>
 
 describe("DataViews.QueryBar SSR", () => {
   it("renders a search form and links where the location spells addresses", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?status=failed&cores__gte=2&cores__lte=8&q=alder&status__isNone=melted",
-    });
-    const { provider, source } = createMachineProvider({ location });
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     const html = renderBar(provider);
     expect(html).toContain('method="get"');
     expect(html).toContain('role="search"');
@@ -86,10 +87,10 @@ describe("DataViews.QueryBar SSR", () => {
   });
 
   it("renders Merge as a link to the merged query, or not at all without an address", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?cores__gte=8&cores__lte=2",
-    });
-    const html = renderBar(createMachineProvider({ location }).provider);
+    }).navigation;
+    const html = renderBar(createMachineProvider({ navigation }).provider);
     const keys = new URLSearchParams(readHref(html, "Merge the cores filters"));
     expect(keys.get("cores__gte")).toBe("2");
     expect(keys.get("cores__lte")).toBe("8");

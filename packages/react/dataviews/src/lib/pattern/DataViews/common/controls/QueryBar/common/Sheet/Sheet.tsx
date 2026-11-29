@@ -278,12 +278,10 @@ export default function Sheet({
       case "search":
         return spellCommandHref(group, { kind: "setSearch", search: "" });
       case "refused": {
-        const read = readProviderHost(provider).location?.read();
-        /* v8 ignore next -- unreachable: an address is spelled only where there is a location */
-        if (read === undefined) return null;
-        const params = new URLSearchParams(read);
+        const { navigation } = readProviderHost(provider);
+        const params = navigation.read();
         params.delete(clause.issue.parameter);
-        return `?${params.toString()}`;
+        return navigation.spellHref?.(params) ?? null;
       }
     }
   };

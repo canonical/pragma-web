@@ -16,7 +16,7 @@ import {
   readId,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
-import { createPlatformLocation } from "../../lib/location/index.js";
+import { createWindowNavigation } from "../../lib/navigation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const machines = createCollection({
@@ -53,7 +53,7 @@ const harness = () => {
         sort: declareSort(["cpu"]),
       }),
     }).source,
-    location: createPlatformLocation(recorded),
+    navigation: createWindowNavigation({ platform: recorded }),
   });
   const release = provider.observe();
   navigations.length = 0;

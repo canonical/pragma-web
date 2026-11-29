@@ -48,7 +48,7 @@ import {
   createArraySource,
   createCollection,
   createDataViewsProvider,
-  createPlatformLocation,
+  createWindowNavigation,
 } from "@canonical/dataviews-core";
 import {
   createColumns,
@@ -90,7 +90,7 @@ export function MachinesPage({ rows }: { rows: readonly Machine[] }) {
     createDataViewsProvider({
       collection: machines,
       source: createArraySource({ rows, collection: machines, searchFields: ["name"] }),
-      location: createPlatformLocation(platform),
+      navigation: createWindowNavigation({ platform }),
       views: store,
       presentation: store,
     }),

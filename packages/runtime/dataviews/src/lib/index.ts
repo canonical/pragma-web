@@ -36,20 +36,25 @@ export type {
   FurtherConjunct,
 } from "./filter/index.js";
 export type {
-  HistoryMode,
-  MemoryLocationConfig,
-  PlatformLocation,
-  QueryLocation,
-} from "./location/index.js";
-export {
-  createMemoryLocation,
-  createPlatformLocation,
-} from "./location/index.js";
-export type {
   DataViewsMessages,
   FacetCountWords,
   RecordNoun,
 } from "./messages/index.js";
+export type {
+  HistoryMode,
+  MemoryNavigation,
+  MemoryNavigationConfig,
+  NavigateOptions,
+  NavigationAdapter,
+  PlatformLocation,
+  RequestNavigationConfig,
+  WindowNavigationConfig,
+} from "./navigation/index.js";
+export {
+  createMemoryNavigation,
+  createRequestNavigation,
+  createWindowNavigation,
+} from "./navigation/index.js";
 export type { ReadonlyChannel } from "./observable/index.js";
 export type {
   JsonValue,

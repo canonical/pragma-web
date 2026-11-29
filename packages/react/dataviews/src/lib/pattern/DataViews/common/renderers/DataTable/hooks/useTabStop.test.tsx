@@ -2,8 +2,9 @@
  * The table's tab index: predicted from the links the table draws before
  * the layout effect, then read from the committed markup on each change.
  */
-import { createMemoryLocation } from "@canonical/dataviews-core";
+
 import { assertInvariant } from "@canonical/dataviews-core/bindings";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMachineProvider } from "../../../../../../../../testing/index.js";
@@ -42,7 +43,12 @@ const mount = (
   } = {},
 ) => {
   const { provider } = createMachineProvider(
-    located ? { location: createMemoryLocation({ href: "/machines" }) } : {},
+    located
+      ? {
+          navigation: createRecordingNavigation({ href: "/machines" })
+            .navigation,
+        }
+      : {},
   );
   const drawn = drawTable();
   const renders: number[] = [];

@@ -83,15 +83,15 @@ export function Machines() {
     expect(code).toContain("      views: store,\n      presentation: store,");
   });
 
-  it("carries the starting query, location and facets", () => {
+  it("carries the starting query, navigation and facets", () => {
     const code = readCode({
       parts: ["DataTable"],
       query: "status=failed",
-      location: "createBrowserLocation()",
+      navigation: "createWindowNavigation()",
       facets: ["status", "cores"],
       render: "<DataTable />",
     });
-    expect(code).toContain("      location: createBrowserLocation(),");
+    expect(code).toContain("      navigation: createWindowNavigation(),");
     expect(code).toContain(
       '      snapshot: { query: "status=failed", presentation: {} },',
     );

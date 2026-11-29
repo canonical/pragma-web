@@ -1,4 +1,4 @@
-import type { HistoryMode } from "../location/index.js";
+import type { HistoryMode } from "../navigation/index.js";
 import { DEFAULT_HISTORY, FIXED_HISTORY } from "./constants.js";
 import type {
   HistoryPolicy,

@@ -5,7 +5,7 @@ import {
   buildStoredView,
   createDeferred,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   createStandInViewStore,
   declare,
   flushPresentation,
@@ -627,15 +627,18 @@ describe("createSavedViews", () => {
 
     /**
      * A provider over a fresh profile holding the given views and a
-     * recording location at `href`, observed whole and listed.
+     * recording adapter on `params`, observed whole and listed.
      */
-    const observeAt = async (href: string, seed: readonly ViewDraft[] = []) => {
+    const observeAt = async (
+      params: string,
+      seed: readonly ViewDraft[] = [],
+    ) => {
       const indexedDB = new IDBFactory();
       const store = openIndexedDBTab(indexedDB);
       for (const draft of seed) {
         await store.create(draft);
       }
-      const recorded = createRecordingLocation({ href });
+      const recorded = createRecordingNavigation({ params });
       const source = createManualSource({
         capabilities,
         answer: answerWith([]),
@@ -645,7 +648,7 @@ describe("createSavedViews", () => {
         source: source.source,
         views: store,
         presentation: store,
-        location: recorded.location,
+        navigation: recorded.navigation,
       });
       const views = readViews(provider);
       observeUntilFinished(provider);
@@ -662,7 +665,7 @@ describe("createSavedViews", () => {
     };
 
     it("opens a view by writing its id beside its query: one entry, pushed", async () => {
-      const { views, writes, host } = await observeAt("/machines", [failed]);
+      const { views, writes, host } = await observeAt("", [failed]);
       writes.length = 0;
       expect((await views.open("failed")).status).toBe("opened");
       expect(writes).toEqual([
@@ -673,7 +676,7 @@ describe("createSavedViews", () => {
 
     it("opens a view over the query in force with one pushed entry, asking the source for nothing", async () => {
       const { views, writes, calls } = await observeAt(
-        "/machines?status=failed&page=1&size=50",
+        "status=failed&page=1&size=50",
         [failed],
       );
       const asked = calls.length;
@@ -690,7 +693,7 @@ describe("createSavedViews", () => {
     });
 
     it("reverts in place: the entry is replaced, and the view's id kept", async () => {
-      const { views, host, writes } = await observeAt("/machines", [failed]);
+      const { views, host, writes } = await observeAt("", [failed]);
       await views.open("failed");
       filterCoresAtLeast(host, 8);
       writes.length = 0;
@@ -701,9 +704,7 @@ describe("createSavedViews", () => {
     });
 
     it("restores the open view on load from the id beside the query", async () => {
-      const { views } = await observeAt("/machines?view=failed&status=failed", [
-        failed,
-      ]);
+      const { views } = await observeAt("view=failed&status=failed", [failed]);
       expect(views.state.get()).toMatchObject({
         current: { id: "failed" },
         modified: false,
@@ -712,7 +713,7 @@ describe("createSavedViews", () => {
 
     it("restores a view whose query has moved as modified: the id is never the change", async () => {
       const { views } = await observeAt(
-        "/machines?view=failed&status=failed&cores__gte=8",
+        "view=failed&status=failed&cores__gte=8",
         [failed],
       );
       expect(views.state.get()).toMatchObject({
@@ -723,7 +724,7 @@ describe("createSavedViews", () => {
 
     it("loses the id of a view the store does not have, never the query", async () => {
       const { views, provider, host, writes } = await observeAt(
-        "/machines?view=gone&status=failed",
+        "view=gone&status=failed",
       );
       expect(host.view.get()).toBeNull();
       expect(views.state.get().current).toBeNull();
@@ -745,9 +746,9 @@ describe("createSavedViews", () => {
         source: createManualSource({ capabilities, answer: answerWith([]) })
           .source,
         views: openIndexedDBTab(new IDBFactory()),
-        location: createRecordingLocation({
-          href: "/machines?view=gone&status=failed",
-        }).location,
+        navigation: createRecordingNavigation({
+          params: "view=gone&status=failed",
+        }).navigation,
         snapshot: { query: "view=gone&status=failed", presentation: hidden },
       });
       const views = readViews(provider);
@@ -765,7 +766,7 @@ describe("createSavedViews", () => {
     it("loses the id of a view whose stored query it cannot read whole, keeping the URL's query", async () => {
       // This source searches nothing, so the stored query cannot be read whole.
       const { views, host, provider, writes } = await observeAt(
-        "/machines?view=searching&status=failed",
+        "view=searching&status=failed",
         [
           {
             id: "searching",
@@ -795,15 +796,15 @@ describe("createSavedViews", () => {
         .fn<ViewStore["list"]>()
         .mockRejectedValueOnce(new Error("storage is blocked"))
         .mockResolvedValue({ views: [view], unreadable: [] });
-      const { location } = createRecordingLocation({
-        href: "/machines?view=failed&status=failed",
+      const { navigation } = createRecordingNavigation({
+        params: "view=failed&status=failed",
       });
       const provider = createDataViewsProvider({
         collection,
         source: createManualSource({ capabilities, answer: answerWith([]) })
           .source,
         views: createStandInViewStore({ list }),
-        location,
+        navigation,
       });
       const views = readViews(provider);
       observeUntilFinished(provider);
@@ -813,7 +814,7 @@ describe("createSavedViews", () => {
       // Named, unopened, and still in the URL: a failure is no answer.
       expect(readProviderHost(provider).view.get()).toBe("failed");
       expect(views.state.get().current).toBeNull();
-      expect(location.read().get("view")).toBe("failed");
+      expect(navigation.read().get("view")).toBe("failed");
       views.refresh();
       await vi.waitFor(() => {
         expect(views.state.get().current?.id).toBe("failed");
@@ -827,7 +828,7 @@ describe("createSavedViews", () => {
         query: "status=running",
         presentation: {},
       };
-      const { views, move } = await observeAt("/machines", [failed, running]);
+      const { views, move } = await observeAt("", [failed, running]);
       await views.open("failed");
       await views.open("running");
       const modified: boolean[] = [];
@@ -843,7 +844,7 @@ describe("createSavedViews", () => {
     });
 
     it("puts the new view's id in the URL when saving as, in one pushed entry", async () => {
-      const { views, host, writes } = await observeAt("/machines");
+      const { views, host, writes } = await observeAt("");
       filterFailedOnly(host);
       writes.length = 0;
       const view = readView(await views.saveAs("Failed"));
@@ -853,9 +854,7 @@ describe("createSavedViews", () => {
     });
 
     it("drops the id when the open view is removed, in place, keeping the query", async () => {
-      const { views, writes, provider } = await observeAt("/machines", [
-        failed,
-      ]);
+      const { views, writes, provider } = await observeAt("", [failed]);
       await views.open("failed");
       writes.length = 0;
       expect((await views.remove()).status).toBe("removed");
@@ -897,9 +896,7 @@ describe("createSavedViews", () => {
     });
 
     it("follows Back and Forward: the id gone closes the view, and back again opens it", async () => {
-      const { views, move, writes, calls } = await observeAt("/machines", [
-        failed,
-      ]);
+      const { views, move, writes, calls } = await observeAt("", [failed]);
       await views.open("failed");
       writes.length = 0;
       const asked = calls.length;

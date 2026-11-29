@@ -1,4 +1,3 @@
-import { createMemoryLocation } from "@canonical/dataviews-core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
@@ -14,6 +13,7 @@ import type {
   MachineProviderConfig,
 } from "../../../storybook/machines/index.js";
 import {
+  createAddressedNavigation,
   createPendingSource,
   createUncountedSource,
   machineCollection,
@@ -214,26 +214,25 @@ export const LastPage: Story = {
  * script runs and a page opens in a new tab like any other link. Once
  * scripting is enabled a plain click pages in place instead of navigating.
  * The page size and the page select sit in GET forms whose submit controls
- * are hidden once scripting is enabled. A memory location stands in for the
- * browser's here, so the story never rewrites this page's own address.
+ * are hidden once scripting is enabled. A memory adapter that spells hrefs
+ * stands in for the browser's here, so the story never moves this page's
+ * own address.
  */
 export const RealDestinations: Story = {
   name: "Real destinations",
   parameters: showConsumerCode({
     parts: ["DataTable", "PaginationBar", "createColumns"],
-    core: ["createPlatformLocation"],
+    core: ["createWindowNavigation"],
     imports: `import { machineCollection, machines } from "./machines.js";
 import { platform } from "./router.js";`,
     declarations: columnsCode,
-    location: "createPlatformLocation(platform)",
+    navigation: "createWindowNavigation({ platform })",
     query: "page=1&size=5",
     render: pageCode,
   }),
   render: function RenderRealDestinations(args) {
-    const [location] = useState(() =>
-      createMemoryLocation({ href: "/machines" }),
-    );
-    return <MachinesPage {...args} options={{ location }} />;
+    const [navigation] = useState(createAddressedNavigation);
+    return <MachinesPage {...args} options={{ navigation }} />;
   },
   play: async ({ canvas }) => {
     await waitFor(() =>

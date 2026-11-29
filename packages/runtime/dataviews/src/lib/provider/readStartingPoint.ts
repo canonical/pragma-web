@@ -1,5 +1,5 @@
 import type { Collection } from "../collection/index.js";
-import type { QueryLocation } from "../location/index.js";
+import type { NavigationAdapter } from "../navigation/index.js";
 import {
   NO_PRESENTATION,
   type ViewPresentation,
@@ -20,7 +20,7 @@ type StartingPointConfig<
 > = {
   readonly collection: Collection<TFields, TRow>;
   readonly capabilities: SourceCapabilities;
-  readonly location: QueryLocation | undefined;
+  readonly navigation: NavigationAdapter;
   readonly snapshot: DataViewsSnapshot | undefined;
   /** Whether the provider keeps saved views, so a view can ever be shown. */
   readonly keepsViews: boolean;
@@ -66,14 +66,14 @@ const parseSnapshot = (value: unknown): DataViewsSnapshot | null => {
  * the viewer's own change to that view once observed, when the location sync
  * drops them from the location. Nothing is subscribed and nothing requested.
  *
- * @note Impure by design: it reads the location port once, which is what
+ * @note Impure by design: it reads the navigation port once, which is what
  * standing on the location's query before anything observes it takes.
  */
 export default function readStartingPoint<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 >(config: StartingPointConfig<TFields, TRow>): StartingPoint {
-  const { collection, capabilities, location, snapshot, keepsViews } = config;
+  const { collection, capabilities, navigation, snapshot, keepsViews } = config;
   const { schema } = collection;
   /** A set of parameters as the provider reads it: decoded, with its open view. */
   const readParams = (params: URLSearchParams | null) =>
@@ -87,11 +87,9 @@ export default function readStartingPoint<
   const fromSnapshot = readParams(
     handed === null ? null : new URLSearchParams(handed.query),
   );
-  const params = location?.read();
+  const params = navigation.read();
   const fromLocation = readParams(
-    params !== undefined && isCarryingQuery({ params, schema, keepsViews })
-      ? params
-      : null,
+    isCarryingQuery({ params, schema, keepsViews }) ? params : null,
   );
   // What the provider stands on: the location when it carries a query, the
   // snapshot otherwise.

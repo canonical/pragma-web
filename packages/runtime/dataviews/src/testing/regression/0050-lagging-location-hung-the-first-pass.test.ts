@@ -16,9 +16,9 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import {
-  createMemoryLocation,
-  type QueryLocation,
-} from "../../lib/location/index.js";
+  createMemoryNavigation,
+  type NavigationAdapter,
+} from "../../lib/navigation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const collection = createCollection({
@@ -30,17 +30,17 @@ const collection = createCollection({
 
 describe("regression 0050 — a lagging location hung the first pass", () => {
   it("returns from observing when a write has not landed", () => {
-    const memory = createMemoryLocation({ href: "/machines" });
+    const memory = createMemoryNavigation();
     // Writes are taken and land later: never, within this test.
     const write = vi.fn();
-    const location: QueryLocation = { ...memory, write };
+    const navigation: NavigationAdapter = { ...memory, navigate: write };
     const provider = createDataViewsProvider({
       collection,
       source: createManualSource({
         capabilities: declare({ filter: { status: ["isAny"] } }),
         answer: answerWith([]),
       }).source,
-      location,
+      navigation,
       snapshot: { query: "status=failed", presentation: {} },
     });
     onTestFinished(provider.observe());

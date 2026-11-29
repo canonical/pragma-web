@@ -1,4 +1,4 @@
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -75,8 +75,8 @@ describe("SummaryButton", () => {
 
   it("names the count its Badge shows, a range once and a refusal not at all", () => {
     fixture = createMachineProvider({
-      location: createMemoryLocation({
-        href: "/m?status=melted&cores__gte=2&cores__lte=8",
+      navigation: createMemoryNavigation({
+        params: "status=melted&cores__gte=2&cores__lte=8",
       }),
     });
     render(<Harness onShow={() => {}} className="summary" />);

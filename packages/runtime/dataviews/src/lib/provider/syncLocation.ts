@@ -1,5 +1,5 @@
 import { readWithheld } from "../coordinator/index.js";
-import type { HistoryMode } from "../location/index.js";
+import type { HistoryMode } from "../navigation/index.js";
 import { createChannel, protectChannel } from "../observable/index.js";
 import type { Query } from "../query/index.js";
 import type { QueryIssue } from "../result/index.js";
@@ -26,41 +26,19 @@ const listNarrowing = (decoded: DecodedQuery): readonly QueryIssue[] =>
   decoded.issues.filter(isNarrowingIssue);
 
 /**
- * Keep a location and the host's query in step.
+ * Keep the host's query and a navigation adapter in step: a transition the
+ * host announces is written in its history mode, and a move the adapter
+ * announces is read, its refused clauses reported, its query adopted and a
+ * table's arrangement moved into the preferences.
  *
- * There is one authoritative query and it lives in the location: the host never
- * mirrors it with an effect of its own. The loop is driven by the transitions
- * the host announces, each carrying its history mode: one with a mode is
- * spelled and, where the location says otherwise, written in that mode, then
- * read back; the location's notification of that very spelling is the loop's
- * own echo and stops. Any other notification is read — its refusals reported
- * with their codes, its query adopted if it differs, its spelling made
- * canonical in place — and an adoption is never written back. A table's order
- * or hidden columns a no-JS form left in the location are no part of a
- * canonical spelling: the construction read them into the presentation, so
- * the first observation drops them in the replace that settles the location. A transition
- * other than a reset, over the query the location already decodes to, respells
- * only the view's parameter, so a refused clause the location carries stays.
- * What the query the provider stands on was refused for when it was built stays
- * reported while neither that query nor the location has moved since. On
- * `observe()` the location is read — or the newest write still awaited over it
- * — before anything else runs, so the first request a provider issues is the
- * location's query and never the snapshot's query followed by a second fetch.
- * Everything that touches the URL goes through the location port: the loop
- * never reads the browser, and how a write enters history is the port's to
- * carry out.
- *
- * One sync owns one host: two syncs on the same host both write every
- * transition.
- *
- * @note Impure by design: observing subscribes to the location and the
- * host, and the loop writes the location; that is what the port is for.
+ * @note Impure by design: observing subscribes to the navigation adapter
+ * and the host, and the loop writes the adapter.
  */
 export default function syncLocation<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 >(config: LocationSyncConfig<TFields, TRow>): LocationSync {
-  const { host, location, keepsViews } = config;
+  const { host, navigation, keepsViews } = config;
   const { schema } = host.collection;
   const issues = createChannel<readonly QueryIssue[]>(config.issues, {
     equals: areQueryIssuesEqual,
@@ -146,21 +124,21 @@ export default function syncLocation<
    */
   const writeLocation = (next: URLSearchParams, history: HistoryMode): void => {
     const spelling = next.toString();
-    const before = location.read().toString();
+    const before = navigation.read().toString();
     if (awaited.at(0) === before) {
       landThrough(0);
     }
     awaited.push(spelling);
     try {
-      location.write(next, { history });
+      navigation.navigate(next, { history });
     } catch (error) {
-      if (location.read().toString() !== spelling) {
+      if (navigation.read().toString() !== spelling) {
         const thrown = awaited.lastIndexOf(spelling);
         awaited = awaited.filter((_, index) => index !== thrown);
       }
       throw error;
     }
-    if (before !== spelling && location.read().toString() === spelling) {
+    if (before !== spelling && navigation.read().toString() === spelling) {
       // Kept awaited even when a listener already heard its echo within the
       // write: the read-back that follows is the loop's own spelling.
       awaited = [spelling];
@@ -233,13 +211,13 @@ export default function syncLocation<
   };
 
   /**
-   * Move a table's arrangement a read location carries into the viewer's
-   * preferences: the read's replace stripped it.
+   * Move a table's arrangement a read location carries into the preferences
+   * of the view the host now stands on: the read's replace stripped it.
    */
   const adoptArrangement = (params: URLSearchParams): void => {
     const located = readLocatedArrangement(params);
     if (located !== null) {
-      config.arrange(located);
+      config.arrange({ view: host.view.get(), presentation: located });
     }
   };
 
@@ -297,7 +275,9 @@ export default function syncLocation<
    */
   const readSpellingBase = (): URLSearchParams => {
     const newest = awaited.at(-1);
-    return newest === undefined ? location.read() : new URLSearchParams(newest);
+    return newest === undefined
+      ? navigation.read()
+      : new URLSearchParams(newest);
   };
 
   /**
@@ -343,7 +323,7 @@ export default function syncLocation<
       try {
         writeLocation(spelled, transition.history);
       } catch (error) {
-        if (location.read().toString() === spelledText) {
+        if (navigation.read().toString() === spelledText) {
           // Written, but a listener threw — perhaps before the loop's own
           // heard it. Read it back all the same, so a refusal is not lost.
           readLocation(spelled, decodeAt(spelled));
@@ -370,12 +350,12 @@ export default function syncLocation<
    */
   const readUnheardMoves = (before: string): void => {
     let seen = before;
-    let moved = location.read();
+    let moved = navigation.read();
     let spelling = moved.toString();
     while (spelling !== seen && !awaited.includes(spelling)) {
       seen = spelling;
       readMove(moved);
-      moved = location.read();
+      moved = navigation.read();
       spelling = moved.toString();
     }
   };
@@ -396,7 +376,7 @@ export default function syncLocation<
     params: URLSearchParams,
     adoptsLocation: boolean,
   ): void => {
-    const standing = location.read().toString();
+    const standing = navigation.read().toString();
     const target = adoptsLocation
       ? params
       : spell(host.state.get(), host.view.get(), params);
@@ -472,11 +452,11 @@ export default function syncLocation<
    * would register once and the first release would deafen the second.
    */
   const listen = (): (() => void) => {
-    const standing = location.read().toString();
+    const standing = navigation.read().toString();
     landBefore(standing);
     let subscribing = true;
-    const stopLocation = location.subscribe(() => {
-      const current = location.read();
+    const stopLocation = navigation.subscribe(() => {
+      const current = navigation.read();
       const spelling = current.toString();
       if (subscribing && spelling === standing) {
         return;
@@ -534,7 +514,7 @@ export default function syncLocation<
    * then spells over the newest write still awaited.
    */
   const settleAwaited = (): void => {
-    const current = location.read().toString();
+    const current = navigation.read().toString();
     landBefore(current);
     // Showing none of them, and moved since the release: owed no echo of any.
     if (awaited.at(0) !== current && current !== releasedAt) {
@@ -578,7 +558,7 @@ export default function syncLocation<
         }
         live = false;
         stop();
-        releasedAt = location.read().toString();
+        releasedAt = navigation.read().toString();
       };
     },
   };

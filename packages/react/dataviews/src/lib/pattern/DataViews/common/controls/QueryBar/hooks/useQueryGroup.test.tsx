@@ -2,9 +2,12 @@
  * The query group's stand-in: one state per query, view and refusals, and
  * the provider's own commands behind each member.
  */
-import { createMemoryLocation } from "@canonical/dataviews-core";
+
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import { buildPage } from "@canonical/dataviews-core/testing";
+import {
+  buildPage,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { act } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -60,9 +63,11 @@ describe("useQueryGroup", () => {
   });
 
   it("hears the provider's state, view and refusals, and lets go of all three", () => {
-    const location = createMemoryLocation({ href: "/machines" });
+    const navigation = createRecordingNavigation({
+      href: "/machines",
+    }).navigation;
     const { group, provider } = mount({
-      location,
+      navigation,
       views: createMemoryViewStore().store,
     });
     const host = readProviderHost(provider);
@@ -82,7 +87,9 @@ describe("useQueryGroup", () => {
     // The refused parameters alone, from a link the location follows.
     listener.mockClear();
     act(() => {
-      location.write(new URLSearchParams("status=melted"));
+      navigation.navigate(new URLSearchParams("status=melted"), {
+        history: "replace",
+      });
     });
     expect(provider.issues.get()).not.toEqual([]);
     expect(listener).toHaveBeenCalled();
@@ -91,7 +98,7 @@ describe("useQueryGroup", () => {
     act(() => {
       group.setSearch("beta");
       host.adopt(provider.state.get(), "view", null);
-      location.write(new URLSearchParams(""));
+      navigation.navigate(new URLSearchParams(""), { history: "replace" });
     });
     expect(listener).not.toHaveBeenCalled();
   });
@@ -151,7 +158,7 @@ describe("useQueryGroup", () => {
   it("spells a destination as the location's address, or none without a location", () => {
     expect(mount().group.spellHref(mount().group.state.get())).toBeNull();
     const { group } = mount({
-      location: createMemoryLocation({ href: "/machines" }),
+      navigation: createRecordingNavigation({ href: "/machines" }).navigation,
     });
     act(() => {
       group.setSearch("alpha");

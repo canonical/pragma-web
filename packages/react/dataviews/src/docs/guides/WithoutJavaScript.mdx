@@ -4,7 +4,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Without JavaScript
 
-Each part renders a baseline before scripts run, and works once they do. What a part can do before scripts depends on its location: under a location that spells addresses, its controls are links and GET forms. In memory, with no address to lead to, a control that would lead somewhere renders inert until scripts run; a form that needs no address, such as the filters' form, still submits.
+Each part renders a baseline before scripts run, and works once they do. What a part can do before scripts depends on the provider's navigation adapter: under one that spells addresses, `createWindowNavigation` or `createRequestNavigation`, its controls are links and GET forms. In memory, the default, with no address to lead to, a control that would lead somewhere renders inert until scripts run; a form that needs no address, such as the filters' form, still submits.
 
 The stories below show that baseline.
 

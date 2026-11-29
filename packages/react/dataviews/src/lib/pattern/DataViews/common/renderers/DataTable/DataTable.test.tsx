@@ -13,7 +13,6 @@
 import {
   createCollection,
   createDataViewsProvider,
-  createMemoryLocation,
   type DisplayStatus,
   declareCapabilities,
   type SortTerm,
@@ -28,6 +27,7 @@ import {
   buildPage,
   buildStoredView,
   createManualSource,
+  createRecordingNavigation,
   createStandInPresentationStore,
   createStandInViewStore,
 } from "@canonical/dataviews-core/testing";
@@ -1209,11 +1209,13 @@ describe("DataTable", () => {
   });
 
   it("renders a link to the next ordering before hydration and a button after, without a mismatch", async () => {
-    const location = createMemoryLocation({ href: "/machines?tab=inventory" });
+    const navigation = createRecordingNavigation({
+      href: "/machines?tab=inventory",
+    }).navigation;
     const build = () =>
       createMachineProvider({
         rows: [buildMachine("m-1", "alpha")],
-        location,
+        navigation,
         capabilities: declareMachineOrdering(3),
       }).provider;
     const buildTable = (provider: Provider) => (
@@ -3382,7 +3384,9 @@ describe("DataTable", () => {
 
     it("has no axe violation over a link it refused, and the filters listing it", async () => {
       const { provider } = createMachineProvider({
-        location: createMemoryLocation({ href: "/machines?status=melted" }),
+        navigation: createRecordingNavigation({
+          href: "/machines?status=melted",
+        }).navigation,
       });
       const markup = (
         <DataViews provider={provider}>
@@ -3429,7 +3433,7 @@ describe("DataTable", () => {
 
     it("has no axe violation in the markup a server sends", async () => {
       const { provider } = createMachineProvider({
-        location: createMemoryLocation({ href: "/machines" }),
+        navigation: createRecordingNavigation({ href: "/machines" }).navigation,
         capabilities: declareMachineOrdering(2),
         snapshot: {
           query: "sort=name__desc&sort=status__asc",

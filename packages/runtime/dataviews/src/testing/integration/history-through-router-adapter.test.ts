@@ -1,6 +1,6 @@
 /**
  * History by transition survives the one real router adapter there is: a
- * provider over `createPlatformLocation` on `@canonical/router-core`'s
+ * provider over `createWindowNavigation` on `@canonical/router-core`'s
  * memory adapter, whose history stack Back and Forward walk. A search
  * replaces the entry, a sort and a page move push one, Back and Forward
  * arrive through the port and are adopted, and nothing is written back:
@@ -17,7 +17,7 @@ import {
   readId,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
-import { createPlatformLocation } from "../../lib/location/index.js";
+import { createWindowNavigation } from "../../lib/navigation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const machines = createCollection({
@@ -45,7 +45,7 @@ const createHarness = () => {
         sort: declareSort(["cpu"]),
       }),
     }).source,
-    location: createPlatformLocation(recorded),
+    navigation: createWindowNavigation({ platform: recorded }),
   });
   return { adapter, navigations, provider };
 };
