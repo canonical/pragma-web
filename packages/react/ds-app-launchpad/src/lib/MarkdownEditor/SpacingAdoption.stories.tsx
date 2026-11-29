@@ -16,6 +16,8 @@ const testRoles = {
   "--ds-spacing-action": "13px",
   "--ds-spacing-field": "5px",
   "--ds-spacing-control-inset": "3px",
+  "--ds-spacing-inset-surface-compact-inline": "15px",
+  "--ds-spacing-inset-surface-compact-block": "6px",
 };
 
 /** Resolves a length in the context of `host`. */
@@ -121,6 +123,27 @@ const assertTier = async (section: HTMLElement) => {
   const checkbox = part(switched, ".preview-switch > input");
   const label = part(switched, ".preview-switch > label");
   await expect(box(label).left - box(checkbox).right).toBeCloseTo(mark, 1);
+
+  // The toolbar strip and the preview switch own the compact surface insets.
+  const inline = resolve(
+    section,
+    "var(--ds-spacing-inset-surface-compact-inline)",
+  );
+  const block = resolve(
+    section,
+    "var(--ds-spacing-inset-surface-compact-block)",
+  );
+  for (const strip of [
+    part(tabbed, ".toolbar"),
+    part(switched, ".toolbar"),
+    part(switched, ".preview-switch"),
+  ]) {
+    const style = getComputedStyle(strip);
+    await expect(px(style.paddingInlineStart)).toBeCloseTo(inline, 1);
+    await expect(px(style.paddingInlineEnd)).toBeCloseTo(inline, 1);
+    await expect(px(style.paddingBlockStart)).toBeCloseTo(block, 1);
+    await expect(px(style.paddingBlockEnd)).toBeCloseTo(block, 1);
+  }
 };
 
 const meta = {
