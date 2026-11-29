@@ -63,8 +63,8 @@ const parseSnapshot = (value: unknown): DataViewsSnapshot | null => {
  * link followed where no script keeps the arrangement — are the linked
  * arrangement, with the view the provider stands on: drawn over every layer,
  * so a server render and its hydration draw the columns the link named, and
- * the viewer's own change to that view once observed. Nothing is subscribed
- * and nothing requested.
+ * the viewer's own change to that view once observed, when the location sync
+ * drops them from the location. Nothing is subscribed and nothing requested.
  *
  * @note Impure by design: it reads the location port once, which is what
  * standing on the location's query before anything observes it takes.

@@ -10,11 +10,13 @@ import {
   type DecodedQuery,
   decodeQuery,
   isNarrowingIssue,
+  omitArrangementParams,
   readOpenView,
 } from "../wire/index.js";
 import isCarryingQuery from "./isCarryingQuery.js";
 import isSameQuery from "./isSameQuery.js";
 import placeView from "./placeView.js";
+import readLocatedArrangement from "./readLocatedArrangement.js";
 import shouldAdoptLocation from "./shouldAdoptLocation.js";
 import spellLocation from "./spellLocation.js";
 import type { LocationSync, LocationSyncConfig, Transition } from "./types.js";
@@ -33,7 +35,10 @@ const listNarrowing = (decoded: DecodedQuery): readonly QueryIssue[] =>
  * read back; the location's notification of that very spelling is the loop's
  * own echo and stops. Any other notification is read — its refusals reported
  * with their codes, its query adopted if it differs, its spelling made
- * canonical in place — and an adoption is never written back. A transition
+ * canonical in place — and an adoption is never written back. A table's order
+ * or hidden columns a no-JS form left in the location are no part of a
+ * canonical spelling: the construction read them into the presentation, so
+ * the first observation drops them in the replace that settles the location. A transition
  * other than a reset, over the query the location already decodes to, respells
  * only the view's parameter, so a refused clause the location carries stays.
  * What the query the provider stands on was refused for when it was built stays
@@ -103,7 +108,8 @@ export default function syncLocation<
 
   /**
    * A query as the location spells it, with the saved view open beside it,
-   * the location's other parameters kept, and the refused clauses the host's
+   * the location's other parameters kept but any table's arrangement, and the
+   * refused clauses the host's
    * query is withheld for carried as the location spells them: they stand
    * until the reader removes them.
    */
@@ -117,7 +123,7 @@ export default function syncLocation<
       schema,
       query,
       view,
-      preserve,
+      preserve: omitArrangementParams(preserve),
       carry: {
         keys: withheld.map((issue) => issue.parameter),
         applied: query.slice,
@@ -162,19 +168,23 @@ export default function syncLocation<
   };
 
   /**
-   * Respell a clean location that is not canonical, replacing it. What the
-   * loop wrote itself is canonical by construction; only a spelling that
-   * arrived from elsewhere can need respelling.
+   * Respell a location that is not canonical, replacing it. What the loop
+   * wrote itself is canonical by construction; only a spelling that arrived
+   * from elsewhere can need respelling. One carrying a refused clause keeps
+   * its spelling, so the clause stands, and loses only a table's arrangement.
    */
   const respellLocation = (
     params: URLSearchParams,
     decoded: DecodedQuery,
     view: string | null,
   ): void => {
-    if (decoded.issues.length > 0 || awaited.includes(params.toString())) {
+    if (awaited.includes(params.toString())) {
       return;
     }
-    const canonical = spell(decoded, view, params);
+    const canonical =
+      decoded.issues.length > 0
+        ? omitArrangementParams(params)
+        : spell(decoded, view, params);
     if (canonical.toString() !== params.toString()) {
       writeLocation(canonical, "replace");
     }
@@ -223,13 +233,26 @@ export default function syncLocation<
   };
 
   /**
+   * Move a table's arrangement a read location carries into the viewer's
+   * preferences: the read's replace stripped it.
+   */
+  const adoptArrangement = (params: URLSearchParams): void => {
+    const located = readLocatedArrangement(params);
+    if (located !== null) {
+      config.arrange(located);
+    }
+  };
+
+  /**
    * Read a move the loop did not make: nothing it wrote is awaited any longer,
-   * and the refusals read when the provider was built describe nothing.
+   * the refusals read when the provider was built describe nothing, and a
+   * table's arrangement it carries moves into the viewer's preferences.
    */
   const readMove = (params: URLSearchParams): void => {
     awaited = [];
     keptIssues = null;
     readLocation(params, decodeAt(params));
+    adoptArrangement(params);
   };
 
   /**
@@ -260,7 +283,7 @@ export default function syncLocation<
       areQueryIssuesEqual(listNarrowing(here), withheld);
     return {
       spelled: keepsQuery
-        ? placeView(params, view)
+        ? placeView(omitArrangementParams(params), view)
         : spell(transition.query, view, params, withheld),
       keepsQuery,
       here,
@@ -381,6 +404,10 @@ export default function syncLocation<
       writeLocation(target, "replace");
     }
     readLocation(target, decodeAt(target));
+    // The construction's read is the link the presentation was built on.
+    if (releasedAt !== null) {
+      adoptArrangement(params);
+    }
     readUnheardMoves(standing);
   };
 
@@ -400,7 +427,7 @@ export default function syncLocation<
       keptIssues.length > 0 &&
       carriesQuery &&
       spell(host.state.get(), host.view.get(), params).toString() !==
-        params.toString();
+        omitArrangementParams(params).toString();
     if (hostMoved || locationLeftHost) {
       keptIssues = null;
     }
@@ -519,7 +546,7 @@ export default function syncLocation<
     issues: protectChannel(issues),
     clearRefused(parameter: string, history: HistoryMode): void {
       const params = readSpellingBase();
-      const next = new URLSearchParams(params);
+      const next = omitArrangementParams(params);
       next.delete(parameter);
       if (next.toString() === params.toString()) {
         return;

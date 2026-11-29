@@ -673,7 +673,7 @@ describe("createDataViewsProvider", () => {
         views: createCountingViewStore().store,
       });
 
-    it.fails("moves the link's arrangement into preferences on a scripted load and strips it", () => {
+    it("moves the link's arrangement into preferences on a scripted load and strips it", () => {
       const recording = createRecordingLocation({
         href: `/machines?${LINKED}`,
       });
@@ -687,7 +687,7 @@ describe("createDataViewsProvider", () => {
       release();
     });
 
-    it.fails("adopts a link's arrangement on every read, not only the first", () => {
+    it("adopts a link's arrangement on every read, not only the first", () => {
       const recording = createRecordingLocation({ href: "/machines" });
       const provider = createLinkedProvider(recording.location);
       const release = provider.observe();
@@ -709,7 +709,7 @@ describe("createDataViewsProvider", () => {
       release();
     });
 
-    it.fails("adopts a link's arrangement read as an observation starts again", () => {
+    it("adopts a link's arrangement read as an observation starts again", () => {
       const recording = createRecordingLocation({ href: "/machines" });
       const provider = createLinkedProvider(recording.location);
       provider.observe()();
@@ -723,7 +723,7 @@ describe("createDataViewsProvider", () => {
       release();
     });
 
-    it.fails("writes a link's arrangement to the view it names before the views list", async () => {
+    it("writes a link's arrangement to the view it names before the views list", async () => {
       let list: () => void = () => {};
       const listed = new Promise<void>((resolve) => {
         list = resolve;
@@ -767,7 +767,7 @@ describe("createDataViewsProvider", () => {
       release();
     });
 
-    it.fails("keeps the view a link opened as it strips the arrangement", () => {
+    it("keeps the view a link opened as it strips the arrangement", () => {
       const recording = createRecordingLocation({
         href: `/machines?view=v1&${LINKED}`,
       });
@@ -778,7 +778,7 @@ describe("createDataViewsProvider", () => {
       release();
     });
 
-    it.fails("strips the arrangement from a link whose refused clause stands", () => {
+    it("strips the arrangement from a link whose refused clause stands", () => {
       const recording = createRecordingLocation({
         href: "/machines?status=melted&table.t.hidden=owner&page=1&size=50",
       });
@@ -808,7 +808,7 @@ describe("createDataViewsProvider", () => {
       expect(recording.writes).toEqual([]);
     });
 
-    it.fails("spells no arrangement into a scripted viewer's destinations while the location still carries it", () => {
+    it("spells no arrangement into a scripted viewer's destinations while the location still carries it", () => {
       // A location whose writes land later: it still reads the link.
       const write = vi.fn<QueryLocation["write"]>();
       const provider = createLinkedProvider({
