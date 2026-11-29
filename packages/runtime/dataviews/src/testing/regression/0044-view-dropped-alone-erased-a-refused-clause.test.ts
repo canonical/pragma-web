@@ -26,6 +26,7 @@ import {
   readProviderHost,
 } from "../../lib/provider/index.js";
 import type { InitialState } from "../../lib/store/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -48,7 +49,7 @@ const observeWithViewsAt = async (
       answer: answerWith([]),
     }).source,
     navigation,
-    views: openIndexedDBTab(new IDBFactory()),
+    views: createSavedViews(openIndexedDBTab(new IDBFactory())),
     initialState,
   });
   const views = provider.views;

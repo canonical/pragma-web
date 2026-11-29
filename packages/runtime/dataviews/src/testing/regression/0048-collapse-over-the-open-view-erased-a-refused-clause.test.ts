@@ -24,6 +24,7 @@ import {
   createDataViewsProvider,
   readProviderHost,
 } from "../../lib/provider/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -45,7 +46,9 @@ describe("regression 0048 — a collapse over the open view erased a refused cla
       }).source,
       navigation,
       // The listing still loading: the view stays named.
-      views: createStandInViewStore({ list: () => new Promise(() => {}) }),
+      views: createSavedViews(
+        createStandInViewStore({ list: () => new Promise(() => {}) }),
+      ),
     });
     observeUntilFinished(provider);
     writes.length = 0;

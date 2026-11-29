@@ -89,8 +89,9 @@ function SelectionAction({
       type="button"
       importance="tertiary"
       onClick={() => {
-        // Targets left out: the action addresses the selection.
-        void runAction({ action });
+        // Targets left out: the action addresses the selection. A provider
+        // given no actions runs none.
+        void runAction?.({ action });
       }}
     />
   );
@@ -160,8 +161,9 @@ function SelectionAction({
       type="button"
       importance="tertiary"
       onClick={() => {
-        // Targets left out: the action addresses the selection.
-        void runAction({ action });
+        // Targets left out: the action addresses the selection. A provider
+        // given no actions runs none.
+        void runAction?.({ action });
       }}
     />
   );

@@ -24,6 +24,7 @@ import {
   createDataViewsProvider,
   readProviderHost,
 } from "../../lib/provider/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const machines = createCollection({
   identify: readId,
@@ -51,7 +52,7 @@ const harness = (params: string) => {
     source: createManualSource({ capabilities, answer: answerWith(ROWS) })
       .source,
     navigation: recording.navigation,
-    views,
+    views: createSavedViews(views),
   });
   const { store } = provider;
   /** How many times each group's channel notified, since `count` began. */

@@ -71,4 +71,4 @@ On the server, and in a browser without JavaScript, the control renders only a n
 
 ## No store, no views
 
-A provider created without `views` has none: `provider.views` is `null`, and `DataViews.SavedViews` throws inside its root rather than keep views in memory that a reload would lose. The arrangement is not views: it exists on every provider, in memory without a `persistor`. To keep views elsewhere — a backend of your own — implement the `ViewStore` contract, which the package root exports, and pass that instead.
+A provider created without `views: createSavedViews(store)` has none: `provider.views` is `null`, and `DataViews.SavedViews` throws inside its root rather than keep views in memory that a reload would lose. The arrangement is not views: it exists on every provider, in memory without a `persistor`. To keep views elsewhere — a backend of your own — implement the `ViewStore` contract, which the package root exports, and pass `createSavedViews(store)` over it instead.

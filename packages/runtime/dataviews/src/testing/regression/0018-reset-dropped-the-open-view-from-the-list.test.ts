@@ -22,6 +22,7 @@ import {
   createDataViewsProvider,
   readProviderHost,
 } from "../../lib/provider/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const machines = createCollection({
   identify: readId,
@@ -43,7 +44,7 @@ describe("regression 0018 — a reset dropped the open view from the list", () =
         capabilities: declare({ filter: { status: ["isAny"] } }),
         answer: answerWith([]),
       }).source,
-      views: store,
+      views: createSavedViews(store),
     });
     const { views } = provider;
     if (views === null) {

@@ -24,6 +24,7 @@ import {
   createDataViewsProvider,
   readProviderHost,
 } from "../../lib/provider/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const machines = createCollection({
   identify: readId,
@@ -49,7 +50,7 @@ describe("regression 0035 — an unlisted view id left the old view open", () =>
         answer: answerWith([]),
       }).source,
       navigation,
-      views: tab,
+      views: createSavedViews(tab),
     });
     const views = provider.views;
     if (views === null) {

@@ -20,6 +20,7 @@ import {
 import { createCollection } from "../../lib/collection/index.js";
 import { createMemoryNavigation } from "../../lib/navigation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -62,7 +63,9 @@ describe("regression 0046 — a reset kept a refused clause", () => {
       source: createSource(),
       navigation,
       // The listing still loading: the view stays named.
-      views: createStandInViewStore({ list: () => new Promise(() => {}) }),
+      views: createSavedViews(
+        createStandInViewStore({ list: () => new Promise(() => {}) }),
+      ),
     });
     observeUntilFinished(provider);
     expect(

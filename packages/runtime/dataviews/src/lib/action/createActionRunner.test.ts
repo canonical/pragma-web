@@ -3,6 +3,7 @@ import { createManualSource, declare } from "../../../testing/index.js";
 import { createSelection } from "../selection/index.js";
 import type { SourceActionRunner } from "../source/index.js";
 import createActionRunner from "./createActionRunner.js";
+import type { ActionRequest } from "./types.js";
 
 const capabilities = declare({
   actions: {
@@ -18,8 +19,9 @@ const createRunnerOver = (
 ) => {
   const selection = createSelection(selected);
   const { source } = createManualSource({ capabilities, runAction });
+  const runner = createActionRunner(source);
   return {
-    run: createActionRunner({ source, capabilities, selection }),
+    run: (request: ActionRequest) => runner.run(request, selection),
     selection,
   };
 };

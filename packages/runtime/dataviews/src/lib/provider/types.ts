@@ -4,7 +4,11 @@
  * framework bindings drive.
  */
 
-import type { ActionRequest, ActionRun } from "../action/index.js";
+import type {
+  ActionRequest,
+  ActionRun,
+  ActionRunner,
+} from "../action/index.js";
 import type { Collection } from "../collection/index.js";
 import type { DataViewsState, QueryCoordinator } from "../coordinator/index.js";
 import type { HistoryMode, NavigationAdapter } from "../navigation/index.js";
@@ -46,8 +50,8 @@ import type {
 } from "../store/index.js";
 import type {
   SavedViews,
+  SavedViewsPort,
   ViewAdoptionCause,
-  ViewStore,
 } from "../views/index.js";
 
 /**
@@ -80,11 +84,7 @@ export type DataViewsProvider<
    * commits once.
    */
   readonly store: DataViewsStore<TRow>;
-  /**
-   * The collection's saved views over the store the provider was given, or
-   * null when it was given none: no store means no views, never views kept
-   * in memory and lost on reload.
-   */
+  /** The saved views, or null without a `views` port. */
   readonly views: SavedViews | null;
   /**
    * Request the current query again, keeping the rows shown; unobserved, it
@@ -98,9 +98,9 @@ export type DataViewsProvider<
    * for fails rather than staying pending. Successful targets leave the
    * selection; failures stay for review. Rejects when the action is not
    * declared, addresses nothing, or addresses more than the declaration
-   * allows.
+   * allows. Null when the provider was given no `actions`.
    */
-  readonly runAction: (request: ActionRequest) => Promise<ActionRun>;
+  readonly runAction: ((request: ActionRequest) => Promise<ActionRun>) | null;
   /**
    * Start the ports and return the release. Ref-counted: every mount calls it
    * in an effect, and construction starts nothing.
@@ -134,11 +134,15 @@ export type DataViewsProviderConfig<
    */
   readonly history?: HistoryPolicy | undefined;
   /**
-   * Where the collection's saved views live — `createIndexedDBViewStore`
-   * from `@canonical/dataviews-core/indexeddb`, or a store of the
-   * application's own. Left out, the collection has no views.
+   * The saved views, `createSavedViews(viewStore)`; left out, the provider
+   * keeps no views and ships none of them.
    */
-  readonly views?: ViewStore | undefined;
+  readonly views?: SavedViewsPort | undefined;
+  /**
+   * `createActionRunner`, which the provider binds to its own source; left
+   * out, `runAction` is null and the provider ships none of it.
+   */
+  readonly actions?: ((source: Source<TRow>) => ActionRunner) | undefined;
   /**
    * Where the viewer's preferences are kept; in memory for the session when
    * left out.
@@ -595,13 +599,6 @@ export type ProviderStoreConfig<TRow extends object = RowRecord> = {
   readonly listChanges: (config?: ResetConfig) => readonly ResetPath[];
   readonly listResetRefusals: DataViewsStore["listResetRefusals"];
   readonly readSnapshot: () => InitialState;
-};
-
-/** Configuration of the provider's action runner. */
-export type ActionRunnerConfig<TRow extends object = RowRecord> = {
-  readonly source: Source<TRow>;
-  readonly capabilities: SourceCapabilities;
-  readonly selection: Selection;
 };
 
 /** Configuration of the provider's completion path. */
