@@ -15,6 +15,7 @@ const testRoles = {
   "--ds-spacing-item-block": "7px",
   "--ds-spacing-item-inline": "9px",
   "--ds-spacing-control-inset": "3px",
+  "--ds-spacing-field": "13px",
 };
 
 /** Resolves a length in the context of `host`. */
@@ -66,9 +67,36 @@ const assertTier = async (section: HTMLElement) => {
   for (const item of items) {
     const name = part(item, ".file-name");
     const size = part(item, ".file-size");
-    const remove = part(item, ".file-remove");
     await expect(box(size).left - box(name).right).toBeCloseTo(itemInline, 1);
-    await expect(box(remove).left - box(size).right).toBeCloseTo(itemInline, 1);
+  }
+
+  // The remove action reads like a Select's chevron: a caret-sized slot one
+  // field inset from the text before it and from the row's inner edge.
+  const fieldInset = resolve(section, "var(--ds-spacing-field)");
+  const caret = resolve(section, "var(--ds-typography-body-font-size)");
+  for (const item of items) {
+    const remove = part(item, ".file-remove");
+    const name = part(item, ".file-name");
+    const border = Number.parseFloat(getComputedStyle(item).borderRightWidth);
+    await expect(box(remove).width).toBeCloseTo(caret, 1);
+    await expect(
+      box(remove).left - box(part(item, ".file-size")).right,
+    ).toBeCloseTo(fieldInset, 1);
+    await expect(box(item).right - border - box(remove).right).toBeCloseTo(
+      fieldInset,
+      1,
+    );
+    // It displaces nothing: the row and its name keep the box they have
+    // without the action.
+    const withAction = [box(item).height, box(name).top, box(name).height];
+    remove.style.display = "none";
+    try {
+      const withoutAction = [box(item).height, box(name).top, box(name).height];
+      for (const [index, value] of withAction.entries())
+        await expect(value).toBeCloseTo(withoutAction[index] ?? Number.NaN, 1);
+    } finally {
+      remove.style.removeProperty("display");
+    }
   }
 
   // The drop zone takes the control seat's block padding, with no border
