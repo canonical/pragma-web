@@ -16,6 +16,8 @@ const testRoles = {
   "--ds-spacing-mark": "11px",
   "--ds-spacing-inset-surface-compact-inline": "7px",
   "--ds-spacing-control-inset": "3px",
+  "--ds-spacing-inset-surface-compact-block": "5px",
+  "--ds-spacing-inset-surface-major-inline": "21px",
 };
 
 const fixture: Pick<
@@ -71,6 +73,35 @@ const find = (host: Element, selector: string): HTMLElement => {
   return element;
 };
 
+const px = (value: string) => Number.parseFloat(value);
+
+/** The panel owns its block-end inset; the footer carries none. */
+const assertBlockEnd = async (nav: HTMLElement) => {
+  const inset = resolve(nav, "var(--ds-spacing-inset-surface-compact-block)");
+  const footer = find(nav, ":scope > .side-navigation-footer");
+  await expect(px(getComputedStyle(nav).paddingBlockEnd)).toBeCloseTo(inset, 1);
+  await expect(px(getComputedStyle(footer).paddingBlockEnd)).toBe(0);
+  await expect(box(nav).bottom - box(footer).bottom).toBeCloseTo(inset, 1);
+};
+
+/** A focused skip link seats its text and sits in from the panel gutter. */
+const assertSkipLink = async (nav: HTMLElement) => {
+  const link = find(nav, ":scope > .skip-link");
+  link.focus();
+  try {
+    const style = getComputedStyle(link);
+    const gutter = resolve(nav, "var(--sidenav-surface-inset-inline)");
+    const seat = resolve(link, "var(--ds-control-padding-block)");
+    await expect(seat).toBeGreaterThan(0);
+    await expect(px(style.paddingInlineStart)).toBeCloseTo(gutter, 1);
+    await expect(px(style.paddingInlineEnd)).toBeCloseTo(gutter, 1);
+    await expect(px(style.paddingBlockStart)).toBeCloseTo(seat, 1);
+    await expect(px(style.paddingBlockEnd)).toBeCloseTo(seat, 1);
+  } finally {
+    link.blur();
+  }
+};
+
 const regions = (nav: Element) =>
   [...nav.children].filter(
     (node) =>
@@ -118,6 +149,8 @@ const assertExpanded = async (section: HTMLElement) => {
   await expect(
     Number.parseFloat(getComputedStyle(header).columnGap),
   ).toBeCloseTo(mark, 1);
+  await assertBlockEnd(nav);
+  await assertSkipLink(nav);
 };
 
 /** Collapsed rail: compact inset, logo-to-toggle gap and the square toggle. */
@@ -149,6 +182,8 @@ const assertCollapsed = async (section: HTMLElement) => {
     resolve(toggle, "var(--ds-typography-body-line-height)") + 2 * seat;
   await expect(box(toggle).width).toBeCloseTo(side, 1);
   await expect(box(toggle).height).toBeCloseTo(side, 1);
+  await assertBlockEnd(nav);
+  await assertSkipLink(nav);
 };
 
 /** The create-context action is an icon beside its label. */
@@ -166,6 +201,14 @@ const assertMenuMark = async (canvas: HTMLElement) => {
     resolve(row, "var(--ds-spacing-mark)"),
     1,
   );
+  // A context's name and its description abut.
+  const content = find(
+    canvas.ownerDocument.documentElement,
+    ".contextual-menu-item .content:has(.description)",
+  );
+  await expect(
+    box(find(content, ".description")).top - box(find(content, ".name")).bottom,
+  ).toBeCloseTo(0, 1);
 };
 
 const assertAll = async (canvas: HTMLElement) => {
@@ -205,7 +248,11 @@ const Panels = () => (
                   currentContext: { key: "one", name: "Context one" },
                   contexts: [
                     { key: "one", name: "Context one" },
-                    { key: "two", name: "Context two" },
+                    {
+                      key: "two",
+                      name: "Context two",
+                      description: "Staging",
+                    },
                   ],
                   ...(tier === "app" && expanded
                     ? { open: true, onCreateContext: () => undefined }
@@ -232,8 +279,10 @@ type Story = StoryObj<typeof meta>;
  * The panel separates its regions, and Content its groups, by one group
  * gap. The toggle sits one mark gap from the title (or, collapsed, from the
  * logo); the collapsed rail takes the compact surface inset; and the toggle
- * is the icon-only square of the control seat. Each check then repeats with
- * distinct role values that no tier uses.
+ * is the icon-only square of the control seat. The panel owns its block-end
+ * inset, a focused skip link seats its text inside the panel gutter, and a
+ * context's name and description abut. Each check then repeats with distinct
+ * role values that no tier uses.
  */
 export const Relationships: Story = {
   tags: ["!autodocs"],
@@ -299,6 +348,18 @@ export const MobileToggle: Story = {
           seat,
           1,
         );
+        // The panel, not the menu-closed header, owns the block-end inset.
+        const nav = find(section, ".side-navigation");
+        await expect(
+          px(
+            getComputedStyle(find(nav, ".side-navigation-header"))
+              .paddingBlockEnd,
+          ),
+        ).toBe(0);
+        await expect(px(getComputedStyle(nav).paddingBlockEnd)).toBeCloseTo(
+          resolve(nav, "var(--ds-spacing-inset-surface-compact-block)"),
+          1,
+        );
       }
     };
     await check();
@@ -308,6 +369,10 @@ export const MobileToggle: Story = {
     for (const section of sections) {
       section.style.setProperty("--ds-spacing-action", "13px");
       section.style.setProperty("--ds-spacing-control-inset", "3px");
+      section.style.setProperty(
+        "--ds-spacing-inset-surface-compact-block",
+        "5px",
+      );
     }
     try {
       await check();
@@ -315,6 +380,9 @@ export const MobileToggle: Story = {
       for (const section of sections) {
         section.style.removeProperty("--ds-spacing-action");
         section.style.removeProperty("--ds-spacing-control-inset");
+        section.style.removeProperty(
+          "--ds-spacing-inset-surface-compact-block",
+        );
       }
     }
   },
