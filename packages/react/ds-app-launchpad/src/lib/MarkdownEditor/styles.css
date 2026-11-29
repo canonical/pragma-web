@@ -38,6 +38,9 @@
     container-type: inline-size;
     display: flex;
     flex-direction: column;
+    /* Components take the tier's root type. */
+    font-size: var(--ds-typography-body-font-size);
+    line-height: var(--ds-typography-body-line-height);
 
     & > .top-bar {
       display: flex;
@@ -104,6 +107,10 @@
     }
 
     & > textarea {
+      /* The form normalisation sets controls to a 1.15 line height; the
+         editor's text is the root type. */
+      font-size: inherit;
+      line-height: inherit;
       resize: vertical;
       outline: none;
     }
