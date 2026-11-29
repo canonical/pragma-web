@@ -34,17 +34,18 @@ export default function StatusList<
   useEffect(() => provider.observe(), [provider]);
   // English, with the application's messages over it.
   const words = useMemo(() => resolveMessages(messages), [messages]);
-  const state = useDataViewsValue(provider.state);
-  const rows = useDataViewsValue(provider.rows);
+  const query = useDataViewsValue(provider.store.query.state);
+  const answer = useDataViewsValue(provider.store.answer.state);
+  const { rows } = answer;
   // Null while the rows speak for themselves.
-  const status = resolveDisplayStatus(state);
+  const status = resolveDisplayStatus(query, answer);
   // The status entry, if any, then one entry per row the status keeps.
   const entries = listDisplayEntries({ rowIds: rows.ids, status });
   const kept = new Set(
     entries.flatMap((entry) => (entry.kind === "record" ? [entry.rowId] : [])),
   );
   return (
-    <section aria-label={label} aria-busy={state.pendingRequestId !== null}>
+    <section aria-label={label} aria-busy={answer.pendingRequestId !== null}>
       {status === null ? null : <ListStatus status={status} messages={words} />}
       <ul>
         {rows.entries

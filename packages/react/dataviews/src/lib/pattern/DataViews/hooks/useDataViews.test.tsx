@@ -47,12 +47,9 @@ describe("useDataViews", () => {
     });
     expect(result.current.collection).toBe(machines);
     expect(result.current.capabilities).toBe(provider.capabilities);
-    expect(result.current.selection).toBe(provider.selection);
-    expect(result.current.state).toBe(provider.state);
-    expect(result.current.rows).toBe(provider.rows);
-    expect(result.current.issues).toBe(provider.issues);
+    expect(result.current.store).toBe(provider.store);
     expect(result.current.views).toBeNull();
-    expect(result.current.setSort).toBe(provider.setSort);
+    expect(result.current.refresh).toBe(provider.refresh);
     expect(result.current.runAction).toBe(provider.runAction);
     // One handle per field and legal operator.
     expect(Object.keys(result.current.filters.name)).toEqual([
@@ -83,11 +80,12 @@ describe("useDataViews", () => {
     const { result } = renderHook(() => useDataViews(machines), {
       wrapper: withRoot(provider),
     });
+    const { store } = result.current;
     for (const channel of [
-      result.current.state,
-      result.current.rows,
-      result.current.issues,
-      result.current.selection.state,
+      store.query.state,
+      store.answer.state,
+      store.visit.state,
+      store.preferences.state,
     ]) {
       expect(channel).not.toHaveProperty("set");
       expect(Object.isFrozen(channel)).toBe(true);
@@ -144,20 +142,22 @@ describe("useDataViews", () => {
     });
     let refusals: readonly unknown[] = [];
     act(() => {
-      refusals = result.current.setSearch("alpha");
+      refusals = result.current.store.query.setSearch("alpha");
     });
     expect(refusals).toEqual([]);
-    expect(provider.state.get().slice.search).toBe("alpha");
+    expect(provider.store.query.state.get().slice.search).toBe("alpha");
     // The source declares no sort on cores, so the command is refused whole.
     act(() => {
-      refusals = result.current.setSort([{ field: "cores", direction: "asc" }]);
+      refusals = result.current.store.query.setSort([
+        { field: "cores", direction: "asc" },
+      ]);
     });
     expect(refusals).not.toHaveLength(0);
-    expect(provider.state.get().slice.sort).toEqual([]);
+    expect(provider.store.query.state.get().slice.sort).toEqual([]);
     act(() => {
       result.current.filters.status.isAny.set(["failed"]);
     });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
     expect(source.readLatest().request.slice.search).toBe("alpha");
@@ -186,7 +186,7 @@ describe("useDataViews", () => {
       wrapper: withRoot(provider),
     });
     act(() => {
-      provider.selection.add(["m1", "m2"]);
+      provider.store.visit.selection.add(["m1", "m2"]);
     });
     let run: ActionRun | undefined;
     await act(async () => {
@@ -206,7 +206,7 @@ describe("useDataViews", () => {
     expect(run.succeeded).toEqual(["m1"]);
     expect(run.failed).toEqual([{ target: "m2", reason: "still booting" }]);
     // The successful target left the selection; the failure stays for review.
-    expect([...provider.selection.state.get().ids]).toEqual(["m2"]);
+    expect([...provider.store.visit.state.get().selection.ids]).toEqual(["m2"]);
     await expect(
       result.current.runAction({ action: "reboot" }),
     ).rejects.toThrow('"reboot"');
@@ -215,7 +215,7 @@ describe("useDataViews", () => {
   it("reads through StrictMode's double mount: one live execution, values that follow", () => {
     const { provider, source } = createMachineProvider();
     const { result } = renderHook(
-      () => useDataViewsValue(useDataViews(machines).state),
+      () => useDataViewsValue(useDataViews(machines).store.query.state),
       {
         wrapper: ({ children }) => (
           <StrictMode>
@@ -226,11 +226,11 @@ describe("useDataViews", () => {
     );
     // The rehearsal's observation released; the kept one holds the source.
     expect(source.calls.filter((call) => call.releases === 0)).toHaveLength(1);
-    expect(result.current).toBe(provider.state.get());
+    expect(result.current).toBe(provider.store.query.state.get());
     act(() => {
-      provider.setSearch("yak");
+      provider.store.query.setSearch("yak");
     });
-    expect(result.current).toBe(provider.state.get());
+    expect(result.current).toBe(provider.store.query.state.get());
     expect(result.current.slice.search).toBe("yak");
   });
 });

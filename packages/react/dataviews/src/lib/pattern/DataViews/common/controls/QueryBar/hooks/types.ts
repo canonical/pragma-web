@@ -2,6 +2,7 @@
 import type {
   Count,
   DataViewsProvider,
+  QueryGroup,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import type { Dispatch, RefCallback, RefObject } from "react";
@@ -13,16 +14,7 @@ import type {
   QueryBarSession,
   QueryBarSessionAction,
   QueryClause,
-  QueryGroupStandIn,
 } from "../types.js";
-
-/** What the query group's stand-in reads: the root's provider. */
-export type UseQueryGroupProps = readonly [
-  provider: DataViewsProvider<readonly SchemaFieldDefinition[]>,
-];
-
-/** The query group over the provider, at one identity per provider. */
-export type UseQueryGroupResult = QueryGroupStandIn;
 
 /** What the edit session reads: the root's provider and the bar's root. */
 export type UseQueryBarSessionProps = readonly [
@@ -37,7 +29,7 @@ export type UseQueryBarSessionResult = {
 };
 
 /** What the bar's read of its chips takes: the query group. */
-export type UseClauseIdsProps = readonly [group: QueryGroupStandIn];
+export type UseClauseIdsProps = readonly [group: QueryGroup];
 
 /** The chips' clauses, at one identity while their ids stay. */
 export type UseClauseIdsResult = readonly QueryClause[];
@@ -71,7 +63,7 @@ export type UseFieldOverflowProps = readonly [
 ];
 
 /** Nothing: the hook only observes the bar's root. */
-export type UseFieldOverflowResult = void;
+export type UseFieldOverflowResult = undefined;
 
 /** What the focus handoff reads: the bar's root, and whether scripts run. */
 export type UseLinkFocusHandoffProps = readonly [
@@ -80,15 +72,15 @@ export type UseLinkFocusHandoffProps = readonly [
 ];
 
 /** Nothing: the hook only moves focus as scripts take over. */
-export type UseLinkFocusHandoffResult = void;
+export type UseLinkFocusHandoffResult = undefined;
 
 /** What the live count reads: the root's provider. */
-export type UseAnswerCountStandInProps = readonly [
+export type UseAnswerCountProps = readonly [
   provider: DataViewsProvider<readonly SchemaFieldDefinition[]>,
 ];
 
 /** The count answering the applied query; unknown while none does. */
-export type UseAnswerCountStandInResult = Count;
+export type UseAnswerCountResult = Count;
 
 /**
  * What narrow mode follows: the bar's root, whose inline size is observed;

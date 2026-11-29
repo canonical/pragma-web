@@ -71,10 +71,10 @@ const closeMenu = async (canvas: ReturnType<typeof within>): Promise<void> => {
 /**
  * Hide the owner and put the status first before the story renders.
  *
- * @note Impure: changes the provider's presentation.
+ * @note Impure: changes the provider's preferences.
  */
 const arrangeForTheViewer = (provider: MachineProvider): void => {
-  provider.presentation.arrange({
+  provider.store.preferences.arrange({
     "table.machines.order": ["status", "name", "cores", "owner"],
     "table.machines.hidden": ["owner"],
   });
@@ -188,7 +188,7 @@ export const ArrangedByTheViewer: Story = {
   parameters: showConsumerCode({
     parts: ["DataTable", "DataViews", "createColumns"],
     declarations: columnsCode,
-    prepare: `provider.presentation.arrange({
+    prepare: `provider.store.preferences.arrange({
   "table.machines.order": ["status", "name", "cores", "owner"],
   "table.machines.hidden": ["owner"],
 });`,

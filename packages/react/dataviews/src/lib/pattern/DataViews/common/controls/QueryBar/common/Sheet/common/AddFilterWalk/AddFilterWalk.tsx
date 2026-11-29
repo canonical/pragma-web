@@ -2,6 +2,7 @@ import type {
   Predicate,
   PredicateOperand,
   PredicateOperator,
+  QueryGroup,
 } from "@canonical/dataviews-core";
 import { listConjuncts } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
@@ -17,7 +18,6 @@ import { useSuggestedFacets } from "../../../../hooks/index.js";
 import type {
   DataViewsQueryBarPreset,
   QueryBarOption,
-  QueryGroupStandIn,
 } from "../../../../types.js";
 import {
   entryFormat,
@@ -57,7 +57,7 @@ const isSameConjunct = (a: Predicate, b: Predicate): boolean =>
  * bound of.
  */
 const findChipId = (
-  group: QueryGroupStandIn,
+  group: QueryGroup,
   predicate: Predicate,
 ): string | undefined =>
   listChipClauses(group.state.get()).find(

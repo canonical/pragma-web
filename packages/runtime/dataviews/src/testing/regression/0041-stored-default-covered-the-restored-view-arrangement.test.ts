@@ -6,14 +6,17 @@
  * default arrangement. Once the store's defaults were read, a stored value
  * for the same key covered the view's until the view opened, and the page
  * flashed the default arrangement in between.
+ *
+ * Restated: nothing is restored from `initialState` any more. The open
+ * view's arrangement comes from the view as saved and the viewer's changes
+ * to it in the persistor, and the stored default never covers it.
  */
 
 import { IDBFactory } from "fake-indexeddb";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createStandInPersistor,
   declare,
   observeUntilFinished,
   openIndexedDBTab,
@@ -21,10 +24,6 @@ import {
   waitForState,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
-import {
-  createPresentation,
-  type Persistor,
-} from "../../lib/presentation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const machines = createCollection({
@@ -36,25 +35,7 @@ const machines = createCollection({
 });
 
 describe("regression 0041 — a stored default covered the restored view arrangement", () => {
-  it("draws the arrangement restored under a view over the stored default", async () => {
-    const readPresentation = vi.fn<Persistor["readPresentation"]>(
-      async (target) => (target === "default" ? { "table.t.hidden": [] } : {}),
-    );
-    const presentation = createPresentation({
-      store: createStandInPersistor({ readPresentation }),
-      restored: { view: "v1", presentation: { "table.t.hidden": ["cores"] } },
-    });
-    const release = presentation.observe();
-    // The defaults' read settles: the presentation heard it first.
-    expect(readPresentation).toHaveBeenCalledWith("default");
-    await readPresentation.mock.results.at(0)?.value;
-    expect(presentation.state.get().presentation).toEqual({
-      "table.t.hidden": ["cores"],
-    });
-    release();
-  });
-
-  it.fails("draws the open view's arrangement over the stored default", async () => {
+  it("draws the open view's arrangement over the stored default", async () => {
     const store = openIndexedDBTab(new IDBFactory());
     await store.create({
       id: "v1",

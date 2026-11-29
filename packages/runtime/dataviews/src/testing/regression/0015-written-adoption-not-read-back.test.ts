@@ -37,7 +37,7 @@ describe("regression 0015 — a written adoption is read back", () => {
       "view",
       null,
     );
-    expect(provider.issues.get()).toEqual([
+    expect(provider.store.query.state.get().refused).toEqual([
       {
         parameter: "q",
         field: null,
@@ -45,7 +45,7 @@ describe("regression 0015 — a written adoption is read back", () => {
         reason: "this source cannot search",
       },
     ]);
-    expect(provider.state.get().slice.search).toBeNull();
+    expect(provider.store.query.state.get().slice.search).toBeNull();
     // The refused clause stands in the URL, for a reload to refuse again.
     expect(navigation.read().toString()).toBe("q=abc&page=1&size=50");
     release();

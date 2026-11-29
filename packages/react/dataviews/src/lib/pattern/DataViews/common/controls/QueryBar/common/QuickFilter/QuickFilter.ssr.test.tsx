@@ -7,7 +7,6 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createQuickFilterProvider } from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
-import { useQueryGroup } from "../../hooks/index.js";
 import QuickFilter from "./QuickFilter.js";
 import type { QuickFilterArrangement } from "./types.js";
 
@@ -25,7 +24,7 @@ function Host({
   readonly arrangement: QuickFilterArrangement;
   readonly hasHref: boolean;
 }) {
-  const group = useQueryGroup(provider);
+  const group = provider.store.query;
   return (
     <QuickFilter
       field={field}
@@ -69,12 +68,12 @@ describe("QuickFilter SSR", () => {
       "/hosts?status=ready&pool=pool-01&q=web",
     );
     expect(html).toMatch(
-      /<a class="word" href="\?pool=pool-01&amp;status=deployed&amp;q=web[^"]*">deployed<\/a>/,
+      /<a class="word" href="\/hosts\?pool=pool-01&amp;status=deployed&amp;q=web[^"]*">deployed<\/a>/,
     );
-    expect(html).toMatch(/href="\?[^"]*" aria-current="true">ready</);
+    expect(html).toMatch(/href="\/hosts\?[^"]*" aria-current="true">ready</);
     // All keeps the other field and the search.
     expect(html).toMatch(
-      /<a class="word" href="\?pool=pool-01&amp;q=web[^"]*">All</,
+      /<a class="word" href="\/hosts\?pool=pool-01&amp;q=web[^"]*">All</,
     );
   });
 

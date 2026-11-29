@@ -3,14 +3,12 @@ import {
   createManualSource,
   createRecordingNavigation,
 } from "@canonical/dataviews-core/testing";
-import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { Machine } from "../../../../../../../../testing/index.js";
 import {
   MACHINE_CAPABILITIES,
+  type Machine,
   machines,
-} from "../../../../../../../../testing/machines.js";
-import useQueryGroup from "../hooks/useQueryGroup.js";
+} from "../../../../../../testing/index.js";
 import spellCommandHref from "./spellCommandHref.js";
 
 /** The query group over a provider with or without a location. */
@@ -24,7 +22,7 @@ const readGroup = (href: string | null) => {
       ? {}
       : { navigation: createRecordingNavigation({ href }).navigation }),
   });
-  return renderHook(() => useQueryGroup(provider as never)).result.current;
+  return provider.store.query;
 };
 
 describe("spellCommandHref", () => {
@@ -37,9 +35,9 @@ describe("spellCommandHref", () => {
         operator: "isAny",
         nth: 0,
       }),
-    ).toBe("?q=web&page=1&size=50");
+    ).toBe("/m?q=web&page=1&size=50");
     expect(spellCommandHref(group, { kind: "setSearch", search: "" })).toBe(
-      "?status=running&page=1&size=50",
+      "/m?status=running&page=1&size=50",
     );
   });
 

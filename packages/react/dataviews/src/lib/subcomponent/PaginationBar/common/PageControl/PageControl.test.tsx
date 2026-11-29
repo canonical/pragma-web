@@ -12,7 +12,7 @@ const renderControl = (props: Partial<PageControlProps> = {}) => {
       label="Next page"
       icon="chevron-right"
       className="next"
-      destination={new URLSearchParams("page=2")}
+      destination="?page=2"
       reachable
       onNavigate={onNavigate}
       LinkComponent="a"

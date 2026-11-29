@@ -40,14 +40,14 @@ describe("regression 0012 — a stale Shift made a click additive", () => {
     fireEvent.keyDown(status, { key: "Enter", shiftKey: true });
     fireEvent.keyUp(status, { key: "Enter", shiftKey: true });
     fireEvent.click(status, { detail: 0 });
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "status", direction: "asc" },
     ]);
 
     fireEvent.keyDown(name, { key: " ", shiftKey: true });
     fireEvent.blur(name);
     fireEvent.click(name, { detail: 0 });
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "asc" },
     ]);
 
@@ -55,7 +55,7 @@ describe("regression 0012 — a stale Shift made a click additive", () => {
     fireEvent.keyDown(status, { key: " ", shiftKey: true });
     fireEvent.keyUp(status, { key: " ", shiftKey: true });
     fireEvent.click(status, { detail: 0 });
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "asc" },
       { field: "status", direction: "asc" },
     ]);
@@ -63,7 +63,7 @@ describe("regression 0012 — a stale Shift made a click additive", () => {
     // The click consumed that Shift: a later click with no key of its own,
     // as assistive technology sends, sorts by the column alone.
     fireEvent.click(status, { detail: 0 });
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "status", direction: "desc" },
     ]);
   });

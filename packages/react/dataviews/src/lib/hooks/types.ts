@@ -16,7 +16,7 @@ import type {
   ReadonlyChannel,
   RowRecord,
   SchemaFieldDefinition,
-  Selection,
+  VisitGroup,
 } from "@canonical/dataviews-core";
 import type { RowScopes } from "@canonical/dataviews-core/bindings";
 import type { FocusEvent, ReactNode, Ref, RefObject } from "react";
@@ -101,11 +101,11 @@ export type UseDataViewsCellResult<TRow extends object = RowRecord> = {
 };
 
 /**
- * What `useSelectAllOnPage` takes: the selection, and the page's identities it
- * acts on.
+ * What `useSelectAllOnPage` takes: the store's visit, whose selection it
+ * edits, and the page's identities it acts on.
  */
 export type UseSelectAllOnPageProps = readonly [
-  selection: Selection,
+  visit: VisitGroup,
   ids: readonly string[],
 ];
 
@@ -274,3 +274,12 @@ export type UseStableValueProps<TValue> = readonly [
 
 /** What `useStableValue` answers: the value held at one reference while it says the same. */
 export type UseStableValueResult<TValue> = TValue;
+
+/** What the redraw hook takes: the provider whose destinations a render spells. */
+export type UseRedrawOnDestinationInputsProps<
+  TFields extends readonly SchemaFieldDefinition[],
+  TRow extends object = RowRecord,
+> = readonly [provider: DataViewsProvider<TFields, TRow>];
+
+/** What the redraw hook returns: nothing, since it only redraws. */
+export type UseRedrawOnDestinationInputsResult = undefined;

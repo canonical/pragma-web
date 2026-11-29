@@ -59,10 +59,12 @@ describe("regression 0124 — a refused link drew wider rows on the server", () 
       "This link could not be followed: &quot;melted&quot; is not an option of &quot;status&quot;.",
     );
     expect(html).toContain("Not applied from the link");
-    expect(html).toContain('href="?"');
+    expect(html).toContain('href="/machines"');
     expect(html).not.toContain("alpha");
     // The heading's sort link keeps the refused clause.
-    expect(html).toMatch(/href="\?status=melted&amp;sort=name__asc[^"]*"/);
+    expect(html).toMatch(
+      /href="\/machines\?status=melted&amp;sort=name__asc[^"]*"/,
+    );
     // So does the search form; the filters' form leaves it out.
     const forms = html.split("<form").slice(1);
     const [search = "", filters = ""] = forms;

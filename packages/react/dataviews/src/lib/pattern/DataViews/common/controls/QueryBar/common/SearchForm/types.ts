@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
  * that renders either a form or its children alone.
  */
 export type SearchFormProps = {
-  /** Whether the location spells addresses: only then is there a form. */
+  /** Whether the navigation adapter spells hrefs: only then is there a form. */
   readonly hasHref: boolean;
   /** The field the form submits. */
   readonly children: ReactNode;

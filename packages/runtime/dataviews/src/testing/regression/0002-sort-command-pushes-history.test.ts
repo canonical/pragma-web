@@ -41,8 +41,8 @@ describe("regression 0002 — a sort command pushes a history entry", () => {
       navigation,
     });
     const release = provider.observe();
-    provider.setSort([{ field: "cpu", direction: "desc" }]);
-    provider.setSearch("web");
+    provider.store.query.setSort([{ field: "cpu", direction: "desc" }]);
+    provider.store.query.setSearch("web");
     expect(writes.map(([, mode]) => mode)).toEqual([
       "replace",
       "push",

@@ -6,8 +6,8 @@
  */
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { buildRowModel } from "../../../testing/index.js";
-import { createChannel } from "../observable/index.js";
-import { createSelection } from "../selection/index.js";
+import { createChannel, type ReadonlyChannel } from "../observable/index.js";
+import { createSelection, type Selection } from "../selection/index.js";
 import createRowScopes from "./createRowScopes.js";
 import type { RowModel } from "./types.js";
 
@@ -26,6 +26,21 @@ const buildMachine = (id: string, status = "running", cpu = 1): Machine => ({
 /** The identity every machine carries: its own `id`. */
 const readRowId = (row: { readonly id: string }): string => row.id;
 
+/** A registry over a bare row channel and selection, as the store projects them. */
+const createScopes = <TRow extends object>(
+  rows: ReadonlyChannel<RowModel<TRow>>,
+  selection: Selection,
+  fields: readonly string[],
+) =>
+  createRowScopes<TRow>({
+    answer: { get: () => ({ rows: rows.get() }), subscribe: rows.subscribe },
+    visit: {
+      get: () => ({ selection: selection.state.get() }),
+      subscribe: selection.state.subscribe,
+    },
+    fields,
+  });
+
 const createHarness = (
   rows: readonly Machine[],
   fields: readonly string[] = ["status", "cpu"],
@@ -33,7 +48,7 @@ const createHarness = (
   const model = buildRowModel({ identify: readRowId, rows });
   const channel = createChannel<RowModel<Machine>>(model);
   const selection = createSelection();
-  const scopes = createRowScopes({ rows: channel, selection, fields });
+  const scopes = createScopes(channel, selection, fields);
   const detach = scopes.observe();
   const publish = (next: readonly Machine[]): void => {
     channel.set(
@@ -104,11 +119,7 @@ describe("createRowScopes", () => {
     const channel = createChannel(
       buildRowModel({ identify: readRowId, rows: [place("eu")] }),
     );
-    const scopes = createRowScopes({
-      rows: channel,
-      selection: createSelection(),
-      fields: ["config.region"],
-    });
+    const scopes = createScopes(channel, createSelection(), ["config.region"]);
     onTestFinished(scopes.observe());
     const region = scopes.readRow("m-1").fields["config.region"];
     expect(region?.get()).toBe("eu");
@@ -195,11 +206,7 @@ describe("createRowScopes", () => {
       buildRowModel({ identify: readRowId, rows: [unchanged] }),
     );
     const selection = createSelection();
-    const scopes = createRowScopes({
-      rows: channel,
-      selection,
-      fields: ["status"],
-    });
+    const scopes = createScopes(channel, selection, ["status"]);
     scopes.observe();
     const minted = reads;
     // The same record object comes back for an unchanged row, and records
@@ -247,6 +254,40 @@ describe("createRowScopes", () => {
     expect(before.selected.get()).toBe(false);
   });
 
+  it("keeps an unchanged row's channels when another row joins the model", () => {
+    const { scopes, publish } = createHarness([buildMachine("m-1")]);
+    const record = scopes.readRow("m-1").record;
+    const kept = record.get();
+    let heard = 0;
+    record.subscribe(() => {
+      heard += 1;
+    });
+    publish([kept, buildMachine("m-2")]);
+    expect(scopes.ids.get()).toEqual(["m-1", "m-2"]);
+    expect(record.get()).toBe(kept);
+    expect(heard).toBe(0);
+  });
+
+  it("leaves every scope as it is when the answer moves without its rows", () => {
+    const model = buildRowModel({
+      identify: readRowId,
+      rows: [buildMachine("m-1")],
+    });
+    const answer = createChannel({ rows: model });
+    const scopes = createRowScopes({
+      answer,
+      visit: createChannel({ selection: createSelection().state.get() }),
+      fields: ["status"],
+    });
+    onTestFinished(scopes.observe());
+    const ids = scopes.ids.get();
+    const row = scopes.readRow("m-1");
+    // A request issued, or a status changed: a new answer over the same rows.
+    answer.set({ rows: model });
+    expect(scopes.ids.get()).toBe(ids);
+    expect(scopes.readRow("m-1")).toBe(row);
+  });
+
   it("observes nothing until it is asked to, then catches up", () => {
     const model = buildRowModel({
       identify: readRowId,
@@ -254,11 +295,7 @@ describe("createRowScopes", () => {
     });
     const channel = createChannel<RowModel<Machine>>(model);
     const selection = createSelection();
-    const scopes = createRowScopes({
-      rows: channel,
-      selection,
-      fields: ["status"],
-    });
+    const scopes = createScopes(channel, selection, ["status"]);
     // A registry nobody attached — a discarded render's, or a server
     // render's — subscribed to nothing, so this publication reaches it only
     // when it starts observing.

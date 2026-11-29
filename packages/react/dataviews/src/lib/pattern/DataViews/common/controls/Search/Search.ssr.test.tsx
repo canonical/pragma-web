@@ -20,7 +20,7 @@ describe("DataViews.Search SSR", () => {
     const { provider, source } = createMachineProvider({ navigation });
     // A command after construction: the destination follows the provider,
     // not only the URL it read.
-    provider.setSort([{ field: "name", direction: "desc" }]);
+    provider.store.query.setSort([{ field: "name", direction: "desc" }]);
     const html = renderToString(
       <DataViews provider={provider}>
         <Search />

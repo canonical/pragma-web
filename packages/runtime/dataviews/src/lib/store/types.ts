@@ -9,8 +9,8 @@
 import type { ResultState } from "../coordinator/index.js";
 import type { ReadonlyChannel } from "../observable/index.js";
 import type {
-  PresentationPatch,
-  PresentationState,
+  PreferencePatch,
+  PreferencesState,
 } from "../presentation/index.js";
 import type {
   GroupPath,
@@ -145,13 +145,13 @@ export type QueryGroup = {
  * name may change or move before the first release.
  */
 export type PreferencesGroup = {
-  readonly state: ReadonlyChannel<PresentationState>;
+  readonly state: ReadonlyChannel<PreferencesState>;
   /**
    * Change keys where a change is written now, in one commit, saved behind.
    * A key set to undefined is removed, so the layer beneath shows through.
    * True when anything changed.
    */
-  readonly arrange: (patch: PresentationPatch) => boolean;
+  readonly arrange: (patch: PreferencePatch) => boolean;
   /** Read the persistor again, and write again the changes whose write failed. */
   readonly refresh: () => void;
 };
@@ -230,9 +230,9 @@ export type DataViewsStore<TRow extends object = RowRecord> = {
   readonly visit: VisitGroup;
   readonly answer: AnswerGroup<TRow>;
   /**
-   * The query as it stands, spelled: what a server hands the client as its
-   * `initialState`, or what an application keeps. Never the arrangement or
-   * the selection.
+   * The query as it stands, spelled: the `query` a server hands the client
+   * beside its `initialState`, or what an application keeps. Never the
+   * arrangement or the selection.
    */
   readonly readSnapshot: () => InitialState;
 };

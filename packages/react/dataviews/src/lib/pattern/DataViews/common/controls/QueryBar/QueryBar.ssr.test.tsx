@@ -58,7 +58,7 @@ describe("DataViews.QueryBar SSR", () => {
     const readKeys = (name: string) => {
       const href = readHref(html, name);
       expect(href, name).toBeDefined();
-      return [...new URLSearchParams(href).keys()];
+      return [...new URL(href ?? "", "http://localhost").searchParams.keys()];
     };
     // Each removal leads to the query without its clause. A refused clause
     // rides on, but for one on the field a link changes, which it replaces.
@@ -81,7 +81,7 @@ describe("DataViews.QueryBar SSR", () => {
     expect(html).toContain("Filters (2)");
     // Only the refused chip's own clear removes its parameter.
     expect(readHref(html, "Clear status")).toBe(
-      "?status=failed&cores__gte=2&cores__lte=8&q=alder",
+      "/machines?status=failed&cores__gte=2&cores__lte=8&q=alder",
     );
     expect(source.calls).toHaveLength(0);
   });
@@ -91,12 +91,15 @@ describe("DataViews.QueryBar SSR", () => {
       href: "/machines?cores__gte=8&cores__lte=2",
     }).navigation;
     const html = renderBar(createMachineProvider({ navigation }).provider);
-    const keys = new URLSearchParams(readHref(html, "Merge the cores filters"));
+    const keys = new URL(
+      readHref(html, "Merge the cores filters") ?? "",
+      "http://localhost",
+    ).searchParams;
     expect(keys.get("cores__gte")).toBe("2");
     expect(keys.get("cores__lte")).toBe("8");
     const memory = renderBar(
       createMachineProvider({
-        snapshot: { query: "cores__gte=8&cores__lte=2", presentation: {} },
+        initialState: { query: "cores__gte=8&cores__lte=2" },
       }).provider,
     );
     expect(memory).toContain("The cores filters cannot all hold");
@@ -105,7 +108,7 @@ describe("DataViews.QueryBar SSR", () => {
 
   it("renders the controls inert under the in-memory default", () => {
     const { provider } = createMachineProvider({
-      snapshot: { query: "status=failed&q=alder", presentation: {} },
+      initialState: { query: "status=failed&q=alder" },
     });
     const html = renderBar(provider);
     expect(html).not.toContain("<form");

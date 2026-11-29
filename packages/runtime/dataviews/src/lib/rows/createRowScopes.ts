@@ -6,7 +6,12 @@ import {
 } from "../observable/index.js";
 import { areListsEqual } from "../query/index.js";
 import compileFieldReader from "./compileFieldReader.js";
-import type { RowChannels, RowScopes, RowScopesConfig } from "./types.js";
+import type {
+  RowChannels,
+  RowModel,
+  RowScopes,
+  RowScopesConfig,
+} from "./types.js";
 
 /** One observed field's read, paired with the channel it publishes into. */
 type FieldSlot = {
@@ -80,9 +85,17 @@ export default function createRowScopes<TRow extends object>(
     };
   };
 
+  /** The model the scopes were last reconciled with. */
+  let reconciled: RowModel<TRow> | null = null;
   const reconcile = (): void => {
-    const model = config.rows.get();
-    const selected = config.selection.state.get().ids;
+    const model = config.answer.get().rows;
+    // An answer that moved without its rows, a request issued or a status
+    // changed, leaves every scope as it is.
+    if (model === reconciled) {
+      return;
+    }
+    reconciled = model;
+    const selected = config.visit.get().selection.ids;
     const live = new Set<string>();
     for (const entry of model.entries) {
       live.add(entry.id);
@@ -113,7 +126,7 @@ export default function createRowScopes<TRow extends object>(
   };
 
   const syncSelection = (): void => {
-    const selected = config.selection.state.get().ids;
+    const selected = config.visit.get().selection.ids;
     for (const [id, record] of records) {
       record.selected.set(selected.has(id));
     }
@@ -135,9 +148,8 @@ export default function createRowScopes<TRow extends object>(
       // construction and this call would otherwise be missed.
       reconcile();
       syncSelection();
-      const unsubscribeRows = config.rows.subscribe(reconcile);
-      const unsubscribeSelection =
-        config.selection.state.subscribe(syncSelection);
+      const unsubscribeRows = config.answer.subscribe(reconcile);
+      const unsubscribeSelection = config.visit.subscribe(syncSelection);
       return () => {
         unsubscribeRows();
         unsubscribeSelection();

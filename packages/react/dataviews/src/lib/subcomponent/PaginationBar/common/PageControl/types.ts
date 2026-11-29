@@ -16,10 +16,10 @@ export type PageControlProps = {
   /** The control's own class, which places it in the bar. */
   readonly className: string;
   /**
-   * The destination's spelling, or null where the provider has no
-   * location and so no destination a link could lead to.
+   * The destination as the adapter's href, or null where the adapter
+   * spells none and so no link could lead anywhere.
    */
-  readonly destination: URLSearchParams | null;
+  readonly destination: string | null;
   /** Whether the page can be reached at all from here. */
   readonly reachable: boolean;
   /** Move the window there, as the enhancement does in place of navigating. */

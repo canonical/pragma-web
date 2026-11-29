@@ -1,8 +1,8 @@
+import type { QueryGroup } from "@canonical/dataviews-core";
 import type { KeyboardEvent } from "react";
 import type {
   QueryBarDraft,
   QueryBarPart,
-  QueryGroupStandIn,
   QueryPredicateClause,
   QuerySearchClause,
 } from "../../types.js";
@@ -20,7 +20,7 @@ export type QueryBarChipProps = {
   /** Where the clause stands: its id and the conjunct it reads. */
   readonly clause: QueryPredicateClause | QuerySearchClause;
   /** The query group the chip reads its clause from. */
-  readonly group: QueryGroupStandIn;
+  readonly group: QueryGroup;
   /** The edit standing in the chip, or null while it shows what applies. */
   readonly edit: QueryBarChipEdit | null;
   /** Called with the clause as it applies, and the part activated. */

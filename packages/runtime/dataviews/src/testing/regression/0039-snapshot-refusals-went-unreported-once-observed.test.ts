@@ -39,10 +39,12 @@ describe("regression 0039 — a snapshot's refusals went unreported once observe
       source: createManualSource({ capabilities, answer: answerWith([]) })
         .source,
       navigation,
-      snapshot: { query: "status=failed&owner__isSet=1", presentation: {} },
+      initialState: { query: "status=failed&owner__isSet=1" },
     });
     const readRefused = () =>
-      provider.issues.get().map(({ parameter }) => parameter);
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter);
     expect(readRefused()).toEqual(["owner__isSet"]);
     observeUntilFinished(provider);
     expect(navigation.read().has("owner__isSet")).toBe(false);

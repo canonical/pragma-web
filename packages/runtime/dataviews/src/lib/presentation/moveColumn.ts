@@ -1,7 +1,7 @@
 import { spellArrangementKey } from "../wire/index.js";
 import listStoredIds from "./listStoredIds.js";
 import resolveColumnArrangement from "./resolveColumnArrangement.js";
-import type { MoveColumnConfig, PresentationPatch } from "./types.js";
+import type { MoveColumnConfig, PreferencePatch } from "./types.js";
 
 /**
  * The change that moves one shown column past the shown column beside it,
@@ -24,7 +24,7 @@ export default function moveColumn({
   presentation,
   id,
   offset,
-}: MoveColumnConfig): PresentationPatch | null {
+}: MoveColumnConfig): PreferencePatch | null {
   const arranged = resolveColumnArrangement(table, columns, presentation);
   const shown = arranged
     .filter(({ hidden }) => !hidden)

@@ -1,6 +1,7 @@
 import type {
   JsonValue,
-  PresentationPatch,
+  PreferencePatch,
+  QueryState,
   ReadonlyChannel,
   RowRecord,
   SchemaFieldDefinition,
@@ -11,7 +12,6 @@ import {
   type ColumnCommandConfig,
   hideColumn,
   moveColumn,
-  readProviderHost,
   resetColumnArrangement,
   resolveColumnArrangement,
   showColumn,
@@ -52,9 +52,7 @@ const CHANGES = {
 } satisfies Readonly<
   Record<
     ColumnChange,
-    (
-      config: ColumnCommandConfig<AnyDataTableColumn>,
-    ) => PresentationPatch | null
+    (config: ColumnCommandConfig<AnyDataTableColumn>) => PreferencePatch | null
   >
 >;
 
@@ -66,10 +64,22 @@ const COLUMN_CHANGES = [
   "move-right",
 ] as const satisfies readonly ColumnChange[];
 
+/** The saved view open beside the query. */
+const readView = (query: QueryState): string | null => query.view;
+
+/** The base an adapter's path-relative href is read against. */
+const HREF_BASE = "http://localhost";
+
+/** An href's path, and the parameters its arrangement is spelled over. */
+const splitHref = (href: string) => {
+  const url = new URL(href, HREF_BASE);
+  return { path: url.pathname, params: url.searchParams };
+};
+
 /** The arrangement a change leaves: its keys over the arrangement's. */
 const applyPatch = (
   presentation: ViewPresentation,
-  patch: PresentationPatch,
+  patch: PreferencePatch,
 ): ViewPresentation =>
   Object.fromEntries(
     Object.entries({ ...presentation, ...patch }).filter(
@@ -111,7 +121,7 @@ export default function useColumnManagement<
 >(
   ...[
     provider,
-    { table, presentation, shared },
+    { table, preferences, shared },
     columns,
     headerRow,
     messages,
@@ -120,7 +130,7 @@ export default function useColumnManagement<
 ): UseColumnManagementResult {
   const declared = useStableValue(columns, areColumnsEqual);
   // The arrangement alone: a change to the reason re-renders no table.
-  const arranged = useDataViewsValue(presentation.state, {
+  const arranged = useDataViewsValue(preferences.state, {
     select: (shown) => shown.presentation,
   });
   // The list last handed out, whose offers objects a new list keeps where a
@@ -144,8 +154,10 @@ export default function useColumnManagement<
   );
   // The view a link opened, while the views are listed and it is not shown:
   // a change now would land beneath that view's arrangement. Only a table
-  // keeping its arrangement in the provider's presentation waits.
-  const opened = useDataViewsValue(readProviderHost(provider).view);
+  // keeping its arrangement in the store's preferences waits.
+  const opened = useDataViewsValue(provider.store.query.state, {
+    select: readView,
+  });
   const viewsState = provider.views?.state ?? NO_VIEWS;
   const listing = useDataViewsValue(viewsState, { select: isListingView });
   const shownView = useDataViewsValue(viewsState, { select: readShownView });
@@ -162,7 +174,7 @@ export default function useColumnManagement<
   );
   // The viewer's own changes where a change is written now: what a reset can
   // clear, so an open view's saved arrangement beneath never keeps it on.
-  const own = useDataViewsValue(presentation.state, {
+  const own = useDataViewsValue(preferences.state, {
     select: (shown) => shown.own,
   });
   const resettable = useMemo(
@@ -224,7 +236,7 @@ export default function useColumnManagement<
       if (column === undefined) {
         return;
       }
-      const current = presentation.state.get().presentation;
+      const current = preferences.state.get().presentation;
       const patch = CHANGES[change]({
         table,
         columns,
@@ -245,7 +257,7 @@ export default function useColumnManagement<
         return;
       }
       const before = listShownIds(columns, current, table).indexOf(columnId);
-      presentation.arrange(patch);
+      preferences.arrange(patch);
       if (change === "hide") {
         recoverAt.current = before;
         announce(
@@ -257,7 +269,7 @@ export default function useColumnManagement<
       }
       const shown = listShownIds(
         columns,
-        presentation.state.get().presentation,
+        preferences.state.get().presentation,
         table,
       );
       const position = shown.indexOf(columnId) + 1;
@@ -274,16 +286,15 @@ export default function useColumnManagement<
   const resetColumns = useStableCallback(() => {
     const patch = resetColumnArrangement({
       table,
-      presentation: presentation.state.get().own,
+      presentation: preferences.state.get().own,
     });
     if (Object.keys(patch).length === 0) {
       return;
     }
-    presentation.arrange(patch);
+    preferences.arrange(patch);
     announce(messages.tableSettingsReset);
   });
 
-  const { spellQuery } = readProviderHost(provider);
   const listDestinations = useStableCallback(
     (): SettingsDestinations | null => {
       // A table without an id keeps its arrangement for the mount: no link
@@ -294,16 +305,20 @@ export default function useColumnManagement<
       // The same query from the page it stands on, read once for every
       // link: a change to the columns asks the source for nothing, so the
       // window stays where it is.
-      const { slice, window: queryWindow } = provider.state.get();
-      const params = spellQuery({ slice, window: queryWindow });
-      if (params === null) {
+      const { slice, window: queryWindow } = provider.store.query.state.get();
+      const href = provider.store.query.spellHref({
+        slice,
+        window: queryWindow,
+      });
+      if (href === null) {
         return null;
       }
+      const { path, params } = splitHref(href);
       // Spelled from the table's stored lists, so a link keeps the ids of
       // columns it no longer declares, and another table's parameters.
       const spell = (next: ViewPresentation | null): string =>
-        `?${spellColumnArrangement({ table, params, columns, presentation: next })}`;
-      const current = presentation.state.get().presentation;
+        `${path}?${spellColumnArrangement({ table, params, columns, presentation: next })}`;
+      const current = preferences.state.get().presentation;
       const changes = new Map<string, string>();
       for (const column of columns) {
         for (const change of COLUMN_CHANGES) {

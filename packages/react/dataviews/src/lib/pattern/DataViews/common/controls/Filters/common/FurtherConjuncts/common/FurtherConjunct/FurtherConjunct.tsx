@@ -1,5 +1,4 @@
 import {
-  applyQueryCommand,
   spellWireKey,
   spellWireValues,
 } from "@canonical/dataviews-core/bindings";
@@ -10,6 +9,7 @@ import {
   useIsHydrated,
 } from "../../../../../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
+import { spellCommandHref } from "../../../../../../utils/index.js";
 import type { FurtherConjunctProps } from "./types.js";
 import "./styles.css";
 
@@ -33,7 +33,7 @@ export default function FurtherConjunct({
   className,
   ...rest
 }: FurtherConjunctProps): ReactElement {
-  const { messages } = useDataViewsRoot("Filters");
+  const { provider, messages } = useDataViewsRoot("Filters");
   const hydrated = useIsHydrated();
   const { link, button } = useHydrationFocusHandoff(hydrated);
   const values = spellWireValues({ field, operator, operands });
@@ -43,27 +43,6 @@ export default function FurtherConjunct({
     operator === "isSet"
       ? messages.operatorPhrase({ operator, operands, label: phrase })
       : messages.filterAlso({ phrase, values });
-  /**
-   * Where the Clear leads without scripts: the query the core's own removal
-   * makes of the applied one, so the link and the button arrive at the
-   * same place.
-   */
-  const spellClear = (): string | null => {
-    // Read once, as rendered: the link is drawn only before hydration, when
-    // nothing moves the query under it.
-    const { slice, window } = host.state.get();
-    const cleared = applyQueryCommand(slice, window, {
-      kind: "removePredicate",
-      field,
-      operator,
-      nth,
-    });
-    const params = host.spellQuery({
-      slice: cleared.slice,
-      window: cleared.window,
-    });
-    return params === null ? null : `?${params}`;
-  };
   const renderClear = (): ReactElement | null => {
     if (hydrated) {
       return (
@@ -82,7 +61,15 @@ export default function FurtherConjunct({
         </Button>
       );
     }
-    const destination = spellClear();
+    // Where the Clear leads without scripts: the query the core's own
+    // removal makes of the applied one, so the link and the button arrive
+    // at one place.
+    const destination = spellCommandHref(provider.store.query, {
+      kind: "removePredicate",
+      field,
+      operator,
+      nth,
+    });
     return destination === null ? null : (
       <a ref={link} className="clear" href={destination}>
         {messages.clearFilter(name)}

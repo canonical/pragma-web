@@ -33,7 +33,9 @@ describe("regression 0008 — a sort header was a dead button before hydration",
       />,
     );
     expect(markup).not.toContain("<button");
-    const href = /<a href="\?([^"]*)"[^>]*class="sort"/.exec(markup)?.at(1);
+    const href = /<a href="\/machines\?([^"]*)"[^>]*class="sort"/
+      .exec(markup)
+      ?.at(1);
     expect(href).toBeDefined();
     const query = decodeQuery({
       schema: machines.schema,

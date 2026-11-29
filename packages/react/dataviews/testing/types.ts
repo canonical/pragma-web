@@ -131,10 +131,10 @@ export type MachineProviderConfig = Omit<
   readonly navigation?: NavigationAdapter | undefined;
   readonly views?: ViewStore | undefined;
   readonly persistor?: Persistor | undefined;
-  readonly snapshot?: DataViewsProviderConfig<
+  readonly initialState?: DataViewsProviderConfig<
     MachineFields,
     Machine
-  >["snapshot"];
+  >["initialState"];
 };
 
 /** The provider every test drives, over the machine collection. */
@@ -153,7 +153,7 @@ export type FacetedFleetConfig = {
   readonly count?: number | undefined;
   /** The URL the provider stands on; none by default. */
   readonly href?: string | undefined;
-  /** The query it starts on, as a snapshot carries it; none by default. */
+  /** The query it starts on, as an initial state carries it; none by default. */
   readonly query?: string | undefined;
   /** The fields it asks facets for; the status and the cores by default. */
   readonly facets?: readonly ("status" | "cores")[] | undefined;

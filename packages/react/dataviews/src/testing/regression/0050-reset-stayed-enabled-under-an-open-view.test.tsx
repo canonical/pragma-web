@@ -62,14 +62,14 @@ describe("regression 0050 — reset stayed enabled under an open view", () => {
       </DataViews>,
     );
     act(() => {
-      provider.presentation.arrange({ "table.t.hidden": ["status"] });
+      provider.store.preferences.arrange({ "table.t.hidden": ["status"] });
     });
     const created = await act(() => views.saveAs("Without status"));
     if (created.status !== "saved") {
       throw new Error(`the view was not saved: ${created.status}`);
     }
     act(() => {
-      provider.presentation.arrange({ "table.t.hidden": undefined });
+      provider.store.preferences.arrange({ "table.t.hidden": undefined });
     });
     await act(() => views.open(created.view.id));
     await openMenuFrom(screen.getByRole("button", { name: "Table settings" }));

@@ -193,12 +193,12 @@ describe("DataViews root", () => {
     expect(screen.getByTestId("left-feedback")).toHaveTextContent("invalid");
     expect(right).toHaveValue("");
     expect(screen.getByTestId("right-feedback")).toHaveTextContent("none");
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
 
     // A valid edit applies to the shared query, and the other root mirrors
     // the applied predicate — as applied, not as its own edit.
     fireEvent.change(left, { target: { value: "8" } });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cores", operator: "gte", operands: [8] },
     ]);
     expect(screen.getByTestId("left-feedback")).toHaveTextContent("applied");

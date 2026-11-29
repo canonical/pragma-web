@@ -1,3 +1,4 @@
+import type { QueryState } from "@canonical/dataviews-core";
 import {
   DEFAULT_WINDOW,
   EMPTY_SLICE,
@@ -10,13 +11,13 @@ import {
   canonicalizeSlice,
 } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
-import type { QueryClause, QueryStateStandIn } from "../types.js";
+import type { QueryClause } from "../types.js";
 import readClauses from "./readClauses.js";
 
 const stateOf = (
   slice: Partial<Slice>,
   refused: readonly QueryIssue[] = [],
-): QueryStateStandIn => ({
+): QueryState => ({
   slice: { ...EMPTY_SLICE, ...slice },
   window: DEFAULT_WINDOW,
   view: null,

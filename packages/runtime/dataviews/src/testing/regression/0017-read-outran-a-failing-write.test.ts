@@ -39,7 +39,7 @@ describe("regression 0017 — a read outran a failing write", () => {
     let notifyChange = (): void => {};
     const presentation = createPresentation({
       store: createStandInPersistor({
-        readPresentation: async () => ({ width: 90 }),
+        readPresentation: async () => ({ "table.t.width": 90 }),
         patchPresentation,
         subscribe: (listener) => {
           notifyChange = listener;
@@ -49,25 +49,31 @@ describe("regression 0017 — a read outran a failing write", () => {
     });
     const release = presentation.observe();
     await vi.waitFor(() => {
-      expect(presentation.state.get().presentation).toEqual({ width: 90 });
+      expect(presentation.state.get().presentation).toEqual({
+        "table.t.width": 90,
+      });
     });
-    presentation.arrange({ width: 120 });
+    presentation.arrange({ "table.t.width": 120 });
     await vi.advanceTimersByTimeAsync(WRITE_DELAY);
     expect(patchPresentation).toHaveBeenCalledTimes(1);
     // Another tab's notice: a read begun after the write was sent lands
     // first, still carrying the stored value.
     notifyChange();
     await vi.advanceTimersByTimeAsync(0);
-    expect(presentation.state.get().presentation).toEqual({ width: 120 });
+    expect(presentation.state.get().presentation).toEqual({
+      "table.t.width": 120,
+    });
     failWrite(new Error("500"));
     await flushPreferences(patchPresentation);
     expect(presentation.state.get().presentationReason).toBe("500");
-    expect(presentation.state.get().presentation).toEqual({ width: 120 });
+    expect(presentation.state.get().presentation).toEqual({
+      "table.t.width": 120,
+    });
     presentation.refresh();
     await flushPreferences(patchPresentation);
     expect(presentation.state.get().presentationReason).toBeNull();
     expect(patchPresentation).toHaveBeenLastCalledWith("default", {
-      width: 120,
+      "table.t.width": 120,
     });
     release();
   });

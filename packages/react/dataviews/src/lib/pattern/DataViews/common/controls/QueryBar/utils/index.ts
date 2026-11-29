@@ -24,7 +24,6 @@ export { default as runInvokerFallback } from "./runInvokerFallback.js";
 export { default as speakChip } from "./speakChip.js";
 export { default as speakClause } from "./speakClause.js";
 export { default as speakRange } from "./speakRange.js";
-export { default as spellCommandHref } from "./spellCommandHref.js";
 export { default as spellInvoker } from "./spellInvoker.js";
 export { default as spellNumberWithUnit } from "./spellNumberWithUnit.js";
 export { default as spellOperand } from "./spellOperand.js";

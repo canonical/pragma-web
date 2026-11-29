@@ -48,7 +48,9 @@ describe("regression 0125 — a switch link kept a clause it replaced", () => {
         <DataViews.Filters />
       </DataViews>,
     );
-    const switches = [...html.matchAll(/href="(\?[^"]*status__isNone[^"]*)"/g)];
+    const switches = [
+      ...html.matchAll(/href="\/machines(\?[^"]*status__isNone[^"]*)"/g),
+    ];
     expect(switches).toHaveLength(1);
     const [[, destination = ""] = []] = switches;
     const params = new URLSearchParams(destination.replaceAll("&amp;", "&"));

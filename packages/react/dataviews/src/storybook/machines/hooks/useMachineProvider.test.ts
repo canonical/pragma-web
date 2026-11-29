@@ -1,4 +1,3 @@
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import createEmptySource from "../createEmptySource.js";
@@ -24,8 +23,8 @@ describe("useMachineProvider", () => {
     expect(source).toHaveBeenCalledTimes(1);
     expect(prepare).toHaveBeenCalledTimes(1);
     expect(prepare).toHaveBeenCalledWith(hook.result.current);
-    expect(
-      readProviderHost(hook.result.current).state.get().slice.filter,
-    ).toEqual([{ field: "status", operator: "isAny", operands: ["failed"] }]);
+    expect(hook.result.current.store.query.state.get().slice.filter).toEqual([
+      { field: "status", operator: "isAny", operands: ["failed"] },
+    ]);
   });
 });

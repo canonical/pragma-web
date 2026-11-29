@@ -10,19 +10,17 @@ import {
   createFakeChannel,
   createMachineProvider,
 } from "../../../../../../../../testing/index.js";
-import useAnswerCountStandIn from "./useAnswerCountStandIn.js";
+import useAnswerCount from "./useAnswerCount.js";
 
 /** The hook over an observed provider. */
 const mount = () => {
   const fixture = createMachineProvider();
   const stop = fixture.provider.observe();
-  const hook = renderHook(() =>
-    useAnswerCountStandIn(fixture.provider as never),
-  );
+  const hook = renderHook(() => useAnswerCount(fixture.provider as never));
   return { ...fixture, hook, stop };
 };
 
-describe("useAnswerCountStandIn", () => {
+describe("useAnswerCount", () => {
   it("reads unknown until a result answers the applied query", () => {
     const { hook, source } = mount();
     expect(hook.result.current).toEqual({ kind: "unknown" });
@@ -47,7 +45,7 @@ describe("useAnswerCountStandIn", () => {
       });
     });
     act(() => {
-      provider.setSearch("beta");
+      provider.store.query.setSearch("beta");
     });
     expect(hook.result.current).toEqual({ kind: "unknown" });
   });
@@ -97,7 +95,7 @@ describe("useAnswerCountStandIn", () => {
     });
     expect(hook.result.current).toEqual({ kind: "unknown" });
     const { provider } = createMachineProvider();
-    const settled = provider.state.get();
+    const settled = provider.store.answer.state.get();
     const state = createFakeChannel({
       ...settled,
       pendingRequestId: null,
@@ -105,7 +103,7 @@ describe("useAnswerCountStandIn", () => {
       result: { ...settled.result, status: "ready", counts: null },
     });
     const uncounted = renderHook(() =>
-      useAnswerCountStandIn({ state } as never),
+      useAnswerCount({ store: { answer: { state } } } as never),
     );
     expect(uncounted.result.current).toEqual({ kind: "unknown" });
   });

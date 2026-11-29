@@ -1,6 +1,9 @@
 import { type ReactElement, useMemo } from "react";
+import {
+  useDataViewsValue,
+  useRedrawOnDestinationInputs,
+} from "../../../../../hooks/index.js";
 import { listHiddenFields } from "../../../../../utils/index.js";
-import { useDestination } from "../../../hooks/index.js";
 import type { HiddenQueryFieldsProps } from "./types.js";
 
 /**
@@ -8,7 +11,8 @@ import type { HiddenQueryFieldsProps } from "./types.js";
  * parameter of the destination a submission reaches, less the names the
  * form's own controls submit. A leaf of its own, so the form around it —
  * with every control in it — does not redraw each time the destination
- * moves: only this list does.
+ * moves: only this list does. It follows the query state, and the
+ * adapter's other parameters, which move without it.
  *
  * @implements ds:apps.subcomponent.data_views-hidden_query_fields
  */
@@ -17,15 +21,12 @@ export default function HiddenQueryFields({
   readDestination,
   omit,
 }: HiddenQueryFieldsProps): ReactElement {
-  const spelled = useDestination(provider, readDestination);
-  const fields = useMemo(
-    () =>
-      listHiddenFields(
-        spelled === null ? null : new URLSearchParams(spelled),
-        omit,
-      ),
-    [spelled, omit],
-  );
+  const { query } = provider.store;
+  // Spelled in render, so a redraw for the adapter's other parameters
+  // spells them too.
+  useRedrawOnDestinationInputs(provider);
+  const href = query.spellHref(readDestination(useDataViewsValue(query.state)));
+  const fields = useMemo(() => listHiddenFields(href, omit), [href, omit]);
   return (
     <>
       {fields.map((field) => (

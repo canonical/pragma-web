@@ -9,16 +9,20 @@ describe("createWorkloadProvider", () => {
     const { provider } = createWorkloadProvider();
     onTestFinished(provider.observe());
     expect(provider.collection).toBe(workloadCollection);
-    expect(provider.state.get().result.rows).toEqual(WORKLOAD_RECORDS);
+    expect(provider.store.answer.state.get().result.rows).toEqual(
+      WORKLOAD_RECORDS,
+    );
   });
 
   it("answers the rows it is given, and the rows that replace them", () => {
     const web = elementAt(WORKLOAD_RECORDS, 0);
     const { provider, source } = createWorkloadProvider([web]);
     onTestFinished(provider.observe());
-    expect(provider.state.get().result.rows).toEqual([web]);
+    expect(provider.store.answer.state.get().result.rows).toEqual([web]);
     source.setRows([WORKLOAD_RETYPED]);
     provider.refresh();
-    expect(provider.state.get().result.rows).toEqual([WORKLOAD_RETYPED]);
+    expect(provider.store.answer.state.get().result.rows).toEqual([
+      WORKLOAD_RETYPED,
+    ]);
   });
 });

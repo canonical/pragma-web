@@ -4,7 +4,7 @@ import type {
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import { useCallback, useSyncExternalStore } from "react";
-import { subscribeToDestinationInputs } from "../../../utils/index.js";
+import { subscribeToDestinationInputs } from "../utils/index.js";
 import type {
   UseRedrawOnDestinationInputsProps,
   UseRedrawOnDestinationInputsResult,

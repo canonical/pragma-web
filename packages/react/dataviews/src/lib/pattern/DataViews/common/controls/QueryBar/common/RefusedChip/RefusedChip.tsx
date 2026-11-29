@@ -1,4 +1,4 @@
-import type { QueryIssue } from "@canonical/dataviews-core";
+import type { QueryIssue, QueryState } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import { memo, type ReactElement, useMemo } from "react";
 import { QueryChip } from "../../../../../../../component/QueryChip/index.js";
@@ -6,9 +6,7 @@ import {
   useDataViewsValue,
   useIsHydrated,
 } from "../../../../../../../hooks/index.js";
-import { hasDestinations } from "../../../../../../../utils/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
-import type { QueryStateStandIn } from "../../types.js";
 import {
   listChipClauses,
   nameRefused,
@@ -38,7 +36,7 @@ const RefusedChip = ({
   const { provider, messages } = useDataViewsRoot("QueryBar");
   const read = useMemo(
     () =>
-      (state: QueryStateStandIn): QueryIssue | null => {
+      (state: QueryState): QueryIssue | null => {
         const found = listChipClauses(state).find(({ id }) => id === clause.id);
         return found?.kind === "refused" ? found.issue : null;
       },
@@ -54,13 +52,13 @@ const RefusedChip = ({
   const name = nameRefused(issue, readLabelsStandIn(), messages);
   const host = readProviderHost(provider);
   // Before scripts, clearing is a link to the address less the parameter.
-  const href =
-    hydrated || !hasDestinations(host) ? null : host.navigation.read();
-  href?.delete(issue.parameter);
+  const spell = hydrated ? undefined : host.navigation.spellHref;
+  const params = host.navigation.read();
+  params.delete(issue.parameter);
   const clearProps = {
     onRemove: () => onClear(clause),
     removeLabel: messages.clearFilter(name),
-    ...(href === null ? {} : { removeHref: `?${href.toString()}` }),
+    ...(spell === undefined ? {} : { removeHref: spell(params) }),
   };
   return (
     <QueryChip id={clause.id} label={name} criticality="error" {...clearProps}>

@@ -30,44 +30,44 @@ export default function createSelection(
     Object.freeze({ ids: new Set(initial), revision: 0 }),
   );
 
-  const publish = (ids: Set<string>): void => {
+  const publish = (ids: Set<string>): boolean => {
     const current = channel.get();
     if (areSetsEqual(current.ids, ids)) {
-      return;
+      return false;
     }
-    channel.set(Object.freeze({ ids, revision: current.revision + 1 }));
+    return channel.set(Object.freeze({ ids, revision: current.revision + 1 }));
   };
 
   return {
     state: protectChannel(channel),
-    toggle(id: string): void {
+    toggle(id: string): boolean {
       const next = new Set(channel.get().ids);
       if (next.has(id)) {
         next.delete(id);
       } else {
         next.add(id);
       }
-      publish(next);
+      return publish(next);
     },
-    set(ids: readonly string[]): void {
-      publish(new Set(ids));
+    set(ids: readonly string[]): boolean {
+      return publish(new Set(ids));
     },
-    add(ids: readonly string[]): void {
+    add(ids: readonly string[]): boolean {
       const next = new Set(channel.get().ids);
       for (const id of ids) {
         next.add(id);
       }
-      publish(next);
+      return publish(next);
     },
-    remove(ids: readonly string[]): void {
+    remove(ids: readonly string[]): boolean {
       const next = new Set(channel.get().ids);
       for (const id of ids) {
         next.delete(id);
       }
-      publish(next);
+      return publish(next);
     },
-    clear(): void {
-      publish(new Set());
+    clear(): boolean {
+      return publish(new Set());
     },
   };
 }

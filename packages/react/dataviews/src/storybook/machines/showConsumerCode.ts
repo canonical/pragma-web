@@ -20,7 +20,7 @@ type ConsumerCode = {
   readonly declarations?: string | undefined;
   /** The source, as source text; the machines over a local array by default. */
   readonly source?: string | undefined;
-  /** The query the provider starts on, as the canonical text its snapshot carries. */
+  /** The query the provider starts on, as the canonical text its initial state carries. */
   readonly query?: string | undefined;
   /** Commands issued once the provider is built, as source text. */
   readonly prepare?: string | undefined;
@@ -78,16 +78,16 @@ const spellProviderState = ({
     prepare === undefined
       ? ""
       : `\n${indent(prepare, 4)}\n    return provider;`;
-  const snapshot =
+  const initialState =
     query === undefined
       ? []
-      : [`snapshot: { query: ${JSON.stringify(query)}, presentation: {} },`];
+      : [`initialState: { query: ${JSON.stringify(query)} },`];
   const config = [
     "collection: machineCollection,",
     `source: ${source},`,
     ...(navigation === undefined ? [] : [`navigation: ${navigation},`]),
     ...(store === true ? ["views: store,", "persistor: store,"] : []),
-    ...snapshot,
+    ...initialState,
     ...(facets === undefined
       ? []
       : [

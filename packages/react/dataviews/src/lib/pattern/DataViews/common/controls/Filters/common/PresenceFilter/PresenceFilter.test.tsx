@@ -111,17 +111,17 @@ describe("PresenceFilter", () => {
     const provider = makeProvider();
     mount(provider);
     fireEvent.click(findRadio("Has a value"));
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "owner", operator: "isSet", operands: [true] },
     ]);
     expect(findRadio("Has a value")).toBeChecked();
     fireEvent.click(findRadio("Has no value"));
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "owner", operator: "isSet", operands: [false] },
     ]);
     expect(findRadio("Has no value")).toBeChecked();
     fireEvent.click(findRadio("Any"));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(findRadio("Any")).toBeChecked();
   });
 
@@ -177,7 +177,7 @@ describe("PresenceFilter", () => {
     expect(findRadio("Has a value")).toBeDisabled();
     expect(findRadio("Has no value")).toBeEnabled();
     fireEvent.click(findRadio("Any"));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     // Nothing held focus inside it, so it leaves with the restriction.
     expect(screen.queryByRole("radio")).toBeNull();
   });
@@ -197,7 +197,7 @@ describe("PresenceFilter", () => {
       findRadio("Any").focus();
     });
     fireEvent.click(findRadio("Any"));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(findRadio("Any")).toHaveFocus();
     expect(findRadio("Any")).toBeChecked();
     expect(onHold).not.toHaveBeenCalledWith(false);

@@ -26,7 +26,7 @@ describe("regression 0025 — the sort panel offered no path without scripts", (
       capabilities: declareMachineOrdering(null),
       navigation: createRecordingNavigation({ href: "/machines" }).navigation,
     });
-    provider.setSort([
+    provider.store.query.setSort([
       { field: "status", direction: "asc" },
       { field: "cores", direction: "desc" },
     ]);
@@ -36,7 +36,7 @@ describe("regression 0025 — the sort panel offered no path without scripts", (
       </DataViews>,
     );
     const href = markup
-      .match(/<a href="\?([^"]*)"[^>]*data-control="cores:up"/)
+      .match(/<a href="\/machines\?([^"]*)"[^>]*data-control="cores:up"/)
       ?.at(1);
     expect(href).toBeDefined();
     const params = new URLSearchParams((href ?? "").replaceAll("&amp;", "&"));

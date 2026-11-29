@@ -207,7 +207,7 @@ describe("DataTable SSR", () => {
       />,
     );
     expect(source.calls).toHaveLength(0);
-    expect(provider.state.get().result.status).toBe("idle");
+    expect(provider.store.answer.state.get().result.status).toBe("idle");
     expect(html).toContain("Loading…");
     expect(html).not.toContain("alpha");
     // Deterministic: the same idle provider renders the same markup.
@@ -223,9 +223,9 @@ describe("DataTable SSR", () => {
     ).toBe(html);
   });
 
-  /** Every sort link's destination in server markup, entities decoded. */
+  /** Every sort link's query in server markup, on the adapter's path, entities decoded. */
   const listSortLinks = (markup: string): readonly URLSearchParams[] =>
-    [...markup.matchAll(/<a href="\?([^"]*)"[^>]*class="sort"/g)].map(
+    [...markup.matchAll(/<a href="\/machines\?([^"]*)"[^>]*class="sort"/g)].map(
       (match) =>
         new URLSearchParams((match.at(1) ?? "").replaceAll("&amp;", "&")),
     );
