@@ -3,7 +3,10 @@
 
 @layer ds.components.apps-launchpad {
   .ds.code-diff-viewer {
-    font-size: 13px;
+    /* Code is set in the tier's root type, so a diff reads at the size and
+       line pitch of the body text around it. */
+    font-size: var(--ds-typography-body-font-size);
+    line-height: var(--ds-typography-body-line-height);
 
     .diff-table {
       /* updated dynamically on window resize */
