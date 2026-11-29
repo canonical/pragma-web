@@ -54,6 +54,11 @@
       line-height: var(--typography-text-primary-bold-line-height);
     }
 
+    /* A touch's target: the close glyph at 16 px seats its button at 24 px. */
+    & > .frame > .header > .ds.button {
+      --icon-size: var(--dimension-200);
+    }
+
     & > .frame > .body {
       display: flex;
       flex: 1;
