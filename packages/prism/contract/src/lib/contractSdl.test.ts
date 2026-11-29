@@ -49,9 +49,11 @@ describe("resolveContractSchemaPath", () => {
     }
     expect(message).toContain("@canonical/prism-contract");
     expect(message).toContain(
-      "/nowhere/definitely/missing/schema/contract.graphql",
+      resolve("/nowhere/definitely/missing/schema/contract.graphql"),
     );
-    expect(message).toContain("/nowhere/definitely/schema/contract.graphql");
+    expect(message).toContain(
+      resolve("/nowhere/definitely/schema/contract.graphql"),
+    );
   });
 });
 
