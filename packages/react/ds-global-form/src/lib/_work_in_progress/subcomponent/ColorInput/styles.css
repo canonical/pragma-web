@@ -163,6 +163,18 @@
     }
   }
 
+  /* Forced colours drop the focus shadows, and the stroke helper draws the
+     frame as a CanvasText border image. Focus turns the frame Highlight, as
+     the focused field's border did. */
+  @media (forced-colors: active) {
+    .ds.input.color
+      > .color-popover
+      > .hex-input-row
+      > .hex-input.stroke-paint:focus-visible {
+      border-image-source: linear-gradient(Highlight, Highlight);
+    }
+  }
+
   /* Hex input inline — borderless, chrome is on the row */
   .ds.input.color.inline > .hex-input-row > .hex-input {
     align-self: baseline;
