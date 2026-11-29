@@ -136,22 +136,24 @@
     font-size: inherit;
   }
 
-  /* Hex input inside popover — has its own border */
+  /* Hex input inside the popover is a field with control layout: the seat
+     helper owns its block padding and closure, it keeps the field inline
+     inset, and its frame is paint with no layout border. */
   .ds.input.color > .color-popover > .hex-input-row > .hex-input {
+    --ds-stroke-width: var(--form-input-border-width);
+    --ds-stroke-color: var(--form-input-border-color);
     flex: 1;
     min-width: 0;
-    border: var(--form-input-border-width) solid var(--form-input-border-color);
     border-radius: var(--form-input-border-radius);
     background-color: var(--form-input-background);
     color: var(--form-input-color);
     font-family: var(--typography-text-primary-font-family);
-    font-size: var(--form-input-font-size);
-    padding: var(--form-group-gap) var(--form-field-inline-gap);
+    padding-inline: var(--form-input-padding-inline);
 
     &:focus-visible {
       outline: none;
-      border-color: var(--form-input-border-color-focus);
-      box-shadow: 0 0 0 1px var(--form-focus-ring-color);
+      --ds-stroke-color: var(--form-input-border-color-focus);
+      --ds-focus-slot: 0 0 0 1px var(--form-focus-ring-color);
     }
 
     &:disabled {
