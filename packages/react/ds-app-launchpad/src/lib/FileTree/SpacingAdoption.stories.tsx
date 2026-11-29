@@ -33,7 +33,41 @@ const assertTier = async (section: HTMLElement) => {
     await expect(
       name.getBoundingClientRect().left - icon.getBoundingClientRect().right,
     ).toBeCloseTo(mark, 1);
+
+    // Indentation follows the mark: guides sit one mark gap apart, and a
+    // top-level node's empty block cancels its own gap exactly.
+    const indentation = node.querySelector(":scope > .indentation-block");
+    if (!indentation) throw new Error("Missing indentation block");
+    const guides = [
+      ...indentation.querySelectorAll<HTMLElement>(
+        ":scope > .indent-block:not(.empty)",
+      ),
+    ];
+    for (let index = 1; index < guides.length; index += 1)
+      await expect(
+        guides[index].getBoundingClientRect().left -
+          guides[index - 1].getBoundingClientRect().right,
+      ).toBeCloseTo(mark, 1);
+    if (guides.length === 0) {
+      const style = getComputedStyle(node);
+      const contentStart =
+        node.getBoundingClientRect().left +
+        Number.parseFloat(style.borderLeftWidth) +
+        Number.parseFloat(style.paddingLeft);
+      await expect(icon.getBoundingClientRect().left).toBeCloseTo(
+        contentStart,
+        1,
+      );
+    }
   }
+  const deepest = Math.max(
+    ...nodes.map(
+      (node) =>
+        node.querySelectorAll(":scope > .indentation-block > .indent-block")
+          .length,
+    ),
+  );
+  await expect(deepest).toBeGreaterThan(1);
 };
 
 const meta = {
@@ -62,7 +96,9 @@ export const NodeMarkGap: Story = {
           <FileTree>
             <FileTree.Folder name="src" defaultOpen>
               <FileTree.File name="alpha.ts" />
-              <FileTree.File name="beta.ts" />
+              <FileTree.Folder name="lib" defaultOpen>
+                <FileTree.File name="beta.ts" />
+              </FileTree.Folder>
             </FileTree.Folder>
           </FileTree>
         </section>
@@ -188,6 +224,64 @@ const assertSearchTier = async (section: HTMLElement) => {
   for (const action of [reset, search]) {
     await expect(box(action).width).toBeCloseTo(chevronSlot, 1);
     await expect(box(action).height).toBeCloseTo(box(field).height, 1);
+  }
+
+  // Glyphs are centred on the field's block axis.
+  const centre = (element: Element) =>
+    box(element).top + box(element).height / 2;
+  for (const icon of [resetIcon, searchIcon])
+    await expect(Math.abs(centre(icon) - centre(field))).toBeLessThan(0.5);
+
+  // The text sits where a Select's does: its box is centred on the field, as
+  // the Select's text is centred in its own box, with the same start.
+  const input = part(field, ":scope > .input");
+  const plainInput = part(plain, ":scope > .input");
+  for (const [text, owner] of [
+    [input, field],
+    [plainInput, plain],
+  ] as const) {
+    await expect(centre(text) - box(owner).top).toBeCloseTo(
+      box(select).height / 2,
+      1,
+    );
+    await expect(
+      box(text).left +
+        px(getComputedStyle(text).paddingInlineStart) -
+        box(owner).left,
+    ).toBeCloseTo(px(selectStyle.paddingInlineStart), 1);
+  }
+
+  // The block-end stroke is a painted overlay on the field's ::after.
+  const overlay = getComputedStyle(field, "::after");
+  await expect(overlay.content).not.toBe("none");
+  await expect(overlay.display).not.toBe("none");
+  await expect(overlay.visibility).toBe("visible");
+  await expect(px(overlay.opacity)).toBe(1);
+  const strokeWidth = resolve(field, "var(--ds-stroke-width)");
+  await expect(strokeWidth).toBeGreaterThan(0);
+  if (window.matchMedia("(forced-colors: active)").matches) {
+    const text = (() => {
+      const probe = document.createElement("div");
+      probe.style.color = "CanvasText";
+      field.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    })();
+    await expect(px(overlay.borderBlockEndWidth)).toBeCloseTo(strokeWidth, 1);
+    await expect(overlay.borderBlockEndStyle).toBe("solid");
+    await expect(overlay.borderBlockEndColor).toBe(text);
+  } else {
+    const colour = (() => {
+      const probe = document.createElement("div");
+      probe.style.color = "var(--file-tree-search-box-border-color)";
+      field.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    })();
+    await expect(overlay.boxShadow).toContain(colour);
+    await expect(overlay.boxShadow).toContain(`-${strokeWidth}px`);
   }
 };
 
