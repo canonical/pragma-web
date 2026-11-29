@@ -172,7 +172,9 @@ describe("SegmentedControl component", () => {
     direct.element().focus();
 
     await userEvent.keyboard("{Tab}");
-    expect(tablist.element().contains(document.activeElement)).toBe(false);
+    await expect
+      .poll(() => tablist.element().contains(document.activeElement))
+      .toBe(false);
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
     await expect.element(direct).toHaveFocus();
   });
