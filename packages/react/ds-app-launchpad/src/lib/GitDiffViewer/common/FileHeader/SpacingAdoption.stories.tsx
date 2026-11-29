@@ -14,6 +14,8 @@ const tierLabels: Record<(typeof tiers)[number], string> = {
 const testRoles = {
   "--ds-spacing-item-inline": "9px",
   "--ds-spacing-control-inset": "3px",
+  "--ds-spacing-inset-surface-compact-inline": "11px",
+  "--ds-spacing-inset-surface-compact-block": "5px",
 };
 
 /** Resolves a length in the context of `host`. */
@@ -56,6 +58,24 @@ const assertTier = async (section: HTMLElement) => {
     resolve(collapse, "var(--ds-typography-body-line-height)") + 2 * seat;
   await expect(box(collapse).width).toBeCloseTo(side, 1);
   await expect(box(collapse).height).toBeCloseTo(side, 1);
+
+  // The bar is a compact surface, so it owns the compact insets.
+  const inline = resolve(
+    section,
+    "var(--ds-spacing-inset-surface-compact-inline)",
+  );
+  const block = resolve(
+    section,
+    "var(--ds-spacing-inset-surface-compact-block)",
+  );
+  const bar = getComputedStyle(header);
+  await expect(Number.parseFloat(bar.paddingInlineStart)).toBeCloseTo(
+    inline,
+    1,
+  );
+  await expect(Number.parseFloat(bar.paddingInlineEnd)).toBeCloseTo(inline, 1);
+  await expect(Number.parseFloat(bar.paddingBlockStart)).toBeCloseTo(block, 1);
+  await expect(Number.parseFloat(bar.paddingBlockEnd)).toBeCloseTo(block, 1);
 };
 
 const meta = {
@@ -66,9 +86,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Header contents sit one inline item gap apart, and the collapse action is
- * the icon-only square of the control seat. Each check then repeats with
- * distinct role values that no tier uses.
+ * Header contents sit one inline item gap apart, the collapse action is the
+ * icon-only square of the control seat, and the bar owns the compact surface
+ * insets. Each check then repeats with distinct role values that no tier uses.
  */
 export const Relationships: Story = {
   tags: ["!autodocs"],
