@@ -134,7 +134,10 @@ export const FileUploadInput = ({
     >
       <button
         type="button"
-        className={["drop-zone", isDragOver && "drag-over"]
+        className={[
+          "drop-zone ds spacing-control-seat-metrics",
+          isDragOver && "drag-over",
+        ]
           .filter(Boolean)
           .join(" ")}
         onDragOver={handleDragOver}

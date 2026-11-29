@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -13,12 +15,8 @@
       justify-content: center;
       box-sizing: border-box;
       min-height: calc(var(--dimension-400) * 4); /* 128px */
-      /* Compensate padding for border so total stays on baseline grid */
-      padding: calc(
-          var(--form-input-padding-block) -
-          var(--form-input-border-width)
-        )
-        var(--form-input-padding-inline);
+      /* The control seat's block padding, with no border subtraction. */
+      padding: var(--ds-control-padding-block) var(--form-input-padding-inline);
       border: var(--form-input-border-width) dashed
         var(--form-input-border-color);
       border-radius: var(--form-input-border-radius);
