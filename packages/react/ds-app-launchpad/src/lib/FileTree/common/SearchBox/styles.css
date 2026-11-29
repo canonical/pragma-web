@@ -1,12 +1,18 @@
+@import url("@canonical/styles/spacing-seat.css");
+@import url("@canonical/styles/stroke-paint.css");
+
 /* @canonical/generator-ds 0.9.0-experimental.4
  * Layer: ds.components.apps-launchpad (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.apps-launchpad {
+  /* The search box is a field: the control seat owns its block padding,
+     closure and line metrics, and its block-end stroke is paint only. */
   .ds.search-box {
+    --ds-stroke-width: 1px;
+    --ds-stroke-color: var(--file-tree-search-box-border-color);
     display: flex;
     align-items: center;
-    border-bottom: 1px solid var(--file-tree-search-box-border-color);
-    padding-block: var(--file-tree-search-box-vertical-padding);
+    min-block-size: var(--ds-control-occupied-size);
     padding-inline: 0;
     background-color: var(--file-tree-search-box-background-color);
 
@@ -20,12 +26,17 @@
       outline-offset: -1px;
       box-sizing: border-box;
     }
+    /* The input and actions stretch through the seat's padding bands, so the
+       hit areas fill the field without moving the text. */
+    & > :is(.input, .search, .reset) {
+      align-self: stretch;
+      margin-block: calc(-1 * var(--ds-control-padding-block));
+    }
+
     & > .input {
       flex: 1 1 100%;
-
-      vertical-align: baseline;
-      font-size: 1rem;
-      line-height: var(--file-tree-search-box-line-height);
+      font: inherit;
+      padding-block: 0;
       padding-inline: var(--file-tree-search-box-horizontal-padding);
     }
 

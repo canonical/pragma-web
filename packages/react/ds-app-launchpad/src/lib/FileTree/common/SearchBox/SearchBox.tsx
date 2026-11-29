@@ -5,7 +5,8 @@ import useFileTree from "../../hooks/useFileTree.js";
 import "./styles.css";
 import type { SearchBoxProps } from "./types.js";
 
-const componentCssClassName = "ds search-box";
+const componentCssClassName =
+  "ds search-box spacing-control-seat stroke-paint stroke-paint-overlay stroke-block-end";
 
 /**
  * description of the SearchBox component
