@@ -589,7 +589,7 @@ describe("PaginationBar", () => {
     expect(screen.queryByRole("button", { name: "Next page" })).toBeNull();
   });
 
-  it.fails("spells no table arrangement into a scripted viewer's page links", () => {
+  it("spells no table arrangement into a scripted viewer's page links", () => {
     const location = createMemoryLocation({
       href: "/machines?table.t.hidden=status&tab=overview&page=2&size=2",
     });

@@ -14,6 +14,7 @@ export { default as encodeCarryingQuery } from "./encodeCarryingQuery.js";
 export { default as encodeQuery } from "./encodeQuery.js";
 export { default as isNarrowingIssue } from "./isNarrowingIssue.js";
 export { default as isOwnedKey } from "./isOwnedKey.js";
+export { default as omitArrangementParams } from "./omitArrangementParams.js";
 export { default as readArrangementParams } from "./readArrangementParams.js";
 export { default as readOpenView } from "./readOpenView.js";
 export { default as readWireField } from "./readWireField.js";

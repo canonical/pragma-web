@@ -143,7 +143,13 @@ const setUp = (options: SetUp = {}) => {
   const host = readProviderHost(provider);
   const location =
     options.location ?? createMemoryLocation({ href: options.href ?? "/" });
-  const sync = syncLocation({ host, location, keepsViews: true, issues: [] });
+  const sync = syncLocation({
+    host,
+    location,
+    keepsViews: true,
+    issues: [],
+    arrange: NO_ARRANGEMENT,
+  });
   return { provider, host, location, sync };
 };
 
@@ -170,6 +176,9 @@ const adoptSearch = (
 
 /** A recording port over the given href. */
 const createRecording = (href: string) => createRecordingLocation({ href });
+
+/** Where an arrangement a read carries goes when no presentation is under test. */
+const NO_ARRANGEMENT = (): void => {};
 
 const buildWindow = (overrides: Partial<ResultWindow> = {}): ResultWindow => ({
   ...DEFAULT_WINDOW,
@@ -221,6 +230,7 @@ describe("syncLocation", () => {
       location,
       keepsViews: true,
       issues: [],
+      arrange: NO_ARRANGEMENT,
     }).observe();
     // Once, for the query the location carried; the respelling is not a
     // second adoption.
@@ -296,6 +306,7 @@ describe("syncLocation", () => {
       location,
       keepsViews: true,
       issues: [],
+      arrange: NO_ARRANGEMENT,
     }).observe();
     adopt.mockClear();
     location.write(new URLSearchParams("page=2&size=50&cursor=elsewhere"));
@@ -314,6 +325,7 @@ describe("syncLocation", () => {
       location,
       keepsViews: true,
       issues: [],
+      arrange: NO_ARRANGEMENT,
     }).observe();
     const inputs = createFilterInputs({ host });
     const stopInputs = inputs.observe();
@@ -344,6 +356,7 @@ describe("syncLocation", () => {
       location,
       keepsViews: true,
       issues: [],
+      arrange: NO_ARRANGEMENT,
     }).observe();
     read.mockClear();
     provider.navigateWindow({ page: 2 });
@@ -1032,7 +1045,13 @@ describe("syncLocation", () => {
     const location = createMemoryLocation({
       href: "/machines?status=failed&sort=cpu__asc",
     });
-    const sync = syncLocation({ host, location, keepsViews: true, issues: [] });
+    const sync = syncLocation({
+      host,
+      location,
+      keepsViews: true,
+      issues: [],
+      arrange: NO_ARRANGEMENT,
+    });
     const release = sync.observe();
     expect(sync.issues.get()).toEqual([
       {
@@ -1073,6 +1092,7 @@ describe("syncLocation", () => {
       location,
       keepsViews: true,
       issues: [],
+      arrange: NO_ARRANGEMENT,
     }).observe();
     expect(provider.state.get().result.status).toBe("ready");
 
@@ -1627,6 +1647,7 @@ describe("syncLocation", () => {
       location,
       keepsViews: true,
       issues: [],
+      arrange: NO_ARRANGEMENT,
     });
     const release = sync.observe();
     const reads = vi.spyOn(location, "read");
@@ -1699,6 +1720,7 @@ describe("syncLocation", () => {
       location,
       keepsViews: true,
       issues: [],
+      arrange: NO_ARRANGEMENT,
     }).observe();
     release();
     release();
