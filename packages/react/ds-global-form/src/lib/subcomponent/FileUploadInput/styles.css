@@ -119,7 +119,17 @@
       background: none;
       color: var(--color-text-muted);
       cursor: pointer;
-      padding: 0 0.25rem;
+      /* An in-field action reads like a Select's chevron: a caret-sized slot
+         one field inset from the text before it and, through the row's own
+         inline padding, one from the row's edge. */
+      display: inline-flex;
+      justify-content: center;
+      inline-size: var(--ds-typography-body-font-size);
+      padding: 0;
+      margin-inline-start: calc(
+        var(--form-input-padding-inline) -
+        var(--ds-spacing-item-inline)
+      );
 
       &:hover {
         color: var(--color-text);
