@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { NumberInput } from "../NumberInput/index.js";
-import { PasswordInput } from "../PasswordInput/index.js";
 import { PhoneInput } from "../PhoneInput/index.js";
 import { TextInput } from "./TextInput.js";
 
@@ -15,7 +14,6 @@ const affixes = [
   ".input.text > .prefix",
   ".input.text > .suffix",
   ".input.number > .suffix",
-  ".input.password > .reveal-toggle",
   ".input.phone > .country-select",
 ];
 
@@ -50,8 +48,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Prefix, suffix, the password reveal action and the phone country selector
- * are text owners inside the field chrome. Each takes the field inline inset
+ * Prefix, suffix and the phone country selector are text owners inside the
+ * field chrome. Each takes the field inline inset
  * on both edges, as the input's own text does.
  */
 export const AffixInsets: Story = {
@@ -69,7 +67,6 @@ export const AffixInsets: Story = {
           <h2>{tierLabels[tier]}</h2>
           <TextInput name={`${tier}-domain`} prefix="https://" suffix=".com" />
           <NumberInput name={`${tier}-weight`} defaultValue={42} suffix="kg" />
-          <PasswordInput name={`${tier}-password`} defaultValue="secret" />
           <PhoneInput
             name={`${tier}-phone`}
             value="+12025550123"
