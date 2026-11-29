@@ -5,7 +5,7 @@ import { isPlainClick } from "../../../../utils/index.js";
 import type { PageControlProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds page-control";
+const componentCssClassName = "ds page-control spacing-control-seat";
 
 /**
  * One way to another page: a link where the page is reachable, an icon
