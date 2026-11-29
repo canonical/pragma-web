@@ -10,6 +10,13 @@ function getAddonPath(value: string): string {
   return dirname(fileURLToPath(import.meta.resolve(`${value}/manager`)));
 }
 
+// Storybook framework presets recognise each other by package name in the
+// framework path (for example `includes("@storybook/sveltekit")`), which a
+// Windows path with backslashes never matches.
+function getFrameworkPath(value: string): string {
+  return getAbsolutePath(value).replaceAll("\\", "/");
+}
+
 type StorybookFrameworkConfig = {
   framework: string;
   addons: StorybookConfig["addons"];
@@ -17,19 +24,19 @@ type StorybookFrameworkConfig = {
 
 const frameworks = {
   react: {
-    framework: getAbsolutePath("@storybook/react-vite"),
+    framework: getFrameworkPath("@storybook/react-vite"),
     addons: [],
   },
   svelte: {
-    framework: getAbsolutePath("@storybook/svelte-vite"),
+    framework: getFrameworkPath("@storybook/svelte-vite"),
     addons: [getAbsolutePath("@storybook/addon-svelte-csf")],
   },
   sveltekit: {
-    framework: getAbsolutePath("@storybook/sveltekit"),
+    framework: getFrameworkPath("@storybook/sveltekit"),
     addons: [getAbsolutePath("@storybook/addon-svelte-csf")],
   },
   lit: {
-    framework: getAbsolutePath("@storybook/web-components-vite"),
+    framework: getFrameworkPath("@storybook/web-components-vite"),
     addons: [],
   },
 } as const satisfies Record<string, StorybookFrameworkConfig>;
