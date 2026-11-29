@@ -15,6 +15,14 @@ describe("areColumnsEqual", () => {
     expect(areColumnsEqual([name], [{ ...name, resizable: true }])).toBe(false);
   });
 
+  it.fails("sees the row header moved", () => {
+    expect(areColumnsEqual([name], [{ ...name, rowHeader: true }])).toBe(false);
+  });
+
+  it.fails("sees hiding offered or withdrawn", () => {
+    expect(areColumnsEqual([name], [{ ...name, hideable: false }])).toBe(false);
+  });
+
   it("compares the header and the renderer by reference", () => {
     const renderCell = () => null;
     expect(areColumnsEqual([name], [{ ...name }])).toBe(true);

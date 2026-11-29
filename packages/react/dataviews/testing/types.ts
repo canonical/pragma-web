@@ -323,5 +323,12 @@ export type TypedWorkload = {
   readonly memory?: number;
 };
 
+/** A workload whose host applies to virtual machines alone. */
+export type HostedWorkload = {
+  readonly id: string;
+  readonly type: "container" | "vm";
+  readonly host?: string;
+};
+
 /** A record of one choices field, for typing values by label or value. */
 export type Kinded = { readonly id: string; readonly kind: string };
