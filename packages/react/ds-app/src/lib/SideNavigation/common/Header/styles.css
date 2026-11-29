@@ -71,7 +71,6 @@
         flex-direction: row;
         align-items: stretch;
         justify-content: space-between;
-        padding-block-end: var(--dimension-100);
 
         .title {
           display: block;

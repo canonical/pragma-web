@@ -82,6 +82,9 @@
     inline-size: var(--sidenav-rail-inline-size);
     /* Region padding keeps the inherited gutter inside each scroll/paint window. */
     padding-inline: 0;
+    /* The panel owns its block-end inset; no region carries its own. Its
+      block-start stays flush. */
+    padding-block-end: var(--ds-spacing-inset-surface-compact-block);
     flex-shrink: 0;
 
     /* The nav spans the full viewport height. Content (flex:1, min-height:0)
