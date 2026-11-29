@@ -1,4 +1,15 @@
+import type { ComponentProps } from "react";
 import type { QuickFilterPanelProps } from "../../types.js";
 
-/** The props of a presence's panel: any, set, or not set. */
-export type PresencePanelProps = QuickFilterPanelProps<"presence">;
+type OwnProps = QuickFilterPanelProps<"presence">;
+
+/**
+ * The props of a presence's panel, any, set, or not set: its own, and the
+ * native props both its roots take, the radios' fieldset and the note
+ * that nothing is offered.
+ */
+export type PresencePanelProps = OwnProps &
+  Omit<
+    ComponentProps<"fieldset"> & ComponentProps<"p">,
+    keyof OwnProps | "children"
+  >;

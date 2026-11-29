@@ -1,8 +1,8 @@
 import type { KeyboardEvent } from "react";
+import type { QueryChipProps } from "../../../../../../../component/QueryChip/index.js";
 import type { QueryBarDraft, QueryBarPart } from "../../types.js";
 
-/** Props of the chip a clause is built or edited in. */
-export type DraftChipProps = {
+type OwnProps = {
   /** The chip's id, which prefixes its roving items. */
   readonly id: string;
   /** The clause the chip shows. */
@@ -24,3 +24,7 @@ export type DraftChipProps = {
   /** The Entry's keys, which the bar handles. */
   readonly onEntryKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
 };
+
+/** Props of the chip a clause is built or edited in, and its chip's. */
+export type DraftChipProps = OwnProps &
+  Omit<QueryChipProps, keyof OwnProps | "label" | "removeLabel" | "children">;

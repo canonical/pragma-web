@@ -31,7 +31,11 @@ const status: QueryRefusedClause = {
 };
 
 /** The chip over a provider at an address, or in memory, inside a field. */
-const mount = (config: { readonly href?: string; readonly query?: string }) => {
+const mount = (config: {
+  readonly href?: string;
+  readonly query?: string;
+  readonly root?: Readonly<Record<string, string>>;
+}) => {
   const onClear = vi.fn();
   const navigation =
     config.href === undefined
@@ -53,7 +57,12 @@ const mount = (config: { readonly href?: string; readonly query?: string }) => {
         hiddenLabel={String}
       >
         <QueryChips label="Applied filters">
-          <RefusedChip clause={status} group={group} onClear={onClear} />
+          <RefusedChip
+            clause={status}
+            group={group}
+            onClear={onClear}
+            {...config.root}
+          />
         </QueryChips>
       </QueryInput>
     );
@@ -67,6 +76,16 @@ const mount = (config: { readonly href?: string; readonly query?: string }) => {
 };
 
 describe("RefusedChip", () => {
+  it.fails("takes a caller's native props on its chip", () => {
+    mount({
+      query: "status=melted",
+      root: { title: "Mine", className: "mine" },
+    });
+    const chip = document.querySelector(".ds.query-chip");
+    expect(chip).toHaveAttribute("title", "Mine");
+    expect(chip).toHaveClass("mine");
+  });
+
   it("names a refused filter by its field, describes why, and clears it", () => {
     const { onClear } = mount({ href: "/m?status=melted" });
     expect(document.querySelector(".ds.query-chip")).toHaveClass("error");
