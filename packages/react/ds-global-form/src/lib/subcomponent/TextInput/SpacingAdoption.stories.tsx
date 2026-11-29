@@ -13,6 +13,7 @@ const tierLabels: Record<(typeof tiers)[number], string> = {
 const affixes = [
   ".input.text > .prefix",
   ".input.text > .suffix",
+  ".input.number > .prefix",
   ".input.number > .suffix",
   ".input.phone > .country-select",
 ];
@@ -66,7 +67,12 @@ export const AffixInsets: Story = {
         >
           <h2>{tierLabels[tier]}</h2>
           <TextInput name={`${tier}-domain`} prefix="https://" suffix=".com" />
-          <NumberInput name={`${tier}-weight`} defaultValue={42} suffix="kg" />
+          <NumberInput
+            name={`${tier}-price`}
+            defaultValue={42}
+            prefix="$"
+            suffix="USD"
+          />
           <PhoneInput
             name={`${tier}-phone`}
             value="+12025550123"
