@@ -123,8 +123,12 @@ const assertTier = async (section: HTMLElement) => {
       0,
       1,
     );
-    await expect(box(remove).top).toBeCloseTo(box(item).top, 1);
-    await expect(box(remove).bottom).toBeCloseTo(box(item).bottom, 1);
+    // The row's border quantizes at browser zoom while the button's negative
+    // margin stays 1px, so the edges agree to within half a pixel.
+    await expect(Math.abs(box(remove).top - box(item).top)).toBeLessThan(0.5);
+    await expect(Math.abs(box(remove).bottom - box(item).bottom)).toBeLessThan(
+      0.5,
+    );
     await expect(box(remove).width).toBeGreaterThanOrEqual(24);
     await expect(box(remove).height).toBeGreaterThanOrEqual(24);
     await expect(hitsMinimumTarget(remove)).toBe(true);

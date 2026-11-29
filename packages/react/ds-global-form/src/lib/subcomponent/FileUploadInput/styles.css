@@ -179,10 +179,9 @@
 
   /* Forced colours paint the dash CanvasText and drop the focus shadow. The
      browser turns a focused button's border Highlight, so the dash follows,
-     as the zone's own border did; under an error too, so focus stays
-     distinct there. */
+     as the zone's own border did. The error state keeps its base paint. */
   @media (forced-colors: active) {
-    .ds.input.file-upload > .drop-zone:focus::after {
+    :not(.danger) > .payload .ds.input.file-upload > .drop-zone:focus::after {
       border-color: Highlight;
     }
   }
