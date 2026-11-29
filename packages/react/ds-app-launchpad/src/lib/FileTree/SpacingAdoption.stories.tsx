@@ -1,6 +1,9 @@
+import { Field, Form } from "@canonical/react-ds-global-form";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect } from "storybook/test";
 import { FileTree } from "./index.js";
+import "@canonical/react-ds-global-form/dist/esm/index.css";
 
 const tiers = ["site", "docs", "app"] as const;
 const tierLabels: Record<(typeof tiers)[number], string> = {
@@ -80,6 +83,169 @@ export const NodeMarkGap: Story = {
     } finally {
       for (const section of sections)
         section.style.removeProperty("--ds-spacing-mark");
+    }
+  },
+};
+
+const box = (element: Element) => element.getBoundingClientRect();
+const px = (value: string) => Number.parseFloat(value);
+
+const part = (host: Element, selector: string): HTMLElement => {
+  const element = host.querySelector<HTMLElement>(selector);
+  if (!element) throw new Error(`Missing ${selector}`);
+  return element;
+};
+
+const SearchSpecimen = ({ actions }: { actions: boolean }) => {
+  const [query, setQuery] = useState("alpha");
+  return (
+    <div data-search-actions={actions}>
+      <FileTree
+        onSearch={setQuery}
+        searchQuery={query}
+        header={<FileTree.SearchBox />}
+      >
+        <FileTree.File name="alpha.ts" />
+      </FileTree>
+    </div>
+  );
+};
+
+/** The input's text box and insets, from its field's edges. */
+const textInsets = (field: Element) => {
+  const input = part(field, ":scope > .input");
+  const style = getComputedStyle(input);
+  return {
+    top: box(input).top - box(field).top,
+    height: box(input).height,
+    start: box(input).left + px(style.paddingInlineStart) - box(field).left,
+    textEnd: box(input).right - px(style.paddingInlineEnd),
+  };
+};
+
+const assertSearchTier = async (section: HTMLElement) => {
+  const inset = resolve(section, "var(--ds-spacing-field)");
+  const caret = resolve(section, "var(--ds-typography-body-font-size)");
+  const grid = resolve(section, "var(--ds-spacing-baseline)");
+  const field = part(section, "[data-search-actions='true'] .search-box");
+  const plain = part(section, "[data-search-actions='false'] .search-box");
+  const select = part(section, "select.input.select");
+  const selectStyle = getComputedStyle(select);
+
+  // The search box is a field on the control seat: its block padding is the
+  // seat's, no layout border is subtracted, and it closes on the grid.
+  const seat = resolve(field, "var(--ds-control-padding-block)");
+  await expect(seat).toBeGreaterThan(0);
+  const style = getComputedStyle(field);
+  await expect(px(style.paddingBlockStart)).toBeCloseTo(seat, 1);
+  await expect(px(style.paddingBlockEnd)).toBeCloseTo(seat, 1);
+  for (const side of [
+    "borderTopWidth",
+    "borderRightWidth",
+    "borderBottomWidth",
+    "borderLeftWidth",
+  ] as const)
+    await expect(px(style[side])).toBe(0);
+  const occupied = box(field).height + px(style.marginBlockEnd);
+  await expect(occupied / grid).toBeCloseTo(Math.round(occupied / grid), 2);
+
+  // The actions displace nothing: the field keeps the height, text box and
+  // insets of the same field without them, and a Select's height and start.
+  await expect(box(field).height).toBeCloseTo(box(plain).height, 1);
+  await expect(box(field).height).toBeCloseTo(box(select).height, 1);
+  const withActions = textInsets(field);
+  const withoutActions = textInsets(plain);
+  await expect(withActions.top).toBeCloseTo(withoutActions.top, 1);
+  await expect(withActions.height).toBeCloseTo(withoutActions.height, 1);
+  await expect(withActions.start).toBeCloseTo(inset, 1);
+  await expect(withActions.start).toBeCloseTo(withoutActions.start, 1);
+  await expect(withActions.start).toBeCloseTo(
+    px(selectStyle.paddingInlineStart),
+    1,
+  );
+  await expect(box(plain).right - withoutActions.textEnd).toBeCloseTo(inset, 1);
+
+  // Each action reads like the chevron: a caret-sized icon one field inset
+  // after the text or the previous action, the last one field inset from the
+  // edge, in a slot as wide as a Select's chevron slot. Each hit area fills
+  // the field's height.
+  const reset = part(field, ":scope > .reset");
+  const search = part(field, ":scope > .search");
+  const resetIcon = part(reset, ".icon");
+  const searchIcon = part(search, ".icon");
+  for (const icon of [resetIcon, searchIcon]) {
+    await expect(box(icon).width).toBeCloseTo(caret, 1);
+    await expect(box(icon).height).toBeCloseTo(caret, 1);
+  }
+  await expect(box(resetIcon).left - withActions.textEnd).toBeCloseTo(inset, 1);
+  await expect(box(searchIcon).left - box(resetIcon).right).toBeCloseTo(
+    inset,
+    1,
+  );
+  await expect(box(field).right - box(searchIcon).right).toBeCloseTo(inset, 1);
+  const chevronSlot =
+    px(selectStyle.paddingInlineEnd) - px(selectStyle.paddingInlineStart);
+  for (const action of [reset, search]) {
+    await expect(box(action).width).toBeCloseTo(chevronSlot, 1);
+    await expect(box(action).height).toBeCloseTo(box(field).height, 1);
+  }
+};
+
+/**
+ * The file tree's search box is a field on the control seat, and its reset
+ * and search actions are in-field actions drawn like a Select's chevron. Each
+ * tier sets it beside the same field without actions and a Select, then
+ * repeats with a field inset and a control inset that no tier uses.
+ */
+export const SearchBox: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <main style={{ display: "grid", gap: "1.5rem", padding: "1rem" }}>
+      <style>
+        {
+          "[data-search-actions='false'] .search-box > button { display: none; }"
+        }
+      </style>
+      {tiers.map((tier) => (
+        <section
+          className={tier}
+          data-search-tier={tier}
+          key={tier}
+          style={{ display: "grid", gap: "0.5rem", maxInlineSize: "20rem" }}
+        >
+          <h2>{tierLabels[tier]}</h2>
+          <SearchSpecimen actions />
+          <SearchSpecimen actions={false} />
+          <Form defaultValues={{ select: "alpha" }} onSubmit={() => undefined}>
+            <Field
+              name="select"
+              label="Select"
+              inputType="select"
+              options={[{ label: "Alpha", value: "alpha" }]}
+            />
+          </Form>
+        </section>
+      ))}
+    </main>
+  ),
+  play: async ({ canvasElement }) => {
+    await canvasElement.ownerDocument.fonts.ready;
+    const sections = [
+      ...canvasElement.querySelectorAll<HTMLElement>("[data-search-tier]"),
+    ];
+    await expect(sections).toHaveLength(tiers.length);
+    for (const section of sections) await assertSearchTier(section);
+    for (const section of sections) {
+      section.style.setProperty("--ds-spacing-field", "13px");
+      section.style.setProperty("--ds-spacing-control-inset", "9px");
+    }
+    try {
+      for (const section of sections) await assertSearchTier(section);
+    } finally {
+      for (const section of sections) {
+        section.style.removeProperty("--ds-spacing-field");
+        section.style.removeProperty("--ds-spacing-control-inset");
+      }
     }
   },
 };
