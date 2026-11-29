@@ -35,7 +35,7 @@ import { createDataViewsProvider } from "../../lib/provider/index.js";
 import type { SourceRefusal } from "../../lib/result/index.js";
 import type { Source } from "../../lib/source/index.js";
 import type { InitialState, ResetConfig } from "../../lib/store/index.js";
-import type { ViewStore } from "../../lib/views/index.js";
+import { createSavedViews, type ViewStore } from "../../lib/views/index.js";
 
 const machines = createCollection({
   identify: readId,
@@ -80,7 +80,9 @@ const harness = (config: HarnessConfig = {}) => {
       ? {}
       : { initialState: config.initialState }),
     ...(config.persistor === undefined ? {} : { persistor: config.persistor }),
-    ...(config.views === undefined ? {} : { views: config.views }),
+    ...(config.views === undefined
+      ? {}
+      : { views: createSavedViews(config.views) }),
   });
   observeUntilFinished(provider);
   return { ...recording, provider, store: provider.store };

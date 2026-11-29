@@ -188,9 +188,13 @@ describe("useDataViews", () => {
     act(() => {
       provider.store.visit.selection.add(["m1", "m2"]);
     });
+    const { runAction: runOver } = result.current;
+    if (runOver === null) {
+      throw new Error("the provider was given actions");
+    }
     let run: ActionRun | undefined;
     await act(async () => {
-      run = await result.current.runAction({ action: "stop" });
+      run = await runOver({ action: "stop" });
     });
     if (run === undefined) {
       throw new Error("expected the run to settle");
@@ -207,9 +211,7 @@ describe("useDataViews", () => {
     expect(run.failed).toEqual([{ target: "m2", reason: "still booting" }]);
     // The successful target left the selection; the failure stays for review.
     expect([...provider.store.visit.state.get().selection.ids]).toEqual(["m2"]);
-    await expect(
-      result.current.runAction({ action: "reboot" }),
-    ).rejects.toThrow('"reboot"');
+    await expect(runOver({ action: "reboot" })).rejects.toThrow('"reboot"');
   });
 
   it("reads through StrictMode's double mount: one live execution, values that follow", () => {

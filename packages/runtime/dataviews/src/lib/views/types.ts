@@ -376,6 +376,24 @@ export type SavedViewsConfig = {
   readonly batch: Pick<Batch, "run">;
 };
 
+/** What a provider binds its saved views to: everything but the store. */
+export type SavedViewsBinding = Omit<SavedViewsConfig, "store">;
+
+/** The brand of a port `createSavedViews` returned; never exported. */
+declare const savedViewsPort: unique symbol;
+
+/**
+ * The saved views a provider is given as its `views` port: opaque, and
+ * made only by `createSavedViews` over a view store.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type SavedViewsPort = { readonly [savedViewsPort]: true };
+
+/** What opens a provider's session over a port's view store. */
+export type SavedViewsOpener = (binding: SavedViewsBinding) => OwnedSavedViews;
+
 /** The provider's views, with what only the provider calls. */
 export type OwnedSavedViews = SavedViews & {
   /** Forget the open view, as a reset returns the query to where the provider started. */

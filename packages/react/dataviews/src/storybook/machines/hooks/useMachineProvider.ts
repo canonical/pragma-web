@@ -1,4 +1,8 @@
-import { createDataViewsProvider } from "@canonical/dataviews-core";
+import {
+  createActionRunner,
+  createDataViewsProvider,
+  createSavedViews,
+} from "@canonical/dataviews-core";
 import { useState } from "react";
 import createMachineSource from "../createMachineSource.js";
 import { machineCollection } from "../fixtures.js";
@@ -25,11 +29,14 @@ export default function useMachineProvider(
   ]: UseMachineProviderProps
 ): MachineProvider {
   const [provider] = useState(() => {
+    const made = source();
     const built = createDataViewsProvider({
       collection: machineCollection,
-      source: source(),
+      source: made,
       ...(navigation === undefined ? {} : { navigation }),
-      ...(views === undefined ? {} : { views }),
+      ...(views === undefined ? {} : { views: createSavedViews(views) }),
+      // A source that runs actions is given the runner that calls it.
+      ...(made.runAction === undefined ? {} : { actions: createActionRunner }),
       ...(persistor === undefined ? {} : { persistor }),
       ...(facets === undefined ? {} : { facets }),
       ...(query === undefined ? {} : { initialState: { query } }),

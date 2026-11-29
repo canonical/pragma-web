@@ -15,7 +15,7 @@ import {
   type VirtualMachineInstance as VirtualMachine,
   waitForState,
 } from "../../../testing/index.js";
-import type { ActionOutcome } from "../action/index.js";
+import { type ActionOutcome, createActionRunner } from "../action/index.js";
 import { createCollection } from "../collection/index.js";
 import {
   createMemoryNavigation,
@@ -38,7 +38,7 @@ import {
   type SourceCapabilities,
 } from "../source/index.js";
 import type { InitialState } from "../store/index.js";
-import type { ViewStore } from "../views/index.js";
+import { createSavedViews, type ViewStore } from "../views/index.js";
 import createDataViewsProvider from "./createDataViewsProvider.js";
 import isDataViewsProvider from "./isDataViewsProvider.js";
 import readProviderHost from "./readProviderHost.js";
@@ -216,7 +216,7 @@ describe("createDataViewsProvider", () => {
     const provider = createDataViewsProvider({
       collection: machines,
       source,
-      views: store,
+      views: createSavedViews(store),
     });
     if (provider.views === null) {
       throw new Error("expected views over the store given");
@@ -290,7 +290,7 @@ describe("createDataViewsProvider", () => {
       collection: machines,
       source,
       navigation,
-      views: views.store,
+      views: createSavedViews(views.store),
     });
     expect(calls).toHaveLength(0);
     expect(countSubscriptions()).toBe(0);
@@ -316,7 +316,7 @@ describe("createDataViewsProvider", () => {
         collection: machines,
         source,
         navigation: recorded.navigation,
-        views: views.store,
+        views: createSavedViews(views.store),
         persistor: createStandInPersistor({
           readPresentation,
           subscribe: hearPresentation,
@@ -358,7 +358,9 @@ describe("createDataViewsProvider", () => {
       const provider = createDataViewsProvider({
         collection: machines,
         source,
-        views: createStandInViewStore({ list, subscribe: listen }),
+        views: createSavedViews(
+          createStandInViewStore({ list, subscribe: listen }),
+        ),
         persistor: createStandInPersistor({
           readPresentation,
           subscribe: hear,
@@ -489,7 +491,7 @@ describe("createDataViewsProvider", () => {
         collection: machines,
         source,
         navigation,
-        views: views.store,
+        views: createSavedViews(views.store),
       });
       const releaseFirst = provider.observe();
       const releaseSecond = provider.observe();
@@ -643,7 +645,7 @@ describe("createDataViewsProvider", () => {
         navigation: createRequestNavigation({
           url: "/machines?view=v1&status=failed",
         }),
-        views: createStandInViewStore(),
+        views: createSavedViews(createStandInViewStore()),
         initialState,
       });
       const host = readProviderHost(located);
@@ -670,7 +672,7 @@ describe("createDataViewsProvider", () => {
         collection: machines,
         source,
         navigation: createMemoryNavigation(),
-        views: createStandInViewStore(),
+        views: createSavedViews(createStandInViewStore()),
         initialState,
       });
       expect(readProviderHost(restored).view.get()).toBe("v2");
@@ -741,7 +743,7 @@ describe("createDataViewsProvider", () => {
         source: createManualSource<Machine>({ capabilities: permissive })
           .source,
         navigation,
-        views: createCountingViewStore().store,
+        views: createSavedViews(createCountingViewStore().store),
       });
 
     it("moves the link's arrangement into preferences on a scripted load and strips it", () => {
@@ -826,10 +828,12 @@ describe("createDataViewsProvider", () => {
         source: createManualSource<Machine>({ capabilities: permissive })
           .source,
         navigation: recording.navigation,
-        views: createStandInViewStore({
-          list: () => listed.then(() => ({ views: [v1], unreadable: [] })),
-          get: async () => ({ status: "found", view: v1 }),
-        }),
+        views: createSavedViews(
+          createStandInViewStore({
+            list: () => listed.then(() => ({ views: [v1], unreadable: [] })),
+            get: async () => ({ status: "found", view: v1 }),
+          }),
+        ),
       });
       const release = provider.observe();
       recording.move("view=v1&status=failed&table.t.hidden=owner");
@@ -1073,7 +1077,7 @@ describe("createDataViewsProvider", () => {
         collection: machines,
         source,
         navigation,
-        views: views.store,
+        views: createSavedViews(views.store),
       });
       provider.refresh();
       const state = readProviderHost(provider).state.get();
@@ -2018,14 +2022,19 @@ describe("createDataViewsProvider", () => {
       const provider = createDataViewsProvider({
         collection: machines,
         source,
+        actions: createActionRunner,
       });
-      return { provider, runAction: spy };
+      const act = provider.runAction;
+      if (act === null) {
+        throw new Error("the provider was given actions");
+      }
+      return { provider, act, runAction: spy };
     };
 
     it("runs over the selection and keeps only the failures selected", async () => {
-      const { provider, runAction } = createActingProvider();
+      const { provider, act, runAction } = createActingProvider();
       provider.store.visit.selection.set(["m-1", "m-2"]);
-      const run = await provider.runAction({ action: "stop" });
+      const run = await act({ action: "stop" });
       expect(runAction).toHaveBeenCalledWith({
         action: "stop",
         targets: { kind: "explicit", ids: ["m-1", "m-2"] },
@@ -2056,9 +2065,10 @@ describe("createDataViewsProvider", () => {
       const provider = createDataViewsProvider({
         collection: machines,
         source,
+        actions: createActionRunner,
       });
       provider.store.visit.selection.set(["m-1"]);
-      const pending = provider.runAction({ action: "stop" });
+      const pending = provider.runAction?.({ action: "stop" });
       provider.store.visit.selection.add(["m-2"]);
       if (settle === null) {
         throw new Error("the runner was not called");
@@ -2067,16 +2077,16 @@ describe("createDataViewsProvider", () => {
         { target: "m-1", status: "succeeded" },
       ]);
       const run = await pending;
-      expect(run.targets).toEqual(["m-1"]);
+      expect(run?.targets).toEqual(["m-1"]);
       expect([...provider.store.visit.state.get().selection.ids]).toEqual([
         "m-2",
       ]);
     });
 
     it("takes explicit targets over the selection, with the payload", async () => {
-      const { provider, runAction } = createActingProvider();
+      const { provider, act, runAction } = createActingProvider();
       provider.store.visit.selection.set(["m-1"]);
-      const run = await provider.runAction({
+      const run = await act({
         action: "stop",
         targets: ["m-3"],
         payload: { force: true },
@@ -2094,29 +2104,27 @@ describe("createDataViewsProvider", () => {
     });
 
     it("rejects an undeclared action, no targets and too many targets", async () => {
-      const { provider, runAction } = createActingProvider();
-      await expect(
-        provider.runAction({ action: "delete", targets: ["m-1"] }),
-      ).rejects.toThrow('this source declares no "delete" action');
-      await expect(provider.runAction({ action: "stop" })).rejects.toThrow(
+      const { act, runAction } = createActingProvider();
+      await expect(act({ action: "delete", targets: ["m-1"] })).rejects.toThrow(
+        'this source declares no "delete" action',
+      );
+      await expect(act({ action: "stop" })).rejects.toThrow(
         '"stop" addresses no record',
       );
       await expect(
-        provider.runAction({ action: "stop", targets: ["a", "b", "c"] }),
+        act({ action: "stop", targets: ["a", "b", "c"] }),
       ).rejects.toThrow('"stop" addresses at most 2 records at a time');
       expect(runAction).not.toHaveBeenCalled();
-      const { provider: inert } = createMachineProvider();
-      await expect(
-        inert.runAction({ action: "stop", targets: ["m-1"] }),
-      ).rejects.toThrow("this source runs no actions");
+      // Given no actions, a provider runs none.
+      expect(createMachineProvider().provider.runAction).toBeNull();
     });
 
     it("fails every target when the runner throws", async () => {
-      const { provider } = createActingProvider(async () => {
+      const { provider, act } = createActingProvider(async () => {
         throw new Error("gateway down");
       });
       provider.store.visit.selection.set(["m-1", "m-2"]);
-      const run = await provider.runAction({ action: "stop" });
+      const run = await act({ action: "stop" });
       expect(run.status).toBe("failed");
       expect(run.failed).toEqual([
         { target: "m-1", reason: "gateway down" },
@@ -2126,10 +2134,10 @@ describe("createDataViewsProvider", () => {
     });
 
     it("fails a target the source reports no outcome for", async () => {
-      const { provider } = createActingProvider(async () => [
+      const { act } = createActingProvider(async () => [
         { target: "m-1", status: "succeeded" },
       ]);
-      const run = await provider.runAction({
+      const run = await act({
         action: "stop",
         targets: ["m-1", "m-4"],
       });

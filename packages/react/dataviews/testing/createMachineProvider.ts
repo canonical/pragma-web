@@ -1,4 +1,8 @@
-import { createDataViewsProvider } from "@canonical/dataviews-core";
+import {
+  createActionRunner,
+  createDataViewsProvider,
+  createSavedViews,
+} from "@canonical/dataviews-core";
 import {
   buildPage,
   createManualSource,
@@ -34,7 +38,9 @@ export default function createMachineProvider({
     collection: machines,
     source: source.source,
     ...(navigation === undefined ? {} : { navigation }),
-    ...(views === undefined ? {} : { views }),
+    ...(views === undefined ? {} : { views: createSavedViews(views) }),
+    // A source that runs actions is given the runner that calls it.
+    ...(rest.runAction === undefined ? {} : { actions: createActionRunner }),
     ...(persistor === undefined ? {} : { persistor }),
     ...(initialState === undefined ? {} : { initialState }),
   });

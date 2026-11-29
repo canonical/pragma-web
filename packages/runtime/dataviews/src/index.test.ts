@@ -16,6 +16,7 @@ describe("public surface", () => {
     expect(Object.keys(dataviews).sort()).toEqual([
       "DEFAULT_WINDOW",
       "EMPTY_SLICE",
+      "createActionRunner",
       "createArraySource",
       "createCollection",
       "createDataViewsProvider",
@@ -24,6 +25,7 @@ describe("public surface", () => {
       "createQuerySource",
       "createRelaySource",
       "createRequestNavigation",
+      "createSavedViews",
       "createSchema",
       "createWindowNavigation",
       "declareCapabilities",

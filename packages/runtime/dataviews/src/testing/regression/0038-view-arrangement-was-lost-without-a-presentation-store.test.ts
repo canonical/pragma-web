@@ -26,6 +26,7 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -50,7 +51,7 @@ describe("regression 0038 — a view arrangement was lost without a presentation
       collection,
       source: createManualSource({ capabilities, answer: answerWith([]) })
         .source,
-      views,
+      views: createSavedViews(views),
       initialState: { query: "view=a&status=failed&page=1&size=50" },
     });
     const { preferences } = provider.store;

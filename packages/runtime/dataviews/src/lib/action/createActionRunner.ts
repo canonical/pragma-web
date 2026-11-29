@@ -1,33 +1,31 @@
 import {
-  type ActionOutcome,
-  type ActionRequest,
-  type ActionRun,
-  createActionRun,
-} from "../action/index.js";
-import type { RowRecord } from "../rows/index.js";
-import { describeError, pluralize } from "../source/index.js";
-import type { ActionRunnerConfig } from "./types.js";
+  copyCapabilities,
+  describeError,
+  pluralize,
+  type Source,
+} from "../source/index.js";
+import createActionRun from "./createActionRun.js";
+import type { ActionOutcome, ActionRunner } from "./types.js";
 
 /**
- * Create the provider's action runner. A run addresses the identities the
- * request names, or the selection when it names none; the targets and the
- * selection revision are captured when the run begins, so later selection
- * changes never retarget it. Every captured target settles once — a target
- * the source reports nothing for fails rather than staying pending — and
- * the successful ones leave the selection while failures stay for review.
+ * Create the action runner a provider binds to its own source as its `actions`
+ * port; a provider given none ships none of it. A run settles every target it
+ * captured, and rejects an undeclared action or one addressing nothing or too
+ * much.
  *
- * Rejects when the action is not declared, addresses nothing, or addresses
- * more than the declaration allows: those are the caller's mistakes, not
- * outcomes of the run.
+ * @note Impure by design: a run calls the source's action port and edits the
+ * provider's selection with the outcome.
  *
- * @note Impure by design: a run calls the source's action port and edits
- * the provider's selection with the outcome.
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
-export default function createActionRunner<TRow extends object = RowRecord>(
-  config: ActionRunnerConfig<TRow>,
-): (request: ActionRequest) => Promise<ActionRun> {
-  const { source, capabilities, selection } = config;
-  return async (request: ActionRequest): Promise<ActionRun> => {
+export default function createActionRunner(
+  source: Pick<Source, "capabilities" | "runAction">,
+): ActionRunner {
+  // Copied once, as the provider copies them: what a run checks against
+  // cannot change under it.
+  const capabilities = copyCapabilities(source.capabilities);
+  const run: ActionRunner["run"] = async (request, selection) => {
     const runner = source.runAction;
     if (runner === undefined) {
       throw new Error("this source runs no actions");
@@ -84,4 +82,5 @@ export default function createActionRunner<TRow extends object = RowRecord>(
     selection.remove(record.state.succeeded);
     return record.settle();
   };
+  return Object.freeze({ run });
 }

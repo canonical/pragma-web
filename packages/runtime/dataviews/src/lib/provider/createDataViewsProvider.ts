@@ -1,3 +1,4 @@
+import type { ActionRequest, ActionRun } from "../action/index.js";
 import {
   createQueryCoordinator,
   type DataViewsState,
@@ -39,13 +40,12 @@ import type {
   ResetPath,
   ResetRefusal,
 } from "../store/index.js";
-import { createSavedViews } from "../views/index.js";
+import { openSavedViews } from "../views/index.js";
 import {
   decodeQuery,
   omitArrangementParams,
   readOpenView,
 } from "../wire/index.js";
-import createActionRunner from "./createActionRunner.js";
 import createProviderStore from "./createProviderStore.js";
 import createQueryCommands from "./createQueryCommands.js";
 import createRecordTyping from "./createRecordTyping.js";
@@ -279,7 +279,7 @@ export default function createDataViewsProvider<
   const views =
     config.views === undefined
       ? null
-      : createSavedViews({
+      : openSavedViews(config.views, {
           host: {
             schema: collection.schema,
             capabilities,
@@ -289,7 +289,6 @@ export default function createDataViewsProvider<
             // A view's query is the view's authority, moved with its name.
             adopt,
           },
-          store: config.views,
           presentation,
           batch,
         });
@@ -313,7 +312,13 @@ export default function createDataViewsProvider<
   });
   const run = runSource({ host, source, facets });
 
-  const runAction = createActionRunner({ source, capabilities, selection });
+  // Bound to this provider's source, so the runner can run no other.
+  const actions = config.actions?.(source);
+  const runAction =
+    actions === undefined
+      ? null
+      : (request: ActionRequest): Promise<ActionRun> =>
+          actions.run(request, selection);
 
   /**
    * The ports, the location first: adopting it issues the request the source

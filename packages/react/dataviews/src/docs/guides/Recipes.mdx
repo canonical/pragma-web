@@ -17,6 +17,7 @@ Each part comes in one of two forms. A **connected** part — every `DataViews.*
 import {
   createArraySource,
   createDataViewsProvider,
+  createSavedViews,
   createWindowNavigation,
 } from "@canonical/dataviews-core";
 import { createIndexedDBViewStore } from "@canonical/dataviews-core/indexeddb";
@@ -62,7 +63,7 @@ export function Machines() {
         searchFields: ["name", "owner"],
       }),
       navigation: createWindowNavigation({ platform }),
-      views: store,
+      views: createSavedViews(store),
       persistor: store,
       initialState: { query: "page=1&size=5" },
     }),

@@ -25,6 +25,7 @@ import {
   createDataViewsProvider,
   readProviderHost,
 } from "../../lib/provider/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -53,7 +54,7 @@ describe("regression 0028 — Back to a removed view undid itself", () => {
         answer: answerWith([]),
       }).source,
       navigation,
-      views: store,
+      views: createSavedViews(store),
     });
     const views = provider.views;
     if (views === null) {

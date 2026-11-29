@@ -16,6 +16,7 @@ export type {
   ActionRequest,
   ActionRun,
 } from "./action/index.js";
+export { createActionRunner } from "./action/index.js";
 export type {
   Collection,
   CollectionConfig,
@@ -190,6 +191,7 @@ export type {
 export type {
   SavedView,
   SavedViews,
+  SavedViewsPort,
   UnreadableView,
   ViewChanges,
   ViewCommand,
@@ -206,6 +208,7 @@ export type {
   ViewsState,
   ViewUpdateResult,
 } from "./views/index.js";
+export { createSavedViews } from "./views/index.js";
 export type {
   DecodedQuery,
   DecodeQueryConfig,

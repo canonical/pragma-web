@@ -58,7 +58,7 @@ export default function SavedViews({
   const { views } = provider;
   if (views === null) {
     throw new Error(
-      "DataViews.SavedViews requires a provider given a view store; pass one to createDataViewsProvider",
+      "DataViews.SavedViews requires the views port; pass views: createSavedViews(store) to createDataViewsProvider",
     );
   }
   useEffect(() => views.observe(), [views]);

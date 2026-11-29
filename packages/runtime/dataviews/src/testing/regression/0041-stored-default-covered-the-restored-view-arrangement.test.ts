@@ -25,6 +25,7 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const machines = createCollection({
   identify: readId,
@@ -57,7 +58,7 @@ describe("regression 0041 — a stored default covered the restored view arrange
         capabilities: declare({ filter: { status: ["isAny"] } }),
         answer: answerWith([]),
       }).source,
-      views: store,
+      views: createSavedViews(store),
       persistor: store,
       initialState: { query: "view=v1&status=failed" },
     });
