@@ -21,8 +21,14 @@
     --markdown-editor-toolbar-separator-color: rgba(0, 0, 0, 0.2);
     /* Toolbar groups and their buttons are items of one row. */
     --markdown-editor-toolbar-buttons-gap: var(--ds-spacing-item-inline);
-    --markdown-editor-toolbar-horizontal-padding: 8px;
-    --markdown-editor-toolbar-vert-padding: 4px;
+    /* The toolbar strip and the preview switch sit on the top bar's own fill,
+       a compact surface that owns their padding. */
+    --markdown-editor-toolbar-horizontal-padding: var(
+      --ds-spacing-inset-surface-compact-inline
+    );
+    --markdown-editor-toolbar-vert-padding: var(
+      --ds-spacing-inset-surface-compact-block
+    );
 
     --markdown-editor-input-horizontal-padding: var(--ds-spacing-field);
     --markdown-editor-input-vert-padding: 6px;
