@@ -183,7 +183,9 @@ const mountTagsFilter = (
 
 describe("ChoicesFilter", () => {
   it("draws a checkbox per option under a legend naming the set", () => {
-    mountFilter(buildProvider());
+    mountFilter(
+      buildProvider(createRecordingNavigation({ href: "/m" }).navigation),
+    );
     const group = screen.getByRole("group", { name: "Status is any of" });
     expect(group).toHaveClass("ds", "data-views-filters-choices");
     const failed = screen.getByRole("checkbox", { name: "failed" });
@@ -194,7 +196,10 @@ describe("ChoicesFilter", () => {
   });
 
   it("names a none-of set's checkboxes as the wire spells it", () => {
-    mountFilter(buildProvider(), { operator: "isNone" });
+    mountFilter(
+      buildProvider(createRecordingNavigation({ href: "/m" }).navigation),
+      { operator: "isNone" },
+    );
     expect(
       screen.getByRole("group", { name: "Status is none of" }),
     ).toBeVisible();

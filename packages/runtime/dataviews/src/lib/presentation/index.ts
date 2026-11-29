@@ -12,7 +12,6 @@ export { default as hideColumn } from "./hideColumn.js";
 export { default as isInPreferenceScope } from "./isInPreferenceScope.js";
 export { default as moveColumn } from "./moveColumn.js";
 export { default as pickTableKeys } from "./pickTableKeys.js";
-export { default as resetColumnArrangement } from "./resetColumnArrangement.js";
 export { default as resolveColumnArrangement } from "./resolveColumnArrangement.js";
 export { default as showColumn } from "./showColumn.js";
 export { default as spellColumnArrangement } from "./spellColumnArrangement.js";

@@ -10,6 +10,7 @@ export { default as useIsHydrated } from "./useIsHydrated.js";
 export { default as useMergedRef } from "./useMergedRef.js";
 export { default as useMessages } from "./useMessages.js";
 export { default as useRedrawOnDestinationInputs } from "./useRedrawOnDestinationInputs.js";
+export { default as useReset } from "./useReset.js";
 export { default as useRowScopes } from "./useRowScopes.js";
 export { default as useSelectAllOnPage } from "./useSelectAllOnPage.js";
 export { default as useStableCallback } from "./useStableCallback.js";

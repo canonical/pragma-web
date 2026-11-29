@@ -83,9 +83,9 @@ const renderHiddenFields = (
  * At baseline every destination is real: each page the collection can reach
  * is a link the provider's encoder spelled, and the page size and the page
  * select each sit in a GET form carrying the rest of the query, so the bar
- * pages before any script runs. The enhancement intercepts a plain click or
- * a submission and moves the window in place; controls only it can drive
- * are hidden until scripting is enabled.
+ * pages before any script runs. The enhancement intercepts a plain
+ * click or a submission and moves the window in place; controls only it
+ * can drive are hidden until scripting is enabled.
  *
  * `import { PaginationBar } from "@canonical/dataviews-react";`
  *
@@ -153,6 +153,14 @@ export default function PaginationBar<
     next: spell({ page: page + 1, cursor: facts.nextCursor }),
     last: spell({ page: pages ?? page, cursor: null }),
   };
+  // The GET forms need a destination; without one, scripts alone page.
+  const linked = destinations.query !== null;
+  /** One of the bar's forms: a GET form where it leads anywhere. */
+  const readFormProps = (name: string) => ({
+    method: linked ? "get" : undefined,
+    className: linked ? name : `${name} scripted`,
+    onSubmit: interceptSubmit,
+  });
 
   // The page count holds while a page move loads, so stepping through the
   // select does not cut its own list short. Without one, the page itself.
@@ -192,11 +200,11 @@ export default function PaginationBar<
       data-hydrated={hydrated ? "" : undefined}
     >
       <div className="sizing">
-        <form method="get" className="page-size" onSubmit={interceptSubmit}>
+        <form {...readFormProps("page-size")}>
           <label htmlFor={sizeId}>{messages.rowsPerPage}</label>
           <SelectInput
             id={sizeId}
-            name={QUERY_KEYS.size}
+            name={linked ? QUERY_KEYS.size : undefined}
             value={String(facts.size)}
             options={listSizeOptions(facts.sizes)}
             onChange={(event) => {
@@ -216,9 +224,11 @@ export default function PaginationBar<
             QUERY_KEYS.size,
             QUERY_KEYS.cursor,
           ])}
-          <Button type="submit" importance="secondary" className="submit">
-            {messages.submitPageSize}
-          </Button>
+          {linked && (
+            <Button type="submit" importance="secondary" className="submit">
+              {messages.submitPageSize}
+            </Button>
+          )}
         </form>
         <span className="divider" />
         <span role="status" className="summary">
@@ -226,10 +236,10 @@ export default function PaginationBar<
         </span>
       </div>
       <div className="paging">
-        <form method="get" className="page" onSubmit={interceptSubmit}>
+        <form {...readFormProps("page")}>
           <SelectInput
             ref={pageSelect}
-            name={QUERY_KEYS.page}
+            name={linked ? QUERY_KEYS.page : undefined}
             aria-label={messages.page}
             aria-describedby={pages === null ? undefined : totalId}
             value={String(page)}
@@ -247,9 +257,11 @@ export default function PaginationBar<
             </span>
           )}
           {renderHiddenFields(destinations.current, [QUERY_KEYS.page])}
-          <Button type="submit" importance="secondary" className="submit">
-            {messages.submitPage}
-          </Button>
+          {linked && (
+            <Button type="submit" importance="secondary" className="submit">
+              {messages.submitPage}
+            </Button>
+          )}
         </form>
         <span className="divider" />
         <div className="navigation" {...trackFocus}>

@@ -14,8 +14,9 @@ const provider = createDataViewsProvider({
 });
 
 describe("readProviderHost", () => {
-  it("reads the host a provider was registered with", () => {
+  it("reads the host a provider, or its store, was registered with", () => {
     expect(readProviderHost(provider).collection).toBe(collection);
+    expect(readProviderHost(provider.store)).toBe(readProviderHost(provider));
   });
 
   it("refuses a structural copy of a provider", () => {

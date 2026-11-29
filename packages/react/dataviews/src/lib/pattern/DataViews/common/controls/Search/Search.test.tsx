@@ -61,7 +61,10 @@ describe("DataViews.Search", () => {
   });
 
   it("renders one labelled native search input, spelled as the wire spells search", () => {
-    const { provider } = createMachineProvider({ rows: [] });
+    const { provider } = createMachineProvider({
+      rows: [],
+      navigation: createRecordingNavigation({ href: "/machines" }).navigation,
+    });
     mount(provider);
     const input = getSearchbox();
     expect(input).toHaveAttribute("type", "search");
@@ -234,7 +237,10 @@ describe("DataViews.Search", () => {
   });
 
   it("passes native input props through, merges the class name and honours an id", () => {
-    const { provider } = createMachineProvider({ rows: [] });
+    const { provider } = createMachineProvider({
+      rows: [],
+      navigation: createRecordingNavigation({ href: "/machines" }).navigation,
+    });
     const { container } = mount(provider, {
       className: "mine",
       id: "machine-search",

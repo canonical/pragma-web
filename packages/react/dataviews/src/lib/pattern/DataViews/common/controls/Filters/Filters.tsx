@@ -21,7 +21,10 @@ import {
   useDataViewsValue,
   useFacets,
 } from "../../../../../hooks/index.js";
-import { interceptSubmit } from "../../../../../utils/index.js";
+import {
+  hasDestinations,
+  interceptSubmit,
+} from "../../../../../utils/index.js";
 import type { UseStandingOperatorsResult } from "../../../hooks/index.js";
 import {
   useDataViewsRoot,
@@ -492,11 +495,15 @@ export default function Filters({
       !isOutside(definition.field) &&
       hasControl(definition),
   );
+  // The GET form needs a destination; without one, scripts alone filter.
+  const linked = hasDestinations(context.host);
   return (
     <form
       {...rest}
-      method="get"
-      className={[componentCssClassName, className].filter(Boolean).join(" ")}
+      method={linked ? "get" : undefined}
+      className={[componentCssClassName, !linked && "scripted", className]
+        .filter(Boolean)
+        .join(" ")}
       onSubmit={(event) => {
         interceptSubmit(event);
         // Submitting ends every input session, as leaving an input does.
@@ -539,14 +546,18 @@ export default function Filters({
         }}
         focusGroup={context.focusGroup}
       />
-      <HiddenQueryFields
-        provider={provider}
-        readDestination={readDestination}
-        omit={refused}
-      />
-      <Button type="submit" importance="secondary" className="submit">
-        {messages.submitFilters}
-      </Button>
+      {linked && (
+        <>
+          <HiddenQueryFields
+            provider={provider}
+            readDestination={readDestination}
+            omit={refused}
+          />
+          <Button type="submit" importance="secondary" className="submit">
+            {messages.submitFilters}
+          </Button>
+        </>
+      )}
     </form>
   );
 }

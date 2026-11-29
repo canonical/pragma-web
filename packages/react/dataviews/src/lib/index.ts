@@ -28,8 +28,14 @@ export type {
   UseDataViewsCellResult,
   UseDataViewsValueProps,
   UseDataViewsValueResult,
+  UseResetProps,
+  UseResetResult,
 } from "./hooks/index.js";
-export { useDataViewsCell, useDataViewsValue } from "./hooks/index.js";
+export {
+  useDataViewsCell,
+  useDataViewsValue,
+  useReset,
+} from "./hooks/index.js";
 export type {
   DataTableColumn,
   DataTableProps,

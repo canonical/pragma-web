@@ -2,13 +2,13 @@ import {
   createArraySource,
   createCollection,
   createDataViewsProvider,
+  createWindowNavigation,
 } from "@canonical/dataviews-core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { withAppScope } from "../../../../../../storybook/decorators/index.js";
-import getHiddenButton from "../../../../../../storybook/getHiddenButton.js";
 import type {
   Machine,
   MachineProviderConfig,
@@ -172,11 +172,46 @@ export const BoundApplied: Story = {
     await expect(canvas.getByLabelText("Cores from")).toHaveValue(16);
     await waitFor(() => expect(recordRows(canvas)).toBe(4));
     // Scripting is enabled here: the clear control the enhancement drives
-    // shows, and the baseline's submit control does not.
+    // shows. In memory there is nowhere to submit to, so no submit is drawn.
     await expect(
       canvas.getByRole("button", { name: "Clear Cores from" }),
     ).toBeVisible();
-    await expect(getHiddenButton(canvas, "Apply filters")).not.toBeVisible();
+    // By text: a hidden button has no accessible name to query by.
+    await expect(
+      canvas.queryByText("Apply filters", { selector: "button" }),
+    ).toBeNull();
+  },
+};
+
+/**
+ * Scripted, at an address: the GET form's Apply filters is drawn and
+ * hidden, since every edit applies as it is made.
+ */
+export const ScriptedWithAnAddress: Story = {
+  name: "Scripted, with an address",
+  render: function RenderScriptedWithAnAddress(args) {
+    // A platform standing at the address, so the story never moves the
+    // page's own.
+    const [navigation] = useState(() => {
+      let location = `https://example.test/machines?${atLeastSixteenCores}`;
+      return createWindowNavigation({
+        platform: {
+          getLocation: () => location,
+          navigate: (url) => {
+            location = new URL(url, location).href;
+          },
+          subscribe: () => () => {},
+        },
+      });
+    });
+    return <FilteredMachines {...args} options={{ navigation }} />;
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByLabelText("Cores from")).toHaveValue(16);
+    // Hidden, so it has no accessible name to query by.
+    const submit = canvasElement.querySelector("button[type=submit]");
+    await expect(submit).toHaveTextContent("Apply filters");
+    await expect(submit).not.toBeVisible();
   },
 };
 
@@ -561,9 +596,9 @@ const newOperatorsWithoutScripts =
  * started on — the text the host must not contain, Has no value chosen,
  * the bound read in MiB, the second tag read-only after the set — and none
  * offers what needs a script: there is no select of how text matches and
- * no Clear button, the form's Apply filters submits it, and, with no
- * location to lead to, the further tag has no Clear link. The page is shown
- * as one with scripting disabled shows it.
+ * no Clear button, and, with no address to lead to, the form has no
+ * method, no names and no Apply filters, and the further tag has no Clear
+ * link. The page is shown as one with scripting disabled shows it.
  */
 export const NoJavaScriptMemoryFilters: Story = {
   name: "No JavaScript, memory",
@@ -594,8 +629,11 @@ export const NoJavaScriptMemoryFilters: Story = {
       await expect(clear).not.toBeVisible();
     }
     await expect(
-      canvas.getByRole("button", { name: "Apply filters" }),
-    ).toBeVisible();
+      canvas.queryByRole("button", { name: "Apply filters" }),
+    ).toBeNull();
+    await expect(
+      canvas.getByRole("textbox", { name: "Host does not contain" }),
+    ).not.toHaveAttribute("name");
   },
 };
 

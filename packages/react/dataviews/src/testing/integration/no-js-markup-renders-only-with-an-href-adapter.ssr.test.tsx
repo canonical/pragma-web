@@ -11,6 +11,7 @@ import {
   createArraySource,
   createDataViewsProvider,
   createMemoryNavigation,
+  createRequestNavigation,
   type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import { renderToString } from "react-dom/server";
@@ -60,7 +61,35 @@ const expectTheState = (markup: string): void => {
 };
 
 describe("no-JS markup renders only over an href adapter", () => {
-  it.fails("draws the same controls inert under memory", () => {
+  it("draws links and GET forms over request navigation", () => {
+    const markup = renderOver(
+      createRequestNavigation({
+        url: `https://example.test${SERVER_RENDER_HREF}`,
+      }),
+    );
+    expectTheState(markup);
+    const forms = listTags(markup, "form");
+    expect(forms).toHaveLength(4);
+    for (const form of forms) {
+      expect(form).toContain('method="get"');
+      expect(hasClass(form, "scripted")).toBe(false);
+    }
+    expect(
+      listTags(markup, "button").filter((tag) => tag.includes('type="submit"')),
+    ).toHaveLength(4);
+    expect(markup).toContain('name="q"');
+    expect(markup).toContain('name="status"');
+    expect(markup).toContain('name="size"');
+    expect(markup).toContain('name="page"');
+    expect(markup).toContain(
+      'href="/machines?status=running&amp;page=1&amp;size=50"',
+    );
+    expect(markup).toContain(
+      'href="/machines?status=running&amp;sort=cores__desc&amp;page=1&amp;size=50"',
+    );
+  });
+
+  it("draws the same controls inert under memory", () => {
     const markup = renderOver(createMemoryNavigation({ params: QUERY }));
     expectTheState(markup);
     const forms = listTags(markup, "form");

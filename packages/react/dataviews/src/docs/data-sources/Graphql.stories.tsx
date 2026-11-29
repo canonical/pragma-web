@@ -249,8 +249,7 @@ export const UnreachablePage: Story = {
 /**
  * Text a host must contain, typed into the filters: each edit is a request
  * the endpoint answers case-insensitively and literally, so `ELM` finds
- * `elm.example.com`. Before any script runs the input is a GET form
- * control named `name__contains`, and a submission reaches the same query.
+ * `elm.example.com`.
  */
 export const TextApplied: Story = {
   name: "Text applied",
@@ -278,7 +277,6 @@ export const TextApplied: Story = {
       canvas.getByRole("cell", { name: "elm.example.com" }),
     ).toBeVisible();
     await expect(host).toHaveFocus();
-    await expect(host).toHaveAttribute("name", "name__contains");
     // This endpoint declares `contains` on the owner, so the owner has one.
     await expect(
       canvas.getByRole("textbox", { name: "Owner contains" }),
@@ -357,7 +355,6 @@ export const StartsWithApplied: Story = {
       "startsWith",
     );
     const owner = canvas.getByRole("textbox", { name: "Owner starts with" });
-    await expect(owner).toHaveAttribute("name", "owner__startsWith");
     // The region declares one operator, so it offers no choice.
     await expect(
       canvas.queryByRole("combobox", { name: "How Region matches" }),

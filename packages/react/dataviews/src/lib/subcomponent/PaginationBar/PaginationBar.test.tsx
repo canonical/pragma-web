@@ -110,10 +110,10 @@ describe("PaginationBar", () => {
     expect(() => render(<PaginationBar provider={counterfeit} />)).toThrow(
       "PaginationBar requires a provider created by createDataViewsProvider",
     );
-    expect(() =>
-      // @ts-expect-error the provider is the one input the bar cannot derive
-      render(<PaginationBar />),
-    ).toThrow(
+    // A caller the types do not reach, passing no provider at all.
+    const untyped: PaginationBarProps<MachineFields, Machine> =
+      JSON.parse("{}");
+    expect(() => render(<PaginationBar {...untyped} />)).toThrow(
       "PaginationBar requires a provider created by createDataViewsProvider",
     );
   });
@@ -158,13 +158,11 @@ describe("PaginationBar", () => {
     mount(makeProvider().provider, { label: "Machines pagination" });
     const nav = screen.getByRole("navigation", { name: "Machines pagination" });
     // Page size first, then the summary; the page select, then the buttons.
-    // The submit controls are the baseline's, beside the select they submit.
+    // In memory there is nowhere to submit to, so no submit is drawn.
     expect([...nav.querySelectorAll("select, [role=status], button")]).toEqual([
       getSizeSelect(),
-      getButton("Apply page size"),
       getSummary(),
       getPageSelect(),
-      getButton("Go to page"),
       getFirst(),
       getPrevious(),
       getNext(),
@@ -791,7 +789,11 @@ describe("PaginationBar", () => {
   });
 
   it("speaks the words it is given, keeping English only where none are given", () => {
-    const { provider, source } = makeProvider();
+    // An adapter with href, so the baseline's submits are drawn.
+    const { provider, source } = createMachineProvider({
+      navigation: createRecordingNavigation({ href: "/m?page=1&size=2" })
+        .navigation,
+    });
     mount(provider, {
       messages: {
         pagination: "Pages",
@@ -810,15 +812,16 @@ describe("PaginationBar", () => {
       screen.getByRole("navigation", { name: "Pages" }),
     ).toBeInTheDocument();
     // The size select is named by its label alone, with no colon read into it.
-    expect(screen.getByLabelText("Lignes par page")).toHaveAttribute(
-      "name",
-      "size",
-    );
+    expect(screen.getByLabelText("Lignes par page")).toHaveValue("2");
     expect(screen.getByRole("combobox", { name: "Feuille" })).toHaveValue("1");
     expect(screen.getByText("sur 3")).toBeInTheDocument();
     expect(getSummary()).toHaveTextContent(/^1 \+ 2$/);
+    // A reachable page is a link, an unreachable one a button.
     for (const name of ["Première", "Précédente", "Suivante", "Dernière"]) {
-      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name }) ??
+          screen.queryByRole("button", { name }),
+      ).not.toBeNull();
     }
     // A message left out is still English.
     expect(getButton("Apply page size")).toHaveAttribute("type", "submit");

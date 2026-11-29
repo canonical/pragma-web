@@ -1,4 +1,5 @@
 import {
+  readProviderHost,
   spellWireKey,
   spellWireValues,
 } from "@canonical/dataviews-core/bindings";
@@ -8,6 +9,7 @@ import {
   useHydrationFocusHandoff,
   useIsHydrated,
 } from "../../../../../../../../../hooks/index.js";
+import { hasDestinations } from "../../../../../../../../../utils/index.js";
 import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
 import { spellCommandHref } from "../../../../../../utils/index.js";
 import type { FurtherConjunctProps } from "./types.js";
@@ -82,14 +84,16 @@ export default function FurtherConjunct({
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
     >
       <span className="conjunct">{name}</span>
-      {values.map((value) => (
-        <input
-          key={value}
-          type="hidden"
-          name={spellWireKey(field, operator, ordinal)}
-          value={value}
-        />
-      ))}
+      {/* Carried only where a GET form submits them. */}
+      {hasDestinations(readProviderHost(provider)) &&
+        values.map((value) => (
+          <input
+            key={value}
+            type="hidden"
+            name={spellWireKey(field, operator, ordinal)}
+            value={value}
+          />
+        ))}
       {renderClear()}
     </li>
   );

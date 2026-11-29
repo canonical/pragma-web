@@ -10,7 +10,7 @@ import {
 import useReset from "./useReset.js";
 
 describe("useReset", () => {
-  it.fails("re-renders only when resettable flips", () => {
+  it("re-renders only when resettable flips", () => {
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "a")],
     });
@@ -48,7 +48,7 @@ describe("useReset", () => {
     });
   });
 
-  it.fails("keeps reset stable over an inline config", () => {
+  it("keeps reset stable over an inline config", () => {
     const { provider } = createMachineProvider();
     const { store } = provider;
     const hook = renderHook(
@@ -77,7 +77,7 @@ describe("useReset", () => {
     expect(store.preferences.state.get().own).toEqual({});
   });
 
-  it.fails("reads a `to` without a query as the empty query", () => {
+  it("reads a `to` without a query as the empty query", () => {
     const { provider } = createMachineProvider({
       initialState: { query: "status=failed" },
     });
@@ -97,7 +97,7 @@ describe("useReset", () => {
     expect(store.query.state.get().slice.filter).toEqual([]);
   });
 
-  it.fails("starts over onto a `to` given without paths", () => {
+  it("starts over onto a `to` given without paths", () => {
     const { provider } = createMachineProvider();
     const { store } = provider;
     store.visit.selection.set(["m-1"]);
@@ -114,7 +114,7 @@ describe("useReset", () => {
     expect(store.visit.state.get().selection.ids.size).toBe(0);
   });
 
-  it.fails("spells href as the landing query only over an href adapter", () => {
+  it("spells href as the landing query only over an href adapter", () => {
     const initialState = { query: "view=v1&status=failed" };
     const views = createMemoryViewStore().store;
     const linked = createMachineProvider({
@@ -137,7 +137,7 @@ describe("useReset", () => {
     ).toBeNull();
   });
 
-  it.fails("redraws href when the adapter's other parameters move", () => {
+  it("redraws href when the adapter's other parameters move", () => {
     const recording = createRecordingNavigation({ href: "/machines?tab=1" });
     const { provider } = createMachineProvider({
       navigation: recording.navigation,
@@ -150,7 +150,7 @@ describe("useReset", () => {
     expect(hook.result.current.href).toBe("/machines?tab=2&page=1&size=50");
   });
 
-  it.fails("gives a null href where at leaves the query out", () => {
+  it("gives a null href where at leaves the query out", () => {
     const { provider } = createMachineProvider({
       navigation: createRecordingNavigation({ href: "/machines?q=alder" })
         .navigation,

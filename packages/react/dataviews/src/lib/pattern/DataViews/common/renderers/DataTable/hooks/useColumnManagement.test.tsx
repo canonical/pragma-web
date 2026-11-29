@@ -170,6 +170,35 @@ describe("useColumnManagement", () => {
     expect(hook.result.current).toHaveProperty("reason", null);
   });
 
+  it("offers no reset to a table keeping its arrangement to itself", () => {
+    const { provider } = createMachineProvider();
+    // Another table's keys under the name an unnamed table keeps its own.
+    provider.store.preferences.arrange({ "table.table.hidden": ["status"] });
+    const announce = vi.fn();
+    const { result } = renderHook(() =>
+      useColumnManagement(
+        provider,
+        {
+          table: "table",
+          preferences: createMemoryPresentation(),
+          shared: false,
+        },
+        columns,
+        createRef<HTMLTableRowElement>(),
+        resolveMessages(),
+        announce,
+      ),
+    );
+    expect(result.current.resettable).toBe(false);
+    act(() => {
+      result.current.resetColumns();
+    });
+    expect(provider.store.preferences.state.get().own).toEqual({
+      "table.table.hidden": ["status"],
+    });
+    expect(announce).not.toHaveBeenCalled();
+  });
+
   it("says nothing once the view a link opened is shown", async () => {
     const view = buildStoredView({ query: "" });
     const { provider } = createMachineProvider({
@@ -231,7 +260,7 @@ describe("useColumnManagement", () => {
     expect(hook.result.current.resettable).toBe(false);
   });
 
-  it.fails("resets the table's settings in one clear, onto the open view as saved", async () => {
+  it("resets the table's settings in one clear, onto the open view as saved", async () => {
     const view = buildStoredView({
       query: "",
       presentation: { "table.t.hidden": ["status"] },

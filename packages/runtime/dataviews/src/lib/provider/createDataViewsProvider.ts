@@ -14,7 +14,11 @@ import {
   createChannel,
   protectChannel,
 } from "../observable/index.js";
-import { createPresentation } from "../presentation/index.js";
+import {
+  createPresentation,
+  isInPreferenceScope,
+  type PreferenceScope,
+} from "../presentation/index.js";
 import {
   DEFAULT_WINDOW,
   EMPTY_SLICE,
@@ -45,6 +49,8 @@ import {
   decodeQuery,
   omitArrangementParams,
   readOpenView,
+  readTableKey,
+  spellArrangementKey,
 } from "../wire/index.js";
 import createProviderStore from "./createProviderStore.js";
 import createQueryCommands from "./createQueryCommands.js";
@@ -102,6 +108,24 @@ const readSideOf = (
         }),
   };
 };
+
+/**
+ * Parameters without the tables' order or hidden columns a clear of the
+ * scopes removes; every other parameter stays, in its place.
+ */
+const omitScopedArrangement = (
+  params: URLSearchParams,
+  scopes: readonly PreferenceScope[] | undefined,
+): URLSearchParams =>
+  new URLSearchParams(
+    [...params].filter(([key]) => {
+      const read = readTableKey(key);
+      return (
+        read === null ||
+        !isInPreferenceScope(spellArrangementKey(read.table, read.part), scopes)
+      );
+    }),
+  );
 
 /**
  * Create the provider that owns a collection's state in one store;
@@ -246,9 +270,6 @@ export default function createDataViewsProvider<
     view: protectChannel(openView),
     transitions: protectChannel(transitions),
     navigation: readSideOf(navigation),
-    spellResetHref: () => {
-      throw new Error("The reset href is declared, not built yet.");
-    },
     clearRefused(parameter: string): void {
       const issue = sync.issues
         .get()
@@ -263,6 +284,8 @@ export default function createDataViewsProvider<
         );
       });
     },
+    // Read by `useReset`, through the store's registration.
+    spellResetHref: (config) => spellResetHref(config),
     complete: (requestId, completion) =>
       batch.run(() => complete(requestId, completion)),
     readApplicability(field: string, row: TRow): Applicability {
@@ -464,6 +487,32 @@ export default function createDataViewsProvider<
 
   const listResetRefusals = (config?: ResetConfig): readonly ResetRefusal[] =>
     planReset(config).query ? readLanding(config?.to).refusals : NO_REFUSALS;
+
+  const spellResetHref = (config?: ResetConfig): string | null => {
+    const { spellHref: href } = navigation;
+    const plan = planReset(config);
+    if (href === undefined || !plan.query) {
+      return null;
+    }
+    const landing = readLanding(config?.to);
+    if (landing.refusals.length > 0) {
+      return null;
+    }
+    const params = navigation.read();
+    return href.call(
+      navigation,
+      spellLocation({
+        schema: collection.schema,
+        query: landing.query,
+        view: landing.view,
+        // The arrangement a reset clears is cleared from its link too.
+        preserve:
+          observation.observers > 0
+            ? omitArrangementParams(params)
+            : omitScopedArrangement(params, plan.scopes),
+      }),
+    );
+  };
 
   /** Land the query where a reset does, keeping the generation. */
   const landQuery = (landing: Landing): void => {

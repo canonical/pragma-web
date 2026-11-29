@@ -27,7 +27,7 @@ const listHostNames = (node: Node): readonly string[] =>
   node.textContent?.match(/host-\d{3}/g) ?? [];
 
 describe("the first client frame under memory", () => {
-  it.fails("draws on the first client frame what the server drew under memory", async () => {
+  it("draws on the first client frame what the server drew under memory", async () => {
     const spies = (["error", "warn", "info", "log"] as const).map((method) =>
       vi.spyOn(console, method),
     );

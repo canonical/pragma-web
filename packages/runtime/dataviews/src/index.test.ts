@@ -159,7 +159,6 @@ describe("public surface", () => {
       "placeSortTerm",
       "readProviderHost",
       "readSizingBounds",
-      "resetColumnArrangement",
       "resolveColumnArrangement",
       "resolveColumns",
       "resolveDisplayStatus",
@@ -168,6 +167,7 @@ describe("public surface", () => {
       "resolvePagination",
       "showColumn",
       "spellColumnArrangement",
+      "spellTableId",
       "spellWireKey",
       "spellWireValues",
     ]);

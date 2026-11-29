@@ -141,8 +141,8 @@ describe("FurtherConjunct", () => {
     const html = renderToString(buildTree(provider));
     expect(html).toContain("Cores from 8");
     expect(html).not.toContain("Clear Cores from 8");
-    // Still carried through a submission.
-    expect(html).toContain('type="hidden" name="cpu__gte__1" value="8"');
+    // Nor carried: with nowhere to lead, nothing submits.
+    expect(html).not.toContain('name="cpu__gte__1"');
   });
 
   it("hands a focused Clear link's focus to its button once scripts take over", async () => {

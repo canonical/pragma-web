@@ -109,14 +109,16 @@ const nameOf = (operator: TextFilterOperator, text: string): Predicate => ({
 
 describe("TextFilter", () => {
   it("starts on contains, its input named as the wire spells it", () => {
-    mount(makeProvider());
+    mount(makeProvider(createRecordingNavigation({ href: "/m" }).navigation));
     expect(
       screen.getByRole("textbox", { name: "name contains" }),
     ).toHaveAttribute("name", "name__contains");
   });
 
   it("starts on the first declared operator where contains is not one", () => {
-    mount(makeProvider(), { offered: ["is", "endsWith"] });
+    mount(makeProvider(createRecordingNavigation({ href: "/m" }).navigation), {
+      offered: ["is", "endsWith"],
+    });
     expect(screen.getByRole("textbox", { name: "name is" })).toHaveAttribute(
       "name",
       "name__is",
@@ -132,7 +134,9 @@ describe("TextFilter", () => {
   });
 
   it("chooses how the text matches among the declared operators", () => {
-    const provider = makeProvider();
+    const provider = makeProvider(
+      createRecordingNavigation({ href: "/m" }).navigation,
+    );
     mount(provider);
     const select = screen.getByRole("combobox", { name: "How name matches" });
     expect(

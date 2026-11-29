@@ -6,7 +6,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState, useSyncExternalStore } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { withAppScope } from "../../../../../../storybook/decorators/index.js";
-import getHiddenButton from "../../../../../../storybook/getHiddenButton.js";
 import type { MachineProviderConfig } from "../../../../../../storybook/machines/index.js";
 import {
   machineCollection,
@@ -133,9 +132,12 @@ export const Default: Story = {
     const input = canvas.getByRole("searchbox", { name: "Search machines" });
     await expect(input).toHaveValue("");
     await waitFor(() => expect(recordRows(canvas)).toBe(12));
-    // Scripting is enabled here, so the baseline's submit control is hidden
-    // and every edit applies as it is typed.
-    await expect(getHiddenButton(canvas, "Search")).not.toBeVisible();
+    // In memory there is nowhere to submit to, so no submit is drawn, and
+    // every edit applies as it is typed.
+    // By text: a hidden button has no accessible name to query by.
+    await expect(
+      canvas.queryByText("Search", { selector: "button" }),
+    ).toBeNull();
     await userEvent.type(input, "birch");
     await waitFor(() => expect(recordRows(canvas)).toBe(1));
   },
