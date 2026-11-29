@@ -65,7 +65,10 @@
 
   .ds.input.color > .color-popover > .swatch-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    /* Tracks take the swatch's own size, so the visible gap between swatches
+       is the item gap however wide the popover is. */
+    grid-template-columns: repeat(5, max-content);
+    justify-content: start;
     /* Swatches are items of one unit. */
     gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
   }
