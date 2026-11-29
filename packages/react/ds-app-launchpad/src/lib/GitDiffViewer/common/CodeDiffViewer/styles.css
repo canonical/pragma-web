@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* @canonical/generator-canonical-ds 0.0.1
  * Layer: ds.components.apps-launchpad (@canonical/styles README, "Cascade layers"). */
 
@@ -8,6 +10,8 @@
     font-size: var(--ds-typography-body-font-size);
     line-height: var(--ds-typography-body-line-height);
 
+    /* The diff is one block of root-size text on the text seat (SP-16): the
+       seat owns its block-start padding and block-end compensation. */
     .diff-table {
       /* updated dynamically on window resize */
       --table-width: 300px;
