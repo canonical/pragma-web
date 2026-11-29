@@ -263,7 +263,7 @@
     align-items: center;
     /* The row's full height, so the resize target at its edge is too. */
     align-self: stretch;
-    gap: var(--data-table-gap);
+    gap: var(--ds-spacing-item-inline);
     font-weight: var(--typography-text-primary-bold-font-weight);
     /* A header cell never clips: its label and sort control clip themselves,
        and the resize handle at its edge must stay reachable however narrow
