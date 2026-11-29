@@ -258,6 +258,116 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Distinct type and inset values that no tier uses. */
+const testType = {
+  "--ds-typography-body-font-size": "15px",
+  "--ds-typography-body-line-height": "28px",
+  "--ds-spacing-control-inset": "3px",
+};
+
+const assertTypeTier = async (section: HTMLElement) => {
+  const size = resolve(section, "var(--ds-typography-body-font-size)");
+  const line = resolve(section, "var(--ds-typography-body-line-height)");
+  const written = part(section, "[data-variant='write'] .markdown-editor");
+  const previewed = part(section, "[data-variant='preview'] .markdown-editor");
+  const seat = resolve(written, "var(--ds-control-padding-block)");
+  await expect(seat).toBeGreaterThan(0);
+  // The editor's text, in both modes, and the preview switch label are in
+  // the tier's root type; the text sits on the control seat with no layout
+  // border.
+  for (const content of [
+    part(written, "textarea.editor-content"),
+    part(previewed, "div.editor-content"),
+  ]) {
+    const style = getComputedStyle(content);
+    await expect(px(style.fontSize)).toBeCloseTo(size, 1);
+    await expect(px(style.lineHeight)).toBeCloseTo(line, 1);
+    await expect(px(style.paddingBlockStart)).toBeCloseTo(seat, 1);
+    await expect(px(style.paddingBlockEnd)).toBeCloseTo(seat, 1);
+    for (const side of [
+      "borderTopWidth",
+      "borderRightWidth",
+      "borderBottomWidth",
+      "borderLeftWidth",
+    ] as const)
+      await expect(px(style[side])).toBe(0);
+  }
+  const label = part(
+    section,
+    "[data-variant='switch'] .preview-switch > label",
+  );
+  await expect(px(getComputedStyle(label).fontSize)).toBeCloseTo(size, 1);
+  // The selected tab still opens into the editor.
+  const selected = part(written, ".view-mode-tabs > .tab.selected");
+  await expect(box(selected).bottom).toBeCloseTo(
+    box(part(written, ".top-bar")).bottom,
+    1,
+  );
+};
+
+/**
+ * The editor's text, written or previewed, takes the tier's root type and
+ * the control seat, with a paint-only frame; the preview switch label is
+ * in the root type too. The check then repeats with a type size, line height
+ * and control inset that no tier uses.
+ */
+export const TierType: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <main style={{ display: "grid", gap: "1.5rem", padding: "1rem" }}>
+      {tiers.map((tier) => (
+        <section
+          className={tier}
+          data-type-tier={tier}
+          key={tier}
+          style={{ display: "grid", gap: "1rem", maxInlineSize: "48rem" }}
+        >
+          <h2>{tierLabels[tier]}</h2>
+          <div data-variant="write">
+            <MarkdownEditor
+              id={`${tier}-write`}
+              rows={3}
+              defaultValue="Editor text aligns with body text."
+            />
+          </div>
+          <div data-variant="preview">
+            <MarkdownEditor
+              id={`${tier}-preview`}
+              editMode="preview"
+              defaultValue="Previewed text aligns with body text."
+            />
+          </div>
+          <div data-variant="switch">
+            <MarkdownEditor
+              id={`${tier}-switch`}
+              rows={3}
+              previewSwitchMode="checkbox"
+            />
+          </div>
+        </section>
+      ))}
+    </main>
+  ),
+  play: async ({ canvasElement }) => {
+    await canvasElement.ownerDocument.fonts.ready;
+    const sections = [
+      ...canvasElement.querySelectorAll<HTMLElement>("[data-type-tier]"),
+    ];
+    await expect(sections).toHaveLength(tiers.length);
+    for (const section of sections) await assertTypeTier(section);
+    for (const section of sections)
+      for (const [name, value] of Object.entries(testType))
+        section.style.setProperty(name, value);
+    try {
+      for (const section of sections) await assertTypeTier(section);
+    } finally {
+      for (const section of sections)
+        for (const name of Object.keys(testType))
+          section.style.removeProperty(name);
+    }
+  },
+};
+
 /**
  * The line boxes of the first non-blank text node from `start` on, from its
  * first non-space character.
@@ -301,9 +411,15 @@ const assertTaskTier = async (section: HTMLElement) => {
     // The hang is derived, so every line of the item text keeps the list's
     // text keyline, and the checkbox sits centred on the first line.
     for (const line of lines) await expect(line.left).toBeCloseTo(keyline, 1);
+    // The first line box: a definite line height centres on the item's top
+    // line; a normal one falls back to the glyph box.
+    const lineHeight = px(getComputedStyle(task).lineHeight);
+    const firstLineCentre = Number.isNaN(lineHeight)
+      ? lines[0].top + lines[0].height / 2
+      : box(task).top + lineHeight / 2;
     await expect(box(checkbox).top + box(checkbox).height / 2).toBeCloseTo(
-      lines[0].top + lines[0].height / 2,
-      0,
+      firstLineCentre,
+      1,
     );
   }
 };
