@@ -84,9 +84,7 @@ export const Selection: Story = {
     canvasElement.dataset["densityProof"] = "running";
     try {
       await waitFor(() =>
-        expect(
-          canvasElement.querySelector('[role="columnheader"]'),
-        ).not.toBeNull(),
+        expect(canvasElement.querySelector('th[scope="col"]')).not.toBeNull(),
       );
       const value = (element: Element | null) => {
         if (!element) throw new Error("missing density fixture");
@@ -94,7 +92,7 @@ export const Selection: Story = {
           .getPropertyValue("--_density-inset-control-block")
           .trim();
       };
-      expect(value(canvasElement.querySelector('[role="columnheader"]'))).toBe(
+      expect(value(canvasElement.querySelector('th[scope="col"]'))).toBe(
         "11px",
       );
       await waitFor(() =>
