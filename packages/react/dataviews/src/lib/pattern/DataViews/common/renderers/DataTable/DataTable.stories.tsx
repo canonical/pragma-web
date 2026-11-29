@@ -1141,6 +1141,56 @@ ${nameMachineCode}`,
   },
 };
 
+/** The host heads each row, each column headed by its field's label. */
+const headedColumns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", rowHeader: true },
+    { field: "status" },
+    { field: "cores" },
+  ],
+});
+
+const headedColumnsCode = `const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", rowHeader: true },
+    { field: "status" },
+    { field: "cores" },
+  ],
+});`;
+
+/** The table with a row header and no getRowLabel: the header names each row. */
+function HeadedMachinesTable(args: StoryTableProps): ReactElement {
+  const provider = useMachineProvider({ query: "page=1&size=5" });
+  return <Component {...args} provider={provider} columns={headedColumns} />;
+}
+
+/**
+ * A row header: the host's cell is a `th scope="row"` that names its row,
+ * and the row's checkbox is named by it.
+ */
+export const RowHeader: Story = {
+  name: "Row header",
+  parameters: showConsumerCode({
+    parts: tableParts,
+    declarations: headedColumnsCode,
+    query: "page=1&size=5",
+    render: `<DataTable provider={provider} columns={columns} label="Machines" selectable />`,
+  }),
+  args: { selectable: true },
+  render: (args) => <HeadedMachinesTable {...args} />,
+  play: async ({ canvas }) => {
+    const [header] = await canvas.findAllByRole("rowheader");
+    await expect(header).toHaveAttribute("scope", "row");
+    const name = header?.textContent ?? "";
+    await expect(canvas.getByRole("row", { name })).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("checkbox", { name: `Select ${name}` }),
+    ).toBeInTheDocument();
+  },
+};
+
 /**
  * Fixed and flexible columns: each heading states its rule under its name,
  * and the widths follow from those rules in two steps. First the reserved

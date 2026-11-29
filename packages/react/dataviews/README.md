@@ -172,7 +172,8 @@ The recipes, with consumer code and the live stories beside them, are the Storyb
 - **Columns and sizing** — fixed and flexible widths, bounds, and the last column taking the rest.
 - **Sorting** — `sortable` takes effect where the source's declaration, read by the provider, names the field sortable; on any other field the heading is plain, and nothing throws.
 - **A footer** — `footer={<PaginationBar provider={provider} />}`.
-- **Selection** — the design system's checkboxes in a 32px column, named by `getRowLabel`; select-all acts on the displayed rows.
+- **Selection** — the design system's checkboxes in a 32px column, named by `getRowLabel`, else by the row header's text, else by the record's identity; select-all acts on the displayed rows.
+- **Row headers** — one column may declare `rowHeader`: its cell is a `th scope="row"` that names the row, and it is never hidden.
 - **Resizing and its limits** — held to the declared bounds; no control on the last column; two tables with one id on one provider agree on every width, and nothing is passed between them.
 - **A cell handed its record** — a module-scope renderer handed its typed value and record, reading the row's selection through `useDataViewsCell(collection)`.
 - **Records of several types** — containers and virtual machines in one table: a field that does not apply draws a dash read as "Not applicable", and a cell narrows on the record's type.
