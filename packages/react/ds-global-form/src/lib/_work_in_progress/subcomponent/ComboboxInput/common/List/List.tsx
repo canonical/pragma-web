@@ -4,7 +4,7 @@ import mergeRefs from "../../../../../utils/mergeRefs.js";
 import type { ListProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds combobox-list";
+const componentCssClassName = "ds combobox-list spacing-control-group";
 
 const List = ({
   className,
@@ -60,7 +60,7 @@ const List = ({
           <li
             {...getItemProps({ item, index })}
             className={[
-              "p",
+              "ds spacing-control-seat",
               highlightedIndex === index && "highlighted",
               isSelected && "selected",
             ]
