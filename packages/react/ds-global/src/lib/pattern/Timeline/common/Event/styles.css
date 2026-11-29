@@ -13,7 +13,8 @@
     /* layout.type: flow, layout.direction: horizontal */
     display: flex;
     flex-direction: row;
-    gap: var(--timeline-event-gap, var(--spacing-medium, 1rem));
+    /* The marker sits one mark gap from its content. */
+    gap: var(--timeline-event-gap, var(--ds-spacing-mark));
 
     /* Position relative for the connecting line */
     position: relative;
