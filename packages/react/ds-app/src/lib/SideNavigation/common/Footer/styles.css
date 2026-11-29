@@ -2,9 +2,6 @@
  * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
 @layer ds.components.apps {
   .ds.side-navigation-footer {
-    /* 0.5rem of bottom spacing. */
-    padding-block-end: var(--dimension-100);
-
     /* Flat list reset — rows are always a flat list (leaves and depth-1
       expandables; no groups). */
     & > .list {

@@ -96,9 +96,19 @@
   flex: none;
 }
 /* Frozen pre-adoption navigation: 8px region and group gaps, the group
-   header's 8px top inset and the 36 × 32px collapse toggle. */
+   header's 8px top inset, the 36 × 32px collapse toggle and the 8px bottom
+   inset on the footer, or on the menu-closed mobile header. */
 .surfaces-nav-fixture:is([data-variant="current"], [data-variant="before"]) {
   gap: 0.5rem;
+  padding-block-end: 0;
+  & > .side-navigation-footer {
+    padding-block-end: 0.5rem;
+  }
+  @media (width < 620px) {
+    & > .side-navigation-header[data-expanded="false"] {
+      padding-block-end: 0.5rem;
+    }
+  }
   & > .side-navigation-content {
     --sidenav-content-gap: 0.5rem;
   }
