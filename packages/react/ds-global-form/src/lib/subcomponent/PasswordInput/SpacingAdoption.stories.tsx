@@ -31,15 +31,41 @@ const part = (host: Element, selector: string): HTMLElement => {
   return element;
 };
 
-/** Where a text-bearing leaf's text starts and ends, from its field's edges. */
+/**
+ * Where a text-bearing leaf's text box sits in its field. A single-line input
+ * centres its text in its content box, so the content box's block edges fix
+ * the text baseline.
+ */
 const textInsets = (field: Element, leaf: Element) => {
   const style = getComputedStyle(leaf);
+  const edge = (side: "Top" | "Bottom") =>
+    px(style[`padding${side}`]) + px(style[`border${side}Width`]);
   return {
     top: box(leaf).top - box(field).top,
     height: box(leaf).height,
+    contentTop: box(leaf).top + edge("Top") - box(field).top,
+    contentBottom: box(field).bottom - (box(leaf).bottom - edge("Bottom")),
+    lineHeight: style.lineHeight,
+    font: style.font,
     start: box(leaf).left + px(style.paddingInlineStart) - box(field).left,
     end: box(field).right - (box(leaf).right - px(style.paddingInlineEnd)),
   };
+};
+
+/** Whether every point of a 24px square centred on `element` hits it. */
+const hitsMinimumTarget = (element: HTMLElement) => {
+  element.scrollIntoView({ block: "center", inline: "center" });
+  const { left, top, width, height } = box(element);
+  const x = left + width / 2;
+  const y = top + height / 2;
+  const reach = 12 - 0.5;
+  return [-reach, 0, reach].every((dx) =>
+    [-reach, 0, reach].every((dy) =>
+      element.contains(
+        element.ownerDocument.elementFromPoint(x + dx, y + dy) ?? null,
+      ),
+    ),
+  );
 };
 
 const assertTier = async (section: HTMLElement) => {
@@ -58,6 +84,13 @@ const assertTier = async (section: HTMLElement) => {
   const withoutAction = textInsets(plain, part(plain, ":scope > input"));
   await expect(withAction.top).toBeCloseTo(withoutAction.top, 1);
   await expect(withAction.height).toBeCloseTo(withoutAction.height, 1);
+  await expect(withAction.contentTop).toBeCloseTo(withoutAction.contentTop, 1);
+  await expect(withAction.contentBottom).toBeCloseTo(
+    withoutAction.contentBottom,
+    1,
+  );
+  await expect(withAction.lineHeight).toBe(withoutAction.lineHeight);
+  await expect(withAction.font).toBe(withoutAction.font);
   await expect(withAction.start).toBeCloseTo(withoutAction.start, 1);
   await expect(withAction.start).toBeCloseTo(
     px(selectStyle.paddingInlineStart),
@@ -68,7 +101,16 @@ const assertTier = async (section: HTMLElement) => {
   await expect(withAction.end).toBeCloseTo(px(selectStyle.paddingInlineEnd), 1);
   const icon = part(field, ".reveal-icon");
   await expect(box(icon).width).toBeCloseTo(caret, 1);
+  await expect(box(icon).height).toBeCloseTo(caret, 1);
   await expect(box(field).right - box(icon).right).toBeCloseTo(inset, 1);
+  // The action's target spans the field's height and the insets around the
+  // icon, so a 24px square centred on it lands on the action alone.
+  const toggle = part(field, ".reveal-toggle");
+  await expect(box(toggle).height).toBeCloseTo(box(field).height, 1);
+  await expect(box(toggle).width).toBeCloseTo(caret + 2 * inset, 1);
+  await expect(box(toggle).width).toBeGreaterThanOrEqual(24);
+  await expect(box(toggle).height).toBeGreaterThanOrEqual(24);
+  await expect(hitsMinimumTarget(toggle)).toBe(true);
 };
 
 const meta = {
@@ -81,7 +123,9 @@ type Story = StoryObj<typeof meta>;
 /**
  * The reveal action is an in-field action drawn like a Select's chevron. Each
  * tier sets the password field beside the same field without the action and a
- * Select, then repeats with a field inset that no tier uses.
+ * Select, then repeats with a field inset that no tier uses. The text box,
+ * its content edges and the icon's size match; the action's target is at
+ * least 24px square.
  */
 export const InFieldAction: Story = {
   tags: ["!autodocs"],
