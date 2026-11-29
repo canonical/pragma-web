@@ -132,13 +132,13 @@
     user-select: none;
   }
 
+  .ds.input.color.inline .hex-prefix {
+    font-size: inherit;
+  }
+
   /* The `#` is a text-input affix: the field inset on both edges. */
   .ds.input.color > .color-popover > .hex-input-row > .hex-prefix {
     padding-inline: var(--form-input-padding-inline);
-  }
-
-  .ds.input.color.inline .hex-prefix {
-    font-size: inherit;
   }
 
   /* Hex input inside the popover is a field with control layout: the seat
