@@ -95,10 +95,9 @@ describe("SideNavigation", () => {
 
   it("points the skip link at the skipTo target", () => {
     render(<SideNavigation root={root} skipTo="#my-main" />);
-    expect(screen.getByText("Skip to main content")).toHaveAttribute(
-      "href",
-      "#my-main",
-    );
+    expect(
+      screen.getByRole("link", { name: "Skip to main content" }),
+    ).toHaveAttribute("href", "#my-main");
   });
 
   it("renders the root items in the content region", () => {
