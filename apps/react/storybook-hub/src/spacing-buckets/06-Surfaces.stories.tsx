@@ -14,9 +14,12 @@ type Story = StoryObj<typeof meta>;
 /**
  * Standard surfaces (Card, Tile) and a persistent panel (SideNavigation),
  * each measured where the surface owns its padding (blue) and the gaps
- * between its sections (orange). Sections add no padding of their own, so
- * insets never stack into a seam. Tooltip, Popover, Modal and SidePanel are
- * members too; they render in the top layer, so they are not measured here.
+ * between its sections (orange). The Card owns its block padding and the gap
+ * between its sections; the sections carry its inline inset and have no block
+ * padding of their own, so insets never stack into a seam. The rail renders
+ * in a 40rem frame, so its grid margin is the one for that width. Tooltip,
+ * Popover, Modal and SidePanel are members too; they render in the top layer,
+ * so they are not measured here.
  */
 export const Surfaces: Story = {
   name: "06 Surfaces",

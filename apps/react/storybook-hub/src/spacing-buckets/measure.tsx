@@ -168,6 +168,32 @@ const measurePeer = (peer: HTMLElement): Shape[] => {
       const x = textStart(target);
       if (x !== undefined) add(x - 0.5, r.top, 1, r.height, "keyline");
     }
+    if (measure.includes("fit")) {
+      // A target in a table cell: every row's edges, the row's shared
+      // baseline with each cell's own, and the clearance to its cell's edges.
+      const cell = target.closest("td, th");
+      const row = cell?.parentElement;
+      const table = target.closest("table");
+      if (cell && row && table) {
+        const t = table.getBoundingClientRect();
+        for (const tr of table.querySelectorAll("tr")) {
+          const b = tr.getBoundingClientRect();
+          add(t.left, b.top, t.width, 1, "guide");
+          add(t.left, b.bottom - 1, t.width, 1, "guide");
+        }
+        const shared = baselineOf(row);
+        if (shared !== undefined)
+          add(t.left, shared - 0.5, t.width, 1, "guide");
+        for (const own of row.children) {
+          const base = baselineOf(own);
+          const box = own.getBoundingClientRect();
+          if (base !== undefined) add(box.left, base - 0.5, 8, 1, "tick");
+        }
+        const c = cell.getBoundingClientRect();
+        add(r.left, c.top, r.width, r.top - c.top, "gap");
+        add(r.left, r.bottom, r.width, c.bottom - r.bottom, "gap");
+      }
+    }
   }
   return shapes;
 };
@@ -252,6 +278,7 @@ export function Row({
       setShapes([]);
       return;
     }
+    let watched: MutationObserver[] = [];
     const update = (): void => {
       const origin = row.getBoundingClientRect();
       const peers = [
@@ -284,17 +311,41 @@ export function Row({
       setShapes(
         next.map((s) => ({ ...s, x: s.x - origin.left, y: s.y - origin.top })),
       );
+      // Measuring inserts and removes baseline markers; those are not moves.
+      for (const observer of watched) observer.takeRecords();
     };
     update();
     let frame = 0;
-    const observer = new ResizeObserver(() => {
+    const schedule = (): void => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(update);
-    });
+    };
+    const observer = new ResizeObserver(schedule);
     observer.observe(row);
+    // Content in a frame can move, scroll or hide without resizing the row.
+    const docs = [...row.querySelectorAll("iframe")].flatMap((iframe) =>
+      iframe.contentDocument ? [iframe.contentDocument] : [],
+    );
+    watched = docs.map((doc) => {
+      const mutations = new MutationObserver(schedule);
+      mutations.observe(doc, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        characterData: true,
+      });
+      doc.addEventListener("scroll", schedule, true);
+      doc.addEventListener("transitionend", schedule, true);
+      return mutations;
+    });
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      for (const mutations of watched) mutations.disconnect();
+      for (const doc of docs) {
+        doc.removeEventListener("scroll", schedule, true);
+        doc.removeEventListener("transitionend", schedule, true);
+      }
     };
   }, [bands]);
   return (
@@ -354,6 +405,7 @@ export function Peer({
   readonly name: string;
   readonly measure?:
     | "block"
+    | "block fit"
     | "inline"
     | "gaps"
     | "keyline"

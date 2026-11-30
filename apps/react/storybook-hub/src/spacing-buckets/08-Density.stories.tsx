@@ -42,16 +42,20 @@ const Navigation = ({ tier }: { readonly tier: Tier }) => (
 /**
  * The same Chip standalone and in two allowed parents. A static Chip in a
  * navigation row's slot or in any table cell takes the dense block inset (the
- * blue bands shrink, the row keeps its control height). A static Badge beside
- * a tab label keeps its own invariant type and fit; Chips are not supported in
- * tabs.
+ * blue bands shrink). In the table, the guides mark each row's edges and the
+ * row's shared baseline, the ticks each cell's own baseline, and the orange
+ * bands the Chip's clearance to its cell. This is a bare table: its cells
+ * carry no design-system padding, so the Chip row stands taller than the text
+ * row and its middle-aligned header misses the Chip's baseline. That fit is the
+ * table owner's and stays open. A static Badge beside a tab label keeps its own
+ * invariant type and fit; Chips are not supported in tabs.
  */
 export const Density: Story = {
   name: "08 Density",
   render: () => (
     <BucketPage
       rule="An allowed parent context forces dense spacing for every member of the density bucket in that placement. Outside the allowed parents, members use their product default and cannot opt into density."
-      why="Navigation rows and table cells are read as one set, so the static content inside them tightens with the row; the same Chip standing alone keeps its default block padding."
+      why="Navigation rows and table cells are read as one set, so a static Chip inside them tightens with the row; the same Chip standing alone keeps its default block padding."
     >
       {(tier) => (
         <>
@@ -68,10 +72,19 @@ export const Density: Story = {
             >
               <Navigation tier={tier} />
             </Peer>
-            <Peer name="Chip, table cell (dense)" target=".chip">
+            <Peer
+              name="Chip, table cell (dense; row fit open in a bare table)"
+              measure="block fit"
+              target="td .chip"
+            >
               <table>
                 <tbody>
                   <tr>
+                    <th scope="row">Release</th>
+                    <td>Noble Numbat</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Version</th>
                     <td>
                       <Chip value="24.04" />
                     </td>

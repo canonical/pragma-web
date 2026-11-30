@@ -16,8 +16,8 @@ const submit = (): void => undefined;
 
 /**
  * Each peer pairs a mark with its label. The orange band is the gap between
- * them: 8px in every tier. Standard icons take the tier's body icon size; the
- * Switch keeps its own 32×16px track. A row
+ * them: 8px in every tier, for every mark. Standard icons also take the
+ * tier's body icon size; the Switch keeps its own 32×16px track. A row
  * without a mark keeps its label where a marked row's label starts only when
  * the component reserves the column; neither changes the label's block padding or baseline.
  */
@@ -25,7 +25,7 @@ export const Marks: Story = {
   name: "04 Marks",
   render: () => (
     <BucketPage
-      rule="A mark keeps the tier body icon size and an 8px gap to its label; neither size nor gap changes the label's block padding or baseline."
+      rule="Every mark sits 8px from its label, and a standard icon takes the tier body icon size; neither the gap nor the mark changes the label's block padding or baseline."
       why="Icons, checkboxes, switches and disclosure chevrons all mark the text beside them, so they share the 8px mark gap. Standard icons also take the tier body icon size, 16px on Sites and 14px in Documentation and Applications; a Switch keeps its 32×16px track in every tier."
     >
       {(tier) => (
