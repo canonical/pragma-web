@@ -40,6 +40,12 @@
        disabled values have no channel, so those states name the neutral
        tokens. */
     & > .drop-area-group > .drop-area {
+      --_drop-area-stroke-color: var(
+        --modifier-color-border,
+        var(--color-border)
+      );
+
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -50,13 +56,25 @@
       padding: var(--dimension-200);
       /* The text and the Choose file button are items of one unit. */
       gap: var(--ds-spacing-item-block);
-      border: var(--dimension-stroke-thickness-medium) dashed
-        var(--modifier-color-border, var(--color-border));
+      /* Strokes take no layout space (SP-5). A dashed stroke can't be an inset
+         shadow, so a native dashed border paints on a layout-free overlay. */
+      border: 0;
       background-color: var(
         --modifier-color-foreground-input,
         var(--color-foreground-input)
       );
       transition: background-color var(--motion-duration-fast) ease;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        border: var(--dimension-stroke-thickness-medium) dashed
+          var(--_drop-area-stroke-color);
+        border-radius: inherit;
+        pointer-events: none;
+      }
 
       /* A file dragged over the area takes the hover fill. */
       &:hover:not(:has(> .ds.button:disabled)),
@@ -70,7 +88,7 @@
       }
 
       &:has(> .ds.button:disabled) {
-        border-color: var(--color-border-disabled);
+        --_drop-area-stroke-color: var(--color-border-disabled);
         background-color: var(--color-foreground-input-disabled);
       }
 
@@ -306,6 +324,17 @@
       align-items: center;
       justify-content: center;
       line-height: 1;
+    }
+  }
+
+  /* Forced colours paint the dash CanvasText. While the Choose file button
+     has keyboard focus, the frame turns Highlight, as the old drop zone's
+     own border did. */
+  @media (forced-colors: active) {
+    .ds.input.file-upload
+      > .drop-area-group
+      > .drop-area:has(> .ds.button:focus-visible)::after {
+      border-color: Highlight;
     }
   }
 }
