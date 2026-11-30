@@ -13,7 +13,9 @@
       position: relative;
       isolation: isolate;
 
-      padding: var(--file-tree-node-vertical-padding) 0;
+      /* Each row is root-size text on the control seat (SP-16): the indent
+         blocks carry its block padding, so the indent bars span the row. */
+      padding: var(--ds-control-padding-block) 0;
       &:not(.empty)::before {
         content: "";
         display: block;

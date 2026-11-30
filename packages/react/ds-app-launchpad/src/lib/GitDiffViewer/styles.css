@@ -16,10 +16,15 @@
     --git-diff-viewer-hunk-header-background: #ffffff;
     --git-diff-viewer-hunk-header-color: #707070;
 
-    --git-diff-file-header-horizontal-padding: 1em;
-    --git-diff-file-header-vertical-padding: 0.4em;
+    /* The header bar is a compact surface: it has its own fill, so it owns
+       its padding. */
+    --git-diff-file-header-horizontal-padding: var(
+      --ds-spacing-inset-surface-compact-inline
+    );
+    --git-diff-file-header-vertical-padding: var(
+      --ds-spacing-inset-surface-compact-block
+    );
     --git-diff-file-header-background-color: #ebebeb;
-    --git-diff-file-header-items-gap: 0.5em;
 
     --git-diff-file-header-button-background: transparent;
     --git-diff-file-header-button-hover-background: rgba(0, 0, 0, 0.1);

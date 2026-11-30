@@ -1,13 +1,19 @@
+@import url("@canonical/styles/spacing-seat.css");
+@import url("@canonical/styles/stroke-paint.css");
+
 /* @canonical/generator-ds 0.9.0-experimental.4
  * Layer: ds.components.apps-launchpad (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.apps-launchpad {
+  /* The search box is a field: the control seat owns its block padding,
+     closure and line metrics, and its block-end stroke is paint only. */
   .ds.search-box {
+    --ds-stroke-width: 1px;
+    --ds-stroke-color: var(--file-tree-search-box-border-color);
     display: flex;
     align-items: center;
-    border-bottom: 1px solid var(--file-tree-search-box-border-color);
-    padding: var(--file-tree-search-box-vertical-padding)
-      var(--file-tree-search-box-horizontal-padding);
+    min-block-size: var(--ds-control-occupied-size);
+    padding-inline: 0;
     background-color: var(--file-tree-search-box-background-color);
 
     position: sticky;
@@ -20,24 +26,38 @@
       outline-offset: -1px;
       box-sizing: border-box;
     }
-    & > .input {
-      flex: 1 1 100%;
-
-      vertical-align: baseline;
-      font-size: 1rem;
-      line-height: var(--file-tree-search-box-line-height);
+    /* The input and actions stretch through the seat's padding bands, so the
+       hit areas fill the field without moving the text. */
+    & > :is(.input, .search, .reset) {
+      align-self: stretch;
+      margin-block: calc(-1 * var(--ds-control-padding-block));
     }
 
+    & > .input {
+      flex: 1 1 100%;
+      font: inherit;
+      padding-block: 0;
+      padding-inline: var(--file-tree-search-box-horizontal-padding);
+    }
+
+    /* In-field actions read like a Select's chevron: a caret-sized icon one
+       field inset after the text or the previous action, and the last one
+       field inset from the edge. The field keeps the height, baseline and
+       insets of the same field without them. */
     & > .search,
     & > .reset {
       cursor: pointer;
-      width: var(--file-tree-search-box-button-size);
-      height: var(--file-tree-search-box-button-size);
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      padding-inline: 0 var(--file-tree-search-box-horizontal-padding);
       background-color: transparent;
       border: none;
+
+      & > .icon {
+        inline-size: var(--ds-typography-body-font-size);
+        block-size: var(--ds-typography-body-font-size);
+      }
     }
 
     & > .input:not(:valid) ~ .reset {
