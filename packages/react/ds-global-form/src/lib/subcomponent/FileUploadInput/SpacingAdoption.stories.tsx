@@ -289,27 +289,32 @@ const assertTier = async (section: HTMLElement) => {
 
 /**
  * Keyboard focus on the Choose file button shows the button's own focus
- * indicator; in forced colours the frame also turns Highlight.
+ * indicator. In forced colours an ordinary frame also turns Highlight; an
+ * invalid frame keeps its paint.
  */
 const assertFocus = async (section: HTMLElement) => {
-  const area = part(section, '[data-upload="messages"] .drop-area');
-  const choose = part(area, ":scope > .button");
-  const frameColour = () => getComputedStyle(area, "::after").borderTopColor;
-  const rest = frameColour();
-  choose.focus();
-  try {
-    await expect(choose.matches(":focus-visible")).toBe(true);
-    const focused = getComputedStyle(choose);
-    await expect(focused.outlineStyle).not.toBe("none");
-    await expect(Number.parseFloat(focused.outlineWidth)).toBeGreaterThan(0);
-    if (matchMedia("(forced-colors: active)").matches) {
-      await expect(frameColour()).not.toBe(rest);
+  for (const [fixture, invalid] of [
+    ["uploading", false],
+    ["messages", true],
+  ] as const) {
+    const area = part(section, `[data-upload="${fixture}"] .drop-area`);
+    await expect(area.classList.contains("error")).toBe(invalid);
+    const choose = part(area, ":scope > .button");
+    const frameColour = () => getComputedStyle(area, "::after").borderTopColor;
+    const rest = frameColour();
+    choose.focus();
+    try {
+      await expect(choose.matches(":focus-visible")).toBe(true);
+      const focused = getComputedStyle(choose);
+      await expect(focused.outlineStyle).not.toBe("none");
+      await expect(Number.parseFloat(focused.outlineWidth)).toBeGreaterThan(0);
       await expect(isPainted(frameColour())).toBe(true);
-    } else {
-      await expect(frameColour()).toBe(rest);
+      if (matchMedia("(forced-colors: active)").matches && !invalid)
+        await expect(frameColour()).not.toBe(rest);
+      else await expect(frameColour()).toBe(rest);
+    } finally {
+      choose.blur();
     }
-  } finally {
-    choose.blur();
   }
 };
 

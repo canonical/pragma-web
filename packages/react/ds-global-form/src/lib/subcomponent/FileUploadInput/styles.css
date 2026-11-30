@@ -347,12 +347,12 @@
   }
 
   /* Forced colours paint the dash CanvasText. While the Choose file button
-     has keyboard focus, the frame turns Highlight, as the old drop zone's
-     own border did. */
+     has keyboard focus, the ordinary frame turns Highlight, as the old drop
+     zone's own border did. An invalid frame keeps its paint, as on main. */
   @media (forced-colors: active) {
     .ds.input.file-upload
       > .drop-area-group
-      > .drop-area:has(> .ds.button:focus-visible)::after {
+      > .drop-area:not(.error):has(> .ds.button:focus-visible)::after {
       border-color: Highlight;
     }
   }
