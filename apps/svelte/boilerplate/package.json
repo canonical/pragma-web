@@ -18,7 +18,7 @@
     "check:biome:fix": "biome check --write",
     "check:ts": "APP_SPA=1 svelte-kit sync && APP_SPA=1 svelte-check --tsconfig ./tsconfig.spa.json && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "bun run test:unit && bun run test:browser",
-    "test:unit": "vitest run",
+    "test:unit": "svelte-kit sync && vitest run",
     "test:browser": "bun run build:spa && bun run build:storybook && node --test test/spa.test.js && bun run build && node --test test/app.test.js"
   },
   "dependencies": {
