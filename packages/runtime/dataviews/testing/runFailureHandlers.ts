@@ -1,4 +1,4 @@
-import type { TestContext } from "vitest";
+import type { FailureHandlersContext } from "./types.js";
 
 /**
  * Run the test's failure handlers now, resolving with the messages they
@@ -11,7 +11,7 @@ import type { TestContext } from "vitest";
  * name may change or move before the first release.
  */
 export default async function runFailureHandlers(
-  context: TestContext,
+  context: FailureHandlersContext,
 ): Promise<string[]> {
   const handlers: unknown = Reflect.get(context.task, "onFailed");
   if (!Array.isArray(handlers)) {
@@ -20,7 +20,7 @@ export default async function runFailureHandlers(
   const thrown: string[] = [];
   for (const handler of handlers) {
     try {
-      await handler(context);
+      await (handler as (context: FailureHandlersContext) => unknown)(context);
     } catch (error) {
       thrown.push(error instanceof Error ? error.message : String(error));
     }
