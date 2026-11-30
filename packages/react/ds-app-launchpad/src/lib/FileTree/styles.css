@@ -58,6 +58,9 @@
     ul {
       margin: 0;
       padding: 0;
+      /* A capped tree scrolls instead of squeezing the list below its grid-
+         closed size. */
+      flex-shrink: 0;
     }
   }
 }

@@ -136,7 +136,9 @@ const assertTypeTier = async (section: HTMLElement) => {
   const line = resolve(section, "var(--ds-typography-body-line-height)");
   const mark = resolve(section, "var(--ds-spacing-mark)");
   const grid = resolve(section, "var(--ds-spacing-baseline)");
-  const nodes = [...section.querySelectorAll<HTMLElement>(".ds.node")];
+  const nodes = [...section.querySelectorAll<HTMLElement>(".ds.node")].filter(
+    (node) => !node.closest("[data-tree-capped]"),
+  );
   await expect(nodes.length).toBeGreaterThan(2);
   for (const node of nodes) {
     // Names are root-size text, and each row sits on the control seat.
@@ -167,8 +169,21 @@ const assertTypeTier = async (section: HTMLElement) => {
   const tree = part(section, "ul[role='tree']");
   const rows = nodes.reduce((sum, node) => sum + box(node).height, 0);
   await expect(box(tree).height).toBeGreaterThanOrEqual(rows - 0.05);
+  await expect(box(tree).height).toBeLessThan(rows + grid - 0.05);
   await expect(box(tree).height / grid).toBeCloseTo(
     Math.round(box(tree).height / grid),
+    2,
+  );
+  // A capped tree with a header scrolls; its list still closes on the grid.
+  const capped = part(section, "[data-tree-capped] .file-tree");
+  const cappedList = part(capped, "ul[role='tree']");
+  const cappedRows = [...cappedList.querySelectorAll<HTMLElement>(".ds.node")];
+  const cappedSum = cappedRows.reduce((sum, node) => sum + box(node).height, 0);
+  await expect(capped.scrollHeight).toBeGreaterThan(capped.clientHeight + 1);
+  await expect(box(cappedList).height).toBeGreaterThanOrEqual(cappedSum - 0.05);
+  await expect(box(cappedList).height).toBeLessThan(cappedSum + grid - 0.05);
+  await expect(box(cappedList).height / grid).toBeCloseTo(
+    Math.round(box(cappedList).height / grid),
     2,
   );
 };
@@ -197,6 +212,18 @@ export const TierType: Story = {
               <FileTree.File name="beta.ts" />
             </FileTree.Folder>
           </FileTree>
+          <div data-tree-capped>
+            <FileTree
+              style={{ maxBlockSize: "10rem" }}
+              header={<div style={{ blockSize: "2rem" }}>Header</div>}
+            >
+              <FileTree.File name="a.ts" />
+              <FileTree.File name="b.ts" />
+              <FileTree.File name="c.ts" />
+              <FileTree.File name="d.ts" />
+              <FileTree.File name="e.ts" />
+            </FileTree>
+          </div>
         </section>
       ))}
     </main>
