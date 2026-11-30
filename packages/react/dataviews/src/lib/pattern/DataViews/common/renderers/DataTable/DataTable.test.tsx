@@ -1877,7 +1877,7 @@ describe("DataTable", () => {
     expect(
       expectAnnouncedStatusRow(
         "failed",
-        "These rows could not be loaded: the inventory is unreachable.",
+        "These items could not be loaded: the inventory is unreachable.",
       ),
     ).toEqual([]);
     expect(screen.getByRole("table")).toHaveAttribute("aria-busy", "false");
@@ -1899,7 +1899,7 @@ describe("DataTable", () => {
     });
     deliver(source, []);
     expect(
-      expectAnnouncedStatusRow("no-results", "No rows match this query."),
+      expectAnnouncedStatusRow("no-results", "No items match this query."),
     ).toEqual([]);
   });
 
@@ -1915,7 +1915,7 @@ describe("DataTable", () => {
     // The status row leads, and the retained rows follow it unblanked.
     const rows = expectAnnouncedStatusRow(
       "stale",
-      "These rows do not match the current query: the inventory is unreachable.",
+      "These items do not match the current query: the inventory is unreachable.",
     );
     expect(rows.map((row) => row.textContent)).toEqual([
       "alpharunning",
@@ -1940,7 +1940,7 @@ describe("DataTable", () => {
     // failure is said above them rather than shown nowhere at all.
     const rows = expectAnnouncedStatusRow(
       "refresh-failed",
-      "These rows could not be refreshed: the inventory is unreachable.",
+      "These items could not be refreshed: the inventory is unreachable.",
     );
     expect(rows.map((row) => row.textContent)).toEqual([
       "alpharunning",
@@ -2039,7 +2039,7 @@ describe("DataTable", () => {
       provider.store.visit.selection.add(["elsewhere"]);
     });
     const selectAll = screen.getByRole("checkbox", {
-      name: "Select all displayed rows",
+      name: "Select all displayed items",
     }) as HTMLInputElement;
     expect(selectAll.checked).toBe(false);
     expect(selectAll.indeterminate).toBe(false);
@@ -2053,13 +2053,13 @@ describe("DataTable", () => {
     expect(
       (
         screen.getByRole("checkbox", {
-          name: "Select all displayed rows",
+          name: "Select all displayed items",
         }) as HTMLInputElement
       ).checked,
     ).toBe(true);
 
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "Select all displayed rows" }),
+      screen.getByRole("checkbox", { name: "Select all displayed items" }),
     );
     expect([...provider.store.visit.state.get().selection.ids]).toEqual([
       "elsewhere",
@@ -2075,7 +2075,7 @@ describe("DataTable", () => {
       provider.store.visit.selection.add(["m-1"]);
     });
     const selectAll = screen.getByRole("checkbox", {
-      name: "Select all displayed rows",
+      name: "Select all displayed items",
     }) as HTMLInputElement;
     expect(selectAll.checked).toBe(false);
     expect(selectAll.indeterminate).toBe(true);
@@ -2084,7 +2084,7 @@ describe("DataTable", () => {
   it("offers select-all against an empty displayed set without claiming it is checked", () => {
     renderLoadedTable([], { selectable: true });
     const selectAll = screen.getByRole("checkbox", {
-      name: "Select all displayed rows",
+      name: "Select all displayed items",
     }) as HTMLInputElement;
     expect(selectAll.checked).toBe(false);
     expect(selectAll.indeterminate).toBe(false);
@@ -3249,7 +3249,7 @@ describe("DataTable", () => {
     });
     expect(screen.getByRole("status")).toBe(statusMessage);
     expect(statusMessage).toHaveTextContent(
-      "These rows do not match the current query: offline.",
+      "These items do not match the current query: offline.",
     );
   });
 
@@ -3293,7 +3293,7 @@ describe("DataTable", () => {
       source.readLatest().deliver(buildFailure("timed out"));
     });
     expect(screen.getByRole("status")).toHaveTextContent(
-      "These rows do not match the current query: timed out.",
+      "These items do not match the current query: timed out.",
     );
   });
 

@@ -849,7 +849,7 @@ describe("virtualized DataTable", () => {
       selectable: true,
     });
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "Select all displayed rows" }),
+      screen.getByRole("checkbox", { name: "Select all displayed items" }),
     );
     expect(provider.store.visit.state.get().selection.ids.size).toBe(1000);
   });

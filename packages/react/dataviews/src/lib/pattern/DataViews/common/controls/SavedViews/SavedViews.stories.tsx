@@ -180,7 +180,9 @@ export const SavedViews: Story = {
   play: async ({ canvas }) => {
     await open(canvas, "Failed machines");
     await waitFor(() =>
-      expect(getSummary(canvas)).toHaveTextContent("Showing 1–3 out of 3 rows"),
+      expect(getSummary(canvas)).toHaveTextContent(
+        "Showing 1–3 out of 3 items",
+      ),
     );
     await expect(
       canvas.getByRole("checkbox", { name: "failed" }),
