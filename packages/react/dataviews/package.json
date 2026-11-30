@@ -73,8 +73,8 @@
     "react-dom": "^19.2.4"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
-    "@canonical/biome-config": "0.46.0",
+    "@biomejs/biome": "2.6.9",
+    "@canonical/biome-config": "0.47.0",
     "@canonical/design-tokens": "0.46.0",
     "@canonical/storybook-addon-msw": "^0.47.0",
     "@canonical/storybook-config": "^0.47.0",
