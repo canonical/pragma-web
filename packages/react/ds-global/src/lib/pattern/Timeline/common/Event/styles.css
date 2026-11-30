@@ -18,7 +18,8 @@
     /* The marker's default size; its hook is read where it is used. */
     --_timeline-marker-default-size: 12px;
     --_timeline-first-line-centre: calc(
-      var(--ds-control-padding-block) +
+      max(0px, var(--_text-seat-inset, var(--ds-spacing-control-inset, 0px))) +
+      var(--ds-control-baseline-nudge) +
       var(--ds-typography-body-line-height) /
       2
     );
@@ -62,20 +63,19 @@
         2
       )
     );
-
-    /* Position for connecting line */
-    position: relative;
-    z-index: 1;
   }
 
-  /* Connecting line between events */
-  .ds.timeline-event::before {
+  /* Connecting line between events. It belongs to the marker, so the marker's
+     own size and offset hooks reach it; it is positioned against the event so
+     it can run across the group gap to the next event. */
+  .ds.timeline-event > .marker::after {
     content: "";
     position: absolute;
     left: calc(
       var(--timeline-marker-size, var(--_timeline-marker-default-size)) /
       2 -
-      1px
+      var(--timeline-line-width, 2px) /
+      2
     );
     /* The connector leaves from the marker's block end. */
     top: calc(
@@ -96,7 +96,7 @@
   }
 
   /* Hide line for last event */
-  .ds.timeline-event:last-child::before {
+  .ds.timeline-event:last-child > .marker::after {
     display: none;
   }
 
