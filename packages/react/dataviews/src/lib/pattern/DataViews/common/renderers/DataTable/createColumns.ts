@@ -8,6 +8,7 @@ import type { FunctionComponent, ReactNode } from "react";
 import type { DisplayFieldCellProps } from "../../../../../common/index.js";
 import { readColumnRegistry } from "../../../../../utils/index.js";
 import type { DataTableColumn } from "./common/index.js";
+import { assertOneRowHeader } from "./common/utils/index.js";
 import type { DeclaredColumns } from "./types.js";
 
 /** The members of a record union that declare a name. */
@@ -132,8 +133,8 @@ type TypedColumn<
  *
  * `import { createColumns } from "@canonical/dataviews-react";`
  *
- * @throws When two columns share an id, or an extra column's id names a
- * field of the collection.
+ * @throws When two columns share an id, an extra column's id names a field
+ * of the collection, or two columns head the rows.
  *
  * @note Impure: records the list against its collection in the column
  * registry.
@@ -156,8 +157,17 @@ export default function createColumns<
   const ids = new Set<string>();
   const declared = Object.freeze(
     columns.map((column): DataTableColumn<TRow> => {
-      const { cell, field, header, hideable, id, resizable, sizing, sortable } =
-        column;
+      const {
+        cell,
+        field,
+        header,
+        hideable,
+        id,
+        resizable,
+        rowHeader,
+        sizing,
+        sortable,
+      } = column;
       const named = (id ?? field) as string; // An extra column requires its id.
       if (ids.has(named)) {
         throw new Error(
@@ -183,6 +193,7 @@ export default function createColumns<
         ...(hideable === undefined ? {} : { hideable }),
         ...(sortable === undefined ? {} : { sortable }),
         ...(resizable === undefined ? {} : { resizable }),
+        ...(rowHeader === undefined ? {} : { rowHeader }),
         // The renderer hands a cell its field's value, or undefined where
         // the field does not apply, which `Scoped` adds to the type.
         ...(cell === undefined
@@ -195,6 +206,8 @@ export default function createColumns<
       });
     }),
   );
+  // Two row headers fail here, where the columns are declared.
+  assertOneRowHeader(declared);
   readColumnRegistry().set(declared, collection);
   // The brand is type-only, and this list is the one it proves.
   return declared as DeclaredColumns<TRow>;

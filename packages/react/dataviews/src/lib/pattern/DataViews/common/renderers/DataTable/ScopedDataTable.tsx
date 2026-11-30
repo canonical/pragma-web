@@ -63,7 +63,11 @@ import {
   StatusRow,
   TableBody,
 } from "./common/index.js";
-import { areColumnModelsEqual, readSizing } from "./common/utils/index.js";
+import {
+  areColumnModelsEqual,
+  pinRowHeader,
+  readSizing,
+} from "./common/utils/index.js";
 import {
   useColumnArrangement,
   useColumnManagement,
@@ -92,9 +96,6 @@ const isDrawn = (node: ReactNode): boolean =>
   node !== null &&
   !(typeof node === "string" && node.trim() === "") &&
   typeof node !== "boolean";
-
-/** A record answers to its own identity until the caller names it better. */
-const labelRowById = (_row: object, rowId: string): string => rowId;
 
 /** One identity for a source that orders by nothing. */
 const NO_SORTABLE_FIELDS: readonly string[] = Object.freeze([]);
@@ -136,7 +137,7 @@ export default function ScopedDataTable<
   columns: declaredColumns,
   label,
   selectable = false,
-  getRowLabel = labelRowById,
+  getRowLabel,
   renderStatus,
   virtualization,
   settings,
@@ -166,9 +167,10 @@ export default function ScopedDataTable<
     { id },
   );
   assertColumnsOver(declaredColumns, provider.collection, "DataTable");
-  // Each column headed: its own header, or its field's label.
+  // Each column headed, its own header or its field's label, and the row
+  // header never hidden.
   const columns = useMemo(
-    () => headFields(declaredColumns, names),
+    () => pinRowHeader(headFields(declaredColumns, names)),
     [declaredColumns, names],
   );
   // Observed for as long as the table is mounted: a standalone table is a

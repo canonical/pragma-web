@@ -72,7 +72,7 @@ const renderTable = (
 };
 
 describe("a row header names its row", () => {
-  it.fails("draws the header's cell as a th scoped to its row", () => {
+  it("draws the header's cell as a th scoped to its row", () => {
     renderTable();
     const headers = screen.getAllByRole("rowheader");
     expect(headers.map((header) => header.textContent)).toEqual([
@@ -86,7 +86,7 @@ describe("a row header names its row", () => {
     }
   });
 
-  it.fails("draws it in the server's markup", () => {
+  it("draws it in the server's markup", () => {
     const { provider } = createMachineProvider();
     const host = readProviderHost(provider);
     host.complete(host.refresh(), deliverRows(ROWS));
@@ -96,7 +96,7 @@ describe("a row header names its row", () => {
     expect(markup).toContain('scope="row"');
   });
 
-  it.fails("hydrates the server's row headers, each row still named by its own", async () => {
+  it("hydrates the server's row headers, each row still named by its own", async () => {
     const errors = vi.spyOn(console, "error");
     onTestFinished(() => errors.mockRestore());
     const serve = () => {
@@ -128,7 +128,7 @@ describe("a row header names its row", () => {
     expect(container.querySelector('tr[aria-label="m-3"]')).not.toBeNull();
   });
 
-  it.fails("keeps each virtualized row's header and name", () => {
+  it("keeps each virtualized row's header and name", () => {
     const standIn = installResizeObserverStandIn();
     onTestFinished(() => standIn.uninstall());
     const { provider } = createMachineProvider({ rows: ROWS });
@@ -150,7 +150,7 @@ describe("a row header names its row", () => {
     }
   });
 
-  it.fails("names each row by its header", () => {
+  it("names each row by its header", () => {
     renderTable();
     expect(screen.getByRole("row", { name: "alpha" })).toBeInTheDocument();
     expect(screen.getByRole("row", { name: "beta" })).toBeInTheDocument();
@@ -158,7 +158,7 @@ describe("a row header names its row", () => {
     expect(screen.getByRole("row", { name: "m-3" })).toBeInTheDocument();
   });
 
-  it.fails("names a checkbox by the header's text, else by the identity", () => {
+  it("names a checkbox by the header's text, else by the identity", () => {
     renderTable();
     expect(
       screen.getByRole("checkbox", { name: "Select alpha" }),
@@ -169,7 +169,7 @@ describe("a row header names its row", () => {
     ).toBeInTheDocument();
   });
 
-  it.fails("names a checkbox by the identity where the header does not apply", async () => {
+  it("names a checkbox by the identity where the header does not apply", async () => {
     const workloads = createCollection({
       identify: (workload: HostedWorkload) => workload.id,
       discriminator: "type",
@@ -209,7 +209,7 @@ describe("a row header names its row", () => {
     expect(screen.getByRole("row", { name: "w-2" })).toBeInTheDocument();
   });
 
-  it.fails("names a checkbox by a number its header shows", () => {
+  it("names a checkbox by a number its header shows", () => {
     const { provider } = createMachineProvider({ rows: ROWS });
     render(
       <DataTable
@@ -234,13 +234,13 @@ describe("a row header names its row", () => {
     ).toBeInTheDocument();
   });
 
-  it.fails("lets getRowLabel name the row over the header", () => {
+  it("lets getRowLabel name the row over the header", () => {
     renderTable({ getRowLabel: (row) => `machine ${row.id}` });
     const row = screen.getByRole("row", { name: "machine m-1" });
     expect(row).not.toHaveAttribute("aria-labelledby");
   });
 
-  it.fails("names a row by its text, as its checkbox, where the header draws its own cell", () => {
+  it("names a row by its text, as its checkbox, where the header draws its own cell", () => {
     const { provider } = createMachineProvider({ rows: ROWS });
     render(
       <DataTable
@@ -267,7 +267,7 @@ describe("a row header names its row", () => {
     ).toBeInTheDocument();
   });
 
-  it.fails("never hides the header, whatever the arrangement says", () => {
+  it("never hides the header, whatever the arrangement says", () => {
     const { provider } = createMachineProvider({ rows: ROWS });
     render(
       <DataViews provider={provider}>
@@ -291,7 +291,7 @@ describe("a row header names its row", () => {
     expect(screen.getAllByRole("rowheader")).toHaveLength(3);
   });
 
-  it.fails("refuses two row headers, naming both", () => {
+  it("refuses two row headers, naming both", () => {
     expect(() =>
       createColumns({
         collection: machines,

@@ -9,6 +9,9 @@
 #
 # Names — one per part, the same in the design, the DOM and here:
 #   BodyCell        design "BodyCell"     DOM `ds data-table-body-cell`
+#   row header      design "BodyCell"     DOM `ds data-table-body-cell row-header`,
+#                   a `th scope="row"`: the cell of the one column declared
+#                   `rowHeader`, which the row's `aria-labelledby` names it by
 # The design's "Checkbox variant" is not a case here: it is the table's
 # selection cell, chosen by the table's `selectable` prop, not per column.
 #

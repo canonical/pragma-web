@@ -15,11 +15,11 @@ describe("areColumnsEqual", () => {
     expect(areColumnsEqual([name], [{ ...name, resizable: true }])).toBe(false);
   });
 
-  it.fails("sees the row header moved", () => {
+  it("sees the row header moved", () => {
     expect(areColumnsEqual([name], [{ ...name, rowHeader: true }])).toBe(false);
   });
 
-  it.fails("sees hiding offered or withdrawn", () => {
+  it("sees hiding offered or withdrawn", () => {
     expect(areColumnsEqual([name], [{ ...name, hideable: false }])).toBe(false);
   });
 
