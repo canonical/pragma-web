@@ -44,16 +44,13 @@
       TODO: replace with a token when one exists.
     */
     --side-panel-overflow-line-thickness: 2px;
-    /* One inline padding, read by the header, content and footer alike. */
-    --side-panel-padding-inline: var(--dimension-300);
+    /* Parts share the public inline override, with a responsive major fallback. */
     /* Block padding of the two pinned regions, so the rhythm is tunable. */
     --side-panel-header-padding-block: var(--dimension-200);
     --side-panel-footer-padding-block: var(--dimension-200);
     --side-panel-content-padding-block: var(--dimension-200);
     /* Space between the header's title and close button. */
     --side-panel-header-gap: var(--dimension-200);
-    /* Space between the footer's actions. */
-    --side-panel-footer-gap: var(--dimension-200);
     /* Keyboard focus ring of the scrollable content pane, drawn inside it. */
     --side-panel-focus-ring-width: var(--dimension-stroke-thickness-large);
     --side-panel-color-focus-ring: var(--color-focus-ring);

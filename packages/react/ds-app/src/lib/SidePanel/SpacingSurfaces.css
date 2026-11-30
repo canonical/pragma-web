@@ -1,0 +1,250 @@
+.surfaces06 {
+  --surfaces-preview-grid-margin: var(--grid-margin);
+  padding: 24px;
+  font-weight: 400;
+}
+/* Frozen pre-adoption defaults; the adopted peer reads production styles. */
+.surfaces-card-before {
+  border: var(--card-border-width) solid var(--card-color-border);
+  --ds-stroke-width: 0;
+  padding-block: 0;
+  row-gap: 1rem;
+  --card-header-padding-block: 1rem;
+  --card-header-padding-inline: 1rem;
+  --card-content-padding-block-start: 0.5rem;
+  --card-content-padding-block-end: 1rem;
+  --card-content-padding-inline: 1rem;
+  --card-footer-padding-block: 1rem;
+  --card-footer-padding-inline: 1rem;
+  --card-footer-gap: 0.5rem;
+}
+.surfaces-card-before > .card-header:has(+ .card-content) {
+  padding-block-end: 0;
+}
+
+/* The pre-adoption reference keeps its divider under the content. */
+.surfaces-card-before > .card-content:not(:last-child) {
+  border-block-end: var(--card-border-width) solid var(--card-color-border);
+}
+
+.surfaces-card-before > .card-footer:not(:first-child) {
+  border-block-start: 0;
+}
+.surfaces-tile-before {
+  row-gap: 0;
+  padding: 0;
+  --tile-header-padding-block: 0.5rem;
+  --tile-header-padding-inline: 1rem;
+  --tile-content-padding-top: 0.5rem;
+  --tile-content-padding-bottom: 1rem;
+  --tile-content-padding-inline: 1rem;
+  --tile-header-gap: 0.5rem;
+}
+.surfaces06 h1,
+.surfaces06 h2,
+.surfaces06 h3 {
+  margin-block: 0 16px;
+}
+.surfaces06 p {
+  font-weight: 400;
+}
+.surfaces-tier {
+  margin-block: 32px;
+  padding: 16px;
+  background: var(--surface-color-background);
+  color: var(--surface-color-text);
+}
+.surfaces-measure {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--grid-gutter);
+  position: relative;
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+.surfaces-tier {
+  overflow-x: auto;
+}
+.surfaces-cards.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 16rem);
+  row-gap: var(--container-gap-default);
+  column-gap: var(--grid-gutter);
+  inline-size: max-content;
+}
+.surfaces-reference.grid {
+  display: grid;
+  grid-template-columns: 16rem;
+  inline-size: 16rem;
+  flex: none;
+}
+.surfaces-measure > .tile {
+  inline-size: 16rem;
+  flex: none;
+}
+.surfaces-nav-stage {
+  inline-size: 15rem;
+  block-size: 24rem;
+  flex: none;
+}
+/* Same public rail containment as Marks04, retaining every surface slot here. */
+.surfaces-nav-stage > .side-navigation.surfaces-nav-fixture {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  block-size: 100%;
+  flex: none;
+}
+/* Frozen navigation as main ships it: the panel's 8px inline inset with no
+   region padding, 8px region and group gaps, the group header's 8px top and
+   inline insets in its bold weight, the brand's 4px gap and 8px inset, 32px
+   rows with an 8px inset, a 24px icon column and an 8px icon gap, 16px icons,
+   inherited type, the 36 × 32px collapse toggle, and the 8px bottom inset on
+   the footer, or on the menu-closed mobile header. */
+.surfaces-nav-fixture:is([data-variant="current"], [data-variant="before"]) {
+  gap: 0.5rem;
+  padding-block-end: 0;
+  padding-inline: 0.5rem;
+  font-size: inherit;
+  --sidenav-icon-gap: 0.5rem;
+  --sidenav-icon-column-inline-size: 1.5rem;
+  --icon-size: 1rem;
+  &
+    > :is(
+      .side-navigation-header,
+      .side-navigation-context-switcher,
+      .side-navigation-content,
+      .side-navigation-footer
+    ) {
+    padding-inline: 0;
+  }
+  & > .side-navigation-footer {
+    padding-block-end: 0.5rem;
+  }
+  @media (width < 620px) {
+    & > .side-navigation-header[data-expanded="false"] {
+      padding-block-end: 0.5rem;
+    }
+  }
+  & > .side-navigation-content {
+    --sidenav-content-gap: 0.5rem;
+  }
+  & .brand-container {
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+    & > .title {
+      /* main's heading nudges, on its 4px step. */
+      --surfaces-main-title-end-nudge: mod(
+        calc((var(--line-height) + 1cap) / 2),
+        0.25rem
+      );
+      padding-block: calc(0.25rem - var(--surfaces-main-title-end-nudge))
+        var(--surfaces-main-title-end-nudge);
+    }
+  }
+  & > .side-navigation-header[data-expanded="false"] {
+    align-items: flex-start;
+  }
+  & .side-navigation-group-header {
+    padding-block-start: 0.5rem;
+    padding-inline: 0.5rem;
+    font-weight: var(--typography-text-tertiary-bold-font-weight);
+  }
+  & :is(.side-navigation-item, .side-navigation-item-button) {
+    block-size: 2rem;
+    & > .row {
+      block-size: 100%;
+      padding-inline: 0.5rem;
+      align-items: center;
+    }
+    & .start {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      align-self: auto;
+      margin-block-start: 0;
+    }
+    & .side-navigation-label {
+      padding-block: 0;
+      margin-block: 0;
+      font-size: inherit;
+      line-height: normal;
+    }
+    & .end {
+      align-items: center;
+    }
+  }
+  &[data-expanded="false"] > .side-navigation-footer .row {
+    justify-content: normal;
+    & .side-navigation-label {
+      display: none;
+    }
+  }
+  & .collapse-toggle {
+    inline-size: 2.25rem;
+    block-size: 2rem;
+    padding-block: 1px;
+    margin-block: 0;
+    @media (width < 620px) {
+      inline-size: auto;
+      block-size: auto;
+      padding: 0.5rem;
+      font-size: inherit;
+      line-height: 1.15;
+    }
+  }
+}
+.surfaces-caption {
+  margin-block: 16px 32px;
+  max-inline-size: 80ch;
+}
+.surfaces-scope-grid > div {
+  grid-column: 1 / -1;
+}
+.surfaces-scope-grid {
+  border: 1px solid var(--color-border);
+}
+@media (width < 620px) {
+  .surfaces-measure[data-relationship="gutter-scope"] {
+    flex-direction: column;
+    inline-size: 100%;
+  }
+}
+.surfaces-inner-scroll {
+  overflow-x: auto;
+  min-inline-size: 0;
+}
+.surfaces-inner-scroll pre {
+  margin: 0;
+  font-weight: 400;
+}
+.surfaces-tooltip-stage {
+  padding-block-start: 48px;
+  min-inline-size: 16rem;
+}
+.surfaces-guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.surfaces-guides i {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 1px;
+  background: rgb(190 40 40 / 45%);
+}
+.surfaces-guides i[data-guide="baseline"] {
+  background: rgb(40 90 190 / 60%);
+}
+.surfaces-guides > b {
+  position: absolute;
+  transform: translateY(-4px);
+  inline-size: 1px;
+  block-size: 8px;
+  background: rgb(190 40 40 / 65%);
+}
+.surfaces-guides > b[data-guide="baseline"] {
+  background: rgb(40 90 190 / 80%);
+}
+.surfaces-overlay-trigger {
+  flex: none;
+}

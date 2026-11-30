@@ -90,9 +90,13 @@ const SideNavigation = ({
       {...props}
     >
       {/* Skip navigation, first in DOM order — visually hidden until focused,
-          then jumps keyboard users past the navigation block. */}
+          then jumps keyboard users past the navigation block. Its text seat
+          sits on an inner span, so the link itself matches no shared
+          skip-link rule. */}
       <a className="skip-link" href={skipTo}>
-        {messages.skipToContent()}
+        <span className="ds spacing-control-seat-metrics">
+          {messages.skipToContent()}
+        </span>
       </a>
       <Header
         brand={brand}

@@ -8,16 +8,20 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    /* 0.5rem — deliberate deviation from the upstream 24.04 design's 1rem
-     to the right of the collapse button, keeping the header reading tight
-     like the rest of the rail. */
-    gap: var(--dimension-100);
+    /* The collapse toggle is an icon beside the title: one mark gap. */
+    gap: var(--ds-spacing-mark);
 
     .brand-container {
       display: flex;
       align-items: baseline;
-      gap: var(--dimension-050);
-      padding-inline: var(--sidenav-inset-inline);
+      /* Preserve the brand column while continuing the row's label keyline. */
+      gap: calc(
+        var(--sidenav-icon-column-inline-size) +
+        var(--sidenav-icon-gap) -
+        var(--sidenav-logo-inline-size)
+      );
+      /* The Header region owns the outer inset. */
+      padding-inline: 0;
 
       .brand {
         block-size: var(--sidenav-logo-block-size);
@@ -48,7 +52,7 @@
      `transition` property here. */
     &[data-expanded="false"] {
       flex-direction: column;
-      align-items: flex-start;
+      align-items: center;
       justify-content: flex-start;
 
       .title {
@@ -67,7 +71,6 @@
         flex-direction: row;
         align-items: stretch;
         justify-content: space-between;
-        padding-block-end: var(--dimension-100);
 
         .title {
           display: block;

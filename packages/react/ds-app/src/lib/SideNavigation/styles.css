@@ -25,15 +25,14 @@
     --sidenav-logo-block-size: 2.5rem;
     --sidenav-logo-inline-size: 1.25rem;
 
-    /* ── Row insets (Header + Item, shared so icons/logo/toggle line up) ─ */
-    /* 0.5rem from the left and the right (aligns with the collapse
-     toggle / context-switcher chevron beyond it). */
-    --sidenav-inset-inline: var(--dimension-100);
-    /* 0.5rem between a leading icon and its label. */
-    --sidenav-icon-gap: var(--dimension-100);
-    /* Leading-icon column so labels align with or without an icon. No token
-     names it; provisional, scoped here. */
-    --sidenav-icon-column-inline-size: 1.5rem;
+    /* ── Compact rail inset ─────────────────────────────────────────── */
+    /* The collapsed desktop rail is a compact surface: its regions take the
+     compact surface inline inset on both edges. */
+    --sidenav-inset-inline: var(--ds-spacing-inset-surface-compact-inline);
+    /* Mark-to-label gap, independent of the row inset. */
+    --sidenav-icon-gap: var(--ds-spacing-mark);
+    /* The leading column follows the tier body icon, whether filled or empty. */
+    --sidenav-icon-column-inline-size: var(--ds-typography-body-font-size);
 
     /* ── Row background channel ────────────────────────────────────────
      Rows consume this channel, not the navigation-primary token directly,
@@ -53,28 +52,39 @@
     /* No token names an elevated-popover shadow; scoped here so any
      ancestor can override. */
     --sidenav-popover-shadow: 0 0.25rem 0.5rem rgb(0 0 0 / 20%);
-
-    /* ── CollapseToggle ─────────────────────────────────────────────── */
-    /* Hit target: icon square (2rem) plus 0.25rem breathing room. */
-    --sidenav-collapse-toggle-inline-size: calc(
-      var(--dimension-400) +
-      var(--dimension-050)
-    );
   }
 
   .ds.side-navigation {
+    /* Resolve the existing override on its real owner, independently of control/popover insets. */
+    --sidenav-surface-inset-inline: var(
+      --ds-spacing-inset-surface-major-inline
+    );
+    font-size: var(--ds-typography-body-font-size);
+    --sidenav-inset-inline: var(--ds-spacing-inset-surface-compact-inline);
+    --sidenav-icon-gap: var(--ds-spacing-mark);
+    --sidenav-icon-column-inline-size: var(--ds-typography-body-font-size);
+    /* Row labels follow the reserved mark column, independent of outer padding. */
+    --sidenav-label-continuation: calc(
+      var(--sidenav-icon-column-inline-size) +
+      var(--sidenav-icon-gap)
+    );
+    --icon-size: var(--sidenav-icon-column-inline-size);
     box-sizing: border-box;
     /* Skip-link's absolute overlay anchors to this box. */
     position: relative;
     background: var(--color-foreground-navigation-primary);
     display: flex;
     flex-direction: column;
-    /* Deliberate deviation from the upstream design's per-seam 1rem: one flex
-      gap, 0.5rem, so the rail reads tight. */
-    gap: var(--dimension-100); /* 0.5rem */
+    /* The panel owns the gap between its regions: one group gap, so no
+      region carries block padding of its own toward a neighbour. */
+    gap: var(--ds-spacing-group);
 
     inline-size: var(--sidenav-rail-inline-size);
-    padding-inline: var(--sidenav-inset-inline); /* 0.5rem */
+    /* Region padding keeps the inherited gutter inside each scroll/paint window. */
+    padding-inline: 0;
+    /* The panel owns its block-end inset; no region carries its own. Its
+      block-start stays flush. */
+    padding-block-end: var(--ds-spacing-inset-surface-compact-block);
     flex-shrink: 0;
 
     /* The nav spans the full viewport height. Content (flex:1, min-height:0)
@@ -98,6 +108,15 @@
     /* Skip navigation — visually hidden until keyboard focus, then it
      overlays the rail so keyboard users can bypass the block. */
 
+    &
+      > :is(
+        .side-navigation-header,
+        .side-navigation-content,
+        .side-navigation-footer
+      ) {
+      padding-inline: var(--sidenav-surface-inset-inline);
+    }
+
     & .skip-link {
       position: absolute;
       inset-block-start: 0;
@@ -116,13 +135,29 @@
         width: auto;
         height: auto;
         margin: 0;
-        padding: var(--dimension-100) var(--dimension-200);
+        font-size: var(--ds-typography-body-font-size);
+        line-height: var(--ds-typography-body-line-height);
         overflow: visible;
         clip-path: none;
         white-space: normal;
 
         color: var(--color-text-default, #111);
         background: var(--color-background-default, #fff);
+      }
+
+      /* Root-size text on the control seat's block padding (SP-16), set in
+        from the panel gutter. */
+      & > .spacing-control-seat-metrics {
+        display: block;
+        padding-block: var(--ds-control-padding-block);
+        padding-inline: var(--sidenav-surface-inset-inline);
+      }
+    }
+
+    /* A compact desktop rail keeps its control inset and narrow width. */
+    @media (min-width: 38.75rem) {
+      &[data-expanded="false"] {
+        --sidenav-surface-inset-inline: var(--sidenav-inset-inline);
       }
     }
 
