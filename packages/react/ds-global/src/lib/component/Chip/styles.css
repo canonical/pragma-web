@@ -18,7 +18,6 @@
     --chip-line-height: var(--ds-typography-body-line-height);
     --chip-border-width: var(--dimension-stroke-thickness-medium, 1px);
     --chip-padding-horizontal: var(--ds-spacing-action);
-    --chip-margin-left: var(--spacing-horizontal-medium);
   }
 
   .ds.chip {
@@ -48,7 +47,6 @@
 
     font-weight: var(--chip-font-weight);
 
-    margin-inline-end: var(--chip-margin-left);
     padding-inline: var(--chip-padding-horizontal);
 
     & > .lead {

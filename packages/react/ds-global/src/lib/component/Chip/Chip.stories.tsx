@@ -32,7 +32,13 @@ export const Default: Story = {
  */
 export const Criticality: Story = {
   render: (args) => (
-    <div>
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "var(--ds-spacing-item-inline)",
+      }}
+    >
       <Component lead="LTS" value="20.04" {...args} />
       {MODIFIER_FAMILIES.criticality.map((value) => (
         <Component key={value} {...args} value={value} criticality={value} />
@@ -47,7 +53,13 @@ export const Criticality: Story = {
  */
 export const Release: Story = {
   render: (args) => (
-    <div>
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "var(--ds-spacing-item-inline)",
+      }}
+    >
       {MODIFIER_FAMILIES.release.map((value) => (
         <Component key={value} {...args} value={value} release={value} />
       ))}
