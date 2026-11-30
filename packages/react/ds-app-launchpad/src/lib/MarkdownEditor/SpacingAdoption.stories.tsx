@@ -83,12 +83,50 @@ const assertTabPaint = async (selected: HTMLElement, inactive: HTMLElement) => {
   const chosen = getComputedStyle(selected);
   const resting = getComputedStyle(inactive);
   if (forced) {
+    // The frame is a system-colour border on the selected tab's ::before,
+    // open at the block end, with forced-colour adjustment left active.
+    const frame = getComputedStyle(selected, "::before");
+    const none = getComputedStyle(inactive, "::before");
+    const text = (() => {
+      const probe = document.createElement("i");
+      probe.style.color = "CanvasText";
+      selected.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    })();
+    // A border paints in whole device pixels.
+    const device =
+      Math.max(1, Math.floor(window.devicePixelRatio)) /
+      window.devicePixelRatio;
+    await expect(chosen.forcedColorAdjust).toBe("auto");
     await expect(chosen.outlineStyle).toBe("none");
-    await expect(chosen.backgroundImage.match(/linear-gradient/g)).toHaveLength(
-      3,
-    );
-    await expect(chosen.backgroundSize).toBe("100% 1px, 1px 100%, 1px 100%");
+    await expect(chosen.backgroundImage).toBe("none");
+    await expect(frame.content).not.toBe("none");
+    await expect(frame.display).not.toBe("none");
+    await expect(frame.visibility).toBe("visible");
+    await expect(frame.position).toBe("absolute");
+    await expect(frame.pointerEvents).toBe("none");
+    for (const side of ["top", "right", "bottom", "left"] as const)
+      await expect(px(frame[side])).toBe(0);
+    for (const side of ["top", "left", "right"]) {
+      await expect(frame.getPropertyValue(`border-${side}-style`)).toBe(
+        "solid",
+      );
+      // Computed widths of a pseudo-element are not always snapped, so accept
+      // the snapped width or the authored one.
+      const width = px(frame.getPropertyValue(`border-${side}-width`));
+      await expect(width).toBeGreaterThanOrEqual(device - 0.005);
+      await expect(width).toBeLessThanOrEqual(1.005);
+      await expect(frame.getPropertyValue(`border-${side}-color`)).toBe(text);
+    }
+    // The block end stays open: no border, on the frame or the tab.
+    await expect(px(frame.borderBottomWidth)).toBe(0);
+    await expect(frame.borderBottomStyle).toBe("none");
+    await expect(px(chosen.borderBottomWidth)).toBe(0);
+    // An inactive tab draws nothing.
     await expect(px(resting.outlineWidth)).toBe(0);
+    await expect(none.content).toBe("none");
     await expect(resting.backgroundImage).toBe("none");
     return;
   }
@@ -107,19 +145,28 @@ const assertTabPaint = async (selected: HTMLElement, inactive: HTMLElement) => {
       .split(/,(?![^(]*\))/)
       .map((layer) => layer.trim())
       .filter(Boolean);
-  const offsets = (layer: string) =>
-    (layer.match(/-?\d+(\.\d+)?px/g) ?? []).map(px).slice(0, 2).join(" ");
-  const frame = layers(chosen.boxShadow).filter(
-    (layer) => offsets(layer) !== "0 0",
-  );
-  await expect(frame.map(offsets)).toEqual(["0 1", "1 0", "-1 0"]);
-  for (const layer of frame) await expect(layer).toContain(color);
-  // No paint on the block-end edge, and none anywhere on an inactive tab.
-  await expect(
-    frame.some((layer) => px(offsets(layer).split(" ")[1]) < 0),
-  ).toBe(false);
-  for (const layer of layers(resting.boxShadow))
-    await expect(offsets(layer)).toBe("0 0");
+  const lengths = (layer: string) =>
+    (layer.match(/-?\d+(\.\d+)?px/g) ?? []).map(px);
+  // Only the three frame layers paint: block-start and both inline edges, one
+  // stroke wide, no blur or spread. Any other non-zero layer is stray paint.
+  const painted = (value: string) =>
+    layers(value)
+      .map(lengths)
+      .filter((numbers) => numbers.some((number) => number !== 0));
+  const expected = (stroke: number) => [
+    [0, stroke, 0, 0],
+    [stroke, 0, 0, 0],
+    [-stroke, 0, 0, 0],
+  ];
+  const stroke = resolve(selected, "var(--ds-stroke-width)");
+  await expect(stroke).toBeGreaterThan(0);
+  await expect(painted(chosen.boxShadow)).toEqual(expected(stroke));
+  for (const layer of layers(chosen.boxShadow).filter((layer) =>
+    lengths(layer).some((number) => number !== 0),
+  ))
+    await expect(layer).toContain(color);
+  // No paint at all on an inactive tab, spread included.
+  await expect(painted(resting.boxShadow)).toEqual([]);
   await expect(resting.outlineStyle).toBe("none");
   await expect(chosen.outlineStyle).toBe("none");
 };
