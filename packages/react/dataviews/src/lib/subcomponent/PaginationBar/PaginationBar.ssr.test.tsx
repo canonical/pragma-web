@@ -22,7 +22,7 @@ describe("PaginationBar SSR", () => {
     const { provider } = createMachineProvider();
     const html = renderToString(<PaginationBar provider={provider} />);
     expect(html).toContain('aria-label="Pagination"');
-    expect(html).toContain("Rows per page");
+    expect(html).toContain("Items per page");
     // No count yet, so no total and an empty summary.
     expect(html).not.toContain('class="total"');
     expect(html).toMatch(/class="summary"[^>]*><\/span>/);
@@ -110,7 +110,7 @@ describe("PaginationBar SSR", () => {
       }),
     });
     const html = renderToString(<PaginationBar provider={provider} />);
-    expect(html).toContain("Showing 1–2 out of 5 rows");
+    expect(html).toContain("Showing 1–2 out of 5 items");
     expect(html).toContain("of 3 pages");
     expect(source.calls).toHaveLength(0);
   });
@@ -125,6 +125,6 @@ describe("PaginationBar SSR", () => {
     );
     expect(html).toContain('aria-label="Pages"');
     expect(html).toContain("Lignes par page");
-    expect(html).not.toContain("Rows per page");
+    expect(html).not.toContain("Items per page");
   });
 });

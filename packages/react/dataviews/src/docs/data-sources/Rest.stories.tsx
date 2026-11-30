@@ -177,14 +177,14 @@ export const Answered: Story = {
     await answerBehind("rest");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 out of 12 rows",
+        "Showing 1–5 out of 12 items",
       ),
     );
     await userEvent.click(canvas.getByRole("checkbox", { name: "failed" }));
     await answerBehind("rest");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–3 out of 3 rows",
+        "Showing 1–3 out of 3 items",
       ),
     );
   },
@@ -223,7 +223,7 @@ export const Failed: Story = {
     await answerBehind("rest");
     await expect(
       await canvas.findByText(
-        "These rows could not be loaded: the machine inventory is unavailable.",
+        "These items could not be loaded: the machine inventory is unavailable.",
       ),
     ).toBeVisible();
   },
@@ -246,14 +246,14 @@ export const FailedOverKeptRows: Story = {
     await answerBehind("rest");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 out of 12 rows",
+        "Showing 1–5 out of 12 items",
       ),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
     await answerBehind("rest");
     await expect(
       await canvas.findByText(
-        /These rows do not match the current query: the machines past the first page are unavailable/,
+        /These items do not match the current query: the machines past the first page are unavailable/,
       ),
     ).toBeVisible();
     await expect(canvas.getByRole("table")).toHaveAttribute(
@@ -283,7 +283,7 @@ export const SortLimitedToOneTerm: Story = {
     await answerBehind("rest");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 out of 12 rows",
+        "Showing 1–5 out of 12 items",
       ),
     );
     // Each header's button is looked for in its own header, not among every
@@ -323,7 +323,7 @@ export const TextApplied: Story = {
     await answerBehind("rest");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 out of 12 rows",
+        "Showing 1–5 out of 12 items",
       ),
     );
     const host = canvas.getByRole("textbox", { name: "Host contains" });
@@ -334,7 +334,7 @@ export const TextApplied: Story = {
     await answerBehind("rest");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing row 1 out of 1",
+        "Showing item 1 out of 1",
       ),
     );
     await expect(
@@ -364,7 +364,7 @@ export const CountsAndNoneOf: Story = {
     await answerBehind("rest");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 out of 12 rows",
+        "Showing 1–5 out of 12 items",
       ),
     );
     const status = canvas.getByRole("group", { name: "Status is any of" });
@@ -379,7 +379,7 @@ export const CountsAndNoneOf: Story = {
     await answerBehind("rest");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–3 out of 3 rows",
+        "Showing 1–3 out of 3 items",
       ),
     );
     await expect(
@@ -393,7 +393,7 @@ export const CountsAndNoneOf: Story = {
     await answerBehind("rest");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 out of 9 rows",
+        "Showing 1–5 out of 9 items",
       ),
     );
     const excluded = canvas.getByRole("group", { name: "Status is none of" });
@@ -421,7 +421,7 @@ export const StartsWithApplied: Story = {
     await answerBehind("rest");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 out of 12 rows",
+        "Showing 1–5 out of 12 items",
       ),
     );
     await userEvent.selectOptions(
@@ -436,7 +436,7 @@ export const StartsWithApplied: Story = {
     await answerBehind("rest");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing row 1 out of 1",
+        "Showing item 1 out of 1",
       ),
     );
     await expect(

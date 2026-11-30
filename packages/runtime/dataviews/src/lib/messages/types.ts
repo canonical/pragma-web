@@ -113,15 +113,13 @@ export type DataViewsMessages = {
    * Read beside the dash a cell or card field draws where its field does not
    * apply to the record's type.
    *
-   * @experimental Scoped fields are new, and the wording may name the
-   * record type once records have nouns.
+   * @experimental Scoped fields are new, and the wording may change.
    */
   readonly cellNotApplicable: string;
   /**
    * The record types a scoped column applies to, read with its heading.
    *
-   * @experimental Scoped fields are new, and the wording may name the
-   * record type once records have nouns.
+   * @experimental Scoped fields are new, and the wording may change.
    */
   readonly columnAppliesTo: (facts: {
     readonly types: readonly string[];

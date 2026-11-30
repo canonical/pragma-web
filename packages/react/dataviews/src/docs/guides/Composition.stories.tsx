@@ -162,12 +162,12 @@ ${nameMachineCode}`,
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(getSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 out of 12 rows",
+        "Showing 1–5 out of 12 items",
       ),
     );
     await expect(
       canvas.getByRole("group", { name: "Selection actions" }),
-    ).toHaveTextContent("2 selected");
+    ).toHaveTextContent("2 items selected");
     await expect(
       canvas.getByRole("group", { name: "Saved views" }),
     ).toBeVisible();
@@ -233,7 +233,9 @@ export const QueryInTheUrl: Story = {
       expect(canvas.getByRole("checkbox", { name: "failed" })).toBeChecked(),
     );
     await waitFor(() =>
-      expect(getSummary(canvas)).toHaveTextContent("Showing 1–3 out of 3 rows"),
+      expect(getSummary(canvas)).toHaveTextContent(
+        "Showing 1–3 out of 3 items",
+      ),
     );
     // An edit the filters make is written back to the location.
     await userEvent.click(canvas.getByRole("checkbox", { name: "running" }));
@@ -245,7 +247,9 @@ export const QueryInTheUrl: Story = {
     await waitFor(() =>
       // The location carried no page size, so the default page holds all
       // nine.
-      expect(getSummary(canvas)).toHaveTextContent("Showing 1–9 out of 9 rows"),
+      expect(getSummary(canvas)).toHaveTextContent(
+        "Showing 1–9 out of 9 items",
+      ),
     );
   },
 };
@@ -313,7 +317,7 @@ export const LinkWithARefusedSort: Story = {
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(getSummary(canvas)).toHaveTextContent(
-        "Showing 1–12 out of 12 rows",
+        "Showing 1–12 out of 12 items",
       ),
     );
     const refusals = canvas.getByRole("list", {

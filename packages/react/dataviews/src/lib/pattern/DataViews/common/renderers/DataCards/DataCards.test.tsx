@@ -261,7 +261,7 @@ describe("DataCards", () => {
       provider.store.visit.selection.add(["elsewhere"]);
     });
     const all = screen.getByRole<HTMLInputElement>("checkbox", {
-      name: "Select all displayed rows",
+      name: "Select all displayed items",
     });
     expect(all.checked).toBe(false);
     expect(all.indeterminate).toBe(false);
@@ -284,7 +284,7 @@ describe("DataCards", () => {
       provider.store.visit.selection.add(["m-1"]);
     });
     const all = screen.getByRole<HTMLInputElement>("checkbox", {
-      name: "Select all displayed rows",
+      name: "Select all displayed items",
     });
     expect(all.checked).toBe(false);
     expect(all.indeterminate).toBe(true);
@@ -352,7 +352,7 @@ describe("DataCards", () => {
       source.readLatest().deliver(buildFailure("the inventory is unreachable"));
     });
     expect(screen.getByRole("status")).toHaveTextContent(
-      "These rows could not be loaded: the inventory is unreachable.",
+      "These items could not be loaded: the inventory is unreachable.",
     );
     expect(within(readList()).queryAllByRole("listitem")).toEqual([]);
     expect(screen.getByRole("region", { name: "Machines" })).toHaveAttribute(
@@ -383,7 +383,7 @@ describe("DataCards", () => {
       source.readLatest().deliver(buildFailure("the inventory is unreachable"));
     });
     expect(screen.getByRole("status")).toHaveTextContent(
-      "These rows do not match the current query: the inventory is unreachable.",
+      "These items do not match the current query: the inventory is unreachable.",
     );
     expect(
       within(readList())
@@ -442,7 +442,7 @@ describe("DataCards", () => {
     });
     // The cards still answer the query the reader asked, so they stay.
     expect(screen.getByRole("status")).toHaveTextContent(
-      "These rows could not be refreshed: the inventory is unreachable.",
+      "These items could not be refreshed: the inventory is unreachable.",
     );
     expect(
       within(readList())

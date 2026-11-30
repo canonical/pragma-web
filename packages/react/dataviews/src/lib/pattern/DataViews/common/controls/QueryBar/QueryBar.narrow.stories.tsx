@@ -87,7 +87,7 @@ export const RowsSelected: Story = {
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("2 selected")).toBeVisible();
+    await expect(canvas.getByText("2 items selected")).toBeVisible();
     await expect(
       await canvas.findByRole("button", { name: "Filters, 2 applied" }),
     ).toBeVisible();

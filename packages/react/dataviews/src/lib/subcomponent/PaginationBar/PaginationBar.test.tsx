@@ -92,7 +92,7 @@ const mount = (
 
 const getSummary = () => screen.getByRole("status");
 const getPageSelect = () => screen.getByRole("combobox", { name: "Page" });
-const getSizeSelect = () => screen.getByLabelText("Rows per page");
+const getSizeSelect = () => screen.getByLabelText("Items per page");
 const getButton = (name: string) => screen.getByRole("button", { name });
 const getFirst = () => getButton("First page");
 const getPrevious = () => getButton("Previous page");
@@ -191,7 +191,7 @@ describe("PaginationBar", () => {
     const { provider, source } = makeProvider();
     mount(provider);
     load(source, buildMachines(2), 5);
-    expect(getSummary()).toHaveTextContent(/^Showing 1–2 out of 5 rows$/);
+    expect(getSummary()).toHaveTextContent(/^Showing 1–2 out of 5 items$/);
     expect(listValues(getPageSelect())).toEqual(["1", "2", "3"]);
     // The total describes the select it sits beside.
     const total = screen.getByText("of 3 pages");
@@ -206,7 +206,7 @@ describe("PaginationBar", () => {
     const { provider, source } = makeProvider();
     mount(provider);
     load(source, buildMachines(1), 1);
-    expect(getSummary()).toHaveTextContent(/^Showing row 1 out of 1$/);
+    expect(getSummary()).toHaveTextContent(/^Showing item 1 out of 1$/);
     expect(screen.getByText("of 1 page")).toBeInTheDocument();
   });
 
@@ -214,7 +214,7 @@ describe("PaginationBar", () => {
     const { provider, source } = makeProvider();
     mount(provider);
     load(source, buildMachines(2), null);
-    expect(getSummary()).toHaveTextContent(/^Showing 1–2 rows$/);
+    expect(getSummary()).toHaveTextContent(/^Showing 1–2 items$/);
     expect(screen.queryByText(/^of /)).toBeNull();
     expect(getLast()).toBeDisabled();
     // A full page is evidence there may be another; a short one is not.
@@ -222,7 +222,7 @@ describe("PaginationBar", () => {
     fireEvent.click(getNext());
     load(source, buildMachines(1), null);
     expect(getNext()).toBeDisabled();
-    expect(getSummary()).toHaveTextContent(/^Showing row 3$/);
+    expect(getSummary()).toHaveTextContent(/^Showing item 3$/);
     // Every page before this one is reachable from the select.
     expect(listValues(getPageSelect())).toEqual(["1", "2"]);
     expect(getPageSelect()).toHaveValue("2");
@@ -319,7 +319,7 @@ describe("PaginationBar", () => {
     const { provider, source } = makeProvider();
     mount(provider);
     load(source, [], 0);
-    expect(getSummary()).toHaveTextContent(/^Showing 0 out of 0 rows$/);
+    expect(getSummary()).toHaveTextContent(/^Showing 0 out of 0 items$/);
     expect(screen.getByText("of 1 page")).toBeInTheDocument();
     expect(getNext()).toBeDisabled();
   });
@@ -338,7 +338,7 @@ describe("PaginationBar", () => {
     expect(screen.getByText(/^of /)).toHaveTextContent("of 3 pages");
     expect(getNext()).toBeEnabled();
     load(source, buildMachines(2), 5);
-    expect(getSummary()).toHaveTextContent(/^Showing 3–4 out of 5 rows$/);
+    expect(getSummary()).toHaveTextContent(/^Showing 3–4 out of 5 items$/);
     expect(getNext()).toBeEnabled();
   });
 
@@ -347,7 +347,7 @@ describe("PaginationBar", () => {
     mount(provider);
     load(source, buildMachines(2), { kind: "at-least", value: 7 });
     expect(getSummary()).toHaveTextContent(
-      /^Showing 1–2 out of at least 7 rows$/,
+      /^Showing 1–2 out of at least 7 items$/,
     );
     expect(screen.queryByText(/^of /)).toBeNull();
     expect(getLast()).toBeDisabled();
@@ -357,7 +357,9 @@ describe("PaginationBar", () => {
     // One row, and a bound the rows already exceed: said as the source
     // said it, and Next now rests on the page's own word, which is none.
     load(source, buildMachines(1), { kind: "at-least", value: 1 });
-    expect(getSummary()).toHaveTextContent(/^Showing row 3 out of at least 1$/);
+    expect(getSummary()).toHaveTextContent(
+      /^Showing item 3 out of at least 1$/,
+    );
     expect(getNext()).toBeDisabled();
   });
 
@@ -374,7 +376,7 @@ describe("PaginationBar", () => {
     expect(screen.queryByText(/^of /)).toBeNull();
     expect(getNext()).toBeDisabled();
     load(source, buildMachines(2), 3);
-    expect(getSummary()).toHaveTextContent(/^Showing 1–2 out of 3 rows$/);
+    expect(getSummary()).toHaveTextContent(/^Showing 1–2 out of 3 items$/);
     expect(getNext()).toBeEnabled();
   });
 
@@ -385,10 +387,10 @@ describe("PaginationBar", () => {
     fireEvent.click(getNext());
     load(source, buildMachines(2), 5);
     // The same count on another page: the range is what changes.
-    expect(getSummary()).toHaveTextContent(/^Showing 3–4 out of 5 rows$/);
+    expect(getSummary()).toHaveTextContent(/^Showing 3–4 out of 5 items$/);
     fireEvent.click(getLast());
     load(source, buildMachines(1), 5);
-    expect(getSummary()).toHaveTextContent(/^Showing row 5 out of 5$/);
+    expect(getSummary()).toHaveTextContent(/^Showing item 5 out of 5$/);
   });
 
   it("lists the pages the core counts, through a page move and not past a new query", () => {
@@ -495,7 +497,7 @@ describe("PaginationBar", () => {
     expect(source.callAt(0).releases).toBe(1);
     expect(source.readLatest().releases).toBe(0);
     load(source, buildMachines(2), 5);
-    expect(getSummary()).toHaveTextContent(/^Showing 1–2 out of 5 rows$/);
+    expect(getSummary()).toHaveTextContent(/^Showing 1–2 out of 5 items$/);
     fireEvent.click(getNext());
     expect(readWindow(provider)).toEqual(buildWindow(2, 2));
     load(source, buildMachines(2), 5);
@@ -533,7 +535,7 @@ describe("PaginationBar", () => {
         },
       });
     });
-    expect(getSummary()).toHaveTextContent(/^Showing 1–2 out of 6 rows$/);
+    expect(getSummary()).toHaveTextContent(/^Showing 1–2 out of 6 items$/);
     expect(screen.queryByText(/of \d+ pages?/)).toBe(null);
     expect(listValues(getPageSelect())).toEqual(["1"]);
     expect(getLast()).toBeDisabled();
