@@ -2,7 +2,7 @@ import type { RowRecord } from "@canonical/dataviews-core";
 import type { ReactElement } from "react";
 import { useDataViewsRoot } from "../../../hooks/index.js";
 import { narrowRootRecords } from "../../utils/index.js";
-import Standalone from "./DataCards.js";
+import ScopedDataCards from "./ScopedDataCards.js";
 import type { DataViewsDataCardsProps } from "./types.js";
 
 /**
@@ -25,12 +25,13 @@ import type { DataViewsDataCardsProps } from "./types.js";
 export default function ConnectedDataCards<TRow extends object = RowRecord>(
   props: DataViewsDataCardsProps<TRow>,
 ): ReactElement {
-  const { provider, messages } = useDataViewsRoot("DataCards");
+  const { provider, messages, names } = useDataViewsRoot("DataCards");
   return (
-    <Standalone
+    <ScopedDataCards
       {...props}
       provider={narrowRootRecords(provider, props.fields, "DataCards")}
       messages={messages}
+      names={names}
     />
   );
 }

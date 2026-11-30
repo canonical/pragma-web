@@ -6,7 +6,6 @@ import type {
   PredicateOperator,
   PredicateRef,
   QueryIssue,
-  RecordNoun,
 } from "@canonical/dataviews-core";
 import type { ComponentProps } from "react";
 import type { QueryInputOption } from "../../../../../component/QueryInput/index.js";
@@ -124,16 +123,6 @@ export type TypedSymbol = {
 export type TypedSymbolReading = {
   readonly operator: PredicateOperator;
   readonly widened: boolean;
-};
-
-/**
- * The words the bar names the collection's data by: each field's label,
- * and what its records are called. It stands in for the labels the root
- * will hand its parts.
- */
-export type QueryBarLabelsStandIn = {
-  readonly readFieldLabel: (field: string) => string;
-  readonly recordNoun: RecordNoun;
 };
 
 /** A part of a clause the chip's Entry can take. */

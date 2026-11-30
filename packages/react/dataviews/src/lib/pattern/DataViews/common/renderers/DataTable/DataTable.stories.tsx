@@ -1084,7 +1084,9 @@ ${nameMachineCode}`,
   args: { selectable: true },
   render: renderMachines(plainColumns),
   play: async ({ canvas }) => {
-    await canvas.findByRole("checkbox", { name: "Select all displayed items" });
+    await canvas.findByRole("checkbox", {
+      name: "Select all displayed machines",
+    });
     // The select-all header leads the row: the stylesheet's track, from the
     // design's 32px dimension token.
     const [selection, ...columns] = canvas.getAllByRole("columnheader");
@@ -1134,7 +1136,7 @@ ${nameMachineCode}`,
       await canvas.findByRole("checkbox", { name: "Select birch.example.com" }),
     ).toBeChecked();
     await expect(
-      canvas.getByRole("checkbox", { name: "Select all displayed items" }),
+      canvas.getByRole("checkbox", { name: "Select all displayed machines" }),
     ).toBePartiallyChecked();
   },
 };
@@ -1735,7 +1737,7 @@ export const Failed: Story = {
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByText(
-        "These items could not be loaded: the machine inventory could not be reached.",
+        "These machines could not be loaded: the machine inventory could not be reached.",
       ),
     ).toBeInTheDocument();
     await expect(canvas.getByRole("table")).toHaveAttribute(
@@ -1763,7 +1765,7 @@ export const NoAccess: Story = {
   render: renderMachines(plainColumns, { source: createForbiddingSource }),
   play: async ({ canvas }) => {
     const status = await canvas.findByText(
-      "You do not have permission to see these items.",
+      "You do not have permission to see these machines.",
     );
     await expect(status.closest("[data-status]")).toHaveAttribute(
       "data-status",
@@ -1811,7 +1813,7 @@ export const NoMatch: Story = {
   render: renderMachines(plainColumns, { prepare: searchForNothing }),
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findByText("No items match this query."),
+      await canvas.findByText("No machines match this query."),
     ).toBeInTheDocument();
   },
 };

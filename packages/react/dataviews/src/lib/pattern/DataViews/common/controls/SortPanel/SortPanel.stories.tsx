@@ -95,9 +95,9 @@ export const Default: Story = {
     const panel = canvas.getByRole("region", { name: "Sort" });
     const hostTerm = within(panel)
       .getAllByRole("listitem")
-      .find((item) => item.textContent?.startsWith("name"));
+      .find((item) => item.textContent?.startsWith("Host"));
     if (hostTerm === undefined) {
-      throw new Error("no name term listed");
+      throw new Error("no Host term listed");
     }
     await userEvent.click(
       within(hostTerm).getByRole("button", { name: "Move up" }),
@@ -107,7 +107,7 @@ export const Default: Story = {
         within(panel)
           .getAllByRole("listitem")
           .map((item) => item.firstChild?.textContent),
-      ).toEqual(["status, ascending", "name, ascending", "cores, descending"]),
+      ).toEqual(["Status, ascending", "Host, ascending", "Cores, descending"]),
     );
     await expect(
       canvas.getByRole("columnheader", { name: "Status" }),

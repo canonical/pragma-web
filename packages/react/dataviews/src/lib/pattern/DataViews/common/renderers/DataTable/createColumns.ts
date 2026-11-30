@@ -176,7 +176,7 @@ export default function createColumns<
       // Each optional member only where given: under exact optional
       // property types a column holds no `undefined` member.
       return Object.freeze({
-        header,
+        ...(header === undefined ? {} : { header }),
         ...(field === undefined ? {} : { field }),
         id: named,
         ...(sizing === undefined ? {} : { sizing }),

@@ -1,4 +1,5 @@
 import type {
+  DataViewsLabels,
   DataViewsMessages,
   RowRecord,
   SchemaFieldDefinition,
@@ -18,4 +19,6 @@ export type StatusListProps<
 > = PlainListProps<TFields, TRow> & {
   /** The words the list says, over English. */
   readonly messages?: Partial<DataViewsMessages>;
+  /** The names of the collection's data, over the collection's own. */
+  readonly labels?: DataViewsLabels<TFields>;
 };

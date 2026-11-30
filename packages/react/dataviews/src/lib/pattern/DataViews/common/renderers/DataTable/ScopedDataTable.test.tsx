@@ -4,7 +4,10 @@
  * and takes its root's native props.
  */
 import { createMemoryNavigation } from "@canonical/dataviews-core";
-import { resolveMessages } from "@canonical/dataviews-core/bindings";
+import {
+  resolveLabels,
+  resolveMessages,
+} from "@canonical/dataviews-core/bindings";
 import { createStandInViewStore } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { createRef } from "react";
@@ -14,11 +17,15 @@ import {
   createMachineProvider,
   installPopoverStandIn,
   installResizeObserverStandIn,
+  machines,
   openMenuFrom,
 } from "../../../../../../../testing/index.js";
 import { DataTableSettingsMenu } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import type { DataTableColumn } from "./common/index.js";
 import ScopedDataTable from "./ScopedDataTable.js";
+
+/** The names the fixture collection gives its data: its own. */
+const NAMES = resolveLabels(machines);
 
 const columns: readonly DataTableColumn[] = [
   { id: "name", header: "Name", resizable: true },
@@ -36,6 +43,7 @@ describe("ScopedDataTable", () => {
           columns={columns}
           label="Machines"
           messages={resolveMessages()}
+          names={NAMES}
           announce={() => {}}
         />,
       ),
@@ -57,6 +65,7 @@ describe("ScopedDataTable", () => {
         label="Machines"
         selectable
         messages={resolveMessages()}
+        names={NAMES}
         announce={() => {}}
       />,
     );
@@ -90,6 +99,7 @@ describe("ScopedDataTable", () => {
         selectable
         settings={<DataTableSettingsMenu />}
         messages={resolveMessages()}
+        names={NAMES}
         announce={() => {}}
       />,
     );
@@ -111,6 +121,7 @@ describe("ScopedDataTable", () => {
         columns={columns}
         label="Machines"
         messages={resolveMessages({ statusNoData: "Nothing here yet." })}
+        names={NAMES}
         announce={() => {}}
       />,
     );
@@ -131,6 +142,7 @@ describe("ScopedDataTable", () => {
         columns={columns}
         label="Machines"
         messages={resolveMessages()}
+        names={NAMES}
         announce={announce}
       />,
     );
@@ -158,6 +170,7 @@ describe("ScopedDataTable", () => {
         selectable
         getRowLabel={(_row, rowId) => `machine ${rowId}`}
         messages={messages}
+        names={NAMES}
         announce={() => {}}
       />,
     );
@@ -170,6 +183,7 @@ describe("ScopedDataTable", () => {
         selectable
         getRowLabel={(_row, rowId) => `machine ${rowId} (fr)`}
         messages={messages}
+        names={NAMES}
         announce={() => {}}
       />,
     );
@@ -193,6 +207,7 @@ describe("ScopedDataTable", () => {
         label="Machines"
         settings={<DataTableSettingsMenu />}
         messages={resolveMessages()}
+        names={NAMES}
         announce={() => {}}
       />,
     );
@@ -222,6 +237,7 @@ describe("ScopedDataTable", () => {
         columns={columns}
         label="Machines"
         messages={resolveMessages()}
+        names={NAMES}
         announce={() => {}}
       />,
     );
@@ -255,6 +271,7 @@ describe("ScopedDataTable", () => {
         label="Machines"
         settings={<DataTableSettingsMenu />}
         messages={resolveMessages()}
+        names={NAMES}
         announce={() => {}}
       />,
     );
@@ -274,6 +291,7 @@ describe("ScopedDataTable", () => {
         columns={columns}
         label="Machines"
         messages={resolveMessages()}
+        names={NAMES}
         announce={() => {}}
         footer="1 of 1"
         announcer={<output>said</output>}
@@ -302,6 +320,7 @@ describe("ScopedDataTable", () => {
         columns={columns}
         label="Machines"
         messages={resolveMessages()}
+        names={NAMES}
         announce={() => {}}
         footer={footer}
       />
@@ -332,6 +351,7 @@ describe("ScopedDataTable", () => {
         columns={columns}
         label="Machines"
         messages={resolveMessages()}
+        names={NAMES}
         announce={() => {}}
         className="inventory"
         style={{ maxHeight: "20rem" }}

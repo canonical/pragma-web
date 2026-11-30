@@ -18,7 +18,7 @@ export type SettingsMenuColumn = {
   /** The column's id, which keys its items. */
   readonly id: string;
   /** The column's heading, which names its items. */
-  readonly header?: ReactNode;
+  readonly header: ReactNode;
   /** False where the column is always shown. */
   readonly hideable?: boolean | undefined;
 };

@@ -62,7 +62,7 @@ export const SheetOpen: Story = {
     const sheet = within(
       await waitFor(() =>
         within(canvasElement.ownerDocument.body).getByRole("dialog", {
-          name: "Filter records",
+          name: "Filter machines",
         }),
       ),
     );
@@ -87,7 +87,7 @@ export const RowsSelected: Story = {
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("2 items selected")).toBeVisible();
+    await expect(canvas.getByText("2 machines selected")).toBeVisible();
     await expect(
       await canvas.findByRole("button", { name: "Filters, 2 applied" }),
     ).toBeVisible();

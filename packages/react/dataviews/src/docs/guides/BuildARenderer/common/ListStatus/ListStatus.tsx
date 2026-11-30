@@ -1,6 +1,7 @@
 import type {
   DataViewsMessages,
   DisplayStatus,
+  RecordNoun,
 } from "@canonical/dataviews-core";
 import { DISPLAY_STATUS_PHASES } from "@canonical/dataviews-core/bindings";
 import type { ReactElement } from "react";
@@ -13,22 +14,23 @@ import type { ListStatusProps } from "./types.js";
 const describe = (
   status: DisplayStatus,
   messages: DataViewsMessages,
+  noun: RecordNoun | undefined,
 ): string => {
   switch (status.status) {
     case "pending":
       return messages.statusPending;
     case "failed":
-      return messages.statusFailed({ reason: status.reason });
+      return messages.statusFailed({ reason: status.reason, noun });
     case "refused":
       return messages.statusRefused(status.reason);
     case "refresh-failed":
-      return messages.statusRefreshFailed({ reason: status.reason });
+      return messages.statusRefreshFailed({ reason: status.reason, noun });
     case "stale":
-      return messages.statusStale({ reason: status.reason });
+      return messages.statusStale({ reason: status.reason, noun });
     case "no-access":
-      return messages.statusNoAccess({});
+      return messages.statusNoAccess({ noun });
     case "no-results":
-      return messages.statusNoResults({});
+      return messages.statusNoResults({ noun });
     case "no-data":
       return messages.statusNoData;
   }
@@ -47,9 +49,10 @@ const describe = (
 export default function ListStatus({
   status,
   messages,
+  noun,
   ...rest
 }: ListStatusProps): ReactElement {
-  const text = describe(status, messages);
+  const text = describe(status, messages, noun);
   return DISPLAY_STATUS_PHASES[status.status] === "terminal" ? (
     <p {...rest} data-status={status.status} role="status">
       {text}

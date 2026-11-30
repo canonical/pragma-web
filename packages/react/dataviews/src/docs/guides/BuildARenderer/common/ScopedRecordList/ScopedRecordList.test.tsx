@@ -79,6 +79,23 @@ describe("ScopedRecordList", () => {
     );
   });
 
+  it("names the records by the labels' noun", () => {
+    const fixture = createMachineProvider();
+    renderList(
+      { labels: { noun: { singular: "machine", plural: "machines" } } },
+      fixture.provider,
+    );
+    act(() => {
+      fixture.source.readLatest().deliver({
+        status: "failed",
+        failure: { reason: "offline", cause: null, transient: null },
+      });
+    });
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "These machines could not be loaded: offline.",
+    );
+  });
+
   it("draws a checkbox per record when selectable", () => {
     const { provider } = renderList({ selectable: true });
     fireEvent.click(

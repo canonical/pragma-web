@@ -17,6 +17,32 @@ const fields: readonly DisplayField[] = [
 ];
 
 describe("DataViews DataCards", () => {
+  it("names its fields and records by the root's labels", () => {
+    const { provider } = createMachineProvider({
+      rows: [buildMachine("m-1", "alpha")],
+    });
+    render(
+      <DataViews
+        provider={provider}
+        labels={{
+          noun: { singular: "host", plural: "hosts" },
+          fields: { status: "State" },
+        }}
+      >
+        <DataCards
+          fields={[{ id: "name" }, { id: "status" }]}
+          title="name"
+          label="Machines"
+          selectable
+        />
+      </DataViews>,
+    );
+    expect(
+      screen.getByRole("checkbox", { name: "Select all displayed hosts" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("State")).toBeInTheDocument();
+  });
+
   it("renders the enclosing root's records as cards", () => {
     const { provider } = createMachineProvider({
       rows: [

@@ -11,7 +11,7 @@ The design has not drawn the filters yet, so the part renders plain form control
 
 ## Filters over a composed collection
 
-The collection is declared once, at module scope, and the provider is built over it and a source: the filters read the schema from the one and the capabilities from the other. `labels` names the fields for the reader; a field without a label is named by its field name.
+The collection is declared once, at module scope, and the provider is built over it and a source: the filters read the schema from the one and the capabilities from the other. Each field is named by its label: the root's `labels`, else the field's own `label`, else its name.
 
 ```tsx
 import {
@@ -61,7 +61,7 @@ export function Machines() {
   );
   return (
     <DataViews provider={provider}>
-      <DataViews.Filters labels={{ status: "Status", cores: "Cores" }} />
+      <DataViews.Filters />
       <DataTable provider={provider} columns={columns} label="Machines" />
     </DataViews>
   );

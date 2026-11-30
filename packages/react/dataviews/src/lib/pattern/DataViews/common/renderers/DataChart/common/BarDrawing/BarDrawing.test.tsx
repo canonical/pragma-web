@@ -22,7 +22,7 @@ const readBarEnds = (container: HTMLElement): readonly string[] =>
 describe("BarDrawing", () => {
   it("draws one bar per value, scaled to the axis it steps out", () => {
     const { container } = render(
-      <BarDrawing label="Machines by status" values={counted} />,
+      <BarDrawing field="status" label="Machines by status" values={counted} />,
     );
     // Eight ends the axis: 264 units of plot past the 136-unit label column,
     // less the 4-unit rounded end; four is half of it.
@@ -33,7 +33,9 @@ describe("BarDrawing", () => {
   });
 
   it("is an image named for what it shows", () => {
-    render(<BarDrawing label="Machines by status" values={counted} />);
+    render(
+      <BarDrawing field="status" label="Machines by status" values={counted} />,
+    );
     expect(
       screen.getByRole("img", {
         name: "Machines by status: a bar chart of how many records hold each value",
@@ -42,7 +44,9 @@ describe("BarDrawing", () => {
   });
 
   it("holds every value and count in a table of its own", () => {
-    render(<BarDrawing label="Machines by status" values={counted} />);
+    render(
+      <BarDrawing field="status" label="Machines by status" values={counted} />,
+    );
     const table = screen.getByRole("table", {
       name: "Machines by status, as a table",
     });
@@ -67,6 +71,7 @@ describe("BarDrawing", () => {
   it("says a lower bound as one, and draws no bar for a count the source did not take", () => {
     const { container } = render(
       <BarDrawing
+        field="status"
         label="Machines by status"
         values={[
           { value: "failed", count: { kind: "at-least", value: 3 } },
@@ -84,7 +89,12 @@ describe("BarDrawing", () => {
 
   it("holds its drawing and its table in one root, taking native props", () => {
     const { container } = render(
-      <BarDrawing label="Machines by status" values={counted} id="probe" />,
+      <BarDrawing
+        field="status"
+        label="Machines by status"
+        values={counted}
+        id="probe"
+      />,
     );
     const root = container.firstElementChild;
     expect(container.childElementCount).toBe(1);

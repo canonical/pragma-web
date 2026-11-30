@@ -37,7 +37,7 @@ type Story = StoryObj<BarStoryArgs>;
 
 /** The bar's own entry. */
 const findEntry = (canvasElement: HTMLElement): HTMLElement =>
-  within(canvasElement).getByRole("combobox", { name: "Filter records" });
+  within(canvasElement).getByRole("combobox", { name: "Filter machines" });
 
 /**
  * Default: the bar at rest over sixty machines. Focus the field to see the

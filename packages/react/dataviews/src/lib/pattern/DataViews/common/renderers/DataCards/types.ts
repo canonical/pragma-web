@@ -6,6 +6,7 @@ import type {
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps, ReactNode } from "react";
 import type { DisplayField } from "../../../../../common/index.js";
 import type { ConnectedColumns } from "../../../types.js";
@@ -92,4 +93,18 @@ export type DataViewsDataCardsProps<TRow extends object = RowRecord> = Omit<
 > & {
   /** The fields each card shows, in order. */
   readonly fields: ConnectedColumns<TRow, DisplayField<NoInfer<TRow>>>;
+};
+
+/**
+ * Props of the body within its UI scope: the part's own, with its words
+ * and names resolved. Never exported from the package.
+ */
+export type ScopedDataCardsProps<
+  TFields extends readonly SchemaFieldDefinition[],
+  TRow extends object = RowRecord,
+> = Omit<DataCardsProps<TFields, TRow>, "messages" | "labels"> & {
+  /** Every message the part renders, resolved. */
+  readonly messages: DataViewsMessages;
+  /** The names the part gives the data, resolved. */
+  readonly names: ResolvedLabels;
 };

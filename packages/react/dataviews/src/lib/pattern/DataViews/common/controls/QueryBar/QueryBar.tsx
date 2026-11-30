@@ -86,7 +86,6 @@ import {
   readChoiceField,
   readDraftId,
   readDraftOperator,
-  readLabelsStandIn,
   readOpenEntry,
   readPredicateDraft,
   readRangeBound,
@@ -204,6 +203,21 @@ const readStopItem = (clause: QueryClause): string =>
 const isSelectable = (option: QueryBarOption): boolean =>
   option.disabled !== true && option.current !== true;
 
+/**
+ * The option typed text spells whole: by its label first, then by its
+ * value, so a value typed exactly is never lost to its label.
+ */
+const findSpelled = (
+  options: readonly QueryBarOption[],
+  wanted: string,
+): QueryBarOption | undefined =>
+  options.find((option) => option.label.toLocaleLowerCase() === wanted) ??
+  options.find(
+    ({ choice }) =>
+      choice.kind === "value" &&
+      String(choice.operand).toLocaleLowerCase() === wanted,
+  );
+
 /** Whether a clause holds all it needs to apply. */
 const isComplete = (draft: QueryBarDraft): boolean =>
   findMissingPart(draft) === null;
@@ -259,6 +273,7 @@ export default function QueryBar({
   const {
     provider,
     messages,
+    names,
     announce: announceToRoot,
   } = useDataViewsRoot("QueryBar");
   // While the sheet is open, the bar speaks through the sheet's region.
@@ -300,7 +315,6 @@ export default function QueryBar({
       );
     }
   }
-  const labels = readLabelsStandIn();
   const group = provider.store.query;
   const hydrated = useIsHydrated();
   // Whether the navigation adapter spells hrefs, as baseline links need.
@@ -401,12 +415,12 @@ export default function QueryBar({
       if (!said.has(readContradictionId(contradiction))) {
         announce(
           messages.queryContradiction({
-            label: labels.readFieldLabel(contradiction.field),
+            label: names.readFieldLabel(contradiction.field),
           }),
         );
       }
     }
-  }, [contradictions, announce, messages, labels]);
+  }, [contradictions, announce, messages, names]);
   // The latest session, for what a task or a blur reads later.
   const sessionRef = useRef(session);
   sessionRef.current = session;
@@ -477,7 +491,7 @@ export default function QueryBar({
         schema,
         capabilities,
         messages,
-        labels,
+        names,
         facets,
         // A range's bound keeps its operator: it takes no preset.
         presets:
@@ -589,10 +603,7 @@ export default function QueryBar({
     const definition = schema.findField(current.field);
     if (at !== "value" || definition?.kind === "choices") {
       const wanted = entered.trim().toLocaleLowerCase();
-      const exact = options.find(
-        (option) =>
-          isSelectable(option) && option.label.toLocaleLowerCase() === wanted,
-      );
+      const exact = findSpelled(options.filter(isSelectable), wanted);
       return exact === undefined
         ? current
         : writeChoice(current, exact.choice, schema, capabilities);
@@ -628,15 +639,15 @@ export default function QueryBar({
   };
 
   /**
-   * The option typed text narrows to: one whose label it spells whole,
-   * else the first value, a preset only where no value is left, so a
-   * preset never takes the place of the value typed.
+   * The option typed text narrows to: one whose label, then value, it
+   * spells whole, else the first value, a preset only where no value is
+   * left, so a preset never takes the place of the value typed.
    */
   const findNarrowed = (entered: string): QueryBarOption | undefined => {
     const open = options.filter((option) => option.disabled !== true);
     const wanted = entered.trim().toLocaleLowerCase();
     return (
-      open.find((option) => option.label.toLocaleLowerCase() === wanted) ??
+      findSpelled(open, wanted) ??
       open.find(({ choice }) => choice.kind !== "preset") ??
       open.at(0)
     );
@@ -740,8 +751,8 @@ export default function QueryBar({
       return;
     }
     const isNew = next.origin === null;
-    const spoken = speakClause(next, schema, labels, messages);
-    const { recordNoun } = labels;
+    const spoken = speakClause(next, schema, names, messages);
+    const { noun: recordNoun } = names;
     announceOutcome((count) =>
       isNew
         ? messages.clauseAdded({ clause: spoken, count, noun: recordNoun })
@@ -811,12 +822,12 @@ export default function QueryBar({
                 operands,
               },
               schema,
-              labels,
+              names,
               messages,
             ),
           )
           .join(", ");
-      const noun = labels.recordNoun;
+      const noun = names.noun;
       announceOutcome((count) =>
         before.length === 0
           ? messages.clauseAdded({ clause: speak(after), count, noun })
@@ -913,7 +924,7 @@ export default function QueryBar({
       // and the clause as it now reads is said.
       openPart(next, "value");
       announce(
-        messages.valuePicked(speakClause(next, schema, labels, messages)),
+        messages.valuePicked(speakClause(next, schema, names, messages)),
       );
       return;
     }
@@ -1083,7 +1094,7 @@ export default function QueryBar({
       dispatch({ type: "close", item: ENTRY, focus: null });
       dispatch({
         type: "typeText",
-        text: labels.readFieldLabel(written.field),
+        text: names.readFieldLabel(written.field),
       });
       return;
     }
@@ -1115,12 +1126,12 @@ export default function QueryBar({
         markInvalid(refusals.map(({ reason }) => reason).join("; "));
         return;
       }
-      const spoken = speakClause(written, schema, labels, messages);
+      const spoken = speakClause(written, schema, names, messages);
       announceOutcome((count) =>
         messages.clauseChanged({
           clause: spoken,
           count,
-          noun: labels.recordNoun,
+          noun: names.noun,
         }),
       );
     }
@@ -1187,7 +1198,7 @@ export default function QueryBar({
         messages.clauseRemoved({
           clause: spoken,
           count,
-          noun: labels.recordNoun,
+          noun: names.noun,
         }),
       );
       return;
@@ -1222,12 +1233,12 @@ export default function QueryBar({
         ? messages.clauseAdded({
             clause: spoken,
             count,
-            noun: labels.recordNoun,
+            noun: names.noun,
           })
         : messages.clauseChanged({
             clause: spoken,
             count,
-            noun: labels.recordNoun,
+            noun: names.noun,
           }),
     );
     dispatch({ type: "typeText", text: kept });
@@ -1281,7 +1292,7 @@ export default function QueryBar({
       messages.clauseRemoved({
         clause: spoken,
         count,
-        noun: labels.recordNoun,
+        noun: names.noun,
       }),
     );
     dispatch({
@@ -1298,7 +1309,7 @@ export default function QueryBar({
       applied.origin,
       "an applied clause has its place, and a draft is cancelled instead",
     );
-    removeChip(origin.id, speakClause(applied, schema, labels, messages), () =>
+    removeChip(origin.id, speakClause(applied, schema, names, messages), () =>
       origin.ref === null
         ? group.setSearch("")
         : group.removePredicate(origin.ref),
@@ -1322,7 +1333,7 @@ export default function QueryBar({
     if (standing !== undefined) {
       removeChip(
         standing.id,
-        speakRange(standing.lower, standing.upper, schema, labels, messages),
+        speakRange(standing.lower, standing.upper, schema, names, messages),
         () => group.editPredicates({ remove: [...standing.refs], add: [] }),
       );
       return;
@@ -1337,7 +1348,7 @@ export default function QueryBar({
     if (first === undefined) return;
     removeChip(
       first.id,
-      speakRange(pressed.lower, pressed.upper, schema, labels, messages),
+      speakRange(pressed.lower, pressed.upper, schema, names, messages),
       () =>
         group.editPredicates({
           remove: bounds.map(({ ref }) => ref),
@@ -1362,7 +1373,7 @@ export default function QueryBar({
           clause.issue.parameter === pressed.issue.parameter,
       );
       if (!standing) return;
-      const name = nameRefused(pressed.issue, labels, messages);
+      const name = nameRefused(pressed.issue, names, messages);
       removeChip(pressed.id, name, () => {
         readProviderHost(provider).clearRefused(pressed.issue.parameter);
         return [];
@@ -1613,7 +1624,7 @@ export default function QueryBar({
               return;
             }
             announceOutcome((count) =>
-              messages.queryCleared({ count, noun: labels.recordNoun }),
+              messages.queryCleared({ count, noun: names.noun }),
             );
             dispatch({ type: "close", item: ENTRY, focus: null });
             dispatch({ type: "typeText", text: "" });
@@ -1649,9 +1660,9 @@ export default function QueryBar({
       announceRefusals(refusals);
       return;
     }
-    const label = labels.readFieldLabel(contradiction.field);
+    const label = names.readFieldLabel(contradiction.field);
     announceOutcome((count) =>
-      messages.clausesMerged({ label, count, noun: labels.recordNoun }),
+      messages.clausesMerged({ label, count, noun: names.noun }),
     );
     const [merged] = edit.add;
     const standing = assertInvariant(
@@ -1674,7 +1685,7 @@ export default function QueryBar({
       id,
       severity: "error",
       text: messages.clauseRefused({
-        name: nameRefused(issue, labels, messages),
+        name: nameRefused(issue, names, messages),
         reason: issue.reason,
       }),
     }),
@@ -1701,7 +1712,7 @@ export default function QueryBar({
 
   const contradictionEntries = contradictions.map(
     (contradiction): MessageLineEntry => {
-      const label = labels.readFieldLabel(contradiction.field);
+      const label = names.readFieldLabel(contradiction.field);
       return {
         id: readContradictionId(contradiction),
         severity: "warning",
@@ -1743,8 +1754,8 @@ export default function QueryBar({
       label={
         label ??
         (isNarrow
-          ? messages.searchEntry({ noun: labels.recordNoun })
-          : messages.queryBar({ noun: labels.recordNoun }))
+          ? messages.searchEntry({ noun: names.noun })
+          : messages.queryBar({ noun: names.noun }))
       }
       // Narrow, the keys the description names reach no chip.
       description={isNarrow ? undefined : messages.queryBarDescription}

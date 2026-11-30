@@ -1,4 +1,5 @@
 import type { Predicate, PredicateOperand } from "@canonical/dataviews-core";
+import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
 import type { PlacedConjunct } from "../../../types.js";
 import type { QuickFilterWord } from "../types.js";
 
@@ -13,6 +14,8 @@ type ReadQuickFilterOptionsConfig = {
   readonly conjuncts: readonly PlacedConjunct[];
   /** The word that applies no restriction, which leads one at a time. */
   readonly allLabel: string;
+  /** The names the bar gives the data: each value by its option label. */
+  readonly names: ResolvedLabels;
 };
 
 /** The field's values asked for any of, as one conjunct. */
@@ -41,6 +44,7 @@ export default function readQuickFilterOptions({
   multiple,
   conjuncts,
   allLabel,
+  names,
 }: ReadQuickFilterOptionsConfig): readonly QuickFilterWord[] {
   const anyOf = conjuncts.find(
     ({ ref }) => ref.operator === "isAny" && ref.nth === 0,
@@ -70,7 +74,7 @@ export default function readQuickFilterOptions({
       });
       return {
         value: option,
-        label: String(option),
+        label: names.readOptionLabel(field, option),
         current: isHeld,
         excluded: excluded.has(option),
         edit: {
@@ -100,7 +104,7 @@ export default function readQuickFilterOptions({
     },
     ...options.map((option) => ({
       value: option,
-      label: String(option),
+      label: names.readOptionLabel(field, option),
       current: held.includes(option),
       excluded: excluded.has(option),
       edit:

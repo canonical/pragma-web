@@ -23,10 +23,10 @@ import {
   buildMachine,
   createMachineProvider,
 } from "../../../../../../../../testing/index.js";
-import type { DataTableColumn } from "../common/index.js";
+import type { HeadedDataTableColumn } from "../common/index.js";
 import useColumnManagement from "./useColumnManagement.js";
 
-const columns: readonly DataTableColumn[] = [
+const columns: readonly HeadedDataTableColumn[] = [
   { id: "name", header: "Name" },
   { id: "status", header: "Status" },
 ];
@@ -37,7 +37,7 @@ const columns: readonly DataTableColumn[] = [
  */
 const mountHook = (
   row: HTMLTableRowElement | null = null,
-  declared: readonly DataTableColumn[] = columns,
+  declared: readonly HeadedDataTableColumn[] = columns,
   table = "t",
 ) => {
   const { provider } = createMachineProvider({
@@ -458,7 +458,7 @@ describe("useColumnManagement", () => {
   });
 
   it("walks back to the nearest heading before where the hidden column stood, not the farthest", () => {
-    const declared: readonly DataTableColumn[] = [
+    const declared: readonly HeadedDataTableColumn[] = [
       { id: "far", header: "Far" },
       { id: "near", header: "Near" },
       { id: "gone", header: "Gone" },
