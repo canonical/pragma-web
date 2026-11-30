@@ -66,6 +66,7 @@ describe("Avatar component", () => {
       const element = page.getByRole("img");
       await expect.element(element).toBeVisible();
       await expect.element(element).toHaveAttribute("src", src);
+      await expect.element(element).toHaveAttribute("alt", "John Doe");
       await expect.element(element).toHaveAttribute("title", "John Doe");
       await expect.element(element).toHaveAttribute("data-initials");
     });
@@ -78,9 +79,10 @@ describe("Avatar component", () => {
 
       await expectIs("img", page);
 
-      const element = page.getByRole("img");
+      const element = page.getByTestId("avatar");
       await expect.element(element).toBeVisible();
       await expect.element(element).toHaveAttribute("src", src);
+      await expect.element(element).toHaveAttribute("alt", "");
       await expect.element(element).not.toHaveAttribute("title");
       await expect.element(element).not.toHaveAttribute("data-initials");
     });
@@ -166,39 +168,10 @@ describe("Avatar component", () => {
         src: "invalid-url",
       });
 
-      const imageElement = page.getByRole("img");
+      const imageElement = page.getByTestId("avatar");
       imageElement.element().dispatchEvent(new Event("error"));
 
       await expectIs("svg", page);
-    });
-
-    it("keeps rendering as <img> in no-JS when name is provided", async () => {
-      const page = await render(Component, {
-        ...baseProps,
-        src: `invalid-url`,
-        name: "John Doe",
-        onerror: () => {},
-      });
-
-      const imageElement = page.getByRole("img");
-      imageElement.element().dispatchEvent(new Event("error"));
-
-      await expect.element(imageElement).toHaveAttribute("data-initials");
-      await expect.element(imageElement).toBeVisible();
-    });
-
-    it("keeps rendering as <img> in no-JS without name", async () => {
-      const page = await render(Component, {
-        ...baseProps,
-        src: "invalid-url",
-        onerror: () => {},
-      });
-
-      const imageElement = page.getByRole("img");
-      imageElement.element().dispatchEvent(new Event("error"));
-
-      await expect.element(imageElement).not.toHaveAttribute("data-initials");
-      await expect.element(imageElement).toBeVisible();
     });
   });
 

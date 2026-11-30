@@ -24,6 +24,7 @@ describe("Avatar SSR", () => {
 
       const element = page.getByRole("img");
       expect(element.getAttribute("src")).toBe(src);
+      expect(element.getAttribute("alt")).toBe("John Doe");
       expect(element.getAttribute("title")).toBe("John Doe");
       expect(element.getAttribute("data-initials")).toBeTruthy();
     });
@@ -38,9 +39,10 @@ describe("Avatar SSR", () => {
 
       expectIs("img", page);
 
-      const element = page.getByRole("img");
+      const element = page.getByTestId("avatar");
       expect(element).toBeInstanceOf(page.window.HTMLImageElement);
       expect(element.getAttribute("src")).toBe(src);
+      expect(element.getAttribute("alt")).toBe("");
       expect(element.getAttribute("title")).toBeNull();
       expect(element.getAttribute("data-initials")).toBeNull();
     });
@@ -167,7 +169,7 @@ describe("Avatar SSR", () => {
           src,
         },
       });
-      const element = page.getByRole("img");
+      const element = page.getByTestId("avatar");
 
       expect(element.getAttribute("data-initials")).toBeNull();
       expect(page.getByTestId("avatar").querySelector("abbr")).toBeNull();

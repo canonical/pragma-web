@@ -11,6 +11,7 @@
     src,
     size = "small",
     imageAttributes,
+    onerror,
     ...rest
   }: AvatarProps = $props();
 
@@ -26,11 +27,15 @@
   <img
     class={className}
     {src}
-    title={name || undefined}
+    title={name}
     data-initials={initials}
-    onerror={() => (failedSrc = src)}
+    alt={name || ""}
     {...rest}
     {...imageAttributes}
+    onerror={(event) => {
+      failedSrc = src;
+      onerror?.(event);
+    }}
   />
 {:else if name}
   <abbr class={className} title={name} {...rest}>
