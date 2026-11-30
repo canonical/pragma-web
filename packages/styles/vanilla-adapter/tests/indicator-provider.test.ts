@@ -79,7 +79,7 @@ describe("the private invariant-indicator type", () => {
 });
 
 describe("Tabs static indicator slot", () => {
-  it("does not expose component-owned density support from an indicator tab", async () => {
+  it("gives an indicator tab no component-owned density support in CSS", async () => {
     const doc = await render({
       root: "",
       styles: [layersCss, tokensCss, badgeCss, tabsCss, tabsItemCss],
@@ -101,13 +101,11 @@ describe("Tabs static indicator slot", () => {
     const link = doc.getElementById("link");
     if (!link) throw new Error("missing Tabs Badge fixture node");
 
-    expect(link).not.toHaveAttribute("data-ds-density-provider");
-    expect(link).not.toHaveAttribute("data-ds-density-policy-version");
-    expect(link.classList).not.toContain("tabs-static-chip-provider-v1");
+    // The rendered Item's attributes are checked in the React Item tests; here,
+    // only what the stylesheets give a tab holding an indicator.
     expect(
       computed(doc, link).getPropertyValue("--tabs-static-chip-inset").trim(),
     ).toBe("");
     expect(tabsItemCss).not.toContain("tabs-static-chip");
-    expect(link.querySelector(".chip")).toBeNull();
   });
 });

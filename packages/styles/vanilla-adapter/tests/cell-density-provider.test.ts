@@ -22,6 +22,10 @@ const hosts = [
 const roots = ["", "global", "site", "docs", "app"] as const;
 const probe = (id: string): string =>
   `<i id="${id}" style="display:block;inline-size:var(--_density-inset-control-block)"></i>`;
+// A nested product root with its own default and dense inputs (sentinels), so
+// a cell inside it must select that root's dense value, not the outer one.
+const nestedRoot =
+  "--_spacing-inset-control-block-default:5px;--_spacing-inset-control-block-dense:7px";
 const host = (kind: string, content: string): string =>
   kind === "td" || kind === "th"
     ? `<table><tbody><tr><${kind}>${content}</${kind}></tr></tbody></table>`
@@ -44,9 +48,9 @@ describe("automatic cell density selection", () => {
                   root,
                   index,
                 ) => `<section class="${root}" style="--_spacing-inset-control-block-dense:11px" dir="${direction}">
-          ${hosts.map((kind, i) => host(kind, `${probe(`p${index}-${i}`)}<span class="dense" data-ds-density-reset><span class="comfortable" data-ds-density-reset>${probe(`w${index}-${i}`)}</span></span><section class="site">${probe(`b${index}-${i}`)}${host("cell", probe(`n${index}-${i}`))}</section>`)).join("")}
+          ${hosts.map((kind, i) => host(kind, `${probe(`p${index}-${i}`)}<span class="dense" data-ds-density-reset><span class="comfortable" data-ds-density-reset>${probe(`w${index}-${i}`)}</span></span><section class="site" style="${nestedRoot}">${probe(`b${index}-${i}`)}${host("cell", probe(`n${index}-${i}`))}</section>`)).join("")}
           ${root ? ["cell", "gridcell", "rowheader", "columnheader"].map((role, i) => `<div role="${role === "gridcell" ? "grid" : "table"}"><div role="row"><section class="${root}" role="${role}" id="same${index}-${i}" style="--_spacing-inset-control-block-dense:11px">${probe(`samep${index}-${i}`)}</section></div></div><section class="${root}">${probe(`default${index}-${i}`)}</section>`).join("") : ""}
-          <div role="grid"><div role="row"><div id="move${index}" role="gridcell">${probe(`m${index}`)}</div></div></div><div class="site" role="table"><div role="row" id="target${index}"></div></div>
+          <div role="grid"><div role="row"><div id="move${index}" role="gridcell">${probe(`m${index}`)}</div></div></div><div class="site" role="table" style="${nestedRoot}"><div role="row" id="target${index}"></div></div>
         </section>`,
               )
               .join("");
@@ -61,10 +65,8 @@ describe("automatic cell density selection", () => {
                   expect(
                     computed(doc, `${prefix}${index}-${i}`).inlineSize,
                   ).toBe("11px");
-                expect(computed(doc, `b${index}-${i}`).inlineSize).toBe("0px");
-                expect(computed(doc, `n${index}-${i}`).inlineSize).toBe(
-                  `${size / 4}px`,
-                );
+                expect(computed(doc, `b${index}-${i}`).inlineSize).toBe("5px");
+                expect(computed(doc, `n${index}-${i}`).inlineSize).toBe("7px");
               }
               if (index > 0)
                 for (let i = 0; i < 4; i += 1) {
@@ -92,9 +94,7 @@ describe("automatic cell density selection", () => {
               expect(computed(doc, `m${index}`).inlineSize).not.toBe("11px");
               target.append(move);
               move.setAttribute("role", "cell");
-              expect(computed(doc, `m${index}`).inlineSize).toBe(
-                `${size / 4}px`,
-              );
+              expect(computed(doc, `m${index}`).inlineSize).toBe("7px");
             }
           }
       }
@@ -126,12 +126,14 @@ describe("automatic cell density selection", () => {
     const doc = await render({
       root: "site",
       styles: [layersCss, primitiveCss, modifierCss, prior],
-      body: `<div style="--_spacing-inset-control-block-dense:11px">${host("cell", probe("negative"))}</div>`,
+      body: `<div style="--_spacing-inset-control-block-dense:11px">${host("cell", probe("negative"))}${probe("outside")}</div>`,
     });
     expect(() =>
       expect(computed(doc, "negative").inlineSize).toBe("11px"),
     ).toThrow();
-    expect(computed(doc, "negative").inlineSize).toBe("0px");
+    expect(computed(doc, "negative").inlineSize).toBe(
+      computed(doc, "outside").inlineSize,
+    );
   });
 
   it("leaves public aliases and the button fixture geometry unchanged when the private input changes", async () => {
