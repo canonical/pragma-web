@@ -43,7 +43,7 @@ const mount = (props: Partial<SelectionCellProps<Machine>> = {}) => {
         provider={provider}
         channels={scopes.readRow("m-1")}
         selected={false}
-        getRowLabel={(row) => row.name}
+        name="alpha"
         {...props}
       />
     </BodyRow>,
