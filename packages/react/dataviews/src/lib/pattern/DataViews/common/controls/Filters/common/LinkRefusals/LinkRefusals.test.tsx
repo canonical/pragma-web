@@ -93,7 +93,7 @@ describe("LinkRefusals", () => {
     const items = within(findRefusalList()).getAllByRole("listitem");
     expect(items.map((item) => item.firstChild?.textContent)).toEqual([
       'Page: "0" is not a positive integer.',
-      'Rows per page: "0" is not a positive integer.',
+      'Items per page: "0" is not a positive integer.',
       "Status: this source cannot group.",
     ]);
     expect(within(findRefusalList()).queryByRole("button")).toBeNull();

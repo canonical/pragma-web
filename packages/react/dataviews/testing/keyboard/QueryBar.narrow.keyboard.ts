@@ -479,10 +479,10 @@ test.describe("QueryBar's narrow form, in Chromium", () => {
     page,
   }) => {
     await openStory(page, `${QUERY_BAR_NARROW}--rows-selected`);
-    await expect(page.getByText("2 selected")).toBeVisible();
+    await expect(page.getByText("2 items selected")).toBeVisible();
     await expect(findSummary(page, 2)).toBeVisible();
     // The action bar stands above the narrow bar.
-    const action = await page.getByText("2 selected").boundingBox();
+    const action = await page.getByText("2 items selected").boundingBox();
     const bar = await findSummary(page, 2).boundingBox();
     expect(action).not.toBeNull();
     expect(bar).not.toBeNull();

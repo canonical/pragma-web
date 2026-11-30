@@ -431,7 +431,7 @@ describe("DataChart", () => {
           .deliver({ status: "forbidden", cause: new Error("403") });
       });
       expect(screen.getByRole("status")).toHaveTextContent(
-        "You do not have permission to see these rows.",
+        "You do not have permission to see these items.",
       );
     });
 

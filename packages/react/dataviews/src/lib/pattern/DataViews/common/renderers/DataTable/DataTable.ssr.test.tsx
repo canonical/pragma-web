@@ -76,7 +76,7 @@ describe("DataTable SSR", () => {
     expect(html).toContain('aria-label="Machines"');
     // A resize handle's keys work only once scripts run, so none is sent.
     expect(html).not.toContain('role="separator"');
-    expect(html).toContain('aria-label="Select all displayed rows"');
+    expect(html).toContain('aria-label="Select all displayed items"');
     expect(html).toContain("alpha");
   });
 

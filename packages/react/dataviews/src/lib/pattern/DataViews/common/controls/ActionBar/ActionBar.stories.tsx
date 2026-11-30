@@ -239,7 +239,7 @@ export const NothingSelected: Story = {
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(canvas.getByRole("status")).toHaveTextContent(
-        "Showing 1–5 out of 12 rows",
+        "Showing 1–5 out of 12 items",
       ),
     );
     await expect(canvas.queryByRole("group")).toBeNull();
@@ -258,9 +258,9 @@ export const TwoSelected: Story = {
   render: () => <ManagedMachines />,
   play: async ({ canvas }) => {
     const bar = await canvas.findByRole("group", { name: "Selection actions" });
-    await expect(bar).toHaveTextContent("2 selected");
+    await expect(bar).toHaveTextContent("2 items selected");
     await expect(
-      canvas.getByRole("button", { name: "Deselect 2 rows" }),
+      canvas.getByRole("button", { name: "Deselect 2 items" }),
     ).toBeEnabled();
     await expect(canvas.getByRole("button", { name: "Archive" })).toBeEnabled();
   },
@@ -283,7 +283,7 @@ export const SelectedAcrossPages: Story = {
     ).toBeChecked();
     await expect(
       canvas.getByRole("group", { name: "Selection actions" }),
-    ).toHaveTextContent("2 selected");
+    ).toHaveTextContent("2 items selected");
   },
 };
 
@@ -355,7 +355,7 @@ export const Archived: Story = {
     await waitFor(() => expect(canvas.queryByRole("group")).toBeNull());
     await waitFor(() =>
       expect(canvas.getByRole("status")).toHaveTextContent(
-        "Showing 1–5 out of 10 rows",
+        "Showing 1–5 out of 10 items",
       ),
     );
   },

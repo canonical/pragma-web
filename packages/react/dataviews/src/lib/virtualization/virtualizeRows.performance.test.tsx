@@ -194,7 +194,7 @@ describe("virtualized DataTable, bounded work", () => {
       provider.store.visit.selection.toggle("m-505");
     });
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "Select all displayed rows" }),
+      screen.getByRole("checkbox", { name: "Select all displayed items" }),
     );
     fireEvent.keyDown(screen.getByRole("separator"), { key: "ArrowRight" });
     expect(cellRenders).toBe(0);

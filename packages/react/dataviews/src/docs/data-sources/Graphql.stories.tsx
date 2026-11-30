@@ -128,14 +128,14 @@ export const Answered: Story = {
     await answerBehind("graphql");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 rows",
+        "Showing 1–5 items",
       ),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
     await answerBehind("graphql");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 6–10 rows",
+        "Showing 6–10 items",
       ),
     );
   },
@@ -174,7 +174,7 @@ export const Failed: Story = {
     await answerBehind("graphql");
     await expect(
       await canvas.findByText(
-        "These rows could not be loaded: the machine inventory is unavailable.",
+        "These items could not be loaded: the machine inventory is unavailable.",
       ),
     ).toBeVisible();
   },
@@ -197,14 +197,14 @@ export const FailedOverKeptRows: Story = {
     await answerBehind("graphql");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 rows",
+        "Showing 1–5 items",
       ),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
     await answerBehind("graphql");
     await expect(
       await canvas.findByText(
-        /These rows do not match the current query: the machines past the first page are unavailable/,
+        /These items do not match the current query: the machines past the first page are unavailable/,
       ),
     ).toBeVisible();
     await expect(canvas.getByRole("table")).toHaveAttribute(
@@ -264,14 +264,14 @@ export const TextApplied: Story = {
     await answerBehind("graphql");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 rows",
+        "Showing 1–5 items",
       ),
     );
     const host = canvas.getByRole("textbox", { name: "Host contains" });
     await userEvent.type(host, "ELM");
     await answerBehind("graphql");
     await waitFor(() =>
-      expect(readPaginationSummary(canvas)).toHaveTextContent("Showing row 1"),
+      expect(readPaginationSummary(canvas)).toHaveTextContent("Showing item 1"),
     );
     await expect(
       canvas.getByRole("cell", { name: "elm.example.com" }),

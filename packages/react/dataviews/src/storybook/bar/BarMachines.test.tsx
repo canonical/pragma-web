@@ -77,7 +77,7 @@ describe("BarMachines", () => {
 
   it("places the action bar over rows selected", async () => {
     render(<BarMachines selected={["bm-01", "bm-02"]} />);
-    expect(await screen.findByText("2 selected")).toBeInTheDocument();
+    expect(await screen.findByText("2 items selected")).toBeInTheDocument();
   });
 
   it("puts each machine in a pool", async () => {
