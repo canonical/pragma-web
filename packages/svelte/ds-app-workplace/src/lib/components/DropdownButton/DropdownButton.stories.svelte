@@ -59,15 +59,3 @@
     </div>
   {/snippet}
 </Story>
-
-<Story name="Surfaces">
-  {#snippet template(args)}
-    <div style="display: flex; flex-wrap: wrap; gap: 1rem">
-      {#each ["ambient", "layer-2", "contrasted"] as surface}
-        <div class={surface} style="padding: 1rem">
-          <DropdownButton {...args} />
-        </div>
-      {/each}
-    </div>
-  {/snippet}
-</Story>

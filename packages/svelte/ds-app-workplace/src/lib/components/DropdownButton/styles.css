@@ -18,6 +18,8 @@
     max-inline-size: 100%;
 
     > .trigger {
+      --button-color-text: var(--surface-color-text, var(--color-text));
+
       min-inline-size: 0;
       max-inline-size: 100%;
 
