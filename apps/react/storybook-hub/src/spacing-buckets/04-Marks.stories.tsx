@@ -2,7 +2,7 @@ import { SideNavigation } from "@canonical/react-ds-app";
 import { Accordion, Button } from "@canonical/react-ds-global";
 import { Field, Form } from "@canonical/react-ds-global-form";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { BucketPage, Peer, Row } from "./measure.js";
+import { BucketPage, DesktopFrame, Peer, Row } from "./measure.js";
 
 const meta = {
   title: "Spacing buckets/04 Marks",
@@ -18,13 +18,13 @@ const submit = (): void => undefined;
  * Each peer pairs a mark with its label. The orange band is the gap between
  * them: 8px in every tier, with the mark at the tier's body icon size. A row
  * without a mark keeps its label where a marked row's label starts only when
- * the component reserves the column; neither changes the label's seat.
+ * the component reserves the column; neither changes the label's block padding or baseline.
  */
 export const Marks: Story = {
   name: "04 Marks",
   render: () => (
     <BucketPage
-      rule="A mark keeps the tier body icon size and an 8px gap to its label; neither size nor gap changes the label's text seat."
+      rule="A mark keeps the tier body icon size and an 8px gap to its label; neither size nor gap changes the label's block padding or baseline."
       why="Icons, checkboxes, switches and disclosure chevrons all mark the text beside them, so they share one gap and one size: 16px icons on Sites, 14px in Documentation and Applications."
     >
       {(tier) => (
@@ -50,25 +50,31 @@ export const Marks: Story = {
             </Accordion>
           </Peer>
           <Peer name="SideNavigation item" measure="gaps" target="li a">
-            <SideNavigation
-              applicationName={tier}
-              brand={<span aria-hidden="true">●</span>}
-              defaultExpanded
-              keyboardShortcut={false}
-              currentUrl="#/machines"
-              root={{
-                key: "root",
-                items: [
-                  {
-                    key: "group",
-                    items: [
-                      { url: "#/machines", label: "Machines", icon: "folder" },
-                      { url: "#/images", label: "Images" },
-                    ],
-                  },
-                ],
-              }}
-            />
+            <DesktopFrame title="SideNavigation" className={tier}>
+              <SideNavigation
+                applicationName={tier}
+                brand={<span aria-hidden="true">●</span>}
+                defaultExpanded
+                keyboardShortcut={false}
+                currentUrl="#/machines"
+                root={{
+                  key: "root",
+                  items: [
+                    {
+                      key: "group",
+                      items: [
+                        {
+                          url: "#/machines",
+                          label: "Machines",
+                          icon: "folder",
+                        },
+                        { url: "#/images", label: "Images" },
+                      ],
+                    },
+                  ],
+                }}
+              />
+            </DesktopFrame>
           </Peer>
         </Row>
       )}

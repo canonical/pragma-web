@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 
 export const tiers = [
   { tier: "site", label: "Sites" },
@@ -31,6 +32,8 @@ const colors: Record<Kind, string> = {
 
 const BandsContext = createContext(true);
 const px = (value: string): number => Number.parseFloat(value) || 0;
+const styleOf = (element: Element): CSSStyleDeclaration =>
+  (element.ownerDocument.defaultView ?? window).getComputedStyle(element);
 
 const firstText = (element: Element): Node | undefined => {
   const walker = element.ownerDocument.createTreeWalker(element, 4);
@@ -63,22 +66,44 @@ const textStart = (element: Element): number | undefined => {
   range.selectNodeContents(text);
   const rect = range.getClientRects()[0];
   if (!rect) return undefined;
-  return getComputedStyle(element).direction === "rtl" ? rect.right : rect.left;
+  return styleOf(element).direction === "rtl" ? rect.right : rect.left;
+};
+
+/**
+ * The measured parts of a peer, each with the offset that moves its
+ * coordinates into the page: parts inside a `DesktopFrame` report them
+ * relative to the frame.
+ */
+const targetsOf = (peer: HTMLElement) => {
+  const selector = peer.dataset.target;
+  if (!selector)
+    return [peer.firstElementChild]
+      .filter((node): node is Element => !!node)
+      .map((element) => ({ element, dx: 0, dy: 0 }));
+  const own = [...peer.querySelectorAll(selector)].map((element) => ({
+    element,
+    dx: 0,
+    dy: 0,
+  }));
+  const framed = [...peer.querySelectorAll("iframe")].flatMap((frame) => {
+    const r = frame.getBoundingClientRect();
+    return [...(frame.contentDocument?.querySelectorAll(selector) ?? [])].map(
+      (element) => ({ element, dx: r.left, dy: r.top }),
+    );
+  });
+  return [...own, ...framed];
 };
 
 /** Insets, gaps and keylines of one peer, in viewport coordinates. */
 const measurePeer = (peer: HTMLElement): Shape[] => {
   const shapes: Shape[] = [];
-  const add = (x: number, y: number, w: number, h: number, kind: Kind) =>
-    shapes.push({ x, y, w, h, kind });
   const measure = peer.dataset.measure ?? "block";
-  const targets = peer.dataset.target
-    ? [...peer.querySelectorAll(peer.dataset.target)]
-    : [peer.firstElementChild].filter((node): node is Element => !!node);
-  for (const target of targets) {
+  for (const { element: target, dx, dy } of targetsOf(peer)) {
+    const add = (x: number, y: number, w: number, h: number, kind: Kind) =>
+      shapes.push({ x: x + dx, y: y + dy, w, h, kind });
     const r = target.getBoundingClientRect();
     if (/block|inline/.test(measure)) {
-      const s = getComputedStyle(target);
+      const s = styleOf(target);
       const [t, b, l, e] = [
         s.paddingTop,
         s.paddingBottom,
@@ -98,11 +123,11 @@ const measurePeer = (peer: HTMLElement): Shape[] => {
       }
     }
     if (measure.includes("gaps")) {
-      // Block gaps run between margin boxes, so a text seat's own grid
+      // Block gaps run between margin boxes, so a text's own grid
       // compensation is not read as a gap.
       const kids = [...target.children].map((kid) => {
         const rect = kid.getBoundingClientRect();
-        const s = getComputedStyle(kid);
+        const s = styleOf(kid);
         return {
           rect,
           top: rect.top - px(s.marginTop),
@@ -222,7 +247,7 @@ export function Row({
           { x: r.left, y: origin.top, w: 1, h: origin.height, kind: "guide" },
           {
             x: origin.left,
-            y: r.bottom + px(getComputedStyle(reference).marginBottom),
+            y: r.bottom + px(styleOf(reference).marginBottom),
             w: origin.width,
             h: 1,
             kind: "guide",
@@ -331,5 +356,57 @@ export function Peer({
       {children}
       <small style={{ maxInlineSize: "20rem" }}>{name}</small>
     </div>
+  );
+}
+
+/**
+ * Renders `children` in a frame 40rem wide, so a component that switches to
+ * its mobile layout below a viewport width (SideNavigation's full-screen
+ * menu) keeps its desktop layout in a narrow story. The frame clones the
+ * page's stylesheets and theme classes and carries the tier and direction.
+ * Its block size is fixed, because a desktop rail fills its viewport's height.
+ */
+export function DesktopFrame({
+  title,
+  className,
+  dir,
+  blockSize = "20rem",
+  children,
+}: {
+  readonly title: string;
+  readonly className: string;
+  readonly dir?: "ltr" | "rtl";
+  readonly blockSize?: string;
+  readonly children: ReactNode;
+}): ReactElement {
+  const ref = useRef<HTMLIFrameElement>(null);
+  const [body, setBody] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const doc = ref.current?.contentDocument;
+    if (!doc) return;
+    for (const sheet of document.head.querySelectorAll(
+      'style, link[rel="stylesheet"]',
+    ))
+      doc.head.append(sheet.cloneNode(true));
+    doc.documentElement.className = document.documentElement.className;
+    doc.body.className = document.body.className;
+    doc.body.style.margin = "0";
+    setBody(doc.body);
+  }, []);
+  return (
+    <>
+      <iframe
+        ref={ref}
+        title={title}
+        style={{ display: "block", border: 0, inlineSize: "40rem", blockSize }}
+      />
+      {body &&
+        createPortal(
+          <div className={className} dir={dir}>
+            {children}
+          </div>,
+          body,
+        )}
+    </>
   );
 }

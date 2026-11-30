@@ -22,7 +22,7 @@ const options = [
 ];
 
 /**
- * Seated body text, then every standalone text-bearing control of the tier.
+ * Body text, then every standalone text-bearing control of the tier.
  * The guides run from the text reference: each control starts its text on the
  * same baseline and closes on the same occupied end, because each pads its
  * body line by the control block inset plus its own nudge. Icon-only Buttons
@@ -33,7 +33,7 @@ export const ControlBlock: Story = {
   render: () => (
     <BucketPage
       rule="Every standalone text-bearing control uses the tier body line and equal block padding: the control block inset plus its own nudge, then the grid compensation."
-      why="Body text, actions, Chips, fields and tabs share one seat, so a row of any of them closes on one line and shares one baseline. Sites have no control block inset (40px seat); Documentation and Applications add 4px (32px seat)."
+      why="Body text, actions, Chips, fields and tabs share one control height, so a row of any of them closes on one line and shares one baseline. Sites have no control block inset (40px controls); Documentation and Applications add 4px (32px controls)."
     >
       {() => (
         <>

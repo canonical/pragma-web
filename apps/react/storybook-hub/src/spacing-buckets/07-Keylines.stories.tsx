@@ -2,7 +2,7 @@ import { SideNavigation } from "@canonical/react-ds-app";
 import { Accordion } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { BucketPage, Peer, Row, type Tier } from "./measure.js";
+import { BucketPage, DesktopFrame, Peer, Row, type Tier } from "./measure.js";
 
 const meta = {
   title: "Spacing buckets/07 Keylines",
@@ -17,40 +17,53 @@ const contexts = [
   { key: "two", name: "Context two", description: "Second" },
 ];
 
-function Navigation({ tier }: { readonly tier: Tier }) {
+function Navigation({
+  tier,
+  dir,
+}: {
+  readonly tier: Tier;
+  readonly dir: "ltr" | "rtl";
+}) {
   const [context, setContext] = useState(contexts[0] as (typeof contexts)[0]);
   return (
-    <SideNavigation
-      applicationName={tier}
-      brand={<span aria-hidden="true">●</span>}
-      defaultExpanded
-      keyboardShortcut={false}
-      currentUrl="#/nested"
-      root={{
-        key: "root",
-        items: [
-          {
-            key: "group",
-            label: "Group header",
-            items: [
-              {
-                key: "parent",
-                label: "Parent label",
-                icon: "folder",
-                items: [{ url: "#/nested", label: "Nested label" }],
-              },
-              { key: "markless", label: "Parent without mark" },
-            ],
-          },
-        ],
-      }}
-      contextSwitcher={{
-        title: "Context header",
-        currentContext: context,
-        contexts,
-        onContextChange: setContext,
-      }}
-    />
+    <DesktopFrame
+      title="SideNavigation"
+      className={tier}
+      dir={dir}
+      blockSize="28rem"
+    >
+      <SideNavigation
+        applicationName={tier}
+        brand={<span aria-hidden="true">●</span>}
+        defaultExpanded
+        keyboardShortcut={false}
+        currentUrl="#/nested"
+        root={{
+          key: "root",
+          items: [
+            {
+              key: "group",
+              label: "Group header",
+              items: [
+                {
+                  key: "parent",
+                  label: "Parent label",
+                  icon: "folder",
+                  items: [{ url: "#/nested", label: "Nested label" }],
+                },
+                { key: "markless", label: "Parent without mark" },
+              ],
+            },
+          ],
+        }}
+        contextSwitcher={{
+          title: "Context header",
+          currentContext: context,
+          contexts,
+          onContextChange: setContext,
+        }}
+      />
+    </DesktopFrame>
   );
 }
 
@@ -87,7 +100,7 @@ export const Keylines: Story = {
                 measure="keyline"
                 target=".side-navigation li > a, .side-navigation li > span, .side-navigation summary, .side-navigation button"
               >
-                <Navigation tier={tier} />
+                <Navigation tier={tier} dir={dir} />
               </Peer>
             </Row>
           </div>

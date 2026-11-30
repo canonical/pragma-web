@@ -1,7 +1,7 @@
 import { SideNavigation } from "@canonical/react-ds-app";
 import { Badge, Chip, Tabs } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { BucketPage, Peer, Row, type Tier } from "./measure.js";
+import { BucketPage, DesktopFrame, Peer, Row, type Tier } from "./measure.js";
 
 const meta = {
   title: "Spacing buckets/08 Density",
@@ -12,35 +12,37 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const Navigation = ({ tier }: { readonly tier: Tier }) => (
-  <SideNavigation
-    applicationName={tier}
-    brand={<span aria-hidden="true">●</span>}
-    defaultExpanded
-    keyboardShortcut={false}
-    currentUrl="#/machines"
-    root={{
-      key: "root",
-      items: [
-        {
-          key: "group",
-          items: [
-            {
-              url: "#/machines",
-              label: "Machines",
-              icon: "folder",
-              slot: <Chip value="12" />,
-            },
-          ],
-        },
-      ],
-    }}
-  />
+  <DesktopFrame title="SideNavigation" className={tier}>
+    <SideNavigation
+      applicationName={tier}
+      brand={<span aria-hidden="true">●</span>}
+      defaultExpanded
+      keyboardShortcut={false}
+      currentUrl="#/machines"
+      root={{
+        key: "root",
+        items: [
+          {
+            key: "group",
+            items: [
+              {
+                url: "#/machines",
+                label: "Machines",
+                icon: "folder",
+                slot: <Chip value="12" />,
+              },
+            ],
+          },
+        ],
+      }}
+    />
+  </DesktopFrame>
 );
 
 /**
  * The same Chip standalone and in two allowed parents. A static Chip in a
  * navigation row's slot takes the dense block inset (the blue bands shrink,
- * the row stays on its seat). Every table cell should do the same, but Pragma
+ * the row keeps its control height). Every table cell should do the same, but Pragma
  * React's cell binding is an open repair, so the Chip in a cell still measures
  * at its standalone size. A static Badge beside a tab label keeps its own
  * invariant type and fit; Chips are not supported in tabs.
@@ -50,7 +52,7 @@ export const Density: Story = {
   render: () => (
     <BucketPage
       rule="An allowed parent context forces dense spacing for every member of the density bucket in that placement. Outside the allowed parents, members use their product default and cannot opt into density."
-      why="Navigation rows and table cells are read as one set, so the static content inside them tightens with the row; the same Chip standing alone keeps its default seat."
+      why="Navigation rows and table cells are read as one set, so the static content inside them tightens with the row; the same Chip standing alone keeps its default block padding."
     >
       {(tier) => (
         <>

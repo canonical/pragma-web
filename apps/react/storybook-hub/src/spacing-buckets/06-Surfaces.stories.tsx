@@ -1,7 +1,7 @@
 import { SideNavigation } from "@canonical/react-ds-app";
 import { Card, Tile } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { BucketPage, Peer, Row } from "./measure.js";
+import { BucketPage, DesktopFrame, Peer, Row } from "./measure.js";
 
 const meta = {
   title: "Spacing buckets/06 Surfaces",
@@ -60,26 +60,32 @@ export const Surfaces: Story = {
             measure="inline"
             target=".side-navigation .content, .side-navigation nav"
           >
-            <SideNavigation
-              applicationName={tier}
-              brand={<span aria-hidden="true">●</span>}
-              defaultExpanded
-              keyboardShortcut={false}
-              currentUrl="#/machines"
-              root={{
-                key: "root",
-                items: [
-                  {
-                    key: "group",
-                    label: "Infrastructure",
-                    items: [
-                      { url: "#/machines", label: "Machines", icon: "folder" },
-                      { url: "#/images", label: "Images", icon: "folder" },
-                    ],
-                  },
-                ],
-              }}
-            />
+            <DesktopFrame title="SideNavigation" className={tier}>
+              <SideNavigation
+                applicationName={tier}
+                brand={<span aria-hidden="true">●</span>}
+                defaultExpanded
+                keyboardShortcut={false}
+                currentUrl="#/machines"
+                root={{
+                  key: "root",
+                  items: [
+                    {
+                      key: "group",
+                      label: "Infrastructure",
+                      items: [
+                        {
+                          url: "#/machines",
+                          label: "Machines",
+                          icon: "folder",
+                        },
+                        { url: "#/images", label: "Images", icon: "folder" },
+                      ],
+                    },
+                  ],
+                }}
+              />
+            </DesktopFrame>
           </Peer>
         </Row>
       )}
