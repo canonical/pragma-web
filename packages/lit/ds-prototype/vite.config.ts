@@ -5,13 +5,12 @@ import { defineConfig, normalizePath } from "vite";
 import { litCss } from "./vite-plugin-lit-css.js";
 
 const packageDir = dirname(fileURLToPath(import.meta.url));
-// Vite matches module ids with forward slashes. Match the normalized source
-// directory as a literal prefix: a checkout path can contain backslashes,
-// parentheses or braces, which a RegExp or glob would read as syntax.
-const sourceDir = normalizePath(resolve(packageDir, "src"));
-const sourceCss = new RegExp(
-  `^${sourceDir.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/`,
-);
+// Vite's normalizePath gives this directory the form Vite gives module ids:
+// forward slashes on Windows, a POSIX path as it is. Compare ids with it as a
+// plain string. A RegExp or glob would read punctuation in the checkout path
+// as syntax, and Vite's createFilter turns a backslash that is part of a POSIX
+// directory name into a separator.
+const sourcePrefix = `${normalizePath(resolve(packageDir, "src"))}/`;
 
 // Build a list of library entry points: the root barrel plus every component's
 // own barrel (src/lib/<Component>/index.ts). Treating each component index as
@@ -34,7 +33,7 @@ export default defineConfig({
     litCss({
       verbose: false,
       // Only transform CSS files within this package's own src/ directory
-      include: sourceCss,
+      include: (id) => id.startsWith(sourcePrefix),
     }),
   ],
   publicDir: "public",
