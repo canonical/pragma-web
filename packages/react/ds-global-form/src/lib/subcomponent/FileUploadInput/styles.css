@@ -222,14 +222,17 @@
     /* No border: the fill alone draws the tile. Its parts are items of one
        row. */
     & > .tile > .tile-details {
+      --_tile-padding-block: var(--dimension-050);
+      --_tile-padding-inline-end: var(--dimension-050);
+
       display: flex;
       flex-direction: row;
       align-items: center;
       flex-grow: 1;
       min-inline-size: 0;
       gap: var(--ds-spacing-item-inline);
-      padding-block: var(--dimension-050);
-      padding-inline: var(--dimension-150) var(--dimension-050);
+      padding-block: var(--_tile-padding-block);
+      padding-inline: var(--dimension-150) var(--_tile-padding-inline-end);
       background-color: var(
         --modifier-color-foreground-input,
         var(--color-foreground-input)
@@ -272,12 +275,24 @@
       color: var(--modifier-color-text, var(--color-text-muted));
     }
 
+    /* The actions read like a Select's chevron: each owns one field inset on
+       both sides of an icon-sized glyph and spans the tile's height, so the
+       tile's height, its text baseline and its start inset are those without
+       them, and their end slot stays reserved. The group takes the place of
+       the tile's end padding and, when no status precedes it, of the gap
+       before it, so the first glyph sits one field inset from the text. */
     & > .tile > .tile-details > .status-and-actions {
       display: flex;
       flex-direction: row;
       align-items: center;
-      /* 6px; no dimension token declares this step. */
-      gap: 6px;
+      align-self: stretch;
+      gap: 0;
+      margin-block: calc(-1 * var(--_tile-padding-block));
+      margin-inline-end: calc(-1 * var(--_tile-padding-inline-end));
+
+      &:not(:has(> .file-status:not(:empty))) {
+        margin-inline-start: calc(-1 * var(--ds-spacing-item-inline));
+      }
     }
 
     /* The upload result glyph is a mark beside the progress. */
@@ -299,12 +314,14 @@
     & > .tile > .tile-details > .status-and-actions > .file-actions {
       display: flex;
       flex-direction: row;
-      align-items: center;
+      align-self: stretch;
+      align-items: stretch;
     }
 
-    /* Icon buttons, 28×28. Their colours come from the tile: the icon reads
-       the tile's Criticality icon channel, and the hover and active fills are
-       the tile's own. */
+    /* Icon buttons. Their colours come from the tile: the icon reads the
+       tile's Criticality icon channel, and the hover and active fills are the
+       tile's own. Each is at least 24px each way: the tile's height, and the
+       glyph with its two insets. */
     &
       > .tile
       > .tile-details
@@ -317,10 +334,12 @@
       --modifier-outline: 0;
       --modifier-color-text: var(--modifier-color-icon, var(--color-icon));
 
-      box-sizing: border-box;
-      inline-size: calc(var(--dimension-050) * 7);
-      block-size: calc(var(--dimension-050) * 7);
-      padding: 0;
+      box-sizing: content-box;
+      inline-size: var(--ds-typography-body-font-size);
+      block-size: auto;
+      margin: 0;
+      padding-block: 0;
+      padding-inline: var(--form-input-padding-inline);
       align-items: center;
       justify-content: center;
       line-height: 1;
