@@ -1,29 +1,25 @@
+@import url("@canonical/styles/spacing-seat.css");
+@import url("@canonical/styles/stroke-paint.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
   .ds.input.color {
+    /* Each picker's popover anchors to its own trigger. */
+    anchor-scope: --color-trigger;
     position: relative;
   }
 
   .ds.input.color > .color-trigger {
     display: flex;
-    align-items: center;
-    gap: var(--form-field-inline-gap);
+    align-items: baseline;
+    /* The colour preview is a mark beside the value. */
+    gap: var(--ds-spacing-mark);
     width: 100%;
     box-sizing: border-box;
-    padding-block: var(--form-input-padding-block);
     padding-inline: var(--form-input-padding-inline);
-    border: var(--form-input-border-width) solid var(--form-input-border-color);
     border-radius: var(--form-input-border-radius);
-    background-color: var(--form-input-background);
-    color: var(--form-input-color);
-    font-family: var(--typography-text-primary-font-family);
-    font-size: var(--form-input-font-size);
-    line-height: var(--form-input-line-height);
     cursor: pointer;
-    transition:
-      border-color var(--motion-duration-fast) ease,
-      box-shadow var(--motion-duration-fast) ease;
     text-align: start;
     anchor-name: --color-trigger;
 
@@ -34,16 +30,7 @@
       );
     }
 
-    &:focus-visible {
-      outline: none;
-      border-color: var(--form-input-border-color-focus);
-      box-shadow: 0 0 0 1px var(--form-focus-ring-color);
-    }
-
     &:disabled {
-      border-color: var(--form-input-border-color-disabled);
-      background-color: var(--form-input-background-disabled);
-      color: var(--form-input-color-disabled);
       cursor: not-allowed;
     }
   }
@@ -55,27 +42,35 @@
     border-radius: var(--dimension-radius-small);
     border: var(--form-input-border-width) solid var(--form-input-border-color);
     flex-shrink: 0;
+    align-self: center;
   }
 
   .ds.input.color > .color-popover {
     position-anchor: --color-trigger;
     position-area: block-end span-inline-end;
+    /* Anchored popups attach to their anchor. */
     margin: 0;
-    margin-block-start: var(--form-group-gap);
     border: var(--form-input-border-width) solid var(--form-input-border-color);
     border-radius: var(--form-input-border-radius);
     background-color: var(--form-input-background);
-    padding: var(--form-input-padding-inline);
+    /* A compact surface: the control block inset and the field inline inset. */
+    padding: var(--ds-spacing-inset-surface-compact-block)
+      var(--ds-spacing-inset-surface-compact-inline);
     box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
     display: flex;
     flex-direction: column;
-    gap: var(--form-field-inline-gap);
+    /* The swatches and the hex row meet; seams don't add up. */
+    gap: 0;
   }
 
   .ds.input.color > .color-popover > .swatch-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: var(--form-group-gap);
+    /* Tracks take the swatch's own size, so the visible gap between swatches
+       is the item gap however wide the popover is. */
+    grid-template-columns: repeat(5, max-content);
+    justify-content: start;
+    /* Swatches are items of one unit. */
+    gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
   }
 
   .ds.input.color > .color-popover > .swatch-grid > .swatch {
@@ -114,8 +109,10 @@
   .ds.input.color > .color-popover > .hex-input-row {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
-    padding-block: var(--form-group-gap);
+    gap: 0;
+    /* A divided section is a surface part: it pads its own block edges with
+       the popover's compact block inset. */
+    padding-block: var(--ds-spacing-inset-surface-compact-block);
     border-block-start: var(--form-input-border-width) solid
       var(--form-input-border-color);
   }
@@ -123,21 +120,10 @@
   /* Inline variant (hex-only, no popover) — apply chrome on the row */
   .ds.input.color.inline > .hex-input-row {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: var(--form-field-inline-gap);
-    padding: var(--form-input-padding-block) var(--form-input-padding-inline);
-    border: var(--form-input-border-width) solid var(--form-input-border-color);
+    padding-inline: var(--form-input-padding-inline);
     border-radius: var(--form-input-border-radius);
-    background-color: var(--form-input-background);
-    transition:
-      border-color var(--motion-duration-fast) ease,
-      box-shadow var(--motion-duration-fast) ease;
-
-    &:focus-within {
-      outline: none;
-      border-color: var(--form-input-border-color-focus);
-      box-shadow: 0 0 0 1px var(--form-focus-ring-color);
-    }
   }
 
   .ds.input.color .hex-prefix {
@@ -146,22 +132,33 @@
     user-select: none;
   }
 
-  /* Hex input inside popover — has its own border */
+  .ds.input.color.inline .hex-prefix {
+    font-size: inherit;
+  }
+
+  /* The `#` is a text-input affix: the field inset on both edges. */
+  .ds.input.color > .color-popover > .hex-input-row > .hex-prefix {
+    padding-inline: var(--form-input-padding-inline);
+  }
+
+  /* Hex input inside the popover is a field with control layout: the seat
+     helper owns its block padding and closure, it keeps the field inline
+     inset, and its frame is paint with no layout border. */
   .ds.input.color > .color-popover > .hex-input-row > .hex-input {
+    --ds-stroke-width: var(--form-input-border-width);
+    --ds-stroke-color: var(--form-input-border-color);
     flex: 1;
     min-width: 0;
-    border: var(--form-input-border-width) solid var(--form-input-border-color);
     border-radius: var(--form-input-border-radius);
     background-color: var(--form-input-background);
     color: var(--form-input-color);
     font-family: var(--typography-text-primary-font-family);
-    font-size: var(--form-input-font-size);
-    padding: var(--form-group-gap) var(--form-field-inline-gap);
+    padding-inline: var(--form-input-padding-inline);
 
     &:focus-visible {
       outline: none;
-      border-color: var(--form-input-border-color-focus);
-      box-shadow: 0 0 0 1px var(--form-focus-ring-color);
+      --ds-stroke-color: var(--form-input-border-color-focus);
+      --ds-focus-slot: 0 0 0 1px var(--form-focus-ring-color);
     }
 
     &:disabled {
@@ -171,34 +168,44 @@
     }
   }
 
+  /* Forced colours drop the focus shadows, and the stroke helper draws the
+     frame as a CanvasText border image. Focus turns the frame Highlight, as
+     the focused field's border did. */
+  @media (forced-colors: active) {
+    .ds.input.color
+      > .color-popover
+      > .hex-input-row
+      > .hex-input.stroke-paint:focus-visible {
+      border-image-source: linear-gradient(Highlight, Highlight);
+    }
+  }
+
   /* Hex input inline — borderless, chrome is on the row */
   .ds.input.color.inline > .hex-input-row > .hex-input {
+    align-self: baseline;
     flex: 1;
     min-width: 0;
+    margin-block: 0;
     border: none;
     background: transparent;
     color: var(--form-input-color);
-    font-family: var(--typography-text-primary-font-family);
-    font-size: var(--form-input-font-size);
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
     outline: none;
+    padding-block: 0;
+  }
+
+  /* Unlike other chrome, the colour trigger and the inline hex row frame all
+     four edges, at rest and under an error. */
+  .ds.input.color > .color-trigger,
+  .ds.input.color.inline > .hex-input-row {
+    --ds-stroke-slot: inset 0 0 0 var(--ds-stroke-width) var(--ds-stroke-color);
   }
 
   /* Danger state */
-  .danger > .payload .ds.input.color > .color-trigger {
-    border-color: var(--form-input-border-color-error);
-  }
-
-  .danger > .payload .ds.input.color > .color-trigger:focus-visible {
-    border-color: var(--form-focus-ring-color-error);
-    box-shadow: 0 0 0 1px var(--form-focus-ring-color-error);
-  }
-
+  .danger > .payload .ds.input.color > .color-trigger,
   .danger > .payload .ds.input.color.inline > .hex-input-row {
-    border-color: var(--form-input-border-color-error);
-  }
-
-  .danger > .payload .ds.input.color.inline > .hex-input-row:focus-within {
-    border-color: var(--form-focus-ring-color-error);
-    box-shadow: 0 0 0 1px var(--form-focus-ring-color-error);
+    --ds-stroke-color: var(--form-input-border-color-error);
   }
 }

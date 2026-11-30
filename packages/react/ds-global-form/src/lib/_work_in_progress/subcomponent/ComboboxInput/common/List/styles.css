@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -13,7 +15,8 @@
     position-anchor: --combobox-input;
     position-area: block-end span-inline-end;
     width: anchor-size(inline);
-    margin-block-start: 2px;
+    /* Anchored popups attach to their anchor. */
+    margin-block-start: 0;
 
     max-height: 15rem;
     overflow-y: auto;
@@ -23,13 +26,16 @@
     box-shadow: 0 4px 6px -1px oklch(0% 0 0 / 0.1);
     list-style: none;
 
+    /* Options are text-bearing rows painted as one set: each takes the
+       control seat without its own closure, and the list closes once. Rows
+       keep the action inline inset, as menu items do. */
     & > li {
-      padding: var(--component-padding-block) var(--component-padding-inline);
+      padding-inline: var(--ds-spacing-action);
       cursor: pointer;
       transition: background-color var(--motion-duration-fast) ease;
 
       &.selected {
-        font-weight: bold;
+        font-weight: var(--font-weight-default, 400);
       }
 
       &.highlighted,

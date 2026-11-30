@@ -124,12 +124,10 @@ The model is layered so each layer knows only about the one below it:
    place a field concept meets a density value:
 
 ```css
---form-input-padding-inline:       var(--density-padding-inline); /* inline */
+--form-input-padding-inline:       var(--ds-spacing-field); /* inline */
 --form-field-inline-gap:           var(--density-padding-inline); /* inline */
---form-field-block-gap:            var(--density-space-lg);  /* between fields    */
---form-field-label-gap:            var(--density-space-md);  /* label → control   */
---form-group-gap:                  var(--density-space-sm);  /* desc/error → input */
---form-field-label-description-gap: var(--density-space-xs); /* label → description */
+--form-field-block-gap:            var(--ds-spacing-group); /* between fields */
+--form-group-gap:                   var(--density-space-sm); /* legacy Range and choice layouts */
 ```
 
 ### Why the layering direction matters
@@ -154,20 +152,17 @@ density layer and map it in the form — do not reach upward from density.
 The form's gap tokens are separated by direction so a density tier can tune each
 axis independently, and so a token's name never lies about its axis:
 
-- **Block (vertical):** `--form-field-block-gap`, `--form-field-label-gap`,
-  `--form-group-gap`.
+- **Block (vertical):** `--form-field-block-gap` separates complete fields.
+  Fields and choice legends have a default row gap of 0. Set
+  `--form-field-label-gap` on a form or field to override the gap beneath its
+  stacked label or legend. `--form-field-label-description-gap` overrides the
+  gap when help comes first. Toggle rows always use a 0px gap, including when
+  the toggle has help or a validation message.
 - **Inline (horizontal):** `--form-field-inline-gap`.
 
-`--form-field-inline-gap` is horizontal only. The vertical label-to-control gap
-is `--form-field-label-gap` — a dedicated block token, not the inline one.
-
-This split fixes a concrete trap. An earlier version had a single inline token
-doing double duty: it set the horizontal label↔input gap _and_ was borrowed as a
-vertical `row-gap` for the stacked label-over-control layout. So the moment that
-token was retuned to fix horizontal spacing, the vertical gap moved with it —
-one edit dragged both axes at once, and there was no way to nudge one without
-disturbing the other. Giving the vertical gap its own block token
-(`--form-field-label-gap`) means each axis is now tuned in isolation.
+A field's label, control, help and validation message abut. Their text seats
+still close on the baseline grid. The gaps between independent fields and
+between choices belong to their respective containers.
 
 ## Control height
 

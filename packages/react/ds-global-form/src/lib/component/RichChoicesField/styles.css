@@ -1,3 +1,5 @@
+@import url("@canonical/styles/stroke-paint.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -30,34 +32,70 @@
 
       /* Label is the visible card surface */
       & > label {
+        /* Card chrome owns both edges and its closure. Text helpers inside
+           it add no seat inset of their own, including when the Vanilla
+           boundary restores a paragraph's closing margin. */
+        --_text-seat-inset: 0px;
+        --ds-stroke-width: var(--form-input-border-width);
+        --ds-stroke-color: var(--form-input-border-color);
+        /* The card frame is a border on the ::after, which takes no layout
+           and snaps to device pixels as the former border did, so it draws
+           no inset stroke shadow of its own. */
+        --ds-stroke-slot: 0 0 0 0 transparent;
+        /* An option is a text-bearing surface: the standard surface inset
+           plus the text's baseline nudge on both edges, and an end margin
+           that closes the one-line size onto the baseline grid. Body lines
+           are whole grid units, so a wrapped label keeps that closure. */
+        --_rich-choice-padding-block: calc(
+          var(--ds-spacing-inset-surface-standard-block) +
+          var(--_text-unseated-nudge, var(--start-nudge, 0px))
+        );
+        --_rich-choice-occupied-size: calc(
+          var(--ds-typography-body-line-height) +
+          2 *
+          var(--_rich-choice-padding-block)
+        );
+        /* The card's closure replaces its paragraph's, so text boundaries
+           that restore a paragraph's compensation restore this one. */
+        --grid-compensation: calc(
+          round(
+            up,
+            var(--_rich-choice-occupied-size),
+            var(--ds-spacing-baseline)
+          ) -
+          var(--_rich-choice-occupied-size)
+        );
+        position: relative;
         display: flex;
         flex-direction: column;
         flex: 1;
         box-sizing: border-box;
         gap: var(--form-group-gap);
-        padding-inline: var(--form-input-padding-inline);
-        /* Block padding: chrome padding + baseline nudges, minus border */
-        padding-block-start: calc(
-          var(--form-input-padding-block) +
-          var(--start-nudge, 0px) -
+        padding-inline: calc(
+          var(--form-input-padding-inline) +
           var(--form-input-border-width)
         );
-        padding-block-end: calc(
-          var(--form-input-padding-block) +
-          var(--end-nudge, 0px) -
-          var(--form-input-border-width)
-        );
-        border: var(--form-input-border-width) solid
-          var(--form-input-border-color);
+        padding-block: var(--_rich-choice-padding-block);
+        margin-block: 0 var(--grid-compensation);
         border-radius: var(--form-input-border-radius);
         background-color: var(--form-input-background);
         color: var(--form-input-color);
         cursor: pointer;
         transition:
-          border-color var(--motion-duration-fast) ease,
           background-color var(--motion-duration-fast) ease,
           box-shadow var(--motion-duration-fast) ease;
         user-select: none;
+
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          box-sizing: border-box;
+          border: var(--ds-stroke-width) solid var(--ds-stroke-color);
+          border-radius: inherit;
+          pointer-events: none;
+          transition: border-color var(--motion-duration-fast) ease;
+        }
       }
 
       /* Hover */
@@ -68,35 +106,42 @@
         );
       }
 
-      /* Focus */
-      /* biome-ignore lint/style/noDescendingSpecificity: state rules are ordered by
-         interaction semantics (hover → focus → checked → disabled); the preceding
-         :hover rule only reads as higher specificity because of its :not(:disabled)
-         guard. Reordering to satisfy the linter would change the cascade. */
+      /* Focus: the stroke takes the focus colour and a 1px ring sits
+         outside the card. */
       & > input:focus-visible + label {
-        outline: none;
-        border-color: var(--form-input-border-color-focus);
-        box-shadow: 0 0 0 1px var(--form-focus-ring-color);
+        --ds-stroke-color: var(--form-input-border-color-focus);
+        --ds-focus-slot: 0 0 0 1px var(--form-focus-ring-color);
       }
 
-      /* Checked / selected */
-      /* biome-ignore lint/style/noDescendingSpecificity: see the focus rule above. */
+      /* Checked / selected: the frame takes the selected colour and a 1px
+         band sits outside the card, so the pair straddles its edge as the
+         former border and shadow did, without taking layout space. The band
+         stays 1px whatever the frame width. Selection takes the focus ring's
+         place. */
       & > input:checked + label {
-        border-color: var(--form-input-border-color-focus);
+        --ds-stroke-color: var(--form-input-border-color-focus);
+        --ds-selection-slot: 0 0 0 1px var(--form-input-border-color-focus);
+        --ds-focus-slot: 0 0 0 0 transparent;
         background-color: var(
           --hover--color-foreground-input,
           var(--color-foreground-input-hover)
         );
-        box-shadow: 0 0 0 1px var(--form-input-border-color-focus);
       }
 
       /* Disabled */
-      /* biome-ignore lint/style/noDescendingSpecificity: see the focus rule above. */
       & > input:disabled + label {
-        border-color: var(--form-input-border-color-disabled);
+        --ds-stroke-color: var(--form-input-border-color-disabled);
         background-color: var(--form-input-background-disabled);
         color: var(--form-input-color-disabled);
         cursor: not-allowed;
+      }
+
+      /* Forced colours keep the stroke helper's CanvasText outline as the
+         only frame. */
+      @media (forced-colors: active) {
+        & > label::after {
+          border-width: 0;
+        }
       }
     }
   }

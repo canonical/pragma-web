@@ -1,3 +1,6 @@
+@import url("@canonical/styles/spacing-seat.css");
+@import url("@canonical/styles/stroke-paint.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -11,7 +14,7 @@
     display: flex;
     align-items: stretch;
     position: relative;
-    padding: 0;
+    padding-inline: 0;
 
     & > input {
       flex: 1;
@@ -20,23 +23,36 @@
       background: transparent;
       color: inherit;
       font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
       outline: none;
-      /* Baseline engine provides font-size, line-height, padding via `.p` */
+      padding-block: 0;
       padding-inline: var(--form-input-padding-inline);
+    }
+
+    /* The reveal action takes over the text's end inset as part of its own
+       target, so the text still ends one field inset before the icon. */
+    & > input:has(+ .reveal-toggle) {
+      padding-inline-end: 0;
     }
 
     & > .reveal-toggle {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding-inline: var(--form-field-inline-gap);
+      /* An in-field action reads like a Select's chevron: a caret-sized icon
+         one field inset from the text and one from the field edge. The field's
+         height, baseline and text insets are those of the same field without
+         the action. Both insets belong to the button, so its target spans the
+         field's height and the insets around the icon. */
+      padding-inline: var(--form-input-padding-inline);
       border: none;
       background: transparent;
       cursor: pointer;
 
       & > .reveal-icon {
-        width: var(--dimension-200); /* 16px */
-        height: var(--dimension-200);
+        width: var(--ds-typography-body-font-size);
+        height: var(--ds-typography-body-font-size);
         background-color: currentColor;
         mask-repeat: no-repeat;
         mask-position: center;

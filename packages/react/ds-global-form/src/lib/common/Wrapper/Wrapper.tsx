@@ -76,6 +76,13 @@ const Wrapper = <ComponentProps extends BaseInputProps>({
         .join(" ")}
     >
       <Label
+        className={[
+          "spacing-text-seat",
+          className?.split(/\s+/).includes("field-choices") &&
+            "field-choice-heading",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         name={name}
         isOptional={isOptional}
         requiredIndicator={requiredIndicator}

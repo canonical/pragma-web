@@ -1,7 +1,12 @@
+@import url("@canonical/styles/spacing-seat.css");
+@import url("@canonical/styles/stroke-paint.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
   .ds.form-combobox {
+    /* Each combobox's list anchors to its own input. */
+    anchor-scope: --combobox-input;
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-rows: auto;
@@ -10,8 +15,10 @@
       grid-column: 1 / -1;
       display: flex;
       flex-wrap: wrap;
-      gap: var(--space-050);
-      margin-block-end: var(--space-050);
+      /* Selected values are items of one unit, and the row sits one block
+         item gap above the input. */
+      gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
+      margin-block-end: var(--ds-spacing-item-block);
 
       &:empty {
         display: none;
@@ -24,7 +31,7 @@
       anchor-name: --combobox-input;
       display: flex;
       align-items: stretch;
-      padding: 0;
+      padding-inline: 0;
 
       & > input {
         flex: 1;
@@ -33,8 +40,17 @@
         background: transparent;
         color: inherit;
         font-family: inherit;
+        font-size: inherit;
+        line-height: inherit;
         outline: none;
+        padding-block: 0;
         padding-inline: var(--form-input-padding-inline);
+      }
+
+      /* The reset takes over the text's end inset as part of its target, so
+         the text still ends one field inset before the glyph. */
+      & > input:has(+ .combobox-reset-button) {
+        padding-inline-end: 0;
       }
 
       & > .ds.combobox-reset-button {

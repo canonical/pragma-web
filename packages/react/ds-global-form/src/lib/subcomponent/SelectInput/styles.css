@@ -8,40 +8,59 @@
    * leaf and icon stack in one grid area, and the leaf's end padding keeps
    * the option text clear of the glyph. */
   .ds.input.select {
+    --ds-stroke-slot: inset 0 calc(-1 * var(--ds-stroke-width)) 0 0
+      var(--ds-stroke-color);
     direction: inherit;
     display: inline-grid;
     align-items: center;
     grid-template-areas: "select";
-    padding: 0;
+    padding-inline: 0;
 
     & > * {
       grid-area: select;
     }
 
     & > select {
-      appearance: none;
       box-sizing: border-box;
       border: none;
       background: transparent;
       color: inherit;
-      font-family: inherit;
+      font: inherit;
       outline: none;
-      /* Baseline engine provides font-size, line-height, padding-block via
-       * the `.p` class; the leaf carries the inline padding (`.ds.input.chrome`
-       * provides only the block padding, and the wrapper zeroes it). The end
-       * side leaves room for the chevron overlay. */
-      padding-inline-start: var(--form-input-padding-inline);
-      padding-inline-end: calc(var(--form-input-padding-inline) * 2 + 1em);
+      padding-block: 0;
+      padding-inline: var(--form-input-padding-inline);
+
+      &:not([multiple]) {
+        appearance: none;
+        padding-inline-end: calc(
+          var(--form-input-padding-inline) * 2 +
+          var(--ds-typography-body-font-size)
+        );
+      }
     }
 
     & > .chevron {
       justify-self: end;
-      /* The density seat stretches the wrapper's items; the glyph keeps its
-       * own height and rides the line instead of distorting. */
       align-self: center;
+      inline-size: var(--ds-typography-body-font-size);
+      block-size: var(--ds-typography-body-font-size);
       pointer-events: none;
       margin-inline-end: var(--form-input-padding-inline);
       color: var(--color-icon, currentColor);
     }
   }
+
+  @media (forced-colors: active) {
+    .ds.input.select > select:not([multiple]) {
+      appearance: auto;
+      padding-inline-end: var(--form-input-padding-inline);
+    }
+
+    .ds.input.select > .chevron {
+      display: none;
+    }
+  }
 }
+@import url("@canonical/styles/spacing-seat.css");
+@import url("@canonical/styles/stroke-paint.css");
+
