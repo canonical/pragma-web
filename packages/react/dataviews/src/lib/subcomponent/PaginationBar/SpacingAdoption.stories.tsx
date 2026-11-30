@@ -1,6 +1,6 @@
 import { createMemoryLocation } from "@canonical/dataviews-core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type ReactElement, useState } from "react";
+import { type CSSProperties, type ReactElement, useState } from "react";
 import { expect, waitFor } from "storybook/test";
 import { useMachineProvider } from "../../../storybook/machines/index.js";
 import Component from "./PaginationBar.js";
@@ -51,6 +51,13 @@ function Bar({ label }: { readonly label: string }): ReactElement {
 const assertTier = async (section: HTMLElement) => {
   const itemInline = resolve(section, "var(--ds-spacing-item-inline)");
   const bar = part(section, ".data-table-pagination-bar");
+
+  // The bar's own gap separates its two groups, side by side and wrapped.
+  for (const axis of ["columnGap", "rowGap"] as const)
+    await expect(Number.parseFloat(getComputedStyle(bar)[axis])).toBeCloseTo(
+      itemInline,
+      1,
+    );
 
   // The bar's groups and their parts are items of one row.
   for (const group of bar.querySelectorAll(
@@ -152,5 +159,45 @@ export const Relationships: Story = {
         for (const name of Object.keys(testRoles))
           section.style.removeProperty(name);
     }
+  },
+};
+
+/**
+ * In a narrow bar the two groups wrap, and the space between the rows follows
+ * the inline item role, with a value no tier uses.
+ */
+export const Wrapped: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <main style={{ padding: "1rem" }}>
+      <section
+        className="app"
+        data-wrap
+        style={
+          {
+            inlineSize: "420px",
+            "--ds-spacing-item-inline": "11px",
+          } as CSSProperties
+        }
+      >
+        <Bar label="Wrapped pagination" />
+      </section>
+    </main>
+  ),
+  play: async ({ canvasElement }) => {
+    await canvasElement.ownerDocument.fonts.ready;
+    const section = part(canvasElement, "[data-wrap]");
+    await waitFor(() =>
+      expect(section.querySelectorAll("a.page-control").length).toBe(2),
+    );
+    const bar = part(section, ".data-table-pagination-bar");
+    const sizing = part(bar, ":scope > .sizing");
+    const paging = part(bar, ":scope > .paging");
+    await expect(box(paging).top).toBeGreaterThan(box(sizing).bottom - 1);
+    await expect(box(paging).top - box(sizing).bottom).toBeCloseTo(11, 1);
+    await expect(Number.parseFloat(getComputedStyle(bar).rowGap)).toBeCloseTo(
+      11,
+      1,
+    );
   },
 };
