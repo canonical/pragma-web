@@ -12,6 +12,7 @@ const tierLabels: Record<(typeof tiers)[number], string> = {
 /** Distinct values that no tier uses, so each gap must follow its role. */
 const testRoles = {
   "--ds-spacing-item-inline": "9px",
+  "--ds-spacing-item-block": "13px",
   "--ds-spacing-mark": "11px",
   "--ds-spacing-action": "13px",
   "--ds-spacing-field": "5px",
@@ -76,6 +77,60 @@ const assertToolbarGaps = async (editor: HTMLElement, itemInline: number) => {
   }
 };
 
+/** The painted frame: top and inline edges on the selected tab only. */
+const assertTabPaint = async (selected: HTMLElement, inactive: HTMLElement) => {
+  const forced = matchMedia("(forced-colors: active)").matches;
+  const chosen = getComputedStyle(selected);
+  const resting = getComputedStyle(inactive);
+  if (forced) {
+    await expect(chosen.outlineStyle).toBe("none");
+    await expect(chosen.backgroundImage.match(/linear-gradient/g)).toHaveLength(
+      3,
+    );
+    await expect(chosen.backgroundSize).toBe("100% 1px, 1px 100%, 1px 100%");
+    await expect(px(resting.outlineWidth)).toBe(0);
+    await expect(resting.backgroundImage).toBe("none");
+    return;
+  }
+  const border = getComputedStyle(
+    selected.closest(".ds.markdown-editor") as Element,
+  )
+    .getPropertyValue("--markdown-editor-editor-border-color")
+    .trim();
+  const swatch = document.createElement("i");
+  swatch.style.color = border;
+  selected.append(swatch);
+  const color = getComputedStyle(swatch).color;
+  swatch.remove();
+  const layers = (value: string) =>
+    value
+      .split(/,(?![^(]*\))/)
+      .map((layer) => layer.trim())
+      .filter(Boolean);
+  const offsets = (layer: string) =>
+    (layer.match(/-?\d+(\.\d+)?px/g) ?? []).map(px).slice(0, 2).join(" ");
+  const frame = layers(chosen.boxShadow).filter(
+    (layer) => offsets(layer) !== "0 0",
+  );
+  await expect(frame.map(offsets)).toEqual(["0 1", "1 0", "-1 0"]);
+  for (const layer of frame) await expect(layer).toContain(color);
+  // No paint on the block-end edge, and none anywhere on an inactive tab.
+  await expect(
+    frame.some((layer) => px(offsets(layer).split(" ")[1]) < 0),
+  ).toBe(false);
+  for (const layer of layers(resting.boxShadow))
+    await expect(offsets(layer)).toBe("0 0");
+  await expect(resting.outlineStyle).toBe("none");
+  await expect(chosen.outlineStyle).toBe("none");
+};
+
+/** Both inline insets of a pane keep the field inset. */
+const assertInsets = async (pane: HTMLElement, field: number) => {
+  const style = getComputedStyle(pane);
+  await expect(px(style.paddingInlineStart)).toBeCloseTo(field, 1);
+  await expect(px(style.paddingInlineEnd)).toBeCloseTo(field, 1);
+};
+
 const assertTier = async (section: HTMLElement) => {
   const itemInline = resolve(section, "var(--ds-spacing-item-inline)");
   const mark = resolve(section, "var(--ds-spacing-mark)");
@@ -103,19 +158,22 @@ const assertTier = async (section: HTMLElement) => {
       "borderTopWidth",
       "borderLeftWidth",
       "borderRightWidth",
+      "borderBottomWidth",
     ] as const)
       await expect(px(style[side])).toBe(0);
   }
   const selected = part(tabbed, ".view-mode-tabs > .tab.selected");
+  const inactive = tabs.find((tab) => tab !== selected) as HTMLElement;
+  await assertTabPaint(selected, inactive);
   await expect(box(selected).bottom).toBeCloseTo(
     box(part(tabbed, ".top-bar")).bottom,
     1,
   );
 
-  const textarea = part(tabbed, "textarea.editor-content");
-  await expect(px(getComputedStyle(textarea).paddingInlineStart)).toBeCloseTo(
+  await assertInsets(part(tabbed, "textarea.editor-content"), field);
+  await assertInsets(
+    part(part(section, "[data-variant='preview']"), "div.editor-content"),
     field,
-    1,
   );
 
   // The preview checkbox is a mark beside its label.
@@ -176,11 +234,17 @@ const assertTaskTier = async (section: HTMLElement) => {
   const mark = resolve(section, "var(--ds-spacing-mark)");
   const size = resolve(section, "var(--ds-typography-body-font-size)");
   const preview = part(section, "div.editor-content");
-  const plain = part(preview, "ul:not(.contains-task-list) > li");
-  const keyline = textRects(plain.firstChild)[0].left;
   const tasks = [...preview.querySelectorAll<HTMLElement>("li.task-list-item")];
-  await expect(tasks.length).toBeGreaterThan(1);
+  await expect(tasks.length).toBeGreaterThan(3);
+  await expect(preview.querySelector("ol.contains-task-list")).not.toBeNull();
+  await expect(preview.querySelector("ul.contains-task-list")).not.toBeNull();
   for (const task of tasks) {
+    const list = task.parentElement as HTMLElement;
+    const plain = part(
+      list.parentElement ?? preview,
+      `${list.tagName.toLowerCase()}:not(.contains-task-list) > li`,
+    );
+    const keyline = textRects(plain.firstChild)[0].left;
     const checkbox = part(task, ":scope > input[type='checkbox']");
     const lines = textRects(checkbox.nextSibling);
     // The checkbox is a body-sized mark, one mark gap before the text.
@@ -202,6 +266,11 @@ const taskMarkdown = [
   "",
   "* [ ] An open task",
   "* [x] A done task whose label is long enough to wrap onto a second line",
+  "",
+  "1) A plain ordered item",
+  "",
+  "1. [ ] An ordered task whose label wraps onto the next line and keeps going through another clause",
+  "2. [x] Another ordered task",
 ].join("\n");
 
 /**
@@ -255,6 +324,67 @@ export const TaskList: Story = {
  * field inline inset, and the preview checkbox sits one mark gap from its
  * label. Each check then repeats with distinct role values that no tier uses.
  */
+const assertWrapTier = async (section: HTMLElement) => {
+  const itemBlock = resolve(section, "var(--ds-spacing-item-block)");
+  const itemInline = resolve(section, "var(--ds-spacing-item-inline)");
+  const toolbar = part(section, ".toolbar");
+  const items = [...toolbar.children];
+  const rows = [...new Set(items.map((item) => Math.round(box(item).top)))];
+  await expect(rows.length).toBeGreaterThan(1);
+  const first = items.filter((item) => Math.round(box(item).top) === rows[0]);
+  const second = items.find((item) => Math.round(box(item).top) === rows[1]);
+  await expect(second).toBeDefined();
+  const bottom = Math.max(...first.map((item) => box(item).bottom));
+  // Wrapped rows are block peers; items within a row are inline peers.
+  await expect(box(second as Element).top - bottom).toBeCloseTo(itemBlock, 1);
+  const gaps = first
+    .slice(1)
+    .map((item, index) => box(item).left - box(first[index]).right);
+  await expect(gaps.length).toBeGreaterThan(0);
+  for (const gap of gaps) await expect(gap).toBeCloseTo(itemInline, 1);
+};
+
+/**
+ * Wrapped toolbar rows sit one block item gap apart while items in a row sit
+ * one inline item gap apart. The check repeats with distinct values.
+ */
+export const WrappedToolbar: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <main style={{ display: "grid", gap: "1.5rem", padding: "1rem" }}>
+      {tiers.map((tier) => (
+        <section
+          className={tier}
+          data-wrap-tier={tier}
+          key={tier}
+          style={{ inlineSize: "420px" }}
+        >
+          <h2>{tierLabels[tier]}</h2>
+          <MarkdownEditor id={`${tier}-wrap`} rows={3} />
+        </section>
+      ))}
+    </main>
+  ),
+  play: async ({ canvasElement }) => {
+    await canvasElement.ownerDocument.fonts.ready;
+    const sections = [
+      ...canvasElement.querySelectorAll<HTMLElement>("[data-wrap-tier]"),
+    ];
+    await expect(sections).toHaveLength(tiers.length);
+    for (const section of sections) await assertWrapTier(section);
+    for (const section of sections)
+      for (const [name, value] of Object.entries(testRoles))
+        section.style.setProperty(name, value);
+    try {
+      for (const section of sections) await assertWrapTier(section);
+    } finally {
+      for (const section of sections)
+        for (const name of Object.keys(testRoles))
+          section.style.removeProperty(name);
+    }
+  },
+};
+
 export const Relationships: Story = {
   tags: ["!autodocs"],
   render: () => (
@@ -269,6 +399,13 @@ export const Relationships: Story = {
           <h2>{tierLabels[tier]}</h2>
           <div data-variant="tabs">
             <MarkdownEditor id={`${tier}-tabs`} rows={3} />
+          </div>
+          <div data-variant="preview">
+            <MarkdownEditor
+              id={`${tier}-preview`}
+              editMode="preview"
+              defaultValue="Preview text"
+            />
           </div>
           <div data-variant="checkbox">
             <MarkdownEditor
