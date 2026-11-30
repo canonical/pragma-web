@@ -42,6 +42,10 @@
 #     input draws its own affordances, and none is added here.
 #   - Conditional display is deferred in the DSL. The submit control shows
 #     only while scripting is not enabled.
+#   - The label takes the inline item gap, `--ds-spacing-item-inline`, from
+#     the query beside it; the row's column gap, between the query and the
+#     submit control, stays dimension/050. The label's inline-end margin
+#     carries the difference, which the DSL cannot place on one edge.
 #
 # States:
 #   - applied: the input shows the applied search, empty when there is none.
@@ -65,7 +69,7 @@ node:
     layout.direction: row
     layout.align: center
     spacing.gap.row: dimension/050
-    spacing.gap.column: "--ds-spacing-item-inline"
+    spacing.gap.column: dimension/050
     typography.color: color/text
     typography.family: typography/text/primary/font-family
     typography.size: typography/text/primary/font-size
