@@ -153,7 +153,7 @@ const regions = (nav: Element) =>
   [...nav.children].filter(
     (node) =>
       node.matches(
-        ".side-navigation-header,.side-navigation-context-switcher,.side-navigation-content,.side-navigation-footer",
+        ".side-navigation-header,.side-navigation-content,.side-navigation-footer",
       ) && box(node).height > 0,
   );
 
@@ -165,7 +165,7 @@ const assertExpanded = async (section: HTMLElement) => {
   const gutter = resolve(nav, "var(--ds-spacing-inset-surface-major-inline)");
 
   const parts = regions(nav);
-  await expect(parts).toHaveLength(4);
+  await expect(parts).toHaveLength(3);
   for (let index = 1; index < parts.length; index += 1)
     await expect(
       box(parts[index]).top - box(parts[index - 1]).bottom,
@@ -176,6 +176,15 @@ const assertExpanded = async (section: HTMLElement) => {
         gutter,
         1,
       );
+  // The context switcher leads Content: inside its gutter, one group gap
+  // above the navigation landmark.
+  const content = find(nav, ".side-navigation-content");
+  const switcher = find(content, ":scope > .side-navigation-context-switcher");
+  await expect(box(switcher).left - box(content).left).toBeCloseTo(gutter, 1);
+  await expect(box(content).right - box(switcher).right).toBeCloseTo(gutter, 1);
+  await expect(
+    box(find(content, ":scope > nav")).top - box(switcher).bottom,
+  ).toBeCloseTo(group, 1);
 
   const groups = [...nav.querySelectorAll(".side-navigation-group")];
   await expect(groups).toHaveLength(2);
