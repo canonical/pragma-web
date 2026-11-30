@@ -388,9 +388,17 @@ const Panels = () => (
                 keyboardShortcut={false}
                 contextSwitcher={{
                   title: "Context",
-                  currentContext: { key: "one", name: "Context one" },
+                  currentContext: {
+                    key: "one",
+                    name: "Context one",
+                    description: "Production",
+                  },
                   contexts: [
-                    { key: "one", name: "Context one" },
+                    {
+                      key: "one",
+                      name: "Context one",
+                      description: "Production",
+                    },
                     {
                       key: "two",
                       name: "Context two",
