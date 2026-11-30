@@ -143,12 +143,12 @@
       --file-upload-tile-active: var(--color-foreground-input-error-active);
     }
 
-    /* The warning or error message under the tile. */
+    /* The warning or error message under the tile. Its icon is a mark. */
     & > .file-message {
       display: flex;
       flex-direction: row;
       align-items: flex-start;
-      gap: var(--dimension-050);
+      gap: var(--ds-spacing-mark);
       margin: 0;
 
       & > .ds.icon {
@@ -262,11 +262,12 @@
       gap: 6px;
     }
 
+    /* The upload result glyph is a mark beside the progress. */
     & > .tile > .tile-details > .status-and-actions > .file-status {
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: var(--dimension-100);
+      gap: var(--ds-spacing-mark);
 
       &:empty {
         display: none;
