@@ -55,5 +55,37 @@
         }
       }
     }
+
+    /* Forced colours drop the shadow frame, and the shared fallback outlines
+       every side. The resting selected tab instead paints its frame on the
+       block-start and inline edges only, so it still opens into the editor.
+       Forced colours strip background images, so the selected tab opts out of
+       the adjustment and sets system colours itself; the frame is gradients,
+       which paint without layout. Focus states keep their own cue. */
+    @media (forced-colors: active) {
+      & > .tab.selected:not(:focus):not(:focus-visible) {
+        forced-color-adjust: none;
+        outline: 0;
+        color: CanvasText;
+        background-color: Canvas;
+        background-image:
+          linear-gradient(CanvasText, CanvasText),
+          linear-gradient(CanvasText, CanvasText),
+          linear-gradient(CanvasText, CanvasText);
+        background-size:
+          100% 1px,
+          1px 100%,
+          1px 100%;
+        background-position:
+          top left,
+          top left,
+          top right;
+        background-repeat: no-repeat;
+
+        &::after {
+          background-color: Canvas;
+        }
+      }
+    }
   }
 }
