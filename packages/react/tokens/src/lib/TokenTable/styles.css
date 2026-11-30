@@ -56,7 +56,8 @@
     & .controls {
       display: flex;
       align-items: center;
-      gap: var(--ds-spacing-item-inline);
+      row-gap: 0.5rem;
+      column-gap: var(--ds-spacing-item-inline);
       flex-wrap: wrap;
     }
 

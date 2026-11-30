@@ -64,7 +64,8 @@ node:
     layout.type: stack
     layout.direction: row
     layout.align: center
-    spacing.gap: "--ds-spacing-item-inline"
+    spacing.gap.row: dimension/050
+    spacing.gap.column: "--ds-spacing-item-inline"
     typography.color: color/text
     typography.family: typography/text/primary/font-family
     typography.size: typography/text/primary/font-size

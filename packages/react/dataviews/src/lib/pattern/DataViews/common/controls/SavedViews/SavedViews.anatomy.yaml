@@ -89,7 +89,8 @@ node:
     layout.type: stack
     layout.direction: row
     layout.align: center
-    spacing.gap: "--ds-spacing-item-inline"
+    spacing.gap.row: dimension/100
+    spacing.gap.column: "--ds-spacing-item-inline"
     typography.color: color/text
     typography.family: typography/text/primary/font-family
     typography.size: typography/text/primary/font-size
@@ -101,7 +102,8 @@ node:
           layout.type: stack
           layout.direction: row
           layout.align: center
-          spacing.gap: "--ds-spacing-item-inline"
+          spacing.gap.row: dimension/100
+          spacing.gap.column: "--ds-spacing-item-inline"
         edges:
           - node:
               role: view picker
@@ -109,7 +111,7 @@ node:
                 layout.type: stack
                 layout.direction: row
                 layout.align: center
-                spacing.gap: "--ds-spacing-item-inline"
+                spacing.gap: dimension/050
               edges:
                 - uri: global.subcomponent.select_input
                   relation:
@@ -129,7 +131,7 @@ node:
                 layout.type: stack
                 layout.direction: row
                 layout.align: center
-                spacing.gap: "--ds-spacing-item-inline"
+                spacing.gap: dimension/050
               edges:
                 # Save, Revert, Save as…, Rename…, Delete…, and Try again while the
                 # views are unavailable or the arrangement is not being saved. After
@@ -154,7 +156,7 @@ node:
                 layout.type: stack
                 layout.direction: row
                 layout.align: center
-                spacing.gap: "--ds-spacing-item-inline"
+                spacing.gap: dimension/050
               edges:
                 - uri: global.subcomponent.text_input
                   relation:
@@ -179,7 +181,7 @@ node:
           layout.type: stack
           layout.direction: row
           layout.align: center
-          spacing.gap: "--ds-spacing-item-inline"
+          spacing.gap: dimension/050
         edges:
           - node:
               role: question
