@@ -178,6 +178,43 @@ export const TypographyOverrides: Story = {
   },
 };
 
+/**
+ * The link variant in each tier, beside a stock button. Its label takes the
+ * tier body size, the same size as every other stock Button label.
+ */
+export const LinkTextContexts: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      {typographyTiers.map(({ tier }) => (
+        <div
+          key={tier}
+          className={tier}
+          style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}
+        >
+          <Component {...args}>{`${tier} button`}</Component>
+          <Component {...args} variant="link">
+            {`${tier} link`}
+          </Component>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const rem = Number.parseFloat(
+      getComputedStyle(document.documentElement).fontSize,
+    );
+    for (const { tier, size } of typographyTiers) {
+      const label = (name: string) => {
+        const button = canvas.getByRole("button", { name: `${tier} ${name}` });
+        return getComputedStyle(button.querySelector(".label") ?? button)
+          .fontSize;
+      };
+      await expect(label("link")).toBe(`${size * rem}px`);
+      await expect(label("link")).toBe(label("button"));
+    }
+  },
+};
+
 /** The importance × anticipation grid: importance as rows, the neutral base
  *  plus every anticipation as columns. Shared by the Matrix and DisabledMatrix
  *  stories. */
