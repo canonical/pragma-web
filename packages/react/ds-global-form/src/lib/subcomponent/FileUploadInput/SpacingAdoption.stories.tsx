@@ -121,6 +121,15 @@ const assertTile = async (item: HTMLElement, roles: Roles) => {
     1,
   );
 
+  // The file name is root-size text: it takes the body line and its text
+  // seat, so the tile's occupied size closes on the tier grid.
+  await expect(
+    Number.parseFloat(getComputedStyle(name).lineHeight),
+  ).toBeCloseTo(resolve(details, "var(--ds-typography-body-line-height)"), 1);
+  const units =
+    box(details).height / resolve(details, "var(--ds-spacing-baseline)");
+  await expect(Math.abs(units - Math.round(units))).toBeLessThan(0.01);
+
   const status = details.querySelector<HTMLElement>(
     ":scope > .status-and-actions > .file-status",
   );
@@ -181,8 +190,9 @@ const assertTile = async (item: HTMLElement, roles: Roles) => {
         box(previous).right - 0.01,
       );
     await expect(action.getAttribute("aria-label")).toMatch(/\S/);
+    // Like a Select's chevron, the glyph is centred in the tile.
     await expect(
-      Math.abs(center(part(action, ".icon")) - center(name)),
+      Math.abs(center(part(action, ".icon")) - center(details)),
     ).toBeLessThan(0.5);
   }
 
