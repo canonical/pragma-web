@@ -12,12 +12,6 @@
       var(--dimension-stroke-thickness-large)
     );
     --skip-link-focus-inset-inline-start: var(--space-100);
-    --skip-link-focus-padding-block: var(
-      --ds-spacing-inset-surface-standard-block
-    );
-    --skip-link-focus-padding-inline: var(
-      --ds-spacing-inset-surface-standard-inline
-    );
     --skip-link-focus-top: var(--space-100);
     --skip-link-focus-z-index: 999999;
   }
@@ -34,8 +28,16 @@
     &:focus-visible {
       inset-inline-start: var(--skip-link-focus-inset-inline-start);
       outline-offset: var(--skip-link-outline-offset);
-      padding-block: var(--skip-link-focus-padding-block);
-      padding-inline: var(--skip-link-focus-padding-inline);
+      /* Defaults resolve here, in the link's own tier; the custom properties
+         stay as override hooks. */
+      padding-block: var(
+        --skip-link-focus-padding-block,
+        var(--ds-spacing-inset-surface-standard-block)
+      );
+      padding-inline: var(
+        --skip-link-focus-padding-inline,
+        var(--ds-spacing-inset-surface-standard-inline)
+      );
       position: fixed;
       top: var(--skip-link-focus-top);
       z-index: var(--skip-link-focus-z-index);
