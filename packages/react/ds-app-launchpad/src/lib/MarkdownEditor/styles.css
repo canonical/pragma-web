@@ -21,6 +21,8 @@
     --markdown-editor-toolbar-separator-color: rgba(0, 0, 0, 0.2);
     /* Toolbar groups and their buttons are items of one row. */
     --markdown-editor-toolbar-buttons-gap: var(--ds-spacing-item-inline);
+    /* Wrapped toolbar rows are peers stacked in the block direction. */
+    --markdown-editor-toolbar-rows-gap: var(--ds-spacing-item-block);
     /* The toolbar strip and the preview switch sit on the top bar's own fill,
        a compact surface that owns their padding. */
     --markdown-editor-toolbar-horizontal-padding: var(
@@ -68,7 +70,7 @@
       color: var(--markdown-editor-editor-color);
       background-color: var(--markdown-editor-editor-background-color);
       border: 1px solid transparent;
-      ul.contains-task-list {
+      :is(ul, ol).contains-task-list {
         & li.task-list-item {
           list-style: none;
         }
