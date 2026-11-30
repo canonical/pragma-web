@@ -22,7 +22,7 @@
 # themes its name input, never restyled:
 #   --form-input-height          density/line-height-effective
 #   --form-input-padding-block   dimension/050
-#   --form-input-padding-inline  dimension/100
+#   --form-input-padding-inline  --ds-spacing-field
 #
 # Transport, which the DSL does not draw: the root is a GET form carrying
 # the search landmark's role, whose one named control is the search input,
@@ -64,7 +64,7 @@ node:
     layout.type: stack
     layout.direction: row
     layout.align: center
-    spacing.gap: dimension/050
+    spacing.gap: "--ds-spacing-item-inline"
     typography.color: color/text
     typography.family: typography/text/primary/font-family
     typography.size: typography/text/primary/font-size

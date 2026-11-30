@@ -17,14 +17,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--dimension-050);
+    gap: var(--ds-spacing-item-inline);
     color: var(--color-text);
     font-family: var(--typography-text-primary-font-family);
     font-size: var(--typography-text-primary-font-size);
     font-weight: var(--typography-text-primary-font-weight);
     --form-input-height: var(--density-line-height-effective);
     --form-input-padding-block: var(--dimension-050);
-    --form-input-padding-inline: var(--dimension-100);
+    --form-input-padding-inline: var(--ds-spacing-field);
 
     & > .input {
       block-size: var(--form-input-height);
