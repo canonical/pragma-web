@@ -73,7 +73,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      margin-inline-start: var(--dimension-050);
+      margin-inline-start: var(--ds-spacing-mark);
       flex: 0 0 auto;
       border-radius: 50%;
       border: 0;
