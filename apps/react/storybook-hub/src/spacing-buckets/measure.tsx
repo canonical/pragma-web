@@ -493,8 +493,8 @@ export function Row({
               <small
                 style={{
                   position: "absolute",
-                  insetInlineEnd: 0,
-                  bottom: "2px",
+                  insetInlineStart: "calc(100% + 0.25rem)",
+                  top: "-0.3125rem",
                   fontSize: "0.625rem",
                   lineHeight: 1,
                   whiteSpace: "nowrap",
