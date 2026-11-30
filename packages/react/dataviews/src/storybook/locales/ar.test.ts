@@ -37,7 +37,7 @@ describe("ar", () => {
     );
   });
 
-  it.fails("counts by all six of Arabic's plural categories", () => {
+  it("counts by all six of Arabic's plural categories", () => {
     expect(
       [0, 1, 2, 3, 11, 100, 103].map((value) => PLURALS.select(value)),
     ).toEqual(["zero", "one", "two", "few", "many", "other", "few"]);
@@ -62,25 +62,25 @@ describe("ar", () => {
     );
   });
 
-  it.fails("words records nothing names as items", () => {
+  it("words records nothing names as items", () => {
     expect(ar.rowsSelected({ count: 2 })).toBe("تم تحديد عنصران");
     expect(ar.statusNoResults({})).toBe("لا توجد عناصر تطابق هذا الاستعلام.");
     expect(ar.queryBar({ noun: MACHINE })).toBe("تصفية الأجهزة");
   });
 
-  it.fails("isolates every name it places", () => {
+  it("isolates every name it places", () => {
     expect(ar.selectRow("web-01")).toBe("تحديد \u2068web-01\u2069");
     expect(ar.columnAlwaysShown("Host")).toBe("\u2068Host\u2069 معروض دائمًا");
   });
 
-  it.fails("ends a status with a full stop, and a blank reason plainly", () => {
+  it("ends a status with a full stop, and a blank reason plainly", () => {
     expect(ar.statusFailed({ reason: "offline.", noun: MACHINE })).toBe(
       "تعذّر تحميل هذه الأجهزة: \u2068offline\u2069.",
     );
     expect(ar.statusFailed({ reason: " " })).toBe("تعذّر تحميل هذه العناصر.");
   });
 
-  it.fails("words every message with every sample, leaving no English", () => {
+  it("words every message with every sample, leaving no English", () => {
     for (const [key, samples] of Object.entries(MESSAGE_SAMPLES)) {
       const message = ar[key as keyof DataViewsMessages];
       const texts =
@@ -103,7 +103,7 @@ describe("ar", () => {
     }
   });
 
-  it.fails("words each branch of its counts and outcomes", () => {
+  it("words each branch of its counts and outcomes", () => {
     const exact = { kind: "exact", value: 3 } as const;
     const atLeast = { kind: "at-least", value: 12 } as const;
     const unknown = { kind: "unknown" } as const;
@@ -159,7 +159,7 @@ describe("ar", () => {
     expect(ar.columnWidth(20)).toBe(`${count(20)} بكسل`);
   });
 
-  it.fails("words each branch of its controls", () => {
+  it("words each branch of its controls", () => {
     expect(ar.sortPrecedence({ direction: "asc", position: 1, total: 1 })).toBe(
       "تصاعدي",
     );
