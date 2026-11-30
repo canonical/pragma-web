@@ -223,14 +223,16 @@
 
     /* No border: the fill alone draws the tile. Its parts are items of one
        row. Its end padding is the actions' reserved slot: one icon-sized
-       glyph with a field inset on each side, per action. */
+       glyph with a field inset on each side for each action a tile can show
+       (retry and remove), whatever it shows now, so the text's keyline never
+       moves. */
     & > .tile > .tile-details {
       --_tile-action-slot: calc(
         var(--ds-typography-body-font-size) +
         2 *
         var(--form-input-padding-inline)
       );
-      --_tile-action-slots: 1;
+      --_tile-action-slots: 2;
 
       position: relative;
       display: flex;
@@ -246,12 +248,6 @@
         --modifier-color-foreground-input,
         var(--color-foreground-input)
       );
-
-      &:has(
-          > .status-and-actions > .file-actions > .file-action + .file-action
-        ) {
-        --_tile-action-slots: 2;
-      }
     }
 
     & > .tile > .tile-details > .file-info {
@@ -290,12 +286,11 @@
       color: var(--modifier-color-text, var(--color-text-muted));
     }
 
-    /* The actions read like a Select's chevron: they sit in the tile's
-       reserved end slot, out of flow, and span the tile's height. The tile's
-       height, its text baseline, its text's available width and both text
-       edges are therefore the same with or without them, and the first glyph
-       sits one field inset from the text before it. The status, when shown,
-       stays an item of the row. */
+    /* The actions read like a Select's chevron: they sit at the end of the
+       tile's reserved slot, out of flow, and span the tile's height. The
+       tile's height, its text baseline, its text's available width and both
+       text edges are therefore the same with no, one or two actions. The
+       status, when shown, stays an item of the row. */
     & > .tile > .tile-details > .status-and-actions {
       display: contents;
     }

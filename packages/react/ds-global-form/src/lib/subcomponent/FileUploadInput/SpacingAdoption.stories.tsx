@@ -145,21 +145,21 @@ const assertTile = async (item: HTMLElement, roles: Roles) => {
     ).toBeCloseTo(roles.mark, 1);
   }
 
-  // Each action owns one field inset on both sides of an icon-sized glyph
-  // and spans the tile's height. The first glyph sits one field inset from
-  // the text before it, the last one field inset from the tile's edge.
+  // The tile reserves two action slots (retry and remove), each an
+  // icon-sized glyph with a field inset on both sides, whatever it shows.
+  // The actions abut at the tile's end and span its height.
+  const slot = roles.icon + 2 * roles.field;
+  await expect(box(status && statusShown ? status : info).right).toBeCloseTo(
+    box(details).right - 2 * slot,
+    1,
+  );
   const actions = [
     ...details.querySelectorAll<HTMLElement>(
       ":scope > .status-and-actions > .file-actions > .file-action",
     ),
   ];
   await expect(actions.length).toBeGreaterThan(0);
-  const first = actions[0] as HTMLElement;
   const last = actions[actions.length - 1] as HTMLElement;
-  await expect(box(first).left).toBeCloseTo(
-    box(status && statusShown ? status : info).right,
-    1,
-  );
   await expect(box(last).right).toBeCloseTo(box(details).right, 1);
   for (const [index, action] of actions.entries()) {
     const style = getComputedStyle(action);
@@ -198,9 +198,7 @@ const assertTile = async (item: HTMLElement, roles: Roles) => {
     await expect(hitsMinimumTarget(action)).toBe(true);
     const previous = actions[index - 1];
     if (previous)
-      await expect(box(action).left).toBeGreaterThanOrEqual(
-        box(previous).right - 0.01,
-      );
+      await expect(box(action).left).toBeCloseTo(box(previous).right, 1);
     await expect(action.getAttribute("aria-label")).toMatch(/\S/);
     // Like a Select's chevron, the glyph is centred in the tile.
     await expect(
@@ -208,9 +206,9 @@ const assertTile = async (item: HTMLElement, roles: Roles) => {
     ).toBeLessThan(0.5);
   }
 
-  // The actions displace nothing: the tile's height, the name's box, its
-  // available width and both text edges, and the text baselines are those
-  // without them; their end slot stays reserved.
+  // The actions displace nothing: removing them one at a time, down to none,
+  // keeps the tile's height, the name's box, its available width and both
+  // text edges, and the text baselines.
   const measure = () => [
     box(item).height,
     box(details).height,
@@ -225,14 +223,20 @@ const assertTile = async (item: HTMLElement, roles: Roles) => {
     center(size),
   ];
   const withActions = measure();
-  const group = part(details, ":scope > .status-and-actions > .file-actions");
-  group.style.display = "none";
+  const removed: [HTMLElement, Node, Node | null][] = [];
   try {
-    const withoutActions = measure();
-    for (const [index, value] of withActions.entries())
-      await expect(value).toBeCloseTo(withoutActions[index] ?? Number.NaN, 1);
+    for (const action of actions) {
+      const parent = action.parentNode;
+      if (!parent) throw new Error("detached action");
+      removed.push([action, parent, action.nextSibling]);
+      action.remove();
+      const fewer = measure();
+      for (const [index, value] of withActions.entries())
+        await expect(value).toBeCloseTo(fewer[index] ?? Number.NaN, 1);
+    }
   } finally {
-    group.style.removeProperty("display");
+    for (const [action, parent, next] of removed.reverse())
+      parent.insertBefore(action, next);
   }
 };
 
