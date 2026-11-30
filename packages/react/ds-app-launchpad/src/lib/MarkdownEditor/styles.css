@@ -74,9 +74,12 @@
     }
 
     /* The frame owner does not scroll, so a classic scrollbar in the text
-       area cannot cover its stroke. */
+       area cannot cover its stroke. It is as wide as the active pane: the
+       editor's width unless the caller sizes the pane. */
     & > .editor-frame {
       position: relative;
+      inline-size: fit-content;
+      max-inline-size: 100%;
 
       > .editor-content {
         color: var(--markdown-editor-editor-color);
@@ -146,7 +149,7 @@
 
       &:not([hidden]) {
         display: block;
-        inline-size: 100%;
+        inline-size: 100cqi;
       }
     }
 

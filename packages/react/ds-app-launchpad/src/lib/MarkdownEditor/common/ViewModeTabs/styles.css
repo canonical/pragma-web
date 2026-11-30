@@ -42,6 +42,8 @@
         color: var(--markdown-editor-editor-color);
         background-color: var(--markdown-editor-editor-background-color);
         position: relative;
+        /* Above the editor's frame, so the seam under the tab stays open. */
+        z-index: 1;
 
         /* hide the top border of the tab panel for the selected tab */
         &::after {
