@@ -98,7 +98,8 @@ export const Keylines: Story = {
               <Peer
                 name={`SideNavigation (${dir})`}
                 measure="keyline"
-                target=".side-navigation li > a, .side-navigation li > span, .side-navigation summary, .side-navigation button"
+                target=".side-navigation li > a, .side-navigation li > span, .side-navigation summary"
+                edge=".side-navigation-context-switcher button"
               >
                 <Navigation tier={tier} dir={dir} />
               </Peer>

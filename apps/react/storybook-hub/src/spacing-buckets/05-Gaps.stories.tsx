@@ -15,16 +15,15 @@ const submit = (): void => undefined;
 
 /**
  * Real compositions, each measured where its container owns the gap. A
- * field's label, control and help abut; the item gap separates the pieces of
- * one unit, such as a Card footer's actions; the group gap separates complete
- * fields. The Card keeps its current section insets until the surfaces bucket
- * settles them.
+ * stacked field's label, control and help abut; the item gap separates the
+ * pieces of one unit, such as a Card footer's actions; the group gap separates
+ * complete fields. The Card owns its frame and section insets (06 Surfaces).
  */
 export const Gaps: Story = {
   name: "05 Gaps",
   render: () => (
     <BucketPage
-      rule="A container owns the gaps between its children: a label and what it labels abut, item gaps separate the pieces of one unit, group gaps separate complete units, and page section gaps stay with the page."
+      rule="A container owns the gaps between its children: a stacked label and what it labels abut, a label beside its control takes the inline item gap, item gaps separate the pieces of one unit, group gaps separate complete units, and page section gaps stay with the page."
       why="Each gap says how closely two things belong together, so the same relationship always gets the same gap. Item gaps are 8px inline and 8/4/4px block, group gaps 24/20/20px and section gaps 72/40/40px (Sites/Documentation/Applications)."
     >
       {() => (
@@ -54,18 +53,20 @@ export const Gaps: Story = {
             measure="gaps"
             target=".card-footer, .footer"
           >
-            <Card>
-              <Card.Header>
-                <h4>Ubuntu 24.04 LTS</h4>
-              </Card.Header>
-              <Card.Content>
-                <p className="p">Ten years of security maintenance.</p>
-              </Card.Content>
-              <Card.Footer>
-                <Button>Download</Button>
-                <Button>Release notes</Button>
-              </Card.Footer>
-            </Card>
+            <div className="grid" style={{ gridTemplateColumns: "20rem" }}>
+              <Card>
+                <Card.Header>
+                  <h4>Ubuntu 24.04 LTS</h4>
+                </Card.Header>
+                <Card.Content>
+                  <p className="p">Ten years of security maintenance.</p>
+                </Card.Content>
+                <Card.Footer>
+                  <Button>Download</Button>
+                  <Button>Release notes</Button>
+                </Card.Footer>
+              </Card>
+            </div>
           </Peer>
         </Row>
       )}

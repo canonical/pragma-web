@@ -25,8 +25,11 @@ const options = [
  * Body text, then every standalone text-bearing control of the tier.
  * The guides run from the text reference: each control starts its text on the
  * same baseline and closes on the same occupied end, because each pads its
- * body line by the control block inset plus its own nudge. Icon-only Buttons
- * are square and make no baseline claim, so they sit in their own row.
+ * body line by the control block inset plus its own nudge. Baseline ticks mark
+ * text the page can measure; a native field's value is not, so fields show
+ * their insets only. The tab strip closes on the grid once, at the strip.
+ * Icon-only Buttons are square and make no baseline claim, so they sit in
+ * their own row.
  */
 export const ControlBlock: Story = {
   name: "01 Control block",
@@ -62,7 +65,7 @@ export const ControlBlock: Story = {
             <Peer name="NumberInput">
               <NumberInput aria-label="Count" defaultValue={3} />
             </Peer>
-            <Peer name="Tabs item" target=".tabs-link">
+            <Peer name="Tabs (strip closes once)" target="nav.tabs, .tabs-link">
               <Tabs
                 aria-label="Sections"
                 currentUrl="#/overview"

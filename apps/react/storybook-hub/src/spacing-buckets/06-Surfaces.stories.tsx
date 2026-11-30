@@ -22,7 +22,7 @@ export const Surfaces: Story = {
   name: "06 Surfaces",
   render: () => (
     <BucketPage
-      rule="Surface padding follows surface size: compact edges alias the field and control insets, standard edges alias the action inset, and major overlays and persistent panels take the grid gutter inline."
+      rule="Surface padding follows surface size: compact edges alias the field and control insets, standard edges alias the action inset, and major overlays and persistent panels take the grid margin inline."
       why="A surface frames its content the way an action frames its label, so a standard surface pads by the action inset (16px on Sites, 12px in Documentation and Applications), and a compact one by the field and control insets."
     >
       {(tier) => (
@@ -30,16 +30,18 @@ export const Surfaces: Story = {
           <Peer
             name="Card (standard)"
             measure="block inline gaps"
-            target=".card"
+            target=".card, .card > *"
           >
-            <Card style={{ inlineSize: "20rem" }}>
-              <Card.Header>
-                <h4>Ubuntu 24.04 LTS</h4>
-              </Card.Header>
-              <Card.Content>
-                <p className="p">Ten years of security maintenance.</p>
-              </Card.Content>
-            </Card>
+            <div className="grid" style={{ gridTemplateColumns: "20rem" }}>
+              <Card>
+                <Card.Header>
+                  <h4>Ubuntu 24.04 LTS</h4>
+                </Card.Header>
+                <Card.Content>
+                  <p className="p">Ten years of security maintenance.</p>
+                </Card.Content>
+              </Card>
+            </div>
           </Peer>
           <Peer
             name="Tile (standard)"
@@ -58,7 +60,7 @@ export const Surfaces: Story = {
           <Peer
             name="SideNavigation (panel)"
             measure="inline"
-            target=".side-navigation .content, .side-navigation nav"
+            target=".side-navigation-content"
           >
             <DesktopFrame title="SideNavigation" className={tier}>
               <SideNavigation

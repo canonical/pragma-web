@@ -84,7 +84,10 @@ export const Density: Story = {
             <Peer name="Badge, standalone" target=".badge">
               <Badge value={42} />
             </Peer>
-            <Peer name="Badge, static tab indicator" target=".tabs-link">
+            <Peer
+              name="Badge, static tab indicator"
+              target=".tabs-item:last-child .tabs-link, .tabs-indicator .badge"
+            >
               <Tabs
                 aria-label="Sections"
                 currentUrl="#/overview"

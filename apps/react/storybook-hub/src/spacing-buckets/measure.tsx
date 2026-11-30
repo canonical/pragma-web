@@ -43,18 +43,24 @@ const firstText = (element: Element): Node | undefined => {
 };
 
 /**
- * The text baseline of `element`, or undefined when it holds no text. A
- * zero-size marker after its first text node is measured and removed at once,
- * so the layout is the same before and after.
+ * The text baseline of `element`, or undefined when it holds no measurable
+ * text (a native field's value, or a closed select's options). The first text
+ * node is wrapped in a temporary span holding a zero-size marker, so a flex
+ * parent still sees one item; both are removed at once and the layout is the
+ * same before and after.
  */
 const baselineOf = (element: Element): number | undefined => {
   const text = firstText(element);
-  if (!text?.parentNode) return undefined;
-  const marker = element.ownerDocument.createElement("span");
+  if (!text?.parentNode || text.parentElement?.closest("select, textarea"))
+    return undefined;
+  const doc = element.ownerDocument;
+  const wrapper = doc.createElement("span");
+  const marker = doc.createElement("span");
   marker.style.cssText = "display:inline-block;inline-size:0;block-size:0";
-  text.parentNode.insertBefore(marker, text.nextSibling);
+  text.parentNode.insertBefore(wrapper, text);
+  wrapper.append(text, marker);
   const top = marker.getBoundingClientRect().top;
-  marker.remove();
+  wrapper.replaceWith(text);
   return top;
 };
 
@@ -74,8 +80,7 @@ const textStart = (element: Element): number | undefined => {
  * coordinates into the page: parts inside a `DesktopFrame` report them
  * relative to the frame.
  */
-const targetsOf = (peer: HTMLElement) => {
-  const selector = peer.dataset.target;
+const targetsOf = (peer: HTMLElement, selector = peer.dataset.target) => {
   if (!selector)
     return [peer.firstElementChild]
       .filter((node): node is Element => !!node)
@@ -98,6 +103,20 @@ const targetsOf = (peer: HTMLElement) => {
 const measurePeer = (peer: HTMLElement): Shape[] => {
   const shapes: Shape[] = [];
   const measure = peer.dataset.measure ?? "block";
+  // A box edge on the keyline, such as a select box's start.
+  for (const { element, dx, dy } of peer.dataset.edge
+    ? targetsOf(peer, peer.dataset.edge)
+    : []) {
+    const r = element.getBoundingClientRect();
+    const x = styleOf(element).direction === "rtl" ? r.right : r.left;
+    shapes.push({
+      x: x - 0.5 + dx,
+      y: r.top + dy,
+      w: 1,
+      h: r.height,
+      kind: "keyline",
+    });
+  }
   for (const { element: target, dx, dy } of targetsOf(peer)) {
     const add = (x: number, y: number, w: number, h: number, kind: Kind) =>
       shapes.push({ x: x + dx, y: y + dy, w, h, kind });
@@ -323,12 +342,13 @@ export function Row({
  * One peer in a row, named beneath. `measure` picks what its bands show: the
  * block or inline insets, the gaps between its children, or its keyline;
  * `target` selects the measured parts inside the peer when they are not its
- * first element.
+ * first element, and `edge` the boxes whose start edge is drawn as a keyline.
  */
 export function Peer({
   name,
   measure = "block",
   target,
+  edge,
   children,
 }: {
   readonly name: string;
@@ -339,6 +359,7 @@ export function Peer({
     | "keyline"
     | "block inline gaps";
   readonly target?: string;
+  readonly edge?: string;
   readonly children: ReactNode;
 }): ReactElement {
   return (
@@ -346,6 +367,7 @@ export function Peer({
       data-peer=""
       data-measure={measure}
       data-target={target}
+      data-edge={edge}
       style={{
         display: "grid",
         justifyItems: "start",
