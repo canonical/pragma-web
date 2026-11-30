@@ -329,7 +329,7 @@ export function Peer({
       }}
     >
       {children}
-      <small>{name}</small>
+      <small style={{ maxInlineSize: "20rem" }}>{name}</small>
     </div>
   );
 }

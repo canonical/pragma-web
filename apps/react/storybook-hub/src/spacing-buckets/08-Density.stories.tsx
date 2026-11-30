@@ -38,19 +38,19 @@ const Navigation = ({ tier }: { readonly tier: Tier }) => (
 );
 
 /**
- * The same Chip standalone, in an allowed parent and outside one. A static
- * Chip in a navigation row's slot takes the dense block inset (the blue
- * bands shrink, the row stays on its seat); a Chip in a table cell is not in
- * an allowed placement yet, so it keeps its product default. A static Badge
- * beside a tab label keeps its own invariant type and fit; Chips are not
- * supported in tabs.
+ * The same Chip standalone and in two allowed parents. A static Chip in a
+ * navigation row's slot takes the dense block inset (the blue bands shrink,
+ * the row stays on its seat). Every table cell should do the same, but Pragma
+ * React's cell binding is an open repair, so the Chip in a cell still measures
+ * at its standalone size. A static Badge beside a tab label keeps its own
+ * invariant type and fit; Chips are not supported in tabs.
  */
 export const Density: Story = {
   name: "08 Density",
   render: () => (
     <BucketPage
       rule="An allowed parent context forces dense spacing for every member of the density bucket in that placement. Outside the allowed parents, members use their product default and cannot opt into density."
-      why="A navigation row is read as one set, so the static content inside it tightens with the row; the same Chip standing alone, or in a parent that is not on the list, keeps its default seat."
+      why="Navigation rows and table cells are read as one set, so the static content inside them tightens with the row; the same Chip standing alone keeps its default seat."
     >
       {(tier) => (
         <>
@@ -67,7 +67,10 @@ export const Density: Story = {
             >
               <Navigation tier={tier} />
             </Peer>
-            <Peer name="Chip, table cell (default)" target=".chip">
+            <Peer
+              name="Chip, table cell: not yet implemented in Pragma React; table cells should make Chip dense (open repair)"
+              target=".chip"
+            >
               <table>
                 <tbody>
                   <tr>
