@@ -172,6 +172,68 @@ const assertTabPaint = async (selected: HTMLElement, inactive: HTMLElement) => {
 };
 
 /** Both inline insets of a pane keep the field inset. */
+/**
+ * The editor's frame: a layout-free overlay on a non-scrolling owner, so the
+ * scroller carries no frame paint and a classic scrollbar cannot cover it.
+ */
+const assertFrame = async (editor: HTMLElement) => {
+  const forced = matchMedia("(forced-colors: active)").matches;
+  const owner = part(editor, ":scope > .editor-frame");
+  const pane = part(owner, ".editor-content:not([hidden])");
+  const frame = getComputedStyle(owner, "::after");
+  const own = getComputedStyle(owner);
+  const scroller = getComputedStyle(pane);
+  await expect(own.overflowY).toBe("visible");
+  await expect(own.position).toBe("relative");
+  await expect(frame.content).not.toBe("none");
+  await expect(frame.display).not.toBe("none");
+  await expect(frame.visibility).toBe("visible");
+  await expect(frame.position).toBe("absolute");
+  await expect(frame.pointerEvents).toBe("none");
+  for (const side of ["top", "right", "bottom", "left"] as const)
+    await expect(px(frame[side])).toBe(0);
+  await expect(box(owner).height).toBeCloseTo(box(pane).height, 1);
+  // The scroller itself paints no frame.
+  await expect(scroller.boxShadow).toBe("none");
+  await expect(scroller.outlineStyle).toBe("none");
+  for (const side of ["Top", "Right", "Bottom", "Left"])
+    await expect(
+      px(scroller.getPropertyValue(`border-${side.toLowerCase()}-width`)),
+    ).toBe(0);
+  if (forced) {
+    const probe = document.createElement("i");
+    probe.style.color = "CanvasText";
+    owner.append(probe);
+    const text = getComputedStyle(probe).color;
+    probe.remove();
+    const device =
+      Math.max(1, Math.floor(window.devicePixelRatio)) /
+      window.devicePixelRatio;
+    await expect(frame.boxShadow).toBe("none");
+    for (const side of ["top", "right", "bottom", "left"]) {
+      await expect(frame.getPropertyValue(`border-${side}-style`)).toBe(
+        "solid",
+      );
+      const width = px(frame.getPropertyValue(`border-${side}-width`));
+      await expect(width).toBeGreaterThanOrEqual(device - 0.005);
+      await expect(width).toBeLessThanOrEqual(1.005);
+      await expect(frame.getPropertyValue(`border-${side}-color`)).toBe(text);
+    }
+    return;
+  }
+  const stroke = (() => {
+    const probe = document.createElement("i");
+    probe.style.color = "#7b7b7b";
+    owner.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  })();
+  // One 1px inset stroke in the border colour, and no layout border.
+  await expect(frame.boxShadow).toBe(`${stroke} 0px 0px 0px 1px inset`);
+  for (const side of ["top", "right", "bottom", "left"])
+    await expect(px(frame.getPropertyValue(`border-${side}-width`))).toBe(0);
+};
 const assertInsets = async (pane: HTMLElement, field: number) => {
   const style = getComputedStyle(pane);
   await expect(px(style.paddingInlineStart)).toBeCloseTo(field, 1);
@@ -216,6 +278,18 @@ const assertTier = async (section: HTMLElement) => {
     box(part(tabbed, ".top-bar")).bottom,
     1,
   );
+
+  const previewed = part(section, "[data-variant='preview']");
+  const scrolled = part(section, "[data-variant='scrolled']");
+  await assertFrame(part(tabbed, ".markdown-editor"));
+  await assertFrame(part(previewed, ".markdown-editor"));
+  // A scrolled text area keeps its frame on the owner, at full extent.
+  const scroller = part(scrolled, "textarea.editor-content");
+  await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+  scroller.scrollTop = scroller.scrollHeight;
+  await expect(scroller.scrollTop).toBeGreaterThan(0);
+  await assertFrame(part(scrolled, ".markdown-editor"));
+  scroller.scrollTop = 0;
 
   await assertInsets(part(tabbed, "textarea.editor-content"), field);
   await assertInsets(
@@ -568,6 +642,16 @@ export const Relationships: Story = {
               id={`${tier}-preview`}
               editMode="preview"
               defaultValue="Preview text"
+            />
+          </div>
+          <div data-variant="scrolled">
+            <MarkdownEditor
+              id={`${tier}-scrolled`}
+              rows={3}
+              defaultValue={Array.from(
+                { length: 30 },
+                (_, n) => `Line ${n}`,
+              ).join("\n")}
             />
           </div>
           <div data-variant="checkbox">

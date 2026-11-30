@@ -73,64 +73,81 @@
       }
     }
 
-    & > .editor-content {
-      color: var(--markdown-editor-editor-color);
-      background-color: var(--markdown-editor-editor-background-color);
-      /* The frame is a paint-only stroke, so the seat's padding is not
+    /* The frame owner does not scroll, so a classic scrollbar in the text
+       area cannot cover its stroke. */
+    & > .editor-frame {
+      position: relative;
+
+      > .editor-content {
+        color: var(--markdown-editor-editor-color);
+        background-color: var(--markdown-editor-editor-background-color);
+        /* The frame is a paint-only stroke, so the seat's padding is not
          reduced by a layout border (SP-5). */
-      border: 0;
-      box-shadow: inset 0 0 0 1px
-        var(--_markdown-editor-stroke-color, transparent);
-      :is(ul, ol).contains-task-list {
-        & li.task-list-item {
-          list-style: none;
-        }
-        /* The checkbox is a mark: body-sized, one mark gap before the item
+        border: 0;
+        :is(ul, ol).contains-task-list {
+          & li.task-list-item {
+            list-style: none;
+          }
+          /* The checkbox is a mark: body-sized, one mark gap before the item
            text. It hangs into the list indent by its size plus that gap, so
            the item text keeps the list's text keyline. Floating it drops the
            space before the text, and it sits centred on the first line. */
-        & input[type="checkbox"] {
-          --_task-mark-size: var(--ds-typography-body-font-size);
-          float: inline-start;
-          /* The item's own line metrics, so it centres on the first line. */
-          font: inherit;
-          inline-size: var(--_task-mark-size);
-          block-size: var(--_task-mark-size);
-          margin-block: calc((1lh - var(--_task-mark-size)) / 2) 0;
-          margin-inline: calc(
-              -1 *
-              (var(--_task-mark-size) + var(--ds-spacing-mark))
-            )
-            var(--ds-spacing-mark);
+          & input[type="checkbox"] {
+            --_task-mark-size: var(--ds-typography-body-font-size);
+            float: inline-start;
+            /* The item's own line metrics, so it centres on the first line. */
+            font: inherit;
+            inline-size: var(--_task-mark-size);
+            block-size: var(--_task-mark-size);
+            margin-block: calc((1lh - var(--_task-mark-size)) / 2) 0;
+            margin-inline: calc(
+                -1 *
+                (var(--_task-mark-size) + var(--ds-spacing-mark))
+              )
+              var(--ds-spacing-mark);
+          }
         }
       }
     }
 
     &.bordered {
-      > .editor-content {
-        --_markdown-editor-stroke-color: var(
-          --markdown-editor-editor-border-color
-        );
-        padding: var(--markdown-editor-input-vert-padding)
-          var(--markdown-editor-input-horizontal-padding);
+      > .editor-frame {
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          box-shadow: inset 0 0 0 1px var(--markdown-editor-editor-border-color);
+        }
+
+        > .editor-content {
+          padding: var(--markdown-editor-input-vert-padding)
+            var(--markdown-editor-input-horizontal-padding);
+        }
       }
     }
 
-    /* Forced colours drop shadows, so the frame becomes an inset outline. */
+    /* Forced colours drop shadows, so the frame becomes a system-colour border
+       on the same layout-free overlay. */
     @media (forced-colors: active) {
-      &.bordered > .editor-content {
-        outline: 1px solid CanvasText;
-        outline-offset: -1px;
+      &.bordered > .editor-frame::after {
+        box-shadow: none;
+        border: 1px solid CanvasText;
       }
     }
 
-    & > textarea {
+    & > .editor-frame > textarea {
       /* The form normalisation sets controls to a 1.15 line height; the
          editor's text is the root type. */
       font-size: inherit;
       line-height: inherit;
       resize: vertical;
       outline: none;
+
+      &:not([hidden]) {
+        display: block;
+        inline-size: 100%;
+      }
     }
 
     &:has(textarea:focus) {
