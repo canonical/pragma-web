@@ -89,6 +89,8 @@ describe("Item", () => {
       </Item>,
     );
     const strong = screen.getByText("Machines");
-    expect(strong.closest(".label")).not.toHaveAttribute("title");
+    expect(strong.closest(".side-navigation-label")).not.toHaveAttribute(
+      "title",
+    );
   });
 });

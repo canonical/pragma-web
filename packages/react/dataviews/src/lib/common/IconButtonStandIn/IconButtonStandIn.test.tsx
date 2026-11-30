@@ -37,6 +37,9 @@ describe("IconButtonStandIn", () => {
         "button",
         "tertiary",
         "destructive",
+        "spacing-control-seat",
+        "stroke-paint",
+        "stroke",
         "icon-button",
         "custom",
       ]);
