@@ -20,7 +20,15 @@ export const tiers = [
 export type Tier = (typeof tiers)[number]["tier"];
 
 type Kind = "inset" | "gap" | "keyline" | "tick" | "guide";
-type Shape = { x: number; y: number; w: number; h: number; kind: Kind };
+type Shape = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  kind: Kind;
+  label?: string;
+};
+type Box = { left: number; top: number; right: number; bottom: number };
 
 const colors: Record<Kind, string> = {
   inset: "rgb(0 102 204 / 0.22)",
@@ -44,10 +52,10 @@ const firstText = (element: Element): Node | undefined => {
 
 /**
  * The text baseline of `element`, or undefined when it holds no measurable
- * text (a native field's value, or a closed select's options). The first text
- * node is wrapped in a temporary span holding a zero-size marker, so a flex
- * parent still sees one item; both are removed at once and the layout is the
- * same before and after.
+ * text (a native field's value, a closed select's options, or hidden text).
+ * The first text node is wrapped in a temporary span holding a zero-size
+ * marker, so a flex parent still sees one item; both are removed at once and
+ * the layout is the same before and after.
  */
 const baselineOf = (element: Element): number | undefined => {
   const text = firstText(element);
@@ -59,7 +67,9 @@ const baselineOf = (element: Element): number | undefined => {
   marker.style.cssText = "display:inline-block;inline-size:0;block-size:0";
   text.parentNode.insertBefore(wrapper, text);
   wrapper.append(text, marker);
-  const top = marker.getBoundingClientRect().top;
+  const top = marker.getClientRects().length
+    ? marker.getBoundingClientRect().top
+    : undefined;
   wrapper.replaceWith(text);
   return top;
 };
@@ -75,28 +85,111 @@ const textStart = (element: Element): number | undefined => {
   return styleOf(element).direction === "rtl" ? rect.right : rect.left;
 };
 
+/** Whether `element` paints a box: hidden or collapsed parts are skipped. */
+const isRendered = (element: Element): boolean =>
+  element.getClientRects().length > 0 &&
+  styleOf(element).visibility !== "hidden";
+
+const intersect = (a: Box, b: Box): Box => ({
+  left: Math.max(a.left, b.left),
+  top: Math.max(a.top, b.top),
+  right: Math.min(a.right, b.right),
+  bottom: Math.min(a.bottom, b.bottom),
+});
+
 /**
- * The measured parts of a peer, each with the offset that moves its
- * coordinates into the page: parts inside a `DesktopFrame` report them
- * relative to the frame.
+ * The area where `element` can be seen, in page coordinates: its frame's
+ * viewport, cut by every scrollport between it and `stop`.
+ */
+const clipOf = (
+  element: Element,
+  stop: Element | null,
+  frame?: DOMRect,
+): Box | undefined => {
+  const dx = frame?.left ?? 0;
+  const dy = frame?.top ?? 0;
+  let clip: Box | undefined = frame;
+  for (
+    let node = element.parentElement;
+    node && node !== stop;
+    node = node.parentElement
+  ) {
+    const s = styleOf(node);
+    if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+    const r = node.getBoundingClientRect();
+    const left = r.left + node.clientLeft + dx;
+    const top = r.top + node.clientTop + dy;
+    const port = {
+      left,
+      top,
+      right: left + node.clientWidth,
+      bottom: top + node.clientHeight,
+    };
+    clip = clip ? intersect(clip, port) : port;
+  }
+  return clip;
+};
+
+/**
+ * The rendered, measured parts of a peer, each with the offset that moves its
+ * coordinates into the page (parts inside a `DesktopFrame` report them
+ * relative to the frame) and the area its bands may cover.
  */
 const targetsOf = (peer: HTMLElement, selector = peer.dataset.target) => {
   if (!selector)
     return [peer.firstElementChild]
-      .filter((node): node is Element => !!node)
-      .map((element) => ({ element, dx: 0, dy: 0 }));
-  const own = [...peer.querySelectorAll(selector)].map((element) => ({
-    element,
-    dx: 0,
-    dy: 0,
-  }));
+      .filter((node): node is Element => !!node && isRendered(node))
+      .map((element) => ({
+        element,
+        dx: 0,
+        dy: 0,
+        clip: clipOf(element, peer),
+      }));
+  const own = [...peer.querySelectorAll(selector)]
+    .filter(isRendered)
+    .map((element) => ({
+      element,
+      dx: 0,
+      dy: 0,
+      clip: clipOf(element, peer),
+    }));
   const framed = [...peer.querySelectorAll("iframe")].flatMap((frame) => {
     const r = frame.getBoundingClientRect();
-    return [...(frame.contentDocument?.querySelectorAll(selector) ?? [])].map(
-      (element) => ({ element, dx: r.left, dy: r.top }),
-    );
+    return [...(frame.contentDocument?.querySelectorAll(selector) ?? [])]
+      .filter(isRendered)
+      .map((element) => ({
+        element,
+        dx: r.left,
+        dy: r.top,
+        clip: clipOf(element, null, r),
+      }));
   });
   return [...own, ...framed];
+};
+
+/** Adds a shape cut to `clip`; a shape cut away entirely is dropped. */
+const pushClipped = (shapes: Shape[], shape: Shape, clip?: Box): void => {
+  if (!clip) {
+    shapes.push(shape);
+    return;
+  }
+  const cut = intersect(
+    {
+      left: shape.x,
+      top: shape.y,
+      right: shape.x + shape.w,
+      bottom: shape.y + shape.h,
+    },
+    clip,
+  );
+  if (cut.right <= cut.left || cut.bottom <= cut.top) return;
+  shapes.push({
+    ...shape,
+    x: cut.left,
+    y: cut.top,
+    w: cut.right - cut.left,
+    h: cut.bottom - cut.top,
+  });
 };
 
 /** Insets, gaps and keylines of one peer, in viewport coordinates. */
@@ -104,22 +197,26 @@ const measurePeer = (peer: HTMLElement): Shape[] => {
   const shapes: Shape[] = [];
   const measure = peer.dataset.measure ?? "block";
   // A box edge on the keyline, such as a select box's start.
-  for (const { element, dx, dy } of peer.dataset.edge
+  for (const { element, dx, dy, clip } of peer.dataset.edge
     ? targetsOf(peer, peer.dataset.edge)
     : []) {
     const r = element.getBoundingClientRect();
     const x = styleOf(element).direction === "rtl" ? r.right : r.left;
-    shapes.push({
-      x: x - 0.5 + dx,
-      y: r.top + dy,
-      w: 1,
-      h: r.height,
-      kind: "keyline",
-    });
+    pushClipped(
+      shapes,
+      { x: x - 0.5 + dx, y: r.top + dy, w: 1, h: r.height, kind: "keyline" },
+      clip,
+    );
   }
-  for (const { element: target, dx, dy } of targetsOf(peer)) {
-    const add = (x: number, y: number, w: number, h: number, kind: Kind) =>
-      shapes.push({ x: x + dx, y: y + dy, w, h, kind });
+  for (const { element: target, dx, dy, clip } of targetsOf(peer)) {
+    const add = (
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      kind: Kind,
+      label?: string,
+    ) => pushClipped(shapes, { x: x + dx, y: y + dy, w, h, kind, label }, clip);
     const r = target.getBoundingClientRect();
     if (/block|inline/.test(measure)) {
       const s = styleOf(target);
@@ -169,25 +266,34 @@ const measurePeer = (peer: HTMLElement): Shape[] => {
       if (x !== undefined) add(x - 0.5, r.top, 1, r.height, "keyline");
     }
     if (measure.includes("fit")) {
-      // A target in a table cell: every row's edges, the row's shared
-      // baseline with each cell's own, and the clearance to its cell's edges.
+      // A target in a table cell: every row's edges and each cell's baseline.
+      // A row whose cells share a baseline gets it as a guide; where they
+      // differ, the header's baseline is drawn as a labelled reference.
       const cell = target.closest("td, th");
-      const row = cell?.parentElement;
       const table = target.closest("table");
-      if (cell && row && table) {
+      if (cell && table) {
         const t = table.getBoundingClientRect();
         for (const tr of table.querySelectorAll("tr")) {
           const b = tr.getBoundingClientRect();
           add(t.left, b.top, t.width, 1, "guide");
           add(t.left, b.bottom - 1, t.width, 1, "guide");
-        }
-        const shared = baselineOf(row);
-        if (shared !== undefined)
-          add(t.left, shared - 0.5, t.width, 1, "guide");
-        for (const own of row.children) {
-          const base = baselineOf(own);
-          const box = own.getBoundingClientRect();
-          if (base !== undefined) add(box.left, base - 0.5, 8, 1, "tick");
+          const bases = [...tr.children].flatMap((own) => {
+            const base = baselineOf(own);
+            if (base === undefined) return [];
+            add(own.getBoundingClientRect().left, base - 0.5, 8, 1, "tick");
+            return [base];
+          });
+          const [first] = bases;
+          if (first === undefined) continue;
+          const shared = bases.every((base) => Math.abs(base - first) < 0.5);
+          add(
+            t.left,
+            first - 0.5,
+            t.width,
+            1,
+            "guide",
+            shared ? undefined : "header baseline (reference)",
+          );
         }
         const c = cell.getBoundingClientRect();
         add(r.left, c.top, r.width, r.top - c.top, "gap");
@@ -382,7 +488,23 @@ export function Row({
               background: colors[s.kind],
               pointerEvents: "none",
             }}
-          />
+          >
+            {s.label && (
+              <small
+                style={{
+                  position: "absolute",
+                  insetInlineEnd: 0,
+                  bottom: "2px",
+                  fontSize: "0.625rem",
+                  lineHeight: 1,
+                  whiteSpace: "nowrap",
+                  color: colors.keyline,
+                }}
+              >
+                {s.label}
+              </small>
+            )}
+          </span>
         ))}
       </div>
     </div>

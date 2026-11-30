@@ -42,13 +42,15 @@ const Navigation = ({ tier }: { readonly tier: Tier }) => (
 /**
  * The same Chip standalone and in two allowed parents. A static Chip in a
  * navigation row's slot or in any table cell takes the dense block inset (the
- * blue bands shrink). In the table, the guides mark each row's edges and the
- * row's shared baseline, the ticks each cell's own baseline, and the orange
- * bands the Chip's clearance to its cell. This is a bare table: its cells
- * carry no design-system padding, so the Chip row stands taller than the text
- * row and its middle-aligned header misses the Chip's baseline. That fit is the
- * table owner's and stays open. A static Badge beside a tab label keeps its own
- * invariant type and fit; Chips are not supported in tabs.
+ * blue bands shrink). In the table, the guides mark each row's edges, the
+ * ticks each cell's own baseline, and the orange bands the Chip's clearance
+ * to its cell. A row whose cells share a baseline draws it as a guide; where
+ * they differ, the header's baseline is drawn as a labelled reference. This is
+ * a bare table: its cells carry no design-system padding, so the Chip row
+ * stands taller than the text row and its middle-aligned header misses the
+ * Chip's baseline. That fit is the table owner's and stays open. A static
+ * Badge beside a tab label keeps its own invariant type and fit; Chips are not
+ * supported in tabs.
  */
 export const Density: Story = {
   name: "08 Density",
