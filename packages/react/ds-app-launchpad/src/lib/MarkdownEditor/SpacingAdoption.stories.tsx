@@ -193,6 +193,28 @@ const assertFrame = async (editor: HTMLElement) => {
   for (const side of ["top", "right", "bottom", "left"] as const)
     await expect(px(frame[side])).toBe(0);
   await expect(box(owner).height).toBeCloseTo(box(pane).height, 1);
+  // The frame spans the active pane, however the pane is sized.
+  await expect(box(owner).width).toBeCloseTo(box(pane).width, 1);
+  await expect(box(owner).left).toBeCloseTo(box(pane).left, 1);
+  // The selected tab meets the pane: its seam cover sits above the frame and
+  // covers the pane's first row at the tab's centre.
+  const selected = editor.querySelector<HTMLElement>(
+    ".view-mode-tabs > .tab.selected",
+  );
+  if (selected) {
+    const cover = getComputedStyle(selected, "::after");
+    const centre = box(selected).left + box(selected).width / 2;
+    await expect(getComputedStyle(selected).position).toBe("relative");
+    await expect(Number.parseInt(getComputedStyle(selected).zIndex)).toBe(1);
+    await expect(frame.zIndex).toBe("auto");
+    await expect(cover.backgroundColor).toBe(scroller.backgroundColor);
+    await expect(px(cover.height)).toBe(1);
+    await expect(px(cover.bottom)).toBe(-1);
+    await expect(box(selected).bottom).toBeCloseTo(box(owner).top + 1, 1);
+    if (centre < box(owner).right) {
+      await expect(centre).toBeGreaterThan(box(owner).left);
+    }
+  }
   // The scroller itself paints no frame.
   await expect(scroller.boxShadow).toBe("none");
   await expect(scroller.outlineStyle).toBe("none");
@@ -290,6 +312,15 @@ const assertTier = async (section: HTMLElement) => {
   await expect(scroller.scrollTop).toBeGreaterThan(0);
   await assertFrame(part(scrolled, ".markdown-editor"));
   scroller.scrollTop = 0;
+
+  // A caller-sized pane carries the frame at its own width.
+  const sized = part(section, "[data-variant='sized']");
+  await assertFrame(part(sized, ".markdown-editor"));
+  await expect(box(part(sized, "textarea.editor-content")).width).toBeCloseTo(
+    240,
+    1,
+  );
+  await expect(box(part(sized, ".editor-frame")).width).toBeCloseTo(240, 1);
 
   await assertInsets(part(tabbed, "textarea.editor-content"), field);
   await assertInsets(
@@ -659,6 +690,13 @@ export const Relationships: Story = {
               id={`${tier}-checkbox`}
               rows={3}
               previewSwitchMode="checkbox"
+            />
+          </div>
+          <div data-variant="sized">
+            <MarkdownEditor
+              id={`${tier}-sized`}
+              rows={3}
+              textareaStyle={{ width: 240 }}
             />
           </div>
         </section>
