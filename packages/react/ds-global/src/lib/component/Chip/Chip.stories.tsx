@@ -36,7 +36,8 @@ export const Criticality: Story = {
       style={{
         display: "flex",
         flexWrap: "wrap",
-        gap: "var(--ds-spacing-item-inline)",
+        rowGap: "var(--ds-spacing-item-block)",
+        columnGap: "var(--ds-spacing-item-inline)",
       }}
     >
       <Component lead="LTS" value="20.04" {...args} />
@@ -57,7 +58,8 @@ export const Release: Story = {
       style={{
         display: "flex",
         flexWrap: "wrap",
-        gap: "var(--ds-spacing-item-inline)",
+        rowGap: "var(--ds-spacing-item-block)",
+        columnGap: "var(--ds-spacing-item-inline)",
       }}
     >
       {MODIFIER_FAMILIES.release.map((value) => (
