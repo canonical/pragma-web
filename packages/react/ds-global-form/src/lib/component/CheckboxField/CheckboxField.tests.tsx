@@ -1,6 +1,8 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { useForm } from "react-hook-form";
 import { describe, expect, it } from "vitest";
 import { renderWithForm } from "../../../testing/renderWithForm.js";
+import { Form } from "../../pattern/Form/index.js";
 import { CheckboxField } from "./index.js";
 
 describe("CheckboxField", () => {
@@ -40,6 +42,37 @@ describe("CheckboxField", () => {
       formProps: { defaultValues: { agree: true } },
     });
     expect(screen.getByRole("checkbox")).toBeChecked();
+  });
+
+  it("keeps the control row a direct child and groups the accessible messages", () => {
+    function InvalidField() {
+      const methods = useForm({
+        errors: {
+          agree: { type: "required", message: "Agreement is required" },
+        },
+      });
+      return (
+        <Form methods={methods} onSubmit={() => undefined}>
+          <CheckboxField
+            name="agree"
+            label="Agree"
+            description="Read the terms"
+          />
+        </Form>
+      );
+    }
+    const { container } = render(<InvalidField />);
+    const field = container.querySelector(".field-toggle");
+    const checkbox = screen.getByRole("checkbox", { name: "Agree" });
+    const control = field?.querySelector(":scope > .field-toggle-control");
+    const payload = field?.querySelector(":scope > .payload");
+
+    expect(control).toContainElement(checkbox);
+    expect(payload).toContainElement(screen.getByText("Read the terms"));
+    expect(payload).toContainElement(screen.getByText("Agreement is required"));
+    expect(checkbox).toHaveAccessibleDescription(
+      "Read the terms Agreement is required",
+    );
   });
 
   it("toggles on click", () => {
