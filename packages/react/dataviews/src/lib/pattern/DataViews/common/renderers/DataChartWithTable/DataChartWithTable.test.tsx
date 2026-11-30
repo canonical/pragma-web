@@ -24,7 +24,7 @@ const mount = () =>
   );
 
 describe("DataChartWithTable", () => {
-  it.fails("refuses a value that is not a provider", () => {
+  it("refuses a value that is not a provider", () => {
     silenceRenderErrors();
     expect(() =>
       render(
@@ -37,6 +37,22 @@ describe("DataChartWithTable", () => {
     ).toThrow(
       "DataChartWithTable requires a provider created by createDataViewsProvider",
     );
+  });
+
+  it("hands its labels to the chart and the table", () => {
+    render(
+      <DataChartWithTable
+        provider={createFacetedFleet()}
+        labels={{ fields: { status: "State", name: "Host name" } }}
+        chartProps={{ type: "bar", field: "status" }}
+        tableProps={{ columns: [{ id: "name" }], label: "Machines" }}
+      />,
+    );
+    expect(screen.getByRole("figure", { name: "State" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Table" }));
+    expect(
+      screen.getByRole("columnheader", { name: /Host name/ }),
+    ).toBeInTheDocument();
   });
 
   it("shows the chart by default, its button pressed", () => {

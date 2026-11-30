@@ -1,6 +1,9 @@
 import { CheckboxInput } from "@canonical/react-ds-global-form";
 import { type ReactElement, useContext } from "react";
-import { MessagesContext } from "../../../../../../../common/index.js";
+import {
+  DataLabelsContext,
+  MessagesContext,
+} from "../../../../../../../common/index.js";
 import {
   useDataViewsValue,
   useIsHydrated,
@@ -25,6 +28,7 @@ export default function SelectAllCell({
   ...rest
 }: SelectAllCellProps): ReactElement {
   const messages = useContext(MessagesContext);
+  const { noun } = useContext(DataLabelsContext);
   const ids = useDataViewsValue(displayed);
   const { checked, mixed, toggle } = useSelectAllOnPage(visit, ids);
   // Selection works once scripts run: until then the box draws disabled.
@@ -39,7 +43,7 @@ export default function SelectAllCell({
       <CheckboxInput
         checked={checked}
         disabled={!hydrated}
-        aria-label={messages.selectAllRows({})}
+        aria-label={messages.selectAllRows({ noun })}
         ref={(node) => {
           if (node !== null) {
             node.indeterminate = mixed;

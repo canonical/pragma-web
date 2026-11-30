@@ -6,6 +6,7 @@ import type {
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
 import type { ReactElement, ReactNode, RefObject } from "react";
 import type { AnnouncerHandle, AnnouncerTopic } from "../../common/index.js";
 import type {
@@ -72,6 +73,8 @@ export type ContextOptions = {
   readonly provider: DataViewsProvider<readonly SchemaFieldDefinition[]>;
   /** Every message the root's parts render or announce, resolved over English. */
   readonly messages: DataViewsMessages;
+  /** The names the root's parts give the data, over the collection's. */
+  readonly names: ResolvedLabels;
   /**
    * Say an outcome that has no place on screen through the root's one
    * announcer, which belongs to this root's UI scope: a part says what its own

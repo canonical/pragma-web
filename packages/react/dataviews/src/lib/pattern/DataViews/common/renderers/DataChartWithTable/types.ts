@@ -5,6 +5,7 @@ import type {
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps } from "react";
 import type { ConnectedColumns } from "../../../types.js";
 import type { DataChartProps } from "../DataChart/index.js";
@@ -54,6 +55,20 @@ export type DataChartWithTableProps<
     | "aria-label"
     | "aria-labelledby"
   >;
+
+/**
+ * Props of the chart and table within their UI scope: the part's own, with
+ * its words and names resolved. Never exported from the package.
+ */
+export type ScopedDataChartWithTableProps<
+  TFields extends readonly SchemaFieldDefinition[],
+  TRow extends object = RowRecord,
+> = Omit<DataChartWithTableProps<TFields, TRow>, "messages" | "labels"> & {
+  /** Every message the chart, the table and the switch render, resolved. */
+  readonly messages: DataViewsMessages;
+  /** The names they give the data, resolved. */
+  readonly names: ResolvedLabels;
+};
 
 type Standalone<TRow extends object> = DataChartWithTableProps<
   readonly SchemaFieldDefinition[],

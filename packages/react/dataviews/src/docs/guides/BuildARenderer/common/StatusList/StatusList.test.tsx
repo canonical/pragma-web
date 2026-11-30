@@ -57,6 +57,24 @@ describe("StatusList", () => {
     );
   });
 
+  it("names the records by the labels' noun", () => {
+    const fixture = createMachineProvider();
+    render(
+      <StatusList
+        provider={fixture.provider}
+        label="Machines"
+        nameRecord={(record) => record.name}
+        labels={{ noun: { singular: "machine", plural: "machines" } }}
+      />,
+    );
+    act(() => {
+      fixture.source.readLatest().deliver(failure);
+    });
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "These machines could not be loaded: offline.",
+    );
+  });
+
   it("says a failure in place of the rows", () => {
     const { source } = renderList();
     act(() => {

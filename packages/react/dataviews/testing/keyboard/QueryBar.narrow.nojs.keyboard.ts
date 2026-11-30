@@ -38,7 +38,7 @@ test.describe("QueryBar's narrow form without scripts", () => {
     const summary = page.getByRole("button", { name: "Filters, 1 applied" });
     await expect(summary).toBeVisible();
     await summary.click();
-    const sheet = page.getByRole("dialog", { name: "Filter records" });
+    const sheet = page.getByRole("dialog", { name: "Filter machines" });
     await expect(sheet).toBeVisible();
     expect(await sheet.evaluate((dialog) => dialog.matches(":modal"))).toBe(
       true,
@@ -90,7 +90,7 @@ test.describe("QueryBar's narrow form without scripts", () => {
     );
     const summary = page.getByRole("button", { name: "Filters, 1 applied" });
     await summary.click();
-    const sheet = page.getByRole("dialog", { name: "Filter records" });
+    const sheet = page.getByRole("dialog", { name: "Filter machines" });
     await sheet.getByRole("button", { name: "Close filters" }).click();
     await expect(sheet).toBeHidden();
     await summary.click();
@@ -111,7 +111,7 @@ test.describe("QueryBar's narrow form without scripts", () => {
       "",
     );
     await page.getByRole("button", { name: "Filters, 1 applied" }).click();
-    const sheet = page.getByRole("dialog", { name: "Filter records" });
+    const sheet = page.getByRole("dialog", { name: "Filter machines" });
     await expect(sheet).toBeVisible();
     await expect(
       sheet.getByRole("button", { name: "Remove status is deployed" }),

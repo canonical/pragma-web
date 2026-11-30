@@ -168,7 +168,7 @@ const nameMachine = (machine: Machine) => machine.name;`,
     await userEvent.click(alder);
     await expect(alder).toBeChecked();
     const all = canvas.getByRole<HTMLInputElement>("checkbox", {
-      name: "Select all displayed items",
+      name: "Select all displayed machines",
     });
     await waitFor(() => expect(all.indeterminate).toBe(true));
   },
@@ -311,7 +311,7 @@ import { DataCards } from "./DataViews/DataCards.js";`,
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 out of 12 items",
+        "Showing 1–5 out of 12 machines",
       ),
     );
     await expect(canvas.getAllByRole("listitem")).toHaveLength(5);
@@ -462,7 +462,7 @@ export const RestBacked: Story = {
     await answerBehind("rest");
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 out of 12 items",
+        "Showing 1–5 out of 12 machines",
       ),
     );
     await expect(canvas.getAllByRole("listitem")).toHaveLength(5);

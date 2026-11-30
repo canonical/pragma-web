@@ -6,6 +6,7 @@
  */
 
 import { createCollection } from "@canonical/dataviews-core";
+import { MACHINE_NOUN } from "../constants.js";
 import { machineCollection } from "../fixtures.js";
 import type { ApiRecord } from "./types.js";
 
@@ -38,6 +39,7 @@ export const STATUSES: readonly unknown[] =
 export const API_COLLECTION = createCollection({
   identify: (record: ApiRecord) => record.id,
   fields: machineCollection.schema.fields,
+  noun: MACHINE_NOUN,
 });
 
 /** The fields free-text search reads, on either endpoint. */

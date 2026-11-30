@@ -3,8 +3,9 @@ import type {
   Schema,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import type { QueryBarDraft, QueryBarLabelsStandIn } from "../types.js";
-import spellOperand from "./spellOperand.js";
+import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
+import type { QueryBarDraft } from "../types.js";
+import showOperand from "./showOperand.js";
 
 /**
  * A clause as it is spoken, from the messages record: its field's label,
@@ -14,18 +15,18 @@ import spellOperand from "./spellOperand.js";
  *
  * @param draft - The clause, built, edited or applied.
  * @param schema - The collection's schema, which spells its values.
- * @param labels - The words the data is named by.
+ * @param names - The words the data is named by.
  * @param messages - The root's messages.
  * @returns The clause in words.
  */
 export default function speakClause(
   draft: QueryBarDraft,
   schema: Schema<readonly SchemaFieldDefinition[]>,
-  labels: QueryBarLabelsStandIn,
+  names: ResolvedLabels,
   messages: DataViewsMessages,
 ): string {
   if (draft.kind === "search") return messages.searchClause(draft.text);
-  const label = labels.readFieldLabel(draft.field);
+  const label = names.readFieldLabel(draft.field);
   if (draft.operator === null) return label;
   const definition = schema.findField(draft.field);
   return messages.queryClause({
@@ -39,7 +40,7 @@ export default function speakClause(
       draft.operator === "isSet"
         ? []
         : draft.operands.map((operand) =>
-            spellOperand(definition, operand, messages.decimalSeparator),
+            showOperand(definition, operand, names, messages.decimalSeparator),
           ),
   });
 }

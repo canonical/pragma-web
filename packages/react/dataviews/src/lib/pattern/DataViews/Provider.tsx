@@ -25,11 +25,12 @@ import type { DataViewsProps } from "./types.js";
  * through, and speaks for them.
  *
  * Every word its parts render or announce comes from `messages`, over
- * English. What a part's command did that has no place on screen — a new
- * ordering, a column moved, a refusal no control shows — is said through
- * the root's one polite live region, rendered after its children; a second
- * root over the same provider has its own and says nothing of this one's
- * commands.
+ * English, and every name it gives the data from `labels`, over what the
+ * collection declares. What a part's command did that has no place on
+ * screen — a new ordering, a column moved, a refusal no control shows — is
+ * said through the root's one polite live region, rendered after its
+ * children; a second root over the same provider has its own and says
+ * nothing of this one's commands.
  *
  * No single root element: the root is a context mount and its announcer's
  * region, not a DOM node wrapping its children.
@@ -48,12 +49,10 @@ const Provider = Object.assign(
   >({
     provider,
     messages,
+    labels,
     children,
   }: DataViewsProps<TFields, TRow>): ReactElement {
-    const value = useProviderState(
-      provider,
-      messages === undefined ? {} : { messages },
-    );
+    const value = useProviderState(provider, { messages, labels });
     return (
       <Context value={value}>
         {children}

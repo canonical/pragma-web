@@ -10,6 +10,7 @@ import {
   createCollection,
   createDataViewsProvider,
   createPage,
+  type DataViewsLabels,
   type DataViewsProvider,
   DEFAULT_WINDOW,
   declareCapabilities,
@@ -99,9 +100,10 @@ const makeProvider = (
 const mount = <TRow extends Row>(
   provider: DataViewsProvider<Fields, TRow>,
   props: Parameters<typeof Filters>[0] = {},
+  labels: DataViewsLabels = {},
 ) =>
   render(
-    <DataViews provider={provider}>
+    <DataViews provider={provider} labels={labels}>
       <Filters {...props} />
     </DataViews>,
   );
@@ -167,11 +169,12 @@ describe("DataViews.Filters", () => {
     expect(screen.queryByLabelText("name from")).toBeNull();
   });
 
-  it("names the group and its fields from the supplied labels", () => {
-    mount(makeProvider(), {
-      label: "Narrow the machines",
-      labels: { status: "Status", cpu: "Cores" },
-    });
+  it("names the group and its fields from the root's labels", () => {
+    mount(
+      makeProvider(),
+      { label: "Narrow the machines" },
+      { fields: { status: "Status", cpu: "Cores" } },
+    );
     expect(
       screen.getByRole("group", { name: "Narrow the machines" }),
     ).toBeInTheDocument();
@@ -606,7 +609,7 @@ describe("DataViews.Filters", () => {
     });
 
     it("offers a labelled text input named as the wire spells contains", () => {
-      mount(makeProvider(withText), { labels: { name: "Host" } });
+      mount(makeProvider(withText), {}, { fields: { name: "Host" } });
       const input = screen.getByRole("textbox", { name: "Host contains" });
       expect(input).toHaveAttribute("type", "text");
       expect(input).toHaveAttribute("name", "name__contains");

@@ -1,4 +1,7 @@
-import type { DataViewsMessages } from "@canonical/dataviews-core";
+import type {
+  DataViewsLabels,
+  DataViewsMessages,
+} from "@canonical/dataviews-core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement } from "react";
 import { expect, within } from "storybook/test";
@@ -50,15 +53,27 @@ const columns = createColumns({
   ],
 });
 
-/** The same columns, headed in French: headings are the application's data. */
-const frenchColumns = createColumns({
+/** The same columns, each headed by its field's label. */
+const labelledColumns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Hôte", sortable: true },
-    { field: "status", header: "État" },
-    { field: "cores", header: "Cœurs" },
+    { field: "name", sortable: true },
+    { field: "status" },
+    { field: "cores" },
   ],
 });
+
+/**
+ * The machines' names in French: data, not messages. The noun is feminine,
+ * so the French record agrees with it.
+ */
+const FRENCH_LABELS: DataViewsLabels<typeof machineCollection.schema.fields> = {
+  noun: { singular: "machine", plural: "machines", gender: "feminine" },
+  fields: { name: "Hôte", status: "État", cores: "Cœurs" },
+  options: {
+    status: { running: "En marche", failed: "En panne", pending: "En attente" },
+  },
+};
 
 /** A partial set: three messages reworded, every other one in English. */
 export const PartialOverride: Story = {
@@ -98,11 +113,11 @@ export const FrenchLocale: Story = {
     const provider = useMachineProvider({ query: "page=1&size=5" });
     return (
       <div lang="fr">
-        <Component provider={provider} messages={fr}>
+        <Component provider={provider} messages={fr} labels={FRENCH_LABELS}>
           <Component.Search />
-          <Component.Filters labels={{ status: "État", cores: "Cœurs" }} />
+          <Component.Filters />
           <Component.DataTable
-            columns={frenchColumns}
+            columns={labelledColumns}
             label="Machines"
             selectable
             getRowLabel={readHostName}
@@ -135,11 +150,17 @@ export const StandaloneParts: Story = {
       <div lang="fr">
         <DataTable
           provider={provider}
-          columns={frenchColumns}
+          columns={labelledColumns}
           label="Machines"
           messages={fr}
+          labels={FRENCH_LABELS}
           footer={
-            <PaginationBar provider={provider} sizes={[5, 10]} messages={fr} />
+            <PaginationBar
+              provider={provider}
+              sizes={[5, 10]}
+              messages={fr}
+              labels={FRENCH_LABELS}
+            />
           }
         />
       </div>

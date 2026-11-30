@@ -7,6 +7,7 @@ export { default as useFacets } from "./useFacets.js";
 export { default as useFocusRescue } from "./useFocusRescue.js";
 export { default as useHydrationFocusHandoff } from "./useHydrationFocusHandoff.js";
 export { default as useIsHydrated } from "./useIsHydrated.js";
+export { default as useLabels } from "./useLabels.js";
 export { default as useMergedRef } from "./useMergedRef.js";
 export { default as useMessages } from "./useMessages.js";
 export { default as useRedrawOnDestinationInputs } from "./useRedrawOnDestinationInputs.js";

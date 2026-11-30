@@ -1,7 +1,23 @@
-import type { Predicate } from "@canonical/dataviews-core";
+import { createCollection, type Predicate } from "@canonical/dataviews-core";
+import { resolveLabels } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
 import type { PlacedConjunct } from "../../../types.js";
 import readQuickFilterOptions from "./readQuickFilterOptions.js";
+
+/** The names a bar over the status field gives it: "ready" as "Ready". */
+const NAMES = resolveLabels(
+  createCollection({
+    identify: (row: { readonly id: string }) => row.id,
+    fields: [
+      {
+        field: "status",
+        kind: "choices",
+        options: ["deployed", "ready", "broken"],
+        optionLabels: { ready: "Ready" },
+      },
+    ],
+  }),
+);
 
 const place = (predicate: Predicate, nth = 0): PlacedConjunct => ({
   predicate,
@@ -26,6 +42,7 @@ const read = (multiple: boolean, conjuncts: readonly PlacedConjunct[]) =>
     multiple,
     conjuncts,
     allLabel: "All",
+    names: NAMES,
   });
 
 describe("readQuickFilterOptions", () => {
@@ -54,7 +71,7 @@ describe("readQuickFilterOptions", () => {
         },
         {
           value: "ready",
-          label: "ready",
+          label: "Ready",
           current: false,
           excluded: false,
           edit: {
@@ -110,6 +127,7 @@ describe("readQuickFilterOptions", () => {
       options: ["deployed", "ready", "broken"],
       multiple: false,
       conjuncts: [notBroken],
+      names: NAMES,
       allLabel: "All",
     });
     expect(all?.current).toBe(false);
@@ -160,7 +178,7 @@ describe("readQuickFilterOptions", () => {
         },
         {
           value: "ready",
-          label: "ready",
+          label: "Ready",
           current: false,
           excluded: false,
           edit: {
@@ -191,7 +209,7 @@ describe("readQuickFilterOptions", () => {
       });
       expect(readyWord).toEqual({
         value: "ready",
-        label: "ready",
+        label: "Ready",
         current: true,
         excluded: false,
         edit: { remove: [ready.ref], add: [] },

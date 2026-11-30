@@ -224,13 +224,13 @@ export const CountsBesideFilters: Story = {
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 out of 12 items",
+        "Showing 1–5 out of 12 machines",
       ),
     );
     await userEvent.click(canvas.getByRole("checkbox", { name: /^failed/ }));
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–3 out of 3 items",
+        "Showing 1–3 out of 3 machines",
       ),
     );
     const table = canvas.getByRole("table", {

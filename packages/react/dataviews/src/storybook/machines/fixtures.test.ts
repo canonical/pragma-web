@@ -1,5 +1,6 @@
+import { resolveLabels } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
-import { SERVER_BACKED_DECLARATIONS } from "./constants.js";
+import { MACHINE_NOUN, SERVER_BACKED_DECLARATIONS } from "./constants.js";
 import {
   barMachineCollection,
   barMachines,
@@ -34,6 +35,21 @@ describe("fixtures", () => {
         "region",
         "owner",
       ]);
+    });
+
+    it("calls its records machines and labels each field", () => {
+      const names = resolveLabels(machineCollection);
+      expect(machineCollection.noun).toBe(MACHINE_NOUN);
+      expect(
+        machineCollection.schema.fieldNames.map(names.readFieldLabel),
+      ).toEqual(["Status", "Cores", "Host", "Region", "Owner"]);
+      for (const collection of [
+        spareMachineCollection,
+        barMachineCollection,
+        pooledMachineCollection,
+      ]) {
+        expect(collection.noun?.plural).toBe("machines");
+      }
     });
   });
 
