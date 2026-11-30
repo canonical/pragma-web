@@ -35,6 +35,43 @@ const part = (host: Element, selector: string): HTMLElement => {
   return element;
 };
 
+/**
+ * The text seat's block-end margin, derived from the font metrics the seat
+ * rounds: the applied inset plus the compensation that closes the content on
+ * the baseline grid.
+ */
+const expectedEndMargin = (content: HTMLElement): number => {
+  const grid = resolve(content, "var(--ds-spacing-baseline)");
+  const nudge = resolve(content, "var(--ds-text-baseline-nudge)");
+  const line = resolve(content, "var(--ds-typography-body-line-height)");
+  const inset = Math.max(
+    0,
+    resolve(
+      content,
+      "var(--_text-seat-inset, var(--ds-spacing-control-inset, 0px))",
+    ),
+  );
+  const precompensation = line + nudge;
+  const compensation =
+    Math.ceil((precompensation + nudge) / grid - 1e-3) * grid - precompensation;
+  return inset + compensation;
+};
+
+/** The connector leaves the marker's block end, on its inline centre. */
+const assertConnector = async (event: HTMLElement, marker: HTMLElement) => {
+  const connector = getComputedStyle(marker, "::after");
+  const left = Number.parseFloat(connector.left);
+  const width = Number.parseFloat(connector.width);
+  await expect(left + width / 2).toBeCloseTo(
+    box(marker).left + box(marker).width / 2 - box(event).left,
+    1,
+  );
+  await expect(Number.parseFloat(connector.top)).toBeCloseTo(
+    box(marker).bottom - box(event).top,
+    1,
+  );
+};
+
 const assertTier = async (section: HTMLElement) => {
   const group = resolve(section, "var(--ds-spacing-group)");
   const mark = resolve(section, "var(--ds-spacing-mark)");
@@ -62,22 +99,21 @@ const assertTier = async (section: HTMLElement) => {
   // text seat's block-end compensation, and the connector reaches across
   // that gap.
   const content = part(events[0], ":scope > .content");
+  const compensation = expectedEndMargin(content);
+  await expect(
+    Number.parseFloat(getComputedStyle(content).marginBlockEnd),
+  ).toBeCloseTo(compensation, 1);
   await expect(
     box(events[1]).top - box(part(events[0], ".payload")).bottom,
-  ).toBeCloseTo(
-    group + Number.parseFloat(getComputedStyle(content).marginBlockEnd),
-    1,
-  );
+  ).toBeCloseTo(group + compensation, 1);
+  const marker0 = part(events[0], ":scope > .marker");
   await expect(
-    Number.parseFloat(getComputedStyle(events[0], "::before").bottom),
+    Number.parseFloat(getComputedStyle(marker0, "::after").bottom),
   ).toBeCloseTo(-group, 1);
 
   // The public hook still overrides the gap where it is set: on the event,
   // padding and connector follow it; on the content, the padding does.
   const payload = part(events[0], ".payload");
-  const compensation = Number.parseFloat(
-    getComputedStyle(content).marginBlockEnd,
-  );
   for (const [owner, connector] of [
     [events[0], true],
     [content, false],
@@ -89,7 +125,7 @@ const assertTier = async (section: HTMLElement) => {
         1,
       );
       await expect(
-        Number.parseFloat(getComputedStyle(events[0], "::before").bottom),
+        Number.parseFloat(getComputedStyle(marker0, "::after").bottom),
       ).toBeCloseTo(connector ? -31 : -group, 1);
     } finally {
       owner.style.removeProperty("--timeline-event-spacing");
@@ -141,11 +177,30 @@ const assertType = async (section: HTMLElement) => {
       box(content).top + start + line / 2,
       1,
     );
+    await assertConnector(event, marker);
+    // The block end is closed by the seat's compensation, so the event's
+    // occupied height is the first-line start, the lines, and that margin.
+    const end = expectedEndMargin(content);
     await expect(
-      Number.parseFloat(getComputedStyle(event, "::before").top),
-    ).toBeCloseTo(box(marker).bottom - box(event).top, 1);
-    // A marker size set on the marker itself takes effect, and the marker
-    // stays centred on the first line.
+      Number.parseFloat(getComputedStyle(content).marginBlockEnd),
+    ).toBeCloseTo(end, 1);
+    // The next event starts after this event's height, the end margin and
+    // the event gap, so losing the margin shortens the occupied height.
+    if (event === events[0]) {
+      const gap =
+        Number.parseFloat(
+          getComputedStyle(event.parentElement as HTMLElement).rowGap,
+        ) || 0;
+      await expect(box(events[1]).top - box(event).top).toBeCloseTo(
+        box(content).bottom + end - box(event).top + gap,
+        1,
+      );
+    }
+    if (event !== events[0]) continue;
+
+    // A marker size set on the marker itself takes effect; the marker stays
+    // centred on the first line and the connector follows its centre and
+    // block end.
     marker.style.setProperty("--timeline-marker-size", "20px");
     try {
       await expect(box(marker).width).toBeCloseTo(20, 1);
@@ -153,8 +208,34 @@ const assertType = async (section: HTMLElement) => {
         box(content).top + start + line / 2,
         1,
       );
+      await assertConnector(event, marker);
     } finally {
       marker.style.removeProperty("--timeline-marker-size");
+    }
+
+    // A marker offset set on the marker moves the marker, and the connector
+    // leaves from its new block end.
+    marker.style.setProperty("--timeline-marker-offset", "28px");
+    try {
+      await expect(box(marker).top - box(event).top).toBeCloseTo(28, 1);
+      await assertConnector(event, marker);
+    } finally {
+      marker.style.removeProperty("--timeline-marker-offset");
+    }
+
+    // The text-layout inset moves the first line and the marker together.
+    // Where the seat already clamps its inset (the substitute type), the line
+    // stays put and the marker must stay centred on it.
+    event.style.setProperty("--_text-seat-inset", "0px");
+    try {
+      const moved = Number.parseFloat(getComputedStyle(content).paddingTop);
+      await expect(box(marker).top + box(marker).height / 2).toBeCloseTo(
+        box(content).top + moved + line / 2,
+        1,
+      );
+      await assertConnector(event, marker);
+    } finally {
+      event.style.removeProperty("--_text-seat-inset");
     }
   }
 };
