@@ -614,7 +614,7 @@ describe("DataTimeline", () => {
       />,
     );
     act(() => {
-      source.latest().deliver({
+      source.readLatest().deliver({
         status: "succeeded",
         page: createPage({ rows: TWELVE.slice(0, 4), matched: 12 }),
       });
@@ -626,7 +626,7 @@ describe("DataTimeline", () => {
     expect(readDrawn()).toHaveLength(4);
     expect(screen.getByRole("button", { name: "Show 4 more" })).toHaveFocus();
     act(() => {
-      source.latest().deliver({
+      source.readLatest().deliver({
         status: "succeeded",
         page: createPage({ rows: TWELVE.slice(0, 8), matched: 12 }),
       });
@@ -779,7 +779,7 @@ describe("DataTimeline", () => {
       />,
     );
     act(() => {
-      source.latest().deliver({
+      source.readLatest().deliver({
         status: "succeeded",
         page: buildPage(ACTIVITY_PAGE.slice(0, 2)),
       });
