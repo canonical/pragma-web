@@ -5,7 +5,8 @@
  * to.
  */
 
-import { createMemoryLocation, decodeQuery } from "@canonical/dataviews-core";
+import { decodeQuery } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
@@ -26,10 +27,11 @@ const renderPanel = (href: string | null): string => {
   const { provider } = createMachineProvider({
     rows: [buildMachine("m-1", "alpha")],
     capabilities: declareMachineOrdering(null),
-    ...(href === null ? {} : { location: createMemoryLocation({ href }) }),
-    snapshot: {
+    ...(href === null
+      ? {}
+      : { navigation: createRecordingNavigation({ href }).navigation }),
+    initialState: {
       query: "sort=status__asc&sort=cores__desc&page=3&size=25",
-      presentation: {},
     },
   });
   return renderToString(
@@ -42,12 +44,14 @@ const renderPanel = (href: string | null): string => {
 /** The destination of each link in server markup, by the control it names. */
 const listPanelLinks = (markup: string): ReadonlyMap<string, URLSearchParams> =>
   new Map(
-    [...markup.matchAll(/<a href="\?([^"]*)"[^>]*data-control="([^"]+)"/g)].map(
-      (match) => [
-        match.at(2) ?? "",
-        new URLSearchParams((match.at(1) ?? "").replaceAll("&amp;", "&")),
-      ],
-    ),
+    [
+      ...markup.matchAll(
+        /<a href="\/machines\?([^"]*)"[^>]*data-control="([^"]+)"/g,
+      ),
+    ].map((match) => [
+      match.at(2) ?? "",
+      new URLSearchParams((match.at(1) ?? "").replaceAll("&amp;", "&")),
+    ]),
   );
 
 describe("DataViews.SortPanel SSR", () => {

@@ -1,7 +1,4 @@
-import type {
-  DataViewsState,
-  PredicateOperator,
-} from "@canonical/dataviews-core";
+import type { PredicateOperator, QueryState } from "@canonical/dataviews-core";
 import { useDataViewsValue } from "../../../hooks/index.js";
 import type {
   UseStandingOperatorsProps,
@@ -23,12 +20,12 @@ const areReadingsEqual = (
     );
   });
 
-/** Read the operators the applied query of a state holds on each field. */
+/** Read the operators the applied query holds on each field. */
 const readStandingOperators = (
-  state: DataViewsState,
+  query: QueryState,
 ): UseStandingOperatorsResult => {
   const read = new Map<string, PredicateOperator[]>();
-  for (const { field, operator } of state.slice.filter) {
+  for (const { field, operator } of query.slice.filter) {
     const operators = read.get(field) ?? [];
     if (!operators.includes(operator)) {
       operators.push(operator);
@@ -40,14 +37,14 @@ const readStandingOperators = (
 
 /**
  * The operators the applied query holds a conjunct under on each field, and
- * nothing else of the state: held at one identity while it reads the same,
- * so typing into a text that stands, or a result arriving, re-renders
+ * nothing else of the query state: held at one identity while it reads the
+ * same, so typing into a text that stands, or a page turning, re-renders
  * nothing placed by it.
  */
 export default function useStandingOperators(
   ...[provider]: UseStandingOperatorsProps
 ): UseStandingOperatorsResult {
-  return useDataViewsValue(provider.state, {
+  return useDataViewsValue(provider.store.query.state, {
     select: readStandingOperators,
     isEqual: areReadingsEqual,
   });

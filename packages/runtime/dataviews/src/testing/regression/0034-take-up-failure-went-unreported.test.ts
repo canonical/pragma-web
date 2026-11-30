@@ -35,9 +35,9 @@ describe("regression 0034 — a take-up failure went unreported", () => {
     };
     const provider = createDataViewsProvider({ collection: machines, source });
     provider.refresh();
-    expect(provider.state.get().result.status).toBe("ready");
+    expect(provider.store.answer.state.get().result.status).toBe("ready");
     const release = provider.observe();
-    const { result } = provider.state.get();
+    const { result } = provider.store.answer.state.get();
     expect(result.status).toBe("refresh-failed");
     expect(result.problem).toMatchObject({
       status: "failed",

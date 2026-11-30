@@ -112,9 +112,10 @@ export default function DataCards<
   const names = useStableValue(declared.map(readFieldName), areNamesEqual);
   const scopes = useRowScopes(provider, names);
   const { readApplicability } = readProviderHost(provider);
-  const state = useDataViewsValue(provider.state);
+  const query = useDataViewsValue(provider.store.query.state);
+  const answer = useDataViewsValue(provider.store.answer.state);
   const status = useStableValue(
-    resolveDisplayStatus(state),
+    resolveDisplayStatus(query, answer),
     areDisplayStatusesEqual,
   );
   const ids = useDataViewsValue(scopes.ids);
@@ -146,10 +147,10 @@ export default function DataCards<
         {...rest}
         className={[componentCssClassName, className].filter(Boolean).join(" ")}
         aria-label={label}
-        aria-busy={state.pendingRequestId !== null}
+        aria-busy={answer.pendingRequestId !== null}
       >
         {selectable ? (
-          <SelectAllOnPage selection={provider.selection} ids={scopes.ids} />
+          <SelectAllOnPage visit={provider.store.visit} ids={scopes.ids} />
         ) : null}
         {status === null ? null : (
           <StatusItem status={status} renderStatus={showStatus} />

@@ -26,6 +26,17 @@ describe("createSelection", () => {
     expect(notifications).toBe(0);
   });
 
+  it("answers whether each edit changed the selection", () => {
+    const selection = createSelection(["a"]);
+    expect(selection.toggle("b")).toBe(true);
+    expect(selection.set(["a", "b"])).toBe(false);
+    expect(selection.add(["a"])).toBe(false);
+    expect(selection.remove(["c"])).toBe(false);
+    expect(selection.remove(["b"])).toBe(true);
+    expect(selection.clear()).toBe(true);
+    expect(selection.clear()).toBe(false);
+  });
+
   it("toggles identities in and out", () => {
     const selection = createSelection();
     selection.toggle("machine-1");

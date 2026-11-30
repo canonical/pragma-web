@@ -59,7 +59,7 @@ describe("regression 0003 — a stored preference is read unchecked", () => {
       partition: null,
     });
     onTestFinished(store.dispose);
-    await store.patchPresentation("default", { density: "compact" });
+    await store.patchPresentation("default", { "table.t.density": "compact" });
     const scope = JSON.stringify(["machines", null]);
     await writePreferences(indexedDB, [
       { scope, target: "default", key: "width", value: undefined },
@@ -70,15 +70,14 @@ describe("regression 0003 — a stored preference is read unchecked", () => {
     const provider = createDataViewsProvider({
       collection: machines,
       source: createManualSource().source,
-      presentation: store,
+      persistor: store,
     });
-    const { presentation } = provider;
-    const release = presentation.observe();
+    const release = provider.observe();
     await vi.waitFor(() => {
-      expect(presentation.state.get()).toEqual({
+      expect(provider.store.preferences.state.get()).toEqual({
         presentationReason: null,
-        presentation: { density: "compact" },
-        own: { density: "compact" },
+        presentation: { "table.t.density": "compact" },
+        own: { "table.t.density": "compact" },
       });
     });
     release();

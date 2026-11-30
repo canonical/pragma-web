@@ -5,7 +5,7 @@
  * states no term.
  */
 
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { Profiler } from "react";
 import { hydrateRoot } from "react-dom/client";
@@ -25,14 +25,14 @@ import SortPanel from "./SortPanel.js";
 
 /** A panel inside a root over a source ordering by all three fields. */
 const mount = (
-  sort: Parameters<MachineProvider["setSort"]>[0] = [],
-  defaultSort: Parameters<MachineProvider["setSort"]>[0] = [],
+  sort: Parameters<MachineProvider["store"]["query"]["setSort"]>[0] = [],
+  defaultSort: Parameters<typeof declareMachineOrdering>[1] = [],
 ) => {
   const { provider } = createMachineProvider({
     rows: [buildMachine("m-1", "alpha")],
     capabilities: declareMachineOrdering(null, defaultSort),
   });
-  provider.setSort(sort);
+  provider.store.query.setSort(sort);
   const view = render(
     <DataViews provider={provider}>
       <SortPanel />
@@ -74,9 +74,9 @@ describe("DataViews.SortPanel", () => {
       const { provider } = createMachineProvider({
         rows: [buildMachine("m-1", "alpha")],
         capabilities: declareMachineOrdering(null),
-        location: createMemoryLocation({ href: "/machines" }),
+        navigation: createRecordingNavigation({ href: "/machines" }).navigation,
       });
-      provider.setSort(statusFirst);
+      provider.store.query.setSort(statusFirst);
       return (
         <DataViews provider={provider}>
           <SortPanel />
@@ -147,7 +147,9 @@ describe("DataViews.SortPanel", () => {
   it("lists a term whose column a table hides, since hiding orders nothing", () => {
     const { provider } = mount(statusFirst);
     act(() => {
-      provider.presentation.arrange({ "table.t.hidden": ["status", "cores"] });
+      provider.store.preferences.arrange({
+        "table.t.hidden": ["status", "cores"],
+      });
     });
     expect(listTerms()).toEqual([
       "status, ascending",
@@ -162,7 +164,7 @@ describe("DataViews.SortPanel", () => {
       rows: [buildMachine("m-1", "alpha")],
       capabilities: declareMachineOrdering(null),
     });
-    provider.setSort([{ field: "cores", direction: "asc" }]);
+    provider.store.query.setSort([{ field: "cores", direction: "asc" }]);
     render(
       <DataViews provider={provider}>
         <SortPanel label="Order" />
@@ -178,7 +180,7 @@ describe("DataViews.SortPanel", () => {
   it("moves a term up and down through setSort, every other term in place", () => {
     const { provider } = mount(statusFirst);
     fireEvent.click(findControl("name", "Move up"));
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "status", direction: "asc" },
       { field: "name", direction: "asc" },
       { field: "cores", direction: "desc" },
@@ -201,7 +203,7 @@ describe("DataViews.SortPanel", () => {
   it("removes a term, promoting the terms after it", () => {
     const { provider } = mount(statusFirst);
     fireEvent.click(findControl("status", "Remove"));
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "cores", direction: "desc" },
       { field: "name", direction: "asc" },
     ]);
@@ -251,7 +253,7 @@ describe("DataViews.SortPanel", () => {
     });
     outside.focus();
     act(() => {
-      provider.setSort([]);
+      provider.store.query.setSort([]);
     });
     expect(document.activeElement).toBe(outside);
   });
@@ -265,7 +267,7 @@ describe("DataViews.SortPanel", () => {
     });
     outside.focus();
     act(() => {
-      provider.setSort([]);
+      provider.store.query.setSort([]);
     });
     expect(document.activeElement).toBe(outside);
   });
@@ -320,7 +322,7 @@ describe("DataViews.SortPanel", () => {
       rows: [buildMachine("m-1", "alpha")],
       capabilities: declareMachineOrdering(null),
     });
-    provider.setSort([{ field: "status", direction: "asc" }]);
+    provider.store.query.setSort([{ field: "status", direction: "asc" }]);
     let commits = 0;
     render(
       <DataViews provider={provider}>
@@ -342,11 +344,11 @@ describe("DataViews.SortPanel", () => {
     expect(commits).toBe(0);
     // A search publishes a copied slice whose terms read the same.
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     expect(commits).toBe(0);
     act(() => {
-      provider.setSort([{ field: "cores", direction: "desc" }]);
+      provider.store.query.setSort([{ field: "cores", direction: "desc" }]);
     });
     expect(commits).toBeGreaterThan(0);
   });
@@ -380,20 +382,28 @@ describe("DataViews.SortPanel", () => {
 
   it("says why the source refused a change, which changes nothing", async () => {
     fakeAnnouncerClock();
-    const { provider } = mount(statusFirst);
     const limited = createMachineProvider({
       capabilities: declareMachineOrdering(1),
     }).provider;
-    const [refusal] = limited.setSort(statusFirst);
+    const [refusal] = limited.store.query.setSort(statusFirst);
     if (refusal === undefined) {
       throw new Error("a source ordering by one term accepted three");
     }
-    const setSort = vi
-      .spyOn(provider, "setSort")
-      .mockReturnValue([{ ...refusal, reason: "this source is busy" }]);
-    onTestFinished(() => {
-      setSort.mockRestore();
+    // A source that refuses any ordering led by cores, for its own reason.
+    const { provider } = createMachineProvider({
+      rows: [buildMachine("m-1", "alpha")],
+      capabilities: declareMachineOrdering(null),
+      listRefusals: ({ slice }) =>
+        slice.sort.at(0)?.field === "cores"
+          ? [{ ...refusal, reason: "this source is busy" }]
+          : [],
     });
+    provider.store.query.setSort(statusFirst);
+    render(
+      <DataViews provider={provider}>
+        <SortPanel />
+      </DataViews>,
+    );
     fireEvent.click(findControl("cores", "Move up"));
     expect(await readAnnouncements()).toEqual([
       "Sort unchanged: this source is busy.",
@@ -410,7 +420,7 @@ describe("DataViews.SortPanel", () => {
       rows: [buildMachine("m-1", "alpha")],
       capabilities: declareMachineOrdering(null),
     });
-    provider.setSort([{ field: "cores", direction: "asc" }]);
+    provider.store.query.setSort([{ field: "cores", direction: "asc" }]);
     render(
       <DataViews
         provider={provider}

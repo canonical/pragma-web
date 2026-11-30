@@ -331,13 +331,13 @@ export default function createQueryCoordinator<TRow extends object = RowRecord>(
       });
       return true;
     },
-    reset(): void {
+    reset(to?: Query): void {
       generation += 1;
       lastRequestId = null;
       withholding = null;
-      slice = startSlice;
+      slice = to === undefined ? startSlice : copySlice(to.slice);
       sliceKey = null;
-      window = startWindow;
+      window = to === undefined ? startWindow : copyWindow(to.window);
       currentKey = spellQueryKey({ slice, window });
       publishedKey = null;
       publish(idleResult);

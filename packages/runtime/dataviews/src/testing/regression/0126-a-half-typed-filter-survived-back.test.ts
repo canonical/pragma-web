@@ -17,7 +17,7 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import { createFilterInputs } from "../../lib/filter/index.js";
-import { createMemoryLocation } from "../../lib/location/index.js";
+import { createMemoryNavigation } from "../../lib/navigation/index.js";
 import {
   createDataViewsProvider,
   readProviderHost,
@@ -30,8 +30,8 @@ const machines = createCollection({
 
 describe("regression 0126 — a half-typed filter survived Back", () => {
   it("shows the applied bound once the reader goes Back", () => {
-    const location = createMemoryLocation({
-      href: "/machines?cpu__gte=4&page=2&size=50",
+    const navigation = createMemoryNavigation({
+      params: "cpu__gte=4&page=2&size=50",
     });
     const provider = createDataViewsProvider({
       collection: machines,
@@ -39,13 +39,15 @@ describe("regression 0126 — a half-typed filter survived Back", () => {
         capabilities: declare({ filter: { cpu: ["gte"] } }),
         answer: answerWith([]),
       }).source,
-      location,
+      navigation,
     });
     const release = provider.observe();
     const inputs = createFilterInputs({ host: readProviderHost(provider) });
     const stop = inputs.observe();
     inputs.handles.cpu.gte.edit("4e");
-    location.write(new URLSearchParams("cpu__gte=4&page=1&size=50"));
+    navigation.navigate(new URLSearchParams("cpu__gte=4&page=1&size=50"), {
+      history: "replace",
+    });
     expect(inputs.handles.cpu.gte.state.get().input).toBe("4");
     stop();
     release();

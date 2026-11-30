@@ -11,7 +11,7 @@
 import { describe, expect, it } from "vitest";
 import { createManualSource, declare, readId } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
-import { createMemoryLocation } from "../../lib/location/index.js";
+import { createMemoryNavigation } from "../../lib/navigation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const machines = createCollection({
@@ -24,8 +24,8 @@ const machines = createCollection({
 
 describe("regression 0013 — a blank form value is no clause", () => {
   it("adopts a GET submission with empty bounds, reports nothing and respells it", () => {
-    const location = createMemoryLocation({
-      href: "/machines?status=failed&cpu__gte=&cpu__lte=&q=&page=1&size=50",
+    const navigation = createMemoryNavigation({
+      params: "status=failed&cpu__gte=&cpu__lte=&q=&page=1&size=50",
     });
     const provider = createDataViewsProvider({
       collection: machines,
@@ -35,18 +35,18 @@ describe("regression 0013 — a blank form value is no clause", () => {
           search: { fields: ["name"] },
         }),
       }).source,
-      location,
+      navigation,
     });
     const release = provider.observe();
-    expect(provider.issues.get()).toEqual([]);
-    expect(provider.state.get().slice).toEqual({
+    expect(provider.store.query.state.get().refused).toEqual([]);
+    expect(provider.store.query.state.get().slice).toEqual({
       filter: [{ field: "status", operator: "isAny", operands: ["failed"] }],
       search: null,
       sort: [],
       group: [],
     });
     // Clean, so respelled canonically in place.
-    expect(location.read().toString()).toBe("status=failed&page=1&size=50");
+    expect(navigation.read().toString()).toBe("status=failed&page=1&size=50");
     release();
   });
 });

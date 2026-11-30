@@ -10,6 +10,7 @@ export {
   SERVER_BACKED_PARTS,
   SERVER_BACKED_RENDER_CODE,
 } from "./constants.js";
+export { default as createAddressedNavigation } from "./createAddressedNavigation.js";
 export { default as createEmptySource } from "./createEmptySource.js";
 export { default as createFailingSource } from "./createFailingSource.js";
 export { default as createForbiddingSource } from "./createForbiddingSource.js";

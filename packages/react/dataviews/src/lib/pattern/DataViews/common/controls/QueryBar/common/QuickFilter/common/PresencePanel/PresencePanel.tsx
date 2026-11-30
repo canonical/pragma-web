@@ -27,6 +27,10 @@ export default function PresencePanel({
   group,
   named,
   onCommit,
+  // Choosing a radio types nothing, so nothing it takes is invalid.
+  onInvalid,
+  className,
+  ...rest
 }: PresencePanelProps): ReactElement {
   const { provider, messages } = useDataViewsRoot("QueryBar");
   const { field } = definition;
@@ -34,6 +38,7 @@ export default function PresencePanel({
   // Radios group by their name: without the wire's, a name of the panel's
   // own, once scripts run, so the arrow keys move within the group.
   const groupName = useId();
+  const choiceId = useId();
   const standing = conjuncts.find(
     ({ ref }) => ref.operator === "isSet" && ref.nth === 0,
   );
@@ -53,20 +58,31 @@ export default function PresencePanel({
     );
   };
 
+  const rootClassName = [componentCssClassName, className]
+    .filter(Boolean)
+    .join(" ");
   // A source that offers no presence clause leaves nothing to choose.
   if (
     !listOfferedOperators(definition, provider.capabilities).includes("isSet")
   ) {
-    return <p className={componentCssClassName}>{messages.optionsNone}</p>;
+    return (
+      <p {...rest} className={rootClassName}>
+        {messages.optionsNone}
+      </p>
+    );
   }
 
   return (
-    <fieldset className={componentCssClassName}>
+    <fieldset {...rest} className={rootClassName}>
       <legend className="legend">{label}</legend>
       {PRESENCE_CHOICES.map((choice) => (
-        // biome-ignore lint/a11y/noLabelWithoutControl: the label wraps RadioInput, a native radio the rule cannot see through
-        <label key={String(choice.applied)} className="option">
+        <label
+          key={String(choice.applied)}
+          htmlFor={`${choiceId}${String(choice.applied)}`}
+          className="option"
+        >
           <RadioInput
+            id={`${choiceId}${String(choice.applied)}`}
             {...(named
               ? {
                   name: spellWireKey(field, "isSet"),

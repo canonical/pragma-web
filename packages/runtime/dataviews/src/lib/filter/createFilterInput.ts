@@ -1,4 +1,4 @@
-import type { HistoryMode } from "../location/index.js";
+import type { HistoryMode } from "../navigation/index.js";
 import { createChannel, protectChannel } from "../observable/index.js";
 import type { Predicate, PredicateOperand } from "../query/index.js";
 import type { SourceRefusal } from "../result/index.js";

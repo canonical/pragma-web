@@ -6,7 +6,7 @@
  * the action bar and the table's menus included.
  */
 
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { resolveMessages } from "@canonical/dataviews-core/bindings";
 import {
   act,
@@ -66,7 +66,7 @@ const createProvider = (): MachineProvider =>
       buildMachine("m-2", "beta", "failed", 8),
     ],
     capabilities: declareMachineOrdering(2),
-    location: createMemoryLocation({ href: "/machines?sort=name" }),
+    navigation: createMemoryNavigation({ params: "sort=name" }),
     views: createMemoryViewStore().store,
   }).provider;
 
@@ -189,7 +189,7 @@ describe("a whole replacement leaves no English", () => {
     const provider = createProvider();
     const container = await renderListed(provider);
     act(() => {
-      provider.selection.add(["m-1"]);
+      provider.store.visit.selection.add(["m-1"]);
     });
     const [trigger] = screen.getAllByRole("button", {
       name: "‹columnOptions›",

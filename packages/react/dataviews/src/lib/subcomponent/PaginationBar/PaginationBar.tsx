@@ -8,7 +8,6 @@ import {
   type DisplayPagination,
   isDataViewsProvider,
   QUERY_KEYS,
-  readProviderHost,
   resolvePagination,
 } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
@@ -19,10 +18,10 @@ import {
   useFocusRescue,
   useIsHydrated,
   useMessages,
+  useRedrawOnDestinationInputs,
 } from "../../hooks/index.js";
 import { interceptSubmit, listHiddenFields } from "../../utils/index.js";
 import { PageControl } from "./common/index.js";
-import { useRedrawOnDestinationInputs } from "./hooks/index.js";
 import type { PaginationBarProps } from "./types.js";
 import "./styles.css";
 
@@ -50,10 +49,10 @@ const listSizeOptions = (values: readonly number[]) =>
 /**
  * The hidden controls of one of the bar's GET forms. Rendered here rather
  * than through the composition's leaf: the bar's destinations differ per
- * render and it watches the state and the location already.
+ * render and it watches the state and the navigation adapter already.
  */
 const renderHiddenFields = (
-  destination: URLSearchParams | null,
+  destination: string | null,
   omit: readonly string[],
 ): ReactElement[] =>
   listHiddenFields(destination, omit).map((field) => (
@@ -84,9 +83,9 @@ const renderHiddenFields = (
  * At baseline every destination is real: each page the collection can reach
  * is a link the provider's encoder spelled, and the page size and the page
  * select each sit in a GET form carrying the rest of the query, so the bar
- * pages before any script runs. The enhancement intercepts a plain click or
- * a submission and moves the window in place; controls only it can drive
- * are hidden until scripting is enabled.
+ * pages before any script runs. The enhancement intercepts a plain
+ * click or a submission and moves the window in place; controls only it
+ * can drive are hidden until scripting is enabled.
  *
  * `import { PaginationBar } from "@canonical/dataviews-react";`
  *
@@ -120,10 +119,13 @@ export default function PaginationBar<
   // that reads the provider, and the ref-count makes a bar inside a root
   // that already observes cost nothing.
   useEffect(() => provider.observe(), [provider]);
-  const snapshot = useDataViewsValue(provider.state);
+  const { query: queryGroup } = provider.store;
+  const query = useDataViewsValue(queryGroup.state);
+  const answer = useDataViewsValue(provider.store.answer.state);
   // The core's facts: what is on screen, what is counted, what is reachable.
   const facts = resolvePagination(
-    snapshot,
+    query,
+    answer,
     provider.capabilities.pagination,
     sizes,
   );
@@ -132,18 +134,17 @@ export default function PaginationBar<
   const hydrated = useIsHydrated();
   const sizeId = `${baseId}-size`;
   const totalId = `${baseId}-total`;
-  const { spellQuery } = readProviderHost(provider);
   // The destinations carry the saved view open beside the query and the
-  // location's other parameters, either of which can move without the
+  // navigation adapter's other parameters, either of which can move without the
   // query: the bar redraws when either does.
   useRedrawOnDestinationInputs(provider);
-  /** A window of the current query, spelled as the location carries it. */
-  const spell = (moved: Partial<ResultWindow>): URLSearchParams | null =>
-    spellQuery({
-      slice: snapshot.slice,
-      window: { ...snapshot.window, ...moved },
+  /** A window of the current query, as the adapter's href. */
+  const spell = (moved: Partial<ResultWindow>): string | null =>
+    queryGroup.spellHref({
+      slice: query.slice,
+      window: { ...query.window, ...moved },
     });
-  /** Every destination the bar offers; the location's text is read by the spelling. */
+  /** Every destination the bar offers, spelled over the URL as it stands. */
   const destinations = {
     query: spell({}),
     current: spell({ cursor: null }),
@@ -152,6 +153,14 @@ export default function PaginationBar<
     next: spell({ page: page + 1, cursor: facts.nextCursor }),
     last: spell({ page: pages ?? page, cursor: null }),
   };
+  // The GET forms need a destination; without one, scripts alone page.
+  const linked = destinations.query !== null;
+  /** One of the bar's forms: a GET form where it leads anywhere. */
+  const readFormProps = (name: string) => ({
+    method: linked ? "get" : undefined,
+    className: linked ? name : `${name} scripted`,
+    onSubmit: interceptSubmit,
+  });
 
   // The page count holds while a page move loads, so stepping through the
   // select does not cut its own list short. Without one, the page itself.
@@ -178,7 +187,7 @@ export default function PaginationBar<
   // next page only through the one its current page handed back, and an
   // offset source hands none back, so it moves by number alone.
   const go = (destination: number, cursor: string | null) => () => {
-    provider.navigateWindow({ page: destination, cursor });
+    provider.store.query.navigateWindow({ page: destination, cursor });
   };
 
   return (
@@ -191,17 +200,17 @@ export default function PaginationBar<
       data-hydrated={hydrated ? "" : undefined}
     >
       <div className="sizing">
-        <form method="get" className="page-size" onSubmit={interceptSubmit}>
+        <form {...readFormProps("page-size")}>
           <label htmlFor={sizeId}>{messages.rowsPerPage}</label>
           <SelectInput
             id={sizeId}
-            name={QUERY_KEYS.size}
+            name={linked ? QUERY_KEYS.size : undefined}
             value={String(facts.size)}
             options={listSizeOptions(facts.sizes)}
             onChange={(event) => {
               // A new page size is a new window: the old page number counted
               // rows of a different size, so it cannot survive the change.
-              provider.navigateWindow({
+              provider.store.query.navigateWindow({
                 page: 1,
                 size: Number(event.target.value),
                 cursor: null,
@@ -215,9 +224,11 @@ export default function PaginationBar<
             QUERY_KEYS.size,
             QUERY_KEYS.cursor,
           ])}
-          <Button type="submit" importance="secondary" className="submit">
-            {messages.submitPageSize}
-          </Button>
+          {linked && (
+            <Button type="submit" importance="secondary" className="submit">
+              {messages.submitPageSize}
+            </Button>
+          )}
         </form>
         <span className="divider" />
         <span role="status" className="summary">
@@ -225,16 +236,16 @@ export default function PaginationBar<
         </span>
       </div>
       <div className="paging">
-        <form method="get" className="page" onSubmit={interceptSubmit}>
+        <form {...readFormProps("page")}>
           <SelectInput
             ref={pageSelect}
-            name={QUERY_KEYS.page}
+            name={linked ? QUERY_KEYS.page : undefined}
             aria-label={messages.page}
             aria-describedby={pages === null ? undefined : totalId}
             value={String(page)}
             options={pageOptions}
             onChange={(event) => {
-              provider.navigateWindow({
+              provider.store.query.navigateWindow({
                 page: Number(event.target.value),
                 cursor: null,
               });
@@ -246,9 +257,11 @@ export default function PaginationBar<
             </span>
           )}
           {renderHiddenFields(destinations.current, [QUERY_KEYS.page])}
-          <Button type="submit" importance="secondary" className="submit">
-            {messages.submitPage}
-          </Button>
+          {linked && (
+            <Button type="submit" importance="secondary" className="submit">
+              {messages.submitPage}
+            </Button>
+          )}
         </form>
         <span className="divider" />
         <div className="navigation" {...trackFocus}>

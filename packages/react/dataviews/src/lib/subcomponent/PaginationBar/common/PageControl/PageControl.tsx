@@ -22,9 +22,9 @@ export default function PageControl({
   reachable,
   onNavigate,
   LinkComponent,
+  ...rest
 }: PageControlProps): ReactElement {
   if (reachable && destination !== null) {
-    const href = `?${destination}`;
     const linkClassName = [componentCssClassName, className]
       .filter(Boolean)
       .join(" ");
@@ -38,8 +38,9 @@ export default function PageControl({
     if (LinkComponent === "a") {
       return (
         <a
+          {...rest}
           className={linkClassName}
-          href={href}
+          href={destination}
           onClick={(event) => {
             if (isPlainClick(event)) {
               event.preventDefault();
@@ -52,13 +53,18 @@ export default function PageControl({
       );
     }
     return (
-      <LinkComponent href={href} className={linkClassName}>
+      <LinkComponent
+        href={destination}
+        className={linkClassName}
+        aria-current={rest["aria-current"]}
+      >
         {content}
       </LinkComponent>
     );
   }
   return (
     <IconButtonStandIn
+      {...rest}
       type="button"
       importance="tertiary"
       icon={icon}

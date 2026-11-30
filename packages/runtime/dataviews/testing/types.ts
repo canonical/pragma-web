@@ -1,9 +1,12 @@
 /** Test-only shapes, named here so a test file imports one place for them. */
 
-import type { HistoryMode, QueryLocation } from "../src/lib/location/index.js";
+import type {
+  HistoryMode,
+  NavigationAdapter,
+} from "../src/lib/navigation/index.js";
 import type {
   OwnedPresentation,
-  PresentationStore,
+  Persistor,
 } from "../src/lib/presentation/index.js";
 import type { HistoryPolicy } from "../src/lib/provider/index.js";
 import type { Query, Slice } from "../src/lib/query/index.js";
@@ -91,32 +94,53 @@ export type CountingViewStoreConfig = {
 };
 
 /**
- * One write a recording location received: the parameters, and the history
- * mode the writer asked for — null when it asked for none.
+ * One navigation a recording adapter received: the parameters, and the
+ * history mode the caller asked for.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export type RecordedWrite = readonly [string, HistoryMode | null];
+export type RecordedWrite = readonly [string, HistoryMode];
 
 /**
- * A location port and the record of what passed through it.
+ * Configuration of one recording adapter.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export type RecordingLocation = {
-  readonly location: QueryLocation;
-  /** Every write, in order. */
+export type RecordingNavigationConfig = {
+  /** The parameters it starts on, over `href`'s own; none when left out. */
+  readonly params?: string | undefined;
+  /**
+   * The URL it stands on: it starts on its parameters, unless `params` is
+   * given, and spells hrefs against its path. Left out, it spells none, as
+   * memory does.
+   */
+  readonly href?: string | undefined;
+};
+
+/**
+ * A navigation adapter and the record of what passed through it.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type RecordingNavigation = {
+  readonly navigation: NavigationAdapter;
+  /** Every navigation, in order. */
   readonly writes: RecordedWrite[];
-  /** What the location read at each notification its subscribers received. */
+  /** What the adapter read at each notification its subscribers received. */
   readonly notifications: string[];
   /** How many times the port was read. */
   readonly countReads: () => number;
   /** How many times the port was subscribed to. */
   readonly countSubscriptions: () => number;
-  /** Move the location from outside the loop, as the browser would. */
+  /** Move the adapter from outside the loop, in place, as a pasted URL would. */
   readonly move: (params: string) => void;
+  /** Step back through the adapter's stack, as the browser's Back does. */
+  readonly back: () => boolean;
+  /** Step forward through the adapter's stack. */
+  readonly forward: () => boolean;
 };
 
 /** A promise and its settling functions, to answer a stand-in call on cue. */
@@ -218,7 +242,7 @@ export type ExportRecord = {
 
 /** A presentation with the store it runs over, for one script to run twice. */
 export type ScriptedPresentation = {
-  readonly store: PresentationStore;
+  readonly store: Persistor;
   readonly presentation: OwnedPresentation;
 };
 
@@ -252,10 +276,10 @@ export type VirtualMachineInstance = {
 /** A row of either record type. */
 export type Instance = ContainerInstance | VirtualMachineInstance;
 
-/** What a location test sets up its provider with. */
-export type LocationSetUp = {
+/** What a location sync test sets up its provider with. */
+export type NavigationSetUp = {
   readonly href?: string | undefined;
-  readonly location?: QueryLocation | undefined;
+  readonly navigation?: NavigationAdapter | undefined;
   readonly capabilities?: SourceCapabilities | undefined;
   /** The query the provider starts from, as a snapshot carries it. */
   readonly query?: string | undefined;

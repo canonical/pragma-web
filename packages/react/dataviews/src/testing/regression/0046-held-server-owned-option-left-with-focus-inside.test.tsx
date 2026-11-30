@@ -81,7 +81,7 @@ describe("regression 0046 — held server-owned option left with focus inside", 
       expect(screen.queryByRole("checkbox", { name: "ap" })).toBeNull();
       expect(screen.getByRole("checkbox", { name: "eu" })).toBeInTheDocument();
       expect(screen.getByRole("group", { name: "Filters" })).toHaveFocus();
-      expect(readProviderHost(provider).state.get().slice.filter).toEqual(
+      expect(provider.store.query.state.get().slice.filter).toEqual(
         kept.length === 0
           ? []
           : [{ field: "region", operator: "isAny", operands: kept }],

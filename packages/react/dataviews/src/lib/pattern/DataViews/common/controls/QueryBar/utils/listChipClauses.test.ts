@@ -1,10 +1,10 @@
+import type { QueryState } from "@canonical/dataviews-core";
 import { DEFAULT_WINDOW } from "@canonical/dataviews-core";
 import { describe, expect, it } from "vitest";
-import type { QueryStateStandIn } from "../types.js";
 import listChipClauses from "./listChipClauses.js";
 
 /** A query state over a filter and a search, with two refused parameters. */
-const state: QueryStateStandIn = {
+const state: QueryState = {
   slice: {
     filter: [
       { field: "cores", operator: "gte", operands: [2] },

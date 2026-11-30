@@ -1,6 +1,6 @@
 import type { PredicateOperand } from "@canonical/dataviews-core";
 import {
-  applyQueryCommand,
+  readProviderHost,
   spellWireKey,
 } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
@@ -10,7 +10,10 @@ import {
   useHydrationFocusHandoff,
   useIsHydrated,
 } from "../../../../../../../hooks/index.js";
-import { spellCount } from "../../../../../../../utils/index.js";
+import {
+  hasDestinations,
+  spellCount,
+} from "../../../../../../../utils/index.js";
 import {
   useDataViewsRoot,
   useFilterHandle,
@@ -20,6 +23,7 @@ import {
   NO_RECORDS,
   SET_OPERATOR_SWITCH_MESSAGES,
 } from "../../../../constants.js";
+import { spellCommandHref } from "../../../../utils/index.js";
 import { phraseOperator } from "../utils/index.js";
 import type { ChoicesFilterProps } from "./types.js";
 
@@ -51,7 +55,7 @@ export default function ChoicesFilter({
   className,
   ...rest
 }: ChoicesFilterProps): ReactElement | null {
-  const { messages } = useDataViewsRoot("Filters");
+  const { provider, messages } = useDataViewsRoot("Filters");
   const field = useFilterHandle(handle);
   const alternativeField = useFilterHandle(alternativeHandle);
   // The set the control shows may be any conjunct at its address, so the
@@ -79,26 +83,6 @@ export default function ChoicesFilter({
   if (listed.length === 0) {
     return null;
   }
-  /**
-   * Where moving the set to the alternative leads: the query the core's own
-   * transition makes of the applied one, so the link and the button arrive
-   * at the same place.
-   */
-  const spellMove = (to: ChoicesFilterProps["operator"]): string | null => {
-    // Read once, as rendered: the link is drawn only before hydration, when
-    // nothing moves the query under it; once hydrated the button stands in.
-    const { slice, window } = host.state.get();
-    const moved = applyQueryCommand(slice, window, {
-      kind: "editPredicates",
-      remove: [{ field: fieldName, operator, nth }],
-      add: [{ field: fieldName, operator: to, operands: [...selected] }],
-    });
-    const params = host.spellQuery({
-      slice: moved.slice,
-      window: moved.window,
-    });
-    return params === null ? null : `?${params}`;
-  };
   const renderSwitch = (): ReactElement | null => {
     // A set moves only onto an empty one: moving onto a standing set would
     // overwrite a restriction in force.
@@ -137,7 +121,15 @@ export default function ChoicesFilter({
         </Button>
       );
     }
-    const destination = spellMove(alternative);
+    // Where the move leads: the query the core's own transition makes of
+    // the applied one, so the link and the button arrive at one place.
+    const destination = spellCommandHref(provider.store.query, {
+      kind: "editPredicates",
+      remove: [{ field: fieldName, operator, nth }],
+      add: [
+        { field: fieldName, operator: alternative, operands: [...selected] },
+      ],
+    });
     return destination === null ? null : (
       <a ref={moveLink} className="switch" href={destination}>
         {text}
@@ -164,7 +156,12 @@ export default function ChoicesFilter({
             <label>
               <input
                 type="checkbox"
-                name={spellWireKey(fieldName, operator)}
+                // Named only where a GET form submits it.
+                name={
+                  hasDestinations(readProviderHost(provider))
+                    ? spellWireKey(fieldName, operator)
+                    : undefined
+                }
                 value={String(option)}
                 checked={selected.has(option)}
                 // Undeclared, the set may only shrink: adding an option would

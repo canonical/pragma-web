@@ -9,12 +9,12 @@ import {
   createDataViewsProvider,
   DEFAULT_WINDOW,
   declareCapabilities,
-  type QueryLocation,
+  type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -47,7 +47,7 @@ const collection = createCollection({
   ],
 });
 
-const makeProvider = (location?: QueryLocation) =>
+const makeProvider = (navigation?: NavigationAdapter) =>
   createDataViewsProvider({
     collection,
     source: createManualSource<Row>({
@@ -56,7 +56,7 @@ const makeProvider = (location?: QueryLocation) =>
         counts: COUNTED_EXACTLY,
       }),
     }).source,
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
   });
 
 type Provider = ReturnType<typeof makeProvider>;
@@ -118,14 +118,16 @@ const adoptLowerBound = (provider: Provider): void => {
 
 describe("BoundFilter", () => {
   it("names a number with units by its base unit, and reads a display unit typed", () => {
-    const provider = makeProvider();
+    const provider = makeProvider(
+      createRecordingNavigation({ href: "/m" }).navigation,
+    );
     mount(provider, { field: "memory" });
     const input = screen.getByRole("textbox", { name: "memory from (MiB)" });
     // A full keyboard, so a display unit can be typed after the digits.
     expect(input).not.toHaveAttribute("inputmode");
     expect(input).toHaveAttribute("name", "memory__gte");
     fireEvent.change(input, { target: { value: "16 GiB" } });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "memory", operator: "gte", operands: [16_384] },
     ]);
     expect(input).toHaveValue("16 GiB");
@@ -144,13 +146,13 @@ describe("BoundFilter", () => {
       fireEvent.change(input, { target: { value: typed } });
       expect(input).toHaveAttribute("aria-invalid", "false");
     }
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "memory", operator: "gte", operands: [16_384] },
     ]);
   });
 
   it("is a native number input carrying the schema's bounds, named as the wire spells it", () => {
-    mount(makeProvider());
+    mount(makeProvider(createRecordingNavigation({ href: "/m" }).navigation));
     const from = screen.getByRole("spinbutton", { name: "cpu from" });
     expect(from).toHaveAttribute("min", "0");
     expect(from).toHaveAttribute("max", "64");
@@ -158,10 +160,13 @@ describe("BoundFilter", () => {
   });
 
   it("is a native date input for a date field's upper bound", () => {
-    const { container } = mount(makeProvider(), {
-      field: "updated",
-      bound: "lte",
-    });
+    const { container } = mount(
+      makeProvider(createRecordingNavigation({ href: "/m" }).navigation),
+      {
+        field: "updated",
+        bound: "lte",
+      },
+    );
     const to = screen.getByLabelText("updated to");
     expect(to).toHaveAttribute("type", "date");
     expect(to).toHaveAttribute("name", "updated__lte");
@@ -173,11 +178,11 @@ describe("BoundFilter", () => {
     mount(provider);
     const from = screen.getByRole("spinbutton", { name: "cpu from" });
     fireEvent.change(from, { target: { value: "4" } });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [4] },
     ]);
     fireEvent.change(from, { target: { value: "" } });
-    expect(provider.state.get().slice.filter).toHaveLength(1);
+    expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
     expect(from).toHaveAccessibleDescription(/Enter a value/);
   });
 
@@ -193,7 +198,7 @@ describe("BoundFilter", () => {
     mount(provider);
     adoptLowerBound(provider);
     fireEvent.click(screen.getByRole("button", { name: "Clear cpu from" }));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(screen.getByRole("spinbutton", { name: "cpu from" })).toHaveFocus();
   });
 
@@ -222,8 +227,8 @@ describe("BoundFilter", () => {
   });
 
   it("types a bound as one history step, until the input is left", () => {
-    const recorded = createRecordingLocation({ href: "/machines" });
-    mount(makeProvider(recorded.location));
+    const recorded = createRecordingNavigation();
+    mount(makeProvider(recorded.navigation));
     const from = screen.getByRole("spinbutton", { name: "cpu from" });
     const before = recorded.writes.length;
     fireEvent.change(from, { target: { value: "4" } });

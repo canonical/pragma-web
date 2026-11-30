@@ -37,7 +37,7 @@ export default function SelectionCell<TRow extends object>({
         disabled={!hydrated}
         aria-label={messages.selectRow(getRowLabel(record, channels.id))}
         onChange={() => {
-          provider.selection.toggle(channels.id);
+          provider.store.visit.selection.toggle(channels.id);
         }}
       />
     </td>

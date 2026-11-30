@@ -1,4 +1,11 @@
+import type { ComponentProps } from "react";
 import type { QuickFilterPanelProps } from "../../types.js";
 
-/** The props of a text's panel: one input per operator offered. */
-export type TextPanelProps = QuickFilterPanelProps<"text">;
+type OwnProps = QuickFilterPanelProps<"text">;
+
+/**
+ * The props of a text's panel, one input per operator offered: its own,
+ * and the native props of its root.
+ */
+export type TextPanelProps = OwnProps &
+  Omit<ComponentProps<"div">, keyof OwnProps | "children">;

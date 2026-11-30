@@ -21,7 +21,7 @@ describe("regression 0017 — the sort panel sent dead buttons before hydration"
       rows: [buildMachine("m-1", "alpha")],
       capabilities: declareMachineOrdering(null),
     });
-    provider.setSort([{ field: "name", direction: "asc" }]);
+    provider.store.query.setSort([{ field: "name", direction: "asc" }]);
     const markup = renderToString(
       <DataViews provider={provider}>
         <DataViews.SortPanel />

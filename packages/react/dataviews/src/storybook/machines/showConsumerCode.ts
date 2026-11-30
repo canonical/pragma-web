@@ -20,14 +20,14 @@ type ConsumerCode = {
   readonly declarations?: string | undefined;
   /** The source, as source text; the machines over a local array by default. */
   readonly source?: string | undefined;
-  /** The query the provider starts on, as the canonical text its snapshot carries. */
+  /** The query the provider starts on, as the canonical text its initial state carries. */
   readonly query?: string | undefined;
   /** Commands issued once the provider is built, as source text. */
   readonly prepare?: string | undefined;
-  /** Give the provider the browser's store, as `views` and `presentation`. */
+  /** Give the provider the browser's store, as `views` and `persistor`. */
   readonly store?: boolean | undefined;
-  /** Give the provider a location, as source text. */
-  readonly location?: string | undefined;
+  /** Give the provider a navigation adapter, as source text. */
+  readonly navigation?: string | undefined;
   /** The fields whose facets the provider asks for. */
   readonly facets?: readonly string[] | undefined;
   /** React hooks the declarations use beyond `useState`. */
@@ -68,26 +68,30 @@ const spellProviderState = ({
   query,
   prepare,
   store,
-  location,
+  navigation,
   facets,
 }: Pick<
   ConsumerCode,
-  "source" | "query" | "prepare" | "store" | "location" | "facets"
->): string => {
-  const commands =
-    prepare === undefined
-      ? ""
-      : `\n${indent(prepare, 4)}\n    return provider;`;
-  const snapshot =
+  "query" | "prepare" | "store" | "navigation" | "facets"
+> & { readonly source: string }): string => {
+  // A source that runs actions is named, so the runner can be built over it.
+  const acts = source.includes("runAction:");
+  const lead = acts ? `\n${indent(`const source = ${source};`, 4)}` : "";
+  const commands = prepare === undefined ? "" : `\n${indent(prepare, 4)}`;
+  const initialState =
     query === undefined
       ? []
-      : [`snapshot: { query: ${JSON.stringify(query)}, presentation: {} },`];
+      : [`initialState: { query: ${JSON.stringify(query)} },`];
   const config = [
     "collection: machineCollection,",
-    `source: ${source},`,
-    ...(location === undefined ? [] : [`location: ${location},`]),
-    ...(store === true ? ["views: store,", "presentation: store,"] : []),
-    ...snapshot,
+    ...(acts
+      ? ["source,", "actions: createActionRunner,"]
+      : [`source: ${source},`]),
+    ...(navigation === undefined ? [] : [`navigation: ${navigation},`]),
+    ...(store === true
+      ? ["views: createSavedViews(store),", "persistor: store,"]
+      : []),
+    ...initialState,
     ...(facets === undefined
       ? []
       : [
@@ -97,14 +101,15 @@ const spellProviderState = ({
   const built = `createDataViewsProvider({
 ${config.map((line) => indent(line, 6)).join("\n")}
     })`;
-  return prepare === undefined
+  return prepare === undefined && !acts
     ? `  // Built once: the parts observe it, which starts its source and ports.
   const [provider] = useState(() =>
     ${built},
   );`
     : `  // Built once: the parts observe it, which starts its source and ports.
-  const [provider] = useState(() => {
+  const [provider] = useState(() => {${lead}
     const provider = ${built};${commands}
+    return provider;
   });`;
 };
 
@@ -119,7 +124,7 @@ export default function showConsumerCode({
   query,
   prepare,
   store = false,
-  location,
+  navigation,
   facets,
   hooks = [],
   render,
@@ -127,6 +132,8 @@ export default function showConsumerCode({
   const core = [
     ...(source.includes("createArraySource(") ? ["createArraySource"] : []),
     "createDataViewsProvider",
+    ...(store ? ["createSavedViews"] : []),
+    ...(source.includes("runAction:") ? ["createActionRunner"] : []),
     ...coreFunctions,
     ...coreTypes.map((name) => `type ${name}`),
   ];
@@ -144,7 +151,7 @@ ${imports ?? `import { machineCollection, machines } from "./machines.js";`}`,
           store ? viewStore : undefined,
           declarations,
           `export function Machines() {
-${spellProviderState({ source, query, prepare, store, location, facets })}
+${spellProviderState({ source, query, prepare, store, navigation, facets })}
   return (
 ${indent(render, 4)}
   );

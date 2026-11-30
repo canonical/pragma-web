@@ -3,7 +3,9 @@
  * which commits every change as it is made, says what each did through its
  * own status region, and moves focus on from what it removes.
  */
-import { createMemoryLocation } from "@canonical/dataviews-core";
+
+import type { QueryGroup } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import {
   act,
   fireEvent,
@@ -19,8 +21,7 @@ import {
   createMachineProvider,
 } from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
-import { useQueryGroup, useSheetAnnouncer } from "../../hooks/index.js";
-import type { QueryGroupStandIn } from "../../types.js";
+import { useSheetAnnouncer } from "../../hooks/index.js";
 import { spellInvoker } from "../../utils/index.js";
 import Sheet from "./Sheet.js";
 
@@ -35,23 +36,25 @@ type MountConfig = {
   readonly query?: string;
   readonly href?: string;
   /** Changes to the group, such as a command that is refused. */
-  readonly alter?: (group: QueryGroupStandIn) => QueryGroupStandIn;
+  readonly alter?: (group: QueryGroup) => QueryGroup;
   /** Extra props for the dialog. */
   readonly dialogProps?: object;
 };
 
 /** The sheet over the machines, with an opener, opened or not. */
 const mount = ({ query, href, alter, dialogProps }: MountConfig = {}) => {
-  const location =
-    href === undefined ? undefined : createMemoryLocation({ href });
+  const navigation =
+    href === undefined
+      ? undefined
+      : createRecordingNavigation({ href }).navigation;
   const { provider } = createMachineProvider({
     rows: ROWS,
-    ...(location === undefined ? {} : { location }),
-    ...(query === undefined ? {} : { snapshot: { query, presentation: {} } }),
+    ...(navigation === undefined ? {} : { navigation }),
+    ...(query === undefined ? {} : { initialState: { query } }),
   });
   const onOpenChange = vi.fn();
   function Harness(): ReactElement {
-    const group = useQueryGroup(provider as never);
+    const group = provider.store.query;
     const root = { announce: vi.fn() };
     const { regionRef, announce } = useSheetAnnouncer(root.announce);
     const [isOpen, setOpen] = useState(false);
@@ -147,7 +150,7 @@ describe("Sheet", () => {
   it("reads Show results while no count is known", () => {
     const { provider } = createMachineProvider();
     function Harness(): ReactElement {
-      const group = useQueryGroup(provider as never);
+      const group = provider.store.query;
       const { regionRef, announce } = useSheetAnnouncer(vi.fn());
       return (
         <Sheet
@@ -179,7 +182,7 @@ describe("Sheet", () => {
     fireEvent.click(
       sheet.getByRole("button", { name: "Remove status is running" }),
     );
-    expect(provider.state.get().slice.filter).toHaveLength(2);
+    expect(provider.store.query.state.get().slice.filter).toHaveLength(2);
     // The chips stand in the query's order: the range, status, the search.
     await waitFor(() =>
       expect(
@@ -190,7 +193,7 @@ describe("Sheet", () => {
       expect(readRegion()).toMatch(/^Removed status is running\./),
     );
     fireEvent.click(sheet.getByRole("button", { name: "Remove Search for a" }));
-    expect(provider.state.get().slice.search).toBeNull();
+    expect(provider.store.query.state.get().slice.search).toBeNull();
     await waitFor(() =>
       expect(
         sheet.getByRole("button", {
@@ -203,7 +206,7 @@ describe("Sheet", () => {
         name: "Remove cores at least 2 and at most 8",
       }),
     );
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     await waitFor(() =>
       expect(sheet.getByRole("checkbox", { name: "failed" })).toHaveFocus(),
     );
@@ -224,7 +227,7 @@ describe("Sheet", () => {
       key: " ",
     });
     fireEvent.click(sheet.getByRole("button", { name: "Add" }));
-    expect(provider.state.get().slice.filter).toHaveLength(2);
+    expect(provider.store.query.state.get().slice.filter).toHaveLength(2);
     await waitFor(() =>
       expect(
         sheet.getByRole("button", { name: "Remove status is failed" }),
@@ -242,7 +245,7 @@ describe("Sheet", () => {
     const { provider, open, readRegion, dialog } = mount();
     const sheet = open();
     fireEvent.click(sheet.getByRole("checkbox", { name: "failed" }));
-    expect(provider.state.get().slice.filter).toHaveLength(1);
+    expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
     await waitFor(() =>
       expect(readRegion()).toMatch(/^Updated the results\. \d+ records?\./),
     );
@@ -258,7 +261,7 @@ describe("Sheet", () => {
     await waitFor(() =>
       expect(chips.queryByRole("button", { name: "Clear status" })).toBeNull(),
     );
-    expect(provider.state.get().slice.filter).toHaveLength(1);
+    expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
   });
 
   it("clears the filters with Clear all, keeping the search, focus on the filters", async () => {
@@ -267,8 +270,8 @@ describe("Sheet", () => {
     });
     const sheet = open();
     fireEvent.click(sheet.getByRole("button", { name: "Clear all" }));
-    expect(provider.state.get().slice.filter).toEqual([]);
-    expect(provider.state.get().slice.search).toBe("a");
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.search).toBe("a");
     await waitFor(() =>
       expect(sheet.getByRole("checkbox", { name: "failed" })).toHaveFocus(),
     );
@@ -276,7 +279,7 @@ describe("Sheet", () => {
   });
 
   it("says why a removal or Clear all was refused, and moves nothing", async () => {
-    const refusing = (group: QueryGroupStandIn): QueryGroupStandIn => ({
+    const refusing = (group: QueryGroup): QueryGroup => ({
       ...group,
       removePredicate: () => [{ reason: "busy" } as never],
       clear: () => [{ reason: "locked" } as never],
@@ -293,19 +296,19 @@ describe("Sheet", () => {
     await waitFor(() => expect(readRegion()).toContain("Busy"));
     fireEvent.click(sheet.getByRole("button", { name: "Clear all" }));
     await waitFor(() => expect(readRegion()).toContain("Locked"));
-    expect(provider.state.get().slice.filter).toHaveLength(1);
+    expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
   });
 
   it("closes on its footer button, committing nothing, and on Escape", () => {
     const { provider, dialog, open, onOpenChange } = mount({
       query: "status=running",
     });
-    const before = provider.state.get().slice;
+    const before = provider.store.query.state.get().slice;
     const sheet = open();
     fireEvent.click(sheet.getByRole("button", { name: /^Show/ }));
     expect(dialog.open).toBe(false);
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
-    expect(provider.state.get().slice).toBe(before);
+    expect(provider.store.query.state.get().slice).toBe(before);
     expect(dialog.querySelector(".body")).toBeNull();
     expect(screen.getByRole("button", { name: "Filters" })).toHaveFocus();
     open();

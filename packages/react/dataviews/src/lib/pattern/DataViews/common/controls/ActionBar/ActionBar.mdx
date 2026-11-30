@@ -11,7 +11,7 @@ It renders on the design system's contrasted surface — its root carries `.cont
 
 ## Actions over the selection
 
-The actions are your own components, placed as children. Each runs through the provider when it is pressed: `runAction({ action })` from `useDataViews(collection)` captures the selection as its targets — or the `targets` you name — calls the source's own `runAction`, and removes the targets that succeed from the selection. A failed target stays selected, for review and retry. An action the source did not declare, one addressing nothing, or one addressing more rows than it declared it can take at once, is rejected before anything runs.
+The actions are your own components, placed as children. Each runs through the provider when it is pressed, once the provider is given `actions: createActionRunner`: `runAction({ action })` from `useDataViews(collection)` captures the selection as its targets — or the `targets` you name — calls the source's own `runAction`, and removes the targets that succeed from the selection. A failed target stays selected, for review and retry. An action the source did not declare, one addressing nothing, or one addressing more rows than it declared it can take at once, is rejected before anything runs.
 
 A destructive action is the design system's `Button` with `anticipation="destructive"`.
 
@@ -83,7 +83,7 @@ export function Machines() {
         // Resolves with one outcome per target: { target, status }.
         runAction: ({ action, targets }) => archiveMachines(action, targets),
       }),
-      snapshot: { query: "page=1&size=5", presentation: {} },
+      initialState: { query: "page=1&size=5" },
     }),
   );
   return (
@@ -135,11 +135,11 @@ import {
 } from "@canonical/dataviews-react";
 import { machineCollection } from "./machines.js";
 
+const countSelected = ({ selection }) => selection.ids.size;
+
 function MachinesSelected() {
-  const { selection } = useDataViews(machineCollection);
-  const count = useDataViewsValue(selection.state, {
-    select: (state) => state.ids.size,
-  });
+  const { store } = useDataViews(machineCollection);
+  const count = useDataViewsValue(store.visit.state, { select: countSelected });
   return (
     <span role="status" className="indicator">
       {`${count} ${count === 1 ? "machine" : "machines"} selected`}

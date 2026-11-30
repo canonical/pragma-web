@@ -9,7 +9,6 @@ import {
   createArraySource,
   createCollection,
   createDataViewsProvider,
-  createMemoryLocation,
   createPage,
   type DataViewsProvider,
   DEFAULT_WINDOW,
@@ -23,7 +22,7 @@ import {
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
 } from "@canonical/dataviews-core/testing";
 import {
   act,
@@ -91,6 +90,8 @@ const makeProvider = (
   createDataViewsProvider({
     collection,
     source: createManualSource<Row>({ capabilities }).source,
+    // An adapter that spells hrefs, so the GET form's names are drawn.
+    navigation: createRecordingNavigation({ href: "/machines" }).navigation,
   });
 
 // Generic in the record: it reads none, and the facet cases build their
@@ -186,12 +187,12 @@ describe("DataViews.Filters", () => {
     const provider = makeProvider();
     mount(provider);
     fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
 
     fireEvent.click(screen.getByRole("checkbox", { name: "ready" }));
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed", "ready"] },
     ]);
     expect(screen.getByRole("checkbox", { name: "failed" })).toBeChecked();
@@ -200,7 +201,7 @@ describe("DataViews.Filters", () => {
     ).not.toBeChecked();
 
     fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["ready"] },
     ]);
   });
@@ -211,7 +212,7 @@ describe("DataViews.Filters", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
     // Not an empty restriction matching nothing: no restriction.
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
   });
 
   it("applies a presence predicate either way, and removes it", () => {
@@ -219,16 +220,16 @@ describe("DataViews.Filters", () => {
     mount(provider);
     const owner = within(screen.getByRole("group", { name: "owner" }));
     fireEvent.click(owner.getByRole("radio", { name: "Has no value" }));
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "owner", operator: "isSet", operands: [false] },
     ]);
     fireEvent.click(owner.getByRole("radio", { name: "Has a value" }));
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "owner", operator: "isSet", operands: [true] },
     ]);
     expect(owner.getByRole("radio", { name: "Has a value" })).toBeChecked();
     fireEvent.click(owner.getByRole("radio", { name: "Any" }));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(owner.getByRole("radio", { name: "Any" })).toBeChecked();
   });
 
@@ -239,11 +240,11 @@ describe("DataViews.Filters", () => {
     fireEvent.change(screen.getByLabelText("cpu from"), {
       target: { value: "4" },
     });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [4] },
     ]);
     fireEvent.click(screen.getByRole("button", { name: "Clear cpu from" }));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(screen.queryByRole("button", { name: "Clear cpu from" })).toBeNull();
   });
 
@@ -254,7 +255,7 @@ describe("DataViews.Filters", () => {
     fireEvent.change(input, { target: { value: "4" } });
     fireEvent.change(input, { target: { value: "99" } });
 
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [4] },
     ]);
     expect(input).toHaveAttribute("aria-invalid", "true");
@@ -293,7 +294,7 @@ describe("DataViews.Filters", () => {
     mount(provider);
     const input = screen.getByLabelText("cpu from");
     fireEvent.change(input, { target: { value: "48" } });
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(
       screen.getByText("This source counts cores up to 32."),
@@ -301,7 +302,7 @@ describe("DataViews.Filters", () => {
 
     fireEvent.change(input, { target: { value: "4" } });
     fireEvent.change(input, { target: { value: "48" } });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [4] },
     ]);
     expect(
@@ -320,7 +321,7 @@ describe("DataViews.Filters", () => {
     expect(
       screen.getByText("99 is above the maximum of 64."),
     ).toBeInTheDocument();
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
   });
 
   it("shows the value typed, and reads one outside the schema's bounds as invalid natively and by the schema", () => {
@@ -348,7 +349,7 @@ describe("DataViews.Filters", () => {
     const validity = vi.spyOn(input, "validity", "get");
     validity.mockReturnValue({ ...input.validity, badInput: true });
     fireEvent.change(input, { target: { value: "" } });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [4] },
     ]);
     expect(input).not.toHaveAttribute("aria-invalid", "true");
@@ -360,9 +361,9 @@ describe("DataViews.Filters", () => {
   });
 
   it("is a GET form whose controls are named as the wire spells their clauses", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?tab=overview&q=yak&sort=updated__desc&page=3&size=10",
-    });
+    }).navigation;
     // A source that also searches and orders, so the location's clauses
     // are the query's rather than refused.
     const provider = createDataViewsProvider({
@@ -375,7 +376,7 @@ describe("DataViews.Filters", () => {
           counts: COUNTED_EXACTLY,
         }),
       }).source,
-      location,
+      navigation,
     });
     const { container } = mount(provider);
     const form = container.querySelector("form");
@@ -429,7 +430,9 @@ describe("DataViews.Filters", () => {
         provider={createDataViewsProvider({
           collection,
           source: createManualSource<Row>({ capabilities: everything }).source,
-          location: createMemoryLocation({ href: "/machines?status=failed" }),
+          navigation: createRecordingNavigation({
+            href: "/machines?status=failed",
+          }).navigation,
         })}
       >
         <Filters />
@@ -477,7 +480,7 @@ describe("DataViews.Filters", () => {
     const input = screen.getByLabelText("cpu from");
     fireEvent.change(input, { target: { value: "4" } });
     fireEvent.change(input, { target: { value: "" } });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [4] },
     ]);
     expect(input).toHaveAttribute("aria-invalid", "false");
@@ -540,7 +543,7 @@ describe("DataViews.Filters", () => {
     expect(screen.getByLabelText("cpu to")).toHaveValue(8);
     // The last undeclared restriction is removed through its own control.
     fireEvent.click(screen.getByRole("button", { name: "Clear cpu to" }));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(screen.queryByLabelText("cpu to")).toBeNull();
   });
 
@@ -568,7 +571,7 @@ describe("DataViews.Filters", () => {
     fireEvent.change(screen.getByLabelText("cpu from"), {
       target: { value: "4" },
     });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
       { field: "cpu", operator: "gte", operands: [4] },
     ]);
@@ -616,13 +619,13 @@ describe("DataViews.Filters", () => {
       fireEvent.change(screen.getByLabelText("name contains"), {
         target: { value: "web" },
       });
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "name", operator: "contains", operands: ["web"] },
       ]);
       fireEvent.click(
         screen.getByRole("button", { name: "Clear name contains" }),
       );
-      expect(provider.state.get().slice.filter).toEqual([]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([]);
       expect(screen.getByLabelText("name contains")).toHaveValue("");
     });
 
@@ -632,7 +635,7 @@ describe("DataViews.Filters", () => {
       const input = screen.getByLabelText("name contains");
       fireEvent.change(input, { target: { value: "web" } });
       fireEvent.change(input, { target: { value: "" } });
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "name", operator: "contains", operands: ["web"] },
       ]);
       expect(input).toHaveAccessibleDescription(
@@ -663,7 +666,7 @@ describe("DataViews.Filters", () => {
       mount(provider);
       const input = screen.getByLabelText("name contains");
       fireEvent.change(input, { target: { value: "web" } });
-      expect(provider.state.get().slice.filter).toEqual([]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([]);
       expect(input).toHaveAttribute("aria-invalid", "true");
       expect(input).toHaveAccessibleDescription(
         "This endpoint looks for text in one field at a time.",
@@ -726,7 +729,9 @@ describe("DataViews.Filters", () => {
       const provider = createDataViewsProvider({
         collection,
         source: createManualSource<Row>({ capabilities: withText }).source,
-        snapshot: { query: "name__contains=web", presentation: {} },
+        navigation: createRecordingNavigation({
+          href: "/machines?name__contains=web",
+        }).navigation,
       });
       document.body.innerHTML = renderToString(
         <DataViews provider={provider}>
@@ -825,6 +830,7 @@ describe("DataViews.Filters", () => {
         collection,
         source: createArraySource({ rows: records, collection }),
         facets: ["status", "cpu"],
+        navigation: createRecordingNavigation({ href: "/machines" }).navigation,
       });
 
     it("shows beside each option how many matching records hold it, without renaming it", () => {
@@ -1030,6 +1036,8 @@ describe("DataViews.Filters", () => {
             collection: zoned,
             source: answering.source,
             facets: ["region", "zone"],
+            navigation: createRecordingNavigation({ href: "/zones" })
+              .navigation,
           })}
         >
           <Filters primary={["region"]} />
@@ -1231,7 +1239,7 @@ describe("DataViews.Filters", () => {
       fireEvent.click(
         screen.getByRole("button", { name: "Match none of these instead" }),
       );
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "status", operator: "isNone", operands: ["failed"] },
       ]);
       const excluded = screen.getByRole("group", { name: "status is none of" });
@@ -1248,19 +1256,19 @@ describe("DataViews.Filters", () => {
       fireEvent.click(
         screen.getByRole("button", { name: "Match any of these instead" }),
       );
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "status", operator: "isAny", operands: ["failed"] },
       ]);
     });
 
     it("moves a standing set through its button as one entry of history", () => {
-      const recorded = createRecordingLocation({ href: "/machines" });
+      const recorded = createRecordingNavigation();
       mount(
         createDataViewsProvider({
           collection,
           source: createArraySource({ rows: records, collection }),
           facets: ["status", "cpu"],
-          location: recorded.location,
+          navigation: recorded.navigation,
         }),
       );
       fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
@@ -1276,16 +1284,16 @@ describe("DataViews.Filters", () => {
     it("leads with its move link, before any script runs, where its button writes the location", () => {
       /** A provider standing on failed machines with a bound, on page three. */
       const createStanding = () => {
-        const location = createMemoryLocation({
+        const navigation = createRecordingNavigation({
           href: "/machines?tab=overview&status=failed&cpu__gte=4&page=3&size=10",
-        });
+        }).navigation;
         return {
-          location,
+          navigation,
           provider: createDataViewsProvider({
             collection,
             source: createManualSource<Row>({ capabilities: everything })
               .source,
-            location,
+            navigation,
           }),
         };
       };
@@ -1293,7 +1301,7 @@ describe("DataViews.Filters", () => {
       const listParams = (params: URLSearchParams): readonly string[] =>
         [...params].map(([key, value]) => `${key}=${value}`).sort();
       const server = createStanding();
-      const href = /<a class="switch" href="\?([^"]*)">/
+      const href = /<a class="switch" href="\/machines\?([^"]*)">/
         .exec(
           renderToString(
             <DataViews provider={server.provider}>
@@ -1310,7 +1318,7 @@ describe("DataViews.Filters", () => {
         screen.getByRole("button", { name: "Match none of these instead" }),
       );
       expect(listParams(new URLSearchParams(href))).toEqual(
-        listParams(client.location.read()),
+        listParams(client.navigation.read()),
       );
     });
 
@@ -1442,7 +1450,7 @@ describe("DataViews.Filters", () => {
       const failed = within(excluded).getByRole("checkbox", { name: "failed" });
       failed.focus();
       fireEvent.click(failed);
-      expect(provider.state.get().slice.filter).toEqual([]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([]);
       expect(
         screen.queryByRole("group", { name: "status is none of" }),
       ).toBeNull();
@@ -1487,7 +1495,7 @@ describe("DataViews.Filters", () => {
       const input = screen.getByRole("textbox", { name: "name starts with" });
       expect(input).toHaveAttribute("name", "name__startsWith");
       fireEvent.change(input, { target: { value: "we" } });
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "name", operator: "startsWith", operands: ["we"] },
       ]);
     });
@@ -1566,7 +1574,7 @@ describe("DataViews.Filters", () => {
       });
       // An arrow key reaching Any chooses it, as the browser does.
       fireEvent.click(any);
-      expect(provider.state.get().slice.filter).toEqual([]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([]);
       expect(any).toHaveFocus();
       expect(details).not.toContainElement(
         screen.getByRole("group", { name: "owner" }),
@@ -1637,7 +1645,7 @@ describe("DataViews.Filters", () => {
       const cpu = screen.getByLabelText("cpu from");
       cpu.focus();
       fireEvent.change(cpu, { target: { value: "4" } });
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "cpu", operator: "gte", operands: [4] },
       ]);
       // Neither moved nor replaced while the disclosure is open.
@@ -1660,7 +1668,7 @@ describe("DataViews.Filters", () => {
       const cpu = screen.getByLabelText("cpu from");
       cpu.focus();
       fireEvent.change(cpu, { target: { value: "4" } });
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "cpu", operator: "gte", operands: [4] },
       ]);
       // Neither moved nor replaced, though no toggle has been heard.
@@ -1701,7 +1709,7 @@ describe("DataViews.Filters", () => {
         { field: "owner", operator: "isSet", operands: [true] },
       ]);
       fireEvent.click(screen.getByRole("radio", { name: "Any" }));
-      expect(provider.state.get().slice.filter).toEqual([]);
+      expect(provider.store.query.state.get().slice.filter).toEqual([]);
       expect(group).toHaveFocus();
 
       adopt(provider, [
@@ -1792,12 +1800,12 @@ describe("DataViews.Filters", () => {
   });
 
   it("types a bound as one history step, until the input is left or the form submitted", () => {
-    const recorded = createRecordingLocation({ href: "/machines" });
+    const recorded = createRecordingNavigation({ href: "/machines" });
     mount(
       createDataViewsProvider({
         collection,
         source: createManualSource<Row>({ capabilities: everything }).source,
-        location: recorded.location,
+        navigation: recorded.navigation,
       }),
     );
     const [from] = screen.getAllByRole("spinbutton");
@@ -1827,12 +1835,12 @@ describe("DataViews.Filters", () => {
   });
 
   it("types text as one history step, until the input is left", () => {
-    const recorded = createRecordingLocation({ href: "/machines" });
+    const recorded = createRecordingNavigation();
     mount(
       createDataViewsProvider({
         collection,
         source: createManualSource<Row>({ capabilities: withText }).source,
-        location: recorded.location,
+        navigation: recorded.navigation,
       }),
     );
     const contains = screen.getByRole("textbox", { name: "name contains" });

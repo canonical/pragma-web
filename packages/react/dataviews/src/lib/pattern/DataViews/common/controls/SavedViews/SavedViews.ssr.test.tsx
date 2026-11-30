@@ -4,9 +4,9 @@
  * nothing from the store.
  */
 
-import type { PresentationStore, ViewStore } from "@canonical/dataviews-core";
+import type { Persistor, ViewStore } from "@canonical/dataviews-core";
 import {
-  createStandInPresentationStore,
+  createStandInPersistor,
   createStandInViewStore,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
@@ -23,11 +23,11 @@ describe("DataViews.SavedViews SSR", () => {
     });
     const list = vi.fn<ViewStore["list"]>();
     const subscribe = vi.fn<ViewStore["subscribe"]>();
-    const readPresentation = vi.fn<PresentationStore["readPresentation"]>();
-    const heard = vi.fn<PresentationStore["subscribe"]>();
+    const readPresentation = vi.fn<Persistor["readPresentation"]>();
+    const heard = vi.fn<Persistor["subscribe"]>();
     const { provider, source } = createMachineProvider({
       views: createStandInViewStore({ list, subscribe }),
-      presentation: createStandInPresentationStore({
+      persistor: createStandInPersistor({
         readPresentation,
         subscribe: heard,
       }),
@@ -40,7 +40,7 @@ describe("DataViews.SavedViews SSR", () => {
     // The notice, then the root's announcer region, empty, which is the
     // root's and says nothing on a server.
     expect(html).toBe(
-      '<div role="group" aria-label="Saved views" class="ds data-views-saved-views"><noscript><p class="unavailable">Saved views need JavaScript. A link to a query still works.</p></noscript></div><div class="ds data-views-announcer" aria-live="polite" aria-relevant="additions"></div>',
+      '<fieldset aria-label="Saved views" class="ds data-views-saved-views"><noscript><p class="unavailable">Saved views need JavaScript. A link to a query still works.</p></noscript></fieldset><div class="ds data-views-announcer" aria-live="polite" aria-relevant="additions"></div>',
     );
     expect(list).not.toHaveBeenCalled();
     expect(subscribe).not.toHaveBeenCalled();

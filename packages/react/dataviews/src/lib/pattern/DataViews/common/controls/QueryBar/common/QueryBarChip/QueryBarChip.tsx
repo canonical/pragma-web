@@ -1,11 +1,12 @@
+import type { QueryState } from "@canonical/dataviews-core";
 import { listConjuncts } from "@canonical/dataviews-core/bindings";
 import { memo, type ReactElement, useMemo } from "react";
 import {
   useDataViewsValue,
   useIsHydrated,
 } from "../../../../../../../hooks/index.js";
-import type { QueryBarDraft, QueryStateStandIn } from "../../types.js";
-import { spellCommandHref } from "../../utils/index.js";
+import { spellCommandHref } from "../../../../utils/index.js";
+import type { QueryBarDraft } from "../../types.js";
 import { DraftChip } from "../DraftChip/index.js";
 import type { QueryBarChipProps } from "./types.js";
 
@@ -39,18 +40,19 @@ const QueryBarChip = ({
   onRemove,
   onTypedChange,
   onEntryKeyDown,
+  ...rest
 }: QueryBarChipProps): ReactElement | null => {
   const read = useMemo(() => {
     if (clause.kind === "search") {
       const origin = { id: clause.id, ref: null };
-      return (state: QueryStateStandIn): QueryBarDraft | null => ({
+      return (state: QueryState): QueryBarDraft | null => ({
         kind: "search",
         origin,
         text: state.slice.search ?? "",
       });
     }
     const [ref] = clause.refs;
-    return (state: QueryStateStandIn): QueryBarDraft | null => {
+    return (state: QueryState): QueryBarDraft | null => {
       const conjunct = listConjuncts(state.slice, ref.field, ref.operator).at(
         ref.nth,
       );
@@ -83,6 +85,7 @@ const QueryBarChip = ({
       );
   return (
     <DraftChip
+      {...rest}
       id={clause.id}
       draft={edit?.draft ?? applied}
       part={edit?.part ?? null}

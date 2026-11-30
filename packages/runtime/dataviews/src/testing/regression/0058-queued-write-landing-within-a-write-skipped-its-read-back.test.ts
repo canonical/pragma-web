@@ -20,9 +20,9 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import {
-  createMemoryLocation,
-  type QueryLocation,
-} from "../../lib/location/index.js";
+  createMemoryNavigation,
+  type NavigationAdapter,
+} from "../../lib/navigation/index.js";
 import {
   createDataViewsProvider,
   readProviderHost,
@@ -48,16 +48,16 @@ const FAILED: Predicate = {
 
 describe("regression 0058 — a queued write landing within a write skipped its read-back", () => {
   it("reports what the source refuses in a write made while the one before lands", () => {
-    const memory = createMemoryLocation({ href: "/machines?page=1&size=50" });
+    const memory = createMemoryNavigation({ params: "page=1&size=50" });
     const pending: URLSearchParams[] = [];
-    const location: QueryLocation = {
+    const navigation: NavigationAdapter = {
       ...memory,
-      write(next) {
+      navigate(next) {
         // The router applies the navigation before as the next one arrives.
         const earlier = pending.shift();
         pending.push(next);
         if (earlier !== undefined) {
-          memory.write(earlier);
+          memory.navigate(earlier, { history: "replace" });
         }
       },
     };
@@ -67,7 +67,7 @@ describe("regression 0058 — a queued write landing within a write skipped its 
         capabilities: declare({ filter: { status: ["isAny"] } }),
         answer: answerWith([]),
       }).source,
-      location,
+      navigation,
     });
     observeUntilFinished(provider);
     const host = readProviderHost(provider);
@@ -86,8 +86,10 @@ describe("regression 0058 — a queued write landing within a write skipped its 
       "view",
       null,
     );
-    expect(provider.issues.get().map(({ parameter }) => parameter)).toContain(
-      "sort",
-    );
+    expect(
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
+    ).toContain("sort");
   });
 });

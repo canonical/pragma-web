@@ -8,8 +8,7 @@
  * now spelled over one reading of the query.
  */
 
-import { createMemoryLocation } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { buildMachine, createMachineProvider } from "../../../testing/index.js";
@@ -17,11 +16,15 @@ import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTabl
 
 describe("regression 0056 — settings links spelled the query once per link", () => {
   it("spells the query once for every link the menu offers", () => {
+    const { navigation } = createRecordingNavigation({
+      href: "/machines?status=running",
+    });
+    // Every link the provider spells goes through the adapter's href.
+    const spell = vi.fn(navigation.spellHref);
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "alpha")],
-      location: createMemoryLocation({ href: "/machines?status=running" }),
+      navigation: { ...navigation, spellHref: spell },
     });
-    const spellQuery = vi.spyOn(readProviderHost(provider), "spellQuery");
     const markup = renderToString(
       <DataTable
         id="t"
@@ -36,6 +39,6 @@ describe("regression 0056 — settings links spelled the query once per link", (
       />,
     );
     expect(markup.match(/<a [^>]*href=/g)?.length).toBeGreaterThan(3);
-    expect(spellQuery).toHaveBeenCalledTimes(1);
+    expect(spell).toHaveBeenCalledTimes(1);
   });
 });

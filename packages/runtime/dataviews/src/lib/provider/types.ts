@@ -4,27 +4,27 @@
  * framework bindings drive.
  */
 
-import type { ActionRequest, ActionRun } from "../action/index.js";
+import type {
+  ActionRequest,
+  ActionRun,
+  ActionRunner,
+} from "../action/index.js";
 import type { Collection } from "../collection/index.js";
 import type { DataViewsState, QueryCoordinator } from "../coordinator/index.js";
-import type { HistoryMode, QueryLocation } from "../location/index.js";
-import type { Channel, ReadonlyChannel } from "../observable/index.js";
+import type { HistoryMode, NavigationAdapter } from "../navigation/index.js";
+import type { Batch, Channel, ReadonlyChannel } from "../observable/index.js";
 import type {
+  Persistor,
+  PreferenceScope,
   Presentation,
-  PresentationStore,
   ViewArrangement,
 } from "../presentation/index.js";
 import type {
-  GroupPath,
-  GroupTerm,
   Predicate,
   PredicateOperator,
   PredicateRef,
   Query,
-  QueryClearPath,
   QueryCommand,
-  SortTerm,
-  WindowNavigation,
 } from "../query/index.js";
 import type { Completion, QueryIssue, SourceRefusal } from "../result/index.js";
 import type {
@@ -33,25 +33,33 @@ import type {
   RowModel,
   RowRecord,
 } from "../rows/index.js";
-import type { FieldNameOf, SchemaFieldDefinition } from "../schema/index.js";
+import type { SchemaFieldDefinition } from "../schema/index.js";
 import type { Selection } from "../selection/index.js";
-import type { DataViewsSnapshot } from "../snapshot/index.js";
 import type {
   FacetFieldNameOf,
   Source,
   SourceCapabilities,
 } from "../source/index.js";
 import type {
+  DataViewsStore,
+  InitialState,
+  PreferencePath,
+  QueryGroup,
+  ResetConfig,
+  ResetPath,
+} from "../store/index.js";
+import type {
   SavedViews,
+  SavedViewsPort,
   ViewAdoptionCause,
-  ViewStore,
 } from "../views/index.js";
 
 /**
  * The provider: the one owner of a collection's state and of the ports
  * that feed it. Built once per page over a module-scope collection, a
- * source and, optionally, a location, a view store and a presentation
- * store; every mount that reads it calls `observe()`.
+ * source and, optionally, a navigation adapter, a view store and a
+ * persistor; every mount that reads it calls `observe()`. Its state lives
+ * in `store`, and nowhere else.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -71,104 +79,18 @@ export type DataViewsProvider<
    */
   readonly capabilities: SourceCapabilities;
   /**
-   * The collection's snapshot: query, window, result and pending request,
-   * published at every mutation boundary. Read-only at runtime.
+   * The collection's state, in four groups: the query, the viewer's
+   * preferences, the visit's selection and the source's answer. Every move
+   * commits once.
    */
-  readonly state: ReadonlyChannel<DataViewsState<TRow>>;
-  /**
-   * The displayed rows as one shared model: stable identities in result
-   * order. Every root and every table on this provider reads the same model,
-   * so no cell owns a duplicate record.
-   */
-  readonly rows: ReadonlyChannel<RowModel<TRow>>;
-  /**
-   * The owned parameters the location carries that were refused — a clause
-   * the grammar, the schema or the source cannot run. Read with the
-   * location at construction, so a server render reports them too. Empty
-   * while the query is clean. Without a location, what the snapshot's query
-   * was refused for, and otherwise nothing; with a location carrying no
-   * query, those refusals too, while neither the provider's query nor the
-   * location has moved since — a reset is such a move; a saved view opened,
-   * reverted to or left, or a group collapsed, over the same query is not.
-   */
-  readonly issues: ReadonlyChannel<readonly QueryIssue[]>;
-  readonly selection: Selection;
-  /**
-   * The collection's saved views over the store the provider was given, or
-   * null when it was given none: no store means no views, never views kept
-   * in memory and lost on reload.
-   */
+  readonly store: DataViewsStore<TRow>;
+  /** The saved views, or null without a `views` port. */
   readonly views: SavedViews | null;
   /**
-   * The collection's presentation — column widths, order and visibility —
-   * the one authority every table on this provider reads and a resize
-   * writes. Over the presentation store the provider was given, or in
-   * memory for the session without one, which is never labelled saved.
-   */
-  readonly presentation: Presentation;
-  /**
-   * The collection as it stands, as one serialisable value: the query and
-   * its window as canonical text, and the arrangement in force. Never the
-   * selection. What a server render hands the client, whose provider starts
-   * from it through `snapshot` and so draws what the server drew; and what
-   * an application keeps to put the collection back later.
-   */
-  readonly readSnapshot: () => DataViewsSnapshot;
-  /**
-   * Bounded commands, not raw dispatch. Each answers with the refusals the
-   * query it would produce incurs, empty when applied; a refused command
-   * publishes nothing, requests nothing and writes nothing.
-   */
-  readonly navigateWindow: (
-    window: WindowNavigation,
-  ) => readonly SourceRefusal[];
-  /** Replace the ordering; each term names one of the collection's fields. */
-  readonly setSort: (
-    sort: readonly SortTerm<FieldNameOf<TFields>>[],
-  ) => readonly SourceRefusal[];
-  readonly setSearch: (search: string) => readonly SourceRefusal[];
-  /**
-   * Empty the named parts of the query, and their refused clauses, in one
-   * transition from page one. A clear that changes nothing commits nothing.
-   */
-  readonly clear: (
-    paths: readonly [QueryClearPath, ...QueryClearPath[]],
-  ) => readonly SourceRefusal[];
-  /**
-   * Replace the grouping levels. Reserved: refused while no source declares
-   * a groupable field.
-   *
-   * The group header row calls this.
-   */
-  readonly setGroup: (group: readonly GroupTerm[]) => readonly SourceRefusal[];
-  /**
-   * Replace the collapsed group paths. Reserved: refused while no source
-   * honours collapse.
-   *
-   * The group header's disclosure calls this.
-   */
-  readonly setCollapsed: (
-    collapsed: readonly GroupPath[],
-  ) => readonly SourceRefusal[];
-  /**
-   * Request the current query again; retained rows stay while it runs.
-   * While nothing observes the provider — on a server, or on a client
-   * before it hydrates — the source is read within this call: a source that
-   * can answer from what it holds, as the array source does, publishes its
-   * page first, so a render that follows draws rows, and one that cannot
-   * leaves the request pending for the first observer. Nothing is started
-   * or subscribed either way, and the first observer takes the source up
-   * over the rows drawn without asking for them again. This is the call a
-   * server render makes before rendering. A query withheld for a link's
-   * refused clauses is not asked for: nothing happens.
+   * Request the current query again, keeping the rows shown; unobserved, it
+   * reads the source within the call. A withheld query is not asked for.
    */
   readonly refresh: () => void;
-  /**
-   * Every refusal a query would incur, from the declaration and from the
-   * source's own check. Empty means executable. What a control reads before
-   * offering a destination.
-   */
-  readonly listRefusals: (query: Query) => readonly SourceRefusal[];
   /**
    * Run one declared action over the given identities, or over the
    * selection when none are given. Resolves with the settled run once every
@@ -176,31 +98,14 @@ export type DataViewsProvider<
    * for fails rather than staying pending. Successful targets leave the
    * selection; failures stay for review. Rejects when the action is not
    * declared, addresses nothing, or addresses more than the declaration
-   * allows.
+   * allows. Null when the provider was given no `actions`.
    */
-  readonly runAction: (request: ActionRequest) => Promise<ActionRun>;
+  readonly runAction: ((request: ActionRequest) => Promise<ActionRun>) | null;
   /**
-   * Start the provider's ports and return the release. Ref-counted: the first
-   * observer adopts the location, or the write it still awaits there, starts
-   * source execution, the location loop, the presentation and the saved views,
-   * and asks for a page when nothing is pending after that — the first page
-   * when the state is idle, the current one again when an earlier observation
-   * settled it and released; the last release stops all of it. Every mount that
-   * reads the provider calls this in an effect, so two roots on one provider do
-   * not race and a rehearsal mount and unmount leaves a provider that starts
-   * again on the next observer. Construction reads the location once and starts
-   * nothing, so a server render carries the location's query and a location
-   * moved before the first observer still wins.
+   * Start the ports and return the release. Ref-counted: every mount calls it
+   * in an effect, and construction starts nothing.
    */
   readonly observe: () => () => void;
-  /**
-   * Begin the next generation: query, window, result, rows and selection
-   * return to where the provider started — the snapshot's query, or the
-   * empty query — with no saved view open, even when the snapshot named
-   * one, and a completion of the old generation never publishes into the
-   * new one.
-   */
-  readonly reset: () => void;
 };
 
 /**
@@ -219,56 +124,34 @@ export type DataViewsProviderConfig<
   /** The source that executes the requests; its capabilities are read here. */
   readonly source: Source<TRow>;
   /**
-   * Where the applied query lives — a URL through `createPlatformLocation`
-   * or a memory location. Read once at construction: a location carrying a
-   * query is where the provider stands before anything observes it, with
-   * what it refused on `issues`. Left out, the query lives in the provider
-   * alone.
+   * Where the query is projected, read once at construction; left out, a
+   * `createMemoryNavigation()` of its own, which spells no href.
    */
-  readonly location?: QueryLocation | undefined;
+  readonly navigation?: NavigationAdapter | undefined;
   /**
-   * How each query transition enters the location's history. By default a
-   * search replaces, so typing never floods history, and every other
-   * transition — a filter, a sort, a grouping, a window move, a saved view
-   * opened, written with its `view` beside the query in one entry — pushes
-   * an entry Back returns from. One mode sets every transition; a record
-   * overrides the default per transition. Adopting the location writes
-   * nothing back; a canonical respelling, a reset, and a saved view reverted
-   * to or left replace; and collapse has no spelling, whatever this says.
+   * How each query transition enters the adapter's history; by default a search
+   * replaces and every other transition pushes.
    */
   readonly history?: HistoryPolicy | undefined;
   /**
-   * Where the collection's saved views live — `createIndexedDBViewStore`
-   * from `@canonical/dataviews-core/indexeddb`, or a store of the
-   * application's own. Left out, the collection has no views.
+   * The saved views, `createSavedViews(viewStore)`; left out, the provider
+   * keeps no views and ships none of them.
    */
-  readonly views?: ViewStore | undefined;
+  readonly views?: SavedViewsPort | undefined;
   /**
-   * Where the viewer's arrangement lives — the same IndexedDB store, which
-   * implements both ports, a `localStorage`-backed store or the
-   * application's own server preferences. Left out, the arrangement lives
-   * in memory for the session: widths, order and visibility still work, and
-   * nothing claims they were saved.
+   * `createActionRunner`, which the provider binds to its own source; left
+   * out, `runAction` is null and the provider ships none of it.
    */
-  readonly presentation?: PresentationStore | undefined;
+  readonly actions?: ((source: Source<TRow>) => ActionRunner) | undefined;
   /**
-   * What the provider starts from, and returns to on `reset()`: the
-   * snapshot a server rendered with — `readSnapshot()` on the provider it
-   * rendered — or one an application kept. Its query is read as a
-   * location's is, what it refuses left out and reported on `issues`, and a
-   * location carrying a query wins over it. `issues` always reports the
-   * query the provider stands on: a location carrying no query takes the
-   * snapshot's executable query, and what the snapshot's query was refused
-   * for stays reported while neither the provider's query nor the location
-   * has moved since — a reset is such a move; a saved view opened, reverted
-   * to or left, or a group collapsed, over the same query is not. Its
-   * arrangement is the default arrangement until the
-   * presentation store is first read — or, when it names an open view, that
-   * view's arrangement as drawn, until the view's own preferences are read
-   * or another view, or none, is shown. Left out, the provider starts on the
-   * empty query at the first page.
+   * Where the viewer's preferences are kept; in memory for the session when
+   * left out.
    */
-  readonly snapshot?: DataViewsSnapshot | undefined;
+  readonly persistor?: Persistor | undefined;
+  /**
+   * Where the store starts and a reset lands; an adapter carrying a query wins.
+   */
+  readonly initialState?: InitialState | undefined;
   /**
    * The fields whose facets every request asks the source for — the options
    * and counts Filters shows beside a choice, the range beside a number or a
@@ -298,9 +181,8 @@ export type QueryTransition =
   | "view";
 
 /**
- * How query transitions enter the location's history: one mode for every
- * transition, or overrides per transition over the default — search
- * replaces, everything else pushes.
+ * How query transitions enter the adapter's history: one mode for every
+ * transition, or overrides per transition over the default.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -358,10 +240,15 @@ export type ProviderHost<
   TFields extends
     readonly SchemaFieldDefinition[] = readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
-> = Pick<
-  DataViewsProvider<TFields, TRow>,
-  "collection" | "capabilities" | "state" | "listRefusals"
-> & {
+> = Pick<DataViewsProvider<TFields, TRow>, "collection" | "capabilities"> & {
+  /**
+   * The coordinator's state — query, window, result and pending request —
+   * published at every mutation boundary: what the ports read. The store
+   * projects its groups from it.
+   */
+  readonly state: ReadonlyChannel<DataViewsState<TRow>>;
+  /** Every refusal a query would incur; empty means executable. */
+  readonly listRefusals: (query: Query) => readonly SourceRefusal[];
   /**
    * Replace the conjunct at `nth` of the predicate's address, 0 when left
    * out, or add it where the address holds none, as one transition; the
@@ -429,7 +316,7 @@ export type ProviderHost<
   ) => string | null;
   /**
    * The saved view open beside the query — the location's `view`, or the
-   * snapshot's — or null: read with the query the provider stands on when
+   * initial state's — or null: read with the query the provider stands on when
    * it is built, moved by
    * `adopt`, and spelled beside every query the location sync writes. It
    * asks the source for nothing and never marks a view modified.
@@ -441,27 +328,25 @@ export type ProviderHost<
    */
   readonly transitions: ReadonlyChannel<Transition | null>;
   /**
-   * A query spelled as the location would carry it, the location's other
-   * parameters preserved — the destination a link or a form leads to. Null
-   * without a location: there is nowhere for a destination to lead. The
-   * refused clauses the query is withheld for are carried as the location
-   * spells them, so a link drawn over a refused link widens nothing.
-   */
-  readonly spellQuery: (query: Query) => URLSearchParams | null;
-  /**
    * Remove one refused parameter of the location — a filter or the search
    * a followed link carried — as the link to the URL without it does: the
    * location moves, entering history as a filter or the search does, and
-   * the query it then carries is read. Nothing happens without a location.
+   * the query it then carries is read.
    */
   readonly clearRefused: (parameter: string) => void;
   /**
-   * The read side of the location port the provider was given, or null:
-   * what a control spelling destinations watches, since the location's
-   * other parameters can move without the query moving. Never its write:
-   * the location sync is the one writer.
+   * Where `reset(config)` lands as the adapter's href; null without one,
+   * where `at` leaves the query out, or where the source refuses `to`.
    */
-  readonly location: Pick<QueryLocation, "read" | "subscribe"> | null;
+  readonly spellResetHref: (config?: ResetConfig) => string | null;
+  /**
+   * The adapter's read side, with its `spellHref` when it has one; never
+   * `navigate`, since the location sync is the one writer.
+   */
+  readonly navigation: Pick<
+    NavigationAdapter,
+    "read" | "subscribe" | "spellHref"
+  >;
   /** Complete the pending request; false when it is not the one pending. */
   readonly complete: (
     requestId: string,
@@ -530,13 +415,13 @@ export type SourceRunConfig<
   readonly facets: readonly string[];
 };
 
-/** Configuration of the location sync: the host and the location. */
+/** Configuration of the location sync: the host and the adapter. */
 export type LocationSyncConfig<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 > = {
   readonly host: ProviderHost<TFields, TRow>;
-  readonly location: QueryLocation;
+  readonly navigation: NavigationAdapter;
   /**
    * Whether the provider keeps saved views. Without, a view the location
    * names is read as none, and spelled out of it.
@@ -548,25 +433,30 @@ export type LocationSyncConfig<
    * location has moved since.
    */
   readonly issues: readonly QueryIssue[];
+  /**
+   * Move a table's order and hidden columns a read carries into the
+   * preferences of the view it names: every read after the construction's.
+   */
+  readonly arrange: (arrangement: ViewArrangement) => void;
 };
 
 /**
- * Where a provider starts, read before anything observes it: the snapshot's
- * query a reset returns to, the location's query when it carries one, what
- * the query it stands on refused, the open view and the restored
- * arrangement.
+ * Where a provider starts, read before anything observes it: the initial
+ * state's query a reset returns to, the location's query when it carries
+ * one, what the query it stands on refused, the open view and the
+ * arrangement a followed link carries.
  */
 export type StartingPoint = {
   /**
-   * Where the provider started: the snapshot's query, which a reset returns
-   * to; none without a snapshot, when it starts on the empty query.
+   * Where the provider started: the initial state's query, which a reset
+   * returns to; none without one, when it starts on the empty query.
    */
   readonly start: Query | undefined;
   /** The location's query, when it carries one. */
   readonly initial: Query | undefined;
   /**
    * What the query the provider stands on was refused for: the location's
-   * when it carries one, the snapshot's otherwise, none without either.
+   * when it carries one, the initial state's otherwise, none without either.
    */
   readonly issues: readonly QueryIssue[];
   /**
@@ -576,10 +466,28 @@ export type StartingPoint = {
   readonly withheld: readonly QueryIssue[];
   /** The saved view open beside the query the provider stands on. */
   readonly view: string | null;
-  /** The snapshot's arrangement, with the view it was drawn under, if any. */
-  readonly restored: ViewArrangement | undefined;
+  /** The saved view the initial state names, which a reset opens. */
+  readonly startView: string | null;
   /** The arrangement a followed link carries, with the view it named, if any. */
   readonly linked: ViewArrangement | undefined;
+};
+
+/** One preference path a reset clears, with its scope: none for all. */
+export type PlannedPreference = {
+  readonly path: PreferencePath;
+  readonly scope: PreferenceScope | undefined;
+};
+
+/** What a reset's config removes, read once per call. */
+export type ResetPlan = {
+  /** No `at`: the selection empties and the generation ends too. */
+  readonly bare: boolean;
+  /** Whether the query lands. */
+  readonly query: boolean;
+  /** The preference paths it clears, none covering another. */
+  readonly preferences: readonly PlannedPreference[];
+  /** What the one persistor clear removes: undefined for every key. */
+  readonly scopes: readonly PreferenceScope[] | undefined;
 };
 
 /** One port's run: starts on `observe()`, stops through its release. */
@@ -667,13 +575,35 @@ export type LocationSync = PortRun & {
    * the URL without that parameter makes.
    */
   readonly clearRefused: (parameter: string, history: HistoryMode) => void;
+  /** Forget every refused parameter, those the provider was built with too. */
+  readonly forgetRefused: () => void;
 };
 
-/** Configuration of the provider's action runner. */
-export type ActionRunnerConfig<TRow extends object = RowRecord> = {
-  readonly source: Source<TRow>;
-  readonly capabilities: SourceCapabilities;
+/**
+ * What a provider's store is projected from, and the commands it runs as
+ * one commit each.
+ */
+export type ProviderStoreConfig<TRow extends object = RowRecord> = {
+  /** The commit every group's channel belongs to. */
+  readonly batch: Batch;
+  /** The coordinator's state: the query, the window and the answer. */
+  readonly state: ReadonlyChannel<DataViewsState<TRow>>;
+  /** The saved view open beside the query. */
+  readonly view: ReadonlyChannel<string | null>;
+  /** The parameters the adapter carried that were refused. */
+  readonly refused: ReadonlyChannel<readonly QueryIssue[]>;
+  /** The shared row model. */
+  readonly rows: ReadonlyChannel<RowModel<TRow>>;
   readonly selection: Selection;
+  readonly presentation: Presentation;
+  /** The query group's commands and reads. */
+  readonly commands: Omit<QueryGroup, "state">;
+  /** The store's reset, run as one commit. */
+  readonly reset: DataViewsStore["reset"];
+  /** The paths a reset would change. */
+  readonly listChanges: (config?: ResetConfig) => readonly ResetPath[];
+  readonly listResetRefusals: DataViewsStore["listResetRefusals"];
+  readonly readSnapshot: () => InitialState;
 };
 
 /** Configuration of the provider's completion path. */

@@ -8,11 +8,11 @@
 
 import {
   type Count,
-  createMemoryLocation,
   DEFAULT_WINDOW,
   declareCapabilities,
 } from "@canonical/dataviews-core";
 import type { ManualSource } from "@canonical/dataviews-core/testing";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import type { LinkComponentProps } from "@canonical/react-ds-global";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type ReactElement, StrictMode } from "react";
@@ -40,12 +40,11 @@ const buildWindow = (page: number, size: number) => ({
 /** A provider started on `window`, over a source each case answers by hand. */
 const makeProvider = (window = buildWindow(1, 2)): MachineFixture =>
   createMachineProvider({
-    snapshot: {
+    initialState: {
       query: new URLSearchParams({
         page: String(window.page),
         size: String(window.size),
       }).toString(),
-      presentation: {},
     },
   });
 
@@ -101,7 +100,8 @@ const getNext = () => getButton("Next page");
 const getLast = () => getButton("Last page");
 const listValues = (select: HTMLElement) =>
   [...select.querySelectorAll("option")].map((option) => option.value);
-const readWindow = (provider: Provider) => provider.state.get().window;
+const readWindow = (provider: Provider) =>
+  provider.store.query.state.get().window;
 
 describe("PaginationBar", () => {
   it("refuses anything but a provider", () => {
@@ -110,10 +110,10 @@ describe("PaginationBar", () => {
     expect(() => render(<PaginationBar provider={counterfeit} />)).toThrow(
       "PaginationBar requires a provider created by createDataViewsProvider",
     );
-    expect(() =>
-      // @ts-expect-error the provider is the one input the bar cannot derive
-      render(<PaginationBar />),
-    ).toThrow(
+    // A caller the types do not reach, passing no provider at all.
+    const untyped: PaginationBarProps<MachineFields, Machine> =
+      JSON.parse("{}");
+    expect(() => render(<PaginationBar {...untyped} />)).toThrow(
       "PaginationBar requires a provider created by createDataViewsProvider",
     );
   });
@@ -158,13 +158,11 @@ describe("PaginationBar", () => {
     mount(makeProvider().provider, { label: "Machines pagination" });
     const nav = screen.getByRole("navigation", { name: "Machines pagination" });
     // Page size first, then the summary; the page select, then the buttons.
-    // The submit controls are the baseline's, beside the select they submit.
+    // In memory there is nowhere to submit to, so no submit is drawn.
     expect([...nav.querySelectorAll("select, [role=status], button")]).toEqual([
       getSizeSelect(),
-      getButton("Apply page size"),
       getSummary(),
       getPageSelect(),
-      getButton("Go to page"),
       getFirst(),
       getPrevious(),
       getNext(),
@@ -331,7 +329,7 @@ describe("PaginationBar", () => {
     mount(provider);
     load(source, buildMachines(2), 5);
     act(() => {
-      provider.navigateWindow({ page: 2 });
+      provider.store.query.navigateWindow({ page: 2 });
     });
     // The rows still on screen are an earlier page's, so they are not
     // summarised as this one's; the count is this query's all the same, so
@@ -368,7 +366,7 @@ describe("PaginationBar", () => {
     mount(provider);
     load(source, buildMachines(2), 5);
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     // The previous query's total does not describe the pending one, and the
     // rows still on screen are not the ones Next would page past.
@@ -404,7 +402,7 @@ describe("PaginationBar", () => {
     expect(listValues(getPageSelect())).toEqual(["1", "2", "3"]);
     load(source, buildMachines(2), 6);
     act(() => {
-      provider.setSearch("m1");
+      provider.store.query.setSearch("m1");
     });
     expect(listValues(getPageSelect())).toEqual(["1"]);
     expect(screen.queryByText(/^of /)).toBeNull();
@@ -415,7 +413,7 @@ describe("PaginationBar", () => {
     mount(provider);
     load(source, buildMachines(2), 5);
     act(() => {
-      provider.setSearch("m1");
+      provider.store.query.setSearch("m1");
     });
     act(() => {
       source.readLatest().deliver({
@@ -479,7 +477,7 @@ describe("PaginationBar", () => {
     getNext().focus();
     getNext().blur();
     act(() => {
-      provider.navigateWindow({ page: 2 });
+      provider.store.query.navigateWindow({ page: 2 });
     });
     expect(getNext()).toBeDisabled();
     expect(getPageSelect()).not.toHaveFocus();
@@ -511,7 +509,7 @@ describe("PaginationBar", () => {
     // the source knows which pages its tokens reach, so it has to answer
     // for refusals itself; this one refuses nothing.
     const { provider, source } = createMachineProvider({
-      snapshot: { query: "page=1&size=2", presentation: {} },
+      initialState: { query: "page=1&size=2" },
       capabilities: declareCapabilities(collection, {
         counts: { pageable: "exact" },
         pagination: { kind: "cursor", backward: false, durable: false },
@@ -560,10 +558,10 @@ describe("PaginationBar", () => {
   });
 
   it("offers every reachable page as a real link the encoder spelled", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?tab=overview&status=failed&page=2&size=2",
-    });
-    const { provider, source } = createMachineProvider({ location });
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     mount(provider);
     load(source, buildMachines(2), 6);
     const readHref = (name: string) =>
@@ -571,16 +569,16 @@ describe("PaginationBar", () => {
     // Each carries the whole query and the host's own parameter; only the
     // window moves.
     expect(readHref("First page")).toBe(
-      "?tab=overview&status=failed&page=1&size=2",
+      "/machines?tab=overview&status=failed&page=1&size=2",
     );
     expect(readHref("Previous page")).toBe(
-      "?tab=overview&status=failed&page=1&size=2",
+      "/machines?tab=overview&status=failed&page=1&size=2",
     );
     expect(readHref("Next page")).toBe(
-      "?tab=overview&status=failed&page=3&size=2",
+      "/machines?tab=overview&status=failed&page=3&size=2",
     );
     expect(readHref("Last page")).toBe(
-      "?tab=overview&status=failed&page=3&size=2",
+      "/machines?tab=overview&status=failed&page=3&size=2",
     );
     // A link is a link: nothing is marked for the enhancement alone.
     expect(screen.getByRole("link", { name: "Next page" })).not.toHaveClass(
@@ -589,27 +587,43 @@ describe("PaginationBar", () => {
     expect(screen.queryByRole("button", { name: "Next page" })).toBeNull();
   });
 
+  it("spells no table arrangement into a scripted viewer's page links", () => {
+    const navigation = createRecordingNavigation({
+      href: "/machines?table.t.hidden=status&tab=overview&page=2&size=2",
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
+    mount(provider);
+    load(source, buildMachines(2), 6);
+    expect(
+      screen.getByRole("link", { name: "Next page" }).getAttribute("href"),
+    ).toBe("/machines?tab=overview&page=3&size=2");
+  });
+
   it("follows the location's other parameters into its destinations", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?tab=overview&page=1&size=2",
-    });
-    const { provider, source } = createMachineProvider({ location });
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     mount(provider);
     load(source, buildMachines(2), 6);
     const readHref = (name: string) =>
       screen.getByRole("link", { name }).getAttribute("href");
-    expect(readHref("Next page")).toBe("?tab=overview&page=2&size=2");
+    expect(readHref("Next page")).toBe("/machines?tab=overview&page=2&size=2");
     // The host moves its own parameter; the query stands, so no state is
     // published — the bar redraws on the location itself.
     act(() => {
-      location.write(new URLSearchParams("tab=details&page=1&size=2"));
+      navigation.navigate(new URLSearchParams("tab=details&page=1&size=2"), {
+        history: "replace",
+      });
     });
-    expect(readHref("Next page")).toBe("?tab=details&page=2&size=2");
+    expect(readHref("Next page")).toBe("/machines?tab=details&page=2&size=2");
   });
 
   it("intercepts a plain click on a link and pages in place, leaving other clicks to the browser", () => {
-    const location = createMemoryLocation({ href: "/machines?page=1&size=2" });
-    const { provider, source } = createMachineProvider({ location });
+    const navigation = createRecordingNavigation({
+      href: "/machines?page=1&size=2",
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     mount(provider);
     load(source, buildMachines(2), 6);
     const link = screen.getByRole("link", { name: "Next page" });
@@ -629,7 +643,7 @@ describe("PaginationBar", () => {
     // follows with a history entry, and the browser does not navigate.
     expect(fireEvent.click(link)).toBe(false);
     expect(readWindow(provider).page).toBe(2);
-    expect(location.read().get("page")).toBe("2");
+    expect(navigation.read().get("page")).toBe("2");
   });
 
   it("renders its links through the consumer's router link, which navigates itself", () => {
@@ -654,23 +668,27 @@ describe("PaginationBar", () => {
         {children}
       </a>
     );
-    const location = createMemoryLocation({ href: "/machines?page=1&size=2" });
-    const { provider, source } = createMachineProvider({ location });
+    const navigation = createRecordingNavigation({
+      href: "/machines?page=1&size=2",
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     mount(provider, { LinkComponent: RouterLink });
     load(source, buildMachines(2), 6);
     const next = screen.getByRole("link", { name: "Next page" });
     expect(next).toHaveAttribute("data-router-link");
-    expect(next).toHaveAttribute("href", "?page=2&size=2");
+    expect(next).toHaveAttribute("href", "/machines?page=2&size=2");
     expect(next).toHaveClass("ds", "page-control", "next");
     fireEvent.click(next);
     // The router's link saw the click; the bar moved nothing itself.
-    expect(seen).toEqual(["?page=2&size=2"]);
+    expect(seen).toEqual(["/machines?page=2&size=2"]);
     expect(readWindow(provider).page).toBe(1);
   });
 
   it("disables the control to a page it cannot reach, named for where it would go", () => {
-    const location = createMemoryLocation({ href: "/machines?page=1&size=2" });
-    const { provider, source } = createMachineProvider({ location });
+    const navigation = createRecordingNavigation({
+      href: "/machines?page=1&size=2",
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     mount(provider);
     load(source, buildMachines(2), 6);
     // From the first page there is no earlier one: a disabled button, not a
@@ -685,8 +703,10 @@ describe("PaginationBar", () => {
   });
 
   it("moves focus to the page select when the focused link becomes unreachable", () => {
-    const location = createMemoryLocation({ href: "/machines?page=2&size=2" });
-    const { provider, source } = createMachineProvider({ location });
+    const navigation = createRecordingNavigation({
+      href: "/machines?page=2&size=2",
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     mount(provider);
     load(source, buildMachines(2), 6);
     const link = screen.getByRole("link", { name: "Previous page" });
@@ -701,10 +721,10 @@ describe("PaginationBar", () => {
   });
 
   it("puts the page size and the page in GET forms carrying the rest of the query", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?tab=overview&status=failed&page=2&size=2",
-    });
-    const { provider, source } = createMachineProvider({ location });
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     const { container } = mount(provider);
     load(source, buildMachines(2), 6);
     const forms = container.querySelectorAll("form");
@@ -769,7 +789,11 @@ describe("PaginationBar", () => {
   });
 
   it("speaks the words it is given, keeping English only where none are given", () => {
-    const { provider, source } = makeProvider();
+    // An adapter with href, so the baseline's submits are drawn.
+    const { provider, source } = createMachineProvider({
+      navigation: createRecordingNavigation({ href: "/m?page=1&size=2" })
+        .navigation,
+    });
     mount(provider, {
       messages: {
         pagination: "Pages",
@@ -788,15 +812,16 @@ describe("PaginationBar", () => {
       screen.getByRole("navigation", { name: "Pages" }),
     ).toBeInTheDocument();
     // The size select is named by its label alone, with no colon read into it.
-    expect(screen.getByLabelText("Lignes par page")).toHaveAttribute(
-      "name",
-      "size",
-    );
+    expect(screen.getByLabelText("Lignes par page")).toHaveValue("2");
     expect(screen.getByRole("combobox", { name: "Feuille" })).toHaveValue("1");
     expect(screen.getByText("sur 3")).toBeInTheDocument();
     expect(getSummary()).toHaveTextContent(/^1 \+ 2$/);
+    // A reachable page is a link, an unreachable one a button.
     for (const name of ["Première", "Précédente", "Suivante", "Dernière"]) {
-      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name }) ??
+          screen.queryByRole("button", { name }),
+      ).not.toBeNull();
     }
     // A message left out is still English.
     expect(getButton("Apply page size")).toHaveAttribute("type", "submit");

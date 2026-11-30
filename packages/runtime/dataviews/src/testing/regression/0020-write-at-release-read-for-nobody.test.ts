@@ -9,10 +9,7 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
-import {
-  createStandInPresentationStore,
-  settleCalls,
-} from "../../../testing/index.js";
+import { createStandInPersistor, settleCalls } from "../../../testing/index.js";
 import { createPresentation } from "../../lib/presentation/index.js";
 
 describe("regression 0020 — the write at release was read back for nobody", () => {
@@ -26,7 +23,7 @@ describe("regression 0020 — the write at release was read back for nobody", ()
     });
     const listeners = new Set<() => void>();
     const presentation = createPresentation({
-      store: createStandInPresentationStore({
+      store: createStandInPersistor({
         readPresentation,
         patchPresentation,
         subscribe: (listener) => {
@@ -39,7 +36,7 @@ describe("regression 0020 — the write at release was read back for nobody", ()
     });
     const release = presentation.observe();
     expect(readPresentation).toHaveBeenCalledTimes(1);
-    presentation.arrange({ width: 120 });
+    presentation.arrange({ "table.t.width": 120 });
     release();
     expect(patchPresentation).toHaveBeenCalledTimes(1);
     await settleCalls(patchPresentation);

@@ -1,8 +1,14 @@
-import type { DataViewsState, Query } from "@canonical/dataviews-core";
-import { QUERY_KEYS } from "@canonical/dataviews-core/bindings";
+import type { QueryDestination, QueryState } from "@canonical/dataviews-core";
+import {
+  QUERY_KEYS,
+  readProviderHost,
+} from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import { type ReactElement, useId } from "react";
-import { interceptSubmit } from "../../../../../utils/index.js";
+import {
+  hasDestinations,
+  interceptSubmit,
+} from "../../../../../utils/index.js";
 import { useAppliedSearch, useDataViewsRoot } from "../../../hooks/index.js";
 import { HiddenQueryFields } from "../HiddenQueryFields/index.js";
 import type { DataViewsSearchProps } from "./types.js";
@@ -18,7 +24,7 @@ const OWN_KEYS: readonly string[] = [QUERY_KEYS.search];
  * the input submits itself, from the first page, as a search command would
  * leave it.
  */
-const readDestination = ({ slice, window }: DataViewsState<object>): Query => ({
+const readDestination = ({ slice, window }: QueryState): QueryDestination => ({
   slice: { ...slice, search: null },
   window: { ...window, page: 1, cursor: null },
 });
@@ -34,10 +40,11 @@ const readDestination = ({ slice, window }: DataViewsState<object>): Query => ({
  * search replaces the history entry rather than pushing one, so typing never
  * floods history and Back restores the applied search into the input. At
  * baseline the input sits in a GET form carrying the rest of the query, so
- * a submission is the destination the provider would have written. It reads
- * the root it is placed in, throws outside one, and throws where the root's
- * source declares no search, as the saved views do without a store: a
- * control nothing can execute is not offered disabled.
+ * a submission is the destination the provider would have written; over
+ * an adapter without href, the form is inert, with no name and no submit.
+ * It reads the root it is placed in, throws outside one, and throws where
+ * the root's source declares no search, as the saved views do without a
+ * store: a control nothing can execute is not offered disabled.
  *
  * `import { DataViews } from "@canonical/dataviews-react";`
  *
@@ -61,41 +68,46 @@ export default function Search({
   const applied = useAppliedSearch(provider);
   const generatedId = useId();
   const inputId = id ?? generatedId;
+  // The GET form needs a destination; without one, scripts alone search.
+  const linked = hasDestinations(readProviderHost(provider));
   return (
-    // The `search` element would say this natively, but jsdom and browsers
-    // before 2023 do not know it and React warns on every render; the role
-    // on the form is the same landmark everywhere.
-    // biome-ignore lint/a11y/useSemanticElements: `<search>` is unknown to jsdom and to browsers before 2023
-    <form
-      method="get"
-      role="search"
-      className={componentCssClassName}
-      onSubmit={interceptSubmit}
-    >
-      <label htmlFor={inputId} className="label">
-        {label ?? messages.search}
-      </label>
-      <input
-        {...rest}
-        id={inputId}
-        // The props are the input's, the class name with them; the
-        // landmark keeps the component's own.
-        className={["input", className].filter(Boolean).join(" ")}
-        type="search"
-        name={QUERY_KEYS.search}
-        value={applied}
-        onChange={(event) => {
-          provider.setSearch(event.target.value);
-        }}
-      />
-      <HiddenQueryFields
-        provider={provider}
-        readDestination={readDestination}
-        omit={OWN_KEYS}
-      />
-      <Button type="submit" importance="secondary" className="submit">
-        {messages.submitSearch}
-      </Button>
-    </form>
+    <search>
+      <form
+        method={linked ? "get" : undefined}
+        className={[componentCssClassName, !linked && "scripted"]
+          .filter(Boolean)
+          .join(" ")}
+        onSubmit={interceptSubmit}
+      >
+        <label htmlFor={inputId} className="label">
+          {label ?? messages.search}
+        </label>
+        <input
+          {...rest}
+          id={inputId}
+          // The props are the input's, the class name with them; the form
+          // keeps the component's own.
+          className={["input", className].filter(Boolean).join(" ")}
+          type="search"
+          name={linked ? QUERY_KEYS.search : undefined}
+          value={applied}
+          onChange={(event) => {
+            provider.store.query.setSearch(event.target.value);
+          }}
+        />
+        {linked && (
+          <>
+            <HiddenQueryFields
+              provider={provider}
+              readDestination={readDestination}
+              omit={OWN_KEYS}
+            />
+            <Button type="submit" importance="secondary" className="submit">
+              {messages.submitSearch}
+            </Button>
+          </>
+        )}
+      </form>
+    </search>
   );
 }

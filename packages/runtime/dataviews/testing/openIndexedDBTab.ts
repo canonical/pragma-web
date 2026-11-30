@@ -3,7 +3,7 @@ import {
   createIndexedDBViewStore,
   type IndexedDBFactory,
 } from "../src/lib/indexeddb/index.js";
-import type { PresentationStore } from "../src/lib/presentation/index.js";
+import type { Persistor } from "../src/lib/presentation/index.js";
 import type { ViewStore } from "../src/lib/views/index.js";
 
 /**
@@ -16,7 +16,7 @@ import type { ViewStore } from "../src/lib/views/index.js";
  */
 export default function openIndexedDBTab(
   indexedDB: IndexedDBFactory,
-): ViewStore & PresentationStore {
+): ViewStore & Persistor {
   const store = createIndexedDBViewStore({
     indexedDB,
     database: "operations-console-views",

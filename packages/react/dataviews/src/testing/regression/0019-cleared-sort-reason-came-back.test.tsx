@@ -17,11 +17,11 @@ describe("regression 0019 — a cleared sort reason came back", () => {
     fireEvent.click(status, { shiftKey: true });
     expect(findReason()).not.toBeEmptyDOMElement();
     act(() => {
-      provider.setSort([]);
+      provider.store.query.setSort([]);
     });
     expect(findReason()).toBeEmptyDOMElement();
     act(() => {
-      provider.setSort([{ field: "name", direction: "asc" }]);
+      provider.store.query.setSort([{ field: "name", direction: "asc" }]);
     });
     expect(findReason()).toBeEmptyDOMElement();
   });
@@ -31,10 +31,10 @@ describe("regression 0019 — a cleared sort reason came back", () => {
     fireEvent.click(status, { shiftKey: true });
     expect(findReason()).not.toBeEmptyDOMElement();
     act(() => {
-      provider.presentation.arrange({ "table.t.hidden": ["status"] });
+      provider.store.preferences.arrange({ "table.t.hidden": ["status"] });
     });
     act(() => {
-      provider.presentation.arrange({ "table.t.hidden": [] });
+      provider.store.preferences.arrange({ "table.t.hidden": [] });
     });
     expect(findReason()).toBeEmptyDOMElement();
   });

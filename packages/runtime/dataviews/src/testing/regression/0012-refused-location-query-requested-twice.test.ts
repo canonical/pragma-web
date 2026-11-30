@@ -10,8 +10,11 @@
 import { describe, expect, it } from "vitest";
 import { createManualSource, declare, readId } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
-import { createMemoryLocation } from "../../lib/location/index.js";
-import { createDataViewsProvider } from "../../lib/provider/index.js";
+import { createMemoryNavigation } from "../../lib/navigation/index.js";
+import {
+  createDataViewsProvider,
+  readProviderHost,
+} from "../../lib/provider/index.js";
 
 const machines = createCollection({
   identify: readId,
@@ -38,15 +41,17 @@ describe("regression 0012 — a refused location query is refused once", () => {
               ]
             : [],
       }).source,
-      location: createMemoryLocation({ href: "/machines?page=3" }),
+      navigation: createMemoryNavigation({ params: "page=3" }),
     });
     const statuses: string[] = [];
-    provider.state.subscribe(() => {
-      statuses.push(provider.state.get().result.status);
+    readProviderHost(provider).state.subscribe(() => {
+      statuses.push(provider.store.answer.state.get().result.status);
     });
     const release = provider.observe();
     expect(statuses).toEqual(["pending", "failed"]);
-    expect(provider.state.get().result.problem?.status).toBe("refused");
+    expect(provider.store.answer.state.get().result.problem?.status).toBe(
+      "refused",
+    );
     release();
   });
 });

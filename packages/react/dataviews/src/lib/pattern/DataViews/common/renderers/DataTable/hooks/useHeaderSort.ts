@@ -7,7 +7,6 @@ import type {
 import {
   cycleSortTerm,
   placeSortTerm,
-  readProviderHost,
   resolveEffectiveOrdering,
 } from "@canonical/dataviews-core/bindings";
 import { type ReactNode, useMemo, useState } from "react";
@@ -15,7 +14,10 @@ import {
   ORDERING_TOPIC,
   SORT_REFUSAL_TOPIC,
 } from "../../../../../../common/index.js";
-import { useStableCallback } from "../../../../../../hooks/index.js";
+import {
+  useRedrawOnDestinationInputs,
+  useStableCallback,
+} from "../../../../../../hooks/index.js";
 import {
   areSortListsEqual,
   composeMessage,
@@ -144,12 +146,12 @@ export default function useHeaderSort<
     if (column === undefined) {
       return;
     }
-    const refusals = provider.setSort(
-      build(readFieldName(column), provider.state.get().slice.sort),
+    const refusals = provider.store.query.setSort(
+      build(readFieldName(column), provider.store.query.state.get().slice.sort),
     );
     // Read now, not later: React may apply the state below after a later
     // change in the same event, and the outcome belongs to this ordering.
-    const applied = provider.state.get().slice.sort;
+    const applied = provider.store.query.state.get().slice.sort;
     if (refusals.length === 0) {
       setRefusal(null);
       announce(describeApplied(applied), ORDERING_TOPIC);
@@ -206,21 +208,23 @@ export default function useHeaderSort<
       ? messages.sortRefused(standing.reasons)
       : null;
 
-  const { spellQuery } = readProviderHost(provider);
+  // A header's link carries the open view and the adapter's other
+  // parameters, which move without the query: the header row redraws when
+  // either does.
+  useRedrawOnDestinationInputs(provider);
   const spellDestination = (columnId: string): string | null => {
     const column = columns.find((candidate) => candidate.id === columnId);
     if (column === undefined) {
       return null;
     }
     const field = readFieldName(column);
-    const params = spellQuery({
+    return provider.store.query.spellHref({
       slice: { ...slice, sort: cycleSortTerm(slice.sort, field, false) },
       // A new ordering is a new window: the page counted rows in the old one,
       // and a cursor pointed into it. The spelled query writes no cursor
       // today; the window handed on keeps none in case it ever does.
       window: { ...queryWindow, page: 1, cursor: null },
     });
-    return params === null ? null : `?${params}`;
   };
 
   return {

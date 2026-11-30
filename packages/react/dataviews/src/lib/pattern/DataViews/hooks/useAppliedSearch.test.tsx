@@ -17,7 +17,7 @@ describe("useAppliedSearch", () => {
     const { provider, hook } = mount();
     expect(hook.result.current).toBe("");
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     expect(hook.result.current).toBe("alpha");
   });
@@ -38,14 +38,14 @@ describe("useAppliedSearch", () => {
   it("follows the search when it changes", () => {
     const { provider, hook } = mount();
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     act(() => {
-      provider.setSearch("beta");
+      provider.store.query.setSearch("beta");
     });
     expect(hook.result.current).toBe("beta");
     act(() => {
-      provider.setSearch("");
+      provider.store.query.setSearch("");
     });
     expect(hook.result.current).toBe("");
   });

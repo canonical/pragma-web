@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { declare, readId } from "../../../testing/index.js";
 import { createCollection } from "../collection/index.js";
-import { createMemoryLocation } from "../location/index.js";
-import type { DataViewsSnapshot } from "../snapshot/index.js";
+import { createMemoryNavigation } from "../navigation/index.js";
+import type { InitialState } from "../store/index.js";
 import readStartingPoint from "./readStartingPoint.js";
 
 const machines = createCollection({
@@ -16,14 +16,14 @@ const machines = createCollection({
 const capabilities = declare({ filter: { status: ["isAny"] } });
 
 describe("readStartingPoint", () => {
-  it("stands on the location's query and view when it carries one, keeping the snapshot's query to reset to", () => {
+  it("stands on the location's query and view when it carries one, keeping the initial state's query to reset to", () => {
     const point = readStartingPoint({
       collection: machines,
       capabilities,
-      location: createMemoryLocation({
-        href: "/machines?view=v1&status=failed&cores__gte=2",
+      navigation: createMemoryNavigation({
+        params: "view=v1&status=failed&cores__gte=2",
       }),
-      snapshot: { query: "view=v2&status=running", presentation: {} },
+      initialState: { query: "view=v2&status=running" },
       keepsViews: true,
     });
     expect(point.initial?.slice.filter).toEqual([
@@ -35,20 +35,19 @@ describe("readStartingPoint", () => {
     expect(point.issues.map(({ parameter }) => parameter)).toEqual([
       "cores__gte",
     ]);
-    // Drawn under another view than the one the provider stands on: none.
-    expect(point.restored).toBeUndefined();
   });
 
-  it("takes the snapshot's view when the location carries no query, and reads nothing without either", () => {
+  it("takes the initial state's view when the location carries no query, and reads nothing without either", () => {
     const point = readStartingPoint({
       collection: machines,
       capabilities,
-      location: createMemoryLocation({ href: "/machines?tab=inventory" }),
-      snapshot: { query: "view=v2&cores__gte=2", presentation: {} },
+      navigation: createMemoryNavigation({ params: "tab=inventory" }),
+      initialState: { query: "view=v2&cores__gte=2" },
       keepsViews: true,
     });
     expect(point.initial).toBeUndefined();
     expect(point.view).toBe("v2");
+    expect(point.startView).toBe("v2");
     expect(point.issues.map(({ parameter }) => parameter)).toEqual([
       "cores__gte",
     ]);
@@ -56,8 +55,8 @@ describe("readStartingPoint", () => {
       readStartingPoint({
         collection: machines,
         capabilities,
-        location: undefined,
-        snapshot: undefined,
+        navigation: createMemoryNavigation(),
+        initialState: undefined,
         keepsViews: false,
       }),
     ).toEqual({
@@ -66,51 +65,25 @@ describe("readStartingPoint", () => {
       issues: [],
       withheld: [],
       view: null,
-      restored: undefined,
+      startView: null,
+      linked: undefined,
     });
   });
 
-  it("restores an arrangement under a view only where the provider stands on it and keeps views", () => {
-    const restore = (href: string, keepsViews: boolean) =>
+  it("reads the arrangement a location carries as the linked one", () => {
+    const read = (params: string, keepsViews = false) =>
       readStartingPoint({
         collection: machines,
         capabilities,
-        location: createMemoryLocation({ href }),
-        snapshot: {
-          query: "view=v1&status=failed",
-          presentation: { "table.t.hidden": ["cores"] },
-        },
-        keepsViews,
-      }).restored;
-    expect(restore("/machines", true)).toEqual({
-      view: "v1",
-      presentation: { "table.t.hidden": ["cores"] },
-    });
-    expect(restore("/machines?view=v1&status=failed", true)?.view).toBe("v1");
-    expect(restore("/machines?status=failed", true)).toBeUndefined();
-    expect(restore("/machines?view=v2", true)).toBeUndefined();
-    expect(restore("/machines", false)).toBeUndefined();
-  });
-
-  it("reads the arrangement a location carries as the linked one, beside the snapshot's own", () => {
-    const read = (
-      href: string,
-      keepsViews = false,
-      snapshot?: DataViewsSnapshot,
-    ) =>
-      readStartingPoint({
-        collection: machines,
-        capabilities,
-        location: createMemoryLocation({ href }),
-        snapshot,
+        navigation: createMemoryNavigation({ params }),
+        initialState: undefined,
         keepsViews,
       });
     // A link spelled where no script keeps the arrangement: the order whole,
     // with its hidden columns, asking the source for nothing.
     expect(
-      read(
-        "/machines?table.t.order=cores&table.t.order=status&table.t.hidden=status",
-      ).linked,
+      read("table.t.order=cores&table.t.order=status&table.t.hidden=status")
+        .linked,
     ).toEqual({
       view: null,
       presentation: {
@@ -118,81 +91,67 @@ describe("readStartingPoint", () => {
         "table.t.hidden": ["status"],
       },
     });
-    expect(read("/machines?table.t.hidden=cores").linked).toEqual({
+    expect(read("table.t.hidden=cores").linked).toEqual({
       view: null,
       presentation: { "table.t.hidden": ["cores"] },
     });
-    // The snapshot's arrangement stays its own; the link names the view the
-    // provider stands on, where it keeps views.
-    const withSnapshot = read(
-      "/machines?view=v1&status=failed&table.t.hidden=cores",
-      true,
-      {
-        query: "view=v1",
-        presentation: { "table.t.width.cores": 80 },
-      },
-    );
-    expect(withSnapshot.restored).toEqual({
-      view: "v1",
-      presentation: { "table.t.width.cores": 80 },
-    });
-    expect(withSnapshot.linked).toEqual({
+    // The link names the view the provider stands on, where it keeps views.
+    expect(
+      read("view=v1&status=failed&table.t.hidden=cores", true).linked,
+    ).toEqual({
       view: "v1",
       presentation: { "table.t.hidden": ["cores"] },
     });
-    expect(
-      read("/machines?view=v1&table.t.hidden=cores").linked?.view,
-    ).toBeNull();
-    expect(read("/machines?status=failed").linked).toBeUndefined();
+    expect(read("view=v1&table.t.hidden=cores").linked?.view).toBeNull();
+    expect(read("status=failed").linked).toBeUndefined();
   });
 
-  it("reads a snapshot query that is not text as no query", () => {
-    const snapshot: DataViewsSnapshot = JSON.parse(
-      '{"query":[1],"presentation":{}}',
-    );
+  it.each([
+    ['{"query":[1]}', "a query that is not text"],
+    ['{"query":null}', "a null query"],
+    ["{}", "no query"],
+  ])("reads %s, %s, as the empty query", (text) => {
+    // An initial state as JSON hands it over: shaped by nobody.
+    const initialState: InitialState = JSON.parse(text);
     const point = readStartingPoint({
       collection: machines,
       capabilities,
-      location: undefined,
-      snapshot,
+      navigation: createMemoryNavigation(),
+      initialState,
       keepsViews: false,
     });
     expect(point.start?.slice.filter).toEqual([]);
     expect(point.issues).toEqual([]);
   });
 
-  it("takes an arrangement only when it is a keyed record", () => {
-    const readArrangement = (presentation: unknown) => {
-      // A snapshot as JSON hands it over: shaped by nobody.
-      const snapshot: DataViewsSnapshot = JSON.parse(
-        JSON.stringify({ query: "", presentation }),
-      );
-      return readStartingPoint({
-        collection: machines,
-        capabilities,
-        location: undefined,
-        snapshot,
-        keepsViews: false,
-      }).restored?.presentation;
-    };
-    expect(readArrangement({ "table.t.hidden": ["cores"] })).toEqual({
-      "table.t.hidden": ["cores"],
-    });
-    expect(readArrangement(null)).toEqual({});
-    expect(readArrangement(["cores"])).toEqual({});
-    expect(readArrangement("cores")).toEqual({});
-  });
+  it.each(["null", "[]", '"status=failed"'])(
+    "reads %s, not an object, as no initial state",
+    (text) => {
+      const initialState: InitialState = JSON.parse(text);
+      expect(
+        readStartingPoint({
+          collection: machines,
+          capabilities,
+          navigation: createMemoryNavigation(),
+          initialState,
+          keepsViews: false,
+        }).start,
+      ).toBeUndefined();
+    },
+  );
 
-  it("reads a record carrying neither a query nor an arrangement as empty ones", () => {
-    const snapshot: DataViewsSnapshot = JSON.parse("{}");
+  it("reads nothing of an initial state but its query", () => {
+    const initialState: InitialState = JSON.parse(
+      '{"query":"status=failed","presentation":{"table.t.hidden":["cores"]}}',
+    );
     const point = readStartingPoint({
       collection: machines,
       capabilities,
-      location: undefined,
-      snapshot,
+      navigation: createMemoryNavigation(),
+      initialState,
       keepsViews: false,
     });
-    expect(point.start?.slice.filter).toEqual([]);
-    expect(point.restored).toEqual({ view: null, presentation: {} });
+    expect(point.start?.slice.filter.at(0)?.operands).toEqual(["failed"]);
+    expect(point.linked).toBeUndefined();
   });
 });
