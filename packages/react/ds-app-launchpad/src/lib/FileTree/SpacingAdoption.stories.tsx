@@ -257,6 +257,10 @@ const assertSearchTier = async (section: HTMLElement) => {
   await expect(overlay.display).not.toBe("none");
   await expect(overlay.visibility).toBe("visible");
   await expect(px(overlay.opacity)).toBe(1);
+  await expect(overlay.clipPath).toBe("none");
+  await expect(overlay.maskImage).toBe("none");
+  await expect(overlay.clip).toBe("auto");
+  await expect(px(overlay.height)).toBeGreaterThan(0);
   const strokeWidth = resolve(field, "var(--ds-stroke-width)");
   await expect(strokeWidth).toBeGreaterThan(0);
   if (window.matchMedia("(forced-colors: active)").matches) {
@@ -268,7 +272,13 @@ const assertSearchTier = async (section: HTMLElement) => {
       probe.remove();
       return color;
     })();
-    await expect(px(overlay.borderBlockEndWidth)).toBeCloseTo(strokeWidth, 1);
+    // A border paints in whole device pixels, so 1px is 1 / 1.5 at 150%.
+    const device =
+      Math.max(1, Math.floor(strokeWidth * window.devicePixelRatio)) /
+      window.devicePixelRatio;
+    const painted = px(overlay.borderBlockEndWidth);
+    await expect(painted).toBeGreaterThanOrEqual(device - 0.005);
+    await expect(painted).toBeLessThanOrEqual(strokeWidth + 0.005);
     await expect(overlay.borderBlockEndStyle).toBe("solid");
     await expect(overlay.borderBlockEndColor).toBe(text);
   } else {
