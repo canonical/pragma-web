@@ -145,19 +145,8 @@
   /* Every table cell provides density. A static Chip in a cell takes the dense
      block inset and closes without the grid compensation; a product root
      nested in the cell restores the Chip's default block padding until a
-     nested cell provides density again. */
-  :where(
-    td,
-    th,
-    [role="cell"],
-    [role="gridcell"],
-    [role="rowheader"],
-    [role="columnheader"]
-  ) {
-    --chip-cell-inset: var(--ds-spacing-control-inset-dense);
-    --chip-cell-end: 0px;
-  }
-
+     nested cell provides density again. The reset comes first, so a cell
+     that is itself a product root still provides density in its own tier. */
   :where(
       td,
       th,
@@ -169,6 +158,18 @@
     :where(.global, .site, .docs, .app) {
     --chip-cell-inset: initial;
     --chip-cell-end: initial;
+  }
+
+  :where(
+    td,
+    th,
+    [role="cell"],
+    [role="gridcell"],
+    [role="rowheader"],
+    [role="columnheader"]
+  ) {
+    --chip-cell-inset: var(--ds-spacing-control-inset-dense);
+    --chip-cell-end: 0px;
   }
 
   :where(
