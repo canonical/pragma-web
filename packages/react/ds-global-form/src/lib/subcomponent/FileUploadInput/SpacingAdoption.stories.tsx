@@ -81,6 +81,53 @@ const hitsMinimumTarget = (element: HTMLElement) => {
   );
 };
 
+/**
+ * The drop area's dashed frame is painted above it: the overlay is positioned
+ * with a non-negative stacking order and blends normally, all four edges are
+ * dashed in a visible colour, nothing on the overlay or its owners up to the
+ * input erases it, and nothing covers it — points just inside each edge hit
+ * the drop area itself.
+ */
+const assertFramePainted = async (area: HTMLElement) => {
+  const frame = getComputedStyle(area, "::after");
+  await expect(frame.position).toBe("absolute");
+  await expect(
+    frame.zIndex === "auto" || Number.parseInt(frame.zIndex, 10) >= 0,
+  ).toBe(true);
+  await expect(frame.mixBlendMode).toBe("normal");
+  for (const side of ["Top", "Right", "Bottom", "Left"] as const) {
+    await expect(frame[`border${side}Style`]).toBe("dashed");
+    await expect(
+      Number.parseFloat(frame[`border${side}Width`]),
+    ).toBeGreaterThan(0);
+    await expect(isPainted(frame[`border${side}Color`])).toBe(true);
+  }
+  const owners = [area, area.parentElement, area.parentElement?.parentElement];
+  for (const painted of [
+    frame,
+    ...owners.map((owner) => getComputedStyle(owner as Element)),
+  ]) {
+    await expect(painted.visibility).toBe("visible");
+    await expect(painted.display).not.toBe("none");
+    await expect(Number.parseFloat(painted.opacity)).toBe(1);
+    await expect(painted.clipPath).toBe("none");
+    await expect(painted.maskImage).toBe("none");
+    await expect(painted.filter).toBe("none");
+    await expect(painted.transform).toBe("none");
+  }
+  area.scrollIntoView({ block: "center", inline: "center" });
+  const { left, top, right, bottom, width, height } = box(area);
+  const inside = Number.parseFloat(frame.borderTopWidth) / 2;
+  for (const fraction of [0.25, 0.5, 0.75])
+    for (const [x, y] of [
+      [left + width * fraction, top + inside],
+      [left + width * fraction, bottom - inside],
+      [left + inside, top + height * fraction],
+      [right - inside, top + height * fraction],
+    ] as const)
+      await expect(area.ownerDocument.elementFromPoint(x, y)).toBe(area);
+};
+
 const Upload = ({
   initial,
   ...props
@@ -280,30 +327,11 @@ const assertTier = async (section: HTMLElement) => {
     await expect(Number.parseFloat(style[side])).toBe(0);
   const frame = getComputedStyle(area, "::after");
   await expect(frame.content).not.toBe("none");
-  await expect(frame.position).toBe("absolute");
   await expect(frame.pointerEvents).toBe("none");
   await expect(frame.boxSizing).toBe("border-box");
   for (const edge of ["top", "right", "bottom", "left"] as const)
     await expect(Number.parseFloat(frame[edge])).toBe(0);
-  await expect(frame.borderTopStyle).toBe("dashed");
-  await expect(Number.parseFloat(frame.borderTopWidth)).toBeGreaterThan(0);
-  // Nothing erases the painted frame: the overlay and every owner up to the
-  // input are shown, opaque, unclipped, unmasked, unfiltered and untransformed.
-  for (const painted of [
-    frame,
-    style,
-    getComputedStyle(group),
-    getComputedStyle(messages),
-  ]) {
-    await expect(painted.visibility).toBe("visible");
-    await expect(painted.display).not.toBe("none");
-    await expect(Number.parseFloat(painted.opacity)).toBe(1);
-    await expect(painted.clipPath).toBe("none");
-    await expect(painted.maskImage).toBe("none");
-    await expect(painted.filter).toBe("none");
-    await expect(painted.transform).toBe("none");
-  }
-  await expect(isPainted(frame.borderTopColor)).toBe(true);
+  await assertFramePainted(area);
 
   // Tiles are small boxes, one item gap apart.
   const tiles = [...list.querySelectorAll<HTMLElement>(":scope > .file-item")];
@@ -358,10 +386,12 @@ const assertFocus = async (section: HTMLElement) => {
     await expect(area.classList.contains("error")).toBe(invalid);
     const choose = part(area, ":scope > .button");
     const frameColour = () => getComputedStyle(area, "::after").borderTopColor;
+    await assertFramePainted(area);
     const rest = frameColour();
     choose.focus();
     try {
       await expect(choose.matches(":focus-visible")).toBe(true);
+      await assertFramePainted(area);
       const focused = getComputedStyle(choose);
       await expect(focused.outlineStyle).not.toBe("none");
       await expect(Number.parseFloat(focused.outlineWidth)).toBeGreaterThan(0);
