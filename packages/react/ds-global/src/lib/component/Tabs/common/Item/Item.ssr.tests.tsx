@@ -31,7 +31,13 @@ describe("Tabs Item SSR", () => {
     );
     expect(html).not.toContain("tabs-static-chip-provider-v1");
     expect(html).not.toContain("data-ds-density-provider");
-    expect(html).toContain('<span class="tabs-indicator">');
-    expect(html.indexOf("Machines")).toBeLessThan(html.indexOf("42"));
+    const action = html.match(/<a\b[^>]*>([\s\S]*?)<\/a>/)?.[1];
+    expect(action).toBeDefined();
+    const label = action?.indexOf("Machines") ?? -1;
+    const indicator = action?.indexOf('<span class="tabs-indicator">') ?? -1;
+    const slot = action?.indexOf('<span class="count">42</span>') ?? -1;
+    expect(label).toBeGreaterThanOrEqual(0);
+    expect(indicator).toBeGreaterThan(label);
+    expect(slot).toBeGreaterThan(indicator);
   });
 });
