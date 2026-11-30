@@ -28,7 +28,10 @@ type OwnProps<
   readonly label: string;
   /** Render a leading selection column backed by the provider's selection. */
   readonly selectable?: boolean;
-  /** Names a record for its selection checkbox; defaults to its id. Read by identity. */
+  /**
+   * Names a record's checkbox, and its row where a column heads it, over
+   * the row header's text. Read by identity.
+   */
   readonly getRowLabel?: (row: TRow, rowId: string) => string;
   /** Replaces a status's message text. */
   readonly renderStatus?: (status: DisplayStatus) => ReactNode;

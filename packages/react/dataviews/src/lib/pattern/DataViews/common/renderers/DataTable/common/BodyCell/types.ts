@@ -28,6 +28,6 @@ type OwnProps<TRow extends object> = {
   >["readApplicability"];
 };
 
-/** Props of one body cell: its own, and the native props of its `td`. */
+/** Props of one body cell: its own, and the native props of a table cell. */
 export type BodyCellProps<TRow extends object> = OwnProps<TRow> &
-  Omit<ComponentProps<"td">, keyof OwnProps<TRow> | "children">;
+  Omit<ComponentProps<"th">, keyof OwnProps<TRow> | "children" | "scope">;
