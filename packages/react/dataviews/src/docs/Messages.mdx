@@ -91,10 +91,10 @@ A message that states facts is a function of one argument. The part calls it wit
 | Message | Called with | English |
 | --- | --- | --- |
 | `selectRow` | the row's name | `Select alpha` |
-| `statusFailed` | `{ reason, noun }` | `These items could not be loaded: the inventory is offline.` |
-| `clearSelection` | `{ count, noun }` | `Deselect 3 items` |
+| `statusFailed` | `{ reason, noun }` | `These machines could not be loaded: the inventory is offline.` |
+| `clearSelection` | `{ count, noun }` | `Deselect 3 machines` |
 | `pageCount` | a count | `of 1 page`, `of 12 pages` |
-| `rowsShown` | `{ first, shown, total, noun }`, the total a `Count` | `Showing 1–5 out of 12 items` |
+| `rowsShown` | `{ first, shown, total, noun }`, the total a `Count` | `Showing 1–5 out of 12 machines` |
 | `sortPrecedence` | `{ direction, position, total }` | `ascending, 2nd of 3` |
 | `columnMoved` | `{ name, position, total }` | `Host moved to position 2 of 4` |
 | `filterRefused` | `{ reasons, retained }` | `Must be a number. The previous restriction still applies.` |
@@ -134,14 +134,28 @@ A renderer of your own uses it to speak the same words: see **Documentation / Gu
 
 ## Labels are data, not messages
 
-The record holds the library's words. It does not hold the names of the application's data:
+The record holds the library's words. The names of the application's data are labels, in one cascade:
 
-- field labels, given to `DataViews.Filters` as `labels`;
-- column headings, given to `DataTable` as each column's `header`;
-- the values a field holds, and so the options a filter lists;
-- the names the application gives a region, such as a table's `label`, or the renderers a switch offers.
+- **The collection's defaults**, in one language: `createCollection({ noun })`, each field's `label`, and a choices field's `optionLabels`.
+- **The root's `labels`**, per locale: `{ noun, fields, options }`, typed by the collection's fields. Each overrides the collection's.
+- **A column's `header`**, per renderer. It overrides the label in the header cell, its menu and the settings menu.
 
-Translate these where you declare them. In the French story below, the column headings and the field labels are the application's own French.
+Without a label, a field shows its name and an option its value. Filters, the sort panel, the query bar and ordering announcements use the label. A standalone part takes `labels` as it takes `messages`.
+
+```ts
+const machines = createCollection({
+  identify: (machine: Machine) => machine.id,
+  noun: { singular: "machine", plural: "machines" },
+  fields: [
+    { field: "name", kind: "text", label: "Host" },
+    { field: "status", kind: "choices", label: "Status", options: ["running", "failed"] },
+  ],
+});
+```
+
+The noun is a `RecordNoun`: `singular` and `plural`, and optionally `counted`, the noun's form after a count where a language has more than two, and `gender`, an opaque string a translation reads. A message naming the records takes it as its `noun` fact, and uses its own word where nothing names them: "items" in English.
+
+The names the application gives a region, such as a table's `label`, or the renderers a switch offers, stay props.
 
 ## The announcer
 
@@ -166,7 +180,7 @@ The announcer's words come from the same record as everything else.
 
 ## Translating
 
-A whole locale is a `DataViewsMessages` record written in the language. This French record chooses its plurals with `Intl.PluralRules("fr")`, in which 0 and 1 take the singular, its ordinals with `Intl.PluralRules("fr", { type: "ordinal" })` (`1er`, `2e`), and groups its numbers with `Intl.NumberFormat("fr")`:
+A whole locale is a `DataViewsMessages` record written in the language. This French record agrees with the noun's `gender`, chooses its plurals with `Intl.PluralRules("fr")`, in which 0 and 1 take the singular, its ordinals with `Intl.PluralRules("fr", { type: "ordinal" })` (`1er`, `2e`), and groups its numbers with `Intl.NumberFormat("fr")`:
 
 <Source code={frenchSource} language="ts" />
 
@@ -174,11 +188,11 @@ Mark the language of the region where the record speaks, with `lang`. The packag
 
 ```tsx
 <div lang="fr">
-  <DataViews provider={provider} messages={FRENCH}>
+  <DataViews provider={provider} messages={FRENCH} labels={FRENCH_LABELS}>
     <DataViews.Search />
-    <DataViews.Filters labels={{ status: "État", cores: "Cœurs" }} />
+    <DataViews.Filters />
     <DataViews.DataTable
-      columns={frenchColumns}
+      columns={columns}
       label="Machines"
       selectable
       footer={<DataViews.Pagination sizes={[5, 10]} />}
@@ -188,7 +202,39 @@ Mark the language of the region where the record speaks, with `lang`. The packag
 </div>
 ```
 
+where the labels name the machines in French:
+
+```ts
+const FRENCH_LABELS: DataViewsLabels<typeof machines.schema.fields> = {
+  noun: { singular: "machine", plural: "machines", gender: "feminine" },
+  fields: { name: "Hôte", status: "État", cores: "Cœurs" },
+  options: { status: { running: "En marche", failed: "En panne" } },
+};
+```
+
 <Canvas of={Stories.FrenchLocale} sourceState="none" />
+
+## Arabic
+
+Arabic has six plural categories: `Intl.PluralRules("ar")` selects `zero`, `one`, `two`, `few` (3–10), `many` (11–99) and `other` (100–102). The noun's `counted` gives a form for each, and the Arabic record drops the number for one and two, whose forms carry it. The record isolates every name it places. Its words are illustrative: no Arabic speaker has reviewed them yet.
+
+<Canvas of={Stories.ArabicLocale} sourceState="none" />
+
+## Switching locale
+
+An application that offers several locales keeps one record of messages and one set of labels per locale, picks both with `useLocalized` from `@canonical/i18n-react`, and marks the region's `lang` and `dir` from `useLocale`:
+
+```tsx
+const messages = useLocalized(MESSAGES); // Translations<DataViewsMessages, AppLocale>
+const labels = useLocalized(LABELS);
+const { locale, direction } = useLocale();
+
+<div lang={locale} dir={direction}>
+  <DataViews provider={provider} messages={messages} labels={labels}>…</DataViews>
+</div>
+```
+
+<Canvas of={Stories.SwitchingLocale} sourceState="none" />
 
 ## Right-to-left text
 

@@ -132,7 +132,7 @@ describe("a whole replacement leaves no English", () => {
     uninstallPopovers();
   });
 
-  it.fails("in the Arabic record, before scripts run and with rows selected", async () => {
+  it("in the Arabic record, before scripts run and with rows selected", async () => {
     const markup = document.createElement("div");
     // The source's reasons are the source's own words, so the link follows
     // nothing it refuses; the headings are the application's, in Arabic.
