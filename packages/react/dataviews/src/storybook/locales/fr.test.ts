@@ -21,7 +21,7 @@ describe("fr", () => {
     );
   });
 
-  it.fails("ends each status with a full stop, and a blank reason plainly", () => {
+  it("ends each status with a full stop, and a blank reason plainly", () => {
     expect(fr.statusFailed({ reason: "timeout.", noun: MACHINE })).toBe(
       "Ces machines n’ont pas pu être chargées : timeout.",
     );
@@ -42,7 +42,7 @@ describe("fr", () => {
     );
   });
 
-  it.fails("agrees with the noun's gender", () => {
+  it("agrees with the noun's gender", () => {
     expect(fr.statusNoResults({ noun: MACHINE })).toBe(
       "Aucune machine ne correspond à cette requête.",
     );
@@ -68,7 +68,7 @@ describe("fr", () => {
     );
   });
 
-  it.fails("groups numbers and chooses plurals as French does", () => {
+  it("groups numbers and chooses plurals as French does", () => {
     expect(fr.columnWidth(1)).toBe("1 pixel");
     expect(fr.columnWidth(0)).toBe("0 pixel");
     expect(fr.columnWidth(12345)).toBe("12 345 pixels");
@@ -199,7 +199,7 @@ describe("fr", () => {
     );
   });
 
-  it.fails("states the records shown, counted or not", () => {
+  it("states the records shown, counted or not", () => {
     const unknown = { kind: "unknown" } as const;
     expect(fr.rowsShown({ first: 1, shown: 0, total: unknown })).toBe(
       "Éléments 0 affichés",
