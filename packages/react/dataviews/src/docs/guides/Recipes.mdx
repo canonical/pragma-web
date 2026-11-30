@@ -72,7 +72,7 @@ export function Machines() {
     <DataViews provider={provider}>
       <DataViews.SavedViews />
       <DataViews.Search label="Search machines" />
-      <DataViews.Filters labels={{ status: "Status", cores: "Cores" }} />
+      <DataViews.Filters />
       <DataViews.DataTable
         columns={columns}
         label="Machines"
@@ -261,7 +261,7 @@ export function MachinesPage({
   return (
     <DataViews provider={provider}>
       <DataViews.Search label="Search machines" />
-      <DataViews.Filters labels={{ status: "Status", cores: "Cores" }} />
+      <DataViews.Filters />
       <DataViews.DataTable
         columns={columns}
         label="Machines"

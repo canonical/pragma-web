@@ -6,6 +6,7 @@ import type {
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps, ReactNode } from "react";
 
 /**
@@ -82,3 +83,17 @@ export type DataViewsDataChartProps = Omit<
   DataChartProps<readonly SchemaFieldDefinition[]>,
   "provider" | "messages" | "labels"
 >;
+
+/**
+ * Props of the body within its UI scope: the part's own, with its words
+ * and names resolved. Never exported from the package.
+ */
+export type ScopedDataChartProps<
+  TFields extends readonly SchemaFieldDefinition[],
+  TRow extends object = RowRecord,
+> = Omit<DataChartProps<TFields, TRow>, "messages" | "labels"> & {
+  /** Every message the part renders, resolved. */
+  readonly messages: DataViewsMessages;
+  /** The names the part gives the data, resolved. */
+  readonly names: ResolvedLabels;
+};

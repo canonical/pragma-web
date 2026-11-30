@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { useDataViewsRoot } from "../../../hooks/index.js";
-import Standalone from "./DataChart.js";
+import ScopedDataChart from "./ScopedDataChart.js";
 import type { DataViewsDataChartProps } from "./types.js";
 
 /**
@@ -21,8 +21,15 @@ import type { DataViewsDataChartProps } from "./types.js";
 export default function ConnectedDataChart(
   props: DataViewsDataChartProps,
 ): ReactElement {
-  const { provider, messages } = useDataViewsRoot("DataChart");
-  return <Standalone {...props} provider={provider} messages={messages} />;
+  const { provider, messages, names } = useDataViewsRoot("DataChart");
+  return (
+    <ScopedDataChart
+      {...props}
+      provider={provider}
+      messages={messages}
+      names={names}
+    />
+  );
 }
 
 ConnectedDataChart.displayName = "DataViews.DataChart";

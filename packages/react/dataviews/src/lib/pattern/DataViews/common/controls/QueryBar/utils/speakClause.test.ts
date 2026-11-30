@@ -1,7 +1,10 @@
 import { createSchema } from "@canonical/dataviews-core";
-import { resolveMessages } from "@canonical/dataviews-core/bindings";
+import {
+  resolveLabels,
+  resolveMessages,
+} from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
-import readLabelsStandIn from "./readLabelsStandIn.js";
+import { machines } from "../../../../../../../../testing/index.js";
 import speakClause from "./speakClause.js";
 
 const schema = createSchema([
@@ -10,7 +13,7 @@ const schema = createSchema([
   { field: "owner", kind: "presence" },
 ]);
 const messages = resolveMessages();
-const labels = readLabelsStandIn();
+const names = resolveLabels(machines);
 
 /** A clause on a field, as far as it is chosen. */
 const clause = (
@@ -25,21 +28,21 @@ describe("speakClause", () => {
       speakClause(
         clause("status", "isAny", ["ready", "deployed"]),
         schema,
-        labels,
+        names,
         messages,
       ),
     ).toBe("status is any of ready, deployed");
     expect(
-      speakClause(clause("cores", "gte", [4]), schema, labels, messages),
+      speakClause(clause("cores", "gte", [4]), schema, names, messages),
     ).toBe("cores at least 4");
   });
 
   it("speaks presence's value in its operator, and a draft by its field alone", () => {
     expect(
-      speakClause(clause("owner", "isSet", [false]), schema, labels, messages),
+      speakClause(clause("owner", "isSet", [false]), schema, names, messages),
     ).toBe("owner has no value");
     expect(
-      speakClause(clause("status", null, []), schema, labels, messages),
+      speakClause(clause("status", null, []), schema, names, messages),
     ).toBe("status");
   });
 
@@ -48,7 +51,7 @@ describe("speakClause", () => {
       speakClause(
         { kind: "search", origin: { id: "search", ref: null }, text: "ex web" },
         schema,
-        labels,
+        names,
         messages,
       ),
     ).toBe("Search for ex web");

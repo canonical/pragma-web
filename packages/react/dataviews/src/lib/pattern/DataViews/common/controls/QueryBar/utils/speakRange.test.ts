@@ -1,7 +1,10 @@
 import { createSchema } from "@canonical/dataviews-core";
-import { resolveMessages } from "@canonical/dataviews-core/bindings";
+import {
+  resolveLabels,
+  resolveMessages,
+} from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
-import readLabelsStandIn from "./readLabelsStandIn.js";
+import { machines } from "../../../../../../../../testing/index.js";
 import speakRange from "./speakRange.js";
 
 const schema = createSchema([
@@ -25,7 +28,7 @@ describe("speakRange", () => {
         { field: "memory", operator: "gte", operands: [8192] },
         { field: "memory", operator: "lte", operands: [65_536] },
         schema,
-        readLabelsStandIn(),
+        resolveLabels(machines),
         resolveMessages(),
       ),
     ).toBe("memory at least 8 GiB and at most 64 GiB");

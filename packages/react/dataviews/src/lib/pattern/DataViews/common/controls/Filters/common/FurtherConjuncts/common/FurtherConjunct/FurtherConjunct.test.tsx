@@ -57,8 +57,11 @@ const follow = (href: string) =>
 
 /** Build the filters over a provider, in a root. */
 const buildTree = (provider: ReturnType<typeof follow>) => (
-  <DataViews provider={provider}>
-    <Filters labels={{ tags: "Tags", cpu: "Cores" }} />
+  <DataViews
+    provider={provider}
+    labels={{ fields: { tags: "Tags", cpu: "Cores" } }}
+  >
+    <Filters />
   </DataViews>
 );
 

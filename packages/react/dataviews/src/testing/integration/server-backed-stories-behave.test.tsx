@@ -80,7 +80,15 @@ describe("server-backed stories behave", () => {
 
     // The "Show code" panel spells these parts; the screen must be what it says.
     it("renders the parts its composition text names", async () => {
-      const { searchLabel, tableLabel, labels, sizes } = SERVER_BACKED_PARTS;
+      const { searchLabel, tableLabel, sizes } = SERVER_BACKED_PARTS;
+      // The fields are named by the collection's labels.
+      const labels = {
+        status: "Status",
+        cores: "Cores",
+        name: "Host",
+        region: "Region",
+        owner: "Owner",
+      };
       const rest = await renderFirstPage(endpoints["REST API"].Answered);
       expect(rest.getByLabelText(searchLabel)).toBeInTheDocument();
       expect(rest.getByRole("table", { name: tableLabel })).toBeInTheDocument();
@@ -94,7 +102,7 @@ describe("server-backed stories behave", () => {
       expect(
         rest.getByLabelText(`${labels.region} contains`),
       ).toBeInTheDocument();
-      const pageSizes = within(rest.getByLabelText("Items per page"));
+      const pageSizes = within(rest.getByLabelText("Machines per page"));
       for (const size of sizes) {
         expect(
           pageSizes.getByRole("option", { name: String(size) }),

@@ -64,6 +64,19 @@ describe("DataViews.Pagination", () => {
     expect(source.calls).toHaveLength(2);
   });
 
+  it("names the records by its root's noun", () => {
+    const { provider } = createMachineProvider();
+    render(
+      <DataViews
+        provider={provider}
+        labels={{ noun: { singular: "host", plural: "hosts" } }}
+      >
+        <Pagination />
+      </DataViews>,
+    );
+    expect(screen.getByLabelText("Hosts per page")).toBeInTheDocument();
+  });
+
   it("speaks its root's words, which a bar given none would not", () => {
     const { provider, source } = createMachineProvider({
       initialState: { query: "page=1&size=2" },

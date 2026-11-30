@@ -27,7 +27,7 @@ test.use({ viewport: PHONE });
 
 /** The bar's own entry. */
 const findEntry = (page: Page): Locator =>
-  page.getByRole("combobox", { name: /^(Filter|Search) records$/ });
+  page.getByRole("combobox", { name: /^(Filter|Search) machines$/ });
 
 /** The summary button, by the count its name carries. */
 const findSummary = (page: Page, applied: number): Locator =>
@@ -35,7 +35,7 @@ const findSummary = (page: Page, applied: number): Locator =>
 
 /** The sheet's dialog. */
 const findSheet = (page: Page): Locator =>
-  page.getByRole("dialog", { name: "Filter records" });
+  page.getByRole("dialog", { name: "Filter machines" });
 
 /** The table's record rows: every row but the header's. */
 const countRows = async (page: Page): Promise<number> =>
@@ -141,7 +141,7 @@ test.describe("QueryBar's narrow form, in Chromium", () => {
     await expect(findSummary(page, 1)).toBeVisible();
     // Search-only, the entry is named and prompted for searching.
     await expect(
-      page.getByRole("combobox", { name: "Search records" }),
+      page.getByRole("combobox", { name: "Search machines" }),
     ).toHaveAttribute("placeholder", "Search");
     await findEntry(page).focus();
     await page.keyboard.type("st");
@@ -307,7 +307,7 @@ test.describe("QueryBar's narrow form, in Chromium", () => {
     ).toBeFocused();
     await expect
       .poll(() => readAnnounced(page))
-      .toMatch(/Added tags is ex-gpu\. \d+ records?\./);
+      .toMatch(/Added tags is ex-gpu\. \d+ machines?\./);
     await expect.poll(() => countRows(page)).not.toBe(before);
     // The page's own region, inert behind the sheet, said nothing of it.
     expect(await readPageRegion(page)).not.toContain("Added tags");
@@ -316,7 +316,7 @@ test.describe("QueryBar's narrow form, in Chromium", () => {
     await sheet.getByRole("checkbox", { name: /^ready/ }).check();
     await expect
       .poll(() => readAnnounced(page))
-      .toMatch(/Updated the results\. \d+ records?\./);
+      .toMatch(/Updated the results\. \d+ machines?\./);
   });
 
   test("M4: Space toggles two values, and Add makes one chip", async ({
@@ -479,10 +479,10 @@ test.describe("QueryBar's narrow form, in Chromium", () => {
     page,
   }) => {
     await openStory(page, `${QUERY_BAR_NARROW}--rows-selected`);
-    await expect(page.getByText("2 items selected")).toBeVisible();
+    await expect(page.getByText("2 machines selected")).toBeVisible();
     await expect(findSummary(page, 2)).toBeVisible();
     // The action bar stands above the narrow bar.
-    const action = await page.getByText("2 items selected").boundingBox();
+    const action = await page.getByText("2 machines selected").boundingBox();
     const bar = await findSummary(page, 2).boundingBox();
     expect(action).not.toBeNull();
     expect(bar).not.toBeNull();

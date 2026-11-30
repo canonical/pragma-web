@@ -123,7 +123,7 @@ describe("Sheet", () => {
     });
     const sheet = open();
     expect(dialog.open).toBe(true);
-    expect(dialog).toHaveAccessibleName("Filter records");
+    expect(dialog).toHaveAccessibleName("Filter items");
     expect(sheet.getByRole("list", { name: "Applied filters" })).toBeVisible();
     expect(
       sheet.getByRole("button", { name: "Remove status is running" }),
@@ -247,7 +247,7 @@ describe("Sheet", () => {
     fireEvent.click(sheet.getByRole("checkbox", { name: "failed" }));
     expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
     await waitFor(() =>
-      expect(readRegion()).toMatch(/^Updated the results\. \d+ records?\./),
+      expect(readRegion()).toMatch(/^Updated the results\. \d+ items?\./),
     );
     fireEvent.click(sheet.getByRole("button", { name: "Close filters" }));
     expect(dialog.querySelector(".ds.data-views-announcer")).toBeNull();

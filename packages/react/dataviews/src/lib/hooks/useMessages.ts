@@ -1,23 +1,12 @@
 import type { DataViewsMessages } from "@canonical/dataviews-core";
 import { resolveMessages } from "@canonical/dataviews-core/bindings";
 import { useMemo } from "react";
+import { areRecordsEqual } from "../utils/index.js";
 import type { UseMessagesProps, UseMessagesResult } from "./types.js";
 import useStableValue from "./useStableValue.js";
 
 /** What a root given no messages resolves: nothing over the English record. */
 const NO_MESSAGES: Partial<DataViewsMessages> = Object.freeze({});
-
-/** Whether two sets of messages say the same: the same members, each identical. */
-const areMessagesEqual = (
-  a: Partial<DataViewsMessages>,
-  b: Partial<DataViewsMessages>,
-): boolean => {
-  const keys = Object.keys(a) as (keyof DataViewsMessages)[];
-  return (
-    keys.length === Object.keys(b).length &&
-    keys.every((key) => Object.hasOwn(b, key) && Object.is(a[key], b[key]))
-  );
-};
 
 /**
  * The words a root speaks: the application's messages over the English
@@ -33,6 +22,6 @@ const areMessagesEqual = (
 export default function useMessages(
   ...[{ messages = NO_MESSAGES } = {}]: UseMessagesProps
 ): UseMessagesResult {
-  const given = useStableValue(messages, areMessagesEqual);
+  const given = useStableValue(messages, areRecordsEqual);
   return useMemo(() => resolveMessages(given), [given]);
 }

@@ -56,8 +56,11 @@ const follow = (href: string) =>
 const mount = (href: string) => {
   const provider = follow(href);
   const view = render(
-    <DataViews provider={provider}>
-      <Filters labels={{ tags: "Tags", cpu: "Cores" }} />
+    <DataViews
+      provider={provider}
+      labels={{ fields: { tags: "Tags", cpu: "Cores" } }}
+    >
+      <Filters />
     </DataViews>,
   );
   const release = provider.observe();

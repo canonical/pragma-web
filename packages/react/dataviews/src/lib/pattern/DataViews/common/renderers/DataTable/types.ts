@@ -6,6 +6,7 @@ import type {
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import type { AnnouncerTopic } from "../../../../../common/index.js";
 import type { DataTableVirtualization } from "../../../../../virtualization/types.js";
@@ -85,6 +86,8 @@ export type ScopedDataTableProps<
   > & {
     /** Every message the table renders and announces, resolved. */
     readonly messages: DataViewsMessages;
+    /** The names the table gives the data, resolved. */
+    readonly names: ResolvedLabels;
     /** Say an outcome through the announcer of the table's UI scope. */
     readonly announce: (message: ReactNode, topic?: AnnouncerTopic) => void;
     /** A standalone table's own live region. */
@@ -104,7 +107,7 @@ export type DataTableProps<
   TRow extends object = RowRecord,
 > = Omit<
   ScopedDataTableProps<TFields, TRow>,
-  "messages" | "announce" | "announcer"
+  "messages" | "names" | "announce" | "announcer"
 > & {
   /** The words the table renders and announces, over the English record. */
   readonly messages?: Partial<DataViewsMessages>;

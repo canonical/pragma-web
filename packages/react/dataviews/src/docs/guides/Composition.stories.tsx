@@ -77,15 +77,7 @@ function Collection({
     <Component provider={provider} {...words}>
       {provider.views === null ? null : <Component.SavedViews />}
       <Component.Search label="Search machines" />
-      <Component.Filters
-        labels={{
-          status: "Status",
-          cores: "Cores",
-          name: "Host",
-          region: "Region",
-          owner: "Owner",
-        }}
-      />
+      <Component.Filters />
       {children}
       <Component.DataTable
         columns={columns}
@@ -135,7 +127,7 @@ ${nameMachineCode}`,
     render: `<DataViews provider={provider}>
   <DataViews.SavedViews />
   <DataViews.Search label="Search machines" />
-  <DataViews.Filters labels={{ status: "Status", cores: "Cores", name: "Host", region: "Region", owner: "Owner" }} />
+  <DataViews.Filters />
   <DataViews.DataTable
     columns={columns}
     label="Machines"
@@ -162,12 +154,12 @@ ${nameMachineCode}`,
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(getSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 out of 12 items",
+        "Showing 1–5 out of 12 machines",
       ),
     );
     await expect(
       canvas.getByRole("group", { name: "Selection actions" }),
-    ).toHaveTextContent("2 items selected");
+    ).toHaveTextContent("2 machines selected");
     await expect(
       canvas.getByRole("group", { name: "Saved views" }),
     ).toBeVisible();
@@ -189,7 +181,7 @@ ${nameMachineCode}`,
   navigation: "createWindowNavigation({ platform })",
   render: `<DataViews provider={provider}>
   <DataViews.Search label="Search machines" />
-  <DataViews.Filters labels={{ status: "Status", cores: "Cores", name: "Host", region: "Region", owner: "Owner" }} />
+  <DataViews.Filters />
   <DataViews.DataTable
     columns={columns}
     label="Machines"
@@ -234,7 +226,7 @@ export const QueryInTheUrl: Story = {
     );
     await waitFor(() =>
       expect(getSummary(canvas)).toHaveTextContent(
-        "Showing 1–3 out of 3 items",
+        "Showing 1–3 out of 3 machines",
       ),
     );
     // An edit the filters make is written back to the location.
@@ -248,7 +240,7 @@ export const QueryInTheUrl: Story = {
       // The location carried no page size, so the default page holds all
       // nine.
       expect(getSummary(canvas)).toHaveTextContent(
-        "Showing 1–9 out of 9 items",
+        "Showing 1–9 out of 9 machines",
       ),
     );
   },
@@ -317,7 +309,7 @@ export const LinkWithARefusedSort: Story = {
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(getSummary(canvas)).toHaveTextContent(
-        "Showing 1–12 out of 12 items",
+        "Showing 1–12 out of 12 machines",
       ),
     );
     const refusals = canvas.getByRole("list", {

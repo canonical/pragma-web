@@ -55,7 +55,8 @@ export default function ActionBar({
   ref,
   ...rest
 }: DataViewsActionBarProps): ReactElement | null {
-  const { provider, messages } = useDataViewsRoot("ActionBar");
+  const { provider, messages, names } = useDataViewsRoot("ActionBar");
+  const { noun } = names;
   const count = useDataViewsValue(provider.store.visit.state, {
     select: countSelected,
   });
@@ -101,19 +102,19 @@ export default function ActionBar({
     >
       {indicator === undefined ? (
         <span role="status" className="indicator">
-          {messages.rowsSelected({ count })}
+          {messages.rowsSelected({ count, noun })}
         </span>
       ) : (
         indicator
       )}
       {children}
-      <TooltipEngine Message={messages.clearSelection({ count })}>
+      <TooltipEngine Message={messages.clearSelection({ count, noun })}>
         <IconButtonStandIn
           type="button"
           importance="tertiary"
           icon="close"
           className="deselect"
-          aria-label={messages.clearSelection({ count })}
+          aria-label={messages.clearSelection({ count, noun })}
           onClick={() => {
             provider.store.visit.selection.clear();
           }}

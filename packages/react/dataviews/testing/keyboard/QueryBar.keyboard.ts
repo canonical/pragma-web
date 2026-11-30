@@ -16,7 +16,7 @@ import waitForResizeReport from "./waitForResizeReport.js";
 
 /** The bar's own entry. */
 const findEntry = (page: Page): Locator =>
-  page.getByRole("combobox", { name: "Filter records" });
+  page.getByRole("combobox", { name: "Filter machines" });
 
 /** A chip's Entry, by its name. */
 const findPart = (page: Page, name: string): Locator =>
@@ -124,7 +124,7 @@ test.describe("QueryBar, in Chromium", () => {
     await expect.poll(() => countRows(page)).toBe(12);
     await expect
       .poll(() => readAnnounced(page))
-      .toContain("Added status is deployed. 12 records.");
+      .toContain("Added status is deployed. 12 machines.");
     // In memory, the address does not move.
     expect(page.url()).toBe(before);
     await expectNoEditOpen(page);
@@ -583,7 +583,7 @@ test.describe("QueryBar, in Chromium", () => {
     ]);
     await expect
       .poll(() => readAnnounced(page))
-      .toMatch(/Merged the memory filters\. \d+ records\./);
+      .toMatch(/Merged the memory filters\. \d+ machines\./);
     await expect(
       page.getByRole("button", { name: "memory", exact: true }),
     ).toBeFocused();
@@ -671,7 +671,7 @@ test.describe("QueryBar, in Chromium", () => {
     // Thirty machines hold 8 to 32 GiB, fewer than before.
     await expect
       .poll(() => readAnnounced(page))
-      .toContain("Changed to memory at most 32\u00a0GiB. 30 records.");
+      .toContain("Changed to memory at most 32\u00a0GiB. 30 machines.");
     await expect.poll(() => countRows(page)).toBe(30);
     expect(rows).toBeGreaterThan(30);
     await page

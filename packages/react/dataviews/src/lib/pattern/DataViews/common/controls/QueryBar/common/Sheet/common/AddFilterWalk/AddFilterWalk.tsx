@@ -25,7 +25,6 @@ import type {
 import {
   entryFormat,
   listChipClauses,
-  readLabelsStandIn,
   speakClause,
   suggestOptions,
 } from "../../../../utils/index.js";
@@ -92,10 +91,9 @@ export default function AddFilterWalk({
   ...rest
 }: AddFilterWalkProps): ReactElement {
   // Inside the sheet, the root's announcer is the sheet's own region.
-  const { provider, messages, announce } = useDataViewsRoot("QueryBar");
+  const { provider, messages, announce, names } = useDataViewsRoot("QueryBar");
   const { schema } = provider.collection;
   const { capabilities } = provider;
-  const labels = readLabelsStandIn();
   const { walk, dispatch } = useWalk();
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -105,7 +103,7 @@ export default function AddFilterWalk({
   const refocusRef = useRef(false);
   const definition =
     walk.field === null ? undefined : schema.findField(walk.field);
-  const label = walk.field === null ? "" : labels.readFieldLabel(walk.field);
+  const label = walk.field === null ? "" : names.readFieldLabel(walk.field);
   const isListedValue = walk.step === "value" && definition?.kind === "choices";
   const facets = useSuggestedFacets(
     provider,
@@ -175,7 +173,7 @@ export default function AddFilterWalk({
       schema,
       capabilities,
       messages,
-      labels,
+      names,
       facets,
       presets: NO_PRESETS,
       presetFilter: "",
@@ -217,14 +215,14 @@ export default function AddFilterWalk({
       const spoken = speakClause(
         { kind: "predicate", origin: null, ...predicate },
         schema,
-        labels,
+        names,
         messages,
       );
       announceOutcome((count) =>
         messages.clauseAdded({
           clause: spoken,
           count,
-          noun: labels.recordNoun,
+          noun: names.noun,
         }),
       );
     }
@@ -273,7 +271,7 @@ export default function AddFilterWalk({
     const { choice } = option;
     switch (choice.kind) {
       case "field": {
-        const chosen = labels.readFieldLabel(choice.field);
+        const chosen = names.readFieldLabel(choice.field);
         dispatch({ type: "chooseField", field: choice.field });
         announce(
           messages.filterStepChosen({

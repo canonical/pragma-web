@@ -213,7 +213,7 @@ const mount = ({
 /** The bar's own entry, named for filtering, or, narrow, for searching. */
 const findEntry = () =>
   screen.getByRole<HTMLInputElement>("combobox", {
-    name: /^(Filter|Search) records$/,
+    name: /^(Filter|Search) items$/,
   });
 const findPart = (name: string) =>
   screen.getByRole<HTMLInputElement>("combobox", { name });
@@ -348,7 +348,7 @@ describe("QueryBar", () => {
       expect(findChip("status is any of deployed, ready")).toBeInTheDocument();
       await waitFor(() =>
         expect(readStatus()).toContain(
-          "Added status is any of deployed, ready. 2 records.",
+          "Added status is any of deployed, ready. 2 items.",
         ),
       );
     });
@@ -2298,7 +2298,7 @@ describe("QueryBar", () => {
       );
       await waitFor(() =>
         expect(readStatus()).toContain(
-          "Cleared the filters and the search. 3 records.",
+          "Cleared the filters and the search. 3 items.",
         ),
       );
     });
@@ -2856,7 +2856,7 @@ describe("QueryBar", () => {
       fireEvent.click(
         screen.getByRole("button", { name: "Filters, 2 applied" }),
       );
-      const dialog = screen.getByRole("dialog", { name: "Filter records" });
+      const dialog = screen.getByRole("dialog", { name: "Filter items" });
       expect(dialog).toHaveAttribute("open");
       const sheet = within(dialog);
       fireEvent.click(
@@ -2886,7 +2886,7 @@ describe("QueryBar", () => {
       fireEvent.click(
         screen.getByRole("button", { name: "Filters, 1 applied" }),
       );
-      const dialog = screen.getByRole("dialog", { name: "Filter records" });
+      const dialog = screen.getByRole("dialog", { name: "Filter items" });
       resizeBar(1024);
       expect(dialog).not.toHaveAttribute("open");
       expect(findEntry()).toHaveFocus();
@@ -2914,7 +2914,7 @@ describe("QueryBar", () => {
       expect(screen.getByRole("toolbar")).not.toHaveAccessibleDescription();
       // Search-only, the entry is named and prompted for searching.
       expect(
-        screen.getByRole("combobox", { name: "Search records" }),
+        screen.getByRole("combobox", { name: "Search items" }),
       ).toHaveAttribute("placeholder", "Search");
       act(() => findEntry().focus());
       type(findEntry(), "status");
@@ -3053,7 +3053,7 @@ describe("QueryBar", () => {
       fireEvent.click(screen.getByRole("button", { name: /^Filters/ }));
       await waitFor(() => expect(panel?.matches(":popover-open")).toBe(false));
       expect(
-        screen.getByRole("dialog", { name: "Filter records" }),
+        screen.getByRole("dialog", { name: "Filter items" }),
       ).toHaveAttribute("open");
     });
   });
@@ -3131,19 +3131,17 @@ describe("QueryBar", () => {
       );
       fireEvent.click(screen.getByRole("button", { name: "ready" }));
       await waitFor(() =>
-        expect(readStatus()).toContain("Added status is ready. 1 record."),
+        expect(readStatus()).toContain("Added status is ready. 1 item."),
       );
       fireEvent.click(screen.getByRole("button", { name: "deployed" }));
       await waitFor(() =>
         expect(readStatus()).toContain(
-          "Changed to status is deployed. 1 record.",
+          "Changed to status is deployed. 1 item.",
         ),
       );
       fireEvent.click(screen.getByRole("button", { name: "All" }));
       await waitFor(() =>
-        expect(readStatus()).toContain(
-          "Removed status is deployed. 3 records.",
-        ),
+        expect(readStatus()).toContain("Removed status is deployed. 3 items."),
       );
     });
 

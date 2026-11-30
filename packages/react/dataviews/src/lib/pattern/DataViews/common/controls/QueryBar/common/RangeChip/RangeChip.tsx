@@ -10,7 +10,6 @@ import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import { spellCommandHref } from "../../../../utils/index.js";
 import {
   entryFormat,
-  readLabelsStandIn,
   readRangeBound,
   speakRange,
   spellOperand,
@@ -45,9 +44,8 @@ const RangeChip = ({
   onEntryKeyDown,
   ...rest
 }: RangeChipProps): ReactElement | null => {
-  const { provider, messages } = useDataViewsRoot("QueryBar");
+  const { provider, messages, names } = useDataViewsRoot("QueryBar");
   const { schema } = provider.collection;
-  const labels = readLabelsStandIn();
   const read = useMemo(() => {
     const [lowerRef, upperRef] = clause.refs;
     return (state: QueryState): Bounds => {
@@ -73,8 +71,8 @@ const RangeChip = ({
   if (bounds === null) return null;
   const [lower, upper] = bounds;
   const definition = schema.findField(clause.field);
-  const label = labels.readFieldLabel(clause.field);
-  const spoken = speakRange(lower, upper, schema, labels, messages);
+  const label = names.readFieldLabel(clause.field);
+  const spoken = speakRange(lower, upper, schema, names, messages);
   // Before scripts, removal is a link to the query without either bound.
   const removeHref = hydrated
     ? null

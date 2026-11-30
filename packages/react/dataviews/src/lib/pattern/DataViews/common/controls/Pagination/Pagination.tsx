@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { PaginationBar } from "../../../../../subcomponent/PaginationBar/index.js";
+import { ScopedPaginationBar } from "../../../../../subcomponent/PaginationBar/index.js";
 import { useDataViewsRoot } from "../../../hooks/index.js";
 import type { DataViewsPaginationProps } from "./types.js";
 
@@ -22,6 +22,13 @@ import type { DataViewsPaginationProps } from "./types.js";
 export default function Pagination(
   props: DataViewsPaginationProps,
 ): ReactElement {
-  const { provider, messages } = useDataViewsRoot("Pagination");
-  return <PaginationBar {...props} provider={provider} messages={messages} />;
+  const { provider, messages, names } = useDataViewsRoot("Pagination");
+  return (
+    <ScopedPaginationBar
+      {...props}
+      provider={provider}
+      messages={messages}
+      names={names}
+    />
+  );
 }

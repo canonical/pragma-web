@@ -16,6 +16,7 @@ import type {
 import type {
   ColumnLayout,
   GridInteraction,
+  ResolvedLabels,
 } from "@canonical/dataviews-core/bindings";
 import type { ReactNode, RefObject } from "react";
 import type { AnnouncerTopic } from "../../../../../../common/index.js";
@@ -27,6 +28,7 @@ import type {
 import type {
   AnyDataTableColumn,
   DataTableColumn,
+  HeadedDataTableColumn,
   SortPrecedence,
 } from "../common/index.js";
 
@@ -41,7 +43,7 @@ export type UseColumnManagementProps<
 > = readonly [
   provider: DataViewsProvider<TFields, TRow>,
   arrangement: UseTableArrangementResult,
-  columns: readonly AnyDataTableColumn[],
+  columns: readonly HeadedDataTableColumn[],
   headerRow: RefObject<HTMLTableRowElement | null>,
   messages: DataViewsMessages,
   announce: (message: ReactNode, topic?: AnnouncerTopic) => void,
@@ -138,6 +140,7 @@ export type UseHeaderSortProps<
   slice: Slice,
   window: ResultWindow,
   messages: DataViewsMessages,
+  names: ResolvedLabels,
   announce: (message: ReactNode, topic?: AnnouncerTopic) => void,
 ];
 

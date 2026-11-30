@@ -19,7 +19,7 @@ describe("BarMachines", () => {
   it("draws the bar over the sixty machines' table", async () => {
     render(<BarMachines />);
     expect(
-      screen.getByRole("combobox", { name: "Filter records" }),
+      screen.getByRole("combobox", { name: "Filter machines" }),
     ).toBeInTheDocument();
     await waitFor(() => expect(countRecords()).toBe(50));
   });
@@ -77,7 +77,7 @@ describe("BarMachines", () => {
 
   it("places the action bar over rows selected", async () => {
     render(<BarMachines selected={["bm-01", "bm-02"]} />);
-    expect(await screen.findByText("2 items selected")).toBeInTheDocument();
+    expect(await screen.findByText("2 machines selected")).toBeInTheDocument();
   });
 
   it("puts each machine in a pool", async () => {
@@ -96,7 +96,7 @@ describe("BarMachines", () => {
       />,
     );
     expect(
-      screen.getByRole("combobox", { name: "Filtrer records" }),
+      screen.getByRole("combobox", { name: "Filtrer machines" }),
     ).toBeInTheDocument();
   });
 });

@@ -186,7 +186,7 @@ beforeAll(() => {
 afterAll(() => uninstallPopovers());
 
 describe("the data is named through one cascade", () => {
-  it.fails("heads a column by its header, else by its field's label", async () => {
+  it("heads a column by its header, else by its field's label", async () => {
     await renderAtRest(
       <DataViews provider={provide()}>
         <DataViews.DataTable columns={columns} label="Machines" />
@@ -200,7 +200,7 @@ describe("the data is named through one cascade", () => {
     );
   });
 
-  it.fails("shows each option by its label in a cell and in Filters", async () => {
+  it("shows each option by its label in a cell and in Filters", async () => {
     await renderAtRest(
       <DataViews provider={provide()}>
         <DataViews.Filters />
@@ -214,7 +214,7 @@ describe("the data is named through one cascade", () => {
     expect(screen.getByRole("group", { name: /^State / })).toBeVisible();
   });
 
-  it.fails("names the records by the collection's noun", async () => {
+  it("names the records by the collection's noun", async () => {
     await renderAtRest(
       <DataViews provider={provide()}>
         <QueryBar />
@@ -245,7 +245,7 @@ describe("the data is named through one cascade", () => {
     expect(screen.getByText("2 machines selected")).toBeInTheDocument();
   });
 
-  it.fails("names them items where nothing names them", async () => {
+  it("names them items where nothing names them", async () => {
     const provider = createDataViewsProvider({
       collection: unnamed,
       source: createArraySource({ collection: unnamed, rows: [] }),
@@ -260,7 +260,7 @@ describe("the data is named through one cascade", () => {
     ).toBeInTheDocument();
   });
 
-  it.fails("lets the root's labels override the collection's", async () => {
+  it("lets the root's labels override the collection's", async () => {
     await renderAtRest(
       <DataViews provider={provide()} labels={FRENCH}>
         <DataViews.Filters />
@@ -273,7 +273,7 @@ describe("the data is named through one cascade", () => {
     expect(screen.getByRole("columnheader", { name: /Health/ })).toBeVisible();
   });
 
-  it.fails("takes labels on a standalone table", async () => {
+  it("takes labels on a standalone table", async () => {
     await renderAtRest(
       <DataTable
         provider={provide()}
@@ -294,7 +294,7 @@ describe("the data is named through one cascade", () => {
     ).toHaveLength(2);
   });
 
-  it.fails("lists the sort panel's terms by their fields' labels", async () => {
+  it("lists the sort panel's terms by their fields' labels", async () => {
     const provider = provide();
     await renderAtRest(
       <DataViews provider={provider}>
@@ -309,7 +309,7 @@ describe("the data is named through one cascade", () => {
     );
   });
 
-  it.fails("says the noun where the query matches nothing", async () => {
+  it("says the noun where the query matches nothing", async () => {
     const provider = createDataViewsProvider({
       collection: labelled,
       source: createArraySource({
@@ -329,7 +329,7 @@ describe("the data is named through one cascade", () => {
     ).toBeInTheDocument();
   });
 
-  it.fails("words a scoped column's types by their option labels", async () => {
+  it("words a scoped column's types by their option labels", async () => {
     const provider = createDataViewsProvider({
       collection: workloads,
       source: createArraySource({ collection: workloads, rows: WORKLOADS }),
@@ -344,7 +344,7 @@ describe("the data is named through one cascade", () => {
     expect(screen.getByText("Applies to Virtual machine")).toBeInTheDocument();
   });
 
-  it.fails("announces a header's sort by its field's label", async () => {
+  it("announces a header's sort by its field's label", async () => {
     await renderAtRest(
       <DataViews provider={provide()}>
         <DataViews.DataTable columns={columns} label="Machines" />
@@ -355,7 +355,7 @@ describe("the data is named through one cascade", () => {
     expect(await readAnnouncements()).toEqual(["Sorted by State, ascending."]);
   });
 
-  it.fails("heads and counts cards by the root's labels", async () => {
+  it("heads and counts cards by the root's labels", async () => {
     await renderAtRest(
       <DataViews provider={provide()} labels={FRENCH}>
         <ConnectedDataCards
@@ -373,7 +373,7 @@ describe("the data is named through one cascade", () => {
     expect(screen.getAllByText("En marche").length).toBeGreaterThan(0);
   });
 
-  it.fails("names a card by its title's option label", async () => {
+  it("names a card by its title's option label", async () => {
     await renderAtRest(
       <DataViews provider={provide()}>
         <ConnectedDataCards
@@ -392,7 +392,7 @@ describe("the data is named through one cascade", () => {
     ).toBeInTheDocument();
   });
 
-  it.fails("captions a chart by its field's label and names each bar by its option", async () => {
+  it("captions a chart by its field's label and names each bar by its option", async () => {
     await renderAtRest(
       <DataViews provider={provideFaceted()}>
         <ConnectedDataChart type="bar" field="status" />
@@ -404,7 +404,7 @@ describe("the data is named through one cascade", () => {
     ).toBeInTheDocument();
   });
 
-  it.fails("hands a chart with its table the root's labels", async () => {
+  it("hands a chart with its table the root's labels", async () => {
     await renderAtRest(
       <DataViews provider={provideFaceted()} labels={FRENCH}>
         <ConnectedDataChartWithTable
@@ -416,7 +416,7 @@ describe("the data is named through one cascade", () => {
     expect(screen.getByRole("figure", { name: "État" })).toBeInTheDocument();
   });
 
-  it.fails("takes labels on a standalone bar, cards and chart", async () => {
+  it("takes labels on a standalone bar, cards and chart", async () => {
     const hosts = { noun: { singular: "host", plural: "hosts" } };
     await renderAtRest(
       <>
@@ -444,7 +444,7 @@ describe("the data is named through one cascade", () => {
     expect(screen.getByRole("figure", { name: "État" })).toBeInTheDocument();
   });
 
-  it.fails("shows and speaks option labels in the query bar", async () => {
+  it("shows and speaks option labels in the query bar", async () => {
     const provider = createDataViewsProvider({
       collection: labelled,
       source: createArraySource({ collection: labelled, rows: ROWS }),
@@ -487,7 +487,7 @@ describe("the data is named through one cascade", () => {
     expect(readOperands(provider)).toEqual(["machine"]);
   });
 
-  it.fails("takes the option a label names over one whose value it spells", async () => {
+  it("takes the option a label names over one whose value it spells", async () => {
     const provider = await mountKinds();
     await typeValue("container");
     pressEnter();
