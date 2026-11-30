@@ -12,8 +12,12 @@
       var(--dimension-stroke-thickness-large)
     );
     --skip-link-focus-inset-inline-start: var(--space-100);
-    --skip-link-focus-padding-block: var(--space-200);
-    --skip-link-focus-padding-inline: var(--space-200);
+    --skip-link-focus-padding-block: var(
+      --ds-spacing-inset-surface-standard-block
+    );
+    --skip-link-focus-padding-inline: var(
+      --ds-spacing-inset-surface-standard-inline
+    );
     --skip-link-focus-top: var(--space-100);
     --skip-link-focus-z-index: 999999;
   }

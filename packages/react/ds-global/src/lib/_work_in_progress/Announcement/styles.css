@@ -27,14 +27,15 @@
     display: flex;
     flex-direction: row;
     align-items: flex-start;
-    gap: var(--dimension-100);
+    gap: var(--ds-spacing-mark);
 
     /* Side bar (Figma part 4): leading rule carrying the criticality colour. */
     border-inline-start-style: solid;
     border-inline-start-width: var(--dimension-stroke-thickness-large);
     border-inline-start-color: var(--modifier-color-border);
 
-    padding: var(--dimension-100);
+    padding: var(--ds-spacing-inset-surface-standard-block)
+      var(--ds-spacing-inset-surface-standard-inline);
 
     /* Text is always the root text colour — the criticality tints the icon,
        side bar and background, but the copy stays neutral (Figma: color/text/root
