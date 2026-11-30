@@ -55,7 +55,9 @@
       box-sizing: border-box;
       /* 112px; no dimension token declares it. */
       min-block-size: calc(var(--dimension-200) * 7);
-      padding: var(--dimension-200);
+      /* The drop area is a surface: it pads as a Card does. */
+      padding-block: var(--ds-spacing-inset-surface-standard-block);
+      padding-inline: var(--ds-spacing-inset-surface-standard-inline);
       /* The text and the Choose file button are items of one unit. */
       gap: var(--ds-spacing-item-block);
       /* Strokes take no layout space (SP-5). A dashed stroke can't be an inset
@@ -150,7 +152,8 @@
 
     display: flex;
     flex-direction: column;
-    gap: var(--dimension-100);
+    /* The tile and its message are items of one unit. */
+    gap: var(--ds-spacing-item-block);
     margin: 0;
 
     &.warning {
@@ -222,10 +225,11 @@
     }
 
     /* No border: the fill alone draws the tile. Its parts are items of one
-       row. Its end padding is the actions' reserved slot: one icon-sized
-       glyph with a field inset on each side for each action a tile can show
-       (retry and remove), whatever it shows now, so the text's keyline never
-       moves. */
+       row. The tile works as a control: the control block inset and the field
+       inline inset. Its end padding is the actions' reserved slot: one
+       icon-sized glyph with a field inset on each side for each action a tile
+       can show (retry and remove), whatever it shows now, so the text's
+       keyline never moves. */
     & > .tile > .tile-details {
       --_tile-action-slot: calc(
         var(--ds-typography-body-font-size) +
@@ -241,8 +245,8 @@
       flex-grow: 1;
       min-inline-size: 0;
       gap: var(--ds-spacing-item-inline);
-      padding-block: var(--dimension-050);
-      padding-inline: var(--dimension-150)
+      padding-block: var(--ds-spacing-control-inset);
+      padding-inline: var(--ds-spacing-field)
         calc(var(--_tile-action-slots) * var(--_tile-action-slot));
       background-color: var(
         --modifier-color-foreground-input,
