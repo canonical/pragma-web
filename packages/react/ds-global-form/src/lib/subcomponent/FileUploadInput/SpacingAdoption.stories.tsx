@@ -175,6 +175,18 @@ const assertTile = async (item: HTMLElement, roles: Roles) => {
       roles.icon + 2 * roles.field,
       1,
     );
+    // The rendered glyph is icon-sized, one field inset from each side.
+    const glyph = part(action, ".icon");
+    await expect(box(glyph).width).toBeCloseTo(roles.icon, 1);
+    await expect(box(glyph).height).toBeCloseTo(roles.icon, 1);
+    await expect(box(glyph).left - box(action).left).toBeCloseTo(
+      roles.field,
+      1,
+    );
+    await expect(box(action).right - box(glyph).right).toBeCloseTo(
+      roles.field,
+      1,
+    );
     await expect(Math.abs(box(action).top - box(details).top)).toBeLessThan(
       0.5,
     );
@@ -271,10 +283,21 @@ const assertTier = async (section: HTMLElement) => {
     await expect(Number.parseFloat(frame[edge])).toBe(0);
   await expect(frame.borderTopStyle).toBe("dashed");
   await expect(Number.parseFloat(frame.borderTopWidth)).toBeGreaterThan(0);
-  for (const painted of [frame, style]) {
+  // Nothing erases the painted frame: the overlay and every owner up to the
+  // input are shown, opaque, unclipped, unmasked, unfiltered and untransformed.
+  for (const painted of [
+    frame,
+    style,
+    getComputedStyle(group),
+    getComputedStyle(messages),
+  ]) {
     await expect(painted.visibility).toBe("visible");
     await expect(painted.display).not.toBe("none");
     await expect(Number.parseFloat(painted.opacity)).toBe(1);
+    await expect(painted.clipPath).toBe("none");
+    await expect(painted.maskImage).toBe("none");
+    await expect(painted.filter).toBe("none");
+    await expect(painted.transform).toBe("none");
   }
   await expect(isPainted(frame.borderTopColor)).toBe(true);
 
