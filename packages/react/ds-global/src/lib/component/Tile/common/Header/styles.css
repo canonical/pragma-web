@@ -5,28 +5,19 @@
    * Tile.Header styles
    * @implements ds:global.subcomponent.tile-header
    *
-   * DSL anatomy mapping:
-   * - layout.type: flow, layout.direction: horizontal -> flex row
-   * - layout.align: center -> align-items: center
-   * - spacing.internal.vertical: dimension/100, spacing.internal.horizontal:
-   *   dimension/200 -> padding 100 (block) / 200 (inline). The header's block
-   *   padding is 100 top and bottom; the content below adds its own top padding.
+   * The Tile frame owns standard insets; sections add no default padding.
    */
-  :root {
-    --tile-header-padding-block: var(--dimension-100);
-    --tile-header-padding-inline: var(--dimension-200);
-    --tile-header-gap: var(--dimension-100);
-  }
-
   .ds.tile-header {
     display: flex;
     flex-direction: row;
     align-items: center;
 
-    padding-block: var(--tile-header-padding-block);
-    padding-inline: var(--tile-header-padding-inline);
-    gap: var(--tile-header-gap);
+    padding-block: var(--tile-header-padding-block, 0);
+    padding-inline: var(--tile-header-padding-inline, 0);
+    /* Header items are peers of one unit; --tile-header-gap stays a public
+       override. */
+    gap: var(--tile-header-gap, var(--ds-spacing-item-inline));
 
-    font-weight: var(--typography-weight-semibold, 600);
+    font-weight: var(--font-weight-default, 400);
   }
 }

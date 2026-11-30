@@ -40,7 +40,7 @@ export const Size: Story = {
     docs: {
       description: {
         story:
-          "Icons are sized relative to the `font-size` of their container.",
+          "Icons use the tier body icon size, independent of heading or container font size. Set `--icon-size` on an ancestor or Icon to override it; `1em` opts into parent-font sizing.",
       },
     },
   },

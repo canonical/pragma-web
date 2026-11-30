@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -10,10 +12,25 @@
    * - layout.direction: horizontal -> flex-direction: row
    */
   .ds.timeline-event {
+    /* The centre of the content's first line, below the seat's block-start
+       padding. The marker centres on it; its hooks are read where they are
+       used, so a value set on the marker takes effect. */
+    /* The marker's default size; its hook is read where it is used. */
+    --_timeline-marker-default-size: 12px;
+    --_timeline-first-line-centre: calc(
+      max(0px, var(--_text-seat-inset, var(--ds-spacing-control-inset, 0px))) +
+      var(--ds-control-baseline-nudge) +
+      var(--ds-typography-body-line-height) /
+      2
+    );
     /* layout.type: flow, layout.direction: horizontal */
     display: flex;
     flex-direction: row;
-    gap: var(--timeline-event-gap, var(--spacing-medium, 1rem));
+    /* The marker sits one mark gap from its content. */
+    gap: var(--timeline-event-gap, var(--ds-spacing-mark));
+    /* Components take the tier's root type. */
+    font-size: var(--ds-typography-body-font-size);
+    line-height: var(--ds-typography-body-line-height);
 
     /* Position relative for the connecting line */
     position: relative;
@@ -25,8 +42,8 @@
    */
   .ds.timeline-event > .marker {
     flex-shrink: 0;
-    width: var(--timeline-marker-size, 12px);
-    height: var(--timeline-marker-size, 12px);
+    width: var(--timeline-marker-size, var(--_timeline-marker-default-size));
+    height: var(--timeline-marker-size, var(--_timeline-marker-default-size));
     border-radius: 50%;
     background-color: var(
       --modifier-color-foreground-primary,
@@ -37,51 +54,76 @@
         --modifier-color-border,
         var(--timeline-marker-border-color, var(--color-surface, #fff))
       );
-    margin-top: var(--timeline-marker-offset, 0.25rem);
-
-    /* Position for connecting line */
-    position: relative;
-    z-index: 1;
+    /* Centred on the content's first line. */
+    margin-top: var(
+      --timeline-marker-offset,
+      calc(
+        var(--_timeline-first-line-centre) -
+        var(--timeline-marker-size, var(--_timeline-marker-default-size)) /
+        2
+      )
+    );
   }
 
-  /* Connecting line between events */
-  .ds.timeline-event::before {
+  /* Connecting line between events. It belongs to the marker, so the marker's
+     own size and offset hooks reach it; it is positioned against the event so
+     it can run across the group gap to the next event. */
+  .ds.timeline-event > .marker::after {
     content: "";
     position: absolute;
-    left: calc(var(--timeline-marker-size, 12px) / 2 - 1px);
+    left: calc(
+      var(--timeline-marker-size, var(--_timeline-marker-default-size)) /
+      2 -
+      var(--timeline-line-width, 2px) /
+      2
+    );
+    /* The connector leaves from the marker's block end. */
     top: calc(
-      var(--timeline-marker-size, 12px) +
-      var(--timeline-marker-offset, 0.25rem)
+      var(--timeline-marker-size, var(--_timeline-marker-default-size)) +
+      var(
+        --timeline-marker-offset,
+        calc(
+          var(--_timeline-first-line-centre) -
+          var(--timeline-marker-size, var(--_timeline-marker-default-size)) /
+          2
+        )
+      )
     );
-    bottom: calc(
-      -1 *
-      var(--timeline-event-spacing, var(--spacing-large, 1.5rem))
-    );
+    /* The connector reaches across the group gap to the next event. */
+    bottom: calc(-1 * var(--timeline-event-spacing, var(--ds-spacing-group)));
     width: var(--timeline-line-width, 2px);
     background-color: var(--timeline-line-color, var(--color-border, #e0e0e0));
   }
 
   /* Hide line for last event */
-  .ds.timeline-event:last-child::before {
+  .ds.timeline-event:last-child > .marker::after {
     display: none;
   }
 
   /**
    * Event content container
    * DSL: layout.type: flow, layout.direction: horizontal
-   * The edges (actor, datetime, payload) flow horizontally per DSL spec
+   * The edges (actor, datetime, payload) flow horizontally per DSL spec.
+   * Its text is root-size text on the text seat: the seat owns its block-start
+   * padding (control inset plus nudge) and its block-end compensation.
    */
   .ds.timeline-event > .content {
     flex: 1;
     min-width: 0;
-    padding-bottom: var(--timeline-event-spacing, var(--spacing-large, 1.5rem));
+    /* Events are separated by one group gap. The hook is read here, so a
+       value set on the content takes effect. */
+    padding-bottom: var(--timeline-event-spacing, var(--ds-spacing-group));
 
     /* DSL edges flow horizontally: actor → datetime → payload */
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--timeline-content-gap, var(--spacing-small, 0.5rem));
+    /* Actor, datetime and payload are items of one unit. */
+    gap: var(
+      --timeline-content-gap,
+      var(--ds-spacing-item-block) var(--ds-spacing-item-inline)
+    );
   }
 
   /**
@@ -91,7 +133,7 @@
   .ds.timeline-event > .content > .actor {
     font-weight: var(
       --timeline-actor-font-weight,
-      var(--font-weight-semibold, 600)
+      var(--font-weight-default, 400)
     );
     color: var(--timeline-actor-color, var(--color-text-primary, inherit));
   }
@@ -101,10 +143,6 @@
    * DSL: role: datetime (cardinality: 0..1)
    */
   .ds.timeline-event > .content > .datetime {
-    font-size: var(
-      --timeline-datetime-font-size,
-      var(--font-size-small, 0.875rem)
-    );
     color: var(--timeline-datetime-color, var(--color-text-secondary, #666));
   }
 
@@ -114,10 +152,6 @@
    */
   .ds.timeline-event > .content > .payload {
     color: var(--timeline-payload-color, var(--color-text-primary, inherit));
-    line-height: var(
-      --timeline-payload-line-height,
-      var(--font-line-height-relaxed, 1.6)
-    );
     /* Allow payload to wrap to full width on its own line when content is long */
     flex-basis: 100%;
   }
