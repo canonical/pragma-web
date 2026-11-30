@@ -20,6 +20,7 @@
   :root {
     --tabs-tab-border-width: var(--dimension-stroke-thickness-large);
     --tabs-tab-padding-inline: var(--ds-spacing-action);
+    --tabs-tab-focus-ring-width: var(--focus-outline-width, 2px);
     --tabs-tab-focus-ring-color: var(--color-focus-ring);
   }
 
@@ -106,9 +107,10 @@
 
   /* Forced colours paint a tab's reserved border on every edge in the link
      colour, at rest, active and hovered alike. The focus shadow is dropped,
-     so keyboard focus turns the frame Highlight and adds a Highlight outline
-     just inside it: an inward ring twice the frame's weight. The frame is
-     drawn on the ::after, inside the tab, so neither takes layout. */
+     so while keyboard focus is visible the frame gives way to the standard
+     focus ring: 2px of Highlight, its outer edge on the tab's boundary,
+     selected or not. The frame is drawn on the ::after, inside the tab, so
+     neither takes layout. */
   @media (forced-colors: active) {
     .ds.tabs-item .tabs-link {
       position: relative;
@@ -123,12 +125,12 @@
     }
 
     .ds.tabs-item .tabs-link:focus-visible {
-      outline: var(--tabs-tab-border-width) solid Highlight;
-      outline-offset: calc(-2 * var(--tabs-tab-border-width));
+      outline: var(--tabs-tab-focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--tabs-tab-focus-ring-width));
     }
 
     .ds.tabs-item .tabs-link:focus-visible::after {
-      border: var(--tabs-tab-border-width) solid Highlight;
+      border-width: 0;
     }
   }
 }
