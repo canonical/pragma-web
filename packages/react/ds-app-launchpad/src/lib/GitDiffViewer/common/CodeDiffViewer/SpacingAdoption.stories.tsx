@@ -35,6 +35,27 @@ const part = (host: Element, selector: string): HTMLElement => {
 
 const px = (value: string) => Number.parseFloat(value);
 
+/**
+ * The text seat's block-end margin: the applied inset plus the compensation
+ * that closes the block on the baseline grid.
+ */
+const expectedEndMargin = (host: HTMLElement): number => {
+  const grid = resolve(host, "var(--ds-spacing-baseline)");
+  const nudge = resolve(host, "var(--ds-text-baseline-nudge)");
+  const line = resolve(host, "var(--ds-typography-body-line-height)");
+  const inset = Math.max(
+    0,
+    resolve(
+      host,
+      "var(--_text-seat-inset, var(--ds-spacing-control-inset, 0px))",
+    ),
+  );
+  const precompensation = line + nudge;
+  const compensation =
+    Math.ceil((precompensation + nudge) / grid - 1e-3) * grid - precompensation;
+  return inset + compensation;
+};
+
 const assertTier = async (section: HTMLElement) => {
   const size = resolve(section, "var(--ds-typography-body-font-size)");
   const line = resolve(section, "var(--ds-typography-body-line-height)");
@@ -62,6 +83,17 @@ const assertTier = async (section: HTMLElement) => {
     start,
     1,
   );
+  // The block end carries the seat's compensation, and the next sibling
+  // starts after it.
+  const end = expectedEndMargin(table);
+  await expect(px(getComputedStyle(table).marginBlockEnd)).toBeCloseTo(end, 1);
+  const probe = document.createElement("div");
+  table.after(probe);
+  await expect(probe.getBoundingClientRect().top).toBeCloseTo(
+    table.getBoundingClientRect().bottom + end,
+    1,
+  );
+  probe.remove();
   const first = part(table, "tr");
   await expect(
     first.getBoundingClientRect().top - table.getBoundingClientRect().top,
