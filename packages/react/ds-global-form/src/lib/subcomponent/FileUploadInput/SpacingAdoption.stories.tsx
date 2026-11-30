@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, waitFor } from "storybook/test";
 import {
   failOnceUpload,
+  longNamedIso,
   reportPdf,
   sampleFile,
   stalledUpload,
@@ -30,6 +31,11 @@ const testRoles = {
 
 const uploading = stalledUpload(0.45);
 const failing: Record<Tier, FileUploadInputProps["upload"]> = {
+  site: failOnceUpload(),
+  docs: failOnceUpload(),
+  app: failOnceUpload(),
+};
+const failingNarrow: Record<Tier, FileUploadInputProps["upload"]> = {
   site: failOnceUpload(),
   docs: failOnceUpload(),
   app: failOnceUpload(),
@@ -180,15 +186,20 @@ const assertTile = async (item: HTMLElement, roles: Roles) => {
     ).toBeLessThan(0.5);
   }
 
-  // The actions displace nothing: the tile's height, the name's box and
-  // start, and the text baselines are those without them; their end slot
-  // stays reserved.
+  // The actions displace nothing: the tile's height, the name's box, its
+  // available width and both text edges, and the text baselines are those
+  // without them; their end slot stays reserved.
   const measure = () => [
     box(item).height,
     box(details).height,
     box(name).top,
     box(name).height,
     box(name).left,
+    box(name).right,
+    box(name).width,
+    box(info).width,
+    box(size).left,
+    box(size).right,
     center(size),
   ];
   const withActions = measure();
@@ -285,6 +296,15 @@ const assertTier = async (section: HTMLElement) => {
   const failed = part(section, '[data-upload="failed"] .file-item');
   await expect(failed.querySelectorAll(".file-action")).toHaveLength(2);
   await assertTile(failed, roles);
+
+  // In a constrained tile the long name truncates, and its available width
+  // and both text edges still don't depend on the actions.
+  for (const fixture of ["narrow-failed", "narrow-uploading"]) {
+    const tile = part(section, `[data-upload="${fixture}"] .file-item`);
+    const name = part(tile, ".file-name");
+    await expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
+    await assertTile(tile, roles);
+  }
 };
 
 /**
@@ -387,6 +407,22 @@ export const Relationships: Story = {
               initial={() => [reportPdf()]}
             />
           </div>
+          <div data-upload="narrow-failed" style={{ inlineSize: "210px" }}>
+            <Upload
+              name={`${tier}-narrow-failed`}
+              multiple
+              upload={failingNarrow[tier]}
+              initial={() => [longNamedIso()]}
+            />
+          </div>
+          <div data-upload="narrow-uploading" style={{ inlineSize: "210px" }}>
+            <Upload
+              name={`${tier}-narrow-uploading`}
+              multiple
+              upload={uploading}
+              initial={() => [longNamedIso()]}
+            />
+          </div>
         </section>
       ))}
     </main>
@@ -407,6 +443,16 @@ export const Relationships: Story = {
           ).toHaveLength(1);
           expect(
             section.querySelectorAll('[data-upload="failed"] .file-action'),
+          ).toHaveLength(2);
+          expect(
+            section.querySelectorAll(
+              '[data-upload="narrow-uploading"] .file-status:not(:empty)',
+            ),
+          ).toHaveLength(1);
+          expect(
+            section.querySelectorAll(
+              '[data-upload="narrow-failed"] .file-action',
+            ),
           ).toHaveLength(2);
         }
       },

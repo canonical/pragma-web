@@ -220,23 +220,36 @@
     }
 
     /* No border: the fill alone draws the tile. Its parts are items of one
-       row. */
+       row. Its end padding is the actions' reserved slot: one icon-sized
+       glyph with a field inset on each side, per action. */
     & > .tile > .tile-details {
-      --_tile-padding-block: var(--dimension-050);
-      --_tile-padding-inline-end: var(--dimension-050);
+      --_tile-action-slot: calc(
+        var(--ds-typography-body-font-size) +
+        2 *
+        var(--form-input-padding-inline)
+      );
+      --_tile-action-slots: 1;
 
+      position: relative;
       display: flex;
       flex-direction: row;
       align-items: center;
       flex-grow: 1;
       min-inline-size: 0;
       gap: var(--ds-spacing-item-inline);
-      padding-block: var(--_tile-padding-block);
-      padding-inline: var(--dimension-150) var(--_tile-padding-inline-end);
+      padding-block: var(--dimension-050);
+      padding-inline: var(--dimension-150)
+        calc(var(--_tile-action-slots) * var(--_tile-action-slot));
       background-color: var(
         --modifier-color-foreground-input,
         var(--color-foreground-input)
       );
+
+      &:has(
+          > .status-and-actions > .file-actions > .file-action + .file-action
+        ) {
+        --_tile-action-slots: 2;
+      }
     }
 
     & > .tile > .tile-details > .file-info {
@@ -275,24 +288,14 @@
       color: var(--modifier-color-text, var(--color-text-muted));
     }
 
-    /* The actions read like a Select's chevron: each owns one field inset on
-       both sides of an icon-sized glyph and spans the tile's height, so the
-       tile's height, its text baseline and its start inset are those without
-       them, and their end slot stays reserved. The group takes the place of
-       the tile's end padding and, when no status precedes it, of the gap
-       before it, so the first glyph sits one field inset from the text. */
+    /* The actions read like a Select's chevron: they sit in the tile's
+       reserved end slot, out of flow, and span the tile's height. The tile's
+       height, its text baseline, its text's available width and both text
+       edges are therefore the same with or without them, and the first glyph
+       sits one field inset from the text before it. The status, when shown,
+       stays an item of the row. */
     & > .tile > .tile-details > .status-and-actions {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      align-self: stretch;
-      gap: 0;
-      margin-block: calc(-1 * var(--_tile-padding-block));
-      margin-inline-end: calc(-1 * var(--_tile-padding-inline-end));
-
-      &:not(:has(> .file-status:not(:empty))) {
-        margin-inline-start: calc(-1 * var(--ds-spacing-item-inline));
-      }
+      display: contents;
     }
 
     /* The upload result glyph is a mark beside the progress. */
@@ -312,9 +315,11 @@
     }
 
     & > .tile > .tile-details > .status-and-actions > .file-actions {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
       display: flex;
       flex-direction: row;
-      align-self: stretch;
       align-items: stretch;
     }
 
