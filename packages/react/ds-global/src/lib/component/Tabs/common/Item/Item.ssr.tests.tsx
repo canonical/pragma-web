@@ -34,10 +34,11 @@ describe("Tabs Item SSR", () => {
     const action = html.match(/<a\b[^>]*>([\s\S]*?)<\/a>/)?.[1];
     expect(action).toBeDefined();
     const label = action?.indexOf("Machines") ?? -1;
-    const indicator = action?.indexOf('<span class="tabs-indicator">') ?? -1;
-    const slot = action?.indexOf('<span class="count">42</span>') ?? -1;
+    const indicator =
+      action?.indexOf(
+        '<span class="tabs-indicator"><span class="count">42</span></span>',
+      ) ?? -1;
     expect(label).toBeGreaterThanOrEqual(0);
     expect(indicator).toBeGreaterThan(label);
-    expect(slot).toBeGreaterThan(indicator);
   });
 });
