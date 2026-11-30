@@ -173,9 +173,8 @@ after editing a `graphql` tag or the schema, run `bun run relay` (or keep
 manager, apply the equivalent mechanism): `react-relay@18.2.0` needs a
 cjs-module-lexer export hint so named imports survive Node SSR, and
 `relay-runtime-network@0.1.0` ships a broken `imports` map. The latter patch
-is temporary until the fixed upstream release lands
-([advl/lit-relay#32](https://github.com/advl/lit-relay/pull/32)); drop it and
-its `patchedDependencies` entry once a fixed version is published.
+is temporary until the fixed upstream release lands; drop it and its
+`patchedDependencies` entry once a fixed version is published.
 
 **Not yet on npm.** `@canonical/storybook-addon-relay` and the fixed
 `relay-runtime-network` release have not been published yet, so a fresh
