@@ -1,12 +1,20 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
   /**
    * PageControl styles: a page link drawn as the bar's tertiary icon
-   * buttons, one density line square with its icon centred.
+   * buttons. It takes the shared control seat and the icon-only square, one
+   * body line plus the seat's block padding on both axes, with its icon
+   * centred.
    */
   .ds.page-control {
-    --page-control-size: var(--density-line-height-effective);
+    --page-control-size: calc(
+      var(--ds-typography-body-line-height) +
+      2 *
+      var(--ds-control-padding-block)
+    );
     --page-control-color-background: var(--color-foreground-ghost);
     --page-control-color-background-hover: var(--color-foreground-ghost-hover);
     --page-control-color-background-active: var(

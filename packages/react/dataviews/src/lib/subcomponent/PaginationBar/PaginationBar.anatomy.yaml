@@ -49,8 +49,8 @@
 # The four page controls are the design system's IconButton, tertiary, where
 # the page cannot be reached, and a link of their own (`ds page-control`)
 # where it can, because the baseline pages by navigating. The link is drawn
-# as the icon button is: a square of the density line
-# (`density/line-height-effective`) with its icon centred and a ghost fill.
+# as the icon button is: the icon-only square of the shared control layout
+# (--ds-control-padding-block around one body line) with its icon centred and a ghost fill.
 # The design draws 36×36. A disabled tertiary IconButton draws a border its
 # enabled state hides; the design draws no disabled state, and the
 # IconButton's own is kept. The controls take no Tooltip: an unreachable
@@ -150,7 +150,7 @@ node:
     layout.align: center
     layout.justify: space-between
     layout.position: sticky
-    spacing.gap: dimension/100
+    spacing.gap: "--ds-spacing-item-inline"
     spacing.internal.inline.start: density/padding-inline
     typography.color: color/text
     typography.family: typography/text/primary/font-family
@@ -166,7 +166,7 @@ node:
           layout.type: stack
           layout.direction: row
           layout.align: center
-          spacing.gap: dimension/100
+          spacing.gap: "--ds-spacing-item-inline"
         edges:
           - node:
               role: page size
@@ -174,7 +174,7 @@ node:
                 layout.type: stack
                 layout.direction: row
                 layout.align: center
-                spacing.gap: dimension/050
+                spacing.gap: "--ds-spacing-item-inline"
               edges:
                 - node:
                     role: label
@@ -207,7 +207,7 @@ node:
           layout.type: stack
           layout.direction: row
           layout.align: center
-          spacing.gap: dimension/100
+          spacing.gap: "--ds-spacing-item-inline"
         edges:
           - node:
               role: page control
@@ -215,7 +215,7 @@ node:
                 layout.type: stack
                 layout.direction: row
                 layout.align: center
-                spacing.gap: dimension/050
+                spacing.gap: "--ds-spacing-item-inline"
                 spacing.internal.inline.end: dimension/100
               edges:
                 - uri: global.subcomponent.select_input

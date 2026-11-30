@@ -37,7 +37,6 @@
       --size-target-minimum,
       var(--dimension-300)
     );
-    --data-table-gap: var(--space-050);
     --data-table-overlay-padding-block: var(--space-050);
     --data-table-status-padding-block: var(--space-300);
     /* shim: design-tokens stacking */
@@ -263,7 +262,7 @@
     align-items: center;
     /* The row's full height, so the resize target at its edge is too. */
     align-self: stretch;
-    gap: var(--data-table-gap);
+    gap: var(--ds-spacing-item-inline);
     font-weight: var(--typography-text-primary-bold-font-weight);
     /* A header cell never clips: its label and sort control clip themselves,
        and the resize handle at its edge must stay reachable however narrow
@@ -316,7 +315,7 @@
       display: flex;
       min-inline-size: 0;
       align-items: center;
-      gap: var(--data-table-gap);
+      gap: var(--ds-spacing-mark);
       margin: 0;
       padding: 0;
       color: inherit;

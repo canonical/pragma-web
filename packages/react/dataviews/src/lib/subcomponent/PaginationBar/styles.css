@@ -16,8 +16,10 @@
     /* The component tokens, each a binding to a design token, set on the
        bar so no token leaks onto the page: a theme or a host retunes the
        bar by setting them, and the anatomy names what each binds. */
-    --data-table-pagination-bar-gap: var(--space-100);
-    --data-table-pagination-bar-gap-control: var(--space-050);
+    /* The bar's groups and their parts are items of one row. */
+    --data-table-pagination-bar-gap: var(--ds-spacing-item-inline);
+    /* A label and its control are items of one row too. */
+    --data-table-pagination-bar-gap-control: var(--ds-spacing-item-inline);
     /* The inset a control keeps from the divider beside it. */
     --data-table-pagination-bar-inset-inline: var(--space-100);
     /* shim: design-tokens stroke */
