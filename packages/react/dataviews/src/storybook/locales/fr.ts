@@ -483,8 +483,8 @@ const fr: DataViewsMessages = {
   orderByDate: "Trier par date",
   eventsShown: ({ shown, total: events }) =>
     events.kind === "unknown"
-      ? `${count(shown)} ${plural(shown, "événement affiché", "événements affichés")}`
-      : `${count(shown)} ${plural(shown, "événement affiché", "événements affichés")} sur ${spellTotal(events)}`,
+      ? `${count(shown)} ${choosePlural(shown, "événement affiché", "événements affichés")}`
+      : `${count(shown)} ${choosePlural(shown, "événement affiché", "événements affichés")} sur ${spellTotal(events)}`,
 };
 
 /** The record, frozen: a story cannot change it for the next. */

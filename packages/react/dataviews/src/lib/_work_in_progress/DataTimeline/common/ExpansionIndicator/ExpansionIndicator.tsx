@@ -24,7 +24,7 @@ export default function ExpansionIndicator({
   hydrated,
 }: ExpansionIndicatorProps): ReactElement {
   const messages = useContext(MessagesContext);
-  const { link, button } = useHydrationFocusHandoff({ hydrated });
+  const { link, button } = useHydrationFocusHandoff(hydrated);
   // The label alone is underlined: a decoration on the command would reach
   // the separator dot drawn before it, which no rule on the dot can lift.
   const label = <span className="label">{messages.showMoreEvents(step)}</span>;
