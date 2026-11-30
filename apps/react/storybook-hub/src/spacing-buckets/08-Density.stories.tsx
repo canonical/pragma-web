@@ -1,0 +1,108 @@
+import { SideNavigation } from "@canonical/react-ds-app";
+import { Badge, Chip, Tabs } from "@canonical/react-ds-global";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { BucketPage, Peer, Row, type Tier } from "./measure.js";
+
+const meta = {
+  title: "Spacing buckets/08 Density",
+  parameters: { layout: "fullscreen" },
+} satisfies Meta;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const Navigation = ({ tier }: { readonly tier: Tier }) => (
+  <SideNavigation
+    applicationName={tier}
+    brand={<span aria-hidden="true">●</span>}
+    defaultExpanded
+    keyboardShortcut={false}
+    currentUrl="#/machines"
+    root={{
+      key: "root",
+      items: [
+        {
+          key: "group",
+          items: [
+            {
+              url: "#/machines",
+              label: "Machines",
+              icon: "folder",
+              slot: <Chip value="12" />,
+            },
+          ],
+        },
+      ],
+    }}
+  />
+);
+
+/**
+ * The same Chip standalone, in an allowed parent and outside one. A static
+ * Chip in a navigation row's slot takes the dense block inset (the blue
+ * bands shrink, the row stays on its seat); a Chip in a table cell is not in
+ * an allowed placement yet, so it keeps its product default. A static Badge
+ * beside a tab label keeps its own invariant type and fit; Chips are not
+ * supported in tabs.
+ */
+export const Density: Story = {
+  name: "08 Density",
+  render: () => (
+    <BucketPage
+      rule="An allowed parent context forces dense spacing for every member of the density bucket in that placement. Outside the allowed parents, members use their product default and cannot opt into density."
+      why="A navigation row is read as one set, so the static content inside it tightens with the row; the same Chip standing alone, or in a parent that is not on the list, keeps its default seat."
+    >
+      {(tier) => (
+        <>
+          <Row>
+            <Peer name="Body text">
+              <p>Body text</p>
+            </Peer>
+            <Peer name="Chip, standalone" target=".chip">
+              <Chip value="24.04" />
+            </Peer>
+            <Peer
+              name="Chip, navigation slot (dense)"
+              target=".side-navigation .chip"
+            >
+              <Navigation tier={tier} />
+            </Peer>
+            <Peer name="Chip, table cell (default)" target=".chip">
+              <table>
+                <tbody>
+                  <tr>
+                    <td>
+                      <Chip value="24.04" />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </Peer>
+          </Row>
+          <Row>
+            <Peer name="Badge, standalone" target=".badge">
+              <Badge value={42} />
+            </Peer>
+            <Peer name="Badge, static tab indicator" target=".tabs-link">
+              <Tabs
+                aria-label="Sections"
+                currentUrl="#/overview"
+                navigationRoot={{
+                  key: "root",
+                  items: [
+                    { url: "#/overview", label: "Overview" },
+                    {
+                      url: "#/machines",
+                      label: "Machines",
+                      slot: <Badge value={42} />,
+                    },
+                  ],
+                }}
+              />
+            </Peer>
+          </Row>
+        </>
+      )}
+    </BucketPage>
+  ),
+};

@@ -1,0 +1,88 @@
+import { SideNavigation } from "@canonical/react-ds-app";
+import { Card, Tile } from "@canonical/react-ds-global";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { BucketPage, Peer, Row } from "./measure.js";
+
+const meta = {
+  title: "Spacing buckets/06 Surfaces",
+  parameters: { layout: "fullscreen" },
+} satisfies Meta;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/**
+ * Standard surfaces (Card, Tile) and a persistent panel (SideNavigation),
+ * each measured where the surface owns its padding (blue) and the gaps
+ * between its sections (orange). Sections add no padding of their own, so
+ * insets never stack into a seam. Tooltip, Popover, Modal and SidePanel are
+ * members too; they render in the top layer, so they are not measured here.
+ */
+export const Surfaces: Story = {
+  name: "06 Surfaces",
+  render: () => (
+    <BucketPage
+      rule="Surface padding follows surface size: compact edges alias the field and control insets, standard edges alias the action inset, and major overlays and persistent panels take the grid gutter inline."
+      why="A surface frames its content the way an action frames its label, so a standard surface pads by the action inset (16px on Sites, 12px in Documentation and Applications), and a compact one by the field and control insets."
+    >
+      {(tier) => (
+        <Row>
+          <Peer
+            name="Card (standard)"
+            measure="block inline gaps"
+            target=".card"
+          >
+            <Card style={{ inlineSize: "20rem" }}>
+              <Card.Header>
+                <h4>Ubuntu 24.04 LTS</h4>
+              </Card.Header>
+              <Card.Content>
+                <p className="p">Ten years of security maintenance.</p>
+              </Card.Content>
+            </Card>
+          </Peer>
+          <Peer
+            name="Tile (standard)"
+            measure="block inline gaps"
+            target=".tile"
+          >
+            <Tile style={{ inlineSize: "16rem" }}>
+              <Tile.Header>
+                <h5>Tile header</h5>
+              </Tile.Header>
+              <Tile.Content>
+                <p className="p">The tile content area.</p>
+              </Tile.Content>
+            </Tile>
+          </Peer>
+          <Peer
+            name="SideNavigation (panel)"
+            measure="inline"
+            target=".side-navigation .content, .side-navigation nav"
+          >
+            <SideNavigation
+              applicationName={tier}
+              brand={<span aria-hidden="true">●</span>}
+              defaultExpanded
+              keyboardShortcut={false}
+              currentUrl="#/machines"
+              root={{
+                key: "root",
+                items: [
+                  {
+                    key: "group",
+                    label: "Infrastructure",
+                    items: [
+                      { url: "#/machines", label: "Machines", icon: "folder" },
+                      { url: "#/images", label: "Images", icon: "folder" },
+                    ],
+                  },
+                ],
+              }}
+            />
+          </Peer>
+        </Row>
+      )}
+    </BucketPage>
+  ),
+};
