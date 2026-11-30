@@ -41,11 +41,10 @@ const Navigation = ({ tier }: { readonly tier: Tier }) => (
 
 /**
  * The same Chip standalone and in two allowed parents. A static Chip in a
- * navigation row's slot takes the dense block inset (the blue bands shrink,
- * the row keeps its control height). Every table cell should do the same, but Pragma
- * React's cell binding is an open repair, so the Chip in a cell still measures
- * at its standalone size. A static Badge beside a tab label keeps its own
- * invariant type and fit; Chips are not supported in tabs.
+ * navigation row's slot or in any table cell takes the dense block inset (the
+ * blue bands shrink, the row keeps its control height). A static Badge beside
+ * a tab label keeps its own invariant type and fit; Chips are not supported in
+ * tabs.
  */
 export const Density: Story = {
   name: "08 Density",
@@ -69,10 +68,7 @@ export const Density: Story = {
             >
               <Navigation tier={tier} />
             </Peer>
-            <Peer
-              name="Chip, table cell: not yet implemented in Pragma React; table cells should make Chip dense (open repair)"
-              target=".chip"
-            >
+            <Peer name="Chip, table cell (dense)" target=".chip">
               <table>
                 <tbody>
                   <tr>

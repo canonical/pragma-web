@@ -141,4 +141,56 @@
       margin-inline-end: var(--badge-chip-margin-tweak);
     }
   }
+
+  /* Every table cell provides density. A static Chip in a cell takes the dense
+     block inset and closes without the grid compensation; a product root
+     nested in the cell restores the Chip's default block padding until a
+     nested cell provides density again. */
+  :where(
+    td,
+    th,
+    [role="cell"],
+    [role="gridcell"],
+    [role="rowheader"],
+    [role="columnheader"]
+  ) {
+    --chip-cell-inset: var(--ds-spacing-control-inset-dense);
+    --chip-cell-end: 0px;
+  }
+
+  :where(
+      td,
+      th,
+      [role="cell"],
+      [role="gridcell"],
+      [role="rowheader"],
+      [role="columnheader"]
+    )
+    :where(.global, .site, .docs, .app) {
+    --chip-cell-inset: initial;
+    --chip-cell-end: initial;
+  }
+
+  :where(
+      td,
+      th,
+      [role="cell"],
+      [role="gridcell"],
+      [role="rowheader"],
+      [role="columnheader"]
+    )
+    :where(
+      span.ds.chip[data-ds-density-subscriber="static-chip"]:not(
+        :has(button, a, input, select, textarea)
+      )
+    ) {
+    --ds-control-seat-padding-block: var(
+      --chip-cell-inset,
+      var(--ds-control-padding-block)
+    );
+    --ds-control-seat-margin-block-end: var(
+      --chip-cell-end,
+      var(--ds-control-grid-compensation)
+    );
+  }
 }
