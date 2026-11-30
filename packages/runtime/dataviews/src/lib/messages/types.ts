@@ -51,7 +51,8 @@ export type RecordNoun = {
  * root's `messages` replaces any part of it. A message of two or more
  * facts takes them as one named object, as does every message added since
  * the query bar's quick filters; an older message of one fact takes it as
- * is.
+ * is. A message naming the records takes the root's `noun`, and words them
+ * itself where none is given.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -60,27 +61,42 @@ export type DataViewsMessages = {
   // The table's status row.
   /** A first page is on its way. */
   readonly statusPending: string;
-  /** No rows could be loaded, and why. */
-  readonly statusFailed: (reason: string) => string;
+  /** No records could be loaded, and why. */
+  readonly statusFailed: (facts: {
+    readonly reason: string;
+    readonly noun?: RecordNoun | undefined;
+  }) => string;
   /**
    * A followed link's clause was refused, and nothing ran for it, and why:
    * every reason its clauses were refused for.
    */
   readonly statusRefused: (reason: string) => string;
-  /** The rows shown could not be refreshed, and why. */
-  readonly statusRefreshFailed: (reason: string) => string;
-  /** The rows shown answer an earlier query, and why. */
-  readonly statusStale: (reason: string) => string;
-  /** The source refused to show the rows to whoever asked. */
-  readonly statusNoAccess: string;
-  /** The query matches no row. */
-  readonly statusNoResults: string;
+  /** The records shown could not be refreshed, and why. */
+  readonly statusRefreshFailed: (facts: {
+    readonly reason: string;
+    readonly noun?: RecordNoun | undefined;
+  }) => string;
+  /** The records shown answer an earlier query, and why. */
+  readonly statusStale: (facts: {
+    readonly reason: string;
+    readonly noun?: RecordNoun | undefined;
+  }) => string;
+  /** The source refused to show the records to whoever asked. */
+  readonly statusNoAccess: (facts: {
+    readonly noun?: RecordNoun | undefined;
+  }) => string;
+  /** The query matches no record. */
+  readonly statusNoResults: (facts: {
+    readonly noun?: RecordNoun | undefined;
+  }) => string;
   /** The collection holds no row at all. */
   readonly statusNoData: string;
 
   // The table's selection and resize controls.
   /** The select-all checkbox, whose scope is the rows displayed. */
-  readonly selectAllRows: string;
+  readonly selectAllRows: (facts: {
+    readonly noun?: RecordNoun | undefined;
+  }) => string;
   /** One row's checkbox, by the row's name. */
   readonly selectRow: (name: string) => string;
   /** A resize handle's value: the column's width in pixels. */
@@ -97,15 +113,13 @@ export type DataViewsMessages = {
    * Read beside the dash a cell or card field draws where its field does not
    * apply to the record's type.
    *
-   * @experimental Scoped fields are new, and the wording may name the
-   * record type once records have nouns.
+   * @experimental Scoped fields are new, and the wording may change.
    */
   readonly cellNotApplicable: string;
   /**
    * The record types a scoped column applies to, read with its heading.
    *
-   * @experimental Scoped fields are new, and the wording may name the
-   * record type once records have nouns.
+   * @experimental Scoped fields are new, and the wording may change.
    */
   readonly columnAppliesTo: (facts: {
     readonly types: readonly string[];
@@ -294,7 +308,9 @@ export type DataViewsMessages = {
 
   // The query bar.
   /** The query bar's name, by what its collection's records are called. */
-  readonly queryBar: (noun: RecordNoun) => string;
+  readonly queryBar: (facts: {
+    readonly noun?: RecordNoun | undefined;
+  }) => string;
   /** The keys the query bar handles, as its toolbar's description. */
   readonly queryBarDescription: string;
   /** Shown in the query bar while nothing is typed and no clause applies. */
@@ -306,7 +322,7 @@ export type DataViewsMessages = {
   /** Every clause and the search cleared, with the result count after it. */
   readonly queryCleared: (facts: {
     readonly count: Count;
-    readonly noun: RecordNoun;
+    readonly noun?: RecordNoun | undefined;
   }) => string;
   /**
    * One clause as it is spoken: its field's label and operator as one
@@ -349,19 +365,19 @@ export type DataViewsMessages = {
   /** How many matching records hold a value, beside it as a hint. */
   readonly recordCount: (facts: {
     readonly count: FacetCountWords;
-    readonly noun: RecordNoun;
+    readonly noun?: RecordNoun | undefined;
   }) => string;
   /** A clause added, with the result count after it. */
   readonly clauseAdded: (facts: {
     readonly clause: string;
     readonly count: Count;
-    readonly noun: RecordNoun;
+    readonly noun?: RecordNoun | undefined;
   }) => string;
   /** A clause changed, with the result count after it. */
   readonly clauseChanged: (facts: {
     readonly clause: string;
     readonly count: Count;
-    readonly noun: RecordNoun;
+    readonly noun?: RecordNoun | undefined;
   }) => string;
   /**
    * The query bar's disclosure of the filters form before scripts run, by
@@ -379,13 +395,13 @@ export type DataViewsMessages = {
   readonly clausesMerged: (facts: {
     readonly label: string;
     readonly count: Count;
-    readonly noun: RecordNoun;
+    readonly noun?: RecordNoun | undefined;
   }) => string;
   /** A clause removed, with the result count after it. */
   readonly clauseRemoved: (facts: {
     readonly clause: string;
     readonly count: Count;
-    readonly noun: RecordNoun;
+    readonly noun?: RecordNoun | undefined;
   }) => string;
   /** A typed `>` read as the bound it stops short of. */
   readonly readAsAtLeast: string;
@@ -415,11 +431,15 @@ export type DataViewsMessages = {
    */
   readonly filtersApplied: (facts: { readonly applied: number }) => string;
   /** The narrow form's search-only entry, by what the records are called. */
-  readonly searchEntry: (facts: { readonly noun: RecordNoun }) => string;
+  readonly searchEntry: (facts: {
+    readonly noun?: RecordNoun | undefined;
+  }) => string;
   /** Shown in the narrow form's search-only entry while nothing is typed. */
   readonly searchEntryPlaceholder: string;
   /** The sheet's title, by what the collection's records are called. */
-  readonly filterSheet: (facts: { readonly noun: RecordNoun }) => string;
+  readonly filterSheet: (facts: {
+    readonly noun?: RecordNoun | undefined;
+  }) => string;
   /** The sheet's close button. */
   readonly closeFilters: string;
   /** The sheet's command that starts a filter, step by step. */
@@ -439,7 +459,7 @@ export type DataViewsMessages = {
   /** Every filter cleared, the search kept, with the result count after it. */
   readonly filtersCleared: (facts: {
     readonly count: Count;
-    readonly noun: RecordNoun;
+    readonly noun?: RecordNoun | undefined;
   }) => string;
   /**
    * A change made in the sheet's filters form, with the result count after
@@ -447,7 +467,7 @@ export type DataViewsMessages = {
    */
   readonly resultsUpdated: (facts: {
     readonly count: Count;
-    readonly noun: RecordNoun;
+    readonly noun?: RecordNoun | undefined;
   }) => string;
   /**
    * The sheet's button that closes it, by the live result count, as
@@ -489,7 +509,9 @@ export type DataViewsMessages = {
   /** The bar's name. */
   readonly pagination: string;
   /** The page size select's label. */
-  readonly rowsPerPage: string;
+  readonly rowsPerPage: (facts: {
+    readonly noun?: RecordNoun | undefined;
+  }) => string;
   readonly submitPageSize: string;
   /**
    * Which rows are on screen: the place of the first, how many show, and
@@ -499,6 +521,7 @@ export type DataViewsMessages = {
     readonly first: number;
     readonly shown: number;
     readonly total: Count;
+    readonly noun?: RecordNoun | undefined;
   }) => string;
   /** The page select's name. */
   readonly page: string;
@@ -587,9 +610,15 @@ export type DataViewsMessages = {
   /** The action bar's name. */
   readonly actionBar: string;
   /** How many rows are selected, across pages. */
-  readonly rowsSelected: (count: number) => string;
+  readonly rowsSelected: (facts: {
+    readonly count: number;
+    readonly noun?: RecordNoun | undefined;
+  }) => string;
   /** The button clearing the selection, by how many rows it clears. */
-  readonly clearSelection: (count: number) => string;
+  readonly clearSelection: (facts: {
+    readonly count: number;
+    readonly noun?: RecordNoun | undefined;
+  }) => string;
 
   // The facet charts.
   /** A chart's facet is on its way. */

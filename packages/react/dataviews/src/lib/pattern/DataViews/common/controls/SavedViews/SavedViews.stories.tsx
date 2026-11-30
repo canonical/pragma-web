@@ -59,7 +59,7 @@ const columnsCode = `const columns = createColumns({
 
 const composition = `<DataViews provider={provider}>
   <DataViews.SavedViews />
-  <DataViews.Filters labels={{ status: "Status", cores: "Cores", name: "Host", region: "Region", owner: "Owner" }} />
+  <DataViews.Filters />
   <DataTable
     id="machines"
     provider={provider}
@@ -100,15 +100,7 @@ function Collection({
   return (
     <DataViews provider={provider} {...words}>
       <Component />
-      <DataViews.Filters
-        labels={{
-          status: "Status",
-          cores: "Cores",
-          name: "Host",
-          region: "Region",
-          owner: "Owner",
-        }}
-      />
+      <DataViews.Filters />
       {children}
       <DataTable
         id="machines"
@@ -180,7 +172,9 @@ export const SavedViews: Story = {
   play: async ({ canvas }) => {
     await open(canvas, "Failed machines");
     await waitFor(() =>
-      expect(getSummary(canvas)).toHaveTextContent("Showing 1–3 out of 3 rows"),
+      expect(getSummary(canvas)).toHaveTextContent(
+        "Showing 1–3 out of 3 machines",
+      ),
     );
     await expect(
       canvas.getByRole("checkbox", { name: "failed" }),

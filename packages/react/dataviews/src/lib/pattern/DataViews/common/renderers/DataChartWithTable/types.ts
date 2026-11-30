@@ -1,9 +1,11 @@
 import type {
+  DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps } from "react";
 import type { ConnectedColumns } from "../../../types.js";
 import type { DataChartProps } from "../DataChart/index.js";
@@ -18,17 +20,19 @@ type OwnProps<
   /** The chart's own props, less the provider and the words, which it takes from here. */
   readonly chartProps: Omit<
     DataChartProps<TFields, TRow>,
-    "provider" | "messages"
+    "provider" | "messages" | "labels"
   >;
   /** The table's own props, less the provider and the words, which it takes from here. */
   readonly tableProps: Omit<
     DataTableProps<TFields, TRow>,
-    "provider" | "messages"
+    "provider" | "messages" | "labels"
   >;
   /** The switch's accessible name, naming its choice too. Defaults to the messages' `renderer`. */
   readonly label?: string;
   /** The words the chart, the table and the switch render, over English. */
   readonly messages?: Partial<DataViewsMessages>;
+  /** The names of the collection's data, in the reader's language. */
+  readonly labels?: DataViewsLabels<TFields>;
 };
 
 /**
@@ -52,6 +56,20 @@ export type DataChartWithTableProps<
     | "aria-labelledby"
   >;
 
+/**
+ * Props of the chart and table within their UI scope: the part's own, with
+ * its words and names resolved. Never exported from the package.
+ */
+export type ScopedDataChartWithTableProps<
+  TFields extends readonly SchemaFieldDefinition[],
+  TRow extends object = RowRecord,
+> = Omit<DataChartWithTableProps<TFields, TRow>, "messages" | "labels"> & {
+  /** Every message the chart, the table and the switch render, resolved. */
+  readonly messages: DataViewsMessages;
+  /** The names they give the data, resolved. */
+  readonly names: ResolvedLabels;
+};
+
 type Standalone<TRow extends object> = DataChartWithTableProps<
   readonly SchemaFieldDefinition[],
   NoInfer<TRow>
@@ -67,7 +85,7 @@ type Standalone<TRow extends object> = DataChartWithTableProps<
  * the package root; its shape may change or it may be withdrawn.
  */
 export type DataViewsDataChartWithTableProps<TRow extends object = RowRecord> =
-  Omit<Standalone<TRow>, "provider" | "messages" | "tableProps"> & {
+  Omit<Standalone<TRow>, "provider" | "messages" | "labels" | "tableProps"> & {
     /** The table's own props, less the provider and the words. */
     readonly tableProps: Omit<Standalone<TRow>["tableProps"], "columns"> & {
       /** The table's columns, in declared order. */

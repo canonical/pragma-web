@@ -4,7 +4,7 @@ import {
   showColumn,
 } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
-import type { DataTableColumn } from "../types.js";
+import type { HeadedDataTableColumn } from "../types.js";
 import listColumnSettings from "./listColumnSettings.js";
 
 /** Every ordering of a list. */
@@ -25,7 +25,7 @@ describe("listColumnSettings", () => {
     const ids = ["a", "b", "c"];
     let checked = 0;
     for (let unhideable = 0; unhideable < 8; unhideable += 1) {
-      const columns: readonly DataTableColumn[] = ids.map((id, at) => ({
+      const columns: readonly HeadedDataTableColumn[] = ids.map((id, at) => ({
         id,
         header: id,
         hideable: (unhideable & (1 << at)) === 0,
@@ -63,7 +63,7 @@ describe("listColumnSettings", () => {
   });
 
   it("keeps a column's offers object while its changes hold, and gives a new one when they change", () => {
-    const columns: readonly DataTableColumn[] = [
+    const columns: readonly HeadedDataTableColumn[] = [
       { id: "a", header: "A" },
       { id: "b", header: "B" },
       { id: "c", header: "C" },

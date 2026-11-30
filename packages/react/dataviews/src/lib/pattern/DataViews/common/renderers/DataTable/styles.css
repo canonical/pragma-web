@@ -238,6 +238,11 @@
     white-space: nowrap;
   }
 
+  /* The row header looks like the cell it is; only its role differs. */
+  .ds.data-table-body-cell.row-header {
+    font-weight: inherit;
+  }
+
   .ds.data-table-resize-handle {
     /* No box of its own: the strip sits at the header cell's trailing edge
        and the hint below its heading, each placed by the cell. */

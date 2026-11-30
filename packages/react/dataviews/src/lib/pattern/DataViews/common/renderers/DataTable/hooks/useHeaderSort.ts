@@ -9,7 +9,7 @@ import {
   placeSortTerm,
   resolveEffectiveOrdering,
 } from "@canonical/dataviews-core/bindings";
-import { type ReactNode, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ORDERING_TOPIC,
   SORT_REFUSAL_TOPIC,
@@ -20,7 +20,6 @@ import {
 } from "../../../../../../hooks/index.js";
 import {
   areSortListsEqual,
-  composeMessage,
   describeOrdering,
   readFieldName,
 } from "../../../../../../utils/index.js";
@@ -65,6 +64,7 @@ export default function useHeaderSort<
     slice,
     queryWindow,
     messages,
+    names,
     announce,
   ]: UseHeaderSortProps<TFields, TRow>
 ): UseHeaderSortResult {
@@ -109,23 +109,11 @@ export default function useHeaderSort<
   const stated = useMemo(() => new Set(sort.map((term) => term.field)), [sort]);
 
   /**
-   * What an ordering is announced as, each term by the heading of the column
-   * showing its field — drawn as it is drawn — or by the field where no
-   * column shows it.
+   * What an ordering is announced as, each term by its field's label, so a
+   * sort from a heading is said as one from the sort panel.
    */
-  const describeApplied = (applied: readonly SortTerm[]): ReactNode =>
-    composeMessage((place) =>
-      describeOrdering(
-        applied,
-        declared.default,
-        (field) =>
-          place(
-            columns.find((column) => readFieldName(column) === field)?.header ??
-              field,
-          ),
-        messages,
-      ),
-    );
+  const describeApplied = (applied: readonly SortTerm[]): string =>
+    describeOrdering(applied, declared.default, names.readFieldLabel, messages);
 
   // Apply one header's change to the ordering, and say what it did: the
   // ordering now in force under the ordering's topic, since what the rows are

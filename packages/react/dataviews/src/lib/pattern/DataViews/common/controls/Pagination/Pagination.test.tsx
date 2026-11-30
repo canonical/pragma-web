@@ -49,7 +49,7 @@ describe("DataViews.Pagination", () => {
     const nav = screen.getByRole("navigation", { name: "Machines pagination" });
     expect(nav).toHaveClass("ds", "data-table-pagination-bar", "footer");
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Showing 1–2 out of 5 rows",
+      "Showing 1–2 out of 5 items",
     );
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(provider.store.query.state.get().window).toEqual({
@@ -62,6 +62,19 @@ describe("DataViews.Pagination", () => {
       page: 2,
     });
     expect(source.calls).toHaveLength(2);
+  });
+
+  it("names the records by its root's noun", () => {
+    const { provider } = createMachineProvider();
+    render(
+      <DataViews
+        provider={provider}
+        labels={{ noun: { singular: "host", plural: "hosts" } }}
+      >
+        <Pagination />
+      </DataViews>,
+    );
+    expect(screen.getByLabelText("Hosts per page")).toBeInTheDocument();
   });
 
   it("speaks its root's words, which a bar given none would not", () => {

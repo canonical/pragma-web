@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { ColumnSetting } from "../../../../../../../subcomponent/DataTableSettingsMenu/index.js";
-import type { DataTableColumn } from "../types.js";
+import type { HeadedDataTableColumn } from "../types.js";
 import areColumnSettingsEqual from "./areColumnSettingsEqual.js";
 
-const name: DataTableColumn = { id: "name", header: "Name" };
-const status: DataTableColumn = { id: "status", header: "Status" };
+const name: HeadedDataTableColumn = { id: "name", header: "Name" };
+const status: HeadedDataTableColumn = { id: "status", header: "Status" };
 
 /** A setting for a column, every change taken unless said otherwise. */
 const buildSetting = (
-  column: DataTableColumn,
+  column: HeadedDataTableColumn,
   overrides: Partial<Omit<ColumnSetting, "column">> = {},
 ): ColumnSetting => ({
   column,

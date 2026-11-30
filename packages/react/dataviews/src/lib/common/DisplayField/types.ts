@@ -49,8 +49,8 @@ export type DisplayFieldCellProps<
 export type DisplayField<TRow extends object = RowRecord> = {
   /** The field's identity, unique within its renderer. */
   readonly id: string;
-  /** The field's heading. */
-  readonly header: ReactNode;
+  /** The field's heading. Left out, the field's label. */
+  readonly header?: ReactNode;
   /** The record field shown. Defaults to the id. */
   readonly field?: string;
   /**

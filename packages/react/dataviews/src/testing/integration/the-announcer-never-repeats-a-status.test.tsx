@@ -98,7 +98,7 @@ describe("the announcer never repeats a status", () => {
     expect(document.querySelectorAll(".ds.data-views-announcer")).toHaveLength(
       1,
     );
-    expect(findSummary()).toHaveTextContent("Showing row 1 out of 2");
+    expect(findSummary()).toHaveTextContent("Showing item 1 out of 2");
     expect(await readAnnouncements()).toEqual([]);
   });
 
@@ -111,7 +111,7 @@ describe("the announcer never repeats a status", () => {
       size: 1,
     });
     deliver([buildMachine("m-2", "beta", "failed", 8)]);
-    expect(findSummary()).toHaveTextContent("Showing row 2 out of 2");
+    expect(findSummary()).toHaveTextContent("Showing item 2 out of 2");
     expect(await readAnnouncements()).toEqual([]);
   });
 
@@ -132,7 +132,7 @@ describe("the announcer never repeats a status", () => {
     });
     expect(
       screen.getByText(
-        "These rows could not be refreshed: the server is offline.",
+        "These items could not be refreshed: the server is offline.",
       ),
     ).toBeInTheDocument();
     expect(await readAnnouncements()).toEqual([]);

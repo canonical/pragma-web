@@ -8,6 +8,7 @@ import type { FunctionComponent, ReactNode } from "react";
 import type { DisplayFieldCellProps } from "../../../../../common/index.js";
 import { readColumnRegistry } from "../../../../../utils/index.js";
 import type { DataTableColumn } from "./common/index.js";
+import { assertOneRowHeader } from "./common/utils/index.js";
 import type { DeclaredColumns } from "./types.js";
 
 /** The members of a record union that declare a name. */
@@ -83,10 +84,7 @@ type Scoped<
 type ColumnMembers<TRow extends object> = Omit<
   DataTableColumn<TRow>,
   "id" | "field" | "header" | "cell"
-> & {
-  /** The column's heading. */
-  readonly header: ReactNode;
-};
+>;
 
 /** One declared column over one field, its content typed by that field. */
 type TypedColumnOf<
@@ -96,6 +94,8 @@ type TypedColumnOf<
 > = ColumnMembers<TRow> & {
   /** The collection field the column shows. */
   readonly field: TName;
+  /** The column's heading. Left out, the field's label. */
+  readonly header?: ReactNode;
   /** The column's identity; the field's name unless two columns show it. */
   readonly id?: string;
   /** The column's own content, handed its field's value at its type. */
@@ -109,6 +109,8 @@ type ExtraColumn<TRow extends object> = ColumnMembers<TRow> & {
   readonly field?: never;
   /** The column's identity. */
   readonly id: string;
+  /** The column's heading. */
+  readonly header: ReactNode;
   /** The column's content, handed the record. */
   readonly cell: FunctionComponent<DisplayFieldCellProps<unknown, TRow>>;
 };
@@ -131,8 +133,8 @@ type TypedColumn<
  *
  * `import { createColumns } from "@canonical/dataviews-react";`
  *
- * @throws When two columns share an id, or an extra column's id names a
- * field of the collection.
+ * @throws When two columns share an id, an extra column's id names a field
+ * of the collection, or two columns head the rows.
  *
  * @note Impure: records the list against its collection in the column
  * registry.
@@ -155,8 +157,17 @@ export default function createColumns<
   const ids = new Set<string>();
   const declared = Object.freeze(
     columns.map((column): DataTableColumn<TRow> => {
-      const { cell, field, header, hideable, id, resizable, sizing, sortable } =
-        column;
+      const {
+        cell,
+        field,
+        header,
+        hideable,
+        id,
+        resizable,
+        rowHeader,
+        sizing,
+        sortable,
+      } = column;
       const named = (id ?? field) as string; // An extra column requires its id.
       if (ids.has(named)) {
         throw new Error(
@@ -175,13 +186,14 @@ export default function createColumns<
       // Each optional member only where given: under exact optional
       // property types a column holds no `undefined` member.
       return Object.freeze({
-        header,
+        ...(header === undefined ? {} : { header }),
         ...(field === undefined ? {} : { field }),
         id: named,
         ...(sizing === undefined ? {} : { sizing }),
         ...(hideable === undefined ? {} : { hideable }),
         ...(sortable === undefined ? {} : { sortable }),
         ...(resizable === undefined ? {} : { resizable }),
+        ...(rowHeader === undefined ? {} : { rowHeader }),
         // The renderer hands a cell its field's value, or undefined where
         // the field does not apply, which `Scoped` adds to the type.
         ...(cell === undefined
@@ -194,6 +206,8 @@ export default function createColumns<
       });
     }),
   );
+  // Two row headers fail here, where the columns are declared.
+  assertOneRowHeader(declared);
   readColumnRegistry().set(declared, collection);
   // The brand is type-only, and this list is the one it proves.
   return declared as DeclaredColumns<TRow>;

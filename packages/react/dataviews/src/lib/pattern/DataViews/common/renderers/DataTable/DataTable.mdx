@@ -170,6 +170,24 @@ const nameMachine = (machine: Machine) => machine.name;
 
 <Canvas of={Stories.SelectAllActsOnDisplayedRows} sourceState="none" />
 
+## Row headers
+
+Declare one column `rowHeader` and its cell is the row's header: a `th scope="row"` that names the row, so a reader hears the record before each of its other cells. The row and its checkbox are named by `getRowLabel`, else the header's text, else the record's identity where that text is blank or does not apply. Where the header's column draws a `cell` of its own, the row is named by that text rather than by the cell; `getRowLabel` can give a better name. The header is never hidden, whatever it declares; it can still move. A table has at most one: a second throws, naming both.
+
+```tsx
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", rowHeader: true },
+    { field: "status" },
+  ],
+});
+
+<DataTable provider={provider} columns={columns} label="Machines" selectable />;
+```
+
+<Canvas of={Stories.RowHeader} sourceState="none" />
+
 ## Resizing and its limits
 
 `resizable` puts a control on a column's trailing edge, driven by the pointer or the keyboard — a drag, or a press on the edge and then a press in the header row where the column should end, so resizing never needs a drag; arrow keys step the edge, and Escape abandons a drag or a placement. Right to left, the edge is on the left, and a drag, the arrow keys and the placing press all follow it. A press on the edge that does not travel changes nothing until the second press. Every resize is held to the column's declared `minPx` and `maxPx`, however often it has been resized, and a column widened past the container scrolls the table so the edge being moved stays in view.

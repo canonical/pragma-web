@@ -16,6 +16,9 @@ import type {
 import type {
   ColumnLayout,
   GridInteraction,
+  ProviderHost,
+  ResolvedLabels,
+  RowChannels,
 } from "@canonical/dataviews-core/bindings";
 import type { ReactNode, RefObject } from "react";
 import type { AnnouncerTopic } from "../../../../../../common/index.js";
@@ -27,6 +30,7 @@ import type {
 import type {
   AnyDataTableColumn,
   DataTableColumn,
+  HeadedDataTableColumn,
   SortPrecedence,
 } from "../common/index.js";
 
@@ -41,7 +45,7 @@ export type UseColumnManagementProps<
 > = readonly [
   provider: DataViewsProvider<TFields, TRow>,
   arrangement: UseTableArrangementResult,
-  columns: readonly AnyDataTableColumn[],
+  columns: readonly HeadedDataTableColumn[],
   headerRow: RefObject<HTMLTableRowElement | null>,
   messages: DataViewsMessages,
   announce: (message: ReactNode, topic?: AnnouncerTopic) => void,
@@ -138,6 +142,7 @@ export type UseHeaderSortProps<
   slice: Slice,
   window: ResultWindow,
   messages: DataViewsMessages,
+  names: ResolvedLabels,
   announce: (message: ReactNode, topic?: AnnouncerTopic) => void,
 ];
 
@@ -220,3 +225,29 @@ export type UseFooterReserveProps = readonly [
   footer: RefObject<HTMLDivElement | null>,
   drawn: boolean,
 ];
+
+/**
+ * What `useRowName` takes: the row's channels, the field of the column
+ * heading it, applicability, the caller's `getRowLabel` if any, and
+ * whether the header draws its own cell.
+ */
+export type UseRowNameProps<TRow extends object> = readonly [
+  channels: RowChannels<TRow>,
+  headerField: string | null,
+  readApplicability: ProviderHost<
+    readonly SchemaFieldDefinition[],
+    TRow
+  >["readApplicability"],
+  options?: {
+    /** Names the record over the row header's text. */
+    readonly getRowLabel?: ((row: TRow, rowId: string) => string) | undefined;
+    /** Whether the header column draws its own cell. */
+    readonly drawsCell?: boolean | undefined;
+  },
+];
+
+/** What `useRowName` returns: the name, and whether the header's text is it. */
+export type UseRowNameResult = {
+  readonly name: string;
+  readonly fromHeader: boolean;
+};

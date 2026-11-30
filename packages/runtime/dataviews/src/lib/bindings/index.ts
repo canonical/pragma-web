@@ -40,6 +40,8 @@ export {
   readSizingBounds,
   resolveColumns,
 } from "../geometry/index.js";
+export type { ResolvedLabels } from "../labels/index.js";
+export { resolveLabels } from "../labels/index.js";
 export { resolveMessages } from "../messages/index.js";
 export type {
   ArrangedColumn,

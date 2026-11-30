@@ -2,9 +2,14 @@ import type {
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import { isDataViewsProvider } from "@canonical/dataviews-core/bindings";
 import type { ReactElement } from "react";
 import { Announcer } from "../../../../../common/index.js";
-import { useAnnouncer, useMessages } from "../../../../../hooks/index.js";
+import {
+  useAnnouncer,
+  useLabels,
+  useMessages,
+} from "../../../../../hooks/index.js";
 import { DataTableSettingsMenu } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import ScopedDataTable from "./ScopedDataTable.js";
 import type { DataTableProps } from "./types.js";
@@ -31,13 +36,20 @@ import type { DataTableProps } from "./types.js";
 export default function DataTable<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
->({ messages, ...props }: DataTableProps<TFields, TRow>): ReactElement {
+>({ messages, labels, ...props }: DataTableProps<TFields, TRow>): ReactElement {
+  if (!isDataViewsProvider(props.provider)) {
+    throw new Error(
+      "DataTable requires a provider created by createDataViewsProvider",
+    );
+  }
   const words = useMessages({ messages });
+  const names = useLabels(props.provider.collection, { labels });
   const { ref, announce } = useAnnouncer();
   return (
     <ScopedDataTable
       {...props}
       messages={words}
+      names={names}
       announce={announce}
       announcer={<Announcer ref={ref} />}
     />

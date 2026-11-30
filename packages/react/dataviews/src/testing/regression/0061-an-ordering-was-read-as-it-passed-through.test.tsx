@@ -57,7 +57,7 @@ describe("regression 0061 — an ordering was read as it passed through", () => 
     });
 
     expect(await readAnnouncements()).toEqual([
-      "Sorted by Name, ascending; then Status, ascending.",
+      "Sorted by name, ascending; then status, ascending.",
     ]);
   });
 });

@@ -7,11 +7,7 @@ import {
   useIsHydrated,
 } from "../../../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
-import {
-  listChipClauses,
-  nameRefused,
-  readLabelsStandIn,
-} from "../../utils/index.js";
+import { listChipClauses, nameRefused } from "../../utils/index.js";
 import type { RefusedChipProps } from "./types.js";
 
 /** Two readings of a refusal that say the same. */
@@ -34,7 +30,7 @@ const RefusedChip = ({
   onClear,
   ...rest
 }: RefusedChipProps): ReactElement | null => {
-  const { provider, messages } = useDataViewsRoot("QueryBar");
+  const { provider, messages, names } = useDataViewsRoot("QueryBar");
   const read = useMemo(
     () =>
       (state: QueryState): QueryIssue | null => {
@@ -50,7 +46,7 @@ const RefusedChip = ({
   const hydrated = useIsHydrated();
   // A refusal cleared reads nothing until the bar drops its chip.
   if (issue === null) return null;
-  const name = nameRefused(issue, readLabelsStandIn(), messages);
+  const name = nameRefused(issue, names, messages);
   const host = readProviderHost(provider);
   // Before scripts, clearing is a link to the address less the parameter.
   const spell = hydrated ? undefined : host.navigation.spellHref;
