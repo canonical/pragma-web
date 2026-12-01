@@ -35,6 +35,7 @@ import {
   type IdentifiedRecord as Row,
   renderAtRest,
 } from "../../../../../../../testing/index.js";
+import * as entry from "../../../../../../index.js";
 import DataViews from "../../../Provider.js";
 import SavedViews from "./SavedViews.js";
 import type { DataViewsSavedViewsProps } from "./types.js";
@@ -157,9 +158,19 @@ describe("DataViews.SavedViews", () => {
     expect(DataViews.SavedViews).toBe(SavedViews);
   });
 
+  it.fails("is exported from the package by name", () => {
+    expect(Reflect.get(entry, "DataViewsSavedViews")).toBe(SavedViews);
+  });
+
   it("fails clearly outside a DataViews root", () => {
     expect(() => render(<SavedViews />)).toThrow(
       "DataViews.SavedViews must be used inside a DataViews root",
+    );
+  });
+
+  it.fails("fails clearly outside a DataViews root, named as it is imported", () => {
+    expect(() => render(<SavedViews />)).toThrow(
+      "DataViewsSavedViews must be used inside a DataViews root",
     );
   });
 
@@ -176,6 +187,22 @@ describe("DataViews.SavedViews", () => {
       ),
     ).toThrow(
       "DataViews.SavedViews requires the views port; pass views: createSavedViews(store) to createDataViewsProvider",
+    );
+  });
+
+  it.fails("fails clearly over a provider given no store, named as it is imported", () => {
+    const provider = createDataViewsProvider({
+      collection,
+      source: createArraySource({ rows: [], collection }),
+    });
+    expect(() =>
+      render(
+        <DataViews provider={provider}>
+          <SavedViews />
+        </DataViews>,
+      ),
+    ).toThrow(
+      "DataViewsSavedViews requires the views port; pass views: createSavedViews(store) to createDataViewsProvider",
     );
   });
 

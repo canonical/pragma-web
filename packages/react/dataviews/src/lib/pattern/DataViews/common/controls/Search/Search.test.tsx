@@ -26,6 +26,7 @@ import {
   type MachineProvider,
   machines,
 } from "../../../../../../../testing/index.js";
+import * as entry from "../../../../../../index.js";
 import DataViews from "../../../Provider.js";
 import Search from "./Search.js";
 import type { DataViewsSearchProps } from "./types.js";
@@ -45,9 +46,19 @@ describe("DataViews.Search", () => {
     expect(DataViews.Search).toBe(Search);
   });
 
+  it.fails("is exported from the package by name", () => {
+    expect(Reflect.get(entry, "DataViewsSearch")).toBe(Search);
+  });
+
   it("fails clearly outside a DataViews root", () => {
     expect(() => render(<Search />)).toThrow(
       "DataViews.Search must be used inside a DataViews root",
+    );
+  });
+
+  it.fails("fails clearly outside a DataViews root, named as it is imported", () => {
+    expect(() => render(<Search />)).toThrow(
+      "DataViewsSearch must be used inside a DataViews root",
     );
   });
 
@@ -57,6 +68,15 @@ describe("DataViews.Search", () => {
     });
     expect(() => mount(provider)).toThrow(
       "DataViews.Search requires a source that declares search",
+    );
+  });
+
+  it.fails("throws where the source declares no search, as SavedViews does without a store, named as it is imported", () => {
+    const { provider } = createMachineProvider({
+      capabilities: declareCapabilities(machines, { counts: COUNTED_EXACTLY }),
+    });
+    expect(() => mount(provider)).toThrow(
+      "DataViewsSearch requires a source that declares search",
     );
   });
 

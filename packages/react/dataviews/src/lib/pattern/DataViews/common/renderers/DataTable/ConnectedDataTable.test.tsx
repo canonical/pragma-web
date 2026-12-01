@@ -10,7 +10,10 @@ import {
   buildMachine,
   createMachineProvider,
   machines,
+  RACKED_MACHINE_COLLECTION,
+  silenceRenderErrors,
 } from "../../../../../../../testing/index.js";
+import * as entry from "../../../../../../index.js";
 import DataViews from "../../../Provider.js";
 import DataTable from "./ConnectedDataTable.js";
 import { createColumns, type DataTableColumn } from "./index.js";
@@ -22,10 +25,38 @@ describe("DataViews.DataTable", () => {
     expect(DataViews.DataTable).toBe(DataTable);
   });
 
+  it.fails("is exported from the package by name", () => {
+    expect(Reflect.get(entry, "DataViewsTable")).toBe(DataTable);
+  });
+
   it("fails clearly outside a DataViews root", () => {
     expect(() =>
       render(<DataTable id="t" columns={columns} label="Machines" />),
     ).toThrow("DataViews.DataTable must be used inside a DataViews root");
+  });
+
+  it.fails("fails clearly outside a DataViews root, named as it is imported", () => {
+    expect(() =>
+      render(<DataTable id="t" columns={columns} label="Machines" />),
+    ).toThrow("DataViewsTable must be used inside a DataViews root");
+  });
+
+  it.fails("throws at mount for columns over another collection, naming the part as it is imported", () => {
+    silenceRenderErrors();
+    const { provider } = createMachineProvider();
+    const racked = createColumns({
+      collection: RACKED_MACHINE_COLLECTION,
+      columns: [{ field: "name", header: "Name" }],
+    });
+    expect(() =>
+      render(
+        <DataViews provider={provider}>
+          <DataTable columns={racked} label="Fleet" />
+        </DataViews>,
+      ),
+    ).toThrow(
+      'DataViewsTable was given columns declared over another collection, of fields "name"',
+    );
   });
 
   it("renders the root's rows and takes the table's props, less the provider", () => {

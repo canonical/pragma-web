@@ -61,6 +61,10 @@ describe("DataViews root", () => {
     expect(screen.getByText("inside the collection")).toBeInTheDocument();
   });
 
+  it.fails("carries no parts as members", () => {
+    expect(Object.keys(DataViews)).toEqual([]);
+  });
+
   it("throws when the provider is not a genuine DataViews provider", () => {
     expect(() =>
       render(

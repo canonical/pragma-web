@@ -45,6 +45,7 @@ import {
   installResizeObserverStandIn,
   type ResizeObserverStandIn,
 } from "../../../../../../../testing/index.js";
+import * as entry from "../../../../../../index.js";
 import DataViews from "../../../Provider.js";
 import QueryBar from "./QueryBar.js";
 import type { DataViewsQueryBarProps } from "./types.js";
@@ -245,6 +246,10 @@ const startOn = async (typed: string, field = typed) => {
 };
 
 describe("QueryBar", () => {
+  it.fails("is exported from the package by name", () => {
+    expect(Reflect.get(entry, "DataViewsQueryBar")).toBe(QueryBar);
+  });
+
   describe("the field and its props", () => {
     it("names the field from its messages, and takes the root's props", () => {
       mount();
@@ -310,6 +315,41 @@ describe("QueryBar", () => {
           </DataViews>,
         ),
       ).toThrow('the schema has no field "flavour" to offer presets for');
+      vi.restoreAllMocks();
+      render(
+        <DataViews provider={provider}>
+          <QueryBar quickFilters={["status"]} label="Filter hosts" />
+        </DataViews>,
+      );
+      expect(
+        screen.getByRole("combobox", { name: "Filter hosts" }),
+      ).toBeInTheDocument();
+    });
+
+    it.fails("throws on a quick filter the schema lacks, named as it is imported", () => {
+      const provider = createDataViewsProvider({
+        collection,
+        source: createArraySource({ rows: hosts, collection }),
+      });
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      expect(() =>
+        render(
+          <DataViews provider={provider}>
+            <QueryBar quickFilters={["status", "flavour"]} />
+          </DataViews>,
+        ),
+      ).toThrow(
+        'DataViewsQueryBar: the schema has no field "flavour" to show as a quick filter',
+      );
+      expect(() =>
+        render(
+          <DataViews provider={provider}>
+            <QueryBar presets={{ flavour: [] }} />
+          </DataViews>,
+        ),
+      ).toThrow(
+        'DataViewsQueryBar: the schema has no field "flavour" to offer presets for',
+      );
       vi.restoreAllMocks();
       render(
         <DataViews provider={provider}>
@@ -3115,6 +3155,32 @@ describe("QueryBar", () => {
           </DataViews>,
         ),
       ).toThrow('the quick filter "status" is listed twice');
+      vi.restoreAllMocks();
+    });
+
+    it.fails("refuses words for a field without declared values, named as it is imported", () => {
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      expect(() =>
+        render(
+          <DataViews provider={provider()}>
+            <QueryBar
+              quickFilters={[{ field: "owner", arrangement: "words" }]}
+            />
+          </DataViews>,
+        ),
+      ).toThrow('the quick filter "owner" can show as words only');
+      expect(() =>
+        render(
+          <DataViews provider={provider()}>
+            <QueryBar
+              quickFilters={[
+                "status",
+                { field: "status", arrangement: "button" },
+              ]}
+            />
+          </DataViews>,
+        ),
+      ).toThrow('DataViewsQueryBar: the quick filter "status" is listed twice');
       vi.restoreAllMocks();
     });
 
