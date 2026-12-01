@@ -29,14 +29,18 @@ describe("DropdownButton SSR", () => {
 
   it("renders grouped radio choices and identifies disabled items", () => {
     const page = render(Component, { props: { groups, value: "tenure" } });
-    const choices = page.container.querySelectorAll('[role="menuitemradio"]');
+    const choices = page.getAllByRole("menuitemradio", { hidden: true });
 
     expect(choices).toHaveLength(3);
-    expect(choices[1].getAttribute("aria-checked")).toBe("true");
-    expect(choices[0].getAttribute("aria-checked")).toBe("false");
+    expect(
+      page.getByRole("menuitemradio", { checked: true, hidden: true }),
+    ).toBe(choices[1]);
+    expect(
+      page.getAllByRole("menuitemradio", { checked: false, hidden: true }),
+    ).toContain(choices[0]);
     expect(choices[2].getAttribute("aria-disabled")).toBe("true");
     expect(choices[2].getAttribute("tabindex")).toBe("-1");
-    expect(page.container.querySelectorAll("hr")).toHaveLength(1);
+    expect(page.getAllByRole("separator", { hidden: true })).toHaveLength(1);
     expect(page.container.querySelector(".selection-indicator")).toBeNull();
   });
 
@@ -44,7 +48,7 @@ describe("DropdownButton SSR", () => {
     const page = render(Component, {
       props: { groups: [[], groups[0], [], []], value: "name" },
     });
-    expect(page.container.querySelectorAll("hr")).toHaveLength(0);
+    expect(page.queryByRole("separator", { hidden: true })).toBeNull();
     expect(
       page.container.querySelectorAll('[role="menuitemradio"]'),
     ).toHaveLength(1);
