@@ -44,6 +44,8 @@
       TODO: replace with a token when one exists.
     */
     --side-panel-overflow-line-thickness: 2px;
+    /* The footer's static divider. */
+    --side-panel-footer-border-width: var(--dimension-stroke-thickness-medium);
     /*
       The parts' block and inline padding, gaps and their public overrides
       (--side-panel-padding-inline, --side-panel-{header,content,footer}-padding-block,

@@ -39,10 +39,12 @@
     gap: var(--side-panel-header-gap, var(--ds-spacing-item-inline));
 
     /* A major overlay pads every part by the standard surface inset on both
-       axes. */
+       axes. The seam to the content is undivided, so it is one inset, and it
+       lives inside the scroll pane: a focus ring on the pane's first control
+       stays clear of the scroll edge. */
     padding-block: var(
       --side-panel-header-padding-block,
-      var(--ds-spacing-inset-surface-standard-block)
+      var(--ds-spacing-inset-surface-standard-block) 0
     );
     /*
       Inline padding, not margin: nothing here needs the header's box itself

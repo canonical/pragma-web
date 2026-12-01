@@ -86,7 +86,8 @@
 
       The rule sits just past the header's block-end inset, so it paints into
       the first pixel of the content's block-start padding: like an <hr>, the
-      rule and the space after it make one baseline unit.
+      rule and the space after it make one baseline unit. It is a border, not a
+      background, so forced colours repaint it.
     */
     &::after {
       content: "";
@@ -99,8 +100,8 @@
           var(--ds-spacing-inset-surface-standard-inline)
         )
       );
-      block-size: var(--modal-header-border-width);
-      background-color: var(--modal-header-color-border);
+      border-block-start: var(--modal-header-border-width) solid
+        var(--modal-header-color-border);
     }
 
     > .title {

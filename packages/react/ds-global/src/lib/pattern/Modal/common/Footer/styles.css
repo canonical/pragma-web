@@ -46,7 +46,8 @@
     /*
       The second of the two horizontal rules bounding the content — inset to the
       inline padding so it aligns with the actions and the content. See
-      Modal.Header for why this is a pseudo-element and not a border.
+      Modal.Header for why this is a pseudo-element, and why its rule is a
+      border rather than a background.
     */
     &::before {
       content: "";
@@ -59,8 +60,8 @@
           var(--ds-spacing-inset-surface-standard-inline)
         )
       );
-      block-size: var(--modal-footer-border-width);
-      background-color: var(--modal-footer-color-border);
+      border-block-start: var(--modal-footer-border-width) solid
+        var(--modal-footer-color-border);
     }
   }
 }

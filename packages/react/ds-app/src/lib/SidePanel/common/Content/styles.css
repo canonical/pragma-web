@@ -39,16 +39,19 @@
       edges overflow, and a line that cannot tell the truth is worse than
       none.
 
-      The borders are always reserved — animation or attributes switch their
-      colour, never their width — so the lines appearing or disappearing
-      never shifts the pane. And a scroll container's borders are part of its
-      box, not its content: they stay pinned at the edges while the pane
-      scrolls. A border spans the padding box, so with the pane's inline
-      padding the lines run edge to edge across the panel while the text
-      stays in its column. The colour is the panel's to own:
+      The borders are always the same width — animation or attributes switch
+      their colour, never their width — so the lines appearing or disappearing
+      never shifts the pane. They are scroll indicators, not section dividers,
+      so they take no space either: an equal negative margin lays each one
+      over the neighbouring section's edge. And a scroll container's borders
+      are part of its box, not its content: they stay pinned at the edges
+      while the pane scrolls. A border spans the padding box, so with the
+      pane's inline padding the lines run edge to edge across the panel while
+      the text stays in its column. The colour is the panel's to own:
       `--side-panel-color-border` is declared in the panel's `:root` block.
     */
     border-block: var(--side-panel-overflow-line-thickness) solid transparent;
+    margin-block: calc(-1 * var(--side-panel-overflow-line-thickness));
 
     &[data-overflow-top] {
       border-block-start-color: var(--side-panel-color-border);
@@ -63,18 +66,14 @@
       its scrollbar hugs the panel edge and the focus ring below reaches it,
       while the padding keeps the text clear of both.
 
-      The overflow lines are the panel's section dividers. Like an <hr>, the
-      top line and the space after it make one baseline unit; the block-end
-      edge takes the standard surface inset, and the footer follows the bottom
-      line with the rest of its unit.
+      Both block edges take the standard surface inset. The block-start inset
+      is the undivided seam below the header, inside the pane so a focus ring
+      on its first control is never clipped; the block-end inset is the gap
+      before the footer's divider.
     */
     padding-block: var(
       --side-panel-content-padding-block,
-      calc(
-          var(--ds-spacing-item-block) -
-          var(--side-panel-overflow-line-thickness)
-        )
-        var(--ds-spacing-inset-surface-standard-block)
+      var(--ds-spacing-inset-surface-standard-block)
     );
     padding-inline: var(
       --side-panel-padding-inline,

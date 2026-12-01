@@ -28,16 +28,16 @@
     flex-wrap: wrap;
 
     /*
-      The content's bottom overflow line is this section's divider: its
-      thickness and this block-start padding make one baseline unit, as an
-      <hr> is. The block-end edge takes the standard surface inset.
+      A static divider that always paints, unlike the content's scroll
+      indicators. A border rather than a background, so forced colours repaint
+      it. The divider and this block-start padding make one baseline unit, as
+      an <hr> is; the block-end edge takes the standard surface inset.
     */
+    border-block-start: var(--side-panel-footer-border-width) solid
+      var(--side-panel-color-border);
     padding-block: var(
       --side-panel-footer-padding-block,
-      calc(
-          var(--ds-spacing-item-block) -
-          var(--side-panel-overflow-line-thickness)
-        )
+      calc(var(--ds-spacing-item-block) - var(--side-panel-footer-border-width))
         var(--ds-spacing-inset-surface-standard-block)
     );
   }

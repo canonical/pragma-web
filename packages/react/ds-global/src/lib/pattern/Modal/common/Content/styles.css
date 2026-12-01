@@ -23,11 +23,16 @@
     overflow: auto;
     /*
       The inline padding is shared with the header and footer so the content aligns
-      with the title, the actions and the two horizontal rules.
+      with the title, the actions and the two horizontal rules. The public block
+      override takes one or two values and wins on both edges.
     */
+    --_modal-content-padding-block-start: var(
+      --ds-spacing-inset-surface-standard-block
+    );
     padding-block: var(
       --modal-content-padding-block,
-      var(--ds-spacing-inset-surface-standard-block)
+      var(--_modal-content-padding-block-start)
+        var(--ds-spacing-inset-surface-standard-block)
     );
     padding-inline: var(
       --modal-content-padding-inline,
@@ -41,9 +46,6 @@
   /* Below the header's rule: the rule and the space after it are one baseline
      unit, as an <hr> is. */
   .ds.modal-header + .ds.modal-content {
-    padding-block-start: var(
-      --modal-content-padding-block,
-      var(--ds-spacing-item-block)
-    );
+    --_modal-content-padding-block-start: var(--ds-spacing-item-block);
   }
 }
