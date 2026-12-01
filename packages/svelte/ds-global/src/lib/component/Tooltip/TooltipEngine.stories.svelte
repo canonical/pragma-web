@@ -102,8 +102,8 @@
 </Story>
 
 <!--
-  Long messages wrap at the tooltip's max-width (284px). Explicit newlines in
-  the message are still honoured.
+  Long messages wrap at the tooltip's max-width (Figma: 284px). Explicit
+  newlines in the message are still honoured.
 -->
 <Story name="Multiline">
   {#snippet template(_, context)}
@@ -119,23 +119,27 @@
 </Story>
 
 <!--
-  The tooltip's max-width defaults to the `--tooltip-max-width` token (284px).
-  This story exposes the `maxWidth` option as a control so the wrapping width
-  can be tested.
+  The tooltip's max-width is a token (--tooltip-max-width, Figma 284px). This
+  story exposes it as a control so the wrapping width can be tested. The value
+  is applied to the message element via `messageElementStyle`. The arg is a
+  pixel number for the range control, as in React, not the disclosure's own
+  `maxWidth` string option.
 -->
 <Story
   name="Max width"
-  args={{ maxWidth: "284px" }}
-  argTypes={{ maxWidth: { control: "text" } }}
+  args={{ maxWidth: 284 as unknown as string }}
+  argTypes={{
+    maxWidth: { control: { type: "range", min: 120, max: 480, step: 4 } },
+  }}
 >
   {#snippet template(args, context)}
     <TooltipEngine
-      maxWidth={args.maxWidth}
+      messageElementStyle="max-width: {args.maxWidth}px"
       preferredDirections={["block-start"]}
       open={openIn(context.viewMode)}
     >
       {#snippet message()}The standard tooltip explains an icon or control, or adds a short clarification that wraps at the configured maximum width.{/snippet}
-      <Button importance="tertiary">Max width: {args.maxWidth}</Button>
+      <Button importance="tertiary">Max width: {args.maxWidth}px</Button>
     </TooltipEngine>
   {/snippet}
 </Story>

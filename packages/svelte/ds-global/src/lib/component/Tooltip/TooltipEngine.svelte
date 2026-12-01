@@ -14,7 +14,6 @@
     icon,
     open,
     distance = "16px",
-    maxWidth = "var(--tooltip-max-width)",
     targetElementId,
     targetElementClass,
     targetElementStyle,
@@ -34,7 +33,6 @@
     () => ({
       ...rest,
       distance,
-      maxWidth,
       isOpen: open ?? rest.isOpen,
       mode: "hover",
     }),
@@ -119,4 +117,6 @@ unpositioned first frame stays hidden and never paints at 0,0.
   <Button importance="tertiary">Copy</Button>
 </TooltipEngine>
 ```
+
+@implements ds:global.component.tooltip_wrapper
 -->

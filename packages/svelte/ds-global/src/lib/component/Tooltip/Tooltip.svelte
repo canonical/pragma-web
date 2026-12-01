@@ -2,7 +2,9 @@
   import type { TooltipProps } from "./types.js";
   import "./styles.css";
 
-  const componentCssClassName = "ds tooltip";
+  // The `contrasted` surface makes the tooltip invert against the ambient theme
+  // for greater contrast against its context.
+  const componentCssClassName = "ds tooltip contrasted";
 
   const {
     children,

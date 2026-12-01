@@ -156,10 +156,10 @@ describe("TooltipEngine", () => {
     ).toBe("");
   });
 
-  it("renders the tooltip without the contrasted surface", async () => {
+  it("renders the tooltip on the contrasted surface", async () => {
     await render(TooltipEngine, { children: target, message, open: true });
     await expect.element(page.getByRole("tooltip")).toBeVisible();
-    expect(tooltipOf()).not.toHaveClass("contrasted");
+    expect(tooltipOf()).toHaveClass("contrasted");
   });
 
   it("renders a leading icon", async () => {
@@ -173,11 +173,16 @@ describe("TooltipEngine", () => {
     expect(tooltipOf()?.querySelector(".icon > svg")).not.toBeNull();
   });
 
-  it("caps the width at the tooltip max width by default", async () => {
-    await render(TooltipEngine, { children: target, message, open: true });
+  it("caps the width at the disclosure's 350px default, over the CSS token", async () => {
+    await render(TooltipEngine, {
+      children: target,
+      message,
+      open: true,
+      messageElementStyle: "max-width: 200px",
+    });
     await expect.element(page.getByRole("tooltip")).toBeVisible();
-    expect(tooltipOf()?.style.maxWidth).toBe("var(--tooltip-max-width)");
-    expect(getComputedStyle(tooltipOf() as Element).maxWidth).toBe("284px");
+    expect(tooltipOf()?.style.maxWidth).toBe("350px");
+    expect(getComputedStyle(tooltipOf() as Element).maxWidth).toBe("350px");
   });
 
   it("renders the message as a live snippet, reactive to prop changes", async () => {

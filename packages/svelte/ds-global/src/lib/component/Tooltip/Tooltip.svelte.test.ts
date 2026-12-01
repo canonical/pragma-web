@@ -13,9 +13,7 @@ describe("Tooltip component", () => {
   it("applies the correct CSS classes", async () => {
     await render(Tooltip, { children: content, isOpen: true });
     const tooltip = page.getByRole("tooltip");
-    await expect.element(tooltip).toHaveClass("ds", "tooltip");
-    // The colours are bound directly, not through the contrasted surface.
-    await expect.element(tooltip).not.toHaveClass("contrasted");
+    await expect.element(tooltip).toHaveClass("ds", "tooltip", "contrasted");
   });
 
   it("applies additional classes", async () => {
@@ -107,18 +105,19 @@ describe("Tooltip component", () => {
     expect(row?.lastElementChild).toHaveClass("text");
   });
 
-  it("binds the anatomy's colours and border directly", async () => {
+  it("reads its colours from the contrasted surface, without a border", async () => {
     const { container } = await render(Tooltip, {
       children: content,
       isOpen: true,
       style:
-        "--color-background-container: rgb(1, 2, 3); --color-text: rgb(4, 5, 6); --color-border-muted: rgb(7, 8, 9); --surface-color-background: rgb(9, 9, 9);",
+        "--surface-color-background: rgb(1, 2, 3); --surface-color-text: rgb(4, 5, 6);",
     });
     const style = getComputedStyle(
       container.querySelector("[role='tooltip']") as Element,
     );
     expect(style.backgroundColor).toBe("rgb(1, 2, 3)");
     expect(style.color).toBe("rgb(4, 5, 6)");
-    expect(style.borderTopColor).toBe("rgb(7, 8, 9)");
+    expect(style.borderTopWidth).toBe("0px");
+    expect(style.borderTopLeftRadius).toBe("0px");
   });
 });

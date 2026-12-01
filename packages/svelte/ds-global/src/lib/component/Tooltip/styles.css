@@ -1,7 +1,7 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
-  /* The tooltip engine wrapper (rendered by `TooltipEngine`) — a relatively
+  /* The tooltip engine wrapper (rendered by `withTooltip`) — a relatively
      positioned inline span around the target. The `.target` child carries the
      measuring ref and strips margins from its content so placement is exact. */
   .ds.tooltip-area {
@@ -19,23 +19,23 @@
   }
 
   /* Component tokens — sourced from @canonical/design-tokens.
-     The colours are bound directly, not through the surface channels: an
-     inverted tooltip is made by switching the variable mode of the instance
-     (for example a `dark` class on the message element). */
+     The tooltip runs on the `contrasted` surface so its colours invert against
+     the ambient theme (dark chip on a light UI, light chip on a dark UI). The
+     surface channels (--surface-color-*) are read directly on the .contrasted
+     element below, NOT via a :root intermediate (which would see them unset and
+     fall back to the base colour). */
   :root {
-    --tooltip-border-radius: var(--dimension-radius-small);
+    --tooltip-border-radius: 0;
     --tooltip-margin-left: 0;
     --tooltip-margin-bottom: 0;
     /* Figma: py = dimension-100 (8px), px = dimension-200 (16px). */
     --tooltip-padding-vertical: var(--dimension-100);
     --tooltip-padding-horizontal: var(--dimension-200);
-    --tooltip-border-width: var(--dimension-stroke-thickness-medium);
-    /* typography.text.secondary (14px / 20px line-height). */
-    --tooltip-font-family: var(--typography-text-secondary-font-family);
-    --tooltip-font-size: var(--typography-text-secondary-font-size);
-    --tooltip-font-weight: var(--typography-text-secondary-font-weight);
-    --tooltip-line-height: var(--typography-text-secondary-line-height);
-    --tooltip-letter-spacing: var(--typography-text-secondary-letter-spacing);
+    --tooltip-border-width: 0;
+    /* Figma: text-secondary (14px / 20px line-height). */
+    --tooltip-font-size: var(--font-size-small, 14px);
+    --tooltip-font-weight: var(--font-weight-default);
+    --tooltip-line-height: var(--line-height-small, 20px);
     --tooltip-max-width: 284px;
     /* Gap between an optional leading icon and the text (dimension-100). */
     --tooltip-gap: var(--dimension-100);
@@ -58,11 +58,9 @@
       --tooltip-margin-bottom: bottom margin of the tooltip
       --tooltip-padding-vertical: vertical padding of the tooltip
       --tooltip-padding-horizontal: horizontal padding of the tooltip
-      --tooltip-font-family: font family of the tooltip
       --tooltip-font-size: font size of the tooltip
       --tooltip-font-weight: font weight of the tooltip
       --tooltip-line-height: line height of the tooltip
-      --tooltip-letter-spacing: letter spacing of the tooltip
 
       --tooltip-spacing-arrow-size: size of the arrow (independent of `distance`)
 
@@ -71,11 +69,13 @@
   */
 
   .ds.tooltip {
-    /* Read on this element, so a variable-mode class on the instance (and the
-       arrow, which reuses the background) picks up the switched values. */
-    --tooltip-color-background: var(--color-background-container);
-    --tooltip-color-text: var(--color-text);
-    --tooltip-color-border: var(--color-border-muted);
+    /* The tooltip's own background colour, read from the contrasted surface on
+       this element (so the arrow, which reuses it, is coloured correctly too). */
+    --tooltip-color-background: var(
+      --surface-color-background,
+      var(--color-background)
+    );
+    --tooltip-color-text: var(--surface-color-text, var(--color-text));
 
     /* Figma arrow: 14px across the edge (base), 8px deep (point). The base is
        built from two half-width transparent borders; the depth from the coloured
@@ -94,15 +94,13 @@
 
     color: var(--tooltip-color-text);
     background-color: var(--tooltip-color-background);
-    border-color: var(--tooltip-color-border);
+    border-color: var(--tooltip-color-background);
     border-style: solid;
     border-radius: var(--tooltip-border-radius);
     border-width: var(--tooltip-border-width, 1px);
-    font-family: var(--tooltip-font-family);
-    font-size: var(--tooltip-font-size);
-    font-weight: var(--tooltip-font-weight);
-    line-height: var(--tooltip-line-height);
-    letter-spacing: var(--tooltip-letter-spacing);
+    font-size: var(--tooltip-font-size, var(--font-size-small));
+    font-weight: var(--tooltip-font-weight, var(--font-weight-default));
+    line-height: var(--tooltip-line-height, var(--line-height-small));
     margin-block-end: var(--tooltip-margin-bottom, 0);
     margin-inline-end: var(--tooltip-margin-left, 0);
     padding-block: var(--tooltip-padding-vertical, 5px);
@@ -132,13 +130,15 @@
       gap: var(--tooltip-gap);
     }
 
-    /* Leading icon: a 16px-wide box, nudged down to sit on the first text
-       line, purely decorative (the text carries the meaning). */
+    /* Leading icon: fixed 16px box, top-aligned with the first text line, purely
+       decorative (the text carries the meaning). */
     & .icon {
       flex: 0 0 auto;
       display: inline-flex;
+      align-items: center;
+      justify-content: center;
       inline-size: var(--dimension-200, 16px);
-      padding-block-start: var(--dimension-025);
+      block-size: var(--tooltip-line-height, 20px);
 
       & > svg {
         inline-size: var(--dimension-200, 16px);
