@@ -4,13 +4,13 @@ import * as Stories from "./DataViewsQueryBar.stories";
 
 <Meta of={Stories} name="Usage" />
 
-# DataViews.QueryBar usage
+# DataViewsQueryBar usage
 
-`DataViews.QueryBar` narrows a collection with typed clauses and free text in one field. Each clause is a chip: a field, an operator and its values. It takes no query, no list of fields and no words: the fields come from the collection's schema, the operators from what the source declares, and every word from the root's messages.
+`DataViewsQueryBar` narrows a collection with typed clauses and free text in one field. Each clause is a chip: a field, an operator and its values. It takes no query, no list of fields and no words: the fields come from the collection's schema, the operators from what the source declares, and every word from the root's messages.
 
 ```tsx
 <DataViews provider={provider}>
-  <DataViews.QueryBar />
+  <DataViewsQueryBar />
   <DataTable provider={provider} columns={columns} label="Machines" />
 </DataViews>
 ```

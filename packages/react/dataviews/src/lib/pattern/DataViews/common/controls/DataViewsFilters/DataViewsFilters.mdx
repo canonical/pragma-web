@@ -3,9 +3,9 @@ import * as Stories from "./DataViewsFilters.stories";
 
 <Meta of={Stories} name="Recipes" />
 
-# DataViews.Filters recipes
+# DataViewsFilters recipes
 
-`DataViews.Filters` edits the collection's query. It takes no query and no list of fields: which fields it offers comes from the collection's schema, and which operators each accepts comes from what the provider's source declares it can execute. It never offers a restriction the source would refuse, and it has no draft to keep in step with the applied query — each edit is the applied query.
+`DataViewsFilters` edits the collection's query. It takes no query and no list of fields: which fields it offers comes from the collection's schema, and which operators each accepts comes from what the provider's source declares it can execute. It never offers a restriction the source would refuse, and it has no draft to keep in step with the applied query — each edit is the applied query.
 
 The design has not drawn the filters yet, so the part renders plain form controls: a group of checkboxes for a choices field — any of the options, or none of them — a from and a to bound for a number or date field, three radios for a presence field — any record, those that hold a value, those that hold none — and a text input for the text a text field must match, with a select beside it, once scripts run, of how it matches.
 
@@ -23,6 +23,7 @@ import {
   createColumns,
   DataTable,
   DataViews,
+  DataViewsFilters,
 } from "@canonical/dataviews-react";
 import { useState } from "react";
 import { type Machine, machines } from "./machines.js";
@@ -61,7 +62,7 @@ export function Machines() {
   );
   return (
     <DataViews provider={provider}>
-      <DataViews.Filters />
+      <DataViewsFilters />
       <DataTable provider={provider} columns={columns} label="Machines" />
     </DataViews>
   );
@@ -126,7 +127,7 @@ The filters are a GET form. Each control is named as the URL spells its clause �
 
 ## Primary filters
 
-A collection with many fields marks the few a reader reaches for first: `<DataViews.Filters primary={["status"]} />`. Their controls show by default, in the order marked, and every other field the source can filter waits under "More filters", a native disclosure that needs no script — its controls still submit with the form. A field carrying a restriction always shows its control, so what filters the rows is never hidden; here cores is restricted to at least sixteen and shows beside the status. While "More filters" is open no control moves, so typing into one never loses focus; closing it brings out whatever is now restricted. With nothing marked, every field shows. Primary is the application's choice of presentation: the source never declares it and the collection's schema never carries it.
+A collection with many fields marks the few a reader reaches for first: `<DataViewsFilters primary={["status"]} />`. Their controls show by default, in the order marked, and every other field the source can filter waits under "More filters", a native disclosure that needs no script — its controls still submit with the form. A field carrying a restriction always shows its control, so what filters the rows is never hidden; here cores is restricted to at least sixteen and shows beside the status. While "More filters" is open no control moves, so typing into one never loses focus; closing it brings out whatever is now restricted. With nothing marked, every field shows. Primary is the application's choice of presentation: the source never declares it and the collection's schema never carries it.
 
 <Canvas of={Stories.PrimaryFilters} sourceState="none" />
 

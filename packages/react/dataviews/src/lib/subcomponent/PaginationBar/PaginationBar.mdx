@@ -7,7 +7,7 @@ import * as Stories from "./PaginationBar.stories";
 
 `PaginationBar` is the bar beneath a collection's rows: how many rows a page holds, which are on screen out of how many, and the way to every other page. It pages a provider's window and nothing else — the provider owns the query, the source answers it, and the bar only asks for another window.
 
-It takes its provider explicitly, as `DataTable` does. A table used on its own gets the same footer as one composed inside a `DataViews` root, and the bar never behaves differently because some context happened to be present. Inside a root, `DataViews.Pagination` renders this same bar for the root's provider.
+It takes its provider explicitly, as `DataTable` does. A table used on its own gets the same footer as one composed inside a `DataViews` root, and the bar never behaves differently because some context happened to be present. Inside a root, `DataViewsPagination` renders this same bar for the root's provider.
 
 The bar is dense wherever it sits: its root carries the design system's `.dense` class. The page size and page selects are the design system's `SelectInput`, and each page control is a real link where the page can be reached and the design system's `IconButton`, disabled, where it cannot. The select's chrome comes from the `@canonical/react-ds-global-form` stylesheet, so load it on the page beside `@canonical/styles`:
 
