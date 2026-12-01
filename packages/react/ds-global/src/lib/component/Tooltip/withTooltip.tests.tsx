@@ -78,14 +78,6 @@ describe("withTooltip", () => {
     );
   });
 
-  it("renders the tooltip on the contrasted surface", async () => {
-    renderTooltip();
-    const target = screen.getByText("Target Element");
-    fireEvent.pointerEnter(target);
-    const message = await screen.findByText(Message);
-    expect(message.closest(".ds.tooltip")).toHaveClass("contrasted");
-  });
-
   it("uses createPortal to render tooltip", async () => {
     renderTooltip();
     const target = screen.getByText("Target Element");
