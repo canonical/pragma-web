@@ -1,6 +1,13 @@
 /* Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.apps {
+  /* A focused header control paints its ring above the content frame's
+     scroll indicators. */
+  .ds.side-panel-header:focus-within {
+    position: relative;
+    z-index: 1;
+  }
+
   .ds.side-panel-header {
     /*
       Title type — heading-2 for now. The tier is provisional: to change it,

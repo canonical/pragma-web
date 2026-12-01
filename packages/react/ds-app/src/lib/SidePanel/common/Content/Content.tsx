@@ -5,12 +5,14 @@ import type { ContentProps } from "./types.js";
 import "./styles.css";
 
 const componentCssClassName = "ds side-panel-content";
+const frameCssClassName = "ds side-panel-scroll-frame";
 
 /**
  * Whether the engine paints the pane's edge lines with scroll-driven
- * animations — the CSS-first mechanism in styles.css. Client-only: the
- * server and engines without the feature report false, so the pane measures
- * with JavaScript until the probe says the CSS owns the lines.
+ * animations — the CSS-first mechanism in styles.css, which names the pane's
+ * scroll timeline for its frame. Client-only: the server and engines without
+ * the feature report false, so the pane measures with JavaScript until the
+ * probe says the CSS owns the lines.
  */
 const useScrollTimelineSupport = (): boolean => {
   const [supported, setSupported] = useState(false);
@@ -18,7 +20,8 @@ const useScrollTimelineSupport = (): boolean => {
     setSupported(
       typeof CSS !== "undefined" &&
         typeof CSS.supports === "function" &&
-        CSS.supports("animation-timeline", "scroll()"),
+        CSS.supports("animation-timeline", "scroll()") &&
+        CSS.supports("timeline-scope", "--side-panel-scroll"),
     );
   }, []);
   return supported;
@@ -31,13 +34,15 @@ const useScrollTimelineSupport = (): boolean => {
  * While content is hidden past an edge, the pane marks that edge with a 2px
  * line — the top line once the pane scrolls away from the top, the bottom
  * line until it bottoms out, both together in between, neither when
- * everything fits. The lines are CSS-first: engines with scroll-driven
- * animations paint them by animating the pane's borders against its own
- * scroll progress, with or without JavaScript. Engines without fall back to
- * measurement: `useScrollOverflow` reports the two edge states, and the pane
- * publishes them as `data-overflow-top` and `data-overflow-bottom` for the
- * CSS to draw. Engines with neither paint nothing: without a measurement
- * there is no truthful answer about which edges overflow.
+ * everything fits. The lines are paint on a frame around the pane, so they
+ * take no space and never cover the footer's divider. They are CSS-first:
+ * engines with scroll-driven animations paint them by animating the frame's
+ * lines against the pane's scroll progress, with or without JavaScript.
+ * Engines without fall back to measurement: `useScrollOverflow` reports the
+ * two edge states, and the pane publishes them as `data-overflow-top` and
+ * `data-overflow-bottom` for the CSS to draw. Engines with neither paint
+ * nothing: without a measurement there is no truthful answer about which
+ * edges overflow.
  *
  * The pane is its own scroll container, so it is a tab stop: a keyboard
  * user tabs to it and scrolls it with the arrow and page keys, even when it
@@ -69,25 +74,32 @@ const Content = ({
   } = useScrollOverflow<HTMLDivElement>(ref, { enabled: !cssDriven });
 
   return (
+    // The frame takes the pane's place in the panel's flex column and paints
+    // the edge lines; the pane inside it keeps the ref, focus, padding and
+    // overflow attributes.
     <div
-      ref={paneRef}
-      className={[componentCssClassName, fill && "fill", className]
-        .filter(Boolean)
-        .join(" ")}
-      // The edge-line state, for the CSS in styles.css — present only while
-      // the hook drives: in engines with scroll-driven animations it stands
-      // down and clears them, leaving the CSS as the sole owner. Set before
-      // the spread, so a consumer can still pin either attribute.
-      data-overflow-top={overflowTop || undefined}
-      data-overflow-bottom={overflowBottom || undefined}
-      // A scroll container a keyboard user cannot focus cannot be scrolled,
-      // so the pane is a tab stop. Set before the spread, so the native prop
-      // can still take it out of the tab order.
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: focus is what makes the scroll region keyboard-operable.
-      tabIndex={0}
-      {...props}
+      className={[frameCssClassName, fill && "fill"].filter(Boolean).join(" ")}
     >
-      {children}
+      <div
+        ref={paneRef}
+        className={[componentCssClassName, fill && "fill", className]
+          .filter(Boolean)
+          .join(" ")}
+        // The edge-line state, for the CSS in styles.css — present only while
+        // the hook drives: in engines with scroll-driven animations it stands
+        // down and clears them, leaving the CSS as the sole owner. Set before
+        // the spread, so a consumer can still pin either attribute.
+        data-overflow-top={overflowTop || undefined}
+        data-overflow-bottom={overflowBottom || undefined}
+        // A scroll container a keyboard user cannot focus cannot be scrolled,
+        // so the pane is a tab stop. Set before the spread, so the native prop
+        // can still take it out of the tab order.
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: focus is what makes the scroll region keyboard-operable.
+        tabIndex={0}
+        {...props}
+      >
+        {children}
+      </div>
     </div>
   );
 };

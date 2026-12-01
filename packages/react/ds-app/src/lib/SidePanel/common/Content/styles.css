@@ -3,15 +3,16 @@
 @layer ds.components.apps {
   .ds.side-panel-content {
     /*
-      Natural height by default: the footer follows the content, so its actions
-      stay next to the text they refer to instead of being pushed to the bottom
-      edge of a short panel. Shrinks when the content is taller than the space
-      the header and footer leave — `overflow` below drops a flex item's
-      automatic minimum size to zero, so it can shrink below its content.
+      The pane sits in its scroll frame, which takes its place in the panel's
+      flex column (below). Inside the frame it keeps its natural height and
+      shrinks when the frame does — `overflow` below and the zero minimum drop
+      a flex item's automatic minimum size, so it can shrink below its
+      content. With `fill`, frame and pane both take the space the header and
+      footer leave, so a short panel fills.
     */
     flex: 0 1 auto;
+    min-block-size: 0;
 
-    /* Opt-in: take the space the header and footer leave, so a short panel fills. */
     &.fill {
       flex-grow: 1;
     }
@@ -24,42 +25,6 @@
     overflow-y: auto;
     /* Don't hand the scroll to the page behind once the content bottoms out. */
     overscroll-behavior: contain;
-
-    /*
-      The scroll region's edges — 2px lines marking the boundaries the header
-      and footer meet the pane at, painted only while content is hidden past
-      that edge. CSS-first: the `@supports` block at the end of this sheet
-      animates these borders against the pane's own scroll progress in the
-      engines that ship scroll-driven animations — with or without
-      JavaScript. The engines without fall back to measurement:
-      `useScrollOverflow` publishes the two edge states as
-      `data-overflow-top` / `data-overflow-bottom` (see Content.tsx), and the
-      selectors below switch the border colours on them. Engines with neither
-      paint nothing: without a measurement there is nothing to say which
-      edges overflow, and a line that cannot tell the truth is worse than
-      none.
-
-      The borders are always the same width — animation or attributes switch
-      their colour, never their width — so the lines appearing or disappearing
-      never shifts the pane. They are scroll indicators, not section dividers,
-      so they take no space either: an equal negative margin lays each one
-      over the neighbouring section's edge. And a scroll container's borders
-      are part of its box, not its content: they stay pinned at the edges
-      while the pane scrolls. A border spans the padding box, so with the
-      pane's inline padding the lines run edge to edge across the panel while
-      the text stays in its column. The colour is the panel's to own:
-      `--side-panel-color-border` is declared in the panel's `:root` block.
-    */
-    border-block: var(--side-panel-overflow-line-thickness) solid transparent;
-    margin-block: calc(-1 * var(--side-panel-overflow-line-thickness));
-
-    &[data-overflow-top] {
-      border-block-start-color: var(--side-panel-color-border);
-    }
-
-    &[data-overflow-bottom] {
-      border-block-end-color: var(--side-panel-color-border);
-    }
 
     /*
       Inline padding, not margin: the pane must span the full panel width, so
@@ -95,54 +60,124 @@
   }
 
   /*
-    The primary mechanism, with or without JavaScript: in the engines that
-    ship scroll-driven animations the pane animates the same borders against
-    its OWN scroll progress — the engine does the measuring. Content.tsx
-    probes the same capability and stands the `useScrollOverflow` hook down
-    when it holds, so nothing is measured twice and no edge attributes
-    appear in the markup; in the engines this `@supports` test excludes, the
-    hook's attributes own the lines instead (selectors above). Engines with
-    neither mechanism paint nothing.
+    The scroll frame (Content.tsx) takes the pane's place in the panel's flex
+    column, so its sizing mirrors the pane's: natural height, shrinking below
+    its content, growing with `fill`.
+
+    It paints the scroll region's edges — 2px lines marking where the header
+    and footer meet the pane, painted only while content is hidden past that
+    edge. They are scroll indicators, not section dividers, so they are paint
+    on the frame: they take no space and sit inside the pane's box, so the
+    pane ends at the panel edge and its focus ring is never clipped. With a
+    footer, the bottom line stops short of the footer's static divider, so
+    the seam stays one stroke. The frame is the indicators' stacking context,
+    so they paint over the pane's content; a focused header control lifts
+    above them (Header/styles.css).
+
+    CSS-first: in the engines that ship scroll-driven animations, the
+    `@supports` block below animates the lines' opacity against the pane's
+    scroll progress through a named timeline the frame can see — with or
+    without JavaScript. Content.tsx probes the same capability and stands
+    the `useScrollOverflow` hook down when it holds. Elsewhere the hook
+    publishes `data-overflow-top` / `data-overflow-bottom` on the pane and
+    the selectors below show the lines. Engines with neither paint nothing:
+    a line that cannot tell the truth is worse than none. In forced colours
+    the lines keep their own paint, in CanvasText, so they show only when
+    they are true.
 
     Each animation is narrowed to a single pixel of the scroll range by
-    `animation-range`, so the colour change reads as a switch, not a fade:
-
-    - `side-panel-line-top` runs across the FIRST pixel — before it the pane
-      sits at the top and nothing is hidden above, so the line stays
-      transparent; past it, content is hidden above and the line holds the
-      border colour (`both` fills the range's far side).
-    - `side-panel-line-bottom` runs across the LAST pixel — before it there
-      is still content below, so `both` fills the near side and the line
-      holds the border colour; across it the pane bottoms out and the line
-      turns transparent.
+    `animation-range`, so the change reads as a switch, not a fade: the top
+    line appears once the pane leaves the top, and the bottom line holds
+    until it bottoms out.
   */
-  @supports (animation-timeline: scroll()) {
-    .ds.side-panel-content {
-      animation:
-        side-panel-line-top linear both,
-        side-panel-line-bottom linear both;
-      animation-timeline: scroll(self block), scroll(self block);
-      animation-range:
-        0px 1px,
-        calc(100% - 1px) 100%;
+  .ds.side-panel-scroll-frame {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-block-size: 0;
+
+    &.fill {
+      flex-grow: 1;
+    }
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset-inline: 0;
+      block-size: var(--side-panel-overflow-line-thickness);
+      background-color: var(--side-panel-color-border);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    &::before {
+      inset-block-start: 0;
+    }
+
+    &::after {
+      inset-block-end: 0;
+    }
+
+    &:has(+ .ds.side-panel-footer)::after {
+      inset-block-end: var(--side-panel-footer-border-width);
+    }
+
+    &:has(> .ds.side-panel-content[data-overflow-top])::before,
+    &:has(> .ds.side-panel-content[data-overflow-bottom])::after {
+      opacity: 1;
+    }
+
+    @media (forced-colors: active) {
+      &::before,
+      &::after {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+      }
     }
   }
 
-  @keyframes side-panel-line-top {
-    from {
-      border-block-start-color: transparent;
+  @supports (animation-timeline: scroll()) and
+    (timeline-scope: --side-panel-scroll) {
+    .ds.side-panel-scroll-frame {
+      timeline-scope: --side-panel-scroll;
     }
-    to {
-      border-block-start-color: var(--side-panel-color-border);
+
+    .ds.side-panel-scroll-frame > .ds.side-panel-content {
+      scroll-timeline: --side-panel-scroll block;
+    }
+
+    .ds.side-panel-scroll-frame::before {
+      animation: side-panel-scroll-indicator-top steps(1, end) both;
+      animation-timeline: --side-panel-scroll;
+      animation-range: 0px 1px;
+    }
+
+    .ds.side-panel-scroll-frame::after {
+      animation: side-panel-scroll-indicator-bottom steps(1, end) both;
+      animation-timeline: --side-panel-scroll;
+      animation-range: calc(100% - 1px) 100%;
     }
   }
 
-  @keyframes side-panel-line-bottom {
+  @keyframes side-panel-scroll-indicator-top {
     from {
-      border-block-end-color: var(--side-panel-color-border);
+      opacity: 0;
     }
     to {
-      border-block-end-color: transparent;
+      opacity: 1;
+    }
+  }
+
+  @keyframes side-panel-scroll-indicator-bottom {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
     }
   }
 }
