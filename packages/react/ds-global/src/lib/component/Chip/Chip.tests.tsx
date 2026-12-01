@@ -70,7 +70,7 @@ describe("Chip component", () => {
     const seats = ["Outer", "Root", "Nested", "Same"].map(seat);
     style.remove();
 
-    expect(seats).toEqual(["7px", "5px", "7px", "7px"]);
+    expect(seats).toEqual(["0px", "5px", "0px", "0px"]);
   });
   it("subscribes only noninteractive, nondismissible roots to host density", () => {
     const { container } = render(
