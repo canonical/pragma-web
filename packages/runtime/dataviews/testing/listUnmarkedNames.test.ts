@@ -40,7 +40,7 @@ describe("listUnmarkedNames", () => {
     ]);
   });
 
-  it.fails("follows a re-export alias to the declaration it names", () => {
+  it("follows a re-export alias to the declaration it names", () => {
     writeFile(
       "alias/Provider.tsx",
       "/** Mounts.\n * @experimental Soon. */\nexport default function Provider() {}",
