@@ -1,12 +1,6 @@
 <script lang="ts">
   import { ChevronDownIcon } from "@canonical/svelte-icons";
-  import {
-    autoUpdate,
-    computePosition,
-    flip,
-    offset,
-    shift,
-  } from "@floating-ui/dom";
+  import { usePositionArea } from "../../hooks/index.js";
   import { Button } from "../Button/index.js";
   import type { DropdownButtonItem, DropdownButtonProps } from "./types.js";
   import "./styles.css";
@@ -31,6 +25,7 @@
   const componentId = $props.id();
   const triggerId = $derived(id ?? `${componentId}-trigger`);
   const menuId = `${componentId}-menu`;
+  const anchorName = `--dropdown-button-${componentId}`;
   const visibleGroups = $derived(groups.filter((group) => group.length > 0));
   const items = $derived(visibleGroups.flat());
   const indexedGroups = $derived.by(() => {
@@ -46,9 +41,14 @@
   let rootRef = $state<HTMLDivElement>();
   let menuRef = $state<HTMLDivElement>();
   let open = $state(false);
-  let position = $state({ x: 0, y: 0 });
   let search = "";
   let searchTime = 0;
+
+  const { triggerAttachment, targetAttachment, targetStyle } = usePositionArea(
+    () => "block-end span-inline-end",
+    () => open,
+    () => "flip-block, flip-inline, flip-inline flip-block",
+  );
 
   function triggerElement(): HTMLButtonElement | null {
     return rootRef?.querySelector("button") ?? null;
@@ -83,6 +83,11 @@
     focusItem(
       event.key === "ArrowUp" ? items.length - 1 : Math.max(selectedIndex, 0),
     );
+  }
+
+  // Set before the menu shows, so a Floating UI fallback positions it before it paints.
+  function handleBeforeToggle(event: ToggleEvent): void {
+    open = event.newState === "open";
   }
 
   function handleToggle(event: ToggleEvent): void {
@@ -163,26 +168,6 @@
   $effect(() => {
     if (disabled || loading || items.length === 0) close();
   });
-
-  $effect(() => {
-    const trigger = triggerElement();
-    const target = menuRef;
-    if (!open || !trigger || !target) return;
-    let active = true;
-    const cleanup = autoUpdate(trigger, target, () => {
-      void computePosition(trigger, target, {
-        strategy: "fixed",
-        placement: "bottom-start",
-        middleware: [offset(4), flip(), shift({ padding: 8 })],
-      }).then((next) => {
-        if (active) position = next;
-      });
-    });
-    return () => {
-      active = false;
-      cleanup();
-    };
-  });
 </script>
 
 <div bind:this={rootRef} class="ds dropdown-button" dir={rest.dir} onfocusout={handleFocusout}>
@@ -198,7 +183,11 @@
     aria-expanded={open}
     aria-controls={menuId}
     popovertarget={menuId}
+    style={[rest.style, `anchor-name: ${anchorName}`]
+      .filter(Boolean)
+      .join("; ")}
     onkeydown={handleTriggerKeydown}
+    {@attach triggerAttachment}
   >
     <span class="trigger-content">
       <span class="trigger-label">
@@ -219,9 +208,11 @@
     aria-label={menuLabel}
     aria-labelledby={menuLabel ? undefined : triggerId}
     popover="auto"
+    onbeforetoggle={handleBeforeToggle}
     ontoggle={handleToggle}
-    style:left="{position.x}px"
-    style:top="{position.y}px"
+    style={targetStyle()}
+    style:position-anchor={anchorName}
+    {@attach targetAttachment}
   >
     {#each indexedGroups as group, groupIndex (groupIndex)}
       {#if groupIndex > 0}<hr />{/if}

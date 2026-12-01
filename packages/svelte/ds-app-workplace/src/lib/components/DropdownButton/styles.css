@@ -57,7 +57,7 @@
       min-inline-size: min(12rem, calc(100vw - 16px));
       max-inline-size: min(24rem, calc(100vw - 16px));
       max-block-size: calc(100dvh - 16px);
-      margin: 0;
+      margin: var(--dimension-050, 4px) 0;
       padding: var(--dimension-050, 4px) 0;
       overflow-y: auto;
       overscroll-behavior: contain;

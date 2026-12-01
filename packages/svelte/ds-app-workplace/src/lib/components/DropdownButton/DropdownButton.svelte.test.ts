@@ -265,13 +265,16 @@ describe("DropdownButton component", () => {
   it("inherits RTL direction for both trigger and menu", async () => {
     const page = await render(Component, { ...baseProps, dir: "rtl" });
     const trigger = page.getByRole("button", { name: "Sort by" });
-    (trigger.element().parentElement as HTMLElement).style.marginLeft = "300px";
+    const triggerElement = trigger.element() as HTMLElement;
+    // Centred so either alignment fits and no flip can hide a wrong one.
+    (triggerElement.parentElement as HTMLElement).style.marginLeft =
+      `${(window.innerWidth - triggerElement.offsetWidth) / 2}px`;
     await trigger.click();
     const menu = page.getByRole("menu").element();
     expect(getComputedStyle(menu).direction).toBe("rtl");
     await expect
       .poll(() => menu.getBoundingClientRect().right)
-      .toBeCloseTo(trigger.element().getBoundingClientRect().right, 0);
+      .toBeCloseTo(triggerElement.getBoundingClientRect().right, 0);
   });
 
   it("keeps an RTL menu inside the viewport when the trigger is near an edge", async () => {
@@ -284,5 +287,73 @@ describe("DropdownButton component", () => {
     await expect
       .poll(() => menu.getBoundingClientRect().right)
       .toBeLessThanOrEqual(window.innerWidth);
+  });
+
+  it("places the menu below the trigger as soon as it opens", async () => {
+    const page = await render(Component, baseProps);
+    const trigger = page.getByRole("button", { name: "Sort by" }).element();
+    const root = trigger.parentElement as HTMLElement;
+    root.style.margin = "100px";
+    const menu = root.querySelector<HTMLElement>('[role="menu"]');
+    menu?.showPopover();
+    // Measured synchronously: a menu left at the origin until script runs would fail here.
+    const triggerBox = trigger.getBoundingClientRect();
+    const menuBox = menu?.getBoundingClientRect();
+    expect(menuBox?.top).toBeGreaterThanOrEqual(triggerBox.bottom);
+    expect((menuBox?.top ?? 0) - triggerBox.bottom).toBeLessThanOrEqual(8);
+    expect(menuBox?.left).toBeCloseTo(triggerBox.left, 0);
+  });
+
+  it("places an RTL menu below the trigger as soon as it opens", async () => {
+    const page = await render(Component, { ...baseProps, dir: "rtl" });
+    const trigger = page.getByRole("button", { name: "Sort by" }).element();
+    const root = trigger.parentElement as HTMLElement;
+    root.style.marginLeft = `${(window.innerWidth - root.offsetWidth) / 2}px`;
+    const menu = root.querySelector<HTMLElement>('[role="menu"]');
+    // A capture listener measures before the component's own toggle handler runs.
+    const boxes = new Promise<{ menu: DOMRect; trigger: DOMRect }>((resolve) =>
+      menu?.addEventListener(
+        "toggle",
+        () =>
+          resolve({
+            menu: menu.getBoundingClientRect(),
+            trigger: trigger.getBoundingClientRect(),
+          }),
+        { capture: true, once: true },
+      ),
+    );
+    (trigger as HTMLButtonElement).click();
+    const opened = await boxes;
+    expect(opened.menu.top).toBeGreaterThanOrEqual(opened.trigger.bottom);
+    expect(opened.menu.top - opened.trigger.bottom).toBeLessThanOrEqual(8);
+    expect(opened.menu.right).toBeCloseTo(opened.trigger.right, 0);
+  });
+
+  it("falls back to Floating UI without CSS anchor positioning", async () => {
+    const supports = vi
+      .spyOn(CSS, "supports")
+      .mockImplementation(
+        ((property: string) =>
+          !property.startsWith("position-")) as typeof CSS.supports,
+      );
+    try {
+      const page = await render(Component, baseProps);
+      const trigger = page.getByRole("button", { name: "Sort by" });
+      (trigger.element().parentElement as HTMLElement).style.margin = "100px";
+      await trigger.click();
+      const menu = page.getByRole("menu").element() as HTMLElement;
+      await expect.poll(() => menu.style.position).toBe("absolute");
+      const gap = () =>
+        menu.getBoundingClientRect().top -
+        trigger.element().getBoundingClientRect().bottom;
+      await expect.poll(gap).toBeGreaterThanOrEqual(0);
+      await expect.poll(gap).toBeLessThanOrEqual(8);
+      expect(menu.getBoundingClientRect().left).toBeCloseTo(
+        trigger.element().getBoundingClientRect().left,
+        0,
+      );
+    } finally {
+      supports.mockRestore();
+    }
   });
 });
