@@ -76,5 +76,5 @@ export type {
   DataTableSettingsMenuProps,
   PaginationBarProps,
 } from "./subcomponent/index.js";
-export { PaginationBar } from "./subcomponent/index.js";
+export { DataTableSettingsMenu, PaginationBar } from "./subcomponent/index.js";
 export type { DataTableVirtualization } from "./virtualization/types.js";

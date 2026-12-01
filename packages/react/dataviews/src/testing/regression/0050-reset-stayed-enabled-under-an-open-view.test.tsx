@@ -22,11 +22,11 @@ import {
   openMenuFrom,
   readAnnouncements,
 } from "../../../testing/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViews,
   DataViewsTable,
 } from "../../lib/pattern/DataViews/index.js";
+import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 
 beforeEach(() => {
   fakeAnnouncerClock();
@@ -60,7 +60,7 @@ describe("regression 0050 — reset stayed enabled under an open view", () => {
             { id: "status", header: "Status" },
           ]}
           label="Machines"
-          settings={<DataTable.SettingsMenu />}
+          settings={<DataTableSettingsMenu />}
         />
       </DataViews>,
     );

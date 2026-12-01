@@ -9,7 +9,7 @@ const componentCssClassName = "ds data-table-settings-cell";
 
 /**
  * The header's settings cell, ending the header row: it draws the settings
- * as given, handing the menu's facts to `DataTable.SettingsMenu` when that is
+ * as given, handing the menu's facts to `DataTableSettingsMenu` when that is
  * what the settings are.
  *
  * @implements ds:apps.subcomponent.data_table-settings_cell

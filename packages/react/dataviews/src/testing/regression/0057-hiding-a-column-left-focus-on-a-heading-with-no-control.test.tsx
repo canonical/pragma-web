@@ -18,6 +18,7 @@ import {
   openMenuFrom,
 } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 
 describe("regression 0057 — hiding a column left focus on a heading with no control", () => {
   let uninstallPopovers: () => void;
@@ -41,7 +42,7 @@ describe("regression 0057 — hiding a column left focus on a heading with no co
           { id: "name", header: "Name", hideable: false },
         ]}
         label="Machines"
-        settings={<DataTable.SettingsMenu />}
+        settings={<DataTableSettingsMenu />}
       />,
     );
     await openMenuFrom(

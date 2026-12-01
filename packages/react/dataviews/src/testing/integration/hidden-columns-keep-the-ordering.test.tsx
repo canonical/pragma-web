@@ -17,15 +17,13 @@ import {
   installPopoverStandIn,
   openMenuFrom,
 } from "../../../testing/index.js";
-import {
-  DataTable,
-  type DataTableColumn,
-} from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViews,
   DataViewsSortPanel,
   DataViewsTable,
 } from "../../lib/pattern/DataViews/index.js";
+import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 
 const columns: readonly DataTableColumn[] = [
   { id: "name", header: "Name", sortable: true },
@@ -83,7 +81,7 @@ const renderOrdered = (arrangement?: ViewPresentation) => {
         id="t"
         columns={columns}
         label="Machines"
-        settings={<DataTable.SettingsMenu />}
+        settings={<DataTableSettingsMenu />}
       />
     </DataViews>,
   );
