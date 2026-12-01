@@ -22,6 +22,18 @@ describe("DropdownButton component", () => {
     "aria-label": "Sort by",
   } satisfies ComponentProps<typeof Component>;
 
+  it.each(["rgb(255, 255, 255)", "rgb(0, 0, 0)"])(
+    "uses surface text %s when no modifier overrides the trigger color",
+    async (color) => {
+      const page = await render(Component, baseProps);
+      const trigger = page.getByRole("button", { name: "Sort by" }).element();
+      const root = trigger.parentElement as HTMLElement;
+      root.style.setProperty("--surface-color-text", color);
+      trigger.style.setProperty("--modifier-color-text", "initial");
+      await expect.poll(() => getComputedStyle(trigger).color).toBe(color);
+    },
+  );
+
   it("opens on the selected item and names the menu from its trigger", async () => {
     const page = await render(Component, baseProps);
     const trigger = page.getByRole("button", { name: "Sort by" });
