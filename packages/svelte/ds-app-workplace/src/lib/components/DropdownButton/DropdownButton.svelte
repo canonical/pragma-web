@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { Button } from "@canonical/svelte-ds-global";
   import { ChevronDownIcon } from "@canonical/svelte-icons";
   import { usePositionArea } from "../../hooks/index.js";
-  import { Button } from "../Button/index.js";
   import type { DropdownButtonItem, DropdownButtonProps } from "./types.js";
   import "./styles.css";
 
@@ -237,7 +237,7 @@
 
 <!-- @component
 `DropdownButton` selects one choice from a grouped menu. The trigger uses the
-Workplace Button and displays the selected label, or custom children. Consumers
+global Button and displays the selected label, or custom children. Consumers
 own the choices and may bind value or handle onValueChange.
 
 Disabled choices remain focusable for discovery but cannot be selected. Arrow

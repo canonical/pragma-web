@@ -1,4 +1,4 @@
-import type { ButtonProps } from "../Button/index.js";
+import type { ButtonProps } from "@canonical/svelte-ds-global";
 
 export interface DropdownButtonItem {
   value: string;
