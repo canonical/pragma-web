@@ -17,9 +17,9 @@
   );
   padding-block: 0;
   padding-inline: var(--dimension-150);
-  transition-duration: var(--ds-transition-duration-snap);
+  transition-duration: var(--motion-provisional-duration-fast);
   transition-property: background-color, border-color;
-  transition-timing-function: var(--ds-transition-timing-ease-in);
+  transition-timing-function: var(--motion-provisional-easing-accelerate);
 
   &:is(button),
   .dismiss {

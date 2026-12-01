@@ -9,6 +9,8 @@
   --log-line-background-color: var(--color-foreground-input);
   --log-line-target-highlight-color: var(--color-foreground-input-hover);
   --log-line-target-highlight-time: 5s;
+  /* Longer than any motion token: the highlight fades out slowly. */
+  --log-line-target-highlight-fade-time: 1s;
 
   > td,
   > th {
@@ -23,8 +25,8 @@
       animation:
         target-highlight-hold var(--log-line-target-highlight-time) step-end
         forwards,
-        target-highlight-fade var(--ds-transition-duration-sleepy) ease-out
-        var(--log-line-target-highlight-time) forwards;
+        target-highlight-fade var(--log-line-target-highlight-fade-time)
+        ease-out var(--log-line-target-highlight-time) forwards;
     }
   }
 
@@ -72,5 +74,11 @@
 
   to {
     background-color: var(--log-line-background-color);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds.log-line {
+    --log-line-target-highlight-fade-time: 0s;
   }
 }

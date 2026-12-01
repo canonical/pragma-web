@@ -10,7 +10,7 @@
   max-height: unset;
   border: none;
 
-  box-shadow: 0 0 32px 0 rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-provisional-deep);
   transform: translateX(100%);
   transition-property: display, transform, overlay;
 

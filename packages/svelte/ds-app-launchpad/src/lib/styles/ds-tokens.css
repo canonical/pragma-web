@@ -5,6 +5,8 @@
  * delete this file and move the import to ds-app-launchpad/src/lib/index.css */
 
 @import "@canonical/design-tokens/dist/sets.primitive.css";
+/* Zeroes the provisional motion durations under prefers-reduced-motion. */
+@import "@canonical/styles/motion.css";
 @import "@canonical/design-tokens/dist/modifiers.theme.css";
 @import "@canonical/design-tokens/dist/modifiers.surfaces.css";
 @import "@canonical/design-tokens/dist/modifiers.typography.css";

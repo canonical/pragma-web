@@ -31,9 +31,9 @@
   font: var(--typography-textarea-input);
   padding-block: var(--dimension-padding-block-textarea-input);
   padding-inline: var(--dimension-padding-inline-textarea-input);
-  transition-duration: var(--ds-transition-duration-snap);
+  transition-duration: var(--motion-provisional-duration-fast);
   transition-property: background-color, border-color;
-  transition-timing-function: var(--ds-transition-timing-ease-in);
+  transition-timing-function: var(--motion-provisional-easing-accelerate);
 
   &::placeholder {
     color: var(--color-text-textarea-input-placeholder);

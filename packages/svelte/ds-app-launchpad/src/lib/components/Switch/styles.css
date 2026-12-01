@@ -21,8 +21,8 @@
     border-radius: var(--dimension-radius-full);
     border: var(--dimension-stroke-thickness-medium) solid
       var(--color-foreground-switch-unselected);
-    transition: transform var(--ds-transition-duration-slow)
-      var(--ds-transition-timing-ease-out);
+    transition: transform var(--motion-provisional-duration-slow)
+      var(--motion-provisional-easing-decelerate);
   }
 
   &:checked {

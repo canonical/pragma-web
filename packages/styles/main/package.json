@@ -14,6 +14,7 @@
     "./modifiers.importance.shim.css": "./src/modifiers.importance.shim.css",
     "./modifiers.criticality.shim.css": "./src/modifiers.criticality.shim.css",
     "./modifiers.density.css": "./src/modifiers.density.css",
+    "./motion.css": "./src/motion.css",
     "./spacing.css": "./src/spacing.css",
     "./package.json": "./package.json"
   },
