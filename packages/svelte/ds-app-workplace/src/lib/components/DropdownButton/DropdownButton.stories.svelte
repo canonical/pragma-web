@@ -24,7 +24,11 @@
       value: "name",
       onValueChange: fn(),
     },
-    parameters: { layout: "centered" },
+    parameters: {
+      layout: "centered",
+      // The open menu is a fixed, top-layer popover that would escape an inline preview.
+      docs: { story: { inline: false, iframeHeight: "320px" } },
+    },
   });
 </script>
 
