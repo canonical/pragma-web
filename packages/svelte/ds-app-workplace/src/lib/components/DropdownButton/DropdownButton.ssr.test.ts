@@ -98,7 +98,9 @@ describe("DropdownButton SSR", () => {
     const page = render(Component, {
       props: { groups, value: "missing", placeholder: "Choose a field" },
     });
-    expect(page.container.querySelector('[aria-checked="true"]')).toBeNull();
+    expect(
+      page.queryByRole("menuitemradio", { checked: true, hidden: true }),
+    ).toBeNull();
     expect(page.getByRole("button", { name: "Choose a field" })).toBeDefined();
   });
 });
