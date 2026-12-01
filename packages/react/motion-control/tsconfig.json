@@ -1,0 +1,8 @@
+{
+  "extends": "@canonical/typescript-config-react",
+  "compilerOptions": {
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "vitest.config.ts"]
+}

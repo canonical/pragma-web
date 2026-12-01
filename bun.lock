@@ -913,6 +913,35 @@
         "vitest": "^5.0.0",
       },
     },
+    "packages/react/motion-control": {
+      "name": "@canonical/react-motion-control",
+      "version": "0.47.0",
+      "dependencies": {
+        "@canonical/motion-control": "^0.47.0",
+        "react": "^19.2.4",
+        "react-dom": "^19.2.4",
+      },
+      "devDependencies": {
+        "@biomejs/biome": "2.6.9",
+        "@canonical/biome-config": "0.47.0",
+        "@canonical/storybook-config": "^0.47.0",
+        "@canonical/styles": "^0.47.0",
+        "@canonical/typescript-config-react": "^0.47.0",
+        "@canonical/webarchitect": "0.46.0",
+        "@chromatic-com/storybook": "^5.0.1",
+        "@storybook/addon-docs": "^10.6.0",
+        "@storybook/react-vite": "^10.6.0",
+        "@testing-library/react": "^16.3.2",
+        "@types/node": "^26.0.0",
+        "@types/react": "^19.2.14",
+        "@types/react-dom": "^19.2.3",
+        "@vitest/coverage-v8": "^5.0.0",
+        "happy-dom": "^21.0.0",
+        "storybook": "^10.6.0",
+        "typescript": "^7.0.2",
+        "vitest": "^5.0.0",
+      },
+    },
     "packages/react/router": {
       "name": "@canonical/router-react",
       "version": "0.47.0",
@@ -1775,6 +1804,8 @@
     "@canonical/react-head": ["@canonical/react-head@workspace:packages/react/head"],
 
     "@canonical/react-hooks": ["@canonical/react-hooks@workspace:packages/react/hooks"],
+
+    "@canonical/react-motion-control": ["@canonical/react-motion-control@workspace:packages/react/motion-control"],
 
     "@canonical/react-ssr": ["@canonical/react-ssr@workspace:packages/react/ssr"],
 
