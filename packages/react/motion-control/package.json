@@ -1,0 +1,79 @@
+{
+  "name": "@canonical/react-motion-control",
+  "description": "React components that play motion-control scenes over an application's own components: embeds, slides, fullscreen tours and hints.",
+  "version": "0.47.0",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "dist/esm/index.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js"
+    },
+    "./style.css": "./dist/esm/styles.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "author": {
+    "email": "webteam@canonical.com",
+    "name": "Canonical Webteam"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/canonical/pragma-web"
+  },
+  "license": "LGPL-3.0",
+  "bugs": {
+    "url": "https://github.com/canonical/pragma-web/issues"
+  },
+  "homepage": "https://github.com/canonical/pragma-web#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun run build:package",
+    "build:all": "bun run build:package && bun run build:storybook",
+    "build:storybook": "storybook build",
+    "build:package": "tsc -p tsconfig.build.json && cp src/styles.css dist/esm/styles.css",
+    "check": "bun run check:biome && bun run check:ts && bun run check:webarchitect",
+    "check:webarchitect": "webarchitect library",
+    "check:fix": "bun run check:biome:fix && bun run check:ts",
+    "check:biome": "biome check",
+    "check:biome:fix": "biome check --write",
+    "check:ts": "tsc --noEmit",
+    "storybook": "storybook dev -p 6008 --no-open --host 0.0.0.0",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@canonical/motion-control": "^0.47.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@canonical/biome-config": "0.47.0",
+    "@canonical/storybook-config": "^0.47.0",
+    "@canonical/styles": "^0.47.0",
+    "@canonical/typescript-config-react": "^0.47.0",
+    "@canonical/webarchitect": "0.46.0",
+    "@chromatic-com/storybook": "^5.0.1",
+    "@storybook/addon-docs": "^10.6.0",
+    "@storybook/react-vite": "^10.6.0",
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "^26.0.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitest/coverage-v8": "^5.0.0",
+    "happy-dom": "^21.0.0",
+    "storybook": "^10.6.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.0"
+  }
+}
