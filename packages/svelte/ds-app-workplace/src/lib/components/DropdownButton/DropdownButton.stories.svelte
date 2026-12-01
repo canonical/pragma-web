@@ -38,7 +38,7 @@
 <Story name="Primary" args={{ importance: "primary" }} />
 <Story name="Secondary" args={{ importance: "secondary" }} />
 <Story name="Disabled" args={{ disabled: true }} />
-<Story name="Loading" args={{ loading: true }} />
+<Story name="Loading" args={{ loading: true, loadingLabel: "Loading sort options" }} />
 <Story name="Empty" args={{ groups: [], value: undefined, placeholder: "No fields" }} />
 <Story name="Right to left" args={{ dir: "rtl" }} />
 

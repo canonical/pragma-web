@@ -1,6 +1,6 @@
 import type { Locator } from "@vitest/browser/context";
 import type { ComponentProps } from "svelte";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { RenderResult } from "vitest-browser-svelte";
 import { render } from "vitest-browser-svelte";
 import Component from "./Button.svelte";
@@ -221,13 +221,77 @@ describe("Button component", () => {
       expect(spinner).not.toBeNull();
     });
 
-    it("marks the button aria-busy and disabled", async () => {
+    it("marks the button aria-disabled and keeps it focusable", async () => {
       const page = await render(Component, { ...baseProps, loading: true });
       const root = componentLocator(page).element() as HTMLButtonElement;
       await expect
         .element(componentLocator(page))
-        .toHaveAttribute("aria-busy", "true");
+        .toHaveAttribute("aria-disabled", "true");
+      expect(root.disabled).toBe(false);
+      root.focus();
+      await expect.element(componentLocator(page)).toHaveFocus();
+    });
+
+    it("keeps its accessible name while loading", async () => {
+      const page = await render(Component, {
+        children: submitChildren,
+        loading: true,
+      });
+      await expect
+        .element(page.getByRole("button", { name: submitChildrenText }))
+        .toBeInTheDocument();
+    });
+
+    it("blocks activation while loading", async () => {
+      const onclick = vi.fn();
+      const page = await render(Component, {
+        ...baseProps,
+        loading: true,
+        onclick,
+      });
+      (componentLocator(page).element() as HTMLButtonElement).click();
+      expect(onclick).not.toHaveBeenCalled();
+    });
+
+    it("announces the loading label from a status region outside the button", async () => {
+      const page = await render(Component, {
+        ...baseProps,
+        loading: true,
+        loadingLabel: "Saving changes",
+      });
+      const status = page.getByRole("status");
+      await expect.element(status).toHaveTextContent("Saving changes");
+      expect(componentLocator(page).element().contains(status.element())).toBe(
+        false,
+      );
+    });
+
+    it("announces a default loading label", async () => {
+      const page = await render(Component, { ...baseProps, loading: true });
+      await expect
+        .element(page.getByRole("status"))
+        .toHaveTextContent("Loading");
+    });
+
+    it("keeps an empty status region when loading is false", async () => {
+      const page = await render(Component, { ...baseProps, loading: false });
+      expect(page.getByRole("status").element().textContent?.trim()).toBe("");
+    });
+
+    it("renders no status region when loading is not set", async () => {
+      const page = await render(Component, { ...baseProps });
+      expect(page.container.querySelector('[role="status"]')).toBeNull();
+    });
+
+    it("stays natively disabled when also disabled", async () => {
+      const page = await render(Component, {
+        ...baseProps,
+        loading: true,
+        disabled: true,
+      });
+      const root = componentLocator(page).element() as HTMLButtonElement;
       expect(root.disabled).toBe(true);
+      expect(root.hasAttribute("aria-disabled")).toBe(false);
     });
 
     it("applies the loading class", async () => {
@@ -252,10 +316,10 @@ describe("Button component", () => {
       expect(page.container.querySelector(".loading-spinner")).not.toBeNull();
     });
 
-    it("is neither busy nor disabled when not loading", async () => {
+    it("is neither blocked nor disabled when not loading", async () => {
       const page = await render(Component, { ...baseProps });
       const root = componentLocator(page).element() as HTMLButtonElement;
-      expect(root.hasAttribute("aria-busy")).toBe(false);
+      expect(root.hasAttribute("aria-disabled")).toBe(false);
       expect(root.disabled).toBe(false);
     });
   });
