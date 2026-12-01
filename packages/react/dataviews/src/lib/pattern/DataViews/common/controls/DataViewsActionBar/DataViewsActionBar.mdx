@@ -3,9 +3,9 @@ import * as Stories from "./DataViewsActionBar.stories";
 
 <Meta of={Stories} name="Recipes" />
 
-# DataViews.ActionBar recipes
+# DataViewsActionBar recipes
 
-`DataViews.ActionBar` is the action bar: how much is selected, the actions that apply to it, and a button that clears it. It reads the enclosing root's selection and takes no copy of it, and it is absent while nothing is selected.
+`DataViewsActionBar` is the action bar: how much is selected, the actions that apply to it, and a button that clears it. It reads the enclosing root's selection and takes no copy of it, and it is absent while nothing is selected.
 
 It renders on the design system's contrasted surface — its root carries `.contrasted`, from `@canonical/styles` — so it paints no colour of its own. Place it after the table.
 
@@ -24,6 +24,8 @@ import {
   createColumns,
   DataTable,
   DataViews,
+  DataViewsActionBar,
+  DataViewsPagination,
   useDataViews,
 } from "@canonical/dataviews-react";
 import { Button, type ButtonProps } from "@canonical/react-ds-global";
@@ -94,14 +96,14 @@ export function Machines() {
         label="Machines"
         selectable
         getRowLabel={nameMachine}
-        footer={<DataViews.Pagination sizes={[5, 10]} />}
+        footer={<DataViewsPagination sizes={[5, 10]} />}
       />
-      <DataViews.ActionBar>
+      <DataViewsActionBar>
         <SelectionAction action="archive">Archive</SelectionAction>
         <SelectionAction action="delete" anticipation="destructive" icon="delete">
           Delete
         </SelectionAction>
-      </DataViews.ActionBar>
+      </DataViewsActionBar>
     </DataViews>
   );
 }
@@ -129,7 +131,7 @@ When an action succeeds for every target, the targets leave the selection, and w
 
 ```tsx
 import {
-  DataViews,
+  DataViewsActionBar,
   useDataViews,
   useDataViewsValue,
 } from "@canonical/dataviews-react";
@@ -147,9 +149,9 @@ function MachinesSelected() {
   );
 }
 
-<DataViews.ActionBar indicator={<MachinesSelected />}>
+<DataViewsActionBar indicator={<MachinesSelected />}>
   {/* the actions */}
-</DataViews.ActionBar>;
+</DataViewsActionBar>;
 ```
 
 <Canvas of={Stories.CustomIndicator} sourceState="none" />

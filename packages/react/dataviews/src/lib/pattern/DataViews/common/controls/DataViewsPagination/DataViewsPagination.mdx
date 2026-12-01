@@ -3,9 +3,9 @@ import * as Stories from "./DataViewsPagination.stories";
 
 <Meta of={Stories} name="Usage" />
 
-# DataViews.Pagination
+# DataViewsPagination
 
-`DataViews.Pagination` is the pagination bar bound to the enclosing `DataViews` root. It renders exactly what `PaginationBar` renders (its own recipes are the **subcomponents / PaginationBar / Recipes** page) — the page size, the summary, the page select and its four page controls — for the root's provider. The one difference is where the provider comes from: the part reads the root it is placed in, and throws outside one.
+`DataViewsPagination` is the pagination bar bound to the enclosing `DataViews` root. It renders exactly what `PaginationBar` renders (its own recipes are the **subcomponents / PaginationBar / Recipes** page) — the page size, the summary, the page select and its four page controls — for the root's provider. The one difference is where the provider comes from: the part reads the root it is placed in, and throws outside one.
 
 Use the part inside a composition and the bar with a standalone table. The two never mix: the part takes no provider prop, and the bar never reads a root.
 
@@ -18,7 +18,12 @@ import {
   createArraySource,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
-import { createColumns, DataViews } from "@canonical/dataviews-react";
+import {
+  createColumns,
+  DataViews,
+  DataViewsPagination,
+  DataViewsTable,
+} from "@canonical/dataviews-react";
 import { useState } from "react";
 import { machineCollection, machines } from "./machines.js";
 
@@ -46,11 +51,11 @@ export function Machines() {
   );
   return (
     <DataViews provider={provider}>
-      <DataViews.DataTable
+      <DataViewsTable
         columns={columns}
         label="Machines"
         footer={
-          <DataViews.Pagination
+          <DataViewsPagination
             label="Machines pagination"
             sizes={[5, 10, 25]}
           />
