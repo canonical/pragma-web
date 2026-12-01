@@ -12,7 +12,7 @@
   }
 
   :where(.ds.row.sidenav-static-chip-provider-v1) {
-    --sidenav-static-chip-inset: var(--ds-spacing-control-inset-dense);
+    --sidenav-static-chip-inset: var(--chip-padding-block-dense);
     --sidenav-static-chip-end: 0px;
   }
 

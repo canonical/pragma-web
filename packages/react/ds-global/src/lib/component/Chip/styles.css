@@ -142,8 +142,8 @@
     }
   }
 
-  /* Every table cell provides density. A static Chip in a cell takes no block
-     padding, so it is exactly one body line, and closes without the grid
+  /* Every table cell provides density. A static Chip in a cell takes the
+     Chip's dense block padding (none), so it is exactly one body line, and closes without the grid
      compensation; a product root nested in the cell restores the Chip's
      default block padding until a nested cell provides density again. The
      reset comes first, so a cell that is itself a product root still provides
@@ -169,7 +169,7 @@
     [role="rowheader"],
     [role="columnheader"]
   ) {
-    --chip-cell-inset: 0px;
+    --chip-cell-inset: var(--chip-padding-block-dense);
     --chip-cell-end: 0px;
   }
 
@@ -194,5 +194,12 @@
       --chip-cell-end,
       var(--ds-control-grid-compensation)
     );
+  }
+
+  /* The Chip's one dense block padding, read by every dense host (table cells
+     above, a navigation row's trailing slot in SideNavigation): none, so a
+     dense Chip is exactly one body line. */
+  :root {
+    --chip-padding-block-dense: 0px;
   }
 }

@@ -41,8 +41,8 @@ const Navigation = ({ tier }: { readonly tier: Tier }) => (
 
 /**
  * The same Chip standalone and in two allowed parents. A static Chip in a
- * navigation row's slot takes the dense block inset, and in any table cell no
- * block padding, so it is one body line (the blue bands shrink or vanish).
+ * navigation row's slot or in any table cell has no block padding, so it is
+ * one body line (the blue bands vanish).
  * In the table, the guides mark each row's edges, the
  * ticks each cell's own baseline, and the orange bands the Chip's clearance
  * to its cell. A row whose cells share a baseline draws it as a guide; where
