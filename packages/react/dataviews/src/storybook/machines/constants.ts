@@ -55,12 +55,12 @@ export const SERVER_BACKED_PARTS = {
  * written from the parts it names.
  */
 export const SERVER_BACKED_RENDER_CODE = `<DataViews provider={provider}>
-  <DataViews.Search label=${JSON.stringify(SERVER_BACKED_PARTS.searchLabel)} />
-  <DataViews.Filters />
-  <DataViews.DataTable
+  <DataViewsSearch label=${JSON.stringify(SERVER_BACKED_PARTS.searchLabel)} />
+  <DataViewsFilters />
+  <DataViewsTable
     columns={columns}
     label=${JSON.stringify(SERVER_BACKED_PARTS.tableLabel)}
     getRowLabel={nameMachine}
-    footer={<DataViews.Pagination sizes={[${SERVER_BACKED_PARTS.sizes.join(", ")}]} />}
+    footer={<DataViewsPagination sizes={[${SERVER_BACKED_PARTS.sizes.join(", ")}]} />}
   />
 </DataViews>`;

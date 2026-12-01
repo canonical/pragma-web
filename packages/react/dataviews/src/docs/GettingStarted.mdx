@@ -74,6 +74,8 @@ export function MachinesPage({ machines }: { readonly machines: readonly Machine
 }
 ```
 
+The root renders no element of its own: it mounts the provider for its parts, and one polite live region after them that says what their commands did. A second root over the same provider has its own.
+
 The table and its pagination, under one root:
 
 <Canvas of={RootStories.Default} />

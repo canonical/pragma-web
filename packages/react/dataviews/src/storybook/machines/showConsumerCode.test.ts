@@ -48,7 +48,7 @@ export function Machines() {
 }`);
   });
 
-  it.fails("imports each part the render places, beside the parts named", () => {
+  it("imports each part the render places, beside the parts named", () => {
     const code = readCode({
       parts: ["DataViews", "createColumns"],
       render:
@@ -70,7 +70,7 @@ export function Machines() {
     );
   });
 
-  it.fails("imports each part the declarations place", () => {
+  it("imports each part the declarations place", () => {
     const code = readCode({
       parts: ["DataViews"],
       declarations: "const Bar = () => <DataViewsSearch />;",

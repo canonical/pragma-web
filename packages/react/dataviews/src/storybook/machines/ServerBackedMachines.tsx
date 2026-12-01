@@ -1,6 +1,12 @@
 import type { NavigationAdapter, Source } from "@canonical/dataviews-core";
 import type { ReactElement } from "react";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+  DataViewsPagination,
+  DataViewsSearch,
+  DataViewsTable,
+} from "../../lib/pattern/DataViews/index.js";
 import type { StoryWords } from "../types.js";
 import { SERVER_BACKED_FACETS, SERVER_BACKED_PARTS } from "./constants.js";
 import { SERVER_BACKED_COLUMNS } from "./fixtures.js";
@@ -35,12 +41,12 @@ export default function ServerBackedMachines({
   });
   return (
     <DataViews provider={provider} {...words}>
-      <DataViews.Search label={SERVER_BACKED_PARTS.searchLabel} />
-      <DataViews.Filters />
-      <DataViews.DataTable
+      <DataViewsSearch label={SERVER_BACKED_PARTS.searchLabel} />
+      <DataViewsFilters />
+      <DataViewsTable
         columns={SERVER_BACKED_COLUMNS}
         label={SERVER_BACKED_PARTS.tableLabel}
-        footer={<DataViews.Pagination sizes={SERVER_BACKED_PARTS.sizes} />}
+        footer={<DataViewsPagination sizes={SERVER_BACKED_PARTS.sizes} />}
       />
     </DataViews>
   );

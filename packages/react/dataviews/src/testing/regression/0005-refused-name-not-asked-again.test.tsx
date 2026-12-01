@@ -22,7 +22,10 @@ import {
   createMachineProvider,
   createMemoryViewStore,
 } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsSavedViews,
+} from "../../lib/pattern/DataViews/index.js";
 
 describe("regression 0005 — a refused name was not asked again", () => {
   it("clears the standing refusal as the submit begins, so the name is checked anew", async () => {
@@ -35,7 +38,7 @@ describe("regression 0005 — a refused name was not asked again", () => {
     });
     render(
       <DataViews provider={provider}>
-        <DataViews.SavedViews />
+        <DataViewsSavedViews />
       </DataViews>,
     );
     const select = screen.getByRole("combobox", { name: "View" });

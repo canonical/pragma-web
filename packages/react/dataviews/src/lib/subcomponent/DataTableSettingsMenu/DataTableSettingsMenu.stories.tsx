@@ -11,7 +11,7 @@ import {
 import pickStoryWords from "../../../storybook/pickStoryWords.js";
 import type { StoryWords } from "../../../storybook/types.js";
 import { createColumns } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../pattern/DataViews/index.js";
+import { DataViews, DataViewsTable } from "../../pattern/DataViews/index.js";
 import Component from "./DataTableSettingsMenu.js";
 
 /** The part's props, and the words the story's root speaks. */
@@ -51,7 +51,7 @@ const columnsCode = `const columns = createColumns({
 });`;
 
 const renderCode = `<DataViews provider={provider}>
-  <DataViews.DataTable
+  <DataViewsTable
     id="machines"
     columns={columns}
     label="Machines"
@@ -90,7 +90,7 @@ function Collection({
   const provider = useMachineProvider({ prepare });
   return (
     <DataViews provider={provider} {...words}>
-      <DataViews.DataTable
+      <DataViewsTable
         id="machines"
         columns={columns}
         label="Machines"

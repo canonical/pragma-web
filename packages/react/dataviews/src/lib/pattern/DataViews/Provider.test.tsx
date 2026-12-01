@@ -16,6 +16,7 @@ import {
 } from "../../../../testing/index.js";
 import type { DataTableColumn } from "./common/renderers/DataTable/index.js";
 import useDataViewsFilter from "./hooks/useDataViewsFilter.js";
+import { DataViewsPagination, DataViewsTable } from "./index.js";
 import DataViews from "./Provider.js";
 
 const Root = ({
@@ -61,7 +62,7 @@ describe("DataViews root", () => {
     expect(screen.getByText("inside the collection")).toBeInTheDocument();
   });
 
-  it.fails("carries no parts as members", () => {
+  it("carries no parts as members", () => {
     expect(Object.keys(DataViews)).toEqual([]);
   });
 
@@ -108,7 +109,7 @@ describe("DataViews root", () => {
     render(
       <StrictMode>
         <Root provider={provider}>
-          <DataViews.DataTable id="t" columns={columns} label="Machines" />
+          <DataViewsTable id="t" columns={columns} label="Machines" />
         </Root>
       </StrictMode>,
     );
@@ -129,13 +130,13 @@ describe("DataViews root", () => {
     const second = createMachineProvider();
     const { rerender, unmount } = render(
       <Root provider={first.provider}>
-        <DataViews.DataTable id="t" columns={columns} label="Machines" />
+        <DataViewsTable id="t" columns={columns} label="Machines" />
       </Root>,
     );
     expect(listLive(first.source)).toHaveLength(1);
     rerender(
       <Root provider={second.provider}>
-        <DataViews.DataTable id="t" columns={columns} label="Machines" />
+        <DataViewsTable id="t" columns={columns} label="Machines" />
       </Root>,
     );
     expect(listLive(first.source)).toHaveLength(0);
@@ -162,7 +163,7 @@ describe("DataViews root", () => {
     render(
       <StrictMode>
         <Root provider={provider}>
-          <DataViews.DataTable id="t" columns={columns} label="Machines" />
+          <DataViewsTable id="t" columns={columns} label="Machines" />
         </Root>
       </StrictMode>,
     );
@@ -217,10 +218,10 @@ describe("DataViews root", () => {
     render(
       <>
         <DataViews provider={provider} messages={{ pagination: "Pages" }}>
-          <DataViews.Pagination />
+          <DataViewsPagination />
         </DataViews>
         <DataViews provider={provider}>
-          <DataViews.Pagination />
+          <DataViewsPagination />
         </DataViews>
       </>,
     );

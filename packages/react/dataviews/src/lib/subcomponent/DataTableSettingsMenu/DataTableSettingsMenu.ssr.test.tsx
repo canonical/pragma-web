@@ -17,7 +17,7 @@ import {
   DataTable,
   type DataTableColumn,
 } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../pattern/DataViews/index.js";
+import { DataViews, DataViewsTable } from "../../pattern/DataViews/index.js";
 
 const columns: readonly DataTableColumn[] = [
   { id: "name", header: "Name", hideable: false },
@@ -38,7 +38,7 @@ const createProvider = (href: string | null) =>
 const renderSettings = (href: string | null): string =>
   renderToString(
     <DataViews provider={createProvider(href)}>
-      <DataViews.DataTable
+      <DataViewsTable
         id="t"
         columns={columns}
         label="Machines"

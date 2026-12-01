@@ -23,7 +23,10 @@ import {
   readAnnouncements,
 } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsTable,
+} from "../../lib/pattern/DataViews/index.js";
 
 beforeEach(() => {
   fakeAnnouncerClock();
@@ -50,7 +53,7 @@ describe("regression 0050 — reset stayed enabled under an open view", () => {
     }
     render(
       <DataViews provider={provider}>
-        <DataViews.DataTable
+        <DataViewsTable
           id="t"
           columns={[
             { id: "name", header: "Name" },

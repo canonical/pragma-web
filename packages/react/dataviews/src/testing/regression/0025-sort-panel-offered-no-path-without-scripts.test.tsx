@@ -17,7 +17,10 @@ import {
   declareMachineOrdering,
   machines,
 } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsSortPanel,
+} from "../../lib/pattern/DataViews/index.js";
 
 describe("regression 0025 — the sort panel offered no path without scripts", () => {
   it("links a later term's move up to the ordering with it first", () => {
@@ -32,7 +35,7 @@ describe("regression 0025 — the sort panel offered no path without scripts", (
     ]);
     const markup = renderToString(
       <DataViews provider={provider}>
-        <DataViews.SortPanel />
+        <DataViewsSortPanel />
       </DataViews>,
     );
     const href = markup
