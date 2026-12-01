@@ -32,7 +32,13 @@ import {
   createCollection,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
-import { type DataTableColumn, DataViews } from "@canonical/dataviews-react";
+import {
+  type DataTableColumn,
+  DataViews,
+  DataViewsPagination,
+  DataViewsQueryBar,
+  DataViewsTable,
+} from "@canonical/dataviews-react";
 import { useState } from "react";
 
 type Machine = { readonly id: string; readonly hostname: string; readonly status: string };
@@ -63,11 +69,11 @@ export function MachinesPage({ machines }: { readonly machines: readonly Machine
   );
   return (
     <DataViews provider={provider}>
-      <DataViews.QueryBar />
-      <DataViews.DataTable
+      <DataViewsQueryBar />
+      <DataViewsTable
         columns={columns}
         label="Machines"
-        footer={<DataViews.Pagination label="Machines pagination" />}
+        footer={<DataViewsPagination label="Machines pagination" />}
       />
     </DataViews>
   );

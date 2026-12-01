@@ -3,11 +3,11 @@ import * as Stories from "./DataViewsSearch.stories";
 
 <Meta of={Stories} name="Recipes" />
 
-# DataViews.Search recipes
+# DataViewsSearch recipes
 
-`DataViews.Search` is the collection's text search: one labelled native search input over the applied search. It takes no value and no callback — every edit applies as it is typed, through the store's `query.setSearch`, and the input shows the applied search and nothing else, so Back or a saved view opened is what the input shows next. It reads the applied search alone, so a page turning or a filter moving re-renders no search box.
+`DataViewsSearch` is the collection's text search: one labelled native search input over the applied search. It takes no value and no callback — every edit applies as it is typed, through the store's `query.setSearch`, and the input shows the applied search and nothing else, so Back or a saved view opened is what the input shows next. It reads the applied search alone, so a page turning or a filter moving re-renders no search box.
 
-The part throws where the provider's source declares no search, as `DataViews.SavedViews` does without a store: a control nothing can execute is not offered disabled.
+The part throws where the provider's source declares no search, as `DataViewsSavedViews` does without a store: a control nothing can execute is not offered disabled.
 
 ## Search over a composed collection
 
@@ -22,6 +22,7 @@ import {
   createColumns,
   DataTable,
   DataViews,
+  DataViewsSearch,
 } from "@canonical/dataviews-react";
 import { useState } from "react";
 import { machineCollection, machines } from "./machines.js";
@@ -48,7 +49,7 @@ export function Machines() {
   );
   return (
     <DataViews provider={provider}>
-      <DataViews.Search label="Search machines" />
+      <DataViewsSearch label="Search machines" />
       <DataTable provider={provider} columns={columns} label="Machines" />
     </DataViews>
   );
