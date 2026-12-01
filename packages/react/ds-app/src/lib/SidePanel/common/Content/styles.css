@@ -62,11 +62,23 @@
       Inline padding, not margin: the pane must span the full panel width, so
       its scrollbar hugs the panel edge and the focus ring below reaches it,
       while the padding keeps the text clear of both.
+
+      The overflow lines are the panel's section dividers. Like an <hr>, the
+      top line and the space after it make one baseline unit; the block-end
+      edge takes the standard surface inset, and the footer follows the bottom
+      line with the rest of its unit.
     */
-    padding-block: var(--side-panel-content-padding-block);
+    padding-block: var(
+      --side-panel-content-padding-block,
+      calc(
+          var(--ds-spacing-item-block) -
+          var(--side-panel-overflow-line-thickness)
+        )
+        var(--ds-spacing-inset-surface-standard-block)
+    );
     padding-inline: var(
       --side-panel-padding-inline,
-      var(--ds-spacing-inset-surface-major-inline)
+      var(--ds-spacing-inset-surface-standard-inline)
     );
 
     /*

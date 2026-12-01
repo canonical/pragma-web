@@ -20,8 +20,6 @@
        palest border token (gray-100 vs gray-520 for `--color-border`). */
     --modal-header-color-border: var(--color-border-muted);
     --modal-header-border-width: var(--dimension-stroke-thickness-medium);
-    --modal-header-padding-block: var(--dimension-200);
-    --modal-header-gap: var(--dimension-200);
   }
 
   .ds.modal-header {
@@ -58,12 +56,21 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: var(--modal-header-gap);
+    /* Title to close is an item gap. */
+    gap: var(--modal-header-gap, var(--ds-spacing-item-inline));
 
-    padding-block: var(--modal-header-padding-block);
+    /* A major overlay pads every part by the standard surface inset on both
+       axes. The fallbacks resolve here, inside the dialog's tier. */
+    padding-block: var(
+      --modal-header-padding-block,
+      var(--ds-spacing-inset-surface-standard-block)
+    );
     padding-inline: var(
       --modal-header-padding-inline,
-      var(--modal-padding-inline, var(--ds-spacing-inset-surface-major-inline))
+      var(
+        --modal-padding-inline,
+        var(--ds-spacing-inset-surface-standard-inline)
+      )
     );
     /* Never shrink: only the content pane gives way. */
     flex: 0 0 auto;
@@ -76,16 +83,20 @@
       and align with the title, the content and the actions. A pseudo-element
       belongs to this element for hit-testing, so a click on it targets the header
       and never registers as a backdrop click on the dialog.
+
+      The rule sits just past the header's block-end inset, so it paints into
+      the first pixel of the content's block-start padding: like an <hr>, the
+      rule and the space after it make one baseline unit.
     */
     &::after {
       content: "";
       position: absolute;
-      inset-block-end: 0;
+      inset-block-end: calc(-1 * var(--modal-header-border-width));
       inset-inline: var(
         --modal-header-padding-inline,
         var(
           --modal-padding-inline,
-          var(--ds-spacing-inset-surface-major-inline)
+          var(--ds-spacing-inset-surface-standard-inline)
         )
       );
       block-size: var(--modal-header-border-width);
@@ -101,15 +112,9 @@
       line-height: var(--modal-header-line-height);
     }
 
+    /* The square icon-only action: Button sizes it, with no inline override. */
     > .close {
       flex: 0 0 auto;
-      /*
-        Button tightens padding-inline-start when it has an icon, which suits an
-        icon+label button but leaves an icon-only one lopsided (8px vs 16px).
-        Equalise both sides through Button's own custom-property API.
-      */
-      --button-padding-inline-start: var(--dimension-100);
-      --button-padding-inline-end: var(--dimension-100);
     }
   }
 }

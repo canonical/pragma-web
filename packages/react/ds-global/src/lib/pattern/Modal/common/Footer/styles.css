@@ -12,8 +12,6 @@
        palest border token (gray-100 vs gray-520 for `--color-border`). */
     --modal-footer-color-border: var(--color-border-muted);
     --modal-footer-border-width: var(--dimension-stroke-thickness-medium);
-    --modal-footer-padding-block: var(--dimension-200);
-    --modal-footer-gap: var(--dimension-100);
   }
 
   .ds.modal-footer {
@@ -22,12 +20,23 @@
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    row-gap: var(--modal-footer-gap);
+    /* Wrapped rows of actions are items of one unit. */
+    row-gap: var(--modal-footer-gap, var(--ds-spacing-item-block));
     column-gap: var(--ds-spacing-item-inline);
-    padding-block: var(--modal-footer-padding-block);
+    /* The rule is paint inside the block-start padding, so the rule and the
+       space after it are one baseline unit, as an <hr> is; the block-end edge
+       takes the standard surface inset. */
+    padding-block: var(
+      --modal-footer-padding-block,
+      var(--ds-spacing-item-block)
+        var(--ds-spacing-inset-surface-standard-block)
+    );
     padding-inline: var(
       --modal-footer-padding-inline,
-      var(--modal-padding-inline, var(--ds-spacing-inset-surface-major-inline))
+      var(
+        --modal-padding-inline,
+        var(--ds-spacing-inset-surface-standard-inline)
+      )
     );
     /* Never shrink: only the content pane gives way. */
     flex: 0 0 auto;
@@ -47,7 +56,7 @@
         --modal-footer-padding-inline,
         var(
           --modal-padding-inline,
-          var(--ds-spacing-inset-surface-major-inline)
+          var(--ds-spacing-inset-surface-standard-inline)
         )
       );
       block-size: var(--modal-footer-border-width);

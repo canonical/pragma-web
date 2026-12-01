@@ -10,22 +10,35 @@
 
     padding-inline: var(
       --side-panel-padding-inline,
-      var(--ds-spacing-inset-surface-major-inline)
+      var(--ds-spacing-inset-surface-standard-inline)
     );
 
     /*
       Actions start at the inline-start edge, and the consumer renders the
-      primary action first: order in the markup is order on screen.
+      primary action first: order in the markup is order on screen. Wrapped
+      rows are items of one unit.
     */
     display: flex;
     justify-content: flex-start;
     align-items: center;
     gap: var(
       --side-panel-footer-gap,
-      var(--dimension-200) var(--ds-spacing-item-inline)
+      var(--ds-spacing-item-block) var(--ds-spacing-item-inline)
     );
     flex-wrap: wrap;
 
-    padding-block: var(--side-panel-footer-padding-block);
+    /*
+      The content's bottom overflow line is this section's divider: its
+      thickness and this block-start padding make one baseline unit, as an
+      <hr> is. The block-end edge takes the standard surface inset.
+    */
+    padding-block: var(
+      --side-panel-footer-padding-block,
+      calc(
+          var(--ds-spacing-item-block) -
+          var(--side-panel-overflow-line-thickness)
+        )
+        var(--ds-spacing-inset-surface-standard-block)
+    );
   }
 }

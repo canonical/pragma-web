@@ -25,7 +25,7 @@ export const Surfaces: Story = {
   name: "06 Surfaces",
   render: () => (
     <BucketPage
-      rule="Surface padding follows surface size: compact edges alias the field and control insets, standard edges alias the action inset, and major overlays and persistent panels take the grid margin inline."
+      rule="Surface padding follows surface size: compact edges alias the field and control insets, standard edges alias the action inset, major overlays take the standard surface inset on both axes, and persistent panels take the grid margin inline."
       why="A surface frames its content the way an action frames its label, so a standard surface pads by the action inset (16px on Sites, 12px in Documentation and Applications), and a compact one by the field and control insets."
     >
       {(tier) => (

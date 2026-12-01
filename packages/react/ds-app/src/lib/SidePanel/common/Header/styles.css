@@ -35,9 +35,15 @@
       density seat puts its own.
     */
     align-items: baseline;
-    gap: var(--side-panel-header-gap);
+    /* Title to close is an item gap. */
+    gap: var(--side-panel-header-gap, var(--ds-spacing-item-inline));
 
-    padding-block: var(--side-panel-header-padding-block);
+    /* A major overlay pads every part by the standard surface inset on both
+       axes. */
+    padding-block: var(
+      --side-panel-header-padding-block,
+      var(--ds-spacing-inset-surface-standard-block)
+    );
     /*
       Inline padding, not margin: nothing here needs the header's box itself
       inset, and padding keeps it full panel width. The footer insets its
@@ -45,7 +51,7 @@
     */
     padding-inline: var(
       --side-panel-padding-inline,
-      var(--ds-spacing-inset-surface-major-inline)
+      var(--ds-spacing-inset-surface-standard-inline)
     );
 
     /*
@@ -68,14 +74,7 @@
 
     > .close {
       flex: 0 0 auto;
-      /*
-        Button tightens padding-inline-start when it has an icon, which suits an
-        icon+label button but leaves an icon-only one lopsided (8px vs 16px).
-        Equalise both sides through Button's own custom-property API, as
-        Modal's header does.
-      */
-      --button-padding-inline-start: var(--dimension-100);
-      --button-padding-inline-end: var(--dimension-100);
+      /* The square icon-only action: Button sizes it, with no inline override. */
 
       /*
         An icon-only button has no text, so it has no baseline of its own and
