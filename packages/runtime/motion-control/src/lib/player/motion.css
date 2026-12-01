@@ -1,0 +1,574 @@
+/* motion: the figure, the interaction layer and its symbols, and the panel under the screen.
+   Colours come from custom properties with fallbacks, so a host maps them to its own tokens:
+   --mo        the interaction layer's own colour, used by nothing in the product
+   --mo-paper  --mo-rule        the host's ground and hairline, for the screen and the legend
+   --mo-bg  --mo-fg  --mo-edge  the panel and the frame round the figure: dark in every theme */
+
+/* One framed object: the screen, and under it the panel. */
+.motion-figure {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  border: 1px solid var(--mo-edge, var(--mo-bg, #111));
+  background: var(--mo-paper, #fff);
+}
+.mo-out {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 44px 28px;
+  align-items: start;
+}
+.mo-phone {
+  width: min(340px, 100%);
+}
+.mo-wide {
+  flex: 1 1 100%;
+  max-width: 1136px;
+}
+.mo-screen {
+  overflow: hidden;
+  position: relative;
+}
+.mo-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+
+/* the symbols */
+.mo-touch {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid var(--mo, #6a35e8);
+  background: color-mix(in oklab, var(--mo, #6a35e8) 14%, transparent);
+  box-shadow: 0 0 0 2px var(--mo-paper, #fff);
+}
+.mo-touch.down {
+  background: color-mix(in oklab, var(--mo, #6a35e8) 42%, transparent);
+}
+.mo-touch > svg {
+  position: absolute;
+  inset: -5px;
+  transform: rotate(-90deg);
+}
+.mo-touch circle {
+  fill: none;
+  stroke: var(--mo, #6a35e8);
+  stroke-width: 2.5;
+}
+.mo-ring {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid var(--mo, #6a35e8);
+}
+.mo-ring.sm {
+  width: 22px;
+  height: 22px;
+}
+.mo-tail {
+  position: absolute;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: linear-gradient(to left, transparent, var(--mo, #6a35e8));
+}
+.mo-tail.rev {
+  background: linear-gradient(to right, transparent, var(--mo, #6a35e8));
+}
+.mo-tail.v {
+  width: 3px;
+  height: 0;
+  margin-top: 0;
+  margin-left: -1.5px;
+  background: linear-gradient(to top, transparent, var(--mo, #6a35e8));
+}
+.mo-tail.v.rev {
+  background: linear-gradient(to bottom, transparent, var(--mo, #6a35e8));
+}
+.mo-ptr {
+  position: absolute;
+  margin: -1px 0 0 -1px;
+  line-height: 0;
+}
+.mo-wheel {
+  position: absolute;
+  width: 12px;
+  height: 22px;
+  border: 1.5px solid var(--mo, #6a35e8);
+  border-radius: 7px;
+  background: var(--mo-paper, #fff);
+  display: grid;
+  place-items: center;
+}
+.mo-wheel > i {
+  width: 2.5px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--mo, #6a35e8);
+}
+.mo-key {
+  position: absolute;
+  inset-inline-end: 12px;
+  bottom: 12px;
+  padding: 1px 9px 2px;
+  border: 1.5px solid var(--mo, #6a35e8);
+  border-bottom-width: 3.5px;
+  border-radius: 4px;
+  background: var(--mo-paper, #fff);
+  color: var(--mo, #6a35e8);
+  font-weight: 600;
+}
+.mo-key.down {
+  border-bottom-width: 1.5px;
+  background: color-mix(
+    in oklab,
+    var(--mo, #6a35e8) 16%,
+    var(--mo-paper, #fff)
+  );
+}
+/* Keys shown as letters: a strip of keystrokes with the sign of typing, the last letters typed, the newest
+   marked, and a named key as a cap after them. It stands over the frame's line by a gap a page can set, and at
+   the foot of the screen when the frame has no line. */
+.mo-keys {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--mo-keys-over, 6px) + var(--mo-keys-gap, 10px));
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin-inline: auto;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 6px 14px 7px;
+  overflow: hidden;
+  font-size: 1.15em;
+  white-space: pre;
+  border-radius: 6px;
+  background: var(--mo, #6a35e8);
+  color: var(--mo-paper, #fff);
+}
+.mo-keys-sign {
+  font-size: 0.8em;
+  letter-spacing: 0.08em;
+  opacity: 0.65;
+}
+.mo-keys-past {
+  margin-inline-end: -10px;
+  opacity: 0.8;
+}
+.mo-keys > b {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mo-keys-past:empty,
+.mo-keys > b:empty {
+  display: none;
+}
+.mo-keys-cap {
+  padding: 0 8px 1px;
+  font: inherit;
+  font-weight: 600;
+  border: 1.5px solid currentColor;
+  border-bottom-width: 3px;
+  border-radius: 4px;
+}
+.mo-keys-cap.down {
+  border-bottom-width: 1.5px;
+  background: color-mix(in oklab, currentColor 22%, transparent);
+}
+.mo-key.mo-typing {
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+.mo-stuck {
+  position: relative;
+  z-index: 1;
+  background: var(--mo-paper, #fff);
+  box-shadow: 0 1px 0 var(--mo-rule, #d5d9d5);
+}
+
+/* The panel: the title, the frame in view, the caption and the controls, on one grid of three columns.
+   Every row puts a short token first, what it is about second, and a value last. */
+.mo-meta {
+  --mo-first: 56px;
+  background: var(--mo-bg, #111);
+  color: var(--mo-fg, #f4f4f0);
+  display: grid;
+  grid-template-columns: var(--mo-first) minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 2px;
+  align-items: baseline;
+  padding: 9px 12px 10px;
+}
+.mo-wide .mo-meta {
+  --mo-first: 110px;
+  padding-inline: 16px;
+}
+.mo-meta button {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+.mo-rule {
+  grid-column: 1 / -1;
+  height: 1px;
+  margin-block: 7px;
+  background: color-mix(in oklab, var(--mo-fg, #f4f4f0) 22%, transparent);
+}
+/* the first column */
+.mo-kind,
+.mo-count {
+  opacity: 0.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mo-code {
+  font-weight: 600;
+  text-align: start;
+}
+.mo-count {
+  font-variant-numeric: tabular-nums;
+}
+/* the second column */
+.mo-head,
+.mo-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The frame in view and the interaction share the row from the second column to the end: the interaction can be
+   long, and keeps to the end, on the edge where the third column's values end. */
+.mo-frame {
+  grid-column: 2 / -1;
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+}
+.mo-name {
+  flex: 1;
+  min-width: 0;
+}
+.mo-title {
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+}
+.mo-about {
+  opacity: 0.6;
+}
+.mo-say {
+  grid-column: 2 / -1;
+  opacity: 0.75;
+  min-height: 2.9em;
+}
+/* The title in a bar over the screen: the same grid, and its two cells are the whole row. Below, the caption
+   keeps to the second column, because the time now ends its row. */
+.mo-top {
+  padding-block: 9px;
+}
+.mo-wide .mo-say {
+  min-height: 1.45em;
+}
+/* The controls: back, play and forward share the first column, the timeline has the second, the time its end. */
+.mo-nav {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+/* Play and pause are drawings of one size, the height of a small letter, so the row does not move between them. */
+.mo-pp svg {
+  display: block;
+  width: 0.62em;
+  height: 0.62em;
+  fill: currentColor;
+}
+/* What is read off the timeline stands at its end: the speed, then the time. */
+.mo-read {
+  display: flex;
+  gap: 10px;
+  justify-content: end;
+  align-items: baseline;
+}
+.mo-meta .mo-speed {
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+/* The three dots end the title's row. Their menu opens under them, in the panel's own colours reversed. */
+.mo-opt {
+  position: relative;
+  justify-self: end;
+}
+.mo-more {
+  min-width: 1.2em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.mo-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  z-index: 6;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 8px 10px;
+  white-space: nowrap;
+  background: var(--mo-fg, #f4f4f0);
+  color: var(--mo-bg, #111);
+}
+.mo-menu[hidden] {
+  display: none;
+}
+/* An entry that is on or off says which with a tick before it, in the place it keeps either way. */
+.mo-menu [aria-pressed]::before {
+  content: "✓";
+  display: inline-block;
+  width: 1.2em;
+}
+.mo-menu [aria-pressed="false"]::before {
+  visibility: hidden;
+}
+.mo-tl {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+  min-width: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+.mo-seg {
+  flex: 1 1 0;
+  height: 14px;
+  position: relative;
+  min-width: 4px;
+}
+.mo-seg.mo-ch {
+  margin-inline-start: 6px;
+}
+.mo-seg.mo-ch:first-child {
+  margin-inline-start: 0;
+}
+.mo-seg::before,
+.mo-seg > i {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  height: 2px;
+}
+.mo-seg::before {
+  width: 100%;
+  background: color-mix(in oklab, var(--mo-fg, #f4f4f0) 28%, transparent);
+}
+.mo-seg > i {
+  width: 0;
+  background: var(--mo-fg, #f4f4f0);
+}
+/* the third column */
+.mo-meta .mo-time,
+.mo-pat {
+  text-align: end;
+  white-space: nowrap;
+}
+.mo-meta .mo-time {
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+.mo-pat {
+  font-weight: 600;
+}
+
+/* the legend */
+.mo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+}
+.mo-spec {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.mo-spec p {
+  margin: 0;
+}
+.mo-spec-name {
+  font-weight: 600;
+}
+.mo-spec-what {
+  opacity: 0.65;
+}
+.mo-spec-box {
+  position: relative;
+  width: 64px;
+  height: 56px;
+  flex: none;
+  border: 1px solid var(--mo-rule, #d5d9d5);
+  background: var(--mo-paper, #fff);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.mo-spec-box > svg {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+}
+
+/* one scene alone: #<scene id> in the address, or mountScenes({ solo }) */
+.mo-solo .motion-figure:not(.mo-one) {
+  display: none;
+}
+
+/* Every cell names its column, so a cell a page hides leaves its place empty and the others stay where they
+   are. */
+.mo-kind,
+.mo-code,
+.mo-count,
+.mo-nav {
+  grid-column: 1;
+}
+.mo-head,
+.mo-tl {
+  grid-column: 2;
+}
+.mo-opt,
+.mo-read {
+  grid-column: 3;
+}
+
+/* While a scene is recorded, what a picture has no use for is left out of it. */
+.mo-recording .mo-opt,
+.mo-recording .mo-nav,
+.mo-recording .mo-tl,
+.mo-recording .mo-read,
+.mo-recording .mo-foot {
+  display: none;
+}
+
+/* What a page asked not to show. A section goes whole, with the rule that set it apart; a part goes alone. */
+.mo-no-title .mo-top,
+.mo-no-title .mo-kind,
+.mo-no-title .mo-head,
+.mo-no-title .mo-opt,
+.mo-no-title .mo-rule:not(.mo-foot),
+.mo-no-kind .mo-kind,
+.mo-no-about .mo-about,
+.mo-no-menu .mo-opt,
+.mo-no-caption .mo-code,
+.mo-no-caption .mo-frame,
+.mo-no-caption .mo-count,
+.mo-no-caption .mo-say,
+.mo-no-caption .mo-rule:not(.mo-foot),
+.mo-no-code .mo-code,
+.mo-no-frame .mo-name,
+.mo-no-interaction .mo-pat,
+.mo-no-count .mo-count,
+.mo-no-words .mo-say,
+.mo-no-timeline .mo-nav,
+.mo-no-timeline .mo-tl,
+.mo-no-timeline .mo-read,
+.mo-no-timeline .mo-foot,
+.mo-no-steps .mo-nav,
+.mo-no-speed .mo-speed,
+.mo-no-time .mo-time,
+/* With no caption, the rule over the controls has nothing above it to part them from, unless the title is there. */
+.mo-no-caption.mo-title-above .mo-foot,
+.mo-no-caption.mo-no-title .mo-foot,
+/* A panel with nothing left in it is not drawn. */
+.mo-no-caption.mo-no-timeline.mo-title-above figcaption,
+.mo-no-caption.mo-no-timeline.mo-no-title figcaption {
+  display: none;
+}
+/* The bar keeps its place when hidden, so the speed and the time stay at the row's end. */
+.mo-no-bar .mo-tl {
+  visibility: hidden;
+}
+
+/* A step that waits for the reader: the symbol breathes where the press is wanted, and the frame takes one. */
+.mo-awaiting .mo-screen {
+  cursor: pointer;
+}
+.mo-awaiting .mo-touch,
+.mo-awaiting .mo-ptr {
+  animation: mo-await 1.4s ease-in-out infinite;
+}
+@keyframes mo-await {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mo-awaiting .mo-touch,
+  .mo-awaiting .mo-ptr {
+    animation: none;
+  }
+}
+
+/* What a step acts on, outlined in the colour of the interactions: what keys go to, and, where the page asks,
+   what a click or a tap presses. The box is drawn over the frame, so the frame's own styles cannot hide it. */
+.mo-outline {
+  position: absolute;
+  border: 2px solid var(--mo, #6a35e8);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* A slide: a scene at the size of a deck's slides, with a title over it and a caption under it. Everything is
+   measured in a hundredth of the slide's height, so a slide is the same at any size; the numbers are those
+   fitSlide works the scene's scale out with. */
+.mo-slide {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--mo-slide-unit, 1px) * 6);
+  overflow: hidden;
+  background: var(--mo-slide-paper, var(--mo-paper, #fff));
+  color: var(--mo-slide-ink, var(--mo-bg, #111));
+}
+.mo-slide-title,
+.mo-slide-caption {
+  margin: 0;
+  flex: none;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mo-slide-title {
+  height: calc(var(--mo-slide-unit, 1px) * 6);
+  margin-bottom: calc(var(--mo-slide-unit, 1px) * 3);
+  font-size: calc(var(--mo-slide-unit, 1px) * 4.5);
+  line-height: calc(var(--mo-slide-unit, 1px) * 6);
+  font-weight: 600;
+}
+.mo-slide-caption {
+  height: calc(var(--mo-slide-unit, 1px) * 4.5);
+  margin-top: calc(var(--mo-slide-unit, 1px) * 3);
+  font-size: calc(var(--mo-slide-unit, 1px) * 3);
+  line-height: calc(var(--mo-slide-unit, 1px) * 4.5);
+  opacity: 0.7;
+}
+.mo-slide-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+.mo-slide-fit {
+  transform-origin: center;
+}
