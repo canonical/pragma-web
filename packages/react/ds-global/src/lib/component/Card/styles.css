@@ -15,13 +15,14 @@
    *
    * ── A Card is a grid participant ────────────────────────────────────────────
    * A Card always lives inside a grid (standalone: wrap it in a `.grid`; in bulk:
-   * use the `Cards` group). It carries all of its OWN grid logic here. The card is
-   * a ROW SUBGRID spanning FOUR section tracks — image / header / content / footer
-   * — inheriting them from the parent so several cards can line their sections up
-   * across a row. A card that omits a section lets its neighbouring sections
-   * span that track; the four-track vocabulary is fixed because a Card only ever
-   * has those four section types. `Cards` supplies the shared tracks and the
-   * column flow.
+   * use the `Cards` group). It carries all of its OWN grid logic here. In a
+   * `Cards` group the card is a ROW SUBGRID spanning FOUR section tracks —
+   * image / header / content / footer — inheriting them from the group so
+   * several cards can line their sections up across a row. A card that omits a
+   * section lets its neighbouring sections span that track; the four-track
+   * vocabulary is fixed because a Card only ever has those four section types.
+   * `Cards` supplies the shared tracks and the column flow. A standalone card
+   * lays out its present sections on rows of its own.
    */
   :root {
     --card-color-border: var(--color-border-muted);
@@ -33,8 +34,8 @@
   .ds.card {
     /* One grid item spanning `--card-span` parent columns and its four section
      * rows; a ROW subgrid so its sections snap to the parent's four shared tracks
-     * (that is the cross-card alignment). The parent (a `.grid` or the `Cards`
-     * group) owns the four row tracks. */
+     * (that is the cross-card alignment). The `Cards` group owns the four row
+     * tracks; a standalone card overrides this below. */
     grid-column: span var(--card-span, 1);
     grid-row: span 4;
     display: grid;
@@ -93,10 +94,10 @@
   .ds.card > :last-child {
     grid-row-end: -1;
   }
-  /* A section spanning absent tracks before it sits at the end of its span, on
-   * its own track, so it stays level with its peers in a band; in a lone Card
-   * the section sizes the span, so nothing moves. A last section that also
-   * spans later tracks keeps to the start, below the section before it. */
+  /* A section spanning absent tracks before it sits at the end of its span,
+   * next to its own track; in a lone Card the section sizes the span, so
+   * nothing moves. A last section that also spans later tracks keeps to the
+   * start, below the section before it. */
   .ds.card
     > :is(
       :first-child:not(.card-image),
@@ -104,6 +105,23 @@
       .card-header + .card-footer
     ):is(.card-footer, :not(:last-child)) {
     align-self: end;
+  }
+
+  /* A Card outside the Cards group shares no tracks with a peer, so it lays
+   * its present sections out on rows of its own: no empty track, and no parent
+   * gutter, ever sits between them. Only the section gap and the block inset
+   * remain. */
+  .ds.card:not(.ds.cards > .ds.card) {
+    grid-row: auto;
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
+    align-content: start;
+    align-self: start;
+  }
+  .ds.card:not(.ds.cards > .ds.card)
+    > :is(.card-image, .card-header, .card-content, .card-footer) {
+    grid-row: auto;
+    align-self: auto;
   }
 
   /* Section separators. Media (Image) stays full-bleed with a divider below
