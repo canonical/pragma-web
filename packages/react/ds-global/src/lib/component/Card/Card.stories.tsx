@@ -59,10 +59,11 @@ export const WithImage: StoryFn<CardProps> = (props) => (
 );
 
 /**
- * A card with a header, content and footer. Only the content-bearing sections
- * pad themselves; the card frame applies no general padding and the image
- * bleeds edge to edge. The header is not a separate visual section: no divider
- * is drawn under it and it merges with the content below, so title and body
+ * A card with a header, content and footer. The card frame pads its block
+ * edges and puts one baseline unit between its sections; the sections carry
+ * the inline inset and the image bleeds edge to edge. The header is not a
+ * separate visual section: no divider is drawn under it and it merges with
+ * the content below, so title and body
  * read as one region. The footer holds tags and labels, not CTAs or links —
  * those belong in `Card.Content`. The chips filter a catalog by attribute.
  *

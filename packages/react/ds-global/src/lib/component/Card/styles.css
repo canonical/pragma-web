@@ -40,8 +40,10 @@
     grid-template-rows: subgrid;
     grid-template-columns: minmax(0, 1fr);
     padding-inline: 0;
+    /* Both block edges keep a Chip, Button or photo clear of the stroke. */
     padding-block: var(--ds-spacing-inset-surface-standard-block);
-    row-gap: var(--ds-spacing-group);
+    /* Title → content, and every other section seam, is one baseline unit. */
+    row-gap: var(--ds-spacing-item-block);
 
     /* Image-first Cards consume the start edge; the frame retains its end inset. */
     &:has(> .card-image:first-child) {
@@ -81,20 +83,24 @@
   /* Section separators. Media (Image) stays full-bleed with a divider below
    * it; the content-bearing sections pad themselves. The header is NOT a
    * separate visual section — no divider is drawn under it and it merges with
-   * the content that follows. A footer after another section is a surface of
-   * its own: the section gap comes first, then the footer's divider on its top
-   * edge and the surface block inset below it, so the divider stays on the
-   * footer's side of the gap and aligns across a band. */
+   * the content that follows. Like an <hr>, every divider is followed by one
+   * baseline unit that includes its own thickness, so the space after the line
+   * is the item gap minus the stroke. */
   .ds.card > .card-image:not(:last-child, :has(+ .card-footer)) {
     border-block-end: var(--card-border-width) solid var(--card-color-border);
+    /* The divider paints into the section gap instead of adding to it. */
+    margin-block-end: calc(-1 * var(--card-border-width));
   }
 
-  /* An explicit footer block padding still wins on the start edge. */
+  /* A footer after another section is a surface of its own: the section gap
+   * comes first, then the footer's divider on its top edge, so the divider
+   * stays on the footer's side of the gap and aligns across a band. An explicit
+   * footer block padding still wins on the start edge. */
   .ds.card > .card-footer:not(:first-child) {
     border-block-start: var(--card-border-width) solid var(--card-color-border);
     padding-block-start: var(
       --card-footer-padding-block,
-      var(--ds-spacing-inset-surface-standard-block)
+      calc(var(--ds-spacing-item-block) - var(--card-border-width))
     );
   }
 }

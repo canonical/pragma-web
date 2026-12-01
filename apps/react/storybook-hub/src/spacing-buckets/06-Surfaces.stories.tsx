@@ -1,5 +1,5 @@
 import { SideNavigation } from "@canonical/react-ds-app";
-import { Card, Tile } from "@canonical/react-ds-global";
+import { Card, Chip, Tile } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BucketPage, DesktopFrame, Peer, Row } from "./measure.js";
 
@@ -43,6 +43,9 @@ export const Surfaces: Story = {
                 <Card.Content>
                   <p className="p">Ten years of security maintenance.</p>
                 </Card.Content>
+                <Card.Footer>
+                  <Chip value="LTS" />
+                </Card.Footer>
               </Card>
             </div>
           </Peer>
