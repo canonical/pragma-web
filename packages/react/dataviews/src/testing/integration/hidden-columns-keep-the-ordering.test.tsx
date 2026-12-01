@@ -21,7 +21,11 @@ import {
   DataTable,
   type DataTableColumn,
 } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsSortPanel,
+  DataViewsTable,
+} from "../../lib/pattern/DataViews/index.js";
 
 const columns: readonly DataTableColumn[] = [
   { id: "name", header: "Name", sortable: true },
@@ -74,8 +78,8 @@ const renderOrdered = (arrangement?: ViewPresentation) => {
   });
   render(
     <DataViews provider={provider}>
-      <DataViews.SortPanel />
-      <DataViews.DataTable
+      <DataViewsSortPanel />
+      <DataViewsTable
         id="t"
         columns={columns}
         label="Machines"

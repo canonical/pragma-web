@@ -123,15 +123,15 @@ describe("bundle isolation", () => {
           !id.includes("/DataViews/common/renderers/DataTable/"),
       ),
     ).toEqual([]);
-    expect(
-      modules.filter((id) => id.endsWith("/ConnectedDataTable.tsx")),
-    ).toEqual([]);
+    expect(modules.filter((id) => id.endsWith("/DataViewsTable.tsx"))).toEqual(
+      [],
+    );
     expect(modules.filter((id) => id.includes("/PaginationBar/"))).toEqual([]);
     expect(css).toContain("data-table");
     expect(css).not.toContain("virtual");
   });
 
-  it.fails("ships the root without any part", async () => {
+  it("ships the root without any part", async () => {
     const { modules } = await bundle(
       `export { DataViews } from ${quotePath("index.ts")};`,
     );
@@ -144,7 +144,7 @@ describe("bundle isolation", () => {
     ).toEqual([]);
   });
 
-  it.fails("ships only the parts a composition imports", async () => {
+  it("ships only the parts a composition imports", async () => {
     const { modules } = await bundle(
       `import * as entry from ${quotePath("index.ts")};
 export const parts = [entry.DataViews, entry.DataViewsSearch, entry.DataViewsFilters, entry.DataViewsTable, entry.DataViewsPagination];`,

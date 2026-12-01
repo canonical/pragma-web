@@ -81,7 +81,7 @@ import {
 } from "../../../../../hooks/index.js";
 import { PaginationBar } from "../../../../../subcomponent/PaginationBar/index.js";
 import { virtualizeRows } from "../../../../../virtualization/index.js";
-import { DataViews } from "../../../index.js";
+import { DataViews, DataViewsFilters, DataViewsTable } from "../../../index.js";
 import createColumns from "./createColumns.js";
 import DataTable from "./DataTable.js";
 import type { DataTableColumn } from "./index.js";
@@ -2852,7 +2852,7 @@ describe("DataTable", () => {
     // a standalone table outside it observing the same provider.
     const root = render(
       <DataViews provider={provider}>
-        <DataViews.DataTable id="t" columns={columns} label="Inside" />
+        <DataViewsTable id="t" columns={columns} label="Inside" />
       </DataViews>,
     );
     const standalone = render(
@@ -3414,7 +3414,7 @@ describe("DataTable", () => {
       });
       const markup = (
         <DataViews provider={provider}>
-          <DataViews.Filters />
+          <DataViewsFilters />
           <DataTable
             id="t"
             provider={provider}

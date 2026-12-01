@@ -41,7 +41,7 @@ import {
   DataTable,
   type DataTableColumn,
 } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../pattern/DataViews/index.js";
+import { DataViews, DataViewsTable } from "../../pattern/DataViews/index.js";
 import { DataTableSettingsMenu } from "./index.js";
 
 const columns: readonly DataTableColumn[] = [
@@ -67,7 +67,7 @@ const Composition = ({
   readonly declared?: readonly DataTableColumn[];
 }) => (
   <DataViews provider={provider}>
-    <DataViews.DataTable
+    <DataViewsTable
       id="t"
       columns={declared}
       label="Machines"
@@ -157,7 +157,7 @@ describe("DataTable.SettingsMenu", () => {
     const triggerProps = { className: "x", "data-testid": "settings" };
     render(
       <DataViews provider={provider}>
-        <DataViews.DataTable
+        <DataViewsTable
           id="t"
           columns={columns}
           label="Machines"

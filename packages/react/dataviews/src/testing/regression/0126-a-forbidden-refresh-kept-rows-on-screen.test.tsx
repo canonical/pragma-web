@@ -21,6 +21,10 @@ import {
   type Machine,
   machines,
 } from "../../../testing/index.js";
+import {
+  DataViewsPagination,
+  DataViewsTable,
+} from "../../lib/pattern/DataViews/index.js";
 import DataViews from "../../lib/pattern/DataViews/Provider.js";
 
 afterEach(cleanup);
@@ -30,11 +34,11 @@ describe("regression 0126 — a forbidden refresh kept rows on screen", () => {
     const { provider, source } = createMachineProvider();
     render(
       <DataViews provider={provider}>
-        <DataViews.DataTable
+        <DataViewsTable
           id="t"
           columns={[{ id: "name", header: "Name" }]}
           label="Machines"
-          footer={<DataViews.Pagination />}
+          footer={<DataViewsPagination />}
         />
       </DataViews>,
     );
@@ -94,7 +98,7 @@ describe("regression 0126 — a forbidden refresh kept rows on screen", () => {
     provider.refresh();
     const html = renderToString(
       <DataViews provider={provider}>
-        <DataViews.DataTable
+        <DataViewsTable
           id="t"
           columns={[{ id: "name", header: "Name" }]}
           label="Machines"

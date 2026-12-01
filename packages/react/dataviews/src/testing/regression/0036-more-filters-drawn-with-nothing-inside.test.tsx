@@ -16,7 +16,10 @@ import { createManualSource } from "@canonical/dataviews-core/testing";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { IdentifiedRecord as Placed } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+} from "../../lib/pattern/DataViews/index.js";
 
 const places = createCollection({
   identify: (row: Placed) => row.id,
@@ -41,7 +44,7 @@ describe("regression 0036 — More filters drawn with nothing inside", () => {
     });
     const { container } = render(
       <DataViews provider={provider}>
-        <DataViews.Filters primary={["status"]} />
+        <DataViewsFilters primary={["status"]} />
       </DataViews>,
     );
     expect(container.querySelector("details")).toBeNull();

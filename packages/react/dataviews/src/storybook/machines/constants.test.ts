@@ -23,13 +23,13 @@ describe("constants", () => {
   describe("SERVER_BACKED_RENDER_CODE", () => {
     it("spells the composition the server-backed screen renders", () => {
       expect(SERVER_BACKED_RENDER_CODE).toBe(`<DataViews provider={provider}>
-  <DataViews.Search label="Search machines" />
-  <DataViews.Filters />
-  <DataViews.DataTable
+  <DataViewsSearch label="Search machines" />
+  <DataViewsFilters />
+  <DataViewsTable
     columns={columns}
     label="Machines"
     getRowLabel={nameMachine}
-    footer={<DataViews.Pagination sizes={[5, 10]} />}
+    footer={<DataViewsPagination sizes={[5, 10]} />}
   />
 </DataViews>`);
     });

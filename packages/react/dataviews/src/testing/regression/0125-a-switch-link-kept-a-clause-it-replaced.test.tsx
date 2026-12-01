@@ -27,6 +27,7 @@ import {
   type Machine,
   machines,
 } from "../../../testing/index.js";
+import { DataViewsFilters } from "../../lib/pattern/DataViews/index.js";
 import DataViews from "../../lib/pattern/DataViews/Provider.js";
 
 describe("regression 0125 — a switch link kept a clause it replaced", () => {
@@ -45,7 +46,7 @@ describe("regression 0125 — a switch link kept a clause it replaced", () => {
     });
     const html = renderToString(
       <DataViews provider={provider}>
-        <DataViews.Filters />
+        <DataViewsFilters />
       </DataViews>,
     );
     const switches = [

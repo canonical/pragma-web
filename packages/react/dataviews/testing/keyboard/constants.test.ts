@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NARROW_WIDTH_REM } from "../../src/lib/pattern/DataViews/common/controls/QueryBar/constants.js";
+import { NARROW_WIDTH_REM } from "../../src/lib/pattern/DataViews/common/controls/DataViewsQueryBar/constants.js";
 import {
   BAR_NARROW_REM,
   QUERY_BAR,

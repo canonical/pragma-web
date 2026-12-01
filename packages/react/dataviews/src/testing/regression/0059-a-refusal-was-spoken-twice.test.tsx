@@ -20,7 +20,13 @@ import {
   readAnnouncements,
 } from "../../../testing/index.js";
 import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+  DataViewsPagination,
+  DataViewsSavedViews,
+  DataViewsTable,
+} from "../../lib/pattern/DataViews/index.js";
 
 const REFUSED = "Sort unchanged: this source orders by at most 1 term.";
 
@@ -48,13 +54,13 @@ const refuseInComposition = async (): Promise<{
   });
   render(
     <DataViews provider={provider}>
-      <DataViews.Filters />
-      <DataViews.SavedViews />
-      <DataViews.DataTable
+      <DataViewsFilters />
+      <DataViewsSavedViews />
+      <DataViewsTable
         id="t"
         columns={columns}
         label="Machines"
-        footer={<DataViews.Pagination />}
+        footer={<DataViewsPagination />}
       />
     </DataViews>,
   );

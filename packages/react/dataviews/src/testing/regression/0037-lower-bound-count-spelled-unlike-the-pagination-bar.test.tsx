@@ -17,7 +17,10 @@ import { createManualSource } from "@canonical/dataviews-core/testing";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { IdentifiedRecord as Row } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+} from "../../lib/pattern/DataViews/index.js";
 
 const collection = createCollection({
   identify: (row: Row) => row.id,
@@ -57,7 +60,7 @@ describe("regression 0037 — lower-bound count spelled unlike the pagination ba
           facets: ["status"],
         })}
       >
-        <DataViews.Filters />
+        <DataViewsFilters />
       </DataViews>,
     );
     expect(

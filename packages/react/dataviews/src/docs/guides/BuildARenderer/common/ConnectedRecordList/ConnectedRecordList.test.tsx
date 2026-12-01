@@ -7,7 +7,10 @@ import {
   silenceRenderErrors,
 } from "../../../../../../testing/index.js";
 import { createColumns } from "../../../../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../../../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsTable,
+} from "../../../../../lib/pattern/DataViews/index.js";
 import ConnectedRecordList from "./ConnectedRecordList.js";
 
 describe("ConnectedRecordList", () => {
@@ -23,7 +26,7 @@ describe("ConnectedRecordList", () => {
           nameRecord={(record) => record.name}
           selectable
         />
-        <DataViews.DataTable
+        <DataViewsTable
           id="t"
           columns={createColumns({
             collection: machines,

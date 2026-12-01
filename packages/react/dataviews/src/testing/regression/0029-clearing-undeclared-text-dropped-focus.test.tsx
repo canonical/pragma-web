@@ -19,7 +19,10 @@ import { createManualSource } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { NamedRecord as Row } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+} from "../../lib/pattern/DataViews/index.js";
 
 const collection = createCollection({
   identify: (row: Row) => row.id,
@@ -36,7 +39,7 @@ describe("regression 0029 — clearing undeclared text dropped focus", () => {
     });
     render(
       <DataViews provider={provider}>
-        <DataViews.Filters />
+        <DataViewsFilters />
       </DataViews>,
     );
     act(() => {
