@@ -131,6 +131,34 @@ describe("bundle isolation", () => {
     expect(css).not.toContain("virtual");
   });
 
+  it.fails("ships the root without any part", async () => {
+    const { modules } = await bundle(
+      `export { DataViews } from ${quotePath("index.ts")};`,
+    );
+    expect(modules.some((id) => id.includes("/pattern/DataViews/"))).toBe(true);
+    // A part ships when the application imports it, never with the root.
+    expect(
+      modules.filter((id) =>
+        /\/DataViews\/common\/(controls|renderers)\/|\/downshift\//.test(id),
+      ),
+    ).toEqual([]);
+  });
+
+  it.fails("ships only the parts a composition imports", async () => {
+    const { modules } = await bundle(
+      `import * as entry from ${quotePath("index.ts")};
+export const parts = [entry.DataViews, entry.DataViewsSearch, entry.DataViewsFilters, entry.DataViewsTable, entry.DataViewsPagination];`,
+    );
+    expect(modules.some((id) => id.endsWith("Filters.tsx"))).toBe(true);
+    expect(
+      modules.filter((id) =>
+        /\/controls\/(DataViews)?(ActionBar|QueryBar|SavedViews|SortPanel)\/|\/(QueryInput|QueryChips?)\/|\/downshift\//.test(
+          id,
+        ),
+      ),
+    ).toEqual([]);
+  });
+
   it("ships a bare provider without saved views or actions", async () => {
     const { code } = await bundle(tableOver(""));
     expect(code).toContain("createDataViewsProvider");

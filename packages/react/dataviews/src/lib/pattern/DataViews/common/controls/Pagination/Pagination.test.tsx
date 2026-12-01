@@ -10,6 +10,7 @@ import {
   buildMachine,
   createMachineProvider,
 } from "../../../../../../../testing/index.js";
+import * as entry from "../../../../../../index.js";
 import DataViews from "../../../Provider.js";
 import Pagination from "./Pagination.js";
 
@@ -20,9 +21,19 @@ describe("DataViews.Pagination", () => {
     expect(DataViews.Pagination).toBe(Pagination);
   });
 
+  it.fails("is exported from the package by name", () => {
+    expect(Reflect.get(entry, "DataViewsPagination")).toBe(Pagination);
+  });
+
   it("fails clearly outside a DataViews root", () => {
     expect(() => render(<Pagination />)).toThrow(
       "DataViews.Pagination must be used inside a DataViews root",
+    );
+  });
+
+  it.fails("fails clearly outside a DataViews root, named as it is imported", () => {
+    expect(() => render(<Pagination />)).toThrow(
+      "DataViewsPagination must be used inside a DataViews root",
     );
   });
 

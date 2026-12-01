@@ -20,6 +20,7 @@ import {
   type MachineProvider,
   readAnnouncements,
 } from "../../../../../../../testing/index.js";
+import * as entry from "../../../../../../index.js";
 import DataViews from "../../../Provider.js";
 import SortPanel from "./SortPanel.js";
 
@@ -125,9 +126,19 @@ describe("DataViews.SortPanel", () => {
     expect(DataViews.SortPanel).toBe(SortPanel);
   });
 
+  it.fails("is exported from the package by name", () => {
+    expect(Reflect.get(entry, "DataViewsSortPanel")).toBe(SortPanel);
+  });
+
   it("fails clearly outside a DataViews root", () => {
     expect(() => render(<SortPanel />)).toThrow(
       "DataViews.SortPanel must be used inside a DataViews root",
+    );
+  });
+
+  it.fails("fails clearly outside a DataViews root, named as it is imported", () => {
+    expect(() => render(<SortPanel />)).toThrow(
+      "DataViewsSortPanel must be used inside a DataViews root",
     );
   });
 

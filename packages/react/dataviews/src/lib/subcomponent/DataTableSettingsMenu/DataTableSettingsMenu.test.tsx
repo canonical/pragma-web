@@ -36,11 +36,13 @@ import {
   waitForFocus,
   waitForFrames,
 } from "../../../../testing/index.js";
+import * as entry from "../../../index.js";
 import {
   DataTable,
   type DataTableColumn,
 } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
 import { DataViews } from "../../pattern/DataViews/index.js";
+import { DataTableSettingsMenu } from "./index.js";
 
 const columns: readonly DataTableColumn[] = [
   { id: "name", header: "Name", hideable: false },
@@ -122,6 +124,12 @@ const readAnnouncement = async (): Promise<string | null> =>
   (await readAnnouncements()).at(-1) ?? null;
 
 describe("DataTable.SettingsMenu", () => {
+  it.fails("is exported from the package by name", () => {
+    expect(Reflect.get(entry, "DataTableSettingsMenu")).toBe(
+      DataTableSettingsMenu,
+    );
+  });
+
   let uninstallPopovers: () => void;
   beforeAll(() => {
     uninstallPopovers = installPopoverStandIn();
