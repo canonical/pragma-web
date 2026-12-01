@@ -18,7 +18,7 @@
     flex-wrap: wrap;
     align-items: center;
     row-gap: var(--dimension-050);
-    column-gap: var(--dimension-050);
+    column-gap: var(--ds-spacing-item-inline);
     color: var(--color-text);
     font-family: var(--typography-text-primary-font-family);
     font-size: var(--typography-text-primary-font-size);
@@ -26,16 +26,6 @@
     --form-input-height: var(--density-line-height-effective);
     --form-input-padding-block: var(--dimension-050);
     --form-input-padding-inline: var(--ds-spacing-field);
-
-    /* A label beside its control takes the inline item gap; the row's own
-       column gap stays between the query and the submit control. An end
-       margin, so a label that wraps alone adds nothing to its line. */
-    & > .label {
-      margin-inline-end: calc(
-        var(--ds-spacing-item-inline) -
-        var(--dimension-050)
-      );
-    }
 
     & > .input {
       block-size: var(--form-input-height);
