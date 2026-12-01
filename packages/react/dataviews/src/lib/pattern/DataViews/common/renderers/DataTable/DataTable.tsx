@@ -10,7 +10,6 @@ import {
   useLabels,
   useMessages,
 } from "../../../../../hooks/index.js";
-import { DataTableSettingsMenu } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import ScopedDataTable from "./ScopedDataTable.js";
 import type { DataTableProps } from "./types.js";
 
@@ -55,5 +54,3 @@ export default function DataTable<
     />
   );
 }
-
-DataTable.SettingsMenu = DataTableSettingsMenu;

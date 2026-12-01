@@ -59,7 +59,7 @@ export function Machines() {
     );
   });
 
-  it.fails("imports the settings menu the render places, each name once", () => {
+  it("imports the settings menu the render places, each name once", () => {
     const code = readCode({
       parts: ["DataViews", "DataViewsTable"],
       render:

@@ -1,5 +1,5 @@
 /**
- * DataTable.SettingsMenu in its table: the settings cell holding the menu, every
+ * DataTableSettingsMenu in its table: the settings cell holding the menu, every
  * change written to the presentation and announced, nothing asked of the
  * source, at least one column always shown, and — without scripts — real
  * links whose destinations draw the arrangement the enhanced menu makes.
@@ -71,7 +71,7 @@ const Composition = ({
       id="t"
       columns={declared}
       label="Machines"
-      settings={<DataTable.SettingsMenu />}
+      settings={<DataTableSettingsMenu />}
     />
   </DataViews>
 );
@@ -123,8 +123,8 @@ const choose = async (name: string): Promise<void> => {
 const readAnnouncement = async (): Promise<string | null> =>
   (await readAnnouncements()).at(-1) ?? null;
 
-describe("DataTable.SettingsMenu", () => {
-  it.fails("is exported from the package by name", () => {
+describe("DataTableSettingsMenu", () => {
+  it("is exported from the package by name", () => {
     expect(Reflect.get(entry, "DataTableSettingsMenu")).toBe(
       DataTableSettingsMenu,
     );
@@ -144,11 +144,11 @@ describe("DataTable.SettingsMenu", () => {
     expect(() =>
       render(
         <DataViews provider={provider}>
-          <DataTable.SettingsMenu />
+          <DataTableSettingsMenu />
         </DataViews>,
       ),
     ).toThrow(
-      "DataTable.SettingsMenu must be given to a DataTable as its settings",
+      "DataTableSettingsMenu must be given to a DataTable as its settings",
     );
   });
 
@@ -161,7 +161,7 @@ describe("DataTable.SettingsMenu", () => {
           id="t"
           columns={columns}
           label="Machines"
-          settings={<DataTable.SettingsMenu {...triggerProps} />}
+          settings={<DataTableSettingsMenu {...triggerProps} />}
         />
       </DataViews>,
     );
@@ -205,7 +205,7 @@ describe("DataTable.SettingsMenu", () => {
         provider={provider}
         columns={columns}
         label="Machines"
-        settings={<DataTable.SettingsMenu />}
+        settings={<DataTableSettingsMenu />}
       />,
     );
     await choose("Hide Cores");

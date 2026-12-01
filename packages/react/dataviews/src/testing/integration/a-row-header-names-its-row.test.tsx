@@ -36,6 +36,7 @@ import {
   DataViews,
   DataViewsTable,
 } from "../../lib/pattern/DataViews/index.js";
+import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 import { virtualizeRows } from "../../lib/virtualization/index.js";
 
 const ROWS = [
@@ -278,7 +279,7 @@ describe("a row header names its row", () => {
           id="t"
           columns={columns}
           label="Machines"
-          settings={<DataTable.SettingsMenu />}
+          settings={<DataTableSettingsMenu />}
         />
       </DataViews>,
     );
