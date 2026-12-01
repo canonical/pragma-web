@@ -37,7 +37,7 @@ type OwnProps<
   /** Mounts only the rows near the viewport, from `virtualizeRows`. */
   readonly virtualization?: DataTableVirtualization;
   /**
-   * `<DataTable.SettingsMenu />`, the table's column settings, or another
+   * `<DataTableSettingsMenu />`, the table's column settings, or another
    * element drawn in the settings cell as given. Requires `id`.
    */
   readonly settings?: ReactElement | undefined;

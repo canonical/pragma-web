@@ -79,6 +79,7 @@ import {
   useDataViewsCell,
   useDataViewsValue,
 } from "../../../../../hooks/index.js";
+import { DataTableSettingsMenu } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import { PaginationBar } from "../../../../../subcomponent/PaginationBar/index.js";
 import { virtualizeRows } from "../../../../../virtualization/index.js";
 import { DataViews, DataViewsFilters, DataViewsTable } from "../../../index.js";
@@ -182,7 +183,7 @@ describe("DataTable", () => {
     uninstallPopovers();
   });
 
-  it.fails("carries no settings menu as a member", () => {
+  it("carries no settings menu as a member", () => {
     expect(Object.keys(DataTable)).toEqual([]);
   });
 
@@ -1427,7 +1428,7 @@ describe("DataTable", () => {
     ["a sortable column", { columns: [{ ...plainName, sortable: true }] }],
     ["a resizable column", { columns: [{ ...plainName, resizable: true }] }],
     ["selection", { selectable: true }],
-    ["settings and header menus", { settings: <DataTable.SettingsMenu /> }],
+    ["settings and header menus", { settings: <DataTableSettingsMenu /> }],
   ])("is no tab stop with %s", (_, props) => {
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "alpha")],
@@ -1661,7 +1662,7 @@ describe("DataTable", () => {
         provider={provider}
         columns={[]}
         label="Machines"
-        settings={<DataTable.SettingsMenu />}
+        settings={<DataTableSettingsMenu />}
       />,
     );
     expect(screen.getAllByRole("columnheader")).toHaveLength(1);
@@ -2268,7 +2269,7 @@ describe("DataTable", () => {
           provider={provider}
           columns={columns}
           label="Machines"
-          settings={<DataTable.SettingsMenu />}
+          settings={<DataTableSettingsMenu />}
         />,
       ),
     ).toThrow("DataTable takes an id with settings");

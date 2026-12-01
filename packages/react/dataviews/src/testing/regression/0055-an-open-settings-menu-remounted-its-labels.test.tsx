@@ -17,6 +17,7 @@ import {
   openMenuFrom,
 } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 
 describe("regression 0055 — an open settings menu remounted its labels", () => {
   let uninstallPopovers: () => void;
@@ -41,7 +42,7 @@ describe("regression 0055 — an open settings menu remounted its labels", () =>
           { id: "cores", header: "Cores" },
         ]}
         label="Machines"
-        settings={<DataTable.SettingsMenu />}
+        settings={<DataTableSettingsMenu />}
       />,
     );
     await openMenuFrom(screen.getByRole("button", { name: "Table settings" }));

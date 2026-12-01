@@ -117,7 +117,7 @@ ${config.map((line) => indent(line, 6)).join("\n")}
 };
 
 /** A connected part placed as an element, by the name it is imported under. */
-const PLACED_PART = /<(DataViews[A-Z]\w*)\b/g;
+const PLACED_PART = /<(DataViews[A-Z]\w*|DataTableSettingsMenu)\b/g;
 
 /** The parts, then each part the text places that they do not name. */
 const listImports = (parts: readonly string[], text: string): string[] => [

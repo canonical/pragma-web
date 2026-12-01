@@ -55,7 +55,7 @@ const renderCode = `<DataViews provider={provider}>
     id="machines"
     columns={columns}
     label="Machines"
-    settings={<DataTable.SettingsMenu />}
+    settings={<DataTableSettingsMenu />}
   />
 </DataViews>`;
 
@@ -108,7 +108,7 @@ function Collection({
  */
 export const Default: Story = {
   parameters: showConsumerCode({
-    parts: ["DataTable", "DataViews", "createColumns"],
+    parts: ["DataViews", "createColumns"],
     declarations: columnsCode,
     render: renderCode,
   }),
@@ -133,7 +133,7 @@ export const Default: Story = {
  */
 export const WithoutALocation: Story = {
   parameters: showConsumerCode({
-    parts: ["DataTable", "DataViews", "type DataTableColumn"],
+    parts: ["DataViews", "createColumns"],
     declarations: columnsCode,
     render: renderCode,
   }),
@@ -154,7 +154,7 @@ export const WithoutALocation: Story = {
 export const HideAColumn: Story = {
   name: "Hide a column",
   parameters: showConsumerCode({
-    parts: ["DataTable", "DataViews", "createColumns"],
+    parts: ["DataViews", "createColumns"],
     declarations: columnsCode,
     render: renderCode,
   }),
@@ -186,7 +186,7 @@ export const HideAColumn: Story = {
 export const ArrangedByTheViewer: Story = {
   name: "Arranged by the viewer",
   parameters: showConsumerCode({
-    parts: ["DataTable", "DataViews", "createColumns"],
+    parts: ["DataViews", "createColumns"],
     declarations: columnsCode,
     prepare: `provider.store.preferences.arrange({
   "table.machines.order": ["status", "name", "cores", "owner"],
