@@ -1,5 +1,11 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WindowFitmentSide } from "../../hooks/index.js";
 import { TooltipEngine } from "./index.js";
 
@@ -95,5 +101,150 @@ describe("TooltipEngine", () => {
     expect(tooltip).toBeVisible();
     expect(tooltip).toHaveAttribute("aria-hidden", "false");
     expect(tooltip).toHaveClass("bottom");
+  });
+
+  describe("open and close behaviour", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const advance = (ms: number) =>
+      act(() => {
+        vi.advanceTimersByTime(ms);
+      });
+
+    const tooltipFor = (message: string) =>
+      screen.getByText(message).closest(".ds.tooltip") as HTMLElement;
+
+    it("opens 400ms after hover and closes 400ms after the pointer leaves", () => {
+      render(
+        <TooltipEngine Message="Delayed">
+          <Target state="idle" />
+        </TooltipEngine>,
+      );
+      const button = screen.getByRole("button");
+
+      fireEvent.pointerEnter(button);
+      advance(399);
+      expect(tooltipFor("Delayed")).toHaveAttribute("aria-hidden", "true");
+      advance(1);
+      expect(tooltipFor("Delayed")).toHaveAttribute("aria-hidden", "false");
+
+      fireEvent.pointerLeave(button);
+      advance(399);
+      expect(tooltipFor("Delayed")).toHaveAttribute("aria-hidden", "false");
+      advance(1);
+      expect(tooltipFor("Delayed")).toHaveAttribute("aria-hidden", "true");
+    });
+
+    it("cancels opening when the pointer leaves before the delay elapses", () => {
+      render(
+        <TooltipEngine Message="Cancelled">
+          <Target state="idle" />
+        </TooltipEngine>,
+      );
+      const button = screen.getByRole("button");
+
+      fireEvent.pointerEnter(button);
+      advance(200);
+      fireEvent.pointerLeave(button);
+      advance(1000);
+      expect(tooltipFor("Cancelled")).toHaveAttribute("aria-hidden", "true");
+    });
+
+    it("stays open while the pointer is on the tooltip, and closes when it leaves", () => {
+      render(
+        <TooltipEngine Message="Hoverable">
+          <Target state="idle" />
+        </TooltipEngine>,
+      );
+      const button = screen.getByRole("button");
+
+      fireEvent.pointerEnter(button);
+      advance(400);
+      fireEvent.pointerLeave(button);
+      fireEvent.pointerEnter(tooltipFor("Hoverable"));
+      advance(1000);
+      expect(tooltipFor("Hoverable")).toHaveAttribute("aria-hidden", "false");
+
+      fireEvent.pointerLeave(tooltipFor("Hoverable"));
+      advance(400);
+      expect(tooltipFor("Hoverable")).toHaveAttribute("aria-hidden", "true");
+    });
+
+    it("opens on focus after the delay and closes on Escape without moving focus", () => {
+      render(
+        <TooltipEngine Message="Focused">
+          <Target state="idle" />
+        </TooltipEngine>,
+      );
+      const button = screen.getByRole("button");
+
+      act(() => button.focus());
+      advance(400);
+      expect(tooltipFor("Focused")).toHaveAttribute("aria-hidden", "false");
+
+      fireEvent.keyDown(document, { key: "Escape" });
+      expect(tooltipFor("Focused")).toHaveAttribute("aria-hidden", "true");
+      expect(button).toHaveFocus();
+    });
+
+    it("keeps one tooltip open, and opens the next one at once", () => {
+      render(
+        <>
+          <TooltipEngine Message="First">
+            <button type="button">First trigger</button>
+          </TooltipEngine>
+          <TooltipEngine Message="Second">
+            <button type="button">Second trigger</button>
+          </TooltipEngine>
+        </>,
+      );
+      const first = screen.getByRole("button", { name: "First trigger" });
+      const second = screen.getByRole("button", { name: "Second trigger" });
+
+      fireEvent.pointerEnter(first);
+      advance(400);
+      fireEvent.pointerLeave(first);
+      fireEvent.pointerEnter(second);
+
+      expect(tooltipFor("Second")).toHaveAttribute("aria-hidden", "false");
+      expect(tooltipFor("First")).toHaveAttribute("aria-hidden", "true");
+      expect(tooltipFor("First")).toHaveAttribute("data-transition", "none");
+    });
+
+    it("ignores touch input", () => {
+      render(
+        <TooltipEngine Message="Touch">
+          <Target state="idle" />
+        </TooltipEngine>,
+      );
+      const button = screen.getByRole("button");
+
+      fireEvent.pointerDown(button, { pointerType: "touch" });
+      fireEvent.pointerEnter(button, { pointerType: "touch" });
+      act(() => button.focus());
+      advance(1000);
+      expect(tooltipFor("Touch")).toHaveAttribute("aria-hidden", "true");
+    });
+  });
+
+  it("describes the trigger element by the tooltip", async () => {
+    render(
+      <TooltipEngine Message="Description">
+        <button type="button" aria-describedby="existing">
+          Trigger
+        </button>
+      </TooltipEngine>,
+    );
+    fireEvent.pointerEnter(screen.getByRole("button"));
+    const tooltip = await screen.findByRole("tooltip");
+    expect(
+      screen.getByRole("button").getAttribute("aria-describedby")?.split(" "),
+    ).toEqual(["existing", tooltip.id]);
   });
 });
