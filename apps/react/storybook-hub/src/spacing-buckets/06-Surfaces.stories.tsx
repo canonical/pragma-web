@@ -14,9 +14,11 @@ type Story = StoryObj<typeof meta>;
 /**
  * Standard surfaces (Card, Tile) and a persistent panel (SideNavigation),
  * each measured where the surface owns its padding (blue) and the gaps
- * between its sections (orange). The Card owns its block padding and the gap
- * between its sections; the sections carry its inline inset and have no block
- * padding of their own, so insets never stack into a seam. The rail renders
+ * between its sections (orange). The Card pads both block edges with the
+ * standard surface inset and puts one baseline unit between its sections
+ * (8px on Sites, 4px in Documentation and Applications); a divider and the
+ * space after it make that unit, including the 1px, so the footer pads 7/3/3px
+ * below its divider. The sections carry the inline inset. The rail renders
  * in a 40rem frame, so its grid margin is the one for that width. Tooltip,
  * Popover, Modal and SidePanel are members too; they render in the top layer,
  * so they are not measured here.

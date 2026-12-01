@@ -9,8 +9,8 @@
  * is a ROW SUBGRID that spans those four tracks (its own grid logic — see the
  * Card styles). So the tallest section in a track sizes it for every card on the
  * band, and footers pin to a common bottom line. The four-track vocabulary is
- * fixed because a Card only ever has those four section types; a card missing a
- * section just leaves that track empty for itself.
+ * fixed because a Card only ever has those four section types; in a card missing
+ * a section, a neighbouring section spans that track.
  *
  * Cards are single grid items (each spans `--card-span` columns × 4 rows) and
  * auto-place in DOM order, so they tile into columns and wrap to a fresh

@@ -15,7 +15,9 @@
   .ds.card-header {
     display: flex;
     flex-direction: row;
-    align-items: center;
+    /* The heading box starts where the section does, beside taller trailing
+       content. */
+    align-items: flex-start;
     justify-content: space-between;
     gap: var(--card-header-gap);
 

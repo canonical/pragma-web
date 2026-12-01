@@ -15,6 +15,9 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
+    /* In a track shared across a band, the lines pack to the start, so the
+       first line sits one unit after the divider. */
+    align-content: flex-start;
     /* Wrapped rows are items of one unit; --card-footer-gap stays a public
        override. */
     row-gap: var(--card-footer-gap, var(--ds-spacing-item-block));
