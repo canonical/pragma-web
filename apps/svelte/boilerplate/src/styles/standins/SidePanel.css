@@ -282,11 +282,10 @@
     */
     --side-panel-inline-size: 465px;
     /*
-      ...and no `shadow/*` token either. The shadow is what separates the panel
-      from the live page, so unlike a modal we cannot drop it.
-      TODO: replace with a token when one exists.
+      The shadow is what separates the panel from the live page, so unlike a
+      modal we cannot drop it.
     */
-    --side-panel-box-shadow: 0 0 32px 0 rgba(0, 0, 0, 0.2);
+    --side-panel-box-shadow: var(--shadow-provisional-deep);
     /*
       A non-modal dialog is not in the top layer, so stacking is ours to manage.
       Matches the demo's Drawer so the two never fight.
@@ -319,9 +318,13 @@
     /* Keyboard focus ring of the scrollable content pane, drawn inside it. */
     --side-panel-focus-ring-width: var(--dimension-stroke-thickness-large);
     --side-panel-color-focus-ring: var(--color-focus-ring);
-    --side-panel-transition-duration: var(--motion-duration-medium);
-    --side-panel-transition-easing-enter: var(--motion-easing-decelerate);
-    --side-panel-transition-easing-exit: var(--motion-easing-accelerate);
+    --side-panel-transition-duration: var(--motion-provisional-duration-medium);
+    --side-panel-transition-easing-enter: var(
+      --motion-provisional-easing-decelerate
+    );
+    --side-panel-transition-easing-exit: var(
+      --motion-provisional-easing-accelerate
+    );
   }
 
   .ds.side-panel {

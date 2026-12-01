@@ -81,8 +81,8 @@
     border-radius: 0.5rem;
     color: var(--color-text-muted, #666);
     text-decoration: none;
-    transition: background var(--motion-duration-fast, 0.165s)
-      var(--motion-easing-standard, ease-out);
+    transition: background var(--motion-provisional-duration-fast, 0.165s)
+      var(--motion-provisional-easing-standard, ease-out);
   }
 
   .ds.rail .rail-item svg {
@@ -124,8 +124,8 @@
     border-radius: 5px;
     padding: 1px 5px;
     opacity: 0;
-    transition: opacity var(--motion-duration-fast, 0.165s)
-      var(--motion-easing-standard, ease-out);
+    transition: opacity var(--motion-provisional-duration-fast, 0.165s)
+      var(--motion-provisional-easing-standard, ease-out);
   }
 
   .ds.rail .rail-item:hover .rail-kbd,

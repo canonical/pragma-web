@@ -198,8 +198,8 @@
 
     /* Closed: chevron points right (the down-glyph rotated -90deg). */
     transform: rotate(-90deg);
-    transition: transform var(--motion-duration-fast)
-      var(--motion-easing-standard);
+    transition: transform var(--motion-provisional-duration-fast)
+      var(--motion-provisional-easing-standard);
 
     /* Chevron glyph from the Canonical icon set, masked so it can take the theme
        icon colour (same technique as CheckboxInput's checkmark). */

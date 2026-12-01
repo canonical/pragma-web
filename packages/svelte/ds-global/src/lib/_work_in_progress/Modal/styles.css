@@ -35,7 +35,7 @@
       opacity: 0;
       transition-behavior: allow-discrete;
       transition-property: display, opacity, overlay;
-      transition-duration: var(--motion-duration-fast);
+      transition-duration: var(--motion-provisional-duration-fast);
     }
 
     &::backdrop {

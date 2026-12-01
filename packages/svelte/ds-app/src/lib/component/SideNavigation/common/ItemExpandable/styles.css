@@ -99,8 +99,8 @@
 
     @media (prefers-reduced-motion: no-preference) {
       & .end.caret {
-        transition: transform var(--motion-duration-fast)
-          var(--motion-easing-standard);
+        transition: transform var(--motion-provisional-duration-fast)
+          var(--motion-provisional-easing-standard);
       }
     }
 

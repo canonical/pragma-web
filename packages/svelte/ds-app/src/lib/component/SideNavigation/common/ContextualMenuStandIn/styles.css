@@ -10,10 +10,7 @@
     --contextual-menu-divider-width: var(--dimension-stroke-thickness-medium);
     --contextual-menu-min-width: 12rem;
     --contextual-menu-max-width: 20rem;
-    /* Three-layer drop shadow from the Figma effect. */
-    --contextual-menu-shadow:
-      0 1px 1px 0 rgba(0, 0, 0, 0.15), 0 2px 2px -1px rgba(0, 0, 0, 0.15),
-      0 0 3px 0 rgba(0, 0, 0, 0.2);
+    --contextual-menu-shadow: var(--shadow-provisional-default);
     --contextual-menu-motion-duration: 0.12s;
   }
 

@@ -63,8 +63,8 @@
     border-inline-end: var(--segmented-control-border-width) solid
       var(--segmented-control-color-border);
     border-radius: 0;
-    transition: background-color var(--motion-duration-fast, 100ms)
-      var(--motion-easing-standard, ease-out);
+    transition: background-color var(--motion-provisional-duration-fast, 100ms)
+      var(--motion-provisional-easing-standard, ease-out);
 
     &:hover:not(:disabled, .selected) {
       background-color: var(--segmented-control-color-background-hover);

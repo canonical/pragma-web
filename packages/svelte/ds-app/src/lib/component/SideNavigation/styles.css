@@ -92,8 +92,8 @@
        transition, for engines that implement only one. */
 
     transition:
-      width var(--motion-duration-medium) ease-in-out,
-      inline-size var(--motion-duration-medium) ease-in-out;
+      width var(--motion-provisional-duration-medium) ease-in-out,
+      inline-size var(--motion-provisional-duration-medium) ease-in-out;
 
     /* Skip navigation — visually hidden until keyboard focus, then it
      overlays the rail so keyboard users can bypass the block. */

@@ -68,8 +68,9 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .ds.tabs > .list > .item > .link {
-      transition: border-block-end-color var(--motion-duration-fast, 100ms)
-        var(--motion-easing-standard, ease-out);
+      transition: border-block-end-color
+        var(--motion-provisional-duration-fast, 100ms)
+        var(--motion-provisional-easing-standard, ease-out);
     }
   }
 }
