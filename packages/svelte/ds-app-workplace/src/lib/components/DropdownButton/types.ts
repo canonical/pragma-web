@@ -16,7 +16,11 @@ export interface DropdownButtonProps
     | "aria-controls"
     | "aria-haspopup"
   > {
-  /** Groups of mutually exclusive choices, separated visually in the menu. */
+  /**
+   * Groups of mutually exclusive choices, separated visually in the menu.
+   * Unlike the flat lists with separator entries of other menus, nested
+   * groups cannot produce empty, leading or doubled separators.
+   */
   groups: readonly (readonly DropdownButtonItem[])[];
   /** The selected choice. May be bound with bind:value. */
   value?: string;
