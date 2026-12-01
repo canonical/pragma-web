@@ -32,8 +32,8 @@ const primaryButtonProps = {
  * anchor button and the tooltip renders in a cramped or clipped frame. This
  * meta-level decorator reserves a tall, centred stage AND makes it a real
  * surface: the `.surface` class defines the `--surface-color-*` channels and the
- * div paints itself with them (surfaces consume themselves), so the tooltip's
- * `.contrasted` message inverts against a genuine surface, as it would in an app.
+ * div paints itself with them (surfaces consume themselves), so the tooltip
+ * stands out against a genuine surface, as it would in an app.
  */
 const stage: Decorator = (Story) => (
   <div
@@ -147,8 +147,8 @@ export const Default: StoryFn = () => {
 Default.storyName = "Default";
 
 /**
- * A tooltip can carry a leading icon (Figma: 16px glyph, dimension-100 gap,
- * always before the text). The icon is decorative — the message carries the
+ * A tooltip can carry a leading icon (16px glyph, dimension-100 gap, always
+ * before the text). The icon is decorative — the message carries the
  * meaning.
  */
 export const WithIcon: StoryFn = () => (
@@ -164,7 +164,7 @@ export const WithIcon: StoryFn = () => (
 );
 
 /**
- * Long messages wrap at the tooltip's max-width (Figma: 284px). Explicit
+ * Long messages wrap at the tooltip's max-width (284px). Explicit
  * newlines in the message are still honoured.
  */
 export const Multiline: StoryFn = () => (
@@ -180,9 +180,9 @@ export const Multiline: StoryFn = () => (
 );
 
 /**
- * The tooltip's max-width is a token (--tooltip-max-width, Figma 284px). This
- * story exposes it as a control so the wrapping width can be tested. The value
- * is applied to the message element via `messageElementStyle`.
+ * The tooltip's max-width defaults to 284px. This story exposes it as a
+ * control so the wrapping width can be tested. The value is passed as the
+ * `maxWidth` option.
  */
 export const MaxWidth: StoryFn<{ maxWidth: number }> = ({ maxWidth }) => (
   <Demo
@@ -194,7 +194,7 @@ export const MaxWidth: StoryFn<{ maxWidth: number }> = ({ maxWidth }) => (
     Message="The standard tooltip explains an icon or control, or adds a short clarification that wraps at the configured maximum width."
     options={{
       preferredDirections: ["block-start"],
-      messageElementStyle: { maxWidth },
+      maxWidth: `${maxWidth}px`,
     }}
   />
 );
@@ -202,6 +202,28 @@ MaxWidth.args = { maxWidth: 284 };
 MaxWidth.argTypes = {
   maxWidth: { control: { type: "range", min: 120, max: 480, step: 4 } },
 };
+
+/**
+ * Hover the triggers in turn: once one tooltip is open, moving straight to the
+ * next trigger opens its tooltip at once and closes the previous one without
+ * its exit transition. Only one tooltip is open at a time.
+ */
+const chainingButtons = ["Cut", "Copy", "Paste"].map((label) => ({
+  label,
+  TooltippedButton: withTooltip(Button, label, {
+    preferredDirections: ["block-start"],
+  }),
+}));
+
+export const Chaining: StoryFn = () => (
+  <div style={{ display: "flex", gap: "var(--dimension-100)" }}>
+    {chainingButtons.map(({ label, TooltippedButton }) => (
+      <TooltippedButton key={label} {...anchorButtonProps}>
+        {label}
+      </TooltippedButton>
+    ))}
+  </div>
+);
 
 /**
  * The tooltip can be aligned along a side, not only centred — the same logical

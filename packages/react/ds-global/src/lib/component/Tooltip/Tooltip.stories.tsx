@@ -6,7 +6,7 @@ import Component from "./Tooltip.js";
  * A tall, centred stage on a real surface — matching the withTooltip, Popover,
  * and ContextualMenu stories. `.surface` defines the `--surface-color-*`
  * channels and the div paints itself with them (surfaces consume themselves),
- * so the `.contrasted` tooltip inverts against a genuine surface.
+ * so the tooltip stands out against a genuine surface.
  */
 const surface: Decorator = (Story) => (
   <div
