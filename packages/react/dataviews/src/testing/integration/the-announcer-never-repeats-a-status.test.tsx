@@ -22,7 +22,13 @@ import {
   readAnnouncements,
 } from "../../../testing/index.js";
 import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+  DataViewsPagination,
+  DataViewsSavedViews,
+  DataViewsTable,
+} from "../../lib/pattern/DataViews/index.js";
 
 const columns: readonly DataTableColumn[] = [
   { id: "name", header: "Name" },
@@ -36,13 +42,13 @@ const Composition = ({
   readonly provider: MachineProvider;
 }): ReactElement => (
   <DataViews provider={provider}>
-    <DataViews.Filters />
-    <DataViews.SavedViews />
-    <DataViews.DataTable
+    <DataViewsFilters />
+    <DataViewsSavedViews />
+    <DataViewsTable
       id="t"
       columns={columns}
       label="Machines"
-      footer={<DataViews.Pagination sizes={[1, 5]} />}
+      footer={<DataViewsPagination sizes={[1, 5]} />}
     />
   </DataViews>
 );

@@ -24,7 +24,12 @@ import {
 } from "../../../testing/index.js";
 import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsPagination,
+  DataViewsSortPanel,
+  DataViewsTable,
+} from "../../lib/pattern/DataViews/index.js";
 import { PaginationBar } from "../../lib/subcomponent/PaginationBar/index.js";
 
 const columns: readonly DataTableColumn[] = [
@@ -71,12 +76,12 @@ describe("the announcer speaks once per root", () => {
     render(
       <>
         <DataViews provider={provider}>
-          <DataViews.DataTable id="t" columns={columns} label="First" />
-          <DataViews.DataTable
+          <DataViewsTable id="t" columns={columns} label="First" />
+          <DataViewsTable
             id="t"
             columns={columns}
             label="Second"
-            footer={<DataViews.Pagination />}
+            footer={<DataViewsPagination />}
           />
         </DataViews>
         <DataTable id="t" provider={provider} columns={columns} label="Alone" />
@@ -108,12 +113,12 @@ describe("the announcer speaks once per root", () => {
       <>
         <section aria-label="First root">
           <DataViews provider={provider}>
-            <DataViews.DataTable id="t" columns={columns} label="First" />
+            <DataViewsTable id="t" columns={columns} label="First" />
           </DataViews>
         </section>
         <section aria-label="Second root">
           <DataViews provider={provider}>
-            <DataViews.DataTable id="t" columns={columns} label="Second" />
+            <DataViewsTable id="t" columns={columns} label="Second" />
           </DataViews>
         </section>
       </>,
@@ -136,12 +141,12 @@ describe("the announcer speaks once per root", () => {
       <>
         <section aria-label="First root">
           <DataViews provider={provider}>
-            <DataViews.DataTable id="t" columns={columns} label="First" />
+            <DataViewsTable id="t" columns={columns} label="First" />
           </DataViews>
         </section>
         <section aria-label="Second root">
           <DataViews provider={provider}>
-            <DataViews.DataTable id="t" columns={columns} label="Second" />
+            <DataViewsTable id="t" columns={columns} label="Second" />
           </DataViews>
         </section>
       </>,
@@ -169,12 +174,12 @@ describe("the announcer speaks once per root", () => {
       <>
         <section aria-label="First root">
           <DataViews provider={provider}>
-            <DataViews.SortPanel />
+            <DataViewsSortPanel />
           </DataViews>
         </section>
         <section aria-label="Second root">
           <DataViews provider={provider}>
-            <DataViews.SortPanel />
+            <DataViewsSortPanel />
           </DataViews>
         </section>
       </>,
@@ -200,7 +205,7 @@ describe("the announcer speaks once per root", () => {
     render(
       <StrictMode>
         <DataViews provider={provider}>
-          <DataViews.DataTable id="t" columns={columns} label="Machines" />
+          <DataViewsTable id="t" columns={columns} label="Machines" />
         </DataViews>
       </StrictMode>,
     );
@@ -213,7 +218,7 @@ describe("the announcer speaks once per root", () => {
     const provider = createProvider();
     const html = renderToString(
       <DataViews provider={provider}>
-        <DataViews.DataTable id="t" columns={columns} label="Machines" />
+        <DataViewsTable id="t" columns={columns} label="Machines" />
       </DataViews>,
     );
     expect(html.match(/class="ds data-views-announcer"/g)).toHaveLength(1);
@@ -317,7 +322,7 @@ describe("the announcer speaks once per root", () => {
           sortApplied: (terms) => `Trié par ${terms.join(", ")}`,
         }}
       >
-        <DataViews.DataTable id="t" columns={columns} label="Machines" />
+        <DataViewsTable id="t" columns={columns} label="Machines" />
       </DataViews>,
     );
     fireEvent.click(screen.getByRole("button", { name: "Name" }));

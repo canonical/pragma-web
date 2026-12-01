@@ -27,7 +27,10 @@ import {
   type IdentifiedRecord as Placed,
   toggleDisclosure,
 } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+} from "../../lib/pattern/DataViews/index.js";
 
 const places = createCollection({
   identify: (row: Placed) => row.id,
@@ -63,14 +66,14 @@ describe("regression 0039 — pin outlived the More filters disclosure", () => {
     const { manual, provider } = buildProvider(true);
     const { container, rerender } = render(
       <DataViews provider={provider}>
-        <DataViews.Filters primary={["status"]} />
+        <DataViewsFilters primary={["status"]} />
       </DataViews>,
     );
     answerFacetValues(manual, "region", ONE_REGION);
     await toggleDisclosure(container, true);
     rerender(
       <DataViews provider={buildProvider(false).provider}>
-        <DataViews.Filters primary={["status"]} />
+        <DataViewsFilters primary={["status"]} />
       </DataViews>,
     );
     // The region can no longer be filtered, so nothing is inside.

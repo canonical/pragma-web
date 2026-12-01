@@ -126,13 +126,13 @@ Wrap the part to set `settings` and `footer` once:
 import {
   DataTable,
   DataViews,
-  type DataViewsDataTableProps,
+  type DataViewsTableProps,
 } from "@canonical/dataviews-react";
 import type { ReactElement } from "react";
 
 /** Every table in the app: column settings in its header, pages in its footer. */
 export default function AppTable<TRow extends object>(
-  props: Omit<DataViewsDataTableProps<TRow>, "settings" | "footer" | "id"> & {
+  props: Omit<DataViewsTableProps<TRow>, "settings" | "footer" | "id"> & {
     readonly id: string;
   },
 ): ReactElement {

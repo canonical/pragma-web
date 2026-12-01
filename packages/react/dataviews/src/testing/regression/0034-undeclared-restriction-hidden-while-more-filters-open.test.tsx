@@ -24,7 +24,10 @@ import {
   type IdentifiedRecord as Row,
   toggleDisclosure,
 } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+} from "../../lib/pattern/DataViews/index.js";
 
 const collection = createCollection({
   identify: (row: Row) => row.id,
@@ -48,7 +51,7 @@ describe("regression 0034 — undeclared restriction hidden while More filters o
     });
     const { container } = render(
       <DataViews provider={provider}>
-        <DataViews.Filters primary={["status"]} />
+        <DataViewsFilters primary={["status"]} />
       </DataViews>,
     );
     await toggleDisclosure(container, true);

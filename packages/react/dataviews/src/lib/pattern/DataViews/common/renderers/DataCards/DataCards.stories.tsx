@@ -32,7 +32,11 @@ import type {
   DisplayFieldCellProps,
 } from "../../../../../common/index.js";
 import { RendererSwitch } from "../../../../../common/RendererSwitch/index.js";
-import { DataViews } from "../../../index.js";
+import {
+  DataViewsPagination,
+  DataViewsSortPanel,
+  DataViewsTable,
+} from "../../../index.js";
 import { createColumns } from "../DataTable/index.js";
 import Component from "./DataCards.js";
 import { ConnectedDataCards as ConnectedCards } from "./index.js";
@@ -273,7 +277,7 @@ function SortedAndPagedMachines({
 }): ReactElement {
   return (
     <>
-      <DataViews.SortPanel />
+      <DataViewsSortPanel />
       <ConnectedCards
         fields={fields}
         title="name"
@@ -281,7 +285,7 @@ function SortedAndPagedMachines({
         selectable
         getRowLabel={(row) => row.name}
       />
-      <DataViews.Pagination sizes={[5, 10]} />
+      <DataViewsPagination sizes={[5, 10]} />
     </>
   );
 }
@@ -303,9 +307,9 @@ import { DataCards } from "./DataViews/DataCards.js";`,
     query: "page=1&size=5",
     declarations: fieldsCode,
     render: `<DataViews provider={provider}>
-  <DataViews.SortPanel />
+  <DataViewsSortPanel />
   <DataCards fields={fields} title="name" label="Machines" selectable />
-  <DataViews.Pagination sizes={[5, 10]} />
+  <DataViewsPagination sizes={[5, 10]} />
 </DataViews>`,
   }),
   play: async ({ canvas }) => {
@@ -338,7 +342,7 @@ function TableOrCardsMachines({
             id: "table",
             label: "Table",
             content: (
-              <DataViews.DataTable
+              <DataViewsTable
                 columns={fields}
                 label={label}
                 selectable
@@ -361,7 +365,7 @@ function TableOrCardsMachines({
           },
         ]}
       />
-      <DataViews.Pagination sizes={[5, 10]} />
+      <DataViewsPagination sizes={[5, 10]} />
     </>
   );
 }
@@ -393,7 +397,7 @@ import { RendererSwitch } from "./RendererSwitch.js";`,
       {
         id: "table",
         label: "Table",
-        content: <DataViews.DataTable columns={fields} label="Machines" selectable />,
+        content: <DataViewsTable columns={fields} label="Machines" selectable />,
       },
       {
         id: "cards",
@@ -402,7 +406,7 @@ import { RendererSwitch } from "./RendererSwitch.js";`,
       },
     ]}
   />
-  <DataViews.Pagination sizes={[5, 10]} />
+  <DataViewsPagination sizes={[5, 10]} />
 </DataViews>`,
   }),
   play: async ({ canvas }) => {
@@ -439,7 +443,7 @@ function RestBackedMachines({
         label={label}
         getRowLabel={(row) => row.name}
       />
-      <DataViews.Pagination sizes={[5, 10]} />
+      <DataViewsPagination sizes={[5, 10]} />
     </>
   );
 }
