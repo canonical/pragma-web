@@ -28,7 +28,7 @@ const expectSameType = (actual: number[], expected: number[]): void => {
 };
 
 describe("the private invariant-indicator type", () => {
-  it("keeps one type in every density and responds to its private input", async () => {
+  it("keeps one type in every density and ignores the private indicator input", async () => {
     const doc = await render({
       root: "app",
       styles,
@@ -45,9 +45,8 @@ describe("the private invariant-indicator type", () => {
     const root = doc.documentElement;
     root.style.setProperty("--_typography-indicator-font-size", "1rem");
     root.style.setProperty("--_typography-indicator-line-height", "1.25rem");
-    const rem = Number.parseFloat(computed(doc, root).fontSize);
     for (const id of ["default", "dense", "comfortable"])
-      expectSameType(type(doc, id), [rem, 1.25 * rem]);
+      expectSameType(type(doc, id), shipped);
 
     root.style.removeProperty("--_typography-indicator-font-size");
     root.style.removeProperty("--_typography-indicator-line-height");

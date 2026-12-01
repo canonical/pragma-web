@@ -9,16 +9,18 @@
 
     --badge-border-radius: var(--dimension-radius-full);
     --badge-font-family: var(--typography-text-tertiary-bold-font-family);
+    /* The host's body size, density-invariant (SP-7, amended December 1). */
     --badge-font-size: var(
-      --_typography-indicator-font-size,
+      --ds-typography-body-font-size,
       var(--typography-text-tertiary-bold-font-size)
     );
     --badge-font-weight: var(--font-weight-default, 400);
     --badge-letter-spacing: var(--typography-text-tertiary-bold-letter-spacing);
-    --badge-line-height: var(
-      --_typography-indicator-line-height,
-      var(--typography-text-tertiary-bold-line-height)
-    );
+    /* A single character sits in a circle 0.125rem larger than 1em, grown
+     * equally around the text's centre: the line is the circle, so it is
+     * never raised or nudged, shares the host's baseline and stays inside the
+     * host's body line. There is no 2px spacing token, hence the rem term. */
+    --badge-line-height: calc(1em + 0.125rem);
     --badge-padding-vertical: 0;
     --badge-padding-horizontal: var(--dimension-050);
     --badge-margin-bottom: 0;

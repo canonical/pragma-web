@@ -50,7 +50,9 @@ const Navigation = ({ tier }: { readonly tier: Tier }) => (
  * a bare table: its cells carry no design-system padding, so the Chip row
  * stands taller than the text row and its middle-aligned header misses the
  * Chip's baseline. That fit is the table owner's and stays open. A static
- * Badge beside a tab label keeps its own invariant type and fit; Chips are not
+ * Badge beside a tab label sets its text at the body size, in a circle
+ * 0.125rem larger than 1em, on the label's baseline, and never grows the tab;
+ * it does not respond to density. Chips are not
  * supported in tabs.
  */
 export const Density: Story = {
