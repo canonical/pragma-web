@@ -11,8 +11,8 @@
   border-radius: var(--dimension-radius-full);
   border: var(--dimension-stroke-thickness-medium) solid var(--color-border);
   background-color: var(--color-foreground-radio-unselected);
-  transition: background-color var(--ds-transition-duration-brisk)
-    var(--ds-transition-timing-ease-out);
+  transition: background-color var(--motion-provisional-duration-medium)
+    var(--motion-provisional-easing-decelerate);
 
   &::after {
     content: "";
@@ -20,8 +20,8 @@
     inset: calc(var(--dimension-stroke-thickness-medium) * -1);
     border-radius: var(--dimension-radius-full);
     border: calc(var(--dimension-200) * 0.3125) solid transparent;
-    transition: border-color var(--ds-transition-duration-brisk)
-      var(--ds-transition-timing-ease-out);
+    transition: border-color var(--motion-provisional-duration-medium)
+      var(--motion-provisional-easing-decelerate);
   }
 
   &:disabled {

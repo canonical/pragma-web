@@ -18,7 +18,7 @@
     opacity: 0;
     transition-behavior: allow-discrete;
     transition-property: display, opacity, overlay;
-    transition-duration: var(--ds-transition-duration-fast);
+    transition-duration: var(--motion-provisional-duration-fast);
   }
 
   &.no-transition {

@@ -63,9 +63,9 @@
     outline-color: var(--color-outline-select-input);
     border-radius: var(--dimension-radius-none);
 
-    transition-duration: var(--ds-transition-duration-snap);
+    transition-duration: var(--motion-provisional-duration-fast);
     transition-property: background-color, border-color, outline-color;
-    transition-timing-function: var(--ds-transition-timing-ease-in);
+    transition-timing-function: var(--motion-provisional-easing-accelerate);
 
     &:not(:disabled) {
       &:hover {

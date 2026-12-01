@@ -2,8 +2,12 @@
   --color-background-side-navigation: var(
     --color-foreground-navigation-primary
   );
-  --transition-duration-side-navigation: var(--ds-transition-duration-brisk);
-  --transition-easing-side-navigation: var(--ds-transition-timing-ease-out);
+  --transition-duration-side-navigation: var(
+    --motion-provisional-duration-medium
+  );
+  --transition-easing-side-navigation: var(
+    --motion-provisional-easing-decelerate
+  );
   --dimension-padding-side-navigation: var(--dimension-150);
   --dimension-width-side-navigation-logo-column: 21px;
   --dimension-width-side-navigation-expanded: 240px;

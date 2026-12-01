@@ -1,7 +1,14 @@
 .ds.spinner {
   transform-origin: center center;
-  animation: loading-spinner var(--ds-transition-duration-sleepy) infinite
-    linear;
+  /* A loop wants a much longer, linear cycle than the transition tokens
+     describe, so the turn is a component-local duration. */
+  animation: loading-spinner var(--spinner-duration, 1s) infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds.spinner {
+    animation: none;
+  }
 }
 
 @keyframes loading-spinner {

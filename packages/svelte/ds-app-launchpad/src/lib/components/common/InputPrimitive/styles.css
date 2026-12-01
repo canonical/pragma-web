@@ -33,9 +33,9 @@
   background-color: var(--color-background-input);
   color: var(--color-text-input);
   font: var(--typography-input);
-  transition-duration: var(--ds-transition-duration-snap);
+  transition-duration: var(--motion-provisional-duration-fast);
   transition-property: background-color, border-color;
-  transition-timing-function: var(--ds-transition-timing-ease-in);
+  transition-timing-function: var(--motion-provisional-easing-accelerate);
 
   &::placeholder {
     color: var(--color-text-input-placeholder);
