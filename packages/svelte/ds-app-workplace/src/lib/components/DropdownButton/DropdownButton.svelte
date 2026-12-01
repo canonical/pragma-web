@@ -70,6 +70,7 @@
   ): void {
     onkeydown?.(event);
     if (
+      loading ||
       event.defaultPrevented ||
       event.altKey ||
       event.ctrlKey ||

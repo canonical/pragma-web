@@ -210,15 +210,46 @@ describe("DropdownButton component", () => {
     await expect.element(after).toHaveFocus();
   });
 
-  it.each(["disabled", "loading"] as const)(
-    "closes when the trigger becomes %s",
-    async (prop) => {
-      const page = await render(Component, baseProps);
-      const trigger = page.getByRole("button", { name: "Sort by" });
-      await trigger.click();
-      await page.rerender({ [prop]: true });
-      await expect.element(trigger).toBeDisabled();
-      await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  it("closes when the trigger becomes disabled", async () => {
+    const page = await render(Component, baseProps);
+    const trigger = page.getByRole("button", { name: "Sort by" });
+    await trigger.click();
+    await page.rerender({ disabled: true });
+    await expect.element(trigger).toBeDisabled();
+    await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("closes but stays focusable when the trigger starts loading", async () => {
+    const page = await render(Component, baseProps);
+    const trigger = page.getByRole("button", { name: "Sort by" });
+    await trigger.click();
+    await expect
+      .element(page.getByRole("menuitemradio", { name: "Name" }))
+      .toHaveFocus();
+    await page.rerender({ loading: true });
+    await expect.element(trigger).toHaveAttribute("aria-disabled", "true");
+    await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect.element(trigger).toHaveFocus();
+    // toBeDisabled also counts aria-disabled, so check the native property.
+    expect((trigger.element() as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it.each(["click", "{Enter}", " ", "{ArrowDown}", "{ArrowUp}"])(
+    "does not open while loading with %s",
+    async (input) => {
+      const page = await render(Component, { ...baseProps, loading: true });
+      const trigger = page
+        .getByRole("button", { name: "Sort by" })
+        .element() as HTMLButtonElement;
+      if (input === "click") {
+        trigger.click();
+      } else {
+        trigger.focus();
+        await userEvent.keyboard(input);
+      }
+      const menu = trigger.parentElement?.querySelector('[role="menu"]');
+      expect(menu?.matches(":popover-open")).toBe(false);
+      expect(trigger.getAttribute("aria-expanded")).toBe("false");
     },
   );
 
