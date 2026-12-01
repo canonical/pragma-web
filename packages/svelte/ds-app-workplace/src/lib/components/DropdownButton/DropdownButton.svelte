@@ -43,25 +43,25 @@
     items.findIndex((item) => item.value === value),
   );
 
-  let root = $state<HTMLDivElement>();
-  let menu = $state<HTMLDivElement>();
+  let rootRef = $state<HTMLDivElement>();
+  let menuRef = $state<HTMLDivElement>();
   let open = $state(false);
   let position = $state({ x: 0, y: 0 });
   let search = "";
   let searchTime = 0;
 
   function triggerElement(): HTMLButtonElement | null {
-    return root?.querySelector("button") ?? null;
+    return rootRef?.querySelector("button") ?? null;
   }
 
   function focusItem(index: number): void {
-    menu
+    menuRef
       ?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')
       [index]?.focus();
   }
 
   function close(restoreFocus = false): void {
-    menu?.hidePopover();
+    menuRef?.hidePopover();
     if (restoreFocus) triggerElement()?.focus();
   }
 
@@ -79,7 +79,7 @@
       return;
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     event.preventDefault();
-    menu?.showPopover();
+    menuRef?.showPopover();
     focusItem(
       event.key === "ArrowUp" ? items.length - 1 : Math.max(selectedIndex, 0),
     );
@@ -88,7 +88,7 @@
   function handleToggle(event: ToggleEvent): void {
     open = event.newState === "open";
     search = "";
-    if (open && !menu?.contains(menu.ownerDocument.activeElement)) {
+    if (open && !menuRef?.contains(menuRef.ownerDocument.activeElement)) {
       focusItem(Math.max(selectedIndex, 0));
     }
   }
@@ -154,7 +154,7 @@
   function handleFocusout(event: FocusEvent): void {
     if (
       event.relatedTarget instanceof Node &&
-      !root?.contains(event.relatedTarget)
+      !rootRef?.contains(event.relatedTarget)
     ) {
       close();
     }
@@ -166,7 +166,7 @@
 
   $effect(() => {
     const trigger = triggerElement();
-    const target = menu;
+    const target = menuRef;
     if (!open || !trigger || !target) return;
     let active = true;
     const cleanup = autoUpdate(trigger, target, () => {
@@ -185,7 +185,7 @@
   });
 </script>
 
-<div bind:this={root} class="ds dropdown-button" dir={rest.dir} onfocusout={handleFocusout}>
+<div bind:this={rootRef} class="ds dropdown-button" dir={rest.dir} onfocusout={handleFocusout}>
   <Button
     {...rest}
     id={triggerId}
@@ -212,7 +212,7 @@
     </span>
   </Button>
   <div
-    bind:this={menu}
+    bind:this={menuRef}
     id={menuId}
     class="menu"
     role="menu"
