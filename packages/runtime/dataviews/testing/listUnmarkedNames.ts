@@ -1,11 +1,13 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import listExports from "./listExports.js";
+import listReexportAliases from "./listReexportAliases.js";
 import readDeclarationDoc from "./readDeclarationDoc.js";
+import readDefaultDoc from "./readDefaultDoc.js";
 import readFileRole from "./readFileRole.js";
 
-/** Every source file's text under one folder, depth first. */
-function readSources(folder: string): string[] {
+/** Every source file's text under one folder, depth first, by its path. */
+function readSources(folder: string): [string, string][] {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const path = join(folder, entry.name);
     if (entry.isDirectory()) {
@@ -13,14 +15,44 @@ function readSources(folder: string): string[] {
     }
     return readFileRole(entry.name) === "source" ||
       readFileRole(entry.name) === "barrel"
-      ? [readFileSync(path, "utf8")]
+      ? [[path, readFileSync(path, "utf8")] as [string, string]]
       : [];
   });
 }
 
 /**
+ * The TSDoc blocks of a name's declarations: its own, or, for a name a
+ * barrel re-exports under an alias, those of the declaration the alias
+ * names — the default export of its file, or the name before `as`.
+ */
+function readDocs(
+  sources: ReadonlyMap<string, string>,
+  name: string,
+): string[] {
+  const own = [...sources.values()].flatMap((source) => {
+    const doc = readDeclarationDoc(source, name);
+    return doc === null ? [] : [doc];
+  });
+  if (own.length > 0) {
+    return own;
+  }
+  return [...sources].flatMap(([path, source]) =>
+    listReexportAliases(source)
+      .filter(({ local, exported }) => exported === name && local !== name)
+      .flatMap(({ local, specifier }) => {
+        if (local !== "default") {
+          return readDocs(sources, local);
+        }
+        const doc = readDefaultDoc(sources, path, specifier);
+        return doc === null ? [] : [doc];
+      }),
+  );
+}
+
+/**
  * List the names a barrel exports by name whose declaration under `folder` carries
- * no `@experimental` tag, or that no file there declares, sorted.
+ * no `@experimental` tag, or that no file there declares, sorted. A name
+ * re-exported under an alias is judged by the declaration the alias names.
  *
  * @note Impure by design: it reads the file system under `folder`.
  *
@@ -31,16 +63,13 @@ export default function listUnmarkedNames(
   barrel: string,
   folder: string,
 ): readonly string[] {
-  const sources = readSources(folder);
+  const sources = new Map(readSources(folder));
   const names = listExports(readFileSync(barrel, "utf8")).flatMap((record) =>
     record.name === null || record.name === "*" ? [] : [record.name],
   );
   return [...new Set(names)]
     .filter((name) => {
-      const docs = sources.flatMap((source) => {
-        const doc = readDeclarationDoc(source, name);
-        return doc === null ? [] : [doc];
-      });
+      const docs = readDocs(sources, name);
       return (
         docs.length === 0 || docs.some((doc) => !doc.includes("@experimental"))
       );
