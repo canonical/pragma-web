@@ -75,7 +75,25 @@ export type Sprite =
       /** How far the mark inside the wheel is moved, in pixels. */
       turn: number;
     }
-  | { kind: "key"; label: string; down: boolean; opacity: number };
+  | { kind: "key"; label: string; down: boolean; opacity: number }
+  | {
+      kind: "keys";
+      /**
+       * The named keys pressed one after another up to this moment, oldest first: the run a sign shows, so a
+       * key pressed a moment ago can still be read while the next one comes.
+       */
+      caps: KeyCap[];
+    };
+
+/** One key of a run of keys, as strong as it is shown. */
+export interface KeyCap {
+  /** The key's name, as the step gives it. */
+  label: string;
+  /** Whether it is being pressed now. */
+  down: boolean;
+  /** How strongly it shows, from 0 to 1. */
+  opacity: number;
+}
 
 /** One change a step makes to the frame itself at one moment. */
 export type Effect =

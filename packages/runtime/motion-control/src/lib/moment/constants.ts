@@ -16,6 +16,23 @@ export const HOVER_ARRIVES = 0.8;
 /** How far into a key's press a key that takes a letter back has taken it. */
 export const KEY_ERASES = 0.45;
 
+/** How far into a key's step the key goes down, and how far it comes back up. */
+export const KEY_DOWN = 0.3;
+export const KEY_UP = 0.6;
+
+/** How long the keys of a run stay after the last one was pressed, in milliseconds, before they fade. */
+export const KEY_LINGER = 1500;
+
+/** How long a run of keys takes to fade, in milliseconds: after its linger, or once a step that is not a key starts. */
+export const KEY_RUN_FADE = 400;
+
+/** How much fainter each earlier key of a run is than the one after it, and the faintest any is shown. */
+export const KEY_AGE_FADE = 0.35;
+export const KEY_FAINTEST = 0.2;
+
+/** How many keys of a run are shown at most, the newest among them. */
+export const KEYS_IN_RUN = 4;
+
 /** The keys that take back the letter before the end of the line, by their name in lower case. */
 export const ERASING_KEYS: readonly string[] = ["backspace"];
 
