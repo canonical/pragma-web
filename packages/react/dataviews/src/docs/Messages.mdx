@@ -22,7 +22,12 @@ Give a **partial set** to reword a few messages. The rest stay English:
 
 ```tsx
 import type { DataViewsMessages } from "@canonical/dataviews-core";
-import { DataViews } from "@canonical/dataviews-react";
+import {
+  DataViews,
+  DataViewsPagination,
+  DataViewsSearch,
+  DataViewsTable,
+} from "@canonical/dataviews-react";
 
 // At module scope, so the record keeps one identity.
 const OWN_WORDS: Partial<DataViewsMessages> = {
@@ -34,11 +39,11 @@ const OWN_WORDS: Partial<DataViewsMessages> = {
 export function Machines({ provider }: { readonly provider: MachineProvider }) {
   return (
     <DataViews provider={provider} messages={OWN_WORDS}>
-      <DataViews.Search />
-      <DataViews.DataTable
+      <DataViewsSearch />
+      <DataViewsTable
         columns={columns}
         label="Machines"
-        footer={<DataViews.Pagination sizes={[5, 10]} />}
+        footer={<DataViewsPagination sizes={[5, 10]} />}
       />
     </DataViews>
   );
@@ -82,7 +87,7 @@ A standalone part is its own root, so it takes `messages` itself. `DataTable` an
 
 <Canvas of={Stories.StandaloneParts} sourceState="none" />
 
-Inside a root, the connected twins (`DataViews.DataTable`, `DataViews.Pagination`) take the root's words instead.
+Inside a root, the connected twins (`DataViewsTable`, `DataViewsPagination`) take the root's words instead.
 
 ## Messages that state a fact
 
@@ -189,15 +194,15 @@ Mark the language of the region where the record speaks, with `lang`. The packag
 ```tsx
 <div lang="fr">
   <DataViews provider={provider} messages={FRENCH} labels={FRENCH_LABELS}>
-    <DataViews.Search />
-    <DataViews.Filters />
-    <DataViews.DataTable
+    <DataViewsSearch />
+    <DataViewsFilters />
+    <DataViewsTable
       columns={columns}
       label="Machines"
       selectable
-      footer={<DataViews.Pagination sizes={[5, 10]} />}
+      footer={<DataViewsPagination sizes={[5, 10]} />}
     />
-    <DataViews.ActionBar />
+    <DataViewsActionBar />
   </DataViews>
 </div>
 ```

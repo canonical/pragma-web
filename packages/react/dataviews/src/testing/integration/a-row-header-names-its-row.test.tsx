@@ -32,7 +32,11 @@ import {
   DataTable,
   type DataTableColumn,
 } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsTable,
+} from "../../lib/pattern/DataViews/index.js";
+import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 import { virtualizeRows } from "../../lib/virtualization/index.js";
 
 const ROWS = [
@@ -271,11 +275,11 @@ describe("a row header names its row", () => {
     const { provider } = createMachineProvider({ rows: ROWS });
     render(
       <DataViews provider={provider}>
-        <DataViews.DataTable
+        <DataViewsTable
           id="t"
           columns={columns}
           label="Machines"
-          settings={<DataTable.SettingsMenu />}
+          settings={<DataTableSettingsMenu />}
         />
       </DataViews>,
     );

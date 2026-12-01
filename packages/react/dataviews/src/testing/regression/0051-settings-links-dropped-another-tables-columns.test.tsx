@@ -14,6 +14,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { buildMachine, createMachineProvider } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 
 describe("regression 0051 — settings links dropped another table's columns", () => {
   it("keeps another table's hidden and ordered ids in every link", () => {
@@ -33,7 +34,7 @@ describe("regression 0051 — settings links dropped another table's columns", (
           { id: "status", header: "Status" },
         ]}
         label="Machines"
-        settings={<DataTable.SettingsMenu />}
+        settings={<DataTableSettingsMenu />}
       />,
     );
     const hide = [...container.querySelectorAll("[popover] a[href]")].find(

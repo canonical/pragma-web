@@ -18,7 +18,10 @@ import {
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { IdentifiedRecord as Placed } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+} from "../../lib/pattern/DataViews/index.js";
 
 const places = createCollection({
   identify: (row: Placed) => row.id,
@@ -59,7 +62,7 @@ describe("regression 0042 — empty server-owned option drawn unnamed", () => {
           facets: ["region"],
         })}
       >
-        <DataViews.Filters />
+        <DataViewsFilters />
       </DataViews>,
     );
     expect(screen.getAllByRole("checkbox")).toEqual([

@@ -79,9 +79,10 @@ import {
   useDataViewsCell,
   useDataViewsValue,
 } from "../../../../../hooks/index.js";
+import { DataTableSettingsMenu } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import { PaginationBar } from "../../../../../subcomponent/PaginationBar/index.js";
 import { virtualizeRows } from "../../../../../virtualization/index.js";
-import { DataViews } from "../../../index.js";
+import { DataViews, DataViewsFilters, DataViewsTable } from "../../../index.js";
 import createColumns from "./createColumns.js";
 import DataTable from "./DataTable.js";
 import type { DataTableColumn } from "./index.js";
@@ -180,6 +181,10 @@ describe("DataTable", () => {
   });
   afterAll(() => {
     uninstallPopovers();
+  });
+
+  it("carries no settings menu as a member", () => {
+    expect(Object.keys(DataTable)).toEqual([]);
   });
 
   it("refuses a value that is not a provider", () => {
@@ -1423,7 +1428,7 @@ describe("DataTable", () => {
     ["a sortable column", { columns: [{ ...plainName, sortable: true }] }],
     ["a resizable column", { columns: [{ ...plainName, resizable: true }] }],
     ["selection", { selectable: true }],
-    ["settings and header menus", { settings: <DataTable.SettingsMenu /> }],
+    ["settings and header menus", { settings: <DataTableSettingsMenu /> }],
   ])("is no tab stop with %s", (_, props) => {
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "alpha")],
@@ -1657,7 +1662,7 @@ describe("DataTable", () => {
         provider={provider}
         columns={[]}
         label="Machines"
-        settings={<DataTable.SettingsMenu />}
+        settings={<DataTableSettingsMenu />}
       />,
     );
     expect(screen.getAllByRole("columnheader")).toHaveLength(1);
@@ -2264,7 +2269,7 @@ describe("DataTable", () => {
           provider={provider}
           columns={columns}
           label="Machines"
-          settings={<DataTable.SettingsMenu />}
+          settings={<DataTableSettingsMenu />}
         />,
       ),
     ).toThrow("DataTable takes an id with settings");
@@ -2848,7 +2853,7 @@ describe("DataTable", () => {
     // a standalone table outside it observing the same provider.
     const root = render(
       <DataViews provider={provider}>
-        <DataViews.DataTable id="t" columns={columns} label="Inside" />
+        <DataViewsTable id="t" columns={columns} label="Inside" />
       </DataViews>,
     );
     const standalone = render(
@@ -3410,7 +3415,7 @@ describe("DataTable", () => {
       });
       const markup = (
         <DataViews provider={provider}>
-          <DataViews.Filters />
+          <DataViewsFilters />
           <DataTable
             id="t"
             provider={provider}

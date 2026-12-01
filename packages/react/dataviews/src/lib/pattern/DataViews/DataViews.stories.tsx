@@ -14,6 +14,7 @@ import {
 import { useDataViewsValue } from "../../hooks/index.js";
 import { createColumns } from "./common/renderers/DataTable/index.js";
 import { useDataViews } from "./hooks/index.js";
+import { DataViewsPagination, DataViewsTable } from "./index.js";
 import Component from "./Provider.js";
 
 const meta = {
@@ -59,19 +60,19 @@ export const Default: Story = {
     declarations: columnsCode,
     query: "page=1&size=5",
     render: `<DataViews provider={provider}>
-  <DataViews.DataTable
+  <DataViewsTable
     columns={columns}
     label="Machines"
-    footer={<DataViews.Pagination label="Machines pagination" />}
+    footer={<DataViewsPagination label="Machines pagination" />}
   />
 </DataViews>`,
   }),
   decorators: [withMachineRoot({ query: "page=1&size=5" })],
   render: () => (
-    <Component.DataTable
+    <DataViewsTable
       columns={columns}
       label="Machines"
-      footer={<Component.Pagination label="Machines pagination" />}
+      footer={<DataViewsPagination label="Machines pagination" />}
     />
   ),
   play: async ({ canvas }) => {
@@ -119,14 +120,14 @@ function MachineCount() {
     query: "page=1&size=5",
     render: `<DataViews provider={provider}>
   <MachineCount />
-  <DataViews.DataTable columns={columns} label="Machines" />
+  <DataViewsTable columns={columns} label="Machines" />
 </DataViews>`,
   }),
   decorators: [withMachineRoot({ query: "page=1&size=5" })],
   render: () => (
     <>
       <MachineCount />
-      <Component.DataTable columns={columns} label="Machines" />
+      <DataViewsTable columns={columns} label="Machines" />
     </>
   ),
   play: async ({ canvas }) => {

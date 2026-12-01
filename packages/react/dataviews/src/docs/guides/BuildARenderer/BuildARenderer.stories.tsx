@@ -3,7 +3,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement } from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { createColumns } from "../../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../../lib/pattern/DataViews/index.js";
+import {
+  DataViewsPagination,
+  DataViewsSearch,
+  DataViewsTable,
+} from "../../../lib/pattern/DataViews/index.js";
 import {
   withAppScope,
   withMachineRoot,
@@ -187,7 +191,7 @@ const columns = createColumns({
 function ConnectedMachines(words: StoryWords): ReactElement {
   return (
     <>
-      <DataViews.Search label="Search machines" />
+      <DataViewsSearch label="Search machines" />
       <ConnectedRecordList
         {...words}
         collection={machineCollection}
@@ -195,12 +199,12 @@ function ConnectedMachines(words: StoryWords): ReactElement {
         nameRecord={nameMachine}
         selectable
       />
-      <DataViews.DataTable
+      <DataViewsTable
         columns={columns}
         label="Machine table"
         selectable
         getRowLabel={(row) => row.name}
-        footer={<DataViews.Pagination sizes={[5, 10]} />}
+        footer={<DataViewsPagination sizes={[5, 10]} />}
       />
     </>
   );

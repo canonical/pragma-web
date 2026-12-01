@@ -21,7 +21,10 @@ import {
   type IdentifiedRecord as Row,
   toggleDisclosure,
 } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+} from "../../lib/pattern/DataViews/index.js";
 
 const collection = createCollection({
   identify: (row: Row) => row.id,
@@ -45,13 +48,13 @@ describe("regression 0035 — changing primary while open duplicated a control",
     });
     const { container, rerender } = render(
       <DataViews provider={provider}>
-        <DataViews.Filters primary={["status"]} />
+        <DataViewsFilters primary={["status"]} />
       </DataViews>,
     );
     await toggleDisclosure(container, true);
     rerender(
       <DataViews provider={provider}>
-        <DataViews.Filters primary={["status", "cpu"]} />
+        <DataViewsFilters primary={["status", "cpu"]} />
       </DataViews>,
     );
     expect(screen.getAllByLabelText("cpu from")).toHaveLength(1);
