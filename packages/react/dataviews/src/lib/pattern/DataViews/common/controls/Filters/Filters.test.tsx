@@ -47,6 +47,7 @@ import {
   type IdentifiedRecord as Row,
   toggleDisclosure,
 } from "../../../../../../../testing/index.js";
+import * as entry from "../../../../../../index.js";
 import DataViews from "../../../Provider.js";
 import Filters from "./Filters.js";
 
@@ -127,9 +128,19 @@ describe("DataViews.Filters", () => {
     expect(DataViews.Filters).toBe(Filters);
   });
 
+  it.fails("is exported from the package by name", () => {
+    expect(Reflect.get(entry, "DataViewsFilters")).toBe(Filters);
+  });
+
   it("fails clearly outside a DataViews root", () => {
     expect(() => render(<Filters />)).toThrow(
       "DataViews.Filters must be used inside a DataViews root",
+    );
+  });
+
+  it.fails("fails clearly outside a DataViews root, named as it is imported", () => {
+    expect(() => render(<Filters />)).toThrow(
+      "DataViewsFilters must be used inside a DataViews root",
     );
   });
 

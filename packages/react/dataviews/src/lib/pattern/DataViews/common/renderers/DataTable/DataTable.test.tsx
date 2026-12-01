@@ -182,6 +182,10 @@ describe("DataTable", () => {
     uninstallPopovers();
   });
 
+  it.fails("carries no settings menu as a member", () => {
+    expect(Object.keys(DataTable)).toEqual([]);
+  });
+
   it("refuses a value that is not a provider", () => {
     const notAProvider = {} as Provider;
     expect(() =>

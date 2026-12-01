@@ -50,10 +50,28 @@ describe("chooseArrangement", () => {
     );
   });
 
+  it.fails("shows a choice whose source offers no any-of as a button, and refuses words for it, named as it is imported", () => {
+    expect(chooseArrangement(choices(3), undefined, ["isNone"])).toBe("button");
+    expect(() => chooseArrangement(choices(3), "words", ["isNone"])).toThrow(
+      'DataViewsQueryBar: the quick filter "status" can show as words only where its source offers any-of',
+    );
+  });
+
   it("refuses words for a field without declared values", () => {
     expect(() =>
       chooseArrangement({ field: "owner", kind: "presence" }, "words", ANY),
     ).toThrow(/"owner" can show as words only/);
+    expect(() =>
+      chooseArrangement({ field: "pool", kind: "choices" }, "words", ANY),
+    ).toThrow(/"pool"/);
+  });
+
+  it.fails("refuses words for a field without declared values, named as it is imported", () => {
+    expect(() =>
+      chooseArrangement({ field: "owner", kind: "presence" }, "words", ANY),
+    ).toThrow(
+      'DataViewsQueryBar: the quick filter "owner" can show as words only with the values its schema declares',
+    );
     expect(() =>
       chooseArrangement({ field: "pool", kind: "choices" }, "words", ANY),
     ).toThrow(/"pool"/);

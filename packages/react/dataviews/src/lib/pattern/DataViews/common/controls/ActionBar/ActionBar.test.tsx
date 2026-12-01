@@ -9,6 +9,7 @@ import {
   createMachineProvider,
   type MachineProvider,
 } from "../../../../../../../testing/index.js";
+import * as entry from "../../../../../../index.js";
 import DataViews from "../../../Provider.js";
 import ActionBar from "./ActionBar.js";
 import type { DataViewsActionBarProps } from "./types.js";
@@ -40,9 +41,19 @@ describe("DataViews.ActionBar", () => {
     expect(DataViews.ActionBar).toBe(ActionBar);
   });
 
+  it.fails("is exported from the package by name", () => {
+    expect(Reflect.get(entry, "DataViewsActionBar")).toBe(ActionBar);
+  });
+
   it("fails clearly outside a DataViews root", () => {
     expect(() => render(<ActionBar />)).toThrow(
       "DataViews.ActionBar must be used inside a DataViews root",
+    );
+  });
+
+  it.fails("fails clearly outside a DataViews root, named as it is imported", () => {
+    expect(() => render(<ActionBar />)).toThrow(
+      "DataViewsActionBar must be used inside a DataViews root",
     );
   });
 

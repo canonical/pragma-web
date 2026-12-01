@@ -48,6 +48,39 @@ export function Machines() {
 }`);
   });
 
+  it.fails("imports each part the render places, beside the parts named", () => {
+    const code = readCode({
+      parts: ["DataViews", "createColumns"],
+      render:
+        "<DataViews provider={provider}>\n  <DataViewsSearch />\n  <DataViewsTable columns={columns} />\n</DataViews>",
+    });
+    expect(code).toContain(
+      'import { DataViews, createColumns, DataViewsSearch, DataViewsTable } from "@canonical/dataviews-react";',
+    );
+  });
+
+  it.fails("imports the settings menu the render places, each name once", () => {
+    const code = readCode({
+      parts: ["DataViews", "DataViewsTable"],
+      render:
+        "<DataViews provider={provider}>\n  <DataViewsTable settings={<DataTableSettingsMenu />} />\n</DataViews>",
+    });
+    expect(code).toContain(
+      'import { DataViews, DataViewsTable, DataTableSettingsMenu } from "@canonical/dataviews-react";',
+    );
+  });
+
+  it.fails("imports each part the declarations place", () => {
+    const code = readCode({
+      parts: ["DataViews"],
+      declarations: "const Bar = () => <DataViewsSearch />;",
+      render: "<DataViews provider={provider}>\n  <Bar />\n</DataViews>",
+    });
+    expect(code).toContain(
+      'import { DataViews, DataViewsSearch } from "@canonical/dataviews-react";',
+    );
+  });
+
   it("names the core's functions and types the declarations use", () => {
     const code = readCode({
       parts: ["DataTable"],

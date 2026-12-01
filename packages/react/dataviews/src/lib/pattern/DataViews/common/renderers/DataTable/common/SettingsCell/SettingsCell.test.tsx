@@ -65,6 +65,14 @@ describe("SettingsCell", () => {
     );
   });
 
+  it.fails("names the menu as it is imported when it is wrapped", () => {
+    silenceRenderErrors();
+    const Wrapped = () => <DataTableSettingsMenu />;
+    expect(() => mount({ settings: <Wrapped /> })).toThrow(
+      "DataTableSettingsMenu must be given to a DataTable as its settings",
+    );
+  });
+
   it("draws the table's menu", () => {
     mount();
     expect(screen.getByRole("columnheader")).toContainElement(
