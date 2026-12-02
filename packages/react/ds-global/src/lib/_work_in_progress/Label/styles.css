@@ -40,7 +40,7 @@
       --modifier-color-foreground-secondary,
       var(--label-background, transparent)
     );
-    padding-inline: var(--label-padding-inline, var(--spacing-xsmall, 0.25rem));
+    padding-inline: var(--label-padding-inline, var(--ds-spacing-field));
     padding-block: var(--label-padding-block, var(--spacing-xxsmall, 0.125rem));
     border-radius: var(
       --label-border-radius,
