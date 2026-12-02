@@ -21,6 +21,7 @@
     --spacing-inset-surface-compact-block: var(--spacing-inset-control-block);
     --spacing-inset-surface-compact-inline: var(--spacing-inset-input-inline);
     --spacing-inset-surface-inline: var(--dimension-200);
+    --spacing-inset-surface-panel-inline: var(--dimension-300);
     --spacing-inset-surface-standard-block: var(--spacing-inset-action-inline);
     --spacing-inset-surface-standard-inline: var(--spacing-inset-action-inline);
     --_spacing-inset-control-block-default: var(--dimension-000);
@@ -47,6 +48,7 @@
     --spacing-inset-surface-compact-block: var(--spacing-inset-control-block);
     --spacing-inset-surface-compact-inline: var(--spacing-inset-input-inline);
     --spacing-inset-surface-inline: var(--dimension-200);
+    --spacing-inset-surface-panel-inline: var(--dimension-300);
     --spacing-inset-surface-standard-block: var(--spacing-inset-action-inline);
     --spacing-inset-surface-standard-inline: var(--spacing-inset-action-inline);
     --_spacing-inset-control-block-default: var(--dimension-000);
@@ -73,6 +75,7 @@
     --spacing-inset-surface-compact-block: var(--spacing-inset-control-block);
     --spacing-inset-surface-compact-inline: var(--spacing-inset-input-inline);
     --spacing-inset-surface-inline: var(--dimension-150);
+    --spacing-inset-surface-panel-inline: var(--dimension-300);
     --spacing-inset-surface-standard-block: var(--spacing-inset-action-inline);
     --spacing-inset-surface-standard-inline: var(--spacing-inset-action-inline);
     --_spacing-inset-control-block-default: var(--dimension-050);
@@ -99,6 +102,7 @@
     --spacing-inset-surface-compact-block: var(--spacing-inset-control-block);
     --spacing-inset-surface-compact-inline: var(--spacing-inset-input-inline);
     --spacing-inset-surface-inline: var(--dimension-200);
+    --spacing-inset-surface-panel-inline: var(--dimension-300);
     --spacing-inset-surface-standard-block: var(--spacing-inset-action-inline);
     --spacing-inset-surface-standard-inline: var(--spacing-inset-action-inline);
     --_spacing-inset-control-block-default: var(--dimension-050);
@@ -125,6 +129,7 @@
     --spacing-inset-surface-compact-block: var(--spacing-inset-control-block);
     --spacing-inset-surface-compact-inline: var(--spacing-inset-input-inline);
     --spacing-inset-surface-inline: var(--dimension-200);
+    --spacing-inset-surface-panel-inline: var(--dimension-300);
     --spacing-inset-surface-standard-block: var(--spacing-inset-action-inline);
     --spacing-inset-surface-standard-inline: var(--spacing-inset-action-inline);
     --_spacing-inset-control-block-default: var(--dimension-000);
