@@ -120,7 +120,7 @@ Every `product` and `theme` icon carries a description, because its name assumes
 
 ### Adding an Icon
 
-Add the SVG, add its name to `ICON_NAMES`, then add its metadata entry in the same position. The rules above are enforced by `src/icons/icons.test.ts` — run `bun run test` and it will name whatever is missing.
+Add the SVG, add its name to `ICON_NAMES`, then add its metadata entry in the same position. The rules above are enforced by `src/icons/icons.test.ts` — run `bun run test` and it will name whatever is missing. Then regenerate the React icon components with `bun run generate:icons` in `packages/react/ds-global`; its tests fail until the generated components match the icon files.
 
 ## Changes from Vanilla
 
