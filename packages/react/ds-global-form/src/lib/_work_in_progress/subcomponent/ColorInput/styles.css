@@ -121,7 +121,7 @@
   .ds.input.color.inline > .hex-input-row {
     display: flex;
     align-items: baseline;
-    gap: var(--form-field-inline-gap);
+    gap: var(--ds-spacing-mark);
     padding-inline: var(--form-input-padding-inline);
     border-radius: var(--form-input-border-radius);
   }

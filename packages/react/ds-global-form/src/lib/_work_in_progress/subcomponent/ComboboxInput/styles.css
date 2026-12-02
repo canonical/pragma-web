@@ -11,14 +11,18 @@
     grid-template-columns: 1fr auto;
     grid-template-rows: auto;
 
+    /* The row sits one block item gap above the input, as a container gap;
+       an empty row takes no track gap. */
+    &:has(> .selected-items:not(:empty)) {
+      row-gap: var(--ds-spacing-item-block);
+    }
+
     & > .selected-items {
       grid-column: 1 / -1;
       display: flex;
       flex-wrap: wrap;
-      /* Selected values are items of one unit, and the row sits one block
-         item gap above the input. */
+      /* Selected values are items of one unit. */
       gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
-      margin-block-end: var(--ds-spacing-item-block);
 
       &:empty {
         display: none;

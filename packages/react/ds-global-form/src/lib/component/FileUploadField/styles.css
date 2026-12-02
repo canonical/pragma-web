@@ -1,18 +1,14 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
-  /* The field frame: the label and its description sit 4px apart, and the
-     input 16px below them (16px below the label when there is no
-     description). */
+  /* The field frame: the label, its description and the input abut, as a
+     label and what it labels do (SP-6); their line boxes carry the
+     separation. */
   .ds.field:has(> .payload > .ds.input.file-upload) {
-    row-gap: var(--dimension-200);
-
-    &:has(> .payload > .ds.field-description:first-child) {
-      row-gap: var(--dimension-050);
-    }
+    row-gap: 0;
 
     & > .payload {
-      row-gap: var(--dimension-200);
+      row-gap: 0;
     }
 
     /* The disabled state belongs to the field; the label and description dim
