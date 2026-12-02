@@ -56,4 +56,22 @@ describe("RadioInput", () => {
     flushSync();
     expect(readRadio(page.container, "free").checked).toBe(true);
   });
+
+  it("is checked again when its group changes away and back in one flush", async () => {
+    const owner = createFormState<Record<string, unknown>>({
+      defaultValues: { plan: "free" },
+    });
+    const page = await render(ChoiceGroup, {
+      kind: "radio",
+      choices: ["free", "pro"],
+      name: "plan",
+      owner,
+    });
+    flushSync();
+    readRadio(page.container, "pro").click();
+    owner.setValue("plan", "free");
+    flushSync();
+    expect(readRadio(page.container, "free").checked).toBe(true);
+    expect(readRadio(page.container, "pro").checked).toBe(false);
+  });
 });
