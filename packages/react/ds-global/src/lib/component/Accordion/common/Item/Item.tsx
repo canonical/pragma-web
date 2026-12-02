@@ -39,8 +39,10 @@ const Item = ({
       {...props}
     >
       {/* Header tab — <summary> owns the button semantics + keyboard toggle.
-          The consumer supplies heading semantics inside `heading`. */}
-      <summary className="header">
+          The consumer supplies heading semantics inside `heading`. The tab
+          takes the shared control seat, so its text shares a baseline with
+          the controls beside it. */}
+      <summary className="ds header spacing-control-seat">
         {/* Control/chevron indicator (cardinality: 1) */}
         <span className="chevron" aria-hidden="true" />
         <span className="heading">{heading}</span>

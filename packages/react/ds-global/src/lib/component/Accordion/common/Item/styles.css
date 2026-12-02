@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -5,17 +7,14 @@
    * Accordion.Item styles
    * @implements ds:global.subcomponent.accordion-item
    *
-   * Rendered with native <details>/<summary>. Typography and baseline alignment
-   * come from the `.p` class on the heading and content. Tokens follow the Figma
+   * Rendered with native <details>/<summary>. The header is a control row: it
+   * takes the shared control seat (`spacing-control-seat`), so its text sits
+   * on the same baseline as a Button or a checkbox label beside it and the
+   * collapsed item occupies the same height. Tokens follow the Figma
    * spec: header interactive background uses the ghost surface channel (which
    * auto-steps on nested .surface contexts to layer2/layer3), text uses
    * color-text, the chevron uses color-icon, and dividers use color-border-muted.
-   * Vertical padding is expressed in baseline multiples.
-   *
-   * NOTE: the apps/sites element-size sizing (collapsed item at 36px sites / 32px
-   * apps, and the matching h6 line box) is intentionally NOT set here — control
-   * heights across apps vs sites are owned by the density/height bucket, not this
-   * design-review geometry pass.
+   * Content padding is expressed in baseline multiples.
    */
   :root {
     --accordion-item-color-text: var(--color-text);
@@ -46,9 +45,8 @@
       --color-foreground-ghost-active
     );
 
-    /* Header block padding in baseline multiples (dimension-100 = 1 bU). The
-       apps/sites element-size sizing (6px → 36/32) is owned by the height bucket. */
-    --accordion-item-header-padding-block: var(--dimension-100);
+    /* The header's block padding, line and closure come from the shared
+       control seat; only its inline padding is set here. */
     --accordion-item-header-padding-inline: var(--dimension-200);
 
     --accordion-item-content-padding-inline: var(--dimension-200);
@@ -87,7 +85,9 @@
   }
 
   /* Header tab — the native <summary>. The tier-sized chevron column keeps
-     headings left-aligned; align-items:center centres it on the header line. */
+     headings left-aligned; align-items:center centres it on the header line.
+     Block padding, body type and the closing margin belong to the control
+     seat, so this rule sets none of them. */
   .ds.accordion-item > .header {
     /* The header owns the inset and divider closure for all text inside it. */
     --_text-seat-inset: 0px;
@@ -97,7 +97,6 @@
     align-items: center;
     gap: var(--accordion-item-header-gap, var(--ds-spacing-mark));
 
-    padding-block: var(--accordion-item-header-padding-block);
     padding-inline: var(--accordion-item-header-padding-inline);
 
     color: var(--accordion-item-color-text);
@@ -170,20 +169,20 @@
     flex: 1;
     min-width: 0;
 
-    /* Default: body copy (text-primary) for plain text and any heading element. */
+    /* Default: body copy (text-primary) for plain text and any heading element,
+       at the control seat's body size and line, so the heading sits on the
+       seat's baseline. */
     font-family: var(--typography-text-primary-font-family);
-    font-size: var(--typography-text-primary-font-size);
+    font-size: inherit;
     font-weight: var(--typography-text-primary-font-weight);
-    line-height: var(--typography-text-primary-line-height);
+    line-height: inherit;
     letter-spacing: var(--typography-text-primary-letter-spacing);
 
     /* Normalise every heading element except <h6> down to the inherited body
        tier. <h6> keeps the base h6 tier from @canonical/styles-typography
        (correct heading-6 tokens, including the baseline-snapped line-height) — no
-       heading-6 tokens are restated here.
-       NOTE: the per-context h6 line box (24px sites / 20px apps) and zeroing the
-       heading padding-block nudges to make the header height padding-driven are
-       part of the apps/sites height bucket, not this pass. */
+       heading-6 tokens are restated here, so an <h6> heading keeps its own
+       line box rather than the control seat's. */
     & :is(h1, h2, h3, h4, h5) {
       margin: 0;
       font: inherit;
@@ -256,16 +255,19 @@
     padding-inline-end: var(--accordion-item-content-padding-inline);
   }
 
-  /* 1px divider baseline compensation: subtract the divider thickness from the
-     block-end padding of whichever element sits directly above the item's
-     block-end border, so the item's border-box height stays a baseline multiple
-     (no drift down the list) without pulling the content up in the process.
-     - collapsed: only the header is shown -> compensate the header
+  /* 1px divider baseline compensation, so the item's border-box height stays a
+     baseline multiple (no drift down the list):
+     - collapsed: the divider sits right under the header, so it comes out of
+       the header seat's closing margin; header + divider occupy one control
+       seat, as a Button beside it does
      - expanded:  the content is at the bottom -> compensate the content */
   .ds.accordion-item:not([open]) > .header {
-    padding-block-end: calc(
-      var(--accordion-item-header-padding-block) -
-      var(--dimension-stroke-thickness-medium)
+    --ds-control-seat-margin-block-end: max(
+      0px,
+      calc(
+        var(--ds-control-grid-compensation) -
+        var(--dimension-stroke-thickness-medium)
+      )
     );
   }
 
@@ -276,33 +278,6 @@
     );
   }
 
-  /* ── Density seat (intrinsic) — the header is a control-height row ───────────
-   * Inside a density scope the header takes the SHARED control seat from
-   * @canonical/styles (modifiers.density.css), exactly like the Button and the
-   * form inputs: the heading's own line box (`--control-seat-line`, the cell
-   * minus one baseline of headroom per side) is the header interior;
-   * `--seat-before` lands its baseline on the density target; `--seat-after`
-   * closes the row to EXACTLY the density cell (32px apps-comfortable, 24px
-   * apps-dense, …) with no block-size anywhere. So an accordion header, a
-   * button, and an input in the same cell are the same height and their text
-   * shares one baseline index.
-   *
-   * The header carries no border of its own — the item's DIVIDER plays that
-   * role, and only on the collapsed face: collapsed, the divider renders
-   * directly under the header, so the closing pad absorbs its thickness
-   * (header + divider = the cell); expanded, the divider sits after the content
-   * and the content's own compensation above owns it — the header keeps the full
-   * closing pad. This is the per-state split the pre-density compensation rules
-   * above apply to the legacy (non-density) look.
-   *
-   * The chevron needs no new rule: the header's `align-items: center` centres it
-   * on the flex line, whose cross-size IS the heading's line box — the same
-   * "centre on the glyph run" pairing the input affixes use.
-   *
-   * KNOWN LIMIT: an <h6> heading keeps its own engine line-height (see the
-   * heading rule above), so its line box may differ from --control-seat-line;
-   * the h6-in-header case is owned by a later pass. The default (body-tier)
-   * heading is exact. */
   :is(.comfortable, .dense, .app, .site, .docs) .ds.accordion-item {
     /* The CONTENT panel consumes the density system's semantic spacing rung for
        its block padding — space-md (16px apps-comfortable, 8px apps-dense,
@@ -314,35 +289,5 @@
       --density-space-md,
       var(--dimension-100)
     );
-  }
-
-  :is(.comfortable, .dense, .app, .site, .docs) .ds.accordion-item > .header {
-    /* No border above the heading inside the header, so no border term. Rounded
-       to ¼px for exact layout-unit representability (see the shared seat). */
-    --seat-before: round(nearest, max(0px, var(--control-seat-basis)), 0.25px);
-    --seat-after: max(
-      0px,
-      calc(
-        var(--density-line-height-effective) -
-        var(--control-seat-line) -
-        var(--seat-before)
-      )
-    );
-    padding-block: var(--seat-before) var(--seat-after);
-  }
-  :is(.comfortable, .dense, .app, .site, .docs)
-    .ds.accordion-item:not([open])
-    > .header {
-    /* Collapsed: absorb the item divider below, keeping header + divider = cell. */
-    padding-block-end: max(
-      0px,
-      calc(var(--seat-after) - var(--dimension-stroke-thickness-medium))
-    );
-  }
-  :is(.comfortable, .dense, .app, .site, .docs)
-    .ds.accordion-item
-    > .header
-    > .heading {
-    line-height: var(--control-seat-line);
   }
 }
