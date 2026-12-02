@@ -101,8 +101,8 @@ export const surfaces = (
 /**
  * Wraps a story in the design system's bare `.grid` preset ("bring your own
  * columns"): the template is supplied via the preset's `--modifier-grid-template`
- * knob, while both row and column gaps resolve from the grid gutter token chain
- * (`--grid-gutter`) instead of ad-hoc literals.
+ * knob, while the column gap resolves from the grid gutter token chain
+ * (`--grid-gutter`) and the rows abut, as the preset's rows do.
  */
 export const grid = () => (Story: ElementType) => (
   <div

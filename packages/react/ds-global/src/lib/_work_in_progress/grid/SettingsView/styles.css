@@ -8,13 +8,13 @@
     grid-column: 1 / -1;
     background: #dedecc;
     display: grid;
-    gap: var(--container-gap-default);
+    gap: 0 var(--grid-gutter);
     grid-template-columns: subgrid;
 
     & > .content {
       grid-column: 2 / -1;
       display: grid;
-      gap: var(--container-gap-default);
+      gap: 0 var(--grid-gutter);
       grid-template-columns: subgrid;
 
       > p,

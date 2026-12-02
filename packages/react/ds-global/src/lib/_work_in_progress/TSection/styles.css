@@ -8,7 +8,6 @@
     h2 {
       padding-top: var(--space-100);
       font-size: var(--typography-heading-h2-font-size, 2rem);
-      margin-bottom: var(--space-200);
       /* Heading styles */
     }
     > .title {

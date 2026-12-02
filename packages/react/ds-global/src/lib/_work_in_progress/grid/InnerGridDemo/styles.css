@@ -21,7 +21,7 @@
 
   .grid-demo {
     display: grid;
-    gap: var(--container-gap-default);
+    gap: 0 var(--grid-gutter);
     grid-template-columns: var(--fluid-grid-template);
   }
 

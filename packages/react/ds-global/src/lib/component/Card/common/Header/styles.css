@@ -8,10 +8,6 @@
    * DSL anatomy: layout.type flow, space-between; title uses font/weight/semibold.
    * The Card frame owns block seating; this section owns standard inline insets.
    */
-  :root {
-    --card-header-gap: var(--dimension-200);
-  }
-
   .ds.card-header {
     display: flex;
     flex-direction: row;
@@ -19,7 +15,7 @@
        content. */
     align-items: flex-start;
     justify-content: space-between;
-    gap: var(--card-header-gap);
+    gap: var(--card-header-gap, var(--ds-spacing-item-inline));
 
     padding-block: var(--card-header-padding-block, 0);
     padding-inline: var(
