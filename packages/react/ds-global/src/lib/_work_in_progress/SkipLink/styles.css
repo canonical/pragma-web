@@ -7,10 +7,10 @@
     --skip-link-color: var(--color-text-link);
     --skip-link-inset-inline-start: -999px;
     --skip-link-top: -999px;
-    --skip-link-outline-offset: calc(
-      -1 *
-      var(--dimension-stroke-thickness-large)
-    );
+    /* The standard focus ring, painted inward by its own width. */
+    --skip-link-focus-outline-width: var(--focus-outline-width, 2px);
+    --skip-link-focus-outline-color: var(--color-focus-ring, currentColor);
+    --skip-link-outline-offset: calc(-1 * var(--skip-link-focus-outline-width));
     --skip-link-focus-inset-inline-start: var(--space-050);
     --skip-link-focus-z-index: 999999;
   }
@@ -19,6 +19,9 @@
     background: var(--skip-link-background);
     color: var(--skip-link-color);
     display: block;
+    /* The tier's body type, so the focused box sits on the baseline grid. */
+    font-size: var(--ds-typography-body-font-size);
+    line-height: var(--ds-typography-body-line-height);
     inset-inline-start: var(--skip-link-inset-inline-start);
     position: absolute;
     top: var(--skip-link-top);
@@ -26,6 +29,8 @@
     &:focus,
     &:focus-visible {
       inset-inline-start: var(--skip-link-focus-inset-inline-start);
+      outline: var(--skip-link-focus-outline-width) solid
+        var(--skip-link-focus-outline-color);
       outline-offset: var(--skip-link-outline-offset);
       /* Defaults resolve here, in the link's own tier; the custom properties
          stay as override hooks. The box sits half a baseline below the top
