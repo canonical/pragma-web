@@ -18,7 +18,12 @@
     }
   }
 
-  /* Component tokens — sourced from @canonical/design-tokens. */
+  /* Component tokens — sourced from @canonical/design-tokens.
+     The tooltip runs on the `contrasted` surface so its colours invert against
+     the ambient theme (dark chip on a light UI, light chip on a dark UI). The
+     surface channels (--surface-color-*) are read directly on the .contrasted
+     element below, NOT via a :root intermediate (which would see them unset and
+     fall back to the base colour). */
   :root {
     --tooltip-border-radius: var(--dimension-radius-small);
     --tooltip-border-width: var(--dimension-stroke-thickness-medium);
@@ -72,14 +77,16 @@
   */
 
   .ds.tooltip {
-    /* The colours are bound directly to the semantic tokens and resolve in the
-       colour mode opposite to the page's: dark in light mode, light in dark
-       mode (see the colour-scheme rules below). */
-    color-scheme: dark;
-
-    --tooltip-color-background: var(--color-background-container);
-    --tooltip-color-text: var(--color-text);
-    --tooltip-color-border: var(--color-border-muted);
+    /* The tooltip's own colours, read from the contrasted surface on this
+       element (so the arrow, which reuses them, is coloured correctly too). The
+       contrasted surface has no border channel, so the border matches the
+       background. */
+    --tooltip-color-background: var(
+      --surface-color-background,
+      var(--color-background)
+    );
+    --tooltip-color-text: var(--surface-color-text, var(--color-text));
+    --tooltip-color-border: var(--tooltip-color-background);
 
     /* The arrow is two CSS border-triangles: an outer one in the border colour
        and an inner one in the background colour, inset by the border width so
@@ -297,18 +304,6 @@
           var(--tooltip-color-background);
         left: var(--tooltip-arrow-edge-inner);
       }
-    }
-  }
-
-  /* Light tooltip in dark mode: the page is dark through a `.dark` class, or
-     through the user's preference when no `.light` class overrides it. */
-  .dark .ds.tooltip {
-    color-scheme: light;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:not(.light) .ds.tooltip {
-      color-scheme: light;
     }
   }
 }

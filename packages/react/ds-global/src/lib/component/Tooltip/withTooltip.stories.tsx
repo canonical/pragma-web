@@ -32,8 +32,8 @@ const primaryButtonProps = {
  * anchor button and the tooltip renders in a cramped or clipped frame. This
  * meta-level decorator reserves a tall, centred stage AND makes it a real
  * surface: the `.surface` class defines the `--surface-color-*` channels and the
- * div paints itself with them (surfaces consume themselves), so the tooltip
- * stands out against a genuine surface, as it would in an app.
+ * div paints itself with them (surfaces consume themselves), so the tooltip's
+ * `.contrasted` message inverts against a genuine surface, as it would in an app.
  */
 const stage: Decorator = (Story) => (
   <div
