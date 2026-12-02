@@ -93,5 +93,10 @@
     "tags": [
       "playwright"
     ]
+  },
+  "dependencies": {
+    "@canonical/svelte-ds-global": "^0.48.0",
+    "@canonical/svelte-icons": "0.1.0",
+    "@floating-ui/dom": "^1.7.6"
   }
 }

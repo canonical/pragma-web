@@ -1530,6 +1530,11 @@
     "packages/svelte/ds-app-workplace": {
       "name": "@canonical/svelte-ds-app-workplace",
       "version": "0.48.0",
+      "dependencies": {
+        "@canonical/svelte-ds-global": "^0.48.0",
+        "@canonical/svelte-icons": "0.1.0",
+        "@floating-ui/dom": "^1.7.6",
+      },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
