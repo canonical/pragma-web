@@ -7,10 +7,7 @@
     --skip-link-color: var(--color-text-link);
     --skip-link-inset-inline-start: -999px;
     --skip-link-top: -999px;
-    /* The standard focus ring, painted inward by its own width. */
-    --skip-link-focus-outline-width: var(--focus-outline-width, 2px);
     --skip-link-focus-outline-color: var(--color-focus-ring, currentColor);
-    --skip-link-outline-offset: calc(-1 * var(--skip-link-focus-outline-width));
     --skip-link-focus-inset-inline-start: var(--space-050);
     --skip-link-focus-z-index: 999999;
   }
@@ -28,10 +25,17 @@
 
     &:focus,
     &:focus-visible {
+      /* The standard focus ring (SP-17), painted inward by its own width.
+         The width resolves once, here on the focused link, so the offset
+         always equals minus the width the ring paints. */
+      --_skip-link-focus-outline-width: var(
+        --skip-link-focus-outline-width,
+        var(--focus-outline-width, 2px)
+      );
       inset-inline-start: var(--skip-link-focus-inset-inline-start);
-      outline: var(--skip-link-focus-outline-width) solid
+      outline: var(--_skip-link-focus-outline-width) solid
         var(--skip-link-focus-outline-color);
-      outline-offset: var(--skip-link-outline-offset);
+      outline-offset: calc(-1 * var(--_skip-link-focus-outline-width));
       /* Defaults resolve here, in the link's own tier; the custom properties
          stay as override hooks. The box sits half a baseline below the top
          edge, pads its block edges by one and a half baselines and its inline
