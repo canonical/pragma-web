@@ -413,6 +413,72 @@ describe("Player", () => {
       expect(find(player, ".mo-key").classList.contains("down")).toBe(true);
       expect(find(player, ".mo-key").style.transform).toBe("translateY(2px)");
     });
+    it("keeps the keys of a run in one row from the corner, the earlier ones fainter, until a step that is not a key", () => {
+      const player = make({
+        id: "run",
+        title: "Run",
+        steps: [
+          { frame: "a" },
+          { do: "key", k: "Tab" },
+          { do: "key", k: "Tab" },
+          { do: "key", k: "Enter" },
+          { do: "wait", ms: 1000 },
+        ],
+      });
+      player.pose(3, 0.5);
+      const row = find(player, ".mo-key-run");
+      const caps = Array.from(row.children) as HTMLElement[];
+      expect(caps.map((cap) => cap.textContent)).toEqual([
+        "Tab",
+        "Tab",
+        "Enter",
+      ]);
+      expect(caps.map((cap) => Number(cap.style.opacity))).toEqual([
+        expect.closeTo(0.3),
+        expect.closeTo(0.65),
+        1,
+      ]);
+      expect(caps.at(-1)?.classList.contains("down")).toBe(true);
+      player.pose(4, 0.1);
+      expect(all(player, ".mo-key-run .mo-key")).toHaveLength(3);
+      player.pose(4, 0.9);
+      expect(all(player, ".mo-key-run")).toHaveLength(0);
+    });
+    it("puts the sign of typing at the end of the row, after the keys of a run", () => {
+      const player = make({
+        id: "typed",
+        title: "Typed",
+        steps: [
+          { frame: "a" },
+          { do: "key", k: "Tab" },
+          { do: "type", text: "hi", ms: 1000 },
+        ],
+      });
+      player.pose(2, 0.1);
+      const row = find(player, ".mo-key-run");
+      expect(Array.from(row.children, (cap) => cap.textContent)).toEqual([
+        "Tab",
+        "abc",
+      ]);
+    });
+    it("leaves the run out of the strip when keys are shown as letters", () => {
+      const player = new Player(
+        {
+          id: "letters",
+          title: "Letters",
+          steps: [
+            { frame: "a" },
+            { do: "key", k: "Tab" },
+            { do: "key", k: "Enter" },
+          ],
+        },
+        into,
+        { frames: FRAMES, profile, keys: "letters" },
+      );
+      player.pose(2, 0.5);
+      expect(all(player, ".mo-key-run")).toHaveLength(0);
+      expect(find(player, ".mo-keys-cap").textContent).toBe("⏎ Enter");
+    });
     it("draws a keycap with no name when the step gives none", () => {
       const player = make({
         id: "k",

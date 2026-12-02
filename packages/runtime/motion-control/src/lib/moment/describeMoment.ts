@@ -10,11 +10,14 @@ import {
   CUT_FADE,
   DEFAULT_SCROLL,
   ERASING_KEYS,
+  KEY_DOWN,
   KEY_ERASES,
+  KEY_UP,
   PATTERN_FADE,
   TAP_PRESS,
 } from "./constants.js";
 import describeAction from "./describeAction.js";
+import describeKeyRun from "./describeKeyRun.js";
 import easeInOut from "./easeInOut.js";
 import resolveStates from "./resolveStates.js";
 import takeSpan from "./takeSpan.js";
@@ -291,7 +294,7 @@ const drawKey = (step: ActionStep, progress: number): Drawn => ({
     {
       kind: "key",
       label: step.k ?? "",
-      down: progress > 0.3 && progress < 0.6,
+      down: progress > KEY_DOWN && progress < KEY_UP,
       opacity: Math.min(
         takeSpan(progress, 0, 0.15),
         1 - takeSpan(progress, 0.85, 1),
@@ -393,6 +396,8 @@ export default function describeMoment(
       effects: touch.effects,
     };
   }
+  // Named keys pressed one after another stay a while as a run, so each can be read.
+  const run = describeKeyRun(timeline, index, elapsed);
   return {
     index,
     progress,
@@ -400,7 +405,7 @@ export default function describeMoment(
     frame: key.frame,
     fade,
     typing,
-    sprites: drawn.sprites,
+    sprites: [...drawn.sprites, ...(run === undefined ? [] : [run])],
     effects: drawn.effects,
     states: resolveStates(timeline.steps, index, progress),
     ...(pressed === undefined ? {} : { pressed }),

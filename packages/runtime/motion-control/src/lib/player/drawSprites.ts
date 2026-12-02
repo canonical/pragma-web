@@ -1,4 +1,4 @@
-import type { Sprite } from "../moment/index.js";
+import type { KeyCap, Sprite } from "../moment/index.js";
 import { ARC_SVG, KEYS_SHOWN, OUTLINE_GAP, POINTER_SVG } from "./constants.js";
 import formatKey from "./formatKey.js";
 import makeElement from "./makeElement.js";
@@ -11,7 +11,22 @@ const place = (mark: HTMLElement, x: number, y: number): HTMLElement => {
   return mark;
 };
 
-const drawSprite = (sprite: Sprite): HTMLElement => {
+/** One keycap: the key's name, as strong as it is shown, a little lower while it is pressed. */
+const drawCap = (cap: KeyCap): HTMLElement => {
+  const key = makeElement("div", `mo-key${cap.down ? " down" : ""}`);
+  key.textContent = cap.label;
+  key.style.opacity = String(cap.opacity);
+  key.style.transform = `translateY(${cap.down ? 2 : 0}px)`;
+  return key;
+};
+
+/** A symbol drawn where it happens: everything but keys, which are drawn last, by how keys are shown. */
+type Mark = Exclude<Sprite, { kind: "key" } | { kind: "keys" }>;
+
+const isMark = (sprite: Sprite): sprite is Mark =>
+  sprite.kind !== "key" && sprite.kind !== "keys";
+
+const drawSprite = (sprite: Mark): HTMLElement => {
   if (sprite.kind === "touch") {
     const finger = place(
       makeElement(
@@ -58,21 +73,14 @@ const drawSprite = (sprite: Sprite): HTMLElement => {
   if (sprite.kind === "pointer") {
     return place(makeElement("div", "mo-ptr", POINTER_SVG), sprite.x, sprite.y);
   }
-  if (sprite.kind === "wheel") {
-    const wheel = place(
-      makeElement("div", "mo-wheel", "<i></i>"),
-      sprite.x,
-      sprite.y,
-    );
-    (wheel.firstElementChild as HTMLElement).style.transform =
-      `translateY(${sprite.turn}px)`;
-    return wheel;
-  }
-  const key = makeElement("div", `mo-key${sprite.down ? " down" : ""}`);
-  key.textContent = sprite.label;
-  key.style.opacity = String(sprite.opacity);
-  key.style.transform = `translateY(${sprite.down ? 2 : 0}px)`;
-  return key;
+  const wheel = place(
+    makeElement("div", "mo-wheel", "<i></i>"),
+    sprite.x,
+    sprite.y,
+  );
+  (wheel.firstElementChild as HTMLElement).style.transform =
+    `translateY(${sprite.turn}px)`;
+  return wheel;
 };
 
 /** What `drawSprites` may be told about the keys of the moment. */
@@ -115,9 +123,8 @@ export default function drawSprites(
   const pressed = letters
     ? sprites.find((sprite) => sprite.kind === "key")
     : undefined;
-  layer.replaceChildren(
-    ...sprites.filter((sprite) => sprite !== pressed).map(drawSprite),
-  );
+  const run = sprites.find((sprite) => sprite.kind === "keys");
+  layer.replaceChildren(...sprites.filter(isMark).map(drawSprite));
   // A box round what is outlined, measured from the layer, so nothing the frame styles can hide it.
   const around = readLayerBox(layer);
   for (const element of drawn.outlined) {
@@ -130,9 +137,14 @@ export default function drawSprites(
     layer.appendChild(outline);
   }
   if (!letters) {
+    // The run of keys, in one row from the corner: the newest stays in the corner, earlier ones beside it.
+    if (run === undefined && !drawn.typing) return;
+    const row = makeElement("div", "mo-key-run");
+    row.append(...(run?.caps ?? []).map(drawCap));
     if (drawn.typing) {
-      layer.appendChild(makeElement("div", "mo-key mo-typing", "abc"));
+      row.appendChild(makeElement("div", "mo-key mo-typing", "abc"));
     }
+    layer.appendChild(row);
     return;
   }
   if (!drawn.typing && pressed === undefined) return;

@@ -127,7 +127,7 @@ A section left out shows whole; `false` hides it whole. A scene with its control
 
 ### Show the keys as they are pressed
 
-Typing shows as a small sign that words are arriving, and a named key as a keycap in a corner of the screen. To show the keys themselves, the way a recording of a screen shows its keystrokes, mount with `keys`:
+Typing shows as a small sign that words are arriving, and a named key as a keycap in a corner of the screen. Keys pressed one after another stay in one row, so each can be read: the newest in the corner, the earlier ones beside it and fainter by age. The row fades once a step that is not a key starts, or 1.5 s after the last press. To show the keys themselves, the way a recording of a screen shows its keystrokes, mount with `keys`:
 
 ```typescript
 mountScenes({ scenes, into, keys: "letters" });

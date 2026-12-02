@@ -161,6 +161,10 @@ describe("describeMoment", () => {
       const steps: Step[] = [FRAME, { do: "key", k: "Enter" }, { do: "key" }];
       expect(at(steps, 1, 0.45).sprites).toEqual([
         { kind: "key", label: "Enter", down: true, opacity: 1 },
+        {
+          kind: "keys",
+          caps: [{ label: "Enter", down: true, opacity: 1 }],
+        },
       ]);
       expect(at(steps, 2, 0.95).sprites[0]).toMatchObject({
         label: "",

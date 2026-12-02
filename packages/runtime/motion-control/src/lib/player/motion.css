@@ -115,10 +115,17 @@
   border-radius: 2px;
   background: var(--mo, #6a35e8);
 }
-.mo-key {
+/* Named keys as a sign: one row in the corner, the newest key in the corner itself and the earlier ones of the
+   run beside it, fainter by age; the sign that words are arriving joins the row at its end. */
+.mo-key-run {
   position: absolute;
   inset-inline-end: 12px;
   bottom: 12px;
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+}
+.mo-key {
   padding: 1px 9px 2px;
   border: 1.5px solid var(--mo, #6a35e8);
   border-bottom-width: 3.5px;
