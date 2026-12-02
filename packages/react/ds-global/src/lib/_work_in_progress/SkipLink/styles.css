@@ -41,7 +41,9 @@
       /* A long label wraps before the far edge, keeping the same clearance
          on both inline edges in either direction. */
       max-inline-size: calc(
-        100% - 2 * var(--skip-link-focus-inset-inline-start)
+        100% -
+        2 *
+        var(--skip-link-focus-inset-inline-start)
       );
       outline: var(--_skip-link-focus-outline-width) solid
         var(--skip-link-focus-outline-color);
