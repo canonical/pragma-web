@@ -130,7 +130,9 @@ messages show, and it lets a valid one through, so `enhance` posts it.
 ```
 
 The fields read their values and errors from the owner, so they take no
-`value` or `error`. Without JavaScript the owner's check never runs: the form
+`value` or `error`. The email field is `text` here, so a malformed address
+reaches the owner, which shows the schema's message; an `email` field would
+show the browser's message first. Without JavaScript the owner's check never runs: the form
 posts natively, the action validates, and the server renders the answer
 through the seeded owner, as in layer 1.
 
