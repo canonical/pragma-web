@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+### Bug Fixes
+
+* **deps:** bumps pragma-core to v0.46.0 ([#1626](https://github.com/canonical/pragma-web/issues/1626)) ([440743e](https://github.com/canonical/pragma-web/commit/440743e40df3812d51e7adc0ff41bc8c56c3a8b9))
+* **router-core:** composes consecutive setSearchParams calls ([#1690](https://github.com/canonical/pragma-web/issues/1690)) ([1508678](https://github.com/canonical/pragma-web/commit/15086786f00ecbce6c8114557a356acd233e315c))
+* **router-core:** follow plain links and leave downloads to the browser ([#1743](https://github.com/canonical/pragma-web/issues/1743)) ([d493672](https://github.com/canonical/pragma-web/commit/d4936723652624b1a4fdd50e171c61711075d050)), closes [#1264](https://github.com/canonical/pragma-web/issues/1264) [#1280](https://github.com/canonical/pragma-web/issues/1280)
+
+
 # [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
 
 **Note:** Version bump only for package @canonical/router-core

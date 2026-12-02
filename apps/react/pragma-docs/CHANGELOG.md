@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+### Bug Fixes
+
+* **dataviews-core:** unbreak the main branch gates ([#1789](https://github.com/canonical/pragma-web/issues/1789)) ([708aa54](https://github.com/canonical/pragma-web/commit/708aa54a30e5acd433a8b238881c88ac2a2f465f))
+* **deps:** bumps dependency graphql to v17 ([#1629](https://github.com/canonical/pragma-web/issues/1629)) ([9c54ab2](https://github.com/canonical/pragma-web/commit/9c54ab21053ab3f60d9618d2f858f3800b928e32))
+* **deps:** bumps dependency jsdom to v31 ([#1631](https://github.com/canonical/pragma-web/issues/1631)) ([2a84551](https://github.com/canonical/pragma-web/commit/2a8455140e4c039b6a8e806bc0ac78d0f6aa4183))
+* **pragma-docs:** fail release builds without VITE_GRAPHQL_URL ([#1745](https://github.com/canonical/pragma-web/issues/1745)) ([d8a553a](https://github.com/canonical/pragma-web/commit/d8a553a0d05fc011b8b5f5fc511752df9eb9c7da))
+
+
 # [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
 
 **Note:** Version bump only for package @canonical/pragma-docs

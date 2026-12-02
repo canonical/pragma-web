@@ -3,6 +3,1164 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+* feat(dataviews-core,dataviews-react)!: marks loading parts busy (#1687) ([2390c52](https://github.com/canonical/pragma-web/commit/2390c52668e60aacc5c9757f8775d3d995beedc9)), closes [#1687](https://github.com/canonical/pragma-web/issues/1687)
+* feat(react-ds-app)!: align SideNavigation with its anatomy (#1770) ([a4ba9aa](https://github.com/canonical/pragma-web/commit/a4ba9aa1855ede36be95f171ea7ba1d9c0990a4c)), closes [#1770](https://github.com/canonical/pragma-web/issues/1770)
+* refactor(react-ds-app-portal)!: extends the Button's native button props (#1702) ([57d019a](https://github.com/canonical/pragma-web/commit/57d019a017f4282e6991e256566c0866b3f11742)), closes [#1702](https://github.com/canonical/pragma-web/issues/1702)
+* refactor(react-ds-app-lxd)!: extends the Button's native button props (#1701) ([91ce60a](https://github.com/canonical/pragma-web/commit/91ce60a55251a3f85ddb94708401bb24736e25e7)), closes [#1701](https://github.com/canonical/pragma-web/issues/1701)
+* refactor(react-ds-app-landscape)!: extends the Button's native button props (#1700) ([8527739](https://github.com/canonical/pragma-web/commit/85277391d7fb770a42e34bc4c5e962e389b16204)), closes [#1700](https://github.com/canonical/pragma-web/issues/1700)
+* refactor(react-ds-app-anbox)!: extends the Button's native button props (#1699) ([459ceea](https://github.com/canonical/pragma-web/commit/459ceeabbb65f8e7d5c52122ea4a8632d572b62f)), closes [#1699](https://github.com/canonical/pragma-web/issues/1699)
+* feat(svelte-ds-global-form)!: upload files live and show per-file messages in FileUploadInput (#1761) ([2c5c291](https://github.com/canonical/pragma-web/commit/2c5c29126cf93226095b7fcaab668933a22900ba)), closes [#1761](https://github.com/canonical/pragma-web/issues/1761)
+* feat(dataviews-core,dataviews-react)!: keeps table settings per table (#1756) ([a4cdf4a](https://github.com/canonical/pragma-web/commit/a4cdf4a9f253e033b732d21bda229bd987b8c832)), closes [#1756](https://github.com/canonical/pragma-web/issues/1756)
+* feat(dataviews-core,dataviews-react)!: takes message facts as objects (#1759) ([331b558](https://github.com/canonical/pragma-web/commit/331b558bccedd9748fcfee5d15afcdbd8d541ef2)), closes [#1759](https://github.com/canonical/pragma-web/issues/1759)
+* refactor(dataviews-react)!: passes optional hook inputs as options (#1754) ([57efe09](https://github.com/canonical/pragma-web/commit/57efe097049813da48e4d0a811cc966289c6e292)), closes [#1754](https://github.com/canonical/pragma-web/issues/1754)
+* feat(react-ds-global-form)!: make FileUploadInput follow its anatomy (#1751) ([24361b8](https://github.com/canonical/pragma-web/commit/24361b87e7171c56c35bd6778eb7eb45e1259785)), closes [#1751](https://github.com/canonical/pragma-web/issues/1751)
+* feat(react-ds-global-form)!: take a predicate over form values for condition (#1706) ([6910da7](https://github.com/canonical/pragma-web/commit/6910da7e5cb4e4253c652d397f5622f509900518)), closes [#1706](https://github.com/canonical/pragma-web/issues/1706)
+* feat(react-ds-global-form)!: upload files live and show per-file messages in FileUploadInput (#1729) ([9d44b87](https://github.com/canonical/pragma-web/commit/9d44b87eca884e3e0f0fbd643a16ea9fbb0ef0c4)), closes [#1729](https://github.com/canonical/pragma-web/issues/1729)
+* feat(dataviews-core,dataviews-react)!: adds DataViews.QueryBar (#1640) ([a821344](https://github.com/canonical/pragma-web/commit/a82134466311f24c8150ca4441dd93158480f8e6)), closes [#1640](https://github.com/canonical/pragma-web/issues/1640)
+* feat(dataviews-core,dataviews-react)!: adds text, presence and units (#1638) ([499aef1](https://github.com/canonical/pragma-web/commit/499aef1e96f0271308fba06a9ecc4a5780fffa57)), closes [#1638](https://github.com/canonical/pragma-web/issues/1638)
+* fix(dataviews-core,dataviews-react)!: meets the standards in controls (#1644) ([16bc3a1](https://github.com/canonical/pragma-web/commit/16bc3a1568c4ca6d28920811a0bd3c8380582112)), closes [#1644](https://github.com/canonical/pragma-web/issues/1644)
+* fix(dataviews-core,dataviews-react)!: meets the standards in the table (#1621) ([24d8d9c](https://github.com/canonical/pragma-web/commit/24d8d9cfa2493d67f8aa6cb387479aef28b08b9a)), closes [#1621](https://github.com/canonical/pragma-web/issues/1621) [pragma-core#127](https://github.com/pragma-core/issues/127)
+* fix(dataviews-core,dataviews-react)!: meets the code standards (#1618) ([a4a78ef](https://github.com/canonical/pragma-web/commit/a4a78ef566a05643fa004b9404c8d96c004fa38c)), closes [#1618](https://github.com/canonical/pragma-web/issues/1618) [pragma-core#188](https://github.com/pragma-core/issues/188)
+* feat(dataviews-core,dataviews-react)!: ANDs predicates, clears by part (#1616) ([0571ec9](https://github.com/canonical/pragma-web/commit/0571ec9fd412d7c17b730f0f8e1cdf2d8741fc25)), closes [#1616](https://github.com/canonical/pragma-web/issues/1616)
+* feat(i18n-core)!: adds typed message records (#1537) ([e74044a](https://github.com/canonical/pragma-web/commit/e74044a1037ef299dadaff6bb33d24032c30b77c)), closes [#1537](https://github.com/canonical/pragma-web/issues/1537)
+* feat(i18n-core,i18n-react)!: matches a locale source's set by language (#1540) ([df3fb85](https://github.com/canonical/pragma-web/commit/df3fb852f2068441aadd9fcfb5d0fa77ebbe81ca)), closes [#1540](https://github.com/canonical/pragma-web/issues/1540)
+
+### Bug Fixes
+
+* **ci:** forces stable releases through --force-conventional-graduate ([#1601](https://github.com/canonical/pragma-web/issues/1601)) ([4dd5099](https://github.com/canonical/pragma-web/commit/4dd5099251604a78c5e9c794d245c4b89f8a4e84))
+* **components:** design-review polish for Tabs, Breadcrumbs, NumberInput, InlineCode, Tile ([#1488](https://github.com/canonical/pragma-web/issues/1488)) ([cc972f2](https://github.com/canonical/pragma-web/commit/cc972f2a540efb141b154ab1c10fb42511e396ab))
+* **dataviews-core,dataviews-react:** fixes statuses, filters and focus ([#1753](https://github.com/canonical/pragma-web/issues/1753)) ([dd84a17](https://github.com/canonical/pragma-web/commit/dd84a17951b83d608d4889cd9891ec5c84e1d907))
+* **dataviews-core:** unbreak the main branch gates ([#1789](https://github.com/canonical/pragma-web/issues/1789)) ([708aa54](https://github.com/canonical/pragma-web/commit/708aa54a30e5acd433a8b238881c88ac2a2f465f))
+* **dataviews-react:** closes the On toggle story's panel from its trigger ([#1728](https://github.com/canonical/pragma-web/issues/1728)) ([8ea0010](https://github.com/canonical/pragma-web/commit/8ea00101c860b68a8d722c74caf7189bf13abac2))
+* **dataviews-react:** gives the axe sweeps a timeout that survives a contended runner ([#1633](https://github.com/canonical/pragma-web/issues/1633)) ([e759905](https://github.com/canonical/pragma-web/commit/e759905a4f93991d87448307dd5e626da9a430b8))
+* **deps:** bump lerna to 10.1.3 and port the sigstore patch to 5.0.1 ([#1683](https://github.com/canonical/pragma-web/issues/1683)) ([e817060](https://github.com/canonical/pragma-web/commit/e8170606eff8a530c3ae420456a4ba6f353178a6))
+* **deps:** bumps dependency graphql to v17 ([#1629](https://github.com/canonical/pragma-web/issues/1629)) ([9c54ab2](https://github.com/canonical/pragma-web/commit/9c54ab21053ab3f60d9618d2f858f3800b928e32))
+* **deps:** bumps dependency htmlparser2 to v12 ([#1630](https://github.com/canonical/pragma-web/issues/1630)) ([e1cae7f](https://github.com/canonical/pragma-web/commit/e1cae7f47673d75aba7170d4ccbd7dbd06e4c0cf))
+* **deps:** bumps dependency jsdom to v31 ([#1631](https://github.com/canonical/pragma-web/issues/1631)) ([2a84551](https://github.com/canonical/pragma-web/commit/2a8455140e4c039b6a8e806bc0ac78d0f6aa4183))
+* **deps:** bumps pragma-core to v0.46.0 ([#1626](https://github.com/canonical/pragma-web/issues/1626)) ([440743e](https://github.com/canonical/pragma-web/commit/440743e40df3812d51e7adc0ff41bc8c56c3a8b9))
+* **deps:** move @canonical/storybook-config to devDependencies in published packages ([#1570](https://github.com/canonical/pragma-web/issues/1570)) ([837cc4c](https://github.com/canonical/pragma-web/commit/837cc4c1e4ecb75730638cd5ab6b364f14c29613))
+* **ds-global-form:** re-select a combobox option after removing its chip ([#1636](https://github.com/canonical/pragma-web/issues/1636)) ([a12b0b5](https://github.com/canonical/pragma-web/commit/a12b0b57b5f6e615bca847b894a7e585f82fefba))
+* **ds-global-form:** show the FileUploadInput field error without the drop area ([#1771](https://github.com/canonical/pragma-web/issues/1771)) ([5f781d4](https://github.com/canonical/pragma-web/commit/5f781d47e10933ed73130d9cf7a6bb79d41e6b6e))
+* **ds-implementations:** skips stories and tests when collecting implementations ([#1607](https://github.com/canonical/pragma-web/issues/1607)) ([289128e](https://github.com/canonical/pragma-web/commit/289128e49bf9bbb94b57b840a028a57786057aa2))
+* **i18n-core:** formats the time when options name no time field ([#1565](https://github.com/canonical/pragma-web/issues/1565)) ([c2de890](https://github.com/canonical/pragma-web/commit/c2de890c6d6cf2a0656977ab3c291ebf5a9c51d7))
+* **pragma-docs:** fail release builds without VITE_GRAPHQL_URL ([#1745](https://github.com/canonical/pragma-web/issues/1745)) ([d8a553a](https://github.com/canonical/pragma-web/commit/d8a553a0d05fc011b8b5f5fc511752df9eb9c7da))
+* **react-ds-app:** aligns implements annotations with the design-system graph ([#1609](https://github.com/canonical/pragma-web/issues/1609)) ([29607d0](https://github.com/canonical/pragma-web/commit/29607d089eaba45730ce56405128e716d0499752))
+* **react-ds-global-form:** accessible form markup and no-JS names ([#1718](https://github.com/canonical/pragma-web/issues/1718)) ([c6e9b07](https://github.com/canonical/pragma-web/commit/c6e9b075a67e6e7849d74879a8cd96e11d846e13))
+* **react-ds-global-form:** bound REST validation requests and keep each check's own message ([#1722](https://github.com/canonical/pragma-web/issues/1722)) ([13867e7](https://github.com/canonical/pragma-web/commit/13867e710b6f8c3627771c0f6d855fb3a4cfef51))
+* **react-ds-global-form:** keep field markup and drop stale answers in REST middleware ([#1704](https://github.com/canonical/pragma-web/issues/1704)) ([7ed5f35](https://github.com/canonical/pragma-web/commit/7ed5f35aa4ab18a01cd6951126a1a0a0fd0483df))
+* **react-ds-global,ds-utils,react-hooks:** lets bundlers tree-shake ([#1775](https://github.com/canonical/pragma-web/issues/1775)) ([83480ad](https://github.com/canonical/pragma-web/commit/83480ade7f241505204936a73bec6370d8460e52))
+* **react-ds-global:** correct Button typography and outlined destructive icons ([#1659](https://github.com/canonical/pragma-web/issues/1659)) ([55b0d00](https://github.com/canonical/pragma-web/commit/55b0d00e9a8b4910717726ea81150d3d0ce77deb))
+* **react-ds-global:** read Label's text from the on-fill channel ([#1591](https://github.com/canonical/pragma-web/issues/1591)) ([7e32b5d](https://github.com/canonical/pragma-web/commit/7e32b5d1c65d00fc90c53a7918150b532e6ddefd))
+* **react-ds-global:** stop reading key in Breadcrumbs.Item ([#1605](https://github.com/canonical/pragma-web/issues/1605)) ([cf6211c](https://github.com/canonical/pragma-web/commit/cf6211c2007d0737b4ff26bb0cdcb923698bbbdb))
+* **react-ssr:** imports the server module relatively in its bins ([#1805](https://github.com/canonical/pragma-web/issues/1805)) ([468de75](https://github.com/canonical/pragma-web/commit/468de754ae200cfb4ec1344e2dccfd8b43edff5c))
+* **router-core:** composes consecutive setSearchParams calls ([#1690](https://github.com/canonical/pragma-web/issues/1690)) ([1508678](https://github.com/canonical/pragma-web/commit/15086786f00ecbce6c8114557a356acd233e315c))
+* **router-core:** follow plain links and leave downloads to the browser ([#1743](https://github.com/canonical/pragma-web/issues/1743)) ([d493672](https://github.com/canonical/pragma-web/commit/d4936723652624b1a4fdd50e171c61711075d050)), closes [#1264](https://github.com/canonical/pragma-web/issues/1264) [#1280](https://github.com/canonical/pragma-web/issues/1280)
+* **styles:** emit the spacing and lifecycle modifier variables ([#1606](https://github.com/canonical/pragma-web/issues/1606)) ([14ef01c](https://github.com/canonical/pragma-web/commit/14ef01c3073a62d657d807fe06ddb87525014e71))
+* **svelte-boilerplate:** sync SvelteKit before the unit tests ([#1791](https://github.com/canonical/pragma-web/issues/1791)) ([b84ef99](https://github.com/canonical/pragma-web/commit/b84ef9910026aeeae097f80fe5c01292a32f2731))
+* **svelte-ds-app-workplace:** keep Card buttons at intrinsic width ([#1748](https://github.com/canonical/pragma-web/issues/1748)) ([4a1ae73](https://github.com/canonical/pragma-web/commit/4a1ae73dc69aa6d1cc7ba41bee7e8ebc3109af41))
+* **svelte-ds-global-form,react-ds-global-form:** make the combobox accessible and check it with axe and the WAI-ARIA pattern ([#1774](https://github.com/canonical/pragma-web/issues/1774)) ([dcc9405](https://github.com/canonical/pragma-web/commit/dcc94050178efaadd1ca489f32d570b896a96dc2))
+* **svelte-ds-global-form:** keep hydration tests within their timeout ([#1773](https://github.com/canonical/pragma-web/issues/1773)) ([aca8e61](https://github.com/canonical/pragma-web/commit/aca8e619d57207f9987d5026c6ab2f38d4cf4195))
+* **svelte-ds-global-form:** keep the pointer off the combobox list in the ARIA tests ([#1776](https://github.com/canonical/pragma-web/issues/1776)) ([d6f58ed](https://github.com/canonical/pragma-web/commit/d6f58eda6859b4e766f53f224397ed2eb2e743f0))
+* **svelte-ds-global,svelte-ds-app-launchpad:** loads the avatar tests' image without the network ([#1803](https://github.com/canonical/pragma-web/issues/1803)) ([0fd4785](https://github.com/canonical/pragma-web/commit/0fd4785e5150d55b37eaee352a3f173a02ebf056))
+* **Tabs:** read the medium stroke token by its defined name ([#1217](https://github.com/canonical/pragma-web/issues/1217)) ([4d9d54e](https://github.com/canonical/pragma-web/commit/4d9d54efdee9a9d4002a1d6dc56b0545d8a1c97a))
+
+### Features
+
+* **dataviews-core,dataviews-react:** adds the query bar's narrow sheet ([#1688](https://github.com/canonical/pragma-web/issues/1688)) ([3839898](https://github.com/canonical/pragma-web/commit/3839898966964a61ebbfebc63d99eb61dcfecb03))
+* **dataviews-core,dataviews-react:** adds the query bar's quick filters ([#1686](https://github.com/canonical/pragma-web/issues/1686)) ([6c25b1b](https://github.com/canonical/pragma-web/commit/6c25b1b50f2cede30d9260edd91ac614f1380457))
+* **dataviews-core,dataviews-react:** adds the query bar's states and no-JS form ([#1680](https://github.com/canonical/pragma-web/issues/1680)) ([0483c31](https://github.com/canonical/pragma-web/commit/0483c313a8e86db9627e442189ef4e1330baf6bf))
+* **dataviews-core,dataviews-react:** applies the first review fixes ([#1610](https://github.com/canonical/pragma-web/issues/1610)) ([5248a19](https://github.com/canonical/pragma-web/commit/5248a1935705cc7faa233139d5269fb71e30bacb)), closes [canonical/pragma-core#127](https://github.com/canonical/pragma-core/issues/127) [canonical/pragma-core#127](https://github.com/canonical/pragma-core/issues/127) [canonical/pragma-core#127](https://github.com/canonical/pragma-core/issues/127) [canonical/pragma-core#132](https://github.com/canonical/pragma-core/issues/132)
+* **dataviews-core,dataviews-react:** reads the query as clauses ([#1639](https://github.com/canonical/pragma-web/issues/1639)) ([b830472](https://github.com/canonical/pragma-web/commit/b830472dc0265262dc9784ce9e345893dc863c94))
+* **dataviews-react:** adds QueryChip and the QueryChips group ([#1641](https://github.com/canonical/pragma-web/issues/1641)) ([20c474a](https://github.com/canonical/pragma-web/commit/20c474a5073fc756ab4371e2adf48fc0a501a4d2))
+* **dataviews-react:** adds QueryInput and FilterButton ([#1642](https://github.com/canonical/pragma-web/issues/1642)) ([98c4166](https://github.com/canonical/pragma-web/commit/98c41666b0b846258d4121cc8478572503781df6))
+* **ds-app-workplace:** add Svelte SegmentedControl component ([#1635](https://github.com/canonical/pragma-web/issues/1635)) ([8bc60f5](https://github.com/canonical/pragma-web/commit/8bc60f504914850f717a351fcfa35b37597d5687))
+* **ds-app-wpe:** add Svelte Tabs navigation component ([#1594](https://github.com/canonical/pragma-web/issues/1594)) ([d48253d](https://github.com/canonical/pragma-web/commit/d48253dccf2398c167d0f9b211f5e64f993b788e))
+* **ds-app:** SidePanel design-review layout fixes ([#1457](https://github.com/canonical/pragma-web/issues/1457)) ([b70e398](https://github.com/canonical/pragma-web/commit/b70e398aab8d5bb05ea042da42ca119ee3affdc3))
+* **ds-assets,react-boilerplate-vite:** adds application icons through a CustomIcons interface ([#1713](https://github.com/canonical/pragma-web/issues/1713)) ([203ce4c](https://github.com/canonical/pragma-web/commit/203ce4c42e97c02af70e309bdd1cc9f81c49193d))
+* **ds-assets:** add 43 Launchpad icons ([#1682](https://github.com/canonical/pragma-web/issues/1682)) ([8c122bb](https://github.com/canonical/pragma-web/commit/8c122bb2be24d5a6e4260d49165492ddb43299cc)), closes [#1658](https://github.com/canonical/pragma-web/issues/1658)
+* **ds-global:** Upstreams Svelte Avatar from ds-app-launchpad ([#1582](https://github.com/canonical/pragma-web/issues/1582)) ([90d3198](https://github.com/canonical/pragma-web/commit/90d3198075e50796a7722a6f43acca8becda586a))
+* **ds-global:** Upstreams Svelte Link from ds-app-launchpad ([#1595](https://github.com/canonical/pragma-web/issues/1595)) ([9c8772b](https://github.com/canonical/pragma-web/commit/9c8772b00fe9c89833708380cc5447da34085409))
+* **i18n-react:** adds the useLocalized hook ([#1539](https://github.com/canonical/pragma-web/issues/1539)) ([83862c4](https://github.com/canonical/pragma-web/commit/83862c49c327d0bc6d3e275bdbb9f747c8baf63d))
+* **motion-control:** adds the motion-control package ([#1801](https://github.com/canonical/pragma-web/issues/1801)) ([c6a3194](https://github.com/canonical/pragma-web/commit/c6a31940c137f75f14f91e35c53e40e623ee07fe))
+* **motion-control:** keeps a run of keys on screen so each one can be read ([#1804](https://github.com/canonical/pragma-web/issues/1804)) ([d40b225](https://github.com/canonical/pragma-web/commit/d40b225f6ddcde01023a409bbbb67d8e7105c790))
+* **react-boilerplate-vite:** makes the theme and language selectors work without JavaScript ([#1769](https://github.com/canonical/pragma-web/issues/1769)) ([e6ef3c6](https://github.com/canonical/pragma-web/commit/e6ef3c6ebc7e1b55ce8b6fbbecdcf5928db7fc38))
+* **react-ds-app:** indexes the package in the implementation data ([#1715](https://github.com/canonical/pragma-web/issues/1715)) ([3f4b3db](https://github.com/canonical/pragma-web/commit/3f4b3db8c0ce9056c6f7cd4430ac39f40b2ee69e))
+* **react-ds-global-form:** post combobox values without JavaScript and resolve them asynchronously ([#1721](https://github.com/canonical/pragma-web/issues/1721)) ([9bfbcc3](https://github.com/canonical/pragma-web/commit/9bfbcc3efc506848f73f8969f44ec3dec4535160))
+* **react-ds-global:** export useModalContext ([#1744](https://github.com/canonical/pragma-web/issues/1744)) ([1174b8a](https://github.com/canonical/pragma-web/commit/1174b8a1554d7fd9786f809b1ee8e8a39280bb71))
+* **react-ds-global:** left-align Modal.Footer actions, primary first ([#1703](https://github.com/canonical/pragma-web/issues/1703)) ([08f5750](https://github.com/canonical/pragma-web/commit/08f57501c246e1b46e518048ffe88a67f679f8ba))
+* **react-motion-control:** adds the react-motion-control package ([#1802](https://github.com/canonical/pragma-web/issues/1802)) ([564c8f4](https://github.com/canonical/pragma-web/commit/564c8f46e6587684c1015998088aec0cbb1a9a5b))
+* **svelte-boilerplate:** add the SvelteKit reference application ([#1727](https://github.com/canonical/pragma-web/issues/1727)) ([c181111](https://github.com/canonical/pragma-web/commit/c181111bc767ce329905b0176105dc07c89fbb65))
+* **svelte-ds-app:** add SideNavigation and its subcomponents ([#1766](https://github.com/canonical/pragma-web/issues/1766)) ([294343c](https://github.com/canonical/pragma-web/commit/294343cc5a4e843d4a811480489b627bac67ff17))
+* **svelte-ds-global-form:** add form fields with bindable values ([#1707](https://github.com/canonical/pragma-web/issues/1707)) ([8a30525](https://github.com/canonical/pragma-web/commit/8a3052595d71668093050ce68bda31ebfb20031b))
+* **svelte-ds-global-form:** add single- and multiple-selection comboboxes with downshift markup ([#1726](https://github.com/canonical/pragma-web/issues/1726)) ([4e3a309](https://github.com/canonical/pragma-web/commit/4e3a3090319fa08f8fe8e49a1acbd007ca8e5740))
+* **svelte-ds-global-form:** bind form fields to an owner by name ([#1724](https://github.com/canonical/pragma-web/issues/1724)) ([f1e37c5](https://github.com/canonical/pragma-web/commit/f1e37c50beab32895ec45f6263f3d049c98b55a4)), closes [#1725](https://github.com/canonical/pragma-web/issues/1725)
+* **svelte-ds-global:** adds Button ([#1426](https://github.com/canonical/pragma-web/issues/1426)) ([f91e0aa](https://github.com/canonical/pragma-web/commit/f91e0aa0f8b1ffc913eaeb47ed43f903a302b766))
+
+### BREAKING CHANGES
+
+* --data-table-pagination-bar-control-size is gone.
+
+  * fix(dataviews-react): lets the saved views follow the density scope
+
+  The saved views no longer override the form layer's input tokens, so
+  their select and name input follow the density of the page around
+* @canonical/i18n-core's Formatters gains the required
+  members selectPlural, selectOrdinal and isolate. An object that
+  implements Formatters by hand, rather than through createFormatters,
+  must add them.
+* @canonical/i18n-core's LocaleSource.set, and
+  useLocale().setLocale in @canonical/i18n-react, which calls it, store
+  the configured locale a tag matches, exactly or by base language and
+  ignoring case, where they used to store the tag as given. A tag that
+  matches no configured locale throws a RangeError, and a re-cased or
+  regional tag of the current locale is a no-op.
+* `condition` no longer accepts the `[names, predicate]` tuple.
+  Replace `condition={[["role"], ([role]) => role === "company"]}` with
+  `condition={({ role }) => role === "company"}`. The `Condition` type is now
+  `(values: FieldValues) => boolean`.
+
+  * fix(react-ds-global-form): document when a hidden conditional field keeps its value
+
+  A hidden field drops its value only while unregisterOnUnmount is left on,
+  so the docs now say so. The test that the condition is not passed on now
+  reads the props the field receives, so it fails if the condition leaks.
+* `QueryCommand.setPredicate.replaces` and the host's
+  `setPredicate(predicate, replaces)` are removed; the second parameter is
+  now the conjunct's `nth`.
+
+  * feat(dataviews-core): keeps a filter record on the conjunct it edits
+
+  A record keeps its conjunct while it stands, so an edit that sorts past
+  another conjunct no longer jumps. Each handle publishes its own `nth`
+  and `others`, the conjuncts it does not edit.
+
+  * feat(dataviews-core): clears the filter or the search in one commit
+
+  `provider.clear(paths)` empties the filter, the search or both, with
+  their refused clauses, in one transition. A filter clear pushes, a
+  search-only clear replaces, and an empty clear commits nothing.
+
+  * feat(dataviews-core,dataviews-react): shows further conjuncts
+
+  Each further conjunct gets a read-only row after its control, with a
+  Clear. Before scripts the Clear is a link and hidden inputs carry the
+  conjunct through a GET submission under its own ordinal.
+
+  * docs(dataviews-core,dataviews-react): documents repeated conjuncts
+
+  Documents the ordinal spelling, `provider.clear(paths)` and the
+  further-conjunct rows.
+* a reachable page control wears `ds page-control`, not
+  `ds button tertiary`, and the pagination bar's
+  --data-table-pagination-bar-control-padding-inline-end token is gone.
+
+  * test(dataviews-react): pins the table's menus before the popover menus
+
+  Both menus add no window listener while closed, and the header menu is
+  named by its column. Escape closes a header menu with focus back on its
+  trigger, on the keyboard pass. Expected failures mark what changes: each
+  trigger is an icon button with no chevron that opens a popover menu,
+  and the settings links sit in that popover before scripts run.
+
+  * chore(dataviews-react): names the token shims by dependency alone
+
+  The table sheet's design-token shim markers name the token family they
+  wait on and nothing else.
+
+  * fix(dataviews-react)!: opens the table's menus as popover menus
+
+  The header and settings menus are the design system's DropdownButton
+  with no chevron: each is one withDropdownMenu over the icon button,
+  given its items and what choosing one does. The popover opens with no
+  script, so before scripts run the settings items are real links, and
+  the disclosure, the menu phase hook and the restyled trigger go. A
+  text heading names the header menu; any other names it through
+  labelledBy. Both buttons draw their focus ring inset, as the table's
+  scroll box clips the header's edges. Choosing an item closes the menu
+  and returns focus to its button. Tests open menus through the Popover
+  stand-in and wait on the menu's state, checked each frame.
+* a selected row no longer carries the selected class.
+  The status row is ds data-table-status-row, carrying data-status, in
+  place of ds data-table-row status; its cell is .cell.
+
+  * test(dataviews-react): pins the virtual body's class and padding
+
+  Pins today's virtual body class and its trailing gap, drawn as the
+  body's bottom padding.
+
+  * refactor(dataviews-react)!: flattens the table's selectors and parts
+
+  :where() holds the :has chains, the body's rows and the placing state
+  at a root plus one state. The body is ds data-table-body, and the
+  header row group is the root's .header with its .row. A virtualized
+  table's root takes bounded in the table's own sheet, so VirtualBody
+  needs no stylesheet and the standalone sheet ships nothing of
+  virtualization.
+* an isSet predicate needs one boolean operand; one built
+  with no operand is refused. Links are written back as field__isSet=true,
+  and field__isSet=0 is no longer read as set.
+
+  * feat(dataviews-core,dataviews-react): matches text equal to an operand
+
+  A text field accepts is: the value equals the operand once both are
+  folded, as contains folds them. The wire spells it field__is; the bare
+  key stays any-of and is read only for choices. The messages gain
+  filterIs, which names the input and a further conjunct's row.
+
+  * feat(dataviews-core,dataviews-react): matches text differing from one
+
+  A text field accepts isNot, spelled field__isNot: it holds exactly where
+  is does not, so a record without a value, or with a value that is not
+  text, matches it. The messages gain filterIsNot.
+
+  * feat(dataviews-core,dataviews-react): matches text lacking an operand
+
+  A text field accepts notContains, spelled field__notContains: it holds
+  exactly where contains does not, so a record without a value, or with a
+  value that is not text, matches it. The messages gain filterNotContains.
+
+  * feat(dataviews-core,dataviews-react): matches text that ends with one
+
+  A text field accepts endsWith, spelled field__endsWith: the value ends
+  with the operand once both are folded. The text field's documentation
+  now names its six operators, and the messages gain filterEndsWith.
+
+  * feat(dataviews-core): offers the operators a source declares
+
+  listOfferedOperators(definition, capabilities) answers which operators
+  a control may offer on one field: those its kind accepts that the
+  source declares for it, in the kind's order, typed by the definition's
+  kind. It is exported from ./bindings, so every control lists a field's
+  operators by the same answer. FieldKindOperators, each kind's
+  operators at the type level, is exported from the root, so a binding
+  names a kind's operators without restating them.
+
+  * feat(dataviews-react): answers the new text operators in the mock API
+
+  The story machine endpoints read every text operator on the name: the
+  REST endpoint under name__<operator> and the GraphQL endpoint under the
+  matching where member. Each backend matches is, contains, startsWith and
+  endsWith its own way, an escaped LIKE pattern or a plain string test,
+  and both answer isNot and notContains as the complement of is and
+  contains. Both machine sources declare the six. Its text type is the
+  core text kind's operators, and the four readers and matchers it changes
+  are now measured, at full coverage.
+
+  * test(dataviews-react): pins text semantics against a shared corpus
+
+  The operator corpus gains cases for is, isNot, notContains and endsWith:
+  case folding, literal percent signs and underscores, non-ASCII text, a
+  number that is not the text of its digits, and records without text,
+  which every negation matches. Each case runs through the array source
+  and both mock endpoints, which must agree.
+
+  * feat(dataviews-core): declares display units on number fields
+
+  A number field may declare units: the base unit its records, sources,
+  the wire, facets and limits use, and the display units a value may be
+  typed in, each with its factor. A typed value such as 16 GiB is read in
+  base units, the symbol matched case-insensitively and the digits scaled
+  exactly, so 4.03 kB is 4030, and a filter input and a submitted form
+  read it alike and the link is written back in base units. A schema
+  refuses units it could not read back: no base unit of factor 1, a symbol
+  that is empty, holds a space, starts as a number does or repeats another
+  case aside, or factors that are not positive and ascending. Text on its
+  way to a value, 16 G, is incomplete rather than wrong, and a whole
+  symbol the field does not have is refused, naming the units it has; on
+  the wire, a trailing space ends a value, and text still incomplete is
+  refused as no whole value.
+
+  * feat(dataviews-core): matches list-valued choices by element
+
+  A choices field may declare multiple: true when a record holds a list of
+  options. isAny then matches a list holding any operand, isNone a list
+  holding none of them, an empty list included, and two isAny conjuncts
+  ask for both. A facet over the field counts each record once under every
+  option its list holds.
+
+  * feat(dataviews-core,dataviews-react): words the new filter controls
+
+  The messages gain the words Filters' new controls read by: filterMatch
+  names the choice of how a text input matches, presenceAny, presenceSet
+  and presenceUnset name a presence field's three choices,
+  filterHasValue and filterHasNoValue name a presence restriction in a
+  phrase, and filterInUnit adds the base unit to a bound's name. The
+  French story record carries each.
+
+  * feat(dataviews-react): edits the new text operators in Filters
+
+  A text field's control is one input and, once scripts run, a select of
+  how it matches: the operators listOfferedOperators answers for the
+  field, starting on contains where it is declared. Choosing another
+  renames the input, and moves text that stands to the new operator in one
+  step; focus follows the choice to the control the text lands in. Each
+  operator text stands under keeps a control of its own, and none can take
+  another's. Every Filters control asks listOfferedOperators whether its
+  operator is declared, and names its operator from one table. The REST
+  and GraphQL stories show the name filtered every way.
+
+  * feat(dataviews-react)!: filters presence either way
+
+  A presence field's control is a group of three radios, Any, Has a value
+  and Has no value, named as the wire spells presence, each value the one
+  the encoder writes: choosing either restriction applies isSet with true
+  or false, and Any removes it, submitting no clause before scripts run.
+  Arrow keys choose each radio they reach, so a group Any leaves without a
+  restriction stays while focus is inside it, and Filters keeps it where
+  it stands meanwhile; it leaves once focus does. The count beside Has a
+  value is the facet's, and each choice's label is at least one row tall,
+  so the radios are targets of that size. A further presence conjunct
+  reads as a phrase: Owner has no value.
+* ContextSwitcherItem.description is required.
+  .ds.side-navigation-content is now a <div> wrapping the <nav>, the
+  context switcher is no longer a direct child of the root, and the
+  footer renders without footerRoot.
+
+  * refactor(svelte-ds-app): drop SideNavigation's unused context-switcher collapse rule
+
+  * test(svelte-ds-app): compare SideNavigation with React's markup without anatomy rewrites
+
+  * refactor(react-ds-app,svelte-ds-app): hide SideNavigation's group dividers for now
+
+  The divider markup is commented out in both Group components, and the
+  tests that expect it are skipped, so it can be restored in one place.
+
+  * fix(svelte-ds-app): focus SideNavigation's menu rows without waiting for frames
+
+  The context menu stand-in focused its first row after up to ten animation
+  frames, because opening ran a visibility transition that kept the rows
+  hidden until the first frame. When WebKit is slow to produce frames, as on
+  loaded CI runners, the focus landed late or not at all.
+
+  Opening now switches visibility at once and fades only the opacity, so the
+  row takes focus right after the DOM update. Closing still stays visible
+  through the fade. A still-hidden row waits for the surface's transitions
+  to finish, and a later request or a close cancels the focus.
+
+  The tests assert focus with toHaveFocus and let the menu's transitions
+  finish after each test.
+* DataViews.Filters renders a presence field as a group
+  of three radios, Any, Has a value and Has no value, all named
+  field__isSet with the values "", true and false, in place of one
+  checkbox.
+
+  * feat(dataviews-react): names a bound's base unit in Filters
+
+  A bound on a number field with units is a plain text input named with
+  its base unit, Memory from (MiB), so a touch keyboard offers letters
+  too, and it reads a value typed in any display unit: 16 GiB applies
+  16384. A further bound on the field names the base unit the same way.
+  Before scripts run, the same text submits and the decoder reads it
+  alike.
+
+  * docs(dataviews-react): adds stories for the new operators
+
+  The New Operators story filters six spare machines by a host that does
+  not contain db and ends with .com, memory of at least 8 GiB read in
+  MiB, two tags asked for at once, and an owner either way. The Presence
+  Outside The Primary Filters story restricts the owner where only the
+  host is primary. The No JavaScript, memory: Filters story shows the new
+  controls as a server renders them under the memory default, never
+  hydrated, and as a page with scripting disabled shows them: no Clear
+  button, the Apply filters submit shown. The axe sweep checks New
+  Operators once played and the others as rendered. A keyboard pass
+  reaches each control by Tab: it moves through presence's choices by
+  arrow key, onto Any too where the control shows only for its
+  restriction, narrows the rows as text is typed, follows text an arrow
+  key moves past a taken operator, and clears one further restriction
+  alone. The keyboard walk counts a radio group as one stop, as the
+  browser tabs to it.
+
+  * docs(dataviews-core,dataviews-react): documents the new operators
+
+  The core README names the text operators, presence either way, number
+  units, list-valued choices and listOfferedOperators, and the wire's true
+  and false spelling of presence. The Filters recipes describe the text
+  input's select, the presence radios, a bound's base unit, and the new
+  operators story.
+
+  * test(dataviews-core): pins the arity of presence and the text operators
+
+  * fix(dataviews-react): speaks the story's words in the new Filters stories
+
+  * test(dataviews-react): pins the French words of the new filter controls
+* DataViews.SavedViews no longer takes aria-busy; its
+  picker and commands sit inside .controls.
+
+  * test(dataviews-react): pins the virtual body as busy until measured
+
+  Red rows: the body is busy until each mounted row is measured, busy
+  again for the rows a scroll mounts, not busy once a correction lands,
+  and never busy where nothing can measure.
+
+  * feat(dataviews-react): marks the virtual body busy until rows measure
+
+  useVirtualRows reports measuring while a mounted row awaits its first
+  measurement or a correction is due, never without a ResizeObserver.
+  The virtual body sets aria-busy from it.
+
+  * test(dataviews-core): fakes the clock through installFakeClock
+
+  Every test that drives the write delay or the date fakes the clock
+  through installFakeClock, which restores it as the test ends, in place
+  of its own useFakeTimers call and afterEach restore.
+
+  * test(dataviews-core): names the transport harness createHarness
+
+  The router transport suite's harness is createHarness, a factory named
+  by its verb.
+
+  * test(dataviews-core): waits on states through waitForState
+
+  The restored-width case and the router transport cases wait through
+  waitForState in place of their own subscribe-and-resolve promises.
+
+  * test(dataviews-react): renders saved views at rest
+
+  The saved-views cases mount through renderAtRest, which waits until
+  nothing in the render is busy.
+
+  * test(dataviews-react): waits on every answer in the messages suite
+
+  The messages suite waits through waitForState on the requests and the
+  busy marks it hears, in place of a poll under a raised ceiling.
+  RequestsRead, which only it read, is deleted.
+
+  * test(dataviews-react): waits on deliveries, never a raised ceiling
+
+  The story-source cases and readFailureReason read their delivery
+  through awaitDelivery, which resolves on the delivery itself.
+  DELIVERY_WAIT, the raised polling ceiling they shared, is deleted.
+
+  * test(dataviews-react): gates the mock answer behind a deferred
+
+  The REST handler holds each answer behind a gate the test releases,
+  so the order of the two requests is shown without a delay.
+
+  * test(dataviews-react): fakes the clock through installFakeClock
+
+  The announcer cases, their regressions and waitForFrames' own test
+  fake the timers a bare useFakeTimers did through
+  installFakeClock("every"), which restores them as the test ends, in
+  place of an afterEach restore. fakeAnnouncerClock fakes its timeouts
+  through installFakeClock too.
+
+  * docs(dataviews-react): names the REST-backed decorator by its verb
+
+  The chart stories' decorator withRestBackedRoot is wrapInRestBackedRoot:
+  `with` names a higher-order component, and a decorator wraps a story.
+
+  * docs(dataviews-react): waits on answers in the server-backed plays
+
+  Each play that waits after a request first waits on answerBehind,
+  which resolves once the mock endpoint has answered behind it. The
+  chart plays drop their raised find timeouts.
+
+  * docs(dataviews-react): waits on the measured body in a story
+
+  The variable-height play waits until the body is no longer busy, so
+  every mounted row is measured and the scroll corrected, in place of
+  two fixed pairs of animation frames. It then checks that the first
+  visible row is the one it read before.
+
+  * test(dataviews-react): fakes the clock in the query bar suites
+
+  The QueryInput, StopClaim, QueryBar and query bar session suites run
+  the task they wait for on a faked clock.
+
+  * test(dataviews-react): drops raised timeouts from the slow suites
+
+  The bundle-isolation cases and the query bar's axe sweep run under the
+  package's own test timeout.
+
+  * test(dataviews-react): waits on resize reports in keyboard journeys
+
+  Two keyboard journeys that waited two real frames wait instead for the
+  bar's or the field's size to reach its observers, through
+  waitForResizeReport; M1d then checks the width the bar decides from is
+  still below its threshold, BAR_NARROW_REM, pinned to the bar's own.
+
+  * docs(dataviews-react): waits on the field closing in a QueryInput play
+
+  The LeaveToThePage play waits on its field closing, not on a clock.
+
+  * chore(dataviews-core): bans clock waits in tests
+
+  Nested Biome configs in the package's src and testing folders deny
+  setTimeout, setInterval, requestAnimationFrame and the timers modules'
+  timers in tests and the testing helpers. A GritQL plugin rejects a
+  timeout or interval option on a wait or an assertion; a number limit
+  on vi.waitFor or vi.waitUntil; a test's, suite's or hook's own
+  timeout; a timeout in vi.setConfig or defineConfig; a timer inside a
+  new Promise; and useFakeTimers. installFakeClock, which fakes the
+  clock on purpose, and the helper test that drives it carry an inline
+  biome-ignore saying why. The package root config stays as webarchitect
+  requires it.
+
+  * chore(dataviews-react): bans clock waits in tests
+
+  Nested Biome configs in the package's src and testing folders deny
+  setTimeout, setInterval, requestAnimationFrame, msw's delay and the
+  timers modules' timers in tests, stories and the testing helpers.
+  A GritQL plugin rejects a timeout or interval option on waitFor,
+  waitUntil, poll, waitForElementToBeRemoved, a find query,
+  waitForFunction, waitForSelector or an assertion; a number limit on
+  vi.waitFor or vi.waitUntil; a test's, suite's or hook's own timeout;
+  a timeout in vi.setConfig, defineConfig or configure; an
+  asyncUtilTimeout assignment; setDefaultTimeout,
+  setDefaultNavigationTimeout, a test's setTimeout and test.slow; any
+  waitForTimeout; a timer inside a new Promise; and useFakeTimers. Each
+  testing helper that fakes a clock or polls a frame on purpose, and each
+  helper test that drives one, carries an inline biome-ignore saying why.
+  The package root config stays as webarchitect requires it.
+* DataViews.Settings is DataTable.SettingsMenu:
+  settings={<DataViews.Settings />} is now
+  settings={<DataTable.SettingsMenu />}.
+
+  * test(dataviews-react): pins a table with its own settings as a tab stop
+
+  Before scripts run, settings other than DataTable.SettingsMenu draw
+  no link, so the table should stay a tab stop. Marked as an expected
+  failure.
+
+  * fix(dataviews-react): leaves a table with its own settings a tab stop
+
+  Only DataTable.SettingsMenu draws links before scripts run, so only
+  it keeps the table off the Tab order; other settings leave the table
+  a tab stop.
+
+  * test(dataviews-react): pins a disabled settings trigger before scripts
+
+  With no location before scripts run, the settings cell keeps a
+  disabled, named button and no link, which the stylesheet shows only
+  once scripting can drive it.
+
+  * fix(dataviews-react): draws a disabled settings trigger before scripts
+
+  With no location before scripts run, the settings cell draws a disabled
+  button named Table settings, where it drew nothing before, keeping the
+  cell's place. The stylesheet shows it only under
+  `(scripting: enabled)`. The WithoutALocation story shows the button
+  once scripts run.
+
+  * feat(dataviews-core,dataviews-react)!: keys table settings by table id
+
+  A table's column order, hidden columns and widths are kept under its
+  id, URI-encoded so any id fits: table.<id>.order, table.<id>.hidden and
+  table.<id>.width.<column>, in the presentation, in saved views and in
+  links. DataTable takes a stable id, required with settings. A table
+  without one keeps its arrangement for the mount. A saved view keeps
+  its tables' keys alone. The bindings export createMemoryPresentation,
+  a presentation in memory alone. A link's settings replace a table's
+  keys however they were spelled.
+* DataViewsMessages requires chartPending, chartFailed
+  and chartRefreshFailed; a full record must add them.
+* DataViewsMessages requires columnsPending; a full
+  record must add it.
+* ds data-table-row-group (header, body, virtual) and
+  the header row's ds data-table-row are gone; header, row,
+  ds data-table-body and the root's bounded replace them, and
+  VirtualBody's styles.css is removed.
+
+  * test(dataviews-react): pins the header's reason and its late handle
+
+  Pins today's header cell: a refusal's reason is a plain span in the
+  cell, and before scripts run nothing holds the resize handle's place.
+
+  * fix(dataviews-react): shows a refusal's reason as a manual popover
+
+  The reason is a popover="manual" element, shown on its header cell in
+  the top layer and placed below it with position-area. Where anchor
+  positioning is unsupported it stands in the cell instead. It hides
+  while the column's menu is open, while an edge is placed, or when it is
+  empty. Before scripts run, a resizable column keeps its handle's place;
+  without scripting it keeps none.
+
+  * refactor(dataviews-react): reads table lengths from a component tier
+
+  The root binds every length its parts read once: spacing from the
+  @canonical/styles scale, and strokes, sizes and z-index through marked
+  shims over semantic tokens not yet in design-tokens, under a root that
+  isolates its stacking.
+
+  * test(dataviews-react): pins that a body cell skips a same-props render
+
+  Pins today's memoised body cell: drawn again by its row with the same
+  props, it renders its value once.
+
+  * refactor(dataviews-react): gives the table's parts their own types
+
+  ScopedDataTableProps moves beside ScopedDataTable, and DataTable's
+  types stop re-exporting DataTableVirtualization, which the barrels now
+  take from the shared virtualization types. BodyCell and TableBody are
+  memo parts declared with const, and the virtual body asserts its root.
+
+  * refactor(dataviews-react): moves the shared table parts to common/
+
+  ScopedDataTable, the parts, hooks and sheet it draws the table with
+  move to _work_in_progress/common, which DataTable and
+  DataViews.DataTable both import through its barrel. DataTableColumn
+  and DEFAULT_SIZING sit in the parts' common/, so no part imports its
+  parent.
+
+  * docs(dataviews-react): gives the table's parts their summary and scope
+
+  DataTable copies its block's summary and names
+  ds:apps.pattern.datatable. Each part's TSDoc is its summary or one
+  short sentence. Private parts drop the consumer import line and
+  ScopedDataTable its [@implements](https://github.com/implements). StatusRow names its drafted block.
+
+  * build(dataviews-core,dataviews-react): gates coverage in test:coverage
+
+  Both packages run vitest without coverage in test, and gate the 100%
+  thresholds in test:coverage (vitest run --coverage), which the root
+  test:coverage target reaches.
+
+  * test(dataviews-react): counts renders with pass-through spies
+
+  Regressions 0014, 0054 and 0075 counted renders through hand-written
+  wrappers. Each now spies the real component and counts its calls: 0014
+  and 0054 with vi.fn over the real module export, 0075 with vi.spyOn on
+  the real memo's drawing, so the memo under test is the shipped one, not
+  a copy in the wrapper.
+
+  * test(dataviews-react): prefixes regressions 0065 to 0076
+
+  Their top describe now reads "regression NNNN — <slug words>", as
+  0001 to 0064 and 0122 on do, so a failure names its registry entry.
+
+  * test(dataviews-react): renders regressions 0005 and 0058 through parts
+
+  0005 imported the saved views' private NameForm, and 0058 the table's
+  private useColumnManagement. 0005 now drives DataViews.SavedViews over a
+  view store in memory, with another tab renaming the clashing view. 0058
+  renders DataTable and counts the open menu's renders with a pass-through
+  spy, with a hide that changes the column's offers as a control.
+
+  * test(dataviews-react): moves the sweep's controls beside findEnglish
+
+  the-sweep-catches-english was a unit suite of testing/findEnglish.ts in
+  the integration folder. Its five cases join findEnglish.test.ts, under
+  its one describe.
+
+  * test(dataviews-core): gives test helpers verbs and reads with .at()
+
+  Test-local helpers named for their result (slice, window, harness,
+  counted) now start with a verb. Bracket reads of arrays in tests use
+  .at(), or a destructure where the read is a fixed tuple. The commit
+  also drops the UNKNOWN and adapter they left unused.
+
+  * test(dataviews-react): gives test helpers verbs and reads with .at()
+
+  Test-local helpers named for their result (deliveries, checkbox,
+  largeTable, tracks) now start with a verb. Bracket reads of arrays in
+  tests use .at(), item() on a NodeList, or a destructure on a tuple.
+
+  * test(dataviews-core,dataviews-react): wraps each suite in one describe
+
+  Eight suites that held several top-level describes now hold one, named
+  after the module. Re-indent only: read it with -w.
+
+  * test(dataviews-core,dataviews-react): names inner describes by topic
+
+  The describes the wrap nested no longer repeat their suite's name;
+  each names what it groups.
+
+  * refactor(dataviews-core,dataviews-react): imports the testing barrels
+
+  Tests import the testing helpers through one barrel per package.
+  Core tags the names its ./testing entry now exports as experimental.
+  vitest.setup.ts imports directly: the barrel bound mocked modules.
+* eleven members are renamed. refusals is listRefusals,
+  applicability is readApplicability, recordType is readRecordType, the
+  Relay source's operation and connection are buildOperation and
+  readConnection, RowModel's byId is findRecord, Schema's predicateFor is
+  buildPredicate, ColumnLayout's effective is readEffective,
+  QueryCommands' command is applyCommand, useVirtualRows' refFor is
+  readRowRef, and the rowLabel prop is getRowLabel. DataViews.Actions is
+  DataViews.ActionBar and DataViewsActionsProps is
+  DataViewsActionBarProps; the action bar renders a fieldset, so its ref
+  and native props are an HTMLFieldSetElement's.
+
+  * refactor(dataviews-react): lets the remaining stories take their words
+
+  The cards, charts, tutorial, composition and saved-views stories pass a
+  messages arg on to the roots and parts they build.
+
+  * test(dataviews-react): speaks through the messages prop, not a mock
+
+  Each story gets token messages as its messages arg; the bindings mock
+  goes.
+
+  * refactor(dataviews-react): declares the table's memo parts with const
+
+  Row and VirtualBody become memo over a const, with [@implements](https://github.com/implements). The
+  touched table and virtualization files get verb names, at() and [@note](https://github.com/note).
+
+  * refactor(dataviews-core): fixes reads and names in touched tests
+
+  Index reads become at() or destructuring, local helpers take verb names,
+  and test-only types move to testing/types.ts.
+
+  * refactor(dataviews-react): fixes reads and names in touched tests
+
+  Index reads become at(), elementAt() or destructuring, local helpers
+  take verb names, and test-only types move to testing/types.ts.
+
+  * refactor(dataviews-core): wraps each touched core test in one describe
+
+  One top-level describe names each file's subject; the old ones nest
+  under it, at most two levels deep. Read with -w.
+
+  * refactor(dataviews-react): wraps each touched test in one describe
+
+  One top-level describe names each file's subject; the old ones nest
+  under it, at most two levels deep. Read with -w.
+* PaginationBar's .leading and .trailing regions are
+  .sizing and .paging.
+
+  * test(dataviews-react): pins native props on the frame's parts
+
+  Each card, chart and shared part takes native props on its root; the
+  drawings gain one. Marked failing until the parts take them.
+
+  * feat(dataviews-core): exports FacetValue
+
+  One value of a values facet, which a renderer drawing it reads, joins
+  the package root.
+
+  * refactor(dataviews-react): gives the cards and charts their own roots
+
+  Each drawing holds its figure and its table in one root, the bar drawing
+  reads core's FacetValue, the chart narrows a range without casts and the
+  cards drop an unused import.
+
+  * fix(dataviews-react): passes native props to the frame's parts
+
+  Each card, chart and shared part spreads native props on its root,
+  merging its class; the failing rows pinning them now pass.
+
+  * docs(dataviews-react): names the blocks the frame's parts implement
+
+  The parts carry [@implements](https://github.com/implements), the effectful roots and hooks an [@note](https://github.com/note), and
+  the own props their docs.
+
+  * docs(dataviews-react): writes the cards anatomy in the DSL's shape
+
+  The cards' anatomy takes the DSL schema's node and edge shape.
+
+  * chore(dataviews-react): keeps unexported prototypes out of the build
+
+  The package build starts from its two entry points, and the DataViews
+  root imports each part from its own folder, so the cards, charts and the
+  renderer tutorial are no longer emitted.
+
+  * refactor(dataviews-react): gives the work in progress one barrel
+
+  The work in progress gains an index naming what the package exports, and
+  the library barrel routes through it.
+
+  * refactor(dataviews-core,dataviews-react)!: names the members with verbs
+
+  Public and internal members start with a verb. Internal renames:
+  readRejection, runAfterStart, the size index's readSize, readOffset and
+  findPosition, readDestination, and the manual source's readLatest.
+* PaginationBar's tokens are set on the bar, not :root;
+  retune them on .ds.data-table-pagination-bar.
+
+  * test(dataviews-react): pins the bar's mark before and after hydration
+
+  Marks the client row as failing: the bar's root carries no hydration
+  mark, so a stylesheet can only hide its submits under the media query.
+
+  * fix(dataviews-react): keeps the bar's submits until the page hydrates
+
+  The bar marks its root once hydrated, and the stylesheet hides the
+  baseline submits on that mark, not under the scripting query.
+
+  * test(dataviews-core): checks that each public name is experimental
+
+  Reads each entry point's names to their declarations' TSDoc. The
+  ./bindings row fails: areFieldFacetsEqual carries no tag.
+
+  * docs(dataviews-core): marks areFieldFacetsEqual experimental
+
+  Tags the last name ./bindings exports without the tag. The query
+  commands already carry it.
+
+  * test(dataviews-react): checks that each public name is experimental
+
+  Reads the root's names and the DataViews members' TSDoc. The members
+  row fails: no member assignment carries the tag.
+
+  * docs(dataviews-react): marks the DataViews members experimental
+
+  Tags all eight member assignments.
+
+  * test(dataviews-core): pins the untested query and filter helpers
+
+  Adds a colocated test for nine helpers of the query, filter and
+  collection domains.
+
+  * test(dataviews-core): pins the provider's untested parts
+
+  Adds a colocated test for five provider files.
+
+  * test(dataviews-core): pins the source, row, schema and result helpers
+
+  Adds a colocated test for nine helpers. The calendar-date describe
+  leaves the instant reader's test for its own file.
+
+  * test(dataviews-core): pins the presentation and views helpers
+
+  Adds a colocated test for eight helpers.
+
+  * test(dataviews-core): pins the wire and storage helpers
+
+  Adds a colocated test for five helpers.
+
+  * refactor(dataviews-core): reads arrays through at() and the assertion
+
+  Bracket reads become .at() or entries(), asserted where the index is
+  proved; the row scopes compare their ids with areListsEqual.
+
+  * refactor(dataviews-core): reads the size tree and the comparator safely
+
+  The size index's single reads and the comparator use .at(); the tree's
+  loops keep proved typed-array reads, as pragma-core[#188](https://github.com/canonical/pragma-web/issues/188) allows.
+  Sorting 10^5 rows on two terms costs about 8% more (125 to 135 ms).
+
+  * refactor(dataviews-core): returns decode issues instead of pushing them
+
+  The decode helpers return their value with the issues reading it raised,
+  in place of pushing into the caller's arrays.
+
+  * refactor(dataviews-core): gives three long functions one job each
+
+  readLocation, the Relay publish and refusalsOf hand their parts to
+  functions of their own.
+
+  * refactor(dataviews-core): names the core's internal helpers with verbs
+
+  Internal helpers start with a verb, the two change listeners become
+  handlers, and refusalsOf becomes listQueryRefusals.
+
+  * refactor(dataviews-core): moves the provider registry into its reader
+
+  The weak registry leaves the constants for readProviderRegistry, which
+  the provider's register and read helpers call.
+
+  * docs(dataviews-core): notes impure factories and documents the stores
+
+  Stateful factories carry an [@note](https://github.com/note), the IndexedDB shapes are documented
+  and [@seam](https://github.com/seam) tags are plain.
+
+  * refactor(dataviews-core): routes sibling domains through their barrels
+
+  The memory presentation store joins its domain's barrel, which its one
+  outside importer now reads.
+
+  * test(dataviews-react): pins the story decorators and story code
+
+  Adds tests for the decorators, the consumer code, the GraphQL query and
+  the French record, which now count toward coverage.
+
+  * refactor(dataviews-react): gives each story decorator its own file
+
+  Each decorator is its file's default export under storybook/decorators/,
+  with its test; stories import them from the barrel. Touched stories take
+  verb-named helpers and .at() reads.
+
+  * refactor(dataviews-react): gives the story code one export shape
+
+  showConsumerCode and the French record are each their file's one default
+  export; their tests and stories follow. MachinesQuery stays a cast
+  const.
+
+  * test(dataviews-react): pins that the REST story source reads records
+
+  Marks a row as failing: a machine of another shape still reaches the
+  page.
+
+  * refactor(dataviews-react): keeps one machine shape in tests and stories
+
+  Tests take the story Machine and FacetValue; the story rows are named
+  storyMachines beside a machines barrel, and the mock sources stop
+  casting.
+
+  * refactor(dataviews-react): wraps the stories in one machine root
+
+  withMachineRoot builds a story's machine provider and root as a
+  decorator; the stories that rebuilt the root take it. SavedViews keeps
+  its own roots.
+
+  * refactor(dataviews-react): gathers local test types and helpers
+
+  43 of 48 test-local types move to testing/types.ts or core names; 5 read
+  local values and stay. 6 helper copies become answerFacetValues and
+  answerLiveRequests, each with its test.
+
+  * test(dataviews-react): pins the remaining story helpers
+
+  Gives each story helper the coverage config left out a colocated test,
+  and measures them.
+
+  * test(dataviews-react): pins the remaining test helpers
+
+  Gives each testing/ helper the coverage config left out a colocated
+  test, and measures them. The request watch takes Promise.withResolvers.
+
+  * refactor(dataviews-react): lets root and part stories take their words
+
+  The machine root and the stories that build their own roots or
+  standalone parts pass a messages arg on when set; with none, each
+  renders as before.
+
+  * test(dataviews-react): pins the DataViews parts' untested code
+
+  Adds a colocated test for nine DataViews parts and hooks and for the
+  filters' constants, and widens the choices filter's test.
+
+  * refactor(dataviews-react): renames the root's provider and types it
+
+  Provider.tsx's default is Provider, cast to the new DataViewsComponent,
+  whose members carry their docs; the state hook returns the context
+  value. The experimental check reads the members from that type.
+
+  * test(dataviews-react): pins the saved-views dialogs
+
+  The name and delete questions open as modal dialogs from their commands,
+  and a name of only spaces is refused natively; jsdom gets stand-ins for
+  dialogs and invoker commands.
+
+  * fix(dataviews-react): asks for view names and deletions in dialogs
+
+  Save as, Rename and Delete open modal dialogs through invoker commands,
+  closed by Cancel or Escape; a name of only spaces fails its pattern, and
+  Cancel now comes before Delete view.
+
+  * refactor(dataviews-react): names the action bar after its block
+
+  The part and its folder are ActionBar, after the block it implements.
+
+  * refactor(dataviews-react): meets the class, prop and doc rules in parts
+
+  Parts carry [@implements](https://github.com/implements), internal ones without an import line;
+  effectful hooks and parts carry a [@note](https://github.com/note), and the hooks' provider props
+  are documented.
+
+  * test(dataviews-react): pins the shared hooks, contexts and helpers
+
+  Adds a colocated test for fifteen shared files, and pins the value hook
+  called with an inline select and isEqual.
+
+  * test(dataviews-react): pins the table row
+
+  Adds the row's colocated test.
+
+  * refactor(dataviews-react): declares the memo components with const
+
+  Seven memoised parts become const arrows, their TSDoc on the
+  declaration, and leave the allowlist.
+
+  * refactor(dataviews-react): shares the bar's focus rescue as a hook
+
+  The pagination bar's stranded-focus handling becomes useFocusRescue,
+  which hands the focus to a fallback control.
+
+  * refactor(dataviews-react): types the shared hooks' arguments
+
+  Every shared hook taking arguments gets a Props type, its members
+  documented; the value hook's two overloads read their arguments from its
+  Props type.
+
+  * feat(dataviews-react): exports the public hooks' props and results
+
+  The root exports UseDataViewsCellProps, UseDataViewsValueProps and
+  UseDataViewsValueResult, beside UseDataViewsCellResult.
+
+  * refactor(dataviews-react)!: names the bar's regions by their purpose
+* retryViews is refreshViews, deselectRows is
+  clearSelection, selectionActions is actionBar, and arrangementUnsaved
+  is presentationUnsaved.
+
+  * test(dataviews-core): pins an ordering worded from its terms
+
+  Pins, failing until the fix, an ordering worded from the terms as
+  sortTerm words them.
+
+  * fix(dataviews-core,dataviews-react)!: words sort terms before the order
+
+  sortApplied and sortDefaulted take each term as sortTerm words it, so
+  a term reads the same in the panel and in the announcement, and a
+  translation words a term in one place.
+* sortApplied and sortDefaulted take readonly string[]
+  in place of SortTermWords[]; the SortTermWords type is removed.
+
+  * feat(dataviews-core,dataviews-react)!: adds the chart's status messages
+
+  chartPending, chartFailed and chartRefreshFailed word a chart's own
+  facet, never its rows, and the chart says them in place of the rows'
+  status messages; the two failures take { reason }, as a new message
+  takes named facts. The French story record words them too.
+* sortPrecedence, columnShown, columnMoved, sortTerm,
+  filterInUnit, filterAlso, clauseRefused, filterRefused, operatorShown,
+  queryCleared, recordCount, clauseAdded, clauseChanged, clauseRemoved,
+  rowsShown, viewRefused, viewConflicted, viewUnreadable, viewFailed and
+  rangeChartSummary take one object: rowsShown(first, shown, total) is
+  now rowsShown({ first, shown, total }), and so on for each.
+
+  * refactor(dataviews-core,dataviews-react)!: renames four message keys
+
+  Each key now follows the record's naming rule: a command is its verb
+  and object, a place its noun, a state its subject and condition.
+* the ButtonBaseProps type export is removed. ButtonProps is
+  now the full native <button> props plus the design-system members.
+* the ButtonBaseProps type export is removed. ButtonProps is
+  now the full native <button> props plus the design-system members.
+* the ButtonBaseProps type export is removed. ButtonProps is
+  now the full native <button> props plus the design-system members.
+* the ButtonBaseProps type export is removed. ButtonProps is
+  now the full native <button> props plus the design-system members.
+* the drop-zone button is replaced by a drop area with a
+  Choose file button, other props go to the root element, maxSize is reported
+  under each file instead of as the field error, and the field rules become
+  the file input's custom validity, shown once the form is validated.
+* the keys table.order, table.hidden and table.width.*
+  become table.<id>.order, table.<id>.hidden and table.<id>.width.*, in
+  the store and in links, and old keys are not migrated: a stored view
+  is read without them. A saved view keeps only table.<id>.* keys, on
+  save and on read; a table without an id keeps its arrangement for the
+  mount alone. A table given settings without an id throws, as does an
+  id holding a lone surrogate. createSchema refuses a field named as a
+  table's order or hidden parameter, and decodeQuery reserves those
+  parameters. resolveColumnArrangement takes the table's id first, as
+  resolveColumnArrangement(table, columns, presentation); hideColumn,
+  showColumn, moveColumn, resetColumnArrangement, spellColumnArrangement
+  and createColumnLayout take table.
+
+  * test(dataviews-react): pins column changes held for a linked view
+
+  While the view a link opened is still being listed, or its listing
+  failed, a header's menu says why first and disables every change, and
+  no resize handle is drawn, its place kept.
+
+  * feat(dataviews-core,dataviews-react)!: holds columns for a linked view
+
+  While the view a link opened is still being listed, or its listing
+  failed until a refresh, a change to the columns would land beneath that
+  view's arrangement. A table keeping its arrangement in the provider's
+  presentation says why first, in the settings menu and the header menus
+  (columnsPending), and holds every column change and resize until the
+  view is shown; a resizable header keeps its handle's place meanwhile.
+  The French story record words columnsPending too.
+* the markup and class names change (drop-zone becomes
+  drop-area with a Choose file button), extra props go to the root element
+  instead of the button, accept is now enforced per file, and the maxSize
+  error moves from the field to the file's tile.
+* the messages record loses filterIsAnyOf,
+  filterIsNoneOf, filterIs, filterIsNot, filterContains,
+  filterNotContains, filterStartsWith, filterEndsWith, filterHasValue and
+  filterHasNoValue, and operatorSpoken. Filters names each control from
+  operatorPhrase, and its bounds from filterFrom and filterTo as before.
+  queryClause takes named facts, { phrase, values }, the phrase being
+  operatorPhrase's. English reads as it did, and every control's name
+  still holds the words it shows. English operatorShown reuses the spoken
+  words where an operator has no symbol, as the French story record does.
+
+  * test(dataviews-react): pins the French words of the query bar
+
+  * refactor(dataviews-react): memoises QueryBarChip over an arrow function
+
+  * fix(dataviews-react): speaks the story's words in the QueryBar stories
+* the settings menu's stylesheet and its
+  --data-table-settings-menu-* tokens are gone, and the header menu's
+  trigger is `ds data-table-header-menu`, not `.menu > .trigger`. A
+  reader in the open settings menu as scripts take over keeps focus in
+  the menu, on the same item, where it moved to the menu's button before.
+  Before scripts run, a disabled item and a column's always-shown note
+  are hidden.
+
+  * fix(dataviews-react): lets the cards' title fill their header
+
+  The cards' title takes the header's room, so it starts beside the
+  checkbox and the header keeps its own alignment, with no override of
+  it.
+
+  * fix(dataviews-react): sets the name input's error on its own channel
+
+  A name the collection refuses colours the input chrome's bottom border
+  through the form layer's error channel, as a Field in error does, in
+  place of restyling the input inside it. The name form gets its own
+  sheet, which lays it out and sets that channel on itself.
+
+  * test(dataviews-react): pins the pagination bar's Dense modifier
+
+  An expected failure marks the bar's root taking `dense` after its base
+  class, as the table's does.
+
+  * fix(dataviews-react)!: sets the Dense modifier on the pagination bar
+
+  The bar's root carries `dense`, so its selects and icon buttons take the
+  dense cell, and its overrides of the form layer's input tokens go. The
+  dropdown now takes SelectInput's own chrome: no SelectInput modifier
+  draws it borderless, a gap sent to the design owners.
+* the table renders table, thead, tbody, tr, th and td in
+  place of divs with ARIA roles, and its ref and native props are a
+  table's. Selectors on its roles or on div elements, and the virtual
+  body's ds data-table-gap rows, no longer exist.
+
+  * test(dataviews-react): pins the selection column a server draws
+
+  Pins today's server markup of a selectable table: rows carry
+  aria-selected, and every checkbox is enabled before scripts run.
+
+  * fix(dataviews-react)!: tints a selected row through aria-selected
+
+  The stylesheet tints a selected row by aria-selected, not a copied
+  class. Until scripts run, rows carry no aria-selected and the
+  checkboxes draw disabled, since selection does nothing yet. The status
+  row is its own part, its outcome a data-status state (pragma-core[#127](https://github.com/canonical/pragma-web/issues/127)).
+* two predicates at one field and operator now both
+  restrict; canonical form used to keep only the last.
+
+  * feat(dataviews-core): addresses a conjunct by its ordinal
+
+  `PredicateRef` names a conjunct by field, operator and `nth`.
+  `setPredicate` and `removePredicate` take an optional `nth`, and
+  `editPredicates` removes and adds conjuncts in one transition.
+
+  * feat(dataviews-core,dataviews-react)!: moves a set in one edit
+
+  The set move goes through `editPredicates`, so `replaces` and
+  `SetOperator` leave the command and the host. The button and the
+  no-script link still arrive at the same place.
+* UploadState is now uploading, uploaded or failed, with
+  showResult; the cancelled, finished and done states and
+  messages.uploadCancelled are removed. Close during an upload removes the
+  file.
+* useDataViewsValue(channel, select, isEqual) is now
+  useDataViewsValue(channel, { select, isEqual }); UseDataViewsValueProps
+  is [channel, { select?, isEqual? }?].
+
+  * refactor(dataviews-react): passes optional hook inputs as options
+
+  useMessages takes the application's messages as { messages }, and
+  useMergedRef takes the part's attach positionally and the caller's ref
+  as { ref }: required inputs positional, optional ones in a trailing
+  options object.
+
+  * refactor(dataviews-react): passes hooks their required inputs in order
+
+  Every internal and story hook that took one props object takes its
+  required inputs positionally and its optional ones in a trailing
+  options object, each props type a labelled tuple, the DropdownButton
+  stand-in's included. The story hooks move to storybook/machines/hooks.
+  Callers, tests and stories follow.
+
+
 # [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
 
 * feat(i18n-core,i18n-react,react-boilerplate-vite)!: renames functions (#1613) ([6cf9760](https://github.com/canonical/pragma-web/commit/6cf97609c34b93ec9f7ad1d9865089f580f618b7)), closes [#1613](https://github.com/canonical/pragma-web/issues/1613)

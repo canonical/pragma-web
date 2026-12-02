@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+### Bug Fixes
+
+* **dataviews-core:** unbreak the main branch gates ([#1789](https://github.com/canonical/pragma-web/issues/1789)) ([708aa54](https://github.com/canonical/pragma-web/commit/708aa54a30e5acd433a8b238881c88ac2a2f465f))
+* **deps:** bumps pragma-core to v0.46.0 ([#1626](https://github.com/canonical/pragma-web/issues/1626)) ([440743e](https://github.com/canonical/pragma-web/commit/440743e40df3812d51e7adc0ff41bc8c56c3a8b9))
+* **svelte-ds-app-workplace:** keep Card buttons at intrinsic width ([#1748](https://github.com/canonical/pragma-web/issues/1748)) ([4a1ae73](https://github.com/canonical/pragma-web/commit/4a1ae73dc69aa6d1cc7ba41bee7e8ebc3109af41))
+
+### Features
+
+* **ds-app-workplace:** add Svelte SegmentedControl component ([#1635](https://github.com/canonical/pragma-web/issues/1635)) ([8bc60f5](https://github.com/canonical/pragma-web/commit/8bc60f504914850f717a351fcfa35b37597d5687))
+* **ds-app-wpe:** add Svelte Tabs navigation component ([#1594](https://github.com/canonical/pragma-web/issues/1594)) ([d48253d](https://github.com/canonical/pragma-web/commit/d48253dccf2398c167d0f9b211f5e64f993b788e))
+
+
 # [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
 
 **Note:** Version bump only for package @canonical/svelte-ds-app-wpe
