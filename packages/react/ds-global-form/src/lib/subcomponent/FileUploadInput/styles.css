@@ -176,7 +176,15 @@
 
       & > .ds.icon {
         flex-shrink: 0;
-        margin-block: var(--dimension-025);
+        /* The mark centres on the message's first line. */
+        margin-block: calc(
+          (
+            var(--typography-text-secondary-line-height) *
+            var(--typography-text-secondary-font-size) -
+            var(--icon-size, var(--ds-typography-body-font-size))
+          ) /
+          2
+        );
         color: var(--modifier-color-icon, var(--color-icon));
       }
 

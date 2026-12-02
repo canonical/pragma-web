@@ -12,7 +12,7 @@
     padding-inline: var(--form-label-padding-inline, 0);
 
     & > .ds.icon {
-      margin-inline-end: var(--space-050);
+      margin-inline-end: var(--ds-spacing-mark);
     }
   }
 }

@@ -37,8 +37,8 @@
 
   .ds.input.color .color-preview {
     display: inline-block;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: var(--ds-typography-body-font-size);
+    height: var(--ds-typography-body-font-size);
     border-radius: var(--dimension-radius-small);
     border: var(--form-input-border-width) solid var(--form-input-border-color);
     flex-shrink: 0;

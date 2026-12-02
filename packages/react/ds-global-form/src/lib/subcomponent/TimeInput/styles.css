@@ -18,11 +18,11 @@
     }
     &::-webkit-calendar-picker-indicator {
       box-sizing: border-box;
-      /* A square line-height box draws the native clock at text size, centred
-         on the text and inside the content box, so it never covers the focus
+      /* A tier icon box draws the native clock at the mark size, centred on
+         the text and inside the content box, so it never covers the focus
          ring. */
-      inline-size: var(--ds-typography-body-line-height);
-      block-size: var(--ds-typography-body-line-height);
+      inline-size: var(--ds-typography-body-font-size);
+      block-size: var(--ds-typography-body-font-size);
     }
     /* This element IS the text-bearing leaf, so it carries the inline padding
      * (`.ds.input.chrome` provides only the block padding). */

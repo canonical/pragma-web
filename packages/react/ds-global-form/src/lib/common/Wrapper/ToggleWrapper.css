@@ -27,7 +27,7 @@
          control itself carries no offset, margin or padding, so its intrinsic
          size and click target are unchanged. */
       & > :not(.ds.field-label) {
-        --toggle-control-size: var(--dimension-200);
+        --toggle-control-size: var(--ds-typography-body-font-size);
       }
 
       /* The control label is often a full clickable sentence, so it reads as

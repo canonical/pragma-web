@@ -125,7 +125,7 @@
     /* Required marker (shown after the label of required fields in the default
      * "required" indicator mode): */
     /* --form-required-marker:       "*";                    */ /* marker glyph    */
-    /* --form-required-marker-gap:   0.25ch;                 */ /* gap after marker*/
+    /* --form-required-marker-gap:   var(--ds-spacing-mark); */ /* label → marker */
     /* --form-required-marker-color: var(--form-label-color);*/ /* marker colour   */
 
     /* ── Description ────────────────────────────────────────────────── */
