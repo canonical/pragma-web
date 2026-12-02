@@ -1,6 +1,12 @@
 import { useFormatters, useTranslation } from "@canonical/i18n-react";
 import { ContentLayout, ViewLayout } from "@canonical/react-ds-app";
-import { Button, Card, Tile, Timeline } from "@canonical/react-ds-global";
+import {
+  Button,
+  Card,
+  PlusIcon,
+  Tile,
+  Timeline,
+} from "@canonical/react-ds-global";
 import { Head } from "@canonical/react-head";
 import { useRouter } from "@canonical/router-react";
 import type { ReactElement } from "react";
@@ -58,7 +64,7 @@ export default function OverviewPage(): ReactElement {
           </div>
           <div className="actions">
             <Button
-              icon="plus"
+              icon={<PlusIcon />}
               importance="primary"
               onClick={() => router.navigate("dashboardInstances")}
             >
@@ -145,7 +151,7 @@ export default function OverviewPage(): ReactElement {
                       {t("dashboard.overview.releaseNotes")}
                     </Button>
                     <Button
-                      icon="plus"
+                      icon={<PlusIcon />}
                       importance="primary"
                       onClick={() => router.navigate("dashboardInstances")}
                     >

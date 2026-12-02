@@ -5,7 +5,7 @@ import {
   type SidePanelHandle,
   ViewLayout,
 } from "@canonical/react-ds-app";
-import { Badge, Button, Tile } from "@canonical/react-ds-global";
+import { Badge, Button, PlusIcon, Tile } from "@canonical/react-ds-global";
 import { Field, Form } from "@canonical/react-ds-global-form";
 import { Head } from "@canonical/react-head";
 import { type ReactElement, useRef, useState } from "react";
@@ -96,7 +96,7 @@ export default function InstancesPage(): ReactElement {
           </div>
           <div className="actions">
             <Button
-              icon="plus"
+              icon={<PlusIcon />}
               importance="primary"
               onClick={() => panelRef.current?.open()}
             >

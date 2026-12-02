@@ -1,5 +1,13 @@
 import { useTranslation } from "@canonical/i18n-react";
 import { createHelpItem } from "@canonical/react-ds-app";
+import {
+  BookIcon,
+  ConnectedIcon,
+  ContainersIcon,
+  PodsIcon,
+  SettingsIcon,
+  SwitcherDashboardIcon,
+} from "@canonical/react-ds-global";
 import type {
   UseDashboardNavigationProps,
   UseDashboardNavigationResult,
@@ -29,17 +37,17 @@ export default function useDashboardNavigation({
             {
               url: "/dashboard",
               label: t("dashboard.nav.overview"),
-              icon: "switcher-dashboard",
+              icon: SwitcherDashboardIcon,
             },
             {
               url: "/dashboard/instances",
               label: t("dashboard.nav.instances"),
-              icon: "containers",
+              icon: ContainersIcon,
             },
             {
               url: "/dashboard/settings",
               label: t("dashboard.nav.settings"),
-              icon: "settings",
+              icon: SettingsIcon,
             },
           ],
         },
@@ -50,13 +58,13 @@ export default function useDashboardNavigation({
             {
               key: "networks",
               label: t("dashboard.nav.networks"),
-              icon: "connected",
+              icon: ConnectedIcon,
               disabled: true,
             },
             {
               key: "storage",
               label: t("dashboard.nav.storage"),
-              icon: "pods",
+              icon: PodsIcon,
               disabled: true,
             },
           ],
@@ -78,7 +86,7 @@ export default function useDashboardNavigation({
         {
           url: "/guides/router-core",
           label: t("dashboard.nav.guide"),
-          icon: "book",
+          icon: BookIcon,
         },
       ],
     },
