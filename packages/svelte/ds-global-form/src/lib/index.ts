@@ -81,6 +81,9 @@ export type {
   RemoteOptionsFieldProps,
   RemoteValidationOptions,
   ResettableOwner,
+  StandardSchema,
+  StandardSchemaIssue,
+  StandardSchemaResult,
   ValidatedControl,
   ValidatedOwner,
   ValidationMode,
@@ -96,5 +99,6 @@ export {
   fetchOptions,
   formatPhone,
   runLatest,
+  schemaValidate,
   validateRemotely,
 } from "./utils/index.js";

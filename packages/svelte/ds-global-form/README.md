@@ -127,6 +127,40 @@ type FormOwner<Values> = {
   `bind:value={() => owner.values.email, (v) => owner.setValue("email", v)}`
   and spread `{...bindField(owner, "email")}` for `error` and `onblur`.
 
+### Schema validation (optional)
+
+For a single source of truth, validate against a schema instead of writing
+`validate` by hand. `schemaValidate(schema)` ships with this package and
+accepts any [Standard Schema](https://standardschema.dev) (Zod 3.24 or later,
+Valibot, ArkType); the schema library itself is **not** bundled:
+
+```bash
+bun add zod
+```
+
+```ts
+import { createFormState, schemaValidate } from "@canonical/svelte-ds-global-form";
+import { z } from "zod";
+
+const schema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Enter a valid email"),
+});
+
+const owner = createFormState({
+  validate: schemaValidate(schema),
+  defaultValues: { name: "", email: "" },
+});
+// <Form {owner} …> — no per-field checks needed
+```
+
+The values are typed from the schema. Messages are keyed by the issue's path
+joined with `.` (`address.city`), and the first message for a path wins.
+`createFormState` validates synchronously, so a schema that validates
+asynchronously throws a `TypeError`; check that rule with
+`createValidatedBinding`. The same schema validates a SvelteKit action through
+`schema.safeParse(…)`, and TanStack Form through its own `validators`.
+
 ## Remote validation and options
 
 Middleware that changes the control is a Svelte attachment. `{@attach}` on a

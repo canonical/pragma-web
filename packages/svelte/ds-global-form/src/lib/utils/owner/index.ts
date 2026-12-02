@@ -7,4 +7,5 @@ export {
   setFormOwnerContext,
 } from "./formOwnerContext.js";
 export { default as runLatest } from "./runLatest.js";
+export { default as schemaValidate } from "./schemaValidate.js";
 export type * from "./types.js";

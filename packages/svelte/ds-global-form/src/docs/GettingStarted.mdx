@@ -148,6 +148,69 @@ submit it stops reaches `onsubmit` but none of them. So with SvelteKit's
 `enhance`, leave `onSubmit` unset: an invalid form is stopped before `enhance`
 posts it, and a valid one is posted by `enhance`.
 
+### Schema validation (optional)
+
+For a single source of truth you can validate against a schema instead of
+writing `validate` by hand, via `schemaValidate`. It accepts any
+[Standard Schema](https://standardschema.dev) — Zod 3.24 or later, Valibot,
+ArkType — and ships with this package, so the only extra package is the schema
+library, such as `zod`, which is **not** bundled with this library:
+
+```bash
+bun add zod
+```
+
+```ts
+import { createFormState, schemaValidate } from "@canonical/svelte-ds-global-form";
+import { z } from "zod";
+
+const schema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Enter a valid email"),
+});
+
+const owner = createFormState({
+  validate: schemaValidate(schema),
+  defaultValues: { name: "", email: "" },
+});
+// <Form {owner} …> — no per-field checks needed
+```
+
+<Canvas of={Stories.SchemaValidation} />
+
+The owner's values are typed from the schema. Each message is keyed by its
+field's path joined with `.` (`address.city`, `contacts.0.email`), and the first
+message for a field wins. `createFormState` validates synchronously, so a schema
+that validates asynchronously, such as a Zod `refine(async …)`, throws a
+`TypeError` rather than being skipped: check that rule with
+`createValidatedBinding` instead.
+
+The same schema serves the other routes:
+
+- **TanStack Form** validates with a Standard Schema itself: pass the schema to
+  its `validators` (`validators: { onChange: schema }`) and adapt the form with
+  `createBinding`, as shown in [Form libraries](#form-libraries).
+- **A SvelteKit action** reuses the schema on the server with `safeParse`, so a
+  form posted without JavaScript is checked by the same rules:
+
+  ```ts
+  // +page.server.ts
+  import { fail } from "@sveltejs/kit";
+  import { z } from "zod";
+  import { schema } from "./schema";
+
+  export const actions = {
+    default: async ({ request }) => {
+      const result = schema.safeParse(Object.fromEntries(await request.formData()));
+      if (!result.success)
+        return fail(400, { errors: z.flattenError(result.error).fieldErrors });
+      await api.createUser(result.data); // your call
+    },
+  };
+  ```
+
+  Show each message with `error={form?.errors?.email?.at(0)}` on its `Field`.
+
 ## Understanding form owners
 
 An owner is the smallest contract a `Form` needs. Only `values` and `setValue`
