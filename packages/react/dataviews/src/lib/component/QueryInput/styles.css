@@ -43,7 +43,7 @@
       box-sizing: border-box;
       min-block-size: 100%;
       padding-block: var(--query-input-padding-block);
-      padding-inline: var(--dimension-200);
+      padding-inline: var(--ds-spacing-field);
       border: var(--query-input-border-width) solid transparent;
       border-block-end-color: var(--color-border);
       border-radius: var(--dimension-radius-small);

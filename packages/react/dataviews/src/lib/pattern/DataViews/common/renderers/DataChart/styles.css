@@ -14,7 +14,7 @@
     --data-chart-gap: var(--ds-spacing-item-block);
     --data-chart-status-padding-block: var(--space-050);
     --data-chart-cell-padding-block: var(--space-050);
-    --data-chart-cell-padding-inline-end: var(--space-200);
+    --data-chart-cell-padding-inline-end: var(--ds-spacing-field);
     /* shim: design-tokens stroke */
     --data-chart-stroke-width: var(
       --stroke-width-border,
