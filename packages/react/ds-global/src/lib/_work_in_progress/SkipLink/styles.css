@@ -11,8 +11,7 @@
       -1 *
       var(--dimension-stroke-thickness-large)
     );
-    --skip-link-focus-inset-inline-start: var(--space-100);
-    --skip-link-focus-top: var(--space-100);
+    --skip-link-focus-inset-inline-start: var(--space-050);
     --skip-link-focus-z-index: 999999;
   }
 
@@ -29,17 +28,19 @@
       inset-inline-start: var(--skip-link-focus-inset-inline-start);
       outline-offset: var(--skip-link-outline-offset);
       /* Defaults resolve here, in the link's own tier; the custom properties
-         stay as override hooks. */
+         stay as override hooks. The box sits half a baseline below the top
+         edge, pads its block edges by one and a half baselines and its inline
+         edges by the action inset. */
       padding-block: var(
         --skip-link-focus-padding-block,
-        var(--ds-spacing-inset-surface-standard-block)
+        calc(var(--ds-spacing-baseline) * 1.5)
       );
       padding-inline: var(
         --skip-link-focus-padding-inline,
-        var(--ds-spacing-inset-surface-standard-inline)
+        var(--ds-spacing-action)
       );
       position: fixed;
-      top: var(--skip-link-focus-top);
+      top: var(--skip-link-focus-top, calc(var(--ds-spacing-baseline) * 0.5));
       z-index: var(--skip-link-focus-z-index);
     }
   }
