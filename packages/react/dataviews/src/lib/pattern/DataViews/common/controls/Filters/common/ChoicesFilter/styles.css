@@ -1,0 +1,25 @@
+@import url("@canonical/styles/spacing-seat.css");
+
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+@layer ds.components.global {
+  /**
+   * ChoicesFilter styles
+   *
+   * The checkboxes are native, themed by the page. What this sheet settles is
+   * the rows: plain option rows that abut, each label on its own text seat
+   * (SP-16), which is also its target. A count follows its label on the same
+   * baseline.
+   */
+  .ds.data-views-filters-choices {
+    & > .option {
+      display: flex;
+      align-items: baseline;
+    }
+
+    & > .option > label {
+      display: flex;
+      align-items: baseline;
+    }
+  }
+}

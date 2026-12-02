@@ -74,15 +74,23 @@
       padding: 0;
     }
 
-    /* A touch's target: each box and radio of the filters at least 24 px. */
+    /* Each box and radio of the filters is a mark at the tier icon size,
+       centred on its label's line. The label is the target: its own text
+       seat, with 24 px as the floor. */
     &
       > .frame
       > .body
       > .filters
       :is(input[type="checkbox"], input[type="radio"]) {
-      inline-size: var(--dimension-300);
-      block-size: var(--dimension-300);
+      align-self: center;
+      inline-size: var(--ds-typography-body-font-size);
+      block-size: var(--ds-typography-body-font-size);
       margin-block: 0;
+    }
+
+    & > .frame > .body > .filters .option > label {
+      box-sizing: border-box;
+      min-block-size: var(--dimension-300);
     }
 
     /* The filters' own Apply: the footer holds the sheet's. */

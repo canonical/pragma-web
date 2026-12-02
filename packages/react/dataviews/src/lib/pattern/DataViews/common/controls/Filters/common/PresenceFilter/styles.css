@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -5,15 +7,14 @@
    * PresenceFilter styles
    *
    * The radios are native, themed by the page. What this sheet settles is
-   * their target: each choice's label is at least one row tall, so a radio
-   * and its words make a target of that size, and neighbouring choices
-   * never overlap.
+   * the rows: plain option rows that abut, each label on its own text seat
+   * (SP-16), so a radio and its words make a target that tall and
+   * neighbouring choices never overlap.
    */
   .ds.data-views-filters-presence {
     & > .option > label {
-      display: inline-flex;
-      align-items: center;
-      min-block-size: var(--density-line-height-effective);
+      display: flex;
+      align-items: baseline;
     }
   }
 }
