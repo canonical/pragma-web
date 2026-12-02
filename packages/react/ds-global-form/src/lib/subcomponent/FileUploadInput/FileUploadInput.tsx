@@ -1,4 +1,4 @@
-import { Button } from "@canonical/react-ds-global";
+import { Button, UploadIcon } from "@canonical/react-ds-global";
 import type React from "react";
 import {
   useCallback,
@@ -207,7 +207,7 @@ export const FileUploadInput = ({
                 type="button"
                 id={buttonId}
                 importance="secondary"
-                icon="upload"
+                icon={<UploadIcon />}
                 disabled={disabled}
                 onClick={() => inputRef.current?.click()}
                 aria-labelledby={

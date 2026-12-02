@@ -1,5 +1,17 @@
-import { Button, Icon, Spinner } from "@canonical/react-ds-global";
+import {
+  Button,
+  ChangeVersionIcon,
+  CloseIcon,
+  ErrorFillIcon,
+  ErrorIcon,
+  type IconComponentProps,
+  Spinner,
+  SuccessFillIcon,
+  WarningFillIcon,
+  WarningIcon,
+} from "@canonical/react-ds-global";
 import type React from "react";
+import type { ComponentType } from "react";
 import useObjectUrl from "../../hooks/useObjectUrl.js";
 import type { FileMessage } from "../../types.js";
 import { Thumbnail } from "../Thumbnail/index.js";
@@ -56,13 +68,13 @@ const FileItem = ({
       </>
     );
   } else if (upload?.showResult) {
-    let icon: "success-fill" | "warning-fill" | "error-fill" = "success-fill";
+    let Glyph: ComponentType<IconComponentProps> = SuccessFillIcon;
     let label = messages.statusUploaded(file.name);
     if (upload.status === "failed") {
-      icon = "error-fill";
+      Glyph = ErrorFillIcon;
       label = messages.statusFailed(file.name);
     } else if (message?.level === "warning") {
-      icon = "warning-fill";
+      Glyph = WarningFillIcon;
       label = messages.statusUploadedWithWarning(file.name);
     }
     status = (
@@ -70,7 +82,7 @@ const FileItem = ({
         <span className="upload-progress">
           {messages.progress(upload.status === "failed" ? upload.progress : 1)}
         </span>
-        <Icon icon={icon} aria-label={label} />
+        <Glyph aria-label={label} />
       </>
     );
   }
@@ -105,7 +117,7 @@ const FileItem = ({
                 <Button
                   type="button"
                   importance="tertiary"
-                  icon="change-version"
+                  icon={<ChangeVersionIcon />}
                   className="file-action"
                   aria-label={messages.retryUpload(file.name)}
                   aria-describedby={actionDescribedBy}
@@ -117,7 +129,7 @@ const FileItem = ({
               <Button
                 type="button"
                 importance="tertiary"
-                icon="close"
+                icon={<CloseIcon />}
                 className="file-action"
                 aria-label={
                   isUploading
@@ -133,10 +145,11 @@ const FileItem = ({
       </div>
       {message && (
         <p className="file-message" id={messageId}>
-          <Icon
-            icon={message.level === "error" ? "error" : "warning"}
-            aria-label={messages.messageLevel(message.level)}
-          />
+          {message.level === "error" ? (
+            <ErrorIcon aria-label={messages.messageLevel(message.level)} />
+          ) : (
+            <WarningIcon aria-label={messages.messageLevel(message.level)} />
+          )}
           <span className="message-text">{message.message}</span>
         </p>
       )}
