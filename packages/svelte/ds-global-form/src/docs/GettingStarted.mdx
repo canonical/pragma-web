@@ -130,6 +130,8 @@ An explicit `bind:value` or `error` on a field wins over the owner.
 and reads them reactively. Its options follow react-hook-form's `useForm`:
 
 - `defaultValues`: the initial values, restored by `reset()`.
+- `errors`: messages to show from the start, such as a SvelteKit action's
+  `form.errors`; validation replaces them, and `reset()` clears them.
 - `validate(values)`: returns the messages of the invalid fields.
 - `mode`: when to validate. `"onSubmit"` (default) validates on submit only;
   `"onChange"` on every change; `"onBlur"` when a field is left; `"onTouched"`
@@ -146,7 +148,8 @@ message instead. The owner also exposes `isSubmitted` and `isSubmitting`.
 The owner sees each submit before the form's other submit listeners, and a
 submit it stops reaches `onsubmit` but none of them. So with SvelteKit's
 `enhance`, leave `onSubmit` unset: an invalid form is stopped before `enhance`
-posts it, and a valid one is posted by `enhance`.
+posts it, and a valid one is posted by `enhance`. [Progressive Enhancement](?path=/docs/global-form-guides-progressive-enhancement--docs)
+walks through the whole pattern, from a plain action to an owner.
 
 ### Schema validation (optional)
 
@@ -646,3 +649,4 @@ Custom components receive every prop but `inputType` and `component` (the field 
 ## Further reading
 
 - [Creating Custom Fields](?path=/docs/global-form-guides-creating-custom-fields--docs) — step-by-step custom input implementation
+- [Progressive Enhancement](?path=/docs/global-form-guides-progressive-enhancement--docs) — a SvelteKit form that works without JavaScript, then posts in place and checks before posting

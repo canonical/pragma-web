@@ -161,6 +161,11 @@ export type ValidationMode = "onSubmit" | "onChange" | "onBlur" | "onTouched";
 export type FormStateOptions<Values extends FormValues = FormValues> = {
   /** The initial values, restored by `reset`. */
   defaultValues?: Values;
+  /**
+   * Messages to show from the start, such as a SvelteKit action's
+   * `form.errors`. Validation replaces them, and `reset` clears them.
+   */
+  errors?: FormErrors<Values>;
   /** Returns the messages of the invalid fields. Leave a valid field out. */
   validate?: (values: Readonly<Values>) => FormErrors<Values>;
   /** When to validate. Default: "onSubmit". */

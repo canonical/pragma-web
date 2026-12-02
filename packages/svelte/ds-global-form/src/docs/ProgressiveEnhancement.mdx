@@ -1,0 +1,211 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Documentation/Guides/Progressive Enhancement" />
+
+# Progressive Enhancement
+
+A SvelteKit form can work without JavaScript and get better with it. This
+guide builds one contact form in layers: each layer works on its own, and each
+one adds to the layer before it.
+
+1. A plain form posts to an action, and the action answers through `form`.
+2. `enhance` posts the same form in place, without reloading the page.
+3. An owner checks the values in the browser before `enhance` posts them.
+4. A SvelteKit remote form holds the values and validates them itself.
+
+## 1. A plain form and an action
+
+Without an owner, `Form` is native. The browser checks the native
+constraints (fields are `required` unless marked `isOptional`, and an `email`
+field needs an address), then posts the fields to the page's action. The
+action validates the values and answers with them, and with the errors when
+they are invalid; a success here answers nothing, so the form comes back
+empty. The page reads the answer from its `form` prop, and passes the values
+back as `value` and the messages as `error`:
+
+```ts
+// schema.ts: the rules the page and the action share
+import { z } from "zod";
+
+export const contactSchema = z.object({
+  name: z.string(),
+  email: z.email("Enter a valid email"),
+});
+```
+
+```ts
+// +page.server.ts
+import { fail } from "@sveltejs/kit";
+import { contactSchema } from "./schema";
+
+export const actions = {
+  default: async ({ request }) => {
+    const values = Object.fromEntries(await request.formData());
+    const result = contactSchema.safeParse(values);
+    if (!result.success) {
+      const errors = Object.fromEntries(
+        result.error.issues.map((issue) => [issue.path.join("."), issue.message]),
+      );
+      return fail(400, { values, errors });
+    }
+    await send(result.data); // your call
+  },
+};
+```
+
+```svelte
+<!-- +page.svelte -->
+<script lang="ts">
+  import { Field, Form } from "@canonical/svelte-ds-global-form";
+
+  let { form } = $props(); // the action's answer
+</script>
+
+<Form method="POST">
+  <Field name="name" inputType="text" label="Full name" value={form?.values?.name} />
+  <Field name="email" inputType="email" label="Email address"
+    value={form?.values?.email} error={form?.errors?.email} />
+  <button type="submit">Send</button>
+</Form>
+```
+
+Each post reloads the page, which the server renders with the answer, so the
+values and errors show with JavaScript disabled.
+
+## 2. Posting in place with enhance
+
+SvelteKit's `enhance` is an action; `fromAction` turns it into an attachment.
+With it, a submit posts the form with `fetch` and updates `form` in place,
+without reloading the page. Nothing else changes, and without JavaScript the
+form posts as in layer 1:
+
+```svelte
+<script lang="ts">
+  import { enhance } from "$app/forms";
+  import { fromAction } from "svelte/attachments";
+</script>
+
+<Form method="POST" {@attach fromAction(enhance)}>
+  <!-- the fields of layer 1 -->
+</Form>
+```
+
+## 3. An owner that checks before posting
+
+An owner checks the values in the browser, with the action's own rules, before
+anything is posted. Give the `Form` an owner built with `createFormState` and
+`schemaValidate`, and leave its `onSubmit` unset. The owner sees each submit
+before `enhance` does: it stops an invalid one, so nothing is posted and its
+messages show, and it lets a valid one through, so `enhance` posts it.
+
+```svelte
+<script lang="ts">
+  import { enhance } from "$app/forms";
+  import {
+    createFormState,
+    Field,
+    Form,
+    schemaValidate,
+  } from "@canonical/svelte-ds-global-form";
+  import { fromAction } from "svelte/attachments";
+  import { contactSchema } from "./schema";
+
+  let { form } = $props();
+
+  // Each answer of the action seeds a fresh owner.
+  const owner = $derived(
+    createFormState({
+      defaultValues: form?.values ?? { name: "", email: "" },
+      errors: form?.errors,
+      validate: schemaValidate(contactSchema),
+    }),
+  );
+</script>
+
+<Form method="POST" {owner} {@attach fromAction(enhance)}>
+  <Field name="name" inputType="text" label="Full name" isOptional />
+  <Field name="email" inputType="text" label="Email address" />
+  <button type="submit">Send</button>
+</Form>
+```
+
+The fields read their values and errors from the owner, so they take no
+`value` or `error`. Without JavaScript the owner's check never runs: the form
+posts natively, the action validates, and the server renders the answer
+through the seeded owner, as in layer 1.
+
+## The rules
+
+- **Share one schema or validator between the page and the action.** The
+  owner's check is a convenience, and the action's is the one that counts: a
+  post can skip the browser. With the same rules, a form the owner lets
+  through is one the action accepts.
+- **Keep the native constraints.** They are what checks the form without
+  JavaScript, and the browser checks them before the owner, so a missing
+  required value shows the browser's message. Add `novalidate` to the `Form`
+  only if the owner checks every constraint itself.
+- **Seed the owner from `form.values` and `form.errors`.** The owner renders
+  on the server too: seeded, it shows the action's answer after a post without
+  JavaScript. Derived from `form`, it is seeded again by every answer, such as
+  a rule only the server can check.
+- **Make the owner agree with `enhance`'s reset.** After a successful post,
+  `enhance` resets the form's fields, then replaces `form` with the answer,
+  which seeds a fresh derived owner. To empty the form, answer a success
+  without values, as above. To keep the values on screen, answer with them
+  and stop the reset with `update({ reset: false })`:
+
+  ```ts
+  fromAction(enhance, () => () => async ({ update }) => {
+    await update({ reset: false });
+  });
+  ```
+
+  An owner created once, not derived from `form`, is not replaced: it still
+  counts the form as submitted, so the emptied fields show their errors at
+  once. Call `owner.reset()` after `update()` to return it to its defaults:
+
+  ```ts
+  fromAction(enhance, () => () => async ({ update }) => {
+    await update();
+    owner.reset();
+  });
+  ```
+
+- **Know what needs JavaScript.** The owner's check, its validation `mode`,
+  `onSubmit`, `condition`, posting in place and the owner's messages before a
+  post all need it. Without JavaScript, the native constraints, the action's
+  validation and the server's rendering of the answer remain.
+
+## Nested names without an owner
+
+A field's `name` is posted as it is, so a form without an owner posts nested
+names too: `address.city` and `contacts[0].email` reach the action under those
+names, with or without `enhance`, and the action decodes them.
+
+```svelte
+<Form method="POST" {@attach fromAction(enhance)}>
+  <Field name="address.city" inputType="text" label="City" isOptional />
+  <Field name="contacts[0].email" inputType="email" label="Contact email" isOptional />
+</Form>
+```
+
+With an owner, the same names read and write nested values; see
+[Nested fields](?path=/docs/global-form-getting-started--docs#nested-fields).
+
+## 4. SvelteKit remote forms
+
+A SvelteKit remote form replaces the action and `enhance`: it holds the
+values, validates them with a Standard Schema on the server, and posts in
+place, and without JavaScript it posts natively. Spread
+`bindRemoteField(field, inputType)` on a `Field` to bind it to one remote
+field, or make the remote form a `Form`'s owner with `bindRemoteForm(form)`:
+
+```svelte
+<Form {...save} owner={bindRemoteForm(save)}>
+  <Field inputType="text" name="name" label="Name" />
+</Form>
+```
+
+The remote form submits and validates, so it needs no seeding and no reset.
+See [SvelteKit remote forms](?path=/docs/global-form-getting-started--docs#sveltekit-remote-forms)
+for the field kinds and the caveats.

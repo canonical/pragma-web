@@ -86,6 +86,7 @@ values, errors and touched fields in `$state`, with react-hook-form's options:
 <Form
   owner={createFormState({
     defaultValues: { email: "" },
+    errors: form?.errors, // messages to show from the start, such as an action's
     validate: (values) => ({ email: values.email ? undefined : "Email is required" }),
     mode: "onSubmit", // or "onChange", "onBlur", "onTouched"
     onSubmit: (values) => save(values), // unset: a valid form posts natively
@@ -101,7 +102,10 @@ show the owner's message for a missing required value. The owner also exposes
 
 The owner sees each submit before the form's other listeners, and a submit it
 stops reaches `onsubmit` but none of them, so `<Form method="POST" owner={…}
-{@attach fromAction(enhance)}>` posts only a valid form.
+{@attach fromAction(enhance)}>` posts only a valid form. Seed such an owner from the
+action's answer (`defaultValues: form?.values`, `errors: form?.errors`) so it
+renders the answer on the server; the Progressive Enhancement guide in the
+package's Storybook walks through the pattern and `enhance`'s reset.
 
 Any object meeting the contract is an owner:
 
@@ -398,9 +402,10 @@ the browser fires no event. A custom `component` renders its own error.
 Fields render their values on the server, carry native `name`, `required` and
 constraint attributes, and post with the form, so a `Form` without an owner
 works with SvelteKit actions and with JavaScript disabled. Pass the action's
-messages back as `error`. Owners, `condition`, `validateRemotely` and
-`createRemoteOptions` need JavaScript; fetch options in `load` to have them on
-the server.
+messages back as `error`. An owned form renders and posts without JavaScript
+too, showing the action's answer when the owner is seeded from it; the owner's
+checks, `condition`, `validateRemotely` and `createRemoteOptions` need
+JavaScript. Fetch options in `load` to have them on the server.
 
 `file` fields post their files without JavaScript: the named file input mirrors
 the bound files, including dropped ones. A plain form needs
