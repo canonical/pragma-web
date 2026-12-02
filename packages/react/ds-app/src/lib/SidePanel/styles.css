@@ -52,8 +52,9 @@
       --side-panel-{header,footer}-gap) fall back inside each part, where the
       panel's tier resolves.
     */
-    /* Keyboard focus ring of the scrollable content pane, drawn inside it. */
-    --side-panel-focus-ring-width: var(--dimension-stroke-thickness-large);
+    /* Keyboard focus ring of the panel and its scrollable content pane, drawn
+       inside them at the standard 2px focus width (SP-17). */
+    --side-panel-focus-ring-width: var(--focus-outline-width, 2px);
     --side-panel-color-focus-ring: var(--color-focus-ring);
     --side-panel-transition-duration: var(--motion-duration-medium);
     --side-panel-transition-easing-enter: var(--motion-easing-decelerate);
