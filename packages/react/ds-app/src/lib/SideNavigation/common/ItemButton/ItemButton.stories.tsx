@@ -1,3 +1,4 @@
+import { LogOutIcon, NotificationsIcon } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { withSideNavShell } from "../../../../storybook/navigation/story-utils.js";
@@ -25,7 +26,7 @@ type Story = StoryObj<typeof ItemButton>;
 export const Default: Story = {
   args: {
     children: "Log out",
-    icon: "log-out",
+    icon: LogOutIcon,
   },
 };
 
@@ -41,7 +42,7 @@ export const Disabled: Story = {
 export const WithSlot: Story = {
   args: {
     children: "Notifications",
-    icon: "notifications",
+    icon: NotificationsIcon,
     slot: <span>3</span>,
   },
 };

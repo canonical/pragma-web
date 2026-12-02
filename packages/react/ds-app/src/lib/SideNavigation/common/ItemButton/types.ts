@@ -1,11 +1,11 @@
-import type { IconName } from "@canonical/ds-assets";
-import type { ComponentProps, ReactNode } from "react";
+import type { IconComponentProps } from "@canonical/react-ds-global";
+import type { ComponentProps, ComponentType, ReactNode } from "react";
 
 type OwnProps = {
   /** Content, composed via children (matches `Button`'s own convention). */
   children?: ReactNode;
-  /** Leading icon (start slot), by ds-assets icon name. */
-  icon?: IconName;
+  /** Leading icon (start slot): an icon component, such as `HomeIcon`. */
+  icon?: ComponentType<IconComponentProps>;
   /** Trailing content (end slot): a badge, count, etc. */
   slot?: ReactNode;
 };

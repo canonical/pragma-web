@@ -1,4 +1,4 @@
-import { Icon } from "@canonical/react-ds-global";
+import { ChevronDownIcon } from "@canonical/react-ds-global";
 import type React from "react";
 import { useCallback, useEffect, useId, useRef } from "react";
 import type { ItemExpandableProps } from "./types.js";
@@ -28,7 +28,7 @@ const componentCssClassName = "ds side-navigation-item-expandable";
  */
 const ItemExpandable = ({
   heading,
-  icon,
+  icon: Glyph,
   disabled = false,
   defaultExpanded = false,
   collapseOnChildClick = false,
@@ -112,7 +112,7 @@ const ItemExpandable = ({
           {/* Start cell is always rendered (empty when no icon), matching
               Item, so content stays aligned whether or not a row has an icon. */}
           <span className="start">
-            {icon ? <Icon width={16} height={16} icon={icon} /> : null}
+            {Glyph ? <Glyph width={16} height={16} /> : null}
           </span>
           {/* `title` — native tooltip fallback for truncated text. */}
           <span
@@ -121,7 +121,7 @@ const ItemExpandable = ({
           >
             {heading}
           </span>
-          <Icon icon="chevron-down" className="end caret" />
+          <ChevronDownIcon className="end caret" />
         </summary>
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: delegated listener only;
             keyboard users activate the rows' own <a>/<button> elements, and

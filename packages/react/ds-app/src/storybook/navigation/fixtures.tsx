@@ -1,4 +1,38 @@
-import { Badge } from "@canonical/react-ds-global";
+import {
+  ArchiveIcon,
+  Badge,
+  BookIcon,
+  BugIcon,
+  BundleIcon,
+  CheckmarkIcon,
+  ClipboardListIcon,
+  CloseIcon,
+  ClusterHostIcon,
+  CodeIcon,
+  CommentsIcon,
+  ConnectedIcon,
+  ContainersIcon,
+  ControllersIcon,
+  DarkThemeIcon,
+  FileIcon,
+  HomeIcon,
+  ImageIcon,
+  InformationIcon,
+  LightThemeIcon,
+  LockedIcon,
+  LogOutIcon,
+  MachinesIcon,
+  PodsIcon,
+  ProfilesIcon,
+  SearchIcon,
+  SettingsIcon,
+  StatusIcon,
+  SystemThemeIcon,
+  TagIcon,
+  UnitsIcon,
+  UserIcon,
+  WarningIcon,
+} from "@canonical/react-ds-global";
 import type { ContextSwitcherItem } from "../../lib/SideNavigation/common/ContextSwitcher/types.js";
 import { createHelpItem } from "../../lib/SideNavigation/helpItem.js";
 import type { FooterRoot, NavRoot } from "../../lib/SideNavigation/types.js";
@@ -28,45 +62,45 @@ export const maasContentRoot: NavRoot = {
         {
           url: "/machines",
           label: "Machines",
-          icon: "machines",
+          icon: MachinesIcon,
           slot: <Badge value={42} criticality="warning" />,
         },
-        { url: "/devices", label: "Devices", icon: "units" },
-        { url: "/controllers", label: "Controllers", icon: "controllers" },
+        { url: "/devices", label: "Devices", icon: UnitsIcon },
+        { url: "/controllers", label: "Controllers", icon: ControllersIcon },
       ],
     },
     {
       key: "kvm",
       label: "KVM",
       items: [
-        { url: "/kvm/lxd", label: "LXD", icon: "containers" },
-        { url: "/kvm/virsh", label: "Virsh", icon: "pods" },
+        { url: "/kvm/lxd", label: "LXD", icon: ContainersIcon },
+        { url: "/kvm/virsh", label: "Virsh", icon: PodsIcon },
       ],
     },
     {
       key: "organisation",
       label: "Organisation",
       items: [
-        { url: "/tags", label: "Tags", icon: "tag" },
-        { url: "/zones", label: "AZs", icon: "cluster-host" },
-        { url: "/pools", label: "Pools", icon: "pods" },
+        { url: "/tags", label: "Tags", icon: TagIcon },
+        { url: "/zones", label: "AZs", icon: ClusterHostIcon },
+        { url: "/pools", label: "Pools", icon: PodsIcon },
       ],
     },
     {
       key: "configuration",
       label: "Configuration",
-      items: [{ url: "/images", label: "Images", icon: "image" }],
+      items: [{ url: "/images", label: "Images", icon: ImageIcon }],
     },
     {
       key: "networking",
       label: "Networking",
       items: [
-        { url: "/networks", label: "Networks", icon: "connected" },
-        { url: "/domains", label: "DNS", icon: "code" },
+        { url: "/networks", label: "Networks", icon: ConnectedIcon },
+        { url: "/domains", label: "DNS", icon: CodeIcon },
         {
           url: "/network-discovery",
           label: "Network discovery",
-          icon: "search",
+          icon: SearchIcon,
         },
       ],
     },
@@ -85,9 +119,9 @@ export const maasContentRoot: NavRoot = {
 export const maasFooterRoot: FooterRoot = {
   key: "maas-footer-root",
   items: [
-    { url: "/settings", label: "Settings", icon: "settings" },
-    { url: "/account/prefs", label: "Ada Lovelace", icon: "user" },
-    { label: "Log out", icon: "log-out", control: "button" },
+    { url: "/settings", label: "Settings", icon: SettingsIcon },
+    { url: "/account/prefs", label: "Ada Lovelace", icon: UserIcon },
+    { label: "Log out", icon: LogOutIcon, control: "button" },
   ],
 };
 
@@ -104,12 +138,12 @@ export const lxdContentRoot: NavRoot = {
         {
           url: "/ui/project/default/instances",
           label: "Instances",
-          icon: "containers",
+          icon: ContainersIcon,
         },
         {
           url: "/ui/project/default/profiles",
           label: "Profiles",
-          icon: "profiles",
+          icon: ProfilesIcon,
         },
       ],
     },
@@ -120,17 +154,17 @@ export const lxdContentRoot: NavRoot = {
         {
           url: "/ui/project/default/networks",
           label: "Networks",
-          icon: "connected",
+          icon: ConnectedIcon,
         },
         {
           url: "/ui/project/default/network-acls",
           label: "ACLs",
-          icon: "locked",
+          icon: LockedIcon,
         },
         {
           url: "/ui/project/default/network-ipam",
           label: "IPAM",
-          icon: "code",
+          icon: CodeIcon,
         },
       ],
     },
@@ -141,17 +175,17 @@ export const lxdContentRoot: NavRoot = {
         {
           url: "/ui/project/default/storage/pools",
           label: "Pools",
-          icon: "pods",
+          icon: PodsIcon,
         },
         {
           url: "/ui/project/default/storage/volumes",
           label: "Volumes",
-          icon: "bundle",
+          icon: BundleIcon,
         },
         {
           url: "/ui/project/default/storage/buckets",
           label: "Buckets",
-          icon: "archive",
+          icon: ArchiveIcon,
         },
       ],
     },
@@ -159,15 +193,15 @@ export const lxdContentRoot: NavRoot = {
       key: "lxd-server",
       label: "Server",
       items: [
-        { url: "/ui/server", label: "Server", icon: "cluster-host" },
-        { url: "/ui/operations", label: "Operations", icon: "status" },
+        { url: "/ui/server", label: "Server", icon: ClusterHostIcon },
+        { url: "/ui/operations", label: "Operations", icon: StatusIcon },
         {
           url: "/ui/warnings?status=new",
           label: "Warnings",
-          icon: "warning",
+          icon: WarningIcon,
           slot: <Badge value={3} criticality="warning" />,
         },
-        { url: "/ui/settings", label: "Settings", icon: "settings" },
+        { url: "/ui/settings", label: "Settings", icon: SettingsIcon },
       ],
     },
     // The mandatory collapsible "Help" item, with an external link to legal
@@ -183,14 +217,14 @@ export const lxdContentRoot: NavRoot = {
 export const lxdFooterRoot: FooterRoot = {
   key: "lxd-footer-root",
   items: [
-    { label: "admin", icon: "user" },
+    { label: "admin", icon: UserIcon },
     {
       url: "https://documentation.ubuntu.com/lxd/",
       label: "Documentation",
-      icon: "book",
+      icon: BookIcon,
     },
-    { label: "Report a bug", icon: "bug", control: "button" },
-    { label: "Log out", icon: "log-out", control: "button" },
+    { label: "Report a bug", icon: BugIcon, control: "button" },
+    { label: "Log out", icon: LogOutIcon, control: "button" },
   ],
 };
 
@@ -210,8 +244,8 @@ export const contextSwitcherContentRoot: NavRoot = {
       key: "workspace",
       label: "Workspace",
       items: [
-        { url: "/overview", label: "Overview", icon: "status" },
-        { url: "/maintenance", label: "Maintenance window", icon: "warning" },
+        { url: "/overview", label: "Overview", icon: StatusIcon },
+        { url: "/maintenance", label: "Maintenance window", icon: WarningIcon },
       ],
     },
     {
@@ -221,17 +255,17 @@ export const contextSwitcherContentRoot: NavRoot = {
         {
           url: "/documentation",
           label: "Documentation",
-          icon: "book",
+          icon: BookIcon,
         },
         {
           url: "/server/docs",
           label: "Server guide",
-          icon: "profiles",
+          icon: ProfilesIcon,
         },
         {
           url: "/community",
           label: "Community",
-          icon: "comments",
+          icon: CommentsIcon,
         },
       ],
     },
@@ -242,14 +276,18 @@ export const contextSwitcherContentRoot: NavRoot = {
         {
           key: "policies",
           label: "Policies",
-          icon: "clipboard-list",
+          icon: ClipboardListIcon,
           items: [
-            { url: "/legal/privacy", label: "Privacy Policy", icon: "locked" },
-            { url: "/legal/terms", label: "Terms of Service", icon: "file" },
+            {
+              url: "/legal/privacy",
+              label: "Privacy Policy",
+              icon: LockedIcon,
+            },
+            { url: "/legal/terms", label: "Terms of Service", icon: FileIcon },
             {
               url: "/legal/cookie",
               label: "Cookie Policy",
-              icon: "information",
+              icon: InformationIcon,
             },
           ],
         },
@@ -271,17 +309,17 @@ export const contextSwitcherContentRoot: NavRoot = {
 export const contextSwitcherFooterRoot: FooterRoot = {
   key: "context-switcher-footer-root",
   items: [
-    { url: "/account", label: "Ada Lovelace", icon: "user" },
+    { url: "/account", label: "Ada Lovelace", icon: UserIcon },
     {
       label: "Theme",
-      icon: "dark-theme",
+      icon: DarkThemeIcon,
       items: [
-        { label: "Light", icon: "light-theme", control: "button" },
-        { label: "Dark", icon: "dark-theme", control: "button" },
-        { label: "System", icon: "system-theme", control: "button" },
+        { label: "Light", icon: LightThemeIcon, control: "button" },
+        { label: "Dark", icon: DarkThemeIcon, control: "button" },
+        { label: "System", icon: SystemThemeIcon, control: "button" },
       ],
     },
-    { label: "Log out", icon: "log-out", control: "button" },
+    { label: "Log out", icon: LogOutIcon, control: "button" },
   ],
 };
 
@@ -329,14 +367,14 @@ export const flatRoot: NavRoot = {
     {
       key: "flat-group",
       items: [
-        { url: "/one", label: "One", icon: "home" },
+        { url: "/one", label: "One", icon: HomeIcon },
         {
           url: "/two",
           label: "Two",
-          icon: "book",
+          icon: BookIcon,
           slot: <Badge value={7} criticality="warning" />,
         },
-        { url: "/three", label: "Three", icon: "tag" },
+        { url: "/three", label: "Three", icon: TagIcon },
       ],
     },
   ],
@@ -350,11 +388,11 @@ export const withDisabledRoot: NavRoot = {
       key: "disabled-group",
       label: "States",
       items: [
-        { url: "/available", label: "Available", icon: "checkmark" },
+        { url: "/available", label: "Available", icon: CheckmarkIcon },
         {
           url: "/unavailable",
           label: "Unavailable",
-          icon: "close",
+          icon: CloseIcon,
           disabled: true,
         },
       ],

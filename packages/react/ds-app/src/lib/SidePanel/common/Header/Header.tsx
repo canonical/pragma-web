@@ -1,4 +1,4 @@
-import { Button } from "@canonical/react-ds-global";
+import { Button, CloseIcon } from "@canonical/react-ds-global";
 import type React from "react";
 import { useSidePanelContext } from "../../hooks/index.js";
 import type { HeaderProps } from "./types.js";
@@ -50,7 +50,7 @@ const Header = ({
       {context && !undismissible && (
         <Button
           className="close"
-          icon="close"
+          icon={<CloseIcon />}
           importance="tertiary"
           // A typeless <button> is type="submit": inside a <form> the panel
           // would submit it. This control only closes the panel.

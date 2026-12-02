@@ -1,7 +1,9 @@
-import type { IconName } from "@canonical/ds-assets";
 // Shared custom-link contract for every link-injecting component
 // (cs:react.component.link_component); re-exported for this module's import sites.
-import type { LinkComponentProps } from "@canonical/react-ds-global";
+import type {
+  IconComponentProps,
+  LinkComponentProps,
+} from "@canonical/react-ds-global";
 import type { ComponentProps, ComponentType, ReactNode } from "react";
 import type { CollapseToggleMessages } from "./common/CollapseToggle/types.js";
 import type { ContextSwitcherProps } from "./common/ContextSwitcher/types.js";
@@ -23,8 +25,8 @@ export interface LeafNavItem {
   label?: string;
   /** Whether the item is interactive. A disabled item's `url` is not rendered as a link. */
   disabled?: boolean;
-  /** Leading icon (start slot), by ds-assets icon name. */
-  icon?: IconName;
+  /** Leading icon (start slot): an icon component, such as `HomeIcon`. */
+  icon?: ComponentType<IconComponentProps>;
   /** Trailing content (end slot): a badge, count, etc. */
   slot?: ReactNode;
   /** CSS class name applied to this item's row, in addition to the base classes. */
@@ -86,8 +88,8 @@ export interface NavRoot {
 export interface LeafFooterItem {
   /** Display text. Required — the component supplies no default labels. */
   label: string;
-  /** Leading icon (start slot), by ds-assets icon name. */
-  icon?: IconName;
+  /** Leading icon (start slot): an icon component, such as `HomeIcon`. */
+  icon?: ComponentType<IconComponentProps>;
   /** Navigable footer items render as a link when this is set. */
   url?: string;
   /** Selects the rendered row: `"link"` (default when `url` is set) or `"button"` (an action row). */
@@ -137,7 +139,7 @@ export interface FooterRoot {
 type _AnyNavNodeFields = {
   label?: string;
   disabled?: boolean;
-  icon?: IconName;
+  icon?: ComponentType<IconComponentProps>;
   slot?: ReactNode;
   className?: string;
   items?: _AnyNavNode[];
