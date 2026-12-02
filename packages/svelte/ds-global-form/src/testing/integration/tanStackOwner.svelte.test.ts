@@ -60,4 +60,22 @@ describe("TanStack Form as a form owner", () => {
     form.reset();
     await expect.element(input).toHaveValue("ada@example.com");
   });
+
+  it("shows a schema issue's message, and runs the onBlur validators on blur", async () => {
+    const { page, form } = await renderTanStackForm();
+    const input = page.getByLabelText("Email");
+    await userEvent.clear(input);
+    await userEvent.type(input, "grace.hopper@example.com");
+    await expect
+      .poll(() => form.state.values.email)
+      .toBe("grace.hopper@example.com");
+    expect(page.container.textContent).not.toContain(
+      "Use at most 20 characters",
+    );
+    await userEvent.tab();
+    await expect
+      .element(page.getByText("Use at most 20 characters"))
+      .toBeVisible();
+    expect(page.container.textContent).not.toContain("[object Object]");
+  });
 });

@@ -241,13 +241,23 @@ on its own.
 import { createForm } from "@tanstack/svelte-form";
 import { createBinding } from "@canonical/svelte-ds-global-form";
 
-const form = createForm(() => ({ defaultValues: { email: "" } }));
+const form = createForm(() => ({
+  defaultValues: { email: "" },
+  validators: { onBlur: schema }, // a Standard Schema, or your own function
+}));
 const owner = createBinding({
   getValues: () => form.state.values,
   setValue: (name, value) => form.setFieldValue(name, value),
   subscribe: (notify) => form.store.subscribe(notify).unsubscribe,
-  getError: (name) => form.getFieldMeta(name)?.errors.at(0),
-  blur: (name) => form.setFieldMeta(name, (meta) => ({ ...meta, isBlurred: true })),
+  getError: (name) => {
+    const error = form.getFieldMeta(name)?.errors.at(0);
+    // A schema reports an issue object; a validator function, a string.
+    return typeof error === "string" ? error : error?.message;
+  },
+  blur: (name) => {
+    form.setFieldMeta(name, (meta) => ({ ...meta, isBlurred: true }));
+    void form.validateField(name, "blur"); // runs the `onBlur` validators
+  },
 });
 // <Form {owner} …> — validation, reset and submission stay TanStack's
 ```
