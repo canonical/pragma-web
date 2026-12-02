@@ -1,8 +1,8 @@
 import { Button } from "@canonical/react-ds-global";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
-import { type FieldValues, useForm } from "react-hook-form";
+import { Fragment, useState } from "react";
+import { type FieldValues, useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import Field from "../lib/pattern/Field/Field.js";
 import Form from "../lib/pattern/Form/Form.js";
@@ -160,6 +160,119 @@ export const SchemaValidation: Story = {
           <Field name="name" inputType="text" label="Full name" />
           <Field name="email" inputType="text" label="Email address" />
           <Button type="submit">Send</Button>
+        </Form>
+        <SubmittedValues data={submitted} />
+      </>
+    );
+  },
+};
+
+export const NestedFields: Story = {
+  name: "Nested fields",
+  render: () => {
+    const [submitted, setSubmitted] = useState<Record<string, unknown> | null>(
+      null,
+    );
+    // A dotted name reads and writes a nested value.
+    return (
+      <>
+        <Form
+          onSubmit={setSubmitted}
+          defaultValues={{ name: "Ada", address: { city: "", postcode: "" } }}
+        >
+          <Field name="name" inputType="text" label="Full name" />
+          <Field name="address.city" inputType="text" label="City" />
+          <Field name="address.postcode" inputType="text" label="Postcode" />
+          <Button type="submit">Save</Button>
+        </Form>
+        <SubmittedValues data={submitted} />
+      </>
+    );
+  },
+};
+
+export const FieldArrays: Story = {
+  name: "Field arrays",
+  render: () => {
+    const [submitted, setSubmitted] = useState<Record<string, unknown> | null>(
+      null,
+    );
+    // useFieldArray keeps a list of repeated fields: each item has a stable
+    // `id` to key it, and its fields are named by index.
+    const methods = useForm<FieldValues>({
+      defaultValues: { contacts: [{ name: "Ada", email: "ada@example.com" }] },
+    });
+    const { fields, append, remove, move } = useFieldArray({
+      control: methods.control,
+      name: "contacts",
+    });
+
+    return (
+      <>
+        <Form methods={methods} onSubmit={setSubmitted}>
+          {fields.map((field, index) => (
+            <Fragment key={field.id}>
+              <Field
+                name={`contacts.${index}.name`}
+                inputType="text"
+                label={`Contact ${index + 1} name`}
+              />
+              <Field
+                name={`contacts.${index}.email`}
+                inputType="email"
+                label={`Contact ${index + 1} email`}
+              />
+              <div>
+                <Button
+                  type="button"
+                  disabled={index === 0}
+                  onClick={() => move(index, index - 1)}
+                >
+                  Move up
+                </Button>
+                <Button type="button" onClick={() => remove(index)}>
+                  Remove
+                </Button>
+              </div>
+            </Fragment>
+          ))}
+          <div>
+            <Button
+              type="button"
+              onClick={() => append({ name: "", email: "" })}
+            >
+              Add contact
+            </Button>
+            <Button type="submit">Save</Button>
+          </div>
+        </Form>
+        <SubmittedValues data={submitted} />
+      </>
+    );
+  },
+};
+
+export const CheckboxGroup: Story = {
+  name: "Checkbox group",
+  render: () => {
+    const [submitted, setSubmitted] = useState<Record<string, unknown> | null>(
+      null,
+    );
+    // Checkboxes that share a name hold the values of the checked ones.
+    return (
+      <>
+        <Form onSubmit={setSubmitted} defaultValues={{ toppings: ["cheese"] }}>
+          {["cheese", "ham", "olives"].map((topping) => (
+            <Field
+              key={topping}
+              name="toppings"
+              inputType="checkbox"
+              value={topping}
+              controlLabel={topping}
+              isOptional
+            />
+          ))}
+          <Button type="submit">Order</Button>
         </Form>
         <SubmittedValues data={submitted} />
       </>

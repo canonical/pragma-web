@@ -66,6 +66,8 @@ export {
 } from "./subcomponent/index.js";
 export type {
   BindingSource,
+  FieldArray,
+  FieldArrayItem,
   FieldBinding,
   FieldValidator,
   FormErrors,
@@ -75,6 +77,8 @@ export type {
   FormValues,
   LatestOutcome,
   OptionsFetchOptions,
+  Path,
+  PathValue,
   RESTValidationOptions,
   RemoteCheck,
   RemoteOptions,
@@ -90,6 +94,7 @@ export type {
 } from "./utils/index.js";
 export {
   bindField,
+  bindFieldArray,
   createBinding,
   createFormState,
   createRemoteOptions,
@@ -98,7 +103,9 @@ export {
   extractPhoneDigits,
   fetchOptions,
   formatPhone,
+  getPath,
   runLatest,
   schemaValidate,
+  setPath,
   validateRemotely,
 } from "./utils/index.js";

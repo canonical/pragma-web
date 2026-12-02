@@ -315,3 +315,139 @@ describe("Form", () => {
     expect(onsubmit).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("Form with nested names", () => {
+  it("binds a field to its path in the owner's values, in both path forms", async () => {
+    const owner = createFormState<Record<string, unknown>>({
+      defaultValues: { address: { city: "Rye" } },
+    });
+    const page = await render(OwnedForm, {
+      owner,
+      fields: [
+        { name: "address.city", inputType: "text", label: "City" },
+        { name: "contacts[0].email", inputType: "email", label: "Email" },
+      ],
+    });
+    const city = page.getByLabelText("City");
+    await expect.element(city).toHaveValue("Rye");
+    await userEvent.fill(city, "Ely");
+    await userEvent.fill(page.getByLabelText("Email"), "ada@example.com");
+    await expect
+      .poll(() => $state.snapshot(owner.values))
+      .toEqual({
+        address: { city: "Ely" },
+        contacts: [{ email: "ada@example.com" }],
+      });
+    expect(
+      (page.getByLabelText("Email").element() as HTMLInputElement).name,
+    ).toBe("contacts[0].email");
+  });
+
+  it("reads through an owner's getValue when it has one", async () => {
+    const getValue = vi.fn(() => "From getValue");
+    const page = await render(OwnedForm, {
+      owner: { values: {}, getValue, setValue: vi.fn() },
+      fields: [{ name: "address.city", inputType: "text", label: "City" }],
+    });
+    await expect
+      .element(page.getByLabelText("City"))
+      .toHaveValue("From getValue");
+    expect(getValue).toHaveBeenCalledWith("address.city");
+  });
+
+  it("shows the error and marks the blur of a nested field by its path", async () => {
+    const owner = createFormState<Record<string, unknown>>({
+      mode: "onBlur",
+      validate: (values) => ({
+        "address.city": (values.address as { city?: string } | undefined)?.city
+          ? undefined
+          : "City is required",
+      }),
+    });
+    const page = await render(OwnedForm, {
+      owner,
+      fields: [{ name: "address.city", inputType: "text", label: "City" }],
+    });
+    (page.getByLabelText("City").element() as HTMLElement).focus();
+    await userEvent.tab();
+    await expect.element(page.getByText("City is required")).toBeVisible();
+    expect(owner.touched).toEqual({ "address.city": true });
+  });
+
+  it("passes nested values to a condition, and writes undefined at a hidden field's path", async () => {
+    const owner = createFormState<Record<string, unknown>>({
+      defaultValues: {
+        billing: {
+          type: "company",
+          company: { name: "Canonical", vat: "GB1" },
+        },
+      },
+    });
+    const isCompany = (values: Readonly<Record<string, unknown>>) =>
+      (values.billing as { type?: string } | undefined)?.type === "company";
+    const page = await render(OwnedForm, {
+      owner,
+      fields: [
+        { name: "billing.type", inputType: "text", label: "Type" },
+        {
+          name: "billing.company.name",
+          inputType: "text",
+          label: "Company",
+          condition: isCompany,
+        },
+        {
+          name: "billing.company.vat",
+          inputType: "hidden",
+          condition: isCompany,
+        },
+      ],
+    });
+    await expect
+      .element(page.getByLabelText("Company"))
+      .toHaveValue("Canonical");
+    owner.setValue("billing.type", "individual");
+    flushSync();
+    await expect
+      .element(page.getByLabelText("Company"))
+      .not.toBeInTheDocument();
+    expect($state.snapshot(owner.values)).toEqual({
+      billing: { type: "individual", company: {} },
+    });
+  });
+
+  it("holds the values of owned checkboxes that share a name in an array", async () => {
+    const owner = createFormState<Record<string, unknown>>({
+      defaultValues: { toppings: ["cheese"], show: true },
+    });
+    const topping = (value: string) => ({
+      name: "toppings",
+      inputType: "checkbox" as const,
+      controlLabel: value,
+      controlValue: value,
+      condition: (values: Readonly<Record<string, unknown>>) =>
+        value !== "olives" || values.show === true,
+    });
+    const page = await render(OwnedForm, {
+      owner,
+      fields: [topping("cheese"), topping("ham"), topping("olives")],
+    });
+    const box = (name: string) =>
+      page
+        .getByRole("checkbox", { name: new RegExp(`^${name}`) })
+        .element() as HTMLInputElement;
+    expect(box("cheese").checked).toBe(true);
+    expect(box("cheese").value).toBe("cheese");
+    box("ham").click();
+    box("olives").click();
+    box("cheese").click();
+    await expect
+      .poll(() => $state.snapshot(owner.values.toppings))
+      .toEqual(["ham", "olives"]);
+    owner.setValue("show", false);
+    flushSync();
+    expect($state.snapshot(owner.values.toppings)).toEqual(["ham"]);
+    owner.setValue("toppings", "not an array");
+    flushSync();
+    expect(box("ham").checked).toBe(false);
+  });
+});

@@ -20,6 +20,6 @@
 </script>
 
 <Form {owner} onsubmit={(event) => event.preventDefault()}>
-  {#each fields as field (field.name)}<Field {...field} />{/each}
+  {#each fields as field (field)}<Field {...field} />{/each}
   {#if bound}<Bound of={Field} {...bound} bind:value />{/if}
 </Form>

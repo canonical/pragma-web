@@ -19,6 +19,7 @@
   import { TextField } from "../../component/TextField/index.js";
   import { TimeField } from "../../component/TimeField/index.js";
   import { getFormOwnerContext } from "../../utils/owner/formOwnerContext.js";
+  import readOwnerValue from "../../utils/owner/readOwnerValue.js";
   import type { FieldProps } from "./types.js";
 
   let { value = $bindable(), ...props }: FieldProps<Extra, Value> = $props();
@@ -61,12 +62,28 @@
   });
   // The bound value's type follows `inputType`, which the branches below
   // narrow; these accessors carry it across without a cast per branch, and
-  // read and write the owner's value when the field is owned.
+  // read and write the owner's value at the field's path when it is owned.
   const getValue = () =>
-    (valueOwner ? valueOwner.values[props.name] : value) as never;
+    (valueOwner ? readOwnerValue(valueOwner, props.name) : value) as never;
   const setValue = (next: unknown) => {
     if (valueOwner) valueOwner.setValue(props.name, next);
     else value = next as typeof value;
+  };
+  // Owned checkboxes that share a name and give a `controlValue` hold an
+  // array of the checked ones' values, as react-hook-form's checkboxes do.
+  // `bind:group` takes no function binding, so it binds to an accessor.
+  const isOwnedGroup = $derived(
+    valueOwner !== undefined &&
+      (props as { controlValue?: string }).controlValue !== undefined,
+  );
+  const ownedGroup = {
+    get current(): string[] {
+      const current: unknown = getValue();
+      return Array.isArray(current) ? current : [];
+    },
+    set current(next: string[]) {
+      setValue(next);
+    },
   };
   // A custom component gets every prop but the routing ones, and renders its
   // own label, description and error, as React's `CustomComponent` does.
@@ -81,7 +98,7 @@
   });
 </script>
 
-{#if props.inputType === "textarea"}<TextareaField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "checkbox"}<CheckboxField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "switch"}<SwitchField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "rating"}<RatingField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "range"}<RangeField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "select"}<SelectField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "choices"}<ChoicesField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "combobox"}<ComboboxField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "hidden"}<HiddenField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "date"}<DateField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "time"}<TimeField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "datetime"}<DateTimeField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "file"}<FileUploadField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "color"}<ColorField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "phone"}<PhoneField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "password"}<PasswordField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "number"}<NumberField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "rich-choices"}<RichChoicesField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "custom"}<custom.component {...custom.forwarded} bind:value={getValue, setValue} />{:else}<TextField {...routed} inputType={props.inputType} bind:value={getValue, setValue} />{/if}
+{#if props.inputType === "textarea"}<TextareaField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "checkbox"}{#if isOwnedGroup}<CheckboxField {...routed} bind:group={ownedGroup.current} />{:else}<CheckboxField {...routed} bind:value={getValue, setValue} />{/if}{:else if props.inputType === "switch"}<SwitchField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "rating"}<RatingField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "range"}<RangeField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "select"}<SelectField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "choices"}<ChoicesField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "combobox"}<ComboboxField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "hidden"}<HiddenField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "date"}<DateField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "time"}<TimeField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "datetime"}<DateTimeField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "file"}<FileUploadField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "color"}<ColorField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "phone"}<PhoneField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "password"}<PasswordField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "number"}<NumberField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "rich-choices"}<RichChoicesField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "custom"}<custom.component {...custom.forwarded} bind:value={getValue, setValue} />{:else}<TextField {...routed} inputType={props.inputType} bind:value={getValue, setValue} />{/if}
 
 <!-- @component
 A form field pairs a single input with the meaning a user needs to act on it: a

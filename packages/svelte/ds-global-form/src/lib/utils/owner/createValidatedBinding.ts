@@ -1,8 +1,11 @@
 import { SvelteMap } from "svelte/reactivity";
+import readOwnerValue from "./readOwnerValue.js";
 import runLatest from "./runLatest.js";
 import type {
   FieldValidator,
   FormValues,
+  Path,
+  PathValue,
   ResettableOwner,
   ValidatedOwner,
 } from "./types.js";
@@ -23,7 +26,7 @@ type Runner = ReturnType<typeof runLatest<unknown, string | undefined>>;
 export default function createValidatedBinding<Values extends FormValues>(
   owner: ResettableOwner<Values>,
   validators: {
-    [Name in keyof Values & string]?: FieldValidator<Values[Name]>;
+    [Name in Path<Values>]?: FieldValidator<PathValue<Values, Name>>;
   },
 ): ValidatedOwner<Values> {
   const messages = new SvelteMap<string, string>();
@@ -49,13 +52,14 @@ export default function createValidatedBinding<Values extends FormValues>(
     pending.set(name, run);
   }
 
-  const getError = (name: keyof Values & string) =>
+  const getError = (name: Path<Values>) =>
     messages.get(name) ?? owner.getError?.(name);
 
   return {
     get values() {
       return owner.values;
     },
+    getValue: owner.getValue?.bind(owner),
     setValue(name, value) {
       owner.setValue(name, value);
       startValidation(name, value);
@@ -74,9 +78,11 @@ export default function createValidatedBinding<Values extends FormValues>(
     },
     async validate() {
       for (const name of runners.keys())
-        startValidation(name, owner.values[name]);
+        startValidation(name, readOwnerValue(owner, name as Path<Values>));
       while (pending.size > 0) await Promise.all(pending.values());
-      return [...runners.keys()].every((name) => getError(name) === undefined);
+      return [...runners.keys()].every(
+        (name) => getError(name as Path<Values>) === undefined,
+      );
     },
   };
 }

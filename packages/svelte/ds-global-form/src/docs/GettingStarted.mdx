@@ -211,6 +211,106 @@ The same schema serves the other routes:
 
   Show each message with `error={form?.errors?.email?.at(0)}` on its `Field`.
 
+### Nested fields
+
+A field name reaches into nested values, as react-hook-form's names do:
+`address.city`, or `contacts.0.email` for an item of an array. SvelteKit's
+`contacts[0].email` is read the same way.
+
+```svelte
+<Form owner={createFormState({ defaultValues: { address: { city: "" } } })}>
+  <Field name="address.city" inputType="text" label="City" />
+</Form>
+```
+
+<Canvas of={Stories.NestedFields} />
+
+`createFormState` writes the value at its path, creating the objects along it,
+or an array where the next segment is an index. Its `errors` and `touched` are
+keyed by the path joined with `.`, the same keys `schemaValidate` gives its
+messages, so a schema's message for `address.city` shows on that field. The
+names are typed: `Path<Values>` lists the paths of the values and
+`PathValue<Values, Path>` the value at one, for the owner methods, `bindField`
+and `bindFieldArray`. `Field`'s own `name` stays a string.
+
+A `condition` receives the nested values (`(values) => values.address?.country
+=== "GB"`), and a field that hides writes `undefined` at its path. Without an
+owner, the browser posts a nested name as it is, for the server to decode.
+
+### Field arrays
+
+For a repeating group of fields, such as a list of contacts, bind the array
+with `bindFieldArray(owner, name)`, as React uses react-hook-form's
+`useFieldArray`:
+
+```svelte
+<script lang="ts">
+  import { bindFieldArray, createFormState } from "@canonical/svelte-ds-global-form";
+
+  const owner = createFormState({
+    defaultValues: { contacts: [{ name: "Ada", email: "ada@example.com" }] },
+  });
+  const contacts = bindFieldArray(owner, "contacts");
+</script>
+
+<Form {owner}>
+  {#each contacts.items as item, index (item.key)}
+    <Field name={`contacts.${index}.name`} inputType="text" label="Name" />
+    <Field name={`contacts.${index}.email`} inputType="email" label="Email" />
+    <Button type="button" onclick={() => contacts.move(index, index - 1)}>Move up</Button>
+    <Button type="button" onclick={() => contacts.remove(index)}>Remove</Button>
+  {/each}
+  <Button type="button" onclick={() => contacts.append({ name: "", email: "" })}>
+    Add contact
+  </Button>
+</Form>
+```
+
+<Canvas of={Stories.FieldArrays} />
+
+Each item's `key` stays with it across `move` and `remove`, so key the
+`{#each}` by it. `append`, `remove`, `move` and `replace` write the whole array
+through the owner's `setValue`, so its validation mode applies, and
+`createFormState` moves the messages showing inside the array with their
+items. Without an owner, a plain `{#each}` over your own `$state` array, with
+`bind:value` on each field, works too.
+
+### Checkbox groups
+
+Checkboxes that share a `name` and give a `controlValue` hold an array of the
+checked ones' values, as react-hook-form's checkboxes do. Mark them
+`isOptional`, or the browser requires every one:
+
+```svelte
+<Form owner={createFormState({ defaultValues: { toppings: ["cheese"] } })}>
+  {#each ["cheese", "ham", "olives"] as topping (topping)}
+    <Field name="toppings" inputType="checkbox" controlValue={topping} controlLabel={topping} isOptional />
+  {/each}
+</Form>
+```
+
+<Canvas of={Stories.CheckboxGroup} />
+
+Without an owner, bind `group` on `CheckboxField` or `CheckboxInput` (an array)
+or on `RadioInput` (a string, empty when nothing is selected), as Svelte's
+`bind:group` does for inputs in one component. Svelte's `bind:group` takes no
+function binding, so reach an owner through an accessor:
+
+```svelte
+<script lang="ts">
+  const plan = {
+    get value() { return owner.values.plan; },
+    set value(next) { owner.setValue("plan", next); },
+  };
+</script>
+
+<RadioInput name="plan" value="free" bind:group={plan.value} />
+<RadioInput name="plan" value="pro" bind:group={plan.value} />
+```
+
+A `ChoicesField` (`inputType="choices"`) renders such a group from `options`
+and binds its `value` the same way.
+
 ## Understanding form owners
 
 An owner is the smallest contract a `Form` needs. Only `values` and `setValue`
@@ -219,6 +319,7 @@ are required; the rest are optional:
 ```ts
 type FormOwner<Values> = {
   readonly values: Values; // read reactively by the fields
+  getValue?(name): unknown; // unset: the fields read the path in `values`
   setValue(name, value): void; // `undefined` drops the value
   getError?(name): string | undefined; // every message shows at once
   blur?(name): void; // called when the user leaves the field

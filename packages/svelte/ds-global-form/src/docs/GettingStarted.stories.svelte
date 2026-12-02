@@ -4,6 +4,7 @@
   import { z } from "zod";
   import { Field } from "../lib/pattern/Field/index.js";
   import { Form } from "../lib/pattern/Form/index.js";
+  import bindFieldArray from "../lib/utils/owner/bindFieldArray.js";
   import createFormState from "../lib/utils/owner/createFormState.svelte.js";
   import schemaValidate from "../lib/utils/owner/schemaValidate.js";
   import SubmittedValues from "../storybook/SubmittedValues.svelte";
@@ -69,6 +70,36 @@
       new FormData(event.currentTarget as HTMLFormElement),
     );
   };
+
+  // Nested fields: a dotted name reads and writes a nested value.
+  let nestedSubmitted = $state<Values | null>(null);
+  const nested = createFormState({
+    defaultValues: { name: "Ada", address: { city: "", postcode: "" } },
+    onSubmit: (values) => {
+      nestedSubmitted = values;
+    },
+  });
+
+  // Field arrays: `bindFieldArray` keeps a list of repeated fields: each item
+  // has a stable `key` to key it, and its fields are named by index.
+  let arraySubmitted = $state<Values | null>(null);
+  const team = createFormState({
+    defaultValues: { contacts: [{ name: "Ada", email: "ada@example.com" }] },
+    onSubmit: (values) => {
+      arraySubmitted = values;
+    },
+  });
+  const contacts = bindFieldArray(team, "contacts");
+
+  // Checkbox group: checkboxes that share a name hold the values of the
+  // checked ones.
+  let groupSubmitted = $state<Values | null>(null);
+  const order = createFormState({
+    defaultValues: { toppings: ["cheese"] },
+    onSubmit: (values) => {
+      groupSubmitted = values;
+    },
+  });
 
   const validation = createFormState<Values>({
     mode: "onBlur",
@@ -149,6 +180,77 @@
       <Button type="submit">Send</Button>
     </Form>
     <SubmittedValues data={schemaSubmitted} />
+  {/snippet}
+</Story>
+
+<Story name="Nested fields" exportName="NestedFields">
+  {#snippet template()}
+    <Form owner={nested}>
+      <Field name="name" inputType="text" label="Full name" />
+      <Field name="address.city" inputType="text" label="City" />
+      <Field name="address.postcode" inputType="text" label="Postcode" />
+      <Button type="submit">Save</Button>
+    </Form>
+    <SubmittedValues data={nestedSubmitted} />
+  {/snippet}
+</Story>
+
+<Story name="Field arrays" exportName="FieldArrays">
+  {#snippet template()}
+    <Form owner={team}>
+      {#each contacts.items as item, index (item.key)}
+        <Field
+          name={`contacts.${index}.name`}
+          inputType="text"
+          label={`Contact ${index + 1} name`}
+        />
+        <Field
+          name={`contacts.${index}.email`}
+          inputType="email"
+          label={`Contact ${index + 1} email`}
+        />
+        <div>
+          <Button
+            type="button"
+            disabled={index === 0}
+            onclick={() => contacts.move(index, index - 1)}
+          >
+            Move up
+          </Button>
+          <Button type="button" onclick={() => contacts.remove(index)}>
+            Remove
+          </Button>
+        </div>
+      {/each}
+      <div>
+        <Button
+          type="button"
+          onclick={() => contacts.append({ name: "", email: "" })}
+        >
+          Add contact
+        </Button>
+        <Button type="submit">Save</Button>
+      </div>
+    </Form>
+    <SubmittedValues data={arraySubmitted} />
+  {/snippet}
+</Story>
+
+<Story name="Checkbox group" exportName="CheckboxGroup">
+  {#snippet template()}
+    <Form owner={order}>
+      {#each ["cheese", "ham", "olives"] as topping (topping)}
+        <Field
+          name="toppings"
+          inputType="checkbox"
+          controlValue={topping}
+          controlLabel={topping}
+          isOptional
+        />
+      {/each}
+      <Button type="submit">Order</Button>
+    </Form>
+    <SubmittedValues data={groupSubmitted} />
   {/snippet}
 </Story>
 

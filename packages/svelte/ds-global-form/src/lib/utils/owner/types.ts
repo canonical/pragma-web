@@ -1,6 +1,91 @@
 /** A form's values, by field name. */
 export type FormValues = Record<string, unknown>;
 
+/** The values a path stops at rather than reading into. */
+type PathLeaf =
+  | string
+  | number
+  | boolean
+  | bigint
+  | symbol
+  | null
+  | undefined
+  | Date
+  | Blob
+  | FileList;
+
+/** Tells whether two types are the same type. */
+type IsEqual<A, B> =
+  (<G>() => G extends A ? 1 : 2) extends <G>() => G extends B ? 1 : 2
+    ? true
+    : false;
+
+/** Tells whether any member of the union `Seen` is `Value`. */
+type IsSeen<Seen, Value> = Seen extends unknown
+  ? IsEqual<Seen, Value> extends true
+    ? true
+    : never
+  : never;
+
+/** The paths to `Key` and below it, whose value is `Value`. */
+type PathFrom<Key extends string, Value, Seen> = unknown extends Value
+  ? Key | `${Key}.${string}`
+  : Value extends PathLeaf
+    ? Key
+    : true extends IsSeen<Seen, Value>
+      ? Key
+      : Key | `${Key}.${PathIn<Value, Seen | Value>}`;
+
+/** The paths inside `Values`, stopping at a type already walked through. */
+type PathIn<Values, Seen> = Values extends readonly (infer Item)[]
+  ? PathFrom<`${number}`, Item, Seen>
+  : {
+      [Key in keyof Values & string]-?: PathFrom<Key, Values[Key], Seen>;
+    }[keyof Values & string];
+
+/**
+ * A field name that reaches into nested values, as react-hook-form's `Path`:
+ * object keys and array indices joined with `.`, as `address.city` or
+ * `contacts.0.email`. The fields also accept SvelteKit's `contacts[0].email`
+ * at runtime; the types follow the dotted form.
+ */
+export type Path<Values> = Values extends unknown
+  ? PathIn<Values, Values>
+  : never;
+
+/** The value of one segment of a path in `Values`. */
+type SegmentValue<
+  Values,
+  Segment extends string,
+> = Values extends readonly (infer Item)[]
+  ? Segment extends `${number}`
+    ? Item | undefined
+    : undefined
+  : Segment extends keyof Values
+    ? Values[Segment]
+    : undefined;
+
+/**
+ * The value at a path in `Values`, as react-hook-form's `PathValue`:
+ * `PathValue<{ address: { city: string } }, "address.city">` is `string`.
+ */
+export type PathValue<Values, P extends string> = unknown extends Values
+  ? unknown
+  : // Any path of a record of unknown values, such as `FormValues`, is unknown.
+    string extends keyof Values
+    ? unknown extends Values[keyof Values]
+      ? unknown
+      : PathValueIn<Values, P>
+    : PathValueIn<Values, P>;
+
+/** The value at a path in `Values`, segment by segment. */
+type PathValueIn<
+  Values,
+  P extends string,
+> = P extends `${infer Segment}.${infer Rest}`
+  ? PathValue<SegmentValue<Values, Segment>, Rest>
+  : SegmentValue<Values, P>;
+
 /**
  * The state a `Form` reads and writes by field name: values, and optionally
  * errors, blur and submission. Every read must be reactive under runes, as
@@ -8,20 +93,27 @@ export type FormValues = Record<string, unknown>;
  * `createBinding`.
  */
 export type FormOwner<Values extends FormValues = FormValues> = {
-  /** The current values, by field name. */
+  /** The current values, by field name, nested as the names say. */
   readonly values: Values;
-  /** Writes one field's value. Writing `undefined` drops it. */
-  setValue<Name extends keyof Values & string>(
+  /**
+   * Returns the value at a field's path. Leave it unset and the fields read
+   * the path in `values` themselves.
+   */
+  getValue?<Name extends Path<Values>>(
     name: Name,
-    value: Values[Name] | undefined,
+  ): PathValue<Values, Name> | undefined;
+  /** Writes the value at a field's path. Writing `undefined` drops it. */
+  setValue<Name extends Path<Values>>(
+    name: Name,
+    value: PathValue<Values, Name> | undefined,
   ): void;
   /**
    * Returns the field's validation message, if any. A field shows every
    * message it is given: when errors exist is the owner's business.
    */
-  getError?(name: keyof Values & string): string | undefined;
+  getError?(name: Path<Values>): string | undefined;
   /** Called when the user leaves the field. */
-  blur?(name: keyof Values & string): void;
+  blur?(name: Path<Values>): void;
   /**
    * Called when the form is submitted, after native validation passed. Call
    * `event.preventDefault()` to stop the browser posting the form.
@@ -50,9 +142,9 @@ export type BindingSource<Values extends FormValues = FormValues> = Omit<
   subscribe(notify: () => void): () => void;
 };
 
-/** A form's validation messages, by field name. */
+/** A form's validation messages, by field path joined with `.`. */
 export type FormErrors<Values extends FormValues = FormValues> = Partial<
-  Record<keyof Values & string, string>
+  Record<Path<Values>, string>
 >;
 
 /**
@@ -84,16 +176,19 @@ export type FormStateOptions<Values extends FormValues = FormValues> = {
 /** The owner `createFormState` returns. */
 export type FormState<Values extends FormValues = FormValues> =
   ResettableOwner<Values> & {
-    /** The current messages, by field name. */
+    /** The current messages, by field path joined with `.`. */
     readonly errors: Readonly<FormErrors<Values>>;
-    /** The fields the user has left, by field name. */
-    readonly touched: Readonly<Partial<Record<keyof Values & string, true>>>;
+    /** The fields the user has left, by field path joined with `.`. */
+    readonly touched: Readonly<Partial<Record<Path<Values>, true>>>;
     /** Has the form been submitted since it was created or reset. */
     readonly isSubmitted: boolean;
     /** Is an asynchronous `onSubmit` running. */
     readonly isSubmitting: boolean;
-    getError(name: keyof Values & string): string | undefined;
-    blur(name: keyof Values & string): void;
+    getValue<Name extends Path<Values>>(
+      name: Name,
+    ): PathValue<Values, Name> | undefined;
+    getError(name: Path<Values>): string | undefined;
+    blur(name: Path<Values>): void;
     submit(event: SubmitEvent): void;
   };
 
@@ -163,3 +258,30 @@ export type StandardSchemaIssue = {
     | readonly (PropertyKey | { readonly key: PropertyKey })[]
     | undefined;
 };
+
+/** The type of one item of the array at `Name` in `Values`. */
+export type FieldArrayItem<
+  Values extends FormValues,
+  Name extends Path<Values>,
+> =
+  NonNullable<PathValue<Values, Name>> extends readonly (infer Item)[]
+    ? Item
+    : unknown;
+
+/** A list of repeated fields bound to an owner's array, by `bindFieldArray`. */
+export type FieldArray<Item> = {
+  /**
+   * The current items, each with a key that stays with it across `move` and
+   * `remove`: key an `{#each}` by it.
+   */
+  readonly items: readonly { readonly key: string; readonly value: Item }[];
+  /** Adds an item at the end. */
+  append(value: Item): void;
+  /** Removes the item at `index`. */
+  remove(index: number): void;
+  /** Moves the item at `from` to `to`, shifting the items between. */
+  move(from: number, to: number): void;
+  /** Replaces every item, with new keys. */
+  replace(values: readonly Item[]): void;
+};
+

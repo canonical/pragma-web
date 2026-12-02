@@ -1,15 +1,31 @@
 import { tick } from "svelte";
+import getPath from "./getPath.js";
+import setPath from "./setPath.js";
+import splitPath from "./splitPath.js";
 import type {
   FormErrors,
   FormState,
   FormStateOptions,
   FormValues,
+  Path,
+  PathValue,
 } from "./types.js";
+
+/** Joins a field name's segments with `.`, so both path forms find one key. */
+const formatKey = (name: string) => splitPath(name).join(".");
+
+/** Tells whether `key` is the field `name` or a field inside it. */
+const isWithin = (key: string, name: string) =>
+  key === name || key.startsWith(`${name}.`);
 
 /**
  * Builds a minimal form owner on `$state`: values, errors and touched fields,
  * validated by one `validate` function at the time `mode` says, as
- * react-hook-form's `useForm`. Pass it to a `Form`:
+ * react-hook-form's `useForm`. Names reach into nested values, as
+ * `address.city` or `contacts.0.email` (SvelteKit's `contacts[0].email` too):
+ * a write creates the objects along the path, or an array where the next
+ * segment is an index, and errors and touched fields are keyed by the path
+ * joined with `.`, as `schemaValidate` keys its messages. Pass it to a `Form`:
  *
  * ```svelte
  * <Form owner={createFormState({ defaultValues, validate, onSubmit })}>
@@ -18,7 +34,9 @@ import type {
  * On submit, every field is validated. An invalid form does not post and its
  * first invalid control is focused. A valid form calls `onSubmit` instead of
  * posting, or posts natively when `onSubmit` is unset. After the first submit,
- * a field is validated again on its every change.
+ * a field is validated again on its every change. Writing a whole branch, as a
+ * field array does, also validates again the messages showing inside it, so
+ * they follow the moved items.
  * @note Pure: the returned owner holds its own state.
  */
 export default function createFormState<Values extends FormValues>({
@@ -27,25 +45,28 @@ export default function createFormState<Values extends FormValues>({
   mode = "onSubmit",
   onSubmit,
 }: FormStateOptions<Values> = {}): FormState<Values> {
-  type Name = keyof Values & string;
   const values = $state<Values>({ ...defaultValues });
-  const errors = $state<FormErrors<Values>>({});
-  const touched = $state<Partial<Record<Name, true>>>({});
+  const errors = $state<Record<string, string>>({});
+  const touched = $state<Record<string, true>>({});
   let isSubmitted = $state(false);
   let isSubmitting = $state(false);
 
   /**
-   * Validates the form and updates the messages of `names`, or of every field.
-   * Returns whether the whole form is valid.
+   * Validates the form and updates the messages within `names`, or of every
+   * field. Returns whether the whole form is valid.
    */
-  function runValidation(names?: readonly Name[]): boolean {
+  function runValidation(names?: readonly string[]): boolean {
     const found = Object.entries(
       validate?.($state.snapshot(values) as Values) ?? {},
-    ).filter((entry): entry is [Name, string] => entry[1] !== undefined);
-    for (const name of names ?? (Object.keys(errors) as Name[]))
-      delete errors[name];
-    for (const [name, message] of found)
-      if (!names || names.includes(name)) errors[name] = message;
+    )
+      .filter((entry): entry is [string, string] => entry[1] !== undefined)
+      .map(([name, message]) => [formatKey(name), message] as const);
+    const isAffected = (key: string) =>
+      !names || names.some((name) => isWithin(key, name));
+    for (const key of Object.keys(errors))
+      if (isAffected(key)) delete errors[key];
+    for (const [key, message] of found)
+      if (isAffected(key)) errors[key] = message;
     return found.length === 0;
   }
 
@@ -59,10 +80,10 @@ export default function createFormState<Values extends FormValues>({
       return values;
     },
     get errors() {
-      return errors;
+      return errors as FormErrors<Values>;
     },
     get touched() {
-      return touched;
+      return touched as Partial<Record<Path<Values>, true>>;
     },
     get isSubmitted() {
       return isSubmitted;
@@ -70,20 +91,25 @@ export default function createFormState<Values extends FormValues>({
     get isSubmitting() {
       return isSubmitting;
     },
+    getValue: <Name extends Path<Values>>(name: Name) =>
+      getPath(values, name) as PathValue<Values, Name> | undefined,
     setValue(name, value) {
-      if (value === undefined) delete values[name];
-      else values[name] = value;
+      const key = formatKey(name);
+      setPath(values, key, value);
+      const isBranch = typeof value === "object" && value !== null;
       if (
         isSubmitted ||
         mode === "onChange" ||
-        (mode === "onTouched" && touched[name])
+        (mode === "onTouched" && touched[key]) ||
+        (isBranch && Object.keys(errors).some((shown) => isWithin(shown, key)))
       )
-        runValidation([name]);
+        runValidation([key]);
     },
-    getError: (name) => errors[name],
+    getError: (name) => errors[formatKey(name)],
     blur(name) {
-      touched[name] = true;
-      if (mode === "onBlur" || mode === "onTouched") runValidation([name]);
+      const key = formatKey(name);
+      touched[key] = true;
+      if (mode === "onBlur" || mode === "onTouched") runValidation([key]);
     },
     reset() {
       clear(values);
