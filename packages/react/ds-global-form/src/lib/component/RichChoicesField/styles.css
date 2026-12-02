@@ -10,7 +10,14 @@
     display: grid;
     grid-template-columns: subgrid;
     grid-column: 1 / -1;
-    row-gap: var(--form-group-gap);
+    /* Options are small boxes: stacked, they are one item gap apart. */
+    row-gap: var(--ds-spacing-item-block);
+
+    /* The option wrapper is a box, not a text seat: the density seat that
+       pads a plain option's text stays off it. */
+    :is(.comfortable, .dense, .app, .site, .docs) & > .ds.option {
+      padding-block: 0;
+    }
 
     /* Each option (common/Option, `.ds.option`) is styled here, scoped to this
      * group so the generic class cannot collide with options elsewhere. */

@@ -53,11 +53,9 @@
     align-self: start;
     align-content: start;
 
-    /* Card section gaps belong to Card; wrapped bands retain the block gap. */
-    row-gap: var(
-      --grid-row-gap,
-      var(--grid-gap, var(--container-gap-default, 1rem))
-    );
+    /* Card section gaps belong to Card. Cards are one grid gutter apart on
+     * both axes, so wrapped bands keep the same gap as columns. */
+    row-gap: var(--grid-row-gap, var(--grid-gap, var(--grid-gutter)));
     column-gap: var(--grid-column-gap, var(--grid-gap, var(--grid-gutter)));
   }
 }
