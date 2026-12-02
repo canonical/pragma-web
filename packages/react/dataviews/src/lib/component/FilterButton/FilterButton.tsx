@@ -1,4 +1,4 @@
-import { Badge, Button, Icon } from "@canonical/react-ds-global";
+import { Badge, Button, ChevronDownIcon } from "@canonical/react-ds-global";
 import type { ReactElement } from "react";
 import { useId, useState } from "react";
 import { AssistiveText, ConditionMark } from "../../common/index.js";
@@ -86,7 +86,7 @@ export default function FilterButton({
         )}
         {isApplied && <Badge value={applied} aria-hidden="true" />}
         <span className="chevron">
-          <Icon icon="chevron-down" />
+          <ChevronDownIcon />
         </span>
       </Button>
       <Panel

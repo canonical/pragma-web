@@ -1,4 +1,5 @@
 import type { DataViewsMessages } from "@canonical/dataviews-core";
+import { MenuContextualIcon } from "@canonical/react-ds-global";
 import {
   memo,
   type ReactElement,
@@ -148,7 +149,7 @@ const HeaderMenu = ({
         {composeMessage((place) => messages.columnOptions(place(header)))}
       </span>
       <MenuTrigger
-        icon="menu-contextual"
+        icon={<MenuContextualIcon />}
         importance="tertiary"
         className={componentCssClassName}
         aria-labelledby={labelId}

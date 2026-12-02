@@ -1,4 +1,4 @@
-import { Icon } from "@canonical/react-ds-global";
+import { ErrorIcon, QueuedIcon, SuccessIcon } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement, ReactNode } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
@@ -340,7 +340,7 @@ export const SortedAscending: Story = {
     // control shows none (its column menu keeps its own icon).
     await expect(
       canvas.getByRole("columnheader", { name: "Status" }).querySelector("use"),
-    ).toHaveAttribute("href", expect.stringMatching(/#chevron-up$/));
+    ).toHaveAttribute("href", expect.stringMatching(/-chevron-up$/));
     await expect(
       canvas.getByRole("button", { name: "Host" }).querySelector("svg"),
     ).toBeNull();
@@ -392,7 +392,7 @@ export const SortedDescending: Story = {
     );
     await expect(
       canvas.getByRole("columnheader", { name: "Cores" }).querySelector("use"),
-    ).toHaveAttribute("href", expect.stringMatching(/#chevron-down$/));
+    ).toHaveAttribute("href", expect.stringMatching(/-chevron-down$/));
     await waitFor(() =>
       expect(canvas.getAllByRole("cell").at(0)).toHaveTextContent(
         "ironwood.example.com",
@@ -948,17 +948,17 @@ export const SpaceAfterFixedColumns: Story = {
 const statusDisplay = {
   running: {
     label: "Running",
-    icon: "success",
+    Glyph: SuccessIcon,
     tone: "var(--color-icon-success)",
   },
   failed: {
     label: "Failed",
-    icon: "error",
+    Glyph: ErrorIcon,
     tone: "var(--color-icon-destructive)",
   },
   pending: {
     label: "Pending",
-    icon: "queued",
+    Glyph: QueuedIcon,
     tone: "var(--color-icon-muted)",
   },
 } as const;
@@ -971,11 +971,11 @@ function StatusCell({ value }: DisplayFieldCellProps): ReactElement | null {
   if (!isStatus(value)) {
     return null;
   }
-  const { label, icon, tone } = statusDisplay[value];
+  const { label, Glyph, tone } = statusDisplay[value];
   return (
     <span>
       <span style={{ color: tone }}>
-        <Icon icon={icon} />{" "}
+        <Glyph />{" "}
       </span>
       {label}
     </span>
@@ -993,13 +993,18 @@ export const CustomCellRenderer: Story = {
   name: "Custom cell renderer",
   parameters: showConsumerCode({
     parts: ["DataTable", "type DisplayFieldCellProps", "type DataTableColumn"],
-    imports: `import type { IconName } from "@canonical/ds-assets";
-import { Icon } from "@canonical/react-ds-global";
+    imports: `import {
+  ErrorIcon,
+  type IconComponentProps,
+  QueuedIcon,
+  SuccessIcon,
+} from "@canonical/react-ds-global";
+import type { ComponentType } from "react";
 import { machineCollection, machines } from "./machines.js";`,
-    declarations: `const statusDisplay: Record<string, { label: string; icon: IconName; tone: string }> = {
-  running: { label: "Running", icon: "success", tone: "var(--color-icon-success)" },
-  failed: { label: "Failed", icon: "error", tone: "var(--color-icon-destructive)" },
-  pending: { label: "Pending", icon: "queued", tone: "var(--color-icon-muted)" },
+    declarations: `const statusDisplay: Record<string, { label: string; Glyph: ComponentType<IconComponentProps>; tone: string }> = {
+  running: { label: "Running", Glyph: SuccessIcon, tone: "var(--color-icon-success)" },
+  failed: { label: "Failed", Glyph: ErrorIcon, tone: "var(--color-icon-destructive)" },
+  pending: { label: "Pending", Glyph: QueuedIcon, tone: "var(--color-icon-muted)" },
 };
 
 const StatusCell = ({ value }: DisplayFieldCellProps) => {
@@ -1007,7 +1012,7 @@ const StatusCell = ({ value }: DisplayFieldCellProps) => {
   return shown ? (
     <span>
       <span style={{ color: shown.tone }}>
-        <Icon icon={shown.icon} />{" "}
+        <shown.Glyph />{" "}
       </span>
       {shown.label}
     </span>

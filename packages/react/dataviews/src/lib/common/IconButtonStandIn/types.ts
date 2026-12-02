@@ -17,7 +17,7 @@ type AccessibleName =
 
 /** The stand-in's own props; the rest are Button's. */
 type OwnProps = {
-  /** The design-system icon, the button's only visible content. */
+  /** The icon element, such as `<EditIcon />`: the button's only visible content. */
   icon: NonNullable<ButtonProps["icon"]>;
   /** No visible children: name it with `aria-label` or `aria-labelledby`. */
   children?: never;

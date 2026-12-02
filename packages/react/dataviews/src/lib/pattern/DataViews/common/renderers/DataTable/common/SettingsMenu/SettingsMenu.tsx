@@ -1,4 +1,5 @@
 import type { DataViewsMessages } from "@canonical/dataviews-core";
+import { SettingsIcon } from "@canonical/react-ds-global";
 import {
   memo,
   type ReactElement,
@@ -178,7 +179,7 @@ const SettingsMenu = ({
   return (
     <LabelsContext value={labels}>
       <MenuTrigger
-        icon="settings"
+        icon={<SettingsIcon />}
         importance="tertiary"
         className={componentCssClassName}
         aria-label={messages.tableSettings}

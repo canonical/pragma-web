@@ -4,7 +4,7 @@ import {
   QUERY_KEYS,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
-import { Button } from "@canonical/react-ds-global";
+import { Button, CloseIcon } from "@canonical/react-ds-global";
 import {
   type ReactElement,
   type SyntheticEvent,
@@ -332,7 +332,7 @@ export default function Sheet({
               {...spellInvoker("close", id)}
               type="button"
               importance="tertiary"
-              icon="close"
+              icon={<CloseIcon />}
               aria-label={messages.closeFilters}
               onClick={runInvokerFallback}
             />

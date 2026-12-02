@@ -1,5 +1,9 @@
 import { assertInvariant } from "@canonical/dataviews-core/bindings";
-import { Button } from "@canonical/react-ds-global";
+import {
+  Button,
+  MenuContextualIcon,
+  SettingsIcon,
+} from "@canonical/react-ds-global";
 import {
   act,
   fireEvent,
@@ -83,7 +87,7 @@ describe("withDropdownMenu", () => {
     it("wires an icon-only trigger, which names the menu", async () => {
       render(
         <SettingsTrigger
-          icon="settings"
+          icon={<SettingsIcon />}
           importance="tertiary"
           aria-label="Settings"
           items={items}
@@ -106,7 +110,7 @@ describe("withDropdownMenu", () => {
           <svg role="img" aria-label="Status" />
         </h3>
         <SettingsTrigger
-          icon="menu-contextual"
+          icon={<MenuContextualIcon />}
           aria-labelledby="status-heading"
           labelledBy="status-heading"
           items={items}

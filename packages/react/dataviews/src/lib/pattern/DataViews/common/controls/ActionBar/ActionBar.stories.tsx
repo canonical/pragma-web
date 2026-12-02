@@ -3,7 +3,11 @@ import {
   createArraySource,
   type Source,
 } from "@canonical/dataviews-core";
-import { Button, type ButtonProps } from "@canonical/react-ds-global";
+import {
+  Button,
+  type ButtonProps,
+  DeleteIcon,
+} from "@canonical/react-ds-global";
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement, ReactNode } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
@@ -124,7 +128,7 @@ function ManagedMachines({
         <SelectionAction
           action="delete"
           anticipation="destructive"
-          icon="delete"
+          icon={<DeleteIcon />}
         >
           Delete
         </SelectionAction>
@@ -212,7 +216,7 @@ const nameMachine = (machine: Machine) => machine.name;${declarations}`,
   />
   <DataViews.ActionBar${indicator}>
     <SelectionAction action="archive">Archive</SelectionAction>
-    <SelectionAction action="delete" anticipation="destructive" icon="delete">
+    <SelectionAction action="delete" anticipation="destructive" icon={<DeleteIcon />}>
       Delete
     </SelectionAction>
   </DataViews.ActionBar>
