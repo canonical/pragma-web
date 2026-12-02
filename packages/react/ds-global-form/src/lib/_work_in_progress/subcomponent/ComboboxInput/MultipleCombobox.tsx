@@ -1,3 +1,4 @@
+import { Icon } from "@canonical/react-ds-global";
 import { useCombobox, useMultipleSelection } from "downshift";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -285,9 +286,7 @@ const MultipleCombobox = ({
             className="chip"
           >
             {convertItemToString(selectedItem)}
-            <span className="remove-icon" aria-hidden="true">
-              ×
-            </span>
+            <Icon icon="close" className="remove-icon" />
           </button>
         ))}
       </div>
