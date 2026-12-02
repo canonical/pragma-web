@@ -84,7 +84,7 @@
       width: min(100%, 22rem);
       min-width: 15rem;
       min-height: 2rem;
-      padding: 0.4375rem 0.75rem;
+      padding: 0.4375rem var(--ds-spacing-field);
       border: 1px solid
         color-mix(in srgb, var(--token-ui-ink, #171717) 16%, transparent);
       border-radius: 0.5rem;
