@@ -23,8 +23,8 @@
     --data-cards-gap: var(--space-200);
     --data-cards-status-padding-block: var(--space-100);
     --data-cards-select-all-gap: var(--space-050);
-    --data-cards-field-row-gap: var(--space-050);
-    --data-cards-field-column-gap: var(--space-200);
+    --data-cards-field-row-gap: var(--ds-spacing-item-block);
+    --data-cards-field-column-gap: var(--ds-spacing-item-inline);
 
     display: flex;
     flex-direction: column;

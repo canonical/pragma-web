@@ -4,7 +4,7 @@
   /** The quick filter's panel form: the controls, then Apply below them. */
   .ds.data-views-quick-filter-form {
     display: grid;
-    gap: var(--dimension-200);
+    gap: var(--ds-spacing-group);
     margin: 0;
 
     & > .apply {

@@ -8,7 +8,7 @@
    */
   .ds.data-views-quick-filter-choices {
     display: grid;
-    gap: var(--dimension-100);
+    gap: var(--ds-spacing-item-block);
 
     /* The search icon before the search, which takes the rest. */
     & > .search {
@@ -29,9 +29,11 @@
       min-inline-size: 0;
     }
 
+    /* The legend and the options it names abut, as a label and what it
+       labels do (SP-6). */
     & .legend {
       padding: 0;
-      margin-block-end: var(--dimension-050);
+      margin-block-end: 0;
       color: var(--color-text-muted);
     }
 

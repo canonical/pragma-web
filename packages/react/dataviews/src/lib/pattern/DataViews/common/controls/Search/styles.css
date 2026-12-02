@@ -17,7 +17,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    row-gap: var(--dimension-050);
+    row-gap: var(--ds-spacing-item-block);
     column-gap: var(--ds-spacing-item-inline);
     color: var(--color-text);
     font-family: var(--typography-text-primary-font-family);

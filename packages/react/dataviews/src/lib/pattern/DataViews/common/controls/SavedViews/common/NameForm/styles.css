@@ -7,7 +7,7 @@
    */
   .ds.data-views-saved-views-name-form {
     --data-views-saved-views-name-form-gap: var(--ds-spacing-item-inline);
-    --data-views-saved-views-name-form-row-gap: var(--space-050);
+    --data-views-saved-views-name-form-row-gap: var(--ds-spacing-item-block);
     --data-views-saved-views-name-form-color-error: var(--form-error-color);
 
     &:has(input:user-invalid) {

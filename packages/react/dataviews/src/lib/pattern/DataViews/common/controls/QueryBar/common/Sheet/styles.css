@@ -37,7 +37,7 @@
       flex: none;
       align-items: center;
       justify-content: space-between;
-      gap: var(--dimension-100);
+      gap: var(--ds-spacing-item-inline);
       padding-block: var(--dimension-100);
       padding-inline: var(--dimension-200);
     }
@@ -58,7 +58,7 @@
       display: flex;
       flex: 1;
       flex-direction: column;
-      gap: var(--dimension-200);
+      gap: var(--ds-spacing-group);
       padding: var(--dimension-200);
       overflow-y: auto;
       /* A swipe past the list's end stays in the sheet. */
@@ -69,7 +69,7 @@
     & > .frame > .body > .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--dimension-100);
+      gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
       margin: 0;
       padding: 0;
     }

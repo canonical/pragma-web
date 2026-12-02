@@ -7,11 +7,11 @@
    */
   .ds.data-views-quick-filter-typed {
     display: grid;
-    gap: var(--dimension-050);
+    gap: 0;
 
     & > .field {
       display: grid;
-      gap: var(--dimension-050);
+      gap: 0;
     }
 
     & .label {

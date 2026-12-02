@@ -17,7 +17,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--dimension-050) var(--dimension-200);
+    gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
     font-family: var(--typography-text-secondary-font-family);
     font-size: var(--typography-text-secondary-font-size);
     line-height: var(--typography-text-secondary-line-height);
@@ -32,7 +32,7 @@
     & > .options {
       display: flex;
       flex-wrap: wrap;
-      gap: 0 var(--dimension-200);
+      gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
       margin: 0;
       padding: 0;
       list-style: none;
@@ -61,10 +61,10 @@
       text-decoration: none;
     }
 
-    /* An inline block, so a link's underline stops before the count. */
+    /* An inline block, so a link's underline stops before the count. The
+       count abuts its word: they are closely associated text. */
     & .count {
       display: inline-block;
-      margin-inline-start: var(--dimension-050);
       color: var(--color-text-muted);
       font-weight: var(--typography-text-secondary-font-weight);
     }

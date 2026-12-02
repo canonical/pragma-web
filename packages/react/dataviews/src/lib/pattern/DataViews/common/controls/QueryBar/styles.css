@@ -9,6 +9,9 @@
     container: data-views-query-bar / inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
+    /* Each row below the field sits one block item gap from the row above,
+       as a container gap, not a margin. */
+    row-gap: var(--ds-spacing-item-block);
     align-items: start;
     inline-size: 100%;
     min-inline-size: 0;
@@ -25,12 +28,15 @@
       grid-column: 1 / -1;
     }
 
-    /* The summary button shows only while narrow. */
+    /* The summary button shows only while narrow. Its inline gap is a margin
+       on the button: the query container cannot restyle itself, so a column
+       gap on the bar would also narrow the field while the button is
+       hidden. */
     & > .summary {
       display: none;
       grid-column: 2;
       grid-row: 1;
-      margin-inline-start: var(--dimension-100);
+      margin-inline-start: var(--ds-spacing-item-inline);
     }
   }
 
@@ -62,7 +68,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--dimension-100) var(--dimension-200);
+    gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
 
     & > .search {
       display: flex;
@@ -74,16 +80,12 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: var(--dimension-100) var(--dimension-200);
+      gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
     }
   }
 
   /* The messages sit under the field; focused, they move below as far as
      the field reaches, so it never covers them. */
-  .ds.data-views-query-bar > .messages {
-    margin-block-start: var(--dimension-100);
-  }
-
   .ds.data-views-query-bar:focus-within > .messages {
     position: relative;
     translate: 0 var(--data-views-query-bar-field-overflow, 0px);

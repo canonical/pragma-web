@@ -11,7 +11,7 @@
    * where it meets the band.
    */
   .ds.data-chart {
-    --data-chart-gap: var(--space-100);
+    --data-chart-gap: var(--ds-spacing-item-block);
     --data-chart-status-padding-block: var(--space-050);
     --data-chart-cell-padding-block: var(--space-050);
     --data-chart-cell-padding-inline-end: var(--space-200);

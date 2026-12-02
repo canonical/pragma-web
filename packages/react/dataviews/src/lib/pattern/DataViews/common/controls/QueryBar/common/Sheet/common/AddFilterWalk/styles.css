@@ -7,11 +7,11 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--dimension-100);
+    gap: var(--ds-spacing-item-block);
 
     &.open {
       align-items: stretch;
-      padding-block: var(--dimension-100);
+      padding-block: var(--ds-spacing-item-block);
       border-block: var(--dimension-stroke-thickness-medium) solid
         var(--color-border-muted);
     }
@@ -19,7 +19,7 @@
     & .bar {
       display: flex;
       align-items: center;
-      gap: var(--dimension-100);
+      gap: var(--ds-spacing-item-inline);
     }
 
     & .step {
@@ -29,7 +29,7 @@
     & .typed {
       display: flex;
       flex-direction: column;
-      gap: var(--dimension-050);
+      gap: var(--ds-spacing-item-block);
     }
 
     & .input {

@@ -17,9 +17,9 @@
    */
   .ds.data-views-saved-views {
     --data-views-saved-views-gap: var(--ds-spacing-item-inline);
-    --data-views-saved-views-row-gap: var(--space-100);
+    --data-views-saved-views-row-gap: var(--ds-spacing-item-block);
     --data-views-saved-views-gap-control: var(--ds-spacing-item-inline);
-    --data-views-saved-views-row-gap-control: var(--space-050);
+    --data-views-saved-views-row-gap-control: var(--ds-spacing-item-block);
     --data-views-saved-views-color-text: var(--color-text);
     --data-views-saved-views-color-text-muted: var(--color-text-muted);
 

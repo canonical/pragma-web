@@ -7,7 +7,7 @@
    */
   .ds.data-views-quick-filter-bounds {
     display: grid;
-    gap: var(--dimension-200);
+    gap: var(--ds-spacing-group);
 
     & > .hint {
       margin: 0;

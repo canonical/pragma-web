@@ -11,7 +11,7 @@
    * bottom left in a right-to-left one.
    */
   .ds.renderer-switch {
-    --renderer-switch-gap: var(--space-200);
+    --renderer-switch-gap: var(--ds-spacing-item-inline);
     --renderer-switch-choice-gap: var(--space-050);
 
     display: flex;
