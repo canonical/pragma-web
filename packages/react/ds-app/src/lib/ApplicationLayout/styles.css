@@ -4,12 +4,12 @@
 @layer ds.components.apps {
   .ds.application-layout {
     /* Application shell: navigation rail (min-content) + content (1fr), per
-  	   the ontology instance apps.layout.application_layout. The rail/content
-  	   gutter follows the design reference (#421: 1rem) via the container gap
-  	   token; --application-layout-gap overrides (0 for a flush shell). */
+  	   the ontology instance apps.layout.application_layout. The regions abut
+  	   and each panel pads itself (panel inline inset, SP-11);
+  	   --application-layout-gap adds a gutter. */
     display: grid;
     grid-template-columns: min-content 1fr;
-    gap: var(--application-layout-gap, var(--container-gap-default, 1rem));
+    gap: var(--application-layout-gap, 0);
     block-size: 100%;
   }
 

@@ -6,6 +6,12 @@
 
 @layer app {
   .dashboard-view {
+    /* The grid's rows abut; the sections and the title bar are complete
+       units, so they sit one group gap apart. */
+    & .ds.content-layout {
+      row-gap: var(--ds-spacing-group);
+    }
+
     & .titlebar {
       grid-column: 1 / -1;
       display: flex;

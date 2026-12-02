@@ -7,7 +7,8 @@
   	   instance apps.layout.view_layout. */
     display: grid;
     grid-template-columns: 1fr min-content;
-    gap: var(--view-layout-gap, var(--container-gap-default, 1rem));
+    /* Regions abut; each panel pads itself (panel inline inset, SP-11). */
+    gap: var(--view-layout-gap, 0);
     block-size: 100%;
   }
 

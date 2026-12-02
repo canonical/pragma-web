@@ -97,9 +97,9 @@ Grid gaps and intrinsic column width can be adjusted through CSS custom properti
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>--grid-gap</code></td><td><code>var(--grid-gutter)</code> (16px)</td><td>Shorthand for both row and column gap</td></tr>
-    <tr><td><code>--grid-row-gap</code></td><td>Inherits from <code>--grid-gap</code></td><td>Override row gap only</td></tr>
-    <tr><td><code>--grid-column-gap</code></td><td>Inherits from <code>--grid-gap</code></td><td>Override column gap only</td></tr>
+    <tr><td><code>--grid-gap</code></td><td>Unset: columns use <code>var(--grid-gutter)</code>, rows abut (0)</td><td>Shorthand for both row and column gap</td></tr>
+    <tr><td><code>--grid-row-gap</code></td><td>Inherits from <code>--grid-gap</code>, else 0</td><td>Override row gap only</td></tr>
+    <tr><td><code>--grid-column-gap</code></td><td>Inherits from <code>--grid-gap</code>, else <code>--grid-gutter</code></td><td>Override column gap only</td></tr>
     <tr><td><code>--grid-col-min</code></td><td>100px</td><td>Minimum column width in intrinsic mode</td></tr>
   </tbody>
 </table>

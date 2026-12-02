@@ -16,7 +16,7 @@
  *   .content-flow    Container whose children carry their own bottom margin
  *
  * Customization:
- *   --grid-gap        Shorthand: sets both row-gap and column-gap (default: inline grid gutter; block container gap)
+ *   --grid-gap        Shorthand: sets both row-gap and column-gap (default: column gutter on columns; rows abut)
  *   --grid-row-gap    Block-direction (vertical) gap between rows
  *   --grid-column-gap Inline-direction (horizontal) gap between columns
  *   --grid-col-min    Minimum column width for intrinsic mode (default: 100px)
@@ -28,9 +28,9 @@
  *   ≥ 1280px         16 columns (desktop)
  *
  * Relationship to spacing architecture:
- *   The grid provides horizontal structure. Vertical spacing between
- *   grid items is handled by the spacing architecture tokens
- *   (--container-gap-* for app UI, element margin-bottom for editorial).
+ *   The grid provides horizontal structure. Rows abut: vertical spacing
+ *   between grid items belongs to the content in them, through the semantic
+ *   spacing roles (--ds-spacing-*) or element margins for editorial.
  *   The --grid-gap property controls both axes unless overridden
  *   per-axis with --grid-row-gap or --grid-column-gap.
  *
@@ -101,11 +101,9 @@
       --grid-column-gap,
       var(--grid-gap, var(--grid-gutter, 1.5rem))
     );
-    /* Responsive horizontal gutters do not change the existing block gap. */
-    row-gap: var(
-      --grid-row-gap,
-      var(--grid-gap, var(--container-gap-default, 1rem))
-    );
+    /* Rows abut: the vertical relationship between rows belongs to the
+       content in them, not to the grid. */
+    row-gap: var(--grid-row-gap, var(--grid-gap, 0));
   }
 
   .responsive {

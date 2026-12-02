@@ -11,9 +11,8 @@ node:
   styles:
     layout.type: grid
     size.height: fill
-    # Rail/content gutter per the #421 design reference (1rem), via the
-    # container gap token; --application-layout-gap overrides.
-    spacing.gap: container/gap/default
+    # The regions abut; each panel pads itself. --application-layout-gap
+    # overrides.
   edges:
     - node:
         role: navigation region

@@ -33,7 +33,7 @@ grid="intrinsic" (fluid auto-fill)
 |---|---|---|
 | `layout.type` | `grid` | Composes the `.grid` presets from `@canonical/styles` (`.responsive` / `.intrinsic`) |
 | grid mode | `responsive` (default) \| `intrinsic` | `grid` prop; fixed-responsive breakpoint columns vs fluid auto-fill |
-| `spacing.gap` | `grid/gutter` | `--grid-gap` (or per-axis `--grid-row-gap`/`--grid-column-gap`) overrides |
+| `spacing.gap` | `grid/gutter` (columns) | Rows abut; `--grid-gap` (or per-axis `--grid-row-gap`/`--grid-column-gap`) overrides |
 | content items | `0..*` · slot `default` | Direct grid items; span via `grid-column`/`grid-row` |
 | `align-content` | `start` | Rows size to content; scrolling belongs to the containing region |
 
@@ -42,7 +42,7 @@ grid="intrinsic" (fluid auto-fill)
 | Custom property | Effect | Default |
 |---|---|---|
 | `--grid-col-min` | Minimum column width | `100px` (from `@canonical/styles`) |
-| `--grid-gap` | Both gap axes | `--grid-gutter` (1.5rem) |
+| `--grid-gap` | Both gap axes | Columns `--grid-gutter`; rows 0 |
 
 ---
 
@@ -52,7 +52,7 @@ grid="intrinsic" (fluid auto-fill)
 
 | Token | Applied to | Notes |
 |---|---|---|
-| `grid.gutter` (`--grid-gutter`) | Column and row gaps | Same chain as the `.grid` preset in `@canonical/styles` |
+| `grid.gutter` (`--grid-gutter`) | Column gaps | Same chain as the `.grid` preset in `@canonical/styles`; rows abut and each item carries its own vertical relationship |
 
 No colour pairings: layouts divide space and paint nothing.
 
