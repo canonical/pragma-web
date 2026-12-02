@@ -8,7 +8,7 @@
 
   /* Component tokens — sourced from @canonical/design-tokens */
   :root {
-    /* The rules are quiet boundaries, not structural edges: `muted` is the
+    /* The rule is a quiet boundary, not a structural edge: `muted` is the
        palest border token (gray-100 vs gray-520 for `--color-border`). */
     --modal-footer-color-border: var(--color-border-muted);
     --modal-footer-border-width: var(--dimension-stroke-thickness-medium);
@@ -44,10 +44,12 @@
     position: relative;
 
     /*
-      The second of the two horizontal rules bounding the content — inset to the
-      inline padding so it aligns with the actions and the content. See
-      Modal.Header for why this is a pseudo-element, and why its rule is a
-      border rather than a background.
+      The Modal's only horizontal rule, between the content and the actions.
+      Drawn as a pseudo-element rather than a border so it can be inset to the
+      inline padding and align with the title, the content and the actions. A
+      pseudo-element belongs to this element for hit-testing, so a click on it
+      targets the footer and never registers as a backdrop click on the dialog.
+      It is a border, not a background, so forced colours repaint it.
     */
     &::before {
       content: "";

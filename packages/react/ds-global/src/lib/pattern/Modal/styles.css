@@ -36,7 +36,7 @@
 
     /*
       One inline padding shared by the header, content and footer, so the title,
-      the horizontal rules, the content and the actions all align on the same two
+      the footer's rule, the content and the actions all align on the same two
       edges. Parts resolve their public inline overrides locally, then fall back
       to the standard surface inset, which also pads their block edges.
     */

@@ -10,17 +10,10 @@
    * - layout.align: center -> align-items: center
    * - layout.justify: space-between -> justify-content: space-between
    * - spacing.internal: spacing/medium -> padding-block / padding-inline
-   * - appearance.border.bottom: border/style/divider -> an inset ::after rule,
-   *   not a border (a border would span the full dialog width; the design insets
-   *   the rule to the inline padding)
+   *
+   * A Modal has no rule between its header and its content: the content
+   * follows the header after one standard surface inset.
    */
-
-  :root {
-    /* The rules are quiet boundaries, not structural edges: `muted` is the
-       palest border token (gray-100 vs gray-520 for `--color-border`). */
-    --modal-header-color-border: var(--color-border-muted);
-    --modal-header-border-width: var(--dimension-stroke-thickness-medium);
-  }
 
   .ds.modal-header {
     /*
@@ -60,10 +53,13 @@
     gap: var(--modal-header-gap, var(--ds-spacing-item-inline));
 
     /* A major overlay pads every part by the standard surface inset on both
-       axes. The fallbacks resolve here, inside the dialog's tier. */
+       axes. The fallbacks resolve here, inside the dialog's tier. The seam to
+       the content is undivided, so it is one inset, and it lives inside the
+       scrolling content: a focus ring on its first control stays clear of the
+       scroll edge. */
     padding-block: var(
       --modal-header-padding-block,
-      var(--ds-spacing-inset-surface-standard-block)
+      var(--ds-spacing-inset-surface-standard-block) 0
     );
     padding-inline: var(
       --modal-header-padding-inline,
@@ -74,35 +70,6 @@
     );
     /* Never shrink: only the content pane gives way. */
     flex: 0 0 auto;
-    /* Positions the inset rule below. */
-    position: relative;
-
-    /*
-      The first of the two horizontal rules bounding the content. Drawn as a
-      pseudo-element rather than a border so it can be inset to the inline padding
-      and align with the title, the content and the actions. A pseudo-element
-      belongs to this element for hit-testing, so a click on it targets the header
-      and never registers as a backdrop click on the dialog.
-
-      The rule sits just past the header's block-end inset, so it paints into
-      the first pixel of the content's block-start padding: like an <hr>, the
-      rule and the space after it make one baseline unit. It is a border, not a
-      background, so forced colours repaint it.
-    */
-    &::after {
-      content: "";
-      position: absolute;
-      inset-block-end: calc(-1 * var(--modal-header-border-width));
-      inset-inline: var(
-        --modal-header-padding-inline,
-        var(
-          --modal-padding-inline,
-          var(--ds-spacing-inset-surface-standard-inline)
-        )
-      );
-      border-block-start: var(--modal-header-border-width) solid
-        var(--modal-header-color-border);
-    }
 
     > .title {
       flex: 1;
