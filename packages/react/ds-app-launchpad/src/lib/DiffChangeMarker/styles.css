@@ -21,7 +21,8 @@
 
     --diff-change-marker-simple-size: var(--ds-typography-body-font-size);
 
-    --diff-change-marker-detailed-padding: 0.125rem 0.25rem;
+    /* Inline, the field inset, as a status label's. */
+    --diff-change-marker-detailed-padding: 0.125rem var(--ds-spacing-field);
 
     font-size: var(--diff-change-marker-font-size);
     font-weight: var(--diff-change-marker-font-weight);
