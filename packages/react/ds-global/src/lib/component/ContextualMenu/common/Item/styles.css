@@ -84,23 +84,22 @@
       color: var(--contextual-menu-item-slot-color);
     }
 
-    /* The submenu caret sits on the trailing edge in a fixed icon box (Figma:
-       16px chevron in a 24px-tall wrapper). It always follows the reading
-       direction — chevron-right in LTR, mirrored to point left in RTL — rather
-       than flipping per-item with the side the submenu opens on, so sibling carets
-       stay consistent. */
+    /* The submenu caret sits on the trailing edge in a tier icon box. It always
+       follows the reading direction — chevron-right in LTR, mirrored to point
+       left in RTL — rather than flipping per-item with the side the submenu
+       opens on, so sibling carets stay consistent. */
     > .caret {
       flex: 0 0 auto;
       margin-inline-start: auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      inline-size: var(--dimension-200);
-      block-size: var(--dimension-300);
+      inline-size: var(--ds-typography-body-font-size);
+      block-size: var(--ds-typography-body-font-size);
 
       & > svg {
-        inline-size: var(--dimension-200, 16px);
-        block-size: var(--dimension-200, 16px);
+        inline-size: var(--ds-typography-body-font-size);
+        block-size: var(--ds-typography-body-font-size);
       }
     }
 

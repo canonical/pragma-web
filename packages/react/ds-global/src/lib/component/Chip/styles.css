@@ -76,14 +76,14 @@
       border-radius: 50%;
       border: 0;
       padding: 0;
-      inline-size: 1rem;
-      block-size: 1rem;
+      inline-size: var(--ds-typography-body-font-size);
+      block-size: var(--ds-typography-body-font-size);
       color: inherit;
       background-color: transparent;
 
       &::before {
-        inline-size: 0.75rem;
-        block-size: 0.75rem;
+        inline-size: var(--ds-typography-body-font-size);
+        block-size: var(--ds-typography-body-font-size);
         background-color: currentColor;
         content: "";
         mask:

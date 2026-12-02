@@ -49,8 +49,8 @@
        Accordion's chevron and the form CheckboxInput checkmark. */
     & > .icon {
       flex: 0 0 auto;
-      inline-size: var(--dimension-200);
-      block-size: var(--dimension-200);
+      inline-size: var(--ds-typography-body-font-size);
+      block-size: var(--ds-typography-body-font-size);
       background-color: var(--modifier-color-icon);
       mask-image: var(--modifier-icon);
       mask-repeat: no-repeat;
