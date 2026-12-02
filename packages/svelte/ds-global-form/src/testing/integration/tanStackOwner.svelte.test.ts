@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import TanStackForm from "../TanStackForm.fixtures.svelte";
@@ -10,19 +10,20 @@ type TanStack = {
 };
 
 /** Renders the fixture and returns the TanStack form it created. */
-async function renderTanStackForm() {
+async function renderTanStackForm(onSubmit = vi.fn()) {
   let form: TanStack | undefined;
   const page = await render(TanStackForm, {
     expose: (created: unknown) => {
       form = created as TanStack;
     },
+    onSubmit,
   });
   if (!form) throw new Error("The fixture did not expose its form");
   return { page, form };
 }
 
 describe("TanStack Form as a form owner", () => {
-  it("is not reactive under runes on its own; createBinding makes it so", async () => {
+  it("is not reactive under runes on its own; fromTanStack makes it so", async () => {
     const { page, form } = await renderTanStackForm();
     form.setFieldValue("email", "grace@example.com");
     await expect
@@ -77,5 +78,26 @@ describe("TanStack Form as a form owner", () => {
       .element(page.getByText("Use at most 20 characters"))
       .toBeVisible();
     expect(page.container.textContent).not.toContain("[object Object]");
+  });
+
+  it("binds a nested field by its path, and submits through TanStack", async () => {
+    const onSubmit = vi.fn();
+    const { page, form } = await renderTanStackForm(onSubmit);
+    const city = page.getByLabelText("City");
+    await expect.element(city).toHaveValue("Rye");
+    await userEvent.clear(city);
+    await expect.element(page.getByText("City is required")).toBeVisible();
+    (
+      page.getByRole("button", { name: "Send" }).element() as HTMLElement
+    ).click();
+    await expect.poll(() => form.state.values.address).toEqual({ city: "" });
+    expect(onSubmit).not.toHaveBeenCalled();
+    await userEvent.type(city, "Ely");
+    (
+      page.getByRole("button", { name: "Send" }).element() as HTMLElement
+    ).click();
+    await expect
+      .poll(() => onSubmit.mock.calls.at(0)?.at(0))
+      .toMatchObject({ address: { city: "Ely" } });
   });
 });

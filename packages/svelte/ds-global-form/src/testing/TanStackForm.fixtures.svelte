@@ -3,16 +3,24 @@
   import { untrack } from "svelte";
   import { z } from "zod";
   import { Field, Form } from "../lib/pattern/index.js";
-  import createBinding from "../lib/utils/owner/createBinding.js";
+  import fromTanStack from "../lib/utils/owner/fromTanStack.js";
 
-  // A TanStack Form instance, adapted into a form owner with `createBinding`.
-  // `direct` prints a value read straight from the TanStack adapter, to show
-  // whether its state is reactive under runes on its own.
-  type Values = { email: string; newsletter: boolean; topic?: string };
+  // A TanStack Form instance, made a form owner with `fromTanStack`. `direct`
+  // prints a value read straight from the TanStack adapter, to show whether
+  // its state is reactive under runes on its own.
+  type Values = {
+    email: string;
+    newsletter: boolean;
+    topic?: string;
+    address: { city: string };
+  };
   let {
     expose = () => {},
-  }: { expose?: (form: ReturnType<typeof createTanStackForm>) => void } =
-    $props();
+    onSubmit = () => {},
+  }: {
+    expose?: (form: ReturnType<typeof createTanStackForm>) => void;
+    onSubmit?: (values: Values) => void;
+  } = $props();
 
   // The fields both schemas accept as they are; `topic` is dropped while hidden.
   const rest = { newsletter: z.boolean(), topic: z.string().optional() };
@@ -23,18 +31,22 @@
         email: "ada@example.com",
         newsletter: false,
         topic: "",
+        address: { city: "Rye" },
       } as Values,
       // Standard Schemas, whose errors are issue objects rather than strings.
       validators: {
         onChange: z.object({
           ...rest,
           email: z.string().includes("@", "Enter a valid email address"),
+          address: z.object({ city: z.string().min(1, "City is required") }),
         }),
         onBlur: z.object({
           ...rest,
           email: z.string().max(20, "Use at most 20 characters"),
+          address: z.object({ city: z.string() }),
         }),
       },
+      onSubmit: ({ value }) => onSubmit(value),
     }));
   }
 
@@ -45,24 +57,12 @@
   // source it read changes.
   const direct = $derived(form.state.values.email);
 
-  const owner = createBinding<Values>({
-    getValues: () => form.state.values,
-    setValue: (name, value) => form.setFieldValue(name, value as never),
-    subscribe: (notify) => form.store.subscribe(notify).unsubscribe,
-    getError: (name) => {
-      const error = form.getFieldMeta(name)?.errors.at(0);
-      // A schema reports an issue object; a validator function, a string.
-      return typeof error === "string" ? error : error?.message;
-    },
-    blur: (name) => {
-      form.setFieldMeta(name, (meta) => ({ ...meta, isBlurred: true }));
-      void form.validateField(name, "blur");
-    },
-  });
+  const owner = fromTanStack(form);
 </script>
 
-<Form {owner} onsubmit={(event) => event.preventDefault()}>
+<Form {owner}>
   <Field inputType="email" name="email" label="Email" />
+  <Field inputType="text" name="address.city" label="City" />
   <Field inputType="checkbox" name="newsletter" label="Newsletter" />
   <Field
     inputType="text"
@@ -71,6 +71,7 @@
     isOptional
     condition={(values) => values.newsletter === true}
   />
+  <button type="submit">Send</button>
 </Form>
 <output data-testid="direct">{direct}</output>
 <output data-testid="owned">{owner.values.email}</output>

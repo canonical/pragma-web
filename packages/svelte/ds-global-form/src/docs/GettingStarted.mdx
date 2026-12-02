@@ -188,8 +188,8 @@ that validates asynchronously, such as a Zod `refine(async …)`, throws a
 The same schema serves the other routes:
 
 - **TanStack Form** validates with a Standard Schema itself: pass the schema to
-  its `validators` (`validators: { onChange: schema }`) and adapt the form with
-  `createBinding`, as shown in [Form libraries](#form-libraries).
+  its `validators` (`validators: { onChange: schema }`) and make the form an
+  owner with `fromTanStack`, as shown in [Form libraries](#form-libraries).
 - **A SvelteKit action** reuses the schema on the server with `safeParse`, so a
   form posted without JavaScript is checked by the same rules:
 
@@ -333,35 +333,39 @@ appear (on change, on blur, after a submit) is the owner's business.
 
 ### Form libraries
 
-A form library whose state is not reactive under runes is adapted with
-`createBinding`, which subscribes the reading effects to the library's store.
-TanStack Form is one: its Svelte adapter's `form.state` does not update runes
-on its own.
+TanStack Form's Svelte adapter does not update runes on its own, so
+`fromTanStack(form)` makes a form an owner:
 
-```ts
-import { createForm } from "@tanstack/svelte-form";
-import { createBinding } from "@canonical/svelte-ds-global-form";
+```svelte
+<script lang="ts">
+  import { createForm } from "@tanstack/svelte-form";
+  import { Field, Form, fromTanStack } from "@canonical/svelte-ds-global-form";
 
-const form = createForm(() => ({
-  defaultValues: { email: "" },
-  validators: { onBlur: schema }, // a Standard Schema, or your own function
-}));
-const owner = createBinding({
-  getValues: () => form.state.values,
-  setValue: (name, value) => form.setFieldValue(name, value),
-  subscribe: (notify) => form.store.subscribe(notify).unsubscribe,
-  getError: (name) => {
-    const error = form.getFieldMeta(name)?.errors.at(0);
-    // A schema reports an issue object; a validator function, a string.
-    return typeof error === "string" ? error : error?.message;
-  },
-  blur: (name) => {
-    form.setFieldMeta(name, (meta) => ({ ...meta, isBlurred: true }));
-    void form.validateField(name, "blur"); // runs the `onBlur` validators
-  },
-});
-// <Form {owner} …> — validation, reset and submission stay TanStack's
+  const form = createForm(() => ({
+    defaultValues: { email: "", address: { city: "" } },
+    validators: { onChange: schema, onBlur: schema }, // Standard Schemas, or your own functions
+    onSubmit: ({ value }) => save(value),
+  }));
+</script>
+
+<Form owner={fromTanStack(form)}>
+  <Field name="email" inputType="email" label="Email" />
+  <Field name="address.city" inputType="text" label="City" />
+  <Button type="submit">Save</Button>
+</Form>
 ```
+
+It reads values, nested ones too, with TanStack's own path read, and shows a
+field's first error: the `message` of a schema issue, or a validator's string.
+Leaving a field runs the `onBlur` validators (`validateField(name, "blur")`),
+and a submit runs `handleSubmit` instead of posting, so validation and
+submission stay TanStack's; the owner's `reset()` resets the form.
+`@tanstack/svelte-form` is an optional peer dependency, installed by you.
+
+Another store that is not reactive under runes is adapted with
+`createBinding(source)`, which `fromTanStack` is built on: give it
+`getValues`, `setValue` and `subscribe`, plus any of the optional owner
+methods, and it subscribes the reading effects to the store.
 
 ### Asynchronous checks
 

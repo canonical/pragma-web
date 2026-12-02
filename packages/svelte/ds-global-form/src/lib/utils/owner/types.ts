@@ -285,3 +285,30 @@ export type FieldArray<Item> = {
   replace(values: readonly Item[]): void;
 };
 
+/**
+ * The part of a TanStack Form instance (`createForm` or `FormApi`, version 1)
+ * that `fromTanStack` uses. It is written out here, so the package needs no
+ * dependency on TanStack Form to accept one; the names are TanStack's own.
+ */
+export type TanStackFormApi<Values extends FormValues = FormValues> = {
+  /** The form's state, whose `values` hold every value. */
+  readonly state: { readonly values: Values };
+  /** The store holding the state, which tells its listeners of each change. */
+  readonly store: {
+    subscribe(listener: () => void): { unsubscribe(): void };
+  };
+  /** Reads the value at a field's path. */
+  getFieldValue(field: never): unknown;
+  /** Writes the value at a field's path. */
+  setFieldValue(field: never, updater: never): void;
+  /** Reads a field's meta, which holds its errors. */
+  getFieldMeta(field: never): unknown;
+  /** Updates a field's meta. */
+  setFieldMeta(field: never, updater: never): void;
+  /** Runs a field's validators for one cause. */
+  validateField(field: never, cause: "blur"): unknown;
+  /** Validates the form and calls its `onSubmit` when it is valid. */
+  handleSubmit(): Promise<void>;
+  /** Returns every value to its default. */
+  reset(): void;
+};

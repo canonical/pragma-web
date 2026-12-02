@@ -116,28 +116,14 @@ type FormOwner<Values> = {
 };
 ```
 
-- `createBinding(source)` adapts a store that is not reactive under runes, such
-  as TanStack Form (`getValues`, `setValue`, `subscribe`, plus the optional
-  methods above), into an owner. With TanStack Form, return a schema issue's
-  `message` from `getError` (an issue is an object, a validator function's
-  error a string), and call `form.validateField(name, "blur")` from `blur` so
-  its `onBlur` validators run:
-
-  ```ts
-  const owner = createBinding({
-    getValues: () => form.state.values,
-    setValue: (name, value) => form.setFieldValue(name, value),
-    subscribe: (notify) => form.store.subscribe(notify).unsubscribe,
-    getError: (name) => {
-      const error = form.getFieldMeta(name)?.errors.at(0);
-      return typeof error === "string" ? error : error?.message;
-    },
-    blur: (name) => {
-      form.setFieldMeta(name, (meta) => ({ ...meta, isBlurred: true }));
-      void form.validateField(name, "blur");
-    },
-  });
-  ```
+- `fromTanStack(form)` makes a TanStack Form instance an owner:
+  `<Form owner={fromTanStack(form)}>`. It reads values (nested ones too) with
+  TanStack's own path read, shows a schema issue's `message`, runs the `onBlur`
+  validators when a field is left, submits through `handleSubmit`, and resets
+  the form. `@tanstack/svelte-form` is an optional peer dependency.
+- `createBinding(source)` adapts any other store that is not reactive under
+  runes (`getValues`, `setValue`, `subscribe`, plus the optional methods
+  above) into an owner; `fromTanStack` is built on it.
 - `createValidatedBinding(owner, checks)` adds latest-only asynchronous checks
   per field to an owner that can `reset`. A field keeps its previous message
   while its check runs and when the check fails; a submit is stopped while a
