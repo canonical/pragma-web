@@ -9,16 +9,18 @@ describe("Spinner SSR", () => {
     }).not.toThrow();
   });
 
-  it("renders the spinner icon", () => {
+  it("renders the spinner icon inline", () => {
     const html = renderToString(<Component />);
-    expect(html).toContain("<svg");
-    expect(html).toContain('href="/icons/spinner.svg#spinner"');
+    expect(html).toContain(
+      '<symbol id="_R_0_-spinner" viewBox="0 0 16 16"><g><path',
+    );
+    expect(html).toContain('<use href="#_R_0_-spinner"></use></svg>');
   });
 
   it("applies className", () => {
     const html = renderToString(<Component className="test-class" />);
     expect(html).toContain(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="ds spinner test-class" aria-hidden="true"><use href="/icons/spinner.svg#spinner"></use></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="ds icon spinner test-class" aria-hidden="true">',
     );
   });
 

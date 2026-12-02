@@ -3,44 +3,80 @@
 
 import type { IconName } from "@canonical/ds-assets";
 import type React from "react";
+import type { ComponentType } from "react";
 import type { IconSectionProps } from "./types.js";
 import "./styles.css";
-import { Icon } from "../../component/Icon/index.js";
+import {
+  ArrowDownIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
+  BlueprintIcon,
+  BugIcon,
+  CheckmarkIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  CodeIcon,
+  CopyIcon,
+  DebugIcon,
+  DeleteIcon,
+  DownloadIcon,
+  EditIcon,
+  ErrorIcon,
+  ExternalLinkIcon,
+  FileIcon,
+  FilterIcon,
+  FolderIcon,
+  HelpIcon,
+  HomeIcon,
+  type IconComponentProps,
+  InformationIcon,
+  LinkIcon,
+  MenuIcon,
+  NotificationsIcon,
+  PlusIcon,
+  SearchIcon,
+  SecurityIcon,
+} from "../../component/Icon/index.js";
 import { TSection } from "../TSection/index.js";
 
 const componentCssClassName = "ds icon-section";
 
-const iconSelection: IconName[] = [
-  "arrow-down",
-  "arrow-left",
-  "arrow-right",
-  "arrow-up",
-  "blueprint",
-  "bug",
-  "checkmark",
-  "chevron-down",
-  "chevron-right",
-  "close",
-  "code",
-  "copy",
-  "debug",
-  "delete",
-  "download",
-  "edit",
-  "error",
-  "external-link",
-  "file",
-  "filter",
-  "folder",
-  "help",
-  "home",
-  "information",
-  "link",
-  "menu",
-  "notifications",
-  "plus",
-  "search",
-  "security",
+/** A sample of the icon set, each with its name. */
+const iconSelection: ReadonlyArray<
+  readonly [IconName, ComponentType<IconComponentProps>]
+> = [
+  ["arrow-down", ArrowDownIcon],
+  ["arrow-left", ArrowLeftIcon],
+  ["arrow-right", ArrowRightIcon],
+  ["arrow-up", ArrowUpIcon],
+  ["blueprint", BlueprintIcon],
+  ["bug", BugIcon],
+  ["checkmark", CheckmarkIcon],
+  ["chevron-down", ChevronDownIcon],
+  ["chevron-right", ChevronRightIcon],
+  ["close", CloseIcon],
+  ["code", CodeIcon],
+  ["copy", CopyIcon],
+  ["debug", DebugIcon],
+  ["delete", DeleteIcon],
+  ["download", DownloadIcon],
+  ["edit", EditIcon],
+  ["error", ErrorIcon],
+  ["external-link", ExternalLinkIcon],
+  ["file", FileIcon],
+  ["filter", FilterIcon],
+  ["folder", FolderIcon],
+  ["help", HelpIcon],
+  ["home", HomeIcon],
+  ["information", InformationIcon],
+  ["link", LinkIcon],
+  ["menu", MenuIcon],
+  ["notifications", NotificationsIcon],
+  ["plus", PlusIcon],
+  ["search", SearchIcon],
+  ["security", SecurityIcon],
 ];
 
 /**
@@ -56,9 +92,9 @@ const IconSection = ({
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       {...props}
     >
-      {iconSelection.map((icon) => (
+      {iconSelection.map(([icon, Glyph]) => (
         <div key={icon} className="icon-wrapper">
-          <Icon icon={icon} />
+          <Glyph />
         </div>
       ))}
     </TSection>

@@ -2,9 +2,11 @@
  * Spinner styles
  * @implements ds:global.subcomponent.spinner
  *
- * The Spinner renders the `spinner` glyph and rotates it continuously. The
- * rotation is a linear, infinite animation so the motion reads as steady
- * rather than eased.
+ * The Spinner renders the `spinner` icon (`.ds.icon`) and rotates it
+ * continuously. The rotation is a linear, infinite animation so the motion
+ * reads as steady rather than eased. The rules select `.ds.icon.spinner`, so
+ * they win over the icon's own sizing whatever order the two stylesheets load
+ * in.
  *
  * Layer: ds.components.global (@canonical/styles README, "Cascade layers").
  */
@@ -23,10 +25,7 @@
     }
   }
 
-  .ds.spinner {
-    display: inline-block;
-    vertical-align: middle;
-
+  .ds.icon.spinner {
     /* Sized from the text: the `1em` base makes the spinner track the container
        `font-size`, so it matches adjacent text. The cascade is, in order:
        `--spinner-size` (per-instance override) → `--icon-size` (the shared icon
@@ -47,7 +46,7 @@
   /* Honour users who have asked for reduced motion: hold the icon still rather
      than spinning it. The spinner remains visible as a static activity glyph. */
   @media (prefers-reduced-motion: reduce) {
-    .ds.spinner {
+    .ds.icon.spinner {
       animation: none;
     }
   }

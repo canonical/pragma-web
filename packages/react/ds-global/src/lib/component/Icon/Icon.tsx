@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import useIconSymbol from "./hooks/useIconSymbol.js";
 import type { IconProps } from "./types.js";
 import "./styles.css";
 
@@ -9,7 +10,16 @@ const hasAccessibleName = (value: string | undefined): boolean =>
   typeof value === "string" && value.trim() !== "";
 
 /**
- * Icon component that renders SVG icons from @canonical/ds-assets
+ * The shared base of every icon: renders an icon's SVG content inline, so it
+ * draws on first paint, server rendering included, and needs no request.
+ *
+ * The content is stamped once as a `<symbol>` and drawn with `<use>`. Inside
+ * an `IconProvider`, every instance of an icon references the symbol stamped
+ * by its first instance; outside one, each instance stamps its own.
+ *
+ * Import the generated component of a `@canonical/ds-assets` icon
+ * (`UserIcon`, `WarningIcon`, …) rather than this base. Build an
+ * application's own icons on it, passing the SVG content as `children`.
  *
  * `import { Icon } from "@canonical/react-ds-global";`
  *
@@ -19,8 +29,8 @@ const Icon = ({
   xmlns = "http://www.w3.org/2000/svg",
   viewBox = "0 0 16 16",
   icon,
+  children,
   className,
-  rootPath = "/icons",
   role,
   ...props
 }: IconProps): ReactElement => {
@@ -32,6 +42,8 @@ const Icon = ({
     hasAccessibleName(props["aria-label"]) ||
     hasAccessibleName(props["aria-labelledby"]);
 
+  const { symbolId, isLeader } = useIconSymbol(icon);
+
   return (
     // biome-ignore lint/a11y/noSvgWithoutTitle: decorative icons render aria-hidden="true"; labelled icons render role="img" with an aria-label/aria-labelledby (computed at runtime)
     <svg
@@ -42,7 +54,12 @@ const Icon = ({
       aria-hidden={isLabelled || role ? undefined : true}
       {...props}
     >
-      <use href={`${rootPath}/${icon}.svg#${icon}`} />
+      {isLeader && (
+        <symbol id={symbolId} viewBox="0 0 16 16">
+          {typeof children === "function" ? children(symbolId) : children}
+        </symbol>
+      )}
+      <use href={`#${symbolId}`} />
     </svg>
   );
 };

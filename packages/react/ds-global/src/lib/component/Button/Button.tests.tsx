@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { CloseIcon, EditIcon, PlusIcon } from "../Icon/index.js";
 import Component from "./Button.js";
 
 describe("Button component", () => {
@@ -88,8 +89,10 @@ describe("Button component", () => {
   });
 
   describe("icon prop", () => {
-    it("renders the design-system Icon at the start position by default", () => {
-      const { container } = render(<Component icon="edit">Add</Component>);
+    it("renders the icon at the start position by default", () => {
+      const { container } = render(
+        <Component icon={<EditIcon />}>Add</Component>,
+      );
 
       const button = screen.getByRole("button");
       const iconElement = container.querySelector<SVGSVGElement>("svg.ds.icon");
@@ -100,15 +103,19 @@ describe("Button component", () => {
       expect(labelElement).toBeInTheDocument();
     });
 
-    it("maps the icon name to the ds-assets sprite", () => {
-      const { container } = render(<Component icon="edit">Edit</Component>);
+    it("draws the icon element inline", () => {
+      const { container } = render(
+        <Component icon={<EditIcon />}>Edit</Component>,
+      );
 
-      const use = container.querySelector("svg.ds.icon use");
-      expect(use).toHaveAttribute("href", "/icons/edit.svg#edit");
+      const symbol = container.querySelector("svg.ds.icon symbol");
+      expect(symbol?.id).toMatch(/-edit$/);
     });
 
     it("renders the icon decoratively (hidden from assistive technology)", () => {
-      const { container } = render(<Component icon="edit">Edit</Component>);
+      const { container } = render(
+        <Component icon={<EditIcon />}>Edit</Component>,
+      );
 
       const iconElement = container.querySelector("svg.ds.icon");
       expect(iconElement).toHaveAttribute("aria-hidden", "true");
@@ -116,7 +123,7 @@ describe("Button component", () => {
 
     it("renders icon-only button", () => {
       const { container } = render(
-        <Component icon="close" aria-label="Close" />,
+        <Component icon={<CloseIcon />} aria-label="Close" />,
       );
 
       expect(container.querySelector("svg.ds.icon")).toBeInTheDocument();
@@ -124,7 +131,9 @@ describe("Button component", () => {
     });
 
     it("wraps the Icon in the icon slot class", () => {
-      const { container } = render(<Component icon="edit">Add</Component>);
+      const { container } = render(
+        <Component icon={<EditIcon />}>Add</Component>,
+      );
 
       const iconWrapper = container.querySelector("svg.ds.icon")?.parentElement;
       expect(iconWrapper).toHaveClass("icon");
@@ -162,7 +171,7 @@ describe("Button component", () => {
 
     it("warns in development for icon-only buttons without an accessible name", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      render(<Component icon="plus" />);
+      render(<Component icon={<PlusIcon />} />);
       expect(warn).toHaveBeenCalledWith(
         expect.stringContaining("icon-only buttons"),
       );
@@ -170,19 +179,19 @@ describe("Button component", () => {
 
     it("does not warn when an icon-only button has an aria-label", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      render(<Component icon="plus" aria-label="Add" />);
+      render(<Component icon={<PlusIcon />} aria-label="Add" />);
       expect(warn).not.toHaveBeenCalled();
     });
 
     it("does not warn when an icon button has visible text", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      render(<Component icon="plus">Add</Component>);
+      render(<Component icon={<PlusIcon />}>Add</Component>);
       expect(warn).not.toHaveBeenCalled();
     });
 
     it("does not warn when children is the number 0", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      render(<Component icon="plus">{0}</Component>);
+      render(<Component icon={<PlusIcon />}>{0}</Component>);
       expect(warn).not.toHaveBeenCalled();
     });
   });
@@ -197,7 +206,9 @@ describe("Button component", () => {
   describe("loading state", () => {
     it("overlays a Spinner while loading", () => {
       const { container } = render(<Component loading>Saving</Component>);
-      const spinner = container.querySelector(".loading-spinner .ds.spinner");
+      const spinner = container.querySelector(
+        ".loading-spinner .ds.icon.spinner",
+      );
       expect(spinner).toBeInTheDocument();
     });
 
@@ -247,14 +258,14 @@ describe("Button component", () => {
 
     it("keeps the consumer icon in the DOM but adds the Spinner overlay", () => {
       const { container } = render(
-        <Component loading icon="edit">
+        <Component loading icon={<EditIcon />}>
           Saving
         </Component>,
       );
       // The icon remains and the Spinner is overlaid on top.
       expect(container.querySelector(".icon svg.ds.icon")).toBeInTheDocument();
       expect(
-        container.querySelector(".loading-spinner .ds.spinner"),
+        container.querySelector(".loading-spinner .ds.icon.spinner"),
       ).toBeInTheDocument();
     });
 

@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { masked, square } from "../../../storybook/icons/fixtures.js";
 import Component from "./Icon.js";
+import type { IconProps } from "./types.js";
 
 /**
  * `Icon.mdx` hands `ICON_METADATA` straight to the `IconExplorer` docs block.
@@ -16,41 +18,88 @@ type IconMetadataFitsExplorer =
 const iconMetadataFitsExplorer: IconMetadataFitsExplorer = true;
 void iconMetadataFitsExplorer;
 
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+/** Renders the Icon with the square glyph and returns its root. */
+const renderIcon = (props: Partial<IconProps> = {}) => {
+  const { container } = render(
+    <Component icon="user" {...props}>
+      {props.children ?? square}
+    </Component>,
+  );
+  const svg = container.querySelector("svg");
+  if (!svg) throw new Error("icon not rendered");
+  return svg;
+};
+
 describe("Icon component", () => {
-  it("renders decoratively by default", () => {
-    const { container } = render(<Component icon={"user"} />);
-    const svg = container.querySelector("svg");
-    expect(svg).toHaveAttribute("aria-hidden", "true");
-    expect(svg).not.toHaveAttribute("role");
-    expect(svg).not.toHaveAttribute("aria-label");
+  describe("glyph", () => {
+    it("stamps the content as a symbol and draws it with use", () => {
+      const svg = renderIcon();
+      const symbol = svg.querySelector("symbol");
+      expect(symbol?.querySelector("path")?.namespaceURI).toBe(SVG_NAMESPACE);
+      expect(svg.querySelector("use")).toHaveAttribute(
+        "href",
+        `#${symbol?.id}`,
+      );
+    });
+
+    it("gives each instance outside a provider its own symbol", () => {
+      const first = renderIcon();
+      const second = renderIcon();
+      const firstId = first.querySelector("symbol")?.id;
+      expect(firstId).toMatch(/-user$/);
+      expect(second.querySelector("symbol")?.id).not.toBe(firstId);
+    });
+
+    it("passes the symbol id to the content", () => {
+      const svg = renderIcon({ children: masked });
+      const id = svg.querySelector("symbol")?.id;
+      expect(svg.querySelector("mask")).toHaveAttribute("id", `${id}-cutout`);
+      expect(svg.querySelector("symbol > rect")).toHaveAttribute(
+        "mask",
+        `url(#${id}-cutout)`,
+      );
+    });
   });
 
-  it("exposes a named image when aria-label is provided", () => {
-    render(<Component icon={"user"} aria-label="User profile" />);
-    const svg = screen.getByRole("img", { name: "User profile" });
-    expect(svg).not.toHaveAttribute("aria-hidden");
+  describe("accessibility", () => {
+    it("renders decoratively by default", () => {
+      const svg = renderIcon();
+      expect(svg).toHaveAttribute("aria-hidden", "true");
+      expect(svg).not.toHaveAttribute("role");
+      expect(svg).not.toHaveAttribute("aria-label");
+    });
+
+    it("exposes a named image when aria-label is provided", () => {
+      renderIcon({ "aria-label": "User profile" });
+      const svg = screen.getByRole("img", { name: "User profile" });
+      expect(svg).not.toHaveAttribute("aria-hidden");
+    });
+
+    it("exposes a named image when aria-labelledby is provided", () => {
+      const svg = renderIcon({ "aria-labelledby": "label-id" });
+      expect(svg).toHaveAttribute("role", "img");
+      expect(svg).not.toHaveAttribute("aria-hidden");
+    });
+
+    it("treats an empty aria-label as decorative", () => {
+      const svg = renderIcon({ "aria-label": "" });
+      expect(svg).toHaveAttribute("aria-hidden", "true");
+      expect(svg).not.toHaveAttribute("role");
+    });
+
+    it("honours an explicit role", () => {
+      renderIcon({ role: "presentation" });
+      const svg = screen.getByRole("presentation");
+      expect(svg).not.toHaveAttribute("aria-hidden");
+    });
   });
 
-  it("treats an empty aria-label as decorative", () => {
-    const { container } = render(
-      // biome-ignore lint/a11y/useValidAriaValues: deliberately exercising the empty-label degenerate input
-      <Component icon={"user"} aria-label="" />,
-    );
-    const svg = container.querySelector("svg");
-    expect(svg).toHaveAttribute("aria-hidden", "true");
-    expect(svg).not.toHaveAttribute("role");
-  });
-
-  it("honours an explicit role", () => {
-    render(<Component icon={"user"} role="presentation" />);
-    const svg = screen.getByRole("presentation");
-    expect(svg).not.toHaveAttribute("aria-hidden");
-  });
-
-  it("applies className", () => {
-    const { container } = render(
-      <Component icon={"user"} className={"test-class"} />,
-    );
-    expect(container.querySelector("svg")).toHaveClass("test-class");
+  describe("styling", () => {
+    it("applies the icon class and a consumer class", () => {
+      const svg = renderIcon({ className: "test-class" });
+      expect(svg).toHaveClass("ds", "icon", "test-class");
+    });
   });
 });

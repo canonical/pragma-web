@@ -1,5 +1,6 @@
 import type React from "react";
 import { IconButtonStandIn as IconButton } from "../../../../common/IconButtonStandIn/index.js";
+import { CloseIcon } from "../../../../component/Icon/index.js";
 import { useModalContext } from "../../hooks/useModalContext.js";
 import type { HeaderProps } from "./types.js";
 import "./styles.css";
@@ -48,7 +49,7 @@ const Header = ({
           type="button"
           className="close"
           importance="tertiary"
-          icon="close"
+          icon={<CloseIcon />}
           aria-label={dismissLabel}
           onClick={onDismiss ?? modal.onDismiss}
         />

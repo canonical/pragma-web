@@ -1,33 +1,32 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { square } from "../../../storybook/icons/fixtures.js";
 import Component from "./Icon.js";
+import type { IconProps } from "./types.js";
+
+/** The server markup of the Icon with the square glyph. */
+const html = (props: Partial<IconProps> = {}): string =>
+  renderToString(
+    <Component icon="user" {...props}>
+      {square}
+    </Component>,
+  );
 
 describe("Icon SSR", () => {
   it("doesn't throw", () => {
-    expect(() => {
-      renderToString(<Component icon={"user"} />);
-    }).not.toThrow();
+    expect(() => html()).not.toThrow();
   });
 
-  it("renders", () => {
-    const html = renderToString(<Component icon={"user"} />);
-    expect(html).toContain("<svg");
-    expect(html).toContain("</svg>");
-  });
-
-  it("applies className", () => {
-    const html = renderToString(
-      <Component className="test-class" icon={"user"} />,
-    );
-    expect(html).toContain(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="ds icon test-class" aria-hidden="true"><use href="/icons/user.svg#user"></use></svg>',
+  it("renders the glyph inline, stamped as a symbol", () => {
+    expect(html({ className: "test-class" })).toBe(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="ds icon test-class" aria-hidden="true"><symbol id="_R_0_-user" viewBox="0 0 16 16"><path d="M1 1h14v14H1z" fill="currentColor"></path></symbol><use href="#_R_0_-user"></use></svg>',
     );
   });
 
   it("renders a named image when aria-label is provided", () => {
-    const html = renderToString(<Component icon={"user"} aria-label="User" />);
-    expect(html).toContain('role="img"');
-    expect(html).toContain('aria-label="User"');
-    expect(html).not.toContain("aria-hidden");
+    const body = html({ "aria-label": "User" });
+    expect(body).toContain('role="img"');
+    expect(body).toContain('aria-label="User"');
+    expect(body).not.toContain("aria-hidden");
   });
 });

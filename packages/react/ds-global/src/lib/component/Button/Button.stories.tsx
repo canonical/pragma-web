@@ -1,10 +1,10 @@
-import { ICON_NAMES } from "@canonical/ds-assets";
 import { MODIFIER_FAMILIES } from "@canonical/ds-types";
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import type React from "react";
 import { Fragment } from "react";
 import { expect, fn } from "storybook/test";
 
+import { EditIcon } from "../Icon/index.js";
 import Component from "./Button.js";
 
 /**
@@ -44,12 +44,8 @@ const meta = {
       control: "select",
       options: [undefined, "link"],
     },
-    // Icon is a design-system icon NAME (not arbitrary markup): a select over the
-    // ds-assets icon set, with `undefined` = no icon (the default).
-    icon: {
-      control: "select",
-      options: [undefined, ...ICON_NAMES],
-    },
+    // The icon slot takes an element, such as `<EditIcon />`.
+    icon: { control: false },
   },
   args: { onClick: fn(), importance: "primary" },
 } satisfies Meta<typeof Component>;
@@ -177,12 +173,11 @@ export const LinkVariant: Story = {
  * The full matrix with a leading icon in every cell — so the icon colour can be
  * checked against each importance × anticipation combination. Outlined
  * destructive buttons keep a neutral label and icon; the border signals intent.
- * The `icon` prop takes a design-system icon name;
- * the sprite is served from the `@canonical/ds-assets` staticDir at `/icons`.
+ * The `icon` prop takes an icon element, such as `<EditIcon />`.
  */
 export const IconMatrix: Story = {
   render: (args) => <MatrixGrid {...args} />,
-  args: { children: "Button", icon: "edit" },
+  args: { children: "Button", icon: <EditIcon /> },
   play: async ({ canvasElement }) => {
     const neutral = canvasElement.querySelector(
       "button.secondary:not(.destructive) > .icon",
@@ -211,7 +206,7 @@ export const IconMatrix: Story = {
  */
 export const DisabledIconMatrix: Story = {
   render: (args) => <MatrixGrid {...args} />,
-  args: { children: "Button", icon: "edit", disabled: true },
+  args: { children: "Button", icon: <EditIcon />, disabled: true },
 };
 
 /**
