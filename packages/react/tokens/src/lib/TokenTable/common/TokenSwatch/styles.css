@@ -2,7 +2,7 @@
   .ds.token-swatch {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--ds-spacing-mark);
     min-height: 1.5rem;
     color: var(--token-ui-ink, inherit);
   }
