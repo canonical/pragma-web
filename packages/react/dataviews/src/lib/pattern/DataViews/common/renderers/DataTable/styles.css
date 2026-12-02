@@ -368,10 +368,9 @@
     }
 
     /* The column's menu button beside the sort control: it does not shrink
-       with the label, and its ring is inset, as the table's scroll box
-       clips the header's edges. */
+       with the label. Its focus ring paints inward, so the table's scroll box
+       never clips it. */
     & > .ds.data-table-header-menu {
-      --focus-outline-offset: calc(-1 * var(--focus-outline-width, 2px));
       flex: none;
     }
   }
@@ -427,11 +426,6 @@
   .ds.data-table-settings-cell {
     align-self: stretch;
     font-weight: var(--typography-text-primary-bold-font-weight);
-  }
-
-  /* The settings button's ring is inset, as the header menu's is. */
-  .ds.data-table-settings-cell .ds.data-table-settings-menu {
-    --focus-outline-offset: calc(-1 * var(--focus-outline-width, 2px));
   }
 
   /* With no location there is no link, so only scripts can drive the

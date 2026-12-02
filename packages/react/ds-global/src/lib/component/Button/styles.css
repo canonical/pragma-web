@@ -139,12 +139,24 @@
       );
     }
 
-    /* Keyboard focus ring — driven by the modifier focus-ring channel so it
-       recolours per anticipation; falls back to the base focus ring token. */
+    /* Keyboard focus paints inward only, at the standard 2px (SP-17), so a
+       clipping parent never cuts it. It takes the paint assembly's focus slot
+       in the modifier focus-ring colour and, while focused, replaces the
+       stroke on the same edges. Forced colours drop shadows, so the ring
+       becomes an inward Highlight outline there. */
     &:focus-visible {
-      outline: var(--focus-outline-width, 2px) solid
+      --ds-stroke-slot: 0 0 0 0 transparent;
+      --ds-focus-slot: inset 0 0 0 var(--focus-outline-width, 2px)
         var(--modifier-color-focus-ring, var(--color-focus-ring, currentColor));
-      outline-offset: var(--focus-outline-offset, 2px);
+      outline: none;
+    }
+
+    @media (forced-colors: active) {
+      &:focus-visible {
+        border-image: none;
+        outline: var(--focus-outline-width, 2px) solid Highlight;
+        outline-offset: calc(-1 * var(--focus-outline-width, 2px));
+      }
     }
 
     /* Disabled — explicit disabled tokens (not the computed deltas): the surface,
@@ -250,6 +262,20 @@
     color: var(--color-text-link, currentColor);
     text-decoration: underline;
     text-underline-offset: var(--tmp-dimension-underline-offset-link, 0.075em);
+
+    /* A link Button has no paint assembly, so its inward ring is an outline
+       offset by its own width. */
+    &:focus-visible {
+      outline: var(--focus-outline-width, 2px) solid
+        var(--modifier-color-focus-ring, var(--color-focus-ring, currentColor));
+      outline-offset: calc(-1 * var(--focus-outline-width, 2px));
+    }
+
+    @media (forced-colors: active) {
+      &:focus-visible {
+        outline-color: Highlight;
+      }
+    }
 
     &:hover:not(:disabled, .loading) {
       background-color: transparent;
