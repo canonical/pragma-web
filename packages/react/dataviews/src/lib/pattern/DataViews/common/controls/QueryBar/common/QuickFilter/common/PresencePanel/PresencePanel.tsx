@@ -65,7 +65,10 @@ export default function PresencePanel({
       <legend className="legend">{label}</legend>
       {PRESENCE_CHOICES.map((choice) => (
         // biome-ignore lint/a11y/noLabelWithoutControl: the label wraps RadioInput, a native radio the rule cannot see through
-        <label key={String(choice.applied)} className="option">
+        <label
+          key={String(choice.applied)}
+          className="ds option spacing-text-seat"
+        >
           <RadioInput
             {...(named
               ? {

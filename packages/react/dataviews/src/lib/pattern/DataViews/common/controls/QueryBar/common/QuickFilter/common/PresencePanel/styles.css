@@ -1,9 +1,12 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
   /**
-   * The quick filter's presence panel: three radios in a column, each label
-   * at least a 24 px target.
+   * The quick filter's presence panel: three radios in a column. The rows
+   * abut, each on its own text seat (SP-16), each label at least a 24 px
+   * target.
    */
   .ds.data-views-quick-filter-presence {
     display: grid;

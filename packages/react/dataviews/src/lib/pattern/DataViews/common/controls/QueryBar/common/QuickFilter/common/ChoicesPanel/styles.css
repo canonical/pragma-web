@@ -1,10 +1,12 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
   /**
    * The quick filter's choices panel: the search above a column of options,
-   * each a label around its checkbox, its text and its count, at least a
-   * 24 px target.
+   * each a label around its checkbox, its text and its count. The option rows
+   * abut, each on its own text seat (SP-16), at least a 24 px target.
    */
   .ds.data-views-quick-filter-choices {
     display: grid;
