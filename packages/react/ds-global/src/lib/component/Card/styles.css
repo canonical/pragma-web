@@ -42,11 +42,16 @@
     grid-template-rows: subgrid;
     grid-template-columns: minmax(0, 1fr);
     padding-inline: 0;
-    /* Both block edges keep a Chip, Button or photo clear of the stroke; an
-     * image-first Card pads its start edge too. */
+    /* Both block edges keep a Chip, Button or photo clear of the stroke. */
     padding-block: var(--ds-spacing-inset-surface-standard-block);
     /* Title → content, and every other section seam, is one baseline unit. */
     row-gap: var(--ds-spacing-item-block);
+
+    /* A full-bleed preview image sits on the block-start edge; every other
+     * edge, and the content after the image, keeps the inset. */
+    &:has(> .card-image:first-child) {
+      padding-block-start: 0;
+    }
 
     /* No background of its own: the card is not a surface, so it inherits its
        container's background and blends with the surface it sits on. */

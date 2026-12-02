@@ -41,7 +41,8 @@ export const Default: StoryFn<CardProps> = (props) => (
 );
 
 /**
- * An image, full-bleed across the inline axis, above the content block.
+ * A full-bleed image above the content block. The image sits on the card's
+ * top edge with no inset above it; the content after it keeps the inset.
  *
  * `Card.Image` is not part of the core API.
  */
@@ -59,16 +60,16 @@ export const WithImage: StoryFn<CardProps> = (props) => (
 );
 
 /**
- * A card with a header, content and footer. The card frame pads both block
+ * A card with a header, content and footer. The card frame pads its block
  * edges with the standard surface inset (16px on Sites, 12px in Documentation
- * and Applications), so the image clears the top stroke, and puts one baseline
- * unit (8/4/4px) between its sections. A divider and the space after it make
- * that unit, including the divider's 1px. The sections carry the inline inset;
- * the image bleeds to the inline edges. The header is not a separate visual
- * section: no divider is drawn under it and it merges with the content below,
- * so title and body read as one region. The footer holds tags and labels, not
- * CTAs or links — those belong in `Card.Content`. The chips filter a catalog
- * by attribute.
+ * and Applications), except above a leading full-bleed image, and puts one
+ * baseline unit (8/4/4px) between its sections. A divider and the space after
+ * it make that unit, including the divider's 1px. The sections carry the
+ * inline inset; the image bleeds to the card's edges. The header is not a
+ * separate visual section: no divider is drawn under it and it merges with the
+ * content below, so title and body read as one region. The footer holds tags
+ * and labels, not CTAs or links — those belong in `Card.Content`. The chips
+ * filter a catalog by attribute.
  *
  * `Card.Header`, `Card.Image` and `Card.Footer` are **not core API** — the base
  * card is just `Card.Content`; these are optional sections layered on top.
