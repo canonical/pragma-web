@@ -116,10 +116,22 @@
         );
       }
 
-      /* Checked / selected: the 1px frame takes the selected colour, plus the
-         selected fill. Nothing paints outside the card. */
+      /* Focus: the stroke takes the focus colour and a 1px ring sits
+         outside the card. */
+      & > input:focus-visible + label {
+        --ds-stroke-color: var(--form-input-border-color-focus);
+        --ds-focus-slot: 0 0 0 1px var(--form-focus-ring-color);
+      }
+
+      /* Checked / selected: the frame takes the selected colour and a 1px
+         band sits outside the card, so the pair straddles its edge as the
+         former border and shadow did, without taking layout space. The band
+         stays 1px whatever the frame width. Selection takes the focus ring's
+         place. */
       & > input:checked + label {
         --ds-stroke-color: var(--form-input-border-color-focus);
+        --ds-selection-slot: 0 0 0 1px var(--form-input-border-color-focus);
+        --ds-focus-slot: 0 0 0 0 transparent;
         background-color: var(
           --hover--color-foreground-input,
           var(--color-foreground-input-hover)
@@ -134,33 +146,11 @@
         cursor: not-allowed;
       }
 
-      /* Focus paints inward only, at the standard 2px (SP-17): an inset ring
-         in the focus colour that, while focused, replaces the frame and any
-         selection stroke on the same edge. */
-      & > input:focus-visible + label {
-        --ds-focus-slot: inset 0 0 0 var(--focus-outline-width, 2px)
-          var(--form-focus-ring-color);
-
-        &::after {
-          border-color: transparent;
-        }
-      }
-
       /* Forced colours keep the stroke helper's CanvasText outline as the
-         frame; selection recolours it, and focus replaces it with an inward
-         Highlight ring at the standard width. */
+         only frame. */
       @media (forced-colors: active) {
         & > label::after {
           border-width: 0;
-        }
-
-        & > input:checked + label {
-          outline-color: SelectedItem;
-        }
-
-        & > input:focus-visible + label {
-          outline: var(--focus-outline-width, 2px) solid Highlight;
-          outline-offset: calc(-1 * var(--focus-outline-width, 2px));
         }
       }
     }
