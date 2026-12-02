@@ -77,7 +77,10 @@
         flex-direction: column;
         flex: 1;
         box-sizing: border-box;
-        gap: var(--form-group-gap);
+        /* An option's name and its description are closely associated text,
+           so they abut, as a label and the element it labels do (SP-6); their
+           line boxes carry the separation. */
+        gap: 0;
         padding-inline: calc(
           var(--form-input-padding-inline) +
           var(--form-input-border-width)
