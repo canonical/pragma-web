@@ -16,7 +16,8 @@
  *   (fallback: --line-height-multiplier: <number> if --line-height is unset)
  *
  * Browser floor: Chrome 125, Safari 15.4, Firefox 118, all three set by
- * `mod()`, the only feature this engine needs. It reaches further than the cap
+ * `mod()` and `round()`, which arrived in the same releases and are the only
+ * features this engine needs. It reaches further than the cap
  * engine in Safari, which needs the `cap` unit as well; what it buys beyond
  * that is not reach but control, since the metrics are numbers you supply rather
  * than the font the browser happens to use.
@@ -78,6 +79,10 @@
    * Both nudges use padding (not margin) so the element's border-box block size
    * participates correctly in flex and grid layouts. margin-block-end is reserved
    * solely for --space-after (editorial element-owned spacing, default 0).
+   *
+   * The start nudge is rounded to ¼px, and the end nudge is the unit minus the
+   * rounded start, so both pads are exactly representable in 1/64px layout
+   * units and still sum to one unit; baseline-cap.css explains why.
    */
   h1,
   h2,
@@ -110,9 +115,16 @@
       ((var(--computed-line-height) - var(--line-height-scale)) / 2) +
       var(--ascender-scale)
     );
-    --start-nudge: calc(
-      var(--baseline-height) -
-      mod(var(--baseline-position), var(--baseline-height))
+    --start-nudge: min(
+      var(--baseline-height),
+      round(
+        nearest,
+        calc(
+          var(--baseline-height) -
+          mod(var(--baseline-position), var(--baseline-height))
+        ),
+        0.25px
+      )
     );
     --end-nudge: calc(var(--baseline-height) - var(--start-nudge));
   }
