@@ -38,7 +38,8 @@
       One inline padding shared by the header, content and footer, so the title,
       the footer's rule, the content and the actions all align on the same two
       edges. Parts resolve their public inline overrides locally, then fall back
-      to the standard surface inset, which also pads their block edges.
+      to the panel inline inset that every panel shares; their block edges take
+      the standard surface inset.
     */
 
     /*

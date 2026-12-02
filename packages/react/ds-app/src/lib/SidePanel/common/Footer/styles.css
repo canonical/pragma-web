@@ -10,7 +10,7 @@
 
     padding-inline: var(
       --side-panel-padding-inline,
-      var(--ds-spacing-inset-surface-standard-inline)
+      var(--ds-spacing-inset-surface-panel-inline)
     );
 
     /*

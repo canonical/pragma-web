@@ -52,21 +52,19 @@
     /* Title to close is an item gap. */
     gap: var(--modal-header-gap, var(--ds-spacing-item-inline));
 
-    /* A major overlay pads every part by the standard surface inset on both
-       axes. The fallbacks resolve here, inside the dialog's tier. The seam to
-       the content is undivided, so it is one inset, and it lives inside the
-       scrolling content: a focus ring on its first control stays clear of the
-       scroll edge. */
+    /* A major overlay pads every part's block edges by the standard surface
+       inset and its inline edges by the panel inline inset. The fallbacks
+       resolve here, inside the dialog's tier. The seam to the content is
+       undivided, so it is one inset, and it lives inside the scrolling
+       content: a focus ring on its first control stays clear of the scroll
+       edge. */
     padding-block: var(
       --modal-header-padding-block,
       var(--ds-spacing-inset-surface-standard-block) 0
     );
     padding-inline: var(
       --modal-header-padding-inline,
-      var(
-        --modal-padding-inline,
-        var(--ds-spacing-inset-surface-standard-inline)
-      )
+      var(--modal-padding-inline, var(--ds-spacing-inset-surface-panel-inline))
     );
     /* Never shrink: only the content pane gives way. */
     flex: 0 0 auto;

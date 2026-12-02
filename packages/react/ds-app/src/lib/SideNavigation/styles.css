@@ -55,9 +55,10 @@
   }
 
   .ds.side-navigation {
-    /* Resolve the existing override on its real owner, independently of control/popover insets. */
+    /* A panel's gutter is the panel inline inset; the icon column and the
+       label keyline start after it. */
     --sidenav-surface-inset-inline: var(
-      --ds-spacing-inset-surface-major-inline
+      --ds-spacing-inset-surface-panel-inline
     );
     font-size: var(--ds-typography-body-font-size);
     --sidenav-inset-inline: var(--ds-spacing-inset-surface-compact-inline);

@@ -33,10 +33,7 @@
     );
     padding-inline: var(
       --modal-footer-padding-inline,
-      var(
-        --modal-padding-inline,
-        var(--ds-spacing-inset-surface-standard-inline)
-      )
+      var(--modal-padding-inline, var(--ds-spacing-inset-surface-panel-inline))
     );
     /* Never shrink: only the content pane gives way. */
     flex: 0 0 auto;
@@ -59,7 +56,7 @@
         --modal-footer-padding-inline,
         var(
           --modal-padding-inline,
-          var(--ds-spacing-inset-surface-standard-inline)
+          var(--ds-spacing-inset-surface-panel-inline)
         )
       );
       border-block-start: var(--modal-footer-border-width) solid

@@ -31,7 +31,8 @@
       its scrollbar hugs the panel edge and the focus ring below reaches it,
       while the padding keeps the text clear of both.
 
-      Both block edges take the standard surface inset. The block-start inset
+      Both block edges take the standard surface inset, and the inline edges
+      the panel inline inset that every panel shares. The block-start inset
       is the undivided seam below the header, inside the pane so a focus ring
       on its first control is never clipped; the block-end inset is the gap
       before the footer's divider.
@@ -42,7 +43,7 @@
     );
     padding-inline: var(
       --side-panel-padding-inline,
-      var(--ds-spacing-inset-surface-standard-inline)
+      var(--ds-spacing-inset-surface-panel-inline)
     );
 
     /*

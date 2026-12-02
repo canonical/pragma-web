@@ -18,8 +18,9 @@ type Story = StoryObj<typeof meta>;
  * standard surface inset and puts one baseline unit between its sections
  * (8px on Sites, 4px in Documentation and Applications); a divider and the
  * space after it make that unit, including the 1px, so the footer pads 7/3/3px
- * below its divider. The sections carry the inline inset. The rail renders
- * in a 40rem frame, so its grid margin is the one for that width. Tooltip,
+ * below its divider. The sections carry the inline inset. The rail's gutter
+ * is the panel inline inset (24px in every tier), so its labels start 48px
+ * (Sites) or 46px in. Tooltip,
  * Popover, Modal and SidePanel are members too; they render in the top layer,
  * so they are not measured here.
  */
@@ -27,7 +28,7 @@ export const Surfaces: Story = {
   name: "06 Surfaces",
   render: () => (
     <BucketPage
-      rule="Surface padding follows surface size: compact edges alias the field and control insets, standard edges alias the action inset, major overlays take the standard surface inset on both axes, and persistent panels take the grid margin inline."
+      rule="Surface padding follows surface size: compact edges alias the field and control insets, standard edges alias the action inset, and every panel (Modal, SidePanel, SideNavigation) takes the panel inline inset inline and the standard surface inset on its block edges."
       why="A surface frames its content the way an action frames its label, so a standard surface pads by the action inset (16px on Sites, 12px in Documentation and Applications), and a compact one by the field and control insets."
     >
       {(tier) => (

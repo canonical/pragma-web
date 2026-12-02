@@ -45,8 +45,8 @@
     /* Title to close is an item gap. */
     gap: var(--side-panel-header-gap, var(--ds-spacing-item-inline));
 
-    /* A major overlay pads every part by the standard surface inset on both
-       axes. The seam to the content is undivided, so it is one inset, and it
+    /* A major overlay pads every part's block edges by the standard surface
+       inset. The seam to the content is undivided, so it is one inset, and it
        lives inside the scroll pane: a focus ring on the pane's first control
        stays clear of the scroll edge. */
     padding-block: var(
@@ -56,11 +56,12 @@
     /*
       Inline padding, not margin: nothing here needs the header's box itself
       inset, and padding keeps it full panel width. The footer insets its
-      actions with padding the same way.
+      actions with padding the same way. Every panel shares the panel inline
+      inset.
     */
     padding-inline: var(
       --side-panel-padding-inline,
-      var(--ds-spacing-inset-surface-standard-inline)
+      var(--ds-spacing-inset-surface-panel-inline)
     );
 
     /*

@@ -79,6 +79,10 @@
     --ds-spacing-inset-surface-standard-block: var(
       --spacing-inset-surface-standard-block
     );
+    /* spacing.inset.surface.panel.inline: Site 24px; Docs 24px; App 24px.
+     * Every panel's inline padding, overlay or not; it does not follow the
+     * grid margin. */
+    --ds-spacing-inset-surface-panel-inline: 1.5rem;
     --ds-spacing-inset-surface-major-inline: var(--grid-margin);
   }
 }
