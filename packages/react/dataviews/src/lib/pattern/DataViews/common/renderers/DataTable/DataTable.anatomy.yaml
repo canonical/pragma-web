@@ -30,9 +30,10 @@
 # Tokens are `/`-paths over `@canonical/design-tokens` 0.43.0 ids. Two
 # bindings read a `@canonical/styles` channel rather than a token: the row's
 # minimum height (`density/line-height-effective`, `--density-line-height-effective`)
-# and the cells' inline padding (`density/padding-inline`,
+# and the status cell's inline padding (`density/padding-inline`,
 # `--density-padding-inline`). The DSL has no way to say "channel", so the
-# path names it and this note records the deviation.
+# path names it and this note records the deviation. The other cells take
+# the field inset (`--ds-spacing-field`).
 #
 # Density: the root carries the design system's `.dense` class, so the table
 # is dense wherever it sits. It reads the channel and defines no density rule

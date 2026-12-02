@@ -165,7 +165,9 @@
        one long value widen the track the solver just sized. Zero here. */
     min-inline-size: 0;
     padding-block: 0;
-    padding-inline: var(--density-padding-inline);
+    /* The field inset (SP-14 table geometry): cell text, the action bar's
+       indicator and the pagination bar's leading edge share one line. */
+    padding-inline: var(--ds-spacing-field);
     text-align: start;
   }
 
@@ -242,7 +244,7 @@
       inset-inline: 0;
       z-index: var(--data-table-stacking-overlay);
       padding-block: var(--data-table-overlay-padding-block);
-      padding-inline: var(--density-padding-inline);
+      padding-inline: var(--ds-spacing-field);
       font-weight: var(--typography-text-primary-font-weight);
       color: var(--color-text);
       background-color: var(
@@ -358,7 +360,7 @@
       pointer-events: none;
       font-weight: var(--typography-text-primary-font-weight);
       padding-block: var(--data-table-overlay-padding-block);
-      padding-inline: var(--density-padding-inline);
+      padding-inline: var(--ds-spacing-field);
       color: var(--color-text);
       background-color: var(
         --surface-color-background,
@@ -405,10 +407,10 @@
   }
 
   /* The selection column, in the header and in every row, and the
-     settings cell: one control, centred in its track. A grid item's
-     automatic minimum is its content, so zero here, as for every cell.
-     Overflow is visible so a selection control's ring is not clipped by
-     its cell. */
+     settings cell: one control, centred in its track, inside the cell's
+     field inset. A grid item's automatic minimum is its content, so zero
+     here, as for every cell. Overflow is visible so a selection control's
+     ring is not clipped by its cell. */
   .ds.data-table-select-all-cell,
   .ds.data-table-selection-cell,
   .ds.data-table-settings-cell {
@@ -417,7 +419,7 @@
     justify-content: center;
     min-inline-size: 0;
     padding-block: 0;
-    padding-inline: 0;
+    padding-inline: var(--ds-spacing-field);
     overflow: visible;
   }
 

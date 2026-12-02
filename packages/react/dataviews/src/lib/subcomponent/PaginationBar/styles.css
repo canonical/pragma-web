@@ -52,12 +52,10 @@
     --data-table-pagination-bar-divider-color: var(--color-border-muted);
 
     /* The channel-bound tokens, resolved where the channels are set: the
-       leading inset reads the density channel, as the table's cells do; the
-       colours are the surface the bar sits on, so the rows it covers do not
-       show through. */
-    --data-table-pagination-bar-padding-inline-start: var(
-      --density-padding-inline
-    );
+       leading inset is the field inset, as the table's cells' is, so the
+       bar's first control lines up with the cell text; the colours are the
+       surface the bar sits on, so the rows it covers do not show through. */
+    --data-table-pagination-bar-padding-inline-start: var(--ds-spacing-field);
     --data-table-pagination-bar-color-text: var(
       --surface-color-text,
       var(--color-text)

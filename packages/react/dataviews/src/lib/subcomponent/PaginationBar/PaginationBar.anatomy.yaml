@@ -31,9 +31,8 @@
 # adopt the names above.
 #
 # Tokens are `/`-paths over `@canonical/design-tokens` 0.43.0 ids. The bar's
-# leading inset reads the `@canonical/styles` density channel
-# (`density/padding-inline`, `--density-padding-inline`), as the table's cells
-# do; the DSL cannot name a channel, so the path does and this note records it.
+# leading inset is the field inset (`--ds-spacing-field`), as the table's
+# cells' is, so its first control lines up with the cell text.
 #
 # The stylesheet binds each path through the bar's own
 # `--data-table-pagination-bar-*` tokens, all declared on the bar.
@@ -151,7 +150,7 @@ node:
     layout.justify: space-between
     layout.position: sticky
     spacing.gap: "--ds-spacing-item-inline"
-    spacing.internal.inline.start: density/padding-inline
+    spacing.internal.inline.start: "--ds-spacing-field"
     typography.color: color/text
     typography.family: typography/text/primary/font-family
     typography.size: typography/text/primary/font-size

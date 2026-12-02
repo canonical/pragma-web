@@ -99,7 +99,7 @@ node:
     layout.align: center
     layout.overflow: visible
     spacing.gap: dimension/050
-    spacing.internal.inline: density/padding-inline
+    spacing.internal.inline: "--ds-spacing-field"
     typography.weight: typography/text/primary/bold/font-weight
   edges:
     # The column's `sortable` prop, honoured only where the provider's source

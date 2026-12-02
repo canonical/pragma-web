@@ -21,9 +21,7 @@
       --surface-color-background,
       var(--color-background)
     );
-    --data-table-action-bar-indicator-padding-inline: var(
-      --density-padding-inline
-    );
+    --data-table-action-bar-indicator-padding-inline: var(--ds-spacing-field);
 
     display: inline-flex;
     /* A fieldset's own frame and floor go: the bar draws none. */
