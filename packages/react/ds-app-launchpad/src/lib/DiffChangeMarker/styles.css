@@ -19,7 +19,7 @@
     --diff-change-marker-font-weight: 400;
     --diff-change-marker-line-height: 1rem;
 
-    --diff-change-marker-simple-size: 1rem;
+    --diff-change-marker-simple-size: var(--ds-typography-body-font-size);
 
     --diff-change-marker-detailed-padding: 0.125rem 0.25rem;
 
