@@ -71,8 +71,8 @@
       align-items: center;
       justify-content: center;
       box-sizing: border-box;
-      inline-size: var(--dimension-200);
-      block-size: var(--dimension-200);
+      inline-size: var(--ds-typography-body-font-size);
+      block-size: var(--ds-typography-body-font-size);
       border: var(--dimension-stroke-thickness-medium) solid currentColor;
       border-radius: var(--dimension-radius-small);
     }

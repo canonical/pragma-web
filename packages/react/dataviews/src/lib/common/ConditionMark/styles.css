@@ -9,8 +9,11 @@
   .ds.condition-mark {
     flex: none;
     display: inline-block;
-    inline-size: var(--condition-mark-size, var(--dimension-200));
-    block-size: var(--condition-mark-size, var(--dimension-200));
+    inline-size: var(
+      --condition-mark-size,
+      var(--ds-typography-body-font-size)
+    );
+    block-size: var(--condition-mark-size, var(--ds-typography-body-font-size));
     background-color: currentColor;
     mask: var(--modifier-icon) center / contain no-repeat;
     vertical-align: middle;

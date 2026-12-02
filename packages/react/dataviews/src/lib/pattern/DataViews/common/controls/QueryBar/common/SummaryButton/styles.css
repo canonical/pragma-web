@@ -9,7 +9,7 @@
     & .label {
       display: inline-flex;
       align-items: center;
-      gap: var(--dimension-050);
+      gap: var(--ds-spacing-mark);
     }
 
     /* The count's words: text for assistive technology only. Unthemable

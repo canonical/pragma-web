@@ -9,7 +9,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--dimension-050);
+    gap: var(--ds-spacing-mark);
     box-sizing: border-box;
     min-inline-size: var(--dimension-300);
     min-block-size: var(--dimension-300);

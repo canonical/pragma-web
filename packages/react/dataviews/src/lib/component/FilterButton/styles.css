@@ -12,11 +12,12 @@
    * applied cue.
    */
   .ds.button.filter-button {
-    --filter-button-mark-size: var(--dimension-200);
-    --filter-button-gap: var(--dimension-050);
-    /* The label's gap already spaces the chevron: the two make 8 px. */
+    --filter-button-mark-size: var(--ds-typography-body-font-size);
+    --filter-button-gap: var(--ds-spacing-mark);
+    /* The label's gap already spaces the chevron: the two make one mark
+       gap. */
     --filter-button-chevron-gap: calc(
-      var(--dimension-100) -
+      var(--ds-spacing-mark) -
       var(--filter-button-gap)
     );
     /* Through Button's variable, so a link variant keeps its own padding. */

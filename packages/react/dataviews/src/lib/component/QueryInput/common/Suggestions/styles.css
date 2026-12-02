@@ -53,7 +53,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--dimension-150);
+      /* The label and its hint are items beside each other: no mark. */
+      gap: var(--ds-spacing-item-inline);
       box-sizing: border-box;
       /* The reference design's 36 px row. No symbol declares 36 px. */
       min-block-size: 2.25rem;

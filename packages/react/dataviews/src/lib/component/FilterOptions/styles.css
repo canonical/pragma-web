@@ -11,8 +11,8 @@
    * least a 24 px target.
    */
   .ds.filter-options {
-    --filter-options-mark-size: var(--dimension-200);
-    --filter-options-gap: var(--dimension-050);
+    --filter-options-mark-size: var(--ds-typography-body-font-size);
+    --filter-options-gap: var(--ds-spacing-mark);
 
     display: flex;
     flex-wrap: wrap;
