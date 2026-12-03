@@ -17,8 +17,14 @@
     display: flex;
     flex-direction: column;
 
+    /* The rule and the space after it take one baseline unit (8/4/4): the
+       space after is the unit less the rule's own thickness. */
     > .separator {
       margin: 0;
+      margin-block-end: calc(
+        var(--ds-spacing-item-block) -
+        var(--dropdown-button-menu-divider-width)
+      );
       border: none;
       border-block-start: var(--dropdown-button-menu-divider-width) solid
         var(--dropdown-button-menu-divider-color);

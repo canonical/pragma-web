@@ -86,22 +86,16 @@
         font-weight: var(--typography-weight-bold);
       }
 
-      /* The divider between consecutive options of different groups. */
+      /* The divider between consecutive options of different groups. The
+         rule and the space after it take one baseline unit (8/4/4); the
+         option above touches the rule. */
       &[data-group-start] {
-        margin-block-start: calc(
-          2 *
-          var(--dimension-050) +
-          var(--dimension-stroke-thickness-medium)
-        );
+        margin-block-start: var(--ds-spacing-item-block);
 
         &::before {
           position: absolute;
           inset-inline: 0;
-          inset-block-start: calc(
-            -1 *
-            var(--dimension-050) -
-            var(--dimension-stroke-thickness-medium)
-          );
+          inset-block-start: calc(-1 * var(--ds-spacing-item-block));
           /* A border, which forced colours keep. */
           border-block-start: var(--dimension-stroke-thickness-medium) solid
             var(--color-border-muted);
@@ -123,15 +117,21 @@
       line-height: var(--typography-text-tertiary-line-height);
     }
 
+    /* The empty and loading rows are body rows: one body line, no block
+       padding, the field inset. */
     & .empty {
-      padding-inline-start: var(--dimension-100);
+      padding-inline: var(--ds-spacing-field);
+      line-height: var(--ds-typography-body-line-height);
       color: var(--color-text-muted);
     }
 
     & .loading {
       display: flex;
-      justify-content: center;
-      padding-block: var(--dimension-050);
+      align-items: center;
+      justify-content: start;
+      min-block-size: var(--ds-typography-body-line-height);
+      padding-block: 0;
+      padding-inline: var(--ds-spacing-field);
     }
 
     & .footer {

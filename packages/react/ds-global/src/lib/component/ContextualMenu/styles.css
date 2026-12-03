@@ -71,10 +71,15 @@
     }
 
     /* A separator entry draws the muted divider between sections (Figma:
-       color-border-muted, stroke-thickness-medium). Reset the UA's <hr> box —
-       the divider is a coloured border, not a margin-bearing rule. */
+       color-border-muted, stroke-thickness-medium). The rule and the space
+       after it take one baseline unit (8/4/4): the space after is the unit
+       less the rule's own thickness, and the rows on either side touch it. */
     .separator {
       margin: 0;
+      margin-block-end: calc(
+        var(--ds-spacing-item-block) -
+        var(--contextual-menu-divider-width, 1px)
+      );
       border: none;
       border-block-start: var(--contextual-menu-divider-width, 1px) solid
         var(--contextual-menu-color-divider);
