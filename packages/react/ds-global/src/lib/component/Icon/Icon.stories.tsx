@@ -1,14 +1,13 @@
 import { ICON_NAMES, type IconName } from "@canonical/ds-assets";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import * as decorators from "../../../storybook/decorators.js";
 import {
-  componentNameOf,
-  glyphOf,
-  masked,
-  square,
+  findGlyph,
+  formatComponentName,
 } from "../../../storybook/icons/fixtures.js";
+import { renderMasked, square } from "../../../testing/fixtures.js";
 import { LinkIcon, SuccessFillIcon, UserIcon } from "./glyphs/index.js";
 import Component from "./Icon.js";
-import IconProvider from "./IconProvider.js";
 
 /** Custom icon names, which a real application declares in `CustomIcons`. */
 const maasSquare = "maas-square" as IconName;
@@ -29,14 +28,6 @@ const meta = {
     },
     children: { control: false },
   },
-  parameters: {
-    docs: {
-      description: {
-        component:
-          "Icons are visual symbols that represent actions, objects, or concepts. Each `@canonical/ds-assets` icon is a component (`UserIcon`, `WarningIcon`, …) that carries its own glyph, so it draws on first paint without a request, and only the icons an application imports ship. `Icon` is their shared base, and the base for an application's own icons.",
-      },
-    },
-  },
 } satisfies Meta<typeof Component>;
 
 export default meta;
@@ -45,7 +36,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: ({ icon, children: _, ...args }) => {
-    const Glyph = glyphOf(icon);
+    const Glyph = findGlyph(icon);
     return <Glyph {...args} />;
   },
 };
@@ -126,16 +117,15 @@ export const SharedSymbols: Story = {
       },
     },
   },
+  decorators: [decorators.iconProvider()],
   render: () => (
-    <IconProvider>
-      <ul>
-        {["Alice", "Bob", "Carol"].map((name) => (
-          <li key={name}>
-            <UserIcon /> {name} <SuccessFillIcon aria-label="Active" />
-          </li>
-        ))}
-      </ul>
-    </IconProvider>
+    <ul>
+      {["Alice", "Bob", "Carol"].map((name) => (
+        <li key={name}>
+          <UserIcon /> {name} <SuccessFillIcon aria-label="Active" />
+        </li>
+      ))}
+    </ul>
   ),
 };
 
@@ -152,7 +142,7 @@ export const CustomIcon: Story = {
   render: () => (
     <p>
       <Component icon={maasSquare}>{square}</Component>
-      <Component icon={maasFrame}>{masked}</Component>
+      <Component icon={maasFrame}>{renderMasked}</Component>
     </p>
   ),
 };
@@ -166,26 +156,25 @@ export const AllIcons: Story = {
       },
     },
   },
+  decorators: [decorators.iconProvider()],
   render: () => (
-    <IconProvider>
-      <ul
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(14rem, 1fr))",
-          gap: "0.5rem",
-          listStyle: "none",
-          padding: 0,
-        }}
-      >
-        {ICON_NAMES.map((icon) => {
-          const Glyph = glyphOf(icon);
-          return (
-            <li key={icon}>
-              <Glyph /> <code>{componentNameOf(icon)}</code>
-            </li>
-          );
-        })}
-      </ul>
-    </IconProvider>
+    <ul
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fill, minmax(14rem, 1fr))",
+        gap: "0.5rem",
+        listStyle: "none",
+        padding: 0,
+      }}
+    >
+      {ICON_NAMES.map((icon) => {
+        const Glyph = findGlyph(icon);
+        return (
+          <li key={icon}>
+            <Glyph /> <code>{formatComponentName(icon)}</code>
+          </li>
+        );
+      })}
+    </ul>
   ),
 };

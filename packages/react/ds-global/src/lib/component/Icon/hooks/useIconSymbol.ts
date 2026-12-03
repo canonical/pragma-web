@@ -1,10 +1,5 @@
-import {
-  useContext,
-  useId,
-  useLayoutEffect,
-  useSyncExternalStore,
-} from "react";
-import Context from "../Context.js";
+import { useId, useLayoutEffect, useSyncExternalStore } from "react";
+import { useIconRegistry } from "../../../common/IconProvider/index.js";
 import type { UseIconSymbolProps, UseIconSymbolResult } from "./types.js";
 
 /** The subscription of an icon outside a provider, which never changes. */
@@ -18,8 +13,10 @@ const subscribeNowhere = () => () => {};
  * @note Impure: claims the instance in the provider's registry while
  * rendering, so the server rendering and the hydration agree on the leader.
  */
-const useIconSymbol = (...[icon]: UseIconSymbolProps): UseIconSymbolResult => {
-  const registry = useContext(Context);
+export default function useIconSymbol(
+  ...[icon]: UseIconSymbolProps
+): UseIconSymbolResult {
+  const registry = useIconRegistry();
   const instance = useId();
   registry?.claim(icon, instance);
 
@@ -44,6 +41,4 @@ const useIconSymbol = (...[icon]: UseIconSymbolProps): UseIconSymbolResult => {
     symbolId: registry ? `ds-icon-${icon}` : `${instance}-${icon}`,
     isLeader,
   };
-};
-
-export default useIconSymbol;
+}

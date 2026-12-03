@@ -1,7 +1,6 @@
 import type { ReactElement } from "react";
-import { useState } from "react";
 import Context from "./Context.js";
-import createIconRegistry from "./createIconRegistry.js";
+import { useProviderState } from "./hooks/index.js";
 import type { IconProviderProps } from "./types.js";
 
 /**
@@ -15,9 +14,11 @@ import type { IconProviderProps } from "./types.js";
  *
  * `import { IconProvider } from "@canonical/react-ds-global";`
  */
-const IconProvider = ({ children }: IconProviderProps): ReactElement => {
-  const [registry] = useState(createIconRegistry);
+export default function Provider({
+  children,
+}: IconProviderProps): ReactElement {
+  const registry = useProviderState();
   return <Context.Provider value={registry}>{children}</Context.Provider>;
-};
+}
 
-export default IconProvider;
+Provider.displayName = "IconProvider";

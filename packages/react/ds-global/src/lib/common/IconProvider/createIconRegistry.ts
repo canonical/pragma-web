@@ -11,8 +11,8 @@ const add = (
   else sets.set(icon, new Set([instance]));
 };
 
-/** The first instance of a set, if any. */
-const first = (set: Set<string> | undefined): string | undefined =>
+/** Returns the first instance of a set, if any. */
+const findFirst = (set: Set<string> | undefined): string | undefined =>
   set?.values().next().value;
 
 /**
@@ -44,7 +44,8 @@ export default function createIconRegistry(): IconRegistry {
     isLeader(icon, instance) {
       const leaders = mounted.get(icon);
       return (
-        (leaders?.size ? first(leaders) : first(claimed.get(icon))) === instance
+        (leaders?.size ? findFirst(leaders) : findFirst(claimed.get(icon))) ===
+        instance
       );
     },
     subscribe(listener) {

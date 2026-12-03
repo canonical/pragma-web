@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { masked, square } from "../../../storybook/icons/fixtures.js";
+import { renderMasked, square } from "../../../testing/fixtures.js";
 import Component from "./Icon.js";
 import type { IconProps } from "./types.js";
 
@@ -53,7 +53,7 @@ describe("Icon component", () => {
     });
 
     it("passes the symbol id to the content", () => {
-      const svg = renderIcon({ children: masked });
+      const svg = renderIcon({ children: renderMasked });
       const id = svg.querySelector("symbol")?.id;
       expect(svg.querySelector("mask")).toHaveAttribute("id", `${id}-cutout`);
       expect(svg.querySelector("symbol > rect")).toHaveAttribute(

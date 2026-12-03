@@ -8,7 +8,7 @@ import {
 } from "@storybook/addon-docs/blocks";
 import { ICON_METADATA } from "@canonical/ds-assets";
 import { IconExplorer } from "@canonical/storybook-helpers";
-import { componentNameOf, glyphOf } from "../../../storybook/icons/fixtures.js";
+import { findGlyph, formatComponentName } from "../../../storybook/icons/fixtures.js";
 // Named `IconStories` rather than `Stories`: the `Stories` block imported
 // above already owns that name on this page.
 import * as IconStories from "./Icon.stories";
@@ -30,10 +30,10 @@ to open an icon's details.
 <IconExplorer
   metadata={ICON_METADATA}
   renderIcon={(name) => {
-    const Glyph = glyphOf(name);
+    const Glyph = findGlyph(name);
     return <Glyph />;
   }}
-  snippet={(name) => `<${componentNameOf(name)} />`}
+  snippet={(name) => `<${formatComponentName(name)} />`}
   importLine={'import { UserIcon } from "@canonical/react-ds-global";'}
 />
 

@@ -4,6 +4,14 @@ import type {
   ReactElement,
   ReactNode,
 } from "react";
+import { IconProvider } from "../lib/common/IconProvider/index.js";
+
+/** Shares icon symbols across the story, as an application root does. */
+export const iconProvider = () => (Story: ElementType) => (
+  <IconProvider>
+    <Story />
+  </IconProvider>
+);
 
 export const rtl = () => (Story: ElementType) => (
   <div dir="rtl">

@@ -1,10 +1,8 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { square } from "../../../storybook/icons/fixtures.js";
-import SearchIcon from "./glyphs/SearchIcon.js";
-import UserIcon from "./glyphs/UserIcon.js";
-import Icon from "./Icon.js";
-import IconProvider from "./IconProvider.js";
+import { square } from "../../../testing/fixtures.js";
+import { Icon, SearchIcon, UserIcon } from "../../component/Icon/index.js";
+import IconProvider from "./Provider.js";
 
 describe("IconProvider SSR", () => {
   it("stamps each icon once in the server markup", () => {

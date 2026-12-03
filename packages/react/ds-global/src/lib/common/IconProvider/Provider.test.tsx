@@ -4,10 +4,9 @@ import { StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { square } from "../../../storybook/icons/fixtures.js";
-import UserIcon from "./glyphs/UserIcon.js";
-import Icon from "./Icon.js";
-import IconProvider from "./IconProvider.js";
+import { square } from "../../../testing/fixtures.js";
+import { Icon, UserIcon } from "../../component/Icon/index.js";
+import IconProvider from "./Provider.js";
 
 type HarnessProps = {
   /** The name of the first icon, which renders before the user icons. */
@@ -29,24 +28,24 @@ const Harness = ({ lead = "user", users = 2 }: HarnessProps) => (
   </IconProvider>
 );
 
-/** The symbol ids stamped in the container, in document order. */
-const symbolIds = (container: HTMLElement) =>
+/** Finds the symbol ids stamped in the container, in document order. */
+const findSymbolIds = (container: HTMLElement) =>
   [...container.querySelectorAll("symbol")].map(({ id }) => id);
 
-/** The icon with the given test id. */
-const iconOf = (container: HTMLElement, testId: string) => {
+/** Finds the icon with the given test id. */
+const findIcon = (container: HTMLElement, testId: string) => {
   const svg = container.querySelector(`[data-testid="${testId}"]`);
   if (!svg) throw new Error(`${testId} not rendered`);
   return svg;
 };
 
-describe("IconProvider component", () => {
+describe("IconProvider", () => {
   it("stamps each icon once and references it from every instance", () => {
     const { container } = render(<Harness />);
-    expect(symbolIds(container)).toEqual(["ds-icon-user"]);
-    expect(iconOf(container, "lead").querySelector("symbol")).not.toBeNull();
+    expect(findSymbolIds(container)).toEqual(["ds-icon-user"]);
+    expect(findIcon(container, "lead").querySelector("symbol")).not.toBeNull();
     for (const testId of ["lead", "user-0", "user-1"]) {
-      expect(iconOf(container, testId).querySelector("use")).toHaveAttribute(
+      expect(findIcon(container, testId).querySelector("use")).toHaveAttribute(
         "href",
         "#ds-icon-user",
       );
@@ -56,9 +55,14 @@ describe("IconProvider component", () => {
   it("hands the symbol to the next instance when the leader changes icon", () => {
     const { container, rerender } = render(<Harness />);
     rerender(<Harness lead="search" />);
-    expect(symbolIds(container)).toEqual(["ds-icon-search", "ds-icon-user"]);
-    expect(iconOf(container, "user-0").querySelector("symbol")).not.toBeNull();
-    expect(iconOf(container, "lead").querySelector("use")).toHaveAttribute(
+    expect(findSymbolIds(container)).toEqual([
+      "ds-icon-search",
+      "ds-icon-user",
+    ]);
+    expect(
+      findIcon(container, "user-0").querySelector("symbol"),
+    ).not.toBeNull();
+    expect(findIcon(container, "lead").querySelector("use")).toHaveAttribute(
       "href",
       "#ds-icon-search",
     );
@@ -66,9 +70,12 @@ describe("IconProvider component", () => {
 
   it("drops an icon's symbol when its last instance unmounts", () => {
     const { container, rerender } = render(<Harness lead="search" />);
-    expect(symbolIds(container)).toEqual(["ds-icon-search", "ds-icon-user"]);
+    expect(findSymbolIds(container)).toEqual([
+      "ds-icon-search",
+      "ds-icon-user",
+    ]);
     rerender(<Harness lead="search" users={0} />);
-    expect(symbolIds(container)).toEqual(["ds-icon-search"]);
+    expect(findSymbolIds(container)).toEqual(["ds-icon-search"]);
   });
 
   it("keeps one symbol per icon under strict mode", () => {
@@ -77,7 +84,7 @@ describe("IconProvider component", () => {
         <Harness users={3} />
       </StrictMode>,
     );
-    expect(symbolIds(container)).toEqual(["ds-icon-user"]);
+    expect(findSymbolIds(container)).toEqual(["ds-icon-user"]);
   });
 
   it("hydrates the server markup without a mismatch", async () => {
@@ -89,8 +96,8 @@ describe("IconProvider component", () => {
       hydrateRoot(container, <Harness users={3} />, { onRecoverableError }),
     );
     expect(onRecoverableError).not.toHaveBeenCalled();
-    expect(symbolIds(container)).toEqual(["ds-icon-user"]);
-    expect(iconOf(container, "lead").querySelector("symbol")).not.toBeNull();
+    expect(findSymbolIds(container)).toEqual(["ds-icon-user"]);
+    expect(findIcon(container, "lead").querySelector("symbol")).not.toBeNull();
     act(() => root.unmount());
     container.remove();
   });
