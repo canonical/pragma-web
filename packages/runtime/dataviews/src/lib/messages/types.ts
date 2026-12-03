@@ -208,6 +208,8 @@ export type DataViewsMessages = {
   }) => string;
   readonly moveSortTermUp: string;
   readonly moveSortTermDown: string;
+  /** The control turning one term's direction the other way. */
+  readonly reverseSortTerm: string;
   readonly removeSortTerm: string;
 
   // The filters.
