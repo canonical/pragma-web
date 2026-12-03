@@ -212,8 +212,9 @@ describe("constants", () => {
         m.sortPanel,
         m.moveSortTermUp,
         m.moveSortTermDown,
+        m.reverseSortTerm,
         m.removeSortTerm,
-      ]).toEqual(["Sort", "Move up", "Move down", "Remove"]);
+      ]).toEqual(["Sort", "Move up", "Move down", "Reverse", "Remove"]);
     });
 
     it("words the filters' controls and hints", () => {

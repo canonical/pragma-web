@@ -222,6 +222,7 @@ const fr: DataViewsMessages = {
   sortTerm: ({ name, direction }) => `${name}, ${DIRECTIONS[direction]}`,
   moveSortTermUp: "Monter",
   moveSortTermDown: "Descendre",
+  reverseSortTerm: "Inverser",
   removeSortTerm: "Retirer",
 
   filters: "Filtres",

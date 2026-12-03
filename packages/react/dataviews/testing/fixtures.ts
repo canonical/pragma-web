@@ -733,6 +733,7 @@ export const MESSAGE_SAMPLES: {
   ],
   moveSortTermUp: null,
   moveSortTermDown: null,
+  reverseSortTerm: null,
   removeSortTerm: null,
   filters: null,
   moreFilters: null,

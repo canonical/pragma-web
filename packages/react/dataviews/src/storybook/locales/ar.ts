@@ -210,6 +210,7 @@ const ar: DataViewsMessages = {
     `${isolate(name)}، ${DIRECTIONS[direction]}`,
   moveSortTermUp: "نقل لأعلى",
   moveSortTermDown: "نقل لأسفل",
+  reverseSortTerm: "عكس",
   removeSortTerm: "إزالة",
 
   filters: "عوامل التصفية",

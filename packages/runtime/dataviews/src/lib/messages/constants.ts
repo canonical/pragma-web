@@ -220,6 +220,7 @@ export const DEFAULT_MESSAGES: DataViewsMessages = Object.freeze({
   sortTerm: ({ name, direction }) => formatSortTerm(name, direction),
   moveSortTermUp: "Move up",
   moveSortTermDown: "Move down",
+  reverseSortTerm: "Reverse",
   removeSortTerm: "Remove",
 
   filters: "Filters",
