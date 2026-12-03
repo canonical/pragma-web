@@ -8,8 +8,10 @@ import route from "./route.js";
 import StatusResponse from "./StatusResponse.js";
 import type {
   AnyRoute,
+  NavigationContext,
   RouteMap,
   RouteMiddleware,
+  RouterContext,
   RouterStore,
   StandardSchemaResult,
   StandardSchemaV1,
@@ -3016,6 +3018,105 @@ describe("createRouter", () => {
 
       expect(result.status).toBe(404);
       expect(notFoundWarm).toHaveBeenCalledWith({}, expect.anything());
+    });
+  });
+
+  describe("warm context", () => {
+    const appContext = { environment: "request-1" };
+
+    it("passes the context option to route and wrapper warm on a server load", async () => {
+      const layoutWarm = vi.fn();
+      const pageWarm = vi.fn();
+      const layout = wrapper({
+        id: "ctx:layout",
+        component: ({ children }) => children,
+        warm: layoutWarm,
+      });
+      const [page] = group(layout, [
+        route({ url: "/page", content: () => "page", warm: pageWarm }),
+      ] as const);
+
+      const router = createRouter(
+        { page },
+        { adapter: createServerAdapter("/page"), context: appContext },
+      );
+
+      await router.load("/page");
+
+      expect(layoutWarm).toHaveBeenCalledWith(
+        {},
+        { signal: expect.any(AbortSignal), context: appContext },
+      );
+      expect(pageWarm.mock.calls[0]?.[2].context).toBe(appContext);
+    });
+
+    it("passes the same context to router.warm(), navigate() and redirects", async () => {
+      const contexts: unknown[] = [];
+      const record = (
+        _params: unknown,
+        _search: unknown,
+        navigation: NavigationContext,
+      ) => {
+        contexts.push(navigation.context);
+      };
+
+      const router = createRouter(
+        {
+          home: route({ url: "/", content: () => "home" }),
+          about: route({ url: "/about", content: () => "about", warm: record }),
+          legacy: route({ url: "/legacy", redirect: "/about", status: 301 }),
+          guarded: route({
+            url: "/guarded",
+            content: () => "guarded",
+            warm: () => {
+              redirect("/target");
+            },
+          }),
+          target: route({
+            url: "/target",
+            content: () => "target",
+            warm: record,
+          }),
+        },
+        { adapter: createMemoryAdapter("/"), context: appContext },
+      );
+
+      // A static redirect warms its target.
+      await router.warm("legacy");
+      expect(contexts).toHaveLength(1);
+
+      router.navigate("target");
+      await vi.waitFor(() => {
+        expect(router.getState().location.href).toBe("/target");
+      });
+      expect(contexts).toHaveLength(2);
+
+      // A runtime redirect thrown from warm loads its target again.
+      router.navigate("guarded");
+      await vi.waitFor(() => {
+        expect(contexts).toHaveLength(3);
+      });
+
+      expect(contexts.every((context) => context === appContext)).toBe(true);
+    });
+
+    it("passes undefined, typed unknown, when no context is given", async () => {
+      const pageWarm = vi.fn(
+        (_params: unknown, _search: unknown, navigation: NavigationContext) => {
+          expectTypeOf(navigation.context).toEqualTypeOf<RouterContext>();
+        },
+      );
+      const router = createRouter({
+        page: route({ url: "/page", content: () => "page", warm: pageWarm }),
+      });
+
+      await router.load("/page");
+
+      expectTypeOf<RouterContext>().toEqualTypeOf<unknown>();
+      expect(pageWarm.mock.calls[0]?.[2]).toEqual({
+        signal: expect.any(AbortSignal),
+        context: undefined,
+      });
     });
   });
 });
