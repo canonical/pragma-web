@@ -7,21 +7,29 @@
    *
    * DSL anatomy mapping:
    * - layout.display: inline -> display: inline
-   * - typography.size: font/size/label -> font-size: var(--font-size-label)
+   * - typography.size: font/size/label -> the SP-7 indicator type, 12/16
    * - typography.weight: font/weight/default -> font-weight: var(--font-weight-default)
    */
   .ds.label {
     /* layout.display: inline */
     display: inline;
 
-    /* typography.size: font/size/label */
-    font-size: var(--label-font-size, var(--font-size-label, 0.75rem));
+    /* The SP-7 indicator type, the same at every level and density: it sits
+       on the host's baseline inside the host's body line, with no block
+       padding, so the host line does not grow. */
+    font-size: var(
+      --label-font-size,
+      var(--_typography-indicator-font-size, 0.75rem)
+    );
 
     /* typography.weight: font/weight/default */
     font-weight: var(--label-font-weight, var(--font-weight-default, 400));
 
     /* Additional styling */
-    line-height: var(--label-line-height, 1.2);
+    line-height: var(
+      --label-line-height,
+      var(--_typography-indicator-line-height, 1rem)
+    );
     /* The label sits on the modifier's tinted fill, so it reads the on-fill
      * text channel. `--modifier-color-text` is the standalone modifier colour,
      * meant for the page background: on the modifier's solid fill
@@ -41,7 +49,7 @@
       var(--label-background, transparent)
     );
     padding-inline: var(--label-padding-inline, var(--ds-spacing-field));
-    padding-block: var(--label-padding-block, var(--spacing-xxsmall, 0.125rem));
+    padding-block: var(--label-padding-block, 0);
     border-radius: var(
       --label-border-radius,
       var(--border-radius-small, 0.125rem)
