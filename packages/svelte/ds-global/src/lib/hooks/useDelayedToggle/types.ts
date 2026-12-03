@@ -1,3 +1,4 @@
+/** Options of `useDelayedToggle`: the delays and the callbacks. */
 export interface UseDelayedToggleProps {
   /**
    * Delay in milliseconds before setting the flag to true
@@ -15,6 +16,7 @@ export interface UseDelayedToggleProps {
   onDeactivate?: DelayedToggleActivateEventHandler;
 }
 
+/** What `useDelayedToggle` returns: the flag and its two setters. */
 export interface UseDelayedToggleResult {
   /** The current state of the flag. */
   flag: boolean;
