@@ -18,6 +18,7 @@
 @import url("./pattern/DataViews/common/renderers/DataTable/styles.css");
 @import url("./pattern/DataViews/common/controls/ActionBar/styles.css");
 @import url("./pattern/DataViews/common/controls/Filters/common/BoundFilter/styles.css");
+@import url("./pattern/DataViews/common/controls/Filters/common/ChoicesFilter/styles.css");
 @import url("./pattern/DataViews/common/controls/Filters/common/FurtherConjuncts/common/FurtherConjunct/styles.css");
 @import url("./pattern/DataViews/common/controls/Filters/common/LinkRefusals/styles.css");
 @import url("./pattern/DataViews/common/controls/Filters/common/PresenceFilter/styles.css");
