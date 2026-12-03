@@ -1,7 +1,6 @@
 import { Icon } from "@canonical/react-ds-global";
 import type React from "react";
 import { useCallback, useEffect, useId, useRef } from "react";
-import { navigationDensityPolicy } from "../densityPolicy.js";
 import type { ItemExpandableProps } from "./types.js";
 import "./styles.css";
 
@@ -106,9 +105,7 @@ const ItemExpandable = ({
       >
         {/* biome-ignore lint/a11y/noStaticElementInteractions: <summary> is the native disclosure trigger for its <details> (implicit button semantics per HTML-AAM); biome's static-element check doesn't recognise it. */}
         <summary
-          className={`ds row spacing-control-seat-metrics ${navigationDensityPolicy.providerClassName}`}
-          data-ds-density-provider={navigationDensityPolicy.provider}
-          data-ds-density-policy-version={navigationDensityPolicy.version}
+          className="ds row spacing-control-seat-metrics"
           onClick={handleSummaryClick}
           style={{ anchorName }}
         >

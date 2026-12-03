@@ -1,6 +1,5 @@
 import { Icon } from "@canonical/react-ds-global";
 import type React from "react";
-import { navigationDensityPolicy } from "../densityPolicy.js";
 import type { ItemButtonProps } from "./types.js";
 import "./styles.css";
 
@@ -26,9 +25,7 @@ const ItemButton = ({
 }: ItemButtonProps): React.ReactElement => (
   <li className={[componentCssClassName, className].filter(Boolean).join(" ")}>
     <button
-      className={`ds row spacing-control-seat-metrics ${navigationDensityPolicy.providerClassName}`}
-      data-ds-density-provider={navigationDensityPolicy.provider}
-      data-ds-density-policy-version={navigationDensityPolicy.version}
+      className="ds row spacing-control-seat-metrics"
       {...props}
       type="button"
     >

@@ -1,19 +1,12 @@
-import { Chip } from "@canonical/react-ds-global";
 import { render, screen } from "@testing-library/react";
 import type React from "react";
 import { describe, expect, it } from "vitest";
-import { navigationDensityPolicy } from "../densityPolicy.js";
 import Item from "./Item.js";
 
 describe("Item", () => {
-  it("seats only the actual label and publishes the versioned slot policy", () => {
+  it("seats only the actual label", () => {
     const { container } = render(<Item url="/machines">Machines</Item>);
     const row = screen.getByRole("link");
-    expect(row).toHaveAttribute(
-      "data-ds-density-provider",
-      "navigation-static-chip",
-    );
-    expect(row).toHaveAttribute("data-ds-density-policy-version", "1");
     expect(container.querySelectorAll(".spacing-control-seat")).toHaveLength(1);
     expect(screen.getByText("Machines")).toHaveClass(
       "side-navigation-label",
@@ -27,46 +20,6 @@ describe("Item", () => {
     expect(screen.getByRole("link", { name: "Machines" })).toHaveAttribute(
       "href",
       "/machines",
-    );
-  });
-
-  it("keeps static trailing Chips eligible through one or two neutral wrappers", () => {
-    const { container } = render(
-      <>
-        <Item slot={<Chip value="Direct" />}>Direct row</Item>
-        <Item
-          slot={
-            <span>
-              <Chip value="One wrapper" />
-            </span>
-          }
-        >
-          One-wrapper row
-        </Item>
-        <Item
-          slot={
-            <span data-ds-density-reset className="comfortable">
-              <span className="dense">
-                <Chip value="Two wrappers" />
-              </span>
-            </span>
-          }
-        >
-          Two-wrapper row
-        </Item>
-      </>,
-    );
-    const subscribers = container.querySelectorAll(
-      `${navigationDensityPolicy.providerSelector} ${navigationDensityPolicy.subscriberSelector}`,
-    );
-    expect([...subscribers].map((chip) => chip.textContent)).toEqual([
-      "Direct",
-      "One wrapper",
-      "Two wrappers",
-    ]);
-    expect(screen.getByText("Direct").closest(".chip")).toHaveClass(
-      "ds",
-      "chip",
     );
   });
 

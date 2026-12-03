@@ -17,14 +17,19 @@
     --chip-font-weight: var(--font-weight-default);
     --chip-line-height: var(--ds-typography-body-line-height);
     --chip-border-width: var(--dimension-stroke-thickness-medium, 1px);
-    --chip-padding-horizontal: var(--ds-spacing-action);
+    --chip-padding-horizontal: var(--ds-spacing-field);
   }
 
   .ds.chip {
     /* Resolve these inherited aliases on the actual tier owner. */
     --chip-font-size: var(--ds-typography-body-font-size);
     --chip-line-height: var(--ds-typography-body-line-height);
-    --chip-padding-horizontal: var(--ds-spacing-action);
+    /* Always dense (SP-7, SP-8): one body line tall in every placement, no
+       block padding and no closure, the field inset on the inline edges. A
+       host keeps its own inset; the Chip brings none to hand back. */
+    --chip-padding-horizontal: var(--ds-spacing-field);
+    --ds-control-seat-padding-block: 0px;
+    --ds-control-seat-margin-block-end: 0px;
     --ds-control-seat-font-size: var(--chip-font-size);
     --ds-control-seat-line-height: var(--chip-line-height);
     --ds-stroke-width: var(--chip-border-width);
@@ -48,6 +53,13 @@
     font-weight: var(--chip-font-weight);
 
     padding-inline: var(--chip-padding-horizontal);
+
+    /* One character: a circle one body line across. */
+    &.single {
+      justify-content: center;
+      inline-size: var(--chip-line-height);
+      padding-inline: 0;
+    }
 
     & > .lead {
       font-variant-caps: all-small-caps;
@@ -140,66 +152,5 @@
       margin-inline-start: var(--ds-spacing-mark);
       margin-inline-end: var(--badge-chip-margin-tweak);
     }
-  }
-
-  /* Every table cell provides density. A static Chip in a cell takes the
-     Chip's dense block padding (none), so it is exactly one body line, and closes without the grid
-     compensation; a product root nested in the cell restores the Chip's
-     default block padding until a nested cell provides density again. The
-     reset comes first, so a cell that is itself a product root still provides
-     density in its own tier. */
-  :where(
-      td,
-      th,
-      [role="cell"],
-      [role="gridcell"],
-      [role="rowheader"],
-      [role="columnheader"]
-    )
-    :where(.global, .site, .docs, .app) {
-    --chip-cell-inset: initial;
-    --chip-cell-end: initial;
-  }
-
-  :where(
-    td,
-    th,
-    [role="cell"],
-    [role="gridcell"],
-    [role="rowheader"],
-    [role="columnheader"]
-  ) {
-    --chip-cell-inset: var(--chip-padding-block-dense);
-    --chip-cell-end: 0px;
-  }
-
-  :where(
-      td,
-      th,
-      [role="cell"],
-      [role="gridcell"],
-      [role="rowheader"],
-      [role="columnheader"]
-    )
-    :where(
-      span.ds.chip[data-ds-density-subscriber="static-chip"]:not(
-        :has(button, a, input, select, textarea)
-      )
-    ) {
-    --ds-control-seat-padding-block: var(
-      --chip-cell-inset,
-      var(--ds-control-padding-block)
-    );
-    --ds-control-seat-margin-block-end: var(
-      --chip-cell-end,
-      var(--ds-control-grid-compensation)
-    );
-  }
-
-  /* The Chip's one dense block padding, read by every dense host (table cells
-     above, a navigation row's trailing slot in SideNavigation): none, so a
-     dense Chip is exactly one body line. */
-  :root {
-    --chip-padding-block-dense: 0px;
   }
 }

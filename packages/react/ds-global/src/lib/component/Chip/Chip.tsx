@@ -18,9 +18,13 @@ const componentCssClassName = "ds chip";
 const Chip = (props: ChipProps): React.ReactElement => {
   const hasBadge =
     props.badge !== undefined && props.badge !== null && props.badge !== false;
+  // One character and nothing else is drawn as a circle one line across.
+  const text = `${props.lead ?? ""}${props.value ?? ""}`;
+  const isSingle = !hasBadge && !props.onDismiss && [...text].length === 1;
   const className = [
     componentCssClassName,
     "spacing-control-seat stroke-paint stroke-paint-overlay stroke",
+    isSingle && "single",
     props.criticality,
     props.release,
     props.className,
@@ -81,11 +85,7 @@ const Chip = (props: ChipProps): React.ReactElement => {
     ...rest
   } = props;
   return (
-    <span
-      className={className}
-      {...rest}
-      data-ds-density-subscriber={!_onDismiss ? "static-chip" : undefined}
-    >
+    <span className={className} {...rest}>
       {content}
     </span>
   );

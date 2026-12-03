@@ -1,6 +1,5 @@
 import { Icon } from "@canonical/react-ds-global";
 import type React from "react";
-import { navigationDensityPolicy } from "../densityPolicy.js";
 import type { ItemProps } from "./types.js";
 import "./styles.css";
 
@@ -60,9 +59,7 @@ const Item = ({
     >
       {url ? (
         <Link
-          className={`ds row spacing-control-seat-metrics ${navigationDensityPolicy.providerClassName}`}
-          data-ds-density-provider={navigationDensityPolicy.provider}
-          data-ds-density-policy-version={navigationDensityPolicy.version}
+          className="ds row spacing-control-seat-metrics"
           href={disabled ? undefined : url}
           aria-current={active ? "page" : undefined}
         >
@@ -70,9 +67,7 @@ const Item = ({
         </Link>
       ) : (
         <span
-          className={`ds row spacing-control-seat-metrics ${navigationDensityPolicy.providerClassName}`}
-          data-ds-density-provider={navigationDensityPolicy.provider}
-          data-ds-density-policy-version={navigationDensityPolicy.version}
+          className="ds row spacing-control-seat-metrics"
           aria-current={active ? "page" : undefined}
         >
           {content}
