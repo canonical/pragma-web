@@ -26,7 +26,9 @@
     flex-direction: column;
     padding-inline: var(--ds-spacing-inset-surface-standard-inline);
     padding-block: var(--ds-spacing-inset-surface-standard-block);
-    row-gap: var(--ds-spacing-group);
+    /* Its sections are one item unit apart, as a Card's are (rulings,
+       December 2). */
+    row-gap: var(--ds-spacing-item-block);
 
     /* Tile is a surface: it paints its own background (stands out on the page). */
     background: var(--surface-color-background, var(--color-background));
