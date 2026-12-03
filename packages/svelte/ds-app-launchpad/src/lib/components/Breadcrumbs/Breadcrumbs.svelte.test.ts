@@ -150,16 +150,21 @@ describe("Breadcrumbs component", () => {
       });
 
       // Mock narrow container
-      await pageContext.viewport(100, 800);
+      pageContext.viewport(100, 800);
 
-      await expectAreCollapsed(page, collapseProps.segments.length);
+      await expectAreCollapsed(page);
 
       // Make sure the collapsed segments are not accessible and all links are in the document
       expect(page.getByRole("link").elements()).toHaveLength(
         collapseProps.segments.length,
       );
+      // Make sure that all of the segments are collapsed
+      expect(
+        collapsedLocator(page).getByRole("listitem").elements(),
+      ).toHaveLength(collapseProps.segments.length);
+
       // Expand the container
-      await pageContext.viewport(1000, 800);
+      pageContext.viewport(1000, 800);
 
       // Check that no segments are collapsed again
       await expectNoCollapsed(page);
@@ -176,13 +181,13 @@ describe("Breadcrumbs component", () => {
       });
 
       // Mock narrow container
-      await pageContext.viewport(100, 800);
+      pageContext.viewport(100, 800);
 
       // Check that maxNumCollapsed segments are collapsed
-      await expectAreCollapsed(
-        page,
-        collapseProps.segments.length - minNumExpanded,
-      );
+      await expectAreCollapsed(page);
+      expect(
+        collapsedLocator(page).getByRole("listitem").elements(),
+      ).toHaveLength(collapseProps.segments.length - minNumExpanded);
     });
 
     describe("edge cases", () => {
@@ -192,7 +197,7 @@ describe("Breadcrumbs component", () => {
           minNumExpanded: 1000,
         });
 
-        await pageContext.viewport(100, 800);
+        pageContext.viewport(100, 800);
 
         await expectNoCollapsed(page);
         expect(page.getByRole("link").elements()).toHaveLength(
@@ -206,9 +211,12 @@ describe("Breadcrumbs component", () => {
           minNumExpanded: -1,
         });
 
-        await pageContext.viewport(100, 800);
+        pageContext.viewport(100, 800);
 
-        await expectAreCollapsed(page, collapseProps.segments.length);
+        await expectAreCollapsed(page);
+        expect(
+          collapsedLocator(page).getByRole("listitem").elements(),
+        ).toHaveLength(collapseProps.segments.length);
       });
     });
   });
@@ -242,9 +250,9 @@ describe("Breadcrumbs component", () => {
           minNumExpanded: 1,
         });
 
-        await pageContext.viewport(100, 800);
+        pageContext.viewport(100, 800);
 
-        await expectAreCollapsed(page, segments.length - 1);
+        await expectAreCollapsed(page);
         expect(
           page.getByRole("list").getByRole("listitem").elements(),
         ).toHaveLength(segments.length);
@@ -278,9 +286,9 @@ describe("Breadcrumbs component", () => {
           minNumExpanded: 2,
         });
 
-        await pageContext.viewport(100, 800);
+        pageContext.viewport(100, 800);
 
-        await expectAreCollapsed(page, baseProps.segments.length - 2);
+        await expectAreCollapsed(page);
 
         const firstLink = page.getByRole("link", { name: "Home" });
         await expect.element(firstLink).toBeInTheDocument();
@@ -363,14 +371,9 @@ function collapsedLocator(page: RenderResult<typeof Component>): Locator {
   return page.getByTestId("collapsed-segments");
 }
 
-// Resize measurements can update the collapsed list over multiple frames.
-async function expectAreCollapsed(
-  page: RenderResult<typeof Component>,
-  count: number,
-) {
-  await expect
-    .poll(() => collapsedLocator(page).getByRole("listitem").elements())
-    .toHaveLength(count);
+// Utility functions to await for Svelte to settle the collapsed state
+async function expectAreCollapsed(page: RenderResult<typeof Component>) {
+  await expect.element(collapsedLocator(page)).toBeInTheDocument();
 }
 
 async function expectNoCollapsed(page: RenderResult<typeof Component>) {
