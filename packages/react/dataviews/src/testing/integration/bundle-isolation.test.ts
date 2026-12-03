@@ -26,7 +26,7 @@ const lib = path.resolve(
 /**
  * Bundle one consumer module; return its module graph, the part of it the
  * page loads first (the entry and its static imports), each chunk it loads
- * later, its code and its CSS.
+ * later, its code, its CSS and the CSS it loads first.
  */
 const bundle = async (
   source: string,
@@ -34,6 +34,7 @@ const bundle = async (
   readonly modules: string[];
   readonly initial: string[];
   readonly deferred: string[][];
+  readonly initialCss: string;
   readonly code: string;
   readonly css: string;
 }> => {
@@ -88,6 +89,18 @@ const bundle = async (
     css: files
       .flatMap((file) =>
         file.type === "asset" && file.fileName.endsWith(".css")
+          ? [String(file.source)]
+          : [],
+      )
+      .join(""),
+    initialCss: files
+      .flatMap((file) =>
+        file.type === "asset" &&
+        chunks.some(
+          (chunk) =>
+            loadedFirst.has(chunk.fileName) &&
+            chunk.viteMetadata?.importedCss.has(file.fileName) === true,
+        )
           ? [String(file.source)]
           : [],
       )
@@ -323,6 +336,33 @@ export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
       deferred.some((chunk) =>
         chunk.some((id) => id.endsWith("/HeaderMenu.tsx")),
       ),
+    ).toBe(true);
+  });
+
+  it.fails("keeps the settings menu out of a bare table", async () => {
+    const { initial } = await bundle(
+      `export { DataTable } from ${quotePath("index.ts")};`,
+    );
+    expect(
+      initial.filter((id) =>
+        /\/(DataTableSettingsMenu|withDropdownMenu)\.tsx$/.test(id),
+      ),
+    ).toEqual([]);
+  });
+
+  it("sizes a bare table's menu slot from its first stylesheet", async () => {
+    const { initialCss } = await bundle(
+      `export { DataTable } from ${quotePath("index.ts")};`,
+    );
+    expect(initialCss).toContain(".ds.icon-button");
+  });
+
+  it("ships the settings menu with the table that places it", async () => {
+    const { initial } = await bundle(
+      `export { DataTable, DataTableSettingsMenu } from ${quotePath("index.ts")};`,
+    );
+    expect(
+      initial.some((id) => id.endsWith("/DataTableSettingsMenu.tsx")),
     ).toBe(true);
   });
 });
