@@ -4,8 +4,10 @@
   import { z } from "zod";
   import { Field } from "../lib/pattern/Field/index.js";
   import { Form } from "../lib/pattern/Form/index.js";
-  import createFormState from "../lib/utils/owner/createFormState.svelte.js";
-  import schemaValidate from "../lib/utils/owner/schemaValidate.js";
+  import {
+    createFormState,
+    createSchemaValidator,
+  } from "../lib/utils/index.js";
   import SubmittedValues from "../storybook/SubmittedValues.svelte";
 
   const { Story } = defineMeta({
@@ -58,7 +60,7 @@
   });
 
   const owner = createFormState({
-    validate: schemaValidate(schema),
+    validate: createSchemaValidator(schema),
     defaultValues: { name: "", email: "" },
   });
 

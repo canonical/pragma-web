@@ -93,12 +93,12 @@ export {
   createBinding,
   createFormState,
   createRemoteOptions,
+  createSchemaValidator,
   createValidatedBinding,
   decodePhone,
   extractPhoneDigits,
   fetchOptions,
   formatPhone,
   runLatest,
-  schemaValidate,
   validateRemotely,
 } from "./utils/index.js";
