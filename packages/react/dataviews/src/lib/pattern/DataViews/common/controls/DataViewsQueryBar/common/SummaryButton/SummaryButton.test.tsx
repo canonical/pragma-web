@@ -1,8 +1,17 @@
 import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { createMachineProvider } from "../../../../../../../../../testing/index.js";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import {
+  createMachineProvider,
+  holdDeferredParts,
+} from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
 import SummaryButton from "./SummaryButton.js";
 import type { SummaryButtonProps } from "./types.js";
@@ -72,6 +81,24 @@ describe("SummaryButton", () => {
     );
   });
 
+  it.fails("opens nothing for a press whose button hid while it waited", async () => {
+    uninstall = withoutInvokers();
+    fixture = createMachineProvider();
+    const hold = holdDeferredParts();
+    onTestFinished(() => hold.release());
+    const onShow = vi.fn();
+    const { container } = render(<Harness onShow={onShow} />);
+    const dialog = container.querySelector("dialog") as HTMLDialogElement;
+    const summary = screen.getByRole("button", { name: "Filters" });
+    fireEvent.click(summary);
+    // Widened meanwhile, the bar hides its summary; jsdom lays nothing out.
+    Object.defineProperty(summary, "checkVisibility", { value: () => false });
+    await hold.release();
+    await waitFor(() => expect(summary).not.toHaveAttribute("aria-busy"));
+    expect(onShow).not.toHaveBeenCalled();
+    expect(dialog.open).toBe(false);
+  });
+
   it("names the count its Badge shows, a range once and a refusal not at all", () => {
     fixture = createMachineProvider({
       navigation: createMemoryNavigation({
@@ -122,5 +149,40 @@ describe("SummaryButton", () => {
     // Focused by its own click, it takes focus back as the sheet closes.
     dialog.close();
     expect(summary).toHaveFocus();
+  });
+
+  it.fails("waits for the sheet's walk, busy, then shows the sheet once", async () => {
+    uninstall = withoutInvokers();
+    fixture = createMachineProvider();
+    const hold = holdDeferredParts();
+    onTestFinished(() => hold.release());
+    const onShow = vi.fn();
+    const { container } = render(<Harness onShow={onShow} />);
+    const dialog = container.querySelector("dialog") as HTMLDialogElement;
+    const summary = screen.getByRole("button", { name: "Filters" });
+    fireEvent.click(summary);
+    fireEvent.click(summary);
+    expect(summary).toHaveAttribute("aria-busy", "true");
+    expect(onShow).not.toHaveBeenCalled();
+    expect(dialog.open).toBe(false);
+    await hold.release();
+    await waitFor(() => expect(dialog.open).toBe(true));
+    expect(onShow).toHaveBeenCalledOnce();
+    expect(summary).not.toHaveAttribute("aria-busy");
+  });
+
+  it.fails("leaves a sheet opened while it waited as it is", async () => {
+    uninstall = withoutInvokers();
+    fixture = createMachineProvider();
+    const hold = holdDeferredParts();
+    onTestFinished(() => hold.release());
+    const onShow = vi.fn();
+    const { container } = render(<Harness onShow={onShow} />);
+    const dialog = container.querySelector("dialog") as HTMLDialogElement;
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    act(() => dialog.showModal());
+    await hold.release();
+    await waitFor(() => expect(onShow).toHaveBeenCalledOnce());
+    expect(dialog.open).toBe(true);
   });
 });

@@ -261,4 +261,19 @@ export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
       ),
     ).toBe(true);
   });
+
+  it.fails("loads the sheet's filter walk after hydration", async () => {
+    const { initial, deferred } = await bundle(
+      `export { DataViewsQueryBar } from ${quotePath("index.ts")};`,
+    );
+    expect(initial.some((id) => id.endsWith("/Sheet.tsx"))).toBe(true);
+    expect(
+      initial.filter((id) => /\/(AddFilterWalk|StepListbox)\.tsx$/.test(id)),
+    ).toEqual([]);
+    expect(
+      deferred.some((chunk) =>
+        chunk.some((id) => id.endsWith("/AddFilterWalk.tsx")),
+      ),
+    ).toBe(true);
+  });
 });
