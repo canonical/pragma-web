@@ -86,23 +86,21 @@
         color: var(--color-text);
         font-weight: var(--typography-weight-bold);
       }
+    }
 
-      /* The divider between consecutive options of different groups. The
-         rule and the space after it take one baseline unit (8/4/4); the
-         option above touches the rule. */
-      &[data-group-start] {
-        margin-block-start: var(--ds-spacing-item-block);
-
-        &::before {
-          position: absolute;
-          inset-inline: 0;
-          inset-block-start: calc(-1 * var(--ds-spacing-item-block));
-          /* A border, which forced colours keep. */
-          border-block-start: var(--dimension-stroke-thickness-medium) solid
-            var(--color-border-muted);
-          content: "";
-        }
-      }
+    /* The divider between groups and before the footer. The rule and the
+       space after it take one baseline unit (8/4/4): the space after is the
+       unit less the rule's own thickness, and the rows on either side touch
+       it. A border, which forced colours keep. */
+    & .separator {
+      flex: none;
+      margin: 0;
+      margin-block-end: calc(
+        var(--ds-spacing-item-block) -
+        var(--dimension-stroke-thickness-medium)
+      );
+      border-block-start: var(--dimension-stroke-thickness-medium) solid
+        var(--color-border-muted);
     }
 
     & .option-label {
@@ -136,11 +134,7 @@
     }
 
     & .footer {
-      margin-block-start: var(--dimension-050);
-      padding-block-start: var(--dimension-050);
       padding-inline: var(--dimension-100);
-      border-block-start: var(--dimension-stroke-thickness-medium) solid
-        var(--color-border-muted);
     }
   }
 

@@ -1,6 +1,6 @@
 import { Spinner } from "@canonical/react-ds-global";
 import type { ReactElement } from "react";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import type { SuggestionsProps } from "./types.js";
 import "./styles.css";
 
@@ -105,27 +105,29 @@ export default function Suggestions({
           const isGroupStart =
             index > 0 && option.group !== options.at(index - 1)?.group;
           return (
-            <div
-              key={option.id}
-              {...getItemProps({
-                item: option,
-                index,
-                className: "option",
-                // One name, so no browser spaces the hint's comma apart.
-                "aria-label": [option.name ?? option.label, option.hint]
-                  .filter(Boolean)
-                  .join(", "),
-                "data-current": option.current || undefined,
-                // The held option is named as such, not only shown bold.
-                "aria-current": option.current ? "true" : undefined,
-                "data-group-start": isGroupStart || undefined,
-              })}
-            >
-              <span className="option-label">{option.label}</span>
-              {option.hint && (
-                <span className="option-hint">{option.hint}</span>
-              )}
-            </div>
+            <Fragment key={option.id}>
+              {isGroupStart && <div className="separator" aria-hidden="true" />}
+              <div
+                {...getItemProps({
+                  item: option,
+                  index,
+                  className: "option",
+                  // One name, so no browser spaces the hint's comma apart.
+                  "aria-label": [option.name ?? option.label, option.hint]
+                    .filter(Boolean)
+                    .join(", "),
+                  "data-current": option.current || undefined,
+                  // The held option is named as such, not only shown bold.
+                  "aria-current": option.current ? "true" : undefined,
+                  "data-group-start": isGroupStart || undefined,
+                })}
+              >
+                <span className="option-label">{option.label}</span>
+                {option.hint && (
+                  <span className="option-hint">{option.hint}</span>
+                )}
+              </div>
+            </Fragment>
           );
         })}
       </div>
@@ -139,6 +141,7 @@ export default function Suggestions({
           {emptyText}
         </span>
       )}
+      {footer && <div className="separator" aria-hidden="true" />}
       {footer && (
         <span id={footerId} className="footer">
           {footer}
