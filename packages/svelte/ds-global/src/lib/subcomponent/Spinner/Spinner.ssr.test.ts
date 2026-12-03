@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import Component from "./Spinner.svelte";
 
 /** The server markup, without Svelte's hydration comments. */
-const html = (...args: Parameters<typeof render>): string =>
+const renderHtml = (...args: Parameters<typeof render>): string =>
   render(...args).container.innerHTML.replace(/<!--[^>]*-->/g, "");
 
 describe("Spinner SSR", () => {
@@ -14,7 +14,7 @@ describe("Spinner SSR", () => {
   });
 
   it("renders the spinner icon inline", () => {
-    const body = html(Component);
+    const body = renderHtml(Component);
     expect(body).toContain(
       '<symbol id="s1-spinner" viewBox="0 0 16 16"><g><path',
     );
@@ -22,14 +22,14 @@ describe("Spinner SSR", () => {
   });
 
   it("applies class", () => {
-    const body = html(Component, { props: { class: "test-class" } });
+    const body = renderHtml(Component, { props: { class: "test-class" } });
     expect(body).toContain(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="ds icon spinner test-class" aria-hidden="true">',
     );
   });
 
   it("renders a named image when aria-label is provided", () => {
-    const body = html(Component, {
+    const body = renderHtml(Component, {
       props: { "aria-label": "Loading" },
     });
     expect(body).toContain('role="img"');

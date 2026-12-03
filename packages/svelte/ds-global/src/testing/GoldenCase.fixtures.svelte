@@ -1,11 +1,11 @@
 <script lang="ts">
   import { Tooltip, TooltipEngine } from "../lib/component/index.js";
   import {
-    type GoldenCase,
     goldenIcon,
     goldenMessage,
     goldenTarget,
   } from "./fixtures.goldenCases.js";
+  import type { GoldenCase } from "./types.js";
 
   /** Renders one golden case with the fixed message, icon and target. */
   const { component, props, icon: withIcon }: GoldenCase = $props();

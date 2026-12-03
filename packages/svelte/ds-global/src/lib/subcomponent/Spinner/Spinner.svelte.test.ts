@@ -6,11 +6,11 @@ import Component from "./Spinner.svelte";
 describe("Spinner subcomponent", () => {
   it("renders the spinner icon inline", async () => {
     const { container } = await render(Component);
-    const symbol = container.querySelector("symbol");
-    expect(symbol?.querySelector("path")).not.toBeNull();
+    const symbolElement = container.querySelector("symbol");
+    expect(symbolElement?.querySelector("path")).not.toBeNull();
     expect(container.querySelector("use")).toHaveAttribute(
       "href",
-      `#${symbol?.id}`,
+      `#${symbolElement?.id}`,
     );
   });
 
@@ -21,9 +21,9 @@ describe("Spinner subcomponent", () => {
 
   it("is decorative by default", async () => {
     const { container } = await render(Component);
-    const svg = container.querySelector("svg");
-    expect(svg).toHaveAttribute("aria-hidden", "true");
-    expect(svg).not.toHaveAttribute("role");
+    const svgElement = container.querySelector("svg");
+    expect(svgElement).toHaveAttribute("aria-hidden", "true");
+    expect(svgElement).not.toHaveAttribute("role");
   });
 
   it("exposes a named image when aria-label is provided", async () => {
@@ -41,9 +41,9 @@ describe("Spinner subcomponent", () => {
 
   it("treats an empty aria-label as decorative", async () => {
     const { container } = await render(Component, { "aria-label": "" });
-    const svg = container.querySelector("svg");
-    expect(svg).toHaveAttribute("aria-hidden", "true");
-    expect(svg).not.toHaveAttribute("role");
+    const svgElement = container.querySelector("svg");
+    expect(svgElement).toHaveAttribute("aria-hidden", "true");
+    expect(svgElement).not.toHaveAttribute("role");
   });
 
   it("honours an explicit role", async () => {
@@ -61,9 +61,9 @@ describe("Spinner subcomponent", () => {
     const { container } = await render(Component, {
       style: "--spinner-size: 40px",
     });
-    const spinner = container.querySelector("svg");
-    if (!spinner) throw new Error("spinner not rendered");
-    expect(getComputedStyle(spinner).width).toBe("40px");
+    const spinnerElement = container.querySelector("svg");
+    if (!spinnerElement) throw new Error("spinner not rendered");
+    expect(getComputedStyle(spinnerElement).width).toBe("40px");
   });
 
   describe("motion preference", () => {
@@ -75,9 +75,9 @@ describe("Spinner subcomponent", () => {
         commands.emulateMedia({ reducedMotion: "no-preference" }),
       );
       const { container } = await render(Component);
-      const spinner = container.querySelector("svg");
-      if (!spinner) throw new Error("spinner not rendered");
-      return getComputedStyle(spinner);
+      const spinnerElement = container.querySelector("svg");
+      if (!spinnerElement) throw new Error("spinner not rendered");
+      return getComputedStyle(spinnerElement);
     };
 
     it("spins when no motion preference is set", async () => {

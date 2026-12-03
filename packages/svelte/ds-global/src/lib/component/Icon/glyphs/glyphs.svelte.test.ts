@@ -23,13 +23,15 @@ describe("generated icon components", () => {
 
   it.each(components)("%s draws its glyph inline", async (_, Glyph) => {
     const { container } = await render(Glyph as Component);
-    const svg = container.querySelector("svg.ds.icon");
-    const symbol = svg?.querySelector("symbol");
-    const elements = symbol?.querySelectorAll("*") ?? [];
+    const svgElement = container.querySelector("svg.ds.icon");
+    const symbolElement = svgElement?.querySelector("symbol");
+    const elements = symbolElement?.querySelectorAll("*") ?? [];
     expect(elements.length).toBeGreaterThan(0);
     for (const element of elements) {
       expect(element.namespaceURI).toBe(SVG_NAMESPACE);
     }
-    expect(svg?.querySelector("use")?.getBBox().width).toBeGreaterThan(0);
+    expect(svgElement?.querySelector("use")?.getBBox().width).toBeGreaterThan(
+      0,
+    );
   });
 });

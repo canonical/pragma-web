@@ -4,12 +4,12 @@ import Tooltip from "./Tooltip.svelte";
 import { content, contentText, icon } from "./test.fixtures.svelte";
 
 /** The server markup, without Svelte's hydration comments. */
-const html = (...args: Parameters<typeof render>): string =>
+const renderHtml = (...args: Parameters<typeof render>): string =>
   render(...args).container.innerHTML.replace(/<!--[^>]*-->/g, "");
 
 describe("Tooltip SSR", () => {
   it("renders the message bubble on the server without throwing", () => {
-    const body = html(Tooltip, {
+    const body = renderHtml(Tooltip, {
       props: { children: content, isOpen: true },
     });
     expect(body).toContain("ds tooltip");
@@ -17,12 +17,12 @@ describe("Tooltip SSR", () => {
   });
 
   it("carries the open/closed aria state into the server markup", () => {
-    const open = html(Tooltip, {
+    const open = renderHtml(Tooltip, {
       props: { children: content, isOpen: true },
     });
     expect(open).toContain('aria-hidden="false"');
 
-    const closed = html(Tooltip, { props: { children: content } });
+    const closed = renderHtml(Tooltip, { props: { children: content } });
     expect(closed).toContain('aria-hidden="true"');
   });
 

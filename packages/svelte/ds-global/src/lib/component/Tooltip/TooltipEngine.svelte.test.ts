@@ -12,7 +12,7 @@ import {
 } from "./test.fixtures.svelte";
 
 /** The tooltip root of the rendered message, wherever it was portalled. */
-const tooltipOf = () =>
+const findTooltip = () =>
   document.querySelector(".ds.tooltip") as HTMLElement | null;
 
 describe("TooltipEngine", () => {
@@ -25,8 +25,10 @@ describe("TooltipEngine", () => {
       children: target,
       message,
     });
-    const targetSpan = container.querySelector(".ds.tooltip-area > .target");
-    expect(targetSpan?.textContent).toBe(targetText);
+    const targetSpanElement = container.querySelector(
+      ".ds.tooltip-area > .target",
+    );
+    expect(targetSpanElement?.textContent).toBe(targetText);
   });
 
   it("renders the tooltip message on hover", async () => {
@@ -36,7 +38,7 @@ describe("TooltipEngine", () => {
       .element()
       .dispatchEvent(new PointerEvent("pointerenter", { bubbles: true }));
     await expect.element(page.getByRole("tooltip")).toBeVisible();
-    expect(tooltipOf()?.textContent).toBe(messageText);
+    expect(findTooltip()?.textContent).toBe(messageText);
   });
 
   it("renders the tooltip message on focus, and hides it on blur", async () => {
@@ -46,9 +48,9 @@ describe("TooltipEngine", () => {
     await expect.element(page.getByRole("tooltip")).toBeVisible();
     (button.element() as HTMLButtonElement).blur();
     await expect
-      .poll(() => tooltipOf()?.getAttribute("aria-hidden"))
+      .poll(() => findTooltip()?.getAttribute("aria-hidden"))
       .toBe("true");
-    await expect.poll(() => tooltipOf()).not.toBeVisible();
+    await expect.poll(() => findTooltip()).not.toBeVisible();
   });
 
   it("hides the tooltip message on pointer leave", async () => {
@@ -56,12 +58,14 @@ describe("TooltipEngine", () => {
       children: target,
       message,
     });
-    const area = container.querySelector(".ds.tooltip-area") as HTMLElement;
-    area.dispatchEvent(new PointerEvent("pointerenter"));
+    const areaElement = container.querySelector(
+      ".ds.tooltip-area",
+    ) as HTMLElement;
+    areaElement.dispatchEvent(new PointerEvent("pointerenter"));
     await expect.element(page.getByRole("tooltip")).toBeVisible();
-    area.dispatchEvent(new PointerEvent("pointerleave"));
+    areaElement.dispatchEvent(new PointerEvent("pointerleave"));
     await expect
-      .poll(() => tooltipOf()?.getAttribute("aria-hidden"))
+      .poll(() => findTooltip()?.getAttribute("aria-hidden"))
       .toBe("true");
   });
 
@@ -71,13 +75,15 @@ describe("TooltipEngine", () => {
       children: target,
       message,
     });
-    const area = container.querySelector(".ds.tooltip-area") as HTMLElement;
-    area.dispatchEvent(new PointerEvent("pointerenter"));
+    const areaElement = container.querySelector(
+      ".ds.tooltip-area",
+    ) as HTMLElement;
+    areaElement.dispatchEvent(new PointerEvent("pointerenter"));
     await vi.advanceTimersByTimeAsync(150);
-    area.dispatchEvent(new PointerEvent("pointerleave"));
-    tooltipOf()?.dispatchEvent(new PointerEvent("pointerenter"));
+    areaElement.dispatchEvent(new PointerEvent("pointerleave"));
+    findTooltip()?.dispatchEvent(new PointerEvent("pointerenter"));
     await vi.advanceTimersByTimeAsync(300);
-    expect(tooltipOf()).toHaveAttribute("aria-hidden", "false");
+    expect(findTooltip()).toHaveAttribute("aria-hidden", "false");
   });
 
   it("associates the target with the tooltip", async () => {
@@ -85,10 +91,10 @@ describe("TooltipEngine", () => {
       children: target,
       message,
     });
-    const targetSpan = container.querySelector(".target") as HTMLElement;
-    const id = targetSpan.getAttribute("aria-describedby");
+    const targetSpanElement = container.querySelector(".target") as HTMLElement;
+    const id = targetSpanElement.getAttribute("aria-describedby");
     expect(id).toBeTruthy();
-    expect(tooltipOf()?.id).toBe(id);
+    expect(findTooltip()?.id).toBe(id);
   });
 
   it("portals the message to document.body by default", async () => {
@@ -96,7 +102,7 @@ describe("TooltipEngine", () => {
       children: target,
       message,
     });
-    expect(tooltipOf()?.parentElement).toBe(document.body);
+    expect(findTooltip()?.parentElement).toBe(document.body);
     expect(container.querySelector(".ds.tooltip")).toBeNull();
   });
 
@@ -104,7 +110,7 @@ describe("TooltipEngine", () => {
     const parentElement = document.createElement("section");
     document.body.append(parentElement);
     await render(TooltipEngine, { children: target, message, parentElement });
-    expect(tooltipOf()?.parentElement).toBe(parentElement);
+    expect(findTooltip()?.parentElement).toBe(parentElement);
     parentElement.remove();
   });
 
@@ -113,9 +119,9 @@ describe("TooltipEngine", () => {
       children: target,
       message,
     });
-    expect(tooltipOf()).not.toBeNull();
+    expect(findTooltip()).not.toBeNull();
     unmount();
-    expect(tooltipOf()).toBeNull();
+    expect(findTooltip()).toBeNull();
   });
 
   it("applies the area, target and message classes, styles and id", async () => {
@@ -131,16 +137,18 @@ describe("TooltipEngine", () => {
       messageElementClass: "test-message-class",
       messageElementStyle: "color: rgb(255, 0, 0);",
     });
-    const area = container.querySelector(".ds.tooltip-area") as HTMLElement;
-    expect(area).toHaveClass("area-class");
-    expect(area).toHaveStyle("color: rgb(0, 0, 255)");
-    const targetSpan = container.querySelector(".target") as HTMLElement;
-    expect(targetSpan).toHaveAttribute("id", "target-id");
-    expect(targetSpan).toHaveClass("target-class");
-    expect(targetSpan).toHaveStyle("color: rgb(0, 128, 0)");
+    const areaElement = container.querySelector(
+      ".ds.tooltip-area",
+    ) as HTMLElement;
+    expect(areaElement).toHaveClass("area-class");
+    expect(areaElement).toHaveStyle("color: rgb(0, 0, 255)");
+    const targetSpanElement = container.querySelector(".target") as HTMLElement;
+    expect(targetSpanElement).toHaveAttribute("id", "target-id");
+    expect(targetSpanElement).toHaveClass("target-class");
+    expect(targetSpanElement).toHaveStyle("color: rgb(0, 128, 0)");
     await expect.element(page.getByRole("tooltip")).toBeVisible();
-    expect(tooltipOf()).toHaveClass("test-message-class");
-    expect(tooltipOf()).toHaveStyle("color: rgb(255, 0, 0)");
+    expect(findTooltip()).toHaveClass("test-message-class");
+    expect(findTooltip()).toHaveStyle("color: rgb(255, 0, 0)");
   });
 
   it("does not couple the arrow size to the distance prop", async () => {
@@ -152,14 +160,14 @@ describe("TooltipEngine", () => {
     });
     await expect.element(page.getByRole("tooltip")).toBeVisible();
     expect(
-      tooltipOf()?.style.getPropertyValue("--tooltip-spacing-arrow-size"),
+      findTooltip()?.style.getPropertyValue("--tooltip-spacing-arrow-size"),
     ).toBe("");
   });
 
   it("renders the tooltip on the contrasted surface", async () => {
     await render(TooltipEngine, { children: target, message, open: true });
     await expect.element(page.getByRole("tooltip")).toBeVisible();
-    expect(tooltipOf()).toHaveClass("contrasted");
+    expect(findTooltip()).toHaveClass("contrasted");
   });
 
   it("renders a leading icon", async () => {
@@ -170,7 +178,7 @@ describe("TooltipEngine", () => {
       open: true,
     });
     await expect.element(page.getByRole("tooltip")).toBeVisible();
-    expect(tooltipOf()?.querySelector(".icon > svg")).not.toBeNull();
+    expect(findTooltip()?.querySelector(".icon > svg")).not.toBeNull();
   });
 
   it("caps the width at the disclosure's 350px default, over the CSS token", async () => {
@@ -181,8 +189,8 @@ describe("TooltipEngine", () => {
       messageElementStyle: "max-width: 200px",
     });
     await expect.element(page.getByRole("tooltip")).toBeVisible();
-    expect(tooltipOf()?.style.maxWidth).toBe("350px");
-    expect(getComputedStyle(tooltipOf() as Element).maxWidth).toBe("350px");
+    expect(findTooltip()?.style.maxWidth).toBe("350px");
+    expect(getComputedStyle(findTooltip() as Element).maxWidth).toBe("350px");
   });
 
   it("renders the message as a live snippet, reactive to prop changes", async () => {
@@ -203,11 +211,11 @@ describe("TooltipEngine", () => {
       text: "Collapse",
       label: "expanded",
     });
-    const before = container.querySelector(".ds.tooltip-area > .target");
+    const beforeElement = container.querySelector(".ds.tooltip-area > .target");
     await rerender({ text: "Expand", label: "collapsed" });
-    const after = container.querySelector(".ds.tooltip-area > .target");
-    expect(after).toBe(before);
-    expect(after?.textContent).toBe("collapsed");
+    const afterElement = container.querySelector(".ds.tooltip-area > .target");
+    expect(afterElement).toBe(beforeElement);
+    expect(afterElement?.textContent).toBe("collapsed");
   });
 
   it("resolves placement and reveals role='tooltip' on hover and focus when preferredDirections is explicit", async () => {
@@ -216,7 +224,7 @@ describe("TooltipEngine", () => {
       preferredDirections: ["block-end"],
     });
     const button = page.getByRole("button");
-    expect(tooltipOf()).toHaveAttribute("aria-hidden", "true");
+    expect(findTooltip()).toHaveAttribute("aria-hidden", "true");
 
     button
       .element()
@@ -230,7 +238,7 @@ describe("TooltipEngine", () => {
       .element()
       .dispatchEvent(new PointerEvent("pointerleave", { bubbles: true }));
     await expect
-      .poll(() => tooltipOf()?.getAttribute("aria-hidden"))
+      .poll(() => findTooltip()?.getAttribute("aria-hidden"))
       .toBe("true");
 
     (button.element() as HTMLButtonElement).focus();
@@ -257,7 +265,7 @@ describe("TooltipEngine", () => {
       preferredDirections: ["block-start"],
     });
     await expect.element(page.getByRole("tooltip")).toBeVisible();
-    const style = tooltipOf()?.style;
+    const style = findTooltip()?.style;
     expect(style?.getPropertyValue("--tooltip-arrow-offset-left")).toMatch(
       /px$/,
     );
@@ -275,6 +283,6 @@ describe("TooltipEngine", () => {
       .querySelector(".ds.tooltip-area")
       ?.dispatchEvent(new PointerEvent("pointerenter"));
     await vi.advanceTimersByTimeAsync(300);
-    expect(tooltipOf()).toHaveAttribute("aria-hidden", "true");
+    expect(findTooltip()).toHaveAttribute("aria-hidden", "true");
   });
 });

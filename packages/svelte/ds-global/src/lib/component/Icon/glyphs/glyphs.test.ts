@@ -2,9 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import generateIcons, {
+  formatComponentName,
   GLYPHS_DIRECTORY,
   renderIconComponent,
-  toComponentName,
 } from "../../../../../scripts/generateIcons.js";
 
 describe("generated icon components", () => {
@@ -27,7 +27,7 @@ describe("generated icon components", () => {
 
 describe("generateIcons", () => {
   it("names a component after its icon", () => {
-    expect(toComponentName("arrow-down")).toBe("ArrowDownIcon");
+    expect(formatComponentName("arrow-down")).toBe("ArrowDownIcon");
   });
 
   it("rejects a file without an svg root", () => {

@@ -50,8 +50,8 @@ export default function normalizeMarkup(root: Node): string {
         if (name === "style") return `${name}="${normalizeStyle(value)}"`;
         if (name === "href" && value.startsWith("#"))
           return `${name}="#${mapId(value.slice(1))}"`;
-        const reference = value.match(/^url\(#(.+)\)$/);
-        if (reference) return `${name}="url(#${mapId(reference[1])})"`;
+        const referencedId = value.match(/^url\(#(.+)\)$/)?.at(1);
+        if (referencedId) return `${name}="url(#${mapId(referencedId)})"`;
         return `${name}="${value}"`;
       })
       .sort();

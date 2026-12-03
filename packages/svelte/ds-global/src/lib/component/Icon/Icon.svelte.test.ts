@@ -13,20 +13,22 @@ const renderIcon = async (props: Record<string, unknown> = {}) => {
     children: square,
     ...props,
   });
-  const svg = container.querySelector("svg");
-  if (!svg) throw new Error("icon not rendered");
-  return svg;
+  const svgElement = container.querySelector("svg");
+  if (!svgElement) throw new Error("icon not rendered");
+  return svgElement;
 };
 
 describe("Icon component", () => {
   describe("glyph", () => {
     it("stamps the content as a symbol and draws it with use", async () => {
       const svg = await renderIcon();
-      const symbol = svg.querySelector("symbol");
-      expect(symbol?.querySelector("path")?.namespaceURI).toBe(SVG_NAMESPACE);
+      const symbolElement = svg.querySelector("symbol");
+      expect(symbolElement?.querySelector("path")?.namespaceURI).toBe(
+        SVG_NAMESPACE,
+      );
       expect(svg.querySelector("use")).toHaveAttribute(
         "href",
-        `#${symbol?.id}`,
+        `#${symbolElement?.id}`,
       );
     });
 

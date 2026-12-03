@@ -50,9 +50,9 @@ describe("Tooltip component", () => {
       children: content,
       isOpen: false,
     });
-    const tooltip = container.querySelector("[role='tooltip']");
-    expect(tooltip).toHaveAttribute("aria-hidden", "true");
-    expect(tooltip).not.toBeVisible();
+    const tooltipElement = container.querySelector("[role='tooltip']");
+    expect(tooltipElement).toHaveAttribute("aria-hidden", "true");
+    expect(tooltipElement).not.toBeVisible();
   });
 
   it("sets aria-hidden to false and shows when open", async () => {
@@ -99,10 +99,13 @@ describe("Tooltip component", () => {
       icon,
       isOpen: true,
     });
-    const row = container.querySelector(".content");
-    expect(row?.firstElementChild).toHaveClass("icon");
-    expect(row?.firstElementChild).toHaveAttribute("aria-hidden", "true");
-    expect(row?.lastElementChild).toHaveClass("text");
+    const rowElement = container.querySelector(".content");
+    expect(rowElement?.firstElementChild).toHaveClass("icon");
+    expect(rowElement?.firstElementChild).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(rowElement?.lastElementChild).toHaveClass("text");
   });
 
   it("reads its colours from the contrasted surface, without a border", async () => {

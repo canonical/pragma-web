@@ -44,9 +44,9 @@ describe("TooltipEngine SSR", () => {
         targetElementClass: "extra",
       },
     });
-    const area = page.container.querySelector(".ds.tooltip-area");
-    const targetSpan = area?.firstElementChild;
-    expect(area?.className).toBe("ds tooltip-area area");
+    const areaElement = page.container.querySelector(".ds.tooltip-area");
+    const targetSpan = areaElement?.firstElementChild;
+    expect(areaElement?.className).toBe("ds tooltip-area area");
     expect(targetSpan?.className).toBe("target extra");
     expect(targetSpan?.id).toBe("target-id");
     expect(targetSpan?.innerHTML.replace(/<!--[^>]*-->/g, "")).toBe(

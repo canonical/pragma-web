@@ -13,7 +13,7 @@ const SVELTE_PROP_NAMES: Record<string, string> = {
 };
 
 /** `{ zIndex: 3 }` → `"z-index: 3"`: Svelte takes style strings. */
-const toStyleString = (style: Record<string, unknown>): string =>
+const formatStyle = (style: Record<string, unknown>): string =>
   Object.entries(style)
     .map(
       ([name, value]) =>
@@ -27,7 +27,7 @@ function createSvelteProps(props: Record<string, unknown>) {
     Object.entries(props).map(([name, value]) => [
       SVELTE_PROP_NAMES[name] ?? name,
       name.endsWith("tyle") && typeof value === "object"
-        ? toStyleString(value as Record<string, unknown>)
+        ? formatStyle(value as Record<string, unknown>)
         : value,
     ]),
   );
