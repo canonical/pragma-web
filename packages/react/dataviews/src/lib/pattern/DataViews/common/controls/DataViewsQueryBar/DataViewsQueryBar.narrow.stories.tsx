@@ -8,7 +8,11 @@ import {
   renderBarWith,
   ServerRenderedBar,
 } from "../../../../../../storybook/bar/index.js";
-import { withAppScope } from "../../../../../../storybook/decorators/index.js";
+import {
+  withAppScope,
+  withHeldParts,
+} from "../../../../../../storybook/decorators/index.js";
+import { holdDeferredParts } from "../../../../../../testing/index.js";
 import Component from "./DataViewsQueryBar.js";
 
 const meta = {
@@ -70,6 +74,38 @@ export const SheetOpen: Story = {
     await userEvent.click(sheet.getByRole("option", { name: "status" }));
     await expect(
       sheet.getByRole("listbox", { name: "Choose an operator for status" }),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * Before the sheet's walk loads: a press on the summary button waits for
+ * it, the button busy and drawn pressed, then opens the sheet with "Add
+ * filter" in it.
+ */
+export const BeforeItsCodeLoads: Story = {
+  name: "Before its code loads",
+  render: renderBarWith({ query: NARROW_QUERY, inlineSize: PHONE_SIZE }),
+  loaders: [() => ({ hold: holdDeferredParts() })],
+  decorators: [withHeldParts],
+  tags: ["!autodocs"],
+  play: async ({ canvasElement, loaded }) => {
+    const canvas = within(canvasElement);
+    const summary = await canvas.findByRole("button", {
+      name: "Filters, 2 applied",
+    });
+    await userEvent.click(summary);
+    await expect(summary).toHaveAttribute("aria-busy", "true");
+    const dialog = within(canvasElement.ownerDocument.body).getByRole(
+      "dialog",
+      { hidden: true },
+    );
+    await expect(dialog).not.toHaveAttribute("open");
+    await loaded["hold"].release();
+    await waitFor(() => expect(dialog).toHaveAttribute("open"));
+    await expect(summary).not.toHaveAttribute("aria-busy");
+    await expect(
+      within(dialog).getByRole("button", { name: "Add filter" }),
     ).toBeVisible();
   },
 };

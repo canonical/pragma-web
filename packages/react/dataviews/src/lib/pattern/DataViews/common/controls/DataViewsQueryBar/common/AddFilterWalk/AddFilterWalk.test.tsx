@@ -14,10 +14,10 @@ import { createManualSource } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { createMachineProvider } from "../../../../../../../../../../../testing/index.js";
-import Context from "../../../../../../../Context.js";
-import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
-import DataViews from "../../../../../../../Provider.js";
+import { createMachineProvider } from "../../../../../../../../../testing/index.js";
+import Context from "../../../../../Context.js";
+import { useDataViewsRoot } from "../../../../../hooks/index.js";
+import DataViews from "../../../../../Provider.js";
 import AddFilterWalk from "./AddFilterWalk.js";
 
 type MountConfig = {

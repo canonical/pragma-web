@@ -262,7 +262,7 @@ export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
     ).toBe(true);
   });
 
-  it.fails("loads the sheet's filter walk after hydration", async () => {
+  it("loads the sheet's filter walk after hydration", async () => {
     const { initial, deferred } = await bundle(
       `export { DataViewsQueryBar } from ${quotePath("index.ts")};`,
     );

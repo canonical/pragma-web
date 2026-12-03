@@ -81,7 +81,7 @@ describe("SummaryButton", () => {
     );
   });
 
-  it.fails("opens nothing for a press whose button hid while it waited", async () => {
+  it("opens nothing for a press whose button hid while it waited", async () => {
     uninstall = withoutInvokers();
     fixture = createMachineProvider();
     const hold = holdDeferredParts();
@@ -151,7 +151,7 @@ describe("SummaryButton", () => {
     expect(summary).toHaveFocus();
   });
 
-  it.fails("waits for the sheet's walk, busy, then shows the sheet once", async () => {
+  it("waits for the sheet's walk, busy, then shows the sheet once", async () => {
     uninstall = withoutInvokers();
     fixture = createMachineProvider();
     const hold = holdDeferredParts();
@@ -171,7 +171,7 @@ describe("SummaryButton", () => {
     expect(summary).not.toHaveAttribute("aria-busy");
   });
 
-  it.fails("leaves a sheet opened while it waited as it is", async () => {
+  it("leaves a sheet opened while it waited as it is", async () => {
     uninstall = withoutInvokers();
     fixture = createMachineProvider();
     const hold = holdDeferredParts();

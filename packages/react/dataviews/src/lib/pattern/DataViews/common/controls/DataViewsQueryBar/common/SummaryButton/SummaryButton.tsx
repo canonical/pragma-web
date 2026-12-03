@@ -1,6 +1,6 @@
 import type { QueryState } from "@canonical/dataviews-core";
 import { Badge, Button } from "@canonical/react-ds-global";
-import type { MouseEvent, ReactElement } from "react";
+import { type MouseEvent, type ReactElement, useState } from "react";
 import { useDataViewsValue } from "../../../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import {
@@ -9,6 +9,7 @@ import {
   runInvokerFallback,
   spellInvoker,
 } from "../../utils/index.js";
+import { DeferredAddFilterWalk } from "../DeferredAddFilterWalk/index.js";
 import type { SummaryButtonProps } from "./types.js";
 import "./styles.css";
 
@@ -19,6 +20,16 @@ const countApplied = (state: QueryState): number =>
   countAppliedFilters(listChipClauses(state));
 
 /**
+ * Show the sheet modally, as the button's invoker command would.
+ *
+ * @note Impure: opens the dialog.
+ */
+const showSheet = (button: HTMLButtonElement, sheetId: string): void => {
+  const sheet = button.ownerDocument.getElementById(sheetId);
+  if (sheet instanceof HTMLDialogElement && !sheet.open) sheet.showModal();
+};
+
+/**
  * The narrow bar's summary of its filters, "Filters" with a Badge
  * counting those that apply, which opens the sheet. A native button whose
  * invoker command shows the sheet's dialog modally, so it works from the
@@ -26,7 +37,8 @@ const countApplied = (state: QueryState): number =>
  * shows, "Filters, 2 applied", in one visually hidden span, and the
  * Badge is hidden from assistive technology, so the visible label stays a
  * prefix of the name. The count is read narrowly, so a commit
- * renders only this.
+ * renders only this. A press before the sheet's walk has loaded waits for
+ * it, the button busy and drawn pressed, then shows the sheet.
  */
 export default function SummaryButton({
   sheetId,
@@ -38,13 +50,29 @@ export default function SummaryButton({
 }: SummaryButtonProps): ReactElement {
   const { messages } = useDataViewsRoot("DataViewsQueryBar");
   const applied = useDataViewsValue(group.state, { select: countApplied });
+  const [isWaiting, setWaiting] = useState(false);
   const handleClick = (event: MouseEvent<HTMLButtonElement>): void => {
     onClick?.(event);
     // WebKit focuses no button it presses: focused, the summary is what
     // the dialog gives focus back to as it closes.
-    event.currentTarget.focus({ preventScroll: true });
-    onShow();
-    runInvokerFallback(event);
+    const button = event.currentTarget;
+    button.focus({ preventScroll: true });
+    if (DeferredAddFilterWalk.isLoaded()) {
+      onShow();
+      runInvokerFallback(event);
+      return;
+    }
+    // The sheet opens with its walk, never before it.
+    event.preventDefault();
+    if (isWaiting) return;
+    setWaiting(true);
+    void DeferredAddFilterWalk.load().then(() => {
+      setWaiting(false);
+      // The bar widened meanwhile, the summary hidden: the press lapses.
+      if (button.checkVisibility?.() === false) return;
+      onShow();
+      showSheet(button, sheetId);
+    });
   };
   return (
     <Button
@@ -53,6 +81,7 @@ export default function SummaryButton({
       type="button"
       importance="secondary"
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
+      aria-busy={isWaiting || undefined}
       onClick={handleClick}
     >
       {/* While filters apply, one hidden span carries the whole name, so no

@@ -2890,7 +2890,7 @@ describe("DataViewsQueryBar", () => {
       expect(dialog.querySelector(".body")).toBeNull();
     });
 
-    it.fails("opens the sheet once its walk has loaded, pressed meanwhile", async () => {
+    it("opens the sheet once its walk has loaded, pressed meanwhile", async () => {
       const hold = holdDeferredParts();
       onTestFinished(() => hold.release());
       mount({ query: "status=deployed" });
@@ -2910,7 +2910,7 @@ describe("DataViewsQueryBar", () => {
       ).toBeInTheDocument();
     });
 
-    it.fails("opens the sheet once for two presses while its walk loads", async () => {
+    it("opens the sheet once for two presses while its walk loads", async () => {
       const hold = holdDeferredParts();
       onTestFinished(() => hold.release());
       mount({ query: "status=deployed" });
@@ -2927,7 +2927,7 @@ describe("DataViewsQueryBar", () => {
       expect(summary).not.toHaveAttribute("aria-busy");
     });
 
-    it.fails("leaves a sheet opened while its walk loaded as it is", async () => {
+    it("leaves a sheet opened while its walk loaded as it is", async () => {
       const hold = holdDeferredParts();
       onTestFinished(() => hold.release());
       mount({ query: "status=deployed" });
