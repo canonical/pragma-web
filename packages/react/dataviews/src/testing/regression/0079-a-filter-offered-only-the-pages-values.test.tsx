@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 import { ACTIVITY_MAPPING } from "../../../testing/activities.js";
 import activity from "../../../testing/activity.js";
 import createActivityProvider from "../../../testing/createActivityProvider.js";
-import { Timeline } from "../../lib/_work_in_progress/Timeline/index.js";
+import { DataTimeline } from "../../lib/_work_in_progress/DataTimeline/index.js";
 
 describe("a page holding one actor's events", () => {
   it("offers every actor the collection holds", () => {
@@ -33,7 +33,7 @@ describe("a page holding one actor's events", () => {
         }),
     });
     render(
-      <Timeline
+      <DataTimeline
         provider={provider}
         mapping={ACTIVITY_MAPPING}
         label="Activity"

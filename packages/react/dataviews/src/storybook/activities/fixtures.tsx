@@ -1,11 +1,11 @@
 /**
- * The activity collection the Timeline stories share: a review log of a
+ * The activity collection the DataTimeline stories share: a review log of a
  * merge proposal, its collection and mapping, and sources answering it at
  * once, never, with a failure, or with nothing.
  */
 
 import { createCollection } from "@canonical/dataviews-core";
-import type { TimelineFieldMapping } from "../../lib/_work_in_progress/Timeline/index.js";
+import type { TimelineFieldMapping } from "../../lib/_work_in_progress/DataTimeline/index.js";
 import type { Activity } from "./types.js";
 
 /** The review log's collection. */
