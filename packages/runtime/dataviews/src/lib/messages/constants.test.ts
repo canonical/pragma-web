@@ -764,4 +764,10 @@ describe("constants", () => {
     expect(m.optionsShown({ count: 1_200 })).toBe("1,200 options");
     expect(m.submitQuickFilter).toBe("Apply");
   });
+
+  it("words the timeline's collapsed events", () => {
+    expect(m.eventsHidden(1200)).toBe("1,200 hidden");
+    expect(m.showMoreEvents(4)).toBe("Show 4 more");
+    expect(m.showAllEvents).toBe("Show all");
+  });
 });
