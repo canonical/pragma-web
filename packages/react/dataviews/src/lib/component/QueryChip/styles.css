@@ -4,8 +4,9 @@
   /* The component tokens are read with their defaults, so a theme or an
      application can set any of them on the chip or any container. */
   .ds.query-chip {
+    /* The paint owner of the chip's edge (SP-5): its overlay is unraised and
+       paints last, over the parts, with no stacking context of its own. */
     position: relative;
-    isolation: isolate;
     display: inline-flex;
     align-items: center;
     /* The remove action sits inside the one-line chip: the last part's own
@@ -188,7 +189,6 @@
     &::after {
       position: absolute;
       inset: 0;
-      z-index: 1;
       content: "";
       pointer-events: none;
       /* An all-sided stroke is an inset shadow (SP-5). */
@@ -269,7 +269,6 @@
     .ds.query-chip::after {
       position: absolute;
       inset: 0;
-      z-index: 1;
       content: "";
       pointer-events: none;
       outline: var(--dimension-stroke-thickness-medium) solid CanvasText;

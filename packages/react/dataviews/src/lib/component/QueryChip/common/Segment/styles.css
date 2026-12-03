@@ -54,8 +54,9 @@
     & > .glyph {
       flex: none;
       align-self: center;
-      inline-size: var(--dimension-200);
-      block-size: var(--dimension-200);
+      /* At the tier icon size (SP-15), 16/14/14. */
+      inline-size: var(--ds-typography-body-font-size);
+      block-size: var(--ds-typography-body-font-size);
       background-color: var(
         --modifier-color-icon,
         var(--color-icon-onForegroundSecondary)
@@ -191,7 +192,7 @@
 
   /* Under forced colours the fills and masks are replaced, so the glyph is
      painted in the text colour; the chip paints one edge around its parts
-     and a fault paints its own frame over the part, neither taking layout
+     and a fault paints its own outline over the part, neither taking layout
      space. */
   @media (forced-colors: active) {
     .ds.query-chip-segment {
@@ -205,7 +206,10 @@
         inset: 0;
         content: "";
         pointer-events: none;
-        border: var(--dimension-stroke-thickness-large) solid Mark;
+        /* An all-sided boundary is an outline (SP-5), inside the part. */
+        outline: var(--dimension-stroke-thickness-large) solid Mark;
+        outline-offset: calc(-1 * var(--dimension-stroke-thickness-large));
+        border-radius: inherit;
       }
     }
   }
