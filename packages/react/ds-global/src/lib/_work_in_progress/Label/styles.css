@@ -44,10 +44,17 @@
         var(--label-color, var(--color-text-secondary, inherit))
       )
     );
-    background-color: var(
+    /* The fill is one em and a pixel above and below it (14 at 12px type),
+       centred in the box, so it paints the same inline and when a flex or
+       grid parent blockifies the label into its 16px line box. */
+    --_label-fill: var(
       --modifier-color-foreground-secondary,
       var(--label-background, transparent)
     );
+    background-image: linear-gradient(var(--_label-fill), var(--_label-fill));
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100% calc(1em + 2px);
     padding-inline: var(--label-padding-inline, var(--ds-spacing-field));
     padding-block: var(--label-padding-block, 0);
     border-radius: var(
