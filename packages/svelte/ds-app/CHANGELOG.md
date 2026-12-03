@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
+
+**Note:** Version bump only for package @canonical/svelte-ds-app
+
+
+
+
+
 # [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
 
 * feat(react-ds-app)!: align SideNavigation with its anatomy (#1770) ([a4ba9aa](https://github.com/canonical/pragma-web/commit/a4ba9aa1855ede36be95f171ea7ba1d9c0990a4c)), closes [#1770](https://github.com/canonical/pragma-web/issues/1770)
