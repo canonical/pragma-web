@@ -193,10 +193,10 @@ depends on whether it draws one.
 
 ## Composition: density and running prose
 
-The product tier seats **controls**; a density class does not. Neither touches
-**running prose** — bare `p`, `h1`–`h6`, or anything in an `.editorial`
-context. Those keep their engine-owned
-snapped line-height and inter-block margins.
+The product tier sets the control seat. Running prose follows the tier's
+typography in either density: bare `p`, `h1`–`h6`, and anything in an
+`.editorial` context keep their engine-owned snapped line-height and
+inter-block margins.
 
 This is the rule that lets a density scope and `.editorial` prose _nest_ without
 conflict — for example a control-seated header above an `.editorial` content
