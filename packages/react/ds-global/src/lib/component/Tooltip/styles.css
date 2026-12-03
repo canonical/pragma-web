@@ -32,10 +32,9 @@
     --tooltip-padding-vertical: var(--dimension-100);
     --tooltip-padding-horizontal: var(--dimension-200);
     --tooltip-border-width: 0;
-    /* Figma: text-secondary (14px / 20px line-height). */
-    --tooltip-font-size: var(--font-size-small, 14px);
+    /* The text takes the tier's root type (SP-7), resolved on the tooltip;
+       set --tooltip-font-size or --tooltip-line-height to override it. */
     --tooltip-font-weight: var(--font-weight-default);
-    --tooltip-line-height: var(--line-height-small, 20px);
     --tooltip-max-width: 284px;
     /* Arrow geometry, independent of `distance` (the gap to the trigger).
        Figma: 14px base (dimension-175) across the edge, 8px depth pointing out. */
@@ -99,9 +98,12 @@
     border-style: solid;
     border-radius: var(--tooltip-border-radius);
     border-width: var(--tooltip-border-width, 1px);
-    font-size: var(--tooltip-font-size, var(--font-size-small));
+    font-size: var(--tooltip-font-size, var(--ds-typography-body-font-size));
     font-weight: var(--tooltip-font-weight, var(--font-weight-default));
-    line-height: var(--tooltip-line-height, var(--line-height-small));
+    line-height: var(
+      --tooltip-line-height,
+      var(--ds-typography-body-line-height)
+    );
     margin-block-end: var(--tooltip-margin-bottom, 0);
     margin-inline-end: var(--tooltip-margin-left, 0);
     padding-block: var(--tooltip-padding-vertical, 5px);
@@ -139,7 +141,10 @@
       align-items: center;
       justify-content: center;
       inline-size: var(--ds-typography-body-font-size);
-      block-size: var(--tooltip-line-height, 20px);
+      block-size: var(
+        --tooltip-line-height,
+        var(--ds-typography-body-line-height)
+      );
 
       & > svg {
         inline-size: var(--ds-typography-body-font-size);
