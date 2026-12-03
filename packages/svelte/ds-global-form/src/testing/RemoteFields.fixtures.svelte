@@ -1,42 +1,9 @@
-<script lang="ts" module>
-  /** A remote form's input with one field per `Field` kind. */
-  export type RemoteFieldsInput = {
-    text?: string;
-    email?: string;
-    tel?: string;
-    url?: string;
-    password?: string;
-    number?: number;
-    checkbox?: boolean;
-    switch?: boolean;
-    hidden?: number;
-    range?: number;
-    rating?: number;
-    select?: string;
-    selectMany?: string[];
-    combobox?: string;
-    comboboxMany?: string[];
-    choices?: string;
-    choicesMany?: string[];
-    richChoices?: string;
-    richChoicesMany?: string[];
-    textarea?: string;
-    date?: string;
-    time?: string;
-    datetime?: string;
-    file?: File;
-    files?: File[];
-    color?: string;
-    phone?: string;
-    custom?: number;
-  };
-</script>
-
 <script lang="ts">
   import type { RemoteFormFields } from "@sveltejs/kit";
   import { Field } from "../lib/pattern/index.js";
-  import bindRemoteField from "../lib/utils/remoteForm/bindRemoteField.js";
+  import { bindRemoteField } from "../lib/utils/index.js";
   import CustomScore from "./CustomScore.svelte";
+  import type { RemoteFieldsInput } from "./types.js";
 
   // Every `Field` kind spread from a remote form field: svelte-check checks
   // that each binding fits its field, and the tests read the posted names.
