@@ -5,6 +5,7 @@
   /* The input and its format template share one grid cell, so the part is
      as wide as the wider of the two; the suffix takes the next column. */
   .ds.query-chip-entry {
+    position: relative;
     display: inline-grid;
     align-items: stretch;
     color: var(--query-chip-entry-text, var(--color-text));
@@ -13,8 +14,23 @@
       var(--query-chip-entry-background, var(--color-foreground-input))
     );
 
-    /* The input carries the part's box, padding and underline, so the whole
-       part is its target, one body line tall. */
+    /* The underline is painted over the part's block end, so the part stays
+       one body line tall in every state (SP-5). */
+    &::before {
+      position: absolute;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      border-block-end: var(
+          --query-chip-entry-underline-width,
+          var(--dimension-stroke-thickness-medium)
+        )
+        solid
+        var(--query-chip-entry-underline-color, var(--color-border-highlighted));
+    }
+
+    /* The input carries the part's box and padding, so the whole part is
+       its target, one body line tall. */
     & > .input {
       grid-area: 1 / 1;
       field-sizing: content;
@@ -29,12 +45,6 @@
         var(--ds-spacing-field)
       );
       border: 0;
-      border-block-end: var(
-          --query-chip-entry-underline-width,
-          var(--dimension-stroke-thickness-medium)
-        )
-        solid
-        var(--query-chip-entry-underline-color, var(--color-border-highlighted));
       appearance: none;
       font: inherit;
       letter-spacing: inherit;
@@ -81,7 +91,7 @@
       color: var(--color-text-muted);
     }
 
-    &[data-invalid] > .input {
+    &[data-invalid]::before {
       border-block-end-color: var(
         --query-chip-entry-underline-color-invalid,
         var(--color-border-error)
@@ -102,9 +112,10 @@
   }
 
   /* Under forced colours the underline's colour is replaced, so a fault
-     thickens it. */
+     takes the Mark colour and thickens it, still painted. */
   @media (forced-colors: active) {
-    .ds.query-chip-entry[data-invalid] > .input {
+    .ds.query-chip-entry[data-invalid]::before {
+      forced-color-adjust: none;
       border-block-end-color: Mark;
       border-block-end-width: var(--dimension-stroke-thickness-large);
     }

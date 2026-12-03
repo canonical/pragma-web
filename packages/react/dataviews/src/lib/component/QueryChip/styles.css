@@ -4,20 +4,25 @@
   /* The component tokens are read with their defaults, so a theme or an
      application can set any of them on the chip or any container. */
   .ds.query-chip {
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     /* The remove action sits inside the one-line chip: the last part's own
        field inset is its mark gap. */
     gap: var(--query-chip-remove-gap, 0);
-    vertical-align: middle;
+    /* On its host's baseline, in the tier body type (SP-7), so a chip in a
+       line of text grows it by nothing. */
+    vertical-align: baseline;
     white-space: nowrap;
     /* A chip never runs past its container: its parts' text ellipses. */
     max-inline-size: 100%;
-    font-family: var(--typography-text-secondary-font-family);
-    font-size: var(--typography-text-secondary-font-size);
-    font-weight: var(--typography-text-secondary-font-weight);
-    letter-spacing: var(--typography-text-secondary-letter-spacing);
-    line-height: var(--typography-text-secondary-line-height);
+    border-radius: var(--query-chip-radius, var(--dimension-radius-full));
+    font-family: var(--typography-text-primary-font-family);
+    font-size: var(--ds-typography-body-font-size);
+    font-weight: var(--typography-text-primary-font-weight);
+    letter-spacing: var(--typography-text-primary-letter-spacing);
+    line-height: var(--ds-typography-body-line-height);
 
     /* The body clips its parts' ends to its radius. Always dense (SP-7,
        SP-8): one body line tall; its parts abut. */
@@ -59,22 +64,20 @@
       );
     }
 
-    /* Each part after the first carries a 1px divider painted over its
-       start edge, so the divider takes no layout space (SP-5). */
+    /* Each part after the first carries one 1px divider painted over its
+       inline-start edge, so the divider takes no layout space (SP-5) and
+       mirrors in right-to-left text. A later sibling, not an adjacent one:
+       a part's hidden description may sit between two parts. */
     &
       > .body
       > :is(.ds.query-chip-segment, .ds.query-chip-entry)
-      + :is(.ds.query-chip-segment, .ds.query-chip-entry) {
-      position: relative;
-
-      &::after {
-        position: absolute;
-        inset: 0;
-        content: "";
-        pointer-events: none;
-        box-shadow: inset var(--query-chip-divider-width, 1px) 0 0
-          var(--query-chip-line-color, #c5c5c5);
-      }
+      ~ :is(.ds.query-chip-segment, .ds.query-chip-entry)::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      border-inline-start: var(--query-chip-divider-width, 1px) solid
+        var(--query-chip-line-color, #c5c5c5);
     }
 
     /* With a remove action, the body and the action share one pill. */
@@ -108,6 +111,8 @@
       flex: none;
       align-self: stretch;
       box-sizing: border-box;
+      min-inline-size: var(--query-chip-remove-size, 0);
+      min-block-size: var(--query-chip-remove-size, 0);
       margin: 0;
       padding-block: 0;
       padding-inline: 0 var(--ds-spacing-field);
@@ -177,8 +182,46 @@
 
   /* Joined: the parts abut with the painted divider between them, and the
      chip is one target for hover, selection and fault. Its edge is painted
-     over the body (SP-5), so it takes no layout space. */
+     over the whole chip, the remove action included (SP-5), so it takes no
+     layout space and the chip reads as one stroked pill. */
   .ds.query-chip.joined {
+    &::after {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      content: "";
+      pointer-events: none;
+      border: var(
+          --query-chip-joined-border-width,
+          var(--dimension-stroke-thickness-medium)
+        )
+        solid
+        var(
+          --query-chip-joined-edge-color,
+          var(--query-chip-line-color, #c5c5c5)
+        );
+      border-radius: inherit;
+    }
+
+    /* A fault is the chip's: its edge and its remove action take it too. */
+    &:has(> .body > [data-invalid]) {
+      --query-chip-line-color: var(
+        --query-chip-line-color-invalid,
+        var(--color-border-error)
+      );
+
+      & > .remove {
+        color: var(
+          --query-chip-segment-text-invalid,
+          var(--color-text-onForegroundSecondary-error)
+        );
+        background: var(
+          --query-chip-segment-background-invalid,
+          var(--color-foreground-secondary-error)
+        );
+      }
+    }
+
     & > .body {
       position: relative;
       gap: var(--query-chip-joined-gap, 0);
@@ -188,24 +231,6 @@
       );
       border-width: 0;
       background: var(--query-chip-line-color, #c5c5c5);
-
-      &::after {
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-        content: "";
-        pointer-events: none;
-        border-radius: inherit;
-        box-shadow: inset 0 0 0
-          var(
-            --query-chip-joined-border-width,
-            var(--dimension-stroke-thickness-medium)
-          )
-          var(
-            --query-chip-joined-edge-color,
-            var(--query-chip-line-color, #c5c5c5)
-          );
-      }
     }
 
     /* Hover never hides a fault: the chip shows it as one target. */
@@ -232,6 +257,21 @@
         --query-chip-line-color-invalid,
         var(--color-border-error)
       );
+    }
+  }
+
+  /* Under forced colours the fills are replaced, so the chip keeps one
+     painted edge around all its parts and the remove action; the dividers
+     between parts stay one 1px line each. Neither takes layout space. */
+  @media (forced-colors: active) {
+    .ds.query-chip::after {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      content: "";
+      pointer-events: none;
+      border: var(--dimension-stroke-thickness-medium) solid CanvasText;
+      border-radius: inherit;
     }
   }
 }

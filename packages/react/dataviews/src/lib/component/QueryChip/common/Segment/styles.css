@@ -6,6 +6,7 @@
      --query-chip-segment-state-background and --query-chip-segment-state-text,
      which the chip's body sets. */
   .ds.query-chip-segment {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -22,11 +23,8 @@
     border: 0;
     border-radius: 0;
     /* A native button does not inherit the chip's font. */
-    font-family: var(--typography-text-secondary-font-family);
-    font-size: var(--typography-text-secondary-font-size);
-    font-weight: var(--typography-text-secondary-font-weight);
-    letter-spacing: var(--typography-text-secondary-letter-spacing);
-    line-height: var(--typography-text-secondary-line-height);
+    font: inherit;
+    letter-spacing: inherit;
     color: var(
       --query-chip-segment-state-text,
       var(
@@ -189,19 +187,23 @@
   }
 
   /* Under forced colours the fills and masks are replaced, so the glyph is
-     painted in the text colour and each part keeps an edge. */
+     painted in the text colour; the chip paints one edge around its parts
+     and a fault paints its own frame over the part, neither taking layout
+     space. */
   @media (forced-colors: active) {
     .ds.query-chip-segment {
-      border: var(--dimension-stroke-thickness-medium) solid ButtonBorder;
-
       & > .glyph {
         forced-color-adjust: none;
         background-color: CanvasText;
       }
 
-      &[data-invalid] {
-        border-color: Mark;
-        border-width: var(--dimension-stroke-thickness-large);
+      &[data-invalid]::before {
+        position: absolute;
+        inset: 0;
+        content: "";
+        pointer-events: none;
+        forced-color-adjust: none;
+        border: var(--dimension-stroke-thickness-large) solid Mark;
       }
     }
   }
