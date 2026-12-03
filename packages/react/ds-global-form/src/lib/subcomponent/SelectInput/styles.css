@@ -1,3 +1,6 @@
+@import url("@canonical/styles/spacing-seat.css");
+@import url("@canonical/styles/stroke-paint.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -61,6 +64,3 @@
     }
   }
 }
-@import url("@canonical/styles/spacing-seat.css");
-@import url("@canonical/styles/stroke-paint.css");
-

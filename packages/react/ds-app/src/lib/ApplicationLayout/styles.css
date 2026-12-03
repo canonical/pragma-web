@@ -4,9 +4,9 @@
 @layer ds.components.apps {
   .ds.application-layout {
     /* Application shell: navigation rail (min-content) + content (1fr), per
-  	   the ontology instance apps.layout.application_layout. The regions abut
-  	   and each panel pads itself (panel inline inset, SP-11);
-  	   --application-layout-gap adds a gutter. */
+       the ontology instance apps.layout.application_layout. The regions abut
+       and each panel pads itself (panel inline inset, SP-11);
+       --application-layout-gap adds a gutter. */
     display: grid;
     grid-template-columns: min-content 1fr;
     gap: var(--application-layout-gap, 0);
