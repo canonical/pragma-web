@@ -2,7 +2,7 @@ import { flushSync } from "svelte";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { z } from "zod";
 import createFormState from "./createFormState.svelte.js";
-import schemaValidate from "./schemaValidate.js";
+import createSchemaValidator from "./createSchemaValidator.js";
 import type { FormState, FormValues, Path, PathValue } from "./types.js";
 
 type Values = { email?: string; age?: number };
@@ -258,9 +258,9 @@ describe("createFormState with nested names", () => {
     expect(state.errors).toEqual({});
   });
 
-  it("lines its keys up with schemaValidate's messages", () => {
+  it("lines its keys up with createSchemaValidator's messages", () => {
     const state = createFormState({
-      validate: schemaValidate(nestedSchema),
+      validate: createSchemaValidator(nestedSchema),
       defaultValues: { address: { city: "" }, contacts: [{ email: "x" }] },
     });
     expect(submit(state)).toBe(false);
@@ -278,7 +278,7 @@ describe("createFormState with nested names", () => {
   it("validates the fields inside a written branch, in onChange mode", () => {
     const state = createFormState({
       mode: "onChange",
-      validate: schemaValidate(nestedSchema),
+      validate: createSchemaValidator(nestedSchema),
       defaultValues: {
         address: { city: "Rye" },
         contacts: [] as { email: string }[],
@@ -294,7 +294,7 @@ describe("createFormState with nested names", () => {
   it("moves the messages showing inside a written branch with their items", () => {
     const state = createFormState({
       mode: "onBlur",
-      validate: schemaValidate(nestedSchema),
+      validate: createSchemaValidator(nestedSchema),
       defaultValues: {
         address: { city: "Rye" },
         contacts: [{ email: "x" }, { email: "ada@example.com" }],

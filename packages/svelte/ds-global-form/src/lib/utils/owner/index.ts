@@ -8,7 +8,7 @@ export {
   getFormOwnerContext,
   setFormOwnerContext,
 } from "./formOwnerContext.js";
-export { default as fromTanStack } from "./fromTanStack.js";
+export { default as bindTanStackForm } from "./bindTanStackForm.js";
 export { default as getPath } from "./getPath.js";
 export { default as runLatest } from "./runLatest.js";
 export { default as setPath } from "./setPath.js";

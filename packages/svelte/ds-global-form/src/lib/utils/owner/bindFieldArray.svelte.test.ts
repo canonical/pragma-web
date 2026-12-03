@@ -3,7 +3,7 @@ import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { z } from "zod";
 import bindFieldArray from "./bindFieldArray.js";
 import createFormState from "./createFormState.svelte.js";
-import schemaValidate from "./schemaValidate.js";
+import createSchemaValidator from "./createSchemaValidator.js";
 
 type Contact = { email: string };
 type Values = { contacts: Contact[]; tags?: string[] };
@@ -103,7 +103,7 @@ describe("bindFieldArray", () => {
 
     const owner = createFormState({
       mode: "onChange",
-      validate: schemaValidate(
+      validate: createSchemaValidator(
         z.object({
           contacts: z.array(z.object({ email: z.string().email("Bad") })),
         }),

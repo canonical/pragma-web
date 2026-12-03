@@ -25,7 +25,7 @@ const isWithin = (key: string, name: string) =>
  * `address.city` or `contacts.0.email` (SvelteKit's `contacts[0].email` too):
  * a write creates the objects along the path, or an array where the next
  * segment is an index, and errors and touched fields are keyed by the path
- * joined with `.`, as `schemaValidate` keys its messages. Pass it to a `Form`:
+ * joined with `.`, as `createSchemaValidator` keys its messages. Pass it to a `Form`:
  *
  * ```svelte
  * <Form owner={createFormState({ defaultValues, validate, onSubmit })}>

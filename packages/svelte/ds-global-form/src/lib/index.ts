@@ -96,6 +96,7 @@ export type {
 export {
   bindField,
   bindFieldArray,
+  bindTanStackForm,
   createBinding,
   createFormState,
   createRemoteOptions,
@@ -105,7 +106,6 @@ export {
   extractPhoneDigits,
   fetchOptions,
   formatPhone,
-  fromTanStack,
   getPath,
   runLatest,
   setPath,
