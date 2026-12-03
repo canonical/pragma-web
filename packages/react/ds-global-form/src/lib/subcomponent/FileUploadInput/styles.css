@@ -179,8 +179,7 @@
         /* The mark centres on the message's first line. */
         margin-block: calc(
           (
-            var(--typography-text-secondary-line-height) *
-            var(--typography-text-secondary-font-size) -
+            var(--ds-typography-body-line-height) -
             var(--icon-size, var(--ds-typography-body-font-size))
           ) /
           2
@@ -188,12 +187,13 @@
         color: var(--modifier-color-icon, var(--color-icon));
       }
 
+      /* The message takes the tier's root type (SP-7). */
       & > .message-text {
         flex-grow: 1;
-        font-family: var(--typography-text-secondary-font-family);
-        font-size: var(--typography-text-secondary-font-size);
-        font-weight: var(--typography-text-secondary-font-weight);
-        line-height: var(--typography-text-secondary-line-height);
+        font-family: var(--typography-text-primary-font-family);
+        font-size: var(--ds-typography-body-font-size);
+        font-weight: var(--typography-text-primary-font-weight);
+        line-height: var(--ds-typography-body-line-height);
         color: var(--modifier-color-text, var(--color-text-destructive));
       }
     }
@@ -286,12 +286,19 @@
       );
     }
 
-    & > .tile > .tile-details > .file-info > .file-size,
-    & > .tile > .tile-details > .status-and-actions .upload-progress {
+    & > .tile > .tile-details > .file-info > .file-size {
       white-space: nowrap;
       font-family: var(--typography-text-secondary-font-family);
       font-size: var(--typography-text-secondary-font-size);
       font-weight: var(--typography-text-secondary-font-weight);
+    }
+
+    /* The upload progress takes the tier's root type (SP-7). */
+    & > .tile > .tile-details > .status-and-actions .upload-progress {
+      white-space: nowrap;
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--ds-typography-body-font-size);
+      font-weight: var(--typography-text-primary-font-weight);
     }
 
     & > .tile > .tile-details > .file-info > .file-size {
