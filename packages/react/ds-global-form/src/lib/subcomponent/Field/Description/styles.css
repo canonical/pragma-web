@@ -24,5 +24,8 @@
     /* Align to the field edge like the label (no side padding by default), not
      * to the input's inner padding. Overridable via the shared variable. */
     padding-inline: var(--form-label-padding-inline, 0);
+    /* A long unbroken value (a hash, a URL) wraps inside the column rather
+       than widening the field past it. */
+    overflow-wrap: anywhere;
   }
 }
