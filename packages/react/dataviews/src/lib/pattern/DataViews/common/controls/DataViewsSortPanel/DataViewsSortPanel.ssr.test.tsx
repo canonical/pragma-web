@@ -103,6 +103,26 @@ describe("DataViewsSortPanel SSR", () => {
     }
   });
 
+  it.fails("links each term's reversal to the ordering it leads to, from page one", () => {
+    const links = listPanelLinks(renderPanel("/machines"));
+    const reverse = (control: string) => {
+      const params = links.get(control);
+      if (params === undefined) {
+        throw new Error(`no link for ${control}`);
+      }
+      return decodeQuery({ schema: machines.schema, params });
+    };
+    expect(reverse("status:reverse").slice.sort).toEqual([
+      { field: "status", direction: "desc" },
+      { field: "cores", direction: "desc" },
+    ]);
+    expect(reverse("cores:reverse").slice.sort).toEqual([
+      { field: "status", direction: "asc" },
+      { field: "cores", direction: "asc" },
+    ]);
+    expect(reverse("cores:reverse").window.page).toBe(1);
+  });
+
   it("offers no link without a location to lead to", () => {
     const markup = renderPanel(null);
     expect(markup).toContain("status, ascending");
