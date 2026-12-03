@@ -49,8 +49,8 @@
     }),
   );
 
-  /** The translated message of a field's error, which holds a catalog key. */
-  const errorOf = (name: keyof ContactValues) => {
+  /** Translates a field's error, which holds a catalog key. */
+  const translateError = (name: keyof ContactValues) => {
     const key = (owner.errors as ContactErrors)[name];
     return key ? t(key) : undefined;
   };
@@ -62,7 +62,7 @@
   <h1 id="contact-title">{t("contact.heading")}</h1>
   <Form method="post" {owner} {@attach post}>
     <Field inputType="text" label={t("contact.name")} name="name" />
-    <Field error={errorOf("email")} inputType="text" label={t("contact.email")} name="email" />
+    <Field error={translateError("email")} inputType="text" label={t("contact.email")} name="email" />
     <Field inputType="select" label={t("contact.subject")} name="subject" options={subjects} />
     <Field description={t("contact.messageHint")} inputType="textarea" label={t("contact.message")} name="message" />
     <Button type="submit">{t("contact.send")}</Button>
