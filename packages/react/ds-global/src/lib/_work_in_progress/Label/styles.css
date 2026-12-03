@@ -13,6 +13,10 @@
   .ds.label {
     /* layout.display: inline */
     display: inline;
+    /* One line, hugging its text when a parent blockifies it, so the fill
+       band stays with the text. */
+    inline-size: fit-content;
+    white-space: nowrap;
 
     /* The SP-7 indicator type, the same at every level and density: it sits
        on the host's baseline inside the host's body line, with no block
