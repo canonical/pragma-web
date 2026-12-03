@@ -42,3 +42,6 @@ export default function Provider<
     </Context>
   );
 }
+
+// Named for the developer tools as it is imported, not as its file.
+Provider.displayName = "DataViews";

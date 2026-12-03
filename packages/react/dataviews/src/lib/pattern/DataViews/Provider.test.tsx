@@ -62,7 +62,7 @@ describe("DataViews root", () => {
     expect(screen.getByText("inside the collection")).toBeInTheDocument();
   });
 
-  it.fails("is named DataViews in the developer tools", () => {
+  it("is named DataViews in the developer tools", () => {
     expect(Reflect.get(DataViews, "displayName")).toBe("DataViews");
   });
 
