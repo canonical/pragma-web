@@ -27,7 +27,9 @@ export default function MessageLine({
         <p key={id} className="message" data-criticality={criticality}>
           <span className="text">{text}</span>
           {action === undefined ? null : "href" in action ? (
-            <a className="action" href={action.href}>
+            // Before scripts, unboxed text on the root text seat (SP-16): one
+            // line takes the seat of the button it stands in for.
+            <a className="ds action spacing-text-seat" href={action.href}>
               {action.label}
             </a>
           ) : (
