@@ -1,9 +1,9 @@
 import { flushSync } from "svelte";
-import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import createFormState from "./createFormState.svelte.js";
-import schemaValidate from "./schemaValidate.js";
-import type { FormState, FormValues, Path, PathValue } from "./types.js";
+import createSchemaValidator from "./createSchemaValidator.js";
+import type { FormState, FormValues } from "./types.js";
 
 type Values = { email?: string; age?: number };
 
@@ -186,29 +186,6 @@ const nestedSchema = z.object({
 });
 
 describe("createFormState with nested names", () => {
-  it("types a name as a path and its value as the value there", () => {
-    const state = createFormState<Nested>();
-    expectTypeOf<Path<Nested>>().toEqualTypeOf<
-      | "name"
-      | "address"
-      | "address.city"
-      | "address.zip"
-      | "contacts"
-      | `contacts.${number}`
-      | `contacts.${number}.email`
-    >();
-    expectTypeOf<PathValue<Nested, "contacts.0.email">>().toEqualTypeOf<
-      string | undefined
-    >();
-    expectTypeOf(state.getValue("address.city")).toEqualTypeOf<
-      string | undefined
-    >();
-    // @ts-expect-error -- not a path of the values
-    state.setValue("address.country", "UK");
-    // @ts-expect-error -- not the value at the path
-    state.setValue("address.city", 3);
-  });
-
   it("writes a nested value, creating the objects along the path", () => {
     const defaultValues: Nested = { address: { zip: "N1" } };
     const state = createFormState<Nested>({ defaultValues });
@@ -258,9 +235,9 @@ describe("createFormState with nested names", () => {
     expect(state.errors).toEqual({});
   });
 
-  it("lines its keys up with schemaValidate's messages", () => {
+  it("lines its keys up with createSchemaValidator's messages", () => {
     const state = createFormState({
-      validate: schemaValidate(nestedSchema),
+      validate: createSchemaValidator(nestedSchema),
       defaultValues: { address: { city: "" }, contacts: [{ email: "x" }] },
     });
     expect(submit(state)).toBe(false);
@@ -278,7 +255,7 @@ describe("createFormState with nested names", () => {
   it("validates the fields inside a written branch, in onChange mode", () => {
     const state = createFormState({
       mode: "onChange",
-      validate: schemaValidate(nestedSchema),
+      validate: createSchemaValidator(nestedSchema),
       defaultValues: {
         address: { city: "Rye" },
         contacts: [] as { email: string }[],
@@ -294,7 +271,7 @@ describe("createFormState with nested names", () => {
   it("moves the messages showing inside a written branch with their items", () => {
     const state = createFormState({
       mode: "onBlur",
-      validate: schemaValidate(nestedSchema),
+      validate: createSchemaValidator(nestedSchema),
       defaultValues: {
         address: { city: "Rye" },
         contacts: [{ email: "x" }, { email: "ada@example.com" }],

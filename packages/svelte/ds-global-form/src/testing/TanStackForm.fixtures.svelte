@@ -3,9 +3,9 @@
   import { untrack } from "svelte";
   import { z } from "zod";
   import { Field, Form } from "../lib/pattern/index.js";
-  import fromTanStack from "../lib/utils/owner/fromTanStack.js";
+  import { bindTanStackForm } from "../lib/utils/index.js";
 
-  // A TanStack Form instance, made a form owner with `fromTanStack`. `direct`
+  // A TanStack Form instance, made a form owner with `bindTanStackForm`. `direct`
   // prints a value read straight from the TanStack adapter, to show whether
   // its state is reactive under runes on its own.
   type Values = {
@@ -57,7 +57,7 @@
   // source it read changes.
   const direct = $derived(form.state.values.email);
 
-  const owner = fromTanStack(form);
+  const owner = bindTanStackForm(form);
 </script>
 
 <Form {owner}>

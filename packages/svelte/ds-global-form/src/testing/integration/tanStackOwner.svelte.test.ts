@@ -23,7 +23,7 @@ async function renderTanStackForm(onSubmit = vi.fn()) {
 }
 
 describe("TanStack Form as a form owner", () => {
-  it("is not reactive under runes on its own; fromTanStack makes it so", async () => {
+  it("is not reactive under runes on its own; bindTanStackForm makes it so", async () => {
     const { page, form } = await renderTanStackForm();
     form.setFieldValue("email", "grace@example.com");
     await expect

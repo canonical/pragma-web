@@ -150,18 +150,17 @@ posts it, and a valid one is posted by `enhance`.
 
 ### Schema validation (optional)
 
-For a single source of truth you can validate against a schema instead of
-writing `validate` by hand, via `schemaValidate`. It accepts any
-[Standard Schema](https://standardschema.dev) — Zod 3.24 or later, Valibot,
-ArkType — and ships with this package, so the only extra package is the schema
-library, such as `zod`, which is **not** bundled with this library:
+To check the whole form against one schema instead of writing `validate` by
+hand, use `createSchemaValidator`. It accepts any
+[Standard Schema](https://standardschema.dev): Zod 3.24 or later, Valibot or
+ArkType. This package does not include a schema library, so add one:
 
 ```bash
 bun add zod
 ```
 
 ```ts
-import { createFormState, schemaValidate } from "@canonical/svelte-ds-global-form";
+import { createFormState, createSchemaValidator } from "@canonical/svelte-ds-global-form";
 import { z } from "zod";
 
 const schema = z.object({
@@ -170,7 +169,7 @@ const schema = z.object({
 });
 
 const owner = createFormState({
-  validate: schemaValidate(schema),
+  validate: createSchemaValidator(schema),
   defaultValues: { name: "", email: "" },
 });
 // <Form {owner} …> — no per-field checks needed
@@ -185,11 +184,11 @@ that validates asynchronously, such as a Zod `refine(async …)`, throws a
 `TypeError` rather than being skipped: check that rule with
 `createValidatedBinding` instead.
 
-The same schema serves the other routes:
+You can use the same schema in two other places:
 
 - **TanStack Form** validates with a Standard Schema itself: pass the schema to
   its `validators` (`validators: { onChange: schema }`) and make the form an
-  owner with `fromTanStack`, as shown in [Form libraries](#form-libraries).
+  owner with `bindTanStackForm`, as shown in [Form libraries](#form-libraries).
 - **A SvelteKit action** reuses the schema on the server with `safeParse`, so a
   form posted without JavaScript is checked by the same rules:
 
@@ -227,7 +226,7 @@ A field name reaches into nested values, as react-hook-form's names do:
 
 `createFormState` writes the value at its path, creating the objects along it,
 or an array where the next segment is an index. Its `errors` and `touched` are
-keyed by the path joined with `.`, the same keys `schemaValidate` gives its
+keyed by the path joined with `.`, the same keys `createSchemaValidator` gives its
 messages, so a schema's message for `address.city` shows on that field. The
 names are typed: `Path<Values>` lists the paths of the values and
 `PathValue<Values, Path>` the value at one, for the owner methods, `bindField`
@@ -334,12 +333,12 @@ appear (on change, on blur, after a submit) is the owner's business.
 ### Form libraries
 
 TanStack Form's Svelte adapter does not update runes on its own, so
-`fromTanStack(form)` makes a form an owner:
+`bindTanStackForm(form)` makes a form an owner:
 
 ```svelte
 <script lang="ts">
   import { createForm } from "@tanstack/svelte-form";
-  import { Field, Form, fromTanStack } from "@canonical/svelte-ds-global-form";
+  import { Field, Form, bindTanStackForm } from "@canonical/svelte-ds-global-form";
 
   const form = createForm(() => ({
     defaultValues: { email: "", address: { city: "" } },
@@ -348,7 +347,7 @@ TanStack Form's Svelte adapter does not update runes on its own, so
   }));
 </script>
 
-<Form owner={fromTanStack(form)}>
+<Form owner={bindTanStackForm(form)}>
   <Field name="email" inputType="email" label="Email" />
   <Field name="address.city" inputType="text" label="City" />
   <Button type="submit">Save</Button>
@@ -360,10 +359,10 @@ field's first error: the `message` of a schema issue, or a validator's string.
 Leaving a field runs the `onBlur` validators (`validateField(name, "blur")`),
 and a submit runs `handleSubmit` instead of posting, so validation and
 submission stay TanStack's; the owner's `reset()` resets the form.
-`@tanstack/svelte-form` is an optional peer dependency, installed by you.
+`@tanstack/svelte-form` is an optional peer dependency, which you install.
 
 Another store that is not reactive under runes is adapted with
-`createBinding(source)`, which `fromTanStack` is built on: give it
+`createBinding(source)`, which `bindTanStackForm` is built on: give it
 `getValues`, `setValue` and `subscribe`, plus any of the optional owner
 methods, and it subscribes the reading effects to the store.
 

@@ -35,7 +35,7 @@ const readMessage = (error: unknown) =>
  * Makes a TanStack Form instance a form owner, for a `Form` or `bindField`:
  *
  * ```svelte
- * <Form owner={fromTanStack(form)}>
+ * <Form owner={bindTanStackForm(form)}>
  * ```
  *
  * Values, including nested ones, are read with TanStack's own path read and
@@ -47,7 +47,7 @@ const readMessage = (error: unknown) =>
  * (`contacts[0].email`); either path form may name a field.
  * @note Pure: subscribes to the form only while an effect reads the owner.
  */
-export default function fromTanStack<Values extends FormValues>(
+export default function bindTanStackForm<Values extends FormValues>(
   form: TanStackFormApi<Values>,
 ): ResettableOwner<Values> {
   const owner = createBinding<Values>({

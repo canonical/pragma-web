@@ -2,7 +2,7 @@
   import splitChromeProps from "../../common/splitChromeProps.js";
   import ToggleWrapper from "../../common/Wrapper/ToggleWrapper.svelte";
   import { CheckboxInput } from "../../subcomponent/CheckboxInput/index.js";
-  import toggleChoice from "../../utils/toggleChoice.js";
+  import { toggleChoice } from "../../utils/index.js";
   import type { CheckboxFieldProps } from "./types.js";
 
   let {

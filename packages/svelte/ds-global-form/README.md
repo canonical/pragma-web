@@ -116,14 +116,14 @@ type FormOwner<Values> = {
 };
 ```
 
-- `fromTanStack(form)` makes a TanStack Form instance an owner:
-  `<Form owner={fromTanStack(form)}>`. It reads values (nested ones too) with
+- `bindTanStackForm(form)` makes a TanStack Form instance an owner:
+  `<Form owner={bindTanStackForm(form)}>`. It reads values (nested ones too) with
   TanStack's own path read, shows a schema issue's `message`, runs the `onBlur`
   validators when a field is left, submits through `handleSubmit`, and resets
   the form. `@tanstack/svelte-form` is an optional peer dependency.
 - `createBinding(source)` adapts any other store that is not reactive under
   runes (`getValues`, `setValue`, `subscribe`, plus the optional methods
-  above) into an owner; `fromTanStack` is built on it.
+  above) into an owner; `bindTanStackForm` is built on it.
 - `createValidatedBinding(owner, checks)` adds latest-only asynchronous checks
   per field to an owner that can `reset`. A field keeps its previous message
   while its check runs and when the check fails; a submit is stopped while a
@@ -139,7 +139,7 @@ A name reaches into nested values, as react-hook-form's names do:
 `address.city` or `contacts.0.email`, and SvelteKit's `contacts[0].email`.
 `createFormState` writes the value at its path, creating the objects along it
 (an array where the next segment is an index), and keys `errors` and `touched`
-by the path joined with `.`, the keys `schemaValidate` gives its messages.
+by the path joined with `.`, the keys `createSchemaValidator` gives its messages.
 `getPath(values, name)` and `setPath(values, name, value)` read and write a
 path in either form. `Path<Values>` and `PathValue<Values, Path>` type the
 names and values of the owner methods, `bindField` and `bindFieldArray`;
@@ -198,17 +198,17 @@ binding; bind an accessor to reach an owner:
 
 ### Schema validation (optional)
 
-For a single source of truth, validate against a schema instead of writing
-`validate` by hand. `schemaValidate(schema)` ships with this package and
-accepts any [Standard Schema](https://standardschema.dev) (Zod 3.24 or later,
-Valibot, ArkType); the schema library itself is **not** bundled:
+To check the whole form against one schema instead of writing `validate` by
+hand, use `createSchemaValidator(schema)`. It accepts any
+[Standard Schema](https://standardschema.dev): Zod 3.24 or later, Valibot or
+ArkType. This package does not include a schema library, so add one:
 
 ```bash
 bun add zod
 ```
 
 ```ts
-import { createFormState, schemaValidate } from "@canonical/svelte-ds-global-form";
+import { createFormState, createSchemaValidator } from "@canonical/svelte-ds-global-form";
 import { z } from "zod";
 
 const schema = z.object({
@@ -217,7 +217,7 @@ const schema = z.object({
 });
 
 const owner = createFormState({
-  validate: schemaValidate(schema),
+  validate: createSchemaValidator(schema),
   defaultValues: { name: "", email: "" },
 });
 // <Form {owner} …> — no per-field checks needed

@@ -1,10 +1,8 @@
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
-import Bound from "../../../testing/Bound.fixtures.svelte";
-import ChoiceGroup from "../../../testing/ChoiceGroup.fixtures.svelte";
-import readBound from "../../../testing/readBound.js";
-import createFormState from "../../utils/owner/createFormState.svelte.js";
+import { Bound, ChoiceGroup, readBound } from "../../../testing/index.js";
+import { createFormState } from "../../utils/index.js";
 import { CheckboxInput } from "./index.js";
 
 /** Returns the checkbox labelled `name`. */
