@@ -110,7 +110,7 @@ function renderNumber(
       title={getDisplayValue(token)}
       {...props}
     >
-      <span className="chip numeric-chip">
+      <span className="numeric-tile">
         {token.derivation === "delta" ? "Δ" : "#"}
       </span>
       <span className="value">{formatValueForDisplay(token)}</span>

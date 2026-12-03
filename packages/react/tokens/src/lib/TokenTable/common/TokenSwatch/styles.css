@@ -11,8 +11,7 @@
     &.color-group,
     &.sample,
     &.numeric,
-    &.curve,
-    & .color {
+    &.curve {
       flex-shrink: 0;
     }
 
@@ -25,10 +24,14 @@
       max-width: 100%;
     }
 
+    & :is(.color, .numeric-tile) {
+      flex: none;
+      box-sizing: border-box;
+      inline-size: var(--ds-typography-body-font-size);
+      block-size: var(--ds-typography-body-font-size);
+    }
+
     & .color {
-      width: 1.5rem;
-      height: 1.5rem;
-      border-radius: 0.25rem;
       border: 1px solid
         color-mix(in srgb, var(--token-ui-ink, currentColor) 15%, transparent);
       box-shadow: inset 0 0 0 1px
@@ -42,6 +45,12 @@
       align-items: center;
       padding: 0 var(--ds-spacing-field);
       border-radius: 0.3125rem;
+      line-height: var(--_typography-indicator-line-height, 1rem);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    & :is(.chip, .numeric-tile) {
       background: color-mix(
         in srgb,
         var(--token-ui-ink, currentColor) 8%,
@@ -54,14 +63,12 @@
       );
       font-size: var(--_typography-indicator-font-size, 0.75rem);
       font-weight: 400;
-      line-height: var(--_typography-indicator-line-height, 1rem);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
     }
 
-    & .numeric-chip {
-      min-width: 1.125rem;
-      justify-content: center;
+    & .numeric-tile {
+      display: inline-grid;
+      place-items: center;
+      line-height: 1;
     }
 
     &.reference {

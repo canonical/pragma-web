@@ -375,15 +375,19 @@ export const TableOrCards: Story = {
   render: ({ label, messages }) => (
     <TableOrCardsMachines label={label} {...pickStoryWords({ messages })} />
   ),
-  parameters: showConsumerCode({
-    parts: ["DataViews", "type DisplayField"],
-    imports: `import { machineCollection, machines } from "./machines.js";
+  parameters: {
+    // Cards use the canvas surface. The scheme toolbar switches its colors
+    // together with the text; a separate canvas color can break that pairing.
+    backgrounds: { disable: true },
+    ...showConsumerCode({
+      parts: ["DataViews", "type DisplayField"],
+      imports: `import { machineCollection, machines } from "./machines.js";
 // Internal to the package and not exported: shown for their shape.
 import { DataCards } from "./DataViews/DataCards.js";
 import { RendererSwitch } from "./RendererSwitch.js";`,
-    query: "page=1&size=5",
-    declarations: fieldsCode,
-    render: `<DataViews provider={provider}>
+      query: "page=1&size=5",
+      declarations: fieldsCode,
+      render: `<DataViews provider={provider}>
   <RendererSwitch
     label="Show machines as"
     renderers={[
@@ -401,7 +405,8 @@ import { RendererSwitch } from "./RendererSwitch.js";`,
   />
   <DataViews.Pagination sizes={[5, 10]} />
 </DataViews>`,
-  }),
+    }),
+  },
   play: async ({ canvas }) => {
     await userEvent.click(
       await canvas.findByRole("checkbox", { name: "Select alder.example.com" }),

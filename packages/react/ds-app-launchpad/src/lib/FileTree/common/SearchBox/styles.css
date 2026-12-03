@@ -14,6 +14,7 @@
     align-items: center;
     min-block-size: var(--ds-control-occupied-size);
     padding-inline: 0;
+    color: var(--color-text);
     background-color: var(--file-tree-search-box-background-color);
 
     position: sticky;
@@ -36,8 +37,13 @@
     & > .input {
       flex: 1 1 100%;
       font: inherit;
+      color: inherit;
       padding-block: 0;
       padding-inline: var(--file-tree-search-box-horizontal-padding);
+
+      &::placeholder {
+        color: var(--color-text-muted);
+      }
     }
 
     /* In-field actions read like a Select's chevron: a caret-sized icon one
@@ -51,12 +57,21 @@
       align-items: center;
       justify-content: center;
       padding-inline: 0 var(--file-tree-search-box-horizontal-padding);
+      color: inherit;
       background-color: transparent;
       border: none;
 
       & > .icon {
         inline-size: var(--ds-typography-body-font-size);
         block-size: var(--ds-typography-body-font-size);
+        background-color: currentColor;
+        mask:
+          var(--file-tree-search-box-action-icon) center / contain no-repeat;
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          background-color: CanvasText;
+        }
       }
     }
 
@@ -64,12 +79,16 @@
       display: none;
     }
 
-    & > .search > .icon {
-      content: var(--file-tree-search-box-search-icon);
+    & > .search {
+      --file-tree-search-box-action-icon: var(
+        --file-tree-search-box-search-icon
+      );
     }
 
-    & > .reset > .icon {
-      content: var(--file-tree-search-box-reset-icon);
+    & > .reset {
+      --file-tree-search-box-action-icon: var(
+        --file-tree-search-box-reset-icon
+      );
     }
 
     /* remove search input default appearance */
