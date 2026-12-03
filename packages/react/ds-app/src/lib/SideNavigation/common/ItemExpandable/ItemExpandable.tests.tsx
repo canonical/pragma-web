@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import ItemExpandable from "./ItemExpandable.js";
 
@@ -47,6 +47,36 @@ describe("ItemExpandable", () => {
     expect(details).toHaveAttribute("open");
     fireEvent.click(summary);
     expect(details).not.toHaveAttribute("open");
+  });
+
+  it("moves focus to the first child when opened from the keyboard", async () => {
+    const { container } = render(
+      <ItemExpandable heading="Help">
+        <li>
+          <a href="/legal">Legal</a>
+        </li>
+      </ItemExpandable>,
+    );
+    const summary = container.querySelector("summary") as HTMLElement;
+    // A keyboard-activated click carries no pointer detail.
+    fireEvent.click(summary, { detail: 0 });
+    await waitFor(() =>
+      expect(screen.getByRole("link", { name: "Legal" })).toHaveFocus(),
+    );
+  });
+
+  it("leaves focus alone when opened with a pointer", async () => {
+    const { container } = render(
+      <ItemExpandable heading="Help">
+        <li>
+          <a href="/legal">Legal</a>
+        </li>
+      </ItemExpandable>,
+    );
+    const summary = container.querySelector("summary") as HTMLElement;
+    fireEvent.click(summary, { detail: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByRole("link", { name: "Legal" })).not.toHaveFocus();
   });
 
   it("ignores toggling when disabled", () => {

@@ -7,6 +7,7 @@ export const DEFAULT_MESSAGES: SideNavigationMessages = {
   skipToContent: () => "Skip to main content",
   navigation: () => "Main navigation",
   home: () => "Home",
+  back: () => "Back",
 };
 
 /** Hover/focus delay before a row's tooltip shows, in milliseconds. */

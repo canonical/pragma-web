@@ -1,4 +1,4 @@
-import type { ComponentProps, ComponentType } from "react";
+import type { ComponentProps, ComponentType, Ref } from "react";
 import type { LinkComponentProps, NavRoot } from "../../types.js";
 
 type OwnProps = {
@@ -10,6 +10,16 @@ type OwnProps = {
   LinkComponent?: ComponentType<LinkComponentProps> | "a";
   /** Live current location; resolves the active item. */
   currentUrl?: string;
+  /**
+   * The back button's text. The button shows at the small breakpoint and
+   * below, where the pane replaces the primary navigation. Defaults to
+   * `"Back"`.
+   */
+  backLabel?: string;
+  /** Ref to the back button, to move focus onto it when the pane opens. */
+  backRef?: Ref<HTMLButtonElement>;
+  /** Called when the back button is activated, to close the pane. */
+  onBack?: () => void;
 };
 
 export type SecondaryNavigationProps = OwnProps &

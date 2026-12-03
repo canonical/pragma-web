@@ -44,8 +44,9 @@
       navigation: the body (Content AND Footer) stays hidden until Menu
       opens it, then takes over the full screen. */
     @media (width <= 620px) {
+      flex: 1;
+      min-block-size: 0;
       inline-size: 100%;
-      flex-shrink: 1;
 
       &[data-expanded="false"] {
         inline-size: 100%;

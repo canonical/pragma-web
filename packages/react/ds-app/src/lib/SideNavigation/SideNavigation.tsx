@@ -1,5 +1,6 @@
 import type React from "react";
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import type { ContextSwitcherItem } from "./common/ContextSwitcher/types.js";
 import {
   Content,
   Footer,
@@ -14,6 +15,10 @@ import type { SideNavigationProps } from "./types.js";
 import "./styles.css";
 
 const componentCssClassName = "ds side-navigation";
+
+/** Whether the viewport is at the small breakpoint (620px) or below. */
+const isSmallViewport = (): boolean =>
+  window.matchMedia("(width <= 620px)").matches;
 
 /**
  * SideNavigation — full-height application navigation rendered from a WD405
@@ -91,7 +96,7 @@ const SideNavigation = ({
   // cost is one frame of the expanded rail on a phone before the flip.
   useEffect(() => {
     if (defaultExpandedProp !== undefined) return;
-    if (window.matchMedia("(width <= 620px)").matches) setExpanded(false);
+    if (isSmallViewport()) setExpanded(false);
   }, [defaultExpandedProp]);
 
   const handleToggle = useCallback(() => {
@@ -109,9 +114,48 @@ const SideNavigation = ({
     setSecondaryKey(expanded ? currentSecondaryKey : undefined);
   }, [expanded, currentSecondaryKey]);
 
-  const handleSecondaryToggle = useCallback((key: string) => {
-    setSecondaryKey((current) => (current === key ? undefined : key));
-  }, []);
+  // At the small breakpoint and below the pane replaces the primary
+  // content, opener included, so focus follows the drill-down: onto the
+  // pane's back button when it opens, and back onto its opener when the back
+  // button closes it.
+  const secondaryBackRef = useRef<HTMLButtonElement>(null);
+  const focusAfterToggle = useRef<
+    { to: "back" } | { to: "opener"; key: string } | undefined
+  >(undefined);
+
+  const handleSecondaryToggle = useCallback(
+    (key: string) => {
+      const next = secondaryKey === key ? undefined : key;
+      if (next !== undefined && isSmallViewport()) {
+        focusAfterToggle.current = { to: "back" };
+      }
+      setSecondaryKey(next);
+    },
+    [secondaryKey],
+  );
+
+  const handleSecondaryBack = useCallback(() => {
+    if (secondaryKey !== undefined) {
+      focusAfterToggle.current = { to: "opener", key: secondaryKey };
+    }
+    setSecondaryKey(undefined);
+  }, [secondaryKey]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs after the pane opens or closes, once it has rendered
+  useEffect(() => {
+    const focus = focusAfterToggle.current;
+    focusAfterToggle.current = undefined;
+    if (focus?.to === "back") {
+      secondaryBackRef.current?.focus();
+    } else if (focus?.to === "opener") {
+      document
+        .getElementById(contentId)
+        ?.querySelector<HTMLElement>(
+          `.ds.side-navigation-item-secondary[data-key="${CSS.escape(focus.key)}"] > .row`,
+        )
+        ?.focus();
+    }
+  }, [secondaryKey]);
 
   // Activating any other primary row hides the secondary pane.
   const handleContentClick = useCallback(
@@ -122,6 +166,16 @@ const SideNavigation = ({
       }
     },
     [],
+  );
+
+  // At the small breakpoint and below, switching context closes the menu.
+  const onContextChange = contextSwitcher?.onContextChange;
+  const handleContextChange = useCallback(
+    (context: ContextSwitcherItem) => {
+      onContextChange?.(context);
+      if (isSmallViewport()) setExpanded(false);
+    },
+    [onContextChange],
   );
 
   const secondaryOpener = secondaryItems(root).find(
@@ -158,7 +212,12 @@ const SideNavigation = ({
         <Content
           id={contentId}
           root={root}
-          contextSwitcher={contextSwitcher}
+          contextSwitcher={
+            contextSwitcher && {
+              ...contextSwitcher,
+              onContextChange: handleContextChange,
+            }
+          }
           LinkComponent={LinkComponent}
           currentUrl={currentUrl}
           aria-label={ariaLabel ?? messages.navigation()}
@@ -184,6 +243,9 @@ const SideNavigation = ({
           }}
           LinkComponent={LinkComponent}
           currentUrl={currentUrl}
+          backLabel={messages.back()}
+          onBack={handleSecondaryBack}
+          backRef={secondaryBackRef}
         />
       ) : null}
     </div>

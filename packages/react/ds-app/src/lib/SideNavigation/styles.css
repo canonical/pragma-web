@@ -115,6 +115,7 @@
     /* At the small breakpoint (620px) and below the navigation stops being
       a rail: open, it takes over the full screen as a fixed overlay. */
     @media (width <= 620px) {
+      flex-direction: column;
       inline-size: 100%;
       flex-shrink: 1;
       block-size: auto;
@@ -125,6 +126,23 @@
         inset: 0;
         z-index: var(--z-index-overlay, 100);
         block-size: 100dvh;
+      }
+
+      /* Drilled down into a secondary pane: the primary pane keeps only its
+        header, and the secondary pane fills the rest. Closed, the menu shows
+        the header alone. */
+      &:has(> .ds.side-navigation-secondary) > .ds.side-navigation-primary {
+        flex: 0 0 auto;
+        block-size: auto;
+
+        & > .ds.side-navigation-content,
+        & > .ds.side-navigation-footer {
+          display: none;
+        }
+      }
+
+      &[data-expanded="false"] > .ds.side-navigation-secondary {
+        display: none;
       }
     }
   }

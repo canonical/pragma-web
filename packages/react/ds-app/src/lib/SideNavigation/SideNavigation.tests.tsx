@@ -659,5 +659,72 @@ describe("SideNavigation", () => {
         "/machines",
       );
     });
+    it("closes the pane from its back button", () => {
+      render(
+        <SideNavigation
+          root={withSecondary}
+          messages={{ back: () => "Retour" }}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+      fireEvent.click(screen.getByRole("button", { name: "Retour" }));
+      expect(
+        screen.queryByRole("navigation", { name: "Settings" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("moves focus through the drill-down on a small viewport", async () => {
+      const matchMediaSpy = vi
+        .spyOn(window, "matchMedia")
+        .mockReturnValue({ matches: true } as MediaQueryList);
+      render(<SideNavigation root={withSecondary} defaultExpanded />);
+      const opener = screen.getByRole("button", { name: "Settings" });
+      fireEvent.click(opener);
+      const back = screen.getByRole("button", { name: "Back" });
+      await waitFor(() => expect(back).toHaveFocus());
+
+      fireEvent.click(back);
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus(),
+      );
+      matchMediaSpy.mockRestore();
+    });
+
+    it("keeps focus on the opener on a wide viewport", () => {
+      render(<SideNavigation root={withSecondary} />);
+      const opener = screen.getByRole("button", { name: "Settings" });
+      opener.focus();
+      fireEvent.click(opener);
+      expect(opener).toHaveFocus();
+    });
+  });
+
+  it("closes the menu on a context switch on a small viewport", async () => {
+    const matchMediaSpy = vi
+      .spyOn(window, "matchMedia")
+      .mockReturnValue({ matches: true } as MediaQueryList);
+    const onContextChange = vi.fn();
+    const contexts = [
+      { key: "default", name: "default", description: "Default" },
+      { key: "staging", name: "staging", description: "Pre-production" },
+    ];
+    const { container } = render(
+      <SideNavigation
+        root={root}
+        defaultExpanded
+        contextSwitcher={{
+          currentContext: contexts[0],
+          contexts,
+          onContextChange,
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "default" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: /staging/ }));
+    expect(onContextChange).toHaveBeenCalledWith(contexts[1]);
+    expect((container.firstElementChild as HTMLElement).dataset.expanded).toBe(
+      "false",
+    );
+    matchMediaSpy.mockRestore();
   });
 });
