@@ -3,7 +3,8 @@ import type React from "react";
 import type { DescriptionProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds field-description";
+/** Root-size supporting text on the root text seat (SP-16). */
+const componentCssClassName = "ds field-description spacing-text-seat";
 
 /**
  * description of the Description component

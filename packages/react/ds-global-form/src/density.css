@@ -152,8 +152,8 @@
         .field-toggle-inline-label,
         .field-choice-label
       ),
-      .ds.field-description:not(.p),
-      .ds.field-error:not(.p),
+      .ds.field-description:not(.p, .spacing-text-seat),
+      .ds.field-error:not(.p, .spacing-text-seat),
       .ds.option:not(.spacing-text-seat)
     ) {
     line-height: 1;
@@ -195,8 +195,8 @@
         .field-toggle-inline-label,
         .field-choice-label
       ),
-      .ds.field-description:not(.p),
-      .ds.field-error:not(.p)
+      .ds.field-description:not(.p, .spacing-text-seat),
+      .ds.field-error:not(.p, .spacing-text-seat)
     ) {
     padding-block-end: max(
       0px,

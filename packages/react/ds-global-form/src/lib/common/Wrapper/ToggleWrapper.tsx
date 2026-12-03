@@ -87,11 +87,7 @@ const ToggleWrapper = <ComponentProps extends BaseInputProps>({
       {/* Optional heading above the control (mock label — no htmlFor). A
           plain span: a <legend> is only valid as a fieldset's first child. */}
       {headingLabel && (
-        <Label
-          name={name}
-          tag="span"
-          className="field-toggle-heading spacing-text-seat"
-        >
+        <Label name={name} tag="span" className="field-toggle-heading">
           {headingLabel}
         </Label>
       )}

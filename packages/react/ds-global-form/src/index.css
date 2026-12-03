@@ -118,7 +118,7 @@
 
     /* Field labels use regular paragraph weight, not bold (per design review). */
     --form-label-font-weight: var(--typography-text-primary-font-weight);
-    --form-label-font-size: var(--typography-text-primary-font-size);
+    /* --form-label-font-size: … ; */ /* default: the tier's root type size */
     --form-label-color: var(--color-text);
     /* --form-label-padding-block:  … ; */ /* block padding for label  */
     /* --form-label-padding-inline: … ; */ /* inline padding for label */
@@ -130,30 +130,18 @@
 
     /* ── Description ────────────────────────────────────────────────── */
 
-    /* Subordinate supporting text: reads the SECONDARY type ramp. */
-    --form-description-font-size: var(--typography-text-secondary-font-size);
-    --form-description-font-weight: var(
-      --typography-text-secondary-font-weight
-    );
-    --form-description-line-height: var(
-      --typography-text-secondary-line-height-dimension
-    );
-    --form-description-letter-spacing: var(
-      --typography-text-secondary-letter-spacing
-    );
+    /* Supporting text takes the tier's root type (SP-7), resolved where it
+       is read; set any of these to override it: */
+    /* --form-description-font-size:      … ; */
+    /* --form-description-font-weight:    … ; */
+    /* --form-description-line-height:    … ; */
+    /* --form-description-letter-spacing: … ; */
     --form-description-color: var(--color-text-muted);
 
     /* ── Error ──────────────────────────────────────────────────────── */
 
-    /* Status message: reads the SECONDARY type ramp like the description. */
-    --form-error-font-size: var(--typography-text-secondary-font-size);
-    --form-error-font-weight: var(--typography-text-secondary-font-weight);
-    --form-error-line-height: var(
-      --typography-text-secondary-line-height-dimension
-    );
-    --form-error-letter-spacing: var(
-      --typography-text-secondary-letter-spacing
-    );
+    /* The status message takes the root type too; the same overrides apply
+       with the --form-error- prefix. */
     --form-error-color: var(--modifier-color-text, var(--color-text-error));
 
     /* ── State colors ───────────────────────────────────────────────── */

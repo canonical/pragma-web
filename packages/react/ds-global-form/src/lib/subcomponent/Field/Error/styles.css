@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -9,10 +11,19 @@
     );
 
     color: var(--form-error-color);
-    font-size: var(--form-error-font-size);
-    font-weight: var(--form-error-font-weight);
-    line-height: var(--form-error-line-height);
-    letter-spacing: var(--form-error-letter-spacing);
+    font-size: var(--form-error-font-size, var(--ds-typography-body-font-size));
+    font-weight: var(
+      --form-error-font-weight,
+      var(--typography-text-primary-font-weight)
+    );
+    line-height: var(
+      --form-error-line-height,
+      var(--ds-typography-body-line-height)
+    );
+    letter-spacing: var(
+      --form-error-letter-spacing,
+      var(--typography-text-primary-letter-spacing)
+    );
     /* Align to the field edge like the label (no side padding by default), not
      * to the input's inner padding. Overridable via the shared variable. The
      * message keeps one keyline on every line: the start padding reserves the
