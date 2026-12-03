@@ -377,9 +377,12 @@
 
     /* The column's menu button beside the sort control: it does not shrink
        with the label, and its ring is inset, as the table's scroll box
-       clips the header's edges. */
+       clips the header's edges. A table cell selects the dense control
+       inset, so the icon-only button is square at one body line plus that
+       inset on each side (32/28/28), as the settings button is. */
     & > .ds.data-table-header-menu {
       --focus-outline-offset: calc(-1 * var(--focus-outline-width, 2px));
+      --ds-control-padding-block: var(--ds-spacing-control-inset-dense);
       flex: none;
     }
   }

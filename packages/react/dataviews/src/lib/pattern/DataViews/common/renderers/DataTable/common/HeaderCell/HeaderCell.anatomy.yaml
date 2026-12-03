@@ -23,7 +23,9 @@
 #                                         says it once
 #   header menu     design none yet       DOM `ds data-table-header-menu`,
 #                                         the design system's DropdownButton
-#                                         with no chevron, on its IconButton
+#                                         with no chevron, on its IconButton,
+#                                         square on the cell's dense control
+#                                         inset (`--ds-spacing-control-inset-dense`)
 #   resize handle   design "Resize handle wrapper" + "Column resizing handle"
 #                                         DOM `ds data-table-resize-handle`,
 #                                         a wrapper with no box of its own
