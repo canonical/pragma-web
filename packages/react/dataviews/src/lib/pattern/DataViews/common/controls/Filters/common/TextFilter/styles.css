@@ -26,12 +26,13 @@
     /* Body type here, where the controls' seat reads its cap height. */
     font-size: var(--ds-typography-body-font-size);
 
-    /* One body line and the seat's block padding; the frame is paint
-       (SP-5), so it takes no layout. */
+    /* One body line, the seat's block padding and the seat's closure
+       (SP-2), so a wrapped input starts one occupied seat below the select;
+       the frame is paint (SP-5), so it takes no layout. */
     & > .operator,
     & > .input {
       box-sizing: border-box;
-      margin-block: 0;
+      margin-block: 0 var(--ds-control-grid-compensation);
       padding-block: var(--ds-control-padding-block);
       padding-inline: var(--ds-spacing-field);
       border: 0;
