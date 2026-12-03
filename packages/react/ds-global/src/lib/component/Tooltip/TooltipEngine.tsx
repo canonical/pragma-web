@@ -8,6 +8,14 @@ import "./styles.css";
 
 const componentCssClassName = "ds tooltip-area";
 
+/** Product tier inherited by a trigger before its message is portalled. */
+const spacingTierOf = (element: Element | null): "site" | "docs" | "app" => {
+  const owner = element?.closest(".app, .docs, .site");
+  if (owner?.classList.contains("app")) return "app";
+  if (owner?.classList.contains("docs")) return "docs";
+  return "site";
+};
+
 /**
  * The tooltip engine: wraps a target element with a hover/focus tooltip. It
  * drives {@link useDisclosure} in `hover` mode, portals the message to the
@@ -66,6 +74,10 @@ const TooltipEngine = ({
   // at the call site); the tooltip mounts once, cleanly, after hydration.
   const mounted = useIsMounted();
 
+  // The message leaves the trigger's subtree, so it carries the trigger's
+  // product tier with it and takes that tier's type.
+  const spacingTier = spacingTierOf(targetRef.current);
+
   // The always-on arrow offset keeps the arrow pointing at the target centre
   // for every placement, not only when auto-fit clamps.
   const arrowStyle: CSSProperties = arrowOffset
@@ -79,7 +91,11 @@ const TooltipEngine = ({
   const TooltipMessageElement = (
     <Tooltip
       id={popupId}
-      className={[bestPosition?.positionName, messageElementClassName]
+      className={[
+        spacingTier,
+        bestPosition?.positionName,
+        messageElementClassName,
+      ]
         .filter(Boolean)
         .join(" ")}
       icon={icon}
