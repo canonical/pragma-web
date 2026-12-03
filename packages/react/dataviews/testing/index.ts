@@ -1,5 +1,6 @@
 /** Test doubles, fixtures and render helpers for the React bindings. */
 
+export * from "../src/testing/index.js";
 export { default as answerFacetValues } from "./answerFacetValues.js";
 export { default as answerLiveRequests } from "./answerLiveRequests.js";
 export { default as answerOverHttp2 } from "./answerOverHttp2.js";
@@ -44,6 +45,7 @@ export {
 export { default as installPopoverStandIn } from "./installPopoverStandIn.js";
 export { default as installResizeObserverStandIn } from "./installResizeObserverStandIn.js";
 export { default as listIds } from "./listIds.js";
+export { default as loadDeferredParts } from "./loadDeferredParts.js";
 export { default as MachineComposition } from "./MachineComposition.js";
 export {
   MACHINE_CAPABILITIES,

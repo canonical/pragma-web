@@ -1,5 +1,6 @@
 import previewConfig from "@canonical/storybook-config/preview";
 import type { Preview } from "@storybook/react-vite";
+import loadDeferredParts from "../testing/loadDeferredParts.js";
 
 import "./styles.css";
 
@@ -57,6 +58,9 @@ const preview: Preview = {
       },
     },
   },
+  // Every part loaded after hydration draws at once, as from a warm cache;
+  // a story of the pre-load state takes `holdDeferredParts` in its loaders.
+  loaders: [loadDeferredParts],
   // https://github.com/storybookjs/storybook/issues/31842
   tags: ["autodocs"],
 };

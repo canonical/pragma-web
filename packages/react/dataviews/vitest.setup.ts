@@ -1,4 +1,6 @@
 import "@testing-library/jest-dom/vitest";
+import { beforeAll } from "vitest";
+import loadDeferredParts from "./testing/loadDeferredParts.js";
 import standInDialogs from "./testing/standInDialogs.js";
 
 /** jsdom has no ResizeObserver; tests that measure stub their own. */
@@ -11,6 +13,10 @@ if (typeof globalThis.ResizeObserver === "undefined") {
 }
 
 standInDialogs();
+
+// Every part loaded after hydration draws at once, as from a warm cache; a
+// test of the pre-load state takes `holdDeferredParts`.
+beforeAll(loadDeferredParts);
 
 // jsdom lays nothing out, so it has no scrollIntoView for a menu's focus move
 // to call. A suite on the node environment has no Element.
