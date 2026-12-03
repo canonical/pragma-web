@@ -4,7 +4,7 @@
   import type { WindowFitmentSide } from "../../hooks/index.js";
   import { Button } from "../Button/index.js";
   import { DragIcon, InformationIcon } from "../Icon/index.js";
-  import TooltipEngine from "./TooltipEngine.svelte";
+  import Component from "./TooltipEngine.svelte";
 
   /**
    * Wraps a target with a hover/focus tooltip. Tooltips are `position: fixed`
@@ -14,11 +14,16 @@
    * hover-driven on the docs page.
    */
   const { Story } = defineMeta({
-    title: "Components/Tooltip/TooltipEngine",
-    component: TooltipEngine,
+    title: "components/Tooltip/TooltipEngine",
+    component: Component,
     tags: ["autodocs"],
     decorators: [() => ({ Component: TooltipStage })],
-    parameters: { layout: "centered" },
+    parameters: {
+      layout: "centered",
+      // The tooltip is `position: fixed`, so each docs preview gets its own
+      // iframe instead of escaping into the docs page.
+      docs: { story: { inline: false, iframeHeight: "480px" } },
+    },
     globals: { backgrounds: { value: "dark" } },
     argTypes: {
       children: { control: false },
@@ -28,7 +33,7 @@
   });
 
   /** Force-open in the isolated story view; hover-driven in docs. */
-  const openIn = (viewMode: string | undefined) =>
+  const resolveForcedOpen = (viewMode: string | undefined) =>
     viewMode === "docs" ? undefined : true;
 
   const changeableOptions: WindowFitmentSide[] = [
@@ -55,13 +60,13 @@
     changeableOptions[changeIndex % changeableOptions.length],
   );
 
-  let playground: HTMLDivElement | undefined = $state();
+  let playgroundRef: HTMLDivElement | undefined = $state();
   let dragging = $state(false);
   let position = $state({ x: 50, y: 15 });
 
   const moveTo = (clientX: number, clientY: number) => {
-    if (!playground) return;
-    const rect = playground.getBoundingClientRect();
+    if (!playgroundRef) return;
+    const rect = playgroundRef.getBoundingClientRect();
     const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
     const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
     position = { x: Math.round(x), y: Math.round(y) };
@@ -76,50 +81,50 @@
 -->
 <Story name="Default">
   {#snippet template()}
-    <TooltipEngine>
+    <Component>
       {#snippet message()}<span>Tooltip content</span>{/snippet}
       <Button importance="tertiary">Hover me</Button>
-    </TooltipEngine>
+    </Component>
   {/snippet}
 </Story>
 
 <!--
-  A tooltip can carry a leading icon (Figma: 16px glyph, dimension-100 gap,
-  always before the text). The icon is decorative — the message carries the
+  A tooltip can carry a leading icon (a 16px glyph, always before the
+  text). The icon is decorative — the message carries the
   meaning.
 -->
 <Story name="With icon">
   {#snippet template(_, context)}
-    <TooltipEngine
+    <Component
       icon={informationIcon}
       preferredDirections={["block-start"]}
-      open={openIn(context.viewMode)}
+      open={resolveForcedOpen(context.viewMode)}
     >
       {#snippet message()}The standard tooltip explains an icon or control.{/snippet}
       <Button importance="tertiary">Icon tooltip</Button>
-    </TooltipEngine>
+    </Component>
   {/snippet}
 </Story>
 
 <!--
-  Long messages wrap at the tooltip's max-width (Figma: 284px). Explicit
+  Long messages wrap at the tooltip's max-width (284px). Explicit
   newlines in the message are still honoured.
 -->
 <Story name="Multiline">
   {#snippet template(_, context)}
-    <TooltipEngine
+    <Component
       icon={informationIcon}
       preferredDirections={["block-start"]}
-      open={openIn(context.viewMode)}
+      open={resolveForcedOpen(context.viewMode)}
     >
       {#snippet message()}The standard tooltip explains an icon or control, or adds a short clarification that runs across several lines when the content is long.{/snippet}
       <Button importance="tertiary">Long tooltip</Button>
-    </TooltipEngine>
+    </Component>
   {/snippet}
 </Story>
 
 <!--
-  The tooltip's max-width is a token (--tooltip-max-width, Figma 284px). This
+  The tooltip's max-width is a token (--tooltip-max-width, 284px). This
   story exposes it as a control so the wrapping width can be tested. The value
   is applied to the message element via `messageElementStyle`. The arg is a
   pixel number for the range control, as in React, not the disclosure's own
@@ -133,14 +138,14 @@
   }}
 >
   {#snippet template(args, context)}
-    <TooltipEngine
+    <Component
       messageElementStyle="max-width: {args.maxWidth}px"
       preferredDirections={["block-start"]}
-      open={openIn(context.viewMode)}
+      open={resolveForcedOpen(context.viewMode)}
     >
       {#snippet message()}The standard tooltip explains an icon or control, or adds a short clarification that wraps at the configured maximum width.{/snippet}
       <Button importance="tertiary">Max width: {args.maxWidth}px</Button>
-    </TooltipEngine>
+    </Component>
   {/snippet}
 </Story>
 
@@ -151,13 +156,13 @@
 -->
 <Story name="Lateral top aligned">
   {#snippet template(_, context)}
-    <TooltipEngine
+    <Component
       preferredDirections={[{ side: "inline-end", align: "start" }]}
-      open={openIn(context.viewMode)}
+      open={resolveForcedOpen(context.viewMode)}
     >
       {#snippet message()}Aligned to the top of the anchor, on its trailing side.{/snippet}
       <Button importance="tertiary">Side, top-aligned</Button>
-    </TooltipEngine>
+    </Component>
   {/snippet}
 </Story>
 
@@ -172,14 +177,14 @@
       style="display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: clamp(24px, 8vw, 96px); inline-size: min(92vw, 760px); block-size: min(84vh, 520px); place-items: center;"
     >
       {#each Array.from({ length: 9 }, (_, i) => i) as i (i)}
-        <TooltipEngine
+        <Component
           preferredDirections={["inline-end", "block-end", "inline-start", "block-start"]}
           autoFit
           icon={informationIcon}
         >
           {#snippet message()}{autoFitMessage}{/snippet}
           <Button importance="primary" anticipation="constructive">{i + 1}</Button>
-        </TooltipEngine>
+        </Component>
       {/each}
     </div>
   {/snippet}
@@ -192,7 +197,7 @@
 <Story name="Auto fit playground" decorators={[]}>
   {#snippet template(_, context)}
     <div
-      bind:this={playground}
+      bind:this={playgroundRef}
       class="surface"
       role="presentation"
       style="position: relative; inline-size: min(90vw, 720px); block-size: min(80vh, 480px); background: var(--surface-color-background); color: var(--surface-color-text); outline: 1px dashed color-mix(in srgb, currentColor 25%, transparent); touch-action: none;"
@@ -205,10 +210,10 @@
       <div
         style="position: absolute; left: {position.x}%; top: {position.y}%; transform: translate(-50%, -50%);"
       >
-        <TooltipEngine
+        <Component
           preferredDirections={["block-start", "block-end", "inline-end", "inline-start"]}
           autoFit
-          open={openIn(context.viewMode)}
+          open={resolveForcedOpen(context.viewMode)}
         >
           {#snippet message()}I stay on screen and my arrow stays pinned to the anchor.{/snippet}
           <Button
@@ -222,7 +227,7 @@
             {#snippet icon()}<DragIcon />{/snippet}
             Move me
           </Button>
-        </TooltipEngine>
+        </Component>
       </div>
     </div>
   {/snippet}
@@ -234,7 +239,7 @@
 -->
 <Story name="Changeable">
   {#snippet template()}
-    <TooltipEngine preferredDirections={[changeDirection]}>
+    <Component preferredDirections={[changeDirection]}>
       {#snippet message()}{changeDirection}{/snippet}
       <Button
         importance="primary"
@@ -243,7 +248,7 @@
       >
         Click to change direction
       </Button>
-    </TooltipEngine>
+    </Component>
   {/snippet}
 </Story>
 
@@ -257,13 +262,13 @@
       style="display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); place-items: center; gap: clamp(48px, 12vw, 140px); inline-size: min(88vw, 640px); block-size: min(72vh, 420px);"
     >
       {#each quadrants as { side, label } (side)}
-        <TooltipEngine
+        <Component
           preferredDirections={[side]}
-          open={openIn(context.viewMode)}
+          open={resolveForcedOpen(context.viewMode)}
         >
           {#snippet message()}Opens {label.toLowerCase()}{/snippet}
           <Button importance="primary" anticipation="constructive">{label}</Button>
-        </TooltipEngine>
+        </Component>
       {/each}
     </div>
   {/snippet}
@@ -276,10 +281,10 @@
 <Story name="Inline">
   {#snippet template()}
     <p>
-      I am a paragraph using a&nbsp;<TooltipEngine>
+      I am a paragraph using a&nbsp;<Component>
         {#snippet message()}This is a tooltip describing the word{/snippet}
         <a href="#top">word</a>
-      </TooltipEngine>&nbsp;that needs further explanation, which will be
+      </Component>&nbsp;that needs further explanation, which will be
       provided via a tooltip.
     </p>
   {/snippet}

@@ -2,7 +2,7 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import TooltipStage from "../../../storybook/TooltipStage.svelte";
   import { InformationIcon } from "../Icon/index.js";
-  import Tooltip from "./Tooltip.svelte";
+  import Component from "./Tooltip.svelte";
 
   /**
    * The presentational tooltip. Its arrow only appears when a placement class
@@ -11,11 +11,16 @@
    * arrow is visible in isolation.
    */
   const { Story } = defineMeta({
-    title: "Components/Tooltip",
-    component: Tooltip,
+    title: "components/Tooltip",
+    component: Component,
     tags: ["autodocs"],
     decorators: [() => ({ Component: TooltipStage })],
-    parameters: { layout: "centered" },
+    parameters: {
+      layout: "centered",
+      // The tooltip is `position: fixed`, so each docs preview gets its own
+      // iframe instead of escaping into the docs page.
+      docs: { story: { inline: false, iframeHeight: "480px" } },
+    },
     argTypes: {
       children: { control: false },
       icon: { control: false },
@@ -25,22 +30,22 @@
 
 <Story name="Default" args={{ class: "top", isOpen: true }}>
   {#snippet template(args)}
-    <Tooltip class={args.class} isOpen={args.isOpen} zIndex={args.zIndex}>Lorem ipsum dolor sit amet</Tooltip>
+    <Component class={args.class} isOpen={args.isOpen} zIndex={args.zIndex}>Lorem ipsum dolor sit amet</Component>
   {/snippet}
 </Story>
 
 <Story name="With icon" args={{ class: "top", isOpen: true }}>
   {#snippet template(args)}
-    <Tooltip class={args.class} isOpen={args.isOpen} zIndex={args.zIndex}>
+    <Component class={args.class} isOpen={args.isOpen} zIndex={args.zIndex}>
       {#snippet icon()}<InformationIcon />{/snippet}The standard tooltip explains an icon or control.
-    </Tooltip>
+    </Component>
   {/snippet}
 </Story>
 
 <Story name="Multiline" args={{ class: "top", isOpen: true }}>
   {#snippet template(args)}
-    <Tooltip class={args.class} isOpen={args.isOpen} zIndex={args.zIndex}>
+    <Component class={args.class} isOpen={args.isOpen} zIndex={args.zIndex}>
       {#snippet icon()}<InformationIcon />{/snippet}The standard tooltip explains an icon or control, or adds a short clarification that runs across several lines when the content is long.
-    </Tooltip>
+    </Component>
   {/snippet}
 </Story>

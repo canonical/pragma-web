@@ -1,14 +1,14 @@
 <script lang="ts" module>
   import { defineMeta } from "@storybook/addon-svelte-csf";
-  import Spinner from "./Spinner.svelte";
+  import Component from "./Spinner.svelte";
 
   /**
    * An indeterminate activity indicator: the `spinner` icon rotating
    * continuously.
    */
   const { Story } = defineMeta({
-    title: "Subcomponents/Spinner",
-    component: Spinner,
+    title: "subcomponents/Spinner",
+    component: Component,
     tags: ["autodocs"],
     parameters: {
       docs: {
@@ -36,9 +36,9 @@
 <Story name="Sized">
   {#snippet template(args)}
     <div style="display: flex; align-items: center; gap: 1rem;">
-      <span style="font-size: 1rem;"><Spinner {...args} /></span>
-      <span style="font-size: 2rem;"><Spinner {...args} /></span>
-      <span style="font-size: 3rem;"><Spinner {...args} /></span>
+      <span style="font-size: 1rem;"><Component {...args} /></span>
+      <span style="font-size: 2rem;"><Component {...args} /></span>
+      <span style="font-size: 3rem;"><Component {...args} /></span>
     </div>
   {/snippet}
 </Story>

@@ -9,16 +9,16 @@
   import type { IconComponentProps } from "./types.js";
 
   /** `"arrow-down"` → `"ArrowDownIcon"`, the generated component's name. */
-  const componentNameOf = (icon: string) =>
+  const formatComponentName = (icon: string) =>
     `${icon
       .split("-")
       .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
       .join("")}Icon`;
 
   /** The generated component of a built-in icon. */
-  const glyphOf = (icon: string) =>
+  const findGlyph = (icon: string) =>
     (glyphs as Record<string, SvelteComponent<IconComponentProps>>)[
-      componentNameOf(icon)
+      formatComponentName(icon)
     ];
 
   /** Custom icon names, which a real application declares in `CustomIcons`. */
@@ -29,7 +29,7 @@
    * Icons are visual symbols that represent actions, objects, or concepts.
    */
   const { Story } = defineMeta({
-    title: "Components/Icon",
+    title: "components/Icon",
     component: Component,
     tags: ["autodocs"],
     argTypes: {
@@ -53,7 +53,7 @@
 
 <Story name="Default" args={{ icon: "user" }}>
   {#snippet template({ icon, children: _, ...args })}
-    {@const Glyph = glyphOf(icon ?? "user")}
+    {@const Glyph = findGlyph(icon ?? "user")}
     <Glyph {...args} />
   {/snippet}
 </Story>
@@ -157,8 +157,8 @@
     <IconProvider>
       <ul style="display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.5rem; list-style: none; padding: 0;">
         {#each ICON_NAMES as icon (icon)}
-          {@const Glyph = glyphOf(icon)}
-          <li><Glyph /> <code>{componentNameOf(icon)}</code></li>
+          {@const Glyph = findGlyph(icon)}
+          <li><Glyph /> <code>{formatComponentName(icon)}</code></li>
         {/each}
       </ul>
     </IconProvider>
