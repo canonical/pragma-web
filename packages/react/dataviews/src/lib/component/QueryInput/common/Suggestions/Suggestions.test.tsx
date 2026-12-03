@@ -47,6 +47,7 @@ const Harness = ({
       />
       <Suggestions
         anchorName={suggestions.anchorName}
+        fieldAnchorName={suggestions.fieldAnchorName}
         footerId={suggestions.footerId}
         getMenuProps={suggestions.getMenuProps}
         getItemProps={suggestions.getItemProps}
@@ -80,7 +81,7 @@ describe("Suggestions", () => {
     ).not.toHaveAttribute("aria-current");
   });
 
-  it("is a manual popover on a raised surface, anchored to the entry", () => {
+  it("is a manual popover on a raised surface, anchored to the entry and its field", () => {
     const { container } = render(<Harness isOpen={false} />);
     const popover = container.querySelector(
       ".query-input-suggestions",
@@ -90,6 +91,9 @@ describe("Suggestions", () => {
     expect(popover.style.getPropertyValue("position-anchor")).toBe(
       "--query-input-q",
     );
+    expect(
+      popover.style.getPropertyValue("--query-input-suggestions-field-anchor"),
+    ).toBe("--query-input-q-field");
     expect(popover.matches(":popover-open")).toBe(false);
   });
 

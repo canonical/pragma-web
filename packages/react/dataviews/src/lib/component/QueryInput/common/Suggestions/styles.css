@@ -32,8 +32,8 @@
     font-size: var(--ds-typography-body-font-size);
     line-height: var(--ds-typography-body-line-height);
 
-    /* Without anchor positioning, script places it under the focused
-       entry; this clears the browser's centred placement. */
+    /* Without anchor positioning, script places it against the field at
+       the focused entry; this clears the browser's centred placement. */
     inset: auto;
 
     &:popover-open {
@@ -138,13 +138,23 @@
     }
   }
 
-  /* Attached to the field, with no gap. */
+  /* Attached to the painted field, with no gap, at the focused entry's
+     inline start: the block edge is the field's (its anchor name reaches the
+     list through a custom property), the inline edge the entry's. Near a
+     viewport edge it flips on either axis, or on both at a corner, so it
+     never covers the field. */
   @supports (anchor-name: --a) {
     .ds.query-input-suggestions {
       inset: auto;
       margin-block: 0;
-      position-area: block-end span-inline-end;
-      position-try-fallbacks: flip-block, flip-inline;
+      inset-block-start: anchor(
+        var(--query-input-suggestions-field-anchor,) end
+      );
+      inset-inline-start: anchor(start);
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
     }
   }
 

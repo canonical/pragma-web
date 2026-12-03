@@ -87,6 +87,7 @@ export default function useSuggestions(
   const listboxId = `${baseId}-listbox`;
   const footerId = `${baseId}-footer`;
   const anchorName = `--query-input-${baseId.replace(/[^\w-]/g, "")}`;
+  const fieldAnchorName = `${anchorName}-field`;
 
   const combobox = useCombobox<QueryInputOption>({
     items: options,
@@ -234,6 +235,7 @@ export default function useSuggestions(
     hasFocus,
     footerId,
     anchorName,
+    fieldAnchorName,
     getMenuProps: combobox.getMenuProps,
     getItemProps: combobox.getItemProps,
     getEntryProps,

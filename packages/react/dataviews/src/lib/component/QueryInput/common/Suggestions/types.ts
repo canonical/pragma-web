@@ -6,6 +6,8 @@ export type SuggestionsProps = {
   isOpen: boolean;
   /** The CSS anchor name the focused entry carries. */
   anchorName: string;
+  /** The CSS anchor name the painted field carries. */
+  fieldAnchorName: string;
   /** The footer hint's id. */
   footerId: string;
   /** downshift's listbox props. */

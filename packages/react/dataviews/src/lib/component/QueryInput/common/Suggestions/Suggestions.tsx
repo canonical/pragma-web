@@ -1,5 +1,5 @@
 import { Spinner } from "@canonical/react-ds-global";
-import type { ReactElement } from "react";
+import type { CSSProperties, ReactElement } from "react";
 import { Fragment, useEffect, useRef } from "react";
 import type { SuggestionsProps } from "./types.js";
 import "./styles.css";
@@ -11,21 +11,27 @@ const supportsAnchors = (): boolean =>
   globalThis.CSS?.supports?.("anchor-name: --a") ?? false;
 
 /**
- * Places the popover under the focused entry, for browsers without CSS
- * anchor positioning, where the stylesheet cannot: above it when there is
- * no room below, and inside the viewport's inline edges.
+ * Places the popover against the painted field, at the focused entry's
+ * inline start, for browsers without CSS anchor positioning, where the
+ * stylesheet cannot: above the field when there is no room below, and inside
+ * the viewport's inline edges.
  *
- * @note Impure: reads the focused element's box and writes the popover's
- * inline position.
+ * @note Impure: reads the focused element's and its field's boxes and writes
+ * the popover's position.
  */
 const placeUnderFocus = (popover: HTMLElement): void => {
   if (supportsAnchors()) return;
   const anchor = document.activeElement;
   if (!(anchor instanceof HTMLElement)) return;
   const box = anchor.getBoundingClientRect();
+  // The block edge is the painted field's, so the list never covers it.
+  const field = (anchor.closest(".ds.query-input > .field") ??
+    anchor) as HTMLElement;
+  const edge = field.getBoundingClientRect();
   const height = popover.offsetHeight;
-  const isRoomBelow = box.bottom + height <= window.innerHeight;
-  const top = isRoomBelow || box.top < height ? box.bottom : box.top - height;
+  const isRoomBelow = edge.bottom + height <= window.innerHeight;
+  const top =
+    isRoomBelow || edge.top < height ? edge.bottom : edge.top - height;
   const left = Math.max(
     0,
     Math.min(box.left, window.innerWidth - popover.offsetWidth),
@@ -47,6 +53,7 @@ const placeUnderFocus = (popover: HTMLElement): void => {
 export default function Suggestions({
   isOpen,
   anchorName,
+  fieldAnchorName,
   footerId,
   getMenuProps,
   getItemProps,
@@ -98,7 +105,12 @@ export default function Suggestions({
       popover="manual"
       onMouseDown={(event) => event.preventDefault()}
       className={[componentCssClassName, "surface"].join(" ")}
-      style={{ positionAnchor: anchorName }}
+      style={
+        {
+          positionAnchor: anchorName,
+          "--query-input-suggestions-field-anchor": fieldAnchorName,
+        } as CSSProperties
+      }
     >
       <div {...getMenuProps({ "aria-label": label })}>
         {options.map((option, index) => {

@@ -79,6 +79,8 @@ export type UseSuggestionsResult = {
   footerId: string;
   /** The CSS anchor name the focused entry carries. */
   anchorName: string;
+  /** The CSS anchor name the painted field carries. */
+  fieldAnchorName: string;
   /** downshift's listbox props. */
   getMenuProps: GetMenuProps;
   /** downshift's option props. */

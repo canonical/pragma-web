@@ -209,7 +209,11 @@ export default function QueryInput({
       onBlur={layout.measure}
     >
       {/* biome-ignore lint/a11y/noStaticElementInteractions: a press on the field's padding moves focus to its entry, which keyboard users reach with Tab */}
-      <div className="field" onMouseDown={handleFieldPress}>
+      <div
+        className="field"
+        style={{ anchorName: suggestions.fieldAnchorName }}
+        onMouseDown={handleFieldPress}
+      >
         <Icon icon="search" className="search-icon" />
         <RovingProvider
           activeItem={roving.activeItem}
@@ -252,6 +256,7 @@ export default function QueryInput({
         <Suggestions
           isOpen={suggestions.isOpen}
           anchorName={suggestions.anchorName}
+          fieldAnchorName={suggestions.fieldAnchorName}
           footerId={suggestions.footerId}
           getMenuProps={suggestions.getMenuProps}
           getItemProps={suggestions.getItemProps}
