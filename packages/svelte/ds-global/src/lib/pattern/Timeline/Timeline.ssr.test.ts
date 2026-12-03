@@ -34,8 +34,8 @@ describe("Timeline SSR", () => {
 
   it("renders the same event markup as React", () => {
     const page = render(Component, { props: { children: orderedEvent } });
-    const event = page.container.querySelector(".ds.timeline-event");
-    expect(event?.innerHTML.replace(/<!--.*?-->/g, "")).toBe(
+    const eventElement = page.container.querySelector(".ds.timeline-event");
+    expect(eventElement?.innerHTML.replace(/<!--.*?-->/g, "")).toBe(
       '<div class="marker" aria-hidden="true"></div><div class="content"><div class="actor">Actor</div><time class="datetime">2024-01-01</time><div class="payload">Payload</div></div>',
     );
   });

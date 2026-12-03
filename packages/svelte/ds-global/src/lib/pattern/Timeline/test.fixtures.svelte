@@ -1,17 +1,17 @@
 <script lang="ts" module>
   import { Content, Event } from "./common/index.js";
 
+  export const payloadText = "Payload";
+
   export {
-    actorEvent,
-    conditionalEvents,
-    contentWithTestId,
-    criticalityEvent,
-    datetimeEvent,
+    actorSnippet,
+    conditionalEventItems,
+    datetimeSnippet,
     errorEvent,
-    eventWithTestId,
+    eventItems,
     orderedEvent,
+    payload,
     singleEvent,
-    snippetMetadataEvent,
     twoEvents,
     twoPeopleEvents,
   };
@@ -30,36 +30,6 @@
   </Content>
 {/snippet}
 
-{#snippet contentWithTestId()}
-  <Content data-testid="content">
-    <Event>Event</Event>
-  </Content>
-{/snippet}
-
-{#snippet eventWithTestId()}
-  <Content>
-    <Event data-testid="event">Event</Event>
-  </Content>
-{/snippet}
-
-{#snippet actorEvent()}
-  <Content>
-    <Event actor="John Doe">Did something</Event>
-  </Content>
-{/snippet}
-
-{#snippet datetimeEvent()}
-  <Content>
-    <Event datetime="2024-01-15">Event</Event>
-  </Content>
-{/snippet}
-
-{#snippet criticalityEvent()}
-  <Content>
-    <Event data-testid="event" criticality="warning">Warning event</Event>
-  </Content>
-{/snippet}
-
 {#snippet orderedEvent()}
   <Content>
     <Event data-testid="event" actor="Actor" datetime="2024-01-01">
@@ -70,21 +40,6 @@
 
 {#snippet actorSnippet()}<strong>Snippet actor</strong>{/snippet}
 {#snippet datetimeSnippet()}<span>Snippet time</span>{/snippet}
-
-{#snippet snippetMetadataEvent()}
-  <Content>
-    <Event actor={actorSnippet} datetime={datetimeSnippet}>Payload</Event>
-  </Content>
-{/snippet}
-
-{#snippet conditionalEvents()}
-  <Content data-testid="content">
-    <Event>Event 1</Event>
-    {#if false}
-      <Event>Event 2</Event>
-    {/if}
-  </Content>
-{/snippet}
 
 {#snippet twoPeopleEvents()}
   <Content>
@@ -97,4 +52,18 @@
   <Content>
     <Event criticality="error">Error event</Event>
   </Content>
+{/snippet}
+
+{#snippet payload()}{payloadText}{/snippet}
+
+{#snippet eventItems()}
+  <Event>Event 1</Event>
+  <Event>Event 2</Event>
+{/snippet}
+
+{#snippet conditionalEventItems()}
+  <Event>Event 1</Event>
+  {#if false}
+    <Event>Event 2</Event>
+  {/if}
 {/snippet}
