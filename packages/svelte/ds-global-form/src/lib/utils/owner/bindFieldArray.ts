@@ -67,10 +67,8 @@ export default function bindFieldArray<
     },
     move(from, to) {
       const items = [...readItems()];
-      const [item] = items.splice(from, 1);
-      const [key] = keys.splice(from, 1);
-      items.splice(to, 0, item as Item);
-      keys.splice(to, 0, key as string);
+      items.splice(to, 0, ...items.splice(from, 1));
+      keys.splice(to, 0, ...keys.splice(from, 1));
       write(items);
     },
     replace(values) {

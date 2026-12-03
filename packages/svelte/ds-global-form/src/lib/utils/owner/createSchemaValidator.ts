@@ -20,7 +20,7 @@ function readIssueName({ path = [] }: StandardSchemaIssue): string {
  * do. The values are inferred from the schema's input type:
  *
  * ```ts
- * createFormState({ validate: schemaValidate(schema), defaultValues });
+ * createFormState({ validate: createSchemaValidator(schema), defaultValues });
  * ```
  *
  * Each message is keyed by its issue's path joined with `.`, and the first
@@ -33,14 +33,14 @@ function readIssueName({ path = [] }: StandardSchemaIssue): string {
  * `createValidatedBinding`.
  * @note Pure: the returned function only reads the schema.
  */
-export default function schemaValidate<Values extends FormValues>(
+export default function createSchemaValidator<Values extends FormValues>(
   schema: StandardSchema<Values, unknown>,
 ): (values: Readonly<Values>) => FormErrors<Values> {
   return (values) => {
     const result = schema["~standard"].validate(values);
     if (result instanceof Promise)
       throw new TypeError(
-        "schemaValidate: the schema validated asynchronously, but createFormState validates synchronously. Check asynchronous rules with createValidatedBinding.",
+        "createSchemaValidator: the schema validated asynchronously, but createFormState validates synchronously. Check asynchronous rules with createValidatedBinding.",
       );
     const errors: Record<string, string> = {};
     for (const issue of result.issues ?? [])

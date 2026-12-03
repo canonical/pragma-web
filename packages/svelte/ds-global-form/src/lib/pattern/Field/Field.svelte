@@ -18,8 +18,7 @@
   import { TextareaField } from "../../component/TextareaField/index.js";
   import { TextField } from "../../component/TextField/index.js";
   import { TimeField } from "../../component/TimeField/index.js";
-  import { getFormOwnerContext } from "../../utils/owner/formOwnerContext.js";
-  import readOwnerValue from "../../utils/owner/readOwnerValue.js";
+  import { getFormOwnerContext, readOwnerValue } from "../../utils/index.js";
   import type { FieldProps } from "./types.js";
 
   let { value = $bindable(), ...props }: FieldProps<Extra, Value> = $props();

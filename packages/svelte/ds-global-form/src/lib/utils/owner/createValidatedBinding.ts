@@ -1,7 +1,7 @@
 import { SvelteMap } from "svelte/reactivity";
+import normalizePath from "./normalizePath.js";
 import readOwnerValue from "./readOwnerValue.js";
 import runLatest from "./runLatest.js";
-import splitPath from "./splitPath.js";
 import type {
   FieldValidator,
   FormValues,
@@ -12,12 +12,6 @@ import type {
 } from "./types.js";
 
 type Runner = ReturnType<typeof runLatest<unknown, string | undefined>>;
-
-/**
- * Writes a field name in one form, its segments joined with `.`, so a check
- * for `contacts.0.email` matches the field `contacts[0].email`.
- */
-const normalizeName = (name: string) => splitPath(name).join(".");
 
 /**
  * Adds asynchronous field checks to an owner, such as a server lookup. Every
@@ -40,14 +34,14 @@ export default function createValidatedBinding<Values extends FormValues>(
   const pending = new Map<string, Promise<void>>();
   const runners = new Map<string, Runner>(
     Object.entries(validators).map(([name, validator]) => [
-      normalizeName(name),
+      normalizePath(name),
       runLatest(validator as FieldValidator<unknown>),
     ]),
   );
 
   /** Checks the field's new value; its message changes when the check is done. */
   function startValidation(fieldName: string, value: unknown): void {
-    const name = normalizeName(fieldName);
+    const name = normalizePath(fieldName);
     const runner = runners.get(name);
     if (!runner) return;
     const run = runner.run(value).then((outcome) => {
@@ -61,7 +55,7 @@ export default function createValidatedBinding<Values extends FormValues>(
   }
 
   const getError = (name: Path<Values>) =>
-    messages.get(normalizeName(name)) ?? owner.getError?.(name);
+    messages.get(normalizePath(name)) ?? owner.getError?.(name);
 
   return {
     get values() {

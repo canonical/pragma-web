@@ -1,9 +1,10 @@
 import { render } from "@canonical/svelte-ssr-test";
 import { describe, expect, it } from "vitest";
-import createRemoteForm from "../../../testing/createRemoteForm.svelte.js";
-import RemoteFields, {
+import {
+  createRemoteForm,
+  RemoteFields,
   type RemoteFieldsInput,
-} from "../../../testing/RemoteFields.fixtures.svelte";
+} from "../../../testing/index.js";
 
 const renderFields = () => {
   const form = createRemoteForm<RemoteFieldsInput>({

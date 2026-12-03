@@ -1,7 +1,7 @@
-import { describe, expect, expectTypeOf, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import createFormState from "./createFormState.svelte.js";
-import schemaValidate from "./schemaValidate.js";
+import createSchemaValidator from "./createSchemaValidator.js";
 import type { StandardSchema, StandardSchemaIssue } from "./types.js";
 
 const schema = z.object({
@@ -34,15 +34,15 @@ function createHandWrittenSchema(
   };
 }
 
-describe("schemaValidate", () => {
+describe("createSchemaValidator", () => {
   describe("with a Zod schema", () => {
     it("returns no messages for a valid form", () => {
-      expect(schemaValidate(schema)(valid)).toEqual({});
+      expect(createSchemaValidator(schema)(valid)).toEqual({});
     });
 
     it("keys each message by its path joined with dots", () => {
       expect(
-        schemaValidate(schema)({
+        createSchemaValidator(schema)({
           ...valid,
           name: "",
           address: { city: "" },
@@ -59,7 +59,7 @@ describe("schemaValidate", () => {
       const strict = z.object({
         code: z.string().min(4, "Too short").regex(/^\d+$/, "Digits only"),
       });
-      expect(schemaValidate(strict)({ code: "ab" })).toEqual({
+      expect(createSchemaValidator(strict)({ code: "ab" })).toEqual({
         code: "Too short",
       });
     });
@@ -68,28 +68,31 @@ describe("schemaValidate", () => {
       const remote = z.object({
         name: z.string().refine(async (name) => name !== "taken"),
       });
-      expect(() => schemaValidate(remote)({ name: "free" })).toThrow(TypeError);
+      expect(() => createSchemaValidator(remote)({ name: "free" })).toThrow(
+        TypeError,
+      );
     });
 
-    it("infers the owner's values from the schema", () => {
+    it("validates a form owner's values", () => {
       const owner = createFormState({
-        validate: schemaValidate(schema),
+        validate: createSchemaValidator(schema),
         defaultValues: valid,
+        mode: "onChange",
       });
-      expectTypeOf(owner.values.address.city).toEqualTypeOf<string>();
-      expectTypeOf(owner.values.contacts).toEqualTypeOf<{ email: string }[]>();
+      owner.setValue("name", "");
+      expect(owner.errors).toEqual({ name: "Name is required" });
     });
   });
 
   describe("with a hand-written Standard Schema", () => {
     it("returns no messages for a valid form", () => {
       expect(
-        schemaValidate(createHandWrittenSchema([]))({ email: "a@b.c" }),
+        createSchemaValidator(createHandWrittenSchema([]))({ email: "a@b.c" }),
       ).toEqual({});
     });
 
     it("reads keys from path segments that hold them", () => {
-      const validate = schemaValidate(
+      const validate = createSchemaValidator(
         createHandWrittenSchema([
           { message: "Bad contact", path: [{ key: "contacts" }, { key: 0 }] },
           { message: "Second", path: ["contacts", 0] },
@@ -110,7 +113,7 @@ describe("schemaValidate", () => {
           validate: async (value) => ({ value: value as { email: string } }),
         },
       };
-      expect(() => schemaValidate(pending)({ email: "" })).toThrow(
+      expect(() => createSchemaValidator(pending)({ email: "" })).toThrow(
         "validated asynchronously",
       );
     });

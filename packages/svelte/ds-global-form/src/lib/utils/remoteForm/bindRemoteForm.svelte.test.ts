@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import createRemoteForm from "../../../testing/createRemoteForm.svelte.js";
+import { createRemoteForm } from "../../../testing/index.js";
 import bindRemoteForm from "./bindRemoteForm.js";
 
 type Input = {

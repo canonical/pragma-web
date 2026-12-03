@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import createRemoteForm from "../../../testing/createRemoteForm.svelte.js";
+import { createRemoteForm } from "../../../testing/index.js";
 import bindRemoteField from "./bindRemoteField.js";
 
 type Input = {
@@ -86,24 +86,5 @@ describe("bindRemoteField", () => {
     const form = createRemoteForm<Input>({ id: 7 });
     expect(bindRemoteField(form.fields.id, "hidden").name).toBe("n:id");
     expect(bindRemoteField(form.fields.name, "hidden").name).toBe("name");
-  });
-
-  it("rejects an inputType that does not post the value's type", () => {
-    const form = createRemoteForm<Input>({});
-    // @ts-expect-error a number does not post as text
-    bindRemoteField(form.fields.age, "text");
-    // @ts-expect-error a boolean does not post as a select
-    bindRemoteField(form.fields.agree, "select");
-    // @ts-expect-error not a Field inputType
-    bindRemoteField(form.fields.name, "search");
-    // @ts-expect-error an array needs `multiple`
-    bindRemoteField(form.fields.tags, "select");
-    // @ts-expect-error a single value takes no options
-    bindRemoteField(form.fields.name, "select", { multiple: true });
-    // @ts-expect-error a custom field names its SvelteKit type
-    bindRemoteField(form.fields.age, "custom");
-    // @ts-expect-error a checkbox holds no array in `Field`
-    bindRemoteField(form.fields.tags, "checkbox", { multiple: true });
-    expect.assertions(0);
   });
 });

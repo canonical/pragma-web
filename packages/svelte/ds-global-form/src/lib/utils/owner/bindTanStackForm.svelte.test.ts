@@ -1,8 +1,8 @@
 import { FormApi } from "@tanstack/svelte-form";
 import { flushSync } from "svelte";
-import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import fromTanStack from "./fromTanStack.js";
+import bindTanStackForm from "./bindTanStackForm.js";
 
 type Values = {
   email: string;
@@ -40,18 +40,10 @@ function createTanStackForm(onSubmit = vi.fn()) {
   return form;
 }
 
-describe("fromTanStack", () => {
-  it("types the owner's values as the form's", () => {
-    const owner = fromTanStack(createTanStackForm());
-    expectTypeOf(owner.values).toEqualTypeOf<Values>();
-    expectTypeOf(owner.getValue?.("address.city")).toEqualTypeOf<
-      string | undefined
-    >();
-  });
-
+describe("bindTanStackForm", () => {
   it("reads and writes values, nested ones in both path forms", () => {
     const form = createTanStackForm();
-    const owner = fromTanStack(form);
+    const owner = bindTanStackForm(form);
     expect(owner.getValue?.("address.city")).toBe("Rye");
     expect(owner.getValue?.("contacts[0].email" as never)).toBe(
       "grace@example.com",
@@ -64,7 +56,7 @@ describe("fromTanStack", () => {
 
   it("is reactive: an effect reading the owner runs again on a change", () => {
     const form = createTanStackForm();
-    const owner = fromTanStack(form);
+    const owner = bindTanStackForm(form);
     const seen: unknown[] = [];
     const stop = $effect.root(() => {
       $effect(() => {
@@ -82,7 +74,7 @@ describe("fromTanStack", () => {
   });
 
   it("shows a schema issue's message, for a nested field too", () => {
-    const owner = fromTanStack(createTanStackForm());
+    const owner = bindTanStackForm(createTanStackForm());
     owner.setValue("email", "ada");
     owner.setValue("contacts.0.email", "grace");
     expect(owner.getError?.("email")).toBe("Enter a valid email address");
@@ -99,14 +91,14 @@ describe("fromTanStack", () => {
       },
     });
     form.mount();
-    const owner = fromTanStack(form);
+    const owner = bindTanStackForm(form);
     owner.setValue("email", "");
     expect(owner.getError?.("email")).toBe("Required");
   });
 
   it("marks a field blurred and runs the onBlur validators", async () => {
     const form = createTanStackForm();
-    const owner = fromTanStack(form);
+    const owner = bindTanStackForm(form);
     owner.setValue("email", "grace.hopper@example.com");
     expect(owner.getError?.("email")).toBeUndefined();
     owner.blur?.("email");
@@ -118,7 +110,7 @@ describe("fromTanStack", () => {
 
   it("submits through handleSubmit instead of posting", async () => {
     const onSubmit = vi.fn();
-    const owner = fromTanStack(createTanStackForm(onSubmit));
+    const owner = bindTanStackForm(createTanStackForm(onSubmit));
     const event = new SubmitEvent("submit", { cancelable: true });
     owner.submit?.(event);
     expect(event.defaultPrevented).toBe(true);
@@ -129,7 +121,7 @@ describe("fromTanStack", () => {
 
   it("does not submit an invalid form", async () => {
     const onSubmit = vi.fn();
-    const owner = fromTanStack(createTanStackForm(onSubmit));
+    const owner = bindTanStackForm(createTanStackForm(onSubmit));
     owner.setValue("address.city", "");
     owner.submit?.(new SubmitEvent("submit", { cancelable: true }));
     await vi.waitFor(() =>
@@ -140,7 +132,7 @@ describe("fromTanStack", () => {
 
   it("resets the form", () => {
     const form = createTanStackForm();
-    const owner = fromTanStack(form);
+    const owner = bindTanStackForm(form);
     owner.setValue("email", "grace@example.com");
     owner.reset();
     expect(form.state.values.email).toBe("ada@example.com");

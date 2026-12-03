@@ -2,7 +2,7 @@
   import { CheckboxField } from "../lib/component/CheckboxField/index.js";
   import { CheckboxInput } from "../lib/subcomponent/CheckboxInput/index.js";
   import { RadioInput } from "../lib/subcomponent/RadioInput/index.js";
-  import type { FormOwner } from "../lib/utils/owner/types.js";
+  import type { FormOwner } from "../lib/utils/index.js";
 
   // Renders one input per choice, every one bound to a shared group: an array
   // for checkboxes, a string for radios. With an owner, the group is the

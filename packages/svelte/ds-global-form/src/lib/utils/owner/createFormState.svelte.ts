@@ -1,7 +1,7 @@
 import { tick } from "svelte";
 import getPath from "./getPath.js";
+import normalizePath from "./normalizePath.js";
 import setPath from "./setPath.js";
-import splitPath from "./splitPath.js";
 import type {
   FormErrors,
   FormState,
@@ -10,9 +10,6 @@ import type {
   Path,
   PathValue,
 } from "./types.js";
-
-/** Joins a field name's segments with `.`, so both path forms find one key. */
-const formatKey = (name: string) => splitPath(name).join(".");
 
 /** Tells whether `key` is the field `name` or a field inside it. */
 const isWithin = (key: string, name: string) =>
@@ -25,7 +22,7 @@ const isWithin = (key: string, name: string) =>
  * `address.city` or `contacts.0.email` (SvelteKit's `contacts[0].email` too):
  * a write creates the objects along the path, or an array where the next
  * segment is an index, and errors and touched fields are keyed by the path
- * joined with `.`, as `schemaValidate` keys its messages. Pass it to a `Form`:
+ * joined with `.`, as `createSchemaValidator` keys its messages. Pass it to a `Form`:
  *
  * ```svelte
  * <Form owner={createFormState({ defaultValues, validate, onSubmit })}>
@@ -70,7 +67,7 @@ export default function createFormState<Values extends FormValues>({
       validate?.($state.snapshot(values) as Values) ?? {},
     )
       .filter((entry): entry is [string, string] => entry[1] !== undefined)
-      .map(([name, message]) => [formatKey(name), message] as const);
+      .map(([name, message]) => [normalizePath(name), message] as const);
     const isAffected = (key: string) =>
       !names || names.some((name) => isWithin(key, name));
     for (const key of Object.keys(errors))
@@ -104,7 +101,7 @@ export default function createFormState<Values extends FormValues>({
     getValue: <Name extends Path<Values>>(name: Name) =>
       getPath(values, name) as PathValue<Values, Name> | undefined,
     setValue(name, value) {
-      const key = formatKey(name);
+      const key = normalizePath(name);
       setPath(values, key, value);
       const isBranch = typeof value === "object" && value !== null;
       if (
@@ -115,9 +112,9 @@ export default function createFormState<Values extends FormValues>({
       )
         runValidation([key]);
     },
-    getError: (name) => errors[formatKey(name)],
+    getError: (name) => errors[normalizePath(name)],
     blur(name) {
-      const key = formatKey(name);
+      const key = normalizePath(name);
       touched[key] = true;
       if (mode === "onBlur" || mode === "onTouched") runValidation([key]);
     },

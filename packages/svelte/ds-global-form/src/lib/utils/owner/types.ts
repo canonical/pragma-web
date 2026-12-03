@@ -292,7 +292,7 @@ export type FieldArray<Item> = {
 
 /**
  * The part of a TanStack Form instance (`createForm` or `FormApi`, version 1)
- * that `fromTanStack` uses. It is written out here, so the package needs no
+ * that `bindTanStackForm` uses. It is written out here, so the package needs no
  * dependency on TanStack Form to accept one; the names are TanStack's own.
  */
 export type TanStackFormApi<Values extends FormValues = FormValues> = {
