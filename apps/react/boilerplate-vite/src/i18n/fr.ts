@@ -68,7 +68,6 @@ const fr: Record<MessageKey, MessageValue> = {
   "app.name": "Boilerplate",
   "nav.dashboard": "Tableau de bord",
   "dashboard.nav.label": "Tableau de bord",
-  "dashboard.nav.home": "Vue d'ensemble du tableau de bord",
   "dashboard.nav.overview": "Vue d'ensemble",
   "dashboard.nav.instances": "Instances",
   "dashboard.nav.settings": "Paramètres",
