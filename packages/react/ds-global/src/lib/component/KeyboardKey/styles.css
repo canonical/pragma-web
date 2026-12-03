@@ -1,3 +1,5 @@
+@import url("@canonical/styles/stroke-paint.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -39,9 +41,10 @@
     background-color: var(--surface-color-background, var(--color-background));
     color: var(--surface-color-text, var(--color-text));
 
-    border-style: solid;
-    border-width: var(--keyboard-key-border-width);
-    border-color: var(--keyboard-key-color-border);
+    /* The key's edge is painted, not laid out (SP-5), so the key never grows
+       its line. */
+    --ds-stroke-width: var(--keyboard-key-border-width);
+    --ds-stroke-color: var(--keyboard-key-color-border);
     border-radius: var(--keyboard-key-border-radius);
 
     padding-inline: var(--keyboard-key-padding-inline, var(--ds-spacing-field));

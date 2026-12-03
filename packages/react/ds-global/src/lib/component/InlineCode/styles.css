@@ -4,15 +4,15 @@
   :root {
     --inline-code-color-text: var(--color-text);
     --inline-code-color-background: var(--color-foreground-secondary);
-    --inline-code-padding-block: var(--dimension-025);
+    --inline-code-padding-block: 0px;
     --inline-code-border-radius: var(--dimension-radius-small);
   }
 
   /* The `.code` baseline utility (from @canonical/styles) supplies the
      monospace typography tier; inline `.code` gets no vertical padding of its
-     own, so the chip adds it — 2px top and bottom per the design review —
-     plus the horizontal padding and the code colour and background (both
-     mode-aware). */
+     own, and the chip adds none either, so its fill is the text's own line
+     and it never grows the line it sits in. It adds the horizontal padding
+     and the code colour and background (both mode-aware). */
   .ds.inline-code {
     color: var(--inline-code-color-text);
     background-color: var(--inline-code-color-background);
