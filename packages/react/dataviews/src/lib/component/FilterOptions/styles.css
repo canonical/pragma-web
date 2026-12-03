@@ -18,9 +18,9 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
-    font-family: var(--typography-text-secondary-font-family);
-    font-size: var(--typography-text-secondary-font-size);
-    line-height: var(--typography-text-secondary-line-height);
+    font-family: var(--typography-text-primary-font-family);
+    font-size: var(--ds-typography-body-font-size);
+    line-height: var(--ds-typography-body-line-height);
 
     & > .label {
       display: inline-flex;
@@ -66,7 +66,7 @@
     & .count {
       display: inline-block;
       color: var(--color-text-muted);
-      font-weight: var(--typography-text-secondary-font-weight);
+      font-weight: var(--typography-text-primary-font-weight);
     }
 
     /* A Condition's mark, at the words' size. Beside the label its gap spaces

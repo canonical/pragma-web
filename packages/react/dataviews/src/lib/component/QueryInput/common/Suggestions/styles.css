@@ -28,9 +28,9 @@
     background-color: var(--surface-color-background, var(--color-background));
     color: var(--surface-color-text, var(--color-text));
     box-shadow: var(--query-input-suggestions-shadow);
-    font-family: var(--typography-text-secondary-font-family);
-    font-size: var(--typography-text-secondary-font-size);
-    line-height: var(--typography-text-secondary-line-height);
+    font-family: var(--typography-text-primary-font-family);
+    font-size: var(--ds-typography-body-font-size);
+    line-height: var(--ds-typography-body-line-height);
 
     /* Without anchor positioning, script places it under the focused
        entry; this clears the browser's centred placement. */
@@ -112,8 +112,8 @@
     & .option-hint,
     & .footer {
       color: var(--color-text-muted);
-      font-size: var(--typography-text-tertiary-font-size);
-      line-height: var(--typography-text-tertiary-line-height);
+      font-size: var(--ds-typography-body-font-size);
+      line-height: var(--ds-typography-body-line-height);
     }
 
     /* The empty and loading rows are body rows: one body line, no block

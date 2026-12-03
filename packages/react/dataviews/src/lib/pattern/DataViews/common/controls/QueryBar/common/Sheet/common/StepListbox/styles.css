@@ -59,8 +59,8 @@
 
     & .hint {
       color: var(--color-text-muted);
-      font-size: var(--typography-text-tertiary-font-size);
-      line-height: var(--typography-text-tertiary-line-height);
+      font-size: var(--ds-typography-body-font-size);
+      line-height: var(--ds-typography-body-line-height);
     }
 
     /* Several values: a box before each, ticked once chosen. A border,

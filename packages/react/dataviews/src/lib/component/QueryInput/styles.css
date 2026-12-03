@@ -49,10 +49,10 @@
       border-radius: var(--dimension-radius-small);
       background-color: var(--query-input-background);
       color: var(--color-text);
-      font-family: var(--typography-text-secondary-font-family);
-      font-size: var(--typography-text-secondary-font-size);
-      font-weight: var(--typography-text-secondary-font-weight);
-      line-height: var(--typography-text-secondary-line-height);
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--ds-typography-body-font-size);
+      font-weight: var(--typography-text-primary-font-weight);
+      line-height: var(--ds-typography-body-line-height);
 
       &:hover {
         background-color: var(
@@ -158,8 +158,8 @@
     & .hidden-count {
       flex: none;
       color: var(--color-text-muted);
-      font-size: var(--typography-text-tertiary-font-size);
-      line-height: var(--typography-text-tertiary-line-height);
+      font-size: var(--ds-typography-body-font-size);
+      line-height: var(--ds-typography-body-line-height);
     }
 
     & > .field:focus-within .hidden-count {
