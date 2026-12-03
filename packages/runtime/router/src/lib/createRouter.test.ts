@@ -634,7 +634,7 @@ describe("createRouter", () => {
         ...currentRoute,
         url: `/app${currentRoute.url}`,
       };
-    }) as RouteMiddleware;
+    });
     const router = createRouter(
       {
         dashboard: route({
@@ -660,6 +660,50 @@ describe("createRouter", () => {
 
     expect(middleware).toHaveBeenCalledTimes(1);
     expect(router.render(result)).toBe("dashboard");
+  });
+
+  it("lets a middleware replace warm without a type assertion", async () => {
+    const calls: string[] = [];
+    const withLog: RouteMiddleware = (currentRoute) => {
+      const currentWarm = currentRoute.warm;
+
+      return {
+        ...currentRoute,
+        warm: (params, search, navigation) => {
+          calls.push(currentRoute.url);
+
+          return currentWarm?.(params, search, navigation);
+        },
+      };
+    };
+    const userWarm = vi.fn();
+    const router = createRouter(
+      {
+        user: route({
+          url: "/users/:id",
+          content: ({ params }) => params.id,
+          warm: userWarm,
+        }),
+      },
+      { middleware: [withLog] },
+    );
+
+    await router.load("/users/42");
+
+    expect(calls).toEqual(["/users/:id"]);
+    expect(userWarm).toHaveBeenCalledWith(
+      { id: "42" },
+      {},
+      expect.objectContaining({ context: undefined }),
+    );
+    expect(router.buildPath("user", { params: { id: "7" } })).toBe("/users/7");
+    void (() => {
+      // @ts-expect-error unknown route name
+      router.buildPath("users");
+    });
+    expectTypeOf(router.routes.user.parse("/users/42")).toEqualTypeOf<{
+      readonly id: string;
+    } | null>();
   });
 
   it("dehydrates and hydrates successful route results without re-running loaders", async () => {

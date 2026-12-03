@@ -330,7 +330,11 @@ export interface AnyRoute {
   readonly url: string;
   readonly content?: AnyRouteContent;
   readonly warm?: BivariantCallback<
-    [params: unknown, search: unknown, context: NavigationContext],
+    [
+      params: Readonly<Record<string, unknown>>,
+      search: unknown,
+      context: NavigationContext,
+    ],
     void | Promise<void>
   >;
   readonly params?: StandardSchemaV1;
@@ -359,9 +363,15 @@ export type GroupedRoutes<
     : never;
 };
 
-export type RouteMiddleware = <TRoute extends AnyRoute>(
-  route: TRoute,
-) => TRoute;
+/**
+ * A route-to-route transformation applied once, before the router exists.
+ *
+ * Typed over {@link AnyRoute}: the router erases each route to `AnyRoute`
+ * while applying middleware, and `createRouter()` keeps the route map's
+ * own types, so a middleware can replace `warm` or `content` without a
+ * type assertion.
+ */
+export type RouteMiddleware = (route: AnyRoute) => AnyRoute;
 
 export type RouteMap = Record<string, AnyRoute>;
 
