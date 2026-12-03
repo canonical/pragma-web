@@ -1,8 +1,29 @@
 import previewConfig from "@canonical/storybook-config/preview";
 import type { Preview } from "@storybook/react-vite";
+import { holdDeferredParts } from "../src/testing/index.js";
 import loadDeferredParts from "../testing/loadDeferredParts.js";
 
 import "./styles.css";
+
+/** The page the keyboard suite marks to start with every part held. */
+type HeldPage = {
+  __DATAVIEWS_HOLD__?: boolean;
+  __releaseDeferredParts?: () => Promise<void>;
+};
+
+/**
+ * Every part loaded after hydration draws at once, as from a warm cache,
+ * unless the keyboard suite marked the page to start held; it then
+ * releases them through `__releaseDeferredParts`.
+ */
+const loadParts = async (): Promise<void> => {
+  const page = globalThis as HeldPage;
+  if (page.__DATAVIEWS_HOLD__) {
+    page.__releaseDeferredParts = holdDeferredParts().release;
+    return;
+  }
+  await loadDeferredParts();
+};
 
 const preview: Preview = {
   ...previewConfig,
@@ -58,9 +79,8 @@ const preview: Preview = {
       },
     },
   },
-  // Every part loaded after hydration draws at once, as from a warm cache;
-  // a story of the pre-load state takes `holdDeferredParts` in its loaders.
-  loaders: [loadDeferredParts],
+  // A story of the pre-load state takes `holdDeferredParts` in its loaders.
+  loaders: [loadParts],
   // https://github.com/storybookjs/storybook/issues/31842
   tags: ["autodocs"],
 };

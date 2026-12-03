@@ -2659,6 +2659,23 @@ describe("DataTable", () => {
     }
   });
 
+  it.fails("keeps each column menu's place until its code loads", async () => {
+    const hold = holdDeferredParts();
+    onTestFinished(() => hold.release());
+    renderLoadedTable();
+    const header = screen.getByRole("columnheader", { name: "Status" });
+    const slot = header.querySelector(":scope > .menu-slot");
+    expect(slot).toHaveAttribute("aria-hidden", "true");
+    expect(
+      screen.queryByRole("button", { name: "Column options for Status" }),
+    ).toBeNull();
+    await hold.release();
+    expect(
+      await screen.findByRole("button", { name: "Column options for Status" }),
+    ).toBeInTheDocument();
+    expect(header.querySelector(":scope > .menu-slot")).toBeNull();
+  });
+
   it("keeps each handle's place until its code loads", async () => {
     const hold = holdDeferredParts();
     onTestFinished(() => hold.release());

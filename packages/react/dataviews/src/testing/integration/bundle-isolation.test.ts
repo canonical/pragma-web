@@ -150,6 +150,28 @@ describe("bundle isolation", () => {
     expect(css).not.toContain("virtual");
   });
 
+  it.fails("loads every deferred part late in a whole screen, over one core", async () => {
+    const { modules, initial, deferred } = await bundle(
+      `export { DataTableSettingsMenu, DataViewsQueryBar, DataViewsTable } from ${quotePath("index.ts")};`,
+    );
+    expect(
+      initial.filter((id) =>
+        /\/(SuggestionsEngine|useSuggestions|AddFilterWalk|ResizeHandle|HeaderMenu)\.tsx?$|\/downshift\//.test(
+          id,
+        ),
+      ),
+    ).toEqual([]);
+    expect(deferred.length).toBeGreaterThanOrEqual(4);
+    // The placed settings menu ships first, with the table.
+    expect(
+      initial.some((id) => id.endsWith("/DataTableSettingsMenu.tsx")),
+    ).toBe(true);
+    // Each core module is in one chunk only.
+    const core = modules.filter((id) => id.includes("/runtime/dataviews/"));
+    expect(core.length).toBeGreaterThan(0);
+    expect(new Set(core).size).toBe(core.length);
+  });
+
   it("ships the root without any part", async () => {
     const { modules } = await bundle(
       `export { DataViews } from ${quotePath("index.ts")};`,
@@ -288,6 +310,18 @@ export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
     expect(
       deferred.some((chunk) =>
         chunk.some((id) => id.endsWith("/ResizeHandle.tsx")),
+      ),
+    ).toBe(true);
+  });
+
+  it.fails("loads the column menu after hydration", async () => {
+    const { initial, deferred } = await bundle(
+      `export { DataTable } from ${quotePath("index.ts")};`,
+    );
+    expect(initial.filter((id) => id.endsWith("/HeaderMenu.tsx"))).toEqual([]);
+    expect(
+      deferred.some((chunk) =>
+        chunk.some((id) => id.endsWith("/HeaderMenu.tsx")),
       ),
     ).toBe(true);
   });
