@@ -1,7 +1,11 @@
 /**
- * Types shared by the test fixtures and helpers: the inputs of the remote
- * forms the fixtures render, and the parts of SvelteKit they stand in for.
+ * Types shared by the test fixtures and helpers: the inputs and answers of
+ * the forms the fixtures render, and the parts of SvelteKit they stand in for.
  */
+
+import type { SubmitFunction } from "@sveltejs/kit";
+import type { z } from "zod";
+import type { contactSchema } from "./fixtures.js";
 
 /** The functions of SvelteKit's form module that a remote form's fields use. */
 export type KitFormUtils = {
@@ -56,3 +60,18 @@ export type RemoteOwnedInput = {
   address?: { city?: string };
   contacts?: { email?: string }[];
 };
+
+/** SvelteKit's `enhance` action, as `fromAction` takes it. */
+export type Enhance = (
+  form: HTMLFormElement,
+  submit?: SubmitFunction,
+) => { destroy(): void };
+
+/** A SvelteKit action's answer: the posted values and the messages. */
+export type ActionAnswer = {
+  values?: { name?: string; email?: string };
+  errors?: { email?: string };
+};
+
+/** The values of the action form fixtures, as the shared schema reads them. */
+export type ContactInput = z.input<typeof contactSchema>;

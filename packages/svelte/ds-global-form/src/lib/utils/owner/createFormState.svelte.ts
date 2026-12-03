@@ -28,6 +28,9 @@ const isWithin = (key: string, name: string) =>
  * <Form owner={createFormState({ defaultValues, validate, onSubmit })}>
  * ```
  *
+ * Seed `errors` with messages to show from the start, such as a SvelteKit
+ * action's `form.errors` after a post without JavaScript.
+ *
  * On submit, every field is validated. An invalid form does not post and its
  * first invalid control is focused. A valid form calls `onSubmit` instead of
  * posting, or posts natively when `onSubmit` is unset. After the first submit,
@@ -38,12 +41,19 @@ const isWithin = (key: string, name: string) =>
  */
 export default function createFormState<Values extends FormValues>({
   defaultValues = {} as Values,
+  errors: initialErrors = {},
   validate,
   mode = "onSubmit",
   onSubmit,
 }: FormStateOptions<Values> = {}): FormState<Values> {
   const values = $state<Values>({ ...defaultValues });
-  const errors = $state<Record<string, string>>({});
+  const errors = $state<Record<string, string>>(
+    Object.fromEntries(
+      Object.entries(initialErrors)
+        .filter((entry): entry is [string, string] => entry[1] !== undefined)
+        .map(([name, message]) => [normalizePath(name), message]),
+    ),
+  );
   const touched = $state<Record<string, true>>({});
   let isSubmitted = $state(false);
   let isSubmitting = $state(false);

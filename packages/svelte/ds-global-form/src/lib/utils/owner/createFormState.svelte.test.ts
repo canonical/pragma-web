@@ -172,6 +172,29 @@ describe("createFormState", () => {
     expect(state.values).toEqual({ email: "ada@example.com" });
     stop();
   });
+
+  it("shows seeded errors until validation replaces them, and clears them on reset", () => {
+    const state = createFormState<Values & { address?: { city?: string } }>({
+      defaultValues: { email: "" },
+      errors: {
+        email: "Taken",
+        "address.city": "Unknown city",
+        age: undefined,
+      },
+      validate,
+    });
+    expect(state.errors).toEqual({
+      email: "Taken",
+      "address.city": "Unknown city",
+    });
+    expect(state.getError("address.city")).toBe("Unknown city");
+    state.setValue("email", "ada@example.com");
+    expect(state.getError("email")).toBe("Taken");
+    submit(state);
+    expect(state.getError("email")).toBeUndefined();
+    state.reset();
+    expect(state.errors).toEqual({});
+  });
 });
 
 type Nested = {
