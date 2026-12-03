@@ -17,6 +17,7 @@ const testConfig = reactTestConfig({
     include: ["src/**/*.{ts,tsx}", "testing/**/*.{ts,tsx}"],
     exclude: [
       "**/*.stories.{ts,tsx}",
+      "src/storybook/activities/fixtures.tsx",
       "testing/**/*.d.ts",
       "testing/**/*.test.{ts,tsx}",
       "testing/keyboard/**",
