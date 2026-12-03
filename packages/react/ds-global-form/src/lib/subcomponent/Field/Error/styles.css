@@ -34,6 +34,9 @@
       var(--_field-error-mark-column)
     );
     text-indent: calc(-1 * var(--_field-error-mark-column));
+    /* A long unbroken value wraps inside the column, on the same keyline,
+       rather than widening the field past it. */
+    overflow-wrap: anywhere;
 
     & > .ds.icon {
       margin-inline-end: var(--ds-spacing-mark);
