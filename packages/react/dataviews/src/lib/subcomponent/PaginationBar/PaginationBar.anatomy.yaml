@@ -194,8 +194,6 @@ node:
               cardinality: "1"
           - node:
               role: result summary
-              styles:
-                spacing.internal.inline.start: dimension/100
             relation:
               cardinality: "1"
       relation:
@@ -215,7 +213,6 @@ node:
                 layout.direction: row
                 layout.align: center
                 spacing.gap: "--ds-spacing-item-inline"
-                spacing.internal.inline.end: dimension/100
               edges:
                 - uri: global.subcomponent.select_input
                   relation:

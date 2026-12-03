@@ -20,8 +20,6 @@
     --data-table-pagination-bar-gap: var(--ds-spacing-item-inline);
     /* A label and its control are items of one row too. */
     --data-table-pagination-bar-gap-control: var(--ds-spacing-item-inline);
-    /* The inset a control keeps from the divider beside it. */
-    --data-table-pagination-bar-inset-inline: var(--space-100);
     /* shim: design-tokens stroke */
     --data-table-pagination-bar-border-width: var(
       --stroke-width-border,
@@ -98,12 +96,9 @@
       white-space: nowrap;
     }
 
-    & > .paging > .page {
-      padding-inline-end: var(--data-table-pagination-bar-inset-inline);
-    }
-
+    /* A divider sits one item gap from what is on either side of it: the
+       groups' own gap, with no inset of its own. */
     & > .sizing > .summary {
-      padding-inline-start: var(--data-table-pagination-bar-inset-inline);
       white-space: nowrap;
     }
 
