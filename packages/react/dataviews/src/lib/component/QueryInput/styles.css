@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -10,17 +12,11 @@
    * overflow; focused, it wraps and overlays what follows the root.
    */
   .ds.query-input {
-    /* 4 px of block padding, with the 1 px borders, keeps the field 34 px
-       tall around a 24 px chip. No symbol declares 4 px. */
-    --query-input-padding-block: 0.25rem;
+    /* The field is a control on the shared control seat (brief 01): one
+       body line and the seat's block padding, its underline painted and
+       taking no room (SP-5). The root holds the seat's occupied size in the
+       layout. */
     --query-input-border-width: var(--dimension-stroke-thickness-medium);
-    --query-input-block-size: calc(
-      var(--dimension-300) +
-      2 *
-      var(--query-input-padding-block) +
-      2 *
-      var(--query-input-border-width)
-    );
     --query-input-background: var(
       --surface-color-foreground-input,
       var(--color-foreground-input)
@@ -31,7 +27,13 @@
     flex: 1 1 0%;
     min-inline-size: 20rem;
     max-inline-size: 42.25rem;
-    block-size: var(--query-input-block-size);
+    font-family: var(--typography-text-primary-font-family);
+    font-size: var(--ds-typography-body-font-size);
+    line-height: var(--ds-typography-body-line-height);
+    block-size: calc(
+      var(--ds-control-occupied-size) +
+      var(--ds-control-grid-compensation)
+    );
 
     & > .field {
       position: absolute;
@@ -41,12 +43,12 @@
       align-items: center;
       gap: var(--dimension-100);
       box-sizing: border-box;
-      min-block-size: 100%;
-      padding-block: var(--query-input-padding-block);
+      padding-block: var(--ds-control-padding-block);
       padding-inline: var(--ds-spacing-field);
-      border: var(--query-input-border-width) solid transparent;
-      border-block-end-color: var(--color-border);
+      border: 0;
       border-radius: var(--dimension-radius-small);
+      box-shadow: inset 0 calc(-1 * var(--query-input-border-width)) 0
+        var(--color-border);
       background-color: var(--query-input-background);
       color: var(--color-text);
       font-family: var(--typography-text-primary-font-family);
@@ -63,7 +65,8 @@
 
       &:focus-within {
         z-index: 1;
-        border-block-end-color: var(--color-border-highlighted);
+        box-shadow: inset 0 calc(-1 * var(--query-input-border-width)) 0
+          var(--color-border-highlighted);
         outline: var(--query-input-ring-width) solid var(--color-focusRing);
         outline-offset: calc(-1 * var(--query-input-ring-width));
       }
@@ -166,16 +169,43 @@
       display: none;
     }
 
-    & .clear {
+    /* An in-field action reads like a Select's chevron: a glyph at the tier
+       icon size, one field inset from the text and one from the field's
+       edge, its target the field's whole height (rulings, November 29). */
+    & > .field:has(> .clear) {
+      padding-inline-end: calc(
+        var(--ds-typography-body-font-size) +
+        2 *
+        var(--ds-spacing-field)
+      );
+    }
+
+    & > .field > .clear.clear {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
       display: inline-flex;
-      flex: none;
       align-items: center;
       justify-content: center;
-      min-inline-size: var(--dimension-300);
-      min-block-size: var(--dimension-300);
-      padding: 0;
+      box-sizing: border-box;
+      inline-size: auto;
+      block-size: auto;
+      min-inline-size: 0;
+      min-block-size: 0;
+      margin: 0;
+      padding-block: 0;
+      padding-inline: var(--ds-spacing-field);
       color: inherit;
       text-decoration: none;
+    }
+
+    /* Forced colours drop the painted underline: the field keeps an inset
+       system outline instead. */
+    @media (forced-colors: active) {
+      & > .field:not(:focus-within) {
+        outline: var(--query-input-border-width) solid CanvasText;
+        outline-offset: calc(-1 * var(--query-input-border-width));
+      }
     }
 
     /* Text for assistive technology only. */

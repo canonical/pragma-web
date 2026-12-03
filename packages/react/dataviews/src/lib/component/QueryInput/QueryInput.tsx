@@ -12,7 +12,7 @@ import { useActiveItem, useChipLayout, useSuggestions } from "./hooks/index.js";
 import type { QueryInputProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds query-input";
+const componentCssClassName = "ds query-input spacing-control-seat-metrics";
 
 /**
  * The field a host places where people type text beside a set of structured
