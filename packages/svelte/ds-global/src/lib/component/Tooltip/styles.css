@@ -28,11 +28,11 @@
     --tooltip-border-radius: 0;
     --tooltip-margin-left: 0;
     --tooltip-margin-bottom: 0;
-    /* Figma: py = dimension-100 (8px), px = dimension-200 (16px). */
+    /* Block padding 8px (dimension-100), inline padding 16px (dimension-200). */
     --tooltip-padding-vertical: var(--dimension-100);
     --tooltip-padding-horizontal: var(--dimension-200);
     --tooltip-border-width: 0;
-    /* Figma: text-secondary (14px / 20px line-height). */
+    /* Secondary text: 14px on a 20px line height. */
     --tooltip-font-size: var(--font-size-small, 14px);
     --tooltip-font-weight: var(--font-weight-default);
     --tooltip-line-height: var(--line-height-small, 20px);
@@ -41,7 +41,7 @@
     --tooltip-gap: var(--dimension-100);
 
     /* Arrow geometry, independent of `distance` (the gap to the trigger).
-       Figma: 14px base (dimension-175) across the edge, 8px depth pointing out. */
+       A 14px base (dimension-175) across the edge, 8px depth pointing out. */
     --tooltip-arrow-width: var(--dimension-175, 14px);
     --tooltip-arrow-depth: var(--dimension-100, 8px);
 
@@ -77,7 +77,7 @@
     );
     --tooltip-color-text: var(--surface-color-text, var(--color-text));
 
-    /* Figma arrow: 14px across the edge (base), 8px deep (point). The base is
+    /* The arrow: 14px across the edge (base), 8px deep (point). The base is
        built from two half-width transparent borders; the depth from the coloured
        border on the pointing side. */
     --tooltip-arrow-half-width: calc(var(--tooltip-arrow-width) / 2);
@@ -123,7 +123,7 @@
     z-index: var(--z-index-overlay, 1000);
 
     /* Inner row: optional leading icon before the text, top-aligned with the
-       first line (Figma). Without an icon it is just the text. */
+       first line. Without an icon it is just the text. */
     & > .content {
       display: flex;
       align-items: flex-start;
@@ -146,7 +146,7 @@
       }
     }
 
-    /* The text wraps at max-width (Figma shows multi-line) while honouring any
+    /* The text wraps at max-width, over several lines, while honouring any
        explicit newlines in the message. */
     & .text {
       white-space: pre-wrap;

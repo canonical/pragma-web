@@ -14,7 +14,7 @@ export interface TooltipEngineProps extends Omit<UseDisclosureProps, "mode"> {
   message: Snippet;
   /**
    * An optional leading icon for the tooltip, rendered before the message
-   * (Figma: 16px glyph, dimension-100 gap). Purely decorative.
+   * (a 16px glyph, spaced by `--tooltip-gap`). Purely decorative.
    */
   icon?: Snippet;
   /**
@@ -57,7 +57,7 @@ export interface TooltipProps extends BaseProps {
   children: Snippet;
   /**
    * An optional leading icon, rendered before the text and top-aligned with the
-   * first line (Figma: 16px glyph, dimension-100 gap). Pass any glyph (e.g. an
+   * first line (a 16px glyph, spaced by `--tooltip-gap`). Pass any glyph (e.g. an
    * icon component such as `<InformationIcon />`, or inline SVG).
    */
   icon?: Snippet;
