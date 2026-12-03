@@ -158,12 +158,13 @@ describe("Suggestions", () => {
     vi.restoreAllMocks();
   });
 
-  it("places the list by the entry's physical box in right-to-left text", () => {
+  it("meets the entry's inline start, its right edge, in right-to-left text", () => {
     vi.stubGlobal("CSS", { supports: () => false });
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       top: 40,
       bottom: 70,
       left: 500,
+      right: 760,
     } as DOMRect);
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
     document.documentElement.dir = "rtl";
@@ -173,7 +174,7 @@ describe("Suggestions", () => {
     const popover = container.querySelector(
       ".query-input-suggestions",
     ) as HTMLElement;
-    expect(popover.style.left).toBe("500px");
+    expect(popover.style.left).toBe("560px");
     expect(popover.style.insetInlineStart).toBe("");
     document.documentElement.dir = "";
     vi.restoreAllMocks();

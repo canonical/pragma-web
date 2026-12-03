@@ -32,12 +32,15 @@ const placeUnderFocus = (popover: HTMLElement): void => {
   const isRoomBelow = edge.bottom + height <= window.innerHeight;
   const top =
     isRoomBelow || edge.top < height ? edge.bottom : edge.top - height;
+  // The entry's inline start: its left edge, or in right-to-left text its
+  // right edge, which the popover's right edge meets.
+  const isRightToLeft = getComputedStyle(anchor).direction === "rtl";
+  const start = isRightToLeft ? box.right - popover.offsetWidth : box.left;
   const left = Math.max(
     0,
-    Math.min(box.left, window.innerWidth - popover.offsetWidth),
+    Math.min(start, window.innerWidth - popover.offsetWidth),
   );
-  // Physical, as the box is: in right-to-left text the inline start is the
-  // right edge.
+  // Physical, as the box is.
   popover.style.top = `${top}px`;
   popover.style.left = `${left}px`;
 };
