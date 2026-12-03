@@ -11,11 +11,26 @@ import {
 } from "react";
 import { MessagesContext } from "../../../../../../../common/index.js";
 import { useHydrationFocusHandoff } from "../../../../../../../hooks/index.js";
+import { deferPart } from "../../../../../../../utils/index.js";
 import { HeaderMenu } from "../HeaderMenu/index.js";
-import { ResizeHandle } from "../ResizeHandle/index.js";
+import type { ResizeHandleProps } from "../ResizeHandle/index.js";
 import type { HeaderCellProps } from "./types.js";
 
 const componentCssClassName = "ds data-table-header-cell";
+
+/**
+ * The handle's place, kept until it arrives, so the label does not shrink
+ * at hydration, as the handle's code loads, or as held columns are let go.
+ * Without scripting the stylesheet drops it.
+ */
+const handleSlot = <span className="handle-slot" aria-hidden="true" />;
+
+/** The column's resize handle, loaded after hydration; its slot until then. */
+const DeferredResizeHandle = deferPart<ResizeHandleProps>(
+  () =>
+    import("../ResizeHandle/index.js").then(({ ResizeHandle }) => ResizeHandle),
+  { name: "ResizeHandle", fallback: handleSlot },
+);
 
 /** The ordering's icon. A column the ordering does not name shows none. */
 const sortIcon = {
@@ -262,14 +277,9 @@ export default function HeaderCell({
       {/* A focusable handle whose keys resize only once scripts run and
           while columns may change: none otherwise, so nothing is offered
           that does not work. */}
-      {resizable && (!hydrated || held) ? (
-        // The handle's place, kept until it arrives, so the label does not
-        // shrink at hydration or as held columns are let go. Without
-        // scripting the stylesheet drops it.
-        <span className="handle-slot" aria-hidden="true" />
-      ) : null}
+      {resizable && (!hydrated || held) ? handleSlot : null}
       {resizable && hydrated && !held ? (
-        <ResizeHandle
+        <DeferredResizeHandle
           interaction={interaction}
           columnId={column.id}
           name={column.header}

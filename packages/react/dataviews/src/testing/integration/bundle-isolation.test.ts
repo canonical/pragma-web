@@ -277,7 +277,7 @@ export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
     ).toBe(true);
   });
 
-  it.fails("loads the column resize handle after hydration", async () => {
+  it("loads the column resize handle after hydration", async () => {
     const { initial, deferred } = await bundle(
       `export { DataTable } from ${quotePath("index.ts")};`,
     );

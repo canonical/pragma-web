@@ -2659,7 +2659,7 @@ describe("DataTable", () => {
     }
   });
 
-  it.fails("keeps each handle's place until its code loads", async () => {
+  it("keeps each handle's place until its code loads", async () => {
     const hold = holdDeferredParts();
     onTestFinished(() => hold.release());
     renderLoadedTable([buildMachine("m-1", "alpha")], {

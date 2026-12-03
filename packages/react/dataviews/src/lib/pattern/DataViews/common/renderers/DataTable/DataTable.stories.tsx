@@ -7,6 +7,7 @@ import {
   withFlexColumn,
   withFrame,
   withGridTrack,
+  withHeldParts,
   withScrollingFrame,
 } from "../../../../../../storybook/decorators/index.js";
 import type {
@@ -30,6 +31,7 @@ import {
   useMachineProvider,
 } from "../../../../../../storybook/machines/index.js";
 import pickStoryWords from "../../../../../../storybook/pickStoryWords.js";
+import { holdDeferredParts } from "../../../../../../testing/index.js";
 import type { DisplayFieldCellProps } from "../../../../../common/index.js";
 import {
   useDataViewsCell,
@@ -1279,6 +1281,29 @@ export const Resizable: Story = {
     await expect(canvas.queryByRole("separator", { name: /^Owner/ })).toBe(
       null,
     );
+  },
+};
+
+/**
+ * Before the handles' code loads, each resizable header keeps its handle's
+ * place, so nothing moves as the handles arrive.
+ */
+export const ResizeBeforeItsCodeLoads: Story = {
+  name: "Resize, before its code loads",
+  decorators: [withFrame("48rem"), withHeldParts],
+  tags: ["!autodocs"],
+  render: renderMachines(resizableColumns),
+  loaders: [() => ({ hold: holdDeferredParts() })],
+  play: async ({ canvas, loaded }) => {
+    const host = await canvas.findByRole("columnheader", { name: "Host" });
+    const label = host.querySelector(".label") as HTMLElement;
+    await expect(host.querySelector(":scope > .handle-slot")).not.toBe(null);
+    await expect(canvas.queryByRole("separator")).toBe(null);
+    const before = label.getBoundingClientRect().width;
+    await loaded["hold"].release();
+    await expect(await canvas.findAllByRole("separator")).toHaveLength(2);
+    await expect(host.querySelector(":scope > .handle-slot")).toBe(null);
+    await expect(label.getBoundingClientRect().width).toBe(before);
   },
 };
 
