@@ -253,11 +253,16 @@
       color: color-mix(in srgb, var(--token-ui-ink, #171717) 72%, transparent);
     }
 
+    /* The empty state is a body row: one body line, no block padding, the
+       field inset. Its dashed frame paints inside the box and takes no
+       layout (SP-5). */
     & .empty {
       margin: 0;
-      padding: 1.5rem;
-      border: 1px dashed
+      padding: 0 var(--ds-spacing-field);
+      line-height: var(--ds-typography-body-line-height);
+      outline: 1px dashed
         color-mix(in srgb, var(--token-ui-ink, #171717) 16%, transparent);
+      outline-offset: -1px;
       border-radius: 0.75rem;
       text-align: center;
       color: color-mix(in srgb, var(--token-ui-ink, #171717) 55%, transparent);
