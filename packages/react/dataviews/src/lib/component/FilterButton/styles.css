@@ -20,8 +20,6 @@
       var(--ds-spacing-mark) -
       var(--filter-button-gap)
     );
-    /* Through Button's variable, so a link variant keeps its own padding. */
-    --button-padding-inline-end: var(--dimension-100);
     min-block-size: var(--dimension-300);
 
     & .label {

@@ -63,9 +63,10 @@
       gap: var(--ds-spacing-item-inline);
       box-sizing: border-box;
       /* A menu row on the shared control seat: one body line and the seat's
-         block padding (37/30/30); the list closes the set once. */
+         block padding (37/30/30); the list closes the set once. A listbox is
+      a menu's peer, so the option takes the action inset inline. */
       padding-block: var(--ds-control-padding-block);
-      padding-inline: var(--dimension-100);
+      padding-inline: var(--ds-spacing-action);
       line-height: var(--ds-typography-body-line-height);
       border-radius: var(--dimension-radius-small);
       cursor: pointer;

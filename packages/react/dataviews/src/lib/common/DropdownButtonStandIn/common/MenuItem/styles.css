@@ -12,7 +12,7 @@
    * rows take it.
    */
   .ds.dropdown-button-menu-item {
-    --dropdown-button-menu-item-padding-inline: var(--space-200);
+    --dropdown-button-menu-item-padding-inline: var(--ds-spacing-action);
     --dropdown-button-menu-item-gap: var(--ds-spacing-mark);
     --dropdown-button-menu-item-color-text: var(--color-text);
     --dropdown-button-menu-item-color-text-disabled: var(--color-text-disabled);
