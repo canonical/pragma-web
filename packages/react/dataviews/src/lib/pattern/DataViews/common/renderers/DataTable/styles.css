@@ -114,10 +114,15 @@
     }
   }
 
-  /* Bounded: own scroll viewport, capped at 100svh, no browser anchoring. */
+  /* Bounded: own scroll viewport, with no browser anchoring. Its frame, the
+     layout box, is capped at 100svh, so a caller's own size on the frame
+     overrides the cap and the table fills whatever the frame is. */
   .ds.data-table.bounded {
     position: relative;
     overflow-anchor: none;
+  }
+
+  .ds.data-table-frame:has(> .ds.data-table.bounded) {
     max-block-size: 100svh;
   }
 
