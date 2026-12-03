@@ -1,0 +1,14 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+### Bug Fixes
+
+* **svelte-boilerplate:** sync SvelteKit before the unit tests ([#1791](https://github.com/canonical/pragma-web/issues/1791)) ([b84ef99](https://github.com/canonical/pragma-web/commit/b84ef9910026aeeae097f80fe5c01292a32f2731))
+
+### Features
+
+* **svelte-boilerplate:** add the SvelteKit reference application ([#1727](https://github.com/canonical/pragma-web/issues/1727)) ([c181111](https://github.com/canonical/pragma-web/commit/c181111bc767ce329905b0176105dc07c89fbb65))

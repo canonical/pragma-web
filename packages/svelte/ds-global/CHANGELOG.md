@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+### Bug Fixes
+
+* **deps:** bumps pragma-core to v0.46.0 ([#1626](https://github.com/canonical/pragma-web/issues/1626)) ([440743e](https://github.com/canonical/pragma-web/commit/440743e40df3812d51e7adc0ff41bc8c56c3a8b9))
+* **svelte-ds-global,svelte-ds-app-launchpad:** loads the avatar tests' image without the network ([#1803](https://github.com/canonical/pragma-web/issues/1803)) ([0fd4785](https://github.com/canonical/pragma-web/commit/0fd4785e5150d55b37eaee352a3f173a02ebf056))
+
+### Features
+
+* **ds-global:** Upstreams Svelte Avatar from ds-app-launchpad ([#1582](https://github.com/canonical/pragma-web/issues/1582)) ([90d3198](https://github.com/canonical/pragma-web/commit/90d3198075e50796a7722a6f43acca8becda586a))
+* **ds-global:** Upstreams Svelte Link from ds-app-launchpad ([#1595](https://github.com/canonical/pragma-web/issues/1595)) ([9c8772b](https://github.com/canonical/pragma-web/commit/9c8772b00fe9c89833708380cc5447da34085409))
+* **svelte-ds-global:** adds Button ([#1426](https://github.com/canonical/pragma-web/issues/1426)) ([f91e0aa](https://github.com/canonical/pragma-web/commit/f91e0aa0f8b1ffc913eaeb47ed43f903a302b766))
+
+
 # [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
 
 **Note:** Version bump only for package @canonical/svelte-ds-global

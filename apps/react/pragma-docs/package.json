@@ -1,7 +1,7 @@
 {
   "name": "@canonical/pragma-docs",
   "private": true,
-  "version": "0.47.0",
+  "version": "0.48.0",
   "type": "module",
   "license": "GPL-3.0-only",
   "imports": {
@@ -68,16 +68,16 @@
     }
   },
   "dependencies": {
-    "@canonical/prism-pragma-provider": "^0.47.0",
-    "@canonical/react-ds-global": "^0.47.0",
-    "@canonical/react-head": "^0.47.0",
-    "@canonical/react-hooks": "^0.47.0",
-    "@canonical/react-ssr": "^0.47.0",
-    "@canonical/router-core": "^0.47.0",
-    "@canonical/router-react": "^0.47.0",
-    "@canonical/storybook-addon-relay": "^0.47.0",
-    "@canonical/storybook-config": "^0.47.0",
-    "@canonical/styles": "^0.47.0",
+    "@canonical/prism-pragma-provider": "^0.48.0",
+    "@canonical/react-ds-global": "^0.48.0",
+    "@canonical/react-head": "^0.48.0",
+    "@canonical/react-hooks": "^0.48.0",
+    "@canonical/react-ssr": "^0.48.0",
+    "@canonical/router-core": "^0.48.0",
+    "@canonical/router-react": "^0.48.0",
+    "@canonical/storybook-addon-relay": "^0.48.0",
+    "@canonical/storybook-config": "^0.48.0",
+    "@canonical/styles": "^0.48.0",
     "@xyflow/react": "^12.11.2",
     "express": "^5.2.1",
     "graphql": "^17.0.0",
@@ -88,9 +88,9 @@
     "relay-runtime-network": "^0.1.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
-    "@canonical/biome-config": "0.46.0",
-    "@canonical/typescript-config-react": "^0.47.0",
+    "@biomejs/biome": "2.6.9",
+    "@canonical/biome-config": "0.47.0",
+    "@canonical/typescript-config-react": "^0.48.0",
     "@storybook/react-vite": "^10.6.0",
     "@testing-library/jest-dom": "^7.0.0",
     "@testing-library/react": "^16.3.2",

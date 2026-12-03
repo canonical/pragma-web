@@ -91,22 +91,33 @@ describe("Button SSR", () => {
     expect(componentLocator(page).classList).toContain("loading");
   });
 
-  it("sets aria-busy when loading", () => {
+  it("marks the button aria-disabled when loading", () => {
     const page = render(Component, {
       props: { ...baseProps, loading: true } satisfies ComponentProps<
         typeof Component
       >,
     });
-    expect(componentLocator(page).getAttribute("aria-busy")).toBe("true");
+    expect(componentLocator(page).getAttribute("aria-disabled")).toBe("true");
   });
 
-  it("disables the button when loading", () => {
+  it("keeps the button enabled when loading", () => {
     const page = render(Component, {
       props: { ...baseProps, loading: true } satisfies ComponentProps<
         typeof Component
       >,
     });
-    expect((componentLocator(page) as HTMLButtonElement).disabled).toBe(true);
+    expect(componentLocator(page).disabled).toBe(false);
+  });
+
+  it("renders the loading label in a status region", () => {
+    const page = render(Component, {
+      props: {
+        ...baseProps,
+        loading: true,
+        loadingLabel: "Saving changes",
+      } satisfies ComponentProps<typeof Component>,
+    });
+    expect(page.getByRole("status").textContent?.trim()).toBe("Saving changes");
   });
 });
 

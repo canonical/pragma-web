@@ -45,6 +45,17 @@ const readSelected = () =>
 
 const isExpanded = () => getInput().getAttribute("aria-expanded");
 
+/**
+ * Focuses the input with the pointer resting on it, away from the list. The
+ * pointer stays where the last click left it, which can be where the list
+ * opens; WebKit fires a mousemove when the list appears or scrolls under a
+ * still pointer, and the option under it takes the highlight from the keys.
+ */
+const focusInput = async () => {
+  await userEvent.hover(getInput());
+  getInput().focus();
+};
+
 describe("ComboboxInput roles and states", () => {
   it("is a list-autocomplete combobox that controls its listbox", async () => {
     await render(ComboboxInput, { "aria-label": "Fruit", options: fruits });
@@ -58,7 +69,7 @@ describe("ComboboxInput roles and states", () => {
   it("says whether the list is expanded", async () => {
     await render(ComboboxInput, { "aria-label": "Fruit", options: fruits });
     expect(isExpanded()).toBe("false");
-    getInput().focus();
+    await focusInput();
     await userEvent.keyboard("{ArrowDown}");
     await expect.poll(isExpanded).toBe("true");
     await userEvent.keyboard("{Escape}");
@@ -68,7 +79,7 @@ describe("ComboboxInput roles and states", () => {
   it("points aria-activedescendant at the highlight only while open", async () => {
     await render(ComboboxInput, { "aria-label": "Fruit", options: fruits });
     expect(getInput().getAttribute("aria-activedescendant")).toBe("");
-    getInput().focus();
+    await focusInput();
     await userEvent.keyboard("{ArrowDown}");
     await expect.poll(readActiveIndex).toBe(0);
     await userEvent.keyboard("{ArrowDown}");
@@ -82,7 +93,7 @@ describe("ComboboxInput roles and states", () => {
   it("marks the highlighted option selected in a single combobox", async () => {
     await render(ComboboxInput, { "aria-label": "Fruit", options: fruits });
     expect(getList().hasAttribute("aria-multiselectable")).toBe(false);
-    getInput().focus();
+    await focusInput();
     await userEvent.keyboard("{ArrowDown}{ArrowDown}");
     await expect.poll(readSelected).toEqual(["false", "true", "false"]);
   });
@@ -99,7 +110,7 @@ describe("ComboboxInput roles and states", () => {
     });
     expect(getList().getAttribute("aria-multiselectable")).toBe("true");
     expect(readSelected()).toEqual(["false", "false", "true"]);
-    getInput().focus();
+    await focusInput();
     await userEvent.keyboard("{ArrowDown}");
     await expect.poll(readActiveIndex).toBe(0);
     expect(readSelected()).toEqual(["false", "false", "true"]);
@@ -201,7 +212,7 @@ describe("ComboboxInput focus order", () => {
       options: fruits,
       value: ["apple", "banana"],
     });
-    getInput().focus();
+    await focusInput();
     await userEvent.tab();
     expect(document.activeElement?.getAttribute("aria-label")).toBe(
       "Clear selection",
@@ -217,7 +228,7 @@ describe("ComboboxInput focus order", () => {
       options: fruits,
       value: ["apple", "banana"],
     });
-    getInput().focus();
+    await focusInput();
     await userEvent.keyboard("{ArrowLeft}");
     await expect
       .poll(() => document.activeElement?.getAttribute("aria-label"))
@@ -242,7 +253,7 @@ describe("ComboboxInput focus order", () => {
 
   /** Focuses a chip by keyboard, from the input, making it the active one. */
   const arrowToChip = async (steps: number) => {
-    getInput().focus();
+    await focusInput();
     await userEvent.keyboard("{ArrowLeft}".repeat(steps));
   };
 
@@ -323,7 +334,7 @@ describe("ComboboxInput focus order", () => {
       options: fruits,
       value: ["apple", "banana"],
     });
-    getInput().focus();
+    await focusInput();
     (
       browserPage
         .getByRole("button", { name: "Remove Apple" })
@@ -413,7 +424,7 @@ describe.each([
       options: manyFruits,
       ...(isMultiple && { value: [] }),
     });
-    getInput().focus();
+    await focusInput();
     await userEvent.keyboard(`{ArrowDown}${keys}`);
     await expect.poll(readActiveIndex).toBe(highlight);
     expect(isExpanded()).toBe(String(open));
@@ -425,7 +436,7 @@ describe.each([
       isMultiple,
       options: manyFruits,
     });
-    getInput().focus();
+    await focusInput();
     await userEvent.keyboard("{Home}{End}{PageUp}{PageDown}");
     expect(isExpanded()).toBe("false");
   });
@@ -436,7 +447,7 @@ describe.each([
       isMultiple,
       options: manyFruits,
     });
-    getInput().focus();
+    await focusInput();
     await userEvent.keyboard("Fruit 1{Escape}{Escape}");
     await expect.poll(() => getInput().value).toBe("");
   });
@@ -449,7 +460,7 @@ describe("ComboboxInput Escape with a selection", () => {
       options: fruits,
       value: "banana",
     });
-    getInput().focus();
+    await focusInput();
     await userEvent.keyboard("{Escape}");
     await expect.poll(() => getInput().value).toBe("");
   });
@@ -461,7 +472,7 @@ describe("ComboboxInput Escape with a selection", () => {
       options: fruits,
       value: ["banana"],
     });
-    getInput().focus();
+    await focusInput();
     await userEvent.keyboard("{Escape}");
     expect(document.querySelectorAll(".chip")).toHaveLength(1);
   });
