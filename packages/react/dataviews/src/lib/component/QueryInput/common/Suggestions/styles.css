@@ -20,7 +20,8 @@
     min-inline-size: 13.75rem;
     max-inline-size: 18.75rem;
     margin: 0;
-    padding: var(--dimension-050);
+    /* A listbox surface: its options carry their own insets, edge to edge. */
+    padding: 0;
     /* Transparent, so forced colours, which drop the shadow, show it. */
     border: var(--dimension-stroke-thickness-medium) solid transparent;
     border-radius: var(--dimension-radius-small);
@@ -143,10 +144,11 @@
     }
   }
 
+  /* Attached to the field, with no gap. */
   @supports (anchor-name: --a) {
     .ds.query-input-suggestions {
       inset: auto;
-      margin-block: var(--dimension-050);
+      margin-block: 0;
       position-area: block-end span-inline-end;
       position-try-fallbacks: flip-block, flip-inline;
     }

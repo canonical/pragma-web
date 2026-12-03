@@ -18,8 +18,8 @@
     --dropdown-button-panel-max-width: var(--size-surface-max-inline, 20rem);
     /* A menu taller than the viewport scrolls inside its popover. */
     --dropdown-button-panel-max-block-size: calc(100dvh - 2 * var(--space-200));
-    /* The gap between the trigger and the popover. */
-    --dropdown-button-panel-offset: var(--space-050);
+    /* An anchored popup attaches to its trigger: no gap between them. */
+    --dropdown-button-panel-offset: 0;
     /* ContextualMenu's three-layer shadow. */
     /* shim: design-tokens elevation */
     --dropdown-button-panel-shadow: var(
