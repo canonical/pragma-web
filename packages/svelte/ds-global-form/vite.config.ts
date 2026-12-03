@@ -78,6 +78,9 @@ export default defineConfig({
           environment: "node",
           testTimeout: 30000,
           include: ["src/**/*.ssr.test.ts"],
+          // The global package's Avatar imports `.svelte` files from this
+          // transitive dependency; Node cannot load them, so Vite compiles it.
+          server: { deps: { inline: ["@canonical/svelte-icons"] } },
         },
       },
       {
