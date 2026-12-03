@@ -7,14 +7,14 @@ import type { ActivityProvider, ActivityProviderConfig } from "./types.js";
 /** One provider over the review log, built once for the story. */
 export default function useActivityProvider({
   source = createActivitySource,
-  location,
+  navigation,
 }: ActivityProviderConfig = {}): ActivityProvider {
   const [provider] = useState(() =>
     createDataViewsProvider({
       collection: activityCollection,
       source: source(),
       facets: ["actor", "kind"],
-      ...(location === undefined ? {} : { location }),
+      ...(navigation === undefined ? {} : { navigation }),
     }),
   );
   return provider;

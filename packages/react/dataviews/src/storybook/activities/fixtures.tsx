@@ -4,9 +4,12 @@
  * once, never, with a failure, or with nothing.
  */
 
-import { createCollection } from "@canonical/dataviews-core";
+import {
+  createCollection,
+  type DataViewsLabels,
+} from "@canonical/dataviews-core";
 import type { TimelineFieldMapping } from "../../lib/_work_in_progress/DataTimeline/index.js";
-import type { Activity } from "./types.js";
+import type { Activity, ActivityFields } from "./types.js";
 
 /** The review log's collection. */
 export const activityCollection = createCollection({
@@ -33,11 +36,30 @@ export const activityMapping: TimelineFieldMapping = {
   description: "summary",
 };
 
-/** The names the timeline's controls give the review log's actor and event type. */
+/**
+ * The review log's names, for the root: the shared query bar and sort panel
+ * name the reviewer, the activity and the date by them, and offer each
+ * reviewer by name.
+ */
 export const activityLabels = {
-  actorFilterLabel: "Reviewer",
-  eventFilterLabel: "Activity",
-} as const;
+  noun: { singular: "activity", plural: "activities" },
+  fields: {
+    at: "Date",
+    actor: "Reviewer",
+    actorName: "Reviewer's name",
+    kind: "Activity",
+    summary: "Summary",
+  },
+  options: {
+    actor: { ana: "Ana Lima", ben: "Ben Okafor", chen: "Chen Wei" },
+    kind: {
+      approval: "Approval",
+      comment: "Comment",
+      push: "Push",
+      rejection: "Rejection",
+    },
+  },
+} as const satisfies DataViewsLabels<ActivityFields>;
 
 const PEOPLE = [
   ["ana", "Ana Lima"],

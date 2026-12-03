@@ -18,11 +18,10 @@ describe("activity fixtures", () => {
     expect(activityRows[1]?.at).toBe("2026-09-01T14:00:00.000Z");
   });
 
-  it("names the review log's actor and event type for the controls", () => {
-    expect(activityLabels).toEqual({
-      actorFilterLabel: "Reviewer",
-      eventFilterLabel: "Activity",
-    });
+  it("names the review log's fields, and each reviewer, for the root", () => {
+    expect(activityLabels.fields.actor).toBe("Reviewer");
+    expect(activityLabels.fields.kind).toBe("Activity");
+    expect(activityLabels.options.actor.chen).toBe("Chen Wei");
   });
 
   it("maps a record's date, actor, kind and summary onto an event", () => {

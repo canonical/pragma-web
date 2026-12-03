@@ -1,12 +1,12 @@
 import {
-  createMemoryLocation,
+  createMemoryNavigation,
   type DataViewsMessages,
   type RowRecord,
   type SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState } from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
   type ActivityProviderConfig,
   activityLabels,
@@ -21,8 +21,13 @@ import {
   withFrame,
 } from "../../../storybook/decorators/index.js";
 import { RendererSwitch } from "../../common/RendererSwitch/index.js";
-import { DataViews } from "../../pattern/DataViews/index.js";
-import { DataTimeline as ConnectedTimeline } from "../DataViews/common/DataTimeline/index.js";
+import {
+  DataViews,
+  DataViewsQueryBar,
+  DataViewsSortPanel,
+  DataViewsTable,
+} from "../../pattern/DataViews/index.js";
+import { DataViewsTimeline } from "../DataViews/common/DataViewsTimeline/index.js";
 import Component from "./DataTimeline.js";
 import type { DataTimelineProps, TimelineDecoration } from "./types.js";
 
@@ -39,7 +44,8 @@ const meta = {
     provider: { control: false },
     mapping: { control: false },
     decorate: { control: false },
-    rowLabel: { control: false },
+    getRowLabel: { control: false },
+    labels: { control: false },
     renderStatus: { control: false },
   },
 } satisfies Meta<typeof Component>;
@@ -72,7 +78,7 @@ function ReviewTimeline({
   const provider = useActivityProvider(config);
   return (
     <Component
-      {...activityLabels}
+      labels={activityLabels}
       {...props}
       provider={provider}
       mapping={activityMapping}
@@ -82,30 +88,11 @@ function ReviewTimeline({
 
 /**
  * The review log of a merge proposal, newest first as the source orders it,
- * collapsed below its first eight events. Its controls filter and order the
- * whole log through the provider: choosing a reviewer asks the source again.
+ * collapsed below its first eight events. The timeline draws events and
+ * nothing else: filters and order come from the parts placed beside it.
  */
 export const Default: Story = {
   render: (args) => <ReviewTimeline {...args} />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole("button", { name: "Reviewer" }),
-    );
-    await userEvent.click(
-      await within(canvasElement.ownerDocument.body).findByRole("menuitem", {
-        name: "Chen Wei",
-      }),
-    );
-    for (const name of await canvas.findAllByText("Chen Wei")) {
-      await expect(name).toBeInTheDocument();
-    }
-    await expect(canvas.queryByText("Ana Lima")).toBeNull();
-    await userEvent.click(canvas.getByRole("button", { name: "Latest" }));
-    await expect(
-      await canvas.findByRole("button", { name: "Earliest" }),
-    ).toBeInTheDocument();
-  },
 };
 
 /** Every event shown: a log short enough to need no collapsing. */
@@ -131,7 +118,7 @@ export const PastThePage: Story = {
     <ReviewTimeline
       {...args}
       config={{
-        location: createMemoryLocation({ href: "/reviews?size=6" }),
+        navigation: createMemoryNavigation({ params: "size=6" }),
       }}
     />
   ),
@@ -210,12 +197,6 @@ export const ReportingTheEvents: Story = {
   render: (args) => <CountedTimeline {...args} />,
 };
 
-/** No controls: the timeline only shows the log. */
-export const WithoutControls: Story = {
-  render: (args) => <ReviewTimeline {...args} />,
-  args: { showControls: false },
-};
-
 /** A request the source has not answered: the core's pending status, busy. */
 export const Loading: Story = {
   render: (args) => (
@@ -255,6 +236,7 @@ function TimelineOrTable({
   return (
     <DataViews
       provider={provider}
+      labels={activityLabels}
       {...(messages === undefined ? {} : { messages })}
     >
       <RendererSwitch
@@ -264,9 +246,8 @@ function TimelineOrTable({
             id: "timeline",
             label: "Timeline",
             content: (
-              <ConnectedTimeline
+              <DataViewsTimeline
                 mapping={activityMapping}
-                {...activityLabels}
                 label="Review activity"
                 selectable
                 dateTimeFormats={{ timeZone: "UTC" }}
@@ -277,7 +258,7 @@ function TimelineOrTable({
             id: "table",
             label: "Table",
             content: (
-              <DataViews.DataTable
+              <DataViewsTable
                 columns={[
                   { id: "at", header: "Date" },
                   { id: "actorName", header: "Reviewer" },
@@ -286,7 +267,7 @@ function TimelineOrTable({
                 ]}
                 label="Review activity, as a table"
                 selectable
-                getRowLabel={(row) => String(row["summary"])}
+                getRowLabel={(row: RowRecord) => String(row["summary"])}
               />
             ),
           },
@@ -323,5 +304,72 @@ export const BesideATable: Story = {
       checked: true,
     });
     await expect(inTable).toBeInTheDocument();
+  },
+};
+
+function UnderTheBar({
+  messages,
+}: {
+  readonly messages?: Partial<DataViewsMessages> | undefined;
+}): ReactElement {
+  const provider = useActivityProvider();
+  return (
+    <DataViews
+      provider={provider}
+      labels={activityLabels}
+      {...(messages === undefined ? {} : { messages })}
+    >
+      <DataViewsQueryBar quickFilters={["actor", "kind"]} />
+      <DataViewsSortPanel />
+      <DataViewsTimeline
+        mapping={activityMapping}
+        label="Review activity"
+        dateTimeFormats={{ timeZone: "UTC" }}
+      />
+      <DataViewsTable
+        columns={[
+          { id: "at", header: "Date" },
+          { id: "actorName", header: "Reviewer" },
+          { id: "summary", header: "Summary" },
+        ]}
+        label="Review log"
+      />
+    </DataViews>
+  );
+}
+
+/**
+ * The timeline under the shared query bar and sort panel, beside a table in
+ * the same root. A reviewer chosen once in the bar narrows both; "Reverse" in
+ * the sort panel turns the log from newest first to oldest first in both.
+ * Without scripts, each choice is a link to the query it leads to.
+ */
+export const UnderTheSharedBar: Story = {
+  name: "Under the shared bar",
+  render: (args) => (
+    <UnderTheBar
+      {...(args.messages === undefined ? {} : { messages: args.messages })}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const timeline = await canvas.findByRole("region", {
+      name: "Review activity",
+    });
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Reviewer" }),
+    );
+    await userEvent.click(
+      // The panel is a popover in the top layer, outside the canvas.
+      await within(canvasElement.ownerDocument.body).findByRole("checkbox", {
+        hidden: true,
+        name: /Chen Wei/u,
+      }),
+    );
+    await waitFor(() =>
+      expect(within(timeline).queryByText("Ana Lima")).toBeNull(),
+    );
+    const table = canvas.getByRole("table", { name: "Review log" });
+    await expect(within(table).queryByText("Ana Lima")).toBeNull();
   },
 };
