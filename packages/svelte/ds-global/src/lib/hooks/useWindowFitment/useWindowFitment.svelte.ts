@@ -1,23 +1,23 @@
 import { useResizeObserver } from "../useResizeObserver/index.js";
 import { useWindowDimensions } from "../useWindowDimensions/index.js";
-import {
-  computeArrowOffset,
-  computeBounds,
-  fakeMarginProperty,
-  findBestPosition,
-  readHtmlDirection,
-  resolveLogicalPlacement,
-  toPlacement,
-} from "./fitment.js";
 import type {
   ArrowOffset,
   BestPosition,
   UseWindowFitmentProps,
   UseWindowFitmentResult,
-  WindowFitmentElements,
   WindowFitmentPlacement,
+  WindowFitmentRefs,
   WindowFitmentSide,
 } from "./types.js";
+import {
+  computeArrowOffset,
+  computeBounds,
+  findBestPosition,
+  getFakeMarginProperty,
+  normalizePlacement,
+  readHtmlDirection,
+  resolveLogicalPlacement,
+} from "./utils/index.js";
 
 const DEFAULT_PREFERRED_DIRECTIONS: readonly (
   | WindowFitmentSide
@@ -31,7 +31,7 @@ const DEFAULT_PREFERRED_DIRECTIONS: readonly (
  * document's writing direction, and the position follows window resizes and
  * scrolls, and size changes of the target and the popup.
  * @param getProps Reads the fitment options.
- * @param elements Reads the target and popup elements.
+ * @param refs Reads the target and popup elements.
  * @returns The best position, the popup's inline position style, the arrow
  * offset and the resolved writing direction.
  * @note Impure: creates state and effects; call during component
@@ -39,7 +39,7 @@ const DEFAULT_PREFERRED_DIRECTIONS: readonly (
  */
 export default function useWindowFitment(
   getProps: () => UseWindowFitmentProps,
-  elements: WindowFitmentElements,
+  refs: WindowFitmentRefs,
 ): UseWindowFitmentResult {
   const isServer = typeof window === "undefined";
   // Bumped when the document's `dir` flips with no layout change, so the
@@ -50,8 +50,8 @@ export default function useWindowFitment(
     const { resizeDelay = 150, scrollDelay = 150 } = getProps();
     return { resizeDelay, scrollDelay };
   });
-  const targetSize = useResizeObserver(() => elements.target);
-  const popupSize = useResizeObserver(() => elements.popup);
+  const targetSize = useResizeObserver(() => refs.targetRef);
+  const popupSize = useResizeObserver(() => refs.popupRef);
 
   /** The distance, in pixels, between the target and the popup. */
   const distance = $derived(
@@ -72,8 +72,8 @@ export default function useWindowFitment(
       autoFit = false,
       isOpen,
     } = getProps();
-    const target = elements.target;
-    const popup = elements.popup;
+    const targetElement = refs.targetRef;
+    const popupElement = refs.popupRef;
     // Re-runs on resize/scroll and on target or popup size changes, which
     // the live rects read below do not track; and on an open-state change.
     void [
@@ -87,15 +87,15 @@ export default function useWindowFitment(
       popupSize.height,
       isOpen,
     ];
-    if (isServer || !target || !popup) return undefined;
+    if (isServer || !targetElement || !popupElement) return undefined;
     // Resolve logical → physical BEFORE findBestPosition so positionName
     // stays a physical direction.
     const physical = preferredDirections
-      .map(toPlacement)
+      .map(normalizePlacement)
       .map((placement) => resolveLogicalPlacement(placement, direction));
     return findBestPosition(
-      target.getBoundingClientRect(),
-      popup.getBoundingClientRect(),
+      targetElement.getBoundingClientRect(),
+      popupElement.getBoundingClientRect(),
       physical,
       {
         distance,
@@ -114,8 +114,8 @@ export default function useWindowFitment(
    * computed for every placement. Consumers without an arrow ignore it.
    */
   const arrowOffset: ArrowOffset | undefined = $derived.by(() => {
-    const target = elements.target;
-    if (!bestPosition || !target) return undefined;
+    const targetElement = refs.targetRef;
+    if (!bestPosition || !targetElement) return undefined;
     // Use the SAME popup dimensions that drove this reposition (the observed
     // size), not a fresh live rect, so the arrow centres against the width
     // the position was computed from.
@@ -126,7 +126,7 @@ export default function useWindowFitment(
     } as DOMRect;
     return computeArrowOffset(
       bestPosition.positionName,
-      target.getBoundingClientRect(),
+      targetElement.getBoundingClientRect(),
       popupRect,
       // Authoritative placement — avoids the one-frame lag of the live popup rect.
       bestPosition.position,
@@ -142,7 +142,7 @@ export default function useWindowFitment(
       `left: ${bestPosition?.position.left || 0}px`,
       // Fake margin around the popup, on the side facing the target, to
       // prevent a pointer-leave when moving from the target to the popup.
-      `${fakeMarginProperty(bestPosition?.positionName)}: ${distance}px`,
+      `${getFakeMarginProperty(bestPosition?.positionName)}: ${distance}px`,
     ].join("; ");
   });
 

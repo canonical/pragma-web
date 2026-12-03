@@ -1,3 +1,4 @@
+/** Options of `useWindowFitment`: the placements, the spacing and the callbacks. */
 export interface UseWindowFitmentProps {
   /**
    * Whether the popup should automatically fit into the viewport.
@@ -59,7 +60,7 @@ export interface UseWindowFitmentProps {
 }
 
 /**
- * A PHYSICAL side — the resolved OUTPUT axis (keys the arrow CSS and fakeMargin).
+ * A PHYSICAL side — the resolved OUTPUT axis (keys the arrow CSS and the fake margin).
  * Callers supply logical sides (see {@link WindowFitmentSide}); the hook resolves
  * them to a physical direction for the current writing direction.
  */
@@ -94,16 +95,17 @@ export interface WindowFitmentPlacement {
 }
 
 /**
- * The elements the fitment measures, read through accessors so the hook sees
- * them as they attach and detach.
+ * The references to the elements the fitment measures, read through
+ * accessors so the hook sees the elements as they attach and detach.
  */
-export interface WindowFitmentElements {
+export interface WindowFitmentRefs {
   /** The target (anchor) element. */
-  readonly target: Element | null | undefined;
+  readonly targetRef: Element | null | undefined;
   /** The popup element. */
-  readonly popup: Element | null | undefined;
+  readonly popupRef: Element | null | undefined;
 }
 
+/** What `useWindowFitment` returns: the position, its style, the arrow offset and the direction. */
 export interface UseWindowFitmentResult {
   /**
    * The calculated best possible position of the popup element.
@@ -130,6 +132,7 @@ export interface UseWindowFitmentResult {
   readonly direction: "ltr" | "rtl";
 }
 
+/** The offset of the popup from the top-left corner of the target, in pixels. */
 export type RelativePosition = {
   top: number;
   left: number;
@@ -146,11 +149,12 @@ export interface ArrowOffset {
   offset: number;
 }
 
+/** The placement chosen for the popup, with its absolute position. */
 export interface BestPosition {
   position: RelativePosition;
   /**
    * The SIDE the popup was placed on — always one of the four base directions.
-   * Keys the arrow CSS, `computeArrowOffset`, and `fakeMargin`. Alignment never
+   * Keys the arrow CSS, `computeArrowOffset`, and `getFakeMarginProperty`. Alignment never
    * appears here (see `align`), so those consumers stay corner-free.
    */
   positionName: WindowFitmentDirection;
@@ -167,3 +171,9 @@ export interface FitmentBounds {
   right: number;
   bottom: number;
 }
+
+/** A resolved PHYSICAL placement — what the fitment core consumes internally. */
+export type PhysicalPlacement = {
+  direction: WindowFitmentDirection;
+  align: WindowFitmentAlign;
+};
