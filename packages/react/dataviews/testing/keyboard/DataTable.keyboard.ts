@@ -526,34 +526,33 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
     });
   }
 
-  test.fail(
-    "Column menu: the header label keeps its width as the menu's code arrives",
-    async ({ page }) => {
-      // The preview starts this page with every part held.
-      await page.addInitScript(() => {
-        (window as { __DATAVIEWS_HOLD__?: boolean }).__DATAVIEWS_HOLD__ = true;
-      });
-      await openStory(page, findStory(TABLE, "Sorted ascending").id);
-      const host = page.getByRole("columnheader", {
-        name: "Host",
-        exact: true,
-      });
-      const menu = host.getByRole("button", {
-        name: "Column options for Host",
-      });
-      const label = host.locator(".sort > .label");
-      await expect(menu).toHaveCount(0);
-      await expect(host.locator(":scope > .menu-slot")).toHaveCount(1);
-      const before = await label.boundingBox();
-      await page.evaluate(() =>
-        (
-          window as { __releaseDeferredParts?: () => Promise<void> }
-        ).__releaseDeferredParts?.(),
-      );
-      await expect(menu).toBeVisible();
-      expect(await label.boundingBox()).toEqual(before);
-    },
-  );
+  test("Column menu: the header label keeps its width as the menu's code arrives", async ({
+    page,
+  }) => {
+    // The preview starts this page with every part held.
+    await page.addInitScript(() => {
+      (window as { __DATAVIEWS_HOLD__?: boolean }).__DATAVIEWS_HOLD__ = true;
+    });
+    await openStory(page, findStory(TABLE, "Sorted ascending").id);
+    const host = page.getByRole("columnheader", {
+      name: "Host",
+      exact: true,
+    });
+    const menu = host.getByRole("button", {
+      name: "Column options for Host",
+    });
+    const label = host.locator(".sort > .label");
+    await expect(menu).toHaveCount(0);
+    await expect(host.locator(":scope > .menu-slot")).toHaveCount(1);
+    const before = await label.boundingBox();
+    await page.evaluate(() =>
+      (
+        window as { __releaseDeferredParts?: () => Promise<void> }
+      ).__releaseDeferredParts?.(),
+    );
+    await expect(menu).toBeVisible();
+    expect(await label.boundingBox()).toEqual(before);
+  });
 
   test("Sortable: Chromium exposes the native table, its headers and its cells", async ({
     page,

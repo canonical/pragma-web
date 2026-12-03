@@ -2659,7 +2659,7 @@ describe("DataTable", () => {
     }
   });
 
-  it.fails("keeps each column menu's place until its code loads", async () => {
+  it("keeps each column menu's place until its code loads", async () => {
     const hold = holdDeferredParts();
     onTestFinished(() => hold.release());
     renderLoadedTable();

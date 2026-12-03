@@ -150,7 +150,7 @@ describe("bundle isolation", () => {
     expect(css).not.toContain("virtual");
   });
 
-  it.fails("loads every deferred part late in a whole screen, over one core", async () => {
+  it("loads every deferred part late in a whole screen, over one core", async () => {
     const { modules, initial, deferred } = await bundle(
       `export { DataTableSettingsMenu, DataViewsQueryBar, DataViewsTable } from ${quotePath("index.ts")};`,
     );
@@ -314,7 +314,7 @@ export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
     ).toBe(true);
   });
 
-  it.fails("loads the column menu after hydration", async () => {
+  it("loads the column menu after hydration", async () => {
     const { initial, deferred } = await bundle(
       `export { DataTable } from ${quotePath("index.ts")};`,
     );

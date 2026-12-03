@@ -9,10 +9,11 @@ import {
   useEffect,
   useRef,
 } from "react";
+import { IconButtonStandIn } from "../../../../../../../common/IconButtonStandIn/index.js";
 import { MessagesContext } from "../../../../../../../common/index.js";
 import { useHydrationFocusHandoff } from "../../../../../../../hooks/index.js";
 import { deferPart } from "../../../../../../../utils/index.js";
-import { HeaderMenu } from "../HeaderMenu/index.js";
+import type { HeaderMenuProps } from "../HeaderMenu/index.js";
 import type { ResizeHandleProps } from "../ResizeHandle/index.js";
 import type { HeaderCellProps } from "./types.js";
 
@@ -24,6 +25,30 @@ const componentCssClassName = "ds data-table-header-cell";
  * Without scripting the stylesheet drops it.
  */
 const handleSlot = <span className="handle-slot" aria-hidden="true" />;
+
+/**
+ * The column menu's place until its code loads: the menu's own button,
+ * unseen and inert, so its size and stylesheet are there from the first
+ * chunk and the label keeps its width as the menu arrives. Hidden from
+ * assistive technology, it is named for the column all the same.
+ */
+const drawMenuSlot = ({ header, columnId }: HeaderMenuProps): ReactElement => (
+  <IconButtonStandIn
+    icon="menu-contextual"
+    importance="tertiary"
+    className="menu-slot"
+    aria-label={typeof header === "string" ? header : columnId}
+    aria-hidden="true"
+    tabIndex={-1}
+    disabled
+  />
+);
+
+/** The column's menu, loaded after hydration; its slot until then. */
+const DeferredHeaderMenu = deferPart<HeaderMenuProps>(
+  () => import("../HeaderMenu/index.js").then(({ HeaderMenu }) => HeaderMenu),
+  { name: "HeaderMenu", fallback: drawMenuSlot },
+);
 
 /** The column's resize handle, loaded after hydration; its slot until then. */
 const DeferredResizeHandle = deferPart<ResizeHandleProps>(
@@ -261,7 +286,7 @@ export default function HeaderCell({
         offers.hide ||
         offers["move-left"] ||
         offers["move-right"]) ? (
-        <HeaderMenu
+        <DeferredHeaderMenu
           columnId={column.id}
           header={column.header}
           sortable={sortable}

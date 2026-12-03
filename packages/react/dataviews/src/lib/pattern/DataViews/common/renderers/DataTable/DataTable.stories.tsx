@@ -857,6 +857,33 @@ export const Sortable: Story = {
 };
 
 /**
+ * Before the column menus' code loads, each header holds its menu
+ * button's place, so the labels keep their width as the buttons arrive.
+ */
+export const MenuBeforeItsCodeLoads: Story = {
+  name: "Column menu, before its code loads",
+  decorators: [withHeldParts],
+  tags: ["!autodocs"],
+  render: renderMachines(sortableColumns),
+  loaders: [() => ({ hold: holdDeferredParts() })],
+  play: async ({ canvas, loaded }) => {
+    const host = await canvas.findByRole("columnheader", { name: "Host" });
+    const label = host.querySelector(".label") as HTMLElement;
+    await expect(host.querySelector(":scope > .menu-slot")).not.toBe(null);
+    await expect(
+      canvas.queryByRole("button", { name: "Column options for Host" }),
+    ).toBe(null);
+    const before = label.getBoundingClientRect().width;
+    await loaded["hold"].release();
+    await expect(
+      await canvas.findByRole("button", { name: "Column options for Host" }),
+    ).toBeVisible();
+    await expect(host.querySelector(":scope > .menu-slot")).toBe(null);
+    await expect(label.getBoundingClientRect().width).toBe(before);
+  },
+};
+
+/**
  * Sorted ascending: the Status heading reads `ascending`, and the rows fall
  * into running, failed and pending order — the order the collection declares
  * the status options in, its lifecycle rather than the alphabet — while
