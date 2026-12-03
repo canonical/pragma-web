@@ -1,6 +1,5 @@
 import type { RemoteFormInput, RemoteFormIssue } from "@sveltejs/kit";
-import splitPath from "../owner/splitPath.js";
-import type { FormOwner } from "../owner/types.js";
+import { type FormOwner, splitPath } from "../owner/index.js";
 import type { RemoteFormOf } from "./types.js";
 
 /** A node of a remote form's field proxy, as far as the owner reads it. */

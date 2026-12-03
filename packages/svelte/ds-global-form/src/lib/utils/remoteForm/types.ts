@@ -5,7 +5,7 @@ import type {
   RemoteFormInput,
   RemoteFormIssue,
 } from "@sveltejs/kit";
-import type { FieldProps } from "../../pattern/Field/types.js";
+import type { FieldProps } from "../../pattern/index.js";
 import type {
   REMOTE_INPUT_TYPES,
   REMOTE_MULTIPLE_INPUT_TYPES,
