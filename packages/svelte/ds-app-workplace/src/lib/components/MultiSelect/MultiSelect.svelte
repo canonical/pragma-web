@@ -1,0 +1,236 @@
+<script lang="ts">
+  import { Button } from "@canonical/svelte-ds-global";
+  import { ChevronDownIcon } from "@canonical/svelte-icons";
+  import { usePositionArea } from "../../hooks/index.js";
+  import type { MultiSelectProps } from "./types.js";
+  import "./styles.css";
+
+  let {
+    label,
+    allLabel,
+    searchLabel,
+    noMatchesLabel,
+    selectedCountLabel,
+    options,
+    selected,
+    onchange,
+    class: className,
+    importance = "tertiary",
+    disabled,
+    loading,
+    onkeydown,
+    ...rest
+  }: MultiSelectProps = $props();
+
+  const componentId = $props.id();
+  const labelId = `${componentId}-label`;
+  const summaryId = `${componentId}-summary`;
+  const panelId = `${componentId}-panel`;
+  const anchorName = `--multi-select-${componentId}`;
+
+  let root = $state<HTMLDivElement>();
+  let panel = $state<HTMLDivElement>();
+  let search = $state<HTMLInputElement>();
+  let query = $state("");
+  let open = $state(false);
+
+  const { triggerAttachment, targetAttachment, targetStyle } = usePositionArea(
+    () => "block-end span-inline-end",
+    () => open,
+    () => "flip-block, flip-inline, flip-inline flip-block",
+  );
+
+  const selectedValues = $derived(new Set(selected));
+  const summary = $derived.by(() => {
+    if (selectedValues.size === 0) return allLabel;
+    if (selectedValues.size > 1) return selectedCountLabel(selectedValues.size);
+    const [value] = selected;
+    return (
+      options.find((option) => option.value === value)?.label ||
+      value ||
+      selectedCountLabel(1)
+    );
+  });
+  const visibleOptions = $derived.by(() => {
+    const text = query.trim().toLocaleLowerCase();
+    return text
+      ? options.filter((option) =>
+          option.label.toLocaleLowerCase().includes(text),
+        )
+      : options;
+  });
+
+  function close(restoreFocus = false): void {
+    panel?.hidePopover();
+    if (restoreFocus) root?.querySelector("button")?.focus();
+  }
+
+  function handleTriggerKeydown(
+    event: KeyboardEvent & { currentTarget: HTMLButtonElement },
+  ): void {
+    onkeydown?.(event);
+    if (
+      disabled ||
+      loading ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.key !== "ArrowDown"
+    )
+      return;
+    event.preventDefault();
+    panel?.showPopover();
+    search?.focus();
+  }
+
+  function handlePanelKeydown(event: KeyboardEvent): void {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+      return;
+    }
+    if (
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      (event.key !== "ArrowDown" && event.key !== "ArrowUp") ||
+      !panel
+    )
+      return;
+
+    const inputs = Array.from(panel.querySelectorAll("input"));
+    const current = inputs.findIndex((input) => input === event.currentTarget);
+    const next = current + (event.key === "ArrowDown" ? 1 : -1);
+    event.preventDefault();
+    inputs[next]?.focus();
+  }
+
+  function handleBeforeToggle(event: ToggleEvent): void {
+    open = event.newState === "open";
+    if (!open) query = "";
+  }
+
+  function handleToggle(event: ToggleEvent): void {
+    if (
+      event.newState === "open" &&
+      panel &&
+      !panel.contains(panel.ownerDocument.activeElement)
+    )
+      search?.focus();
+  }
+
+  function handleFocusout(event: FocusEvent): void {
+    if (
+      open &&
+      event.relatedTarget instanceof Node &&
+      !root?.contains(event.relatedTarget)
+    )
+      close();
+  }
+
+  function toggle(value: string, input: HTMLInputElement): void {
+    const checked = input.checked;
+    input.checked = selectedValues.has(value);
+    if (disabled || loading) return;
+    onchange(
+      checked
+        ? [...selectedValues, value]
+        : selected.filter((item) => item !== value),
+    );
+  }
+
+  $effect(() => {
+    if (disabled || loading) close();
+  });
+</script>
+
+<div bind:this={root} class="ds multi-select" dir={rest.dir} onfocusout={handleFocusout}>
+  <span id={labelId} class="field-label">{label}</span>
+  <Button
+    {...rest}
+    class={["trigger", className]}
+    type="button"
+    {importance}
+    {disabled}
+    {loading}
+    aria-labelledby="{labelId} {summaryId}"
+    aria-expanded={open}
+    aria-controls={panelId}
+    popovertarget={panelId}
+    style={[rest.style, `anchor-name: ${anchorName}`].filter(Boolean).join("; ")}
+    onkeydown={handleTriggerKeydown}
+    {@attach triggerAttachment}
+  >
+    <span class="trigger-content">
+      <span id={summaryId} class="trigger-label">{summary}</span>
+      <ChevronDownIcon class="chevron" aria-hidden="true" />
+    </span>
+  </Button>
+  <div
+    bind:this={panel}
+    id={panelId}
+    class="panel"
+    role="group"
+    aria-labelledby={labelId}
+    popover="auto"
+    style={targetStyle()}
+    style:position-anchor={anchorName}
+    onbeforetoggle={handleBeforeToggle}
+    ontoggle={handleToggle}
+    {@attach targetAttachment}
+  >
+    <input
+      bind:this={search}
+      bind:value={query}
+      type="search"
+      class="search"
+      aria-label={searchLabel}
+      autocomplete="off"
+      onkeydown={handlePanelKeydown}
+    />
+    {#if visibleOptions.length}
+      <div class="options">
+        {#each visibleOptions as option (option.value)}
+          <label class="option">
+            <input
+              type="checkbox"
+              checked={selectedValues.has(option.value)}
+              onchange={(event) => toggle(option.value, event.currentTarget)}
+              onkeydown={handlePanelKeydown}
+            />
+            <span>{option.label}</span>
+          </label>
+        {/each}
+      </div>
+    {/if}
+    <div role="status">{visibleOptions.length ? "" : noMatchesLabel}</div>
+  </div>
+</div>
+
+<!-- @component
+`MultiSelect` is a searchable filter with native checkboxes. Pass the selected
+values as `selected` and update them in `onchange`. Filtered-out selections are
+preserved. The trigger shows the empty label, the single choice, or the formatted
+count. Supply translated labels and a unique value for each option.
+
+Open the panel with the trigger or Down Arrow. Tab and the arrow keys move
+between the search field and the options. Space toggles a focused option without
+closing the panel. Escape closes the panel and returns focus to the trigger.
+
+```svelte
+<MultiSelect
+  label="Discipline"
+  allLabel="All"
+  searchLabel="Search disciplines"
+  noMatchesLabel="No matching disciplines"
+  selectedCountLabel={(count) => `${count} selected`}
+  options={[{ value: "design", label: "Design" }]}
+  {selected}
+  onchange={(values) => (selected = values)}
+/>
+```
+-->
