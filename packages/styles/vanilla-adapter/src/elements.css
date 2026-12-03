@@ -613,6 +613,22 @@
       letter-spacing: var(--typography-text-primary-letter-spacing);
     }
 
+    /* ── Rule ──
+
+       A rule and the space after it take one baseline unit (8/4/4): the space
+       after is the unit less the rule's own thickness, and what follows abuts
+       it. */
+    :where(:scope, :scope *):is(hr) {
+      margin-block: 0
+        calc(
+          var(--ds-spacing-item-block) -
+          var(--dimension-stroke-thickness-medium)
+        );
+      border: 0;
+      border-block-start: var(--dimension-stroke-thickness-medium) solid
+        var(--color-border-muted);
+    }
+
     /* ── Code ── */
 
     /* Inline monospace, class-only; `<code class="ds inline-code code">` and
