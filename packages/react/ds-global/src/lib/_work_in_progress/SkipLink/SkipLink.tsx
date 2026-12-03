@@ -2,7 +2,7 @@ import type React from "react";
 import type { SkipLinkProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds skip-link";
+const componentCssClassName = "ds skip-link spacing-control-seat-metrics";
 
 /**
  * The `SkipLink` component provides a way for users to quickly navigate to the main content of a page.

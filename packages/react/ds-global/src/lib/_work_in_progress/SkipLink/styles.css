@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Component tokens - sourced from @canonical/design-tokens
  * Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
@@ -44,11 +46,12 @@
       outline-offset: var(--skip-link-outline-offset);
       /* Defaults resolve here, in the link's own tier; the custom properties
          stay as override hooks. The box sits half a baseline below the top
-         edge, pads its block edges by one and a half baselines and its inline
-         edges by the action inset. */
+         edge; it is a control on the shared control seat, its block edges
+         the seat's padding (the control inset plus the text's nudge), its
+         inline edges the action inset. */
       padding-block: var(
         --skip-link-focus-padding-block,
-        calc(var(--ds-spacing-baseline) * 1.5)
+        var(--ds-control-padding-block)
       );
       padding-inline: var(
         --skip-link-focus-padding-inline,
