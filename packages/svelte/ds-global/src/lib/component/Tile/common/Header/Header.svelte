@@ -12,9 +12,17 @@
 </div>
 
 <!-- @component
-Tile.Header subcomponent
+`Tile.Header` is the optional header row at the top of a Tile.
 
-Header area for a Tile, displayed at the top.
+`import { Tile } from "@canonical/svelte-ds-global";`
+
+## Example Usage
+```svelte
+<Tile>
+  <Tile.Header><h5>Tile header</h5></Tile.Header>
+  <Tile.Content><p class="p">Tile content</p></Tile.Content>
+</Tile>
+```
 
 @implements ds:global.subcomponent.tile-header
 -->

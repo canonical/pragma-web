@@ -12,7 +12,18 @@
 </div>
 
 <!-- @component
-Header component for Card.
+`Card.Header` holds the card's title. It merges with a `Card.Content` that
+follows it: no divider is drawn between them.
+
+`import { Card } from "@canonical/svelte-ds-global";`
+
+## Example Usage
+```svelte
+<Card>
+  <Card.Header><h4>Title</h4></Card.Header>
+  <Card.Content><p class="p">Body</p></Card.Content>
+</Card>
+```
 
 @implements ds:global.subcomponent.card-header
 -->

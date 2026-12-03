@@ -12,9 +12,16 @@
 </div>
 
 <!-- @component
-Tile.Content subcomponent
+`Tile.Content` is the Tile's main content area.
 
-Main content area for a Tile.
+`import { Tile } from "@canonical/svelte-ds-global";`
+
+## Example Usage
+```svelte
+<Tile>
+  <Tile.Content><p class="p">Tile content</p></Tile.Content>
+</Tile>
+```
 
 @implements ds:global.subcomponent.tile-content
 -->

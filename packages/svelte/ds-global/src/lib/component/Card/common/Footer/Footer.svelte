@@ -12,8 +12,18 @@
 </div>
 
 <!-- @component
-Footer component for Card. A padded content-bearing section pinned to the
-bottom of the card, for tags and labels.
+`Card.Footer` is a padded section pinned to the bottom of the card. It holds
+tags and labels in a wrapping row, not CTAs or links.
+
+`import { Card } from "@canonical/svelte-ds-global";`
+
+## Example Usage
+```svelte
+<Card>
+  <Card.Content><p class="p">Body</p></Card.Content>
+  <Card.Footer><span class="p">LTS</span></Card.Footer>
+</Card>
+```
 
 @implements ds:global.subcomponent.card-footer
 -->

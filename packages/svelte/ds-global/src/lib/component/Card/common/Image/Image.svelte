@@ -10,9 +10,18 @@
 <img class={[componentCssClassName, className]} {alt} {...rest} />
 
 <!-- @component
-Card.Image subcomponent
+`Card.Image` is a full-bleed image spanning the card's width, with no
+padding.
 
-Full-width image with content bleed (no padding).
+`import { Card } from "@canonical/svelte-ds-global";`
+
+## Example Usage
+```svelte
+<Card>
+  <Card.Image src="/image.png" alt="" />
+  <Card.Content><p class="p">Body</p></Card.Content>
+</Card>
+```
 
 @implements ds:global.subcomponent.card-image
 -->

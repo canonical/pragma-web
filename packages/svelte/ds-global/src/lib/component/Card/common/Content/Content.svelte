@@ -12,7 +12,16 @@
 </div>
 
 <!-- @component
-Content component for Card.
+`Card.Content` is the card's padded body: the core section of every card.
+
+`import { Card } from "@canonical/svelte-ds-global";`
+
+## Example Usage
+```svelte
+<Card>
+  <Card.Content><p class="p">Body</p></Card.Content>
+</Card>
+```
 
 @implements ds:global.subcomponent.card-content
 -->
