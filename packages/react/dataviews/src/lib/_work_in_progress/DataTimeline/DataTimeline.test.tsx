@@ -322,7 +322,7 @@ describe("DataTimeline", () => {
           columns={[{ id: "summary", header: "Summary" }]}
           label="Activity table"
           selectable
-          getRowLabel={(row) => String(row["summary"])}
+          getRowLabel={(row) => String(row.summary)}
         />
       </>,
     );
