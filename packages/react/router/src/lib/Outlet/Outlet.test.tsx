@@ -597,6 +597,42 @@ describe("Outlet wrapper persistence", () => {
     expect(screen.getByText("second")).toBeTruthy();
   });
 
+  it("keeps a wrapper shared with the not-found route", async () => {
+    const shell = createCountedLayer("shell");
+    const shellWrapper = wrapper<ReactNode>({
+      id: "shell",
+      component: shell.Layer,
+    });
+    const [home, missing] = group(shellWrapper, [
+      route({ url: "/", content: () => <p>home</p> }),
+      route({ url: "/404", content: () => <p>not found</p> }),
+    ] as const);
+    const router = createRouter(
+      { home },
+      { adapter: createMemoryAdapter("/"), notFound: missing },
+    );
+
+    await act(async () => {
+      await router.load("/");
+      render(
+        <RouterProvider router={router}>
+          <Outlet fallback={<span>loading</span>} />
+        </RouterProvider>,
+      );
+    });
+
+    fireEvent.click(screen.getByRole("button"));
+
+    await act(async () => {
+      await router.load("/missing");
+    });
+
+    expect(screen.getByText("not found")).toBeTruthy();
+    expect(screen.getByRole("button").textContent).toBe(
+      "shell mount 1 clicks 1",
+    );
+  });
+
   it("remounts a shared wrapper that moves to another position", async () => {
     const shell = createCountedLayer("shell");
     const shellWrapper = wrapper<ReactNode>({

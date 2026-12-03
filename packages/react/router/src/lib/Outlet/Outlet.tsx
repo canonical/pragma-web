@@ -91,13 +91,18 @@ export default function Outlet({ fallback = null }: OutletProps): ReactElement {
     wrappers = match.route.wrappers as typeof wrappers;
   }
 
+  // Wrapper and content keys live in separate namespaces, so a wrapper whose
+  // id equals a route name never matches that route's content boundary.
   return wrappers.reduceRight<ReactElement>(
     (children, currentWrapper) => (
-      <Suspense key={currentWrapper.id} fallback={fallback}>
+      <Suspense key={`wrapper:${currentWrapper.id}`} fallback={fallback}>
         {createElement(currentWrapper.component, null, children)}
       </Suspense>
     ),
-    <Suspense key={routeKey} fallback={fallback}>
+    <Suspense
+      key={routeKey === undefined ? undefined : `route:${routeKey}`}
+      fallback={fallback}
+    >
       {contentElement}
     </Suspense>,
   );
