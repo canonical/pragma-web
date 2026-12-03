@@ -81,10 +81,9 @@
            so they abut, as a label and the element it labels do (SP-6); their
            line boxes carry the separation. */
         gap: 0;
-        padding-inline: calc(
-          var(--form-input-padding-inline) +
-          var(--form-input-border-width)
-        );
+        /* The standard surface inset, as the block's; the frame is painted
+           and takes no inline room. */
+        padding-inline: var(--ds-spacing-inset-surface-standard-inline);
         padding-block: var(--_rich-choice-padding-block);
         margin-block: 0 var(--grid-compensation);
         border-radius: var(--form-input-border-radius);
