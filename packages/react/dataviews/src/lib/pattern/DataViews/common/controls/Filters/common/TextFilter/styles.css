@@ -1,14 +1,16 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
   /**
    * TextFilter styles
    *
-   * The input is native, themed by the page. What this sheet settles is the
-   * clear control, the enhancement's, so it appears only once scripting is
-   * enabled — at baseline the text is removed by emptying the input and
-   * submitting. The select of how the text matches is native too, and sets
-   * no row minimum of its own.
+   * The input and the select of how the text matches are native, and both
+   * are text-bearing controls on the control seat (SP-2), with no minimum
+   * beyond it. This sheet also settles the clear control, the enhancement's,
+   * so it appears only once scripting is enabled — at baseline the text is
+   * removed by emptying the input and submitting.
    */
   .ds.data-views-filters-text {
     & > .clear {
@@ -19,6 +21,37 @@
       & > .clear {
         display: inline-flex;
       }
+    }
+
+    /* Body type here, where the controls' seat reads its cap height. */
+    font-size: var(--ds-typography-body-font-size);
+
+    /* One body line and the seat's block padding; the frame is paint
+       (SP-5), so it takes no layout. */
+    & > .operator,
+    & > .input {
+      box-sizing: border-box;
+      margin-block: 0;
+      padding-block: var(--ds-control-padding-block);
+      padding-inline: var(--ds-spacing-field);
+      border: 0;
+      box-shadow: inset 0 0 0 var(--dimension-stroke-thickness-medium)
+        var(--color-border);
+      font: inherit;
+      line-height: var(--ds-typography-body-line-height);
+
+      @media (forced-colors: active) {
+        &:not(:focus-visible) {
+          outline: var(--dimension-stroke-thickness-medium) solid CanvasText;
+          outline-offset: calc(-1 * var(--dimension-stroke-thickness-medium));
+        }
+      }
+    }
+
+    /* A drop-down select lays its text on line-height normal whatever the
+       sheet says, so it takes the seat's size outright. */
+    & > .operator {
+      block-size: var(--ds-control-occupied-size);
     }
   }
 }

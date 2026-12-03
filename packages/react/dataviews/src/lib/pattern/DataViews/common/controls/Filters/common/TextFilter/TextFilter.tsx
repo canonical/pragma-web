@@ -13,7 +13,8 @@ import { describeFilterFeedback, phraseOperator } from "../utils/index.js";
 import type { TextFilterOperator, TextFilterProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds data-views-filters-text";
+const componentCssClassName =
+  "ds data-views-filters-text spacing-control-seat-metrics";
 
 /**
  * The operator a control starts on while no text stands, where the source
