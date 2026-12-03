@@ -45,7 +45,7 @@ const mount = ({
   const onAdded = vi.fn();
   function Harness(): ReactElement {
     const group = provider.store.query;
-    const root = useDataViewsRoot("QueryBar");
+    const root = useDataViewsRoot("DataViewsQueryBar");
     // The sheet's context, whose announcer is its own region.
     return (
       <Context value={{ ...root, announce }}>
