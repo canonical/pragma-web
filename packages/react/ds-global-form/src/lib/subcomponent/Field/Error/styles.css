@@ -2,14 +2,27 @@
 
 @layer ds.components.global {
   .ds.field-error {
+    /* The icon's column: the mark and one mark gap. */
+    --_field-error-mark-column: calc(
+      var(--icon-size, var(--ds-typography-body-font-size)) +
+      var(--ds-spacing-mark)
+    );
+
     color: var(--form-error-color);
     font-size: var(--form-error-font-size);
     font-weight: var(--form-error-font-weight);
     line-height: var(--form-error-line-height);
     letter-spacing: var(--form-error-letter-spacing);
     /* Align to the field edge like the label (no side padding by default), not
-     * to the input's inner padding. Overridable via the shared variable. */
+     * to the input's inner padding. Overridable via the shared variable. The
+     * message keeps one keyline on every line: the start padding reserves the
+     * icon's column, and the first line hangs back into it for the icon. */
     padding-inline: var(--form-label-padding-inline, 0);
+    padding-inline-start: calc(
+      var(--form-label-padding-inline, 0px) +
+      var(--_field-error-mark-column)
+    );
+    text-indent: calc(-1 * var(--_field-error-mark-column));
 
     & > .ds.icon {
       margin-inline-end: var(--ds-spacing-mark);
