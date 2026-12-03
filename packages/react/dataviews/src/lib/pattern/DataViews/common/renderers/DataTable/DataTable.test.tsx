@@ -60,6 +60,7 @@ import {
   elementAt,
   expectNoAxeViolations,
   fakeAnnouncerClock,
+  holdDeferredParts,
   installPopoverStandIn,
   MACHINE_CAPABILITIES,
   type Machine,
@@ -2656,6 +2657,23 @@ describe("DataTable", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it.fails("keeps each handle's place until its code loads", async () => {
+    const hold = holdDeferredParts();
+    onTestFinished(() => hold.release());
+    renderLoadedTable([buildMachine("m-1", "alpha")], {
+      columns: [
+        { id: "name", header: "Name", resizable: true },
+        { id: "status", header: "Status" },
+      ],
+    });
+    const header = screen.getByRole("columnheader", { name: "Name" });
+    expect(header.querySelector(":scope > .handle-slot")).not.toBeNull();
+    expect(screen.queryByRole("separator")).toBeNull();
+    await hold.release();
+    expect(await screen.findByRole("separator")).toHaveAccessibleName("Name");
+    expect(header.querySelector(":scope > .handle-slot")).toBeNull();
   });
 
   it("resizes a column from its header, publishing new tracks", () => {

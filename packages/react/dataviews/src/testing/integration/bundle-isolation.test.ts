@@ -276,4 +276,19 @@ export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
       ),
     ).toBe(true);
   });
+
+  it.fails("loads the column resize handle after hydration", async () => {
+    const { initial, deferred } = await bundle(
+      `export { DataTable } from ${quotePath("index.ts")};`,
+    );
+    expect(initial.some((id) => id.endsWith("/HeaderCell.tsx"))).toBe(true);
+    expect(initial.filter((id) => id.endsWith("/ResizeHandle.tsx"))).toEqual(
+      [],
+    );
+    expect(
+      deferred.some((chunk) =>
+        chunk.some((id) => id.endsWith("/ResizeHandle.tsx")),
+      ),
+    ).toBe(true);
+  });
 });
