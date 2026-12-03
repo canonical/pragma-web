@@ -50,8 +50,7 @@
     --accordion-item-header-padding-inline: var(--dimension-200);
 
     --accordion-item-content-padding-inline: var(--dimension-200);
-    /* Vertical content padding in baseline multiples (dimension-100 = 1 bU). */
-    --accordion-item-content-padding-block: var(--dimension-100);
+    /* --accordion-item-content-padding-block: … ; */ /* space above the content; default one item unit (8/4/4) */
 
     /* The disclosure slot follows the tier body icon size, keeping headings
        aligned regardless of their heading level. */
@@ -244,13 +243,18 @@
 
   /* Content panel. Uses `.editorial` (a prose context) rather than `.p`, so the
      wrapper doesn't add baseline padding that would double up with content that
-     is already `.p`. The wrapper owns its own vertical padding in baseline
-     multiples, and is indented inline to align under the heading. */
+     is already `.p`. It is indented inline to align under the heading. One
+     item unit above the content and none below it, as BF's panel; the
+     content's own text closes on the grid. */
   .ds.accordion-item > .content {
     box-sizing: border-box;
     color: var(--accordion-item-color-text);
 
-    padding-block: var(--accordion-item-content-padding-block);
+    padding-block: var(
+        --accordion-item-content-padding-block,
+        var(--ds-spacing-item-block)
+      )
+      0;
     padding-inline-start: var(--accordion-item-content-indent);
     padding-inline-end: var(--accordion-item-content-padding-inline);
   }
@@ -260,7 +264,9 @@
      - collapsed: the divider sits right under the header, so it comes out of
        the header seat's closing margin; header + divider occupy one control
        seat, as a Button beside it does
-     - expanded:  the content is at the bottom -> compensate the content */
+     - expanded: the divider sits right under the content, and the rule and
+       the space after it take one item unit (rulings, December 1): the space
+       after is the unit less the rule's thickness */
   .ds.accordion-item:not([open]) > .header {
     --ds-control-seat-margin-block-end: max(
       0px,
@@ -271,23 +277,10 @@
     );
   }
 
-  .ds.accordion-item[open] > .content {
-    padding-block-end: calc(
-      var(--accordion-item-content-padding-block) -
+  .ds.accordion-item[open] {
+    margin-block-end: calc(
+      var(--ds-spacing-item-block) -
       var(--dimension-stroke-thickness-medium)
-    );
-  }
-
-  :is(.comfortable, .dense, .app, .site, .docs) .ds.accordion-item {
-    /* The CONTENT panel consumes the density system's semantic spacing rung for
-       its block padding — space-md (16px apps-comfortable, 8px apps-dense,
-       20/12px sites) — instead of the fixed 1 bU, so the panel's breathing room
-       follows the density cell. Every rung is a whole baseline multiple, so the
-       rhythm holds; the [open] divider compensation reads this same token, so it
-       follows automatically. Outside a density scope the :root default stands. */
-    --accordion-item-content-padding-block: var(
-      --density-space-md,
-      var(--dimension-100)
     );
   }
 }
