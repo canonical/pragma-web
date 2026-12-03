@@ -2,13 +2,21 @@ import type { WrapperComponentProps } from "@canonical/router-core";
 import {
   createMemoryAdapter,
   createRouter,
+  group,
   route,
   wrapper,
 } from "@canonical/router-core";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
-import { createElement, useEffect, useRef, useState } from "react";
-import { createRoot } from "react-dom/client";
+import { createElement, use, useEffect, useRef, useState } from "react";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import RouterProvider from "../RouterProvider/Provider.js";
 import Outlet from "./Outlet.js";
@@ -398,5 +406,376 @@ describe("Outlet hook ownership (AV-340)", () => {
     await waitFor(() => {
       expect(screen.getByText("many-hooks-mount-2")).toBeTruthy();
     });
+  });
+});
+
+describe("Outlet wrapper persistence", () => {
+  // Each mount of a layer takes the next number from its own counter, so the
+  // number it shows tells a remount from a surviving instance.
+  function createCountedLayer(label: string): {
+    readonly Layer: (props: WrapperComponentProps<ReactNode>) => ReactElement;
+    readonly Page: () => ReactElement;
+  } {
+    let mounts = 0;
+
+    function useMountNumber(): number {
+      const [mount] = useState(() => {
+        mounts += 1;
+
+        return mounts;
+      });
+
+      return mount;
+    }
+
+    function Layer({ children }: WrapperComponentProps<ReactNode>) {
+      const mount = useMountNumber();
+      const [clicks, setClicks] = useState(0);
+
+      return (
+        <section aria-label={label}>
+          <button type="button" onClick={() => setClicks(clicks + 1)}>
+            {`${label} mount ${mount} clicks ${clicks}`}
+          </button>
+          {children}
+        </section>
+      );
+    }
+
+    function Page() {
+      const mount = useMountNumber();
+
+      return <p>{`${label} mount ${mount}`}</p>;
+    }
+
+    return { Layer, Page };
+  }
+
+  async function renderRoutes(
+    routeMap: Parameters<typeof createRouter>[0],
+    initialUrl: string,
+  ) {
+    const router = createRouter(routeMap, {
+      adapter: createMemoryAdapter(initialUrl),
+    });
+
+    await act(async () => {
+      await router.load(initialUrl);
+      render(
+        <RouterProvider router={router}>
+          <Outlet fallback={<span>loading</span>} />
+        </RouterProvider>,
+      );
+    });
+
+    return router;
+  }
+
+  it("keeps a shared wrapper's state and DOM across grouped sibling routes", async () => {
+    const shell = createCountedLayer("shell");
+    const shellWrapper = wrapper<ReactNode>({
+      id: "shell",
+      component: shell.Layer,
+    });
+    const [overview, graph] = group(shellWrapper, [
+      route({ url: "/", content: () => <p>overview</p> }),
+      route({ url: "/graph", content: () => <p>graph</p> }),
+    ] as const);
+    const router = await renderRoutes({ overview, graph }, "/");
+    const shellRegion = screen.getByRole("region", { name: "shell" });
+
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getByRole("button").textContent).toBe(
+      "shell mount 1 clicks 1",
+    );
+
+    await act(async () => {
+      await router.navigate("graph");
+    });
+
+    expect(screen.getByText("graph")).toBeTruthy();
+    expect(screen.getByRole("button").textContent).toBe(
+      "shell mount 1 clicks 1",
+    );
+    expect(screen.getByRole("region", { name: "shell" })).toBe(shellRegion);
+  });
+
+  it("remounts route content inside a shared wrapper", async () => {
+    const shellWrapper = wrapper<ReactNode>({
+      id: "shell",
+      component: ({ children }) => <section>{children}</section>,
+    });
+    const page = createCountedLayer("page");
+    const [first, second] = group(shellWrapper, [
+      route({ url: "/", content: page.Page }),
+      route({ url: "/second", content: page.Page }),
+    ] as const);
+    const router = await renderRoutes({ first, second }, "/");
+
+    expect(screen.getByText("page mount 1")).toBeTruthy();
+
+    await act(async () => {
+      await router.navigate("second");
+    });
+
+    expect(screen.getByText("page mount 2")).toBeTruthy();
+  });
+
+  it("remounts a wrapper that the next route does not share", async () => {
+    const shell = createCountedLayer("shell");
+    const shellWrapper = wrapper<ReactNode>({
+      id: "shell",
+      component: shell.Layer,
+    });
+    const router = await renderRoutes(
+      {
+        wrapped: route({
+          url: "/",
+          content: () => <p>wrapped</p>,
+          wrappers: [shellWrapper] as const,
+        }),
+        bare: route({ url: "/bare", content: () => <p>bare</p> }),
+      },
+      "/",
+    );
+
+    fireEvent.click(screen.getByRole("button"));
+
+    await act(async () => {
+      await router.navigate("bare");
+    });
+
+    expect(screen.queryByRole("button")).toBeNull();
+
+    await act(async () => {
+      await router.navigate("wrapped");
+    });
+
+    expect(screen.getByRole("button").textContent).toBe(
+      "shell mount 2 clicks 0",
+    );
+  });
+
+  it("keeps only the shared outer wrapper when inner wrappers differ", async () => {
+    const outer = createCountedLayer("outer");
+    const inner = createCountedLayer("inner");
+    const outerWrapper = wrapper<ReactNode>({
+      id: "outer",
+      component: outer.Layer,
+    });
+    const firstInner = wrapper<ReactNode>({
+      id: "first-inner",
+      component: inner.Layer,
+    });
+    const secondInner = wrapper<ReactNode>({
+      id: "second-inner",
+      component: inner.Layer,
+    });
+    const [first, second] = group(outerWrapper, [
+      route({
+        url: "/",
+        content: () => <p>first</p>,
+        wrappers: [firstInner] as const,
+      }),
+      route({
+        url: "/second",
+        content: () => <p>second</p>,
+        wrappers: [secondInner] as const,
+      }),
+    ] as const);
+    const router = await renderRoutes({ first, second }, "/");
+
+    fireEvent.click(screen.getByText("outer mount 1 clicks 0"));
+    fireEvent.click(screen.getByText("inner mount 1 clicks 0"));
+
+    await act(async () => {
+      await router.navigate("second");
+    });
+
+    expect(screen.getByText("outer mount 1 clicks 1")).toBeTruthy();
+    expect(screen.getByText("inner mount 2 clicks 0")).toBeTruthy();
+    expect(screen.getByText("second")).toBeTruthy();
+  });
+
+  it("remounts a shared wrapper that moves to another position", async () => {
+    const shell = createCountedLayer("shell");
+    const shellWrapper = wrapper<ReactNode>({
+      id: "shell",
+      component: shell.Layer,
+    });
+    const frameWrapper = wrapper<ReactNode>({
+      id: "frame",
+      component: ({ children }) => <div>{children}</div>,
+    });
+    const router = await renderRoutes(
+      {
+        first: route({
+          url: "/",
+          content: () => <p>first</p>,
+          wrappers: [shellWrapper] as const,
+        }),
+        second: route({
+          url: "/second",
+          content: () => <p>second</p>,
+          wrappers: [frameWrapper, shellWrapper] as const,
+        }),
+      },
+      "/",
+    );
+
+    await act(async () => {
+      await router.navigate("second");
+    });
+
+    expect(screen.getByRole("button").textContent).toBe(
+      "shell mount 2 clicks 0",
+    );
+  });
+
+  it("shows the fallback while a wrapper suspends", async () => {
+    let resolveShell: (value: string) => void = () => {};
+    const shellReady = new Promise<string>((resolve) => {
+      resolveShell = resolve;
+    });
+    const shellWrapper = wrapper<ReactNode>({
+      id: "shell",
+      component: function SuspendingShell({ children }) {
+        return (
+          <section>
+            <h2>{use(shellReady)}</h2>
+            {children}
+          </section>
+        );
+      },
+    });
+
+    await renderRoutes(
+      {
+        home: route({
+          url: "/",
+          content: () => <p>home</p>,
+          wrappers: [shellWrapper] as const,
+        }),
+      },
+      "/",
+    );
+
+    expect(screen.getByText("loading")).toBeTruthy();
+    expect(screen.queryByText("home")).toBeNull();
+
+    await act(async () => {
+      resolveShell("shell ready");
+      await shellReady;
+    });
+
+    expect(await screen.findByText("shell ready")).toBeTruthy();
+    expect(screen.getByText("home")).toBeTruthy();
+  });
+
+  it("keeps a shared wrapper rendered while the next content suspends", async () => {
+    let resolveSecond: (value: string) => void = () => {};
+    const secondReady = new Promise<string>((resolve) => {
+      resolveSecond = resolve;
+    });
+    const shell = createCountedLayer("shell");
+    const shellWrapper = wrapper<ReactNode>({
+      id: "shell",
+      component: shell.Layer,
+    });
+    const [first, second] = group(shellWrapper, [
+      route({ url: "/", content: () => <p>first</p> }),
+      route({
+        url: "/second",
+        content: function SuspendingPage() {
+          return <p>{use(secondReady)}</p>;
+        },
+      }),
+    ] as const);
+    const router = await renderRoutes({ first, second }, "/");
+
+    fireEvent.click(screen.getByRole("button"));
+
+    await act(async () => {
+      await router.navigate("second");
+    });
+
+    expect(screen.getByText("loading")).toBeTruthy();
+    // `getByRole` skips hidden elements, so the shell is still on screen.
+    expect(screen.getByRole("button")).toBeTruthy();
+    expect(screen.getByRole("button").textContent).toBe(
+      "shell mount 1 clicks 1",
+    );
+
+    await act(async () => {
+      resolveSecond("second");
+      await secondReady;
+    });
+
+    expect(await screen.findByText("second")).toBeTruthy();
+    expect(screen.getByRole("button").textContent).toBe(
+      "shell mount 1 clicks 1",
+    );
+  });
+
+  it("hydrates server output and keeps the shared wrapper afterwards", async () => {
+    const shellWrapper = wrapper<ReactNode>({
+      id: "shell",
+      component: ({ children }) => (
+        <section aria-label="shell">{children}</section>
+      ),
+    });
+    const [overview, graph] = group(shellWrapper, [
+      route({ url: "/", content: () => <p>overview</p> }),
+      route({ url: "/graph", content: () => <p>graph</p> }),
+    ] as const);
+    const routeMap = { overview, graph };
+    const serverRouter = createRouter(routeMap);
+
+    await serverRouter.load("/");
+
+    const container = document.createElement("div");
+
+    container.innerHTML = renderToString(
+      <RouterProvider router={serverRouter}>
+        <Outlet fallback={<span>loading</span>} />
+      </RouterProvider>,
+    );
+    document.body.appendChild(container);
+
+    const serverShell = container.querySelector("section");
+    const clientRouter = createRouter(routeMap, {
+      adapter: createMemoryAdapter("/"),
+    });
+
+    await clientRouter.load("/");
+
+    const onRecoverableError = vi.fn();
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+
+    await act(async () => {
+      root = hydrateRoot(
+        container,
+        <RouterProvider router={clientRouter}>
+          <Outlet fallback={<span>loading</span>} />
+        </RouterProvider>,
+        { onRecoverableError },
+      );
+    });
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(container.querySelector("section")).toBe(serverShell);
+    expect(container.textContent).toContain("overview");
+
+    await act(async () => {
+      await clientRouter.navigate("graph");
+    });
+
+    expect(container.querySelector("section")).toBe(serverShell);
+    expect(container.textContent).toContain("graph");
+
+    act(() => {
+      root?.unmount();
+    });
+    container.remove();
   });
 });
