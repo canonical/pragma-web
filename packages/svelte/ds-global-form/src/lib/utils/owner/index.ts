@@ -10,6 +10,7 @@ export {
   setFormOwnerContext,
 } from "./formOwnerContext.js";
 export { default as getPath } from "./getPath.js";
+export { default as normalizePath } from "./normalizePath.js";
 export { default as readOwnerValue } from "./readOwnerValue.js";
 export { default as runLatest } from "./runLatest.js";
 export { default as setPath } from "./setPath.js";
