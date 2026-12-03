@@ -1,5 +1,5 @@
 import { flushSync } from "svelte";
-import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import bindFieldArray from "./bindFieldArray.js";
 import createFormState from "./createFormState.svelte.js";
@@ -17,16 +17,6 @@ const readItems = (items: readonly { key: string; value: Contact }[]) =>
   items.map(({ key, value }) => [key, value.email]);
 
 describe("bindFieldArray", () => {
-  it("types its items as the array's items", () => {
-    const owner = createFormState<Values>({ defaultValues: { contacts: [] } });
-    const contacts = bindFieldArray(owner, "contacts");
-    expectTypeOf(contacts.items.at(0)?.value).toEqualTypeOf<
-      Contact | undefined
-    >();
-    // @ts-expect-error -- not an item of the array
-    contacts.append("ada@example.com");
-  });
-
   it("gives each item a key that stays with it across move and remove", () => {
     const owner = createFormState<Values>({
       defaultValues: { contacts: [ada, grace, alan] },

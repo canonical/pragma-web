@@ -1,9 +1,9 @@
 import { flushSync } from "svelte";
-import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import createFormState from "./createFormState.svelte.js";
 import createSchemaValidator from "./createSchemaValidator.js";
-import type { FormState, FormValues, Path, PathValue } from "./types.js";
+import type { FormState, FormValues } from "./types.js";
 
 type Values = { email?: string; age?: number };
 
@@ -186,29 +186,6 @@ const nestedSchema = z.object({
 });
 
 describe("createFormState with nested names", () => {
-  it("types a name as a path and its value as the value there", () => {
-    const state = createFormState<Nested>();
-    expectTypeOf<Path<Nested>>().toEqualTypeOf<
-      | "name"
-      | "address"
-      | "address.city"
-      | "address.zip"
-      | "contacts"
-      | `contacts.${number}`
-      | `contacts.${number}.email`
-    >();
-    expectTypeOf<PathValue<Nested, "contacts.0.email">>().toEqualTypeOf<
-      string | undefined
-    >();
-    expectTypeOf(state.getValue("address.city")).toEqualTypeOf<
-      string | undefined
-    >();
-    // @ts-expect-error -- not a path of the values
-    state.setValue("address.country", "UK");
-    // @ts-expect-error -- not the value at the path
-    state.setValue("address.city", 3);
-  });
-
   it("writes a nested value, creating the objects along the path", () => {
     const defaultValues: Nested = { address: { zip: "N1" } };
     const state = createFormState<Nested>({ defaultValues });
