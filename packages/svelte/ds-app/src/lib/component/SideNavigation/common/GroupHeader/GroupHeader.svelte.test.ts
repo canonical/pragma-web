@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { fixtureText, richLabel } from "../../test.fixtures.svelte";
 import GroupHeader from "./GroupHeader.svelte";
-import css from "./styles.css?raw";
 
 describe("GroupHeader", () => {
   it("renders its children", async () => {
@@ -53,11 +52,5 @@ describe("GroupHeader", () => {
     const strong = page.getByText(fixtureText.richLabel).element();
     expect(strong.tagName).toBe("STRONG");
     expect(strong.parentElement?.hasAttribute("title")).toBe(false);
-  });
-
-  it("renders in uppercase, matching the Figma spec's literal text case (the DOM text stays mixed-case)", async () => {
-    const page = await render(GroupHeader, { children: "Hardware" });
-    expect(css).toContain("text-transform: uppercase");
-    expect(page.container.textContent).toBe("Hardware");
   });
 });

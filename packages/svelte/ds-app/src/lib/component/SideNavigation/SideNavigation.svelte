@@ -15,6 +15,9 @@ readers announce exactly one navigation region; the context switcher is a
 `role="menu"` widget and sits before the landmark, not inside it.
 `aria-label` is forwarded to the `<nav>` and defaults to "Main navigation".
 
+The logo links to `logoUrl`, by default the first item in `root` that links
+to a page.
+
 A visually hidden "Skip to main content" link is the first element in the
 component's DOM order; target it with `skipTo` (default `"#main-content"`).
 
@@ -41,15 +44,28 @@ JavaScript; the collapse toggle and the context switcher need it.
   import { Content, Footer, Header } from "./common/index.js";
   import { DEFAULT_MESSAGES } from "./constants.js";
   import { useCollapseShortcut } from "./hooks/index.js";
-  import type { SideNavigationProps } from "./types.js";
+  import type { NavRoot, SideNavigationProps } from "./types.js";
   import "./styles.css";
 
   const componentCssClassName = "ds side-navigation";
+
+  /** The url of the first item in `root` that links to a page, in tree order. */
+  const firstPageUrl = (root?: NavRoot): string | undefined => {
+    for (const group of root?.items ?? []) {
+      for (const entry of group.items ?? []) {
+        const candidates = "items" in entry ? entry.items : [entry];
+        const match = candidates.find((item) => item.url && !item.disabled);
+        if (match?.url) return match.url;
+      }
+    }
+    return undefined;
+  };
 
   let {
     class: className,
     brand,
     applicationName,
+    logoUrl,
     root,
     contextSwitcher,
     footerRoot,
@@ -68,7 +84,7 @@ JavaScript; the collapse toggle and the context switcher need it.
 
   let expanded = $state(untrack(() => defaultExpanded ?? true));
 
-  // Mobile seed: below the small breakpoint the expanded state renders as a
+  // Mobile seed: at the small breakpoint and below the expanded state renders as a
   // fullscreen overlay — a takeover, not a rail — so with `defaultExpanded`
   // left unset, a small viewport collapses the rail after mount instead. An
   // explicit `defaultExpanded` always wins. An effect because the server
@@ -76,7 +92,7 @@ JavaScript; the collapse toggle and the context switcher need it.
   // the cost of one frame of the expanded rail on a phone.
   $effect(() => {
     if (defaultExpanded !== undefined) return;
-    if (window.matchMedia("(width < 620px)").matches) expanded = false;
+    if (window.matchMedia("(width <= 620px)").matches) expanded = false;
   });
 
   const handleToggle = () => {
@@ -99,6 +115,9 @@ JavaScript; the collapse toggle and the context switcher need it.
 	<Header
 		{brand}
 		{applicationName}
+		logoUrl={logoUrl ?? firstPageUrl(root)}
+		{link}
+		homeLabel={messages.home()}
 		{expanded}
 		ontoggle={handleToggle}
 		collapseControls={contentId}
@@ -112,5 +131,5 @@ JavaScript; the collapse toggle and the context switcher need it.
 		{currentUrl}
 		aria-label={ariaLabel ?? messages.navigation()}
 	/>
-	<Footer root={footerRoot} {link} {currentUrl} />
+	<Footer root={footerRoot} {link} {currentUrl} {expanded} />
 </div>

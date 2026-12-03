@@ -9,6 +9,12 @@ type OwnProps = {
   icon?: IconName;
   /** Trailing content (end slot): a badge, count, etc. */
   slot?: Snippet;
+  /**
+   * Tooltip text for the row, its description on hover and focus. The footer
+   * sets it to the row's label while the rail is collapsed, when only the
+   * icon shows. Omitted renders no tooltip markup.
+   */
+  tooltip?: string;
 };
 
 /**

@@ -5,8 +5,8 @@
 SideNavigation.ContextSwitcher — a dropdown for products that divide into
 contexts, projects, users, or similar: a `<button>` trigger
 (`aria-haspopup="menu"`/`aria-expanded`) and a `role="menu"` list with
-keyboard navigation. `title`, when given, renders via
-SideNavigation.GroupHeader above the dropdown field.
+keyboard navigation. `title`, when given, renders as a caption above the
+dropdown field.
 
 React renders the list with the design system's ContextualMenu, which Svelte
 does not have yet; a private stand-in renders the same markup with the menu
@@ -16,7 +16,6 @@ basics (see ContextualMenuStandIn).
 <script lang="ts">
   import type { StandInEntry } from "../ContextualMenuStandIn/index.js";
   import { ContextualMenuStandIn } from "../ContextualMenuStandIn/index.js";
-  import { GroupHeader } from "../GroupHeader/index.js";
   import { Icon } from "../Icon/index.js";
   import type { ContextSwitcherProps } from "./types.js";
   import "./styles.css";
@@ -79,12 +78,12 @@ basics (see ContextualMenuStandIn).
 {/snippet}
 
 <div class={[componentCssClassName, className]} {...rest}>
-	{#if title != null}<GroupHeader children={title} />{/if}
+	{#if title != null}<span class="caption" title={typeof title === "string" ? title : undefined}>{#if typeof title === "string"}{title}{:else}{@render title()}{/if}</span>{/if}
 	<ContextualMenuStandIn
 		bind:open
 		{onopenchange}
 		maxWidth={maxWidth ??
-			"calc(var(--sidenav-rail-inline-size) - 2 * var(--sidenav-inset-inline))"}
+			"calc(var(--sidenav-rail-inline-size) - 2 * var(--dimension-100))"}
 		{items}
 		{row}
 		onselect={handleSelect}

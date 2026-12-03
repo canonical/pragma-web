@@ -25,7 +25,8 @@ anatomy but have no anatomy of their own; they follow React.
 ```
 div.ds.side-navigation[data-expanded]        root (also the primary pane)
 ├── a.skip-link                               first in DOM order
-├── header.ds.side-navigation-header          brand, application name, collapse toggle
+├── header.ds.side-navigation-header          logo, collapse toggle
+│   ├── a.logo (div.logo without a logoUrl)   span.logo-mark (brand) + h1.title
 ├── div.ds.side-navigation-content[id]        scrolls; hidden when collapsed
 │   ├── div.ds.side-navigation-context-switcher   optional, outside the landmark
 │   └── nav[aria-label]                       the only navigation landmark
@@ -43,16 +44,17 @@ div.ds.side-navigation[data-expanded]        root (also the primary pane)
 |------|------|---------|-------|
 | `root` | `NavRoot` | — | Its direct children (groups) render as the item list. |
 | `contextSwitcher` | `ContextSwitcherProps` | — | Rendered at the top of the content region, before the `<nav>`. |
-| `brand` | `Snippet` | — | Logo/wordmark in the Header. |
-| `applicationName` | `string \| Snippet` | — | Shown beside the brand. |
+| `brand` | `Snippet` | — | The logo mark's glyph, seated in the brand-coloured tag. It sits outside the logo link, so a brand that is a link of its own still works. |
+| `applicationName` | `string \| Snippet` | — | Shown beside the brand; it names the logo link. |
+| `logoUrl` | `string` | first item in `root` that links to a page | The page the logo opens, rendered through `link`. With neither, the logo is not a link. |
 | `footerRoot` | `FooterRoot` | — | The footer's rows: leaves and depth-1 expandables. |
 | `link` | `Snippet<[LinkAttributes, Snippet]>` | plain `<a>` | Renders navigable rows. Spread the attributes onto your anchor and render the content inside it. |
 | `currentUrl` | `string` | — | Resolves the active item (`aria-current="page"`) and opens its branch. |
-| `defaultExpanded` | `boolean` | `true` | Initial rail state. Unset, a viewport under 620px starts collapsed after mount. |
+| `defaultExpanded` | `boolean` | `true` | Initial rail state. Unset, a viewport of 620px or less starts collapsed after mount. |
 | `keyboardShortcut` | `boolean` | `true` | Binds Ctrl+B to the collapse toggle. |
 | `skipTo` | `string` | `"#main-content"` | Skip-link target. |
 | `aria-label` | `string` | `messages.navigation()` | The `<nav>` landmark's name. |
-| `messages` | `Partial<SideNavigationMessages>` | English | `skipToContent`, `navigation`, `collapseNavigation`, `expandNavigation`, `collapse`, `expand`, `openMenu`, `closeMenu`. |
+| `messages` | `Partial<SideNavigationMessages>` | English | `skipToContent`, `navigation`, `collapseNavigation`, `expandNavigation`, `collapse`, `expand`, `openMenu`, `closeMenu`, `home`. |
 
 Other `<div>` attributes pass through to the root.
 
@@ -74,8 +76,9 @@ optional `url` and `badge` (`Snippet`).
 - The rail is uncontrolled: `defaultExpanded` seeds it and the collapse
   toggle or Ctrl+B flips it. The root's `data-expanded` drives all collapsed
   styling.
-- Collapsed, the content region is hidden and the footer shows icons only;
-  a footer expandable opens as a popover beside the rail.
+- Collapsed, the rail is 48px wide, the content region is hidden and the
+  footer shows icons only, each leaf row carrying its label as a tooltip; a
+  footer expandable opens as a popover beside the rail.
 - Expandable rows are native `<details>`: they open and close without
   JavaScript. A branch holding the current location opens, and re-opens
   when navigation moves into it.
@@ -92,9 +95,9 @@ the small-viewport collapsed start need JavaScript.
 
 ## Differences from React
 
-1. **The collapse toggle has no tooltip.** It keeps the Tooltip's wrapper
-   markup, and a hidden element gives the button the tooltip's text as its
-   description.
+1. **The collapse toggle and the collapsed footer rows have no tooltip.**
+   They keep the Tooltip's wrapper markup, and a hidden element gives each
+   the tooltip's text as its description.
 2. **The context switcher uses a stand-in menu** with ContextualMenu's
    markup and the keyboard basics above, without viewport fitment, the
    portal, type-ahead or hover highlighting. Its `preferredDirections`,
@@ -104,8 +107,10 @@ the small-viewport collapsed start need JavaScript.
 
 ## Gaps
 
-- Tooltips: the collapse toggle's 1s "Collapse"/"Expand" tooltip.
+- Tooltips: the collapse toggle's 1s "Collapse"/"Expand" tooltip and the
+  collapsed footer rows' 800ms label tooltips.
 - ContextualMenu: viewport fitment, the portal, type-ahead, hover highlight.
-- Shared with React: footer labels as tooltips on the collapsed rail, the
-  collapsed-rail notification indicator for footer badges, the secondary
-  navigation pane, and drill-down navigation on small screens.
+- Shared with React: the custom tooltip on truncated labels (both use a
+  native `title`), the collapsed-rail notification indicator for footer
+  badges, the secondary navigation pane, and drill-down navigation on small
+  screens.

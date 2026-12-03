@@ -44,7 +44,7 @@ description through a hidden element, but shows no tooltip.
 			{...rest}
 			type="button"
 		>
-			<!-- Desktop: an icon. Below the small breakpoint (<620px), a text
+			<!-- Desktop: an icon. At the small breakpoint (620px) and below, a text
 			     label reading "Menu"/"Close menu" replaces it — CSS-toggled
 			     siblings (see styles.css), so it stays SSR-identical. -->
 			<Icon icon={expanded ? "collapse-side-nav" : "expand-side-nav"} />

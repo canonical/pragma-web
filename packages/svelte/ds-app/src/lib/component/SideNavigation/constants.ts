@@ -8,4 +8,5 @@ export const DEFAULT_MESSAGES: SideNavigationMessages = {
   ...COLLAPSE_TOGGLE_MESSAGES,
   skipToContent: () => "Skip to main content",
   navigation: () => "Main navigation",
+  home: () => "Home",
 };

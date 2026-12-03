@@ -8,6 +8,11 @@ type OwnProps = {
   link?: LinkSnippet;
   /** Live current location; resolves the active row and seeds expandables. */
   currentUrl?: string;
+  /**
+   * Whether the rail is expanded. Collapsed, each top-level leaf row carries
+   * its label as a tooltip. Defaults to `true`.
+   */
+  expanded?: boolean;
 };
 
 export type FooterProps = OwnProps &

@@ -6,6 +6,7 @@ SideNavigation.ItemButton — a navigation row that performs an action instead
 of navigating (e.g. "Log out"). Buttons are a Footer-only row kind: the
 content tree accepts links and plain labels, so an `ItemButton` belongs in a
 SideNavigation.Footer, rendered from a `control: "button"` footer item.
+`tooltip` keeps React's Tooltip wrapper markup around the row, as Item does.
 -->
 
 <script lang="ts">
@@ -19,18 +20,29 @@ SideNavigation.Footer, rendered from a `control: "button"` footer item.
     children,
     icon,
     slot,
+    tooltip,
     class: className,
     ...rest
   }: ItemButtonProps = $props();
+
+  const descriptionId = $props.id();
 </script>
 
-<li class={[componentCssClassName, className]}>
+{#snippet row()}
 	<button class="row" {...rest} type="button">
-		<!-- Start cell is always rendered (empty when no icon), matching Item,
-		     so content stays aligned whether or not a row has an icon. -->
-		<span class="start">{#if icon}<Icon width="16" height="16" {icon} />{/if}</span>
+		{#if icon}<span class="start"><Icon width="16" height="16" {icon} /></span>{/if}
 		<!-- `title` — native tooltip fallback for truncated text. -->
 		<span class="label" title={typeof children === "string" ? children : undefined}>{#if typeof children === "string"}{children}{:else}{@render children?.()}{/if}</span>
 		{#if slot}<span class="end slot">{@render slot()}</span>{/if}
 	</button>
+{/snippet}
+
+<li class={[componentCssClassName, className]}>
+	{#if tooltip != null}
+		<span class="ds tooltip-area">
+			<span class="target" aria-describedby={descriptionId}>{@render row()}</span><span id={descriptionId} hidden>{tooltip}</span>
+		</span>
+	{:else}
+		{@render row()}
+	{/if}
 </li>
