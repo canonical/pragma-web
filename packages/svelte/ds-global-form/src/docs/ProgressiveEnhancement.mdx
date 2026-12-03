@@ -94,8 +94,8 @@ form posts as in layer 1:
 
 An owner checks the values in the browser, with the action's own rules, before
 anything is posted. Give the `Form` an owner built with `createFormState` and
-`schemaValidate`, and leave its `onSubmit` unset. The owner sees each submit
-before `enhance` does: it stops an invalid one, so nothing is posted and its
+`createSchemaValidator`, and leave its `onSubmit` unset. The owner sees each
+submit before `enhance` does: it stops an invalid one, so nothing is posted and its
 messages show, and it lets a valid one through, so `enhance` posts it.
 
 ```svelte
@@ -103,9 +103,9 @@ messages show, and it lets a valid one through, so `enhance` posts it.
   import { enhance } from "$app/forms";
   import {
     createFormState,
+    createSchemaValidator,
     Field,
     Form,
-    schemaValidate,
   } from "@canonical/svelte-ds-global-form";
   import { fromAction } from "svelte/attachments";
   import { contactSchema } from "./schema";
@@ -117,7 +117,7 @@ messages show, and it lets a valid one through, so `enhance` posts it.
     createFormState({
       defaultValues: form?.values ?? { name: "", email: "" },
       errors: form?.errors,
-      validate: schemaValidate(contactSchema),
+      validate: createSchemaValidator(contactSchema),
     }),
   );
 </script>
@@ -132,8 +132,8 @@ messages show, and it lets a valid one through, so `enhance` posts it.
 The fields read their values and errors from the owner, so they take no
 `value` or `error`. The email field is `text` here, so a malformed address
 reaches the owner, which shows the schema's message; an `email` field would
-show the browser's message first. Without JavaScript the owner's check never runs: the form
-posts natively, the action validates, and the server renders the answer
+show the browser's message first. Without JavaScript the owner's check never
+runs: the form posts natively, the action validates, and the server renders the answer
 through the seeded owner, as in layer 1.
 
 ## The rules

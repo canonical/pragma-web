@@ -51,7 +51,7 @@ export default function createFormState<Values extends FormValues>({
     Object.fromEntries(
       Object.entries(initialErrors)
         .filter((entry): entry is [string, string] => entry[1] !== undefined)
-        .map(([name, message]) => [formatKey(name), message]),
+        .map(([name, message]) => [normalizePath(name), message]),
     ),
   );
   const touched = $state<Record<string, true>>({});
