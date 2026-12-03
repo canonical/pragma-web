@@ -13,17 +13,19 @@ describe("Chip component", () => {
         <Component lead="C" value="D" />
         <Component value="E" onDismiss={vi.fn()} />
         <Component value="F" badge={<Badge value={1} />} />
+        <Component value={"e\u0301"} />
       </>,
     );
     const single = (text: string) =>
       screen.getByText(text).closest(".ds.chip")?.classList.contains("single");
-    expect(["A", "B", "AB", "C", "E", "F"].map(single)).toEqual([
+    expect(["A", "B", "AB", "C", "E", "F", "e\u0301"].map(single)).toEqual([
       true,
       true,
       false,
       false,
       false,
       false,
+      true,
     ]);
   });
 

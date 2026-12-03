@@ -4,6 +4,14 @@ import type { ChipProps } from "./types.js";
 
 const componentCssClassName = "ds chip";
 
+const graphemes =
+  typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : undefined;
+
+const countGraphemes = (text: string): number =>
+  graphemes ? [...graphemes.segment(text)].length : [...text].length;
+
 /**
  * A chip is a compact, interactive component used to represent an attribute,
  * entity, or filter while facilitating secondary actions.
@@ -18,9 +26,10 @@ const componentCssClassName = "ds chip";
 const Chip = (props: ChipProps): React.ReactElement => {
   const hasBadge =
     props.badge !== undefined && props.badge !== null && props.badge !== false;
-  // One character and nothing else is drawn as a circle one line across.
+  // One character and nothing else is drawn as a circle one line across. A
+  // character is what the reader sees: a grapheme, combining marks included.
   const text = `${props.lead ?? ""}${props.value ?? ""}`;
-  const isSingle = !hasBadge && !props.onDismiss && [...text].length === 1;
+  const isSingle = !hasBadge && !props.onDismiss && countGraphemes(text) === 1;
   const className = [
     componentCssClassName,
     "spacing-control-seat stroke-paint stroke-paint-overlay stroke",

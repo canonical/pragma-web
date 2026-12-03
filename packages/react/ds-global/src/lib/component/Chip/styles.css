@@ -54,8 +54,9 @@
 
     padding-inline: var(--chip-padding-horizontal);
 
-    /* One character: a circle one body line across. */
+    /* One character: a circle one body line across, which never shrinks. */
     &.single {
+      flex-shrink: 0;
       justify-content: center;
       inline-size: var(--chip-line-height);
       padding-inline: 0;

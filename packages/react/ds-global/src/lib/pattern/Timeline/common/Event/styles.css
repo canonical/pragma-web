@@ -182,4 +182,12 @@
   /* Criticality styling is handled by the modifier system:
      .success, .error, .warning, .information classes set
      --modifier-color-foreground-primary via design-tokens. */
+
+  /* Forced colours drop backgrounds, so the dot keeps a system colour. */
+  @media (forced-colors: active) {
+    .ds.timeline-event > .marker::before {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
 }
