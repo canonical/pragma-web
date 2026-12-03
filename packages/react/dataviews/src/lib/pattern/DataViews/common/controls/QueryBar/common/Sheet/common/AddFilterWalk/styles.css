@@ -26,6 +26,8 @@
       gap: var(--ds-spacing-item-inline);
     }
 
+    /* The step's name and the typed value's label are root-size text on
+       the root text seat (SP-16), as the hints beside them are. */
     & .step {
       font-weight: var(--typography-weight-bold);
     }

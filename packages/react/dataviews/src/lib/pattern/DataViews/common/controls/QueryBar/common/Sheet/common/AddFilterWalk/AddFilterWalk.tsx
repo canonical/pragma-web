@@ -347,7 +347,10 @@ export default function AddFilterWalk({
       />
     ) : (
       <div className="typed">
-        <label className="label" htmlFor={`${baseId}-input`}>
+        <label
+          className="ds value-label spacing-text-seat"
+          htmlFor={`${baseId}-input`}
+        >
           {messages.clauseValue(label)}
         </label>
         <input
@@ -405,7 +408,7 @@ export default function AddFilterWalk({
         >
           {messages.goBack}
         </Button>
-        <span className="step">{stepName}</span>
+        <span className="ds step spacing-text-seat">{stepName}</span>
       </div>
       {step === "field" && (
         <StepListbox
