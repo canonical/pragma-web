@@ -626,7 +626,7 @@
       block-size: 0;
       margin-block: 0
         calc(
-          var(--ds-spacing-item-block, calc(2 * var(--baseline-height, 4px))) -
+          var(--ds-spacing-item-block, var(--baseline-height, 4px)) -
           var(--_rule-thickness)
         );
       margin-inline: 0;
