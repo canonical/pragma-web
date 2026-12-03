@@ -1,9 +1,13 @@
 <script lang="ts" module>
   import { Button } from "@canonical/svelte-ds-global";
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { z } from "zod";
   import { Field } from "../lib/pattern/Field/index.js";
   import { Form } from "../lib/pattern/Form/index.js";
-  import createFormState from "../lib/utils/owner/createFormState.svelte.js";
+  import {
+    createFormState,
+    createSchemaValidator,
+  } from "../lib/utils/index.js";
   import SubmittedValues from "../storybook/SubmittedValues.svelte";
 
   const { Story } = defineMeta({
@@ -47,6 +51,26 @@
       external.reset(); // clear back to defaultValues after a successful submit
     },
   });
+
+  // Schema validation: one schema validates the whole form, as documented.
+  // A valid form posts, and the story shows its entries instead.
+  const schema = z.object({
+    name: z.string().min(1, "Name is required"),
+    email: z.string().email("Enter a valid email"),
+  });
+
+  const owner = createFormState({
+    validate: createSchemaValidator(schema),
+    defaultValues: { name: "", email: "" },
+  });
+
+  let schemaSubmitted = $state<Values | null>(null);
+  const showEntries = (event: SubmitEvent) => {
+    event.preventDefault();
+    schemaSubmitted = Object.fromEntries(
+      new FormData(event.currentTarget as HTMLFormElement),
+    );
+  };
 
   const validation = createFormState<Values>({
     mode: "onBlur",
@@ -116,6 +140,17 @@
       </Button>
     </Form>
     <SubmittedValues data={externalSubmitted} />
+  {/snippet}
+</Story>
+
+<Story name="Schema validation" exportName="SchemaValidation">
+  {#snippet template()}
+    <Form {owner} onsubmit={showEntries}>
+      <Field name="name" inputType="text" label="Full name" />
+      <Field name="email" inputType="text" label="Email address" />
+      <Button type="submit">Send</Button>
+    </Form>
+    <SubmittedValues data={schemaSubmitted} />
   {/snippet}
 </Story>
 

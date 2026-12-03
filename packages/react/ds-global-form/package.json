@@ -68,6 +68,7 @@
     "@canonical/vitest-config-react": "^0.48.0",
     "@canonical/webarchitect": "0.46.0",
     "@chromatic-com/storybook": "^5.0.1",
+    "@hookform/resolvers": "^7.0.10",
     "@storybook/addon-docs": "^10.6.0",
     "@storybook/react-vite": "^10.6.0",
     "@testing-library/jest-dom": "^7.0.0",
@@ -85,6 +86,7 @@
     "storybook": "^10.6.0",
     "typescript": "^7.0.2",
     "vite": "^8.0.1",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "zod": "^4.6.7"
   }
 }

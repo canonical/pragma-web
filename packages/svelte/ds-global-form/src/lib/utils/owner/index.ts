@@ -1,6 +1,7 @@
 export { default as bindField } from "./bindField.js";
 export { default as createBinding } from "./createBinding.js";
 export { default as createFormState } from "./createFormState.svelte.js";
+export { default as createSchemaValidator } from "./createSchemaValidator.js";
 export { default as createValidatedBinding } from "./createValidatedBinding.js";
 export {
   getFormOwnerContext,

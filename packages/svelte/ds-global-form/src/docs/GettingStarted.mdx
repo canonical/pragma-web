@@ -148,6 +148,68 @@ submit it stops reaches `onsubmit` but none of them. So with SvelteKit's
 `enhance`, leave `onSubmit` unset: an invalid form is stopped before `enhance`
 posts it, and a valid one is posted by `enhance`.
 
+### Schema validation (optional)
+
+To check the whole form against one schema instead of writing `validate` by
+hand, use `createSchemaValidator`. It accepts any
+[Standard Schema](https://standardschema.dev): Zod 3.24 or later, Valibot or
+ArkType. This package does not include a schema library, so add one:
+
+```bash
+bun add zod
+```
+
+```ts
+import { createFormState, createSchemaValidator } from "@canonical/svelte-ds-global-form";
+import { z } from "zod";
+
+const schema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Enter a valid email"),
+});
+
+const owner = createFormState({
+  validate: createSchemaValidator(schema),
+  defaultValues: { name: "", email: "" },
+});
+// <Form {owner} …> — no per-field checks needed
+```
+
+<Canvas of={Stories.SchemaValidation} />
+
+The owner's values are typed from the schema. Each message is keyed by its
+field's path joined with `.` (`address.city`, `contacts.0.email`), and the first
+message for a field wins. `createFormState` validates synchronously, so a schema
+that validates asynchronously, such as a Zod `refine(async …)`, throws a
+`TypeError` rather than being skipped: check that rule with
+`createValidatedBinding` instead.
+
+You can use the same schema in two other places:
+
+- **TanStack Form** validates with a Standard Schema itself: pass the schema to
+  its `validators` (`validators: { onChange: schema }`) and adapt the form with
+  `createBinding`, as shown in [Form libraries](#form-libraries).
+- **A SvelteKit action** reuses the schema on the server with `safeParse`, so a
+  form posted without JavaScript is checked by the same rules:
+
+  ```ts
+  // +page.server.ts
+  import { fail } from "@sveltejs/kit";
+  import { z } from "zod";
+  import { schema } from "./schema";
+
+  export const actions = {
+    default: async ({ request }) => {
+      const result = schema.safeParse(Object.fromEntries(await request.formData()));
+      if (!result.success)
+        return fail(400, { errors: z.flattenError(result.error).fieldErrors });
+      await api.createUser(result.data); // your call
+    },
+  };
+  ```
+
+  Show each message with `error={form?.errors?.email?.at(0)}` on its `Field`.
+
 ## Understanding form owners
 
 An owner is the smallest contract a `Form` needs. Only `values` and `setValue`
@@ -178,13 +240,23 @@ on its own.
 import { createForm } from "@tanstack/svelte-form";
 import { createBinding } from "@canonical/svelte-ds-global-form";
 
-const form = createForm(() => ({ defaultValues: { email: "" } }));
+const form = createForm(() => ({
+  defaultValues: { email: "" },
+  validators: { onBlur: schema }, // a Standard Schema, or your own function
+}));
 const owner = createBinding({
   getValues: () => form.state.values,
   setValue: (name, value) => form.setFieldValue(name, value),
   subscribe: (notify) => form.store.subscribe(notify).unsubscribe,
-  getError: (name) => form.getFieldMeta(name)?.errors.at(0),
-  blur: (name) => form.setFieldMeta(name, (meta) => ({ ...meta, isBlurred: true })),
+  getError: (name) => {
+    const error = form.getFieldMeta(name)?.errors.at(0);
+    // A schema reports an issue object; a validator function, a string.
+    return typeof error === "string" ? error : error?.message;
+  },
+  blur: (name) => {
+    form.setFieldMeta(name, (meta) => ({ ...meta, isBlurred: true }));
+    void form.validateField(name, "blur"); // runs the `onBlur` validators
+  },
 });
 // <Form {owner} …> — validation, reset and submission stay TanStack's
 ```

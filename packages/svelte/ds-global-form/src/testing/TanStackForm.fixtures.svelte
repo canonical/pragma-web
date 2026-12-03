@@ -1,17 +1,21 @@
 <script lang="ts">
   import { createForm } from "@tanstack/svelte-form";
   import { untrack } from "svelte";
+  import { z } from "zod";
   import { Field, Form } from "../lib/pattern/index.js";
   import createBinding from "../lib/utils/owner/createBinding.js";
 
   // A TanStack Form instance, adapted into a form owner with `createBinding`.
   // `direct` prints a value read straight from the TanStack adapter, to show
   // whether its state is reactive under runes on its own.
-  type Values = { email: string; newsletter: boolean; topic: string };
+  type Values = { email: string; newsletter: boolean; topic?: string };
   let {
     expose = () => {},
   }: { expose?: (form: ReturnType<typeof createTanStackForm>) => void } =
     $props();
+
+  // The fields both schemas accept as they are; `topic` is dropped while hidden.
+  const rest = { newsletter: z.boolean(), topic: z.string().optional() };
 
   function createTanStackForm() {
     return createForm(() => ({
@@ -20,11 +24,16 @@
         newsletter: false,
         topic: "",
       } as Values,
+      // Standard Schemas, whose errors are issue objects rather than strings.
       validators: {
-        onChange: ({ value }: { value: Values }) =>
-          value.email.includes("@")
-            ? undefined
-            : { fields: { email: "Enter a valid email address" } },
+        onChange: z.object({
+          ...rest,
+          email: z.string().includes("@", "Enter a valid email address"),
+        }),
+        onBlur: z.object({
+          ...rest,
+          email: z.string().max(20, "Use at most 20 characters"),
+        }),
       },
     }));
   }
@@ -41,11 +50,14 @@
     setValue: (name, value) => form.setFieldValue(name, value as never),
     subscribe: (notify) => form.store.subscribe(notify).unsubscribe,
     getError: (name) => {
-      const errors = form.getFieldMeta(name)?.errors;
-      return errors?.length ? String(errors.at(0)) : undefined;
+      const error = form.getFieldMeta(name)?.errors.at(0);
+      // A schema reports an issue object; a validator function, a string.
+      return typeof error === "string" ? error : error?.message;
     },
-    blur: (name) =>
-      form.setFieldMeta(name, (meta) => ({ ...meta, isBlurred: true })),
+    blur: (name) => {
+      form.setFieldMeta(name, (meta) => ({ ...meta, isBlurred: true }));
+      void form.validateField(name, "blur");
+    },
   });
 </script>
 

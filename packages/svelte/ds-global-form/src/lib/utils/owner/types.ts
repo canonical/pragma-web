@@ -125,3 +125,41 @@ export type LatestOutcome<Output> =
   | { status: "done"; value: Output }
   | { status: "failed"; error: unknown }
   | { status: "superseded" };
+
+/**
+ * A schema that follows Standard Schema v1, the interface Zod (3.24 and
+ * later), Valibot and ArkType schemas implement under their `~standard`
+ * property. The interface is copied here, as the specification intends, so the
+ * package needs no dependency to accept such a schema.
+ */
+export type StandardSchema<Input = unknown, Output = Input> = {
+  readonly "~standard": {
+    /** The version of the specification. */
+    readonly version: 1;
+    /** The library that made the schema. */
+    readonly vendor: string;
+    /** Validates an unknown value, synchronously or not. */
+    readonly validate: (
+      value: unknown,
+    ) => StandardSchemaResult<Output> | Promise<StandardSchemaResult<Output>>;
+    /** The input and output types, for inference only. */
+    readonly types?:
+      | { readonly input: Input; readonly output: Output }
+      | undefined;
+  };
+};
+
+/** The result of a Standard Schema validation: a value, or issues. */
+export type StandardSchemaResult<Output> =
+  | { readonly value: Output; readonly issues?: undefined }
+  | { readonly issues: readonly StandardSchemaIssue[] };
+
+/** One problem a Standard Schema found. */
+export type StandardSchemaIssue = {
+  /** The message to show. */
+  readonly message: string;
+  /** Where the problem is in the value: keys, or segments holding a key. */
+  readonly path?:
+    | readonly (PropertyKey | { readonly key: PropertyKey })[]
+    | undefined;
+};

@@ -1,7 +1,9 @@
 import { Button } from "@canonical/react-ds-global";
+import { zodResolver } from "@hookform/resolvers/zod";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { type FieldValues, useForm } from "react-hook-form";
+import { z } from "zod";
 import Field from "../lib/pattern/Field/Field.js";
 import Form from "../lib/pattern/Form/Form.js";
 
@@ -127,6 +129,37 @@ export const ExternalMode: Story = {
           <Button type="submit" disabled={isSubmitting}>
             {isSubmitting ? "Saving…" : "Send"}
           </Button>
+        </Form>
+        <SubmittedValues data={submitted} />
+      </>
+    );
+  },
+};
+
+const schema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Enter a valid email"),
+});
+
+export const SchemaValidation: Story = {
+  name: "Schema validation",
+  render: () => {
+    const [submitted, setSubmitted] = useState<Record<string, unknown> | null>(
+      null,
+    );
+    // One schema validates the whole form through a resolver, as documented.
+    // `Form` takes untyped methods, so the resolver is typed for them.
+    const methods = useForm<FieldValues>({
+      resolver: zodResolver<FieldValues, unknown, FieldValues>(schema),
+      defaultValues: { name: "", email: "" },
+    });
+
+    return (
+      <>
+        <Form methods={methods} onSubmit={setSubmitted}>
+          <Field name="name" inputType="text" label="Full name" />
+          <Field name="email" inputType="text" label="Email address" />
+          <Button type="submit">Send</Button>
         </Form>
         <SubmittedValues data={submitted} />
       </>

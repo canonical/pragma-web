@@ -117,7 +117,26 @@ type FormOwner<Values> = {
 
 - `createBinding(source)` adapts a store that is not reactive under runes, such
   as TanStack Form (`getValues`, `setValue`, `subscribe`, plus the optional
-  methods above), into an owner.
+  methods above), into an owner. With TanStack Form, return a schema issue's
+  `message` from `getError` (an issue is an object, a validator function's
+  error a string), and call `form.validateField(name, "blur")` from `blur` so
+  its `onBlur` validators run:
+
+  ```ts
+  const owner = createBinding({
+    getValues: () => form.state.values,
+    setValue: (name, value) => form.setFieldValue(name, value),
+    subscribe: (notify) => form.store.subscribe(notify).unsubscribe,
+    getError: (name) => {
+      const error = form.getFieldMeta(name)?.errors.at(0);
+      return typeof error === "string" ? error : error?.message;
+    },
+    blur: (name) => {
+      form.setFieldMeta(name, (meta) => ({ ...meta, isBlurred: true }));
+      void form.validateField(name, "blur");
+    },
+  });
+  ```
 - `createValidatedBinding(owner, checks)` adds latest-only asynchronous checks
   per field to an owner that can `reset`. A field keeps its previous message
   while its check runs and when the check fails; a submit is stopped while a
@@ -126,6 +145,40 @@ type FormOwner<Values> = {
 - Outside a `Form` with an owner, bind a field yourself:
   `bind:value={() => owner.values.email, (v) => owner.setValue("email", v)}`
   and spread `{...bindField(owner, "email")}` for `error` and `onblur`.
+
+### Schema validation (optional)
+
+To check the whole form against one schema instead of writing `validate` by
+hand, use `createSchemaValidator(schema)`. It accepts any
+[Standard Schema](https://standardschema.dev): Zod 3.24 or later, Valibot or
+ArkType. This package does not include a schema library, so add one:
+
+```bash
+bun add zod
+```
+
+```ts
+import { createFormState, createSchemaValidator } from "@canonical/svelte-ds-global-form";
+import { z } from "zod";
+
+const schema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Enter a valid email"),
+});
+
+const owner = createFormState({
+  validate: createSchemaValidator(schema),
+  defaultValues: { name: "", email: "" },
+});
+// <Form {owner} …> — no per-field checks needed
+```
+
+The values are typed from the schema. Messages are keyed by the issue's path
+joined with `.` (`address.city`), and the first message for a path wins.
+`createFormState` validates synchronously, so a schema that validates
+asynchronously throws a `TypeError`; check that rule with
+`createValidatedBinding`. The same schema validates a SvelteKit action through
+`schema.safeParse(…)`, and TanStack Form through its own `validators`.
 
 ## Remote validation and options
 
