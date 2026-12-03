@@ -339,7 +339,7 @@ export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
     ).toBe(true);
   });
 
-  it.fails("keeps the settings menu out of a bare table", async () => {
+  it("keeps the settings menu out of a bare table", async () => {
     const { initial } = await bundle(
       `export { DataTable } from ${quotePath("index.ts")};`,
     );

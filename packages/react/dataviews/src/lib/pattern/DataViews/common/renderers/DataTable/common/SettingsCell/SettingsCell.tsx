@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import {
-  DataTableSettingsMenu,
+  isSettingsMenu,
   SettingsMenuContext,
 } from "../../../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import type { SettingsCellProps } from "./types.js";
@@ -28,7 +28,7 @@ export default function SettingsCell({
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       ref={reserve}
     >
-      {settings.type === DataTableSettingsMenu ? (
+      {isSettingsMenu(settings) ? (
         <SettingsMenuContext value={menu}>{settings}</SettingsMenuContext>
       ) : (
         settings

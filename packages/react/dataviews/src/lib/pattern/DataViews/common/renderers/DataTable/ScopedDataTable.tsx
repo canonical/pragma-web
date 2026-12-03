@@ -39,7 +39,7 @@ import {
   useStableValue,
 } from "../../../../../hooks/index.js";
 import {
-  DataTableSettingsMenu,
+  isSettingsMenu,
   type SettingsMenuFacts,
 } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import {
@@ -371,7 +371,7 @@ export default function ScopedDataTable<
     headerRow,
     rendered,
     isSortable,
-    hasSettings && settings.type === DataTableSettingsMenu,
+    hasSettings && isSettingsMenu(settings),
   );
 
   // The tracks a row renders: selection, the columns, the settings cell.
