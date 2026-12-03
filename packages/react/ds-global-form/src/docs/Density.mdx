@@ -5,11 +5,13 @@ import * as Examples from "./examples/DensityExamples.stories";
 
 # Density & the Form Channel
 
-Density controls how tightly a form is packed: the height of its controls, the
-padding inside them, and the gaps between fields. It is a small, composable
-model — two class families on an ancestor — that resolves to a set of generic
-spacing primitives, which the form then maps onto its own tokens. Everything it
-produces is a whole baseline multiple, so a denser form is still on the grid.
+Density is a small, composable model — two class families on an ancestor —
+that resolves to a set of generic spacing primitives. Everything it produces is
+a whole baseline multiple. The form no longer sizes from its vertical values:
+every control sits on the shared control seat, which occupies 40/32/32px in
+Site/Docs/App (painted 36.91/30.31/30.31px) with either density class; a
+field's label, control, help and validation message abut; and complete fields
+are one group gap apart. The matrix below records the legacy channels.
 
 For the underlying grid and how text seats on it, read
 [The Baseline Grid](?path=/docs/documentation-guides-the-baseline-grid--docs)
@@ -34,10 +36,10 @@ The matrix, in baseline units (1 bU = `--baseline-height` = 4px):
                    comfy   dense       comfy   dense
   line-height      32 (8)  24 (6)      36 (9)  28 (7)
   padding-inline   16 (4)   8 (2)      16 (4)  12 (3)
-  space-lg         40 (10) 32 (8)      44 (11) 36 (9)   ← between fields
-  space-md          8 (2)   4 (1)       8 (2)   8 (2)   ← label → control
-  space-sm          8 (2)   4 (1)       8 (2)   8 (2)   ← desc/error → input
-  space-xs          4 (1)   4 (1)       4 (1)   4 (1)   ← label → description
+  space-lg         40 (10) 32 (8)      44 (11) 36 (9)
+  space-md          8 (2)   4 (1)       8 (2)   8 (2)
+  space-sm          8 (2)   4 (1)       8 (2)   8 (2)
+  space-xs          4 (1)   4 (1)       4 (1)   4 (1)
 ```
 
 Context sets the `*-comfy` / `*-dense` pair for every value; density picks within
@@ -56,15 +58,15 @@ the site's pairs. Read straight down that column:
 - **padding-inline** — 12px = 3 bU, the cell's legacy inline channel. The form
   reads it nowhere: a control's text takes the field inset (8px) and the
   horizontal label↔input gap the item-inline role (8px), with either class.
-- **space-lg** — 36px = 9 bU between one field and the next.
-- **space-md** — 8px = 2 bU from a field's label down to its control.
-- **space-sm** — 8px = 2 bU from a description or error across to the input.
-- **space-xs** — 4px = 1 bU from a field's label down to a leading description.
+- **space-lg, space-md, space-sm, space-xs** — 36, 8, 8 and 4px, the cell's
+  legacy vertical rungs. The form reads none of them: complete fields are one
+  group gap apart (`--ds-spacing-group`), and a field's label, control, help
+  and validation message abut, each text part on its own seat, with either
+  class.
 
-Compare that to **app / dense** one baseline tighter: the cell's line is 24px
-(6 bU), its legacy inline channel 8px (2 bU), and the label→control /
-desc→input rungs tighten to 4px. The site column never goes below its 8px
-`space-md`/`space-sm` — a site stays a touch airier than an app even when dense.
+**app / dense** is one baseline tighter in every legacy channel, but a form
+renders the same under it: its controls occupy 32px, as under
+`.app .comfortable`.
 
 ## How to apply density
 
@@ -96,18 +98,16 @@ cell; the examples below instead wrap each row in an explicit `.app .comfortable
 
 <Canvas of={Examples.AppsComfortableVsDense} />
 
-Comfortable is the 32px (8 bU) box; dense drops it to 24px (6 bU). The label text
-still lands on a grid line in both rows — the seat is computed against the box, so
-it holds as the height changes.
+Both rows render the same: in an app, a control occupies 32px (painted 30.31px)
+with either class, and the label text lands on a grid line in both.
 
 ## Context: one baseline looser
 
 The **context** axis is the surface, and its whole job is to run a site or docs
-surface one baseline looser than an app. At the same `.comfortable` density an app
-control is 32px (8 bU) and a site control is 36px (9 bU): the extra 4px is the one
-baseline of headroom that makes a marketing or docs surface breathe. Every rung
-below the height lifts to match, so the looser surface is looser everywhere, not
-just taller.
+surface looser than an app. Here the product tier does the work, not the
+density class: an app control occupies 32px and a site control 40px, the
+control seat at each tier's body line and baseline unit, with either density
+class.
 
 <Canvas of={Examples.AppsVsSites} />
 
@@ -169,28 +169,20 @@ between choices belong to their respective containers.
 
 ## Control height
 
-A density control's height is **intrinsic**: no `block-size` anywhere. The
-control's text carries an interior line box (`--control-seat-line`, the cell
-minus one baseline of headroom per side), a seat pad lands its baseline on the
-density _target_ — `round(nearest, height × 2/3, --baseline-height)` — and a
-complement pad closes the box so border + pads + line-height add up to
-**exactly** the density cell (32px apps-comfortable, 24px apps-dense, …). Text
-at any font size lands on the grid, and the height is a result, not an input.
+A control's height is **intrinsic**: no `block-size` anywhere. It sits on the
+shared control seat: one body line and the seat's block padding, which lands
+its baseline on the grid. The painted box is 36.91/30.31/30.31px and its
+closing margin brings what it occupies to **40/32/32px** in Site/Docs/App, in
+every density. The height is a result, not an input.
 See [The Baseline Grid](?path=/docs/documentation-guides-the-baseline-grid--docs)
 for the full formula.
 
 <Canvas of={Examples.ButtonAndInput} />
 
 A borderless importance (e.g. a primary button) and a bordered one (a
-secondary) are the same height and seat **identically**, because the border is
-a **constant of the control**: every importance carries the same nominal border
-width, and the borderless variant paints it `transparent` rather than removing
-it (the outline flag toggles the border's colour, never its width). The
-history of getting here is instructive — first the seat subtracted the border
-only when rendered (the borderless primary sat a pixel high), then a nominal
-subtraction papered over a width-toggled border (under intrinsic height the
-primary came out 2px _shorter_). Both bugs had one root: per-importance
-geometry. The constant border removes the fork entirely.
+secondary) are the same height and seat **identically**, because a control's
+frame is **paint** (SP-5): it takes no layout, so no importance's geometry
+depends on whether it draws one.
 
 ## Composition: density and running prose
 
