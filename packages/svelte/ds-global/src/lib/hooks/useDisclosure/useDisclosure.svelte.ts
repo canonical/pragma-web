@@ -3,7 +3,7 @@ import { useWindowFitment } from "../useWindowFitment/index.js";
 import type {
   DisableableElement,
   DisclosureContentProps,
-  DisclosureElements,
+  DisclosureRefs,
   DisclosureToggleProps,
   UseDisclosureProps,
   UseDisclosureResult,
@@ -24,7 +24,7 @@ import type {
  * @param getProps Reads the disclosure options; the fitment options are
  * forwarded to `useWindowFitment`.
  * @param popupId The id of the content element, usually from `$props.id()`.
- * @param elements Reads the trigger (`target`) and content (`popup`) elements.
+ * @param refs Reads the trigger (`targetRef`) and content (`popupRef`) elements.
  * @returns The open state, imperative controls, positioning, and prop-getters.
  * @note Impure: creates state and effects; call during component
  * initialisation.
@@ -32,7 +32,7 @@ import type {
 export default function useDisclosure(
   getProps: () => UseDisclosureProps,
   popupId: string,
-  elements: DisclosureElements,
+  refs: DisclosureRefs,
 ): UseDisclosureResult {
   const isServer = typeof window === "undefined";
   const isClick = $derived(getProps().mode === "click");
@@ -57,7 +57,7 @@ export default function useDisclosure(
     return isClick ? isOpenClick : delayedToggle.flag;
   });
 
-  const fitment = useWindowFitment(() => ({ ...getProps(), isOpen }), elements);
+  const fitment = useWindowFitment(() => ({ ...getProps(), isOpen }), refs);
 
   const open = () => {
     if (isServer) return;
@@ -78,7 +78,7 @@ export default function useDisclosure(
       // Return focus to the trigger whenever a click disclosure closes —
       // outside-click, Escape, toggle, or an explicit close() all route here.
       // @note Impure — moves DOM focus.
-      if (returnFocus) (elements.target as HTMLElement | null)?.focus?.();
+      if (returnFocus) (refs.targetRef as HTMLElement | null)?.focus?.();
     } else {
       delayedToggle.deactivate(new Event("close"));
     }
@@ -163,7 +163,7 @@ export default function useDisclosure(
     const handlePointerDown = (event: PointerEvent) => {
       const node = event.target as Node | null;
       if (!node) return;
-      if (elements.target?.contains(node) || elements.popup?.contains(node)) {
+      if (refs.targetRef?.contains(node) || refs.popupRef?.contains(node)) {
         return;
       }
       close();

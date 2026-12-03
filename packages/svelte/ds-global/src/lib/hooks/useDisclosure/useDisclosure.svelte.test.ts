@@ -14,15 +14,18 @@ const setup = (initial: UseDisclosureProps = {}) => {
   let disclosure!: ReturnType<typeof useDisclosure>;
   const destroy = $effect.root(() => {
     disclosure = useDisclosure(() => state.props, "popup-id", {
-      target: trigger,
-      popup,
+      targetRef: trigger,
+      popupRef: popup,
     });
   });
   flushSync();
   return { state, disclosure, destroy, trigger, popup, inside };
 };
 
-const pointer = (type: string, target: EventTarget = document.body) => {
+const createPointerEvent = (
+  type: string,
+  target: EventTarget = document.body,
+) => {
   const event = new PointerEvent(type);
   Object.defineProperty(event, "target", { value: target });
   return event;
@@ -98,7 +101,7 @@ describe("useDisclosure", () => {
         onshow,
         onhide,
       });
-      const enter = pointer("pointerenter");
+      const enter = createPointerEvent("pointerenter");
       disclosure.getToggleProps().onpointerenter?.(enter);
       expect(onenter).toHaveBeenCalledExactlyOnceWith(enter);
       vi.advanceTimersByTime(49);
@@ -107,7 +110,9 @@ describe("useDisclosure", () => {
       expect(disclosure.isOpen).toBe(true);
       expect(onshow).toHaveBeenCalledOnce();
 
-      disclosure.getToggleProps().onpointerleave?.(pointer("pointerleave"));
+      disclosure
+        .getToggleProps()
+        .onpointerleave?.(createPointerEvent("pointerleave"));
       expect(onleave).toHaveBeenCalledOnce();
       vi.advanceTimersByTime(80);
       expect(disclosure.isOpen).toBe(false);
@@ -140,10 +145,10 @@ describe("useDisclosure", () => {
       const disabled = { disabled: true } as unknown as EventTarget;
       disclosure
         .getToggleProps()
-        .onpointerenter?.(pointer("pointerenter", disabled));
+        .onpointerenter?.(createPointerEvent("pointerenter", disabled));
       disclosure
         .getToggleProps()
-        .onpointerleave?.(pointer("pointerleave", disabled));
+        .onpointerleave?.(createPointerEvent("pointerleave", disabled));
       vi.advanceTimersByTime(150);
       expect(disclosure.isOpen).toBe(false);
       expect(onenter).not.toHaveBeenCalled();
@@ -226,10 +231,14 @@ describe("useDisclosure", () => {
         onshow,
         onhide,
       });
-      disclosure.getToggleProps().onclick?.(pointer("click", trigger));
+      disclosure
+        .getToggleProps()
+        .onclick?.(createPointerEvent("click", trigger));
       expect(disclosure.isOpen).toBe(true);
       expect(onshow).toHaveBeenCalledOnce();
-      disclosure.getToggleProps().onclick?.(pointer("click", trigger));
+      disclosure
+        .getToggleProps()
+        .onclick?.(createPointerEvent("click", trigger));
       expect(disclosure.isOpen).toBe(false);
       expect(onhide).toHaveBeenCalledOnce();
       expect(document.activeElement).toBe(trigger);
@@ -251,14 +260,16 @@ describe("useDisclosure", () => {
     it("ignores clicks on a disabled trigger", () => {
       const { disclosure, destroy } = setup({ mode: "click" });
       const disabled = { disabled: true } as unknown as EventTarget;
-      disclosure.getToggleProps().onclick?.(pointer("click", disabled));
+      disclosure
+        .getToggleProps()
+        .onclick?.(createPointerEvent("click", disabled));
       expect(disclosure.isOpen).toBe(false);
       destroy();
     });
 
     it("toggles on Space and Enter, and opens on ArrowDown when closed", () => {
       const { disclosure, destroy } = setup({ mode: "click" });
-      const key = (value: string) => {
+      const pressKey = (value: string) => {
         const event = new KeyboardEvent("keydown", {
           key: value,
           cancelable: true,
@@ -266,14 +277,14 @@ describe("useDisclosure", () => {
         disclosure.getToggleProps().onkeydown?.(event);
         return event;
       };
-      expect(key("ArrowDown").defaultPrevented).toBe(true);
+      expect(pressKey("ArrowDown").defaultPrevented).toBe(true);
       expect(disclosure.isOpen).toBe(true);
-      expect(key("ArrowDown").defaultPrevented).toBe(false);
-      expect(key("Enter").defaultPrevented).toBe(true);
+      expect(pressKey("ArrowDown").defaultPrevented).toBe(false);
+      expect(pressKey("Enter").defaultPrevented).toBe(true);
       expect(disclosure.isOpen).toBe(false);
-      expect(key(" ").defaultPrevented).toBe(true);
+      expect(pressKey(" ").defaultPrevented).toBe(true);
       expect(disclosure.isOpen).toBe(true);
-      expect(key("a").defaultPrevented).toBe(false);
+      expect(pressKey("a").defaultPrevented).toBe(false);
       expect(disclosure.isOpen).toBe(true);
       destroy();
     });

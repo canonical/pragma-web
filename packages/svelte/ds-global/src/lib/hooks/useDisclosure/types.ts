@@ -2,7 +2,7 @@ import type { UseDelayedToggleProps } from "../useDelayedToggle/index.js";
 import type {
   UseWindowFitmentProps,
   UseWindowFitmentResult,
-  WindowFitmentElements,
+  WindowFitmentRefs,
 } from "../useWindowFitment/index.js";
 
 /**
@@ -18,6 +18,7 @@ import type {
  */
 export type DisclosureMode = "hover" | "click";
 
+/** Options of `useDisclosure`: the mode, the callbacks and the fitment options. */
 export interface UseDisclosureProps
   extends UseWindowFitmentProps,
     Omit<UseDelayedToggleProps, "onActivate" | "onDeactivate"> {
@@ -54,10 +55,10 @@ export interface UseDisclosureProps
 }
 
 /**
- * The elements the disclosure wires: the trigger, which a `click`
- * disclosure returns focus to, and the content (popup).
+ * The references to the elements the disclosure wires: the trigger, which a
+ * `click` disclosure returns focus to, and the content (popup).
  */
-export type DisclosureElements = WindowFitmentElements;
+export type DisclosureRefs = WindowFitmentRefs;
 
 /**
  * Attributes to spread onto the trigger element. The trigger is whatever the
@@ -89,10 +90,12 @@ export interface DisclosureContentProps {
   onpointerleave?: (event: PointerEvent) => void;
 }
 
+/** An element that may carry a native `disabled` state. */
 export type DisableableElement = HTMLElement & {
   disabled: boolean;
 };
 
+/** What `useDisclosure` returns: the open state, its controls, the position and the prop-getters. */
 export interface UseDisclosureResult extends UseWindowFitmentResult {
   /** Whether the disclosure is currently open. */
   readonly isOpen: boolean;

@@ -38,10 +38,10 @@
     }),
     popupId,
     {
-      get target() {
+      get targetRef() {
         return targetRef;
       },
-      get popup() {
+      get popupRef() {
         return popupRef;
       },
     },
@@ -79,7 +79,7 @@
    * Moves the message into `parentElement` (default `document.body`), so it
    * escapes scrollable or clipping ancestors, and tracks it as the popup.
    */
-  const portalAsPopup = (node: HTMLDivElement) => {
+  const movePopupToParent = (node: HTMLDivElement) => {
     (parentElement ?? document.body).appendChild(node);
     popupRef = node;
     return () => {
@@ -96,7 +96,7 @@
   between tags, matching the React component's output.
 -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<span class={[componentCssClassName, className]} {style} onfocusin={triggerProps.onfocus} onfocusout={triggerProps.onblur} onpointerenter={triggerProps.onpointerenter} onpointerleave={triggerProps.onpointerleave}><span id={targetElementId} style={targetElementStyle} class={["target", targetElementClass]} bind:this={targetRef} aria-describedby={popupId}>{@render children()}</span>{#if mounted.current}<Tooltip {@attach portalAsPopup} id={popupId} class={[disclosure.bestPosition?.positionName, messageElementClass]} {icon} onpointerenter={contentProps.onpointerenter} style={tooltipStyle} isOpen={disclosure.isOpen && Boolean(disclosure.bestPosition)}>{@render message()}</Tooltip>{/if}</span>
+<span class={[componentCssClassName, className]} {style} onfocusin={triggerProps.onfocus} onfocusout={triggerProps.onblur} onpointerenter={triggerProps.onpointerenter} onpointerleave={triggerProps.onpointerleave}><span id={targetElementId} style={targetElementStyle} class={["target", targetElementClass]} bind:this={targetRef} aria-describedby={popupId}>{@render children()}</span>{#if mounted.current}<Tooltip {@attach movePopupToParent} id={popupId} class={[disclosure.bestPosition?.positionName, messageElementClass]} {icon} onpointerenter={contentProps.onpointerenter} style={tooltipStyle} isOpen={disclosure.isOpen && Boolean(disclosure.bestPosition)}>{@render message()}</Tooltip>{/if}</span>
 
 <!-- @component
 The tooltip engine: wraps a target with a hover/focus tooltip. It drives a

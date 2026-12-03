@@ -4,7 +4,12 @@ import type { UseWindowFitmentProps } from "./index.js";
 import { useWindowFitment } from "./index.js";
 
 /** A fixed-position box in the document. */
-const box = (left: number, top: number, width: number, height: number) => {
+const createBox = (
+  left: number,
+  top: number,
+  width: number,
+  height: number,
+) => {
   const element = document.createElement("div");
   element.style.cssText = `position: fixed; left: ${left}px; top: ${top}px; width: ${width}px; height: ${height}px;`;
   document.body.append(element);
@@ -21,10 +26,10 @@ const setup = (initial: UseWindowFitmentProps = {}) => {
   let fitment!: ReturnType<typeof useWindowFitment>;
   const destroy = $effect.root(() => {
     fitment = useWindowFitment(() => state.props, {
-      get target() {
+      get targetRef() {
         return state.target;
       },
-      get popup() {
+      get popupRef() {
         return state.popup;
       },
     });
@@ -46,7 +51,7 @@ describe("useWindowFitment", () => {
     expect(fitment.popupPositionStyle).toBe(
       "max-width: 350px; top: 0px; left: 0px; margin-top: 0px",
     );
-    state.target = box(200, 200, 40, 20);
+    state.target = createBox(200, 200, 40, 20);
     flushSync();
     expect(fitment.bestPosition).toBeUndefined();
     destroy();
@@ -58,8 +63,8 @@ describe("useWindowFitment", () => {
       distance: "8px",
       maxWidth: "200px",
     });
-    state.target = box(200, 200, 40, 20);
-    state.popup = box(0, 0, 100, 30);
+    state.target = createBox(200, 200, 40, 20);
+    state.popup = createBox(0, 0, 100, 30);
     flushSync();
     expect(fitment.bestPosition).toEqual({
       positionName: "bottom",
@@ -77,8 +82,8 @@ describe("useWindowFitment", () => {
 
   it("defaults to block-start, centred", () => {
     const { state, fitment, destroy } = setup();
-    state.target = box(200, 200, 40, 20);
-    state.popup = box(0, 0, 100, 30);
+    state.target = createBox(200, 200, 40, 20);
+    state.popup = createBox(0, 0, 100, 30);
     flushSync();
     expect(fitment.bestPosition).toMatchObject({
       positionName: "top",
@@ -89,13 +94,13 @@ describe("useWindowFitment", () => {
   });
 
   it("re-reads the target geometry when the popup opens", () => {
-    const target = box(20, 10, 10, 10);
+    const target = createBox(20, 10, 10, 10);
     const { state, fitment, destroy } = setup({
       preferredDirections: ["block-end"],
       isOpen: false,
     });
     state.target = target;
-    state.popup = box(0, 0, 10, 10);
+    state.popup = createBox(0, 0, 10, 10);
     flushSync();
     expect(fitment.bestPosition?.position).toEqual({ top: 20, left: 20 });
 
@@ -111,8 +116,8 @@ describe("useWindowFitment", () => {
     const { state, fitment, destroy } = setup({
       preferredDirections: ["inline-start"],
     });
-    state.target = box(200, 200, 40, 20);
-    state.popup = box(0, 0, 100, 30);
+    state.target = createBox(200, 200, 40, 20);
+    state.popup = createBox(0, 0, 100, 30);
     flushSync();
     expect(fitment.direction).toBe("ltr");
     expect(fitment.bestPosition?.positionName).toBe("left");
@@ -128,8 +133,8 @@ describe("useWindowFitment", () => {
       preferredDirections: ["inline-end"],
       direction: "rtl",
     });
-    state.target = box(200, 200, 40, 20);
-    state.popup = box(0, 0, 100, 30);
+    state.target = createBox(200, 200, 40, 20);
+    state.popup = createBox(0, 0, 100, 30);
     flushSync();
     expect(fitment.direction).toBe("rtl");
     expect(fitment.bestPosition?.positionName).toBe("left");
@@ -144,8 +149,8 @@ describe("useWindowFitment", () => {
       onbestpositionchange,
     });
     expect(onbestpositionchange).not.toHaveBeenCalled();
-    state.target = box(200, 200, 40, 20);
-    state.popup = box(0, 0, 100, 30);
+    state.target = createBox(200, 200, 40, 20);
+    state.popup = createBox(0, 0, 100, 30);
     flushSync();
     expect(onbestpositionchange).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ positionName: "top" }),
@@ -165,8 +170,8 @@ describe("useWindowFitment", () => {
       preferredDirections: ["block-end"],
       autoFit: true,
     });
-    state.target = box(0, 200, 20, 20);
-    state.popup = box(0, 0, 100, 30);
+    state.target = createBox(0, 200, 20, 20);
+    state.popup = createBox(0, 0, 100, 30);
     flushSync();
     expect(fitment.bestPosition).toMatchObject({
       fits: false,
