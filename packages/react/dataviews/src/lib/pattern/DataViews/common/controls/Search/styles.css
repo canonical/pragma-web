@@ -43,8 +43,10 @@
       line-height: var(--ds-typography-body-line-height);
 
       @media (forced-colors: active) {
-        outline: 1px solid CanvasText;
-        outline-offset: -1px;
+        &:not(:focus-visible) {
+          outline: 1px solid CanvasText;
+          outline-offset: -1px;
+        }
       }
     }
 
