@@ -6,17 +6,17 @@
     --section-padding-bottom-spacing-deep: var(--dimension-800);
     --section-padding-top-spacing-default: 0px;
     --section-padding-top-bordered-default: 0px;
-    --section-padding-top-bordered-true: calc(
-      var(--section-border-start-width-with-padding) -
-      var(--section-border-start-width)
-    );
+    /* --section-padding-top-bordered-true: … ; */ /* the space under the top rule; default one item unit less the rule */
     --section-padding-top-spacing-shallow: 0px;
     --section-padding-top-spacing-deep: 0px;
     --section-padding-top-spacing-hero: var(--dimension-200);
     --section-border-start-color: var(--color-border-muted);
     --section-border-start-style: solid;
-    --section-border-start-width: var(--rule-height);
-    --section-border-start-width-with-padding: var(--dimension-100);
+    --section-border-start-width: var(
+      --rule-height,
+      var(--dimension-stroke-thickness-medium, 1px)
+    );
+    /* --section-border-start-width-with-padding: … ; */ /* the rule plus the space under it; default one item unit (8/4/4) */
   }
 
   .ds.section {
@@ -38,8 +38,18 @@
     --section-padding-top-bordered: var(--section-padding-top-bordered-default);
 
     &.bordered {
-      /* Top padding subtracts border height */
-      --section-padding-top-bordered: var(--section-padding-top-bordered-true);
+      /* The top rule and the space under it take one item unit (rulings,
+         December 1): the space is the unit less the rule's thickness. */
+      --section-padding-top-bordered: var(
+        --section-padding-top-bordered-true,
+        calc(
+          var(
+            --section-border-start-width-with-padding,
+            var(--ds-spacing-item-block)
+          ) -
+          var(--section-border-start-width)
+        )
+      );
       border-top-color: var(--section-border-start-color);
       border-top-style: var(--section-border-start-style);
       border-top-width: var(--section-border-start-width);

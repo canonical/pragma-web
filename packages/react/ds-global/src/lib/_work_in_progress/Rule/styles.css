@@ -7,7 +7,7 @@
     --rule-border-width: 0;
     --rule-height: 1px;
     --rule-margin-top: 0;
-    --rule-height-with-margin: var(--spacing-vertical-small);
+    /* --rule-height-with-margin: … ; */ /* the rule plus the space after it; default one item unit (8/4/4) */
   }
 
   .ds.rule {
@@ -18,6 +18,11 @@
     border-width: var(--rule-border-width);
     height: var(--rule-height);
     margin-block-start: var(--rule-margin-top);
-    margin-block-end: calc(var(--rule-height-with-margin) - var(--rule-height));
+    /* A rule and the space after it take one item unit (rulings, December
+       1): the space after is the unit less the rule's thickness. */
+    margin-block-end: calc(
+      var(--rule-height-with-margin, var(--ds-spacing-item-block)) -
+      var(--rule-height)
+    );
   }
 }
