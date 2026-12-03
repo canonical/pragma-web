@@ -37,7 +37,13 @@
       --size-target-minimum,
       var(--dimension-300)
     );
-    --data-table-overlay-padding-block: var(--space-050);
+    /* The resize hint and the sort reason are compact surfaces. */
+    --data-table-overlay-padding-block: var(
+      --ds-spacing-inset-surface-compact-block
+    );
+    --data-table-overlay-padding-inline: var(
+      --ds-spacing-inset-surface-compact-inline
+    );
     /* shim: design-tokens stacking */
     --data-table-stacking-sticky: var(--stacking-sticky, 1);
     /* shim: design-tokens stacking */
@@ -250,7 +256,7 @@
       inset-inline: 0;
       z-index: var(--data-table-stacking-overlay);
       padding-block: var(--data-table-overlay-padding-block);
-      padding-inline: var(--ds-spacing-field);
+      padding-inline: var(--data-table-overlay-padding-inline);
       font-weight: var(--typography-text-primary-font-weight);
       color: var(--color-text);
       background-color: var(
@@ -366,7 +372,7 @@
       pointer-events: none;
       font-weight: var(--typography-text-primary-font-weight);
       padding-block: var(--data-table-overlay-padding-block);
-      padding-inline: var(--ds-spacing-field);
+      padding-inline: var(--data-table-overlay-padding-inline);
       color: var(--color-text);
       background-color: var(
         --surface-color-background,

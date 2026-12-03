@@ -38,8 +38,9 @@
       align-items: center;
       justify-content: space-between;
       gap: var(--ds-spacing-item-inline);
-      padding-block: var(--dimension-100);
-      padding-inline: var(--dimension-200);
+      /* Divided strips are compact surfaces. */
+      padding-block: var(--ds-spacing-inset-surface-compact-block);
+      padding-inline: var(--ds-spacing-inset-surface-compact-inline);
     }
 
     & > .frame > .header {
@@ -59,7 +60,8 @@
       flex: 1;
       flex-direction: column;
       gap: var(--ds-spacing-group);
-      padding: var(--dimension-200);
+      padding-block: var(--ds-spacing-inset-surface-standard-block);
+      padding-inline: var(--dimension-200);
       overflow-y: auto;
       /* A swipe past the list's end stays in the sheet. */
       overscroll-behavior: contain;
