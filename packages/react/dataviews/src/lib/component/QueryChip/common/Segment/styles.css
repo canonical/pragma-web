@@ -11,11 +11,14 @@
     justify-content: center;
     gap: var(--ds-spacing-mark);
     box-sizing: border-box;
-    min-inline-size: var(--dimension-300);
-    min-block-size: var(--dimension-300);
+    min-inline-size: var(--ds-typography-body-line-height);
+    min-block-size: var(--ds-typography-body-line-height);
     margin: 0;
-    padding-block: var(--dimension-025);
-    padding-inline: var(--query-chip-segment-padding-inline, 0.375rem);
+    padding-block: 0;
+    padding-inline: var(
+      --query-chip-segment-padding-inline,
+      var(--ds-spacing-field)
+    );
     border: 0;
     border-radius: 0;
     /* A native button does not inherit the chip's font. */
