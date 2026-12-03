@@ -9,6 +9,16 @@ import * as Stories from "./DataTable.stories";
 
 The table is dense wherever it sits: its root carries the design system's `.dense` class, and its rows take their height from the density channel of `@canonical/styles`, so load that stylesheet on the page. Its cells and its status row take the field inset, `--ds-spacing-field` (8px), on both inline edges; the pagination bar starts at that inset and the action bar's indicator is inset by it on both sides, so the cell text and the bars' first text line up. Its sort chevrons and checkbox marks are `@canonical/ds-assets` icons, which the page serves at `/icons`, as for every other design-system icon.
 
+## Contract change: `className` and `style` size the frame
+
+The table now sits in a frame, `ds data-table-frame`, and the frame is its layout box. A caller's `className` and `style` go to the frame, not the `<table>`; `ref`, `id`, the ARIA attributes and every other native attribute stay on the `<table>`.
+
+Why: the table's edge is paint, and a paint owner never scrolls (SP-5). The table is its own scroll container, under a sticky header, so a stroke painted on it would slide under the header and off the scrolled edges. The frame never scrolls: it paints the edge on an overlay, and the table fills it and scrolls inside it. For a caller's width, margins, radius or `--data-table-border-width` to shape that edge, they have to reach the frame:
+
+- **Size and place the frame.** Inline size, margins and a height cap set through `className` or `style` apply to the frame, and the table fills it. A frame held shorter than its rows, by a cap or a flex parent, leaves the rows scrolling inside the table.
+- **Round and stroke the frame.** A radius rounds the edge and the table with it; `--data-table-border-width` sets the edge's stroke and the header divider.
+- **Select through the frame.** A stylesheet that targeted the table's own class should target the frame's class, or the `.ds.data-table` inside it.
+
 ## A table over a provider
 
 Declare the collection once, at module scope: its fields, and the identity every record carries. It is the witness the provider is built over and every hook is handed, and the record type is inferred from `identify`, so nothing is spelled twice. Then build the provider once, in state, over the collection and its source. Building it starts nothing: the table observes the provider for as long as it is mounted, and the first observer runs the source and asks for the first page. From then on every sort, search or page change issues its own request, and the last observer to leave stops it all. The source declares what it can filter and sort, the provider reads that declaration, and the table offers only what the source can run.
