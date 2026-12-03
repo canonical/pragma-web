@@ -8,6 +8,7 @@
    */
   .ds.data-table {
     --data-table-body-inset-block: 0.25rem;
+    --data-table-row-separator-width: 0px;
     --data-table-body-min-block-size: calc(
       var(--ds-typography-body-line-height) +
       2 *
@@ -179,20 +180,25 @@
 
   :where(.ds.data-table-body)
     > :is(.ds.data-table-row, .ds.data-table-status-row):not(:last-child) {
-    /* Separators paint inside the row and never change its measured height. */
-    box-shadow: inset 0 calc(-1 * var(--data-table-border-width)) 0
-      var(--color-border-muted);
+    --data-table-row-separator-width: var(--data-table-border-width);
+    position: relative;
+
+    /* Paint over cell backgrounds, inside the row's measured height. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      box-sizing: border-box;
+      block-size: var(--data-table-row-separator-width);
+      box-shadow: inset 0 calc(-1 * var(--data-table-row-separator-width)) 0
+        var(--color-border-muted);
+      pointer-events: none;
+    }
 
     @media (forced-colors: active) {
-      position: relative;
-
-      &::before {
-        content: "";
-        position: absolute;
-        inset-inline: 0;
-        inset-block-end: 0;
-        border-block-end: var(--data-table-border-width) solid CanvasText;
-        pointer-events: none;
+      &::after {
+        border-block-end: var(--data-table-row-separator-width) solid CanvasText;
       }
     }
   }
@@ -264,6 +270,10 @@
   }
 
   .ds.data-table-body-cell {
+    --_react-button-cell-focus-clearance: calc(
+      var(--data-table-body-inset-block) -
+      var(--data-table-row-separator-width)
+    );
     padding-block: var(--data-table-body-inset-block);
     line-height: var(--ds-typography-body-line-height);
     /* One line: a value too long for its column ellipsizes rather than

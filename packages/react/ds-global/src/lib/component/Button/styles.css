@@ -157,9 +157,25 @@
     /* Keyboard focus ring — driven by the modifier focus-ring channel so it
        recolours per anticipation; falls back to the base focus ring token. */
     &:focus-visible {
-      outline: var(--focus-outline-width, 2px) solid
+      --_button-focus-width: var(--focus-outline-width, 2px);
+      --_button-focus-offset: var(--focus-outline-offset, 2px);
+      outline: var(--_button-focus-width) solid
         var(--modifier-color-focus-ring, var(--color-focus-ring, currentColor));
-      outline-offset: var(--focus-outline-offset, 2px);
+      outline-offset: var(--_button-focus-offset);
+
+      /* A clipping cell can cap the gap while retaining the outline width. */
+      &.spacing-control-seat:has(> .label) {
+        outline-offset: min(
+          var(--_button-focus-offset),
+          calc(
+            var(
+              --_react-button-cell-focus-clearance,
+              calc(var(--_button-focus-offset) + var(--_button-focus-width))
+            ) -
+            var(--_button-focus-width)
+          )
+        );
+      }
     }
 
     /* Disabled — explicit disabled tokens (not the computed deltas): the surface,
