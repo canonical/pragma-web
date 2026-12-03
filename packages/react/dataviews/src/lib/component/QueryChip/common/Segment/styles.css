@@ -8,7 +8,9 @@
   .ds.query-chip-segment {
     position: relative;
     display: inline-flex;
-    align-items: center;
+    /* The label sets the segment's baseline, so a segment with a leading
+       glyph sits on its host's baseline too; the glyph is centred. */
+    align-items: baseline;
     justify-content: center;
     gap: var(--ds-spacing-mark);
     box-sizing: border-box;
@@ -51,6 +53,7 @@
        which replaces it. */
     & > .glyph {
       flex: none;
+      align-self: center;
       inline-size: var(--dimension-200);
       block-size: var(--dimension-200);
       background-color: var(
@@ -202,7 +205,6 @@
         inset: 0;
         content: "";
         pointer-events: none;
-        forced-color-adjust: none;
         border: var(--dimension-stroke-thickness-large) solid Mark;
       }
     }

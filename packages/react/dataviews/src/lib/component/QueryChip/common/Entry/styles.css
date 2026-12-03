@@ -112,10 +112,10 @@
   }
 
   /* Under forced colours the underline's colour is replaced, so a fault
-     takes the Mark colour and thickens it, still painted. */
+     takes the Mark colour and thickens it, still painted and still adjusted
+     by the forced palette. */
   @media (forced-colors: active) {
     .ds.query-chip-entry[data-invalid]::before {
-      forced-color-adjust: none;
       border-block-end-color: Mark;
       border-block-end-width: var(--dimension-stroke-thickness-large);
     }

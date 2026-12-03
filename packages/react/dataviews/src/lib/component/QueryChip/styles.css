@@ -191,11 +191,12 @@
       z-index: 1;
       content: "";
       pointer-events: none;
-      border: var(
+      /* An all-sided stroke is an inset shadow (SP-5). */
+      box-shadow: inset 0 0 0
+        var(
           --query-chip-joined-border-width,
           var(--dimension-stroke-thickness-medium)
         )
-        solid
         var(
           --query-chip-joined-edge-color,
           var(--query-chip-line-color, #c5c5c5)
@@ -260,9 +261,10 @@
     }
   }
 
-  /* Under forced colours the fills are replaced, so the chip keeps one
-     painted edge around all its parts and the remove action; the dividers
-     between parts stay one 1px line each. Neither takes layout space. */
+  /* Under forced colours the fills and shadows are replaced, so the chip
+     keeps one inset system outline around all its parts and the remove
+     action (SP-5); the dividers between parts stay one 1px line each.
+     Neither takes layout space. */
   @media (forced-colors: active) {
     .ds.query-chip::after {
       position: absolute;
@@ -270,7 +272,8 @@
       z-index: 1;
       content: "";
       pointer-events: none;
-      border: var(--dimension-stroke-thickness-medium) solid CanvasText;
+      outline: var(--dimension-stroke-thickness-medium) solid CanvasText;
+      outline-offset: calc(-1 * var(--dimension-stroke-thickness-medium));
       border-radius: inherit;
     }
   }
