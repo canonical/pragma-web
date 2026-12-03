@@ -24,5 +24,12 @@
       var(--rule-height-with-margin, var(--ds-spacing-item-block)) -
       var(--rule-height)
     );
+
+    /* Forced colours repaint the fill as the canvas; the rule keeps a system
+       colour, at the same thickness. */
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
   }
 }
