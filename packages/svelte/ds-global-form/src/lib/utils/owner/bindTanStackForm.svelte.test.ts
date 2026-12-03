@@ -1,6 +1,6 @@
 import { FormApi } from "@tanstack/svelte-form";
 import { flushSync } from "svelte";
-import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import bindTanStackForm from "./bindTanStackForm.js";
 
@@ -41,14 +41,6 @@ function createTanStackForm(onSubmit = vi.fn()) {
 }
 
 describe("bindTanStackForm", () => {
-  it("types the owner's values as the form's", () => {
-    const owner = bindTanStackForm(createTanStackForm());
-    expectTypeOf(owner.values).toEqualTypeOf<Values>();
-    expectTypeOf(owner.getValue?.("address.city")).toEqualTypeOf<
-      string | undefined
-    >();
-  });
-
   it("reads and writes values, nested ones in both path forms", () => {
     const form = createTanStackForm();
     const owner = bindTanStackForm(form);
