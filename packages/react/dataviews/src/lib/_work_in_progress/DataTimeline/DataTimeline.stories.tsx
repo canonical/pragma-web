@@ -60,13 +60,13 @@ type StoryTimelineProps = Omit<
 
 const decorateActivity = (row: RowRecord): TimelineDecoration => ({
   marker: {
-    initials: String(row["actorName"])
+    initials: String(row.actorName)
       .split(" ")
       .map((part) => part.charAt(0))
       .join(""),
   },
-  ...(row["kind"] === "rejection" ? { criticality: "error" as const } : {}),
-  ...(row["kind"] === "approval"
+  ...(row.kind === "rejection" ? { criticality: "error" as const } : {}),
+  ...(row.kind === "approval"
     ? { customContent: <em>Ready to merge</em> }
     : {}),
 });
@@ -267,7 +267,7 @@ function TimelineOrTable({
                 ]}
                 label="Review activity, as a table"
                 selectable
-                getRowLabel={(row: RowRecord) => String(row["summary"])}
+                getRowLabel={(row: RowRecord) => String(row.summary)}
               />
             ),
           },
