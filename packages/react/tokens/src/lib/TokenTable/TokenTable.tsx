@@ -34,7 +34,7 @@ const COLUMN_LABELS: Record<TokenColumnId, string> = {
   derivation: "Derivation",
 };
 
-const componentCssClassName = "ds token-table";
+const componentCssClassName = "ds token-table spacing-control-seat-metrics";
 
 /**
  * A dense, scannable table for browsing design tokens. Renders token names,

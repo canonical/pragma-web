@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 @layer lib {
   :root {
     --token-ui-canvas: #ffffff;
@@ -82,9 +84,13 @@
     & .search {
       width: min(100%, 22rem);
       min-width: 15rem;
-      min-height: 2rem;
-      padding: 0.4375rem var(--ds-spacing-field);
-      border: 1px solid
+      /* A control on the shared control seat: one body line and the seat's
+         block padding. Its frame is paint (SP-5), so it takes no layout. */
+      box-sizing: border-box;
+      padding: var(--ds-control-padding-block) var(--ds-spacing-field);
+      line-height: var(--ds-typography-body-line-height);
+      border: 0;
+      box-shadow: inset 0 0 0 1px
         color-mix(in srgb, var(--token-ui-ink, #171717) 16%, transparent);
       border-radius: 0.5rem;
       font-family: inherit;
@@ -95,6 +101,13 @@
         var(--token-ui-ink, #171717) 3%,
         transparent
       );
+    }
+
+    @media (forced-colors: active) {
+      & .search:not(:focus) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
     }
 
     & .search:focus {
