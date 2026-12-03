@@ -1,0 +1,14 @@
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+@layer ds.components.global {
+  /**
+   * Timeline.Content styles
+   * @implements ds:global.subcomponent.timeline-content
+   *
+   * Stacks the events vertically, in order.
+   */
+  .ds.timeline-content {
+    display: flex;
+    flex-direction: column;
+  }
+}
