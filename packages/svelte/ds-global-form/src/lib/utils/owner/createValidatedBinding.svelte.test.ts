@@ -151,4 +151,21 @@ describe("createValidatedBinding", () => {
     calls.at(2)?.resolve(undefined);
     expect(await again).toBe(true);
   });
+
+  it("reads and checks a nested field by its path", async () => {
+    const validate = vi.fn(async (value: string) =>
+      value === "London" ? undefined : "Unknown city",
+    );
+    const owner = createValidatedBinding(
+      createFormState({ defaultValues: { address: { city: "Paris" } } }),
+      { "address.city": validate },
+    );
+    expect(owner.getValue?.("address.city")).toBe("Paris");
+    expect(await owner.validate()).toBe(false);
+    expect(validate).toHaveBeenCalledWith("Paris", expect.any(AbortSignal));
+    expect(owner.getError?.("address.city")).toBe("Unknown city");
+    owner.setValue("address.city", "London");
+    expect(await owner.validate()).toBe(true);
+    expect(owner.values).toEqual({ address: { city: "London" } });
+  });
 });

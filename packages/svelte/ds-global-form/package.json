@@ -92,7 +92,13 @@
     "zod": "^4.6.7"
   },
   "peerDependencies": {
+    "@tanstack/svelte-form": "^1.33.5",
     "svelte": "^5.47.1"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/svelte-form": {
+      "optional": true
+    }
   },
   "nx": {
     "tags": [

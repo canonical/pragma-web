@@ -195,11 +195,31 @@ const methods = useForm({
 
 <Canvas of={Stories.SchemaValidation} />
 
-### Beyond the basics
+### Nested fields
+
+A dotted `name` reads and writes a nested value, as RHF's names do:
+`address.city`, or `contacts.0.email` for an item of an array.
+
+<Canvas of={Stories.NestedFields} />
+
+### Field arrays
 
 For repeating groups of fields (e.g. a list of contacts) use RHF's
-[`useFieldArray`](https://react-hook-form.com/docs/usefieldarray); for
-custom/controlled inputs use [`useController`](https://react-hook-form.com/docs/usecontroller)
+[`useFieldArray`](https://react-hook-form.com/docs/usefieldarray): key each
+item by its `id`, and name its fields by index.
+
+<Canvas of={Stories.FieldArrays} />
+
+### Checkbox groups
+
+Checkboxes that share a `name` and give a `value` hold an array of the checked
+ones' values. Mark them `isOptional`, or the browser requires every one.
+
+<Canvas of={Stories.CheckboxGroup} />
+
+### Beyond the basics
+
+For custom/controlled inputs use [`useController`](https://react-hook-form.com/docs/usecontroller)
 (this library already uses it internally for controlled fields — see
 [Creating Custom Fields](?path=/docs/global-form-guides-creating-custom-fields--docs)).
 When in doubt, the [react-hook-form documentation](https://react-hook-form.com/docs)

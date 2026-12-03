@@ -1647,8 +1647,12 @@
         "zod": "^4.6.7",
       },
       "peerDependencies": {
+        "@tanstack/svelte-form": "^1.33.5",
         "svelte": "^5.47.1",
       },
+      "optionalPeers": [
+        "@tanstack/svelte-form",
+      ],
     },
     "packages/svelte/ssr-test": {
       "name": "@canonical/svelte-ssr-test",

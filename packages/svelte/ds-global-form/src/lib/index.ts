@@ -66,6 +66,8 @@ export {
 } from "./subcomponent/index.js";
 export type {
   BindingSource,
+  FieldArray,
+  FieldArrayItem,
   FieldBinding,
   FieldValidator,
   FormErrors,
@@ -75,6 +77,8 @@ export type {
   FormValues,
   LatestOutcome,
   OptionsFetchOptions,
+  Path,
+  PathValue,
   RESTValidationOptions,
   RemoteCheck,
   RemoteOptions,
@@ -84,12 +88,15 @@ export type {
   StandardSchema,
   StandardSchemaIssue,
   StandardSchemaResult,
+  TanStackFormApi,
   ValidatedControl,
   ValidatedOwner,
   ValidationMode,
 } from "./utils/index.js";
 export {
   bindField,
+  bindFieldArray,
+  bindTanStackForm,
   createBinding,
   createFormState,
   createRemoteOptions,
@@ -99,6 +106,8 @@ export {
   extractPhoneDigits,
   fetchOptions,
   formatPhone,
+  getPath,
   runLatest,
+  setPath,
   validateRemotely,
 } from "./utils/index.js";

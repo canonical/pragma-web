@@ -108,6 +108,7 @@ Any object meeting the contract is an owner:
 ```ts
 type FormOwner<Values> = {
   readonly values: Values; // must be reactive under runes, as `$state` is
+  getValue?(name): unknown; // unset: fields read the path in `values`
   setValue(name, value): void; // `undefined` drops the value
   getError?(name): string | undefined;
   blur?(name): void;
@@ -115,28 +116,14 @@ type FormOwner<Values> = {
 };
 ```
 
-- `createBinding(source)` adapts a store that is not reactive under runes, such
-  as TanStack Form (`getValues`, `setValue`, `subscribe`, plus the optional
-  methods above), into an owner. With TanStack Form, return a schema issue's
-  `message` from `getError` (an issue is an object, a validator function's
-  error a string), and call `form.validateField(name, "blur")` from `blur` so
-  its `onBlur` validators run:
-
-  ```ts
-  const owner = createBinding({
-    getValues: () => form.state.values,
-    setValue: (name, value) => form.setFieldValue(name, value),
-    subscribe: (notify) => form.store.subscribe(notify).unsubscribe,
-    getError: (name) => {
-      const error = form.getFieldMeta(name)?.errors.at(0);
-      return typeof error === "string" ? error : error?.message;
-    },
-    blur: (name) => {
-      form.setFieldMeta(name, (meta) => ({ ...meta, isBlurred: true }));
-      void form.validateField(name, "blur");
-    },
-  });
-  ```
+- `bindTanStackForm(form)` makes a TanStack Form instance an owner:
+  `<Form owner={bindTanStackForm(form)}>`. It reads values (nested ones too) with
+  TanStack's own path read, shows a schema issue's `message`, runs the `onBlur`
+  validators when a field is left, submits through `handleSubmit`, and resets
+  the form. `@tanstack/svelte-form` is an optional peer dependency.
+- `createBinding(source)` adapts any other store that is not reactive under
+  runes (`getValues`, `setValue`, `subscribe`, plus the optional methods
+  above) into an owner; `bindTanStackForm` is built on it.
 - `createValidatedBinding(owner, checks)` adds latest-only asynchronous checks
   per field to an owner that can `reset`. A field keeps its previous message
   while its check runs and when the check fails; a submit is stopped while a
@@ -145,6 +132,69 @@ type FormOwner<Values> = {
 - Outside a `Form` with an owner, bind a field yourself:
   `bind:value={() => owner.values.email, (v) => owner.setValue("email", v)}`
   and spread `{...bindField(owner, "email")}` for `error` and `onblur`.
+
+### Nested names
+
+A name reaches into nested values, as react-hook-form's names do:
+`address.city` or `contacts.0.email`, and SvelteKit's `contacts[0].email`.
+`createFormState` writes the value at its path, creating the objects along it
+(an array where the next segment is an index), and keys `errors` and `touched`
+by the path joined with `.`, the keys `createSchemaValidator` gives its messages.
+`getPath(values, name)` and `setPath(values, name, value)` read and write a
+path in either form. `Path<Values>` and `PathValue<Values, Path>` type the
+names and values of the owner methods, `bindField` and `bindFieldArray`;
+`Field`'s `name` stays a string. A `condition` receives the nested values, and
+a field that hides writes `undefined` at its path. Without an owner, a nested
+name is posted as given, for the server to decode.
+
+### Field arrays
+
+`bindFieldArray(owner, name)` binds a list of repeated fields to the array at
+`name`, as react-hook-form's `useFieldArray`. Its `items` carry a `key` that
+stays with each item across `move` and `remove`; `append`, `remove`, `move` and
+`replace` write the whole array through `owner.setValue`, so the owner's
+validation mode applies, and `createFormState` moves the messages showing
+inside the array with their items:
+
+```svelte
+<script lang="ts">
+  const owner = createFormState({ defaultValues: { contacts: [{ email: "" }] } });
+  const contacts = bindFieldArray(owner, "contacts");
+</script>
+
+<Form {owner}>
+  {#each contacts.items as item, index (item.key)}
+    <Field inputType="email" name={`contacts.${index}.email`} label="Email" />
+    <Button type="button" onclick={() => contacts.remove(index)}>Remove</Button>
+  {/each}
+  <Button type="button" onclick={() => contacts.append({ email: "" })}>Add</Button>
+</Form>
+```
+
+Without an owner, a plain `{#each}` over your own `$state` array works too.
+
+### Checkbox and radio groups
+
+Checkboxes that share a `name` and give a `controlValue` hold an array of the
+checked ones' values in the owner, as react-hook-form's checkboxes do:
+`<Field inputType="checkbox" name="toppings" controlValue="ham" controlLabel="Ham" />`.
+Without an owner, bind `group` on `CheckboxField` or `CheckboxInput` (an array)
+or `RadioInput` (a string, empty when nothing is selected), as Svelte's
+`bind:group` does for inputs in one component. `bind:group` takes no function
+binding; bind an accessor to reach an owner:
+
+```svelte
+<script lang="ts">
+  const plan = {
+    get value() { return owner.values.plan; },
+    set value(next) { owner.setValue("plan", next); },
+  };
+</script>
+
+<RadioInput name="plan" value="pro" bind:group={plan.value} />
+```
+
+`ChoicesField` keeps binding its `value` for a group rendered from `options`.
 
 ### Schema validation (optional)
 
@@ -272,7 +322,8 @@ The presentational inputs work outside a form, for example in a filter bar:
 `TextInput`, `NumberInput`, `PasswordInput`, `TextareaInput`, `SelectInput`,
 `DateInput`, `TimeInput`, `DateTimeInput`, `RangeInput`, `HiddenInput` and
 `PhoneInput` bind `value`; `CheckboxInput`, `SwitchInput` and `RadioInput` bind
-`checked`; `FileUploadInput` binds `files`.
+`checked`, and `CheckboxInput` and `RadioInput` also bind `group`;
+`FileUploadInput` binds `files`.
 
 ## File upload
 
