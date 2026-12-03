@@ -44,6 +44,9 @@
     }
 
     & > .frame > .header {
+      /* The sheet is a panel: its title lines up with the body on the
+         panel inline inset. */
+      padding-inline: var(--ds-spacing-inset-surface-panel-inline);
       border-block-end: var(--dimension-stroke-thickness-medium) solid
         var(--color-border-muted);
     }
@@ -61,7 +64,7 @@
       flex-direction: column;
       gap: var(--ds-spacing-group);
       padding-block: var(--ds-spacing-inset-surface-standard-block);
-      padding-inline: var(--dimension-200);
+      padding-inline: var(--ds-spacing-inset-surface-panel-inline);
       overflow-y: auto;
       /* A swipe past the list's end stays in the sheet. */
       overscroll-behavior: contain;
