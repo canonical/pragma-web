@@ -3,13 +3,14 @@ import { createAttachmentKey } from "svelte/attachments";
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import BindFieldForm from "../../../testing/BindFieldForm.fixtures.svelte";
-import CustomScore from "../../../testing/CustomScore.svelte";
-import FormStateForm from "../../../testing/FormStateForm.fixtures.svelte";
-import OwnedForm from "../../../testing/OwnedForm.fixtures.svelte";
-import readBound from "../../../testing/readBound.js";
-import createFormState from "../../utils/owner/createFormState.svelte.js";
-import type { FormOwner } from "../../utils/owner/types.js";
+import {
+  BindFieldForm,
+  CustomScore,
+  FormStateForm,
+  OwnedForm,
+  readBound,
+} from "../../../testing/index.js";
+import { createFormState, type FormOwner } from "../../utils/index.js";
 import { Form } from "./index.js";
 
 const email = { name: "email", inputType: "email", label: "Email" } as const;

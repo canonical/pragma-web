@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
-import ChoiceGroup from "../../../testing/ChoiceGroup.fixtures.svelte";
-import readBound from "../../../testing/readBound.js";
+import { ChoiceGroup, readBound } from "../../../testing/index.js";
 
 describe("CheckboxField", () => {
   it("posts its controlValue and adds it to a bound group", async () => {

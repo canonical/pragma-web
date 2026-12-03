@@ -1,6 +1,5 @@
 <script lang="ts">
-  import isChoiceChecked from "../../utils/isChoiceChecked.js";
-  import toggleChoice from "../../utils/toggleChoice.js";
+  import { isChoiceChecked, toggleChoice } from "../../utils/index.js";
   import type { CheckboxInputProps } from "./types.js";
   import "./styles.css";
 
