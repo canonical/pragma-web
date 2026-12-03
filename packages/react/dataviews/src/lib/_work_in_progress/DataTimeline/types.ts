@@ -1,4 +1,6 @@
 import type {
+  Count,
+  DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
   DisplayStatus,
@@ -211,7 +213,7 @@ type OwnProps<
   /** Offer a checkbox on each event, and one selecting every event on the page, backed by the provider's selection. */
   readonly selectable?: boolean;
   /** Names one record, for its selection checkbox. Defaults to its event's description, label or identity. */
-  readonly rowLabel?: (row: TRow, rowId: string) => string;
+  readonly getRowLabel?: (row: TRow, rowId: string) => string;
   /**
    * Adds to each mapped event — a marker, custom content, a criticality.
    * The latest one is always called; its identity alone maps nothing again.
@@ -221,6 +223,8 @@ type OwnProps<
   readonly renderStatus?: (status: DisplayStatus) => ReactNode;
   /** The words the timeline renders, over English; the connected timeline takes its root's. */
   readonly messages?: Partial<DataViewsMessages>;
+  /** The names of the collection's data, in the reader's language; the connected timeline takes its root's. */
+  readonly labels?: DataViewsLabels<TFields>;
   /** Defaults to `all-sizes`. */
   readonly markerCombination?: TimelineMarkerCombination;
   /** Defaults to `trailing`. */
@@ -237,20 +241,6 @@ type OwnProps<
   ) => ReactNode;
   /** Called with the page's events whenever they change. */
   readonly onVisibleItemsChange?: (visible: TimelineItem[]) => void;
-  /** Draw the control bar. Defaults to true. */
-  readonly showControls?: boolean;
-  /** Offer the actor filter, where the source can restrict and facet the actor. Defaults to true. */
-  readonly showActorFilter?: boolean;
-  /** Offer the event filter, where the source can restrict and facet the event type. Defaults to true. */
-  readonly showEventFilter?: boolean;
-  /** Offer the order control, where the source orders by the date. Defaults to true. */
-  readonly showSorting?: boolean;
-  /** The actor filter's label. Defaults to the messages' `actorFilter`. */
-  readonly actorFilterLabel?: string;
-  /** The event filter's label. Defaults to the messages' `eventFilter`. */
-  readonly eventFilterLabel?: string;
-  /** What the date is called where an ordering by it is said. Defaults to the messages' `eventDate`. */
-  readonly dateTimeLabel?: string;
 };
 
 /**
@@ -278,4 +268,51 @@ export type DataTimelineProps<
 export type SizedEvent<TItem> = {
   readonly item: TItem;
   readonly size: TimelineMarkerSize;
+};
+
+/** The form every event's date is shown in. */
+export type DateTimeMode = "absolute" | "relative";
+
+/** One date written both ways: the form shown, and its alternate. */
+export type FormattedDateTime = {
+  readonly display: string;
+  readonly alternate: string;
+};
+
+/**
+ * How every event's date is written: the form shown, the command switching
+ * it, and the writing of one date. Shared by every event of one timeline.
+ */
+export type DateTimeWriting = {
+  readonly mode: DateTimeMode;
+  /** Switches every event between the two forms, where the formats allow it. */
+  readonly toggle: () => void;
+  readonly toggleable: boolean;
+  readonly tooltip: boolean;
+  readonly format: (value: string) => FormattedDateTime;
+};
+
+/** Which of a page's events show while it is collapsed, and where the strip revealing the rest stands. */
+export type TimelineExpansionState = {
+  /** The events shown above the strip, under the `middle` method. */
+  readonly topCount: number;
+  /** The events shown after the top ones: below the strip under `middle`, from the start otherwise. */
+  readonly bottomCount: number;
+  readonly hiddenCount: number;
+  /** Where the strip stands, or null while nothing is hidden on the page or past it. */
+  readonly indicatorPosition: "bottom" | "middle" | null;
+  /** How many events "show more" reveals. */
+  readonly step: number;
+  /** Whether "show more" asks the collection for events past the page, every event on it being shown. */
+  readonly fetchesMore: boolean;
+};
+
+/** What the rows on screen say of the collection past the page. */
+export type TimelineReach = {
+  /** Whether the rows answer the current query and window. */
+  readonly current: boolean;
+  /** Whether the collection holds events past the page. */
+  readonly more: boolean;
+  /** How many events the collection holds, as exactly as the source counts them. */
+  readonly total: Count;
 };

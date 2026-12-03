@@ -1,12 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import createActivityProvider from "../../../../../../testing/createActivityProvider.js";
-import type { UseDateTimeFormatsResult } from "../../hooks/index.js";
+import type { DateTimeWriting } from "../../types.js";
 import type { SizedEvent } from "../../utils/index.js";
 import { EventList } from "./index.js";
 import type { NamedEvent } from "./types.js";
 
-const formats: UseDateTimeFormatsResult = {
+const formats: DateTimeWriting = {
   mode: "absolute",
   toggle: () => {},
   toggleable: false,
@@ -44,7 +44,7 @@ describe("EventList", () => {
         dateTimePosition="trailing"
         formats={formats}
         expansion={false}
-        selection={null}
+        visit={null}
         renderItem={null}
         order={null}
         isFiltered={false}
@@ -71,7 +71,7 @@ describe("EventList", () => {
         dateTimePosition="trailing"
         formats={formats}
         expansion={false}
-        selection={provider.selection}
+        visit={provider.store.visit}
         renderItem={null}
         order={null}
         isFiltered={false}

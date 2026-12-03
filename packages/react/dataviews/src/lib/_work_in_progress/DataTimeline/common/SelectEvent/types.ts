@@ -1,4 +1,4 @@
-import type { Selection } from "@canonical/dataviews-core";
+import type { VisitGroup } from "@canonical/dataviews-core";
 
 /**
  * Props of one event's selection checkbox.
@@ -8,7 +8,8 @@ import type { Selection } from "@canonical/dataviews-core";
  * native props.
  */
 export type SelectEventProps = {
-  readonly selection: Selection;
+  /** The store's visit, whose selection the checkbox toggles the record in. */
+  readonly visit: VisitGroup;
   /** The record's identity. */
   readonly rowId: string;
   /** The record's name, which the checkbox is named by. */
