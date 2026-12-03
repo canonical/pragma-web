@@ -4,9 +4,12 @@
   import { getTHContext } from "../../context.js";
   import type { SortButtonProps } from "./types.js";
   import "./styles.css";
-  import { ArrowDownIcon, ArrowUpIcon } from "@canonical/svelte-icons";
+  import {
+    ArrowDownIcon,
+    ArrowUpIcon,
+    SortIcon,
+  } from "@canonical/svelte-icons";
   import { ButtonPrimitive } from "../../../../../common/index.js";
-  import { SortIcon } from "../../../../../icons/index.js";
 
   const componentCssClassName = "ds table-th-sort";
 
