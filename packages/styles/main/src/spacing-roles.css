@@ -96,7 +96,7 @@
     --_react-button-cell-inset: initial;
     --_react-button-cell-font-size: initial;
     --_react-button-cell-line-height: initial;
-    --_react-button-cell-focus-clearance: initial;
+    --_react-button-cell-focus-width: initial;
   }
 
   /* Cells select dense insets; nested product roots reset inherited selection. */
@@ -112,5 +112,6 @@
     --_react-button-cell-inset: 0px;
     --_react-button-cell-font-size: var(--ds-typography-body-font-size);
     --_react-button-cell-line-height: var(--ds-typography-body-line-height);
+    --_react-button-cell-focus-width: 0.125rem;
   }
 }

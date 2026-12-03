@@ -157,24 +157,23 @@
     /* Keyboard focus ring — driven by the modifier focus-ring channel so it
        recolours per anticipation; falls back to the base focus ring token. */
     &:focus-visible {
-      --_button-focus-width: var(--focus-outline-width, 2px);
-      --_button-focus-offset: var(--focus-outline-offset, 2px);
-      outline: var(--_button-focus-width) solid
+      outline: var(--focus-outline-width, 2px) solid
         var(--modifier-color-focus-ring, var(--color-focus-ring, currentColor));
-      outline-offset: var(--_button-focus-offset);
+      outline-offset: var(--focus-outline-offset, 2px);
 
-      /* A clipping cell can cap the gap while retaining the outline width. */
+      /* Keep the compact cell Button's focus paint inside its box. */
       &.spacing-control-seat:has(> .label) {
-        --_button-clipped-focus-offset: min(
-          var(--_button-focus-offset),
-          calc(
-            var(--_react-button-cell-focus-clearance) -
-            var(--_button-focus-width)
-          )
+        --_button-cell-focus-offset: calc(
+          -1 *
+          var(--_react-button-cell-focus-width)
+        );
+        outline-width: var(
+          --_react-button-cell-focus-width,
+          var(--focus-outline-width, 2px)
         );
         outline-offset: var(
-          --_button-clipped-focus-offset,
-          var(--_button-focus-offset)
+          --_button-cell-focus-offset,
+          var(--focus-outline-offset, 2px)
         );
       }
     }
