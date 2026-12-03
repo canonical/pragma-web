@@ -9,12 +9,8 @@
    */
   .ds.data-table {
     /* Component tier. Semantic tokens not yet in design-tokens are read
-       through marked shims over today's values. */
-    /* shim: design-tokens stroke */
-    --data-table-border-width: var(
-      --stroke-width-border,
-      var(--dimension-stroke-thickness-medium)
-    );
+       through marked shims over today's values. The stroke width is the
+       frame's, which the table inherits. */
     /* shim: design-tokens stroke */
     --data-table-focus-width: var(
       --stroke-width-focus,
@@ -69,28 +65,52 @@
     /* The surface it sits on, so a table inside a layered surface steps its
        background with it. */
     background-color: var(--surface-color-background, var(--color-background));
+    /* It fills its frame, and scrolls inside it when the frame is held
+       shorter than its rows. */
+    flex: 1 1 auto;
+    min-block-size: 0;
+    border-radius: inherit;
   }
 
-  /* The frame owns the table's edge as paint (SP-5): a stroke on an overlay
-     over a wrapper that never scrolls, so it takes no layout and stays on
-     every edge while the table inside scrolls under its sticky header. */
+  /* The frame is the table's layout box, sized, placed and rounded by the
+     caller, and the owner of its edge as paint (SP-5): a stroke on an
+     overlay over a wrapper that never scrolls, so it takes no layout and
+     stays on every edge while the table inside scrolls under its sticky
+     header. */
   .ds.data-table-frame {
+    /* shim: design-tokens stroke */
+    --data-table-border-width: var(
+      --stroke-width-border,
+      var(--dimension-stroke-thickness-medium)
+    );
     position: relative;
-    /* As the scroll container it wraps, it may shrink below its content. */
+    display: flex;
+    flex-direction: column;
+    /* As the scroll container it wraps, it may shrink below its content on
+       either axis, so a parent that holds it short leaves the rows
+       scrollable. */
     min-inline-size: 0;
+    min-block-size: 0;
 
     &::after {
       content: "";
       position: absolute;
       inset: 0;
       box-sizing: border-box;
-      border: var(
-          --data-table-border-width,
-          var(--stroke-width-border, var(--dimension-stroke-thickness-medium))
-        )
-        solid var(--color-border-muted);
+      /* An all-sided stroke is an inset shadow (SP-5). */
+      box-shadow: inset 0 0 0 var(--data-table-border-width)
+        var(--color-border-muted);
       border-radius: inherit;
       pointer-events: none;
+    }
+
+    /* Forced colours drop the shadow: the all-sided boundary is an inward
+       system outline. */
+    @media (forced-colors: active) {
+      &::after {
+        outline: var(--data-table-border-width) solid CanvasText;
+        outline-offset: calc(-1 * var(--data-table-border-width));
+      }
     }
   }
 
@@ -293,9 +313,15 @@
         --surface-color-background,
         var(--color-background)
       );
-      /* Its frame is paint (SP-5), inside its edge. */
-      outline: var(--data-table-border-width) solid var(--color-border-muted);
-      outline-offset: calc(-1 * var(--data-table-border-width));
+      /* Its frame is paint (SP-5): an inset shadow, and in forced colours
+         an inward system outline. */
+      box-shadow: inset 0 0 0 var(--data-table-border-width)
+        var(--color-border-muted);
+
+      @media (forced-colors: active) {
+        outline: var(--data-table-border-width) solid CanvasText;
+        outline-offset: calc(-1 * var(--data-table-border-width));
+      }
     }
   }
 
@@ -411,9 +437,15 @@
         --surface-color-background,
         var(--color-background)
       );
-      /* Its frame is paint (SP-5), inside its edge. */
-      outline: var(--data-table-border-width) solid var(--color-border-muted);
-      outline-offset: calc(-1 * var(--data-table-border-width));
+      /* Its frame is paint (SP-5): an inset shadow, and in forced colours
+         an inward system outline. */
+      box-shadow: inset 0 0 0 var(--data-table-border-width)
+        var(--color-border-muted);
+
+      @media (forced-colors: active) {
+        outline: var(--data-table-border-width) solid CanvasText;
+        outline-offset: calc(-1 * var(--data-table-border-width));
+      }
     }
 
     /* The column's menu button beside the sort control: it does not shrink

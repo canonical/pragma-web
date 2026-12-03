@@ -88,10 +88,13 @@
 #   - Borders are two keys (width, colour): the package has no composite
 #     border token.
 #   - The root's border is paint (SP-5): the frame, a wrapper that never
-#     scrolls, draws it on an overlay over its edge, so it takes no layout and
+#     scrolls, draws it as an inset shadow on an overlay over its edge (an
+#     inward system outline in forced colours), so it takes no layout and
 #     stays on every edge while the root scrolls under its sticky header. The
-#     DSL has no node for a paint owner around the root, so the root's border
-#     keys stand for the frame's stroke.
+#     frame is the layout box: it takes the caller's class and style, and the
+#     root fills it, so a caller's size, margins, radius and stroke width
+#     govern both. The DSL has no node for a paint owner around the root, so
+#     the root's border keys stand for the frame's stroke.
 #   - `layout.position: sticky` on the header row group: the key is valid
 #     under the DSL's open key pattern but outside its documented
 #     vocabulary.

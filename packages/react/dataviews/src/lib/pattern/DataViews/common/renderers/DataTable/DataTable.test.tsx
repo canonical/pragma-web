@@ -239,15 +239,18 @@ describe("DataTable", () => {
     expect(table.querySelector("td[style]")).toBeNull();
   });
 
-  it("merges the caller's class name and inline style onto the root", () => {
+  it("puts the caller's class name and inline style on the frame, the rest on the table", () => {
     renderLoadedTable([buildMachine("m-1", "alpha")], {
       className: "host",
-      style: { opacity: 0.5 },
+      style: { inlineSize: "250px" },
       id: "machines",
     });
     const table = screen.getByRole("table", { name: "Machines" });
-    expect(table.className).toBe("ds data-table dense host");
-    expect(table.style.opacity).toBe("0.5");
+    const frame = table.parentElement as HTMLElement;
+    expect(frame.className).toBe("ds data-table-frame host");
+    expect(frame.style.inlineSize).toBe("250px");
+    expect(table.className).toBe("ds data-table dense");
+    expect(table.style.inlineSize).toBe("");
     expect(table.id).toBe("machines");
   });
 

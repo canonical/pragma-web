@@ -79,8 +79,10 @@ export type ScopedDataTableProps<
 
 /**
  * DataTable props: a native table's, less `children` and the ARIA naming
- * and state the table sets. `className`, `style` and `ref` merge with the
- * table's own.
+ * and state the table sets. `className` and `style` go to the table's frame,
+ * the layout box the table fills and scrolls inside, so they size, place and
+ * round the whole table, its painted edge included; `ref` and every other
+ * attribute go to the table and merge with its own.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.

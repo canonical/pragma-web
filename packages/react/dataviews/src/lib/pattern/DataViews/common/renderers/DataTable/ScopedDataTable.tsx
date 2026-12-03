@@ -258,8 +258,7 @@ export default function ScopedDataTable<
   );
 
   // The container ref is the table's own — the solver measures it — so a
-  // caller's ref is merged onto it rather than dropped, as className and
-  // style are. The merge holds the caller's ref behind one identity, which
+  // caller's ref is merged onto it rather than dropped. The merge holds the caller's ref behind one identity, which
   // matters most here: a ref React re-ran per render would rebuild the
   // resize observer and re-measure the container on every frame of a drag.
   const attach = useMergedRef(geometry.attach, { ref });
@@ -326,15 +325,19 @@ export default function ScopedDataTable<
 
   // A custom property, which `CSSProperties` does not spell.
   const geometryStyle = {
-    ...style,
     "--data-table-columns": geometry.template,
   } as CSSProperties;
 
   return (
     <MessagesContext value={messages}>
       {/* The frame paints the table's edge and never scrolls (SP-5): the
-          table inside is the region that scrolls, under its sticky header. */}
-      <div className="ds data-table-frame">
+          table inside fills it and is the region that scrolls, under its
+          sticky header. The frame is the layout box, so the caller's class
+          and style size, place and round it; the table takes the rest. */}
+      <div
+        className={["ds data-table-frame", className].filter(Boolean).join(" ")}
+        style={style}
+      >
         {/* A native table, drawn on one shared track list: its stylesheet
             lays rows out as grids, so no row sizes itself by its content. */}
         <table
@@ -346,7 +349,6 @@ export default function ScopedDataTable<
             componentCssClassName,
             // A virtualized table is its own bounded scroll viewport.
             virtualization === undefined ? null : "bounded",
-            className,
           ]
             .filter(Boolean)
             .join(" ")}

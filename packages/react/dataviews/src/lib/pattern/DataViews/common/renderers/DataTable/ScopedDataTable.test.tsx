@@ -278,7 +278,7 @@ describe("ScopedDataTable", () => {
     );
   });
 
-  it("takes the native props of its root, merging the class name, style and ref", () => {
+  it("puts the class name and style on its frame, and the other native props and ref on the table", () => {
     const { provider } = createMachineProvider({ rows: [] });
     const ref = createRef<HTMLTableElement>();
     render(
@@ -297,8 +297,12 @@ describe("ScopedDataTable", () => {
       />,
     );
     const table = screen.getByRole("table", { name: "Machines" });
-    expect(table).toHaveClass("ds", "data-table", "dense", "inventory");
-    expect(table.style.maxHeight).toBe("20rem");
+    const frame = table.parentElement as HTMLElement;
+    expect(frame).toHaveClass("ds", "data-table-frame", "inventory");
+    expect(frame.style.maxHeight).toBe("20rem");
+    expect(table).toHaveClass("ds", "data-table", "dense");
+    expect(table).not.toHaveClass("inventory");
+    expect(table.style.maxHeight).toBe("");
     expect(table).toHaveAttribute("title", "All machines");
     expect(ref.current).toBe(table);
   });
