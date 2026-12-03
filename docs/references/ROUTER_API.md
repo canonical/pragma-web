@@ -111,7 +111,7 @@ interface Router<TRoutes extends RouteMap, TNotFound extends AnyRoute | undefine
 - **`warm(name, ...args)`** returns `Promise<void>` — runs the route's `warm` hook ahead of navigation and caches the resolved load per href. **The cached entry is consumed by the next navigation to that href, and the `warm` hooks do not run again for it**; the cache is cleared on every committed navigation. `Link` calls this on hover.
 - **`match(url)`** is pure — it runs no hooks — but **can throw** a 400 `StatusResponse` when the matched route's [search schema](#search-validation) rejects the query string. `load()` catches that and commits it as an error result; call sites that use `match()` directly (e.g. a server disposition helper) must catch it themselves.
 - **`block(isActive)`** — see [Blocking navigation](#blocking-navigation--block).
-- **`render(result?)`** returns `unknown` (framework-agnostic); the React layer consumes it via `<Outlet>`. Typing is supplied by `TRendered` on `content`/`wrapper.component`.
+- **`render(result?)`** returns `unknown` (framework-agnostic): the content nested in its wrappers, built fresh on each call. Typing is supplied by `TRendered` on `content`/`wrapper.component`. React does not use it: [`<Outlet>`](#outlet) builds elements itself, so each component gets its own fiber and shared wrappers stay mounted.
 - **`dispose()`** aborts the in-flight load and unsubscribes from the adapter.
 - **`content.preload`**, when a route declares it, is **awaited during the load** — unlike `warm`, it gates navigation completion (it exists for code-splitting, where rendering without the module is impossible).
 - **`setSearchParams`/`subscribeToSearchParam`** key their `key`/update-object keys against [`SearchParamKey<TRoutes>`](#search-validation) — the union of every key declared by a route's `search` schema across the route map, falling back to `string` when no route declares one. `setSearchParams` merges into the current search params; a key set to `null` **or `undefined`** removes it (an explicit `undefined` value in an update object removes the param rather than serializing the literal string `"undefined"`). **`setSearchParams` is not a navigation:** it commits the location, notifies subscribers and writes the adapter (push, or replace with `replace: true`), but runs no view transition, scroll restoration, focus move or announcement — only `getTitle`. A `navigate()` to an address that differs only in its search, adapter-driven back/forward, and a redirect reached from a search update remain navigations and run them all. Consecutive `setSearchParams()` calls compose: each builds on the address the previous call scheduled, so two calls in the same tick, or a function-form updater reading the pending params, keep both updates. A navigation issued in between supersedes the pending update, so its target never carries the stale search params.
@@ -355,7 +355,7 @@ function group<TWrapper extends AnyWrapper, TRoutes extends readonly AnyRoute[]>
 ): GroupedRoutes<TWrapper, TRoutes>;
 ```
 
-Prepends `nextWrapper` to every route's `wrappers` array and returns the rewrapped list (positionally typed, so destructuring preserves each route's type). Nest `group(...)` calls to stack wrappers (outermost wrapper outermost).
+Prepends `nextWrapper` to every route's `wrappers` array and returns the rewrapped list (positionally typed, so destructuring preserves each route's type). Nest `group(...)` calls to stack wrappers (outermost wrapper outermost). In React, navigating between routes of one group keeps the wrapper mounted (see [`Outlet`](#outlet)).
 
 ```ts
 const [account, login] = group(publicLayout, [
@@ -857,7 +857,7 @@ interface OutletProps {
 function Outlet({ fallback = null }: OutletProps): ReactElement;
 ```
 
-Renders the matched route subtree (route content wrapped by its wrappers). Rerenders only when the location `href` or `match` changes — not on `idle → loading` transitions. Output is wrapped in `<Suspense key={routeName} fallback={fallback}>`. Render errors from route content propagate **past** `Outlet`; wrap it in an error boundary to catch them (data errors never throw — see the [error model](#error-model-errors-are-state)).
+Renders the matched route subtree (route content wrapped by its wrappers). Rerenders only when the location `href` or `match` changes — not on `idle → loading` transitions. Each layer gets its own `<Suspense fallback={fallback}>`: each wrapper keyed by its `id`, the content keyed by the route name. Wrappers shared as a common outermost prefix of the previous and next route's `wrappers` stay mounted, keeping state and DOM; other wrappers and the content remount. A suspending layer shows `fallback` in its place, inside the wrappers around it. Render errors from route content propagate **past** `Outlet`; wrap it in an error boundary to catch them (data errors never throw — see the [error model](#error-model-errors-are-state)).
 
 ```tsx
 <Outlet fallback={<p>Loading…</p>} />

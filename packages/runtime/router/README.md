@@ -181,6 +181,8 @@ const [dashboardRoute, reportsRoute] = group(appShell, [
 ] as const);
 ```
 
+`render()` nests the content in its wrappers afresh on every call. Keeping a shared wrapper mounted across navigation is the view binding's job: in React, `Outlet` does it.
+
 ### Error signalling
 
 Use `StatusResponse` to give a failure an HTTP status. Thrown from `warm()`, it becomes the location's status — read it as state (`getState().location.status`, or `useRoute().status` in React), never from an error boundary:

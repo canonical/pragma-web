@@ -182,17 +182,28 @@ import { Component, type ReactNode } from "react";
 interface ErrorBoundaryProps {
   readonly children: ReactNode;
   readonly fallback: (error: unknown) => ReactNode;
+  readonly resetKey: string;
 }
 
 interface ErrorBoundaryState {
   readonly error: unknown | null;
+  readonly resetKey: string;
 }
 
 class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  state: ErrorBoundaryState = { error: null };
+  state: ErrorBoundaryState = { error: null, resetKey: this.props.resetKey };
 
-  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+  static getDerivedStateFromError(error: unknown): Partial<ErrorBoundaryState> {
     return { error };
+  }
+
+  static getDerivedStateFromProps(
+    props: ErrorBoundaryProps,
+    state: ErrorBoundaryState,
+  ): ErrorBoundaryState | null {
+    return props.resetKey === state.resetKey
+      ? null
+      : { error: null, resetKey: props.resetKey };
   }
 
   render(): ReactNode {
@@ -203,12 +214,13 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 }
 
 // A plain boundary sticks in its error state after the user navigates away.
-// Key it by the location so navigation remounts it fresh:
+// Reset it when the location changes. Do not key it by the location: a key
+// remounts the whole outlet, wrappers included, on every navigation.
 function RouteErrorGate({ children }: { children: ReactNode }) {
   const { href } = useRoute();
 
   return (
-    <ErrorBoundary key={href} fallback={(error) => <CrashPage error={error} />}>
+    <ErrorBoundary resetKey={href} fallback={(error) => <CrashPage error={error} />}>
       {children}
     </ErrorBoundary>
   );
@@ -427,7 +439,9 @@ hydrateRoot(
 
 ### `Outlet`
 
-`Outlet` subscribes to router state, builds the matched subtree with `createElement`, and wraps it in `Suspense`.
+`Outlet` subscribes to router state, builds the matched subtree with `createElement`, and wraps each layer in its own `Suspense`: every wrapper keyed by its `id`, the route content keyed by the route name.
+
+Wrappers that the previous and the next route share as a common outermost prefix stay mounted across the navigation, with their state and DOM. Any other wrapper, and the content, remount. A layer that suspends shows `fallback` in its place; the wrappers outside it stay rendered.
 
 It does **not** call `router.render()`. Core `render()` invokes the route's content and each wrapper as plain functions, which gives them no fiber of their own — every hook they declare would attach to `Outlet`'s hook list, and navigating between routes whose components declare different numbers of hooks would throw *"Rendered fewer hooks than expected"*. Constructing elements instead gives each component its own fiber, so its hooks belong to it. `render()` remains the correct shape for a non-React consumer.
 
