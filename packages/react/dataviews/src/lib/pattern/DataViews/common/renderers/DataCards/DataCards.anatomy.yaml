@@ -25,7 +25,7 @@
 #
 # Tokens are `/`-paths over `@canonical/design-tokens` 0.43.0 ids. The Card
 # and the Cards group bind their own; the spike adds only spacing and type:
-#   gap between the parts         dimension/200
+#   gap between the parts         --ds-spacing-group
 #   select-all checkbox to label  --ds-spacing-mark
 #   status                        no block padding, --ds-spacing-field inline,
 #                                 one body line (a body row)
@@ -40,7 +40,7 @@ node:
   styles:
     layout.type: stack
     layout.direction: column
-    spacing.gap: dimension/200
+    spacing.gap: "--ds-spacing-group"
     typography.color: color/text
     typography.family: typography/text/primary/font-family
     typography.size: typography/text/primary/font-size
