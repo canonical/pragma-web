@@ -69,7 +69,29 @@
     /* The surface it sits on, so a table inside a layered surface steps its
        background with it. */
     background-color: var(--surface-color-background, var(--color-background));
-    border: var(--data-table-border-width) solid var(--color-border-muted);
+  }
+
+  /* The frame owns the table's edge as paint (SP-5): a stroke on an overlay
+     over a wrapper that never scrolls, so it takes no layout and stays on
+     every edge while the table inside scrolls under its sticky header. */
+  .ds.data-table-frame {
+    position: relative;
+    /* As the scroll container it wraps, it may shrink below its content. */
+    min-inline-size: 0;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-sizing: border-box;
+      border: var(
+          --data-table-border-width,
+          var(--stroke-width-border, var(--dimension-stroke-thickness-medium))
+        )
+        solid var(--color-border-muted);
+      border-radius: inherit;
+      pointer-events: none;
+    }
   }
 
   /* Bounded: own scroll viewport, capped at 100svh, no browser anchoring. */
