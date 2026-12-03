@@ -1497,7 +1497,6 @@
       "dependencies": {
         "@canonical/design-tokens": "0.46.0",
         "@canonical/styles": "^0.48.0",
-        "@canonical/svelte-icons": "^0.2.0",
         "@floating-ui/dom": "^1.7.6",
       },
       "devDependencies": {
@@ -1505,6 +1504,7 @@
         "@canonical/biome-config": "0.47.0",
         "@canonical/storybook-config": "^0.48.0",
         "@canonical/storybook-helpers": "^0.48.0",
+        "@canonical/svelte-icons": "^0.2.0",
         "@canonical/svelte-ssr-test": "^0.48.0",
         "@canonical/typescript-config-svelte": "^0.48.0",
         "@canonical/webarchitect": "0.46.0",
@@ -1524,6 +1524,7 @@
         "vitest-browser-svelte": "^3.0.0",
       },
       "peerDependencies": {
+        "@canonical/svelte-icons": "^0.2.0",
         "svelte": "^5.47.1",
       },
     },
