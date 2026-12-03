@@ -112,6 +112,9 @@
     }
 
     & > .frame > .footer {
+      /* The sheet is a panel: its actions line up with the title and the
+         body on the panel inline inset. */
+      padding-inline: var(--ds-spacing-inset-surface-panel-inline);
       border-block-start: var(--dimension-stroke-thickness-medium) solid
         var(--color-border-muted);
     }
