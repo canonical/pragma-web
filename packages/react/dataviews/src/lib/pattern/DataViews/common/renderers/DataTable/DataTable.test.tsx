@@ -249,7 +249,7 @@ describe("DataTable", () => {
     const frame = table.parentElement as HTMLElement;
     expect(frame.className).toBe("ds data-table-frame host");
     expect(frame.style.inlineSize).toBe("250px");
-    expect(table.className).toBe("ds data-table dense");
+    expect(table.className).toBe("ds data-table");
     expect(table.style.inlineSize).toBe("");
     expect(table.id).toBe("machines");
   });

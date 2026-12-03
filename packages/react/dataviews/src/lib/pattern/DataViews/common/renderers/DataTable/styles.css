@@ -4,10 +4,15 @@
   /**
    * DataTable styles. Values bind `DataTable.anatomy.yaml`. A native table:
    * the root and row groups are blocks; each row is a grid on the
-   * `--data-table-columns` tracks the solver writes inline. Density comes
-   * from `.dense` on the root.
+   * `--data-table-columns` tracks the solver writes inline.
    */
   .ds.data-table {
+    --data-table-body-inset-block: 0.25rem;
+    --data-table-body-min-block-size: calc(
+      var(--ds-typography-body-line-height) +
+      2 *
+      var(--data-table-body-inset-block)
+    );
     /* Component tier. Semantic tokens not yet in design-tokens are read
        through marked shims over today's values. The stroke width is the
        frame's, which the table inherits. */
@@ -161,18 +166,38 @@
       var(--data-table-selection-track,) var(--data-table-columns,)
       [actions] var(--data-table-settings-track,);
     align-items: center;
-    /* A minimum, not a height: a cell taller than the density line — a
-       second line of text, once cells offer one — grows its row rather than
-       clipping. */
+  }
+
+  .ds.data-table > .header > .row {
     min-block-size: var(--density-line-height-effective);
   }
 
-  :where(.ds.data-table-body) > .ds.data-table-row {
-    &:not(:last-child) {
-      border-block-end: var(--data-table-border-width) solid
-        var(--color-border-muted);
-    }
+  /* The minimum covers empty records. Taller content grows its own row. */
+  .ds.data-table-row {
+    min-block-size: var(--data-table-body-min-block-size);
+  }
 
+  :where(.ds.data-table-body)
+    > :is(.ds.data-table-row, .ds.data-table-status-row):not(:last-child) {
+    /* Separators paint inside the row and never change its measured height. */
+    box-shadow: inset 0 calc(-1 * var(--data-table-border-width)) 0
+      var(--color-border-muted);
+
+    @media (forced-colors: active) {
+      position: relative;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 0;
+        border-block-end: var(--data-table-border-width) solid CanvasText;
+        pointer-events: none;
+      }
+    }
+  }
+
+  :where(.ds.data-table-body) > .ds.data-table-row {
     &:hover {
       background-color: var(--color-foreground-ghost-hover);
     }
@@ -239,6 +264,8 @@
   }
 
   .ds.data-table-body-cell {
+    padding-block: var(--data-table-body-inset-block);
+    line-height: var(--ds-typography-body-line-height);
     /* One line: a value too long for its column ellipsizes rather than
        wrapping the row out of the shared track list — clipped without the
        cell becoming a scroll container. A cell renderer that wants other
@@ -546,19 +573,13 @@
   .ds.data-table-status-row {
     display: block;
 
-    &:not(:last-child) {
-      border-block-end: var(--data-table-border-width) solid
-        var(--color-border-muted);
-    }
-
     & > .cell {
-      /* A status row is a body row: the body rows' height, no block padding
-         and the cells' field inset. */
       display: flex;
       align-items: center;
-      min-block-size: var(--density-line-height-effective);
-      padding-block: var(--data-table-status-padding-block, 0);
+      min-block-size: var(--data-table-body-min-block-size);
+      padding-block: var(--data-table-body-inset-block);
       padding-inline: var(--ds-spacing-field);
+      line-height: var(--ds-typography-body-line-height);
       color: var(--color-text-muted);
       white-space: normal;
       text-align: start;

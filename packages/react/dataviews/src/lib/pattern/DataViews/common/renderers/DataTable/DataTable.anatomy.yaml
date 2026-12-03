@@ -7,7 +7,7 @@
 # their own files beside their components; this file only references them.
 #
 # Names — one per part, the same in the design, the DOM and here:
-#   DataTable       design "DataTable"    DOM `ds data-table dense`
+#   DataTable       design "DataTable"    DOM `ds data-table`
 #   frame                                 DOM `ds data-table-frame`, the root's
 #                                         non-scrolling wrapper
 #   header row group                      DOM `thead.header`, a part of the root
@@ -30,15 +30,13 @@
 # `selectable` prop and its outcome choose them, never a column.
 #
 # Tokens are `/`-paths over `@canonical/design-tokens` 0.43.0 ids. One
-# binding reads a `@canonical/styles` channel rather than a token: the
-# minimum height of a body row and of the status row, which is a body row
-# (`density/line-height-effective`, `--density-line-height-effective`). The
-# DSL has no way to say "channel", so the path names it and this note records
-# the deviation. The cells take the field inset (`--ds-spacing-field`).
+# header binding reads the existing `@canonical/styles` density channel.
+# Body and status rows have a minimum of one body line plus both block insets,
+# and their separators paint inside the row. The cells take the field inset
+# (`--ds-spacing-field`).
 #
-# Density: the root carries the design system's `.dense` class, so the table
-# is dense wherever it sits. It reads the channel and defines no density rule
-# of its own. `.dense` is a class, not a state; nothing changes structurally.
+# The header group carries `.dense` for its control layout. Body and status
+# rows use table-owned sizing regardless of the surrounding density.
 #
 # Accessibility (DataViews component coverage):
 #   root, rows, cells   "DataTable/header/row/cell"
@@ -146,7 +144,7 @@
 #     wherever it sits; a caller's own maximum wins. `virtual` is a class,
 #     not a registry state, and the DSL has no key for scroll anchoring.
 #
-# Rows take a minimum height from the density line, never a fixed one, so a
+# Rows take a minimum height from the body line and insets, so a
 # taller cell grows its row (see BodyCell). One status row covers the four
 # no-rows outcomes and the first load, and a refresh keeps the retained rows
 # visible while the table reports busy; there is no per-cell skeleton. The
@@ -226,7 +224,7 @@ node:
               styles:
                 layout.type: grid
                 layout.align: center
-                size.min.height: density/line-height-effective
+                size.min.height: "--data-table-body-min-block-size"
                 appearance.border.bottom.width: dimension/stroke/thickness/medium
                 appearance.border.bottom.color: color/border/muted
                 appearance.background@hover: color/foreground/ghost/hover
@@ -260,8 +258,8 @@ node:
                 - node:
                     role: status cell
                     styles:
-                      size.min.height: density/line-height-effective
-                      spacing.internal.block: 0
+                      size.min.height: "--data-table-body-min-block-size"
+                      spacing.internal.block: "--data-table-body-inset-block"
                       spacing.internal.inline: "--ds-spacing-field"
                       typography.color: color/text/muted
                       typography.align: start

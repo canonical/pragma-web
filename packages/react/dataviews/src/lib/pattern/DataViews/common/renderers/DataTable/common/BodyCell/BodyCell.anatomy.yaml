@@ -22,8 +22,8 @@
 # ellipsis when it does not fit, without the cell becoming a scroll container.
 # The DSL has no keys for wrapping or text overflow; recorded here.
 #
-# The row takes its height as a minimum from the density line, so a second
-# line of content grows the row rather than clipping.
+# The block insets and one body line size the row. Additional lines of
+# custom content grow the row.
 #
 # States: none. Selection and hover belong to the row; the graph's editing
 # states (`highlighted`, `validation-state`) arrive with inline editing.
@@ -40,6 +40,7 @@ node:
   styles:
     layout.overflow: clip
     size.min.width: 0
+    spacing.internal.block: "--data-table-body-inset-block"
     spacing.internal.inline: "--ds-spacing-field"
   edges:
     - switch:

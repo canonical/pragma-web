@@ -7,7 +7,7 @@ import type { DataTableVirtualization, VirtualRowsConfig } from "./types.js";
  * result window holds.
  *
  * ```tsx
- * const virtualization = virtualizeRows({ estimatedRowHeight: 24 });
+ * const virtualization = virtualizeRows({ estimatedRowHeight: 28 });
  *
  * <DataTable provider={provider} columns={columns} label="Machines" virtualization={virtualization} />;
  * ```

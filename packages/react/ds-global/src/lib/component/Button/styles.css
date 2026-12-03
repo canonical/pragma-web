@@ -123,6 +123,21 @@
       color var(--motion-duration-fast) var(--motion-easing-standard),
       box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
 
+    /* A text-bearing boxed Button uses the cell's body line. The cell owns
+       both block insets, so the Button needs no nudge or closure. */
+    &.spacing-control-seat:has(> .label) {
+      --_react-button-seat-inset: var(--_react-button-cell-inset);
+      --ds-control-seat-font-size: var(
+        --_react-button-cell-font-size,
+        var(--font-size)
+      );
+      --ds-control-seat-line-height: var(
+        --_react-button-cell-line-height,
+        var(--line-height)
+      );
+      font-size: var(--ds-control-seat-font-size);
+    }
+
     /* State fallbacks resolve to the default (primary) surface states when no
        importance modifier supplies `--modifier-surface-*`. */
     &:hover:not(:disabled, .loading) {

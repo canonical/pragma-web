@@ -62,12 +62,7 @@ import {
 import type { ScopedDataTableProps } from "./types.js";
 import "./styles.css";
 
-/**
- * `dense` is the design system's own density class: it sets the channel the
- * stylesheet reads for row height and cell padding, so the table is dense
- * wherever it sits.
- */
-const componentCssClassName = "ds data-table dense";
+const componentCssClassName = "ds data-table";
 
 /** One identity for a source that orders by nothing. */
 const NO_SORTABLE_FIELDS: readonly string[] = Object.freeze([]);
@@ -361,7 +356,7 @@ export default function ScopedDataTable<
             virtualization === undefined ? undefined : entries.length + 1
           }
         >
-          <thead className="header">
+          <thead className="header dense">
             <tr
               ref={headerRow}
               className="row"

@@ -7,7 +7,7 @@ import * as Stories from "./DataTable.stories";
 
 `DataTable` renders the rows of one collection and nothing else: it does not fetch, own the URL or decide where views persist. A provider owns the collection's query, result and selection and drives the source that answers it; the table observes the provider and shows what it holds. Each recipe below is the smallest complete code for one job, followed by the live story that shows it.
 
-The table is dense wherever it sits: its root carries the design system's `.dense` class, and its rows take their height from the density channel of `@canonical/styles`, so load that stylesheet on the page. Its cells and its status row take the field inset, `--ds-spacing-field` (8px), on both inline edges; the pagination bar starts at that inset and the action bar's indicator is inset by it on both sides, so the cell text and the bars' first text line up. Its sort chevrons and checkbox marks are `@canonical/ds-assets` icons, which the page serves at `/icons`, as for every other design-system icon.
+Each body or status row uses the product's body line height plus 0.25rem on each block edge, so a one-line row measures 32px on Sites and 28px in Docs and Apps at a 16px root font size. Separators paint inside the row and taller custom content can grow it. Its cells and its status row take the field inset, `--ds-spacing-field` (8px), on both inline edges; the pagination bar starts at that inset and the action bar's indicator is inset by it on both sides, so the cell text and the bars' first text line up. Load `@canonical/styles` for those product values and serve the `@canonical/ds-assets` icons at `/icons` for sort chevrons and checkbox marks.
 
 ## Contract change: `className` and `style` size the frame
 
@@ -285,7 +285,7 @@ import { machineCollection, machines } from "./machines.js";
 
 // One descriptor serves any number of tables: each keeps its own
 // viewport, measurements and focus.
-const virtualization = virtualizeRows({ estimatedRowHeight: 24 });
+const virtualization = virtualizeRows({ estimatedRowHeight: 28 });
 
 const columns: readonly DataTableColumn[] = [
   { id: "name", header: "Host", sortable: true },

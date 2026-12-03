@@ -90,6 +90,14 @@
 }
 
 @layer ds.density {
+  /* A product root clears the React Button's cell seat. A root that is
+     itself a cell also establishes the new placement below. */
+  :where(:root, .global, .site, .docs, .app) {
+    --_react-button-cell-inset: initial;
+    --_react-button-cell-font-size: initial;
+    --_react-button-cell-line-height: initial;
+  }
+
   /* Cells select dense insets; nested product roots reset inherited selection. */
   :where(
     td,
@@ -100,5 +108,8 @@
     [role="columnheader"]
   ) {
     --_density-inset-control-block: var(--_spacing-inset-control-block-dense);
+    --_react-button-cell-inset: 0px;
+    --_react-button-cell-font-size: var(--ds-typography-body-font-size);
+    --_react-button-cell-line-height: var(--ds-typography-body-line-height);
   }
 }

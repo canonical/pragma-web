@@ -69,7 +69,7 @@ describe("ScopedDataTable", () => {
     const [header, body] = within(table).getAllByRole("rowgroup");
     expect(header?.tagName).toBe("THEAD");
     expect(body?.tagName).toBe("TBODY");
-    expect(header?.className).toBe("header");
+    expect(header?.className).toBe("header dense");
     expect(body?.className).toBe("ds data-table-body");
     expect(
       within(header as HTMLElement).getAllByRole("columnheader"),
@@ -300,7 +300,8 @@ describe("ScopedDataTable", () => {
     const frame = table.parentElement as HTMLElement;
     expect(frame).toHaveClass("ds", "data-table-frame", "inventory");
     expect(frame.style.maxHeight).toBe("20rem");
-    expect(table).toHaveClass("ds", "data-table", "dense");
+    expect(table).toHaveClass("ds", "data-table");
+    expect(table).not.toHaveClass("dense");
     expect(table).not.toHaveClass("inventory");
     expect(table.style.maxHeight).toBe("");
     expect(table).toHaveAttribute("title", "All machines");

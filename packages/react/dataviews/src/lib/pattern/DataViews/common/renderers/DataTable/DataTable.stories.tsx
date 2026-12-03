@@ -1264,8 +1264,8 @@ export const LongValues: Story = {
   ]),
 };
 
-/** 24px: a dense row, the border beneath it included. */
-const virtualization = virtualizeRows({ estimatedRowHeight: 24 });
+/** One default App body row. Mounted rows are measured. */
+const virtualization = virtualizeRows({ estimatedRowHeight: 28 });
 
 /** Ten thousand machines, all in one window. */
 const tenThousand = {
@@ -1299,7 +1299,7 @@ const showVirtualizedCode = (
 import { type Machine, machineCollection, machines } from "./machines.js";`,
     declarations: `// One descriptor serves any number of tables: each keeps its own
 // viewport, measurements and focus.
-const virtualization = virtualizeRows({ estimatedRowHeight: 24 });
+const virtualization = virtualizeRows({ estimatedRowHeight: 28 });
 
 ${nameMachineCode}
 

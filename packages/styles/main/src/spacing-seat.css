@@ -107,6 +107,8 @@
   }
 
   :where(.ds.spacing-control-seat, .ds.spacing-control-seat-metrics) {
+    /* Only the actual React Button seat can bind the cell inset. */
+    --_react-button-seat-inset: initial;
     --ds-control-baseline-offset: calc(
       (var(--ds-typography-body-line-height) + 1cap) /
       2
@@ -123,9 +125,9 @@
       ),
       0.015625px
     );
-    --ds-control-padding-block: calc(
-      var(--ds-spacing-control-inset) +
-      var(--ds-control-baseline-nudge)
+    --ds-control-padding-block: var(
+      --_react-button-seat-inset,
+      calc(var(--ds-spacing-control-inset) + var(--ds-control-baseline-nudge))
     );
     --ds-control-occupied-size: calc(
       var(--ds-typography-body-line-height) +
