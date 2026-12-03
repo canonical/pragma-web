@@ -36,7 +36,7 @@
     /* A status is a body row: one body line, no block padding, the field
        inset. */
     & > .status {
-      padding-block: 0;
+      padding-block: var(--data-cards-status-padding-block, 0);
       padding-inline: var(--ds-spacing-field);
       line-height: var(--ds-typography-body-line-height);
     }

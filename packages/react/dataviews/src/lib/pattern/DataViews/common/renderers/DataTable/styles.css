@@ -30,8 +30,9 @@
       --size-mark-block,
       var(--dimension-250)
     );
-    /* shim: design-tokens size */
-    --data-table-control-track: var(--size-control-track, var(--dimension-400));
+    /* --data-table-control-track, unset here, is a theme's width for the
+       selection and settings tracks; each track reads it with its own
+       default. */
     /* shim: design-tokens size */
     --data-table-resize-target: var(
       --size-target-minimum,
@@ -154,7 +155,11 @@
   .ds.data-table:where(
     :has(> .header > .row > .ds.data-table-select-all-cell)
   ) {
-    --data-table-selection-track: var(--data-table-control-track);
+    /* shim: design-tokens size */
+    --data-table-selection-track: var(
+      --data-table-control-track,
+      var(--size-control-track, var(--dimension-400))
+    );
   }
 
   /* The settings cell is the stylesheet's own track too, after the solved
@@ -162,12 +167,15 @@
      in the body, so each column's boundary is the same in every row. It
      holds the square settings button whole inside the cell's field inset. */
   .ds.data-table:where(:has(> .header > .row > .ds.data-table-settings-cell)) {
-    --data-table-settings-track: calc(
-      var(--ds-typography-body-line-height) +
-      2 *
-      var(--ds-spacing-control-inset-dense) +
-      2 *
-      var(--ds-spacing-field)
+    --data-table-settings-track: var(
+      --data-table-control-track,
+      calc(
+        var(--ds-typography-body-line-height) +
+        2 *
+        var(--ds-spacing-control-inset-dense) +
+        2 *
+        var(--ds-spacing-field)
+      )
     );
   }
 
@@ -485,7 +493,7 @@
       display: flex;
       align-items: center;
       min-block-size: var(--density-line-height-effective);
-      padding-block: 0;
+      padding-block: var(--data-table-status-padding-block, 0);
       padding-inline: var(--ds-spacing-field);
       color: var(--color-text-muted);
       white-space: normal;

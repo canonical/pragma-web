@@ -97,8 +97,14 @@
     }
 
     /* A divider sits one item gap from what is on either side of it: the
-       groups' own gap, with no inset of its own. */
+       groups' own gap. A theme's --data-table-pagination-bar-inset-inline
+       still adds its inset beside the divider. */
+    & > .paging > .page {
+      padding-inline-end: var(--data-table-pagination-bar-inset-inline, 0);
+    }
+
     & > .sizing > .summary {
+      padding-inline-start: var(--data-table-pagination-bar-inset-inline, 0);
       white-space: nowrap;
     }
 
