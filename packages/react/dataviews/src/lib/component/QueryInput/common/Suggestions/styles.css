@@ -41,11 +41,16 @@
     }
 
     & [role="listbox"] {
-      /* Ten option rows, unless --query-input-suggestions-max-block-size
-         says otherwise. */
+      /* Ten abutting option rows and the set's one closure to the baseline
+         unit, unless --query-input-suggestions-max-block-size says
+         otherwise. */
       max-block-size: var(
         --query-input-suggestions-max-block-size,
-        calc(10 * var(--ds-control-occupied-size, 2.25rem))
+        round(
+          up,
+          calc(10 * var(--ds-control-occupied-size, 2.25rem)),
+          var(--ds-spacing-baseline, 0.5rem)
+        )
       );
       margin: 0;
       padding: 0;
