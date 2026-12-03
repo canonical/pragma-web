@@ -228,6 +228,9 @@ export type BundleOutput = {
   readonly output: readonly (
     | {
         readonly type: "chunk";
+        readonly fileName: string;
+        readonly isEntry: boolean;
+        readonly imports: readonly string[];
         readonly moduleIds: readonly string[];
         readonly code: string;
       }

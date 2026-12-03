@@ -23,11 +23,17 @@ const lib = path.resolve(
   "../../lib",
 );
 
-/** Bundle one consumer module; return its module graph, its code and its CSS. */
+/**
+ * Bundle one consumer module; return its module graph, the part of it the
+ * page loads first (the entry and its static imports), each chunk it loads
+ * later, its code and its CSS.
+ */
 const bundle = async (
   source: string,
 ): Promise<{
   readonly modules: string[];
+  readonly initial: string[];
+  readonly deferred: string[][];
   readonly code: string;
   readonly css: string;
 }> => {
@@ -59,9 +65,22 @@ const bundle = async (
   const files = (Array.isArray(result) ? result : [result]).flatMap(
     (output) => output.output,
   );
+  const chunks = files.flatMap((file) => (file.type === "chunk" ? [file] : []));
+  const loadedFirst = new Set<string>();
+  const visit = (fileName: string): void => {
+    if (loadedFirst.has(fileName)) return;
+    loadedFirst.add(fileName);
+    const chunk = chunks.find((each) => each.fileName === fileName);
+    for (const imported of chunk?.imports ?? []) visit(imported);
+  };
+  for (const chunk of chunks) if (chunk.isEntry) visit(chunk.fileName);
   return {
-    modules: files.flatMap((file) =>
-      file.type === "chunk" ? file.moduleIds : [],
+    modules: chunks.flatMap((chunk) => chunk.moduleIds),
+    initial: chunks.flatMap((chunk) =>
+      loadedFirst.has(chunk.fileName) ? chunk.moduleIds : [],
+    ),
+    deferred: chunks.flatMap((chunk) =>
+      loadedFirst.has(chunk.fileName) ? [] : [[...chunk.moduleIds]],
     ),
     code: files
       .flatMap((file) => (file.type === "chunk" ? [file.code] : []))
@@ -222,5 +241,24 @@ export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
     ).toEqual([]);
     // A virtualized table's root rules ship with the table's own sheet.
     expect(css).toContain(".ds.data-table > .table.bounded");
+  });
+
+  it.fails("loads the query suggestions after hydration", async () => {
+    const { initial, deferred } = await bundle(
+      `export { QueryInput } from ${quotePath("index.ts")};`,
+    );
+    expect(initial.some((id) => id.endsWith("/QueryInput.tsx"))).toBe(true);
+    expect(
+      initial.filter((id) =>
+        /\/downshift\/|\/useSuggestions\.ts$|\/Suggestions\.tsx$/.test(id),
+      ),
+    ).toEqual([]);
+    expect(
+      deferred.some(
+        (chunk) =>
+          chunk.some((id) => id.endsWith("/useSuggestions.ts")) &&
+          chunk.some((id) => id.includes("/downshift/")),
+      ),
+    ).toBe(true);
   });
 });
