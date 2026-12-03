@@ -17,7 +17,8 @@ import pageOfActivities from "./pageOfActivities.js";
 export default function createActivityProvider({
   rows,
   capabilities = ACTIVITY_CAPABILITIES,
-  location,
+  navigation,
+  initialState,
   facets = ["actor", "kind"],
   ...rest
 }: ActivityProviderConfig = {}): ActivityFixture {
@@ -30,7 +31,8 @@ export default function createActivityProvider({
     collection: activities,
     source: source.source,
     facets,
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
+    ...(initialState === undefined ? {} : { initialState }),
   });
   return { provider, collection: activities, source };
 }

@@ -7,7 +7,8 @@ import type {
   Collection,
   DataViewsProvider,
   DataViewsProviderConfig,
-  QueryLocation,
+  InitialState,
+  NavigationAdapter,
   SourceCapabilities,
 } from "@canonical/dataviews-core";
 import type {
@@ -40,7 +41,9 @@ export type ActivityProviderConfig = Omit<
   readonly capabilities?: SourceCapabilities | undefined;
   /** The rows every request is answered with at once; by hand when left out. */
   readonly rows?: readonly Activity[] | undefined;
-  readonly location?: QueryLocation | undefined;
+  readonly navigation?: NavigationAdapter | undefined;
+  /** Where the store starts, as a server render's query would. */
+  readonly initialState?: InitialState | undefined;
   /** The facets the provider asks for. Defaults to the actor and the kind. */
   readonly facets?:
     | DataViewsProviderConfig<ActivityFields, Activity>["facets"]

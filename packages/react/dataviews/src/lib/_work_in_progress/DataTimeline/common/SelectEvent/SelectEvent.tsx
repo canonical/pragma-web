@@ -10,13 +10,13 @@ import type { SelectEventProps } from "./types.js";
  * record's membership, so a selection re-renders no event.
  */
 export default function SelectEvent({
-  selection,
+  visit,
   rowId,
   name,
 }: SelectEventProps): ReactElement {
   const messages = useContext(MessagesContext);
-  const selected = useDataViewsValue(selection.state, {
-    select: (state) => state.ids.has(rowId),
+  const selected = useDataViewsValue(visit.state, {
+    select: (state) => state.selection.ids.has(rowId),
   });
   return (
     <CheckboxInput
@@ -24,7 +24,7 @@ export default function SelectEvent({
       checked={selected}
       aria-label={messages.selectRow(name)}
       onChange={() => {
-        selection.toggle(rowId);
+        visit.selection.toggle(rowId);
       }}
     />
   );

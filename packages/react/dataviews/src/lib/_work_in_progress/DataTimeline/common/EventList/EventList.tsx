@@ -1,9 +1,8 @@
 import type { Count } from "@canonical/dataviews-core";
-import { type ReactElement, useContext } from "react";
+import { type ReactElement, useContext, useState } from "react";
 import { MessagesContext } from "../../../../common/index.js";
 import { useIsHydrated } from "../../../../hooks/index.js";
-import { useTimelineExpansion } from "../../hooks/index.js";
-import type { SizedEvent } from "../../utils/index.js";
+import { resolveExpansion, type SizedEvent } from "../../utils/index.js";
 import { Event } from "../Event/index.js";
 import { ExpansionIndicator } from "../ExpansionIndicator/index.js";
 import { SelectEvent } from "../SelectEvent/index.js";
@@ -23,7 +22,7 @@ export default function EventList({
   dateTimePosition,
   formats,
   expansion,
-  selection,
+  visit,
   renderItem,
   order,
   isFiltered,
@@ -33,6 +32,9 @@ export default function EventList({
 }: EventListProps): ReactElement {
   const messages = useContext(MessagesContext);
   const hydrated = useIsHydrated();
+  // How many events "show more" has revealed past the first ones; a new
+  // page remounts the list, which starts collapsed again.
+  const [revealed, setRevealed] = useState(0);
   const {
     topCount,
     bottomCount,
@@ -40,13 +42,24 @@ export default function EventList({
     indicatorPosition,
     step,
     fetchesMore,
-    showMore,
-    showAll,
-  } = useTimelineExpansion({
-    count: events.length,
-    ...(expansion === false ? { method: "none" } : expansion),
-    requestMore,
-  });
+  } = resolveExpansion(
+    events.length,
+    revealed,
+    expansion,
+    requestMore !== null,
+  );
+  const showAll = () => {
+    setRevealed(Number.POSITIVE_INFINITY);
+  };
+  const showMore = () => {
+    if (fetchesMore) {
+      // The window grows by one step, so whatever arrives is shown whole.
+      showAll();
+      requestMore?.();
+      return;
+    }
+    setRevealed((current) => current + step);
+  };
   const shown = topCount + bottomCount;
   // The events past the page join the ones it hides, as exactly as the
   // source counts the collection; without a count, only that more exist.
@@ -59,9 +72,9 @@ export default function EventList({
         };
   // Show more never offers more than are hidden: on the page, or past it
   // where the source counts the rest exactly.
-  let revealed = Math.min(step, hiddenCount);
+  let offered = Math.min(step, hiddenCount);
   if (fetchesMore) {
-    revealed = hidden.kind === "exact" ? Math.min(step, hidden.value) : step;
+    offered = hidden.kind === "exact" ? Math.min(step, hidden.value) : step;
   }
   const bottomStart =
     indicatorPosition === "middle" ? events.length - bottomCount : topCount;
@@ -71,8 +84,8 @@ export default function EventList({
   ) => {
     const { name, ...item } = named;
     const control =
-      selection === null ? null : (
-        <SelectEvent selection={selection} rowId={item.id} name={name} />
+      visit === null ? null : (
+        <SelectEvent visit={visit} rowId={item.id} name={name} />
       );
     return (
       <li key={item.id} className="item">
@@ -101,7 +114,7 @@ export default function EventList({
     <li key="expansion" className="item expansion">
       <ExpansionIndicator
         hidden={hidden}
-        step={revealed}
+        step={offered}
         onShowMore={showMore}
         onShowAll={hiddenCount > 0 ? showAll : null}
         moreHref={fetchesMore ? moreHref : null}

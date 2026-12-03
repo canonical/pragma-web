@@ -1,13 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { UseDateTimeFormatsResult } from "../../hooks/index.js";
-import type { TimelineItem } from "../../types.js";
+import type { DateTimeWriting, TimelineItem } from "../../types.js";
 import Event from "./Event.js";
 import type { EventProps } from "./types.js";
 
 const formats = (
-  overrides: Partial<UseDateTimeFormatsResult> = {},
-): UseDateTimeFormatsResult => ({
+  overrides: Partial<DateTimeWriting> = {},
+): DateTimeWriting => ({
   mode: "absolute",
   toggle: () => {},
   toggleable: false,

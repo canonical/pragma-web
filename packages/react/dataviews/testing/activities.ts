@@ -11,7 +11,6 @@ import {
   createPage,
   declareCapabilities,
   type Facet,
-  type QueryLocation,
   type SourceCapabilities,
   type SourcePage,
 } from "@canonical/dataviews-core";

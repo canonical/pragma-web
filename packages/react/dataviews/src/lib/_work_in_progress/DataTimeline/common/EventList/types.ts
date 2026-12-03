@@ -1,7 +1,7 @@
-import type { Count, Selection } from "@canonical/dataviews-core";
+import type { Count, VisitGroup } from "@canonical/dataviews-core";
 import type { ReactNode } from "react";
-import type { UseDateTimeFormatsResult } from "../../hooks/index.js";
 import type {
+  DateTimeWriting,
   TimelineDateTimePosition,
   TimelineExpansion,
   TimelineItem,
@@ -23,11 +23,11 @@ export type EventListProps = {
   /** The page's events in display order, each with its marker's size. */
   readonly events: readonly SizedEvent<NamedEvent>[];
   readonly dateTimePosition: TimelineDateTimePosition;
-  readonly formats: UseDateTimeFormatsResult;
+  readonly formats: DateTimeWriting;
   /** How the page collapses; `false` shows every event. */
   readonly expansion: TimelineExpansion | false;
-  /** The selection each event's checkbox is backed by, or null where events are not selectable. */
-  readonly selection: Selection | null;
+  /** The store's visit, whose selection each event's checkbox is backed by, or null where events are not selectable. */
+  readonly visit: VisitGroup | null;
   /** Draws each event in full, or null to draw the event part. */
   readonly renderItem:
     | ((item: TimelineItem, context: TimelineRenderContext) => ReactNode)

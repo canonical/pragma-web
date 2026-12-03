@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import type { UseDateTimeFormatsResult } from "../../hooks/index.js";
 import type {
+  DateTimeWriting,
   TimelineDateTimePosition,
   TimelineItem,
   TimelineMarkerSize,
@@ -17,7 +17,7 @@ export type EventProps = {
   readonly markerSize: TimelineMarkerSize;
   readonly dateTimePosition: TimelineDateTimePosition;
   /** The form every event's date is shown in, shared across the timeline. */
-  readonly formats: UseDateTimeFormatsResult;
+  readonly formats: DateTimeWriting;
   /** Drawn first in the event's content: the record's selection checkbox. */
   readonly control?: ReactNode;
 };
