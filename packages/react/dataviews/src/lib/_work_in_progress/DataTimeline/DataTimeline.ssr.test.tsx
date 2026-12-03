@@ -7,7 +7,7 @@
 import {
   createArraySource,
   createDataViewsProvider,
-  createMemoryLocation,
+  createRequestNavigation,
 } from "@canonical/dataviews-core";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -27,7 +27,7 @@ describe("DataTimeline on the server", () => {
         rows: ACTIVITY_PAGE,
         collection: activities,
       }),
-      location: createMemoryLocation({ href: "/activity?kind=push" }),
+      navigation: createRequestNavigation({ url: "/activity?kind=push" }),
       facets: ["actor", "kind"],
     });
     provider.refresh();
@@ -57,7 +57,7 @@ describe("DataTimeline on the server", () => {
         rows: ACTIVITY_PAGE,
         collection: activities,
       }),
-      location: createMemoryLocation({ href: "/activity?size=2" }),
+      navigation: createRequestNavigation({ url: "/activity?size=2" }),
       facets: ["actor", "kind"],
     });
     provider.refresh();
@@ -69,7 +69,7 @@ describe("DataTimeline on the server", () => {
       />,
     );
     expect(markup).toMatch(
-      /<a[^>]*href="\?[^"]*size=6[^"]*"[^>]*><span class="label">Show 3 more<\/span><\/a>/u,
+      /<a[^>]*href="\/activity\?[^"]*size=6[^"]*"[^>]*><span class="label">Show 3 more<\/span><\/a>/u,
     );
   });
 
@@ -88,14 +88,14 @@ describe("DataTimeline on the server", () => {
     expect(markup).not.toContain("<ol");
   });
 
-  it("draws its controls as links to the queries their changes lead to", () => {
+  it("draws no control of its own: the query bar and the sort panel beside it edit the query", () => {
     const provider = createDataViewsProvider({
       collection: activities,
       source: createArraySource({
         rows: ACTIVITY_PAGE,
         collection: activities,
       }),
-      location: createMemoryLocation({ href: "/activity?kind=push" }),
+      navigation: createRequestNavigation({ url: "/activity?kind=push" }),
       facets: ["actor", "kind"],
     });
     provider.refresh();
@@ -104,30 +104,11 @@ describe("DataTimeline on the server", () => {
         provider={provider}
         mapping={ACTIVITY_MAPPING}
         label="Activity"
-        actorFilterLabel="Reviewer"
-        eventFilterLabel="Activity"
       />,
     );
-    expect(markup).toContain("Filter by:");
-    expect(markup).toMatch(
-      /<details class="menu"><summary class="trigger"><span class="trigger-content"><span class="label">Reviewer<\/span>/u,
-    );
-    expect(markup).toMatch(/<a href="\?actor=john[^"]*">John Roe<\/a>/u);
-    expect(markup).toMatch(
-      /<a href="\?[^"]*" aria-current="true"><svg[^>]*>.*?<\/svg>push<\/a>/u,
-    );
-    expect(markup).toMatch(
-      /<a class="control" href="\?[^"]*" aria-label="Reset filters">/u,
-    );
-    expect(markup).toMatch(
-      /<a class="control" href="\?[^"]*sort[^"]*" aria-label="Order by date">/u,
-    );
-    const header = markup.slice(
-      markup.indexOf("data-timeline-header"),
-      markup.indexOf('<ol class="events"'),
-    );
-    expect(header).not.toContain("<button");
-    expect(header).not.toContain("<form");
+    expect(markup).not.toContain("<form");
+    expect(markup).not.toContain("<details");
+    expect(markup).not.toContain("<a ");
   });
 
   it("draws the count of events shown and the trailing node", () => {

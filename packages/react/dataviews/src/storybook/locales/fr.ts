@@ -471,16 +471,6 @@ const fr: DataViewsMessages = {
       : `${events.kind === "at-least" ? "Au moins " : ""}${count(events.value)} ${choosePlural(events.value, "masqué", "masqués")}`,
   showMoreEvents: (events) => `Afficher ${count(events)} de plus`,
   showAllEvents: "Tout afficher",
-  filterBy: "Filtrer par :",
-  actorFilter: "Acteur",
-  eventFilter: "Événement",
-  eventDate: "Date",
-  filterByField: (label) => `Filtrer par ${label}`,
-  resetFilters: "Réinitialiser les filtres",
-  reset: "Réinitialiser",
-  sortLatest: "Plus récents",
-  sortEarliest: "Plus anciens",
-  orderByDate: "Trier par date",
   eventsShown: ({ shown, total: events }) =>
     events.kind === "unknown"
       ? `${count(shown)} ${choosePlural(shown, "événement affiché", "événements affichés")}`

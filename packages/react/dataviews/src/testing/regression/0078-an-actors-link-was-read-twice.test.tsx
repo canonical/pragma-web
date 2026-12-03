@@ -22,7 +22,6 @@ describe("an event whose actor links to a profile", () => {
         provider={provider}
         mapping={ACTIVITY_MAPPING}
         label="Activity"
-        showControls={false}
         decorate={(row) => ({ actorLink: `/people/${row["actor"]}` })}
       />,
     );

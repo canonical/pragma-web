@@ -23,9 +23,7 @@ import type {
 import activity from "../../../../testing/activity.js";
 import createActivityProvider from "../../../../testing/createActivityProvider.js";
 import expectNoAxeViolations from "../../../../testing/expectNoAxeViolations.js";
-import fakeAnnouncerClock from "../../../../testing/fakeAnnouncerClock.js";
 import { COUNTED_EXACTLY } from "../../../../testing/fixtures.js";
-import readAnnouncements from "../../../../testing/readAnnouncements.js";
 import silenceRenderErrors from "../../../../testing/silenceRenderErrors.js";
 import { DataTable } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
 import DataTimeline from "./DataTimeline.js";
@@ -95,7 +93,7 @@ const pagedTimeline = (counted: boolean, extra: Props = {}) => {
     },
   });
   act(() => {
-    provider.navigateWindow({ size: 4 });
+    provider.store.query.navigateWindow({ size: 4 });
   });
   const view = render(
     <DataTimeline
@@ -235,7 +233,9 @@ describe("DataTimeline", () => {
   it("selects a record from its event's checkbox, named by its description", () => {
     const { provider } = loadedTimeline(ACTIVITY_PAGE, { selectable: true });
     fireEvent.click(screen.getByRole("checkbox", { name: "Select push a-4" }));
-    expect([...provider.selection.state.get().ids]).toEqual(["a-4"]);
+    expect([...provider.store.visit.state.get().selection.ids]).toEqual([
+      "a-4",
+    ]);
     expect(
       screen.getByRole("checkbox", { name: "Select push a-4" }),
     ).toBeChecked();
@@ -244,7 +244,7 @@ describe("DataTimeline", () => {
   it("names an event's checkbox by the caller's label, or its event label or identity", () => {
     loadedTimeline([activity("a-1", 1)], {
       selectable: true,
-      rowLabel: (row, rowId) => `${row.actorName} ${rowId}`,
+      getRowLabel: (row, rowId) => `${row.actorName} ${rowId}`,
     });
     expect(
       screen.getByRole("checkbox", { name: "Select Jane Doe a-1" }),
@@ -279,11 +279,11 @@ describe("DataTimeline", () => {
 
   it("selects every event on the page at once, keeping a selection made elsewhere", () => {
     const { provider } = loadedTimeline(ACTIVITY_PAGE, { selectable: true });
-    provider.selection.add(["elsewhere"]);
+    provider.store.visit.selection.add(["elsewhere"]);
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "Select all displayed rows" }),
+      screen.getByRole("checkbox", { name: "Select all displayed items" }),
     );
-    expect([...provider.selection.state.get().ids].sort()).toEqual([
+    expect([...provider.store.visit.state.get().selection.ids].sort()).toEqual([
       "a-1",
       "a-2",
       "a-3",
@@ -292,16 +292,18 @@ describe("DataTimeline", () => {
       "elsewhere",
     ]);
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "Select all displayed rows" }),
+      screen.getByRole("checkbox", { name: "Select all displayed items" }),
     );
-    expect([...provider.selection.state.get().ids]).toEqual(["elsewhere"]);
+    expect([...provider.store.visit.state.get().selection.ids]).toEqual([
+      "elsewhere",
+    ]);
   });
 
   it("shows part of the page selected as mixed", () => {
     loadedTimeline(ACTIVITY_PAGE, { selectable: true });
     fireEvent.click(screen.getByRole("checkbox", { name: "Select push a-4" }));
     expect(
-      screen.getByRole("checkbox", { name: "Select all displayed rows" }),
+      screen.getByRole("checkbox", { name: "Select all displayed items" }),
     ).toHaveProperty("indeterminate", true);
   });
 
@@ -346,7 +348,7 @@ describe("DataTimeline", () => {
       source.readLatest().deliver(failure("the log is unreachable"));
     });
     expect(screen.getByRole("status")).toHaveTextContent(
-      "These rows could not be loaded: the log is unreachable",
+      "These items could not be loaded: the log is unreachable.",
     );
     expect(screen.queryByRole("list")).toBeNull();
     expect(readRegion()).toHaveAttribute("aria-busy", "false");
@@ -360,13 +362,13 @@ describe("DataTimeline", () => {
         .deliver({ status: "succeeded", page: buildPage(ACTIVITY_PAGE) });
     });
     act(() => {
-      provider.setSort([{ field: "at", direction: "desc" }]);
+      provider.store.query.setSort([{ field: "at", direction: "desc" }]);
     });
     act(() => {
       source.readLatest().deliver(failure("the log is unreachable"));
     });
     expect(screen.getByRole("status")).toHaveTextContent(
-      "These rows do not match the current query: the log is unreachable",
+      "These items do not match the current query: the log is unreachable.",
     );
     expect(readDrawn()).toHaveLength(5);
   });
@@ -437,7 +439,7 @@ describe("DataTimeline", () => {
     });
     expect(readDrawn()).toHaveLength(10);
     act(() => {
-      provider.setSort([{ field: "at", direction: "desc" }]);
+      provider.store.query.setSort([{ field: "at", direction: "desc" }]);
     });
     act(() => {
       source.readLatest().deliver({
@@ -467,70 +469,6 @@ describe("DataTimeline", () => {
     ).toBeInTheDocument();
   });
 
-  it("draws its controls where the source allows them, and none when asked", () => {
-    loadedTimeline();
-    expect(screen.getByText("Filter by:")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Actor" })).toBeInTheDocument();
-    const { provider } = createActivityProvider({ rows: ACTIVITY_PAGE });
-    render(
-      <DataTimeline
-        provider={provider}
-        mapping={ACTIVITY_MAPPING}
-        label="Bare"
-        showControls={false}
-      />,
-    );
-    expect(
-      screen
-        .getByRole("region", { name: "Bare" })
-        .querySelector(".data-timeline-header"),
-    ).toBeNull();
-  });
-
-  it("draws no controls where the source allows none", () => {
-    const { provider } = createActivityProvider({
-      rows: ACTIVITY_PAGE,
-      capabilities: declareCapabilities(activities, {
-        counts: COUNTED_EXACTLY,
-      }),
-      facets: [],
-    });
-    render(
-      <DataTimeline
-        provider={provider}
-        mapping={ACTIVITY_MAPPING}
-        label="Activity"
-      />,
-    );
-    expect(document.querySelector(".data-timeline-header")).toBeNull();
-  });
-
-  it("filters the collection from its header, asking the source again", () => {
-    const { provider, source } = loadedTimeline(ACTIVITY_PAGE, {});
-    const asked = source.calls.length;
-    fireEvent.click(screen.getByRole("button", { name: "Actor" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "John Roe" }));
-    expect(provider.state.get().slice.filter).toEqual([
-      { field: "actor", operator: "isAny", operands: ["john"] },
-    ]);
-    expect(source.calls.length).toBe(asked + 1);
-  });
-
-  it("orders the collection from its header, saying so through its own announcer", async () => {
-    fakeAnnouncerClock();
-    const { provider } = loadedTimeline(ACTIVITY_PAGE, {
-      dateTimeLabel: "When",
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Order by date" }));
-    expect(provider.state.get().slice.sort).toEqual([
-      { field: "at", direction: "desc" },
-    ]);
-    expect(screen.getByRole("button", { name: "Latest" })).toBeInTheDocument();
-    expect((await readAnnouncements()).at(-1)).toBe(
-      "Sorted by When, descending.",
-    );
-  });
-
   it("says politely how many of the page's events it shows", () => {
     const page = Array.from({ length: 10 }, (_unused, at) =>
       activity(`a-${at + 1}`, at + 1),
@@ -551,7 +489,10 @@ describe("DataTimeline", () => {
     expect(screen.getByText("8 hidden")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Show all" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Show 4 more" }));
-    expect(provider.state.get().window).toMatchObject({ page: 1, size: 8 });
+    expect(provider.store.query.state.get().window).toMatchObject({
+      page: 1,
+      size: 8,
+    });
     expect(readDrawn()).toEqual(
       TWELVE.slice(0, 8).map(({ summary }) => summary),
     );
@@ -567,10 +508,13 @@ describe("DataTimeline", () => {
     });
     expect(screen.getByText("10 hidden")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Show 2 more" }));
-    expect(provider.state.get().window.size).toBe(4);
+    expect(provider.store.query.state.get().window.size).toBe(4);
     expect(readDrawn()).toHaveLength(4);
     fireEvent.click(screen.getByRole("button", { name: "Show 2 more" }));
-    expect(provider.state.get().window).toMatchObject({ page: 1, size: 6 });
+    expect(provider.store.query.state.get().window).toMatchObject({
+      page: 1,
+      size: 6,
+    });
     expect(readDrawn()).toHaveLength(6);
   });
 
@@ -604,7 +548,7 @@ describe("DataTimeline", () => {
   it("keeps show more, and its focus, while the grown window loads", () => {
     const { provider, source } = createActivityProvider();
     act(() => {
-      provider.navigateWindow({ size: 4 });
+      provider.store.query.navigateWindow({ size: 4 });
     });
     render(
       <DataTimeline
@@ -717,15 +661,20 @@ describe("DataTimeline", () => {
       screen.getByRole("checkbox", { name: "Select push a-4" }),
     ).toBeInTheDocument();
     act(() => {
-      provider.setSort([{ field: "at", direction: "desc" }]);
+      provider.store.query.setSort([{ field: "at", direction: "desc" }]);
     });
     expect(contexts.at(-1)?.order).toBe("newest");
     act(() => {
-      provider.setSort([{ field: "at", direction: "asc" }]);
+      provider.store.query.setSort([{ field: "at", direction: "asc" }]);
     });
     expect(contexts.at(-1)?.order).toBe("oldest");
-    fireEvent.click(screen.getByRole("button", { name: "Actor" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Jane Doe" }));
+    act(() => {
+      provider.store.query.setPredicate({
+        field: "actor",
+        operator: "isAny",
+        operands: ["jane"],
+      });
+    });
     expect(contexts.at(-1)?.isFiltered).toBe(true);
   });
 
@@ -752,7 +701,7 @@ describe("DataTimeline", () => {
     );
     expect(contexts.at(-1)?.isFiltered).toBe(false);
     act(() => {
-      provider.setSearch("push");
+      provider.store.query.setSearch("push");
     });
     expect(contexts.at(-1)?.isFiltered).toBe(true);
   });
@@ -829,6 +778,9 @@ describe("DataTimeline dates", () => {
         .getAllByRole("button", { pressed: true })
         .map((date) => date.textContent),
     ).toEqual(["2 days ago", "yesterday"]);
+    const [pressed] = screen.getAllByRole("button", { pressed: true });
+    fireEvent.click(pressed as HTMLElement);
+    expect(screen.queryAllByRole("button", { pressed: true })).toEqual([]);
   });
 });
 
