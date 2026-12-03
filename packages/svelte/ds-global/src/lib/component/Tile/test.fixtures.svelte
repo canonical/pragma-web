@@ -4,8 +4,17 @@
   const headerText = "Header";
   const contentText = "Content";
 
-  export { contentOnly, contentText, headerText, sections, testIdSections };
+  export {
+    contentOnly,
+    contentText,
+    headerText,
+    sections,
+    testIdSections,
+    text,
+  };
 </script>
+
+{#snippet text()}{contentText}{/snippet}
 
 {#snippet sections()}
   <Header>{headerText}</Header>

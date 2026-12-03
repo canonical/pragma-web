@@ -10,7 +10,7 @@ import {
   titleText,
 } from "./test.fixtures.svelte";
 
-describe("Card component", () => {
+describe("Card", () => {
   it("renders", async () => {
     const page = await render(Component, { children: text });
     await expect.element(page.getByText(cardText)).toBeInTheDocument();
