@@ -104,9 +104,12 @@ All hooks and `Link` default to `RegisteredRouteMap`. Register your route map on
 declare module "@canonical/router-react" {
   interface RouterRegister {
     routes: typeof routes;
+    meta: AppRouteMeta; // optional: types every route's `meta`
   }
 }
 ```
+
+A declared `meta` is checked at each `route()` call and typed wherever a route is read (`router.routes[name].meta`, `match.route.meta`). Without it, `meta` is `Readonly<Record<string, unknown>>`.
 
 Explicit generics (`<typeof routes>`) still work as an escape hatch for multi-router apps or library code.
 

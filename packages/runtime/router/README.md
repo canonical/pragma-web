@@ -435,7 +435,7 @@ They run for navigations — `navigate()`, back/forward, and redirects — and n
 - `Redirect`
 - `StatusResponse`
 
-All supporting types (`Router`, `RouterOptions`, `RouterBlockerHandle`, `PlatformAdapter`, `MemoryAdapterOptions`, `StandardSchemaV1`, …) are exported from the package root.
+All supporting types (`Router`, `RouterOptions`, `RouterRegister`, `RouteMeta`, `RouterBlockerHandle`, `PlatformAdapter`, `MemoryAdapterOptions`, `StandardSchemaV1`, …) are exported from the package root.
 
 ### Reference docs
 
