@@ -27,13 +27,13 @@
     font-weight: var(--typography-text-primary-font-weight);
     --form-input-padding-inline: var(--ds-spacing-field);
 
-    /* The input is a control on the shared control seat: one body line and
-       the seat's block padding. Its frame is paint (SP-5), so it takes no
-       layout. */
+    /* The input is a control on the shared control seat: one body line, the
+       seat's block padding and the seat's closure (SP-2). Its frame is paint
+       (SP-5), so it takes no layout. */
     & > .input {
       box-sizing: border-box;
       block-size: auto;
-      margin: 0;
+      margin: 0 0 var(--ds-control-grid-compensation);
       padding-block: var(--ds-control-padding-block);
       padding-inline: var(--form-input-padding-inline);
       border: 0;
