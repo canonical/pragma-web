@@ -26,8 +26,10 @@
 # Tokens are `/`-paths over `@canonical/design-tokens` 0.43.0 ids. The Card
 # and the Cards group bind their own; the spike adds only spacing and type:
 #   gap between the parts         dimension/200
-#   select-all checkbox to label  dimension/050
-#   field rows and columns        dimension/050, dimension/200
+#   select-all checkbox to label  --ds-spacing-mark
+#   status                        no block padding, --ds-spacing-field inline,
+#                                 one body line (a body row)
+#   field rows and columns        --ds-spacing-item-block, --ds-spacing-item-inline
 #   text                          typography/text/primary, color/text
 # Findings owed to the design owners: a data card's anatomy (where selection,
 # a menu and status sit on a card), the card's span on the application grid
@@ -50,7 +52,7 @@ node:
           layout.type: stack
           layout.direction: row
           layout.align: center
-          spacing.gap: dimension/050
+          spacing.gap: "--ds-spacing-mark"
         edges:
           - uri: global.subcomponent.checkbox_input
             relation:
@@ -64,7 +66,8 @@ node:
     - node:
         role: status
         styles:
-          spacing.internal.block: dimension/100
+          spacing.internal.block: 0
+          spacing.internal.inline: "--ds-spacing-field"
       relation:
         cardinality: "0..1"
     - node:
@@ -89,8 +92,8 @@ node:
                     role: details
                     styles:
                       layout.type: grid
-                      spacing.gap.row: dimension/050
-                      spacing.gap.column: dimension/200
+                      spacing.gap.row: "--ds-spacing-item-block"
+                      spacing.gap.column: "--ds-spacing-item-inline"
                     edges:
                       - node:
                           role: field

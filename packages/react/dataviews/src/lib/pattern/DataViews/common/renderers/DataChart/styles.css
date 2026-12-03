@@ -12,7 +12,6 @@
    */
   .ds.data-chart {
     --data-chart-gap: var(--ds-spacing-item-block);
-    --data-chart-status-padding-block: var(--space-050);
     --data-chart-cell-padding-block: var(--space-050);
     --data-chart-cell-padding-inline-end: var(--ds-spacing-field);
     /* shim: design-tokens stroke */
@@ -35,8 +34,12 @@
     font-size: var(--typography-text-primary-font-size);
     font-weight: var(--typography-text-primary-font-weight);
 
+    /* A status is a body row: one body line, no block padding, the field
+       inset. */
     & > .status {
-      padding-block: var(--data-chart-status-padding-block);
+      padding-block: 0;
+      padding-inline: var(--ds-spacing-field);
+      line-height: var(--ds-typography-body-line-height);
     }
 
     /* A drawing's root lays out nothing: its drawing and its table sit in

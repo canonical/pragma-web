@@ -27,13 +27,12 @@
 # the selection cell are role nodes here, not BodyCells: the table's
 # `selectable` prop and its outcome choose them, never a column.
 #
-# Tokens are `/`-paths over `@canonical/design-tokens` 0.43.0 ids. Two
-# bindings read a `@canonical/styles` channel rather than a token: the row's
-# minimum height (`density/line-height-effective`, `--density-line-height-effective`)
-# and the status cell's inline padding (`density/padding-inline`,
-# `--density-padding-inline`). The DSL has no way to say "channel", so the
-# path names it and this note records the deviation. The other cells take
-# the field inset (`--ds-spacing-field`).
+# Tokens are `/`-paths over `@canonical/design-tokens` 0.43.0 ids. One
+# binding reads a `@canonical/styles` channel rather than a token: the
+# minimum height of a body row and of the status row, which is a body row
+# (`density/line-height-effective`, `--density-line-height-effective`). The
+# DSL has no way to say "channel", so the path names it and this note records
+# the deviation. The cells take the field inset (`--ds-spacing-field`).
 #
 # Density: the root carries the design system's `.dense` class, so the table
 # is dense wherever it sits. It reads the channel and defines no density rule
@@ -251,10 +250,11 @@ node:
                 - node:
                     role: status cell
                     styles:
-                      spacing.internal.block: dimension/300
-                      spacing.internal.inline: density/padding-inline
+                      size.min.height: density/line-height-effective
+                      spacing.internal.block: 0
+                      spacing.internal.inline: "--ds-spacing-field"
                       typography.color: color/text/muted
-                      typography.align: center
+                      typography.align: start
                   relation:
                     cardinality: "1"
             relation:

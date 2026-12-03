@@ -38,7 +38,6 @@
       var(--dimension-300)
     );
     --data-table-overlay-padding-block: var(--space-050);
-    --data-table-status-padding-block: var(--space-300);
     /* shim: design-tokens stacking */
     --data-table-stacking-sticky: var(--stacking-sticky, 1);
     /* shim: design-tokens stacking */
@@ -460,12 +459,16 @@
     }
 
     & > .cell {
-      display: block;
-      padding-block: var(--data-table-status-padding-block);
-      padding-inline: var(--density-padding-inline);
+      /* A status row is a body row: the body rows' height, no block padding
+         and the cells' field inset. */
+      display: flex;
+      align-items: center;
+      min-block-size: var(--density-line-height-effective);
+      padding-block: 0;
+      padding-inline: var(--ds-spacing-field);
       color: var(--color-text-muted);
       white-space: normal;
-      text-align: center;
+      text-align: start;
     }
 
     &[data-status="failed"] > .cell,

@@ -21,7 +21,6 @@
    * line up by nothing — the recipe says so beside the layout. */
   .ds.data-cards {
     --data-cards-gap: var(--space-200);
-    --data-cards-status-padding-block: var(--space-100);
     --data-cards-select-all-gap: var(--ds-spacing-mark);
     --data-cards-field-row-gap: var(--ds-spacing-item-block);
     --data-cards-field-column-gap: var(--ds-spacing-item-inline);
@@ -34,8 +33,12 @@
     font-size: var(--typography-text-primary-font-size);
     font-weight: var(--typography-text-primary-font-weight);
 
+    /* A status is a body row: one body line, no block padding, the field
+       inset. */
     & > .status {
-      padding-block: var(--data-cards-status-padding-block);
+      padding-block: 0;
+      padding-inline: var(--ds-spacing-field);
+      line-height: var(--ds-typography-body-line-height);
     }
 
     & > .select-all {
