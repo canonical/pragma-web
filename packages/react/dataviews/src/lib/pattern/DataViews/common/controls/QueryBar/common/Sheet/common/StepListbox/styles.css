@@ -1,8 +1,10 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
-  /* One step of "Add filter": full-width rows, each a target well over
-     24 px, the focused one ringed, a chosen one filled and bold. */
+  /* One step of "Add filter": full-width rows on the control seat, the
+     focused one ringed, a chosen one filled and bold. */
   .ds.data-views-query-bar-step-listbox {
     display: flex;
     flex-direction: column;
@@ -10,15 +12,19 @@
     margin: 0;
     padding: 0;
     list-style: none;
+    /* Body type here, where the seat reads its cap height. */
+    font-size: var(--ds-typography-body-font-size);
 
     & .option {
       display: flex;
       align-items: center;
       gap: var(--dimension-100);
       box-sizing: border-box;
-      min-block-size: var(--dimension-400);
-      padding-block: var(--dimension-050);
+      /* A menu row on the shared control seat: one body line and the seat's
+         block padding (37/30/30); the list closes the set once. */
+      padding-block: var(--ds-control-padding-block);
       padding-inline: var(--dimension-100);
+      line-height: var(--ds-typography-body-line-height);
       border-radius: var(--dimension-radius-small);
       cursor: pointer;
 

@@ -39,7 +39,9 @@ describe("MenuItem", () => {
       );
       const item = screen.getByRole("menuitem");
       expect(item).toHaveAttribute("tabindex", "0");
-      expect(item.className).toBe("ds dropdown-button-menu-item copy");
+      expect(item.className).toBe(
+        "ds dropdown-button-menu-item spacing-control-seat copy",
+      );
     });
   });
 

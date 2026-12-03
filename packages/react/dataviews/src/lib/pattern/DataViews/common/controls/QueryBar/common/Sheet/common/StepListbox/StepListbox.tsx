@@ -10,7 +10,9 @@ import type { QueryInputOption } from "../../../../../../../../../component/Quer
 import type { StepListboxProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds data-views-query-bar-step-listbox";
+/** Option rows on the shared control seat; the list closes the set once. */
+const componentCssClassName =
+  "ds data-views-query-bar-step-listbox spacing-control-group spacing-control-seat-metrics";
 
 /** Whether an option can be chosen: neither disabled nor the one held. */
 const isChoosable = (option: QueryInputOption): boolean =>

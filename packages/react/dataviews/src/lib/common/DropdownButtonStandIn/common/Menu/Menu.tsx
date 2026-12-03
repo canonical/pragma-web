@@ -5,7 +5,7 @@ import { isMenuSeparator } from "../utils/index.js";
 import type { DropdownMenuEntry, MenuProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds dropdown-button-menu";
+const componentCssClassName = "ds dropdown-button-menu spacing-control-group";
 
 /**
  * Finds the separators that would dangle while scripting is off, when the

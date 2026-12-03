@@ -35,10 +35,10 @@ describe("Menu SSR", () => {
 
   it("renders links as links and marks action items script-only", () => {
     expect(html).toContain(
-      '<a class="ds dropdown-button-menu-item" href="/docs">',
+      '<a class="ds dropdown-button-menu-item spacing-control-seat" href="/docs">',
     );
     expect(html).toContain(
-      '<div class="ds dropdown-button-menu-item" data-requires-script="">',
+      '<div class="ds dropdown-button-menu-item spacing-control-seat" data-requires-script="">',
     );
     // Its group before holds only an action, so it needs a script too.
     expect(html).toContain('<hr class="separator" data-requires-script=""/>');
@@ -49,9 +49,11 @@ describe("Menu SSR", () => {
       <Menu items={[{ key: "copy", label: "Copy" }]} panel={panel} />,
     );
     expect(actionsOnly).toMatch(
-      /^<div class="ds dropdown-button-menu" data-requires-script="">/,
+      /^<div class="ds dropdown-button-menu spacing-control-group" data-requires-script="">/,
     );
-    expect(html).toMatch(/^<div class="ds dropdown-button-menu">/);
+    expect(html).toMatch(
+      /^<div class="ds dropdown-button-menu spacing-control-group">/,
+    );
   });
 
   it("marks a separator script-only only when a group beside it has no link", () => {

@@ -85,7 +85,7 @@ export default function MenuList({
 
   const listProps = {
     ...menuProps,
-    className: "ds dropdown-button-menu",
+    className: "ds dropdown-button-menu spacing-control-group",
     // Escape is left to the popover: closing here, during the keydown, would
     // let the same Escape close the next dialog or popover up as well.
     onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {

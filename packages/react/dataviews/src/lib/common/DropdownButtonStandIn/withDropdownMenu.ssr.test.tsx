@@ -39,7 +39,7 @@ describe("withDropdownMenu SSR", () => {
 
   it("renders the menu's links as links", () => {
     expect(html).toContain(
-      '<a class="ds dropdown-button-menu-item" href="/docs">',
+      '<a class="ds dropdown-button-menu-item spacing-control-seat" href="/docs">',
     );
   });
 

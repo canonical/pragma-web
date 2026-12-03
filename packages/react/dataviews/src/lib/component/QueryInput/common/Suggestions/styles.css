@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -12,8 +14,6 @@
   .ds.query-input-suggestions {
     /* The reference design's shadow; the system has no elevation token. */
     --query-input-suggestions-shadow: 0 0 16px rgba(0, 0, 0, 0.2);
-    /* Ten option rows. */
-    --query-input-suggestions-max-block-size: 22.5rem;
 
     flex-direction: column;
     box-sizing: border-box;
@@ -41,7 +41,12 @@
     }
 
     & [role="listbox"] {
-      max-block-size: var(--query-input-suggestions-max-block-size);
+      /* Ten option rows, unless --query-input-suggestions-max-block-size
+         says otherwise. */
+      max-block-size: var(
+        --query-input-suggestions-max-block-size,
+        calc(10 * var(--ds-control-occupied-size, 2.25rem))
+      );
       margin: 0;
       padding: 0;
       overflow-block: auto;
@@ -57,10 +62,11 @@
       /* The label and its hint are items beside each other: no mark. */
       gap: var(--ds-spacing-item-inline);
       box-sizing: border-box;
-      /* The reference design's 36 px row. No symbol declares 36 px. */
-      min-block-size: 2.25rem;
-      padding-block: var(--dimension-050);
+      /* A menu row on the shared control seat: one body line and the seat's
+         block padding (37/30/30); the list closes the set once. */
+      padding-block: var(--ds-control-padding-block);
       padding-inline: var(--dimension-100);
+      line-height: var(--ds-typography-body-line-height);
       border-radius: var(--dimension-radius-small);
       cursor: pointer;
 

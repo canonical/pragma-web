@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -5,10 +7,11 @@
    * DropdownButton menu item styles, copied from the design system's
    * draft.
    *
-   * ContextualMenu's item look: the ghost fills, the padding and the gap.
+   * ContextualMenu's item look: the ghost fills, the inline padding and the
+   * gap; the block padding is the shared control seat, as ContextualMenu's
+   * rows take it.
    */
   .ds.dropdown-button-menu-item {
-    --dropdown-button-menu-item-padding-block: var(--space-050);
     --dropdown-button-menu-item-padding-inline: var(--space-200);
     --dropdown-button-menu-item-gap: var(--ds-spacing-mark);
     --dropdown-button-menu-item-color-text: var(--color-text);
@@ -33,7 +36,6 @@
     display: flex;
     align-items: center;
     gap: var(--dropdown-button-menu-item-gap);
-    padding-block: var(--dropdown-button-menu-item-padding-block);
     padding-inline: var(--dropdown-button-menu-item-padding-inline);
     color: var(--dropdown-button-menu-item-color-text);
     text-decoration: none;

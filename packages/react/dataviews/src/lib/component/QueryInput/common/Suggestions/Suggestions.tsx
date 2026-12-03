@@ -112,7 +112,13 @@ export default function Suggestions({
         } as CSSProperties
       }
     >
-      <div {...getMenuProps({ "aria-label": label })}>
+      <div
+        {...getMenuProps({
+          "aria-label": label,
+          // Option rows on the shared control seat; the set closes once.
+          className: "ds spacing-control-group spacing-control-seat-metrics",
+        })}
+      >
         {options.map((option, index) => {
           const isGroupStart =
             index > 0 && option.group !== options.at(index - 1)?.group;
