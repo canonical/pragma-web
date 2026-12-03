@@ -106,7 +106,9 @@ describe("IconButtonStandIn", () => {
       );
       const button = screen.getByRole("button", { name: "Saving" });
       expect(button).toHaveAttribute("aria-busy", "true");
-      expect(button).toBeDisabled();
+      // A loading Button stays focusable: it is aria-disabled, not disabled.
+      expect(button).toHaveAttribute("aria-disabled", "true");
+      expect(button).toBeEnabled();
       expect(container.querySelector(".loading-spinner")).toBeInTheDocument();
     });
 
