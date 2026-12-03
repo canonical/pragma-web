@@ -87,7 +87,7 @@
   "dependencies": {
     "@canonical/design-tokens": "0.46.0",
     "@canonical/styles": "^0.48.0",
-    "@canonical/svelte-icons": "^0.1.0",
+    "@canonical/svelte-icons": "^0.2.0",
     "@floating-ui/dom": "^1.7.6"
   },
   "peerDependencies": {

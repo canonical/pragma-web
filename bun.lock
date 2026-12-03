@@ -1497,7 +1497,7 @@
       "dependencies": {
         "@canonical/design-tokens": "0.46.0",
         "@canonical/styles": "^0.48.0",
-        "@canonical/svelte-icons": "^0.1.0",
+        "@canonical/svelte-icons": "^0.2.0",
         "@floating-ui/dom": "^1.7.6",
       },
       "devDependencies": {
@@ -1864,7 +1864,7 @@
 
     "@canonical/svelte-ds-global-form": ["@canonical/svelte-ds-global-form@workspace:packages/svelte/ds-global-form"],
 
-    "@canonical/svelte-icons": ["@canonical/svelte-icons@0.1.0", "", { "peerDependencies": { "svelte": "^5.0.0" } }, "sha512-N1l26Jpm1jjIx4uA94Y9Ruq1FYCsijiCQp0MDRJdU8X6G3pRwFkfISXZZs3kBN75SwGnhw+TcRnwxoDR47LTgg=="],
+    "@canonical/svelte-icons": ["@canonical/svelte-icons@0.2.0", "", { "peerDependencies": { "svelte": "^5.0.0" } }, "sha512-wFhWUV8BIrTQ5bcnfjtRcx+3qzddbCB64NoOpCX564PRLiYUIUZngVs5soVDVv4Z4OIGxjJrNiAOferToG2j+w=="],
 
     "@canonical/svelte-ssr-test": ["@canonical/svelte-ssr-test@workspace:packages/svelte/ssr-test"],
 
@@ -4104,9 +4104,13 @@
 
     "@canonical/svelte-ds-app-launchpad/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 
+    "@canonical/svelte-ds-app-workplace/@canonical/svelte-icons": ["@canonical/svelte-icons@0.1.0", "", { "peerDependencies": { "svelte": "^5.0.0" } }, "sha512-N1l26Jpm1jjIx4uA94Y9Ruq1FYCsijiCQp0MDRJdU8X6G3pRwFkfISXZZs3kBN75SwGnhw+TcRnwxoDR47LTgg=="],
+
     "@canonical/svelte-ds-app-workplace/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
     "@canonical/svelte-ds-app-workplace/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
+
+    "@canonical/svelte-ds-global/@canonical/svelte-icons": ["@canonical/svelte-icons@0.1.0", "", { "peerDependencies": { "svelte": "^5.0.0" } }, "sha512-N1l26Jpm1jjIx4uA94Y9Ruq1FYCsijiCQp0MDRJdU8X6G3pRwFkfISXZZs3kBN75SwGnhw+TcRnwxoDR47LTgg=="],
 
     "@canonical/svelte-ds-global/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
