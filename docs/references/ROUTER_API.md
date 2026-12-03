@@ -27,8 +27,13 @@ function createRouter<
   const TNotFound extends AnyRoute | undefined = undefined,
 >(
   routes: TRoutes,
-  options?: RouterOptions<TNotFound>,
+  ...[options]: RouterOptionsArgs<TNotFound>,
 ): Router<TRoutes, TNotFound>;
+
+// options is optional, unless a declared RouterContext makes `context` required
+type RouterOptionsArgs<TNotFound> = undefined extends RouterContext
+  ? [options?: RouterOptions<TNotFound>]
+  : [options: RouterOptions<TNotFound>];
 ```
 
 The only router constructor. Applies `options.middleware` to the route map, asserts unique wrapper ids (construction **throws** on a duplicate), wires accessibility managers, constructs the store, and — when an adapter is present — performs the initial load (or resumes from `options.hydratedState`).
@@ -63,6 +68,7 @@ interface RouterOptions<TNotFound extends AnyRoute | undefined = undefined> {
   readonly initialUrl?: string | URL;
   readonly middleware?: readonly RouteMiddleware[];
   readonly notFound?: TNotFound;
+  readonly context?: RouterContext;   // required when a declared RouterContext excludes undefined
 }
 ```
 
@@ -72,6 +78,7 @@ interface RouterOptions<TNotFound extends AnyRoute | undefined = undefined> {
 - **`initialUrl`** — the starting location **for adapterless routers only**; when an adapter is present, the adapter's `getLocation()` wins and `initialUrl` is ignored.
 - **`middleware`** — applied to the route map before construction; see [Middleware](#middleware--applymiddleware).
 - **`notFound`** — the route rendered for unmatched URLs (committed with status 404).
+- **`context`** — an application value passed, unchanged, to every route and wrapper `warm` as `context` (see [the warm hook](#the-warm-hook)). Typed `RouterContext`: the type declared on [`RouterRegister.context`](#register--typed-routing-without-generics), else `unknown`. A declared type makes the option required, unless it admits `undefined`.
 
 ### `Router`
 
@@ -245,19 +252,22 @@ The third argument is the navigation context:
 
 ```ts
 interface NavigationContext {
-  readonly signal: AbortSignal;   // aborts when the navigation is superseded
+  readonly signal: AbortSignal;    // aborts when the navigation is superseded
+  readonly context: RouterContext; // the `context` option given to createRouter
 }
 ```
 
 ```ts
-warm: (params, search, context) => {
-  void queryClient.prefetchQuery({
+warm: (params, search, { signal, context }) => {
+  void context.queryClient.prefetchQuery({
     queryKey: ["user", params.id],
     queryFn: ({ signal }) => fetchUser(params.id, signal),
-    signal: context.signal,
+    signal,
   });
 },
 ```
+
+`context` is the value given to `createRouter` as its `context` option, the same object on every path that runs `warm`: navigation, `router.warm()` and `Link` hover, static and runtime redirects, and server loads. Wrapper `warm` receives it too. It is how a data layer reaches a per-app or per-request value (a Relay environment, a query client) without a module-level singleton; on the server, build each request's router with that request's value. It is nested under its own key, so it never collides with `signal` or with fields the router adds later. It reaches `warm` only; `content` does not receive it.
 
 **Control flow from `warm`.** Throwing (or rejecting with) a [`StatusResponse`](#statusresponse), a `Response`, or the [`redirect()`](#runtime-redirects--redirect-redirect-routeredirect) throwable is meaningful — it becomes a redirect or a status **on the committed location**, never a React exception:
 
@@ -378,11 +388,13 @@ export type AppRoutes = typeof appRoutes;
 
 ### Middleware — `applyMiddleware`
 
-A **`RouteMiddleware`** is a route endomorphism applied before the router is built. Use it for auth, i18n, analytics — anything cross-cutting that rewrites routes.
+A **`RouteMiddleware`** is a route-to-route transformation applied before the router is built. Use it for auth, i18n, analytics — anything cross-cutting that rewrites routes.
 
 ```ts
-type RouteMiddleware = <TRoute extends AnyRoute>(route: TRoute) => TRoute;
+type RouteMiddleware = (route: AnyRoute) => AnyRoute;
 ```
+
+It works on `AnyRoute` because the router erases each route to `AnyRoute` while applying middleware; `createRouter` and `applyMiddleware` keep the route map's own types (names, params, search) for their result. So a middleware can replace `url`, `warm` or `content` without a type assertion.
 
 #### `applyMiddleware`
 
@@ -399,28 +411,28 @@ Applies each middleware to each route, then rebuilds `parse`/`render` from the p
 
 #### Middleware contract (the `withAuth` pattern)
 
-A middleware that guards protected paths wraps the route's existing `warm`, preserving it for the authorized case. Written generically, no cast on the middleware itself is needed:
+A middleware that guards protected paths wraps the route's existing `warm`, preserving it for the authorized case. No type assertion is needed:
 
 ```ts
 export function withAuth(loginPath: string): RouteMiddleware {
-  return <TRoute extends AnyRoute>(currentRoute: TRoute): TRoute => {
+  return (currentRoute) => {
     if (!protectedPaths.has(currentRoute.url)) {
       return currentRoute;                          // leave unprotected routes untouched
     }
 
     const currentWarm = currentRoute.warm;          // preserve the original
-    const guardedWarm = (params: unknown, search: unknown, context: NavigationContext) => {
-      if (!hasDemoAuth(search)) {
-        const from = currentRoute.render((params ?? {}) as RouteParamValues | Record<string, never>);
-        redirect(`${loginPath}?from=${encodeURIComponent(from)}`, 302);  // throws RouteRedirect
-      }
-      if (currentWarm) {
-        return currentWarm(params, search, context);
-      }
-    };
 
-    // Overriding `warm` widens the property's type; assert the object back to TRoute.
-    return { ...currentRoute, warm: guardedWarm } as TRoute;
+    return {
+      ...currentRoute,
+      warm: (params, search, navigation) => {
+        if (!hasDemoAuth(search)) {
+          const from = currentRoute.render(params);
+          redirect(`${loginPath}?from=${encodeURIComponent(from)}`, 302);  // throws RouteRedirect
+        }
+
+        return currentWarm?.(params, search, navigation);
+      },
+    };
   };
 }
 
@@ -766,6 +778,8 @@ function createTrackedLocation<TLocation extends object>(
 |---|---|
 | `RouteMap` | `Record<string, AnyRoute>` |
 | `RouteMeta` | the type of every route's `meta`: `RouterRegister.meta` when declared, else `Readonly<Record<string, unknown>>` (see [register](#register--typed-routing-without-generics)) |
+| `RouterContext` | the type of the `context` option and of `NavigationContext.context`: `RouterRegister.context` when declared, else `unknown` (see [register](#register--typed-routing-without-generics)) |
+| `NavigationContext` | `{ signal: AbortSignal; context: RouterContext }`, the third argument of route `warm` and the second of wrapper `warm` (see [the warm hook](#the-warm-hook)) |
 | `RouterState` | `{ location: RouterLocationState; match: RouterMatch \| null; navigation: { state } }` |
 | `RouterLocationState` | `{ hash; href; pathname; searchParams: URLSearchParams; status: number; url: URL }` — `url` is absolute against the synthetic `https://router.local` origin for relative inputs |
 | `RouterNavigationState` | `"idle" \| "loading"` |
@@ -1044,17 +1058,21 @@ type RegisteredNotFound = RouterRegister extends { notFound: infer T extends Any
 // @canonical/router-core
 interface RouterRegister {}   // merged with the one above when router-react is installed
 type RouteMeta = RouterRegister extends { meta: infer T } ? T : Readonly<Record<string, unknown>>;
+type RouterContext = RouterRegister extends { context: infer T } ? T : unknown;
 ```
 
 Module-augmentation interface for ambient typing. Declare `RouterRegister.routes` (and optionally `notFound`) once, and every hook plus `Link` infers your route map — no per-call generics. Without registration the fallback is `RouteMap` (any string key: compiles, but no autocomplete or typo detection).
 
 Declare `RouterRegister.meta` to type every route's `meta` (`RouteMeta`). `route()` lives in `@canonical/router-core`, so the core package has its own `RouterRegister`; `@canonical/router-react` merges its register into it, so a React app declares `meta` beside `routes`. Without the React binding, augment `@canonical/router-core` instead. Without a declaration `meta` stays `Readonly<Record<string, unknown>>`.
 
+Declare `RouterRegister.context` to type the [`context`](#routeroptions) option and the `context` every `warm` receives (`RouterContext`). Once declared, `createRouter` requires the option, unless the declared type admits `undefined`. Without a declaration the option is optional and `context` is `unknown`.
+
 ```ts
 declare module "@canonical/router-react" {
   interface RouterRegister {
     routes: typeof appRoutes;
     meta: { readonly label?: string; readonly lensOf?: string };
+    context: { readonly environment: Environment };
   }
 }
 
@@ -1063,6 +1081,7 @@ declare module "@canonical/router-react" {
 useRouter().navigate("home");
 route({ url: "/a", content: A, meta: { lable: "A" } });   // error: misspelt key
 useRouter().routes.account.meta?.label;                   // string | undefined
+createRouter(appRoutes, { adapter });                      // error: `context` is required
 ```
 
 ---

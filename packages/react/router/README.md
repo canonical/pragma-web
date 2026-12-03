@@ -105,11 +105,14 @@ declare module "@canonical/router-react" {
   interface RouterRegister {
     routes: typeof routes;
     meta: AppRouteMeta; // optional: types every route's `meta`
+    context: AppContext; // optional: types the value every `warm` receives
   }
 }
 ```
 
 A declared `meta` is checked at each `route()` call and typed wherever a route is read (`router.routes[name].meta`, `match.route.meta`). Without it, `meta` is `Readonly<Record<string, unknown>>`.
+
+A declared `context` types the `context` option of `createRouter` and the `context` every `warm` receives (see [Data ownership](#data-ownership)). Once declared, `createRouter` requires the option. Without it, `context` is optional and typed `unknown`.
 
 Explicit generics (`<typeof routes>`) still work as an escape hatch for multi-router apps or library code.
 
@@ -142,6 +145,21 @@ function UserProfile({ id }: { id: string }) {
   return <h1>{data.name}</h1>;
 }
 ```
+
+When `warm()` needs an application value, such as a Relay environment or the query client, pass it as `createRouter`'s `context` option rather than importing a module-level singleton. On the server, each request builds its router with its own value:
+
+```tsx
+const router = createRouter(routes, { adapter, context: { environment } });
+
+const entityRoute = route({
+  url: "/entities/:uri",
+  warm: ({ uri }, _search, { signal, context }) =>
+    warmQuery(context.environment, EntityPageQuery, { uri }, { signal }),
+  content: ({ params }) => <EntityPage uri={params.uri} />,
+});
+```
+
+The value reaches `warm()` only: there is no hook for it, and components get their environment from their data library's own provider.
 
 ## Error handling
 
