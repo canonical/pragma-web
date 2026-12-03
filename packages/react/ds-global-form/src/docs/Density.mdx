@@ -50,18 +50,21 @@ Take **site / dense**. The context is `.site`, so it runs one baseline looser
 than an app; the density is `.dense`, so it picks the `*-dense` half of each of
 the site's pairs. Read straight down that column:
 
-- **line-height** — 28px, so a control is a 7 bU box (`--baseline-height * 7`).
-- **padding-inline** — 12px = 3 bU of inline padding inside the control and on
-  the horizontal label↔input gap.
+- **line-height** — 28px, the cell's legacy line (`--baseline-height * 7`). The
+  form's controls no longer size from it: they sit on the shared control seat,
+  one 40/32/32px seat in Site/Docs/App, with either density class.
+- **padding-inline** — 12px = 3 bU, the cell's legacy inline channel. The form
+  reads it nowhere: a control's text takes the field inset (8px) and the
+  horizontal label↔input gap the item-inline role (8px), with either class.
 - **space-lg** — 36px = 9 bU between one field and the next.
 - **space-md** — 8px = 2 bU from a field's label down to its control.
 - **space-sm** — 8px = 2 bU from a description or error across to the input.
 - **space-xs** — 4px = 1 bU from a field's label down to a leading description.
 
-Compare that to **app / dense** one baseline tighter: the box is 24px (6 bU), the
-inline padding drops to 8px (2 bU), and the label→control / desc→input gaps
-tighten to 4px. The site column never goes below its 8px `space-md`/`space-sm` —
-a site stays a touch airier than an app even when dense.
+Compare that to **app / dense** one baseline tighter: the cell's line is 24px
+(6 bU), its legacy inline channel 8px (2 bU), and the label→control /
+desc→input rungs tighten to 4px. The site column never goes below its 8px
+`space-md`/`space-sm` — a site stays a touch airier than an app even when dense.
 
 ## How to apply density
 
