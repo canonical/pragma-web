@@ -70,6 +70,13 @@
       -webkit-mask-repeat: no-repeat;
       -webkit-mask-position: center;
       -webkit-mask-size: contain;
+
+      /* Forced colours drop the fill the mask cuts the glyph from; a system
+         colour keeps the glyph. */
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+      }
     }
 
     & > .text {
