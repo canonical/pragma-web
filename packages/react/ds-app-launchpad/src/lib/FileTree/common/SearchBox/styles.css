@@ -21,11 +21,13 @@
     top: 0;
 
     &:focus-within {
-      outline: 2px solid Highlight;
-      /* biome-ignore lint/suspicious/noDuplicateProperties: fallback for browsers without -webkit-focus-ring-color */
-      outline: 2px solid -webkit-focus-ring-color;
+      outline: 2px solid var(--color-focus-ring, Highlight);
       outline-offset: -1px;
       box-sizing: border-box;
+
+      @media (forced-colors: active) {
+        outline-color: Highlight;
+      }
     }
     /* The input and actions stretch through the seat's padding bands, so the
        hit areas fill the field without moving the text. */
@@ -64,31 +66,19 @@
       & > .icon {
         inline-size: var(--ds-typography-body-font-size);
         block-size: var(--ds-typography-body-font-size);
-        background-color: currentColor;
-        mask:
-          var(--file-tree-search-box-action-icon) center / contain no-repeat;
-
-        @media (forced-colors: active) {
-          forced-color-adjust: none;
-          background-color: CanvasText;
-        }
       }
+    }
+
+    & > .search > .icon {
+      content: var(--file-tree-search-box-search-icon);
+    }
+
+    & > .reset > .icon {
+      content: var(--file-tree-search-box-reset-icon);
     }
 
     & > .input:not(:valid) ~ .reset {
       display: none;
-    }
-
-    & > .search {
-      --file-tree-search-box-action-icon: var(
-        --file-tree-search-box-search-icon
-      );
-    }
-
-    & > .reset {
-      --file-tree-search-box-action-icon: var(
-        --file-tree-search-box-reset-icon
-      );
     }
 
     /* remove search input default appearance */

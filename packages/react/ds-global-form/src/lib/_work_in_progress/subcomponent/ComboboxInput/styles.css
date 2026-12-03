@@ -118,7 +118,6 @@
         outline: var(--dimension-stroke-thickness-medium) solid CanvasText;
         outline-offset: calc(-1 * var(--dimension-stroke-thickness-medium));
       }
-      }
     }
   }
 }

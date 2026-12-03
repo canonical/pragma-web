@@ -38,24 +38,14 @@
 
     & > .icon {
       user-select: none;
-      flex: none;
       inline-size: var(--file-tree-node-icon-size);
-      block-size: var(--file-tree-node-icon-size);
-      background-color: currentColor;
-      mask: var(--file-tree-node-icon) center / contain no-repeat;
-
-      @media (forced-colors: active) {
-        forced-color-adjust: none;
-        background-color: CanvasText;
-      }
-
       &.file {
-        --file-tree-node-icon: var(--file-tree-node-file-icon);
+        content: var(--file-tree-node-file-icon);
       }
       &.folder {
-        --file-tree-node-icon: var(--file-tree-node-closed-folder-icon);
+        content: var(--file-tree-node-closed-folder-icon);
         &.expanded {
-          --file-tree-node-icon: var(--file-tree-node-opened-folder-icon);
+          content: var(--file-tree-node-opened-folder-icon);
         }
       }
     }

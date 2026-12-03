@@ -373,7 +373,9 @@ export const TableOrCards: Story = {
   name: "Table or cards",
   decorators: [withMachineRoot({ query: "page=1&size=5" })],
   render: ({ label, messages }) => (
-    <TableOrCardsMachines label={label} {...pickStoryWords({ messages })} />
+    <div style={{ backgroundColor: "var(--color-background)" }}>
+      <TableOrCardsMachines label={label} {...pickStoryWords({ messages })} />
+    </div>
   ),
   parameters: {
     // Cards use the canvas surface. The scheme toolbar switches its colors

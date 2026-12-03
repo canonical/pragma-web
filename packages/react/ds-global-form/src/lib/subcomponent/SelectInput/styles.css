@@ -36,7 +36,8 @@
       &:not([multiple]) {
         appearance: none;
         padding-inline-end: calc(
-          var(--form-input-padding-inline) * 2 +
+          var(--form-input-padding-inline) *
+          2 +
           var(--ds-typography-body-font-size)
         );
       }
