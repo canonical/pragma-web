@@ -12,9 +12,19 @@
 </div>
 
 <!-- @component
-Timeline.Content subcomponent
+`Timeline.Content` holds the timeline's events, in order. Its children are
+zero or more `Timeline.Event` elements.
 
-Container for Timeline.Event elements.
+`import { Timeline } from "@canonical/svelte-ds-global";`
+
+## Example Usage
+```svelte
+<Timeline.Content>
+  <Timeline.Event actor="Jane Smith" datetime="January 16, 2024">
+    Reviewed and added comments
+  </Timeline.Event>
+</Timeline.Content>
+```
 
 @implements ds:global.subcomponent.timeline-content
 -->

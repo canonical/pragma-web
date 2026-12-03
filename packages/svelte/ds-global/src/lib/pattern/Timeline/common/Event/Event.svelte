@@ -33,10 +33,18 @@ matches React's: no whitespace text nodes between the event's parts. -->
   ></div>
 
 <!-- @component
-Timeline.Event subcomponent
+`Timeline.Event` is a single event in the timeline, with an optional actor
+and datetime, rendered in that order before the payload. The actor and the
+datetime each take a string or a snippet.
 
-A single event in the timeline, with optional actor and datetime, rendered in
-that order before the payload.
+`import { Timeline } from "@canonical/svelte-ds-global";`
+
+## Example Usage
+```svelte
+<Timeline.Event actor="System" datetime="10:05 AM" criticality="success">
+  Build completed successfully
+</Timeline.Event>
+```
 
 @implements ds:global.subcomponent.timeline-event
 -->

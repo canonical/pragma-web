@@ -1,6 +1,10 @@
 import type { TimelineFilterOption, TimelineItem } from "../types.js";
 
-/** Unique filter options in first-seen order; label from the first carrier. */
+/**
+ * Build the unique filter options for a list of items, in first-seen order.
+ * Each option takes its label from the first item that carries its value,
+ * and falls back to the value itself.
+ */
 export default function buildFilterOptions(
   items: readonly TimelineItem[],
   getValue: (item: TimelineItem) => string | undefined,

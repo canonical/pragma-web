@@ -12,6 +12,10 @@ const DIVISIONS: readonly Division[] = [
 
 const formatterCache = new Map<string, Intl.RelativeTimeFormat>();
 
+/**
+ * Get a relative-time formatter for a locale, creating it on first use.
+ * @note - This function is impure - it caches formatters in a module-level map.
+ */
 function getFormatter(locale: string): Intl.RelativeTimeFormat {
   let formatter = formatterCache.get(locale);
   if (!formatter) {

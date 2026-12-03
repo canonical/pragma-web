@@ -1,11 +1,26 @@
+/**
+ * Types for the Timeline pattern.
+ *
+ * `TimelineProps` types the rendered component. The other types describe a
+ * timeline as data (items, markers, filters, expansion and date formatting),
+ * which the Timeline utilities read to derive filter options and marker sizes.
+ */
+
 import type { ModifierFamily } from "@canonical/ds-types";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
+/** Order of the events: newest first or oldest first. */
 export type TimelineSortOrder = "newest" | "oldest";
 
+/** Side of the event on which the datetime is shown. */
 export type TimelineDateTimePosition = "leading" | "trailing";
 
+/**
+ * Rule for sizing markers. A single size applies to every event; a pair or
+ * `all-sizes` sizes the first event of each actor run (and, for `all-sizes`,
+ * of each event-type run) larger than the rest.
+ */
 export type TimelineMarkerCombination =
   | "all-sizes"
   | "large-medium"
@@ -15,8 +30,10 @@ export type TimelineMarkerCombination =
   | "medium"
   | "small";
 
+/** Where the hidden events collapse: nowhere, at the bottom or in the middle. */
 export type TimelineCollapsingMethod = "none" | "bottom" | "middle";
 
+/** Size of one event marker. */
 export type TimelineMarkerSize = "large" | "medium" | "small";
 
 /** Marker graphic; first of customGraphic, imageUrl, icon, initials wins. */
@@ -60,13 +77,16 @@ export type TimelineItem = {
   criticality?: ModifierFamily<"criticality">;
 };
 
+/** One option of an actor or event-type filter. */
 export type TimelineFilterOption = { value: string; label: string };
 
+/** The active filters; an absent key does not filter. */
 export type TimelineFilterState = {
   actorId?: string;
   eventType?: string;
 };
 
+/** How a long timeline collapses and reveals its events. */
 export type TimelineExpansion = {
   method?: TimelineCollapsingMethod;
   /** Default 8. */
@@ -75,6 +95,7 @@ export type TimelineExpansion = {
   step?: number;
 };
 
+/** How datetimes are formatted and toggled between absolute and relative. */
 export type TimelineDateTimeFormatProps = {
   formatAbsolute?: (iso: string, locale: string) => string;
   formatRelative?: (iso: string, now: number, locale: string) => string;
@@ -84,6 +105,7 @@ export type TimelineDateTimeFormatProps = {
   tooltip?: boolean;
 };
 
+/** What a custom event renderer is told about the event it renders. */
 export type TimelineRenderContext = {
   order: TimelineSortOrder;
   isVisible: boolean;
