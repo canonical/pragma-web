@@ -9,8 +9,9 @@ const componentCssClassName = "ds query-input-entry";
 /**
  * QueryInput's free-text entry, the toolbar's `entry` item. Before scripts
  * run it is a plain search input, which submits with the host's GET form
- * when it has a `name`, and is inert without one. Once they run it is the
- * combobox that controls the suggestions.
+ * when it has a `name`, and is inert without one. Once they run it is a
+ * text input, and once the suggestions load it is the combobox that
+ * controls them, the same element throughout.
  */
 export default function Entry({
   isMounted,
@@ -38,6 +39,17 @@ export default function Entry({
         type="search"
         className={componentCssClassName}
         disabled={props.disabled || props.name === undefined}
+      />
+    );
+  }
+
+  if (getEntryProps === undefined) {
+    return (
+      <input
+        {...props}
+        {...rovingItem}
+        type="text"
+        className={componentCssClassName}
       />
     );
   }

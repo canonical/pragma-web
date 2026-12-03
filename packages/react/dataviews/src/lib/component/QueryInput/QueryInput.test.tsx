@@ -802,7 +802,7 @@ describe("QueryInput", () => {
   });
 
   describe("before its suggestions load", () => {
-    it.fails("is a text input that takes text, with no list", async () => {
+    it("is a text input that takes text, with no list", async () => {
       const hold = holdParts();
       const onValueChange = vi.fn();
       render(
@@ -824,7 +824,7 @@ describe("QueryInput", () => {
       ).toBe(entry);
     });
 
-    it.fails("keeps the focus it finds, and opens the list on it", async () => {
+    it("keeps the focus it finds, and opens the list on it", async () => {
       const hold = holdParts();
       render(<QueryInput {...base} options={OPTIONS} />);
       const entry = screen.getByRole("textbox", { name: "Filter machines" });
@@ -838,7 +838,7 @@ describe("QueryInput", () => {
       expect(entry).toHaveAttribute("aria-expanded", "true");
     });
 
-    it.fails("keeps a chip entry's focus, and opens the list on it", async () => {
+    it("keeps a chip entry's focus, and opens the list on it", async () => {
       const hold = holdParts();
       render(
         <QueryInput {...base} options={OPTIONS}>

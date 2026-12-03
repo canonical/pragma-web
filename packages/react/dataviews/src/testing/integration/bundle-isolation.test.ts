@@ -243,7 +243,7 @@ export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
     expect(css).toContain(".ds.data-table > .table.bounded");
   });
 
-  it.fails("loads the query suggestions after hydration", async () => {
+  it("loads the query suggestions after hydration", async () => {
     const { initial, deferred } = await bundle(
       `export { QueryInput } from ${quotePath("index.ts")};`,
     );
