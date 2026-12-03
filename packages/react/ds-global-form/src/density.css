@@ -145,6 +145,14 @@
     font-family: var(--typography-text-primary-font-family);
   }
 
+  /* The label's own size hook wins over the tier's size. */
+  :is(.comfortable, .dense, .app, .site, .docs) .ds.field-label {
+    font-size: var(
+      --form-label-font-size,
+      var(--typography-text-primary-font-size)
+    );
+  }
+
   :is(.comfortable, .dense, .app, .site, .docs)
     :is(
       .ds.field-label:not(
