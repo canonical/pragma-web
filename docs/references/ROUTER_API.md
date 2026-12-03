@@ -114,7 +114,7 @@ interface Router<TRoutes extends RouteMap, TNotFound extends AnyRoute | undefine
 - **`render(result?)`** returns `unknown` (framework-agnostic); the React layer consumes it via `<Outlet>`. Typing is supplied by `TRendered` on `content`/`wrapper.component`.
 - **`dispose()`** aborts the in-flight load and unsubscribes from the adapter.
 - **`content.preload`**, when a route declares it, is **awaited during the load** — unlike `warm`, it gates navigation completion (it exists for code-splitting, where rendering without the module is impossible).
-- **`setSearchParams`/`subscribeToSearchParam`** key their `key`/update-object keys against [`SearchParamKey<TRoutes>`](#search-validation) — the union of every key declared by a route's `search` schema across the route map, falling back to `string` when no route declares one. `setSearchParams` merges into the current search params; a key set to `null` **or `undefined`** removes it (an explicit `undefined` value in an update object removes the param rather than serializing the literal string `"undefined"`). **`setSearchParams` is not a navigation:** it commits the location, notifies subscribers and writes the adapter (push, or replace with `replace: true`), but runs no view transition, scroll restoration, focus move or announcement — only `getTitle`. A `navigate()` to an address that differs only in its search, adapter-driven back/forward, and a redirect reached from a search update remain navigations and run them all.
+- **`setSearchParams`/`subscribeToSearchParam`** key their `key`/update-object keys against [`SearchParamKey<TRoutes>`](#search-validation) — the union of every key declared by a route's `search` schema across the route map, falling back to `string` when no route declares one. `setSearchParams` merges into the current search params; a key set to `null` **or `undefined`** removes it (an explicit `undefined` value in an update object removes the param rather than serializing the literal string `"undefined"`). **`setSearchParams` is not a navigation:** it commits the location, notifies subscribers and writes the adapter (push, or replace with `replace: true`), but runs no view transition, scroll restoration, focus move or announcement — only `getTitle`. A `navigate()` to an address that differs only in its search, adapter-driven back/forward, and a redirect reached from a search update remain navigations and run them all. Consecutive `setSearchParams()` calls compose: each builds on the address the previous call scheduled, so two calls in the same tick, or a function-form updater reading the pending params, keep both updates. A navigation issued in between supersedes the pending update, so its target never carries the stale search params.
 
 ```ts
 router.navigate("account", { search: { auth: "1" } });
@@ -189,7 +189,7 @@ interface DataRouteInput<TPath, TSearchSchema, TRendered, TWrappers, TParamsSche
   readonly params?: TParamsSchema;
   readonly search?: TSearchSchema;
   readonly wrappers?: TWrappers;
-  readonly meta?: Readonly<Record<string, unknown>>;
+  readonly meta?: RouteMeta;
 }
 ```
 
@@ -199,7 +199,7 @@ interface DataRouteInput<TPath, TSearchSchema, TRendered, TWrappers, TParamsSche
 - **`params`** — a [Standard Schema](#params-validation) validator for the path params; its output type replaces `RouteParams<TPath>` everywhere (`content`, `warm`, `Link`, `navigate`, `buildPath`). A failed validation makes the URL a **non-match** (404), not an error.
 - **`search`** — a [Standard Schema](#search-validation) validator; its output type flows to `content`'s `search` prop and the route's `SearchOf`. A failed validation throws a 400 `StatusResponse`.
 - **`wrappers`** — layout wrappers (usually applied via `group`, not set by hand).
-- **`meta`** — arbitrary readonly metadata.
+- **`meta`** — readonly metadata, typed `RouteMeta`: the shape declared on [`RouterRegister.meta`](#register--typed-routing-without-generics), else `Readonly<Record<string, unknown>>`. A declared shape checks `meta` at the `route()` call and types it wherever a route is read (`router.routes[name].meta`, `match.route.meta`, `AnyRoute`). Redirect routes take the same `meta`.
 
 ```ts
 const account = route({
@@ -279,7 +279,7 @@ interface RedirectRouteInput<TPath, TTarget, TWrappers, TParamsSchema> {
   readonly status: StaticRedirectStatus;
   readonly params?: TParamsSchema;  // optional params schema, gates matching like data routes
   readonly wrappers?: TWrappers;
-  readonly meta?: Readonly<Record<string, unknown>>;
+  readonly meta?: RouteMeta;
 }
 ```
 
@@ -765,6 +765,7 @@ function createTrackedLocation<TLocation extends object>(
 | Type | Shape / meaning |
 |---|---|
 | `RouteMap` | `Record<string, AnyRoute>` |
+| `RouteMeta` | the type of every route's `meta`: `RouterRegister.meta` when declared, else `Readonly<Record<string, unknown>>` (see [register](#register--typed-routing-without-generics)) |
 | `RouterState` | `{ location: RouterLocationState; match: RouterMatch \| null; navigation: { state } }` |
 | `RouterLocationState` | `{ hash; href; pathname; searchParams: URLSearchParams; status: number; url: URL }` — `url` is absolute against the synthetic `https://router.local` origin for relative inputs |
 | `RouterNavigationState` | `"idle" \| "loading"` |
@@ -1039,20 +1040,29 @@ interface RouterRegister {}   // augment this
 
 type RegisteredRouteMap = RouterRegister extends { routes: infer T extends RouteMap } ? T : RouteMap;
 type RegisteredNotFound = RouterRegister extends { notFound: infer T extends AnyRoute | undefined } ? T : undefined;
+
+// @canonical/router-core
+interface RouterRegister {}   // merged with the one above when router-react is installed
+type RouteMeta = RouterRegister extends { meta: infer T } ? T : Readonly<Record<string, unknown>>;
 ```
 
 Module-augmentation interface for ambient typing. Declare `RouterRegister.routes` (and optionally `notFound`) once, and every hook plus `Link` infers your route map — no per-call generics. Without registration the fallback is `RouteMap` (any string key: compiles, but no autocomplete or typo detection).
+
+Declare `RouterRegister.meta` to type every route's `meta` (`RouteMeta`). `route()` lives in `@canonical/router-core`, so the core package has its own `RouterRegister`; `@canonical/router-react` merges its register into it, so a React app declares `meta` beside `routes`. Without the React binding, augment `@canonical/router-core` instead. Without a declaration `meta` stays `Readonly<Record<string, unknown>>`.
 
 ```ts
 declare module "@canonical/router-react" {
   interface RouterRegister {
     routes: typeof appRoutes;
+    meta: { readonly label?: string; readonly lensOf?: string };
   }
 }
 
 // now fully typed, no generics:
 <Link to="account" />;          // "account" autocompleted, typos caught
 useRouter().navigate("home");
+route({ url: "/a", content: A, meta: { lable: "A" } });   // error: misspelt key
+useRouter().routes.account.meta?.label;                   // string | undefined
 ```
 
 ---

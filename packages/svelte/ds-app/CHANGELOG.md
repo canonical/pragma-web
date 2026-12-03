@@ -3,6 +3,73 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+* feat(react-ds-app)!: align SideNavigation with its anatomy (#1770) ([a4ba9aa](https://github.com/canonical/pragma-web/commit/a4ba9aa1855ede36be95f171ea7ba1d9c0990a4c)), closes [#1770](https://github.com/canonical/pragma-web/issues/1770)
+
+### Bug Fixes
+
+* **deps:** bumps pragma-core to v0.46.0 ([#1626](https://github.com/canonical/pragma-web/issues/1626)) ([440743e](https://github.com/canonical/pragma-web/commit/440743e40df3812d51e7adc0ff41bc8c56c3a8b9))
+
+### Features
+
+* **svelte-ds-app:** add SideNavigation and its subcomponents ([#1766](https://github.com/canonical/pragma-web/issues/1766)) ([294343c](https://github.com/canonical/pragma-web/commit/294343cc5a4e843d4a811480489b627bac67ff17))
+
+### BREAKING CHANGES
+
+* ContextSwitcherItem.description is required.
+  .ds.side-navigation-content is now a <div> wrapping the <nav>, the
+  context switcher is no longer a direct child of the root, and the
+  footer renders without footerRoot.
+
+  * refactor(svelte-ds-app): drop SideNavigation's unused context-switcher collapse rule
+
+  * test(svelte-ds-app): compare SideNavigation with React's markup without anatomy rewrites
+
+  * refactor(react-ds-app,svelte-ds-app): hide SideNavigation's group dividers for now
+
+  The divider markup is commented out in both Group components, and the
+  tests that expect it are skipped, so it can be restored in one place.
+
+  * fix(svelte-ds-app): focus SideNavigation's menu rows without waiting for frames
+
+  The context menu stand-in focused its first row after up to ten animation
+  frames, because opening ran a visibility transition that kept the rows
+  hidden until the first frame. When WebKit is slow to produce frames, as on
+  loaded CI runners, the focus landed late or not at all.
+
+  Opening now switches visibility at once and fades only the opacity, so the
+  row takes focus right after the DOM update. Closing still stays visible
+  through the fade. A still-hidden row waits for the surface's transitions
+  to finish, and a later request or a close cancels the focus.
+
+  The tests assert focus with toHaveFocus and let the menu's transitions
+  finish after each test.
+
+
+# [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
+
+**Note:** Version bump only for package @canonical/svelte-ds-app
+
+
+
+
+
+# [0.46.0](https://github.com/canonical/pragma-web/compare/v0.45.0...v0.46.0) (2026-11-13)
+
+### Bug Fixes
+
+* **deps:** bumps pragma-core to v0.44.0 ([#1531](https://github.com/canonical/pragma-web/issues/1531)) ([e9552b2](https://github.com/canonical/pragma-web/commit/e9552b221e5e0f8cbac3aaca468685aca73fc75d))
+
+
+# [0.45.0](https://github.com/canonical/pragma-web/compare/v0.44.1...v0.45.0) (2026-10-23)
+
+**Note:** Version bump only for package @canonical/svelte-ds-app
+
+
+
+
+
 ## [0.44.1](https://github.com/canonical/pragma-web/compare/v0.44.0...v0.44.1) (2026-10-08)
 
 **Note:** Version bump only for package @canonical/svelte-ds-app

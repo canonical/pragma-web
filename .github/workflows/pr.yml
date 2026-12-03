@@ -60,7 +60,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          key: playwright-${{ runner.os }}-${{ env.OS_VERSION }}-${{ hashFiles('bun.lock') }}
 
       - name: Install Playwright browsers
         env:
@@ -128,7 +128,7 @@ jobs:
         # release's package signing depends on this one.
       - name: Check the sigstore patch still applies
         run: |
-          grep -qF '"sigstore@4.1.0": "patches/sigstore@4.1.0.patch"' bun.lock
+          grep -qF '"sigstore@5.0.1": "patches/sigstore@5.0.1.patch"' bun.lock
 
       - name: Check workspace sibling version ranges
         run: bun run check:ranges

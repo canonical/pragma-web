@@ -3,6 +3,78 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+* feat(react-ds-global-form)!: make FileUploadInput follow its anatomy (#1751) ([24361b8](https://github.com/canonical/pragma-web/commit/24361b87e7171c56c35bd6778eb7eb45e1259785)), closes [#1751](https://github.com/canonical/pragma-web/issues/1751)
+* feat(react-ds-global-form)!: take a predicate over form values for condition (#1706) ([6910da7](https://github.com/canonical/pragma-web/commit/6910da7e5cb4e4253c652d397f5622f509900518)), closes [#1706](https://github.com/canonical/pragma-web/issues/1706)
+* feat(react-ds-global-form)!: upload files live and show per-file messages in FileUploadInput (#1729) ([9d44b87](https://github.com/canonical/pragma-web/commit/9d44b87eca884e3e0f0fbd643a16ea9fbb0ef0c4)), closes [#1729](https://github.com/canonical/pragma-web/issues/1729)
+
+### Bug Fixes
+
+* **components:** design-review polish for Tabs, Breadcrumbs, NumberInput, InlineCode, Tile ([#1488](https://github.com/canonical/pragma-web/issues/1488)) ([cc972f2](https://github.com/canonical/pragma-web/commit/cc972f2a540efb141b154ab1c10fb42511e396ab))
+* **deps:** bumps dependency jsdom to v31 ([#1631](https://github.com/canonical/pragma-web/issues/1631)) ([2a84551](https://github.com/canonical/pragma-web/commit/2a8455140e4c039b6a8e806bc0ac78d0f6aa4183))
+* **deps:** bumps pragma-core to v0.46.0 ([#1626](https://github.com/canonical/pragma-web/issues/1626)) ([440743e](https://github.com/canonical/pragma-web/commit/440743e40df3812d51e7adc0ff41bc8c56c3a8b9))
+* **deps:** move @canonical/storybook-config to devDependencies in published packages ([#1570](https://github.com/canonical/pragma-web/issues/1570)) ([837cc4c](https://github.com/canonical/pragma-web/commit/837cc4c1e4ecb75730638cd5ab6b364f14c29613))
+* **ds-global-form:** re-select a combobox option after removing its chip ([#1636](https://github.com/canonical/pragma-web/issues/1636)) ([a12b0b5](https://github.com/canonical/pragma-web/commit/a12b0b57b5f6e615bca847b894a7e585f82fefba))
+* **ds-global-form:** show the FileUploadInput field error without the drop area ([#1771](https://github.com/canonical/pragma-web/issues/1771)) ([5f781d4](https://github.com/canonical/pragma-web/commit/5f781d47e10933ed73130d9cf7a6bb79d41e6b6e))
+* **react-ds-global-form:** accessible form markup and no-JS names ([#1718](https://github.com/canonical/pragma-web/issues/1718)) ([c6e9b07](https://github.com/canonical/pragma-web/commit/c6e9b075a67e6e7849d74879a8cd96e11d846e13))
+* **react-ds-global-form:** bound REST validation requests and keep each check's own message ([#1722](https://github.com/canonical/pragma-web/issues/1722)) ([13867e7](https://github.com/canonical/pragma-web/commit/13867e710b6f8c3627771c0f6d855fb3a4cfef51))
+* **react-ds-global-form:** keep field markup and drop stale answers in REST middleware ([#1704](https://github.com/canonical/pragma-web/issues/1704)) ([7ed5f35](https://github.com/canonical/pragma-web/commit/7ed5f35aa4ab18a01cd6951126a1a0a0fd0483df))
+* **svelte-ds-global-form,react-ds-global-form:** make the combobox accessible and check it with axe and the WAI-ARIA pattern ([#1774](https://github.com/canonical/pragma-web/issues/1774)) ([dcc9405](https://github.com/canonical/pragma-web/commit/dcc94050178efaadd1ca489f32d570b896a96dc2))
+
+### Features
+
+* **react-ds-global-form:** post combobox values without JavaScript and resolve them asynchronously ([#1721](https://github.com/canonical/pragma-web/issues/1721)) ([9bfbcc3](https://github.com/canonical/pragma-web/commit/9bfbcc3efc506848f73f8969f44ec3dec4535160))
+* **svelte-ds-global-form:** add single- and multiple-selection comboboxes with downshift markup ([#1726](https://github.com/canonical/pragma-web/issues/1726)) ([4e3a309](https://github.com/canonical/pragma-web/commit/4e3a3090319fa08f8fe8e49a1acbd007ca8e5740))
+
+### BREAKING CHANGES
+
+* `condition` no longer accepts the `[names, predicate]` tuple.
+  Replace `condition={[["role"], ([role]) => role === "company"]}` with
+  `condition={({ role }) => role === "company"}`. The `Condition` type is now
+  `(values: FieldValues) => boolean`.
+
+  * fix(react-ds-global-form): document when a hidden conditional field keeps its value
+
+  A hidden field drops its value only while unregisterOnUnmount is left on,
+  so the docs now say so. The test that the condition is not passed on now
+  reads the props the field receives, so it fails if the condition leaks.
+* the markup and class names change (drop-zone becomes
+  drop-area with a Choose file button), extra props go to the root element
+  instead of the button, accept is now enforced per file, and the maxSize
+  error moves from the field to the file's tile.
+* UploadState is now uploading, uploaded or failed, with
+  showResult; the cancelled, finished and done states and
+  messages.uploadCancelled are removed. Close during an upload removes the
+  file.
+
+
+# [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
+
+**Note:** Version bump only for package @canonical/react-ds-global-form
+
+
+
+
+
+# [0.46.0](https://github.com/canonical/pragma-web/compare/v0.45.0...v0.46.0) (2026-11-13)
+
+### Bug Fixes
+
+* **deps:** bumps pragma-core to v0.44.0 ([#1531](https://github.com/canonical/pragma-web/issues/1531)) ([e9552b2](https://github.com/canonical/pragma-web/commit/e9552b221e5e0f8cbac3aaca468685aca73fc75d))
+
+### Features
+
+* **dataviews-core,dataviews-react:** adds DataViews ([#1548](https://github.com/canonical/pragma-web/issues/1548)) ([dd976ec](https://github.com/canonical/pragma-web/commit/dd976ecaff89c1a322f95dc3c41e942c3853f74b))
+
+
+# [0.45.0](https://github.com/canonical/pragma-web/compare/v0.44.1...v0.45.0) (2026-10-23)
+
+### Features
+
+* **react-boilerplate-vite:** add an LXD-style dashboard on the application shell ([#1506](https://github.com/canonical/pragma-web/issues/1506)) ([bcb9870](https://github.com/canonical/pragma-web/commit/bcb98708051f549fb866f15868536abb42cd3687))
+
+
 ## [0.44.1](https://github.com/canonical/pragma-web/compare/v0.44.0...v0.44.1) (2026-10-08)
 
 **Note:** Version bump only for package @canonical/react-ds-global-form

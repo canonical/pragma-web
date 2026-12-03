@@ -1,0 +1,81 @@
+/* The layer of symbols is laid over the stage, so the stage is what it is placed against. */
+.mo-stage {
+  position: relative;
+}
+
+/* The frames of a scene are living parts of the page, all there at once and laid on top of each other, so the
+   screen is as tall as the tallest and nothing jumps between them. Only the frame in view shows. */
+.mo-live {
+  display: grid;
+}
+/* A frame fills the screen, and so does what it holds, so a shorter state is not left short of the edge. */
+.mo-frame-live {
+  grid-area: 1 / 1;
+  display: grid;
+  min-width: 0;
+  visibility: hidden;
+}
+.mo-frame-live[data-current] {
+  visibility: visible;
+}
+.mo-frame-live[hidden] {
+  display: none;
+}
+
+/* The form that exports a scene on a slide: over the figure, in the panel's colours. */
+.mo-export {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  margin: auto;
+  width: min(420px, calc(100vw - 32px));
+  height: max-content;
+  padding: 16px 20px;
+  border: 1px solid var(--mo-edge, var(--mo-bg, #111));
+  background: var(--mo-bg, #111);
+  color: var(--mo-fg, #f4f4f0);
+  font: inherit;
+}
+.mo-export fieldset {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mo-export legend {
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+.mo-export label {
+  display: contents;
+}
+.mo-export input,
+.mo-export select,
+.mo-export button {
+  font: inherit;
+  min-width: 0;
+}
+.mo-export-state {
+  min-height: 1.45em;
+  margin: 12px 0 0;
+  opacity: 0.75;
+}
+.mo-export-actions {
+  display: flex;
+  justify-content: end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* A live slide: the same layout as a recorded one; a bare slide shows the screen with no figure round it. */
+.mo-slide-bare .motion-figure {
+  border: 0;
+  background: none;
+}
+
+/* A hint: a scene with nothing beside its screen but the words of its caption. */
+.mo-hint {
+  width: min(280px, 100%);
+}

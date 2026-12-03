@@ -26,6 +26,8 @@ Each component brings its own stylesheet when you import it. The package stylesh
 import "@canonical/react-ds-global-form/dist/esm/index.css";
 ```
 
+Testing with Jest? `@canonical/react-ds-global`'s [Testing with Jest](../ds-global/README.md#testing-with-jest) section covers the ESM transform, the stylesheet stub and the mapper entries that this package needs too.
+
 ### How component CSS reaches the page
 
 This package puts CSS on the page two ways. `dist/esm/index.css` — the file the snippet above imports — is the package-level stylesheet: the `--form-*` token block, the field grid, the shared input chrome, and `density.css`, which sizes every control to the context and density cell on the root. Each component module then imports its own stylesheet (`import "./styles.css"`), so importing a component is what puts that component's CSS on the page; a bundler collects those imports into the application's CSS. Nothing here is injected at runtime, and a component you never import ships no CSS.
@@ -58,7 +60,7 @@ An application's own **unlayered** CSS now beats every rule in this package, wha
 
 This package renders more native elements than any other: `<input>` in a dozen types, `<select>`, `<textarea>`, `<label>`, `<legend>`, `<fieldset>`, `<button>`. A component that renders a native element is responsible for that element's box — its margin, its width, its `min-width`, its `box-sizing` — and for `::placeholder` where it renders a text input. Anything a component leaves undeclared is filled in by whatever else the host page loads, and on a page that also runs another framework that is a visible bug rather than a default. Declaring the box is being done as its own change; until it lands, treat "the control looks right on our own page" as a weaker guarantee than it sounds.
 
-Nothing in this package portals: no `createPortal`, no `appendChild`, no `<dialog>`. The two surfaces that escape their container — the combobox list (`ComboboxInput/common/List/List.tsx:42`) and the colour picker's swatch panel (`ColorInput/ColorInput.tsx:198`) — use the Popover API, which promotes an element to the top layer for painting but leaves it where it is in the DOM. So they stay inside the `.ds` subtree their caller marks, and the element-level layers `@canonical/styles` scopes to that subtree still reach them.
+Nothing in this package portals: no `createPortal`, no `appendChild`, no `<dialog>`. The two surfaces that escape their container — the combobox list (`_work_in_progress/subcomponent/ComboboxInput/common/List/List.tsx:42`) and the colour picker's swatch panel (`_work_in_progress/subcomponent/ColorInput/ColorInput.tsx:198`) — use the Popover API, which promotes an element to the top layer for painting but leaves it where it is in the DOM. So they stay inside the `.ds` subtree their caller marks, and the element-level layers `@canonical/styles` scopes to that subtree still reach them.
 
 ### Transitions read the motion tokens
 
@@ -146,12 +148,16 @@ The `Field` component uses `inputType` to select the appropriate input component
 | `checkbox` | Checkbox | Boolean toggle |
 | `range` | Range | Slider input |
 | `select` | Select | Dropdown selection |
-| `simple-choices` | SimpleChoices | Radio buttons or checkboxes |
+| `choices`, `rich-choices` | Choices | Radio buttons or checkboxes |
 | `combobox` | Combobox | Searchable dropdown |
 | `hidden` | Hidden | Hidden input |
 | `custom` | Your component | Pass via `CustomComponent` prop |
 
-All fields are wrapped with `withWrapper`, which provides form registration, labels, descriptions, error display, and middleware support.
+Built-in fields provide form binding and field chrome. Custom fields are rendered directly and own their binding and chrome.
+
+`FieldProps` is a discriminated union. When migrating from the previously unchecked type, preserve literal `inputType` values with `satisfies FieldProps[]`, provide `options` for selects (use `[]` when middleware supplies them) and a `label` or `controlLabel` for toggles. Extend it with a type intersection rather than `interface extends FieldProps`; use `FieldProps<CustomProps>` for a custom component with additional required props. Custom-field declarations require TypeScript 5.5 or newer: although `NoInfer` was introduced in 5.4, the reserved-prop conditional does not resolve correctly in 5.4.
+
+Built-in `Field` variants determine the native input type from `inputType`; do not pass a separate native `type` prop. Custom components may define their own `type` prop.
 
 ### Custom Fields
 
@@ -169,7 +175,27 @@ import { MyColorPicker } from "./MyColorPicker";
 />
 ```
 
-Custom components must be wrapped with `withWrapper`. Custom components must satisfy the `InputProps` type and integrate with react-hook-form via `useFormContext`.
+Custom components receive the supplied props except `inputType`, `CustomComponent` and React's `key`. They must implement any needed registration, labels, errors, conditions and middleware themselves; `withWrapper` is internal. JSX checks the custom component's props. For typed maps, use `FieldProps<MyCustomProps>[]`; a map with different custom components needs a union of those types and narrowing before rendering each custom variant. See the Creating Custom Fields guide for an example.
+
+### Standalone Inputs
+
+Every input the Field pattern composes is also exported on its own: `TextInput`, `SelectInput`, `CheckboxInput`, `SwitchInput`, `RadioInput`, `NumberInput`, `PasswordInput`, `RangeInput`, `RatingInput`, `DateInput`, `TimeInput`, `DateTimeInput`, `ColorInput`, `ComboboxInput`, `PhoneInput`, `FileUploadInput`, `TextareaInput` and `HiddenInput`, each with its props type. They are presentational: no `<Form>`, no react-hook-form context and no label, so a control outside a form keeps the same input chrome. Name it with `aria-label` or a `<label>` of your own.
+
+```tsx
+import { SelectInput } from "@canonical/react-ds-global-form";
+
+<SelectInput
+  aria-label="Language"
+  value={locale}
+  onChange={(event) => setLocale(event.target.value)}
+  options={[
+    { value: "en", label: "English", lang: "en" },
+    { value: "fr", label: "français", lang: "fr" },
+  ]}
+/>
+```
+
+An option's optional `lang` marks a label written in another language, so assistive technology pronounces it correctly.
 
 ## Middleware Pattern
 
@@ -180,6 +206,7 @@ Middleware are higher-order components that wrap fields to add functionality. Th
   name="country"
   inputType="select"
   label="Country"
+  options={[]}
   middleware={[addRESTOptions("/api/countries")]}
 />
 ```
@@ -196,6 +223,7 @@ import { addRESTOptions } from "@canonical/react-ds-global-form";
 <Field
   name="category"
   inputType="select"
+  options={[]}
   middleware={[
     addRESTOptions("/api/categories", {
       transformData: (data) => data.categories,
@@ -232,14 +260,11 @@ Fields can conditionally render based on other field values:
   name="company"
   inputType="text"
   label="Company"
-  condition={[
-    ["accountType"],
-    ([type]) => type === "business",
-  ]}
+  condition={({ accountType }) => accountType === "business"}
 />
 ```
 
-The field only renders when the condition function returns true.
+`condition` receives every form value and runs again whenever one changes. The field renders only while it returns `true`; a hidden field is not rendered, and unless `unregisterOnUnmount` is `false` its value is dropped, so it is not submitted.
 
 ## Storybook
 

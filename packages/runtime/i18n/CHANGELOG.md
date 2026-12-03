@@ -3,6 +3,61 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+* feat(i18n-core)!: adds typed message records (#1537) ([e74044a](https://github.com/canonical/pragma-web/commit/e74044a1037ef299dadaff6bb33d24032c30b77c)), closes [#1537](https://github.com/canonical/pragma-web/issues/1537)
+* feat(i18n-core,i18n-react)!: matches a locale source's set by language (#1540) ([df3fb85](https://github.com/canonical/pragma-web/commit/df3fb852f2068441aadd9fcfb5d0fa77ebbe81ca)), closes [#1540](https://github.com/canonical/pragma-web/issues/1540)
+
+### Bug Fixes
+
+* **deps:** bumps pragma-core to v0.46.0 ([#1626](https://github.com/canonical/pragma-web/issues/1626)) ([440743e](https://github.com/canonical/pragma-web/commit/440743e40df3812d51e7adc0ff41bc8c56c3a8b9))
+* **i18n-core:** formats the time when options name no time field ([#1565](https://github.com/canonical/pragma-web/issues/1565)) ([c2de890](https://github.com/canonical/pragma-web/commit/c2de890c6d6cf2a0656977ab3c291ebf5a9c51d7))
+
+### BREAKING CHANGES
+
+* @canonical/i18n-core's Formatters gains the required
+  members selectPlural, selectOrdinal and isolate. An object that
+  implements Formatters by hand, rather than through createFormatters,
+  must add them.
+* @canonical/i18n-core's LocaleSource.set, and
+  useLocale().setLocale in @canonical/i18n-react, which calls it, store
+  the configured locale a tag matches, exactly or by base language and
+  ignoring case, where they used to store the tag as given. A tag that
+  matches no configured locale throws a RangeError, and a re-cased or
+  regional tag of the current locale is a no-op.
+
+
+# [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
+
+* feat(i18n-core,i18n-react,react-boilerplate-vite)!: renames functions (#1613) ([6cf9760](https://github.com/canonical/pragma-web/commit/6cf97609c34b93ec9f7ad1d9865089f580f618b7)), closes [#1613](https://github.com/canonical/pragma-web/issues/1613)
+
+### BREAKING CHANGES
+
+* @canonical/i18n-core renames its public functions so
+  each starts with a verb. The Formatters members number, currency,
+  date, time, relativeTime and list become formatNumber,
+  formatCurrency, formatDate, formatTime, formatRelativeTime and
+  formatList, and the document helpers directionOf and documentAttrs
+  become getDirection and getDocumentAttributes. Callers of
+  createFormatters, useFormatters and the helpers must use the new
+  names; the old ones are removed.
+
+
+# [0.46.0](https://github.com/canonical/pragma-web/compare/v0.45.0...v0.46.0) (2026-11-13)
+
+### Bug Fixes
+
+* **deps:** bumps pragma-core to v0.44.0 ([#1531](https://github.com/canonical/pragma-web/issues/1531)) ([e9552b2](https://github.com/canonical/pragma-web/commit/e9552b221e5e0f8cbac3aaca468685aca73fc75d))
+
+
+# [0.45.0](https://github.com/canonical/pragma-web/compare/v0.44.1...v0.45.0) (2026-10-23)
+
+**Note:** Version bump only for package @canonical/i18n-core
+
+
+
+
+
 ## [0.44.1](https://github.com/canonical/pragma-web/compare/v0.44.0...v0.44.1) (2026-10-08)
 
 **Note:** Version bump only for package @canonical/i18n-core

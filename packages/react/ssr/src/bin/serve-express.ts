@@ -27,17 +27,18 @@
 
 import path from "node:path";
 import { parseArgs } from "node:util";
-// Import via the public self-referential path (resolved through "exports" to
-// dist/esm) rather than the "#server" internal alias, which points at the
-// TypeScript source — the serve-express bin runs under Node (its shebang),
-// which cannot load .ts.
+import express from "express";
+// A relative import, not the "#server" alias (which points at the TypeScript
+// source): the bin runs under Node (its shebang), which cannot load .ts, and
+// built beside it this path is dist/esm/lib/server. Not the package's own
+// name either: that resolves to its built types, which a check can read while a
+// build is rewriting them.
 import {
   parseStaticPair,
   resolvePort,
   serveStream,
   serveString,
-} from "@canonical/react-ssr/server";
-import express from "express";
+} from "../lib/server/index.js";
 
 const { values, positionals } = parseArgs({
   args: process.argv.slice(2),
