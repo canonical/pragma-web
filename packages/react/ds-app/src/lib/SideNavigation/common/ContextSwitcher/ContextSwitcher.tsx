@@ -1,7 +1,6 @@
 import type { MenuEntry, MenuItem } from "@canonical/react-ds-global";
 import { ContextualMenu, Icon } from "@canonical/react-ds-global";
 import type React from "react";
-import { GroupHeader } from "../GroupHeader/index.js";
 import type { ContextSwitcherItem, ContextSwitcherProps } from "./types.js";
 import "./styles.css";
 
@@ -59,8 +58,8 @@ const ContextItemContent = ({
  * into contexts, projects, users, or similar. Renders via
  * `ContextualMenu`: a real `<button>` trigger
  * (`aria-haspopup="menu"`/`aria-expanded`) and a `role="menu"` popup with
- * full roving-focus keyboard navigation. `title`, when given, renders via
- * `SideNavigation.GroupHeader` as a sibling above the dropdown field.
+ * full roving-focus keyboard navigation. `title`, when given, renders as a
+ * caption above the dropdown field.
  *
  * Not part of the `NavRoot`/`NavGroup` content-tree data model — it
  * embeds via `SideNavigation`'s `contextSwitcher` prop slot and renders
@@ -129,7 +128,14 @@ const ContextSwitcher = ({
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       {...props}
     >
-      {title != null && <GroupHeader>{title}</GroupHeader>}
+      {title != null && (
+        <span
+          className="caption"
+          title={typeof title === "string" ? title : undefined}
+        >
+          {title}
+        </span>
+      )}
       <ContextualMenu
         open={open}
         onOpenChange={onOpenChange}
@@ -138,7 +144,7 @@ const ContextSwitcher = ({
         gutter={gutter}
         maxWidth={
           maxWidth ??
-          "calc(var(--sidenav-rail-inline-size) - 2 * var(--sidenav-inset-inline))"
+          "calc(var(--sidenav-rail-inline-size) - 2 * var(--dimension-100))"
         }
         autoFit={autoFit}
         items={items}

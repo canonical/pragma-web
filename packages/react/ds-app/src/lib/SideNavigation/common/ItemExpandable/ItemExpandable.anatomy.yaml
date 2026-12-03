@@ -3,45 +3,63 @@
 # (always-leaf) children instead of navigating. Native <details>/<summary>;
 # no role/aria-expanded authored (cs:ui_blocks.nojs.disclosure) — the element
 # supplies the disclosure semantics itself. Cannot link (no url) and cannot
-# nest further (children are SideNavigation.Item only).
+# nest further (children are SideNavigation.Item only). Its row shares
+# SideNavigation.Item's geometry; the trailing slot is the downward chevron,
+# which rotates while open.
 node:
   uri: apps.subcomponent.side_navigation-item_expandable
   styles:
-    layout.type: stack
+    layout.type: flex
     layout.direction: column
-    size.width: fill
   edges:
     - node:
         role: row
         styles:
-          layout.type: flow
+          layout.type: flex
           layout.direction: row
           layout.align: center
+          layout.overflow: hidden
           interaction.cursor: pointer
-          spacing.padding.vertical: dimension/100
-          spacing.gap: dimension/100
-          appearance.background: color/foreground/navigation/primary
-          typography.text: typography/text/primary
-          typography.color: color/text
+          spacing.gap: dimension.100
+          spacing.internal.block.start: dimension.050
+          spacing.internal.block.end: dimension.050
+          spacing.internal.inline.start: dimension.200
+          spacing.internal.inline.end: dimension.300
+          appearance.background: color.foreground.navigation.primary
+          appearance.background@hover: color.foreground.navigation.primary.hover
+          appearance.background@active: color.foreground.navigation.primary.active
+          typography.font: typography.text.primary
+          typography.color: color.text
         edges:
           - node:
-              role: icon
+              role: icon wrapper
               styles:
-                appearance.color: color/icon
+                layout.type: flex
+                layout.align: center
+                size.height: dimension.300
+              edges:
+                - node:
+                    uri: global.component.icon
+                    styles:
+                      typography.color: color.icon
+                  relation:
+                    cardinality: "1"
             relation:
               cardinality: "0..1"
               slotName: icon
           - node:
               role: label
               styles:
-                layout.flex: 1
+                layout.flex.grow: 1
             relation:
               cardinality: "1"
               slotName: label
           - node:
-              role: caret
+              uri: global.component.icon
+              props:
+                icon: chevron-down
               styles:
-                appearance.color: color/icon
+                typography.color: color.icon
             relation:
               cardinality: "1"
               slotName: end
@@ -49,6 +67,8 @@ node:
         cardinality: "1"
         slotName: default
     - node:
+        # Children start their labels at dimension.500, aligned with the
+        # parent's label past its icon.
         uri: apps.subcomponent.side_navigation-item
       relation:
         cardinality: "0..*"

@@ -145,11 +145,13 @@ describe("ContextSwitcher", () => {
       <ContextSwitcher currentContext={contexts[0]} contexts={contexts} />,
     );
     expect(
-      container.querySelector(".ds.side-navigation-group-header"),
+      container.querySelector(
+        ".ds.side-navigation-context-switcher > .caption",
+      ),
     ).not.toBeInTheDocument();
   });
 
-  it("renders the title as a GroupHeader caption above the trigger", () => {
+  it("renders the title as a caption above the trigger", () => {
     render(
       <ContextSwitcher
         title="Context"
@@ -158,7 +160,7 @@ describe("ContextSwitcher", () => {
       />,
     );
     const caption = screen.getByText("Context");
-    expect(caption).toHaveClass("ds", "side-navigation-group-header");
+    expect(caption).toHaveClass("caption");
     // Both are children of the component's own wrapper element — the
     // caption a sibling of the menu, not nested inside it.
     expect(caption.parentElement).toHaveClass(

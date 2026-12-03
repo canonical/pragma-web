@@ -23,6 +23,12 @@ type OwnProps = Omit<LeafNavItem, "label" | "key"> & {
   active?: boolean;
   /** Component used to render navigable items. Defaults to `"a"`. */
   LinkComponent?: ComponentType<LinkComponentProps> | "a";
+  /**
+   * Tooltip text for the row, shown on hover and keyboard focus after an
+   * 800ms delay. The footer sets it to the row's label while the rail is
+   * collapsed, when only the icon shows. Omitted renders no tooltip.
+   */
+  tooltip?: ReactNode;
 };
 
 export type ItemProps = OwnProps & Omit<ComponentProps<"li">, keyof OwnProps>;

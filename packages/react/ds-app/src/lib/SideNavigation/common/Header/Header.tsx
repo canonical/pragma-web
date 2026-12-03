@@ -8,11 +8,15 @@ import "./styles.css";
 const componentCssClassName = "ds side-navigation-header";
 
 /**
- * SideNavigation.Header — top region holding the brand (the `brand` node, at the
- * start) and the collapse toggle (at the end). The toggle is omitted when no
- * `onToggle` handler is provided. Collapsed: the layout
- * switches to a centred column — the toggle relocates below the logo rather
- * than beside it — driven by `data-expanded` on the root.
+ * SideNavigation.Header — top region holding the logo (the `brand` mark and
+ * the optional application name, at the start) and the collapse toggle (at
+ * the end). The logo links to `logoUrl` when one is given, rendered through
+ * `LinkComponent`: the link carries the application name (or, without one,
+ * `homeLabel`, visually hidden) and stretches over the whole logo, while the
+ * `brand` mark stays outside it, so a brand that is a link of its own still
+ * works. The toggle is omitted when no `onToggle` handler is
+ * provided. Collapsed: the logo shows its mark only, and the toggle stacks
+ * below it, driven by `data-expanded` on the root.
  *
  * @implements ds:apps.subcomponent.side_navigation-header
  */
@@ -20,25 +24,41 @@ const Header = ({
   className,
   brand,
   applicationName,
+  logoUrl,
+  LinkComponent = "a",
+  homeLabel = "Home",
   expanded,
   onToggle,
   collapseControls,
   collapseToggleMessages,
   ...props
 }: HeaderProps): React.ReactElement => {
+  const Link = LinkComponent;
+
+  const name =
+    applicationName != null ? (
+      <h1 className="title">{applicationName}</h1>
+    ) : logoUrl ? (
+      <span className="home">{homeLabel}</span>
+    ) : null;
+
   return (
     <header
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       data-expanded={expanded}
       {...props}
     >
-      <div className="brand-container">
-        <div className="brand">{brand}</div>
-        {/* Optional, consumer-supplied; the grid's middle column is empty
-        without it. Hidden when collapsed — the spec's collapsed header has
-        no title. */}
-        {applicationName != null && (
-          <h1 className="title">{applicationName}</h1>
+      <div className="logo">
+        <span className="logo-mark">{brand}</span>
+        {/* The link stretches over the whole logo. The mark sits outside it,
+          so a brand that is a link of its own stays valid and clickable.
+          Collapsed, the name is visually hidden but still names the link. */}
+        {logoUrl ? (
+          <Link className="logo-link" href={logoUrl}>
+            {name}
+          </Link>
+        ) : (
+          name
         )}
       </div>
       {onToggle && (

@@ -8,6 +8,11 @@ type OwnProps = {
   LinkComponent?: ComponentType<LinkComponentProps> | "a";
   /** Live current location; resolves the active row and seeds expandables. */
   currentUrl?: string;
+  /**
+   * Whether the rail is expanded. Collapsed, each top-level leaf row shows
+   * its label in a tooltip. Defaults to `true`.
+   */
+  expanded?: boolean;
 };
 
 export type FooterProps = OwnProps &

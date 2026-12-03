@@ -91,4 +91,28 @@ describe("Item", () => {
     const strong = screen.getByText("Machines");
     expect(strong.closest(".label")).not.toHaveAttribute("title");
   });
+
+  it("renders the leading icon only when one is given", () => {
+    const { container, rerender } = render(
+      <Item url="/machines">Machines</Item>,
+    );
+    expect(container.querySelector(".start")).toBeNull();
+    rerender(
+      <Item url="/machines" icon="help">
+        Machines
+      </Item>,
+    );
+    expect(container.querySelector(".row > .start svg")).not.toBeNull();
+  });
+
+  it("wraps the row in a tooltip when tooltip is set", () => {
+    const { container } = render(
+      <Item url="/settings" tooltip="Settings">
+        Settings
+      </Item>,
+    );
+    const link = screen.getByRole("link", { name: "Settings" });
+    expect(link.closest(".tooltip-area")).not.toBeNull();
+    expect(container.querySelector(".tooltip-area")).not.toBeNull();
+  });
 });

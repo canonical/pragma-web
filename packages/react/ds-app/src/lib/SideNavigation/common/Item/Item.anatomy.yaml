@@ -1,64 +1,69 @@
 ---
 # SideNavigation.Item — a single, flat, LEAF navigation row rendered from a
-# LeafNavItem. A leaf with `url` renders as a link (via
-# LinkComponent); a key-only leaf renders as a non-navigable label. The row
-# is NOT recursive and NEVER expandable — an item with `items` (children) is
-# an ExpandableNavItem and renders as SideNavigation.ItemExpandable instead
-# (a separate subcomponent, disclosure via native <details>/<summary>).
-# Interactive action rows are not part of the content vocabulary — they are
-# Footer-only (SideNavigation.ItemButton). Identity follows
-# getItemId: `url` when present, otherwise `key`.
+# LeafNavItem. A leaf with `url` renders as a link (via LinkComponent); a
+# key-only leaf renders as a non-navigable label. The row is NOT recursive
+# and NEVER expandable — an item with `items` (children) is an
+# ExpandableNavItem and renders as SideNavigation.ItemExpandable instead.
+# Interactive action rows are Footer-only (SideNavigation.ItemButton).
+# Identity follows getItemId: `url` when present, otherwise `key`.
 node:
   uri: apps.subcomponent.side_navigation-item
   styles:
-    layout.type: stack
-    layout.direction: column
-    size.width: fill
+    layout.type: flex
+    layout.direction: row
+    layout.align: center
+    layout.overflow: hidden
+    spacing.gap: dimension.100
+    spacing.internal.block.start: dimension.050
+    spacing.internal.block.end: dimension.050
+    spacing.internal.inline.start: dimension.200
+    spacing.internal.inline.end: dimension.300
+    appearance.background: color.foreground.navigation.primary
+    appearance.background@hover: color.foreground.navigation.primary.hover
+    appearance.background@active: color.foreground.navigation.primary.active
+    # The accent is drawn on the inline-start edge only, inset so the row
+    # does not shift; the roster has no per-side border width.
+    appearance.border.color@active: color.border.highlighted
+    appearance.border.width@active: dimension.stroke.thickness.large
   edges:
-    # The row: a link (navigable, has url) or a label (key-only). Laid out on the
-    # shared SideNavigation row grid — [start] [label] [end] — so the leading
-    # icon aligns with the header logo.
     - node:
-        # Base + hover/active/disabled backgrounds. The DSL
-        # limitation still applies — `appearance.background` expresses one
-        # value, but the row needs distinct base/hover/active/disabled; the
-        # implementation composes the `--color-foreground-navigation-primary`
-        # state suffixes directly in CSS rather than through per-state DSL edges.
-        role: row
+        # Matches the label's line height so the icon centres on it.
+        role: icon wrapper
         styles:
-          layout.type: flow
-          layout.direction: row
+          layout.type: flex
           layout.align: center
-          interaction.cursor: pointer
-          spacing.padding.vertical: dimension/150
-          spacing.gap: dimension/100
-          appearance.background: color/foreground/navigation/primary
-          typography.text: typography/text/primary
-          typography.color: color/text
+          size.height: dimension.300
         edges:
-          # Start slot — leading icon. Always reserved (empty when absent) so
-          # labels align whether or not a row has an icon.
           - node:
-              role: icon
+              uri: global.component.icon
               styles:
-                appearance.color: color/icon
-            relation:
-              cardinality: "0..1"
-              slotName: icon
-          - node:
-              role: label
-              styles:
-                layout.flex: 1
+                typography.color: color.icon
             relation:
               cardinality: "1"
-              slotName: label
-          # End slot — the leaf's optional `slot` (e.g. a badge), or nothing.
-          # No caret here: disclosure affordance belongs to ItemExpandable.
-          - node:
-              role: slot
-            relation:
-              cardinality: "0..1"
-              slotName: end
+      relation:
+        cardinality: "0..1"
+        slotName: icon
+    - node:
+        # Single-line, truncating.
+        role: label
+        styles:
+          layout.flex.grow: 1
+          typography.font: typography.text.primary
+          typography.color: color.text
+          layout.overflow: hidden
+          typography.overflow: ellipsis
+          typography.whiteSpace: nowrap
       relation:
         cardinality: "1"
-        slotName: default
+        slotName: label
+    - node:
+        # The leaf's optional `slot` (e.g. a badge), or nothing. No caret
+        # here: the disclosure affordance belongs to ItemExpandable.
+        role: trailing wrapper
+        styles:
+          layout.type: flex
+          layout.align: center
+          layout.justify: flex-end
+      relation:
+        cardinality: "0..1"
+        slotName: end

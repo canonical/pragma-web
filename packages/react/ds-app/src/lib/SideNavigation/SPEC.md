@@ -1,9 +1,9 @@
 # SideNavigation — Component Specification
 
-> **Status:** Implemented against the 24.04 design spec. Anatomy and token
-> pairings from the original draft are retained below; the previously
-> deferred Properties, State & Keyboard, and Accessibility sections are now
-> specified.
+> **Status:** Aligned with the Side navigation entry of the Pragma
+> documentation database (UI Blocks) and its linked Figma styling, for the
+> primary navigation pane. The secondary navigation pane and the mobile
+> drill-down are not implemented yet (§6).
 
 ---
 
@@ -38,8 +38,8 @@ the rail.
 ├─────────────────────────────────────────┤ ─┤
 │  SideNavigation.Header                  │  │ required
 │  ┌─────────────┐         ┌────────────┐ │  │
-│  │    brand    │         │  collapse  │ │  │
-│  │  (logo/icon)│         │   toggle   │ │  │
+│  │ logo: mark +│         │  collapse  │ │  │
+│  │  app name   │         │   toggle   │ │  │
 │  └─────────────┘         └────────────┘ │  │
 │  flex-start                  flex-end   │  │
 ├─────────────────────────────────────────┤ ─┤
@@ -72,7 +72,7 @@ deliberate and enforced by the component API:
 
 | Region  | Element    | Vocabulary                                                                 | Explicitly excluded |
 |---------|------------|-----------------------------------------------------------------------------|---------------------|
-| Header  | `<header>` | brand, application name, `CollapseToggle`                                   | navigation rows     |
+| Header  | `<header>` | logo (brand mark + application name, a link to `logoUrl`), `CollapseToggle` | navigation rows     |
 | Content | `<div>` region holding the ContextSwitcher, then the `<nav>` | — | — |
 | ContextSwitcher | plain `<div>` inside Content, before the `<nav>` (not a landmark) | `ContextSwitcherProps` — title, contexts, callbacks | navigation rows; rendered content inside the `<nav>` |
 | Content's `<nav>` | `<nav>`    | `Item` (link or plain label), `ItemExpandable`, `Group` (with its `hr.divider` and `GroupHeader`) | `<button>`-based rows — actions are Footer's job |
@@ -87,8 +87,9 @@ landmark. A toggle-style row is composed with `ItemButton` whose `slot`
 renders the control.
 
 **Every group but the first starts with a divider.** Each `Group` after
-the first opens with an `hr.divider`, per SideNavigation.ItemGroup. The
-anatomy gives the divider no styles, so it has none; empty groups render
+the first opens with an `hr.divider`, per SideNavigation.ItemGroup: a
+`color.border.muted` rule centred in a `dimension.200`-tall band, inset
+`dimension.200` on both sides. The band spaces adjacent groups; empty groups render
 nothing and do not count.
 
 **The ContextSwitcher sits in Content, before the `<nav>`.** The switcher
@@ -135,39 +136,58 @@ stories.
 
 ### Layout constraints
 
-**Container**
+**Container (the primary pane)**
 
 | Property               | Value            | Notes                                       |
 |------------------------|------------------|---------------------------------------------|
 | `size.height`          | `fill`           | Occupies 100% of parent height              |
-| `layout.type`          | `stack`          | Vertical column                             |
+| `size.width`           | `240px`          | `48px` collapsed                            |
+| `layout.type`          | `flex`, column   | Header and Footer do not shrink             |
+| `layout.overflow`      | `hidden`         | `visible` collapsed, for the footer popovers |
 
 **Header**
 
 | Property                  | Value                          | Notes                                             |
 |---------------------------|--------------------------------|---------------------------------------------------|
-| `layout.type`             | `flow`                         | Horizontal flex                                   |
-| `layout.direction`        | `row`                          |                                                   |
-| `layout.align`            | `center`                       | Items vertically centred                          |
-| `layout.justify`          | `space-between`                | Brand at flex-start, collapse toggle at flex-end  |
-| `spacing.internal`        | `spacing/side-navigation/header?` | Token TBD — see ADR-T06                        |
-| `brand`                   | cardinality `0..1`             | Optional logo or icon at flex-start               |
-| `collapse toggle`         | cardinality `1`                | Required icon/button to collapse the nav          |
+| `layout.type`             | `flex`, row                    | Logo at the start, collapse toggle at the end     |
+| `layout.align`            | `flex-start`                   | Both top-aligned                                  |
+| `spacing.internal`        | `0 dimension.200 dimension.150 13px` | 13px centres the 22px mark in the 48px rail |
+| logo mark                 | `22px` × `dimension.500`       | `color.background.logo` tag holding `brand`       |
+| service name              | `typography.heading.4`         | `dimension.225` from the top; truncates           |
+| collapse toggle           | `dimension.400` square         | `dimension.150` from the top                      |
 
 **Content**
 
 | Property                  | Value  | Notes                                                                                    |
 |---------------------------|--------|-----------------------------------------------------------------------------------------|
 | `layout.flex`             | `1`    | Grows to fill space between header and footer                                            |
-| `layout.overflow`         | `auto` | Scrolls independently when content overflows                                             |
+| `spacing.internal.block.start` | `dimension.100` |                                                                             |
+| `<nav>` `layout.overflow` | `auto` | The nav scrolls on its own, below the fixed context switcher                             |
+| overflow lines            | `1.75rem` fades | With a 2px `color.border.muted` rule; only while there is content to scroll to  |
 | prop: `root`              | `NavRoot` | Root whose direct children (groups) are rendered as the content entries  |
-| nav item list             | `0..*` items | Root node itself is not rendered; only its direct children are                     |
+
+**Rows (Item, ItemExpandable, ItemButton)**
+
+| Property | Value | Notes |
+|----------|-------|-------|
+| `spacing.internal` | `dimension.050 dimension.300 dimension.050 dimension.200` | Height follows the label's line height |
+| `spacing.gap` | `dimension.100` | Between icon, label and trailing slot |
+| icon wrapper | `dimension.300` tall | Rendered only when the item has an icon |
+| active | `color.foreground.navigation.primary.active` | Plus a `dimension.stroke.thickness.large` `color.border.highlighted` inline-start accent |
+| expandable children | labels at `dimension.500` | Aligned with the parent's label past its icon |
+
+**Group header and context switcher**
+
+| Property | Value | Notes |
+|----------|-------|-------|
+| group header | `typography.text.primary`, `color.text.muted` | Inset `dimension.050 dimension.200 dimension.100 dimension.500`; truncates |
+| context switcher | inset `dimension.050 dimension.200 dimension.200 dimension.500` | Caption in `typography.text.primary`, `dimension.100` above the dropdown |
 
 **Footer**
 
 | Property | Value | Notes |
 |----------|-------|-------|
-| cardinality | `0..1` | Optional |
+| `spacing.internal.block` | `dimension.100` | |
 | prop: `root` | `FooterRoot` | The footer's own flat data surface (leaves + depth-1 expandables); root not rendered, only its items |
 
 ---
@@ -179,13 +199,15 @@ stories.
 | Token | Applied to | Notes |
 |-------|-----------|-------|
 | `color.foreground.navigation.primary.$root` | First-level navigation background | Active background |
-| `color.foreground.navigation.secondary.$root` | Second-level navigation background | **Noted — not used in initial implementation** |
+| `color.foreground.navigation.secondary.$root` | Second-level navigation background | **Noted — not used until the secondary pane lands** |
+| `color.background.logo.$root` | The logo mark's tag | |
 
-### ADR-T02 — Borders and dividers · *Noted — not used in initial implementation*
+### ADR-T02 — Borders and dividers · *Approved*
 
 | Token | Applied to |
 |-------|-----------|
-| `color.border.muted.$root` | Borders between subcomponents (e.g. Header/Content divider) and internal dividers |
+| `color.border.muted.$root` | Group dividers and the overflow lines under the header and above the footer |
+| `color.border.highlighted.$root` | The active item's inline-start accent |
 
 ### ADR-T03 — Text color · *Approved*
 
@@ -199,18 +221,12 @@ stories.
 |-------|-----------|
 | `color.icon.$root` | Icons rendered within navigation items |
 
-### ADR-T06 — Header internal padding · *Token TBD*
-
-| Token | Applied to | Notes |
-|-------|-----------|-------|
-| `spacing/side-navigation/header` | Padding inside `SideNavigation.Header` | Token path not yet defined; marked optional (`?`) in the DSL |
-
 ### ADR-T05 — Typography · *Approved*
 
 | Token | Applied to |
 |-------|-----------|
-| `typography.text.primary.$root` | Default navigation item text |
-| `typography.heading.5.$root` | Section headings within the navigation |
+| `typography.text.primary.$root` | Navigation item text, group headers, the context switcher caption |
+| `typography.heading.4.$root` | The application name in the header |
 
 ---
 
@@ -236,8 +252,9 @@ all.
 |------|------|---------|-------|
 | `root` | `NavRoot` | — | WD405 root; its direct children (groups) render as the item list. |
 | `contextSwitcher` | `ContextSwitcherProps` | — | Typed props for the switcher, rendered inside Content before the `<nav>` landmark (outside it). Omitted renders none. |
-| `brand` | `ReactNode` | — | Logo/wordmark in the Header. |
-| `applicationName` | `ReactNode` | — | Application name shown beside the brand. |
+| `brand` | `ReactNode` | — | The logo mark's glyph, seated in the brand-coloured tag. It sits outside the logo link, so a brand that is a link of its own still works. |
+| `applicationName` | `ReactNode` | — | Application name shown beside the mark; it names the logo link. |
+| `logoUrl` | `string` | first item in `root` that links to a page | The page the logo opens, rendered through `LinkComponent`. The link carries the application name (or `messages.home`, visually hidden) and stretches over the whole logo. With neither, the logo is not a link. |
 | `footerRoot` | `FooterRoot` | — | The footer's only data surface: free-form leaves + depth-1 expandables, rendered as the footer's rows. Empty/omitted renders an empty `<footer>`. |
 | `LinkComponent` | `ComponentType<LinkComponentProps> \| "a"` | `"a"` | Renders navigable items; pass a router `Link` for client-side navigation. |
 | `currentUrl` | `string` | — | Live location; resolves the active item (`aria-current="page"`) and expands its branch. |
@@ -245,7 +262,7 @@ all.
 | `keyboardShortcut` | `boolean` | `true` | Binds the Ctrl+B collapse shortcut (§4); pass `false` to opt out. |
 | `skipTo` | `string` | `"#main-content"` | Skip-link target; see §5. |
 | `aria-label` | `string` | `"Main navigation"` | Forwarded to Content's `<nav>`. |
-| `messages` | `Partial<SideNavigationMessages>` | English text | The built-in text, one function per string, for translation: `skipToContent`, `navigation` (the `<nav>` name when no `aria-label` is given), and the collapse toggle's `collapseNavigation`, `expandNavigation` (accessible names), `collapse`, `expand` (tooltips), `openMenu` and `closeMenu` (its text below 620px). Any message left out keeps its default. |
+| `messages` | `Partial<SideNavigationMessages>` | English text | The built-in text, one function per string, for translation: `skipToContent`, `navigation` (the `<nav>` name when no `aria-label` is given), and the collapse toggle's `collapseNavigation`, `expandNavigation` (accessible names), `collapse`, `expand` (tooltips), `openMenu` and `closeMenu` (its text at 620px and below). Any message left out keeps its default. |
 
 The remaining native `<div>` attributes (`id`, `data-*`, `style`, …) pass
 through to the root.
@@ -315,15 +332,17 @@ of truth for the rail state; all collapsed styling keys off the attribute,
 never a class. A controlled
 `expanded`/`onExpandedChange` circuit is not part of the official API.
 
-Collapsed, the rail narrows: Content is hidden entirely **for now** (a
-deliberate scope cut — icons are not guaranteed on every item, and
-icon-only buttons are poor UX). The footer stays visible, degraded to
-**icon-only** (labels and trailing slots hidden).
+Collapsed, the rail narrows to 48px and Content is hidden entirely — icons
+are not guaranteed on every item, and icon-only navigation is poor UX. The
+header shows the logo mark only, with the collapse toggle stacked below it
+(the application name stays in the accessibility tree, visually hidden, so
+the logo link keeps its name). The footer stays visible, degraded to
+**icon-only** (labels and trailing slots hidden); each top-level leaf row
+then names itself in a tooltip shown after 800ms on hover and keyboard
+focus.
 
 **The collapse animates.** The width change transitions over
-`--motion-duration-medium` (0.25s, `ease-in-out`) — a deliberate deviation
-from the 24.04 spec, which states the rail transition is not animated.
-The resize reads as motion rather than a jump, and it honours reduced
+`--motion-duration-medium` (0.25s, `ease-in-out`). The resize reads as motion rather than a jump, and it honours reduced
 motion for free: the motion tokens are zeroed under
 `prefers-reduced-motion: reduce` by `@canonical/styles`, so the
 transition collapses to an instant swap there. (The caret's rotation and
@@ -371,9 +390,7 @@ router so active state tracks navigation.
 
 ### Responsive behaviour
 
-Below Vanilla's small breakpoint (`$breakpoint-small`, **620px** — the
-24.04 spec's "small breakpoint of Vanilla", not the 767px an earlier
-draft assumed) the rail stops being a rail: expanded, it takes over the
+At the small breakpoint (**620px**) and below, the rail stops being a rail: expanded, it takes over the
 full screen as a fixed overlay until dismissed; collapsed, the header
 shows and the body is hidden. Drill-down navigation for expandable items
 (chevron + back button) is out of scope.
@@ -422,7 +439,7 @@ Enter.
 
 ### Focus order
 
-Focus moves skip link → header (brand → collapse toggle) → context
+Focus moves skip link → header (logo → collapse toggle) → context
 switcher → content items top-to-bottom → footer items top-to-bottom, matching DOM order.
 
 ---
@@ -439,6 +456,13 @@ switcher → content items top-to-bottom → footer items top-to-bottom, matchin
 - **No `GroupHeader` interactive story or tooltip** — semantic divider,
   covered by the grouped stories (§1).
 - **No controlled expansion circuit** — uncontrolled only, pending design.
-- **No collapsed-state tooltips on footer items** — the 800ms-delay tooltip
-  enhancement is tracked separately.
-- **No drill-down navigation on small screens** — out of scope (§4).
+- **No secondary navigation pane yet** — the documented second pane (a
+  titled header and item groups without icons or expandables, opened by a
+  primary item showing a right chevron) is a follow-up; the root still
+  carries the primary pane's anatomy alone.
+- **No custom tooltip on truncated labels** — item labels, group headers
+  and the context switcher caption truncate with a native `title`
+  fallback, not the documented 800ms tooltip.
+- **No drill-down navigation on small screens** — the documented mobile
+  pages with a back button, and closing the menu on a context switch, are
+  a follow-up (§4).

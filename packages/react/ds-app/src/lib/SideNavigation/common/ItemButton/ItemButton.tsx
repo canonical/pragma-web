@@ -1,5 +1,6 @@
-import { Icon } from "@canonical/react-ds-global";
+import { Icon, TooltipEngine } from "@canonical/react-ds-global";
 import type React from "react";
+import { ROW_TOOLTIP_ACTIVATE_DELAY_MS } from "../../constants.js";
 import type { ItemButtonProps } from "./types.js";
 import "./styles.css";
 
@@ -12,7 +13,8 @@ const componentCssClassName = "ds side-navigation-item-button";
  * so an `ItemButton` belongs in a `SideNavigation.Footer` — rendered from
  * a `control: "button"` footer item or composed via the Footer's
  * `children`. Content is composed via `children`,
- * matching `Button`'s own convention.
+ * matching `Button`'s own convention. `tooltip` wraps the row in a tooltip
+ * shown on hover and focus.
  *
  * @implements ds:apps.subcomponent.side_navigation-item_button
  */
@@ -20,16 +22,17 @@ const ItemButton = ({
   children,
   icon,
   slot,
+  tooltip,
   className,
   ...props
-}: ItemButtonProps): React.ReactElement => (
-  <li className={[componentCssClassName, className].filter(Boolean).join(" ")}>
+}: ItemButtonProps): React.ReactElement => {
+  const row = (
     <button className="row" {...props} type="button">
-      {/* Start cell is always rendered (empty when no icon), matching Item,
-          so content stays aligned whether or not a row has an icon. */}
-      <span className="start">
-        {icon ? <Icon width={16} height={16} icon={icon} /> : null}
-      </span>
+      {icon ? (
+        <span className="start">
+          <Icon width={16} height={16} icon={icon} />
+        </span>
+      ) : null}
       {/* `title` — native tooltip fallback for truncated text. */}
       <span
         className="label"
@@ -39,7 +42,25 @@ const ItemButton = ({
       </span>
       {slot ? <span className="end slot">{slot}</span> : null}
     </button>
-  </li>
-);
+  );
+
+  return (
+    <li
+      className={[componentCssClassName, className].filter(Boolean).join(" ")}
+    >
+      {tooltip != null ? (
+        <TooltipEngine
+          Message={tooltip}
+          activateDelay={ROW_TOOLTIP_ACTIVATE_DELAY_MS}
+          preferredDirections={["inline-end"]}
+        >
+          {row}
+        </TooltipEngine>
+      ) : (
+        row
+      )}
+    </li>
+  );
+};
 
 export default ItemButton;

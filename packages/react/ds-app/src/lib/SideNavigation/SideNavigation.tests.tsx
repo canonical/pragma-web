@@ -285,12 +285,78 @@ describe("SideNavigation", () => {
     expect(el.dataset.expanded).toBe("false");
   });
 
+  it("links the logo to the first item that links to a page by default", () => {
+    render(<SideNavigation root={root} applicationName="Acme" />);
+    expect(screen.getByRole("link", { name: "Acme" })).toHaveAttribute(
+      "href",
+      "/machines",
+    );
+  });
+
+  it("links the logo to logoUrl when given", () => {
+    render(
+      <SideNavigation root={root} applicationName="Acme" logoUrl="/home" />,
+    );
+    expect(screen.getByRole("link", { name: "Acme" })).toHaveAttribute(
+      "href",
+      "/home",
+    );
+  });
+
+  it("keeps a brand that is a link of its own outside the logo link", () => {
+    const { container } = render(
+      <SideNavigation
+        root={root}
+        applicationName="Acme"
+        brand={<a href="/home">Home</a>}
+      />,
+    );
+    expect(container.querySelector("a a")).toBeNull();
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
+      "href",
+      "/home",
+    );
+    expect(screen.getByRole("link", { name: "Acme" })).toHaveAttribute(
+      "href",
+      "/machines",
+    );
+  });
+
+  it("names the logo link from messages.home without an application name", () => {
+    render(<SideNavigation root={root} messages={{ home: () => "Accueil" }} />);
+    expect(screen.getByRole("link", { name: "Accueil" })).toHaveAttribute(
+      "href",
+      "/machines",
+    );
+  });
+
+  it("renders the logo without a link when nothing links to a page", () => {
+    const { container } = render(<SideNavigation applicationName="Acme" />);
+    const logo = container.querySelector(".ds.side-navigation-header > .logo");
+    expect(logo?.tagName).toBe("DIV");
+  });
+
+  it("names collapsed footer rows in tooltips, and expanded ones not", () => {
+    const { container } = render(
+      <SideNavigation root={root} footerRoot={footerRoot} />,
+    );
+    const footer = container.querySelector(
+      ".ds.side-navigation-footer",
+    ) as HTMLElement;
+    expect(footer.querySelector(".tooltip-area")).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Collapse navigation" }),
+    );
+    expect(footer.querySelector(".tooltip-area")).not.toBeNull();
+  });
+
   it("orders focusable elements logo → collapse toggle → content → footer", () => {
     const { container } = render(
       <SideNavigation
         root={root}
         footerRoot={footerRoot}
-        brand={<a href="/">Home</a>}
+        applicationName="Home"
       />,
     );
     const focusable = Array.from(
@@ -301,7 +367,7 @@ describe("SideNavigation", () => {
     );
     expect(labels).toEqual([
       "Skip to main content", // skip navigation, first in DOM order
-      "Home", // brand/logo
+      "Home", // logo
       "Collapse navigation", // collapse toggle
       "Machines", // content, top-to-bottom
       "Devices",
@@ -374,8 +440,7 @@ describe("SideNavigation", () => {
     expect(switcher?.parentElement?.parentElement).toBe(rootEl);
   });
 
-  // Skipped while the divider is hidden (operator, 2026-11-28).
-  it.skip("starts every group but the first with a divider", () => {
+  it("starts every group but the first with a divider", () => {
     const grouped: NavRoot = {
       key: "root",
       items: [

@@ -41,4 +41,19 @@ describe("Header", () => {
     expect(toggle).toHaveAttribute("aria-controls", "nav-content");
     expect(toggle).toHaveAttribute("aria-expanded", "true");
   });
+
+  it("renders the logo as a link to logoUrl", () => {
+    render(<Header applicationName="Acme" logoUrl="/home" />);
+    expect(screen.getByRole("link", { name: "Acme" })).toHaveAttribute(
+      "href",
+      "/home",
+    );
+  });
+
+  it("seats the brand inside the logo mark", () => {
+    const { container } = render(<Header brand="Mark" />);
+    expect(container.querySelector(".logo > .logo-mark")).toHaveTextContent(
+      "Mark",
+    );
+  });
 });

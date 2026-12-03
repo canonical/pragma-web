@@ -1,29 +1,34 @@
 ---
-# SideNavigation — apps-tier navigation pattern. The single navigation
+# SideNavigation — apps-tier navigation pattern. The root is the primary
+# navigation pane, docked to the left of the screen: Header, Content (grows;
+# holds the optional context switcher before the <nav>) and Footer, each
+# exactly once (an empty Footer still renders). The single navigation
 # landmark is the Content <nav>; the root is a plain layout container.
-# Full-height vertical shell partitioning its space among
-# Header, Content (grows; holds the optional context switcher before the
-# <nav>) and Footer, each exactly once (an empty Footer still renders).
 # Data-driven: Content and Footer each render a WD405 Item tree.
 #
-# The collapsed state hides the Content edge; footer items degrade to
-# icon-only and any rendered ItemExpandable discloses its sub-items into a
-# floating popover on the inline-end — a runtime/CSS concern the anatomy DSL
-# does not currently express (no per-state edge visibility); left as a
-# structural note rather than encoded here.
+# The secondary navigation pane is not implemented yet, so the root carries
+# the primary pane's anatomy.
+#
+# Collapsed, the pane is 48px wide and hides the Content edge; footer items
+# degrade to icon-only and any rendered ItemExpandable discloses its
+# sub-items into a floating popover on the inline-end — a runtime/CSS concern
+# the anatomy DSL does not currently express (no per-state edge visibility).
 node:
   uri: apps.component.side_navigation
   styles:
-    layout.type: stack
+    layout.type: flex
     layout.direction: column
-    size.height: fill
-    # Semantic token color.foreground.navigation.primary. Consumed in CSS via
-    # its surface CHANNEL (--surface-color-foreground-navigation-primary) so the
-    # `.surface` nesting auto-selects layer2/layer3 for nested lists.
-    appearance.background: color/foreground/navigation/primary
+    layout.overflow: hidden
+    size.width: 240px
+    appearance.background: color.foreground.navigation.primary
   edges:
     - node:
         uri: apps.subcomponent.side_navigation-header
+        styles:
+          # Stays in place while the content scrolls.
+          layout.flex.shrink: 0
+          # Offsets the logo mark; a one-off value no symbol covers.
+          spacing.internal.inline.start: 13px
       relation:
         cardinality: "1"
         slotName: header
@@ -34,6 +39,8 @@ node:
         slotName: default
     - node:
         uri: apps.subcomponent.side_navigation-footer
+        styles:
+          layout.flex.shrink: 0
       relation:
         cardinality: "1"
         slotName: footer

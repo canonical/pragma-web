@@ -32,9 +32,9 @@ type OwnProps = Pick<
   | "autoFit"
 > & {
   /**
-   * A caption rendered above the dropdown field (e.g. "Context") via
-   * `SideNavigation.GroupHeader` — intrinsic to the component in the Figma
-   * source, not a consumer composition. Omitted renders no caption.
+   * A caption rendered above the dropdown field (e.g. "Context") —
+   * intrinsic to the component in the Figma source, not a consumer
+   * composition. Omitted renders no caption.
    */
   title?: ReactNode;
   /** The currently selected context, shown in the dropdown field. */

@@ -3,10 +3,22 @@ import { useCallback, useEffect, useId, useState } from "react";
 import { Content, Footer, Header } from "./common/index.js";
 import { DEFAULT_MESSAGES } from "./constants.js";
 import { useCollapseShortcut } from "./hooks/useCollapseShortcut/index.js";
-import type { SideNavigationProps } from "./types.js";
+import type { NavRoot, SideNavigationProps } from "./types.js";
 import "./styles.css";
 
 const componentCssClassName = "ds side-navigation";
+
+/** The url of the first item in `root` that links to a page, in tree order. */
+const firstPageUrl = (root?: NavRoot): string | undefined => {
+  for (const group of root?.items ?? []) {
+    for (const entry of group.items ?? []) {
+      const candidates = "items" in entry ? entry.items : [entry];
+      const match = candidates.find((item) => item.url && !item.disabled);
+      if (match?.url) return match.url;
+    }
+  }
+  return undefined;
+};
 
 /**
  * SideNavigation — full-height application navigation rendered from a WD405
@@ -27,6 +39,9 @@ const componentCssClassName = "ds side-navigation";
  * `footerRoot`. `aria-label` is forwarded to the `<nav>` and defaults to
  * `"Main navigation"`.
  *
+ * The logo links to `logoUrl`, by default the first item in `root` that
+ * links to a page.
+ *
  * A visually hidden "Skip to main content" link is the first element in the
  * component's DOM order, so keyboard users can bypass the navigation block;
  * target it with `skipTo` (default `"#main-content"`).
@@ -46,6 +61,7 @@ const SideNavigation = ({
   className,
   brand,
   applicationName,
+  logoUrl,
   root,
   contextSwitcher,
   footerRoot,
@@ -63,7 +79,7 @@ const SideNavigation = ({
 
   const [expanded, setExpanded] = useState(defaultExpandedProp ?? true);
 
-  // Mobile seed: below the small breakpoint, the
+  // Mobile seed: at the small breakpoint and below, the
   // expanded state renders as a fullscreen fixed overlay — a takeover, not a
   // rail — so with `defaultExpanded` left unset (desktop default `true`), a
   // small viewport collapses the rail after mount instead. An explicit
@@ -72,7 +88,7 @@ const SideNavigation = ({
   // cost is one frame of the expanded rail on a phone before the flip.
   useEffect(() => {
     if (defaultExpandedProp !== undefined) return;
-    if (window.matchMedia("(width < 620px)").matches) setExpanded(false);
+    if (window.matchMedia("(width <= 620px)").matches) setExpanded(false);
   }, [defaultExpandedProp]);
 
   const handleToggle = useCallback(() => {
@@ -97,6 +113,9 @@ const SideNavigation = ({
       <Header
         brand={brand}
         applicationName={applicationName}
+        logoUrl={logoUrl ?? firstPageUrl(root)}
+        LinkComponent={LinkComponent}
+        homeLabel={messages.home()}
         expanded={expanded}
         onToggle={handleToggle}
         collapseControls={contentId}
@@ -114,6 +133,7 @@ const SideNavigation = ({
         root={footerRoot}
         LinkComponent={LinkComponent}
         currentUrl={currentUrl}
+        expanded={expanded}
       />
     </div>
   );

@@ -27,9 +27,7 @@ import "../../lib/SideNavigation/styles.css";
 const CANONICAL_LOGO = "https://assets.ubuntu.com/v1/82818827-CoF_white.svg";
 
 export const Brand = (): ReactNode => (
-  <a href="/" aria-label="Home">
-    <img src={CANONICAL_LOGO} alt="Canonical" width={24} height={24} />
-  </a>
+  <img src={CANONICAL_LOGO} alt="" width={16} height={16} />
 );
 
 // CanonicalLogo is generated (component/react) and re-exported here so stories

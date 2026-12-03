@@ -1,16 +1,22 @@
 ---
-# SideNavigation.Footer — optional region pinned to the bottom, reserved for
-# user-related content. Its `footerItems` are free-form — label (required),
+# SideNavigation.Footer — the bottom of the pane, reserved for user-related
+# items such as account settings, notifications and logout. It stays in place
+# while the content scrolls, and shows its items' icons only while the rail
+# is collapsed, each leaf row naming itself in a tooltip (800ms delay, on
+# hover and focus). Its `footerItems` are free-form — label (required),
 # optional icon/url/control/slot — with no closed vocabulary and no default
-# labels or icons; a certificate-user application composes the `certificate`
-# icon and omits the logout item itself. A free-form `$custom`/root-item
-# escape hatch is retained for footers that need a whole WD405 tree.
+# labels or icons; a certificate-user application composes the
+# `certificate` icon and omits the logout item itself.
 node:
   uri: apps.subcomponent.side_navigation-footer
   styles:
-    layout.type: stack
+    layout.type: flex
     layout.direction: column
-    size.width: fill
+    # Anchors the overflow line.
+    layout.position: relative
+    spacing.internal.block.start: dimension.100
+    spacing.internal.block.end: dimension.100
+    appearance.background: color.foreground.navigation.primary
   edges:
     - node:
         role: footer item
@@ -22,14 +28,11 @@ node:
         switch:
           "on": control
           cases:
-            - role: link
-              styles:
-                interaction.cursor: pointer
-            - role: button
-              styles:
-                interaction.cursor: pointer
-            - role: label
-            - uri: $custom
-        relation:
-          cardinality: "0..*"
-          slotName: default
+            - uri: apps.subcomponent.side_navigation-item
+            - uri: apps.subcomponent.side_navigation-item_button
+            - uri: apps.subcomponent.side_navigation-item_expandable
+      relation:
+        cardinality: "0..*"
+        slotName: default
+    # The overflow line along the footer's top edge is drawn by the Content's
+    # <nav>, at its bottom edge, while the content continues below it.

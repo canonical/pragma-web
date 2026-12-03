@@ -2,10 +2,25 @@
  * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
 @layer ds.components.apps {
   .ds.side-navigation-group {
-    /* Vertical rhythm between groups is owned by the scroller, not the group:
-     Content's flex `gap: 0.5rem` spaces adjacent Groups (and GroupHeader
-     carries its own top padding for the gap above a group's first item),
-     so this rule declares no spacing of its own. */
+    display: flex;
+    flex-direction: column;
+
+    /* Separates the group from the one before it: a 1px rule centred in a
+      dimension.200-tall band, inset dimension.200 on both sides. The band
+      spaces adjacent groups, so the group declares no spacing of its own. */
+    > .divider {
+      box-sizing: content-box;
+      flex-shrink: 0;
+      block-size: var(--dimension-stroke-thickness-medium);
+      margin-block: calc(
+        (var(--dimension-200) - var(--dimension-stroke-thickness-medium)) /
+        2
+      );
+      margin-inline: var(--dimension-200);
+      padding: 0;
+      border: none;
+      background: var(--color-border-muted);
+    }
 
     > .list {
       display: flex;
