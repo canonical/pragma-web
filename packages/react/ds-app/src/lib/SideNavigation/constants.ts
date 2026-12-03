@@ -6,4 +6,8 @@ export const DEFAULT_MESSAGES: SideNavigationMessages = {
   ...COLLAPSE_TOGGLE_MESSAGES,
   skipToContent: () => "Skip to main content",
   navigation: () => "Main navigation",
+  home: () => "Home",
 };
+
+/** Hover/focus delay before a row's tooltip shows, in milliseconds. */
+export const ROW_TOOLTIP_ACTIVATE_DELAY_MS = 800;

@@ -1,5 +1,6 @@
-import { Icon } from "@canonical/react-ds-global";
+import { Icon, TooltipEngine } from "@canonical/react-ds-global";
 import type React from "react";
+import { ROW_TOOLTIP_ACTIVATE_DELAY_MS } from "../../constants.js";
 import type { ItemProps } from "./types.js";
 import "./styles.css";
 
@@ -10,12 +11,12 @@ const componentCssClassName = "ds side-navigation-item";
  *
  * A flat leaf row, NOT recursive — an entry with children is a
  * SideNavigation.ItemExpandable instead. The row is
- * `[icon] [content] [end]` over a shared grid template (so the icon aligns
- * with the header logo). An item with a `url` renders as a link via
- * `LinkComponent` (default `"a"`); otherwise a non-navigable label. The end
- * slot is the optional `slot` (a badge, count, …), or nothing. Content is
- * composed via `children`, matching `Button`'s own convention — pass
- * anything, not only text.
+ * `[icon] [label] [end]`: the leading icon is optional, and the end slot is
+ * the optional `slot` (a badge, count, …), or nothing. An item with a `url`
+ * renders as a link via `LinkComponent` (default `"a"`); otherwise a
+ * non-navigable label. Content is composed via `children`, matching
+ * `Button`'s own convention — pass anything, not only text. `tooltip`
+ * wraps the row in a tooltip shown on hover and focus.
  *
  * @implements ds:apps.subcomponent.side_navigation-item
  */
@@ -27,6 +28,7 @@ const Item = ({
   disabled = false,
   active = false,
   LinkComponent = "a",
+  tooltip,
   className,
   ...props
 }: ItemProps): React.ReactElement => {
@@ -34,11 +36,11 @@ const Item = ({
 
   const content = (
     <>
-      {/* Start cell is always rendered (empty when no icon) so content
-          stays in the middle column — labels align with or without icons. */}
-      <span className="start">
-        {icon ? <Icon width={16} height={16} icon={icon} /> : null}
-      </span>
+      {icon ? (
+        <span className="start">
+          <Icon width={16} height={16} icon={icon} />
+        </span>
+      ) : null}
       {/* `title` — native-tooltip fallback for the truncated label,
           not the custom 800ms-delay one. Only meaningful when `children` is
           plain text. */}
@@ -52,6 +54,20 @@ const Item = ({
     </>
   );
 
+  const row = url ? (
+    <Link
+      className="row"
+      href={disabled ? undefined : url}
+      aria-current={active ? "page" : undefined}
+    >
+      {content}
+    </Link>
+  ) : (
+    <span className="row" aria-current={active ? "page" : undefined}>
+      {content}
+    </span>
+  );
+
   return (
     <li
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
@@ -59,18 +75,16 @@ const Item = ({
       data-active={active || undefined}
       {...props}
     >
-      {url ? (
-        <Link
-          className="row"
-          href={disabled ? undefined : url}
-          aria-current={active ? "page" : undefined}
+      {tooltip != null ? (
+        <TooltipEngine
+          Message={tooltip}
+          activateDelay={ROW_TOOLTIP_ACTIVATE_DELAY_MS}
+          preferredDirections={["inline-end"]}
         >
-          {content}
-        </Link>
+          {row}
+        </TooltipEngine>
       ) : (
-        <span className="row" aria-current={active ? "page" : undefined}>
-          {content}
-        </span>
+        row
       )}
     </li>
   );

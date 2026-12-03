@@ -8,6 +8,12 @@ type OwnProps = {
   icon?: IconName;
   /** Trailing content (end slot): a badge, count, etc. */
   slot?: ReactNode;
+  /**
+   * Tooltip text for the row, shown on hover and keyboard focus after an
+   * 800ms delay. The footer sets it to the row's label while the rail is
+   * collapsed, when only the icon shows. Omitted renders no tooltip.
+   */
+  tooltip?: ReactNode;
 };
 
 /**

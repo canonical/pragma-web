@@ -12,6 +12,8 @@ type FooterRowProps = {
   item: LeafFooterItem;
   currentUrl?: string;
   LinkComponent: FooterProps["LinkComponent"];
+  /** The row's tooltip: its label while the rail is collapsed. */
+  tooltip?: string;
 };
 
 /**
@@ -29,9 +31,10 @@ const FooterRow = ({
   item,
   currentUrl,
   LinkComponent,
+  tooltip,
 }: FooterRowProps): React.ReactElement => {
   // Shared row props — each switch case complements its kind-specific ones.
-  const shared = { icon: item.icon, slot: item.slot };
+  const shared = { icon: item.icon, slot: item.slot, tooltip };
 
   const kind =
     item.control === "button" || (!item.url && item.onClick)
@@ -73,6 +76,9 @@ const FooterRow = ({
  * the content tree uses). A certificate-user application, for instance,
  * composes the `certificate` icon and omits the logout item itself.
  *
+ * While the rail is collapsed (`expanded` false) the rows show their icons
+ * only, and each top-level leaf row names itself in a tooltip.
+ *
  * @implements ds:apps.subcomponent.side_navigation-footer
  */
 const Footer = ({
@@ -80,6 +86,7 @@ const Footer = ({
   root,
   LinkComponent = "a",
   currentUrl,
+  expanded = true,
   ...props
 }: FooterProps): React.ReactElement => {
   const list = root?.items ?? [];
@@ -127,6 +134,7 @@ const Footer = ({
                 item={entry}
                 currentUrl={currentUrl}
                 LinkComponent={LinkComponent}
+                tooltip={expanded ? undefined : entry.label}
               />
             ),
           )}

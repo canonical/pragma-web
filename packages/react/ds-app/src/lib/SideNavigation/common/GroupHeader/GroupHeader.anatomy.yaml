@@ -1,14 +1,20 @@
 ---
-# SideNavigation.GroupHeader — the optional label above a Group's entries.
-# Aligns with item LABELS (past the leading-icon column), not the group's own
-# left edge.
+# SideNavigation.GroupHeader — the optional heading above a Group's entries,
+# naming their category. Its text aligns with the item labels past the
+# leading-icon column, on a single line that truncates.
 node:
   uri: apps.subcomponent.side_navigation-group_header
   styles:
-    layout.type: flow
-    layout.direction: row
-    typography.text: typography/heading/5
-    typography.color: color/text
+    layout.type: block
+    spacing.internal.block.start: dimension.050
+    spacing.internal.block.end: dimension.100
+    spacing.internal.inline.start: dimension.500
+    spacing.internal.inline.end: dimension.200
+    typography.font: typography.text.primary
+    typography.color: color.text.muted
+    layout.overflow: hidden
+    typography.overflow: ellipsis
+    typography.whiteSpace: nowrap
   edges:
     - node:
         role: text

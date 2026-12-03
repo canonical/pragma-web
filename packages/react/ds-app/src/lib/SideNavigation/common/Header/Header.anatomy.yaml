@@ -1,39 +1,73 @@
 ---
-# SideNavigation.Header — top region. Expanded: brand (logo) at the start,
-# collapse toggle at the end, 1rem apart. Collapsed: brand
-# centred, collapse toggle relocated below it — a state-based
-# repositioning the anatomy DSL does not currently express per-state; the
-# `layout.justify: space-between` below models the expanded arrangement only.
+# SideNavigation.Header — top region. The logo (mark and optional
+# application name) at the start, the collapse toggle at the end. The logo
+# links to `logoUrl` when one resolves. Collapsed, the logo shows its mark
+# only and the logo and toggle stack in a centred column — a state-based
+# rearrangement the anatomy DSL does not express per-state.
 node:
   uri: apps.subcomponent.side_navigation-header
   styles:
-    layout.type: flow
+    layout.type: flex
     layout.direction: row
-    layout.align: center
-    layout.justify: space-between
-    size.width: fill
-    # Resolved to exact values (0.5rem top inset, 1rem
-    # logo↔toggle gap) rather than a single internal-padding token.
-    spacing.internal: dimension/100
+    layout.align: flex-start
+    # Anchors the overflow line.
+    layout.position: relative
+    spacing.internal.block.start: 0
+    spacing.internal.block.end: dimension.150
+    spacing.internal.inline.start: 13px
+    spacing.internal.inline.end: dimension.200
+    appearance.background: color.foreground.navigation.primary
   edges:
     - node:
-        role: brand
+        role: logo
         styles:
-          layout.type: flow
+          layout.type: flex
           layout.direction: row
-          layout.align: center
-          layout.flex: 1
-          # Height 2.5rem, width 1.25rem (1:2 aspect ratio;
-          # deliberate deviation from the upstream 24.04 design's stated 2.25rem —
-          # see styles.css). New provisional tokens; no existing token
-          # names a logo size.
-          size.height: dimension/logo-block-size
-          size.width: dimension/logo-inline-size
-      relation:
-        cardinality: "0..1"
-        slotName: brand
-    - node:
-        uri: apps.subcomponent.side_navigation-collapse_toggle
+          layout.flex.grow: 1
+          spacing.gap: dimension.050
+        edges:
+          - node:
+              # Holds the consumer's `brand` glyph.
+              role: logo mark
+              styles:
+                layout.type: flex
+                layout.direction: row
+                layout.align: flex-end
+                layout.justify: center
+                size.width: 22px
+                size.height: dimension.500
+                spacing.internal.block.start: dimension.050
+                spacing.internal.block.end: dimension.050
+                spacing.internal.inline.start: dimension.025
+                spacing.internal.inline.end: dimension.025
+                appearance.background: color.background.logo
+            relation:
+              cardinality: "1"
+              slotName: brand
+          - node:
+              role: service name
+              styles:
+                layout.type: flex
+                layout.direction: column
+                layout.justify: flex-end
+                spacing.internal.block.start: dimension.225
+                typography.font: typography.heading.4
+                typography.color: color.text
+                layout.overflow: hidden
+                typography.overflow: ellipsis
+                typography.whiteSpace: nowrap
+            relation:
+              cardinality: "0..1"
+              slotName: label
       relation:
         cardinality: "1"
-        slotName: collapse
+    - node:
+        uri: apps.subcomponent.side_navigation-collapse_toggle
+        styles:
+          layout.flex.shrink: 0
+          spacing.external.block.start: dimension.150
+      relation:
+        cardinality: "0..1"
+        slotName: action
+    # The overflow line along the header's bottom edge is drawn by the
+    # Content's <nav>, at its top edge, while the content continues above it.

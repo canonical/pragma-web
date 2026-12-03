@@ -2,30 +2,38 @@
  * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
 @layer ds.components.apps {
   .ds.side-navigation-item-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
     list-style: none;
-    height: var(--dimension-400);
 
-    /* The row: identical geometry to SideNavigation.Item's row (shares the
-     insets/gap/icon-column tokens so icons line up down the rail), but a
-     real <button> — native `:disabled`/`:hover`/`:active` apply directly,
-     no `data-disabled` attribute needed (cs:css.component.states: native
+    /* A tooltip-wrapped row (the collapsed footer) keeps the row's box. */
+    & > .tooltip-area,
+    & > .tooltip-area > .target {
+      display: block;
+    }
+
+    /* The row: identical geometry to SideNavigation.Item's row, but a real
+     <button> — native `:disabled`/`:hover`/`:active` apply directly, no
+     `data-disabled` attribute needed (cs:css.component.states: native
      states via attribute/pseudo-class selectors). */
-    & > .row {
-      display: grid;
-      grid-template-columns: var(--sidenav-icon-column-inline-size) 1fr auto;
+    & .row {
+      display: flex;
+      flex-direction: row;
       align-items: center;
-      gap: var(--sidenav-icon-gap); /* 0.5rem */
+      gap: var(--sidenav-icon-gap);
       width: 100%;
-      height: 100%;
-      padding-inline: var(--sidenav-inset-inline); /* 0.5rem */
+      overflow: hidden;
+      padding-block: var(--dimension-050);
+      padding-inline: var(--sidenav-row-inset-inline-start)
+        var(--sidenav-row-inset-inline-end);
       box-sizing: border-box;
       border: none;
       background: var(--sidenav-row-background);
       color: var(--color-text);
-      font: inherit;
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--typography-text-primary-font-size);
+      font-weight: var(--typography-text-primary-font-weight);
+      line-height: var(--typography-text-primary-line-height);
+      letter-spacing: var(--typography-text-primary-letter-spacing);
       text-align: start;
       cursor: pointer;
 
@@ -51,19 +59,21 @@
 
     & .start {
       display: flex;
+      flex-shrink: 0;
       align-items: center;
       justify-content: center;
       color: var(--color-icon);
-      width: var(--dimension-250);
-      height: var(--dimension-250);
+      inline-size: var(--sidenav-icon-size);
+      block-size: var(--dimension-300);
     }
 
-    & > .row:disabled .start {
+    & .row:disabled .start {
       color: var(--color-icon-disabled);
     }
 
     /* Item labels are single-line and truncate. */
     & .label {
+      flex: 1;
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -72,8 +82,9 @@
 
     & .end {
       display: flex;
+      flex-shrink: 0;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-end;
     }
   }
 }

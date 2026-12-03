@@ -25,5 +25,5 @@ const meta: Meta<typeof CanonicalLogo> = {
 export default meta;
 type Story = StoryObj<typeof CanonicalLogo>;
 
-/** The brand-orange rectangle with the circle-of-friends on the baseline. */
+/** The circle-of-friends glyph. */
 export const Default: Story = {};

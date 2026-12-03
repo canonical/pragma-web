@@ -155,13 +155,25 @@ export interface SideNavigationMessages extends CollapseToggleMessages {
   skipToContent: () => string;
   /** The navigation landmark's name when no `aria-label` is given. */
   navigation: () => string;
+  /** The logo link's name when there is no `applicationName`. */
+  home: () => string;
 }
 
 type OwnProps = {
-  /** Brand content (logo/wordmark) rendered in the header. */
+  /**
+   * The logo mark's glyph, rendered inside the brand-coloured tag at the
+   * start of the header (e.g. the circle of friends).
+   */
   brand?: ReactNode;
   /** Optional application name/wordmark shown beside the brand in the header. */
   applicationName?: ReactNode;
+  /**
+   * The page the logo opens: an internal application URL, rendered through
+   * `LinkComponent`. Defaults to the first item in `root` that links to a
+   * page; with neither, the logo is not a link. A `brand` that is a link of
+   * its own keeps working beside it.
+   */
+  logoUrl?: string;
   /**
    * Skip-link target: the `href` the visually hidden "Skip to main content"
    * link points at, letting keyboard users bypass the navigation block.
