@@ -84,6 +84,9 @@ const parseInstant = (value: string): number | null => {
  * ISO-8601 string carrying `Z` or an offset. Everything else — an
  * unparseable string, a local-time string, an invalid `Date`, a non-finite
  * number — has no instant, and orders as empty.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function readInstant(value: unknown): number | null {
   if (typeof value === "string") {
