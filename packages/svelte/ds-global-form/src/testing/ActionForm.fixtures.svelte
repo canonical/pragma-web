@@ -1,15 +1,7 @@
-<script lang="ts" module>
-  /** A SvelteKit action's answer: the posted values and the messages. */
-  export type ActionAnswer = {
-    values?: { name?: string; email?: string };
-    errors?: { email?: string };
-  };
-</script>
-
 <script lang="ts">
   import { fromAction } from "svelte/attachments";
   import { Field, Form } from "../lib/pattern/index.js";
-  import type { Enhance } from "./createEnhance.js";
+  import type { ActionAnswer, Enhance } from "./types.js";
 
   // A form without an owner, posted to an action: the action's answer comes
   // back through `form`. With `enhance`, it posts in place.

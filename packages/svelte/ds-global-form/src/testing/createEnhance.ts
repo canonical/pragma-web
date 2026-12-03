@@ -1,10 +1,5 @@
-import type { ActionResult, SubmitFunction } from "@sveltejs/kit";
-
-/** SvelteKit's `enhance` action, as `fromAction` takes it. */
-export type Enhance = (
-  form: HTMLFormElement,
-  submit?: SubmitFunction,
-) => { destroy(): void };
+import type { ActionResult } from "@sveltejs/kit";
+import type { Enhance } from "./types.js";
 
 /**
  * Stands in for SvelteKit's `enhance`, which needs a SvelteKit app: on a

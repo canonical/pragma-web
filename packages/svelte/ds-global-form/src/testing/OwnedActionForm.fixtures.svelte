@@ -1,22 +1,13 @@
-<script lang="ts" module>
-  import { z } from "zod";
-
-  /** The rules the page and the action share. */
-  export const contactSchema = z.object({
-    name: z.string(),
-    email: z.email("Enter a valid email"),
-  });
-
-  export type ContactInput = z.input<typeof contactSchema>;
-</script>
-
 <script lang="ts">
   import type { SubmitFunction } from "@sveltejs/kit";
   import { fromAction } from "svelte/attachments";
   import { Field, Form } from "../lib/pattern/index.js";
-  import createFormState from "../lib/utils/owner/createFormState.svelte.js";
-  import schemaValidate from "../lib/utils/owner/schemaValidate.js";
-  import type { Enhance } from "./createEnhance.js";
+  import {
+    createFormState,
+    createSchemaValidator,
+  } from "../lib/utils/index.js";
+  import { contactSchema } from "./fixtures.js";
+  import type { ContactInput, Enhance } from "./types.js";
 
   // An owner validates in the browser before `enhance` posts to the action.
   // It is derived from the action's answer, so each answer seeds a fresh one.
@@ -36,19 +27,23 @@
     createFormState({
       defaultValues: form?.values ?? { name: "", email: "" },
       errors: form?.errors,
-      validate: schemaValidate(contactSchema),
+      validate: createSchemaValidator(contactSchema),
     }),
   );
 
   const callbacks: Record<typeof afterPost, SubmitFunction | undefined> = {
     update: undefined,
-    reset: () => async ({ update }) => {
-      await update();
-      owner.reset();
-    },
-    keep: () => async ({ update }) => {
-      await update({ reset: false });
-    },
+    reset:
+      () =>
+      async ({ update }) => {
+        await update();
+        owner.reset();
+      },
+    keep:
+      () =>
+      async ({ update }) => {
+        await update({ reset: false });
+      },
   };
 </script>
 

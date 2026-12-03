@@ -4,10 +4,9 @@ import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import ActionForm from "../ActionForm.fixtures.svelte";
 import createEnhance from "../createEnhance.js";
-import OwnedActionForm, {
-  type ContactInput,
-  contactSchema,
-} from "../OwnedActionForm.fixtures.svelte";
+import { contactSchema } from "../fixtures.js";
+import OwnedActionForm from "../OwnedActionForm.fixtures.svelte";
+import type { ContactInput } from "../types.js";
 
 /** The action's answer: the posted values, and the messages on a failure. */
 type Answer = { values?: ContactInput; errors?: Partial<ContactInput> };
