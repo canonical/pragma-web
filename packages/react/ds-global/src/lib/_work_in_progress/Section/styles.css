@@ -20,15 +20,15 @@
   }
 
   .ds.section {
-    /* Bound inside the component, not on the root, so a nested tier resolves
-       its own values: shallow is a group gap, default and hero the section
-       gap. */
-    --section-padding-bottom-spacing-shallow: var(--ds-spacing-group);
-    --section-padding-bottom-spacing-default: var(--ds-spacing-section);
-    --section-padding-bottom-spacing-hero: var(
-      --section-padding-bottom-spacing-default
+    /* Each spacing hook is read where it is used, with the semantic role as
+       its fallback: a theme that sets a hook still wins, and a nested tier
+       resolves its own role value. Shallow is a group gap and default the
+       section gap; hero keeps 32px, or the theme's default, while page-edge
+       spacing is open. */
+    --section-padding-bottom: var(
+      --section-padding-bottom-spacing-default,
+      var(--ds-spacing-section)
     );
-    --section-padding-bottom: var(--section-padding-bottom-spacing-default);
 
     /*
       Section top padding is the sum of padding applied by two props - `spacing` and `bordered`.
@@ -51,7 +51,10 @@
       The top padding is still bound here in case users customize their tokens.
       */
     &.shallow {
-      --section-padding-bottom: var(--section-padding-bottom-spacing-shallow);
+      --section-padding-bottom: var(
+        --section-padding-bottom-spacing-shallow,
+        var(--ds-spacing-group)
+      );
       --section-padding-top-spacing: var(--section-padding-top-spacing-shallow);
     }
 
@@ -62,7 +65,10 @@
     }
 
     &.hero {
-      --section-padding-bottom: var(--section-padding-bottom-spacing-hero);
+      --section-padding-bottom: var(
+        --section-padding-bottom-spacing-hero,
+        var(--section-padding-bottom-spacing-default, var(--dimension-400))
+      );
       --section-padding-top-spacing: var(--section-padding-top-spacing-hero);
 
       /*    TODO add responsiveness https://github.com/canonical/vanilla-framework/blob/6af35433368f82d76d8deb7effebca47b434ee76/scss/_patterns_section.scss#L32-L34 */
