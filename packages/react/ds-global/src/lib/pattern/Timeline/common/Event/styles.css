@@ -15,8 +15,9 @@
     /* The centre of the content's first line, below the seat's block-start
        padding. The marker centres on it; its hooks are read where they are
        used, so a value set on the marker takes effect. */
-    /* The marker's default size; its hook is read where it is used. */
-    --_timeline-marker-default-size: 12px;
+    /* The marker is a mark slot at the tier icon size; its hook is read
+       where it is used. */
+    --_timeline-marker-default-size: var(--ds-typography-body-font-size);
     --_timeline-first-line-centre: calc(
       max(0px, var(--_text-seat-inset, var(--ds-spacing-control-inset, 0px))) +
       var(--ds-control-baseline-nudge) +
@@ -37,23 +38,17 @@
   }
 
   /**
-   * Timeline marker/dot
-   * Visual indicator connecting events
+   * Timeline marker: a mark slot at the tier icon size (16/14/14), with a
+   * dot half its size painted at its centre, as BF paints its validation
+   * dot (8/7/7).
    */
   .ds.timeline-event > .marker {
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: var(--timeline-marker-size, var(--_timeline-marker-default-size));
     height: var(--timeline-marker-size, var(--_timeline-marker-default-size));
-    border-radius: 50%;
-    background-color: var(
-      --modifier-color-foreground-primary,
-      var(--timeline-marker-color, var(--color-border, #ccc))
-    );
-    border: var(--timeline-marker-border-width, 2px) solid
-      var(
-        --modifier-color-border,
-        var(--timeline-marker-border-color, var(--color-surface, #fff))
-      );
     /* Centred on the content's first line. */
     margin-top: var(
       --timeline-marker-offset,
@@ -63,6 +58,34 @@
         2
       )
     );
+  }
+
+  .ds.timeline-event > .marker::before {
+    content: "";
+    width: var(
+      --timeline-marker-dot-size,
+      calc(
+        var(--timeline-marker-size, var(--_timeline-marker-default-size)) /
+        2
+      )
+    );
+    height: var(
+      --timeline-marker-dot-size,
+      calc(
+        var(--timeline-marker-size, var(--_timeline-marker-default-size)) /
+        2
+      )
+    );
+    border-radius: 50%;
+    background-color: var(
+      --modifier-color-foreground-primary,
+      var(--timeline-marker-color, var(--color-border, #ccc))
+    );
+    border: var(--timeline-marker-border-width, 0) solid
+      var(
+        --modifier-color-border,
+        var(--timeline-marker-border-color, var(--color-surface, #fff))
+      );
   }
 
   /* Connecting line between events. It belongs to the marker, so the marker's
