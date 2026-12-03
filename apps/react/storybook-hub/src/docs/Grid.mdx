@@ -28,7 +28,7 @@ Every grid starts with the `.grid` class. You then pick a column strategy — re
   <tbody>
     <tr><td>Small</td><td>&lt; 768px</td><td>4</td></tr>
     <tr><td>Medium</td><td>768px – 1279px</td><td>8</td></tr>
-    <tr><td>Large</td><td>≥ 1280px</td><td>12</td></tr>
+    <tr><td>Large</td><td>≥ 1280px</td><td>16</td></tr>
   </tbody>
 </table>
 
@@ -106,7 +106,29 @@ Grid gaps and intrinsic column width can be adjusted through CSS custom properti
 
 ## Spacing
 
-The grid handles horizontal structure. Vertical spacing between elements is handled by spacing tokens, all derived from a baseline unit of **0.5rem (8px)**.
+The grid handles horizontal structure, and its rows abut. The vertical relationship between items belongs to the content: components and layouts space themselves with the semantic spacing roles, whose values follow the context (Sites / Docs / Apps).
+
+<table>
+  <thead>
+    <tr>
+      <th>Role</th>
+      <th>Value</th>
+      <th>Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>--ds-spacing-mark</code></td><td>8 / 8 / 8</td><td>A mark (icon, checkbox, radio) and its text</td></tr>
+    <tr><td><code>--ds-spacing-item-inline</code></td><td>8 / 8 / 8</td><td>Items of one unit, side by side</td></tr>
+    <tr><td><code>--ds-spacing-item-block</code></td><td>8 / 4 / 4</td><td>Items of one unit, stacked or wrapped</td></tr>
+    <tr><td><code>--ds-spacing-group</code></td><td>24 / 20 / 20</td><td>Complete units: fields, panel sections</td></tr>
+    <tr><td><code>--ds-spacing-section</code></td><td>72 / 40 / 40</td><td>Page sections</td></tr>
+    <tr><td><code>--ds-spacing-field</code></td><td>8 / 8 / 8</td><td>Inline inset of entered data and table cells</td></tr>
+  </tbody>
+</table>
+
+A collection of cards keeps one grid gutter between cards on both axes: set `--grid-row-gap: var(--grid-gutter)` on the grid that holds them, as the card grid example does.
+
+The primitive scale below, derived from a baseline unit of **0.5rem (8px)**, and the container gap presets after it are legacy variables. Existing components still read some of them; new spacing uses the roles above.
 
 <table>
   <thead>
@@ -130,7 +152,7 @@ The grid handles horizontal structure. Vertical spacing between elements is hand
   </tbody>
 </table>
 
-For common container patterns, three gap presets are available:
+For common container patterns, three legacy gap presets are available:
 
 <table>
   <thead>
@@ -141,9 +163,9 @@ For common container patterns, three gap presets are available:
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>--container-gap-tight</code></td><td>4px</td><td>Dense key-value pairs, compact lists</td></tr>
-    <tr><td><code>--container-gap-default</code></td><td>16px</td><td>Standard card/form gap</td></tr>
-    <tr><td><code>--container-gap-loose</code></td><td>24px</td><td>Sections, visual breaks</td></tr>
+    <tr><td><code>--container-gap-tight</code></td><td>4px</td><td>Legacy; prefer the item block role</td></tr>
+    <tr><td><code>--container-gap-default</code></td><td>16px</td><td>Legacy; prefer the item or group role</td></tr>
+    <tr><td><code>--container-gap-loose</code></td><td>24px</td><td>Legacy; prefer the group role</td></tr>
   </tbody>
 </table>
 
@@ -151,7 +173,7 @@ For common container patterns, three gap presets are available:
 
 Pragma supports two approaches to vertical spacing, and the choice matters:
 
-- **Container-owned** (default) — containers set `gap` values; elements have no margins. This is the standard mode for app UI: dashboards, forms, structured layouts. The container decides the rhythm.
+- **Container-owned** (default) — containers set `gap` values from the spacing roles; elements have no margins. This is the standard mode for app UI: dashboards, forms, structured layouts. The container decides the rhythm by the relationship between its children.
 - **Element-owned** (opt-in) — elements control their own `margin-block-end` via `--space-after`. Activate with the `.editorial` class on a container. This mode is for prose content — articles, documentation — where headings and paragraphs need typographic spacing that follows the content structure rather than a fixed gap.
 
 ## Baseline grid

@@ -1,5 +1,6 @@
 import { Button } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { CSSProperties } from "react";
 
 const meta = {
   title: "Docs/Grid/Examples",
@@ -55,7 +56,17 @@ export const IntrinsicBasic: Story = {
 export const IntrinsicCardGrid: Story = {
   name: "Intrinsic — card grid",
   render: () => (
-    <div className="grid intrinsic" style={{ padding: "1rem" }}>
+    // A card collection keeps one grid gutter between cards on both axes;
+    // the bare grid's rows abut.
+    <div
+      className="grid intrinsic"
+      style={
+        {
+          padding: "1rem",
+          "--grid-row-gap": "var(--grid-gutter)",
+        } as CSSProperties
+      }
+    >
       {["Services", "Alerts", "Deploys", "Logs", "Metrics", "Config"].map(
         (title) => (
           <div
