@@ -10,22 +10,27 @@ const hasAccessibleName = (value: string | undefined): boolean =>
   typeof value === "string" && value.trim() !== "";
 
 /**
- * The shared base of every icon: renders an icon's SVG content inline, so it
- * draws on first paint, server rendering included, and needs no request.
- *
- * The content is stamped once as a `<symbol>` and drawn with `<use>`. Inside
- * an `IconProvider`, every instance of an icon references the symbol stamped
- * by its first instance; outside one, each instance stamps its own.
- *
- * Import the generated component of a `@canonical/ds-assets` icon
- * (`UserIcon`, `WarningIcon`, …) rather than this base. Build an
- * application's own icons on it, passing the SVG content as `children`.
+ * Icons function as visual anchors. They are designed to be metaphorically
+ * clear and aesthetically consistent, ensuring that when paired with text or
+ * some cases standalone users can identify key interactions and system states
+ * at a glance. Only Icons which are near universally understood (like delete or
+ * edit) can stand on their own, but even those need accompanying tooltips to
+ * explain them.
  *
  * `import { Icon } from "@canonical/react-ds-global";`
  *
+ * `Icon` is the shared base of every icon: it renders an icon's SVG content
+ * inline, so it draws on first paint, server rendering included, and needs no
+ * request. The content is stamped once as a `<symbol>` and drawn with `<use>`.
+ * Inside an `IconProvider`, every instance of an icon references the symbol
+ * stamped by its first instance; outside one, each instance stamps its own.
+ * Import the generated component of a `@canonical/ds-assets` icon
+ * (`UserIcon`, `WarningIcon`, …) rather than this base, and build an
+ * application's own icons on it, passing the SVG content as `children`.
+ *
  * @implements ds:global.component.icon
  */
-const Icon = ({
+export default function Icon({
   xmlns = "http://www.w3.org/2000/svg",
   viewBox = "0 0 16 16",
   icon,
@@ -33,7 +38,7 @@ const Icon = ({
   className,
   role,
   ...props
-}: IconProps): ReactElement => {
+}: IconProps): ReactElement {
   // Icons are decorative by default and hidden from assistive technology.
   // Providing an accessible name (aria-label/aria-labelledby) or an explicit
   // role exposes the icon as a named image instead. An empty label counts as
@@ -62,6 +67,4 @@ const Icon = ({
       <use href={`#${symbolId}`} />
     </svg>
   );
-};
-
-export default Icon;
+}
