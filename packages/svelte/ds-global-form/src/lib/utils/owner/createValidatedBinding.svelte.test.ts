@@ -168,4 +168,21 @@ describe("createValidatedBinding", () => {
     expect(await owner.validate()).toBe(true);
     expect(owner.values).toEqual({ address: { city: "London" } });
   });
+
+  it("matches a check to a field named in either path form", async () => {
+    const validate = vi.fn(async (value?: string) =>
+      value?.includes("@") ? undefined : "Enter an email",
+    );
+    const owner = createValidatedBinding(
+      createFormState({ defaultValues: { contacts: [{ email: "" }] } }),
+      { "contacts.0.email": validate },
+    );
+    owner.setValue("contacts[0].email" as "contacts.0.email", "ada");
+    await settle();
+    expect(validate).toHaveBeenCalledWith("ada", expect.any(AbortSignal));
+    expect(owner.getError?.("contacts[0].email" as "contacts.0.email")).toBe(
+      "Enter an email",
+    );
+    expect(owner.getError?.("contacts.0.email")).toBe("Enter an email");
+  });
 });

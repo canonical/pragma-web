@@ -40,6 +40,15 @@
     if (group !== undefined && isChecked) group = choice;
   }
 
+  // A radio is unchecked silently when a sibling is chosen. A group changed
+  // away and back before the page updates leaves `isSelected` as it was, so
+  // the `checked` attribute is not written again: every write to the group
+  // writes the property.
+  const syncChecked = (inputElement: HTMLInputElement) => {
+    void group;
+    inputElement.checked = untrack(() => isSelected === true);
+  };
+
   // A radio is checked by its own change event, but unchecked silently when a
   // sibling is chosen, so `checked` reports selection rather than tracking it.
   const handleChange = (event: Event & { currentTarget: HTMLInputElement }) => {
@@ -54,6 +63,7 @@
   class={[componentCssClassName, className]}
   checked={isSelected}
   onchange={handleChange}
+  {@attach syncChecked}
   {...rest}
   type="radio"
 />

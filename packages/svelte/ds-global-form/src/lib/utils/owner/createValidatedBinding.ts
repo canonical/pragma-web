@@ -1,4 +1,5 @@
 import { SvelteMap } from "svelte/reactivity";
+import normalizePath from "./normalizePath.js";
 import readOwnerValue from "./readOwnerValue.js";
 import runLatest from "./runLatest.js";
 import type {
@@ -33,13 +34,14 @@ export default function createValidatedBinding<Values extends FormValues>(
   const pending = new Map<string, Promise<void>>();
   const runners = new Map<string, Runner>(
     Object.entries(validators).map(([name, validator]) => [
-      name,
+      normalizePath(name),
       runLatest(validator as FieldValidator<unknown>),
     ]),
   );
 
   /** Checks the field's new value; its message changes when the check is done. */
-  function startValidation(name: string, value: unknown): void {
+  function startValidation(fieldName: string, value: unknown): void {
+    const name = normalizePath(fieldName);
     const runner = runners.get(name);
     if (!runner) return;
     const run = runner.run(value).then((outcome) => {
@@ -53,7 +55,7 @@ export default function createValidatedBinding<Values extends FormValues>(
   }
 
   const getError = (name: Path<Values>) =>
-    messages.get(name) ?? owner.getError?.(name);
+    messages.get(normalizePath(name)) ?? owner.getError?.(name);
 
   return {
     get values() {

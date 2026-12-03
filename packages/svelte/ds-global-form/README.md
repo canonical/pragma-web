@@ -230,6 +230,102 @@ asynchronously throws a `TypeError`; check that rule with
 `createValidatedBinding`. The same schema validates a SvelteKit action through
 `schema.safeParse(…)`, and TanStack Form through its own `validators`.
 
+### SvelteKit remote forms
+
+A SvelteKit [remote form](https://svelte.dev/docs/kit/remote-functions#form)
+holds its values, validates them with a Standard Schema on the server, and can
+check them in the browser first with `preflight`. Remote functions are
+experimental: turn on `kit.experimental.remoteFunctions` and
+`compilerOptions.experimental.async` in `svelte.config.js`. `@sveltejs/kit` is
+an optional peer dependency, read for its types only.
+
+```ts
+// data.remote.ts
+import { form } from "$app/server";
+import { z } from "zod";
+
+export const save = form(
+  z.object({ name: z.string().min(1), age: z.number(), agree: z.boolean().optional() }),
+  async (data) => { /* … */ },
+);
+```
+
+For a field whose value is a string, spread SvelteKit's own `.as(type)` and
+pass the first issue as `error`:
+
+```svelte
+<form {...save}>
+  <Field inputType="text" label="Name" {...save.fields.name.as("text")}
+    error={save.fields.name.issues()?.at(0)?.message} />
+</form>
+```
+
+This works for `text`, `email`, `tel`, `url`, `password`, `select`, multiple
+`select` and `hidden` (a hidden field takes no `label`). SvelteKit tracks the
+value through the form's `input` events, and `set()` shows in the field.
+
+`bindRemoteField(field, inputType)` covers every field kind, and is the way
+for the rest:
+
+```svelte
+<script lang="ts">
+  import { Field, bindRemoteField } from "@canonical/svelte-ds-global-form";
+  import { save } from "./data.remote";
+</script>
+
+<form {...save}>
+  <Field {...bindRemoteField(save.fields.name, "text")} label="Name" />
+  <Field {...bindRemoteField(save.fields.age, "number")} label="Age" />
+  <Field {...bindRemoteField(save.fields.agree, "checkbox")} controlLabel="I agree" isOptional />
+  <Field {...bindRemoteField(save.fields.tags, "choices", { multiple: true })} label="Tags" {options} />
+</form>
+```
+
+- `name` is the one `.as(type)` gives: `n:age` for a number and `b:agree` for a
+  checkbox, so the server decodes the right type, and `tags[]` for an array.
+- `value` reads and writes the remote form's value, so every control binds,
+  including those that fire no `input` event (a combobox, a dropped file). A
+  single file is bound as a list of one.
+- `error` is the field's first issue.
+- The `inputType` must post the field's value type: a number field takes
+  `number`, `range`, `rating` or `hidden`, and TypeScript rejects `text`. A kind that
+  holds several values (`select`, `choices`, `rich-choices`, `combobox`,
+  `file`) takes `{ multiple: true }` when the value is an array, and the
+  binding sets the field's `multiple` or `isMultiple`. A `custom` field names
+  its SvelteKit type: `{ type: "number" }`.
+
+`bindRemoteForm(form)` makes the remote form a `Form`'s owner, so fields bind by
+name, nested names and field arrays included:
+
+```svelte
+<script lang="ts">
+  const owner = bindRemoteForm(save);
+</script>
+
+<Form {...save} {owner}>
+  <Field inputType="text" name="address.city" label="City" />
+  <Field inputType="number" name={save.fields.age.as("number").name} label="Age" />
+</Form>
+```
+
+It reads the values, writes through each field's `set`, and shows each field's
+first issue. It has no `submit`: the remote form submits and validates. A
+number or checkbox field still needs SvelteKit's prefixed name to post its
+type; the owner finds the field under either name.
+
+Caveats:
+
+- Prefer `bindRemoteField` or the owner to the native spread when you pass your
+  own `error`: the spread's `aria-invalid` follows SvelteKit's issues and
+  replaces the field's own.
+- The native spread gives a number or date field a string value, which
+  TypeScript rejects; use `bindRemoteField`.
+- A hidden field's prefix follows its value's type, so give it a value.
+- SvelteKit resets the form after a successful submit, and shows a field's
+  issues once it was changed or the form submitted.
+- Without JavaScript the form posts natively and the server validates; the
+  issues show when the page renders again.
+
 ## Remote validation and options
 
 Middleware that changes the control is a Svelte attachment. `{@attach}` on a
