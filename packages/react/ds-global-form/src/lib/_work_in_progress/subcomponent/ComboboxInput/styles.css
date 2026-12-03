@@ -66,16 +66,27 @@
       grid-column: 1 / -1;
     }
 
+    /* A selected value is an always-dense Chip (SP-7, SP-8), as the shared
+       Chip is: one body line tall in the tier body type, no block padding,
+       the field inset inline and a painted stroke that takes no room. Its
+       dismiss mark takes the tier icon size, one mark gap after the text.
+       The whole chip is the remove action, so the mark is drawn, not a
+       button of its own. */
     & > .selected-items > .chip {
       display: inline-flex;
       align-items: center;
-      gap: 0.25rem;
-      padding: 0.125rem 0.5rem;
-      background-color: var(--color-foreground-secondary);
-      border: var(--dimension-stroke-thickness-medium) solid
-        var(--color-border-muted);
+      box-sizing: border-box;
+      margin: 0;
+      padding-block: 0;
+      padding-inline: var(--ds-spacing-field);
+      border: 0;
       border-radius: var(--dimension-radius-full, 9999px);
-      font-size: var(--typography-text-secondary-font-size);
+      box-shadow: inset 0 0 0 var(--dimension-stroke-thickness-medium)
+        var(--color-border-muted);
+      background-color: var(--color-foreground-secondary);
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--ds-typography-body-font-size);
+      line-height: var(--ds-typography-body-line-height);
       color: var(--color-text);
       cursor: pointer;
       transition: background-color var(--motion-duration-fast) ease;
@@ -85,7 +96,19 @@
       }
 
       & > .remove-icon {
-        --icon-size: 0.75em;
+        flex: none;
+        margin-inline-start: var(--ds-spacing-mark);
+      }
+    }
+  }
+
+  /* Forced colours drop the shadow, so paint the stroke as an outline. */
+  @media (forced-colors: active) {
+    .ds.form-combobox > .selected-items > .chip {
+      &:not(:focus-visible) {
+        outline: var(--dimension-stroke-thickness-medium) solid CanvasText;
+        outline-offset: calc(-1 * var(--dimension-stroke-thickness-medium));
+      }
       }
     }
   }
