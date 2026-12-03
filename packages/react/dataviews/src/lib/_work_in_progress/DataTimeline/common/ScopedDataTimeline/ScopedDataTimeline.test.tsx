@@ -1,6 +1,9 @@
-import { resolveMessages } from "@canonical/dataviews-core/bindings";
+import {
+  resolveLabels,
+  resolveMessages,
+} from "@canonical/dataviews-core/bindings";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   ACTIVITY_MAPPING,
   ACTIVITY_PAGE,
@@ -8,7 +11,7 @@ import {
 import createActivityProvider from "../../../../../../testing/createActivityProvider.js";
 import { ScopedDataTimeline } from "./index.js";
 
-describe("ScopedTimeline", () => {
+describe("ScopedDataTimeline", () => {
   it("draws the provider's records as events, in order", () => {
     const { provider } = createActivityProvider({ rows: ACTIVITY_PAGE });
     render(
@@ -17,7 +20,7 @@ describe("ScopedTimeline", () => {
         mapping={ACTIVITY_MAPPING}
         label="Activity"
         messages={resolveMessages()}
-        announce={vi.fn()}
+        names={resolveLabels(provider.collection)}
       />,
     );
     expect(

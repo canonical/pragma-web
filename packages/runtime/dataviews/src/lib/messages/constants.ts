@@ -471,16 +471,6 @@ export const DEFAULT_MESSAGES: DataViewsMessages = Object.freeze({
       : `${count.kind === "at-least" ? "At least " : ""}${formatCount(count.value)} hidden`,
   showMoreEvents: (count) => `Show ${formatCount(count)} more`,
   showAllEvents: "Show all",
-  filterBy: "Filter by:",
-  actorFilter: "Actor",
-  eventFilter: "Event",
-  eventDate: "Date",
-  filterByField: (label) => `Filter by ${label}`,
-  resetFilters: "Reset filters",
-  reset: "Reset",
-  sortLatest: "Latest",
-  sortEarliest: "Earliest",
-  orderByDate: "Order by date",
   eventsShown: ({ shown, total }) =>
     total.kind === "unknown"
       ? `Showing ${formatCount(shown)} ${choosePlural(shown, "event", "events")}`

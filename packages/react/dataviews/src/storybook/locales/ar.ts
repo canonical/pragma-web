@@ -442,6 +442,17 @@ const ar: DataViewsMessages = {
 
   chartRenderer: "مخطط",
   tableRenderer: "جدول",
+
+  eventsHidden: (events) =>
+    events.kind === "unknown"
+      ? "لم يُعرض المزيد بعد"
+      : `${events.kind === "at-least" ? "على الأقل " : ""}${count(events.value)} مخفية`,
+  showMoreEvents: (events) => `عرض ${count(events)} أخرى`,
+  showAllEvents: "عرض الكل",
+  eventsShown: ({ shown, total }) =>
+    total.kind === "unknown"
+      ? `عرض ${count(shown)} من الأحداث`
+      : `عرض ${count(shown)} من ${total.kind === "at-least" ? "على الأقل " : ""}${count(total.value)} من الأحداث`,
 };
 
 /** The record, frozen: a story cannot change it for the next. */

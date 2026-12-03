@@ -1,31 +1,39 @@
 import type {
+  Count,
   DisplayStatus,
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import {
   areDisplayStatusesEqual,
-  isDataViewsProvider,
   listDisplayEntries,
   resolveDisplayStatus,
   resolveEffectiveOrdering,
 } from "@canonical/dataviews-core/bindings";
-import { type ReactElement, useCallback, useEffect, useMemo } from "react";
-import { MessagesContext, StatusItem } from "../../../../common/index.js";
+import {
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import {
+  DataLabelsContext,
+  MessagesContext,
+  StatusItem,
+} from "../../../../common/index.js";
 import {
   useDataViewsValue,
   useRowScopes,
   useStableCallback,
   useStableValue,
 } from "../../../../hooks/index.js";
+import { SelectAllOnPage } from "../../../../pattern/DataViews/common/renderers/DataCards/common/index.js";
 import { describeStatus } from "../../../../utils/index.js";
 import { DEFAULT_EXPANSION_STEP } from "../../constants.js";
-import {
-  useDateTimeFormats,
-  useTimelineHeader,
-  useTimelineReach,
-} from "../../hooks/index.js";
 import type {
+  DateTimeMode,
+  DateTimeWriting,
   TimelineDateTimeFormats,
   TimelineDecoration,
   TimelineItem,
@@ -33,12 +41,14 @@ import type {
 } from "../../types.js";
 import {
   areMappingsEqual,
+  growWindow,
+  isReachHeld,
   mapRecord,
+  readReach,
   resolveMarkerSizes,
+  writeDateTime,
 } from "../../utils/index.js";
 import { EventList, type NamedEvent } from "../EventList/index.js";
-import { Header } from "../Header/index.js";
-import { SelectAllOnPage } from "../SelectAllOnPage/index.js";
 import type { ScopedDataTimelineProps } from "./types.js";
 
 const componentCssClassName = "ds data-timeline";
@@ -59,9 +69,12 @@ const isExtended = (held: readonly string[], next: readonly string[]) =>
 const NO_FORMATS: TimelineDateTimeFormats = {};
 
 /**
- * The timeline itself, speaking through the announcer and the words of the
- * UI scope it is placed in: its own as a standalone `DataTimeline`, or a
- * `DataViews` root's.
+ * The timeline's body within its UI scope, with its words and names supplied
+ * resolved: what DataTimeline renders, and what the connected timeline renders
+ * with its root's. It reads the provider's store and edits nothing but the
+ * window and the selection: the filters and the order are the shared parts'.
+ *
+ * @note Impure: observes the provider, and its rows' scopes, while mounted.
  *
  * @implements ds:global.pattern.timeline
  */
@@ -73,33 +86,21 @@ export default function ScopedDataTimeline<
   mapping,
   label,
   selectable = false,
-  rowLabel,
+  getRowLabel,
   decorate,
   renderStatus,
   messages,
-  announce,
+  names,
   markerCombination = "all-sizes",
   dateTimePosition = "trailing",
   expansion = {},
   dateTimeFormats = NO_FORMATS,
-  showControls = true,
-  showActorFilter = true,
-  showEventFilter = true,
-  showSorting = true,
-  actorFilterLabel,
-  eventFilterLabel,
-  dateTimeLabel,
   trailing,
   renderItem,
   onVisibleItemsChange,
   className,
   ...rest
 }: ScopedDataTimelineProps<TFields, TRow>): ReactElement {
-  if (!isDataViewsProvider(provider)) {
-    throw new Error(
-      "DataTimeline requires a provider created by createDataViewsProvider",
-    );
-  }
   if (provider.collection.schema.findField(mapping.dateTime)?.kind !== "date") {
     throw new Error(
       `DataTimeline reads its dates from "${mapping.dateTime}", which is not a date field`,
@@ -107,12 +108,14 @@ export default function ScopedDataTimeline<
   }
   useEffect(() => provider.observe(), [provider]);
   const scopes = useRowScopes(provider, NO_FIELDS);
-  const model = useDataViewsValue(provider.rows);
-  const state = useDataViewsValue(provider.state);
+  const { query: queryGroup, answer: answerGroup, visit } = provider.store;
+  const query = useDataViewsValue(queryGroup.state);
+  const answer = useDataViewsValue(answerGroup.state);
   const status = useStableValue(
-    resolveDisplayStatus(state),
+    resolveDisplayStatus(query, answer),
     areDisplayStatusesEqual,
   );
+  const model = answer.rows;
   const mapped = useStableValue(mapping, areMappingsEqual);
   const decorateRow = useStableCallback(
     (row: TRow, rowId: string): TimelineDecoration =>
@@ -120,7 +123,7 @@ export default function ScopedDataTimeline<
   );
   const nameRow = useStableCallback(
     (row: TRow, rowId: string): string | null =>
-      rowLabel === undefined ? null : rowLabel(row, rowId),
+      getRowLabel === undefined ? null : getRowLabel(row, rowId),
   );
   const events = useMemo(() => {
     // The core keeps rows under a status that speaks about them and withholds them behind every other.
@@ -139,10 +142,10 @@ export default function ScopedDataTimeline<
       : [];
     return resolveMarkerSizes(items, markerCombination);
   }, [model, status, mapped, decorateRow, nameRow, markerCombination]);
-  const items = useMemo(() => events.map(({ item }) => item), [events]);
   const visible = useMemo(
-    () => items.map(({ name: _name, ...item }): TimelineItem => item),
-    [items],
+    () =>
+      events.map(({ item: { name: _name, ...item } }): TimelineItem => item),
+    [events],
   );
   const reportVisible = useStableCallback((shown: TimelineItem[]) => {
     onVisibleItemsChange?.(shown);
@@ -150,89 +153,112 @@ export default function ScopedDataTimeline<
   useEffect(() => {
     reportVisible(visible);
   }, [visible, reportVisible]);
+  // The order the query puts the events in, read, never set: the sort panel sets it.
   const lead = resolveEffectiveOrdering(
-    state.slice,
+    query.slice,
     provider.capabilities.sort,
   ).terms.at(0);
-  const order: TimelineSortOrder | null =
-    lead?.field !== mapping.dateTime
-      ? null
-      : lead.direction === "desc"
-        ? "newest"
-        : "oldest";
+  let order: TimelineSortOrder | null = null;
+  if (lead?.field === mapping.dateTime) {
+    order = lead.direction === "desc" ? "newest" : "oldest";
+  }
   const isFiltered =
-    state.slice.filter.length > 0 || (state.slice.search ?? "") !== "";
-  const header = useTimelineHeader({
-    provider,
-    mapping: mapped,
-    showActorFilter,
-    showEventFilter,
-    showSorting,
-    actorFilterLabel: actorFilterLabel ?? messages.actorFilter,
-    eventFilterLabel: eventFilterLabel ?? messages.eventFilter,
-    dateTimeLabel: dateTimeLabel ?? messages.eventDate,
-    items,
-    messages,
-    announce,
-  });
+    query.slice.filter.length > 0 || (query.slice.search ?? "") !== "";
   // A new page starts collapsed again; the same page refreshed, or grown
   // past its end, keeps what was revealed.
   const held = useStableValue(model.ids, isExtended);
   const page = useMemo(() => held.join("\u0000"), [held]);
-  const reach = useTimelineReach({
-    provider,
-    count: events.length,
-    step:
-      expansion === false
-        ? DEFAULT_EXPANSION_STEP
-        : (expansion.step ?? DEFAULT_EXPANSION_STEP),
-  });
-  const formats = useDateTimeFormats(dateTimeFormats);
-  const describe = useCallback(
-    (shown: DisplayStatus) => describeStatus(shown, messages),
-    [messages],
+  const step =
+    expansion === false
+      ? DEFAULT_EXPANSION_STEP
+      : (expansion.step ?? DEFAULT_EXPANSION_STEP);
+  // What the rows said of the collection past the page, held while a grown window loads.
+  const reach = useStableValue(
+    readReach(query, answer, provider.capabilities.pagination),
+    isReachHeld,
   );
-  const hasControls =
-    showControls && (header.filters.length > 0 || header.order !== null);
+  const total: Count = reach.more
+    ? reach.total
+    : { kind: "exact", value: events.length };
+  // "Show more" past the page is the store's window command, grown by one step.
+  const requestMore = useStableCallback(() => {
+    const { page: first, size } = growWindow(
+      queryGroup.state.get().window,
+      step,
+    );
+    queryGroup.navigateWindow({ page: first, size, cursor: null });
+  });
+  const moreHref = reach.more
+    ? queryGroup.spellHref({
+        slice: query.slice,
+        window: growWindow(query.window, step),
+      })
+    : null;
+  // Every event's date shows in one form; activating any date switches them all.
+  const [dateMode, setDateMode] = useState<DateTimeMode>("absolute");
+  const { toggleable = true, tooltip = true }: TimelineDateTimeFormats =
+    dateTimeFormats;
+  const writing: DateTimeWriting = {
+    mode: dateMode,
+    toggleable,
+    tooltip,
+    // Only a toggleable date is drawn as the control that calls this.
+    toggle: () => {
+      setDateMode((current) =>
+        current === "absolute" ? "relative" : "absolute",
+      );
+    },
+    format: (value) =>
+      writeDateTime(value, dateMode, dateTimeFormats, Date.now()),
+  };
+  const describe = useCallback(
+    (shown: DisplayStatus) =>
+      describeStatus(shown, messages, { noun: names.noun }),
+    [messages, names],
+  );
   return (
     <MessagesContext value={messages}>
-      <section
-        {...rest}
-        className={[
-          componentCssClassName,
-          trailing === undefined ? null : "has-trailing",
-          className,
-        ]
-          .filter(Boolean)
-          .join(" ")}
-        aria-label={label}
-        aria-busy={state.pendingRequestId !== null}
-      >
-        {hasControls ? <Header {...header} /> : null}
-        {selectable ? (
-          <SelectAllOnPage selection={provider.selection} ids={scopes.ids} />
-        ) : null}
-        {status === null ? null : (
-          <StatusItem status={status} renderStatus={renderStatus ?? describe} />
-        )}
-        <EventList
-          key={page}
-          events={events}
-          dateTimePosition={dateTimePosition}
-          formats={formats}
-          expansion={expansion}
-          selection={selectable ? provider.selection : null}
-          renderItem={renderItem ?? null}
-          order={order}
-          isFiltered={isFiltered}
-          total={reach.total}
-          requestMore={reach.requestMore}
-          moreHref={reach.moreHref}
-        />
-        {trailing === undefined ? null : (
-          <div className="trailing">{trailing}</div>
-        )}
-      </section>
+      <DataLabelsContext value={names}>
+        <section
+          {...rest}
+          className={[
+            componentCssClassName,
+            trailing === undefined ? null : "has-trailing",
+            className,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          aria-label={label}
+          aria-busy={answer.pendingRequestId !== null}
+        >
+          {selectable ? (
+            <SelectAllOnPage visit={visit} ids={scopes.ids} />
+          ) : null}
+          {status === null ? null : (
+            <StatusItem
+              status={status}
+              renderStatus={renderStatus ?? describe}
+            />
+          )}
+          <EventList
+            key={page}
+            events={events}
+            dateTimePosition={dateTimePosition}
+            formats={writing}
+            expansion={expansion}
+            visit={selectable ? visit : null}
+            renderItem={renderItem ?? null}
+            order={order}
+            isFiltered={isFiltered}
+            total={total}
+            requestMore={reach.more ? requestMore : null}
+            moreHref={moreHref}
+          />
+          {trailing === undefined ? null : (
+            <div className="trailing">{trailing}</div>
+          )}
+        </section>
+      </DataLabelsContext>
     </MessagesContext>
   );
 }

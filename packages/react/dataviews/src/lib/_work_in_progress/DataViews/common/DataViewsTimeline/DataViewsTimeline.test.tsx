@@ -6,10 +6,11 @@ import {
 } from "../../../../../../testing/activities.js";
 import createActivityProvider from "../../../../../../testing/createActivityProvider.js";
 import silenceRenderErrors from "../../../../../../testing/silenceRenderErrors.js";
+import DataViewsTable from "../../../../pattern/DataViews/common/renderers/DataViewsTable/DataViewsTable.js";
 import DataViews from "../../../../pattern/DataViews/Provider.js";
-import DataTimeline from "./DataTimeline.js";
+import DataViewsTimeline from "./DataViewsTimeline.js";
 
-describe("DataViews DataTimeline", () => {
+describe("DataViewsTimeline", () => {
   it("renders the enclosing root's records as events, sharing its selection", () => {
     const { provider } = createActivityProvider({ rows: ACTIVITY_PAGE });
     render(
@@ -17,8 +18,12 @@ describe("DataViews DataTimeline", () => {
         provider={provider}
         messages={{ selectRow: (name) => `Pick ${name}` }}
       >
-        <DataTimeline mapping={ACTIVITY_MAPPING} label="Activity" selectable />
-        <DataViews.DataTable
+        <DataViewsTimeline
+          mapping={ACTIVITY_MAPPING}
+          label="Activity"
+          selectable
+        />
+        <DataViewsTable
           columns={[{ id: "summary", header: "Summary" }]}
           label="Activity table"
           selectable
@@ -38,7 +43,7 @@ describe("DataViews DataTimeline", () => {
   it("throws outside a DataViews root, naming the part", () => {
     silenceRenderErrors();
     expect(() =>
-      render(<DataTimeline mapping={ACTIVITY_MAPPING} label="Activity" />),
-    ).toThrow("DataViews.DataTimeline must be used inside a DataViews root");
+      render(<DataViewsTimeline mapping={ACTIVITY_MAPPING} label="Activity" />),
+    ).toThrow("DataViewsTimeline must be used inside a DataViews root");
   });
 });
