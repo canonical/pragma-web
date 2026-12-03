@@ -32,10 +32,12 @@
       font-weight: var(--typography-weight-bold);
     }
 
+    /* A typed value is one field: its label, input and format hint abut
+       (SP-6), each on its own seat. */
     & .typed {
       display: flex;
       flex-direction: column;
-      gap: var(--ds-spacing-item-block);
+      gap: 0;
     }
 
     /* The input is a control on the shared control seat: one body line, the

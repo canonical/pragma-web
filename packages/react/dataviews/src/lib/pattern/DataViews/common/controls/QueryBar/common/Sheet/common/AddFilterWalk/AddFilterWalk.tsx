@@ -379,7 +379,7 @@ export default function AddFilterWalk({
           }}
         />
         {format.formatDescription !== undefined && (
-          <span id={formatId} className="format">
+          <span id={formatId} className="ds format spacing-text-seat">
             {format.formatDescription}
           </span>
         )}
