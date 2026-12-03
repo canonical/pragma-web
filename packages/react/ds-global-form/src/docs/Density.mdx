@@ -7,11 +7,12 @@ import * as Examples from "./examples/DensityExamples.stories";
 
 Density is a small, composable model — two class families on an ancestor —
 that resolves to a set of generic spacing primitives. Everything it produces is
-a whole baseline multiple. The form no longer sizes from its vertical values:
-every control sits on the shared control seat, which occupies 40/32/32px in
-Site/Docs/App (painted 36.91/30.31/30.31px) with either density class; a
-field's label, control, help and validation message abut; and complete fields
-are one group gap apart. The matrix below records the legacy channels.
+a whole baseline multiple. Density does not size the form's controls: every
+single-line control sits on the shared control seat, which occupies 40/32/32px
+in Site/Docs/App (painted 36.91/30.31/30.31px) with either density class, and a
+multiline control keeps its configured content height. A field's label,
+control, help and validation message abut, and complete fields are one group
+gap apart. The matrix below records the legacy channels.
 
 For the underlying grid and how text seats on it, read
 [The Baseline Grid](?path=/docs/documentation-guides-the-baseline-grid--docs)
@@ -71,8 +72,8 @@ renders the same under it: its controls occupy 32px, as under
 ## How to apply density
 
 Density is two classes on an **ancestor**, not on each control. Put one context
-class and one density class on a wrapper and every control beneath it sizes and
-seats to that cell:
+class and one density class on a wrapper; the product tier, not the density
+class, sizes the controls beneath it:
 
 ```jsx
 // site / dense — a moderately loose surface, packed tight.
@@ -169,11 +170,14 @@ between choices belong to their respective containers.
 
 ## Control height
 
-A control's height is **intrinsic**: no `block-size` anywhere. It sits on the
-shared control seat: one body line and the seat's block padding, which lands
-its baseline on the grid. The painted box is 36.91/30.31/30.31px and its
-closing margin brings what it occupies to **40/32/32px** in Site/Docs/App, in
-every density. The height is a result, not an input.
+A single-line control's height is **intrinsic**: no `block-size` anywhere. It
+sits on the shared control seat: one body line and the seat's block padding,
+which lands its baseline on the grid. The painted box is 36.91/30.31/30.31px
+and its closing margin brings what it occupies to **40/32/32px** in
+Site/Docs/App, in every density. The height is a result, not an input. A
+multiline control keeps its configured content height (October 14): the
+default Textarea paints 132.91/110.31/110.31px and occupies 136/112/112px,
+again with either density class.
 See [The Baseline Grid](?path=/docs/documentation-guides-the-baseline-grid--docs)
 for the full formula.
 
@@ -200,8 +204,8 @@ grid — wrapped lines drifted. Partitioning prose out removed that fight entire
 
 Practically:
 
-- Put controls (buttons, inputs, field labels) inside a density scope — they size
-  and seat to the density.
+- Put controls (buttons, inputs, field labels) inside a product tier — they size
+  and seat to the tier's control seat, whatever the density class.
 - Let running prose be plain `p` / `h*` or wrap it in `.editorial` — it keeps its
   reading rhythm and stays on the grid, whether or not it sits inside a density
   scope.
