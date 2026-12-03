@@ -1,0 +1,60 @@
+/* @canonical/dataviews-react — every component stylesheet the package ships
+ *
+ * One file a consumer can link, so that every component rule is in the entry
+ * stylesheet from the first paint:
+ *
+ *   @import url("@canonical/dataviews-react/index.css");
+ *
+ * What it buys is presence, not position. Each component imports its own
+ * stylesheet from its module, so without this file a component's rules reach
+ * the page only when the JavaScript that renders it does — and a lazily
+ * loaded route paints before its CSS arrives. Linking this file means no
+ * route can ever render unstyled.
+ *
+ * A hand-written list of the exported parts' stylesheets, in cascade order:
+ * add a component's line where its rules belong, and move none.
+ */
+
+@import url("./pattern/DataViews/common/renderers/DataTable/styles.css");
+@import url("./pattern/DataViews/common/controls/ActionBar/styles.css");
+@import url("./pattern/DataViews/common/controls/Filters/common/BoundFilter/styles.css");
+@import url("./pattern/DataViews/common/controls/Filters/common/FurtherConjuncts/common/FurtherConjunct/styles.css");
+@import url("./pattern/DataViews/common/controls/Filters/common/LinkRefusals/styles.css");
+@import url("./pattern/DataViews/common/controls/Filters/common/PresenceFilter/styles.css");
+@import url("./pattern/DataViews/common/controls/Filters/common/TextFilter/styles.css");
+@import url("./pattern/DataViews/common/controls/Filters/styles.css");
+@import url("./pattern/DataViews/common/controls/QueryBar/common/FiltersDisclosure/styles.css");
+@import url("./pattern/DataViews/common/controls/QueryBar/common/MessageLine/styles.css");
+@import url("./pattern/DataViews/common/controls/QueryBar/common/QuickFilter/common/BoundsPanel/styles.css");
+@import url("./pattern/DataViews/common/controls/QueryBar/common/QuickFilter/common/ChoicesPanel/styles.css");
+@import url("./pattern/DataViews/common/controls/QueryBar/common/QuickFilter/common/PanelForm/styles.css");
+@import url("./pattern/DataViews/common/controls/QueryBar/common/QuickFilter/common/PresencePanel/styles.css");
+@import url("./pattern/DataViews/common/controls/QueryBar/common/QuickFilter/common/TextPanel/styles.css");
+@import url("./pattern/DataViews/common/controls/QueryBar/common/QuickFilter/common/TypedInput/styles.css");
+@import url("./pattern/DataViews/common/controls/QueryBar/common/Sheet/common/AddFilterWalk/styles.css");
+@import url("./pattern/DataViews/common/controls/QueryBar/common/Sheet/common/StepListbox/styles.css");
+@import url("./pattern/DataViews/common/controls/QueryBar/common/Sheet/styles.css");
+@import url("./pattern/DataViews/common/controls/QueryBar/common/SummaryButton/styles.css");
+@import url("./pattern/DataViews/common/controls/QueryBar/styles.css");
+@import url("./pattern/DataViews/common/controls/SavedViews/common/NameForm/styles.css");
+@import url("./pattern/DataViews/common/controls/SavedViews/styles.css");
+@import url("./pattern/DataViews/common/controls/Search/styles.css");
+@import url("./component/FilterButton/styles.css");
+@import url("./component/FilterOptions/common/Grid/styles.css");
+@import url("./component/FilterOptions/styles.css");
+@import url("./subcomponent/PaginationBar/common/PageControl/styles.css");
+@import url("./subcomponent/PaginationBar/styles.css");
+@import url("./component/QueryChip/common/Entry/styles.css");
+@import url("./component/QueryChip/common/Segment/styles.css");
+@import url("./component/QueryChip/styles.css");
+@import url("./group/QueryChips/styles.css");
+@import url("./component/QueryInput/common/Entry/styles.css");
+@import url("./component/QueryInput/common/Suggestions/styles.css");
+@import url("./component/QueryInput/styles.css");
+@import url("./common/Announcer/styles.css");
+@import url("./common/AssistiveText/styles.css");
+@import url("./common/ConditionMark/styles.css");
+@import url("./common/DropdownButtonStandIn/common/Menu/styles.css");
+@import url("./common/DropdownButtonStandIn/common/MenuItem/styles.css");
+@import url("./common/DropdownButtonStandIn/common/Panel/styles.css");
+@import url("./common/IconButtonStandIn/styles.css");

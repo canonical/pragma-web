@@ -1,6 +1,5 @@
 /* @canonical/generator-ds 0.9.0-experimental.4 */
 import type React from "react";
-import { useMemo } from "react";
 import { states } from "../../constants.js";
 import {
   Description,
@@ -34,7 +33,9 @@ const Wrapper = <ComponentProps extends BaseInputProps>({
   nestedRegisterProps,
   unregisterOnUnmount,
 
+  descriptionPosition = "leading",
   mockLabel = false,
+  errorSlot = "payload",
   ...otherProps
 }: WrapperProps<ComponentProps>): React.ReactElement => {
   const { fieldError, isError, ariaProps, registerProps } = useFieldWrapper(
@@ -42,22 +43,29 @@ const Wrapper = <ComponentProps extends BaseInputProps>({
     {
       label,
       isOptional,
+      hasDescription: Boolean(description),
       userRegisterProps,
       nestedRegisterProps,
       unregisterOnUnmount,
     },
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: -
-  const componentProps = useMemo(
-    () => ({
-      name,
-      registerProps,
-      ...ariaProps.input,
-      ...otherProps,
-    }),
-    [name, registerProps, ariaProps.input],
-  ) as unknown as ComponentProps;
+  const fieldErrorElement = isError && (
+    <FieldError {...ariaProps.error}>
+      {fieldError?.message?.toString()}
+    </FieldError>
+  );
+
+  // Computed inline (not memoised) so `...otherProps` — disabled, onChange,
+  // etc. — never goes stale between renders.
+  const componentProps = {
+    name,
+    registerProps,
+    ...ariaProps.input,
+    ...otherProps,
+    required: !isOptional,
+    ...(errorSlot === "input" ? { error: fieldErrorElement || undefined } : {}),
+  } as unknown as ComponentProps;
 
   return (
     <div
@@ -71,21 +79,20 @@ const Wrapper = <ComponentProps extends BaseInputProps>({
         name={name}
         isOptional={isOptional}
         requiredIndicator={requiredIndicator}
-        tag={mockLabel ? "legend" : undefined}
+        tag={mockLabel ? "span" : undefined}
         {...ariaProps.label}
       >
         {label}
       </Label>
       <div className="payload">
-        {description && (
+        {descriptionPosition === "leading" && description && (
           <Description {...ariaProps.description}>{description}</Description>
         )}
         <Component {...componentProps} />
-        {isError && (
-          <FieldError {...ariaProps.error}>
-            {fieldError?.message?.toString()}
-          </FieldError>
+        {descriptionPosition === "trailing" && description && (
+          <Description {...ariaProps.description}>{description}</Description>
         )}
+        {errorSlot === "payload" && fieldErrorElement}
       </div>
     </div>
   );

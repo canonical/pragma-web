@@ -3,6 +3,37 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+### Bug Fixes
+
+* **deps:** bumps dependency htmlparser2 to v12 ([#1630](https://github.com/canonical/pragma-web/issues/1630)) ([e1cae7f](https://github.com/canonical/pragma-web/commit/e1cae7f47673d75aba7170d4ccbd7dbd06e4c0cf))
+* **deps:** bumps pragma-core to v0.46.0 ([#1626](https://github.com/canonical/pragma-web/issues/1626)) ([440743e](https://github.com/canonical/pragma-web/commit/440743e40df3812d51e7adc0ff41bc8c56c3a8b9))
+* **react-ssr:** imports the server module relatively in its bins ([#1805](https://github.com/canonical/pragma-web/issues/1805)) ([468de75](https://github.com/canonical/pragma-web/commit/468de754ae200cfb4ec1344e2dccfd8b43edff5c))
+
+
+# [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
+
+**Note:** Version bump only for package @canonical/react-ssr
+
+
+
+
+
+# [0.46.0](https://github.com/canonical/pragma-web/compare/v0.45.0...v0.46.0) (2026-11-13)
+
+### Bug Fixes
+
+* **deps:** bumps pragma-core to v0.44.0 ([#1531](https://github.com/canonical/pragma-web/issues/1531)) ([e9552b2](https://github.com/canonical/pragma-web/commit/e9552b221e5e0f8cbac3aaca468685aca73fc75d))
+
+
+# [0.45.0](https://github.com/canonical/pragma-web/compare/v0.44.1...v0.45.0) (2026-10-23)
+
+### Features
+
+* **react-boilerplate-vite:** add an LXD-style dashboard on the application shell ([#1506](https://github.com/canonical/pragma-web/issues/1506)) ([bcb9870](https://github.com/canonical/pragma-web/commit/bcb98708051f549fb866f15868536abb42cd3687))
+
+
 ## [0.44.1](https://github.com/canonical/pragma-web/compare/v0.44.0...v0.44.1) (2026-10-08)
 
 **Note:** Version bump only for package @canonical/react-ssr

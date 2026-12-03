@@ -251,7 +251,9 @@ const MarkdownEditor = forwardRef(
           <div className="editor-content" style={previewStyle} ref={previewRef}>
             <Markdown
               source={
-                textareaRef.current?.value || defaultValue || emptyInputMessage
+                textareaRef.current?.value ||
+                String(defaultValue ?? "") ||
+                emptyInputMessage
               }
               components={previewComponents}
             />

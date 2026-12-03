@@ -38,8 +38,11 @@
    * Controls no longer carry `.p` — the density system supplies the body font tier
    * (font-size / weight / family) here. */
   /* NB `.ds.input.textarea` is EXCLUDED: the textarea seats intrinsically (its own
-   * rule below) and must keep its multi-row min-height. */
-  :is(.comfortable, .dense, .app, .site, .docs) .ds.input:not(.textarea) {
+   * rule below) and must keep its multi-row min-height. `.ds.input.file-upload`
+   * is EXCLUDED too: it is a stack of a drop area and a file list, not one
+   * control box, so it takes no density cell. */
+  :is(.comfortable, .dense, .app, .site, .docs)
+    .ds.input:not(.textarea, .file-upload) {
     box-sizing: border-box;
     /* Same effective line-height the target-baseline uses (single source of the
        fallback chain), so a bare context class keeps a valid box height too. */
@@ -48,12 +51,6 @@
     min-block-size: var(--density-box-height);
     align-items: flex-start;
     justify-content: flex-start;
-    /* Kill the UA BOTTOM padding only. Do NOT zero padding-block-start here: this
-       selector is more specific (0,4,0) than the placement rule below (0,2,0), so a
-       `padding-block: 0` shorthand would out-specify and WIPE the placement's
-       `padding-block-start: var(--space-before)` — leaving the label pinned to the
-       box top (off the baseline). The placement rule owns the start. */
-    padding-block-end: 0;
 
     /* Body font tier — what `.p` used to supply. */
     font-size: var(--typography-text-primary-font-size);
@@ -64,7 +61,7 @@
    * child, top-reference it so the input's own space-before governs. Needs to beat
    * the TextInput's `.ds.input.text { align-items: stretch }` (0,3,0). */
   :is(.comfortable, .dense, .app, .site, .docs) .ds.input.text,
-  :is(.comfortable, .dense, .app, .site, .docs) .ds.input {
+  :is(.comfortable, .dense, .app, .site, .docs) .ds.input:not(.file-upload) {
     align-items: flex-start;
   }
 
@@ -105,18 +102,13 @@
    * so `.editorial` composes with density with no specificity war. `:is()` (not
    * `:where()`) still gives the control seat the specificity to beat a control's own
    * centring (e.g. the Button's `align-items: center`). */
-  /* Body font tier for the field label/description/error plus the toggle control
-     row (its own line metrics must match the label's so the control row centres
-     exactly), which lost `.p`. Scoped to just these (NOT the headings, which
-     keep their own tier). */
+  /* Body font tier for the field label plus the toggle control row (its own
+     line metrics must match the label's so the control row centres exactly),
+     which lost `.p`. The description and the error read the secondary ramp,
+     so they stay out of this seat. Scoped to just these (NOT the headings,
+     which keep their own tier). */
   :is(.comfortable, .dense, .app, .site, .docs)
-  :is(
-    .ds.field-label,
-    .ds.field-description,
-    .ds.field-error,
-    .ds.field-toggle,
-    .ds.option
-  ) {
+    :is(.ds.field-label, .ds.field-toggle, .ds.option) {
     font-size: var(--typography-text-primary-font-size);
     font-family: var(--typography-text-primary-font-family);
   }
@@ -156,13 +148,15 @@
    * block-size) yet lands exactly on the density cell, both edges on the grid.
    *
    * Placed AFTER the fixed-height box rule above so this (equal-specificity)
-   * rule wins for the text family. Direct chromes (select/date/time) and the
-   * textarea keep the previous model until their own cutover pass. */
+   * rule wins for the composite family. Direct chromes (date/time/datetime)
+   * and the textarea keep the previous model until their own cutover pass —
+   * their multi-part UA internals need their own measurement. */
   :is(.comfortable, .dense, .app, .site, .docs)
-  .ds.input:is(.text, .number, .password, .phone) {
-    /* The COMPOSITE chrome family — every wrapper with an inner <input> leaf
-       (text, number, password, phone). One selector, one seat: the wrapper is
-       the box, the leaf carries the line. */
+    .ds.input:is(.text, .number, .password, .phone, .select) {
+    /* The COMPOSITE chrome family — every wrapper with an inner form-element
+       leaf (text, number, password, phone hold an <input>; select holds a
+       <select>). One selector, one seat: the wrapper is the box, the leaf
+       carries the line. */
 
     /* NO drift term here — deliberately. The old ~2px "native input renders low"
        compensation was an artifact of the line-height:1 crush structure: give the
@@ -212,17 +206,30 @@
     block-size: auto;
     min-block-size: 0;
     padding-block-end: var(--seat-after);
-    /* Stretch (not the box rule's flex-start): a prefix/suffix — the password's
-       reveal-toggle, the number's unit affix — spans the leaf's column and its
-       own `align-items: center` centres its icon on the TEXT, which is the
-       optical pairing (centring on the box would float it into the asymmetric
-       closing pad). The old fixed-height model needed flex-start to top-pin the
-       crushed leaf; the intrinsic leaf seats itself, so stretch is safe again. */
+    /* Stretch (not the box rule's flex-start): a prefix/suffix spans the
+       leaf's column. An affix that must pair with the VALUE takes the leaf's
+       own seat — the number input's unit slots read --seat-line-floored and
+       --seat-before in NumberInput/styles.css (end pad 0, like the leaf), so
+       their text rides the value's line box; a plain `align-items: center` on
+       the full stretch would float them above the seated text (the pad split
+       is asymmetric: seat-before ≠ seat-after). The old fixed-height model
+       needed flex-start to top-pin the crushed leaf; the intrinsic leaf
+       seats itself, so stretch is safe again. */
     align-items: stretch;
   }
   :is(.comfortable, .dense, .app, .site, .docs)
     .ds.input:is(.text, .number, .password, .phone)
     > input {
+    line-height: var(--seat-line-floored);
+    padding-block-start: var(--seat-before);
+    padding-block-end: 0;
+  }
+
+  /* The select leaf seats exactly like the input leaf. A rule of its own
+     because the leaf tag differs — folding it into the input rule above (via
+     `> :is(input, select)`) would also seat the phone wrapper's inner country
+     <select>, which is a separate leaf of that composite. */
+  :is(.comfortable, .dense, .app, .site, .docs) .ds.input.select > select {
     line-height: var(--seat-line-floored);
     padding-block-start: var(--seat-before);
     padding-block-end: 0;
@@ -285,52 +292,6 @@
     );
   }
 
-  /* ── Select: a single-element direct chrome on the intrinsic seat ────────────
-   * The <select> IS the chrome (border and text on one element), so it seats
-   * like the button: interior line box + seat pads, height emerging as exactly
-   * the density cell. Replaces the old fixed-height + 8px-block-padding path,
-   * which never seated the option text at all and CLIPPED it in apps/dense
-   * (24px fixed box − 8px pad left too little room for the line).
-   * The line is floored like the single-line input's: a <select> shows one line,
-   * so if the UA imposes a `normal` floor the formula already matches it, and if
-   * it does not the specified floor is simply what renders — correct either way
-   * (unlike the textarea, where flooring would break the multi-row rhythm).
-   * Remaining direct chromes (date/time/datetime) stay on the previous model
-   * until their own pass — their multi-part UA internals need their own
-   * measurement. */
-  :is(.comfortable, .dense, .app, .site, .docs) .ds.input.select {
-    --seat-line-floored: max(var(--control-seat-line), 1.2em);
-    line-height: var(--seat-line-floored);
-
-    --seat-before: round(
-      nearest,
-      max(
-        0px,
-        calc(
-          var(--density-target-baseline-px, 0px) -
-          (var(--seat-line-floored) + 1cap) /
-          2 -
-          var(--form-input-border-width, 0px)
-        )
-      ),
-      0.25px
-    );
-    --seat-after: max(
-      0px,
-      calc(
-        var(--density-line-height-effective) -
-        var(--seat-line-floored) -
-        var(--seat-before) -
-        2 *
-        var(--form-input-border-width, 0px)
-      )
-    );
-
-    block-size: auto;
-    min-block-size: 0;
-    padding-block: var(--seat-before) var(--seat-after);
-  }
-
   /* ── Bottom rhythm: density-seated flow text only (NOT prose) ─────────────────
    * A BORDERED control (button, input wrapper) has a fixed `block-size` that is
    * already a whole baseline multiple, so its bottom rhythm is the box height —
@@ -347,7 +308,7 @@
    * --end-nudge already lands its bottom on the grid. Adding a density fill on top
    * would double-pad. Prose bottom rhythm belongs to the engine / `.editorial`. */
   :is(.comfortable, .dense, .app, .site, .docs)
-  :is(.ds.field-label, .ds.field-description, .ds.field-error) {
+    :is(.ds.field-label, .ds.field-description, .ds.field-error) {
     padding-block-end: max(
       0px,
       calc(

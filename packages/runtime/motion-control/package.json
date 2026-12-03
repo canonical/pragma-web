@@ -1,0 +1,107 @@
+{
+  "name": "@canonical/motion-control",
+  "description": "Short looping clips of interactions, played over your own HTML frames, with one symbol per kind of interaction.",
+  "version": "0.48.0",
+  "type": "module",
+  "module": "dist/esm/index.js",
+  "types": "dist/types/index.d.ts",
+  "sideEffects": [
+    "./dist/motion.global.js",
+    "./dist/esm/global.js",
+    "./dist/esm/cli.js",
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js"
+    },
+    "./cast": {
+      "types": "./dist/types/lib/cast/index.d.ts",
+      "import": "./dist/esm/lib/cast/index.js"
+    },
+    "./timeline": {
+      "types": "./dist/types/lib/timeline/index.d.ts",
+      "import": "./dist/esm/lib/timeline/index.js"
+    },
+    "./moment": {
+      "types": "./dist/types/lib/moment/index.d.ts",
+      "import": "./dist/esm/lib/moment/index.js"
+    },
+    "./dom": {
+      "types": "./dist/types/lib/player/index.d.ts",
+      "import": "./dist/esm/lib/player/index.js"
+    },
+    "./gif": {
+      "types": "./dist/types/lib/gif/index.d.ts",
+      "import": "./dist/esm/lib/gif/index.js"
+    },
+    "./video": {
+      "types": "./dist/types/lib/video/index.d.ts",
+      "import": "./dist/esm/lib/video/index.js"
+    },
+    "./style.css": "./dist/motion.css",
+    "./global": "./dist/motion.global.js",
+    "./cast.schema.json": "./cast.schema.json"
+  },
+  "bin": {
+    "motion-control": "dist/esm/cli.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "cast.schema.json"
+  ],
+  "keywords": [
+    "prototype",
+    "frames",
+    "interaction",
+    "animation",
+    "specification",
+    "design"
+  ],
+  "author": {
+    "email": "webteam@canonical.com",
+    "name": "Canonical Webteam"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/canonical/pragma-web"
+  },
+  "license": "LGPL-3.0",
+  "bugs": {
+    "url": "https://github.com/canonical/pragma-web/issues"
+  },
+  "homepage": "https://github.com/canonical/pragma-web#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && bun run build:css && bun run build:global",
+    "build:css": "cp src/lib/player/motion.css dist/motion.css",
+    "build:global": "bun build src/global.ts --outfile dist/motion.global.js --format iife --minify-syntax",
+    "build:all": "bun run build",
+    "check": "bun run check:biome && bun run check:ts && bun run check:webarchitect",
+    "check:webarchitect": "webarchitect library",
+    "check:fix": "bun run check:biome:fix && bun run check:ts",
+    "check:biome": "biome check",
+    "check:biome:fix": "biome check --write",
+    "check:ts": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "examples": "bun examples/serve.ts",
+    "examples:single": "node examples/04-single-file/build.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@canonical/biome-config": "0.47.0",
+    "@canonical/typescript-config": "0.46.0",
+    "@canonical/webarchitect": "0.46.0",
+    "@types/node": "^26.0.0",
+    "@vitest/coverage-v8": "^5.0.0",
+    "happy-dom": "^21.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.0"
+  }
+}

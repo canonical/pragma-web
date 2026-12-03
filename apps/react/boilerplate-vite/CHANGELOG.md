@@ -3,6 +3,50 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+### Bug Fixes
+
+* **deps:** bumps dependency graphql to v17 ([#1629](https://github.com/canonical/pragma-web/issues/1629)) ([9c54ab2](https://github.com/canonical/pragma-web/commit/9c54ab21053ab3f60d9618d2f858f3800b928e32))
+* **deps:** bumps dependency jsdom to v31 ([#1631](https://github.com/canonical/pragma-web/issues/1631)) ([2a84551](https://github.com/canonical/pragma-web/commit/2a8455140e4c039b6a8e806bc0ac78d0f6aa4183))
+
+### Features
+
+* **ds-assets,react-boilerplate-vite:** adds application icons through a CustomIcons interface ([#1713](https://github.com/canonical/pragma-web/issues/1713)) ([203ce4c](https://github.com/canonical/pragma-web/commit/203ce4c42e97c02af70e309bdd1cc9f81c49193d))
+* **react-boilerplate-vite:** makes the theme and language selectors work without JavaScript ([#1769](https://github.com/canonical/pragma-web/issues/1769)) ([e6ef3c6](https://github.com/canonical/pragma-web/commit/e6ef3c6ebc7e1b55ce8b6fbbecdcf5928db7fc38))
+
+
+# [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
+
+* feat(i18n-core,i18n-react,react-boilerplate-vite)!: renames functions (#1613) ([6cf9760](https://github.com/canonical/pragma-web/commit/6cf97609c34b93ec9f7ad1d9865089f580f618b7)), closes [#1613](https://github.com/canonical/pragma-web/issues/1613)
+
+### BREAKING CHANGES
+
+* @canonical/i18n-core renames its public functions so
+  each starts with a verb. The Formatters members number, currency,
+  date, time, relativeTime and list become formatNumber,
+  formatCurrency, formatDate, formatTime, formatRelativeTime and
+  formatList, and the document helpers directionOf and documentAttrs
+  become getDirection and getDocumentAttributes. Callers of
+  createFormatters, useFormatters and the helpers must use the new
+  names; the old ones are removed.
+
+
+# [0.46.0](https://github.com/canonical/pragma-web/compare/v0.45.0...v0.46.0) (2026-11-13)
+
+**Note:** Version bump only for package @canonical/react-boilerplate-vite
+
+
+
+
+
+# [0.45.0](https://github.com/canonical/pragma-web/compare/v0.44.1...v0.45.0) (2026-10-23)
+
+### Features
+
+* **react-boilerplate-vite:** add an LXD-style dashboard on the application shell ([#1506](https://github.com/canonical/pragma-web/issues/1506)) ([bcb9870](https://github.com/canonical/pragma-web/commit/bcb98708051f549fb866f15868536abb42cd3687))
+
+
 ## [0.44.1](https://github.com/canonical/pragma-web/compare/v0.44.0...v0.44.1) (2026-10-08)
 
 **Note:** Version bump only for package @canonical/react-boilerplate-vite

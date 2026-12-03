@@ -1,0 +1,28 @@
+import { Meta, Source } from "@storybook/addon-docs/blocks";
+import TourStory from "./tour/TourStory.js";
+import tourSource from "./tour/TourExample.tsx?raw";
+import tourStyles from "./tour/tour.css?raw";
+
+<Meta title="Documentation/Recipes/A tour over the page" />
+
+# A tour over the page
+
+A tour is one clip shown over the whole page: the clip plays in a dialog, its chapters are listed beside it, and a key the clip presses is shown large beside it. The package has no tour component, because a tour is the application's: its dialog, its words, its way of closing. This page is a tour made of `MotionScene`, to copy and change.
+
+Press the button. The clip plays by itself.
+
+<TourStory />
+
+The same tour for practice stops at the tap and waits for a press on the line:
+
+<TourStory practice />
+
+## The component
+
+`MotionScene` does the playing. The tour adds a native `<dialog>`, opened as a modal so the focus stays inside, and reads the clip's chapters from its steps. `onStep` says which step is in view, which is how the chapter is marked and the key shown.
+
+<Source code={tourSource} language="tsx" />
+
+## Its styles
+
+<Source code={tourStyles} language="css" />

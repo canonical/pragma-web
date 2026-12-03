@@ -1,0 +1,112 @@
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+@layer ds.components.global {
+  /* The query bar lays out its field; the field draws itself. Its width
+     is the container the narrow form is queried against. The field takes
+     the first column; the summary button, shown only while narrow, the
+     second; every row below the field spans both. */
+  .ds.data-views-query-bar {
+    container: data-views-query-bar / inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    inline-size: 100%;
+    min-inline-size: 0;
+
+    & > .search,
+    & > .ds.query-input,
+    & > .line {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    & > .messages,
+    & > .filters {
+      grid-column: 1 / -1;
+    }
+
+    /* The summary button shows only while narrow. */
+    & > .summary {
+      display: none;
+      grid-column: 2;
+      grid-row: 1;
+      margin-inline-start: var(--dimension-100);
+    }
+  }
+
+  /* Focused, the field wraps over what follows it, sticky table headers
+     included, which stand one layer up. */
+  .ds.data-views-query-bar:focus-within {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Before scripts, nothing moves the rows below the field as it wraps,
+     so it wraps in flow and pushes them down. */
+  .ds.data-views-query-bar:not([data-hydrated]) .ds.query-input {
+    block-size: auto;
+  }
+
+  .ds.data-views-query-bar:not([data-hydrated]) .ds.query-input > .field {
+    position: relative;
+  }
+
+  /* With an address, the field sits in its search form. */
+  .ds.data-views-query-bar > .search {
+    margin: 0;
+  }
+
+  /* With quick filters, they sit beside the field and wrap below it, in
+     the field's column, narrow or wide. */
+  .ds.data-views-query-bar > .line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dimension-100) var(--dimension-200);
+
+    & > .search {
+      display: flex;
+      flex: 1 1 20rem;
+      min-inline-size: 0;
+    }
+
+    & > .quick-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--dimension-100) var(--dimension-200);
+    }
+  }
+
+  /* The messages sit under the field; focused, they move below as far as
+     the field reaches, so it never covers them. */
+  .ds.data-views-query-bar > .messages {
+    margin-block-start: var(--dimension-100);
+  }
+
+  .ds.data-views-query-bar:focus-within > .messages {
+    position: relative;
+    translate: 0 var(--data-views-query-bar-field-overflow, 0px);
+    background-color: var(--surface-color-background, var(--color-background));
+  }
+
+  /* The narrow form, below the width NARROW_WIDTH_REM holds: the chips give
+     way to the search-only entry, and the disclosure before scripts to the
+     summary button, which opens the sheet. */
+  @container data-views-query-bar (width < 37.5rem) {
+    .ds.data-views-query-bar .ds.query-input .ds.query-chips,
+    .ds.data-views-query-bar .ds.query-input .hidden-count,
+    .ds.data-views-query-bar > .filters {
+      display: none;
+    }
+
+    .ds.data-views-query-bar > .summary {
+      display: inline-flex;
+    }
+
+    /* The entry shrinks to leave the summary button its room. */
+    .ds.data-views-query-bar .ds.query-input {
+      min-inline-size: 0;
+    }
+  }
+}

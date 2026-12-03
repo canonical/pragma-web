@@ -64,15 +64,16 @@ const FooterRow = ({
 };
 
 /**
- * SideNavigation.Footer — optional region pinned to the bottom, reserved
- * for user-related content. Data-only: `root` is the footer's only data
+ * SideNavigation.Footer — the region pinned to the bottom, reserved for
+ * user-related content. It always renders; without items it is an empty
+ * `<footer>`. Data-only: `root` is the footer's only data
  * surface — free-form leaves (`LeafFooterItem`, buttons via
  * `control`/`onClick`) and depth-1 expandables (`ExpandableFooterItem`,
  * whose children disclose through the same native `<details>` disclosure
  * the content tree uses). A certificate-user application, for instance,
  * composes the `certificate` icon and omits the logout item itself.
  *
- * @implements ds:apps.subcomponent.side-navigation-footer
+ * @implements ds:apps.subcomponent.side_navigation-footer
  */
 const Footer = ({
   className,

@@ -1,7 +1,7 @@
 {
   "name": "@canonical/react-markdown",
   "description": "Renders Markdown and MDX through design-system elements, with one components map for both",
-  "version": "0.44.1",
+  "version": "0.48.0",
   "type": "module",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
@@ -52,7 +52,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@canonical/react-ds-global": "^0.44.1",
+    "@canonical/react-ds-global": "^0.48.0",
     "@mdx-js/rollup": "^3.1.1",
     "@types/hast": "^3.0.4",
     "@types/mdast": "^4.0.4",
@@ -76,11 +76,11 @@
     }
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
-    "@canonical/biome-config": "0.43.0",
-    "@canonical/typescript-config-react": "^0.44.1",
-    "@canonical/vitest-config-react": "^0.44.1",
-    "@canonical/webarchitect": "0.43.0",
+    "@biomejs/biome": "2.6.9",
+    "@canonical/biome-config": "0.47.0",
+    "@canonical/typescript-config-react": "^0.48.0",
+    "@canonical/vitest-config-react": "^0.48.0",
+    "@canonical/webarchitect": "0.46.0",
     "@testing-library/jest-dom": "^7.0.0",
     "@testing-library/react": "^16.3.2",
     "@types/node": "^26.0.0",
@@ -89,7 +89,7 @@
     "@vitejs/plugin-react": "^6.0.0",
     "@vitest/coverage-v8": "^5.0.0",
     "copyfiles": "^2.4.1",
-    "jsdom": "^28.1.0",
+    "jsdom": "^31.0.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "typescript": "^7.0.2",

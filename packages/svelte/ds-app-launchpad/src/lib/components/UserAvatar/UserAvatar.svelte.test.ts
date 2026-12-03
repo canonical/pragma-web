@@ -6,7 +6,10 @@ import { render } from "vitest-browser-svelte";
 import Component from "./UserAvatar.svelte";
 
 describe("UserAvatar component", () => {
-  const avatarUrl = "https://assets.ubuntu.com/v1/fca94c45-snap+icon.png";
+  // An image inside the test, so it loads at once and without the network: a remote one
+  // that is slow to arrive fails the visibility check.
+  const avatarUrl =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
   const baseProps = {
     "data-testid": "user-avatar",
