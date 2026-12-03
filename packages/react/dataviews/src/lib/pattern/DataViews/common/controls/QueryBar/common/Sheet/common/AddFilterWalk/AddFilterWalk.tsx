@@ -31,7 +31,8 @@ import { useWalk } from "./hooks/index.js";
 import type { AddFilterWalkProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds data-views-query-bar-add-filter-walk";
+const componentCssClassName =
+  "ds data-views-query-bar-add-filter-walk spacing-control-seat-metrics";
 
 /** The walk offers no presets: each value is chosen or typed. */
 const NO_PRESETS: readonly DataViewsQueryBarPreset[] = Object.freeze([]);

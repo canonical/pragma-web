@@ -23,7 +23,7 @@ export default function FiltersDisclosure({
       {...rest}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
     >
-      <summary className="summary">
+      <summary className="ds summary spacing-control-seat">
         {messages.filtersDisclosure({ applied })}
       </summary>
       <Filters />

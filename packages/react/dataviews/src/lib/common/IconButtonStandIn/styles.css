@@ -16,8 +16,4 @@
       margin: auto;
     }
   }
-
-  .ds.icon-button:not(:where(.comfortable, .dense, .app, .site, .docs) *) {
-    padding-block: 0;
-  }
 }

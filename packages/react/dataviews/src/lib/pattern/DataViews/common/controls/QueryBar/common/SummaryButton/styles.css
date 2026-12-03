@@ -1,11 +1,9 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
-  /* Button's secondary face, its label and Badge spaced apart, at least a
-     24 px target. */
+  /* Button's secondary face on its control seat, its label and Badge
+     spaced apart. */
   .ds.button.data-views-query-bar-summary-button {
-    min-block-size: var(--dimension-300);
-
     & .label {
       display: inline-flex;
       align-items: center;
