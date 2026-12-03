@@ -86,7 +86,6 @@ const played = {
   DataChartWithTable: composeStories(dataChartWithTableStories),
   FilterOptions: composeStories(filterOptionsStories),
   "FilterOptions Grid": composeStories(filterOptionsGridStories),
-  Timeline: composeStories(timelineStories),
   DataTimeline: composeStories(timelineStories),
   // The links with a refused clause, on a memory location and no mock API.
   Composition: Object.fromEntries(

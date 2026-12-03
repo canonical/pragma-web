@@ -1,6 +1,6 @@
 import type {
   DataViewsProvider,
-  QueryLocation,
+  NavigationAdapter,
   Source,
 } from "@canonical/dataviews-core";
 import type { activityCollection } from "./fixtures.js";
@@ -22,5 +22,5 @@ export type ActivityProvider = DataViewsProvider<ActivityFields, Activity>;
 /** How a story's provider is built. */
 export type ActivityProviderConfig = {
   readonly source?: () => Source<Activity>;
-  readonly location?: QueryLocation;
+  readonly navigation?: NavigationAdapter;
 };

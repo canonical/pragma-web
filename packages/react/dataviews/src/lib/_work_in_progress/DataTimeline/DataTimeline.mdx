@@ -5,7 +5,7 @@ import * as Stories from "./DataTimeline.stories";
 
 # DataTimeline recipes
 
-`DataTimeline` shows a collection's records as events in time: one event per record on the page, in the order the query puts them, each marked on a shared axis. It reads what the table reads — the provider's rows, the core's status and the selection — and its controls filter and order the collection through the provider, never the page alone. `DataTimeline` takes a provider; its connected twin reads the enclosing `DataViews` root instead. Both are work-in-progress spikes: neither is exported from the package root, and their shape may change or they may be withdrawn.
+`DataTimeline` shows a collection's records as events in time: one event per record on the page, in the order the query puts them, each marked on a shared axis. It reads what the table reads — the store's rows, the core's status and the selection — and draws events and nothing else: it has no filter or sort control of its own. The query bar and the sort panel placed beside it filter and order it, as they do a table. `DataTimeline` takes a provider; `DataViewsTimeline` reads the enclosing `DataViews` root instead. Both are work-in-progress spikes: neither is exported from the package root, and their shape may change or they may be withdrawn.
 
 ## Mapping records to events
 
@@ -40,8 +40,6 @@ export function ReviewActivity() {
         eventType: "kind",
         description: "summary",
       }}
-      actorFilterLabel="Reviewer"
-      eventFilterLabel="Activity"
       dateTimeFormats={{ timeZone: "UTC" }}
     />
   );
@@ -50,11 +48,19 @@ export function ReviewActivity() {
 
 <Canvas of={Stories.Default} sourceState="none" />
 
-## Controls
+## Under the shared bar
 
-The header leads its filters with "Filter by:". It offers a menu for the actor and for the event type wherever the source can restrict the mapped field to a value and facets it, with a check beside each value in force; choosing that value again lifts the restriction. A reset appears while either filter holds one. The order control, wherever the source orders by the date, states the order in force — latest or earliest first — and toggles it, putting the date first in the ordering and keeping every other term in force. A refused change is said, and stands beside its control until the query moves. The filters are labelled "Actor" and "Event" unless named by `actorFilterLabel` and `eventFilterLabel`. On a narrow timeline the reset and the order control keep their icons and lose their labels. `showActorFilter`, `showEventFilter` and `showSorting` turn each control off; `showControls={false}` draws none.
+Place the timeline in a `DataViews` root beside the query bar and the sort panel. The bar's quick filters offer the actor and the event type, from the source's facets over the whole collection; the sort panel's Reverse turns the date term from newest first to oldest first. The root's `labels` name the fields and each actor. A table in the same root shows the same query.
 
-<Canvas of={Stories.WithoutControls} sourceState="none" />
+```tsx
+<DataViews provider={provider} labels={labels}>
+  <DataViewsQueryBar quickFilters={["actor", "kind"]} />
+  <DataViewsSortPanel />
+  <DataViewsTimeline mapping={mapping} label="Review activity" />
+</DataViews>
+```
+
+<Canvas of={Stories.UnderTheSharedBar} sourceState="none" />
 
 ## Markers and dates
 
@@ -88,7 +94,7 @@ A long page collapses below its first 8 events, behind a strip revealing 4 more 
 
 ## Past the page
 
-The timeline reads the core's pagination as the pagination bar does. Once every event on the page shows and a later page exists, show more grows the window by one step from the collection's first event, so the events shown stay in place and the next ones join them, on a source that reaches its pages by number or by token alike. The strip counts every event still hidden, on the page and past it, as exactly as the source counts the collection. Show all reveals the page's own hidden events. Before scripts run, show more is a link to the grown window, where the provider has a location.
+The timeline reads the core's pagination as the pagination bar does. Once every event on the page shows and a later page exists, show more grows the window by one step from the collection's first event, so the events shown stay in place and the next ones join them, on a source that reaches its pages by number or by token alike. The strip counts every event still hidden, on the page and past it, as exactly as the source counts the collection. Show all reveals the page's own hidden events. Before scripts run, show more is a link to the grown window, where the navigation adapter spells one.
 
 <Canvas of={Stories.PastThePage} sourceState="none" />
 
@@ -108,7 +114,7 @@ Give a timeline and a table to `RendererSwitch` over one root, and the reader ch
 
 ## Without scripting
 
-The server draws the events of the URL's query as a plain ordered list with native checkboxes. Where the provider has a location, each filter is a disclosure of real links, each to the query its value leads to, and the reset and the order control are links too, so every control works before scripts run. Once they run, the filters become the design system's menus and the rest become buttons, and a reader focused on a link keeps focus on the control replacing it.
+The server draws the events of the URL's query as a plain ordered list with native checkboxes. The query bar and the sort panel beside it draw their own links and forms before scripts run, so filtering and ordering work without scripts too.
 
 ## Provisional coverage
 
@@ -119,6 +125,5 @@ These notes are provisional, recorded for a spike and re-evaluated when the time
 | DataTimeline | 1.3.1, 1.3.2, 2.4.3 | A region named by `label`, busy while a request is outstanding, holding an ordered list of events in result order |
 | Event | 1.1.1, 1.3.1, 2.4.4 | The actor's name, a link where the record names one; the marker's duplicate link is taken out of the reading and tab order |
 | Date | 1.3.1, 4.1.2 | A `time` element carrying its ISO value, its other form described by a tooltip; where toggling is allowed, a pressed-state button |
-| Controls | 1.3.1, 2.1.1, 2.4.4, 4.1.2 | The design system's menus for the filters, a reset and the order control, each named even where its label is hidden; links before scripts run; a refusal shown beside its control and announced |
-| Event checkbox and select all | 1.3.1, 2.1.1, 4.1.2 | Native checkboxes backed by the provider's selection, shared with every renderer on the provider |
+| Event checkbox and select all | 1.3.1, 2.1.1, 4.1.2 | Native checkboxes backed by the store's selection, shared with every renderer on the provider |
 | Collapsed events | 1.3.1, 2.1.1, 2.4.3 | A strip stating how many events are hidden, on the page and past it, with native buttons revealing more or all; reaching past the page keeps the strip, and its focus, while the next events load, and is a link before scripts run |
