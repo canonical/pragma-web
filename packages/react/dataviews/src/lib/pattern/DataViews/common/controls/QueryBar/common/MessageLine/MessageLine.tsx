@@ -24,7 +24,11 @@ export default function MessageLine({
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
     >
       {entries.map(({ id, text, criticality, action }) => (
-        <p key={id} className="message" data-criticality={criticality}>
+        <p
+          key={id}
+          className="ds message spacing-text-seat"
+          data-criticality={criticality}
+        >
           <span className="text">{text}</span>
           {action === undefined ? null : "href" in action ? (
             // Before scripts, unboxed text on the root text seat (SP-16): one
