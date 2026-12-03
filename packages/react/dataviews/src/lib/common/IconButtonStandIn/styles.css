@@ -2,19 +2,7 @@
 
 @layer ds.components.global {
   /* Square box on a labelled Button's baseline: ::before is one 1lh-wide
-     text line; inline pad = (cell - line) / 2 - border. */
-
-  :where(.comfortable, .dense, .app, .site, .docs) .ds.icon-button {
-    --icon-button-padding-inline: calc(
-      (var(--density-line-height-effective) - var(--control-seat-line)) /
-      2 -
-      var(--button-border-width, 0px)
-    );
-  }
-
-  .ds.button.icon-button {
-    padding-inline: var(--icon-button-padding-inline, 0px);
-  }
+     text line. The Button's icon-only rule sizes the square. */
 
   .ds.icon-button {
     &::before {
