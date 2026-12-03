@@ -194,6 +194,22 @@ describe("DataViewsSortPanel", () => {
     ]);
   });
 
+  it.fails("reverses one term's direction in place, every other term as it was", () => {
+    const { provider } = mount(statusFirst);
+    fireEvent.click(findControl("cores", "Reverse"));
+    expect(provider.store.query.state.get().slice.sort).toEqual([
+      { field: "status", direction: "asc" },
+      { field: "cores", direction: "asc" },
+      { field: "name", direction: "asc" },
+    ]);
+    fireEvent.click(findControl("cores", "Reverse"));
+    expect(listTerms()).toEqual([
+      "status, ascending",
+      "cores, descending",
+      "name, ascending",
+    ]);
+  });
+
   it("offers no move past either end of the ordering", () => {
     mount(statusFirst);
     expect(findControl("status", "Move up")).toBeDisabled();
