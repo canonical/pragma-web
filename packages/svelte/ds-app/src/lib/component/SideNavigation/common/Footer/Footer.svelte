@@ -12,6 +12,9 @@ Each leaf row is dispatched by kind: a link (`url` set, `control` not
 `"button"`) renders as `Item`; an action (`control: "button"`, or `onclick`
 with no `url`) as `ItemButton`; anything else — a label-only row like a
 logged-in username — as `Item`'s plain label, not an inert `<button>`.
+
+While the rail is collapsed (`expanded` false) the rows show their icons
+only, and each top-level leaf row carries its label as a tooltip.
 -->
 
 <script lang="ts">
@@ -29,6 +32,7 @@ logged-in username — as `Item`'s plain label, not an inert `<button>`.
     root,
     link,
     currentUrl,
+    expanded = true,
     ...rest
   }: FooterProps = $props();
 
@@ -53,7 +57,7 @@ logged-in username — as `Item`'s plain label, not an inert `<button>`.
     items.some((child) => child.url !== undefined && child.url === currentUrl);
 </script>
 
-{#snippet row(item: LeafFooterItem)}
+{#snippet row(item: LeafFooterItem, tooltip?: string)}
 	{@const kind = kindOf(item)}
 	{#if kind === "link"}
 		<Item
@@ -62,12 +66,13 @@ logged-in username — as `Item`'s plain label, not an inert `<button>`.
 			url={item.url}
 			{link}
 			active={item.url === currentUrl}
+			{tooltip}
 			children={item.label}
 		/>
 	{:else if kind === "action"}
-		<ItemButton icon={item.icon} slot={item.slot} onclick={item.onclick} children={item.label} />
+		<ItemButton icon={item.icon} slot={item.slot} onclick={item.onclick} {tooltip} children={item.label} />
 	{:else}
-		<Item icon={item.icon} slot={item.slot} children={item.label} />
+		<Item icon={item.icon} slot={item.slot} {tooltip} children={item.label} />
 	{/if}
 {/snippet}
 
@@ -90,7 +95,7 @@ logged-in username — as `Item`'s plain label, not an inert `<button>`.
 						{/each}
 					</ItemExpandable>
 				{:else}
-					{@render row(entry)}
+					{@render row(entry, expanded ? undefined : entry.label)}
 				{/if}
 			{/each}
 		</ul>

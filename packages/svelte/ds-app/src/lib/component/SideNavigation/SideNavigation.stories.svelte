@@ -82,7 +82,7 @@
 	/>
 </Story>
 
-<!-- Below Vanilla's small breakpoint (620px): the collapse toggle becomes a
+<!-- At the small breakpoint (620px) and below: the collapse toggle becomes a
      "Menu"/"Close menu" text button and the body goes fullscreen when open. -->
 <Story
 	name="Mobile"

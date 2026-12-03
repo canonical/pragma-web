@@ -15,7 +15,7 @@ import type { ContextSwitcherProps } from "./common/ContextSwitcher/types.js";
  * onto the anchor your `link` snippet renders.
  */
 export interface LinkAttributes extends HTMLAnchorAttributes {
-  /** Always `"row"`: the row's styling hook. */
+  /** The link's styling hook: `"row"` on a row, `"logo"` on the header's logo. */
   class: string;
   /** The item's `url`, or `undefined` when the item is disabled. */
   href?: string;
@@ -172,13 +172,25 @@ export interface SideNavigationMessages extends CollapseToggleMessages {
   skipToContent: () => string;
   /** The navigation landmark's name when no `aria-label` is given. */
   navigation: () => string;
+  /** The logo link's name when there is no `applicationName`. */
+  home: () => string;
 }
 
 type OwnProps = {
-  /** Brand content (logo/wordmark) rendered in the header. */
+  /**
+   * The logo mark's glyph, rendered inside the brand-coloured tag at the
+   * start of the header (e.g. the circle of friends).
+   */
   brand?: Snippet;
   /** Optional application name shown beside the brand in the header. */
   applicationName?: string | Snippet;
+  /**
+   * The page the logo opens: an internal application URL, rendered through
+   * `link`. Defaults to the first item in `root` that links to a page; with
+   * neither, the logo is not a link. A `brand` that is a link of its own
+   * keeps working beside it.
+   */
+  logoUrl?: string;
   /**
    * Skip-link target: the `href` the visually hidden "Skip to main content"
    * link points at. Defaults to `"#main-content"`. The link always renders.

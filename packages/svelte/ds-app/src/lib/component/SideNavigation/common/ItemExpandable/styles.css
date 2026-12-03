@@ -15,24 +15,28 @@
       }
     }
 
-    /* The row: identical geometry to SideNavigation.Item's row (shares the
-     insets/gap/icon-column tokens so icons line up down the rail), but a
-     <summary> instead of a link/label. Its height is set directly here
-     (`--dimension-400`, matching the other row variants) rather than via
-     an outer wrapper's fixed height + `height: 100%`, the way those rows
-     do it — `.details`/the root `<li>` must stay auto-height here, to make
-     room for the disclosed `.children` list when open. */
+    /* The row: identical geometry to SideNavigation.Item's row, but a
+     <summary> instead of a link/label. `.details` and the root `<li>` stay
+     auto-height, to make room for the disclosed `.children` list when
+     open. */
     & > .details > .row {
-      display: grid;
-      grid-template-columns: var(--sidenav-icon-column-inline-size) 1fr auto;
+      display: flex;
+      flex-direction: row;
       align-items: center;
-      gap: var(--sidenav-icon-gap); /* 0.5rem */
+      gap: var(--sidenav-icon-gap);
       width: 100%;
-      height: var(--dimension-400);
-      padding-inline: var(--sidenav-inset-inline); /* 0.5rem */
+      overflow: hidden;
+      padding-block: var(--dimension-050);
+      padding-inline: var(--sidenav-row-inset-inline-start)
+        var(--sidenav-row-inset-inline-end);
       box-sizing: border-box;
       color: var(--color-text);
       background: var(--sidenav-row-background);
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--typography-text-primary-font-size);
+      font-weight: var(--typography-text-primary-font-weight);
+      line-height: var(--typography-text-primary-line-height);
+      letter-spacing: var(--typography-text-primary-letter-spacing);
       cursor: pointer;
     }
 
@@ -59,11 +63,12 @@
 
     & .start {
       display: flex;
+      flex-shrink: 0;
       align-items: center;
       justify-content: center;
       color: var(--color-icon);
-      width: var(--dimension-250);
-      height: var(--dimension-250);
+      inline-size: var(--sidenav-icon-size);
+      block-size: var(--dimension-300);
     }
 
     &[data-disabled] .start {
@@ -72,6 +77,7 @@
 
     /* Item labels are single-line and truncate. */
     & .label {
+      flex: 1;
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -84,6 +90,7 @@
       (@canonical/styles/motion.css), as is the rail's own width transition. */
     & .end.caret {
       display: flex;
+      flex-shrink: 0;
       align-items: center;
       justify-content: center;
       color: var(--color-icon);
@@ -104,8 +111,8 @@
       }
     }
 
-    /* Children — always leaves, indented past the parent's icon column so
-      they read as nested. */
+    /* Children — always leaves, their labels aligned with the parent's
+      label past its icon so they read as nested. */
     & > .details > .children {
       display: flex;
       flex-direction: column;
@@ -114,7 +121,7 @@
       padding: 0;
 
       & .row {
-        margin-inline-start: var(--sidenav-icon-column-inline-size);
+        padding-inline-start: var(--sidenav-label-inset);
       }
     }
   }
@@ -146,11 +153,10 @@
     .details[open] .children {
       display: block;
 
-      /* Full grid and visible titles inside the panel. */
+      /* Full rows and visible titles inside the panel. */
       .row {
-        margin: 0;
-        grid-template-columns: var(--sidenav-icon-column-inline-size) 1fr auto;
-        padding-inline: var(--sidenav-inset-inline);
+        padding-inline: var(--sidenav-row-inset-inline-start)
+          var(--sidenav-row-inset-inline-end);
       }
 
       .label {

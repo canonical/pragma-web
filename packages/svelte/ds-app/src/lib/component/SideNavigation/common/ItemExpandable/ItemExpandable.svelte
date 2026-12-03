@@ -92,9 +92,7 @@ the `children` collapses the disclosure.
 >
 	<details class="details" bind:this={detailsRef} {...detailsAttributes}>
 		<summary class="row" onclick={handleSummaryClick} style={`anchor-name:${anchorName}`}>
-			<!-- Start cell is always rendered (empty when no icon), matching
-			     Item, so content stays aligned whether or not a row has an icon. -->
-			<span class="start">{#if icon}<Icon width="16" height="16" {icon} />{/if}</span>
+			{#if icon}<span class="start"><Icon width="16" height="16" {icon} /></span>{/if}
 			<!-- `title` — native tooltip fallback for truncated text. -->
 			<span class="label" title={typeof heading === "string" ? heading : undefined}>{#if typeof heading === "string"}{heading}{:else}{@render heading?.()}{/if}</span>
 			<Icon icon="chevron-down" class="end caret" />

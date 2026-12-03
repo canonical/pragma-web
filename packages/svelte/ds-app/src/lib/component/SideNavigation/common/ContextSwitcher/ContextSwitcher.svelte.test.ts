@@ -162,20 +162,20 @@ describe("ContextSwitcher", () => {
       contexts,
     });
     expect(
-      page.container.querySelector(".ds.side-navigation-group-header"),
+      page.container.querySelector(
+        ".ds.side-navigation-context-switcher > .caption",
+      ),
     ).toBeNull();
   });
 
-  it("renders the title as a GroupHeader caption above the trigger", async () => {
+  it("renders the title as a caption above the trigger", async () => {
     const page = await render(ContextSwitcher, {
       title: "Context",
       currentContext: contexts[0],
       contexts,
     });
     const caption = page.getByText("Context", { exact: true }).element();
-    expect(caption.classList.contains("side-navigation-group-header")).toBe(
-      true,
-    );
+    expect(caption.classList.contains("caption")).toBe(true);
     expect(
       caption.parentElement?.classList.contains(
         "side-navigation-context-switcher",
@@ -229,7 +229,7 @@ describe("ContextSwitcher", () => {
       contexts,
     });
     expect(menu(page).style.maxWidth).toBe(
-      "calc(var(--sidenav-rail-inline-size) - 2 * var(--sidenav-inset-inline))",
+      "calc(var(--sidenav-rail-inline-size) - 2 * var(--dimension-100))",
     );
     await page.rerender({ maxWidth: "10rem" });
     await expect.poll(() => menu(page).style.maxWidth).toBe("10rem");

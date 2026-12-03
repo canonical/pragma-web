@@ -47,7 +47,7 @@ function componentRoot(page: RenderResult<typeof SideNavigation>): HTMLElement {
 }
 
 describe("SideNavigation", () => {
-  // A desktop viewport: below 620px the rail collapses after mount and the
+  // A desktop viewport: at 620px and below the rail collapses after mount and the
   // content region is hidden.
   beforeEach(async () => {
     await browser.viewport(1024, 768);
@@ -338,11 +338,78 @@ describe("SideNavigation", () => {
       .toHaveAttribute("data-expanded", "false");
   });
 
+  it("links the logo to the first item that links to a page by default", async () => {
+    const page = await render(SideNavigation, {
+      root,
+      applicationName: "Acme",
+    });
+    await expect
+      .element(page.getByRole("link", { name: "Acme" }))
+      .toHaveAttribute("href", "/machines");
+  });
+
+  it("links the logo to logoUrl when given", async () => {
+    const page = await render(SideNavigation, {
+      root,
+      applicationName: "Acme",
+      logoUrl: "/home",
+    });
+    await expect
+      .element(page.getByRole("link", { name: "Acme" }))
+      .toHaveAttribute("href", "/home");
+  });
+
+  it("keeps a brand that is a link of its own outside the logo link", async () => {
+    const page = await render(SideNavigation, {
+      root,
+      applicationName: "Acme",
+      brand: brandLink,
+    });
+    expect(page.container.querySelector("a a")).toBeNull();
+    await expect
+      .element(page.getByRole("link", { name: "Home" }))
+      .toHaveAttribute("href", "/");
+    await expect
+      .element(page.getByRole("link", { name: "Acme" }))
+      .toHaveAttribute("href", "/machines");
+  });
+
+  it("names the logo link from messages.home without an application name", async () => {
+    const page = await render(SideNavigation, {
+      root,
+      messages: { home: () => "Accueil" },
+    });
+    await expect
+      .element(page.getByRole("link", { name: "Accueil" }))
+      .toHaveAttribute("href", "/machines");
+  });
+
+  it("renders the logo without a link when nothing links to a page", async () => {
+    const page = await render(SideNavigation, { applicationName: "Acme" });
+    const logo = page.container.querySelector(
+      ".ds.side-navigation-header > .logo",
+    );
+    expect(logo?.tagName).toBe("DIV");
+  });
+
+  it("names collapsed footer rows in tooltips, and expanded ones not", async () => {
+    const page = await render(SideNavigation, { root, footerRoot });
+    const footer = page.container.querySelector(
+      ".ds.side-navigation-footer",
+    ) as HTMLElement;
+    expect(footer.querySelector(".tooltip-area")).toBeNull();
+
+    await page.getByRole("button", { name: "Collapse navigation" }).click();
+    await expect
+      .poll(() => footer.querySelector(".tooltip-area"))
+      .not.toBeNull();
+  });
+
   it("orders focusable elements logo → collapse toggle → content → footer", async () => {
     const page = await render(SideNavigation, {
       root,
       footerRoot,
-      brand: brandLink,
+      applicationName: "Home",
     });
     const focusable = Array.from(
       page.container.querySelectorAll("a, button"),
@@ -353,7 +420,7 @@ describe("SideNavigation", () => {
     );
     expect(labels).toEqual([
       "Skip to main content", // skip navigation, first in DOM order
-      fixtureText.brandLink, // brand/logo
+      "Home", // logo
       "Collapse navigation", // collapse toggle
       "Machines", // content, top-to-bottom
       "Devices",

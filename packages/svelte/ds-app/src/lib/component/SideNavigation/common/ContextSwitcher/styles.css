@@ -1,8 +1,25 @@
 /* Ported from @canonical/react-ds-app SideNavigation
  * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
 @layer ds.components.apps {
+  /* Inset to line up with the item labels past the leading-icon column. */
   .ds.side-navigation-context-switcher {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: var(--dimension-100);
+    padding-block: var(--dimension-050) var(--dimension-200);
+    padding-inline: var(--sidenav-label-inset) var(--dimension-200);
+
+    & > .caption {
+      color: var(--color-text);
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--typography-text-primary-font-size);
+      font-weight: var(--typography-text-primary-font-weight);
+      line-height: var(--typography-text-primary-line-height);
+      letter-spacing: var(--typography-text-primary-letter-spacing);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
     /* ContextualMenu's own root — the dropdown field fills the wrapper
        (its inline-block default is for inline placements; the rail is a
@@ -17,10 +34,14 @@
         grid-template-columns: 1fr auto;
         align-items: center;
         width: 100%;
-        padding-block: var(--sidenav-icon-gap);
-        padding-inline: var(--sidenav-icon-gap);
+        padding: var(--dimension-100);
         box-sizing: border-box;
         color: var(--color-text);
+        font-family: var(--typography-text-primary-font-family);
+        font-size: var(--typography-text-primary-font-size);
+        font-weight: var(--typography-text-primary-font-weight);
+        line-height: var(--typography-text-primary-line-height);
+        letter-spacing: var(--typography-text-primary-letter-spacing);
         background: var(--color-foreground-input);
         border: none;
         border-block-end: var(--dimension-stroke-thickness-medium) solid
@@ -35,7 +56,7 @@
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: var(--sidenav-icon-gap);
+          gap: var(--dimension-100);
           width: 100%;
         }
       }
@@ -72,7 +93,7 @@
 
       & .description {
         color: var(--color-text-muted);
-        font-size: var(--typography-text-secondary-font-size);
+        font-size: var(--dimension-size-font-size-300);
       }
 
       & > .badge {
