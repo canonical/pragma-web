@@ -74,7 +74,12 @@
       inset: auto;
       margin: var(--dropdown-button-panel-offset) 0;
       position-area: block-end span-inline-end;
-      position-try-fallbacks: flip-block, flip-inline;
+      /* At a corner, flip on both axes, so the menu never covers its
+         trigger. */
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
     }
   }
 }
