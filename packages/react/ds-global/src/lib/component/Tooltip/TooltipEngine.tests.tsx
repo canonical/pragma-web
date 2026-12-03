@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WindowFitmentSide } from "../../hooks/index.js";
-import { TooltipEngine } from "./index.js";
+import { TooltipEngine, type WithTooltipOptions } from "./index.js";
 
 const EXPLICIT_DIRECTIONS: readonly WindowFitmentSide[] = ["block-end"];
 
@@ -101,6 +101,42 @@ describe("TooltipEngine", () => {
     expect(tooltip).toBeVisible();
     expect(tooltip).toHaveAttribute("aria-hidden", "false");
     expect(tooltip).toHaveClass("bottom");
+  });
+
+  describe("max width", () => {
+    const renderOpen = (props: WithTooltipOptions = {}) =>
+      render(
+        <TooltipEngine open Message="Wrapped" {...props}>
+          <Target state="sized" />
+        </TooltipEngine>,
+      );
+
+    it("defaults to the --tooltip-max-width token", async () => {
+      renderOpen();
+      const tooltip = await screen.findByRole("tooltip");
+      expect(tooltip.style.maxWidth).toBe("var(--tooltip-max-width)");
+    });
+
+    it("applies the maxWidth option", async () => {
+      renderOpen({ maxWidth: "200px" });
+      const tooltip = await screen.findByRole("tooltip");
+      expect(tooltip.style.maxWidth).toBe("200px");
+    });
+
+    it("applies a maxWidth set in messageElementStyle", async () => {
+      renderOpen({ messageElementStyle: { maxWidth: 150 } });
+      const tooltip = await screen.findByRole("tooltip");
+      expect(tooltip.style.maxWidth).toBe("150px");
+    });
+
+    it("prefers the maxWidth option over messageElementStyle", async () => {
+      renderOpen({
+        maxWidth: "200px",
+        messageElementStyle: { maxWidth: "150px" },
+      });
+      const tooltip = await screen.findByRole("tooltip");
+      expect(tooltip.style.maxWidth).toBe("200px");
+    });
   });
 
   describe("open and close behaviour", () => {

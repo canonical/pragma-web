@@ -60,7 +60,7 @@ const TooltipEngine = ({
   returnFocus: _returnFocus,
   distance = "16px",
   gutter = "24px",
-  maxWidth = "284px",
+  maxWidth,
   autoFit = true,
   targetElementId,
   targetElementClassName,
@@ -96,7 +96,6 @@ const TooltipEngine = ({
       ...props,
       distance,
       gutter,
-      maxWidth,
       autoFit,
       isOpen,
     });
@@ -207,6 +206,14 @@ const TooltipEngine = ({
       style={{
         ...messageElementStyle,
         ...popupPositionStyle,
+        // The positioning style carries its own inline max-width, so the
+        // width is resolved here: the `maxWidth` option, then one set in
+        // `messageElementStyle`, then the `--tooltip-max-width` token, which
+        // lets a theme resize every tooltip from CSS.
+        maxWidth:
+          maxWidth ??
+          messageElementStyle?.maxWidth ??
+          "var(--tooltip-max-width)",
         ...arrowStyle,
       }}
       // Reveal only once a position has been resolved. Until `bestPosition`

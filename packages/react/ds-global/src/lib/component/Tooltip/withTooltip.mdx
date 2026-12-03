@@ -195,8 +195,8 @@ The tooltip renders on the `contrasted` surface, so its colours invert against t
     <tr>
       <td><code>maxWidth</code></td>
       <td><code>string</code></td>
-      <td><code>"284px"</code></td>
-      <td>Maximum width of the tooltip; longer text wraps, as a CSS width value (e.g. <code>"300px"</code>, <code>"50%"</code>).</td>
+      <td><code>"var(--tooltip-max-width)"</code> (284px)</td>
+      <td>Maximum width of the tooltip; longer text wraps, as a CSS width value (e.g. <code>"300px"</code>, <code>"50%"</code>). Without it, a <code>maxWidth</code> in <code>messageElementStyle</code> applies, then the <code>--tooltip-max-width</code> token, so overriding the token in CSS resizes every tooltip.</td>
     </tr>
     <tr>
       <td><code>activateDelay</code></td>
