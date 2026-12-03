@@ -169,16 +169,15 @@ For common container patterns, three legacy gap presets are available:
   </tbody>
 </table>
 
-### Two spacing models
+### Spacing between blocks
 
-Pragma supports two approaches to vertical spacing, and the choice matters:
+Containers own the space between their children (SP-1): a container sets its `gap` from the spacing roles by the relationship between the children, in app UI and in prose alike. Elements add no space between blocks; each text block only closes its own lines on the baseline grid. In prose, the space between consecutive paragraphs and headings is the prose container's.
 
-- **Container-owned** (default) — containers set `gap` values from the spacing roles. Elements add no space between blocks: each text block only closes its own lines on the baseline grid. This is the standard mode for app UI: dashboards, forms, structured layouts. The container decides the rhythm by the relationship between its children.
-- **Element-owned** (opt-in) — the `.editorial` class marks a prose container and sets each element's `--space-after` metadata, for articles and documentation, where headings and paragraphs need typographic spacing that follows the content structure. The default typography engine closes text on the baseline grid without reading that metadata, so in the default engine `.editorial` changes no measured spacing; an engine that reads `--space-after` applies it.
+For compatibility, the `.editorial` class still sets each element's `--space-after` metadata. The default typography engine does not read it, so the class changes no measured spacing there; only an engine that reads `--space-after` applies it. New work does not rely on it.
 
 ## Baseline grid
 
-Typography snaps to the 8px baseline grid. Line heights are rounded up to the nearest baseline unit, ensuring vertical rhythm across headings, body text, and form elements. The baseline grid is invisible by default.
+Typography snaps to the baseline unit of its tier: 8px on Sites and 4px in Docs and Apps, the item-block role. Line heights are whole units (body text 24px on Sites, 20px in Docs and Apps), so vertical rhythm holds across headings, body text and form elements. The baseline grid is invisible by default.
 
 ## Storybook integration
 
