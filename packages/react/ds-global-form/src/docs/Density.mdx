@@ -54,8 +54,10 @@ than an app; the density is `.dense`, so it picks the `*-dense` half of each of
 the site's pairs. Read straight down that column:
 
 - **line-height** — 28px, the cell's legacy line (`--baseline-height * 7`). The
-  form's controls no longer size from it: they sit on the shared control seat,
-  one 40/32/32px seat in Site/Docs/App, with either density class.
+  form's controls do not size from it. The product tier seats them: a
+  single-line control occupies one 40/32/32px seat in Site/Docs/App, and a
+  multiline control keeps its configured content height, with either density
+  class.
 - **padding-inline** — 12px = 3 bU, the cell's legacy inline channel. The form
   reads it nowhere: a control's text takes the field inset (8px) and the
   horizontal label↔input gap the item-inline role (8px), with either class.
@@ -66,8 +68,9 @@ the site's pairs. Read straight down that column:
   class.
 
 **app / dense** is one baseline tighter in every legacy channel, but a form
-renders the same under it: its controls occupy 32px, as under
-`.app .comfortable`.
+renders the same under it as under `.app .comfortable`: the App tier seats a
+single-line control at 32px, and a multiline control keeps its configured
+content height.
 
 ## How to apply density
 
@@ -190,12 +193,13 @@ depends on whether it draws one.
 
 ## Composition: density and running prose
 
-Density seats **controls**. It does not touch **running prose** — bare `p`,
-`h1`–`h6`, or anything in an `.editorial` context. Those keep their engine-owned
+The product tier seats **controls**; a density class does not. Neither touches
+**running prose** — bare `p`, `h1`–`h6`, or anything in an `.editorial`
+context. Those keep their engine-owned
 snapped line-height and inter-block margins.
 
 This is the rule that lets a density scope and `.editorial` prose _nest_ without
-conflict — for example a density-sized header above an `.editorial` content
+conflict — for example a control-seated header above an `.editorial` content
 panel (the future Accordion case). Because density and the typography engine
 write to disjoint element sets, there is no specificity war and no override: each
 system owns its own elements. An earlier attempt to have density crush prose to
