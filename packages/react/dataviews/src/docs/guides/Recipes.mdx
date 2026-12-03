@@ -348,6 +348,23 @@ The story below arrives on a URL carrying `status=failed`. The URL wins when it 
 
 <Canvas of={Stories.QueryInTheUrl} sourceState="none" />
 
+## Testing before the code loads
+
+The suggestions, the sheet's walk, the resize handle and the column menu load after hydration. A test of the state before they arrive holds them, asserts, then lets them through:
+
+```tsx
+import { holdDeferredParts } from "@canonical/dataviews-react/testing";
+
+const hold = holdDeferredParts();
+onTestFinished(() => hold.release());
+render(<App />);
+expect(screen.getByRole("textbox", { name: "Query machines" })).toBeEnabled();
+await hold.release();
+expect(await screen.findByRole("combobox", { name: "Query machines" })).toBeInTheDocument();
+```
+
+Without a hold, each part loads as in production.
+
 ## Start over
 
 `useReset(store, options?)` gives `{ resettable, reset, href }`: whether a reset would change anything, the reset, and the adapter's href of the query it lands on. A bare reset is collection-wide: the query lands on the initial state, the viewer's preferences at the target in force clear, the selection empties and the generation ends. It ends the generation even while `resettable` is false. `href` is null in memory, and where `at` leaves the query out, so the link renders only where it leads somewhere:

@@ -136,6 +136,19 @@ Each part renders a baseline before scripts run, and works once they do. What it
 | `DataViewsQueryBar` quick filters | With `spellHref`: each `FilterOptions` word is a link, and each `FilterButton` panel is a GET form. In memory: the words are inert text, the current one marked, and the popover's controls have no name. |
 | `FilterOptions` | A word with an `href` is a link; one without is inert text, still marked current, until scripts run and it becomes a button. |
 
+## Parts loaded after hydration
+
+Some interactions load in chunks of their own once the page hydrates, so the first chunk stays small. Hosts need nothing new: any bundler that splits on `import()` does it.
+
+| Part | Until its code loads |
+|---|---|
+| Query suggestions (downshift with them) | The entry is a plain text input; it becomes the combobox, keeping its text and focus. |
+| The sheet's "Add filter" walk | A press on the summary button waits for it, the button busy, then opens the sheet. |
+| A column's resize handle | The header keeps the handle's slot. |
+| A column's menu | The header holds a hidden slot the menu button's size. |
+
+The server markup does not change. A table that places no `DataTableSettingsMenu` ships none. Tests of the pre-load state take `holdDeferredParts()` from the `@experimental` `@canonical/dataviews-react/testing` entry, then `await hold.release()`.
+
 ## Composition recipes
 
 The recipes, with consumer code and the live stories beside them, are the Storybook page **Documentation / Guides / Recipes** — source in [`src/docs/guides/Recipes.mdx`](src/docs/guides/Recipes.mdx):
