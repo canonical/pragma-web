@@ -198,6 +198,11 @@ export interface SideNavigationMessages extends CollapseToggleMessages {
   navigation: () => string;
   /** The logo link's name when there is no `applicationName`. */
   home: () => string;
+  /**
+   * The button leading back from the secondary pane to the primary
+   * navigation, at the small breakpoint and below.
+   */
+  back: () => string;
 }
 
 type OwnProps = {

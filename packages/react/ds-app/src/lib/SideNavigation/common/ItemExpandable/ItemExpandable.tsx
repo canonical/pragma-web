@@ -20,6 +20,9 @@ const componentCssClassName = "ds side-navigation-item-expandable";
  * disclosure re-opens — a manual collapse stays collapsed and the
  * disclosure never auto-closes.
  *
+ * Opened from the keyboard, the disclosure moves focus to its first child
+ * row.
+ *
  * `collapseOnChildClick` is the Footer's opt-in: activating a leaf row
  * among the `children` collapses the disclosure. The content tree does not
  * opt in: its branch stays open so the active row remains visible.
@@ -57,9 +60,27 @@ const ItemExpandable = ({
   // Guards the CLICK, not the toggle: the native `toggle` event isn't
   // cancelable, and preventing the summary's default stops the disclosure
   // toggling at all.
+  //
+  // Opened from the keyboard (a click with no pointer detail), the first
+  // child row takes focus once the disclosure has opened.
   const handleSummaryClick = useCallback(
     (event: React.MouseEvent<HTMLElement>) => {
-      if (disabled) event.preventDefault();
+      if (disabled) {
+        event.preventDefault();
+        return;
+      }
+      const details = detailsRef.current;
+      if (event.detail !== 0 || !details || details.open) return;
+      details.addEventListener(
+        "toggle",
+        () => {
+          if (!details.open) return;
+          details
+            .querySelector<HTMLElement>(":scope > .children :is(a, button)")
+            ?.focus();
+        },
+        { once: true },
+      );
     },
     [disabled],
   );

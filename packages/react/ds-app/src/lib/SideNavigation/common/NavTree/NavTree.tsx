@@ -137,6 +137,7 @@ const NavTree = ({
               return (
                 <ItemSecondary
                   key={key}
+                  data-key={key}
                   icon={entry.icon}
                   disabled={entry.disabled}
                   className={entry.className}

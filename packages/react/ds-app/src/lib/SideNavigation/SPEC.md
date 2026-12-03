@@ -2,8 +2,8 @@
 
 > **Status:** Aligned with the Side navigation entry of the Pragma
 > documentation database (UI Blocks) and its linked Figma styling, for the
-> primary and secondary navigation panes. The mobile drill-down is not
-> implemented yet (§6).
+> primary and secondary navigation panes, on desktop and at the small
+> breakpoint. Open gaps are listed in §6.
 
 ---
 
@@ -283,7 +283,7 @@ all.
 | `keyboardShortcut` | `boolean` | `true` | Binds the Ctrl+B collapse shortcut (§4); pass `false` to opt out. |
 | `skipTo` | `string` | `"#main-content"` | Skip-link target; see §5. |
 | `aria-label` | `string` | `"Main navigation"` | Forwarded to Content's `<nav>`. |
-| `messages` | `Partial<SideNavigationMessages>` | English text | The built-in text, one function per string, for translation: `skipToContent`, `navigation` (the `<nav>` name when no `aria-label` is given), and the collapse toggle's `collapseNavigation`, `expandNavigation` (accessible names), `collapse`, `expand` (tooltips), `openMenu` and `closeMenu` (its text at 620px and below). Any message left out keeps its default. |
+| `messages` | `Partial<SideNavigationMessages>` | English text | The built-in text, one function per string, for translation: `skipToContent`, `navigation` (the `<nav>` name when no `aria-label` is given), and the collapse toggle's `collapseNavigation`, `expandNavigation` (accessible names), `collapse`, `expand` (tooltips), `openMenu` and `closeMenu` (its text at 620px and below), and `back` (the secondary pane's back button at 620px and below). Any message left out keeps its default. |
 
 The remaining native `<div>` attributes (`id`, `data-*`, `style`, …) pass
 through to the root.
@@ -438,10 +438,29 @@ the pane, and `aria-controls` points at it while it shows.
 
 ### Responsive behaviour
 
-At the small breakpoint (**620px**) and below, the rail stops being a rail: expanded, it takes over the
-full screen as a fixed overlay until dismissed; collapsed, the header
-shows and the body is hidden. Drill-down navigation for expandable items
-(chevron + back button) is out of scope.
+At the small breakpoint (**620px**) and below, the rail stops being a rail:
+expanded, it takes over the full screen as a fixed overlay until
+dismissed; collapsed, the header shows and the body is hidden. The
+collapse toggle reads "Menu" / "Close menu".
+
+The menu drills down into children. Every content item with children
+shows a right-pointing chevron, whether it expands inline or opens the
+secondary pane on desktop, and both open a page of their children within
+the menu, under the header:
+
+- **An expandable item** opens in place: everything else in the content,
+  the context switcher and the footer hide, and the item's own row stays
+  on top as the way back, its chevron pointing left. Purely CSS (`:has()`
+  over the open `<details>`); footer expandables keep their inline
+  disclosure. A branch holding the current page starts open, so the menu
+  opens on its page.
+- **A secondary opener** shows the secondary pane in place of the primary
+  content and footer, under a back button with a left-pointing chevron
+  (`messages.back`, "Back"). Opening the pane moves focus to the back
+  button; the back button closes the pane and returns focus to its
+  opener.
+
+Switching context closes the menu.
 
 Because the expanded state is a fullscreen takeover on a small viewport,
 `defaultExpanded` left unset does not keep the desktop default there: the
@@ -483,6 +502,8 @@ Enter.
   destinations.
 - Expandable items use native `<details>`/`<summary>`: the browser supplies
   the disclosure role and expanded state, correctly, without script.
+  Opened from the keyboard, an expandable item moves focus to its first
+  child row.
 - The active item carries `aria-current="page"`.
 - The collapse toggle's `aria-controls` points at the content region it
   controls.
@@ -511,6 +532,6 @@ the secondary pane's items, matching DOM order.
 - **No custom tooltip on truncated labels** — item labels, group headers
   and the context switcher caption truncate with a native `title`
   fallback, not the documented 800ms tooltip.
-- **No drill-down navigation on small screens** — the documented mobile
-  pages with a back button, and closing the menu on a context switch, are
-  a follow-up (§4).
+- **No single-page drill-down guarantee** — opening an expandable item on the
+  small-screen menu does not close another one left open; both pages
+  stack (§4).

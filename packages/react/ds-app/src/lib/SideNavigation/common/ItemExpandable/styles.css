@@ -194,4 +194,66 @@
       }
     }
   }
+
+  /* At the small breakpoint and below a content item with children reads as
+    a way into them: its chevron points right, and opening it turns the menu
+    into a page of its children, under the item itself, now a way back with
+    its chevron pointing left. Footer items keep their inline disclosure. */
+  @media (width <= 620px) {
+    .ds.side-navigation-content .ds.side-navigation-item-expandable {
+      & > .details:not([open]) > .row > .end.caret {
+        transform: rotate(-90deg);
+      }
+
+      & > .details[open] > .row {
+        & > .start {
+          display: none;
+        }
+
+        & > .end.caret {
+          order: -1;
+          transform: rotate(90deg);
+        }
+      }
+
+      & > .details[open] > .children .row {
+        padding-inline-start: var(--sidenav-row-inset-inline-start);
+      }
+    }
+
+    /* The page: everything but the open item and its children is hidden. */
+    .ds.side-navigation-content:has(
+        .ds.side-navigation-item-expandable > .details[open]
+      ) {
+      & > .ds.side-navigation-context-switcher {
+        display: none;
+      }
+
+      &
+        .ds.side-navigation-group:not(
+          :has(.ds.side-navigation-item-expandable > .details[open])
+        ) {
+        display: none;
+      }
+
+      & .ds.side-navigation-group {
+        & > .divider,
+        & > .ds.side-navigation-group-header,
+        &
+          > .list
+          > li:not(.ds.side-navigation-item-expandable:has(> .details[open])) {
+          display: none;
+        }
+      }
+    }
+
+    .ds.side-navigation-primary:has(
+        > .ds.side-navigation-content
+          .ds.side-navigation-item-expandable
+          > .details[open]
+      )
+      > .ds.side-navigation-footer {
+      display: none;
+    }
+  }
 }
