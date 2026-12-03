@@ -71,7 +71,9 @@ describe("Panel", () => {
       const { panel } = renderPanel();
       expect(panel).toHaveAttribute("popover", "auto");
       expect(panel).toHaveAttribute("tabindex", "-1");
-      expect(panel.className).toBe("ds dropdown-button-panel surface");
+      expect(panel.className).toBe(
+        "ds dropdown-button-panel spacing-control-seat-metrics surface",
+      );
       expect(panel.style.getPropertyValue("position-anchor")).toBe("--panel");
       expect(panel).not.toHaveAttribute("role");
     });

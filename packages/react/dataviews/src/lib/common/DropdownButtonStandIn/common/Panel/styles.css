@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -20,15 +22,14 @@
     --dropdown-button-panel-max-block-size: calc(100dvh - 2 * var(--space-200));
     /* An anchored popup attaches to its trigger: no gap between them. */
     --dropdown-button-panel-offset: 0;
-    /* The fewest rows a placement must show before the menu tries the other
-       side: about four control rows, or the whole menu if it is shorter. */
-    --dropdown-button-panel-min-block-size: calc(
+    /* The fewest rows' worth of room a side must offer before the menu tries
+       the other side: five menu rows' occupied seats (200/160/160), but never
+       more than 40% of the viewport, so in a short viewport the larger side
+       still holds it and the menu never covers its trigger. */
+    --dropdown-button-panel-flip-floor: min(
       5 *
-      (
-        var(--ds-typography-body-line-height, 1.5rem) +
-        2 *
-        var(--ds-spacing-control-inset, 0.25rem)
-      )
+      (var(--ds-control-occupied-size) + var(--ds-control-grid-compensation)),
+      40svh
     );
     /* ContextualMenu's three-layer shadow. */
     /* shim: design-tokens elevation */
@@ -41,6 +42,8 @@
     --dropdown-button-panel-motion-duration: var(--motion-duration-fast);
     --dropdown-button-panel-motion-easing: var(--motion-easing-standard);
 
+    /* Body type here, where the seat metrics read the cap height. */
+    font-size: var(--ds-typography-body-font-size);
     min-inline-size: var(--dropdown-button-panel-min-width);
     max-inline-size: var(--dropdown-button-panel-max-width);
     max-block-size: var(--dropdown-button-panel-max-block-size);
@@ -90,17 +93,17 @@
         flip-block,
         flip-inline,
         flip-block flip-inline;
-      /* It opens on the side with more room and is never taller than that
-         side (the area is its containing block), so it never covers its
-         trigger; a longer menu scrolls inside it. It never shrinks below a
-         few rows either: when scrolling leaves its side less room than that,
-         it overflows, and the browser places it again on the side that has
-         the room, so an open menu never collapses. */
+      /* It opens on the side with more room and is capped at that side (the
+         area is its containing block), so it never covers its trigger, and a
+         longer menu scrolls inside it. When scrolling leaves its side less
+         room than the flip floor, the cap is the floor instead, so a menu
+         taller than its side overflows the area and the browser places it
+         again on the side with the room: an open menu never collapses. A
+         menu shorter than the floor keeps its own height. */
       position-try-order: most-block-size;
-      max-block-size: min(var(--dropdown-button-panel-max-block-size), 100%);
-      min-block-size: calc-size(
-        max-content,
-        min(size, var(--dropdown-button-panel-min-block-size))
+      max-block-size: min(
+        var(--dropdown-button-panel-max-block-size),
+        max(100%, var(--dropdown-button-panel-flip-floor))
       );
     }
   }

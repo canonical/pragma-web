@@ -24,7 +24,9 @@ describe("Panel SSR", () => {
     expect(html).toContain('popover="auto"');
     expect(html).toContain('id="panel"');
     expect(html).toContain('tabindex="-1"');
-    expect(html).toContain('class="ds dropdown-button-panel surface"');
+    expect(html).toContain(
+      'class="ds dropdown-button-panel spacing-control-seat-metrics surface"',
+    );
     expect(html).toContain('style="position-anchor:--_R_1_"');
   });
 
