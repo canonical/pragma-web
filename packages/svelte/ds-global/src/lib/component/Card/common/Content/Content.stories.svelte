@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { defineMeta } from "@storybook/addon-svelte-csf";
-  import Content from "./Content.svelte";
+  import Component from "./Content.svelte";
 
   /**
    * `Card.Content` is the main content area within a Card, providing the
@@ -8,7 +8,7 @@
    */
   const { Story } = defineMeta({
     title: "components/Card/Content",
-    component: Content,
+    component: Component,
     tags: ["autodocs"],
     argTypes: {
       children: { control: false },
@@ -22,7 +22,7 @@
 
 <Story name="Default">
   {#snippet template({ children: _, ...args })}
-    <Content {...args}>
+    <Component {...args}>
       <h4>Card content</h4>
       <p>This is the main content area of the card.</p>
       <ul>
@@ -30,6 +30,6 @@
         <li>Second item</li>
         <li>Third item</li>
       </ul>
-    </Content>
+    </Component>
   {/snippet}
 </Story>

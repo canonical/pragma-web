@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import SurfaceBands from "../../../storybook/SurfaceBands.svelte";
-  import { Card } from "./index.js";
+  import { Card as Component } from "./index.js";
 
   // Svelte 5 Storybook autodocs do not currently pick up component docs from
   // the component source reliably, so we inject the description here instead:
@@ -20,7 +20,7 @@
    */
   const { Story } = defineMeta({
     title: "components/Card",
-    component: Card,
+    component: Component,
     tags: ["autodocs"],
     parameters: { grid: "showcase" },
     argTypes: {
@@ -36,16 +36,16 @@ extras, not part of the base card.
 -->
 <Story name="Default">
   {#snippet template({ children: _, ...args })}
-    <Card {...args}>
-      <Card.Content>
+    <Component {...args}>
+      <Component.Content>
         <h4>Build a bare-metal cloud on a Raspberry Pi cluster with MAAS</h4>
         <p class="p">
           The Raspberry Pi 4, with its fast CPU cores, up to 8 GB of RAM and
           tiny footprint, is a great option to run a cluster on. Provisioning is
           easy with <a href="https://maas.io">MAAS</a>.
         </p>
-      </Card.Content>
-    </Card>
+      </Component.Content>
+    </Component>
   {/snippet}
 </Story>
 
@@ -56,16 +56,16 @@ A full-bleed image above the content block.
 -->
 <Story name="WithImage">
   {#snippet template({ children: _, ...args })}
-    <Card {...args}>
-      <Card.Image src="https://assets.ubuntu.com/v1/5ce214a4-rpi.png" alt="" />
-      <Card.Content>
+    <Component {...args}>
+      <Component.Image src="https://assets.ubuntu.com/v1/5ce214a4-rpi.png" alt="" />
+      <Component.Content>
         <h4>Build a bare-metal cloud on a Raspberry Pi cluster with MAAS</h4>
         <p class="p">
           The Raspberry Pi 4 is a great option to run a cluster on, and
           provisioning is easy with <a href="https://maas.io">MAAS</a>.
         </p>
-      </Card.Content>
-    </Card>
+      </Component.Content>
+    </Component>
   {/snippet}
 </Story>
 
@@ -82,26 +82,26 @@ card is just `Card.Content`; these are optional sections layered on top.
 -->
 <Story name="HeaderContentFooter">
   {#snippet template({ children: _, ...args })}
-    <Card {...args}>
-      <Card.Image src="https://assets.ubuntu.com/v1/5ce214a4-rpi.png" alt="" />
-      <Card.Header>
+    <Component {...args}>
+      <Component.Image src="https://assets.ubuntu.com/v1/5ce214a4-rpi.png" alt="" />
+      <Component.Header>
         <h4>Ubuntu 24.04 LTS</h4>
         <span class="p">Noble Numbat</span>
-      </Card.Header>
-      <Card.Content>
+      </Component.Header>
+      <Component.Content>
         <p class="p">
           The latest long-term support release, with ten years of security
           maintenance and a refreshed toolchain for developers and operators.
           <a href="https://ubuntu.com/download">Download</a> or read the
           <a href="https://ubuntu.com/blog">release notes</a>.
         </p>
-      </Card.Content>
-      <Card.Footer>
+      </Component.Content>
+      <Component.Footer>
         <span class="p">LTS</span>
         <span class="p">Desktop</span>
         <span class="p">Server</span>
-      </Card.Footer>
-    </Card>
+      </Component.Footer>
+    </Component>
   {/snippet}
 </Story>
 
@@ -115,14 +115,14 @@ levels, the card blends with each rather than stepping to the next layer.
   {#snippet template()}
     <SurfaceBands>
       {#snippet children(level)}
-        <Card>
-          <Card.Content>
+        <Component>
+          <Component.Content>
             <h4>On surface level {level + 1}</h4>
             <p class="p">
               The card takes the same background as the surface it sits on.
             </p>
-          </Card.Content>
-        </Card>
+          </Component.Content>
+        </Component>
       {/snippet}
     </SurfaceBands>
   {/snippet}

@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import SurfaceBands from "../../../storybook/SurfaceBands.svelte";
-  import { Tile } from "./index.js";
+  import { Tile as Component } from "./index.js";
 
   /**
    * The tile component is a flexible surface used to group related
@@ -11,7 +11,7 @@
    */
   const { Story } = defineMeta({
     title: "components/Tile",
-    component: Tile,
+    component: Component,
     tags: ["autodocs"],
     argTypes: {
       children: { control: false },
@@ -22,28 +22,28 @@
 <!-- Default tile with a header and content. -->
 <Story name="Default">
   {#snippet template({ children: _, ...args })}
-    <Tile {...args}>
-      <Tile.Header>
+    <Component {...args}>
+      <Component.Header>
         <h5>Tile header</h5>
-      </Tile.Header>
-      <Tile.Content>
+      </Component.Header>
+      <Component.Content>
         <p class="p">This is the tile content area.</p>
-      </Tile.Content>
-    </Tile>
+      </Component.Content>
+    </Component>
   {/snippet}
 </Story>
 
 <!-- A tile with content only (the header is optional). -->
 <Story name="ContentOnly">
   {#snippet template({ children: _, ...args })}
-    <Tile {...args}>
-      <Tile.Content>
+    <Component {...args}>
+      <Component.Content>
         <p class="p">
           A tile can hold content without a header — useful for a single metric
           or a block of rich media.
         </p>
-      </Tile.Content>
-    </Tile>
+      </Component.Content>
+    </Component>
   {/snippet}
 </Story>
 
@@ -56,14 +56,14 @@ from whatever it sits on, unlike the Card which blends in.
   {#snippet template()}
     <SurfaceBands>
       {#snippet children(level)}
-        <Tile>
-          <Tile.Header>
+        <Component>
+          <Component.Header>
             <h5>On surface level {level + 1}</h5>
-          </Tile.Header>
-          <Tile.Content>
+          </Component.Header>
+          <Component.Content>
             <p class="p">The tile background steps above its container.</p>
-          </Tile.Content>
-        </Tile>
+          </Component.Content>
+        </Component>
       {/snippet}
     </SurfaceBands>
   {/snippet}

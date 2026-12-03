@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { defineMeta } from "@storybook/addon-svelte-csf";
-  import Image from "./Image.svelte";
+  import Component from "./Image.svelte";
 
   /**
    * `Card.Image` is used for images that span the width of the card.
@@ -10,7 +10,7 @@
    */
   const { Story } = defineMeta({
     title: "components/Card/Image",
-    component: Image,
+    component: Component,
     tags: ["autodocs"],
     argTypes: {
       src: { control: { type: "text" }, description: "Image source URL" },

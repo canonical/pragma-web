@@ -1,14 +1,14 @@
 <script lang="ts" module>
   import { defineMeta } from "@storybook/addon-svelte-csf";
-  import Header from "./Header.svelte";
+  import Component from "./Header.svelte";
 
   /**
-   * Card.Header provides a header section for cards. Implements
-   * `ds:global.subcomponent.card-header`.
+   * `Card.Header` holds the card's title. It merges with a `Card.Content`
+   * that follows it: no divider is drawn between them.
    */
   const { Story } = defineMeta({
     title: "components/Card/Header",
-    component: Header,
+    component: Component,
     tags: ["autodocs"],
     argTypes: {
       children: { control: false },
@@ -20,7 +20,7 @@
 <Story name="Default">
   {#snippet template({ children: _, ...args })}
     <div class="ds card" style="max-width: 400px; border: 1px solid #e5e5e5;">
-      <Header {...args}>Card Header</Header>
+      <Component {...args}>Card Header</Component>
     </div>
   {/snippet}
 </Story>
