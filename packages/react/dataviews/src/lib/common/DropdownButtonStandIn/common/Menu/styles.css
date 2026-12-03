@@ -16,6 +16,8 @@
 
     display: flex;
     flex-direction: column;
+    /* Rows and rules touch; the whole set closes on the baseline grid once. */
+    block-size: calc-size(auto, round(up, size, var(--ds-spacing-baseline)));
 
     /* The rule and the space after it take one baseline unit (8/4/4): the
        space after is the unit less the rule's own thickness. */
