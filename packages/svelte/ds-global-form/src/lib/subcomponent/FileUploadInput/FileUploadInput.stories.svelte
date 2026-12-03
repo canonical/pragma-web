@@ -68,8 +68,8 @@ text is the tile's tooltip. -->
   name="Drag Over"
   args={{ files: [], multiple: true }}
   play={({ canvasElement }) => {
-    const area = canvasElement.querySelector(".drop-area");
-    if (area) fireEvent.dragOver(area);
+    const areaElement = canvasElement.querySelector(".drop-area");
+    if (areaElement) fireEvent.dragOver(areaElement);
   }}
 />
 
@@ -183,9 +183,9 @@ it on load. -->
   args={{ files: [portraitImage()], multiple: true }}
   play={async ({ canvasElement }) => {
     const thumbnail = await waitFor(() => {
-      const found = canvasElement.querySelector(".thumbnail-preview .thumbnail");
-      if (!found) throw new Error("The thumbnail has no preview yet.");
-      return found;
+      const foundElement = canvasElement.querySelector(".thumbnail-preview .thumbnail");
+      if (!foundElement) throw new Error("The thumbnail has no preview yet.");
+      return foundElement;
     });
     await userEvent.hover(thumbnail);
   }}

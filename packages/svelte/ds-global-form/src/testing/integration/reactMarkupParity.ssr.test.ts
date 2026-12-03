@@ -28,7 +28,7 @@ function createSvelteProps(key: string) {
 const caseKeys = Object.keys(goldenCases);
 
 /** `"success-fill"` → the generated `SuccessFillIcon` of the Svelte package. */
-function glyphOf(icon: string): Component {
+function findGlyph(icon: string): Component {
   const name = `${icon
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
@@ -44,25 +44,27 @@ function glyphOf(icon: string): Component {
  * of the Svelte icon component.
  */
 function inlineIcons(root: Element) {
-  const uses = root.querySelectorAll('svg > use[href^="/icons/"]');
-  for (const [index, use] of [...uses].entries()) {
-    const svg = use.parentElement as Element;
-    const icon = (use.getAttribute("href") as string).replace(
+  const useElements = root.querySelectorAll('svg > use[href^="/icons/"]');
+  for (const [index, useElement] of [...useElements].entries()) {
+    const svgElement = useElement.parentElement as Element;
+    const icon = (useElement.getAttribute("href") as string).replace(
       /^\/icons\/([\w-]+)\.svg#.*$/,
       "$1",
     );
-    const symbol = render(glyphOf(icon)).container.querySelector("symbol");
-    if (!symbol) throw new Error(`no Svelte icon component for ${icon}`);
+    const symbolElement = render(findGlyph(icon)).container.querySelector(
+      "symbol",
+    );
+    if (!symbolElement) throw new Error(`no Svelte icon component for ${icon}`);
     // Every Svelte instance outside a provider stamps its own symbol, so
     // each React icon gets an id of its own, its internal ids included.
     const id = `react${index}-${icon}`;
-    use.setAttribute("href", `#${id}`);
-    use.insertAdjacentHTML(
+    useElement.setAttribute("href", `#${id}`);
+    useElement.insertAdjacentHTML(
       "beforebegin",
-      symbol.outerHTML.replaceAll(symbol.id, id),
+      symbolElement.outerHTML.replaceAll(symbolElement.id, id),
     );
-    if (svg.getAttribute("class") === "ds spinner")
-      svg.setAttribute("class", "ds icon spinner");
+    if (svgElement.getAttribute("class") === "ds spinner")
+      svgElement.setAttribute("class", "ds icon spinner");
   }
 }
 

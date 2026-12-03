@@ -29,13 +29,13 @@ describe("Thumbnail preview hydration", () => {
     await expect
       .poll(() => container.querySelector(".thumbnail-preview .thumbnail img"))
       .not.toBeNull();
-    const tooltip = document.body.querySelector(
+    const tooltipElement = document.body.querySelector(
       ".ds.tooltip.file-upload-preview",
     );
-    expect(tooltip?.querySelector("img")?.getAttribute("src")).toBe(
+    expect(tooltipElement?.querySelector("img")?.getAttribute("src")).toBe(
       "blob:preview",
     );
     // Portalled to the body, outside the tooltip area.
-    expect(tooltip?.closest(".ds.tooltip-area")).toBeNull();
+    expect(tooltipElement?.closest(".ds.tooltip-area")).toBeNull();
   });
 });

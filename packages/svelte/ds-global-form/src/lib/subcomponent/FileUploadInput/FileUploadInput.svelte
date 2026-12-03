@@ -37,7 +37,7 @@
     ...rest
   }: FileUploadInputProps = $props();
 
-  let fileInput: HTMLInputElement | undefined = $state();
+  let fileInputRef: HTMLInputElement | undefined = $state();
   let isDragOver = $state(false);
   const baseId = $props.id();
   const buttonId = `${baseId}-choose`;
@@ -48,7 +48,7 @@
   // A stable key per File object, for list keys and message ids, so the same
   // file name chosen twice still gets two distinct tiles.
   const fileKeys = { next: 0, keys: new WeakMap<File, number>() };
-  const keyOf = (file: File): number => {
+  const getKey = (file: File): number => {
     let key = fileKeys.keys.get(file);
     if (key === undefined) {
       key = fileKeys.next++;
@@ -61,13 +61,15 @@
   const entries = $derived.by(() => {
     const seen = new Set<File>();
     return selected.map((file, index) => {
-      const key = seen.has(file) ? `${keyOf(file)}-${index}` : `${keyOf(file)}`;
+      const key = seen.has(file)
+        ? `${getKey(file)}-${index}`
+        : `${getKey(file)}`;
       seen.add(file);
       return { file, key };
     });
   });
 
-  const validationOf = (file: File) =>
+  const getValidation = (file: File) =>
     getFileMessage(file, { accept, maxSize, validateFile }, messages);
 
   const uploads = useFileUploads({
@@ -77,7 +79,7 @@
     get upload() {
       return upload;
     },
-    canUpload: (file) => validationOf(file)?.level !== "error",
+    canUpload: (file) => getValidation(file)?.level !== "error",
     onsummarychange: (summary) => onuploadstatuschange?.(summary),
   });
 
@@ -157,7 +159,7 @@
   );
 </script>
 
-<div {...rest} class={[componentCssClassName, disabled && "disabled", className]}>{#if groupShown}<div class="drop-area-group">{#if dropAreaShown}<!-- Drag and drop is a pointer shortcut: the button is the keyboard and assistive-technology path to the same file picker. --><!-- svelte-ignore a11y_no_static_element_interactions --><div class={["drop-area", isDragOver && "drag-over", isInvalid && "error"]} ondragover={handleDragOver} ondragleave={handleDragLeave} ondrop={handleDrop}><span class="drop-area-text">{messages.dropAreaText()}</span><!-- The field's invalid state and message reach the button, as in React. --><Button type="button" id={buttonId} importance="secondary" {disabled} onclick={() => fileInput?.click()} aria-labelledby={ariaLabelledBy ? `${ariaLabelledBy} ${buttonId}` : undefined} aria-describedby={ariaDescribedBy} aria-invalid={ariaInvalid} aria-errormessage={ariaErrorMessage}>{#snippet icon()}<UploadIcon />{/snippet}{messages.chooseFile(multiple)}</Button></div>{/if}{@render error?.()}</div>{/if}<input bind:this={fileInput} {@attach mirrorFiles} {id} type="file" {name} {required} {accept} {multiple} {disabled} onchange={handleInputChange} tabindex="-1" aria-hidden="true" />{#if fileListShown}<ul class="file-list">{#each entries as { file, key } (key)}<FileItem {file} messageId={`${baseId}-file-${key}-message`} {fieldDescribedBy} validation={validationOf(file)} live={Boolean(upload)} upload={uploads.states.get(file)} {showFileSize} {messages} onremove={removeFile} onretry={uploads.retry} />{/each}</ul>{/if}</div>
+<div {...rest} class={[componentCssClassName, disabled && "disabled", className]}>{#if groupShown}<div class="drop-area-group">{#if dropAreaShown}<!-- Drag and drop is a pointer shortcut: the button is the keyboard and assistive-technology path to the same file picker. --><!-- svelte-ignore a11y_no_static_element_interactions --><div class={["drop-area", isDragOver && "drag-over", isInvalid && "error"]} ondragover={handleDragOver} ondragleave={handleDragLeave} ondrop={handleDrop}><span class="drop-area-text">{messages.dropAreaText()}</span><!-- The field's invalid state and message reach the button, as in React. --><Button type="button" id={buttonId} importance="secondary" {disabled} onclick={() => fileInputRef?.click()} aria-labelledby={ariaLabelledBy ? `${ariaLabelledBy} ${buttonId}` : undefined} aria-describedby={ariaDescribedBy} aria-invalid={ariaInvalid} aria-errormessage={ariaErrorMessage}>{#snippet icon()}<UploadIcon />{/snippet}{messages.chooseFile(multiple)}</Button></div>{/if}{@render error?.()}</div>{/if}<input bind:this={fileInputRef} {@attach mirrorFiles} {id} type="file" {name} {required} {accept} {multiple} {disabled} onchange={handleInputChange} tabindex="-1" aria-hidden="true" />{#if fileListShown}<ul class="file-list">{#each entries as { file, key } (key)}<FileItem {file} messageId={`${baseId}-file-${key}-message`} {fieldDescribedBy} validation={getValidation(file)} live={Boolean(upload)} upload={uploads.states.get(file)} {showFileSize} {messages} onremove={removeFile} onretry={uploads.retry} />{/each}</ul>{/if}</div>
 
 <!-- @component
 Presentational file upload input: a drop area, with a button that opens the
