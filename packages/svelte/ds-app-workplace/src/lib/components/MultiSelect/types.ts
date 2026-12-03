@@ -1,0 +1,38 @@
+import type { ButtonProps } from "@canonical/svelte-ds-global";
+
+export interface MultiSelectOption {
+  /** Unique within this MultiSelect. */
+  value: string;
+  label: string;
+}
+
+export interface MultiSelectProps
+  extends Omit<
+    ButtonProps,
+    | "aria-controls"
+    | "aria-expanded"
+    | "aria-haspopup"
+    | "aria-label"
+    | "aria-labelledby"
+    | "children"
+    | "onchange"
+    | "popovertarget"
+    | "popovertargetaction"
+    | "type"
+    | "value"
+  > {
+  /** Visible label for the control. */
+  label: string;
+  /** Summary shown when there is no selection. */
+  allLabel: string;
+  /** Accessible name of the search input. */
+  searchLabel: string;
+  /** Message shown when there are no options matching the search. */
+  noMatchesLabel: string;
+  /** Formats the summary when several options are selected. */
+  selectedCountLabel: (count: number) => string;
+  options: readonly MultiSelectOption[];
+  /** Selected values, controlled by the consumer. */
+  selected: readonly string[];
+  onchange: (selected: string[]) => void;
+}

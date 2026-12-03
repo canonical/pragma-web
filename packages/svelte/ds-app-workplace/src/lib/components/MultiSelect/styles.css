@@ -1,0 +1,123 @@
+@layer ds.components.apps-workplace {
+  .ds.multi-select {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
+    > .field-label {
+      color: var(--color-text-muted, var(--color-text, currentColor));
+    }
+
+    > .trigger,
+    > .trigger > .label {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+
+    > .trigger {
+      --button-color-text: var(--surface-color-text, var(--color-text));
+    }
+
+    .trigger-content {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--dimension-100, 8px);
+      max-inline-size: 100%;
+      vertical-align: top;
+    }
+
+    .trigger-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chevron {
+      display: block;
+      flex: none;
+      inline-size: 1em;
+      block-size: 1em;
+    }
+
+    > .panel {
+      position: fixed;
+      inset: auto;
+      box-sizing: border-box;
+      min-inline-size: min(16rem, calc(100vw - 16px));
+      max-inline-size: min(24rem, calc(100vw - 16px));
+      max-block-size: min(24rem, calc(100dvh - 16px));
+      margin: var(--dimension-050, 4px) 0;
+      padding: 0;
+      color: var(--surface-color-text, var(--color-text, #000));
+      font: inherit;
+      background: var(
+        --surface-color-background,
+        var(--color-background, #fff)
+      );
+      border: var(--dimension-stroke-thickness-medium, 1px) solid
+        var(--color-border-muted, rgb(0 0 0 / 20%));
+      border-radius: 0;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+
+      &:popover-open {
+        display: flex;
+        flex-direction: column;
+      }
+
+      > .search {
+        flex: none;
+        box-sizing: border-box;
+        inline-size: 100%;
+        margin: 0;
+        padding: var(--dimension-050, 4px) var(--dimension-150, 12px);
+        color: inherit;
+        font: inherit;
+        background: var(--color-foreground-input, transparent);
+        border: 0;
+        border-block-end: 1px solid var(--color-border-muted, currentColor);
+        border-radius: 0;
+
+        &:focus-visible {
+          outline: var(--focus-outline-width, 2px) solid
+            var(--color-focus-ring, currentColor);
+          outline-offset: -2px;
+        }
+      }
+
+      > .options {
+        min-block-size: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+
+      .option {
+        display: flex;
+        align-items: center;
+        gap: var(--dimension-100, 8px);
+        padding: var(--dimension-050, 4px) var(--dimension-150, 12px);
+        cursor: pointer;
+
+        > input {
+          flex: none;
+          margin: 0;
+        }
+
+        > span {
+          overflow-wrap: anywhere;
+        }
+      }
+
+      > [role="status"]:not(:empty) {
+        padding: var(--dimension-050, 4px) var(--dimension-150, 12px);
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ds.multi-select > .panel {
+      border-color: CanvasText;
+      box-shadow: none;
+    }
+  }
+}
