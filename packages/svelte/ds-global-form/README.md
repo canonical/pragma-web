@@ -198,17 +198,17 @@ binding; bind an accessor to reach an owner:
 
 ### Schema validation (optional)
 
-For a single source of truth, validate against a schema instead of writing
-`validate` by hand. `schemaValidate(schema)` ships with this package and
-accepts any [Standard Schema](https://standardschema.dev) (Zod 3.24 or later,
-Valibot, ArkType); the schema library itself is **not** bundled:
+To check the whole form against one schema instead of writing `validate` by
+hand, use `createSchemaValidator(schema)`. It accepts any
+[Standard Schema](https://standardschema.dev): Zod 3.24 or later, Valibot or
+ArkType. This package does not include a schema library, so add one:
 
 ```bash
 bun add zod
 ```
 
 ```ts
-import { createFormState, schemaValidate } from "@canonical/svelte-ds-global-form";
+import { createFormState, createSchemaValidator } from "@canonical/svelte-ds-global-form";
 import { z } from "zod";
 
 const schema = z.object({
@@ -217,7 +217,7 @@ const schema = z.object({
 });
 
 const owner = createFormState({
-  validate: schemaValidate(schema),
+  validate: createSchemaValidator(schema),
   defaultValues: { name: "", email: "" },
 });
 // <Form {owner} …> — no per-field checks needed

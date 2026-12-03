@@ -99,6 +99,7 @@ export {
   createBinding,
   createFormState,
   createRemoteOptions,
+  createSchemaValidator,
   createValidatedBinding,
   decodePhone,
   extractPhoneDigits,
@@ -107,7 +108,6 @@ export {
   fromTanStack,
   getPath,
   runLatest,
-  schemaValidate,
   setPath,
   validateRemotely,
 } from "./utils/index.js";
