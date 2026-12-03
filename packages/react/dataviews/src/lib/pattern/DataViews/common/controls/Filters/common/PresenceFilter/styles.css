@@ -15,6 +15,14 @@
     & > .option > label {
       display: flex;
       align-items: baseline;
+      column-gap: var(--ds-spacing-mark);
+    }
+
+    /* The mark keeps its size when the label wraps, one mark gap before the
+       text. */
+    & > .option > label > input {
+      flex: none;
+      margin-inline: 0;
     }
   }
 }

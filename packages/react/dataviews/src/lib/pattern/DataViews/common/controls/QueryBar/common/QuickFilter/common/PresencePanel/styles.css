@@ -23,11 +23,28 @@
       color: var(--color-text-muted);
     }
 
+    /* A row's mark is fixed at the tier icon size, one mark gap before the
+       text and centred on the first line, so a wrapped label never shrinks
+       it or moves it down. */
     & > .option {
       display: flex;
-      align-items: center;
-      gap: var(--dimension-100);
+      align-items: baseline;
+      gap: var(--ds-spacing-mark);
       min-block-size: var(--dimension-300);
+    }
+
+    & > .option > input {
+      flex: none;
+      align-self: flex-start;
+      margin-inline: 0;
+      margin-block: calc(
+          (
+            var(--ds-typography-body-line-height) -
+            var(--ds-typography-body-font-size)
+          ) /
+          2
+        )
+        0;
     }
   }
 }

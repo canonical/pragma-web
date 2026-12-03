@@ -75,17 +75,25 @@
     }
 
     /* Each box and radio of the filters is a mark at the tier icon size,
-       centred on its label's line. The label is the target: its own text
-       seat, with 24 px as the floor. */
+       centred on its label's first line, so a wrapped label keeps it in
+       place. The label is the target: its own text seat, with 24 px as the
+       floor. */
     &
       > .frame
       > .body
       > .filters
       :is(input[type="checkbox"], input[type="radio"]) {
-      align-self: center;
+      align-self: flex-start;
       inline-size: var(--ds-typography-body-font-size);
       block-size: var(--ds-typography-body-font-size);
-      margin-block: 0;
+      margin-block: calc(
+          (
+            var(--ds-typography-body-line-height) -
+            var(--ds-typography-body-font-size)
+          ) /
+          2
+        )
+        0;
     }
 
     & > .frame > .body > .filters .option > label {
