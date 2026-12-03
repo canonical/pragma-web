@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>motion · a script tag</title>
+  <link rel="stylesheet" href="../../dist/motion.css">
+  <link rel="stylesheet" href="../shared/demo.css">
+</head>
+<body>
+  <h1>A script tag</h1>
+  <p class="lede">The simplest setup, with no build step: one stylesheet, one script, and frames in the page. Works from any static host.</p>
+
+  <div id="legend"></div>
+  <p></p>
+  <div id="clips"></div>
+
+  <!-- The frames. Hidden: motion reads their HTML and draws them in its own figures. -->
+  <div id="frames" hidden></div>
+
+  <script src="../shared/demo.js"></script>
+  <script src="../../dist/motion.global.js"></script>
+  <script>
+    // In your project the frames are already in the page; here the demo writes them in.
+    document.getElementById("frames").innerHTML = DEMO.framesHtml;
+
+    const mounted = Motion.mountScenes({
+      scenes: DEMO.scenes,
+      into: document.getElementById("clips"),
+      legend: document.getElementById("legend"),
+      profile: DEMO.profile,
+    });
+
+    // Anything a cast points at that is not there is listed here. Empty means sound.
+    console.log("audit:", mounted.audit());
+    // For tests and screenshots: show any moment directly.
+    window.mounted = mounted;
+  </script>
+</body>
+</html>

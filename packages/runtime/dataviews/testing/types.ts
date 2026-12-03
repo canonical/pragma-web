@@ -252,6 +252,22 @@ export type VirtualMachineInstance = {
 /** A row of either record type. */
 export type Instance = ContainerInstance | VirtualMachineInstance;
 
+/**
+ * What `runFailureHandlers` takes: the context the runner hands a test.
+ *
+ * Vitest's own `TestContext` satisfies this. The `task` record is typed
+ * `object` because the runner's published `Test` type keeps its properties
+ * to itself, and naming them here would tie the parameter to one `vitest`
+ * resolution; what this reads from the record is checked at run time.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type FailureHandlersContext = {
+  /** The test's task record, whose `onFailed` handlers this runs. */
+  readonly task: object;
+};
+
 /** What a location test sets up its provider with. */
 export type LocationSetUp = {
   readonly href?: string | undefined;

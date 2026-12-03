@@ -3,6 +3,54 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+* feat(react-ds-app)!: align SideNavigation with its anatomy (#1770) ([a4ba9aa](https://github.com/canonical/pragma-web/commit/a4ba9aa1855ede36be95f171ea7ba1d9c0990a4c)), closes [#1770](https://github.com/canonical/pragma-web/issues/1770)
+
+### Bug Fixes
+
+* **deps:** bumps dependency jsdom to v31 ([#1631](https://github.com/canonical/pragma-web/issues/1631)) ([2a84551](https://github.com/canonical/pragma-web/commit/2a8455140e4c039b6a8e806bc0ac78d0f6aa4183))
+* **deps:** bumps pragma-core to v0.46.0 ([#1626](https://github.com/canonical/pragma-web/issues/1626)) ([440743e](https://github.com/canonical/pragma-web/commit/440743e40df3812d51e7adc0ff41bc8c56c3a8b9))
+* **deps:** move @canonical/storybook-config to devDependencies in published packages ([#1570](https://github.com/canonical/pragma-web/issues/1570)) ([837cc4c](https://github.com/canonical/pragma-web/commit/837cc4c1e4ecb75730638cd5ab6b364f14c29613))
+* **react-ds-app:** aligns implements annotations with the design-system graph ([#1609](https://github.com/canonical/pragma-web/issues/1609)) ([29607d0](https://github.com/canonical/pragma-web/commit/29607d089eaba45730ce56405128e716d0499752))
+
+### Features
+
+* **ds-app:** SidePanel design-review layout fixes ([#1457](https://github.com/canonical/pragma-web/issues/1457)) ([b70e398](https://github.com/canonical/pragma-web/commit/b70e398aab8d5bb05ea042da42ca119ee3affdc3))
+* **react-ds-app:** indexes the package in the implementation data ([#1715](https://github.com/canonical/pragma-web/issues/1715)) ([3f4b3db](https://github.com/canonical/pragma-web/commit/3f4b3db8c0ce9056c6f7cd4430ac39f40b2ee69e))
+
+### BREAKING CHANGES
+
+* ContextSwitcherItem.description is required.
+  .ds.side-navigation-content is now a <div> wrapping the <nav>, the
+  context switcher is no longer a direct child of the root, and the
+  footer renders without footerRoot.
+
+  * refactor(svelte-ds-app): drop SideNavigation's unused context-switcher collapse rule
+
+  * test(svelte-ds-app): compare SideNavigation with React's markup without anatomy rewrites
+
+  * refactor(react-ds-app,svelte-ds-app): hide SideNavigation's group dividers for now
+
+  The divider markup is commented out in both Group components, and the
+  tests that expect it are skipped, so it can be restored in one place.
+
+  * fix(svelte-ds-app): focus SideNavigation's menu rows without waiting for frames
+
+  The context menu stand-in focused its first row after up to ten animation
+  frames, because opening ran a visibility transition that kept the rows
+  hidden until the first frame. When WebKit is slow to produce frames, as on
+  loaded CI runners, the focus landed late or not at all.
+
+  Opening now switches visibility at once and fades only the opacity, so the
+  row takes focus right after the DOM update. Closing still stays visible
+  through the fade. A still-hidden row waits for the surface's transitions
+  to finish, and a later request or a close cancels the focus.
+
+  The tests assert focus with toHaveFocus and let the menu's transitions
+  finish after each test.
+
+
 # [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
 
 **Note:** Version bump only for package @canonical/react-ds-app

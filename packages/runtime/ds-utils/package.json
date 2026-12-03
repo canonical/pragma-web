@@ -1,10 +1,13 @@
 {
   "name": "@canonical/ds-utils",
   "description": "Framework-agnostic design system helpers: navigation trees, a URL query port, phone country data, debounce, throttle, humanizeNumber, pluralize",
-  "version": "0.47.0",
+  "version": "0.48.0",
   "type": "module",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
@@ -45,11 +48,11 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@canonical/ds-types": "^0.47.0"
+    "@canonical/ds-types": "^0.48.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
-    "@canonical/biome-config": "0.46.0",
+    "@biomejs/biome": "2.6.9",
+    "@canonical/biome-config": "0.47.0",
     "@canonical/typescript-config": "0.46.0",
     "@canonical/webarchitect": "0.46.0",
     "@types/node": "^26.0.0",

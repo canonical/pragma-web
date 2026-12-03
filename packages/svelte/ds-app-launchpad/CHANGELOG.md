@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+### Bug Fixes
+
+* **dataviews-core:** unbreak the main branch gates ([#1789](https://github.com/canonical/pragma-web/issues/1789)) ([708aa54](https://github.com/canonical/pragma-web/commit/708aa54a30e5acd433a8b238881c88ac2a2f465f))
+* **deps:** bumps pragma-core to v0.46.0 ([#1626](https://github.com/canonical/pragma-web/issues/1626)) ([440743e](https://github.com/canonical/pragma-web/commit/440743e40df3812d51e7adc0ff41bc8c56c3a8b9))
+* **svelte-ds-global,svelte-ds-app-launchpad:** loads the avatar tests' image without the network ([#1803](https://github.com/canonical/pragma-web/issues/1803)) ([0fd4785](https://github.com/canonical/pragma-web/commit/0fd4785e5150d55b37eaee352a3f173a02ebf056))
+
+
 # [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
 
 **Note:** Version bump only for package @canonical/svelte-ds-app-launchpad

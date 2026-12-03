@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+### Bug Fixes
+
+* **components:** design-review polish for Tabs, Breadcrumbs, NumberInput, InlineCode, Tile ([#1488](https://github.com/canonical/pragma-web/issues/1488)) ([cc972f2](https://github.com/canonical/pragma-web/commit/cc972f2a540efb141b154ab1c10fb42511e396ab))
+* **deps:** bumps dependency jsdom to v31 ([#1631](https://github.com/canonical/pragma-web/issues/1631)) ([2a84551](https://github.com/canonical/pragma-web/commit/2a8455140e4c039b6a8e806bc0ac78d0f6aa4183))
+* **deps:** bumps pragma-core to v0.46.0 ([#1626](https://github.com/canonical/pragma-web/issues/1626)) ([440743e](https://github.com/canonical/pragma-web/commit/440743e40df3812d51e7adc0ff41bc8c56c3a8b9))
+* **deps:** move @canonical/storybook-config to devDependencies in published packages ([#1570](https://github.com/canonical/pragma-web/issues/1570)) ([837cc4c](https://github.com/canonical/pragma-web/commit/837cc4c1e4ecb75730638cd5ab6b364f14c29613))
+* **react-ds-global,ds-utils,react-hooks:** lets bundlers tree-shake ([#1775](https://github.com/canonical/pragma-web/issues/1775)) ([83480ad](https://github.com/canonical/pragma-web/commit/83480ade7f241505204936a73bec6370d8460e52))
+* **react-ds-global:** correct Button typography and outlined destructive icons ([#1659](https://github.com/canonical/pragma-web/issues/1659)) ([55b0d00](https://github.com/canonical/pragma-web/commit/55b0d00e9a8b4910717726ea81150d3d0ce77deb))
+* **react-ds-global:** read Label's text from the on-fill channel ([#1591](https://github.com/canonical/pragma-web/issues/1591)) ([7e32b5d](https://github.com/canonical/pragma-web/commit/7e32b5d1c65d00fc90c53a7918150b532e6ddefd))
+* **react-ds-global:** stop reading key in Breadcrumbs.Item ([#1605](https://github.com/canonical/pragma-web/issues/1605)) ([cf6211c](https://github.com/canonical/pragma-web/commit/cf6211c2007d0737b4ff26bb0cdcb923698bbbdb))
+* **Tabs:** read the medium stroke token by its defined name ([#1217](https://github.com/canonical/pragma-web/issues/1217)) ([4d9d54e](https://github.com/canonical/pragma-web/commit/4d9d54efdee9a9d4002a1d6dc56b0545d8a1c97a))
+
+### Features
+
+* **react-ds-global:** export useModalContext ([#1744](https://github.com/canonical/pragma-web/issues/1744)) ([1174b8a](https://github.com/canonical/pragma-web/commit/1174b8a1554d7fd9786f809b1ee8e8a39280bb71))
+* **react-ds-global:** left-align Modal.Footer actions, primary first ([#1703](https://github.com/canonical/pragma-web/issues/1703)) ([08f5750](https://github.com/canonical/pragma-web/commit/08f57501c246e1b46e518048ffe88a67f679f8ba))
+
+
 # [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
 
 ### Bug Fixes

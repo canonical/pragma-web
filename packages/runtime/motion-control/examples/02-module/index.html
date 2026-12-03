@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>motion · a module</title>
+  <link rel="stylesheet" href="../../dist/motion.css">
+  <link rel="stylesheet" href="../shared/demo.css">
+</head>
+<body>
+  <h1>A module</h1>
+  <p class="lede">The same page with an import. In an application with a bundler, write <code>import { mountScenes } from "@canonical/motion-control"</code> and <code>import "@canonical/motion-control/style.css"</code>. This page also checks its casts before it plays them.</p>
+
+  <pre id="report"></pre>
+  <div id="clips"></div>
+  <div id="frames" hidden></div>
+
+  <script src="../shared/demo.js"></script>
+  <script type="module">
+    // Here the built files are imported by path, so the example runs from a checkout.
+    import { checkCasts, collectFrames, formatReport, mountScenes } from "../../dist/esm/index.js";
+
+    document.getElementById("frames").innerHTML = DEMO.framesHtml;
+
+    // The same check the command line runs, against the frames this page really has.
+    const frames = collectFrames(document);
+    const result = checkCasts(DEMO.scenes, Object.keys(frames));
+    document.getElementById("report").textContent = formatReport(DEMO.scenes, result, true).join("\n");
+
+    if (result.errors.length === 0) {
+      window.mounted = mountScenes({ scenes: DEMO.scenes, into: document.getElementById("clips"), frames, profile: DEMO.profile });
+    }
+  </script>
+</body>
+</html>

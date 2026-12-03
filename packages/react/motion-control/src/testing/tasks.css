@@ -1,0 +1,136 @@
+/* The look of the small application the stories play over. It is the stories' own, not the package's. */
+.tasks {
+  --ink: #111;
+  --quiet: #6b6b66;
+  --paper: #fbfaf7;
+  display: flex;
+  flex-direction: column;
+  min-height: 376px;
+  font:
+    15px / 1.45 system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+.tasks-top {
+  padding: 12px 16px;
+  font-weight: 600;
+}
+.tasks-list {
+  padding: 0 16px;
+  flex: 1;
+}
+.tasks-head {
+  margin: 0;
+  padding: 10px 0;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--quiet);
+  background: var(--paper);
+}
+.tasks-row {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+}
+.tasks-row > b {
+  width: 1.4em;
+  font-weight: 400;
+  color: var(--quiet);
+}
+.tasks-row.on {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  box-shadow:
+    -16px 0 0 color-mix(in oklab, var(--ink) 7%, transparent),
+    16px 0 0 color-mix(in oklab, var(--ink) 7%, transparent);
+}
+.tasks-row:hover {
+  background: color-mix(in oklab, var(--ink) 4%, transparent);
+}
+.tasks-row:active {
+  background: color-mix(in oklab, var(--ink) 12%, transparent);
+}
+.tasks-note {
+  margin: 0;
+  padding: 10px 0;
+  color: var(--quiet);
+}
+.tasks-line {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--ink);
+}
+.tasks-line > input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+/* The stories have no application round them to give the figure its type. */
+.motion-figure {
+  font:
+    14px / 1.45 system-ui,
+    sans-serif;
+}
+
+/* A phone is only so tall: a long list runs under the line a task is written in. */
+.tasks {
+  max-height: 460px;
+}
+.tasks-list {
+  overflow: hidden;
+}
+.tasks-line {
+  position: relative;
+  z-index: 2;
+  background: var(--paper);
+}
+.tasks-line:focus-within {
+  box-shadow: inset 0 2px 0 var(--ink);
+}
+
+/* The menu a hold opens for a task. */
+.tasks-item {
+  position: relative;
+}
+.tasks-menu {
+  position: absolute;
+  inset-inline-start: 34px;
+  top: calc(100% - 4px);
+  z-index: 3;
+  display: grid;
+  min-width: 180px;
+  padding: 4px 0;
+  background: var(--ink);
+  color: var(--paper);
+}
+.tasks-menu > button {
+  padding: 8px 14px;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+}
+.tasks-menu > button:active {
+  background: color-mix(in oklab, var(--paper) 22%, transparent);
+}
+
+/* The stories have no application round a slide to give it its type. */
+.mo-slide {
+  font-family: system-ui, sans-serif;
+}
