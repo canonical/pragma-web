@@ -82,7 +82,7 @@ Each component defines its own grid participation in its `styles.css`, making th
 }
 ```
 
-Note the `min-width` media query. Pragma follows a **mobile-first** approach: base styles target the smallest viewport, and wider layouts are added progressively via `min-width` breakpoints. This matches how the responsive grid itself is defined — 4 columns by default, 8 at `min-width: 768px`, 12 at `min-width: 1280px`. Always use `min-width`, never `max-width`.
+Note the `min-width` media query. Pragma follows a **mobile-first** approach: base styles target the smallest viewport, and wider layouts are added progressively via `min-width` breakpoints. This matches how the responsive grid itself is defined — 4 columns by default, 8 at `min-width: 768px`, 16 at `min-width: 1280px`. Always use `min-width`, never `max-width`.
 
 ## Customisation
 
@@ -173,8 +173,8 @@ For common container patterns, three legacy gap presets are available:
 
 Pragma supports two approaches to vertical spacing, and the choice matters:
 
-- **Container-owned** (default) — containers set `gap` values from the spacing roles; elements have no margins. This is the standard mode for app UI: dashboards, forms, structured layouts. The container decides the rhythm by the relationship between its children.
-- **Element-owned** (opt-in) — elements control their own `margin-block-end` via `--space-after`. Activate with the `.editorial` class on a container. This mode is for prose content — articles, documentation — where headings and paragraphs need typographic spacing that follows the content structure rather than a fixed gap.
+- **Container-owned** (default) — containers set `gap` values from the spacing roles. Elements add no space between blocks: each text block only closes its own lines on the baseline grid. This is the standard mode for app UI: dashboards, forms, structured layouts. The container decides the rhythm by the relationship between its children.
+- **Element-owned** (opt-in) — the `.editorial` class marks a prose container and sets each element's `--space-after` metadata, for articles and documentation, where headings and paragraphs need typographic spacing that follows the content structure. The default typography engine closes text on the baseline grid without reading that metadata, so in the default engine `.editorial` changes no measured spacing; an engine that reads `--space-after` applies it.
 
 ## Baseline grid
 

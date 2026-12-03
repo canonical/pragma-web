@@ -29,10 +29,12 @@ export const ResponsiveGrid: Story = {
   render: () => (
     <div className="grid responsive" style={{ padding: "var(--grid-margin)" }}>
       {cell("span 4", "span 4")}
-      {cell("span 12", "span 12")}
-      {cell("span 8", "span 8")}
-      {cell("span 8", "span 8")}
-      {cell("span 16", "1 / -1")}
+      {cell("span 4", "span 4")}
+      {cell("span 4", "span 4")}
+      {cell("span 4", "span 4")}
+      {cell("span 2", "span 2")}
+      {cell("span 2", "span 2")}
+      {cell("all columns", "1 / -1")}
     </div>
   ),
 };

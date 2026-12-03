@@ -36,7 +36,7 @@ export const ControlBlock: Story = {
   render: () => (
     <BucketPage
       rule="Every standalone text-bearing control uses the tier body line and equal block padding: the control block inset plus its own nudge, then the grid compensation."
-      why="Body text, actions, Chips, fields and tabs share one control height, so a row of any of them closes on one line and shares one baseline. Sites have no control block inset (40px controls); Documentation and Applications add 4px (32px controls)."
+      why="Body text, actions, fields and tabs share one control height, so a row of any of them closes on one line and shares one baseline. Sites have no control block inset (40px controls); Documentation and Applications add 4px (32px controls). A Chip is always dense: one body line tall (24/20/20) with no block padding, on the same baseline."
     >
       {() => (
         <>
@@ -50,7 +50,7 @@ export const ControlBlock: Story = {
             <Peer name="Button, leading icon">
               <Button icon="edit">Edit</Button>
             </Peer>
-            <Peer name="Chip">
+            <Peer name="Chip (always dense)">
               <Chip value="24.04" />
             </Peer>
             <Peer name="TextInput">

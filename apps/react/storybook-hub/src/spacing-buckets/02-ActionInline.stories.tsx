@@ -14,8 +14,9 @@ const noop = (): void => undefined;
 
 /**
  * A Button first, then the peers that share its inline inset: a Button with a
- * leading icon, static, dismissible and clickable Chips, and a tab. The blue
- * bands are each peer's inline insets: the action inset on both edges. A
+ * leading icon and a tab, then static, dismissible and clickable Chips for
+ * comparison. The blue bands are each peer's inline insets: the action inset
+ * on both edges, and the field inset on a Chip. A
  * leading icon adds a mark, not padding; icon-only Buttons are square and take
  * no part. Pragma ships no horizontal top navigation, so none is shown.
  */
@@ -23,8 +24,8 @@ export const ActionInline: Story = {
   name: "02 Action inline",
   render: () => (
     <BucketPage
-      rule="Buttons, Chips and tabs keep the action inset on both inline edges, including when a Button gains a leading icon; an icon-only Button stays square."
-      why="Buttons, tabs and Chips, static or interactive, frame their label the same way, so they share one inline inset: 16px on Sites, 12px in Documentation and Applications. A modified Button keeps it. Field and mark spacing are separate roles."
+      rule="Buttons and tabs keep the action inset on both inline edges, including when a Button gains a leading icon; an icon-only Button stays square. Chips take the field inset instead."
+      why="Buttons and tabs frame their label the same way, so they share one inline inset: 16px on Sites, 12px in Documentation and Applications. A modified Button keeps it. Chips, static or interactive, are always dense and take the field inset, 8px in every tier. Field and mark spacing are separate roles."
     >
       {() => (
         <Row>

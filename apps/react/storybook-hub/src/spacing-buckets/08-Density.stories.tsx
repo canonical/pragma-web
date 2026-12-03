@@ -40,9 +40,9 @@ const Navigation = ({ tier }: { readonly tier: Tier }) => (
 );
 
 /**
- * The same Chip standalone and in two allowed parents. A static Chip in a
- * navigation row's slot or in any table cell has no block padding, so it is
- * one body line (the blue bands vanish).
+ * The same Chip standalone and in two allowed parents. A Chip is always
+ * dense: standalone, in a navigation row's slot or in any table cell it has
+ * no block padding, so it is one body line (no blue bands).
  * In the table, the guides mark each row's edges, the
  * ticks each cell's own baseline, and the orange bands the Chip's clearance
  * to its cell. A row whose cells share a baseline draws it as a guide; where
@@ -60,7 +60,7 @@ export const Density: Story = {
   render: () => (
     <BucketPage
       rule="An allowed parent context forces dense spacing for every member of the density bucket in that placement. Outside the allowed parents, members use their product default and cannot opt into density."
-      why="Navigation rows and table cells are read as one set, so a static Chip inside them tightens with the row; the same Chip standing alone keeps its default block padding."
+      why="Navigation rows and table cells are read as one set, so their boxed members tighten with the row. A Chip is always dense, standalone or nested: one body line tall with no block padding and the field inset."
     >
       {(tier) => (
         <>
@@ -71,14 +71,11 @@ export const Density: Story = {
             <Peer name="Chip, standalone" target=".chip">
               <Chip value="24.04" />
             </Peer>
-            <Peer
-              name="Chip, navigation slot (dense)"
-              target=".side-navigation .chip"
-            >
+            <Peer name="Chip, navigation slot" target=".side-navigation .chip">
               <Navigation tier={tier} />
             </Peer>
             <Peer
-              name="Chip, table cell (dense; row fit open in a bare table)"
+              name="Chip, table cell (row fit open in a bare table)"
               measure="block fit"
               target="td .chip"
             >
