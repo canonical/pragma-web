@@ -4,13 +4,13 @@
   /* One message a line: its words, then the action resolving it. */
   .ds.data-views-query-bar-message-line {
     display: grid;
-    gap: var(--ds-spacing-item-inline);
+    gap: var(--ds-spacing-item-block);
 
     & > .message {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
-      gap: var(--ds-spacing-item-inline);
+      gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
       margin: 0;
     }
 

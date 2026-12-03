@@ -69,9 +69,13 @@
       font-weight: var(--typography-text-secondary-font-weight);
     }
 
-    /* A Condition's mark, at the words' size, with room after it. */
+    /* A Condition's mark, at the words' size. Beside the label its gap spaces
+       it; leading a word, its own end margin does. */
     & .mark {
       --condition-mark-size: var(--filter-options-mark-size);
+    }
+
+    & .word > .mark {
       margin-inline-end: var(--filter-options-gap);
     }
 
