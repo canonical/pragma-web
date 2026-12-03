@@ -271,7 +271,9 @@
         --surface-color-background,
         var(--color-background)
       );
-      border: var(--data-table-border-width) solid var(--color-border-muted);
+      /* Its frame is paint (SP-5), inside its edge. */
+      outline: var(--data-table-border-width) solid var(--color-border-muted);
+      outline-offset: calc(-1 * var(--data-table-border-width));
     }
   }
 
@@ -377,6 +379,7 @@
       inset-inline: 0;
       inline-size: auto;
       margin: 0;
+      border: 0;
       pointer-events: none;
       font-weight: var(--typography-text-primary-font-weight);
       padding-block: var(--data-table-overlay-padding-block);
@@ -386,7 +389,9 @@
         --surface-color-background,
         var(--color-background)
       );
-      border: var(--data-table-border-width) solid var(--color-border-muted);
+      /* Its frame is paint (SP-5), inside its edge. */
+      outline: var(--data-table-border-width) solid var(--color-border-muted);
+      outline-offset: calc(-1 * var(--data-table-border-width));
     }
 
     /* The column's menu button beside the sort control: it does not shrink
