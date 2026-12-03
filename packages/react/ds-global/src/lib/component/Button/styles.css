@@ -165,15 +165,16 @@
 
       /* A clipping cell can cap the gap while retaining the outline width. */
       &.spacing-control-seat:has(> .label) {
-        outline-offset: min(
+        --_button-clipped-focus-offset: min(
           var(--_button-focus-offset),
           calc(
-            var(
-              --_react-button-cell-focus-clearance,
-              calc(var(--_button-focus-offset) + var(--_button-focus-width))
-            ) -
+            var(--_react-button-cell-focus-clearance) -
             var(--_button-focus-width)
           )
+        );
+        outline-offset: var(
+          --_button-clipped-focus-offset,
+          var(--_button-focus-offset)
         );
       }
     }
