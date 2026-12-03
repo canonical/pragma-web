@@ -35,11 +35,12 @@
         color-mix(in srgb, var(--token-ui-canvas, #fff) 55%, transparent);
     }
 
+    /* An indicator (SP-7): the indicator type, no block padding and the
+       field inset inline. */
     & .chip {
       display: inline-flex;
       align-items: center;
-      min-height: 1.125rem;
-      padding: 0 0.3125rem;
+      padding: 0 var(--ds-spacing-field);
       border-radius: 0.3125rem;
       background: color-mix(
         in srgb,
@@ -51,8 +52,9 @@
         var(--token-ui-ink, currentColor) 72%,
         transparent
       );
-      font-size: 0.625rem;
+      font-size: var(--_typography-indicator-font-size, 0.75rem);
       font-weight: 400;
+      line-height: var(--_typography-indicator-line-height, 1rem);
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
