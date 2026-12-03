@@ -27,8 +27,8 @@ describe("ComboboxInput (SSR)", () => {
       />,
     );
     // Each chip is its label followed by the decorative remove icon.
-    expect(html).toContain("Apple<svg");
-    expect(html).toContain("Banana<svg");
+    expect(html).toContain('<span class="label">Apple</span><svg');
+    expect(html).toContain('<span class="label">Banana</span><svg');
     expect(html).toContain('type="hidden" name="fruit" value="apple"');
     expect(html).toContain('type="hidden" name="fruit" value="banana"');
   });

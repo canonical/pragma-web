@@ -285,7 +285,7 @@ const MultipleCombobox = ({
             onClick={(event) => removeChip(event, selectedItem, index)}
             className="chip"
           >
-            {convertItemToString(selectedItem)}
+            <span className="label">{convertItemToString(selectedItem)}</span>
             <Icon icon="close" className="remove-icon" />
           </button>
         ))}

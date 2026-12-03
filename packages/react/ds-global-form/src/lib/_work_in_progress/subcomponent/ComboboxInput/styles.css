@@ -76,6 +76,7 @@
       display: inline-flex;
       align-items: center;
       box-sizing: border-box;
+      max-inline-size: 100%;
       margin: 0;
       padding-block: 0;
       padding-inline: var(--ds-spacing-field);
@@ -93,6 +94,14 @@
 
       &:hover {
         background-color: var(--color-foreground-secondary-hover);
+      }
+
+      /* A long value stays on the chip's one line and ellipses. */
+      & > .label {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       & > .remove-icon {
