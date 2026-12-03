@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+* feat(i18n-core,i18n-react)!: matches a locale source's set by language (#1540) ([df3fb85](https://github.com/canonical/pragma-web/commit/df3fb852f2068441aadd9fcfb5d0fa77ebbe81ca)), closes [#1540](https://github.com/canonical/pragma-web/issues/1540)
+
+### Bug Fixes
+
+* **deps:** bumps dependency jsdom to v31 ([#1631](https://github.com/canonical/pragma-web/issues/1631)) ([2a84551](https://github.com/canonical/pragma-web/commit/2a8455140e4c039b6a8e806bc0ac78d0f6aa4183))
+* **deps:** bumps pragma-core to v0.46.0 ([#1626](https://github.com/canonical/pragma-web/issues/1626)) ([440743e](https://github.com/canonical/pragma-web/commit/440743e40df3812d51e7adc0ff41bc8c56c3a8b9))
+
+### Features
+
+* **i18n-react:** adds the useLocalized hook ([#1539](https://github.com/canonical/pragma-web/issues/1539)) ([83862c4](https://github.com/canonical/pragma-web/commit/83862c49c327d0bc6d3e275bdbb9f747c8baf63d))
+
+### BREAKING CHANGES
+
+* @canonical/i18n-core's LocaleSource.set, and
+  useLocale().setLocale in @canonical/i18n-react, which calls it, store
+  the configured locale a tag matches, exactly or by base language and
+  ignoring case, where they used to store the tag as given. A tag that
+  matches no configured locale throws a RangeError, and a re-cased or
+  regional tag of the current locale is a no-op.
+
+
 # [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
 
 * feat(i18n-core,i18n-react,react-boilerplate-vite)!: renames functions (#1613) ([6cf9760](https://github.com/canonical/pragma-web/commit/6cf97609c34b93ec9f7ad1d9865089f580f618b7)), closes [#1613](https://github.com/canonical/pragma-web/issues/1613)

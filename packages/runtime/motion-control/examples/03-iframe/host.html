@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>motion · clips in iframes</title>
+  <link rel="stylesheet" href="../shared/demo.css">
+  <style>
+    .cols { display: flex; flex-wrap: wrap; gap: 24px; align-items: start; }
+    iframe { border: 0; width: 360px; max-width: 100%; height: 480px; }
+    article p { max-width: 62ch; }
+  </style>
+</head>
+<body>
+  <h1>Clips in iframes</h1>
+  <p class="lede">A document, a wiki or a design review can embed a clip like a video. Each iframe below is the same small page with a different scene in its address. The host does not load motion's player or its styles.</p>
+
+  <article>
+    <p>Removing a task is a deep slide to the end. The clip on the left shows it; the one on the right shows what scrolling does to the heading.</p>
+    <div class="cols">
+      <iframe src="embed.html#remove" title="Sliding a task away" loading="lazy"></iframe>
+      <iframe src="embed.html#scroll" title="Rolling the list" loading="lazy"></iframe>
+    </div>
+    <p>Text after the clips sits directly under them: each iframe takes the height its clip announces.</p>
+  </article>
+
+  <!-- The host needs only this: give each iframe the height its page announces.
+       Without it, set a fixed height on the iframe; the clip still plays. -->
+  <script type="module">
+    import { fitEmbeds } from "../../dist/esm/index.js";
+
+    fitEmbeds();
+  </script>
+</body>
+</html>

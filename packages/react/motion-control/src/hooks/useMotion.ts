@@ -1,0 +1,319 @@
+import type { FrameStep } from "@canonical/motion-control/cast";
+import {
+  applyMoment,
+  assertPresent,
+  drawSprites,
+  installStateRules,
+  mergeProfile,
+  PRACTICE_AT,
+  readLayerBox,
+  SPEEDS,
+} from "@canonical/motion-control/dom";
+import {
+  describeMoment,
+  type Measure,
+  type Moment,
+} from "@canonical/motion-control/moment";
+import {
+  advanceClock,
+  buildTimeline,
+  findKeyframe,
+  stepKeyframe as findStep,
+  locateTime,
+  type Position,
+  type Timeline,
+} from "@canonical/motion-control/timeline";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { UseMotionProps, UseMotionResult } from "./types.js";
+
+/** Finds a frame among the children of the screen by its name. */
+const findFrame = (screen: HTMLElement, name: string): HTMLElement | null =>
+  Array.from(screen.children).find(
+    (child): child is HTMLElement =>
+      child instanceof HTMLElement && child.dataset.frame === name,
+  ) ?? null;
+
+/**
+ * Plays a scene over frames that are living parts of the page.
+ *
+ * The hook holds where the scene is and runs its clock. After every change of position it works out what the
+ * scene shows there, makes the frame in view show it, and draws the symbols over it; before the next change it
+ * takes everything it did to the frame back, because the frame is the application's own and is not drawn afresh.
+ *
+ * @param scene - The scene to play. Its first step must show a frame.
+ * @param options - The application's profile, the speeds, whether to wait for the reader at steps marked for
+ * practice, how keys are shown, whether to play while in view, and what to call when the step changes or the scene ends.
+ * @returns Refs for the screen and the layer, where the scene is, what it shows, and the ways to move it.
+ */
+const useMotion = (
+  ...[scene, options = {}]: UseMotionProps
+): UseMotionResult => {
+  const screenRef = useRef<HTMLDivElement | null>(null);
+  const layerRef = useRef<HTMLDivElement | null>(null);
+  const profile = useMemo(
+    () => mergeProfile(options.profile),
+    [options.profile],
+  );
+  const speeds = useMemo(
+    () =>
+      [...new Set([1, ...(options.speeds ?? SPEEDS)])].sort(
+        (one, other) => one - other,
+      ),
+    [options.speeds],
+  );
+  const { keys, outline } = options;
+  const [timeline, setTimeline] = useState<Timeline>();
+  const [position, setPosition] = useState<Position>({ index: 0, progress: 0 });
+  const [moment, setMoment] = useState<Moment>();
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [awaiting, setAwaiting] = useState<number>();
+  // The reader's choice, once made, wins over the application's and the cast's.
+  const [chosen, setLoop] = useState<boolean>();
+  const loop = chosen ?? options.loop ?? scene.loop !== false;
+  const looping = useRef(loop);
+  looping.current = loop;
+  // What the clock reads between renders: the time, the speed, and the steps the reader has done this round.
+  const clock = useRef(0);
+  const pace = useRef(1);
+  const practised = useRef(-1);
+  const callbacks = useRef(options);
+  callbacks.current = options;
+
+  // The frame in view is known from the scene alone, so the first paint already shows the right one.
+  // A scene starts with a frame, so every step has one before it.
+  const frame = useMemo(
+    () =>
+      (
+        scene.steps
+          .slice(0, position.index + 1)
+          .findLast((step) => "frame" in step) as FrameStep
+      ).frame,
+    [scene, position.index],
+  );
+
+  // How long typing lasts depends on the words a frame shows, and those are only on the page once it is drawn.
+  useLayoutEffect(() => {
+    const screen = assertPresent(screenRef.current, "the screen");
+    installStateRules(screen.ownerDocument);
+    setTimeline(
+      buildTimeline(scene, (name) => {
+        const line = findFrame(screen, name)?.querySelector<HTMLElement>(
+          profile.line,
+        );
+        return line ? profile.readLine(line) : "";
+      }),
+    );
+    clock.current = 0;
+    practised.current = -1;
+    setPosition({ index: 0, progress: 0 });
+  }, [scene, profile]);
+
+  // Draw the position: describe the moment, make the frame show it, draw the symbols. Undo it before the next.
+  useLayoutEffect(() => {
+    if (timeline === undefined) return;
+    const screen = assertPresent(screenRef.current, "the screen");
+    const layer = assertPresent(layerRef.current, "the layer");
+    const { index, progress } = position;
+    const key = timeline.steps[findKeyframe(timeline, index)] as FrameStep;
+    const shown = findFrame(screen, key.frame) ?? screen;
+    // Places are measured on the page and drawn in the layer, which a slide round the scene may scale.
+    const measure: Measure = (aim, fallback = [0.5, 0.5]) => {
+      const around = readLayerBox(layer);
+      const target =
+        (aim.on ? shown.querySelector<HTMLElement>(aim.on) : null) ?? shown;
+      const box = target.getBoundingClientRect();
+      const [fx, fy] = aim.at ?? fallback;
+      return {
+        x: (box.left - around.left + box.width * fx) / around.scale,
+        y: (box.top - around.top + box.height * fy) / around.scale,
+        width: around.width,
+        height: around.height,
+      };
+    };
+    const described = describeMoment(index, progress, {
+      timeline,
+      measure,
+      rightToLeft: getComputedStyle(shown).direction === "rtl",
+      scroll: profile.scroll,
+      label: (name) => ({
+        code: findFrame(screen, name)?.dataset.code ?? "",
+        name,
+      }),
+    });
+    const applied = applyMoment(shown, described, profile, outline);
+    shown.style.opacity = String(described.fade);
+    drawSprites(layer, described.sprites, {
+      typing: applied.typing,
+      strokes: applied.strokes,
+      outlined: applied.outlined,
+      keys,
+      line: applied.line,
+    });
+    setMoment(described);
+    return () => {
+      applied.undo();
+      shown.style.opacity = "";
+    };
+  }, [position, timeline, profile, keys, outline]);
+
+  const step = position.index;
+  useEffect(() => {
+    callbacks.current.onStep?.(step);
+  }, [step]);
+
+  const show = useCallback(
+    (time: number): void => {
+      const laid = assertPresent(timeline, "the scene's timeline");
+      const next = locateTime(laid, time);
+      clock.current =
+        (laid.starts[next.index] as number) +
+        next.progress * (laid.durations[next.index] as number);
+      setPosition(next);
+    },
+    [timeline],
+  );
+
+  const pause = useCallback((): void => setPlaying(false), []);
+  const play = useCallback((): void => setPlaying(true), []);
+  const seek = useCallback(
+    (time: number): void => {
+      setAwaiting(undefined);
+      show(time);
+    },
+    [show],
+  );
+
+  // The clock: one tick per painted frame of the page, for as long as the scene plays.
+  useEffect(() => {
+    if (!playing || timeline === undefined) return;
+    let last = performance.now();
+    let request = 0;
+    const tick = (now: number): void => {
+      const ticked = advanceClock(
+        { ...timeline, loop: looping.current },
+        clock.current,
+        now - last,
+        pace.current,
+      );
+      last = now;
+      if (ticked.ended || ticked.looped) {
+        practised.current = -1;
+        callbacks.current.onEnd?.();
+      }
+      if (ticked.ended) {
+        show(ticked.clock);
+        setPlaying(false);
+        return;
+      }
+      // A step marked for practice waits for the reader: the scene stops where the symbol shows what to do.
+      const { index } = locateTime(timeline, ticked.clock);
+      const waits = timeline.steps[index];
+      if (
+        callbacks.current.practice &&
+        waits !== undefined &&
+        "do" in waits &&
+        waits.practice &&
+        index > practised.current
+      ) {
+        setAwaiting(index);
+        setPlaying(false);
+        clock.current =
+          (timeline.starts[index] as number) +
+          (timeline.durations[index] as number) * PRACTICE_AT;
+        setPosition({ index, progress: PRACTICE_AT });
+        return;
+      }
+      show(ticked.clock);
+      request = requestAnimationFrame(tick);
+    };
+    request = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(request);
+  }, [playing, timeline, show]);
+
+  // Play while in view, unless the reader asked for less motion or the application said not to.
+  const autoPlay = options.autoPlay;
+  useEffect(() => {
+    const screen = screenRef.current;
+    if (
+      autoPlay === false ||
+      screen === null ||
+      typeof IntersectionObserver === "undefined" ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const watcher = new IntersectionObserver(
+      (entries) => setPlaying(entries.some((entry) => entry.isIntersecting)),
+      { threshold: 0.3 },
+    );
+    watcher.observe(screen);
+    return () => watcher.disconnect();
+  }, [autoPlay]);
+
+  const stepKeyframe = useCallback(
+    (direction: 1 | -1): void => {
+      const laid = assertPresent(timeline, "the scene's timeline");
+      const index = findStep(laid, position.index, direction);
+      setPlaying(false);
+      setAwaiting(undefined);
+      clock.current =
+        (laid.starts[index] as number) +
+        (laid.durations[index] as number) * 0.999;
+      setPosition({ index, progress: 1 });
+    },
+    [timeline, position.index],
+  );
+
+  const cycleSpeed = useCallback((): void => {
+    const next = speeds[(speeds.indexOf(pace.current) + 1) % speeds.length];
+    pace.current = next as number;
+    setSpeed(pace.current);
+  }, [speeds]);
+
+  const press = useCallback(
+    (pressed: Element): void => {
+      if (awaiting === undefined) return;
+      const laid = assertPresent(timeline, "the scene's timeline");
+      const waited = laid.steps[awaiting] as { on?: string };
+      if (waited.on !== undefined && pressed.closest(waited.on) === null) {
+        return;
+      }
+      practised.current = awaiting;
+      setAwaiting(undefined);
+      setPlaying(true);
+    },
+    [awaiting, timeline],
+  );
+
+  return {
+    screenRef,
+    layerRef,
+    frame,
+    timeline,
+    position,
+    moment,
+    profile,
+    playing,
+    speed,
+    speeds,
+    loop,
+    awaiting,
+    play,
+    pause,
+    seek,
+    stepKeyframe,
+    cycleSpeed,
+    setLoop,
+    press,
+  };
+};
+
+export default useMotion;

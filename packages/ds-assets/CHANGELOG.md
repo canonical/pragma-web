@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+### Bug Fixes
+
+* **deps:** bumps dependency jsdom to v31 ([#1631](https://github.com/canonical/pragma-web/issues/1631)) ([2a84551](https://github.com/canonical/pragma-web/commit/2a8455140e4c039b6a8e806bc0ac78d0f6aa4183))
+* **deps:** bumps pragma-core to v0.46.0 ([#1626](https://github.com/canonical/pragma-web/issues/1626)) ([440743e](https://github.com/canonical/pragma-web/commit/440743e40df3812d51e7adc0ff41bc8c56c3a8b9))
+
+### Features
+
+* **ds-assets,react-boilerplate-vite:** adds application icons through a CustomIcons interface ([#1713](https://github.com/canonical/pragma-web/issues/1713)) ([203ce4c](https://github.com/canonical/pragma-web/commit/203ce4c42e97c02af70e309bdd1cc9f81c49193d))
+* **ds-assets:** add 43 Launchpad icons ([#1682](https://github.com/canonical/pragma-web/issues/1682)) ([8c122bb](https://github.com/canonical/pragma-web/commit/8c122bb2be24d5a6e4260d49165492ddb43299cc)), closes [#1658](https://github.com/canonical/pragma-web/issues/1658)
+
+
 # [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
 
 **Note:** Version bump only for package @canonical/ds-assets

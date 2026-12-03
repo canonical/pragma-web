@@ -29,7 +29,7 @@ import {
   parseStaticPair,
   resolvePort,
   resolveStaticFile,
-} from "@canonical/react-ssr/server";
+} from "../lib/server/index.js";
 
 // Minimal local declaration of the Bun globals this bin uses. Declaring them
 // here (rather than pulling in `bun-types` globally) keeps Bun's type overrides
