@@ -3,6 +3,37 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+### Bug Fixes
+
+* **ds-implementations:** skips stories and tests when collecting implementations ([#1607](https://github.com/canonical/pragma-web/issues/1607)) ([289128e](https://github.com/canonical/pragma-web/commit/289128e49bf9bbb94b57b840a028a57786057aa2))
+
+
+# [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
+
+**Note:** Version bump only for package @canonical/ds-implementations
+
+
+
+
+
+# [0.46.0](https://github.com/canonical/pragma-web/compare/v0.45.0...v0.46.0) (2026-11-13)
+
+**Note:** Version bump only for package @canonical/ds-implementations
+
+
+
+
+
+# [0.45.0](https://github.com/canonical/pragma-web/compare/v0.44.1...v0.45.0) (2026-10-23)
+
+**Note:** Version bump only for package @canonical/ds-implementations
+
+
+
+
+
 # [0.44.0](https://github.com/canonical/pragma-web/compare/v0.43.0...v0.44.0) (2026-10-05)
 
 **Note:** Version bump only for package @canonical/ds-implementations

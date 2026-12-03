@@ -1,0 +1,75 @@
+/* A tour: one clip over the whole page, with its chapters to go to. */
+.mo-tour {
+  width: min(960px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--mo-edge, var(--mo-bg, #111));
+  background: var(--mo-paper, #fff);
+  color: inherit;
+}
+.mo-tour::backdrop {
+  background: color-mix(in oklab, var(--mo-bg, #111) 55%, transparent);
+}
+.mo-tour-body {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px;
+  align-items: start;
+}
+.mo-tour-side {
+  display: grid;
+  gap: 16px;
+}
+.mo-tour-chapters {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mo-tour-key {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin: 0;
+}
+.mo-tour-key kbd {
+  padding: 6px 16px 7px;
+  font: inherit;
+  font-size: 1.4em;
+  font-weight: 600;
+  color: var(--mo, #6a35e8);
+  border: 1.5px solid var(--mo, #6a35e8);
+  border-bottom-width: 4px;
+  border-radius: 6px;
+}
+.mo-tour-close {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: start;
+  opacity: 0.6;
+}
+.mo-tour-chapters li {
+  opacity: 0.6;
+}
+.mo-tour-chapters li[aria-current="step"] {
+  opacity: 1;
+  font-weight: 600;
+}
+.mo-tour .motion-figure {
+  width: 100%;
+  justify-self: center;
+}
+.mo-tour .motion-figure.mo-phone {
+  width: min(340px, 100%);
+}
+@media (max-width: 640px) {
+  .mo-tour-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

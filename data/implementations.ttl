@@ -10,10 +10,15 @@ ds:implementation.library.ds-types
     rdfs:seeAlso <https://github.com/canonical/pragma-web/blob/main/data/ds-types/implementationLibrary.ttl>;
     ds:implementationCount 8.
 
+ds:implementation.library.react-ds-app
+    a ds:ImplementationLibrary;
+    rdfs:seeAlso <https://github.com/canonical/pragma-web/blob/main/data/react-ds-app/implementationLibrary.ttl>;
+    ds:implementationCount 18.
+
 ds:implementation.library.react-ds-global
     a ds:ImplementationLibrary;
     rdfs:seeAlso <https://github.com/canonical/pragma-web/blob/main/data/react-ds-global/implementationLibrary.ttl>;
-    ds:implementationCount 41.
+    ds:implementationCount 40.
 
 ds:implementation.library.react-ds-global-form
     a ds:ImplementationLibrary;
@@ -23,4 +28,9 @@ ds:implementation.library.react-ds-global-form
 ds:implementation.library.svelte-ds-global
     a ds:ImplementationLibrary;
     rdfs:seeAlso <https://github.com/canonical/pragma-web/blob/main/data/svelte-ds-global/implementationLibrary.ttl>;
-    ds:implementationCount 8.
+    ds:implementationCount 11.
+
+ds:implementation.library.svelte-ds-global-form
+    a ds:ImplementationLibrary;
+    rdfs:seeAlso <https://github.com/canonical/pragma-web/blob/main/data/svelte-ds-global-form/implementationLibrary.ttl>;
+    ds:implementationCount 42.

@@ -1,0 +1,156 @@
+/* The look of the example application: a small list of tasks. Nothing here belongs to motion. */
+:root {
+  --paper: #fbfaf7;
+  --ink: #1b1b18;
+  --quiet: #73736b;
+  --rule: #dcdad2;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #141412;
+    --ink: #ecebe4;
+    --quiet: #9a998f;
+    --rule: #2e2e2a;
+  }
+}
+/* motion reads these; map them to the page's own tokens. */
+:root {
+  --mo-paper: var(--paper);
+  --mo-ink: var(--ink);
+  --mo-quiet: var(--quiet);
+  --mo-rule: var(--rule);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mo: #b9a0ff;
+    --mo-bg: #000;
+    --mo-edge: var(--rule);
+  }
+}
+body {
+  margin: 0;
+  padding: 24px 16px;
+  font:
+    15px / 1.45 system-ui,
+    sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+h1 {
+  font-size: inherit;
+  margin: 0 0 4px;
+}
+.lede {
+  color: var(--quiet);
+  max-width: 62ch;
+  margin: 0 0 28px;
+}
+a {
+  color: inherit;
+}
+pre {
+  color: var(--quiet);
+  margin: 0 0 20px;
+  white-space: pre-wrap;
+}
+[hidden] {
+  display: none;
+}
+.app {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+.app-top {
+  padding: 12px 16px;
+  font-weight: 600;
+  background: var(--paper);
+  position: relative;
+  z-index: 2;
+}
+.app-list {
+  padding: 0 16px;
+  flex: 1;
+}
+.app-head {
+  margin: 0;
+  padding: 8px 0;
+  font: inherit;
+  color: var(--quiet);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 12px;
+}
+.app-row {
+  margin: 0;
+  padding: 10px 0;
+  display: flex;
+  gap: 12px;
+}
+.app-row > b {
+  color: var(--quiet);
+  font-weight: 400;
+  width: 1.4em;
+}
+.app-row.on {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  box-shadow:
+    -16px 0 0 color-mix(in oklab, var(--ink) 7%, transparent),
+    16px 0 0 color-mix(in oklab, var(--ink) 7%, transparent);
+}
+.app-note {
+  color: var(--quiet);
+  padding: 10px 0;
+  margin: 0;
+}
+.app-line {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--ink);
+  background: var(--paper);
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+}
+.app-line > b {
+  font-weight: 600;
+}
+.app-line > span:empty::before {
+  content: "Write a task";
+  color: var(--quiet);
+}
+.app-side {
+  border-inline-start: 1px solid var(--rule);
+  padding: 0 16px;
+  color: var(--quiet);
+}
+.app.wide {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  grid-template-rows: auto 1fr auto;
+}
+.app.wide > :where(.app-top, .app-line) {
+  grid-column: 1 / -1;
+}
+/* The screen motion draws frames in. The figure frames it, so the shells need no border of their own. */
+.mo-screen {
+  display: flex;
+  flex-direction: column;
+}
+.mo-screen > .app {
+  flex: 1;
+}
+
+/* States. A clip has no pointer and no focus of its own: the player marks what is hovered, pressed and focused,
+   and gives the page a twin of each of these rules that answers to its marks. */
+.app-row:hover {
+  background: color-mix(in oklab, var(--ink) 4%, transparent);
+}
+.app-row:active {
+  background: color-mix(in oklab, var(--ink) 12%, transparent);
+}
+.app-line:focus-within {
+  box-shadow: inset 0 2px 0 var(--ink);
+}

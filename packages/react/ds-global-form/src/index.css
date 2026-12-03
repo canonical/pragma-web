@@ -121,6 +121,10 @@
 
     --form-input-background: var(--color-foreground-input);
     --form-input-color: var(--color-text);
+    /* Mask text (the native date/time segments and separators) reads the muted
+     * token while the input is empty; a real value restores --form-input-color.
+     * See the date/datetime sheets for the WebKit segment selectors. */
+    --form-input-color-mask: var(--color-text-muted);
     --form-input-font-size: var(--typography-text-primary-font-size);
     --form-input-line-height: var(--typography-text-primary-line-height);
 
@@ -140,15 +144,30 @@
 
     /* ── Description ────────────────────────────────────────────────── */
 
-    /* Description reads the SECONDARY type ramp (design review): it is subordinate
-       supporting text, so it takes the smaller secondary size, not the primary
-       body size. Colour is already the muted token. */
+    /* Subordinate supporting text: reads the SECONDARY type ramp. */
     --form-description-font-size: var(--typography-text-secondary-font-size);
+    --form-description-font-weight: var(
+      --typography-text-secondary-font-weight
+    );
+    --form-description-line-height: var(
+      --typography-text-secondary-line-height-dimension
+    );
+    --form-description-letter-spacing: var(
+      --typography-text-secondary-letter-spacing
+    );
     --form-description-color: var(--color-text-muted);
 
     /* ── Error ──────────────────────────────────────────────────────── */
 
-    --form-error-font-size: var(--typography-text-primary-font-size);
+    /* Status message: reads the SECONDARY type ramp like the description. */
+    --form-error-font-size: var(--typography-text-secondary-font-size);
+    --form-error-font-weight: var(--typography-text-secondary-font-weight);
+    --form-error-line-height: var(
+      --typography-text-secondary-line-height-dimension
+    );
+    --form-error-letter-spacing: var(
+      --typography-text-secondary-letter-spacing
+    );
     --form-error-color: var(--modifier-color-text, var(--color-text-error));
 
     /* ── State colors ───────────────────────────────────────────────── */
@@ -160,7 +179,7 @@
     /* Design review (15/07): a disabled control shows no border. Default the
      * disabled border to transparent; a theme wanting a visible disabled border
      * can still override this token (e.g. back to `--disabled--color-border`). */
-    --form-input-border-color-disabled: transparent;
+    --form-input-border-color-disabled: var(--color-border-disabled);
 
     /* ── Focus ring ─────────────────────────────────────────────────── */
 
@@ -213,17 +232,18 @@
   }
 
   /* ── .ds.input.chrome — shared input chrome ─────────────────────────
-   * Applied on native <textarea>/<select> directly, and on the
-   * composite .ds.input.text wrapper for <input> + prefix/suffix.
+   * Applied on native <textarea> directly, and on the composite wrappers
+   * (.ds.input.text, .ds.input.select, …) that hold an <input>/<select>
+   * leaf plus optional siblings (prefix/suffix, chevron overlay).
    *
    * Inline padding is deliberately NOT set here. On composite wrappers the
-   * text-bearing leaf is the inner <input>, which carries its own
+   * text-bearing leaf is the inner form element, which carries its own
    * `padding-inline`; if the wrapper ALSO had it the text would be inset twice
    * (and prefix/suffix would sit off the edge). So the inline padding lives on
-   * the leaf in every case: the inner <input> for composite inputs (text,
-   * number, password, phone …), and the element itself for the direct-chrome
-   * inputs (date, time, datetime, select, textarea), which set it locally.
-   * Only the block padding (baseline-grid height) is shared here.
+   * the leaf in every case: the inner <input>/<select> for composite inputs
+   * (text, number, password, phone, select …), and the element itself for the
+   * direct-chrome inputs (date, time, datetime, textarea), which set it
+   * locally. Only the block padding (baseline-grid height) is shared here.
    */
   .ds.input.chrome {
     display: block;
@@ -287,7 +307,7 @@
       border-color var(--motion-duration-fast) ease,
       box-shadow var(--motion-duration-fast) ease;
 
-    &:hover:not(:disabled, :has(input:disabled)) {
+    &:hover:not(:disabled, :has(input:disabled), :has(select:disabled)) {
       background-color: var(
         --hover--color-foreground-input,
         var(--color-foreground-input-hover)
@@ -312,12 +332,9 @@
      * :root) but stays a themeable override point. The background + muted text
      * carry the disabled affordance instead. */
     &:disabled,
-    &:has(input:disabled) {
-      border-color: var(--form-input-border-color-disabled);
-      border-top-color: var(--form-input-border-color-disabled);
-      border-right-color: var(--form-input-border-color-disabled);
+    &:has(input:disabled),
+    &:has(select:disabled) {
       border-bottom-color: var(--form-input-border-color-disabled);
-      border-left-color: var(--form-input-border-color-disabled);
       background-color: var(--form-input-background-disabled);
       color: var(--form-input-color-disabled);
       cursor: not-allowed;
@@ -333,11 +350,11 @@
    *
    * EXCEPTION — the borderless choices fieldset. A choices group (radios/checkboxes)
    * has no single input border to paint (each option is its own borderless control),
-   * so its `<legend>` (a `.ds.field-label`) is the ONLY place an error can be shown
+   * so its label (a `.ds.field-label`) is the ONLY place an error can be shown
    * without lighting up every option box. Such a group renders its Wrapper label as
-   * a `<legend>` (the `mockLabel` path), so the recolour is SCOPED to a legend
-   * label — a normal field's `<label>` is untouched. */
-  .danger > legend.ds.field-label {
+   * plain text, not a `<label>` (the `mockLabel` path), so the recolour is SCOPED
+   * to a non-`<label>` field label — a normal field's `<label>` is untouched. */
+  .danger > .ds.field-label:not(label) {
     color: var(--form-error-color);
 
     /* The required "*" marker recolours WITH the label (it pins its own colour to

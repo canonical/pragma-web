@@ -29,4 +29,15 @@ exclude = [
     # npm registry pages aggressively rate-limit and bot-block CI requests.
     "^https?://(www\\.)?npmjs\\.(com|org)",
     "^https://docs\\.npmjs\\.com",
+    # Ephemeral, auth-walled agent session links.
+    "^https://claude\\.ai/",
+    # The repository had two names before this one (canonical/ds25, then
+    # canonical/pragma) and absorbed canonical/design-tokens; the issues and
+    # pull requests those names carried went away with them, but the generated
+    # changelogs still cite them.
+    "^https://github\\.com/canonical/(ds25|pragma|design-tokens)/",
+    # Mangled URLs the changelog generator autolinked: doubled addresses and
+    # pull-request titles read as repository paths.
+    "^https://github\\.com//",
+    "^https://github\\.com/(hi|post-|pre-)/issues/",
 ]

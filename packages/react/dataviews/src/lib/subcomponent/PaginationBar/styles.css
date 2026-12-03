@@ -1,0 +1,146 @@
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+@layer ds.components.global {
+  /**
+   * PaginationBar styles
+   *
+   * The specification is the anatomy beside the code,
+   * `PaginationBar.anatomy.yaml`. Every value below is one it binds; what it
+   * could not bind is recorded there, never hardcoded here.
+   *
+   * The selects and icon buttons are the design system's own. The bar themes
+   * the selects through the form layer's input tokens and overrides only
+   * what a row of them needs: a select's width.
+   */
+  .ds.data-table-pagination-bar {
+    /* The component tokens, each a binding to a design token, set on the
+       bar so no token leaks onto the page: a theme or a host retunes the
+       bar by setting them, and the anatomy names what each binds. */
+    --data-table-pagination-bar-gap: var(--space-100);
+    --data-table-pagination-bar-gap-control: var(--space-050);
+    /* The inset a control keeps from the divider beside it. */
+    --data-table-pagination-bar-inset-inline: var(--space-100);
+    /* shim: design-tokens stroke */
+    --data-table-pagination-bar-border-width: var(
+      --stroke-width-border,
+      var(--dimension-stroke-thickness-medium)
+    );
+    --data-table-pagination-bar-border-color: var(--color-border-muted);
+    --data-table-pagination-bar-font-family: var(
+      --typography-text-primary-font-family
+    );
+    --data-table-pagination-bar-font-size: var(
+      --typography-text-primary-font-size
+    );
+    --data-table-pagination-bar-font-weight: var(
+      --typography-text-primary-font-weight
+    );
+    /* shim: design-tokens stroke */
+    --data-table-pagination-bar-divider-inline-size: var(
+      --stroke-width-border,
+      var(--dimension-stroke-thickness-medium)
+    );
+    /* shim: design-tokens size */
+    --data-table-pagination-bar-divider-block-size: var(
+      --size-divider-block,
+      var(--dimension-300)
+    );
+    /* shim: design-tokens stacking */
+    --data-table-pagination-bar-stacking: var(--stacking-sticky, 1);
+    --data-table-pagination-bar-divider-color: var(--color-border-muted);
+
+    /* The channel-bound tokens, resolved where the channels are set: the
+       leading inset reads the density channel, as the table's cells do; the
+       colours are the surface the bar sits on, so the rows it covers do not
+       show through. */
+    --data-table-pagination-bar-padding-inline-start: var(
+      --density-padding-inline
+    );
+    --data-table-pagination-bar-color-text: var(
+      --surface-color-text,
+      var(--color-text)
+    );
+    --data-table-pagination-bar-color-background: var(
+      --surface-color-background,
+      var(--color-background)
+    );
+
+    /* Held to the bottom of whatever scrolls it, over the rows beneath. */
+    position: sticky;
+    inset-block-end: 0;
+    z-index: var(--data-table-pagination-bar-stacking);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--data-table-pagination-bar-gap);
+    padding-inline-start: var(--data-table-pagination-bar-padding-inline-start);
+    color: var(--data-table-pagination-bar-color-text);
+    font-family: var(--data-table-pagination-bar-font-family);
+    font-size: var(--data-table-pagination-bar-font-size);
+    font-weight: var(--data-table-pagination-bar-font-weight);
+    background-color: var(--data-table-pagination-bar-color-background);
+    border-block-start: var(--data-table-pagination-bar-border-width) solid
+      var(--data-table-pagination-bar-border-color);
+
+    & > .sizing,
+    & > .paging {
+      display: flex;
+      align-items: center;
+      gap: var(--data-table-pagination-bar-gap);
+    }
+
+    & > .sizing > .page-size,
+    & > .paging > .page {
+      display: flex;
+      align-items: center;
+      gap: var(--data-table-pagination-bar-gap-control);
+      white-space: nowrap;
+    }
+
+    & > .paging > .page {
+      padding-inline-end: var(--data-table-pagination-bar-inset-inline);
+    }
+
+    & > .sizing > .summary {
+      padding-inline-start: var(--data-table-pagination-bar-inset-inline);
+      white-space: nowrap;
+    }
+
+    & > .sizing > .divider,
+    & > .paging > .divider {
+      inline-size: var(--data-table-pagination-bar-divider-inline-size);
+      block-size: var(--data-table-pagination-bar-divider-block-size);
+      background-color: var(--data-table-pagination-bar-divider-color);
+    }
+
+    /* The input chrome fills its container; in a bar it takes its content. */
+    & > .sizing > .page-size > .ds.input.select,
+    & > .paging > .page > .ds.input.select {
+      inline-size: auto;
+    }
+
+    & > .paging > .navigation {
+      display: flex;
+      align-items: center;
+    }
+
+    /* A control only the enhancement can drive waits for scripting; the
+       baseline's submit controls leave only once the page has hydrated, so
+       a page whose script never runs keeps a way to page. */
+    & > .paging > .navigation > .scripted {
+      display: none;
+    }
+
+    @media (scripting: enabled) {
+      & > .paging > .navigation > .scripted {
+        display: inline-flex;
+      }
+    }
+
+    &[data-hydrated] > .sizing > .page-size > .submit,
+    &[data-hydrated] > .paging > .page > .submit {
+      display: none;
+    }
+  }
+}

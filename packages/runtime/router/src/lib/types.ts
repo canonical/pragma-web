@@ -172,6 +172,33 @@ export type AnyRouteContent = BivariantCallback<
   preload?: () => Promise<RouteModule>;
 };
 
+/**
+ * Augmentable registration interface for application-wide router types.
+ *
+ * Declare `meta` once to type every route's `meta`:
+ *
+ * ```ts
+ * declare module "@canonical/router-core" {
+ *   interface RouterRegister {
+ *     meta: { readonly label?: string };
+ *   }
+ * }
+ * ```
+ *
+ * `@canonical/router-react` merges its own `RouterRegister` into this one,
+ * so a React app declares `meta` there, beside `routes`.
+ */
+// biome-ignore lint/suspicious/noEmptyInterface: must be an interface for declaration merging
+export interface RouterRegister {}
+
+/**
+ * The type of every route's `meta`: the shape declared on
+ * {@link RouterRegister}, or a readonly record when none is declared.
+ */
+export type RouteMeta = RouterRegister extends { meta: infer TMeta }
+  ? TMeta
+  : Readonly<Record<string, unknown>>;
+
 export interface DataRouteInput<
   TPath extends string = string,
   TSearchSchema extends StandardSchemaV1 | undefined = undefined,
@@ -197,7 +224,7 @@ export interface DataRouteInput<
   readonly params?: TParamsSchema;
   readonly search?: TSearchSchema;
   readonly wrappers?: TWrappers;
-  readonly meta?: Readonly<Record<string, unknown>>;
+  readonly meta?: RouteMeta;
 }
 
 export type StaticRedirectStatus = 301 | 308;
@@ -213,7 +240,7 @@ export interface RedirectRouteInput<
   readonly status: StaticRedirectStatus;
   readonly params?: TParamsSchema;
   readonly wrappers?: TWrappers;
-  readonly meta?: Readonly<Record<string, unknown>>;
+  readonly meta?: RouteMeta;
 }
 
 export type RouteInput<
@@ -251,7 +278,7 @@ export interface DataRouteDefinition<
   readonly params?: TParamsSchema;
   readonly search?: TSearchSchema;
   readonly wrappers: TWrappers;
-  readonly meta?: Readonly<Record<string, unknown>>;
+  readonly meta?: RouteMeta;
 }
 
 export interface RedirectRouteDefinition<
@@ -265,7 +292,7 @@ export interface RedirectRouteDefinition<
   readonly status: StaticRedirectStatus;
   readonly params?: TParamsSchema;
   readonly wrappers: TWrappers;
-  readonly meta?: Readonly<Record<string, unknown>>;
+  readonly meta?: RouteMeta;
 }
 
 export type RouteDefinition<
@@ -296,7 +323,7 @@ export interface AnyRoute {
   readonly redirect?: string;
   readonly status?: number;
   readonly wrappers: readonly AnyWrapper[];
-  readonly meta?: Readonly<Record<string, unknown>>;
+  readonly meta?: RouteMeta;
   parse(url: string | URL): Readonly<Record<string, unknown>> | null;
   render(params: Readonly<Record<string, unknown>>): string;
 }

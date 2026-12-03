@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+*.*.map
+
+# Test output
+coverage/
+
+# Example output
+examples/04-single-file/clip.html

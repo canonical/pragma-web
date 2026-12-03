@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>motion · one clip, to embed</title>
+  <link rel="stylesheet" href="../../dist/motion.css">
+  <link rel="stylesheet" href="../shared/demo.css">
+  <style>body { padding: 12px; }</style>
+</head>
+<body>
+  <!-- A page made to be shown in an iframe: one clip and nothing else.
+       embed.html#remove shows the scene named remove. -->
+  <div id="clips"></div>
+  <div id="frames" hidden></div>
+
+  <script src="../shared/demo.js"></script>
+  <script src="../../dist/motion.global.js"></script>
+  <script>
+    document.getElementById("frames").innerHTML = DEMO.framesHtml;
+    window.mounted = Motion.mountScenes({
+      scenes: DEMO.scenes,
+      into: document.getElementById("clips"),
+      profile: DEMO.profile,
+      // One scene alone. Named in the address here; pass a fixed id where the address cannot be relied on.
+      solo: location.hash.slice(1) || "scroll",
+      // Tell the page that embeds this one how tall the clip is, so its iframe never scrolls.
+      embedded: true,
+    });
+  </script>
+</body>
+</html>

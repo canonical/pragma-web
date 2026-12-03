@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "motion casts",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "title", "steps"],
+    "additionalProperties": false,
+    "properties": {
+      "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+      "title": { "type": "string" },
+      "device": {
+        "type": "string",
+        "description": "The name of a shell in the profile. phone and wide exist by default."
+      },
+      "clip": {
+        "type": "boolean",
+        "description": "A longer end-to-end story (20 to 30 s) with chapters."
+      },
+      "loop": { "type": "boolean" },
+      "about": {
+        "type": "object",
+        "required": ["kind", "name"],
+        "properties": {
+          "kind": { "type": "string" },
+          "name": { "type": "string" }
+        },
+        "description": "What the scene shows in the product's own model: a journey, a situation, a requirement."
+      },
+      "steps": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": ["frame"],
+              "additionalProperties": false,
+              "properties": {
+                "frame": { "type": "string" },
+                "hold": { "type": "number", "minimum": 0 },
+                "type": {
+                  "type": "boolean",
+                  "description": "Type the frame's line in, letter by letter."
+                },
+                "cps": { "type": "number" },
+                "say": { "type": "string" },
+                "chapter": { "type": "string" }
+              }
+            },
+            {
+              "type": "object",
+              "required": ["do"],
+              "additionalProperties": false,
+              "properties": {
+                "do": {
+                  "enum": [
+                    "tap",
+                    "hold",
+                    "slide",
+                    "drag",
+                    "move",
+                    "click",
+                    "wheel",
+                    "key",
+                    "type",
+                    "wait"
+                  ]
+                },
+                "on": {
+                  "type": "string",
+                  "description": "A CSS selector inside the frame in view."
+                },
+                "at": {
+                  "type": "array",
+                  "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "ms": { "type": "number", "minimum": 0 },
+                "to": { "enum": ["start", "end"] },
+                "depth": { "enum": ["short", "deep"] },
+                "dy": { "type": "number" },
+                "move": { "type": "string" },
+                "k": { "type": "string" },
+                "text": { "type": "string" },
+                "cps": { "type": "number" },
+                "practice": {
+                  "type": "boolean",
+                  "description": "For a tap, a click or a hold: wait for the reader to do it on the frame before going on, where the page plays its scenes for practice."
+                },
+                "say": { "type": "string" },
+                "chapter": { "type": "string" }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

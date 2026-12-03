@@ -1,0 +1,411 @@
+/**
+ * The column management hook's edges, driven directly: changes that change
+ * nothing, what each change says, focus a hidden column leaves behind, and
+ * destinations without a location. What a reader sees of it is tested
+ * through the settings part.
+ */
+
+import { createMemoryLocation } from "@canonical/dataviews-core";
+import {
+  createMemoryPresentation,
+  resolveMessages,
+} from "@canonical/dataviews-core/bindings";
+import {
+  buildStoredView,
+  createStandInViewStore,
+} from "@canonical/dataviews-core/testing";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { createRef, type ReactNode } from "react";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import {
+  buildMachine,
+  createMachineProvider,
+} from "../../../../../../../../testing/index.js";
+import type { DataTableColumn } from "../common/index.js";
+import useColumnManagement from "./useColumnManagement.js";
+
+const columns: readonly DataTableColumn[] = [
+  { id: "name", header: "Name" },
+  { id: "status", header: "Status" },
+];
+
+/**
+ * The hook over a provider, with a header row the test builds or none, and
+ * an announcer that records what it is told.
+ */
+const mountHook = (
+  row: HTMLTableRowElement | null = null,
+  declared: readonly DataTableColumn[] = columns,
+) => {
+  const { provider } = createMachineProvider({
+    rows: [buildMachine("m-1", "a")],
+  });
+  const headerRow = createRef<HTMLTableRowElement>();
+  Object.assign(headerRow, { current: row });
+  const announce = vi.fn<(message: ReactNode) => void>();
+  const hook = renderHook(() =>
+    useColumnManagement(
+      provider,
+      { table: "t", presentation: provider.presentation, shared: true },
+      declared,
+      headerRow,
+      resolveMessages(),
+      announce,
+    ),
+  );
+  return { provider, hook, announce };
+};
+
+/** A header row of cells, each holding a button named for its column, or none. */
+const buildHeaderRow = (
+  cells: readonly (string | null)[],
+): HTMLTableRowElement => {
+  const row = document.createElement("tr");
+  for (const name of cells) {
+    const cell = document.createElement("th");
+    if (name !== null) {
+      const button = document.createElement("button");
+      button.textContent = name;
+      cell.append(button);
+    }
+    row.append(cell);
+  }
+  document.body.append(row);
+  onTestFinished(() => {
+    row.remove();
+  });
+  return row;
+};
+
+describe("useColumnManagement", () => {
+  it("says why no column can change while the view a link opened is listed", () => {
+    const { provider } = createMachineProvider({
+      rows: [buildMachine("m-1", "a")],
+      location: createMemoryLocation({ href: "/machines?view=v1" }),
+      views: createStandInViewStore({ list: () => new Promise(() => {}) }),
+    });
+    onTestFinished(provider.observe());
+    const hook = renderHook(() =>
+      useColumnManagement(
+        provider,
+        { table: "t", presentation: provider.presentation, shared: true },
+        columns,
+        createRef<HTMLTableRowElement>(),
+        resolveMessages(),
+        vi.fn(),
+      ),
+    );
+    expect(provider.views?.state.get().listing.status).toBe("pending");
+    expect(hook.result.current).toHaveProperty(
+      "reason",
+      "Columns can change once the linked view has loaded.",
+    );
+  });
+
+  it("holds through a failed listing until a refresh shows the view", async () => {
+    const view = buildStoredView({ query: "" });
+    let listed = false;
+    const { provider } = createMachineProvider({
+      rows: [buildMachine("m-1", "a")],
+      location: createMemoryLocation({ href: "/machines?view=v1" }),
+      views: createStandInViewStore({
+        list: async () => {
+          if (!listed) {
+            throw new Error("offline");
+          }
+          return { views: [view], unreadable: [] };
+        },
+        get: async () => ({ status: "found", view }),
+      }),
+    });
+    onTestFinished(provider.observe());
+    const hook = renderHook(() =>
+      useColumnManagement(
+        provider,
+        { table: "t", presentation: provider.presentation, shared: true },
+        columns,
+        createRef<HTMLTableRowElement>(),
+        resolveMessages(),
+        vi.fn(),
+      ),
+    );
+    await waitFor(() =>
+      expect(provider.views?.state.get().listing.status).toBe("failed"),
+    );
+    expect(hook.result.current).toHaveProperty(
+      "reason",
+      "Columns can change once the linked view has loaded.",
+    );
+    listed = true;
+    act(() => provider.views?.refresh());
+    await waitFor(() =>
+      expect(hook.result.current).toHaveProperty("reason", null),
+    );
+  });
+
+  it("never waits for a table keeping its arrangement to itself", () => {
+    const { provider } = createMachineProvider({
+      rows: [buildMachine("m-1", "a")],
+      location: createMemoryLocation({ href: "/machines?view=v1" }),
+      views: createStandInViewStore({ list: () => new Promise(() => {}) }),
+    });
+    onTestFinished(provider.observe());
+    const hook = renderHook(() =>
+      useColumnManagement(
+        provider,
+        {
+          table: "table",
+          presentation: createMemoryPresentation(),
+          shared: false,
+        },
+        columns,
+        createRef<HTMLTableRowElement>(),
+        resolveMessages(),
+        vi.fn(),
+      ),
+    );
+    expect(hook.result.current).toHaveProperty("reason", null);
+  });
+
+  it("says nothing once the view a link opened is shown", async () => {
+    const view = buildStoredView({ query: "" });
+    const { provider } = createMachineProvider({
+      rows: [buildMachine("m-1", "a")],
+      location: createMemoryLocation({ href: "/machines?view=v1" }),
+      views: createStandInViewStore({
+        list: async () => ({ views: [view], unreadable: [] }),
+        get: async () => ({ status: "found", view }),
+      }),
+    });
+    onTestFinished(provider.observe());
+    const hook = renderHook(() =>
+      useColumnManagement(
+        provider,
+        { table: "t", presentation: provider.presentation, shared: true },
+        columns,
+        createRef<HTMLTableRowElement>(),
+        resolveMessages(),
+        vi.fn(),
+      ),
+    );
+    await waitFor(() =>
+      expect(provider.views?.state.get().current?.id).toBe("v1"),
+    );
+    expect(hook.result.current).toHaveProperty("reason", null);
+  });
+
+  it("says nothing while views are listed and the location opens none", () => {
+    const { provider } = createMachineProvider({
+      rows: [buildMachine("m-1", "a")],
+      location: createMemoryLocation({ href: "/machines" }),
+      views: createStandInViewStore({ list: () => new Promise(() => {}) }),
+    });
+    onTestFinished(provider.observe());
+    const hook = renderHook(() =>
+      useColumnManagement(
+        provider,
+        { table: "t", presentation: provider.presentation, shared: true },
+        columns,
+        createRef<HTMLTableRowElement>(),
+        resolveMessages(),
+        vi.fn(),
+      ),
+    );
+    expect(provider.views?.state.get().listing.status).toBe("pending");
+    expect(hook.result.current).toHaveProperty("reason", null);
+  });
+
+  it("changes nothing and announces nothing for a column it does not declare or a change that does nothing", () => {
+    const { provider, hook, announce } = mountHook();
+    act(() => {
+      hook.result.current.changeColumn("region", "hide");
+      hook.result.current.changeColumn("name", "move-left");
+      hook.result.current.changeColumn("name", "show");
+      hook.result.current.resetColumns();
+    });
+    expect(provider.presentation.state.get().presentation).toEqual({});
+    expect(announce).not.toHaveBeenCalled();
+    expect(hook.result.current.resettable).toBe(false);
+  });
+
+  it("reads each declared column's offers, and throws for a column it does not declare", () => {
+    const { hook } = mountHook();
+    expect(hook.result.current.readOffers("status")).toEqual({
+      hide: true,
+      show: false,
+      "move-left": true,
+      "move-right": false,
+    });
+    expect(() => hook.result.current.readOffers("region")).toThrow(
+      'no column "region" is declared',
+    );
+  });
+
+  it("spells no destination without a location", () => {
+    const { hook } = mountHook();
+    expect(hook.result.current.listDestinations()).toBeNull();
+  });
+
+  it("spells no destination for a table keeping its arrangement to itself", () => {
+    const { provider } = createMachineProvider({
+      location: createMemoryLocation({ href: "/machines" }),
+    });
+    const { result } = renderHook(() =>
+      useColumnManagement(
+        provider,
+        {
+          table: "table",
+          presentation: createMemoryPresentation(),
+          shared: false,
+        },
+        columns,
+        createRef<HTMLTableRowElement>(),
+        resolveMessages(),
+        () => {},
+      ),
+    );
+    expect(result.current.listDestinations()).toBeNull();
+  });
+
+  it("says where each change leaves the column, in the messages' words", () => {
+    const { hook, announce } = mountHook();
+    act(() => {
+      hook.result.current.changeColumn("status", "move-left");
+    });
+    expect(announce).toHaveBeenLastCalledWith(
+      "Status moved to position 1 of 2",
+    );
+    act(() => {
+      hook.result.current.changeColumn("status", "hide");
+    });
+    expect(announce).toHaveBeenLastCalledWith("Status hidden");
+    act(() => {
+      hook.result.current.changeColumn("status", "show");
+    });
+    expect(announce).toHaveBeenLastCalledWith("Status shown, position 1 of 2");
+    expect(hook.result.current.resettable).toBe(true);
+    act(() => {
+      hook.result.current.resetColumns();
+    });
+    expect(announce).toHaveBeenLastCalledWith("Table settings reset");
+  });
+
+  it("says a column that cannot be hidden is always shown, and changes nothing", () => {
+    const { provider, hook, announce } = mountHook(null, [
+      { id: "name", header: "Name", hideable: false },
+      { id: "status", header: "Status" },
+    ]);
+    act(() => {
+      hook.result.current.changeColumn("name", "hide");
+    });
+    expect(announce).toHaveBeenCalledExactlyOnceWith("Name is always shown");
+    expect(provider.presentation.state.get().presentation).toEqual({});
+  });
+
+  it("says every column refused in one moment, not the last alone", () => {
+    const { hook, announce } = mountHook(null, [
+      { id: "name", header: "Name", hideable: false },
+      { id: "status", header: "Status", hideable: false },
+    ]);
+    act(() => {
+      hook.result.current.changeColumn("name", "hide");
+      hook.result.current.changeColumn("status", "hide");
+    });
+    // Each column is its own subject: neither refusal stands for the other.
+    expect(announce).toHaveBeenCalledTimes(2);
+    expect(announce).toHaveBeenNthCalledWith(1, "Name is always shown");
+    expect(announce).toHaveBeenNthCalledWith(2, "Status is always shown");
+  });
+
+  it("moves the focus a hidden column took with it to the header control standing where it stood", () => {
+    const row = buildHeaderRow(["Name"]);
+    const { hook } = mountHook(row);
+    act(() => {
+      (document.activeElement as HTMLElement | null)?.blur();
+      hook.result.current.changeColumn("status", "hide");
+    });
+    // The column stood second; one control is left, so the last takes it.
+    expect(row.querySelector("button")).toHaveFocus();
+  });
+
+  it("walks past headings holding no control, the nearest after then before, never to the settings first", () => {
+    const row = buildHeaderRow([null, "Before", null, null]);
+    const settings = document.createElement("div");
+    settings.setAttribute("role", "columnheader");
+    settings.className = "ds data-table-settings-cell";
+    settings.append(document.createElement("button"));
+    row.append(settings);
+    const { hook } = mountHook(row);
+    act(() => {
+      (document.activeElement as HTMLElement | null)?.blur();
+      hook.result.current.changeColumn("name", "hide");
+    });
+    // The first heading, standing where the hidden column stood, holds no
+    // control: the nearest after it holding one takes it, not the settings.
+    expect(row.querySelector("button")).toHaveFocus();
+    expect(row.querySelector("button")?.textContent).toBe("Before");
+  });
+
+  it("walks back to the nearest heading before where the hidden column stood, not the farthest", () => {
+    const declared: readonly DataTableColumn[] = [
+      { id: "far", header: "Far" },
+      { id: "near", header: "Near" },
+      { id: "gone", header: "Gone" },
+      { id: "bare", header: "Bare" },
+    ];
+    const row = buildHeaderRow(["Far", "Near", null]);
+    const { hook } = mountHook(row, declared);
+    act(() => {
+      (document.activeElement as HTMLElement | null)?.blur();
+      hook.result.current.changeColumn("gone", "hide");
+    });
+    // Nothing from where it stood onward holds a control: the heading just
+    // before it does, and takes the focus.
+    expect(document.activeElement?.textContent).toBe("Near");
+  });
+
+  it("says nothing when the last shown column, hideable, is asked to hide", () => {
+    const { hook, announce } = mountHook();
+    act(() => {
+      hook.result.current.changeColumn("name", "hide");
+    });
+    act(() => {
+      hook.result.current.changeColumn("status", "hide");
+    });
+    // Only the first hide changed anything; a refused hide of a hideable
+    // column is not "always shown".
+    expect(announce).toHaveBeenCalledExactlyOnceWith("Name hidden");
+  });
+
+  it("leaves focus that is somewhere, and has nowhere to put focus that is not", () => {
+    const row = buildHeaderRow(["Name"]);
+    const elsewhere = document.createElement("button");
+    document.body.append(elsewhere);
+    onTestFinished(() => {
+      elsewhere.remove();
+    });
+    const { hook } = mountHook(row);
+    act(() => {
+      elsewhere.focus();
+      hook.result.current.changeColumn("status", "hide");
+    });
+    expect(elsewhere).toHaveFocus();
+    act(() => {
+      hook.result.current.changeColumn("status", "show");
+    });
+    // A header cell with no control, and a table with no header row.
+    const bare = mountHook(buildHeaderRow([null]));
+    act(() => {
+      elsewhere.blur();
+      bare.hook.result.current.changeColumn("status", "hide");
+    });
+    expect(document.body).toHaveFocus();
+    const unmounted = mountHook(null);
+    act(() => {
+      unmounted.hook.result.current.changeColumn("status", "hide");
+    });
+    expect(unmounted.provider.presentation.state.get().presentation).toEqual({
+      "table.t.hidden": ["status"],
+    });
+  });
+});

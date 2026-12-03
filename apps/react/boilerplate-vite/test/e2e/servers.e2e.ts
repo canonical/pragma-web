@@ -134,6 +134,57 @@ describe("server matrix (2×3) serves correctly", () => {
           // fallback serves index.html for every route and cannot express
           // router statuses.)
           if (cell.ssr) {
+            // The theme and language forms without JavaScript: each posts,
+            // gets the cookie and a 303 back, and the next render carries it.
+            const themeForm = await fetch(`${server.base}/preferences`, {
+              method: "POST",
+              redirect: "manual",
+              headers: {
+                "content-type": "application/x-www-form-urlencoded",
+                referer: `${server.base}/catalog`,
+              },
+              body: "theme=dark",
+            });
+            expect(themeForm.status).toBe(303);
+            expect(themeForm.headers.get("location")).toBe(
+              `${server.base}/catalog`,
+            );
+            const themeCookie = themeForm.headers.get("set-cookie") ?? "";
+            expect(themeCookie).toMatch(
+              /^theme=dark; Path=\/; Max-Age=31536000; SameSite=Lax/,
+            );
+            expect(themeCookie).not.toMatch(/HttpOnly/i);
+            const themed = await (
+              await fetch(`${server.base}/catalog`, {
+                headers: { cookie: themeCookie.split(";")[0] },
+              })
+            ).text();
+            expect(themed).toContain('class="app comfortable dark"');
+            expect(themed).toMatch(/<option value="dark" selected="">/);
+
+            const languageForm = await fetch(`${server.base}/language`, {
+              method: "POST",
+              redirect: "manual",
+              headers: { "content-type": "application/x-www-form-urlencoded" },
+              body: "locale=ar",
+            });
+            expect(languageForm.status).toBe(303);
+            expect(languageForm.headers.get("location")).toBe("/");
+            const localeCookie = languageForm.headers.get("set-cookie") ?? "";
+            expect(localeCookie).toMatch(
+              /^locale=ar; Path=\/; Max-Age=31536000; SameSite=Lax/,
+            );
+            const localized = await (
+              await fetch(`${server.base}/`, {
+                headers: { cookie: localeCookie.split(";")[0] },
+              })
+            ).text();
+            expect(localized).toContain('lang="ar"');
+            expect(localized).toContain('dir="rtl"');
+            expect(localized).toMatch(/<noscript><button[^>]*type="submit"/);
+          }
+
+          if (cell.ssr) {
             const notFound = await fetch(
               `${server.base}/definitely-not-a-page`,
             );
@@ -196,6 +247,37 @@ describe("server matrix (2×3) serves correctly", () => {
 
             const home = await fetch(`${server.base}/`);
             expect(await home.text()).not.toContain("relayPayloads");
+          }
+
+          // SSR cells render the dashboard under the top bar, inside the
+          // application shell, each a surface: its own title in <head>, the
+          // side navigation with the current page marked, and the design
+          // system's icons served at /icons, which its items reference.
+          if (cell.ssr) {
+            const dashboard = await fetch(`${server.base}/dashboard`);
+            expect(dashboard.status).toBe(200);
+            const dashboardHtml = await dashboard.text();
+            const dashboardHead = dashboardHtml.slice(
+              0,
+              dashboardHtml.indexOf("</head>"),
+            );
+
+            expect(dashboardHead.match(/<title>/g)?.length ?? 0).toBe(1);
+            expect(dashboardHead).toContain(
+              "<title>Dashboard — Boilerplate</title>",
+            );
+            expect(dashboardHtml).toContain('class="ds top-bar surface"');
+            expect(dashboardHtml).toContain(
+              'class="ds application-shell surface"',
+            );
+            expect(dashboardHtml).toContain('class="ds side-navigation"');
+            expect(dashboardHtml).toContain(
+              'aria-current="page" class="row" href="/dashboard"',
+            );
+
+            const icon = await fetch(`${server.base}/icons/containers.svg`);
+            expect(icon.status).toBe(200);
+            expect(icon.headers.get("content-type")).toMatch(/svg/);
           }
         } finally {
           await server.stop();

@@ -3,6 +3,40 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
+
+### Bug Fixes
+
+* **dataviews-core:** unbreak the main branch gates ([#1789](https://github.com/canonical/pragma-web/issues/1789)) ([708aa54](https://github.com/canonical/pragma-web/commit/708aa54a30e5acd433a8b238881c88ac2a2f465f))
+* **deps:** bumps pragma-core to v0.46.0 ([#1626](https://github.com/canonical/pragma-web/issues/1626)) ([440743e](https://github.com/canonical/pragma-web/commit/440743e40df3812d51e7adc0ff41bc8c56c3a8b9))
+* **svelte-ds-global,svelte-ds-app-launchpad:** loads the avatar tests' image without the network ([#1803](https://github.com/canonical/pragma-web/issues/1803)) ([0fd4785](https://github.com/canonical/pragma-web/commit/0fd4785e5150d55b37eaee352a3f173a02ebf056))
+
+
+# [0.47.0](https://github.com/canonical/pragma-web/compare/v0.46.0...v0.47.0) (2026-11-14)
+
+**Note:** Version bump only for package @canonical/svelte-ds-app-launchpad
+
+
+
+
+
+# [0.46.0](https://github.com/canonical/pragma-web/compare/v0.45.0...v0.46.0) (2026-11-13)
+
+### Bug Fixes
+
+* **deps:** bumps dependency @canonical/svelte-icons to ^0.1.0 ([#1530](https://github.com/canonical/pragma-web/issues/1530)) ([85f5077](https://github.com/canonical/pragma-web/commit/85f5077169cf956b57bd4f1aefd85b4ba7dee5cd))
+* **deps:** bumps pragma-core to v0.44.0 ([#1531](https://github.com/canonical/pragma-web/issues/1531)) ([e9552b2](https://github.com/canonical/pragma-web/commit/e9552b221e5e0f8cbac3aaca468685aca73fc75d))
+* keep tooltip chaining active while any tooltip is visible ([#1517](https://github.com/canonical/pragma-web/issues/1517)) ([9a7f0a8](https://github.com/canonical/pragma-web/commit/9a7f0a816269678c635aef151fc3d4ebc97a5ac1))
+
+
+# [0.45.0](https://github.com/canonical/pragma-web/compare/v0.44.1...v0.45.0) (2026-10-23)
+
+**Note:** Version bump only for package @canonical/svelte-ds-app-launchpad
+
+
+
+
+
 ## [0.44.1](https://github.com/canonical/pragma-web/compare/v0.44.0...v0.44.1) (2026-10-08)
 
 ### Bug Fixes

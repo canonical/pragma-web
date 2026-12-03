@@ -1,5 +1,5 @@
 import type React from "react";
-import type { RegisterOptions } from "react-hook-form";
+import type { FieldValues, RegisterOptions } from "react-hook-form";
 import type { RequiredIndicator } from "../subcomponent/Field/Label/types.js";
 import type { BaseProps } from "../subcomponent/types.js";
 
@@ -78,21 +78,48 @@ export type WrapperProps<ComponentProps> = BaseWrapperProps<ComponentProps> & {
    * "required" (a "*" marker before the label of required fields). */
   requiredIndicator?: RequiredIndicator;
 
+  /* Where the description (helper text) sits within the payload. "leading"
+   * (default) — above the control; "trailing" — below the control, before
+   * any error. */
+  descriptionPosition?: "leading" | "trailing";
+
   /* TODO */
   nestedRegisterProps?: RegisterOptions;
 
   /* Whether to unregister the field on unmount */
   unregisterOnUnmount?: boolean;
 
-  /* Whether to mock the label */
+  /* Render the label as plain text, not a <label>: for a group whose options
+   * carry their own labels. The group references it with aria-labelledby. */
   mockLabel?: boolean;
+
+  /* Where the field error renders. "payload" (default) — after the input, in
+   * the payload; "input" — handed to the input as its `error` prop, for an
+   * input whose anatomy places the error among its own parts (the file
+   * upload renders it under its drop area). */
+  errorSlot?: "payload" | "input";
 } & ComponentProps;
 
 export type Middleware<ComponentProps> = (
   Component: React.ComponentType<ComponentProps>,
 ) => React.ComponentType<ComponentProps>;
 
-export type Condition = [string[], (depsValues: unknown[]) => boolean];
+/**
+ * Decides whether a field renders, from the current values of the whole form.
+ * Return `true` to render the field, `false` to hide it.
+ */
+export type Condition = (values: FieldValues) => boolean;
+
+/** The `condition` prop every built-in field accepts. */
+export type ConditionalDisplayProps = {
+  /**
+   * Renders the field only while this returns `true`. It receives every form
+   * value and runs again whenever one changes. A hidden field is not rendered,
+   * and unless `unregisterOnUnmount` is `false` its value is dropped, so it is
+   * not submitted.
+   */
+  condition?: Condition;
+};
 
 export type WrapperHOCAdditionalProps<
   ComponentProps extends BaseInputProps,
@@ -108,12 +135,7 @@ export type WrapperHOCAdditionalProps<
    * An optional wrapper component to render around the input.
    */
   WrapperComponent?: React.ComponentType<ComponentWrapperProps>;
-
-  /**
-   * A condition to determine whether to render the component or not.
-   */
-  condition?: Condition;
-};
+} & ConditionalDisplayProps;
 
 export type WrappedComponentProps<
   ComponentProps extends BaseInputProps,

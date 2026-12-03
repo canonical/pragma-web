@@ -1,0 +1,87 @@
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+@layer ds.components.global {
+  /**
+   * DataChart styles
+   *
+   * A work-in-progress prototype: no chart exists in the design system, so it
+   * binds the text, border, surface and foreground tokens the other parts
+   * bind. The bars and the band read the first chart series colour. Each
+   * range marker carries a ring in the surface colour, so it stays legible
+   * where it meets the band.
+   */
+  .ds.data-chart {
+    --data-chart-gap: var(--space-100);
+    --data-chart-status-padding-block: var(--space-050);
+    --data-chart-cell-padding-block: var(--space-050);
+    --data-chart-cell-padding-inline-end: var(--space-200);
+    /* shim: design-tokens stroke */
+    --data-chart-stroke-width: var(
+      --stroke-width-border,
+      var(--dimension-stroke-thickness-medium)
+    );
+    /* shim: design-tokens chart */
+    --data-chart-series-color: var(
+      --color-chart-series-1,
+      var(--color-foreground-primary)
+    );
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--data-chart-gap);
+    margin: 0;
+    color: var(--color-text);
+    font-family: var(--typography-text-primary-font-family);
+    font-size: var(--typography-text-primary-font-size);
+    font-weight: var(--typography-text-primary-font-weight);
+
+    & > .status {
+      padding-block: var(--data-chart-status-padding-block);
+    }
+
+    /* A drawing's root lays out nothing: its drawing and its table sit in
+       the figure's column, spaced as the caption and the status are. */
+    & > .drawing {
+      display: contents;
+    }
+
+    & > .drawing > .chart {
+      inline-size: 100%;
+      block-size: auto;
+    }
+
+    & :is(.grid-line, .axis) {
+      stroke: var(--color-border-muted);
+      stroke-width: var(--data-chart-stroke-width);
+      vector-effect: non-scaling-stroke;
+    }
+
+    & :is(.bar, .band, .marker) {
+      fill: var(--data-chart-series-color);
+    }
+
+    & .marker {
+      stroke: var(--color-background);
+      stroke-width: var(--data-chart-stroke-width);
+    }
+
+    & :is(.label, .value) {
+      fill: var(--color-text);
+    }
+
+    & .tick {
+      fill: var(--color-text-muted);
+    }
+
+    & > .drawing > .data {
+      border-collapse: collapse;
+      text-align: start;
+    }
+
+    & > .drawing > .data :is(th, td) {
+      padding-block: var(--data-chart-cell-padding-block);
+      padding-inline-end: var(--data-chart-cell-padding-inline-end);
+      text-align: start;
+    }
+  }
+}

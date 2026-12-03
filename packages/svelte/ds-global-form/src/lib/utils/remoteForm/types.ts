@@ -1,0 +1,140 @@
+import type {
+  RemoteForm,
+  RemoteFormFieldType,
+  RemoteFormFieldValue,
+  RemoteFormInput,
+  RemoteFormIssue,
+} from "@sveltejs/kit";
+import type { FieldProps } from "../../pattern/index.js";
+import type {
+  REMOTE_INPUT_TYPES,
+  REMOTE_MULTIPLE_INPUT_TYPES,
+} from "./constants.js";
+
+/** Every `inputType` a `Field` routes on. */
+export type FieldInputType = FieldProps["inputType"];
+
+/** Every input type a SvelteKit remote form field takes in `.as(type)`. */
+export type KitInputType = RemoteFormFieldType<RemoteFormFieldValue>;
+
+/**
+ * A SvelteKit remote form field that holds a value, as `bindRemoteField`
+ * uses it: `form.fields.age`, not a field holding nested fields.
+ */
+export type RemoteField = {
+  /** Returns the value that will be posted. */
+  value(): unknown;
+  /** Writes the value that will be posted. */
+  set(value: never): unknown;
+  /** Returns the field's validation issues, if any. */
+  issues(): RemoteFormIssue[] | undefined;
+  /** Returns the props to spread on an input of a SvelteKit type. */
+  as(...args: never[]): { name: string };
+};
+
+/**
+ * The value type of a remote form field, read back from its `value()`: an
+ * array's items are not optional.
+ */
+export type RemoteValueOf<Field extends RemoteField> =
+  NonNullable<ReturnType<Field["value"]>> extends readonly (infer Item)[]
+    ? NonNullable<Item>[]
+    : NonNullable<ReturnType<Field["value"]>>;
+
+/** The `inputType`s whose value can hold several values. */
+type MultipleInputType = keyof typeof REMOTE_MULTIPLE_INPUT_TYPES;
+
+/**
+ * The SvelteKit type a `Field` `inputType` posts as, for a value type: the
+ * multiple type of a kind with one when the value is an array.
+ */
+type KitTypeOf<Kind extends FieldInputType, Value> = [Value] extends [
+  readonly unknown[],
+]
+  ? Kind extends MultipleInputType
+    ? (typeof REMOTE_MULTIPLE_INPUT_TYPES)[Kind]
+    : never
+  : (typeof REMOTE_INPUT_TYPES)[Kind];
+
+/** The value a field of `Kind` binds, from a remote value: a file is a list. */
+type BoundValue<Kind extends FieldInputType, Value> = Kind extends "file"
+  ? Value extends File
+    ? File[]
+    : Value
+  : Value;
+
+/** The value type of a `Field` of `Kind`. */
+type FieldValueOf<Kind extends FieldInputType> = FieldProps extends infer Props
+  ? Props extends { inputType: infer Type; value?: infer Bound }
+    ? Kind extends Type
+      ? Bound
+      : never
+    : never
+  : never;
+
+/** Tells whether a field of `Kind` binds a remote value of type `Value`. */
+type Fits<Kind extends FieldInputType, Value> = Kind extends "custom"
+  ? true
+  : [KitTypeOf<Kind, Value>] extends [never]
+    ? false
+    : [KitTypeOf<Kind, Value>] extends [RemoteFormFieldType<Value>]
+      ? [BoundValue<Kind, Value>] extends [NonNullable<FieldValueOf<Kind>>]
+        ? true
+        : false
+      : false;
+
+/**
+ * The `Field` `inputType`s that bind a remote value of type `Value`: the
+ * SvelteKit type each posts as takes the value, and the field binds it.
+ */
+export type FittingInputType<Value> = {
+  [Kind in FieldInputType]: Fits<Kind, Value> extends true ? Kind : never;
+}[FieldInputType];
+
+/**
+ * The options `bindRemoteField` needs: the SvelteKit type of a custom field,
+ * and `multiple` for a kind that holds an array.
+ */
+export type RemoteFieldOptions<
+  Kind extends FieldInputType,
+  Value,
+> = Kind extends "custom"
+  ? [
+      options: {
+        /** The SvelteKit type the custom control posts as. */
+        type: RemoteFormFieldType<Value>;
+        /** Is the value an array of checkbox values. */
+        multiple?: true;
+      },
+    ]
+  : [Value] extends [readonly unknown[]]
+    ? [options: { /** The value is an array. */ multiple: true }]
+    : [];
+
+/** The prop that makes a `Field` of `Kind` hold several values. */
+type MultipleProp<Kind extends FieldInputType> = Kind extends "select" | "file"
+  ? { readonly multiple: true }
+  : Kind extends MultipleInputType
+    ? { readonly isMultiple: true }
+    : unknown;
+
+/**
+ * A remote form field's state, to spread onto a `Field`: its `inputType`, the
+ * name SvelteKit decodes, the bound value and the first issue's message.
+ */
+export type RemoteFieldBinding<Kind extends FieldInputType, Value> = {
+  /** The field kind `Field` routes on. */
+  readonly inputType: Kind;
+  /** The posted name, with SvelteKit's type prefix and array suffix. */
+  readonly name: string;
+  /** The field's value. Writing it sets the remote form's value. */
+  value: BoundValue<Kind, Value> | undefined;
+  /** The first validation issue's message, if any. */
+  readonly error: string | undefined;
+} & ([Value] extends [readonly unknown[]] ? MultipleProp<Kind> : unknown);
+
+/** A SvelteKit remote form that takes input, as `bindRemoteForm` reads it. */
+export type RemoteFormOf<Input extends RemoteFormInput> = Pick<
+  RemoteForm<Input, unknown>,
+  "fields"
+>;

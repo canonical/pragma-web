@@ -1,0 +1,16 @@
+{
+  "extends": "@canonical/typescript-config",
+  "compilerOptions": {
+    "lib": ["ES2023", "ES2024.Promise"],
+    "exactOptionalPropertyTypes": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
+    "types": ["node"],
+    "resolveJsonModule": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts", "testing/**/*.ts"]
+}
