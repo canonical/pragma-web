@@ -125,7 +125,7 @@ The model is layered so each layer knows only about the one below it:
 
 ```css
 --form-input-padding-inline:       var(--ds-spacing-field); /* inline */
---form-field-inline-gap:           var(--density-padding-inline); /* inline */
+--form-field-inline-gap:           var(--ds-spacing-item-inline); /* inline */
 --form-field-block-gap:            var(--ds-spacing-group); /* between fields */
 ```
 
@@ -157,7 +157,8 @@ axis independently, and so a token's name never lies about its axis:
   stacked label or legend. `--form-field-label-description-gap` overrides the
   gap when help comes first. Toggle rows always use a 0px gap, including when
   the toggle has help or a validation message.
-- **Inline (horizontal):** `--form-field-inline-gap`.
+- **Inline (horizontal):** `--form-field-inline-gap`, the item-inline role
+  (8px in every tier), whatever the density class.
 
 A field's label, control, help and validation message abut. Their text seats
 still close on the baseline grid. The gaps between independent fields and

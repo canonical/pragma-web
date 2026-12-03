@@ -52,8 +52,8 @@
     /* Semantic block relationships also apply without a density class. */
     --form-field-block-gap: var(--ds-spacing-group); /* Complete field units. */
     --form-field-inline-gap: var(
-      --container-gap-default
-    ); /* 16px — inline: label↔input, prefix/suffix (HORIZONTAL only) */
+      --ds-spacing-item-inline
+    ); /* Inline item role: label↔input, prefix/suffix (HORIZONTAL only) */
 
     /* ── Input chrome ───────────────────────────────────────────────── */
     /* Component-owned: internal padding regardless of context.           */
@@ -184,12 +184,11 @@
    * Scoped to the density and tier classes so plain forms and tier contexts use
    * the same semantic spacing roles.
    *
-   *   INLINE (horizontal): control padding → --ds-spacing-field
-   *     label↔input / prefix-suffix gap → --density-padding-inline
+   *   INLINE (horizontal): control padding → --ds-spacing-field; the
+   *     label↔input / prefix-suffix gap stays the item-inline role set above
    *   BLOCK: complete fields use the group role. */
   :where(.comfortable, .dense, .app, .site, .docs) {
     --form-input-padding-inline: var(--ds-spacing-field);
-    --form-field-inline-gap: var(--density-padding-inline, var(--space-200));
     --form-field-block-gap: var(--ds-spacing-group);
   }
 
