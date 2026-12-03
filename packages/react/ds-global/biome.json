@@ -4,8 +4,6 @@
     "includes": [
       "src",
       "scripts",
-      "!src/lib/component/Icon/glyphs/*Icon.tsx",
-      "!src/lib/component/Icon/glyphs/index.ts",
       ".storybook",
       "*.json",
       "vite.config.ts",
