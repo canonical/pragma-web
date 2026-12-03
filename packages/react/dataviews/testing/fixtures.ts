@@ -1011,6 +1011,16 @@ export const MESSAGE_SAMPLES: {
   eventsHidden: [[1], [12]],
   showMoreEvents: [[1], [4]],
   showAllEvents: null,
+  filterBy: null,
+  actorFilter: null,
+  eventFilter: null,
+  eventDate: null,
+  filterByField: [[MESSAGE_MARK]],
+  resetFilters: null,
+  reset: null,
+  sortLatest: null,
+  sortEarliest: null,
+  orderByDate: null,
 };
 
 /** Twelve pools: more than a filter's panel lists without a search. */

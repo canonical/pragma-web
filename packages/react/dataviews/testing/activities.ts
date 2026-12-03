@@ -8,8 +8,12 @@
 import {
   type CapabilityDeclaration,
   createCollection,
+  createPage,
   declareCapabilities,
+  type Facet,
+  type QueryLocation,
   type SourceCapabilities,
+  type SourcePage,
 } from "@canonical/dataviews-core";
 import { countExactly } from "@canonical/dataviews-core/testing";
 import type { TimelineFieldMapping } from "../src/lib/_work_in_progress/Timeline/index.js";
