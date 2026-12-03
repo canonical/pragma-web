@@ -37,8 +37,9 @@
 # The stylesheet binds each path through the bar's own
 # `--data-table-pagination-bar-*` tokens, all declared on the bar.
 #
-# The bar's root carries the Density modifier `dense`, which the DSL cannot
-# name, so its selects and icon buttons take the dense cell. The two selects
+# The bar carries no density modifier: its selects and icon buttons take the
+# shared control seat, and the legacy `dense` class would change none of
+# them. The two selects
 # are the design system's SelectInput in its own chrome: the design's
 # borderless dropdown has no SelectInput modifier, a gap sent to the design
 # owners. One property is overridden: the input chrome fills its container's
