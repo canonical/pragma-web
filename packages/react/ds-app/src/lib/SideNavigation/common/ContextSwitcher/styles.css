@@ -85,9 +85,11 @@
       /* A label and its description abut; their text carries the separation. */
       gap: 0;
 
+      /* A description takes the tier's root type (SP-7), muted. */
       & .description {
         color: var(--color-text-muted);
-        font-size: var(--typography-text-secondary-font-size);
+        font-size: var(--ds-typography-body-font-size);
+        line-height: var(--ds-typography-body-line-height);
       }
 
       & > .badge {

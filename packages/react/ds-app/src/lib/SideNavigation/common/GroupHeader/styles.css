@@ -5,11 +5,12 @@
     display: flex;
     align-items: baseline;
     color: var(--color-text-muted);
-    font-family: var(--typography-text-tertiary-bold-font-family);
-    font-size: var(--typography-text-tertiary-bold-font-size);
+    /* The tier's root type (SP-7), in capitals. */
+    font-family: var(--typography-text-primary-font-family);
+    font-size: var(--ds-typography-body-font-size);
     font-weight: var(--font-weight-default, 400);
-    line-height: var(--typography-text-tertiary-bold-line-height);
-    letter-spacing: var(--typography-text-tertiary-bold-letter-spacing);
+    line-height: var(--ds-typography-body-line-height);
+    letter-spacing: var(--typography-text-primary-letter-spacing);
     /* Content's group gap separates groups; the header adds no inset of its
      own above that gap. */
     padding-block-start: 0;
