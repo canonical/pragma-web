@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { TimelineItem } from "../types.js";
 import resolveMarkerSizes from "./resolveMarkerSizes.js";
 
-const item = (
+const createItem = (
   id: string,
   actorId: string | undefined,
   eventType: string | undefined,
@@ -15,7 +15,10 @@ const item = (
 
 describe("resolveMarkerSizes", () => {
   it("returns a constant size for single-size combinations", () => {
-    const items = [item("1", "jane", "comment"), item("2", "jane", "comment")];
+    const items = [
+      createItem("1", "jane", "comment"),
+      createItem("2", "jane", "comment"),
+    ];
     expect(resolveMarkerSizes(items, "large")).toEqual(["large", "large"]);
     expect(resolveMarkerSizes(items, "medium")).toEqual(["medium", "medium"]);
     expect(resolveMarkerSizes(items, "small")).toEqual(["small", "small"]);
@@ -23,12 +26,12 @@ describe("resolveMarkerSizes", () => {
 
   it("all-sizes: large per actor run, medium per type run within the run, small for the rest", () => {
     const items = [
-      item("1", "jane", "comment"),
-      item("2", "jane", "comment"),
-      item("3", "jane", "approval"),
-      item("4", "jane", "approval"),
-      item("5", "john", "comment"),
-      item("6", "john", "comment"),
+      createItem("1", "jane", "comment"),
+      createItem("2", "jane", "comment"),
+      createItem("3", "jane", "approval"),
+      createItem("4", "jane", "approval"),
+      createItem("5", "john", "comment"),
+      createItem("6", "john", "comment"),
     ];
     expect(resolveMarkerSizes(items, "all-sizes")).toEqual([
       "large",
@@ -42,10 +45,10 @@ describe("resolveMarkerSizes", () => {
 
   it("all-sizes: type runs restart within each actor run", () => {
     const items = [
-      item("1", "jane", "comment"),
-      item("2", "jane", "comment"),
-      item("3", "john", "comment"),
-      item("4", "john", "comment"),
+      createItem("1", "jane", "comment"),
+      createItem("2", "jane", "comment"),
+      createItem("3", "john", "comment"),
+      createItem("4", "john", "comment"),
     ];
     expect(resolveMarkerSizes(items, "all-sizes")).toEqual([
       "large",
@@ -57,9 +60,9 @@ describe("resolveMarkerSizes", () => {
 
   it("large-medium: large per actor run, medium for the rest", () => {
     const items = [
-      item("1", "jane", "comment"),
-      item("2", "jane", "comment"),
-      item("3", "john", "comment"),
+      createItem("1", "jane", "comment"),
+      createItem("2", "jane", "comment"),
+      createItem("3", "john", "comment"),
     ];
     expect(resolveMarkerSizes(items, "large-medium")).toEqual([
       "large",
@@ -69,7 +72,10 @@ describe("resolveMarkerSizes", () => {
   });
 
   it("large-small: large per actor run, small for the rest", () => {
-    const items = [item("1", "jane", "comment"), item("2", "jane", "comment")];
+    const items = [
+      createItem("1", "jane", "comment"),
+      createItem("2", "jane", "comment"),
+    ];
     expect(resolveMarkerSizes(items, "large-small")).toEqual([
       "large",
       "small",
@@ -77,7 +83,10 @@ describe("resolveMarkerSizes", () => {
   });
 
   it("medium-small: medium per actor run, small for the rest", () => {
-    const items = [item("1", "jane", "comment"), item("2", "jane", "comment")];
+    const items = [
+      createItem("1", "jane", "comment"),
+      createItem("2", "jane", "comment"),
+    ];
     expect(resolveMarkerSizes(items, "medium-small")).toEqual([
       "medium",
       "small",
@@ -85,7 +94,10 @@ describe("resolveMarkerSizes", () => {
   });
 
   it("items without an actor break the run", () => {
-    const items = [item("1", "jane", "comment"), item("2", undefined, "x")];
+    const items = [
+      createItem("1", "jane", "comment"),
+      createItem("2", undefined, "x"),
+    ];
     expect(resolveMarkerSizes(items, "large-medium")).toEqual([
       "large",
       "medium",
@@ -98,8 +110,11 @@ describe("resolveMarkerSizes", () => {
 
   it("lets an explicit marker.size win over the combination", () => {
     const items = [
-      { ...item("1", "jane", "comment"), marker: { size: "small" as const } },
-      item("2", "john", "comment"),
+      {
+        ...createItem("1", "jane", "comment"),
+        marker: { size: "small" as const },
+      },
+      createItem("2", "john", "comment"),
     ];
     expect(resolveMarkerSizes(items, "all-sizes")).toEqual(["small", "large"]);
     expect(resolveMarkerSizes(items, "large")).toEqual(["small", "large"]);

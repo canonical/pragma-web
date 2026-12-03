@@ -1,7 +1,7 @@
 import { Content, Event } from "./common/index.js";
 import { default as TimelineRoot } from "./Timeline.svelte";
 
-const Timeline = TimelineRoot as typeof TimelineRoot & {
+export const Timeline = TimelineRoot as typeof TimelineRoot & {
   /**
    * `Timeline.Content` holds the Timeline's events, in order.
    *
@@ -32,4 +32,3 @@ export type {
   EventProps as TimelineEventProps,
 } from "./common/index.js";
 export type * from "./types.js";
-export { Timeline };

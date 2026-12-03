@@ -4,9 +4,8 @@ import type {
   TimelineMarkerSize,
 } from "../types.js";
 
-function firstIndexesOfRuns(
-  values: readonly (string | undefined)[],
-): Set<number> {
+/** Find the index where each run of equal, defined values starts. */
+function findRunStarts(values: readonly (string | undefined)[]): Set<number> {
   const firsts = new Set<number>();
   let previous: string | undefined;
   values.forEach((value, index) => {
@@ -33,7 +32,7 @@ function deriveMarkerSizes(
     return items.map(() => combination);
   }
 
-  const actorRunStarts = firstIndexesOfRuns(items.map((item) => item.actorId));
+  const actorRunStarts = findRunStarts(items.map((item) => item.actorId));
 
   if (combination === "large-medium" || combination === "large-small") {
     const rest = combination === "large-medium" ? "medium" : "small";
@@ -88,6 +87,7 @@ export default function resolveMarkerSizes(
   items: readonly TimelineItem[],
   combination: TimelineMarkerCombination,
 ): TimelineMarkerSize[] {
-  const derived = deriveMarkerSizes(items, combination);
-  return items.map((item, index) => item.marker?.size ?? derived[index]);
+  return deriveMarkerSizes(items, combination).map(
+    (size, index) => items.at(index)?.marker?.size ?? size,
+  );
 }
