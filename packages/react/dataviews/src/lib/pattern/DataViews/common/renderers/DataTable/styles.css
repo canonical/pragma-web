@@ -153,9 +153,16 @@
 
   /* The settings cell is the stylesheet's own track too, after the solved
      ones, in a table whose header holds it. Every row keeps the track, empty
-     in the body, so each column's boundary is the same in every row. */
+     in the body, so each column's boundary is the same in every row. It
+     holds the square settings button whole inside the cell's field inset. */
   .ds.data-table:where(:has(> .header > .row > .ds.data-table-settings-cell)) {
-    --data-table-settings-track: var(--data-table-control-track);
+    --data-table-settings-track: calc(
+      var(--ds-typography-body-line-height) +
+      2 *
+      var(--ds-spacing-control-inset-dense) +
+      2 *
+      var(--ds-spacing-field)
+    );
   }
 
   .ds.data-table-body-cell,
@@ -430,9 +437,14 @@
     font-weight: var(--typography-text-primary-bold-font-weight);
   }
 
-  /* The settings button's ring is inset, as the header menu's is. */
+  /* The settings button's ring is inset, as the header menu's is. It is an
+     icon-only button on the cell's dense control inset, with no text to
+     seat: square at one body line plus the inset on each side (32/28/28), as
+     an icon button in a table cell is, and it never shrinks. */
   .ds.data-table-settings-cell .ds.data-table-settings-menu {
     --focus-outline-offset: calc(-1 * var(--focus-outline-width, 2px));
+    --ds-control-padding-block: var(--ds-spacing-control-inset-dense);
+    flex: none;
   }
 
   /* With no location there is no link, so only scripts can drive the
