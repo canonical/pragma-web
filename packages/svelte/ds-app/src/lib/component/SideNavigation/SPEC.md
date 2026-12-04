@@ -102,8 +102,8 @@ optional `url` and `badge` (`Snippet`).
   right-pointing chevron and open the same child-page layout in place of the
   primary content and footer. No title is visible. A Back button in primary
   colors takes focus and returns it to the opener; an inset divider separates
-  it from the list on the secondary surface. Reopening the menu starts at the
-  primary level. Switching context closes the menu.
+  it from the list. Both mobile views use the primary surface. Reopening the
+  menu starts at the primary level. Switching context closes the menu.
 - Opened from the keyboard, an expandable item moves focus to its first
   interactive child if one is available.
 - The rail is uncontrolled: `defaultExpanded` seeds it and the collapse

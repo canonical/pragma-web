@@ -702,6 +702,34 @@ describe("SideNavigation", () => {
       ).not.toBeVisible();
     });
 
+    it("shares the primary surface and normal Back background on mobile only", async () => {
+      await browser.viewport(620, 800);
+      const primary = "rgb(248, 248, 248)";
+      const secondary = "rgb(241, 241, 241)";
+      const page = await render(SideNavigation, {
+        root: withSecondary,
+        defaultExpanded: true,
+        style: `--sidenav-pane-background:${primary};--sidenav-row-background:${primary};--sidenav-row-background-hover:rgb(235, 235, 235);--color-foreground-navigation-secondary:${secondary}`,
+      });
+
+      const background = (selector: string) => {
+        const element = page.container.querySelector(selector);
+        return element && getComputedStyle(element).backgroundColor;
+      };
+
+      expect(background(".side-navigation-primary")).toBe(primary);
+      const opener = page.getByRole("button", { name: "Settings" });
+      (opener.element() as HTMLElement).focus();
+      await userEvent.keyboard("{Enter}");
+      expect(background(".side-navigation-secondary")).toBe(primary);
+      expect(background(".side-navigation-secondary nav .row")).toBe(primary);
+      expect(background(".side-navigation-secondary > .back")).toBe(primary);
+
+      await browser.viewport(621, 800);
+      expect(background(".side-navigation-secondary")).toBe(secondary);
+      expect(background(".side-navigation-secondary nav .row")).toBe(secondary);
+    });
+
     it("keeps focus on the opener on a wide viewport", async () => {
       const page = await render(SideNavigation, { root: withSecondary });
       const opener = page.getByRole("button", { name: "Settings" });
