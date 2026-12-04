@@ -60,7 +60,6 @@ const TooltipEngine = ({
   returnFocus: _returnFocus,
   distance = "16px",
   gutter = "24px",
-  maxWidth,
   autoFit = true,
   targetElementId,
   targetElementClassName,
@@ -191,8 +190,6 @@ const TooltipEngine = ({
       })
     : children;
 
-  const resolvedMaxWidth = maxWidth ?? messageElementStyle?.maxWidth;
-
   const TooltipMessageElement = (
     <Tooltip
       id={popupId}
@@ -206,16 +203,9 @@ const TooltipEngine = ({
       onPointerLeave={handlePointerLeave}
       ref={popupRef}
       style={{
-        ...messageElementStyle,
         ...popupPositionStyle,
         maxWidth: "var(--tooltip-max-width)",
-        // React adds `px` to a numeric `maxWidth`, but not to a custom property.
-        ...(resolvedMaxWidth != null && {
-          "--tooltip-max-width":
-            typeof resolvedMaxWidth === "number"
-              ? `${resolvedMaxWidth}px`
-              : resolvedMaxWidth,
-        }),
+        ...messageElementStyle,
         ...arrowStyle,
       }}
       // Reveal only once a position has been resolved. Until `bestPosition`

@@ -6,9 +6,11 @@ import type { UseDisclosureProps } from "../../hooks/index.js";
  * everything the wrapped component's tooltip accepts, including the target
  * `children` and the `Message`. Consumers use {@link WithTooltipOptions}
  * (this minus `children`/`Message`); this internal shape exists so the engine
- * and the HOC share one prop definition.
+ * and the HOC share one prop definition. `maxWidth` is dropped: the width comes
+ * from the `--tooltip-max-width` token or `messageElementStyle.maxWidth`.
  */
-export interface TooltipEngineProps extends Omit<UseDisclosureProps, "mode"> {
+export interface TooltipEngineProps
+  extends Omit<UseDisclosureProps, "mode" | "maxWidth"> {
   /**
    * The target element to which the tooltip should be attached.
    * This can be any valid React element.
@@ -84,8 +86,8 @@ export interface UseTooltipStateResult {
  * The tooltip options for {@link withTooltip}: everything the tooltip engine
  * accepts except the wrapped content and the message (which are supplied
  * separately). Includes `open` (force the tooltip open/closed — handy for
- * stories), `icon`, `preferredDirections`, `distance`, `autoFit`, `maxWidth`,
- * timing, etc.
+ * stories), `icon`, `preferredDirections`, `distance`, `autoFit`, timing,
+ * etc.
  */
 export type WithTooltipOptions = Omit<
   TooltipEngineProps,
