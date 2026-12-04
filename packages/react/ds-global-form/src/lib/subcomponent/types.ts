@@ -23,7 +23,7 @@ export type GroupAriaProps = Pick<
 export type Option = {
   value: string;
   label: string;
-  /** One-line muted text shown beneath the label (Choices stacked layout only) */
+  /** One-line muted text shown beneath the label (Choices renders it in every layout) */
   description?: string;
   disabled?: boolean;
   /**

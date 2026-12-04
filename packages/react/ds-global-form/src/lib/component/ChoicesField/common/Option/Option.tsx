@@ -12,7 +12,8 @@ const componentCssClassName = "ds option";
 
 /**
  * A single plain-label option within a `Choices` group: a styled native
- * radio/checkbox paired with its label. Controlled by the parent group via
+ * radio/checkbox paired with its label and, when the option carries one,
+ * its muted description. Controlled by the parent group via
  * `checked`/`onChange`.
  * @returns {React.ReactElement} - Rendered Option
  */
@@ -20,7 +21,6 @@ const Option = ({
   name,
   type,
   option,
-  showDescription = true,
   checked,
   disabled,
   onChange,
@@ -61,7 +61,7 @@ const Option = ({
       <Label name={name} isOptional className="p" {...ariaProps.label}>
         {option.label}
       </Label>
-      {option.description && showDescription ? (
+      {option.description ? (
         <p className="ds option-description" {...ariaProps.description}>
           {option.description}
         </p>

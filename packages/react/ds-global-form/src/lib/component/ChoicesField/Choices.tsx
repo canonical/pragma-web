@@ -10,8 +10,9 @@ const componentCssClassName = "ds form-choices";
  * Plain-label option group (radios or checkboxes) with inline/stacked layout.
  * Controlled and form-agnostic: the selected value(s) flow in via `value` and
  * out via `onChange` (a single value for radios, an array for checkboxes).
- * Each option is rendered by the `Option` subcomponent (common/Option). In the
- * stacked layout, each option's `description` renders as muted text.
+ * Each option is rendered by the `Option` subcomponent (common/Option); an
+ * option's `description`, when given, renders as muted text beneath its label
+ * in every layout.
  * @returns {React.ReactElement} - Rendered Choices
  *
  * `import { Choices } from "@canonical/react-ds-global-form";`
@@ -78,7 +79,6 @@ export const Choices = ({
             checked={checked}
             disabled={disabled || Boolean(option.disabled)}
             onChange={handleChange}
-            showDescription={layout === "stacked"}
           />
         );
       })}
