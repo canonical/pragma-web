@@ -46,6 +46,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createPragmaProvider } from "@canonical/prism-pragma-provider";
+import { buildSchema } from "graphql";
 
 /** The file relay-compiler reads (`relay.config.json` → `schema`). */
 const SCHEMA_PATH = fileURLToPath(
@@ -57,11 +58,18 @@ const EXTENSIONS_DIR = fileURLToPath(
   new URL("../relay/extensions/", import.meta.url),
 );
 
+/** The package root; output labels are relative to it, not to the cwd. */
+const PACKAGE_ROOT = fileURLToPath(new URL("../../", import.meta.url));
+
 /** The one `extend type Query { … }` block an extension file may carry. */
 const QUERY_EXTENSION = /^extend type Query \{\n([\s\S]*?)\n\}\n?/m;
 
 /** The generated root type's closing brace, at column 0. */
 const QUERY_BLOCK = /^type Query \{\n[\s\S]*?^\}/m;
+
+// The committed schema must come from the installed ref packages only; a
+// developer's exported refs-cache override would otherwise change the output.
+delete process.env.PRAGMA_REFS_DIR;
 
 const { api } = await createPragmaProvider({ semRoot: null }).catch(
   (error: unknown): never => {
@@ -84,7 +92,7 @@ for (const name of readdirSync(EXTENSIONS_DIR)
   .filter((entry) => entry.endsWith(".graphql"))
   .sort()) {
   const path = `${EXTENSIONS_DIR}${name}`;
-  const label = relative(process.cwd(), path);
+  const label = relative(PACKAGE_ROOT, path);
   const text = readFileSync(path, "utf-8");
   const extension = QUERY_EXTENSION.exec(text);
   if (extension?.[1]) {
@@ -98,8 +106,23 @@ const sdl = api.sdl
   .trimEnd()
   .replace(QUERY_BLOCK, (block) => `${block.slice(0, -1)}${queryFields}}`);
 
-writeFileSync(SCHEMA_PATH, `${[sdl, ...appended].join("\n\n")}\n`, "utf-8");
+const output = `${[sdl, ...appended].join("\n\n")}\n`;
+
+// Parse once, so a duplicate or dangling type fails here with its own message
+// rather than later in relay:check. The parsed schema is discarded: the file
+// is written byte-for-byte as merged.
+try {
+  buildSchema(output);
+} catch (error: unknown) {
+  console.error(
+    "[schema] the merged SDL is not a valid schema:",
+    error instanceof Error ? error.message : error,
+  );
+  process.exit(1);
+}
+
+writeFileSync(SCHEMA_PATH, output, "utf-8");
 
 console.info(
-  `[schema] wrote ${relative(process.cwd(), SCHEMA_PATH)} (${api.diagnostics.length} diagnostics, ${appended.length} authored extension${appended.length === 1 ? "" : "s"})`,
+  `[schema] wrote ${relative(PACKAGE_ROOT, SCHEMA_PATH)} (${api.diagnostics.length} diagnostics, ${appended.length} authored extension${appended.length === 1 ? "" : "s"})`,
 );
