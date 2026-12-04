@@ -8,41 +8,47 @@ React's, unchanged apart from their header comment.
 
 ## Anatomy
 
-The anatomy comes from the knowledge graph (`pragma block_lookup
-SideNavigation*`). It names five blocks:
+The anatomy follows React's, which follows the Side navigation entry of the
+Pragma documentation database:
 
 | Block | URI | Implemented by |
 |-------|-----|----------------|
 | SideNavigation | `apps.component.side_navigation` | `SideNavigation.svelte` |
+| SideNavigation.PrimaryNavigation | `apps.subcomponent.side_navigation-primary_navigation` | `common/PrimaryNavigation` |
+| SideNavigation.SecondaryNavigation | `apps.subcomponent.side_navigation-secondary_navigation` | `common/SecondaryNavigation` |
 | SideNavigation.Content | `apps.subcomponent.side_navigation-content` | `common/Content` |
 | SideNavigation.ContextSwitcher | `apps.subcomponent.side_navigation-context_switcher` | `common/ContextSwitcher` |
 | SideNavigation.ItemGroup | `apps.subcomponent.side_navigation-item_group` | `common/Group` |
-| SideNavigation.Item | `apps.subcomponent.side_navigation-item` | `common/Item`, `common/ItemExpandable`, `common/ItemButton` |
+| SideNavigation.Item | `apps.subcomponent.side_navigation-item` | `common/Item`, `common/ItemExpandable`, `common/ItemSecondary`, `common/ItemButton` |
 
 Header, Footer, GroupHeader and CollapseToggle are referenced by the
 anatomy but have no anatomy of their own; they follow React.
 
 ```
-div.ds.side-navigation[data-expanded]        root (also the primary pane)
+div.ds.side-navigation[data-expanded]        root: a row of panes
 ├── a.skip-link                               first in DOM order
-├── header.ds.side-navigation-header          logo, collapse toggle
-│   ├── a.logo (div.logo without a logoUrl)   span.logo-mark (brand) + h1.title
-├── div.ds.side-navigation-content[id]        scrolls; hidden when collapsed
-│   ├── div.ds.side-navigation-context-switcher   optional, outside the landmark
-│   └── nav[aria-label]                       the only navigation landmark
-│       └── div.ds.nav-tree
-│           └── section.ds.side-navigation-group  repeatable
-│               ├── hr.divider                every group but the first
-│               ├── span.ds.side-navigation-group-header   optional
-│               └── ul.list > li rows         Item / ItemExpandable
-└── footer.ds.side-navigation-footer          always rendered; rows optional
+├── div.ds.side-navigation-primary[data-expanded]   the primary pane
+│   ├── header.ds.side-navigation-header      logo, collapse toggle
+│   │   └── a.logo (div.logo without a logoUrl)   span.logo-mark (brand) + h1.title
+│   ├── div.ds.side-navigation-content[id]    hidden when collapsed
+│   │   ├── div.ds.side-navigation-context-switcher   optional, outside the landmark
+│   │   └── nav[aria-label]                   scrolls; the primary landmark
+│   │       └── div.ds.nav-tree
+│   │           └── section.ds.side-navigation-group  repeatable
+│   │               ├── hr.divider            every group but the first
+│   │               ├── span.ds.side-navigation-group-header   optional
+│   │               └── ul.list > li rows     Item / ItemExpandable / ItemSecondary
+│   └── footer.ds.side-navigation-footer      always rendered; rows optional
+└── div.ds.side-navigation-secondary[id]      while an ItemSecondary has opened it
+    ├── header.ds.side-navigation-header > h2.pane-title
+    └── div.ds.side-navigation-content > nav[aria-label=title]
 ```
 
 ## Properties
 
 | Prop | Type | Default | Notes |
 |------|------|---------|-------|
-| `root` | `NavRoot` | — | Its direct children (groups) render as the item list. |
+| `root` | `NavRoot` | — | Its direct children (groups) render as the item list. An entry with `secondary` opens the secondary pane. |
 | `contextSwitcher` | `ContextSwitcherProps` | — | Rendered at the top of the content region, before the `<nav>`. |
 | `brand` | `Snippet` | — | The logo mark's glyph, seated in the brand-coloured tag. It sits outside the logo link, so a brand that is a link of its own still works. |
 | `applicationName` | `string \| Snippet` | — | Shown beside the brand; it names the logo link. |
@@ -73,6 +79,13 @@ optional `url` and `badge` (`Snippet`).
 
 ## State and keyboard
 
+- A `SecondaryNavItem` (`key`, `label`, optional `icon`, `secondary:
+  { title?, items }`) opens the secondary pane beside the primary one,
+  titled after it. The pane follows navigation: a page inside it opens it
+  and marks its opener, any other page closes it; activating the opener
+  toggles it, and activating any other primary row hides it. Collapsing
+  the rail closes it, and expanding the rail reopens the pane holding the
+  current page, if any.
 - The rail is uncontrolled: `defaultExpanded` seeds it and the collapse
   toggle or Ctrl+B flips it. The root's `data-expanded` drives all collapsed
   styling.
@@ -112,5 +125,4 @@ the small-viewport collapsed start need JavaScript.
 - ContextualMenu: viewport fitment, the portal, type-ahead, hover highlight.
 - Shared with React: the custom tooltip on truncated labels (both use a
   native `title`), the collapsed-rail notification indicator for footer
-  badges, the secondary navigation pane, and drill-down navigation on small
-  screens.
+  badges, and drill-down navigation on small screens.

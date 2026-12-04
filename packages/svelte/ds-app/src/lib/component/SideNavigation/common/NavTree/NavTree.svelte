@@ -12,6 +12,10 @@ last match, as React's navigation tree does.
 
 Every group but the first starts with a divider (anatomy:
 SideNavigation.ItemGroup).
+
+An entry with a `secondary` navigation renders as `ItemSecondary`, which
+opens it through `onsecondarytoggle`; `secondaryKey` names the entry whose
+pane is showing.
 -->
 
 <script lang="ts">
@@ -22,10 +26,12 @@ SideNavigation.ItemGroup).
     getItemId,
     prepareIndex,
   } from "@canonical/ds-utils";
+  import { secondaryHolds } from "../../tree.js";
   import type { _AnyNavNode } from "../../types.js";
   import { Group } from "../Group/index.js";
   import { Item } from "../Item/index.js";
   import { ItemExpandable } from "../ItemExpandable/index.js";
+  import { ItemSecondary } from "../ItemSecondary/index.js";
   import type { NavTreeProps } from "./types.js";
   import "./styles.css";
 
@@ -37,6 +43,9 @@ SideNavigation.ItemGroup).
     root,
     currentUrl,
     link,
+    secondaryKey,
+    secondaryId,
+    onsecondarytoggle,
     class: className,
     ...rest
   }: NavTreeProps = $props();
@@ -114,7 +123,19 @@ SideNavigation.ItemGroup).
 		<Group label={section.label} divider={sectionIndex > 0}>
 			<!-- Loop 2 — a group's entries: leaf rows or expandable items. -->
 			{#each section.items ?? [] as node, nodeIndex (stableKey(node, nodeIndex))}
-				{#if (node.items ?? []).length > 0}
+				{#if node.secondary}
+					{@const key = stableKey(node, nodeIndex)}
+					<ItemSecondary
+						icon={node.icon}
+						disabled={node.disabled}
+						class={node.class}
+						open={secondaryKey === key}
+						active={currentUrl !== undefined && secondaryHolds(node.secondary, currentUrl)}
+						controls={secondaryId}
+						ontoggle={() => onsecondarytoggle?.(key)}
+						children={node.label}
+					/>
+				{:else if (node.items ?? []).length > 0}
 					<ItemExpandable
 						{...branchProps(node)}
 						heading={node.label}

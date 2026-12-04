@@ -48,6 +48,18 @@
 	/>
 </Story>
 
+<!-- A primary row opening the secondary navigation pane: "Settings" shows its
+     grouped pages in a second pane, titled after it. Opening a settings page
+     keeps the pane open; any other primary row hides it. -->
+<Story name="WithSecondaryNavigation" asChild>
+	<NavigationStory
+		applicationName="MAAS"
+		root={fixtures.secondaryContentRoot}
+		footerRoot={fixtures.maasFooterRoot}
+		currentUrl="/machines"
+	/>
+</Story>
+
 <!-- LXD navigation: project-scoped instances/profiles/networking/storage/images. -->
 <Story name="LXD" asChild>
 	<NavigationStory

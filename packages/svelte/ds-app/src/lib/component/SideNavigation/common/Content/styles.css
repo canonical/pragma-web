@@ -50,7 +50,7 @@
             top / 100% var(--sidenav-overflow-line-block-size) no-repeat,
             linear-gradient(
               to bottom,
-              var(--color-foreground-navigation-primary),
+              var(--sidenav-pane-background),
               transparent
             );
           pointer-events: none;
@@ -76,7 +76,7 @@
             linear-gradient(
               to bottom,
               transparent,
-              var(--color-foreground-navigation-primary)
+              var(--sidenav-pane-background)
             );
           pointer-events: none;
           z-index: 1;

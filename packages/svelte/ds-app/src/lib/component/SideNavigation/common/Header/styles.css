@@ -10,7 +10,7 @@
     padding-block: 0 var(--dimension-150);
     padding-inline: var(--sidenav-header-inset-inline-start)
       var(--dimension-200);
-    background: var(--color-foreground-navigation-primary);
+    background: var(--sidenav-pane-background);
 
     & > .logo {
       position: relative;

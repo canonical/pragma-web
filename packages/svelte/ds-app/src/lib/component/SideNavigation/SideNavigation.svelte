@@ -15,6 +15,12 @@ readers announce exactly one navigation region; the context switcher is a
 `role="menu"` widget and sits before the landmark, not inside it.
 `aria-label` is forwarded to the `<nav>` and defaults to "Main navigation".
 
+The primary navigation pane holds the three regions. A content entry with a
+`secondary` navigation opens it in a second pane beside the primary one,
+titled after the entry (or `secondary.title`) and with a `<nav>` landmark of
+its own. The pane follows navigation — a page inside it opens it, any other
+page closes it — and activating any other primary row hides it.
+
 The logo links to `logoUrl`, by default the first item in `root` that links
 to a page.
 
@@ -41,25 +47,20 @@ JavaScript; the collapse toggle and the context switcher need it.
 
 <script lang="ts">
   import { untrack } from "svelte";
-  import { Content, Footer, Header } from "./common/index.js";
+  import {
+    Content,
+    Footer,
+    Header,
+    PrimaryNavigation,
+    SecondaryNavigation,
+  } from "./common/index.js";
   import { DEFAULT_MESSAGES } from "./constants.js";
   import { useCollapseShortcut } from "./hooks/index.js";
-  import type { NavRoot, SideNavigationProps } from "./types.js";
+  import { firstPageUrl, secondaryItems, secondaryKeyFor } from "./tree.js";
+  import type { SideNavigationProps } from "./types.js";
   import "./styles.css";
 
   const componentCssClassName = "ds side-navigation";
-
-  /** The url of the first item in `root` that links to a page, in tree order. */
-  const firstPageUrl = (root?: NavRoot): string | undefined => {
-    for (const group of root?.items ?? []) {
-      for (const entry of group.items ?? []) {
-        const candidates = "items" in entry ? entry.items : [entry];
-        const match = candidates.find((item) => item.url && !item.disabled);
-        if (match?.url) return match.url;
-      }
-    }
-    return undefined;
-  };
 
   let {
     class: className,
@@ -80,6 +81,7 @@ JavaScript; the collapse toggle and the context switcher need it.
   }: SideNavigationProps = $props();
 
   const contentId = $props.id();
+  const secondaryId = `${contentId}-secondary`;
   const messages = $derived({ ...DEFAULT_MESSAGES, ...messagesProp });
 
   let expanded = $state(untrack(() => defaultExpanded ?? true));
@@ -99,6 +101,33 @@ JavaScript; the collapse toggle and the context switcher need it.
     expanded = !expanded;
   };
 
+  // The secondary pane showing, by its opener's key. It follows navigation:
+  // a page inside a secondary navigation opens that pane, and any other page
+  // closes it. Between navigations the opener toggles it. Collapsing the rail
+  // closes it, and expanding the rail reopens the pane holding the current
+  // page, if any.
+  const currentSecondaryKey = $derived(secondaryKeyFor(root, currentUrl));
+  let secondaryKey = $state(untrack(() => secondaryKeyFor(root, currentUrl)));
+  $effect.pre(() => {
+    secondaryKey = expanded ? currentSecondaryKey : undefined;
+  });
+
+  const handleSecondaryToggle = (key: string) => {
+    secondaryKey = secondaryKey === key ? undefined : key;
+  };
+
+  // Activating any other primary row hides the secondary pane.
+  const handleContentClick = (event: MouseEvent) => {
+    const row = (event.target as Element).closest("nav .row");
+    if (row && !row.closest(".ds.side-navigation-item-secondary")) {
+      secondaryKey = undefined;
+    }
+  };
+
+  const secondaryOpener = $derived(
+    secondaryItems(root).find((entry) => entry.key === secondaryKey),
+  );
+
   // Ctrl+B rail-collapse shortcut — on unless `keyboardShortcut` opts out.
   useCollapseShortcut({
     get condition() {
@@ -112,24 +141,39 @@ JavaScript; the collapse toggle and the context switcher need it.
 	<!-- Skip navigation, first in DOM order — visually hidden until focused,
 	     then jumps keyboard users past the navigation block. -->
 	<a class="skip-link" href={skipTo}>{messages.skipToContent()}</a>
-	<Header
-		{brand}
-		{applicationName}
-		logoUrl={logoUrl ?? firstPageUrl(root)}
-		{link}
-		homeLabel={messages.home()}
-		{expanded}
-		ontoggle={handleToggle}
-		collapseControls={contentId}
-		collapseToggleMessages={messages}
-	/>
-	<Content
-		id={contentId}
-		{root}
-		{contextSwitcher}
-		{link}
-		{currentUrl}
-		aria-label={ariaLabel ?? messages.navigation()}
-	/>
-	<Footer root={footerRoot} {link} {currentUrl} {expanded} />
+	<PrimaryNavigation {expanded}>
+		<Header
+			{brand}
+			{applicationName}
+			logoUrl={logoUrl ?? firstPageUrl(root)}
+			{link}
+			homeLabel={messages.home()}
+			{expanded}
+			ontoggle={handleToggle}
+			collapseControls={contentId}
+			collapseToggleMessages={messages}
+		/>
+		<Content
+			id={contentId}
+			{root}
+			{contextSwitcher}
+			{link}
+			{currentUrl}
+			aria-label={ariaLabel ?? messages.navigation()}
+			{secondaryKey}
+			{secondaryId}
+			onsecondarytoggle={handleSecondaryToggle}
+			onclick={handleContentClick}
+		/>
+		<Footer root={footerRoot} {link} {currentUrl} {expanded} />
+	</PrimaryNavigation>
+	{#if secondaryOpener}
+		<SecondaryNavigation
+			id={secondaryId}
+			title={secondaryOpener.secondary.title ?? secondaryOpener.label ?? ""}
+			root={{ key: secondaryOpener.key, items: secondaryOpener.secondary.items }}
+			{link}
+			{currentUrl}
+		/>
+	{/if}
 </div>

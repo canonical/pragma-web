@@ -11,6 +11,9 @@ logo, while the `brand` mark stays outside it, so a brand that is a link of
 its own still works. The toggle is omitted when no
 `ontoggle` handler is provided. Collapsed: the logo shows its mark only, and
 the toggle stacks below it, driven by `data-expanded`.
+
+In the secondary pane the header holds the pane's `title` instead: a
+single-line heading that truncates, with no logo and no toggle.
 -->
 
 <script lang="ts">
@@ -32,6 +35,7 @@ the toggle stacks below it, driven by `data-expanded`.
     ontoggle,
     collapseControls,
     collapseToggleMessages,
+    title,
     ...rest
   }: HeaderProps = $props();
 
@@ -49,32 +53,38 @@ the toggle stacks below it, driven by `data-expanded`.
 	{/if}
 {/snippet}
 
-<header
-	class={[componentCssClassName, className]}
-	data-expanded={expanded}
-	{...rest}
->
-	<div class="logo">
-		<span class="logo-mark">{@render brand?.()}</span>
-		<!-- The link stretches over the whole logo. The mark sits outside it,
-		     so a brand that is a link of its own stays valid and clickable.
-		     Collapsed, the name is visually hidden but still names the link. -->
-		{#if logoUrl}
-			{#if link}
-				{@render link(logoAttributes, name)}
+{#if title != null}
+	<header class={[componentCssClassName, className]} {...rest}>
+		<h2 class="pane-title" title={typeof title === "string" ? title : undefined}>{#if typeof title === "string"}{title}{:else}{@render title()}{/if}</h2>
+	</header>
+{:else}
+	<header
+		class={[componentCssClassName, className]}
+		data-expanded={expanded}
+		{...rest}
+	>
+		<div class="logo">
+			<span class="logo-mark">{@render brand?.()}</span>
+			<!-- The link stretches over the whole logo. The mark sits outside it,
+			     so a brand that is a link of its own stays valid and clickable.
+			     Collapsed, the name is visually hidden but still names the link. -->
+			{#if logoUrl}
+				{#if link}
+					{@render link(logoAttributes, name)}
+				{:else}
+					<a {...logoAttributes}>{@render name()}</a>
+				{/if}
 			{:else}
-				<a {...logoAttributes}>{@render name()}</a>
+				{@render name()}
 			{/if}
-		{:else}
-			{@render name()}
+		</div>
+		{#if ontoggle}
+			<CollapseToggle
+				{expanded}
+				aria-controls={collapseControls}
+				messages={collapseToggleMessages}
+				onclick={ontoggle}
+			/>
 		{/if}
-	</div>
-	{#if ontoggle}
-		<CollapseToggle
-			{expanded}
-			aria-controls={collapseControls}
-			messages={collapseToggleMessages}
-			onclick={ontoggle}
-		/>
-	{/if}
-</header>
+	</header>
+{/if}

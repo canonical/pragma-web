@@ -26,6 +26,9 @@ the landmark renders empty.
     link,
     currentUrl,
     "aria-label": ariaLabel,
+    secondaryKey,
+    secondaryId,
+    onsecondarytoggle,
     ...rest
   }: ContentProps = $props();
 </script>
@@ -33,6 +36,6 @@ the landmark renders empty.
 <div class={[componentCssClassName, className]} {...rest}>
 	{#if contextSwitcher}<ContextSwitcher {...contextSwitcher} />{/if}
 	<nav aria-label={ariaLabel}>
-		{#if root}<NavTree {root} {currentUrl} {link} />{/if}
+		{#if root}<NavTree {root} {currentUrl} {link} {secondaryKey} {secondaryId} {onsecondarytoggle} />{/if}
 	</nav>
 </div>
