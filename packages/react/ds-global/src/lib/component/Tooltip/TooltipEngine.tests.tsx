@@ -5,6 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import type { CSSProperties } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WindowFitmentSide } from "../../hooks/index.js";
 import { TooltipEngine, type WithTooltipOptions } from "./index.js";
@@ -111,22 +112,35 @@ describe("TooltipEngine", () => {
         </TooltipEngine>,
       );
 
-    it("defaults to the --tooltip-max-width token", async () => {
+    const token = async () =>
+      (await screen.findByRole("tooltip")).style.getPropertyValue(
+        "--tooltip-max-width",
+      );
+
+    it("always sets max-width from the --tooltip-max-width token", async () => {
       renderOpen();
       const tooltip = await screen.findByRole("tooltip");
       expect(tooltip.style.maxWidth).toBe("var(--tooltip-max-width)");
+      expect(tooltip.style.getPropertyValue("--tooltip-max-width")).toBe("");
     });
 
-    it("applies the maxWidth option", async () => {
+    it("applies the maxWidth option through the token", async () => {
       renderOpen({ maxWidth: "200px" });
-      const tooltip = await screen.findByRole("tooltip");
-      expect(tooltip.style.maxWidth).toBe("200px");
+      expect(await token()).toBe("200px");
     });
 
-    it("applies a maxWidth set in messageElementStyle", async () => {
+    it("applies a maxWidth set in messageElementStyle through the token", async () => {
       renderOpen({ messageElementStyle: { maxWidth: 150 } });
-      const tooltip = await screen.findByRole("tooltip");
-      expect(tooltip.style.maxWidth).toBe("150px");
+      expect(await token()).toBe("150px");
+    });
+
+    it("keeps a --tooltip-max-width set in messageElementStyle", async () => {
+      renderOpen({
+        messageElementStyle: {
+          "--tooltip-max-width": "300px",
+        } as CSSProperties,
+      });
+      expect(await token()).toBe("300px");
     });
 
     it("prefers the maxWidth option over messageElementStyle", async () => {
@@ -134,8 +148,7 @@ describe("TooltipEngine", () => {
         maxWidth: "200px",
         messageElementStyle: { maxWidth: "150px" },
       });
-      const tooltip = await screen.findByRole("tooltip");
-      expect(tooltip.style.maxWidth).toBe("200px");
+      expect(await token()).toBe("200px");
     });
   });
 
