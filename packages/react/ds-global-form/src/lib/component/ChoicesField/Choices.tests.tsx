@@ -39,27 +39,27 @@ describe("Choices (presentational)", () => {
     expect(container.querySelector("fieldset")).toHaveClass("stacked");
   });
 
-  it("renders option descriptions in the stacked layout", () => {
+  it("renders option descriptions in every layout", () => {
     const opts = [
       { label: "Red", value: "red", description: "A warm colour" },
       ...options.slice(1),
     ];
-    render(<Choices name="color" options={opts} layout="stacked" />);
-    const input = screen.getByRole("radio", { name: "Red" });
-    const descriptionId = input.getAttribute("aria-describedby");
-    expect(screen.getByText("A warm colour")).toHaveAttribute(
-      "id",
-      descriptionId,
-    );
-  });
-
-  it("renders no option descriptions outside the stacked layout", () => {
-    const opts = [
-      { label: "Red", value: "red", description: "A warm colour" },
-      ...options.slice(1),
-    ];
-    render(<Choices name="color" options={opts} />);
-    expect(screen.queryByText("A warm colour")).not.toBeInTheDocument();
+    for (const layout of ["inline", "columns", "stacked"] as const) {
+      const { container, unmount } = render(
+        <Choices name="color" options={opts} layout={layout} />,
+      );
+      const input = screen.getByRole("radio", { name: "Red" });
+      const description = screen.getByText("A warm colour");
+      expect(description).toHaveAttribute(
+        "id",
+        input.getAttribute("aria-describedby"),
+      );
+      // Only the described option gains a description element.
+      expect(container.querySelectorAll(".ds.option-description")).toHaveLength(
+        1,
+      );
+      unmount();
+    }
   });
 
   it("reflects the selected value (single)", () => {

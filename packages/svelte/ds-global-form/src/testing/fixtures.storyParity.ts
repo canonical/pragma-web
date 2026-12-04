@@ -134,6 +134,7 @@ export const pendingSvelteStories: Readonly<Record<string, readonly string[]>> =
     ],
     "lib/component/ChoicesField/ChoicesField.stories.tsx": [
       "Stacked With Descriptions",
+      "Columns With Descriptions",
     ],
     "lib/component/ChoicesField/common/Option/Option.stories.tsx": [
       "With Description",
