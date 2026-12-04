@@ -2,7 +2,16 @@ import type { IconName } from "@canonical/ds-assets";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
+export type DrillDown = {
+  title: string;
+  rows?: Snippet;
+  opener: HTMLElement;
+  fromKeyboard: boolean;
+};
+
 type OwnProps = {
+  /** Return true if the side navigation handled this as a mobile child page. */
+  ondrilldown?: (page: DrillDown) => boolean;
   /** The row's label in the `<summary>`: text, or a snippet rendering it. */
   heading?: string | Snippet;
   /** Leading icon (start slot), by ds-assets icon name. */

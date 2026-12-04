@@ -171,6 +171,12 @@ MAAS and LXD trees mirror those apps' real navigation.
     items: [
       { url: "/settings", label: "Settings", icon: "settings" },
       { url: "/account/prefs", label: "Ada Lovelace", icon: "user" },
+      {
+        url: "/notifications",
+        label: "Notifications",
+        icon: "notifications",
+        slot: badge3,
+      },
       { label: "Log out", icon: "log-out", control: "button" },
     ],
   };

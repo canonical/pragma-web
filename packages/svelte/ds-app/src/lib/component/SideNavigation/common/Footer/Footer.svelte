@@ -33,6 +33,7 @@ only, and each top-level leaf row carries its label as a tooltip.
     link,
     currentUrl,
     expanded = true,
+    ondrilldown,
     ...rest
   }: FooterProps = $props();
 
@@ -88,6 +89,7 @@ only, and each top-level leaf row carries its label as a tooltip.
 						heading={entry.label}
 						icon={entry.icon}
 						collapseOnChildClick
+						{ondrilldown}
 						defaultExpanded={holdsCurrent(entry.items)}
 					>
 						{#each entry.items as child (child.label)}

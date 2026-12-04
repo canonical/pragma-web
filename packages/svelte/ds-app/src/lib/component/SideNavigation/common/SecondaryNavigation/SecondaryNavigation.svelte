@@ -26,6 +26,7 @@ content, as a page of its own, under a back button that closes it
   let {
     title,
     root,
+    childRows,
     link,
     currentUrl,
     backLabel = "Back",
@@ -36,11 +37,12 @@ content, as a page of its own, under a back button that closes it
   }: SecondaryNavigationProps = $props();
 </script>
 
-<div class={[componentCssClassName, className]} {...rest}>
+<div class={[componentCssClassName, className]} data-mobile-only={childRows ? true : undefined} {...rest}>
 	<button class="back" type="button" onclick={onback} bind:this={backElement}>
 		<Icon icon="chevron-left" class="caret" />
 		<span class="label">{backLabel}</span>
 	</button>
+	<hr class="divider child-divider" />
 	<Header {title} />
-	<Content {root} {link} {currentUrl} aria-label={title} />
+	<Content {root} {link} {currentUrl} aria-label={title} {childRows} />
 </div>

@@ -29,7 +29,8 @@ URI of its own lives under the block that owns it.
 SideNavigation.ItemGroup and ContextSwitcher's Field and ItemContent were
 retired on 2026-11-28 into roles of Content and ContextSwitcher. A group and
 its header carry role classes (`.group`, `.group-header`) styled by
-Content; the divider is hidden for now (operator ruling, 2026-11-28). The
+Content. Every group after the first has a 1px muted divider inset 16px on
+both sides; empty groups do not count. The
 item variants share the item's `ds side-navigation-item` class, told apart
 by `data-variant`. An expandable item's children carry no icons.
 
@@ -44,12 +45,14 @@ div.ds.side-navigation[data-expanded]        root: a row of panes
 │   │   └── nav[aria-label]                   scrolls; the primary landmark
 │   │       └── div.ds.nav-tree
 │   │           └── section.group             repeatable
+│   │               ├── hr.divider          after the first group
 │   │               ├── span.group-header     optional
 │   │               └── ul.list > li.ds.side-navigation-item[data-variant]   rows
 │   └── footer.ds.side-navigation-footer      always rendered; rows optional
 └── div.ds.side-navigation-secondary[id]      while a secondary variant has opened it
     ├── button.back                           at the small breakpoint and below
-    ├── header.ds.side-navigation-header > h2.pane-title
+    ├── hr.child-divider                       at the small breakpoint and below
+    ├── header.ds.side-navigation-header > h2.pane-title   desktop only
     └── div.ds.side-navigation-content > nav[aria-label=title]
 ```
 
@@ -95,20 +98,21 @@ optional `url` and `badge` (`Snippet`).
   toggles it, and activating any other primary row hides it. Collapsing
   the rail closes it, and expanding the rail reopens the pane holding the
   current page, if any.
-- At the small breakpoint (620px) and below, every content item with
-  children shows a right-pointing chevron and opens a page of its children
-  within the menu: an expandable item in place, its row staying on top as
-  the way back; a secondary opener by showing the secondary pane under a
-  back button, which takes focus and returns it to the opener. Switching
-  context closes the menu.
+- At the small breakpoint (620px) and below, both types of opener show a
+  right-pointing chevron and open the same child-page layout in place of the
+  primary content and footer. No title is visible. A Back button in primary
+  colors takes focus and returns it to the opener; an inset divider separates
+  it from the list on the secondary surface. Reopening the menu starts at the
+  primary level. Switching context closes the menu.
 - Opened from the keyboard, an expandable item moves focus to its first
-  child row.
+  interactive child if one is available.
 - The rail is uncontrolled: `defaultExpanded` seeds it and the collapse
   toggle or Ctrl+B flips it. The root's `data-expanded` drives all collapsed
   styling.
 - Collapsed, the rail is 48px wide, the content region is hidden and the
   footer shows icons only, each leaf row carrying its label as a tooltip; a
-  footer expandable opens as a popover beside the rail.
+  footer expandable opens as a popover beside the rail, and notification
+  badges are shown as dots.
 - Expandable rows are native `<details>`: they open and close without
   JavaScript. A branch holding the current location opens, and re-opens
   when navigation moves into it.
@@ -119,8 +123,8 @@ optional `url` and `badge` (`Snippet`).
 
 ## Without JavaScript
 
-Links, the skip link and the `<details>` disclosures, including their
-small-screen drill-down pages, work in server-rendered markup. The collapse
+Links, the skip link and inline `<details>` disclosures work in
+server-rendered markup. The small-screen drill-down, collapse
 toggle, the Ctrl+B shortcut, the context switcher, the secondary pane's
 opener and the small-viewport collapsed start need JavaScript.
 
@@ -142,5 +146,4 @@ opener and the small-viewport collapsed start need JavaScript.
   collapsed footer rows' 800ms label tooltips.
 - ContextualMenu: viewport fitment, the portal, type-ahead, hover highlight.
 - Shared with React: the custom tooltip on truncated labels (both use a
-  native `title`), the collapsed-rail notification indicator for footer
-  badges, and keeping a single drill-down page open on small screens.
+  native `title`).

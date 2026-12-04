@@ -31,6 +31,7 @@ the `children` collapses the disclosure.
     disabled = false,
     defaultExpanded = false,
     collapseOnChildClick = false,
+    ondrilldown,
     children,
     class: className,
     ...rest
@@ -68,6 +69,17 @@ the `children` collapses the disclosure.
   // child row takes focus once the disclosure has opened.
   const handleSummaryClick = (event: MouseEvent) => {
     if (disabled) {
+      event.preventDefault();
+      return;
+    }
+    if (
+      ondrilldown?.({
+        title: typeof heading === "string" ? heading : "",
+        rows: children,
+        opener: event.currentTarget as HTMLElement,
+        fromKeyboard: event.detail === 0,
+      })
+    ) {
       event.preventDefault();
       return;
     }
