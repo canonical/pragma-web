@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
+
+### Bug Fixes
+
+* **dataviews-react:** expect a loading button to stay focusable ([#1815](https://github.com/canonical/pragma-web/issues/1815)) ([c4ad5e5](https://github.com/canonical/pragma-web/commit/c4ad5e5707b590e137d183e6dc76631efd63ccc2))
+* **react-ds-global-form:** draw the select caret and combobox glyphs from ds-assets icons ([#1662](https://github.com/canonical/pragma-web/issues/1662)) ([e486cf7](https://github.com/canonical/pragma-web/commit/e486cf7e4bd24fefe8d4f43f5c5c9b1363c9b012))
+* **react-ds-global:** keeps the loading Button borderless and focusable ([#1439](https://github.com/canonical/pragma-web/issues/1439)) ([a9efcf7](https://github.com/canonical/pragma-web/commit/a9efcf71a4bf7b9e821c4f266b5b7a948d6e5796)), closes [#1438](https://github.com/canonical/pragma-web/issues/1438)
+
+### Features
+
+* **ds-app-workplace:** add Svelte DropdownButton component ([#1794](https://github.com/canonical/pragma-web/issues/1794)) ([52a60a3](https://github.com/canonical/pragma-web/commit/52a60a31e289139011c2ac4a302e0743d71a450c))
+* **router-core,router-react:** types route meta through a RouterRegister declaration ([#1829](https://github.com/canonical/pragma-web/issues/1829)) ([db3d817](https://github.com/canonical/pragma-web/commit/db3d817b9351f24ab4c4adae0f5d3c7a21211f80))
+* **svelte-boilerplate,svelte-ds-global-form:** validates the contact form before it posts, and documents progressive enhancement ([#1819](https://github.com/canonical/pragma-web/issues/1819)) ([14e3aa7](https://github.com/canonical/pragma-web/commit/14e3aa75ed8f8d762f2f30c48c179f135d6e3093))
+* **svelte-ds-global-form:** binds nested names, field arrays and checkbox groups ([#1816](https://github.com/canonical/pragma-web/issues/1816)) ([5935855](https://github.com/canonical/pragma-web/commit/593585564e3c0ee60fd29893676ed5297a0b8228))
+* **svelte-ds-global-form:** binds SvelteKit remote forms ([#1818](https://github.com/canonical/pragma-web/issues/1818)) ([b72de5b](https://github.com/canonical/pragma-web/commit/b72de5b2feb8ff2f8abe5b2cfdb1b5454c1c0ecf))
+* **svelte-ds-global-form:** validates a form with a Standard Schema ([#1811](https://github.com/canonical/pragma-web/issues/1811)) ([fda466a](https://github.com/canonical/pragma-web/commit/fda466af4bc5f32a8b16274ee06b49999416ac7c))
+
+### Reverts
+
+* Revert "test(svelte-ds-app-launchpad): enables client tests in CI (#1518)" (#1824) ([00d438a](https://github.com/canonical/pragma-web/commit/00d438a5903d6f4869b209721e39e56d65e513de)), closes [#1518](https://github.com/canonical/pragma-web/issues/1518) [#1824](https://github.com/canonical/pragma-web/issues/1824)
+
+
 # [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
 
 * feat(dataviews-core,dataviews-react)!: marks loading parts busy (#1687) ([2390c52](https://github.com/canonical/pragma-web/commit/2390c52668e60aacc5c9757f8775d3d995beedc9)), closes [#1687](https://github.com/canonical/pragma-web/issues/1687)
