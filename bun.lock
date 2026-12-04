@@ -442,6 +442,9 @@
       "name": "@canonical/prism-pragma-provider",
       "version": "0.49.0",
       "dependencies": {
+        "@canonical/anatomy-dsl": "0.46.0",
+        "@canonical/code-standards": "0.46.0",
+        "@canonical/design-system": "0.46.0",
         "@canonical/ke": "0.46.0",
         "@canonical/ke-graphql": "0.46.0",
       },
@@ -1758,6 +1761,8 @@
     "@canonical/anatomy-dsl": ["@canonical/anatomy-dsl@0.46.0", "", { "dependencies": { "yaml": "^2.7.1" }, "bin": { "anatomy-dsl": "dist/esm/cli.js" } }, "sha512-91MBEb/Wd3vZuPLdgYCXquRy/X/N1ykWyAUx7F3XefZklOHNkZK1HuJqxewqUstTVbSswXy1dPf2ERlk+CfTIA=="],
 
     "@canonical/biome-config": ["@canonical/biome-config@0.47.0", "", { "peerDependencies": { "@biomejs/biome": "2.6.8" } }, "sha512-MBKuTKG3SvOTP3gPYd3+tS3QooeW0/7oql7KHogcY2pBB1whNKxde7CYCFk9gHIJLs7aoEiJaj1AOlkurwiDAw=="],
+
+    "@canonical/code-standards": ["@canonical/code-standards@0.46.0", "", {}, "sha512-Dvltzh88dUOXGFG+0+CdA3uY87ML5ihLY+jmazYGCTy1pO1ErhPuocxxct2GYLLA8dKv8pbt87+25/+Hogq9FQ=="],
 
     "@canonical/dataviews-core": ["@canonical/dataviews-core@workspace:packages/runtime/dataviews"],
 
