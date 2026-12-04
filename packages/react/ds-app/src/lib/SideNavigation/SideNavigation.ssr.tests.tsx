@@ -22,7 +22,7 @@ describe("SideNavigation SSR", () => {
       /<div class="ds side-navigation-content" id="[^"]+"><nav aria-label="Main navigation">/,
     );
     expect(html).toMatch(
-      /<\/nav><\/div><footer class="ds side-navigation-footer"><\/footer><\/div>$/,
+      /<\/nav><\/div><footer class="ds side-navigation-footer"><\/footer><\/div><\/div>$/,
     );
   });
 });

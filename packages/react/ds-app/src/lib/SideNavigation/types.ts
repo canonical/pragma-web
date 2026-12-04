@@ -43,10 +43,50 @@ export type ExpandableNavItem = Omit<LeafNavItem, "url" | "slot"> & {
 };
 
 /**
- * A single content-tree entry: either a plain/navigable row or one that
- * discloses further (leaf-only) children.
+ * A leaf of the secondary navigation: a link or a plain label. Secondary
+ * navigation items cannot have icons or be expandable.
  */
-export type NavItem = LeafNavItem | ExpandableNavItem;
+export type SecondaryNavLeaf = Omit<LeafNavItem, "icon">;
+
+/** A group of secondary navigation items, with an optional header. */
+export interface SecondaryNavGroup {
+  /** Required identity, as for `NavGroup`. */
+  key: string;
+  /** Group header text. Omitted when absent. */
+  label?: string;
+  /** The group's items. */
+  items?: SecondaryNavLeaf[];
+}
+
+/** The second level of navigation a `SecondaryNavItem` opens. */
+export interface SecondaryNavigation {
+  /**
+   * The pane's title, and the name of its navigation landmark. Defaults to
+   * the opening item's label; set it when the content is better named by
+   * its nature (e.g. "Account settings" under a username).
+   */
+  title?: string;
+  /** The pane's groups. */
+  items: SecondaryNavGroup[];
+}
+
+/**
+ * A primary row that shows its children in the secondary navigation pane
+ * instead of linking or expanding inline. Cannot have a `url`; its end slot
+ * is a right-pointing chevron, so it has no `slot` either.
+ */
+export type SecondaryNavItem = Omit<LeafNavItem, "url" | "slot" | "key"> & {
+  /** Required identity: the opened pane is tracked by it. */
+  key: string;
+  /** The secondary navigation the row opens. */
+  secondary: SecondaryNavigation;
+};
+
+/**
+ * A single content-tree entry: a plain/navigable row, one that discloses
+ * further (leaf-only) children, or one that opens the secondary navigation.
+ */
+export type NavItem = LeafNavItem | ExpandableNavItem | SecondaryNavItem;
 
 /**
  * A named collection of `NavItem` entries with an optional header
@@ -141,6 +181,7 @@ type _AnyNavNodeFields = {
   slot?: ReactNode;
   className?: string;
   items?: _AnyNavNode[];
+  secondary?: SecondaryNavigation;
 };
 
 export type _AnyNavNode = _AnyNavNodeFields &

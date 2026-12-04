@@ -13,6 +13,12 @@ type OwnProps = {
   currentUrl?: string;
   /** The `<nav>` landmark's name. */
   "aria-label"?: string;
+  /** Key of the entry whose secondary navigation pane is showing. */
+  secondaryKey?: string;
+  /** id of the secondary navigation pane, for its opener's `aria-controls`. */
+  secondaryId?: string;
+  /** Called with an entry's key when its secondary navigation opener is activated. */
+  onSecondaryToggle?: (key: string) => void;
 };
 
 /** The native attributes go to the region's root `<div>`; `aria-label` to the `<nav>`. */

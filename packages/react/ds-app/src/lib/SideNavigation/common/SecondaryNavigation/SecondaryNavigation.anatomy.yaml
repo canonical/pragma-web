@@ -1,0 +1,33 @@
+---
+# SideNavigation.SecondaryNavigation — the optional pane beside the primary
+# one. A header holding the pane's title, then the navigation content, which
+# scrolls with no bottom overflow line. No footer, and it cannot collapse.
+# Its rows and group headings read the color.foreground.navigation.secondary
+# family, and its group headings sit dimension.200 in.
+node:
+  uri: apps.subcomponent.side_navigation-secondary_navigation
+  styles:
+    layout.type: flex
+    layout.direction: column
+    layout.overflow: hidden
+    size.width: 240px
+    appearance.background: color.foreground.navigation.secondary
+  edges:
+    - node:
+        uri: apps.subcomponent.side_navigation-header
+        styles:
+          layout.direction: column
+          layout.flex.shrink: 0
+          spacing.internal.block.start: dimension.225
+          spacing.internal.block.end: dimension.175
+          spacing.internal.inline.start: dimension.200
+          spacing.internal.inline.end: dimension.200
+          appearance.background: color.foreground.navigation.secondary
+      relation:
+        cardinality: "1"
+        slotName: header
+    - node:
+        uri: apps.subcomponent.side_navigation-content
+      relation:
+        cardinality: "1"
+        slotName: default

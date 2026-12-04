@@ -26,6 +26,9 @@ const Content = ({
   LinkComponent = "a",
   currentUrl,
   "aria-label": ariaLabel,
+  secondaryKey,
+  secondaryId,
+  onSecondaryToggle,
   ...props
 }: ContentProps): React.ReactElement => {
   return (
@@ -40,6 +43,9 @@ const Content = ({
             root={root}
             currentUrl={currentUrl}
             LinkComponent={LinkComponent}
+            secondaryKey={secondaryKey}
+            secondaryId={secondaryId}
+            onSecondaryToggle={onSecondaryToggle}
           />
         ) : null}
       </nav>
