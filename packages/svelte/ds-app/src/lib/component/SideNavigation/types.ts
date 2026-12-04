@@ -7,8 +7,8 @@ import type {
   HTMLAnchorAttributes,
   SvelteHTMLElements,
 } from "svelte/elements";
-import type { CollapseToggleMessages } from "./common/CollapseToggle/types.js";
 import type { ContextSwitcherProps } from "./common/ContextSwitcher/types.js";
+import type { CollapseToggleMessages } from "./common/Header/common/CollapseToggle/types.js";
 
 /**
  * The attributes SideNavigation puts on a navigable row's link. Spread them
@@ -57,14 +57,20 @@ export interface LeafNavItem {
 }
 
 /**
+ * A child row of an expandable item: a leaf without an icon. Its label
+ * aligns with the parent's label instead.
+ */
+export type ExpandableChildNavItem = Omit<LeafNavItem, "icon">;
+
+/**
  * A collapsible row that discloses its own children instead of navigating.
  * Cannot have a `url` and depth is exactly one level — children are always
- * `LeafNavItem` and cannot themselves expand. No `slot` either: the end slot
- * is always the disclosure caret.
+ * leaves without icons and cannot themselves expand. No `slot` either: the
+ * end slot is always the disclosure caret.
  */
 export type ExpandableNavItem = Omit<LeafNavItem, "url" | "slot"> & {
-  /** Children revealed on expand. Always leaves — see the depth-1 note above. */
-  items: LeafNavItem[];
+  /** Children revealed on expand. Always leaves without icons — see above. */
+  items: ExpandableChildNavItem[];
 };
 
 /**
@@ -170,8 +176,8 @@ export type ExpandableFooterItem = Omit<
   LeafFooterItem,
   "url" | "control" | "onclick" | "slot"
 > & {
-  /** Children revealed on expand — always `LeafFooterItem` leaves. */
-  items: LeafFooterItem[];
+  /** Children revealed on expand — always `LeafFooterItem` leaves, without icons. */
+  items: Omit<LeafFooterItem, "icon">[];
 };
 
 /**

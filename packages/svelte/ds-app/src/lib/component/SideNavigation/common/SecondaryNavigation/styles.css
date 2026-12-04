@@ -2,8 +2,7 @@
  * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
 @layer ds.components.apps {
   /* The secondary pane: a titled header over the navigation content, in the
-    secondary navigation colours. Its group headings sit dimension.200 in,
-    as its items have no icons. */
+    secondary navigation colours. */
   .ds.side-navigation-secondary {
     --sidenav-pane-background: var(--color-foreground-navigation-secondary);
     --sidenav-row-background: var(--color-foreground-navigation-secondary);
@@ -16,7 +15,6 @@
     --sidenav-row-background-disabled: var(
       --color-foreground-navigation-secondary-disabled
     );
-    --sidenav-label-inset: var(--dimension-200);
 
     box-sizing: border-box;
     display: flex;

@@ -1,21 +1,23 @@
 /* Ported from @canonical/react-ds-app SideNavigation
  * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
 @layer ds.components.apps {
-  /* Inset to line up with the item labels past the leading-icon column. */
   .ds.side-navigation-context-switcher {
-    display: flex;
-    flex-direction: column;
-    gap: var(--dimension-100);
-    padding-block: var(--dimension-050) var(--dimension-200);
-    padding-inline: var(--sidenav-label-inset) var(--dimension-200);
+    display: block;
 
+    /* The label role takes the group header's style. The uppercase transform
+      has no anatomy key; it reproduces the design's literal case. */
     & > .caption {
-      color: var(--color-text);
-      font-family: var(--typography-text-primary-font-family);
-      font-size: var(--typography-text-primary-font-size);
-      font-weight: var(--typography-text-primary-font-weight);
-      line-height: var(--typography-text-primary-line-height);
-      letter-spacing: var(--typography-text-primary-letter-spacing);
+      display: flex;
+      align-items: baseline;
+      padding-block-start: var(--dimension-100);
+      padding-inline: var(--dimension-100);
+      color: var(--color-text-muted);
+      font-family: var(--typography-text-tertiary-bold-font-family);
+      font-size: var(--typography-text-tertiary-bold-font-size);
+      font-weight: var(--typography-text-tertiary-bold-font-weight);
+      line-height: var(--typography-text-tertiary-bold-line-height);
+      letter-spacing: var(--typography-text-tertiary-bold-letter-spacing);
+      text-transform: uppercase;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

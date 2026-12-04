@@ -13,7 +13,7 @@ the landmark renders empty.
 
 <script lang="ts">
   import { ContextSwitcher } from "../ContextSwitcher/index.js";
-  import { NavTree } from "../NavTree/index.js";
+  import { NavTree } from "./common/NavTree/index.js";
   import type { ContentProps } from "./types.js";
   import "./styles.css";
 

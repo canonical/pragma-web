@@ -6,7 +6,7 @@ import type { LeafNavItem, LinkSnippet } from "../../types.js";
  * Props for the default SideNavigation item renderer — a flat leaf row.
  * Spreads the LeafNavItem fields (url, disabled, icon, slot, …) plus
  * presentational extras. Always a leaf: an entry with children is a
- * SideNavigation.ItemExpandable instead.
+ * SideNavigation.Expandable instead.
  */
 type OwnProps = Omit<LeafNavItem, "label" | "key" | "class"> & {
   /** Item content: the label text, or a snippet rendering it. */

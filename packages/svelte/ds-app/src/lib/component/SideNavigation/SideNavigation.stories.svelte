@@ -23,7 +23,7 @@
    * `#main-content`).
    *
    * **Rules.** Content accepts links and expandable items only; `<button>`
-   * rows are Footer-only. `ItemExpandable` is a native `<details>`
+   * rows are Footer-only. `Expandable` is a native `<details>`
    * disclosure. Collapsed (rail) mode hides Content, degrades the footer to
    * icon-only and turns expandables' sub-items into a floating popover.
    *
@@ -110,7 +110,7 @@
 
 <!-- The context switcher at the top of the content region, with LXD's
      project list and a "create context" action; a plain-label content row
-     and both ItemExpandable flavours; and the footer's full row vocabulary. -->
+     and both Expandable flavours; and the footer's full row vocabulary. -->
 <Story name="WithContextSwitcher" asChild>
 	<NavigationStory
 		applicationName="Canonical"

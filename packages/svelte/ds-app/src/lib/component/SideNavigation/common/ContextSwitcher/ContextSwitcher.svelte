@@ -14,9 +14,9 @@ basics (see ContextualMenuStandIn).
 -->
 
 <script lang="ts">
-  import type { StandInEntry } from "../ContextualMenuStandIn/index.js";
-  import { ContextualMenuStandIn } from "../ContextualMenuStandIn/index.js";
   import { Icon } from "../Icon/index.js";
+  import type { StandInEntry } from "./common/ContextualMenuStandIn/index.js";
+  import { ContextualMenuStandIn } from "./common/ContextualMenuStandIn/index.js";
   import type { ContextSwitcherProps } from "./types.js";
   import "./styles.css";
 

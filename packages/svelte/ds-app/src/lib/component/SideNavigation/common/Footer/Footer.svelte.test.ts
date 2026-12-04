@@ -153,10 +153,7 @@ describe("Footer", () => {
             {
               label: "Theme",
               icon: "dark-theme",
-              items: [
-                { label: "Light", icon: "light-theme" },
-                { label: "Dark", icon: "dark-theme" },
-              ],
+              items: [{ label: "Light" }, { label: "Dark" }],
             },
           ],
         },
@@ -165,6 +162,26 @@ describe("Footer", () => {
       expect(details(page)).not.toBeNull();
       await expect.element(page.getByText("Light")).toBeInTheDocument();
       await expect.element(page.getByText("Dark")).toBeInTheDocument();
+    });
+
+    it("renders an expandable's children without icons", async () => {
+      const page = await render(Footer, {
+        root: {
+          key: "footer",
+          items: [
+            {
+              label: "Theme",
+              icon: "dark-theme",
+              // A loosely typed consumer still gets no child icon.
+              items: [
+                { label: "Light", icon: "light-theme" } as { label: string },
+              ],
+            },
+          ],
+        },
+      });
+      const children = page.container.querySelector(".children") as HTMLElement;
+      expect(children.querySelector(".start")).toBeNull();
     });
 
     it("marks the active leaf under its open expandable parent", async () => {
@@ -191,10 +208,7 @@ describe("Footer", () => {
           items: [
             {
               label: "Theme",
-              items: [
-                { label: "Light", icon: "light-theme" },
-                { label: "Dark", icon: "dark-theme" },
-              ],
+              items: [{ label: "Light" }, { label: "Dark" }],
             },
           ],
         },

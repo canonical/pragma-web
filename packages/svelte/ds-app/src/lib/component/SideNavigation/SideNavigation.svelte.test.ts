@@ -636,7 +636,7 @@ describe("SideNavigation", () => {
         .toHaveAttribute("aria-current", "page");
       expect(
         page.container
-          .querySelector(".ds.side-navigation-item-secondary")
+          .querySelector('.ds.side-navigation-item[data-variant="secondary"]')
           ?.getAttribute("data-active"),
       ).toBe("true");
 

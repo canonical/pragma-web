@@ -9,7 +9,7 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
-    padding-block-start: var(--dimension-100);
+    gap: var(--dimension-100);
 
     & > nav {
       position: relative;
@@ -18,6 +18,7 @@
       flex-direction: column;
       min-height: 0;
       overflow: hidden auto;
+      gap: var(--dimension-100);
       container-type: scroll-state;
 
       scrollbar-width: none;
@@ -41,7 +42,11 @@
           display: block;
           flex: 0 0 auto;
           block-size: var(--overflow-gradient-height);
-          margin-block-end: calc(-1 * var(--overflow-gradient-height));
+          /* Takes no room: cancels its own height and the nav's gap. */
+          margin-block-end: calc(
+            -1 *
+            (var(--overflow-gradient-height) + var(--dimension-100))
+          );
           background:
             linear-gradient(
               var(--color-border-muted),
@@ -66,7 +71,10 @@
           display: block;
           flex: 0 0 auto;
           block-size: var(--overflow-gradient-height);
-          margin-block-start: calc(-1 * var(--overflow-gradient-height));
+          margin-block-start: calc(
+            -1 *
+            (var(--overflow-gradient-height) + var(--dimension-100))
+          );
           background:
             linear-gradient(
               var(--color-border-muted),
@@ -86,6 +94,44 @@
 
     & > .ds.side-navigation-context-switcher {
       flex-shrink: 0;
+    }
+
+    /* The group role: no spacing of its own. The nav's gap spaces the
+      groups, and the group header's top padding spaces it from the first
+      item. Every group after the first starts with a divider, which has no
+      style bound yet. */
+    & .group {
+      display: flex;
+      flex-direction: column;
+
+      & > .list {
+        display: flex;
+        flex-direction: column;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+    }
+
+    /* The group header role: names the category of the group's items, on a
+      single line that truncates. The uppercase transform has no anatomy key;
+      it reproduces the design's literal case. */
+    & .group-header {
+      display: flex;
+      align-items: baseline;
+      padding-block-start: var(--dimension-100);
+      padding-inline: var(--sidenav-row-inset-inline-start)
+        var(--sidenav-row-inset-inline-end);
+      color: var(--color-text-muted);
+      font-family: var(--typography-text-tertiary-bold-font-family);
+      font-size: var(--typography-text-tertiary-bold-font-size);
+      font-weight: var(--typography-text-tertiary-bold-font-weight);
+      line-height: var(--typography-text-tertiary-bold-line-height);
+      letter-spacing: var(--typography-text-tertiary-bold-letter-spacing);
+      text-transform: uppercase;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 }

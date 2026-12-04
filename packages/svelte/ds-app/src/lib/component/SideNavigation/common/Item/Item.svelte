@@ -5,7 +5,7 @@
 SideNavigation.Item — the default renderer for a single navigation item.
 
 A flat leaf row, NOT recursive — an entry with children is a
-SideNavigation.ItemExpandable instead. The row is `[icon] [label] [end]`:
+SideNavigation.Expandable instead. The row is `[icon] [label] [end]`:
 the leading icon is optional, and the end slot is the optional `slot` (a
 badge, count, …), or nothing. An item with a `url` renders as a link via
 `link` (default a plain `<a>`); otherwise a non-navigable label.

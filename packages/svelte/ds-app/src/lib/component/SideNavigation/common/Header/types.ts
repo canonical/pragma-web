@@ -1,7 +1,7 @@
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 import type { LinkSnippet } from "../../types.js";
-import type { CollapseToggleMessages } from "../CollapseToggle/types.js";
+import type { CollapseToggleMessages } from "./common/CollapseToggle/types.js";
 
 type OwnProps = {
   /** The logo mark, rendered at the start of the header. */
