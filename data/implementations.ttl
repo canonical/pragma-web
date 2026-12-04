@@ -13,7 +13,7 @@ ds:implementation.library.ds-types
 ds:implementation.library.react-ds-app
     a ds:ImplementationLibrary;
     rdfs:seeAlso <https://github.com/canonical/pragma-web/blob/main/data/react-ds-app/implementationLibrary.ttl>;
-    ds:implementationCount 18.
+    ds:implementationCount 15.
 
 ds:implementation.library.react-ds-global
     a ds:ImplementationLibrary;

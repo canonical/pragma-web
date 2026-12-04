@@ -13,8 +13,6 @@ const componentCssClassName = "ds side-navigation-item";
  * so this variant belongs in a `SideNavigation.Footer`, rendered from a
  * `control: "button"` footer item. Content is composed via `children`.
  * `tooltip` wraps the row in a tooltip shown on hover and focus.
- *
- * @implements ds:apps.subcomponent.side_navigation-item
  */
 const Button = ({
   children,

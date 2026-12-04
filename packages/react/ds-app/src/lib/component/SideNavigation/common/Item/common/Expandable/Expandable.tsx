@@ -28,8 +28,6 @@ const componentCssClassName = "ds side-navigation-item";
  * `collapseOnChildClick` is the Footer's opt-in: activating a leaf row
  * among the `children` collapses the disclosure. The content tree does not
  * opt in: its branch stays open so the active row remains visible.
- *
- * @implements ds:apps.subcomponent.side_navigation-item
  */
 const Expandable = ({
   heading,
