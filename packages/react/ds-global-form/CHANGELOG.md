@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
+
+### Bug Fixes
+
+* **react-ds-global-form:** draw the select caret and combobox glyphs from ds-assets icons ([#1662](https://github.com/canonical/pragma-web/issues/1662)) ([e486cf7](https://github.com/canonical/pragma-web/commit/e486cf7e4bd24fefe8d4f43f5c5c9b1363c9b012))
+
+### Features
+
+* **svelte-ds-global-form:** binds nested names, field arrays and checkbox groups ([#1816](https://github.com/canonical/pragma-web/issues/1816)) ([5935855](https://github.com/canonical/pragma-web/commit/593585564e3c0ee60fd29893676ed5297a0b8228))
+* **svelte-ds-global-form:** validates a form with a Standard Schema ([#1811](https://github.com/canonical/pragma-web/issues/1811)) ([fda466a](https://github.com/canonical/pragma-web/commit/fda466af4bc5f32a8b16274ee06b49999416ac7c))
+
+
 # [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
 
 * feat(react-ds-global-form)!: make FileUploadInput follow its anatomy (#1751) ([24361b8](https://github.com/canonical/pragma-web/commit/24361b87e7171c56c35bd6778eb7eb45e1259785)), closes [#1751](https://github.com/canonical/pragma-web/issues/1751)
