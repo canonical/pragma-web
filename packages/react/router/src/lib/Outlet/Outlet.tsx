@@ -18,9 +18,12 @@ import type { OutletProps } from "./types.js";
  *
  * Each layer sits in its own `Suspense` boundary showing `fallback`: every
  * wrapper in a boundary keyed by its `id`, the route content in a boundary
- * keyed by the route name. Wrappers that two routes share as a common
- * outermost prefix therefore stay mounted, with their state and DOM, across
- * a navigation between them; every other wrapper and the content remount.
+ * keyed by the route name. A wrapper therefore stays mounted, with its state
+ * and DOM, across a navigation when it sits at the same position in both
+ * routes' chains with the same `id` (the router allows one definition per
+ * id, so that is also the same component), and every wrapper outside it
+ * does too. Other wrappers remount; the content remounts
+ * when the route name changes.
  * A layer that suspends shows `fallback` in its place while the layers
  * around it stay rendered.
  *
