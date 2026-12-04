@@ -12,8 +12,7 @@ const componentCssClassName = "group";
  */
 const Group = ({
   label,
-  // The divider is hidden for now (operator, 2026-11-28); restore the render below.
-  divider: _divider = false,
+  divider = false,
   children,
   className,
   ...props
@@ -22,7 +21,7 @@ const Group = ({
     className={[componentCssClassName, className].filter(Boolean).join(" ")}
     {...props}
   >
-    {/* {divider && <hr className="divider" />} */}
+    {divider && <hr className="divider" />}
     {label != null && <GroupHeader>{label}</GroupHeader>}
     <ul className="list">{children}</ul>
   </section>

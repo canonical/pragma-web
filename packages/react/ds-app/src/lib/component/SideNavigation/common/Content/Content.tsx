@@ -1,5 +1,6 @@
 import type React from "react";
 import { ContextSwitcher } from "../ContextSwitcher/index.js";
+import { Group } from "./common/Group/index.js";
 import { NavTree } from "./common/NavTree/index.js";
 import type { ContentProps } from "./types.js";
 import "./styles.css";
@@ -29,6 +30,8 @@ const Content = ({
   secondaryKey,
   secondaryId,
   onSecondaryToggle,
+  onDrillDown,
+  childRows,
   ...props
 }: ContentProps): React.ReactElement => {
   return (
@@ -46,7 +49,10 @@ const Content = ({
             secondaryKey={secondaryKey}
             secondaryId={secondaryId}
             onSecondaryToggle={onSecondaryToggle}
+            onDrillDown={onDrillDown}
           />
+        ) : childRows != null ? (
+          <Group>{childRows}</Group>
         ) : null}
       </nav>
     </div>

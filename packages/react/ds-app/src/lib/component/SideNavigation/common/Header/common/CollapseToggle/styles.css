@@ -46,8 +46,18 @@
       /* No longer an icon-only square — a text button sized to its content. */
       inline-size: auto;
       block-size: auto;
-      padding-block: var(--dimension-050);
-      padding-inline: var(--dimension-100);
+      padding-block: var(--dimension-075, 0.375rem);
+      padding-inline: var(--dimension-200);
+      margin-inline: var(--dimension-100);
+      color: var(--color-text);
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--typography-text-primary-font-size);
+      font-weight: var(--typography-text-primary-font-weight);
+      line-height: var(--typography-text-primary-line-height);
+
+      &[aria-expanded="false"] {
+        padding-inline: var(--dimension-100);
+      }
     }
   }
 }

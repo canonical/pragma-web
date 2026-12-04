@@ -66,7 +66,7 @@ PrimaryNavigation:
 │  │  ├─ section.group                   ││  │
 │  │  │   └─ side-navigation-item ...    ││  │
 │  │  └─ group                           ││  │
-│  │      ├─ hr.divider (hidden for now) ││  │
+│  │      ├─ hr.divider (after first)    ││  │
 │  │      └─ side-navigation-item ...    ││  │
 │  └─────────────────────────────────────┘│  │
 ├─────────────────────────────────────────┤ ─┤
@@ -110,8 +110,8 @@ classes (`section.group`, `span.group-header`), not block classes. The
 nav's `dimension.100` gap spaces the groups; the group header — tertiary
 bold, muted, uppercase, inset like the rows — spaces itself from the
 first item with its top padding. Every group after the first takes a
-divider, which has no style bound yet and is hidden for now (operator
-ruling, 2026-11-28); empty groups render nothing and do not count.
+1px muted divider inset 16px on both sides. Empty groups render nothing and
+do not count.
 
 **The ContextSwitcher sits in Content, before the `<nav>`.** The switcher
 is a select-like widget (`role="menu"` popup), not navigation — so it
@@ -439,22 +439,19 @@ expanded, it takes over the full screen as a fixed overlay until
 dismissed; collapsed, the header shows and the body is hidden. The
 collapse toggle reads "Menu" / "Close menu".
 
-The menu drills down into children. Every content item with children
+The menu drills down into children. Every item with children
 shows a right-pointing chevron, whether it expands inline or opens the
 secondary pane on desktop, and both open a page of their children within
 the menu, under the header:
 
-- **An expandable item** opens in place: everything else in the content,
-  the context switcher and the footer hide, and the item's own row stays
-  on top as the way back, its chevron pointing left. Purely CSS (`:has()`
-  over the open `<details>`); footer expandables keep their inline
-  disclosure. A branch holding the current page starts open, so the menu
-  opens on its page.
-- **A secondary opener** shows the secondary pane in place of the primary
-  content and footer, under a back button with a left-pointing chevron
-  (`messages.back`, "Back"). Opening the pane moves focus to the back
-  button; the back button closes the pane and returns focus to its
-  opener.
+Both opener types use the secondary pane in place of primary content and
+footer. The mobile pane has no visible title, but keeps a distinct navigation
+landmark name. It shows a Back button (`messages.back`) in primary colors,
+followed by an inset divider and the child rows on the secondary surface.
+Back returns focus to the opener. Focus lands on Back when the pane opens,
+except when a desktop disclosure was opened by keyboard: then it lands on
+the first interactive child if there is one. Without JavaScript, a native
+disclosure still works inline. Reopening the menu starts at the primary level.
 
 Switching context closes the menu.
 
@@ -518,18 +515,13 @@ the secondary pane's items, matching DOM order.
   the secondary opener is a disclosure (§1, §5).
 - **No navigation content when collapsed (for now)** — Content hides; the
   footer stays, icon-only, with expandable items' sub-items degrading into
-  an inline-end popover (§4).
+  an inline-end popover and notification badges shown as dots (§4).
 - **No popover dismissal keys** — the collapsed popover is a native
   `<details>` disclosure: no Esc-close, no outside-click dismissal; Tab
   navigation stays viable (§4).
 - **No group or group header stories** — they are roles of Content,
   covered by its stories (§1).
-- **No group dividers for now** — hidden by operator ruling (2026-11-28)
-  until a style is bound (§1).
 - **No controlled expansion circuit** — uncontrolled only, pending design.
 - **No custom tooltip on truncated labels** — item labels, group headers
   and the context switcher caption truncate with a native `title`
   fallback, not the documented 800ms tooltip.
-- **No single-page drill-down guarantee** — opening an expandable item on the
-  small-screen menu does not close another one left open; both pages
-  stack (§4).

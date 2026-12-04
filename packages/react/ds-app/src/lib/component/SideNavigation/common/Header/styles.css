@@ -132,11 +132,23 @@
     /* At the small breakpoint and below, collapsed means "menu closed", not
      "narrow icon rail": the header keeps its row layout and its title. */
     @media (width <= 620px) {
+      padding-block: 0;
+      padding-inline-end: 0;
+
+      & > .tooltip-area {
+        block-size: var(--dimension-600);
+        align-items: center;
+        margin-block-start: 0;
+      }
+
+      &[data-expanded="true"] > .tooltip-area {
+        background: var(--color-foreground-navigation-primary-layer2);
+      }
+
       &[data-expanded="false"] {
         flex-direction: row;
         align-items: flex-start;
-        padding-inline: var(--sidenav-header-inset-inline-start)
-          var(--dimension-200);
+        padding-inline: var(--sidenav-header-inset-inline-start) 0;
 
         & > .logo {
           flex-grow: 1;

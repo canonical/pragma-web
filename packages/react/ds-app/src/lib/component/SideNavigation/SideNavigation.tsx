@@ -1,6 +1,7 @@
 import type React from "react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { ContextSwitcherItem } from "./common/ContextSwitcher/types.js";
+import type { DrillDown } from "./common/Item/common/Expandable/types.js";
 import {
   Content,
   Footer,
@@ -16,9 +17,9 @@ import "./styles.css";
 
 const componentCssClassName = "ds side-navigation";
 
-/** Whether the viewport is at the small breakpoint (620px) or below. */
+const smallViewportQuery = "(width <= 620px)";
 const isSmallViewport = (): boolean =>
-  window.matchMedia("(width <= 620px)").matches;
+  window.matchMedia(smallViewportQuery).matches;
 
 /**
  * SideNavigation — full-height application navigation rendered from a WD405
@@ -86,6 +87,7 @@ const SideNavigation = ({
   const messages = { ...DEFAULT_MESSAGES, ...messagesProp };
 
   const [expanded, setExpanded] = useState(defaultExpandedProp ?? true);
+  const [drillDown, setDrillDown] = useState<DrillDown>();
 
   // Mobile seed: at the small breakpoint and below, the
   // expanded state renders as a fullscreen fixed overlay — a takeover, not a
@@ -100,7 +102,17 @@ const SideNavigation = ({
   }, [defaultExpandedProp]);
 
   const handleToggle = useCallback(() => {
+    setDrillDown(undefined);
     setExpanded((current) => !current);
+  }, []);
+
+  useEffect(() => {
+    const viewport = window.matchMedia(smallViewportQuery);
+    const resetOnDesktop = () => {
+      if (!viewport.matches) setDrillDown(undefined);
+    };
+    viewport.addEventListener("change", resetOnDesktop);
+    return () => viewport.removeEventListener("change", resetOnDesktop);
   }, []);
 
   // The secondary pane showing, by its opener's key. It follows navigation:
@@ -111,7 +123,9 @@ const SideNavigation = ({
   const currentSecondaryKey = secondaryKeyFor(root, currentUrl);
   const [secondaryKey, setSecondaryKey] = useState(currentSecondaryKey);
   useEffect(() => {
-    setSecondaryKey(expanded ? currentSecondaryKey : undefined);
+    setSecondaryKey(
+      expanded && !isSmallViewport() ? currentSecondaryKey : undefined,
+    );
   }, [expanded, currentSecondaryKey]);
 
   // At the small breakpoint and below the pane replaces the primary
@@ -120,8 +134,20 @@ const SideNavigation = ({
   // button closes it.
   const secondaryBackRef = useRef<HTMLButtonElement>(null);
   const focusAfterToggle = useRef<
-    { to: "back" } | { to: "opener"; key: string } | undefined
+    | { to: "back" | "first-child" }
+    | { to: "opener"; key: string }
+    | { to: "element"; opener: HTMLElement }
+    | undefined
   >(undefined);
+
+  const handleDrillDown = useCallback((page: DrillDown) => {
+    if (!isSmallViewport()) return false;
+    focusAfterToggle.current = {
+      to: page.fromKeyboard ? "first-child" : "back",
+    };
+    setDrillDown(page);
+    return true;
+  }, []);
 
   const handleSecondaryToggle = useCallback(
     (key: string) => {
@@ -135,11 +161,16 @@ const SideNavigation = ({
   );
 
   const handleSecondaryBack = useCallback(() => {
+    if (drillDown) {
+      focusAfterToggle.current = { to: "element", opener: drillDown.opener };
+      setDrillDown(undefined);
+      return;
+    }
     if (secondaryKey !== undefined) {
       focusAfterToggle.current = { to: "opener", key: secondaryKey };
     }
     setSecondaryKey(undefined);
-  }, [secondaryKey]);
+  }, [drillDown, secondaryKey]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs after the pane opens or closes, once it has rendered
   useEffect(() => {
@@ -147,6 +178,15 @@ const SideNavigation = ({
     focusAfterToggle.current = undefined;
     if (focus?.to === "back") {
       secondaryBackRef.current?.focus();
+    } else if (focus?.to === "first-child") {
+      const child = document
+        .getElementById(secondaryId)
+        ?.querySelector<HTMLElement>(
+          "nav :is(a[href], button:not([disabled]))",
+        );
+      (child ?? secondaryBackRef.current)?.focus();
+    } else if (focus?.to === "element") {
+      focus.opener.focus();
     } else if (focus?.to === "opener") {
       document
         .getElementById(contentId)
@@ -155,7 +195,7 @@ const SideNavigation = ({
         )
         ?.focus();
     }
-  }, [secondaryKey]);
+  }, [drillDown, secondaryKey]);
 
   // Activating any other primary row hides the secondary pane.
   const handleContentClick = useCallback(
@@ -227,6 +267,7 @@ const SideNavigation = ({
           secondaryKey={secondaryKey}
           secondaryId={secondaryId}
           onSecondaryToggle={handleSecondaryToggle}
+          onDrillDown={handleDrillDown}
           onClick={handleContentClick}
         />
         <Footer
@@ -234,9 +275,19 @@ const SideNavigation = ({
           LinkComponent={LinkComponent}
           currentUrl={currentUrl}
           expanded={expanded}
+          onDrillDown={handleDrillDown}
         />
       </PrimaryNavigation>
-      {secondaryOpener ? (
+      {drillDown ? (
+        <SecondaryNavigation
+          id={secondaryId}
+          title={drillDown.title || messages.back()}
+          childRows={drillDown.rows}
+          backLabel={messages.back()}
+          onBack={handleSecondaryBack}
+          backRef={secondaryBackRef}
+        />
+      ) : secondaryOpener ? (
         <SecondaryNavigation
           id={secondaryId}
           title={secondaryOpener.secondary.title ?? secondaryOpener.label ?? ""}

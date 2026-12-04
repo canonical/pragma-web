@@ -87,6 +87,7 @@ const Footer = ({
   LinkComponent = "a",
   currentUrl,
   expanded = true,
+  onDrillDown,
   ...props
 }: FooterProps): React.ReactElement => {
   const list = root?.items ?? [];
@@ -108,6 +109,7 @@ const Footer = ({
                 heading={entry.label}
                 icon={entry.icon}
                 collapseOnChildClick
+                onDrillDown={onDrillDown}
                 // Seed from whether a child row is the current location;
                 // the disclosure's one-way sync re-opens it on navigation.
                 // The `url !== undefined` guard matters: without it, a

@@ -35,6 +35,7 @@ const Expandable = ({
   disabled = false,
   defaultExpanded = false,
   collapseOnChildClick = false,
+  onDrillDown,
   children,
   className,
   ...props
@@ -69,6 +70,17 @@ const Expandable = ({
         event.preventDefault();
         return;
       }
+      if (
+        onDrillDown?.({
+          title: typeof heading === "string" ? heading : "",
+          rows: children,
+          opener: event.currentTarget,
+          fromKeyboard: event.detail === 0,
+        })
+      ) {
+        event.preventDefault();
+        return;
+      }
       const details = detailsRef.current;
       if (event.detail !== 0 || !details || details.open) return;
       details.addEventListener(
@@ -82,7 +94,7 @@ const Expandable = ({
         { once: true },
       );
     },
-    [disabled],
+    [children, disabled, heading, onDrillDown],
   );
 
   // Footer opt-in (`collapseOnChildClick`): activating a child link or

@@ -24,6 +24,10 @@
     block-size: 100%;
     background: var(--sidenav-pane-background);
 
+    &[data-mobile-only] {
+      display: none;
+    }
+
     & > .ds.side-navigation-header {
       flex-direction: column;
       flex-shrink: 0;
@@ -32,6 +36,7 @@
 
       & > .pane-title {
         min-width: 0;
+        max-inline-size: 100%;
         margin: 0;
         padding: 0;
         color: var(--color-text);
@@ -61,11 +66,10 @@
       gap: var(--sidenav-icon-gap);
       min-block-size: var(--dimension-400);
       padding-block: var(--dimension-050);
-      padding-inline: var(--sidenav-row-inset-inline-start)
-        var(--sidenav-row-inset-inline-end);
+      padding-inline: var(--dimension-200);
       box-sizing: border-box;
       border: none;
-      background: var(--sidenav-row-background);
+      background: var(--color-foreground-navigation-primary);
       color: var(--color-text);
       font-family: var(--typography-text-primary-font-family);
       font-size: var(--typography-text-primary-font-size);
@@ -76,11 +80,11 @@
       cursor: pointer;
 
       &:hover {
-        background: var(--sidenav-row-background-hover);
+        background: var(--color-foreground-navigation-primary-hover);
       }
 
       &:active {
-        background: var(--sidenav-row-background-active);
+        background: var(--color-foreground-navigation-primary-active);
       }
 
       &:focus-visible {
@@ -91,7 +95,15 @@
       & > .caret {
         flex-shrink: 0;
         color: var(--color-icon);
+
+        &:dir(rtl) {
+          transform: scaleX(-1);
+        }
       }
+    }
+
+    & > .child-divider {
+      display: none;
     }
 
     /* At the small breakpoint and below the pane is a page of the menu,
@@ -101,6 +113,18 @@
       min-block-size: 0;
       inline-size: 100%;
       block-size: auto;
+
+      &[data-mobile-only] {
+        display: flex;
+      }
+
+      & > .ds.side-navigation-header {
+        display: none;
+      }
+
+      & > .child-divider {
+        display: block;
+      }
 
       & > .back {
         display: flex;

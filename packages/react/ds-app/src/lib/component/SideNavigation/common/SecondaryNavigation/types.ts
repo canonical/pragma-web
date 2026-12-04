@@ -1,11 +1,13 @@
-import type { ComponentProps, ComponentType, Ref } from "react";
+import type { ComponentProps, ComponentType, ReactNode, Ref } from "react";
 import type { LinkComponentProps, NavRoot } from "../../types.js";
 
 type OwnProps = {
+  /** Leaf rows for a mobile-only child page of a desktop disclosure. */
+  childRows?: ReactNode;
   /** The pane's title, also the name of its navigation landmark. */
   title: string;
   /** Root whose direct children render as the pane's groups. */
-  root: NavRoot;
+  root?: NavRoot;
   /** Component used to render navigable items. Defaults to `"a"`. */
   LinkComponent?: ComponentType<LinkComponentProps> | "a";
   /** Live current location; resolves the active item. */

@@ -30,8 +30,7 @@ describe("Group", () => {
     expect(container.querySelector(".group-header")).not.toBeInTheDocument();
   });
 
-  // Skipped while the divider is hidden (operator, 2026-11-28).
-  it.skip("starts with an hr.divider when divider is set", () => {
+  it("starts with an hr.divider when divider is set", () => {
     const { container } = render(
       <Group divider label="Hardware">
         <li>Machines</li>

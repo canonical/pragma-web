@@ -1,7 +1,9 @@
 import type { ComponentProps, ComponentType } from "react";
 import type { LinkComponentProps, NavRoot } from "../../../../types.js";
+import type { DrillDown } from "../../../Item/common/Expandable/types.js";
 
 type OwnProps = {
+  onDrillDown?: (page: DrillDown) => boolean;
   /** Root NavItem whose direct children (level-1 groups) are rendered. */
   root: NavRoot;
   /** Live current location; resolves and keeps the active item in sync. */

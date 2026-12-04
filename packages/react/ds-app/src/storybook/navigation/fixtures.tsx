@@ -167,6 +167,12 @@ export const maasFooterRoot: FooterRoot = {
   items: [
     { url: "/settings", label: "Settings", icon: "settings" },
     { url: "/account/prefs", label: "Ada Lovelace", icon: "user" },
+    {
+      url: "/notifications",
+      label: "Notifications",
+      icon: "notifications",
+      slot: <Badge value={3} criticality="warning" />,
+    },
     { label: "Log out", icon: "log-out", control: "button" },
   ],
 };
