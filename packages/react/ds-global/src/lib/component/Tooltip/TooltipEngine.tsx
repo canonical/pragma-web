@@ -191,6 +191,8 @@ const TooltipEngine = ({
       })
     : children;
 
+  const resolvedMaxWidth = maxWidth ?? messageElementStyle?.maxWidth;
+
   const TooltipMessageElement = (
     <Tooltip
       id={popupId}
@@ -206,14 +208,14 @@ const TooltipEngine = ({
       style={{
         ...messageElementStyle,
         ...popupPositionStyle,
-        // The positioning style carries its own inline max-width, so the
-        // width is resolved here: the `maxWidth` option, then one set in
-        // `messageElementStyle`, then the `--tooltip-max-width` token, which
-        // lets a theme resize every tooltip from CSS.
-        maxWidth:
-          maxWidth ??
-          messageElementStyle?.maxWidth ??
-          "var(--tooltip-max-width)",
+        maxWidth: "var(--tooltip-max-width)",
+        // React adds `px` to a numeric `maxWidth`, but not to a custom property.
+        ...(resolvedMaxWidth != null && {
+          "--tooltip-max-width":
+            typeof resolvedMaxWidth === "number"
+              ? `${resolvedMaxWidth}px`
+              : resolvedMaxWidth,
+        }),
         ...arrowStyle,
       }}
       // Reveal only once a position has been resolved. Until `bestPosition`
