@@ -26,6 +26,7 @@
 @import url("./components/Card/common/Header/styles.css");
 @import url("./components/Card/common/Image/styles.css");
 @import url("./components/Card/styles.css");
+@import url("./components/ContextualMenu/styles.css");
 @import url("./components/DropdownButton/styles.css");
 @import url("./components/Example/styles.css");
 @import url("./components/KeyboardKey/styles.css");
