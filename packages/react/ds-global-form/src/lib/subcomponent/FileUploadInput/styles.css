@@ -53,7 +53,7 @@
         --modifier-color-foreground-input,
         var(--color-foreground-input)
       );
-      transition: background-color var(--motion-duration-fast) ease;
+      transition: background-color var(--motion-provisional-duration-fast) ease;
 
       /* A file dragged over the area takes the hover fill. */
       &:hover:not(:has(> .ds.button:disabled)),

@@ -21,8 +21,8 @@
     );
     cursor: pointer;
     transition:
-      background-color var(--motion-duration-fast) ease,
-      border-color var(--motion-duration-fast) ease;
+      background-color var(--motion-provisional-duration-fast) ease,
+      border-color var(--motion-provisional-duration-fast) ease;
 
     /* Ring fill = selected token, centre dot = unselected token; both
      * surface-provided (flat fallback) so the control adapts to OnSurface

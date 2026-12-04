@@ -58,7 +58,7 @@
   .ds.tabs-item:not([data-active]):not([data-inert]):not([data-disabled])
     .tabs-link:hover:not(:focus-visible) {
     border-bottom-color: var(--color-border-muted);
-    transition-duration: var(--motion-duration-fast);
+    transition-duration: var(--motion-provisional-duration-fast);
   }
 
   /* Active tab: highlighted underline over the strip's muted baseline. */
@@ -98,8 +98,8 @@
      than the active/selection settle. */
   @media (prefers-reduced-motion: no-preference) {
     .ds.tabs-item .tabs-link {
-      transition: border-bottom-color var(--motion-duration-medium)
-        var(--motion-easing-standard);
+      transition: border-bottom-color var(--motion-provisional-duration-medium)
+        var(--motion-provisional-easing-standard);
     }
   }
 }

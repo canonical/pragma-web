@@ -32,8 +32,8 @@
     & .chevron {
       display: inline-flex;
       margin-inline-start: var(--filter-button-chevron-gap);
-      transition: rotate var(--motion-duration-fast)
-        var(--motion-easing-standard);
+      transition: rotate var(--motion-provisional-duration-fast)
+        var(--motion-provisional-easing-standard);
     }
 
     &:is([aria-expanded="true"], :has(+ .ds.filter-button-panel:popover-open)) {
@@ -64,16 +64,13 @@
     border: none;
     background-color: var(--surface-color-background, var(--color-background));
     color: var(--surface-color-text, var(--color-text));
-    /* ContextualMenu's shadow: the system has no elevation token. */
-    box-shadow:
-      0 1px 1px 0 rgba(0, 0, 0, 0.15),
-      0 2px 2px -1px rgba(0, 0, 0, 0.15),
-      0 0 3px 0 rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-provisional-default);
     opacity: 0;
     transition:
-      opacity var(--motion-duration-fast) var(--motion-easing-standard),
-      display var(--motion-duration-fast) allow-discrete,
-      overlay var(--motion-duration-fast) allow-discrete;
+      opacity var(--motion-provisional-duration-fast)
+      var(--motion-provisional-easing-standard),
+      display var(--motion-provisional-duration-fast) allow-discrete,
+      overlay var(--motion-provisional-duration-fast) allow-discrete;
 
     &:popover-open {
       opacity: 1;

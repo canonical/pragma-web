@@ -301,11 +301,11 @@
     /* Durations come from the motion token, never from a literal: `@canonical/styles`
      * zeroes the three duration tokens under `prefers-reduced-motion: reduce`, so a
      * literal here would keep animating for a reader who asked their system not to.
-     * Every transition in this package reads `--motion-duration-fast` for that
+     * Every transition in this package reads `--motion-provisional-duration-fast` for that
      * reason (motion.css, "Reduced motion"). */
     transition:
-      border-color var(--motion-duration-fast) ease,
-      box-shadow var(--motion-duration-fast) ease;
+      border-color var(--motion-provisional-duration-fast) ease,
+      box-shadow var(--motion-provisional-duration-fast) ease;
 
     &:hover:not(:disabled, :has(input:disabled), :has(select:disabled)) {
       background-color: var(

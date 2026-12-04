@@ -54,9 +54,9 @@
         color: var(--form-input-color);
         cursor: pointer;
         transition:
-          border-color var(--motion-duration-fast) ease,
-          background-color var(--motion-duration-fast) ease,
-          box-shadow var(--motion-duration-fast) ease;
+          border-color var(--motion-provisional-duration-fast) ease,
+          background-color var(--motion-provisional-duration-fast) ease,
+          box-shadow var(--motion-provisional-duration-fast) ease;
         user-select: none;
       }
 

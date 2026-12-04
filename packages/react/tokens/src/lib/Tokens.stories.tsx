@@ -32,8 +32,8 @@ const stateTokens = derivedTokens.filter(
 
 const previewCoverageTokens: TokenEntry[] = [
   {
-    cssVar: "--motion-duration-fast",
-    id: "motion.duration.fast",
+    cssVar: "--motion-provisional-duration-fast",
+    id: "motion.provisional.duration.fast",
     type: "duration",
     tier: "semantic",
     stability: "wip",
@@ -43,8 +43,8 @@ const previewCoverageTokens: TokenEntry[] = [
     cssType: DTCG_TOKEN_TYPE_TO_CSS.duration,
   },
   {
-    cssVar: "--motion-easing-standard",
-    id: "motion.easing.standard",
+    cssVar: "--motion-provisional-easing-standard",
+    id: "motion.provisional.easing.standard",
     type: "cubicBezier",
     tier: "semantic",
     stability: "wip",

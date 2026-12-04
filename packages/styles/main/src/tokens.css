@@ -118,7 +118,8 @@
 /* Scroll overflow affordance tokens */
 @import url("./overflow.css");
 
-/* Motion tokens (placeholder durations/easings) */
+/* Reduced motion: zeroes the provisional motion durations from
+ * @canonical/design-tokens. Declares no token of its own. */
 @import url("./motion.css");
 
 /* The typographic scale and the naming shims that bridge it. The rules that

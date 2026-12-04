@@ -103,9 +103,12 @@
 
     /* Fast colour transition on state change (hover/active/disabled). */
     transition:
-      background-color var(--motion-duration-fast) var(--motion-easing-standard),
-      color var(--motion-duration-fast) var(--motion-easing-standard),
-      border-color var(--motion-duration-fast) var(--motion-easing-standard);
+      background-color var(--motion-provisional-duration-fast)
+      var(--motion-provisional-easing-standard),
+      color var(--motion-provisional-duration-fast)
+      var(--motion-provisional-easing-standard),
+      border-color var(--motion-provisional-duration-fast)
+      var(--motion-provisional-easing-standard);
 
     /* A leading icon tightens the start padding to dimension-100; the gap
        between the icon and label is already dimension-100. */

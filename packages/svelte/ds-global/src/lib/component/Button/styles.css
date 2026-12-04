@@ -73,9 +73,12 @@
     text-decoration: none;
 
     transition:
-      background-color var(--motion-duration-fast) var(--motion-easing-standard),
-      color var(--motion-duration-fast) var(--motion-easing-standard),
-      border-color var(--motion-duration-fast) var(--motion-easing-standard);
+      background-color var(--motion-provisional-duration-fast)
+      var(--motion-provisional-easing-standard),
+      color var(--motion-provisional-duration-fast)
+      var(--motion-provisional-easing-standard),
+      border-color var(--motion-provisional-duration-fast)
+      var(--motion-provisional-easing-standard);
 
     &:has(> .icon) {
       --button-padding-inline-start: var(--dimension-100);

@@ -20,16 +20,13 @@
     --dropdown-button-panel-max-block-size: calc(100dvh - 2 * var(--space-200));
     /* The gap between the trigger and the popover. */
     --dropdown-button-panel-offset: var(--space-050);
-    /* ContextualMenu's three-layer shadow. */
-    /* shim: design-tokens elevation */
-    --dropdown-button-panel-shadow: var(
-      --shadow-raised,
-      0 1px 1px 0 rgba(0, 0, 0, 0.15),
-      0 2px 2px -1px rgba(0, 0, 0, 0.15),
-      0 0 3px 0 rgba(0, 0, 0, 0.2)
+    --dropdown-button-panel-shadow: var(--shadow-provisional-default);
+    --dropdown-button-panel-motion-duration: var(
+      --motion-provisional-duration-fast
     );
-    --dropdown-button-panel-motion-duration: var(--motion-duration-fast);
-    --dropdown-button-panel-motion-easing: var(--motion-easing-standard);
+    --dropdown-button-panel-motion-easing: var(
+      --motion-provisional-easing-standard
+    );
 
     min-inline-size: var(--dropdown-button-panel-min-width);
     max-inline-size: var(--dropdown-button-panel-max-width);
