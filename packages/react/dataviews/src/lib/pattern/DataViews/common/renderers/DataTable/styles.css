@@ -150,8 +150,6 @@
     inset-block-start: 0;
     z-index: var(--data-table-stacking-sticky);
     background-color: var(--color-background-layer2);
-    border-block-end: var(--data-table-border-width) solid
-      var(--color-border-muted);
   }
 
   .ds.data-table-row,
@@ -169,7 +167,9 @@
   }
 
   .ds.data-table > .header > .row {
-    min-block-size: var(--density-line-height-effective);
+    min-block-size: var(--data-table-body-min-block-size);
+    font-size: var(--ds-typography-body-font-size);
+    line-height: var(--ds-typography-body-line-height);
   }
 
   /* The minimum covers empty records. Taller content grows its own row. */
@@ -180,8 +180,12 @@
   :where(.ds.data-table-body)
     > :is(.ds.data-table-row, .ds.data-table-status-row):not(:last-child) {
     position: relative;
+  }
 
-    /* Paint over cell backgrounds, inside the row's measured height. */
+  .ds.data-table > .header,
+  :where(.ds.data-table-body)
+    > :is(.ds.data-table-row, .ds.data-table-status-row):not(:last-child) {
+    /* Paint over cell backgrounds without adding to the row's height. */
     &::after {
       content: "";
       position: absolute;
@@ -440,6 +444,13 @@
           var(--color-focus-ring, currentColor);
         outline-offset: calc(-1 * var(--data-table-focus-width));
       }
+    }
+
+    /* Seat a root body line like the body cells. Additional label lines
+       grow from the same block-start inset. */
+    & > :is(.label, .sort) {
+      align-self: flex-start;
+      margin-block: var(--data-table-body-inset-block);
     }
 
     /* The ordering's chevron and, from two terms, the column's precedence,
