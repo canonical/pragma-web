@@ -87,18 +87,19 @@ describe("Choices Option", () => {
     );
   });
 
-  it("hides the description when showDescription is false", () => {
-    render(
+  it("renders no description element for an undescribed option", () => {
+    const { container } = render(
       <Option
         name="group"
         type="radio"
-        option={{ ...baseOption, description: "Described choice" }}
+        option={baseOption}
         checked={false}
         disabled={false}
         onChange={() => {}}
-        showDescription={false}
       />,
     );
-    expect(screen.queryByText("Described choice")).not.toBeInTheDocument();
+    expect(container.querySelector(".ds.option-description")).toBeNull();
+    // No dangling reference to a description that is not rendered.
+    expect(screen.getByRole("radio")).not.toHaveAttribute("aria-describedby");
   });
 });

@@ -89,3 +89,14 @@ export const ColumnsMultiple: Story = {
     columns: 2,
   },
 };
+
+export const ColumnsWithDescriptions: Story = {
+  parameters: { grid: "responsive" },
+  args: {
+    name: "select_columns_descriptions",
+    label: "Choose update frequency",
+    options: fixtures.describedOptions,
+    layout: "columns",
+    columns: 3,
+  },
+};

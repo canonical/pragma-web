@@ -36,7 +36,6 @@ describe("Choices (SSR)", () => {
           { label: "Red", value: "red", description: "A warm colour" },
           { label: "Blue", value: "blue" },
         ]}
-        layout="stacked"
       />,
     );
     expect(html).toContain("ds option-description");
