@@ -1,0 +1,92 @@
+/* Ported from @canonical/react-ds-app SideNavigation
+ * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
+@layer ds.components.apps {
+  .ds.side-navigation-item-secondary {
+    display: block;
+    list-style: none;
+
+    /* The row: identical geometry to SideNavigation.Item's row, but a
+     <button> that opens the secondary navigation pane. */
+    & > .row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: var(--sidenav-icon-gap);
+      width: 100%;
+      min-block-size: var(--dimension-400);
+      overflow: hidden;
+      padding-block: var(--dimension-050);
+      padding-inline: var(--sidenav-row-inset-inline-start)
+        var(--sidenav-row-inset-inline-end);
+      box-sizing: border-box;
+      border: none;
+      background: var(--sidenav-row-background);
+      color: var(--color-text);
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--typography-text-primary-font-size);
+      font-weight: var(--typography-text-primary-font-weight);
+      line-height: var(--typography-text-primary-line-height);
+      letter-spacing: var(--typography-text-primary-letter-spacing);
+      text-align: start;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--sidenav-row-background-hover);
+      }
+
+      &:active,
+      &[aria-expanded="true"] {
+        background: var(--sidenav-row-background-active);
+      }
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -2px;
+      }
+
+      &:disabled {
+        color: var(--color-text-disabled);
+        background: var(--sidenav-row-background-disabled);
+        cursor: default;
+      }
+    }
+
+    /* The current page is in this row's pane. */
+    &[data-active] > .row {
+      box-shadow: inset var(--dimension-stroke-thickness-large) 0 0 0
+        var(--color-border-highlighted);
+    }
+
+    & .start {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-icon);
+      inline-size: var(--sidenav-icon-size);
+      block-size: var(--dimension-300);
+    }
+
+    & > .row:disabled .start,
+    & > .row:disabled .end.caret {
+      color: var(--color-icon-disabled);
+    }
+
+    /* Item labels are single-line and truncate. */
+    & .label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & .end.caret {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-icon);
+    }
+  }
+}

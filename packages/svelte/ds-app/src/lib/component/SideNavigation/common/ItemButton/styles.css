@@ -21,6 +21,7 @@
       align-items: center;
       gap: var(--sidenav-icon-gap);
       width: 100%;
+      min-block-size: var(--dimension-400);
       overflow: hidden;
       padding-block: var(--dimension-050);
       padding-inline: var(--sidenav-row-inset-inline-start)
