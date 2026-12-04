@@ -647,5 +647,63 @@ describe("SideNavigation", () => {
         )
         .toBeNull();
     });
+    it("closes the pane from its back button", async () => {
+      const page = await render(SideNavigation, {
+        root: withSecondary,
+        messages: { back: () => "Retour" },
+      });
+      await page.getByRole("button", { name: "Settings" }).click();
+      // The back button only shows at the small breakpoint and below.
+      const back = page.container.querySelector(
+        ".ds.side-navigation-secondary > .back",
+      ) as HTMLButtonElement;
+      expect(back.textContent).toContain("Retour");
+      back.click();
+      await expect
+        .poll(() =>
+          page.container.querySelector(".ds.side-navigation-secondary"),
+        )
+        .toBeNull();
+    });
+
+    it("moves focus through the drill-down on a small viewport", async () => {
+      await browser.viewport(400, 800);
+      const page = await render(SideNavigation, {
+        root: withSecondary,
+        defaultExpanded: true,
+      });
+      await page.getByRole("button", { name: "Settings" }).click();
+      await expect
+        .element(page.getByRole("button", { name: "Back" }))
+        .toHaveFocus();
+
+      await page.getByRole("button", { name: "Back" }).click();
+      await expect
+        .element(page.getByRole("button", { name: "Settings" }))
+        .toHaveFocus();
+    });
+
+    it("keeps focus on the opener on a wide viewport", async () => {
+      const page = await render(SideNavigation, { root: withSecondary });
+      const opener = page.getByRole("button", { name: "Settings" });
+      await opener.click();
+      await expect.element(opener).toHaveFocus();
+    });
+  });
+
+  it("closes the menu on a context switch on a small viewport", async () => {
+    await browser.viewport(400, 800);
+    const oncontextchange = vi.fn();
+    const page = await render(SideNavigation, {
+      root,
+      defaultExpanded: true,
+      contextSwitcher: { ...contextSwitcher, oncontextchange },
+    });
+    await page.getByRole("button", { name: "default" }).click();
+    await page.getByRole("menuitem", { name: /staging/ }).click();
+    expect(oncontextchange).toHaveBeenCalledWith(contextSwitcher.contexts[1]);
+    await expect
+      .poll(() => componentRoot(page).getAttribute("data-expanded"))
+      .toBe("false");
   });
 });

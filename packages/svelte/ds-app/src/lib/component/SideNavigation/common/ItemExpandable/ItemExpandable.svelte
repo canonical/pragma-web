@@ -62,8 +62,25 @@ the `children` collapses the disclosure.
   // Guards the CLICK, not the toggle: the native `toggle` event isn't
   // cancelable, and preventing the summary's default stops the disclosure
   // toggling at all.
+  // Opened from the keyboard (a click with no pointer detail), the first
+  // child row takes focus once the disclosure has opened.
   const handleSummaryClick = (event: MouseEvent) => {
-    if (disabled) event.preventDefault();
+    if (disabled) {
+      event.preventDefault();
+      return;
+    }
+    const details = detailsRef;
+    if (event.detail !== 0 || !details || details.open) return;
+    details.addEventListener(
+      "toggle",
+      () => {
+        if (!details.open) return;
+        details
+          .querySelector<HTMLElement>(":scope > .children :is(a, button)")
+          ?.focus();
+      },
+      { once: true },
+    );
   };
 
   // Footer opt-in: activating a child link or button row collapses the

@@ -10,6 +10,16 @@ type OwnProps = {
   link?: LinkSnippet;
   /** Live current location; resolves the active item. */
   currentUrl?: string;
+  /**
+   * The back button's text. The button shows at the small breakpoint and
+   * below, where the pane replaces the primary navigation. Defaults to
+   * `"Back"`.
+   */
+  backLabel?: string;
+  /** Called when the back button is activated, to close the pane. */
+  onback?: () => void;
+  /** The back button, bound so focus can move onto it when the pane opens. */
+  backElement?: HTMLButtonElement;
 };
 
 export type SecondaryNavigationProps = OwnProps &

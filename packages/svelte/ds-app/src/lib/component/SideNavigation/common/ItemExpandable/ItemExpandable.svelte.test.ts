@@ -2,6 +2,7 @@
 
 import { tick } from "svelte";
 import { describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import type { RenderResult } from "vitest-browser-svelte";
 import { render } from "vitest-browser-svelte";
 import {
@@ -227,5 +228,26 @@ describe("ItemExpandable", () => {
     }
     expect(new Set(attributeNames).size).toBe(2);
     if (names.every(Boolean)) expect(targets).toEqual(names);
+  });
+
+  it("moves focus to the first child when opened from the keyboard", async () => {
+    const page = await render(ItemExpandable, {
+      heading: "Help",
+      children: linkChildren,
+    });
+    summary(page).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => details(page).open).toBe(true);
+    await expect.poll(() => document.activeElement?.tagName).toBe("A");
+  });
+
+  it("leaves focus alone when opened with a pointer", async () => {
+    const page = await render(ItemExpandable, {
+      heading: "Help",
+      children: linkChildren,
+    });
+    await page.getByText("Help").click();
+    await expect.poll(() => details(page).open).toBe(true);
+    expect(document.activeElement?.tagName).not.toBe("A");
   });
 });

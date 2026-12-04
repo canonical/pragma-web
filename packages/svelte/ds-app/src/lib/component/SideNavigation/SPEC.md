@@ -60,7 +60,7 @@ div.ds.side-navigation[data-expanded]        root: a row of panes
 | `keyboardShortcut` | `boolean` | `true` | Binds Ctrl+B to the collapse toggle. |
 | `skipTo` | `string` | `"#main-content"` | Skip-link target. |
 | `aria-label` | `string` | `messages.navigation()` | The `<nav>` landmark's name. |
-| `messages` | `Partial<SideNavigationMessages>` | English | `skipToContent`, `navigation`, `collapseNavigation`, `expandNavigation`, `collapse`, `expand`, `openMenu`, `closeMenu`, `home`. |
+| `messages` | `Partial<SideNavigationMessages>` | English | `skipToContent`, `navigation`, `collapseNavigation`, `expandNavigation`, `collapse`, `expand`, `openMenu`, `closeMenu`, `home`, `back`. |
 
 Other `<div>` attributes pass through to the root.
 
@@ -86,6 +86,14 @@ optional `url` and `badge` (`Snippet`).
   toggles it, and activating any other primary row hides it. Collapsing
   the rail closes it, and expanding the rail reopens the pane holding the
   current page, if any.
+- At the small breakpoint (620px) and below, every content item with
+  children shows a right-pointing chevron and opens a page of its children
+  within the menu: an expandable item in place, its row staying on top as
+  the way back; a secondary opener by showing the secondary pane under a
+  back button, which takes focus and returns it to the opener. Switching
+  context closes the menu.
+- Opened from the keyboard, an expandable item moves focus to its first
+  child row.
 - The rail is uncontrolled: `defaultExpanded` seeds it and the collapse
   toggle or Ctrl+B flips it. The root's `data-expanded` drives all collapsed
   styling.
@@ -102,9 +110,10 @@ optional `url` and `badge` (`Snippet`).
 
 ## Without JavaScript
 
-Links, the skip link and the `<details>` disclosures work in server-rendered
-markup. The collapse toggle, the Ctrl+B shortcut, the context switcher and
-the small-viewport collapsed start need JavaScript.
+Links, the skip link and the `<details>` disclosures, including their
+small-screen drill-down pages, work in server-rendered markup. The collapse
+toggle, the Ctrl+B shortcut, the context switcher, the secondary pane's
+opener and the small-viewport collapsed start need JavaScript.
 
 ## Differences from React
 
@@ -125,4 +134,4 @@ the small-viewport collapsed start need JavaScript.
 - ContextualMenu: viewport fitment, the portal, type-ahead, hover highlight.
 - Shared with React: the custom tooltip on truncated labels (both use a
   native `title`), the collapsed-rail notification indicator for footer
-  badges, and drill-down navigation on small screens.
+  badges, and keeping a single drill-down page open on small screens.
