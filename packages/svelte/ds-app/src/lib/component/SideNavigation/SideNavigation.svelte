@@ -46,7 +46,8 @@ JavaScript; the collapse toggle and the context switcher need it.
 -->
 
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
+  import type { ContextSwitcherItem } from "./common/ContextSwitcher/types.js";
   import {
     Content,
     Footer,
@@ -61,6 +62,10 @@ JavaScript; the collapse toggle and the context switcher need it.
   import "./styles.css";
 
   const componentCssClassName = "ds side-navigation";
+
+  /** Whether the viewport is at the small breakpoint (620px) or below. */
+  const isSmallViewport = (): boolean =>
+    window.matchMedia("(width <= 620px)").matches;
 
   let {
     class: className,
@@ -94,7 +99,7 @@ JavaScript; the collapse toggle and the context switcher need it.
   // the cost of one frame of the expanded rail on a phone.
   $effect(() => {
     if (defaultExpanded !== undefined) return;
-    if (window.matchMedia("(width <= 620px)").matches) expanded = false;
+    if (isSmallViewport()) expanded = false;
   });
 
   const handleToggle = () => {
@@ -112,9 +117,44 @@ JavaScript; the collapse toggle and the context switcher need it.
     secondaryKey = expanded ? currentSecondaryKey : undefined;
   });
 
-  const handleSecondaryToggle = (key: string) => {
-    secondaryKey = secondaryKey === key ? undefined : key;
+  // At the small breakpoint and below the pane replaces the primary
+  // content, opener included, so focus follows the drill-down: onto the
+  // pane's back button when it opens, and back onto its opener when the back
+  // button closes it.
+  let secondaryBack: HTMLButtonElement | undefined = $state();
+
+  const handleSecondaryToggle = async (key: string) => {
+    const next = secondaryKey === key ? undefined : key;
+    secondaryKey = next;
+    if (next !== undefined && isSmallViewport()) {
+      await tick();
+      secondaryBack?.focus();
+    }
   };
+
+  const handleSecondaryBack = async () => {
+    const opener = secondaryKey;
+    secondaryKey = undefined;
+    if (opener === undefined) return;
+    await tick();
+    document
+      .getElementById(contentId)
+      ?.querySelector<HTMLElement>(
+        `.ds.side-navigation-item-secondary[data-key="${CSS.escape(opener)}"] > .row`,
+      )
+      ?.focus();
+  };
+
+  // At the small breakpoint and below, switching context closes the menu.
+  const contextSwitcherProps = $derived(
+    contextSwitcher && {
+      ...contextSwitcher,
+      oncontextchange: (context: ContextSwitcherItem) => {
+        contextSwitcher.oncontextchange?.(context);
+        if (isSmallViewport()) expanded = false;
+      },
+    },
+  );
 
   // Activating any other primary row hides the secondary pane.
   const handleContentClick = (event: MouseEvent) => {
@@ -156,7 +196,7 @@ JavaScript; the collapse toggle and the context switcher need it.
 		<Content
 			id={contentId}
 			{root}
-			{contextSwitcher}
+			contextSwitcher={contextSwitcherProps}
 			{link}
 			{currentUrl}
 			aria-label={ariaLabel ?? messages.navigation()}
@@ -174,6 +214,9 @@ JavaScript; the collapse toggle and the context switcher need it.
 			root={{ key: secondaryOpener.key, items: secondaryOpener.secondary.items }}
 			{link}
 			{currentUrl}
+			backLabel={messages.back()}
+			onback={handleSecondaryBack}
+			bind:backElement={secondaryBack}
 		/>
 	{/if}
 </div>

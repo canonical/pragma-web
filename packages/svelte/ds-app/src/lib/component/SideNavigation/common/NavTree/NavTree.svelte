@@ -126,6 +126,7 @@ pane is showing.
 				{#if node.secondary}
 					{@const key = stableKey(node, nodeIndex)}
 					<ItemSecondary
+						data-key={key}
 						icon={node.icon}
 						disabled={node.disabled}
 						class={node.class}

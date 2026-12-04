@@ -9,4 +9,5 @@ export const DEFAULT_MESSAGES: SideNavigationMessages = {
   skipToContent: () => "Skip to main content",
   navigation: () => "Main navigation",
   home: () => "Home",
+  back: () => "Back",
 };
