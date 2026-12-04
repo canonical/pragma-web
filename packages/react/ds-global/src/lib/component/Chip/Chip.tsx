@@ -32,7 +32,7 @@ const Chip = (props: ChipProps): React.ReactElement => {
   const isSingle = !hasBadge && !props.onDismiss && countGraphemes(text) === 1;
   const className = [
     componentCssClassName,
-    "spacing-control-seat stroke-paint stroke-paint-overlay stroke",
+    "spacing-control-seat spacing-indicator-seat stroke-paint stroke-paint-overlay stroke",
     isSingle && "single",
     props.criticality,
     props.release,

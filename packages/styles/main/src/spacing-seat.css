@@ -106,7 +106,12 @@
     block-size: calc-size(auto, round(up, size, var(--ds-spacing-baseline)));
   }
 
-  :where(.ds.spacing-control-seat, .ds.spacing-control-seat-metrics) {
+  :where(
+    .ds.spacing-control-seat,
+    .ds.spacing-control-seat-metrics,
+    .ds.spacing-indicator-seat,
+    .ds .spacing-indicator-seat
+  ) {
     /* A control owner binds the cell inset at its own seat. */
     --_control-seat-inset: initial;
     --ds-control-baseline-offset: calc(
@@ -163,5 +168,24 @@
       --ds-control-seat-padding-block,
       var(--ds-control-padding-block)
     );
+  }
+
+  :where(.ds.spacing-indicator-seat, .ds .spacing-indicator-seat) {
+    /* Preserve the established compact inset where the placement supplies it. */
+    --_indicator-block-start: var(
+      --_compact-cell-inset,
+      var(--_indicator-role-list-hold, var(--ds-control-padding-block))
+    );
+    --_indicator-painted-block-size: calc(1lh + var(--_indicator-block-start));
+    padding-block: var(--_indicator-block-start) 0;
+    margin-block: 0
+      calc(
+        round(
+          up,
+          var(--_indicator-painted-block-size),
+          var(--ds-spacing-baseline)
+        ) -
+        var(--_indicator-painted-block-size)
+      );
   }
 }

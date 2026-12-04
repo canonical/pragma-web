@@ -8,9 +8,7 @@
    * The Card frame owns block seating; this section owns standard inline insets.
    */
   .ds.card-footer {
-    /* Inline flow: badges, chips and inline text sit on a line and wrap. Children
-     * keep their natural width (`flex: 0 0 auto` — no grow, no shrink) and are
-     * vertically centred, so a Badge is not stretched to the footer width. */
+    /* Badges, Chips and inline text keep their natural width and wrap. */
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -28,6 +26,11 @@
       --card-footer-padding-inline,
       var(--ds-spacing-inset-surface-standard-inline)
     );
+
+    /* A Chip and its text-bearing peers share the first baseline. */
+    &:has(> .ds.chip) {
+      align-items: first baseline;
+    }
 
     & > * {
       flex: 0 0 auto;

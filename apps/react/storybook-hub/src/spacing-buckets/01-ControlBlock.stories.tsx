@@ -35,8 +35,8 @@ export const ControlBlock: Story = {
   name: "01 Control block",
   render: () => (
     <BucketPage
-      rule="Every standalone text-bearing control uses the tier body line and equal block padding: the control block inset plus its own nudge, then the grid compensation."
-      why="Body text, actions, fields and tabs share one control height, so a row of any of them closes on one line and shares one baseline. Sites have no control block inset (40px controls); Documentation and Applications add 4px (32px controls). A Chip is always dense: one body line tall (24/20/20) with no block padding, on the same baseline."
+      rule="Standalone controls close on the baseline grid. Ordinary controls use equal block padding. A Chip supplies its baseline correction at block start and closes at block end."
+      why="Body text, actions, fields and tabs share one control height, so a row of any of them closes on one line and shares one baseline. Sites have no control block inset (40px controls); Documentation and Applications add 4px (32px controls). A Chip keeps the tier body line height and uses its own block-start padding to align its text to the same baseline."
     >
       {() => (
         <>

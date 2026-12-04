@@ -25,7 +25,7 @@ export const ActionInline: Story = {
   render: () => (
     <BucketPage
       rule="Buttons and tabs keep the action inset on both inline edges, including when a Button gains a leading icon; an icon-only Button stays square. Chips take the field inset instead."
-      why="Buttons and tabs frame their label the same way, so they share one inline inset: 16px on Sites, 12px in Documentation and Applications. A modified Button keeps it. Chips, static or interactive, are always dense and take the field inset, 8px in every tier. Field and mark spacing are separate roles."
+      why="Buttons and tabs frame their label the same way, so they share one inline inset: 16px on Sites, 12px in Documentation and Applications. A modified Button keeps it. Chips, static or interactive, take the 8px field inset in every tier. Their text shares the row baseline. Field and mark spacing are separate roles."
     >
       {() => (
         <Row>

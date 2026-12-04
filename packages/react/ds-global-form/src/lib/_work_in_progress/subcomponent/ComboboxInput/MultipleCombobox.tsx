@@ -283,7 +283,7 @@ const MultipleCombobox = ({
             aria-label={messages.remove(convertItemToString(selectedItem))}
             disabled={disabled}
             onClick={(event) => removeChip(event, selectedItem, index)}
-            className="chip"
+            className="chip spacing-indicator-seat"
           >
             <span className="label">{convertItemToString(selectedItem)}</span>
             <Icon icon="close" className="remove-icon" />

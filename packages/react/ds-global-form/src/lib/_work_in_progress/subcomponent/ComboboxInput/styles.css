@@ -66,19 +66,14 @@
       grid-column: 1 / -1;
     }
 
-    /* A selected value is an always-dense Chip (SP-7, SP-8), as the shared
-       Chip is: one body line tall in the tier body type, no block padding,
-       the field inset inline and a painted stroke that takes no room. Its
-       dismiss mark takes the tier icon size, one mark gap after the text.
-       The whole chip is the remove action, so the mark is drawn, not a
-       button of its own. */
+    /* Selected values share the indicator seat. The whole chip is the
+       remove action, and the mark follows the label by one mark gap. */
     & > .selected-items > .chip {
       display: inline-flex;
       align-items: center;
       box-sizing: border-box;
       max-inline-size: 100%;
-      margin: 0;
-      padding-block: 0;
+      margin-inline: 0;
       padding-inline: var(--ds-spacing-field);
       border: 0;
       border-radius: var(--dimension-radius-full, 9999px);

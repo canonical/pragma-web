@@ -40,27 +40,21 @@ const Navigation = ({ tier }: { readonly tier: Tier }) => (
 );
 
 /**
- * The same Chip standalone and in two allowed parents. A Chip is always
- * dense: standalone, in a navigation row's slot or in any table cell it has
- * no block padding, so it is one body line (no blue bands).
- * In the table, the guides mark each row's edges, the
- * ticks each cell's own baseline, and the orange bands the Chip's clearance
- * to its cell. A row whose cells share a baseline draws it as a guide; where
- * they differ, the header's baseline is drawn as a labelled reference. This is
- * a bare table: its cells carry no design-system padding, so the Chip row
- * stands taller than the text row and its middle-aligned header misses the
- * Chip's baseline. That fit is the table owner's and stays open. A static
- * Badge beside a tab label sets its text at the body size, in a circle
- * 0.125rem larger than 1em, on the label's baseline, and never grows the tab;
- * it does not respond to density. Chips are not
- * supported in tabs.
+ * Compare the independent Chip indicator standalone and in two placements.
+ * Standalone text aligns to the body reference, and a navigation Chip
+ * aligns to its row label. The bare table is a row-fit diagnostic.
+ * Its guides mark the row edges, the ticks mark each cell's baseline,
+ * and the orange bands show the Chip's clearance. The fit remains open.
+ * A static Badge beside a tab label sets its text at the body size, in a
+ * circle 0.125rem larger than 1em, and aligns without growing the tab.
+ * Chips are not supported in tabs.
  */
 export const Density: Story = {
   name: "08 Density",
   render: () => (
     <BucketPage
       rule="An allowed parent context forces dense spacing for every member of the density bucket in that placement. Outside the allowed parents, members use their product default and cannot opt into density."
-      why="Navigation rows and table cells are read as one set, so their boxed members tighten with the row. A Chip is always dense, standalone or nested: one body line tall with no block padding and the field inset."
+      why="Navigation rows and table cells govern their enrolled controls. The independent Chip aligns with body text when standalone and with its SideNavigation row label. The bare table illustrates the remaining row-fit work."
     >
       {(tier) => (
         <>

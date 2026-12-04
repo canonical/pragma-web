@@ -94,9 +94,28 @@
      itself a cell also establishes the new placement below. */
   :where(:root, .global, .site, .docs, .app) {
     --_compact-cell-inset: initial;
+    --_indicator-role-list-hold: initial;
     --_compact-cell-font-size: initial;
     --_compact-cell-line-height: initial;
     --_compact-cell-focus-width: initial;
+  }
+
+  /* Retain indicator geometry for unresolved role lists. This does not
+     supply compact placement to any other subscriber. */
+  :where(
+    [role~="cell" i],
+    [role~="gridcell" i],
+    [role~="rowheader" i],
+    [role~="columnheader" i]
+  ):not(
+    :where(
+      [role="cell"],
+      [role="gridcell"],
+      [role="rowheader"],
+      [role="columnheader"]
+    )
+  ) {
+    --_indicator-role-list-hold: 0px;
   }
 
   /* Cells select dense insets; nested product roots reset inherited selection. */

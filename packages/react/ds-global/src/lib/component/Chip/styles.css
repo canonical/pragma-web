@@ -24,12 +24,8 @@
     /* Resolve these inherited aliases on the actual tier owner. */
     --chip-font-size: var(--ds-typography-body-font-size);
     --chip-line-height: var(--ds-typography-body-line-height);
-    /* Always dense (SP-7, SP-8): one body line tall in every placement, no
-       block padding and no closure, the field inset on the inline edges. A
-       host keeps its own inset; the Chip brings none to hand back. */
+    /* The indicator seat aligns the body line and closes at block end. */
     --chip-padding-horizontal: var(--ds-spacing-field);
-    --ds-control-seat-padding-block: 0px;
-    --ds-control-seat-margin-block-end: 0px;
     --ds-control-seat-font-size: var(--chip-font-size);
     --ds-control-seat-line-height: var(--chip-line-height);
     --ds-stroke-width: var(--chip-border-width);
@@ -54,11 +50,11 @@
 
     padding-inline: var(--chip-padding-horizontal);
 
-    /* One character: a circle one body line across, which never shrinks. */
+    /* One character: a circle as wide as its painted height. */
     &.single {
       flex-shrink: 0;
       justify-content: center;
-      inline-size: var(--chip-line-height);
+      inline-size: var(--_indicator-painted-block-size);
       padding-inline: 0;
     }
 
