@@ -140,7 +140,7 @@ JavaScript; the collapse toggle and the context switcher need it.
     document
       .getElementById(contentId)
       ?.querySelector<HTMLElement>(
-        `.ds.side-navigation-item-secondary[data-key="${CSS.escape(opener)}"] > .row`,
+        `.ds.side-navigation-item[data-variant="secondary"][data-key="${CSS.escape(opener)}"] > .row`,
       )
       ?.focus();
   };
@@ -159,7 +159,10 @@ JavaScript; the collapse toggle and the context switcher need it.
   // Activating any other primary row hides the secondary pane.
   const handleContentClick = (event: MouseEvent) => {
     const row = (event.target as Element).closest("nav .row");
-    if (row && !row.closest(".ds.side-navigation-item-secondary")) {
+    if (
+      row &&
+      !row.closest('.ds.side-navigation-item[data-variant="secondary"]')
+    ) {
       secondaryKey = undefined;
     }
   };

@@ -18,7 +18,7 @@ single-line heading that truncates, with no logo and no toggle.
 
 <script lang="ts">
   import type { LinkAttributes } from "../../types.js";
-  import { CollapseToggle } from "../CollapseToggle/index.js";
+  import { CollapseToggle } from "./common/CollapseToggle/index.js";
   import type { HeaderProps } from "./types.js";
   import "./styles.css";
 

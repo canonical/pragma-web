@@ -11,7 +11,8 @@
       display: block;
     }
 
-    /* The row: link or label. [icon] [label] [end] — dimension.200 before
+    /* The row: a link or a label, or — in the variants — a <summary> or a
+      <button>. [icon] [label] [end] — dimension.200 before
       the icon, dimension.300 after the end slot, dimension.100 between the
       icon and its label. At least dimension.400 tall, with or without an
       icon. */
@@ -27,6 +28,8 @@
       padding-inline: var(--sidenav-row-inset-inline-start)
         var(--sidenav-row-inset-inline-end);
       box-sizing: border-box;
+      border: none;
+      text-align: start;
       text-decoration: none;
       color: var(--color-text);
       background: var(--sidenav-row-background);

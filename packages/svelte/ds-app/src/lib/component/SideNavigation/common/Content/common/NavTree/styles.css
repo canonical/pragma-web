@@ -1,0 +1,7 @@
+/* Ported from @canonical/react-ds-app SideNavigation
+ * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
+@layer ds.components.apps {
+  .ds.nav-tree {
+    display: contents;
+  }
+}

@@ -8,21 +8,30 @@ React's, unchanged apart from their header comment.
 
 ## Anatomy
 
-The anatomy follows React's, which follows the Side navigation entry of the
-Pragma documentation database:
+The anatomy lives in the design-system graph (`@canonical/design-system`, in
+pragma-core) and follows the Side navigation entry of the Pragma
+documentation database. The folders follow the block URI tree, as React's
+do: each live block has a folder under `common/`, and every part without a
+URI of its own lives under the block that owns it.
 
-| Block | URI | Implemented by |
-|-------|-----|----------------|
-| SideNavigation | `apps.component.side_navigation` | `SideNavigation.svelte` |
-| SideNavigation.PrimaryNavigation | `apps.subcomponent.side_navigation-primary_navigation` | `common/PrimaryNavigation` |
-| SideNavigation.SecondaryNavigation | `apps.subcomponent.side_navigation-secondary_navigation` | `common/SecondaryNavigation` |
-| SideNavigation.Content | `apps.subcomponent.side_navigation-content` | `common/Content` |
-| SideNavigation.ContextSwitcher | `apps.subcomponent.side_navigation-context_switcher` | `common/ContextSwitcher` |
-| SideNavigation.ItemGroup | `apps.subcomponent.side_navigation-item_group` | `common/Group` |
-| SideNavigation.Item | `apps.subcomponent.side_navigation-item` | `common/Item`, `common/ItemExpandable`, `common/ItemSecondary`, `common/ItemButton` |
+| Folder | Block | Owns |
+|--------|-------|------|
+| `SideNavigation.svelte` | `apps.component.side_navigation` | the row of panes, the skip link |
+| `common/PrimaryNavigation` | `apps.subcomponent.side_navigation-primary_navigation` | |
+| `common/SecondaryNavigation` | `apps.subcomponent.side_navigation-secondary_navigation` | the back button |
+| `common/Header` | `apps.subcomponent.side_navigation-header` | `common/CollapseToggle`, the action role |
+| `common/Content` | `apps.subcomponent.side_navigation-content` | `common/NavTree`, and the group roles `common/Group` and `common/GroupHeader` |
+| `common/ContextSwitcher` | `apps.subcomponent.side_navigation-context_switcher` | `common/ContextualMenuStandIn` |
+| `common/Item` | `apps.subcomponent.side_navigation-item` | the `common/Expandable`, `common/Button` and `common/Secondary` variants |
+| `common/Footer` | `apps.subcomponent.side_navigation-footer` | |
+| `common/Icon` | — | a private stand-in for `global.component.icon`, shared by every part |
 
-Header, Footer, GroupHeader and CollapseToggle are referenced by the
-anatomy but have no anatomy of their own; they follow React.
+SideNavigation.ItemGroup and ContextSwitcher's Field and ItemContent were
+retired on 2026-11-28 into roles of Content and ContextSwitcher. A group and
+its header carry role classes (`.group`, `.group-header`) styled by
+Content; the divider is hidden for now (operator ruling, 2026-11-28). The
+item variants share the item's `ds side-navigation-item` class, told apart
+by `data-variant`. An expandable item's children carry no icons.
 
 ```
 div.ds.side-navigation[data-expanded]        root: a row of panes
@@ -34,12 +43,12 @@ div.ds.side-navigation[data-expanded]        root: a row of panes
 │   │   ├── div.ds.side-navigation-context-switcher   optional, outside the landmark
 │   │   └── nav[aria-label]                   scrolls; the primary landmark
 │   │       └── div.ds.nav-tree
-│   │           └── section.ds.side-navigation-group  repeatable
-│   │               ├── hr.divider            every group but the first
-│   │               ├── span.ds.side-navigation-group-header   optional
-│   │               └── ul.list > li rows     Item / ItemExpandable / ItemSecondary
+│   │           └── section.group             repeatable
+│   │               ├── span.group-header     optional
+│   │               └── ul.list > li.ds.side-navigation-item[data-variant]   rows
 │   └── footer.ds.side-navigation-footer      always rendered; rows optional
-└── div.ds.side-navigation-secondary[id]      while an ItemSecondary has opened it
+└── div.ds.side-navigation-secondary[id]      while a secondary variant has opened it
+    ├── button.back                           at the small breakpoint and below
     ├── header.ds.side-navigation-header > h2.pane-title
     └── div.ds.side-navigation-content > nav[aria-label=title]
 ```

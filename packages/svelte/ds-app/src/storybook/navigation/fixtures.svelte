@@ -282,7 +282,7 @@ MAAS and LXD trees mirror those apps' real navigation.
 
   /**
    * A content root exercising every content-row shape neither MAAS nor LXD's
-   * fixtures carry: a plain-label row (non-navigable), an `ItemExpandable`
+   * fixtures carry: a plain-label row (non-navigable), an `Expandable`
    * whose children are url links (external documentation), and a second whose
    * children are plain labels (a non-navigable theme picker) — both
    * disclosure flavors side by side.
@@ -332,17 +332,9 @@ MAAS and LXD trees mirror those apps' real navigation.
             label: "Policies",
             icon: "clipboard-list",
             items: [
-              {
-                url: "/legal/privacy",
-                label: "Privacy Policy",
-                icon: "locked",
-              },
-              { url: "/legal/terms", label: "Terms of Service", icon: "file" },
-              {
-                url: "/legal/cookie",
-                label: "Cookie Policy",
-                icon: "information",
-              },
+              { url: "/legal/privacy", label: "Privacy Policy" },
+              { url: "/legal/terms", label: "Terms of Service" },
+              { url: "/legal/cookie", label: "Cookie Policy" },
             ],
           },
         ],
@@ -368,9 +360,9 @@ MAAS and LXD trees mirror those apps' real navigation.
         label: "Theme",
         icon: "dark-theme",
         items: [
-          { label: "Light", icon: "light-theme", control: "button" },
-          { label: "Dark", icon: "dark-theme", control: "button" },
-          { label: "System", icon: "system-theme", control: "button" },
+          { label: "Light", control: "button" },
+          { label: "Dark", control: "button" },
+          { label: "System", control: "button" },
         ],
       },
       { label: "Log out", icon: "log-out", control: "button" },
