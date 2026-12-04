@@ -2,57 +2,11 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import createRouter from "./createRouter.js";
 import group from "./group.js";
 import route from "./route.js";
-import type { GroupedRoutes, ParamsOf, WrapperDefinition } from "./types.js";
+import type { ParamsOf, WrapperDefinition } from "./types.js";
 import wrapper from "./wrapper.js";
 
 describe("group", () => {
-  describe("over a route tuple", () => {
-    it("prepends a wrapper to each route without nesting route trees", () => {
-      const settingsLayout = wrapper({
-        id: "settings:layout",
-        component: ({ children }) => children,
-      });
-
-      const settingsRoutes = group(settingsLayout, [
-        route({
-          url: "/settings/profile",
-          content: () => "profile",
-        }),
-        route({
-          url: "/settings/billing",
-          content: () => "billing",
-        }),
-      ] as const);
-
-      expect(settingsRoutes).toHaveLength(2);
-      expect(settingsRoutes.at(0)?.wrappers.at(0)).toBe(settingsLayout);
-      expect(settingsRoutes.at(1)?.wrappers.at(0)).toBe(settingsLayout);
-    });
-
-    it("preserves existing wrapper order after prepending a new wrapper", () => {
-      const appLayout = wrapper({
-        id: "app:layout",
-        component: ({ children }) => children,
-      });
-
-      const sectionLayout = wrapper({
-        id: "section:layout",
-        component: ({ children }) => children,
-      });
-
-      const sectionRoute = route({
-        url: "/section",
-        content: () => "section",
-        wrappers: [sectionLayout] as const,
-      });
-
-      const [groupedRoute] = group(appLayout, [sectionRoute] as const);
-
-      expect(groupedRoute.wrappers).toEqual([appLayout, sectionLayout]);
-    });
-  });
-
-  describe("over a route record", () => {
+  describe("runtime", () => {
     const appLayout = wrapper({
       id: "app:layout",
       component: ({ children }) => children,
@@ -103,6 +57,22 @@ describe("group", () => {
       expect(grouped.user.render({ id: "7" })).toBe("/users/7");
     });
 
+    it("returns an empty record for an empty record", () => {
+      expect(group(appLayout, {})).toEqual({});
+    });
+
+    it("drops symbol keys, as its type does", () => {
+      const hidden = Symbol("hidden");
+      const grouped = group(appLayout, {
+        home: route({ url: "/", content: () => "home" }),
+        [hidden]: route({ url: "/hidden", content: () => "hidden" }),
+      });
+
+      expect(Object.getOwnPropertySymbols(grouped)).toEqual([]);
+      expect(Object.keys(grouped)).toEqual(["home"]);
+      expectTypeOf<keyof typeof grouped>().toEqualTypeOf<"home">();
+    });
+
     it("leaves the input record and its routes untouched", () => {
       const input = {
         section: route({
@@ -132,7 +102,10 @@ describe("group", () => {
       component: ({ children }) => children,
     });
 
-    const grouped = group(appLayout, {
+    // Declared before the call, as a domain's route record is. A `route()`
+    // call written inline in `group(...)` takes its wrappers type from the
+    // record's contextual type, so its tail widens to `AnyWrapper[]`.
+    const routes = {
       profile: route({ url: "/profile", content: () => "profile" }),
       user: route({ url: "/users/:id", content: () => "user" }),
       section: route({
@@ -140,7 +113,8 @@ describe("group", () => {
         content: () => "section",
         wrappers: [sectionLayout] as const,
       }),
-    });
+    };
+    const grouped = group(appLayout, routes);
 
     it("keeps each literal key of a route record", () => {
       expectTypeOf<keyof typeof grouped>().toEqualTypeOf<
@@ -164,12 +138,8 @@ describe("group", () => {
     });
 
     it("stacks nested record groups outermost first", () => {
-      const nested = group(
-        appLayout,
-        group(sectionLayout, {
-          section: route({ url: "/section", content: () => "section" }),
-        }),
-      );
+      const section = route({ url: "/section", content: () => "section" });
+      const nested = group(appLayout, group(sectionLayout, { section }));
 
       expectTypeOf<(typeof nested)["section"]["wrappers"]>().toEqualTypeOf<
         readonly [WrapperDefinition<string>, WrapperDefinition<number>]
@@ -195,19 +165,12 @@ describe("group", () => {
       });
     });
 
-    it("still resolves a tuple to the tuple overload", () => {
-      const home = route({ url: "/", content: () => "home" });
-      const user = route({ url: "/users/:id", content: () => "user" });
-
-      expectTypeOf(group(appLayout, [home, user] as const)).toEqualTypeOf<
-        GroupedRoutes<typeof appLayout, readonly [typeof home, typeof user]>
-      >();
-    });
-
-    it("rejects a value that is neither a route tuple nor a route record", () => {
+    it("rejects a record holding a value that is not a route", () => {
       void (() => {
         // @ts-expect-error — a string is not a route
         group(appLayout, { home: "nope" });
+        // @ts-expect-error — a list of routes is not a route record
+        group(appLayout, [route({ url: "/", content: () => "home" })]);
       });
     });
   });

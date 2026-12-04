@@ -336,22 +336,18 @@ export type PrependWrapper<
   readonly wrappers: readonly [TWrapper, ...TRoute["wrappers"]];
 };
 
-/** A route list whose every route has `TWrapper` prepended to its wrappers; positions are preserved. */
-export type GroupedRoutes<
-  TWrapper extends AnyWrapper,
-  TRoutes extends readonly AnyRoute[],
-> = {
-  readonly [TIndex in keyof TRoutes]: TRoutes[TIndex] extends AnyRoute
-    ? PrependWrapper<TWrapper, TRoutes[TIndex]>
-    : never;
-};
-
-/** A route record whose every route has `TWrapper` prepended to its wrappers; keys are preserved. */
+/**
+ * A route record whose every route has `TWrapper` prepended to its wrappers.
+ * String keys are preserved; symbol keys are dropped, as `group` drops them.
+ */
 export type GroupedRouteMap<
   TWrapper extends AnyWrapper,
   TRoutes extends RouteMap,
 > = {
-  readonly [TName in keyof TRoutes]: TRoutes[TName] extends AnyRoute
+  readonly [TName in keyof TRoutes as Extract<
+    TName,
+    string
+  >]: TRoutes[TName] extends AnyRoute
     ? PrependWrapper<TWrapper, TRoutes[TName]>
     : never;
 };

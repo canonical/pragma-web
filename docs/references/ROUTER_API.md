@@ -306,7 +306,7 @@ The definition is the input shape with `wrappers` made required (defaulted to `[
 
 ### Composition — `wrapper`, `group`
 
-A **wrapper** is a reusable layout shell; **`group`** applies one wrapper to a list or a record of routes. This replaces nested layout routes.
+A **wrapper** is a reusable layout shell; **`group`** applies one wrapper to a record of routes. This replaces nested layout routes.
 
 #### `wrapper`
 
@@ -349,44 +349,30 @@ const publicLayout = wrapper<ReactElement>({
 #### `group`
 
 ```ts
-function group<TWrapper extends AnyWrapper, TRoutes extends readonly AnyRoute[]>(
-  nextWrapper: TWrapper,
-  routes: TRoutes,
-): GroupedRoutes<TWrapper, TRoutes>;
-
 function group<TWrapper extends AnyWrapper, TRoutes extends RouteMap>(
   nextWrapper: TWrapper,
   routes: TRoutes,
 ): GroupedRouteMap<TWrapper, TRoutes>;
 ```
 
-Prepends `nextWrapper` to every route's `wrappers` array and returns the rewrapped list (positionally typed, so destructuring preserves each route's type). Nest `group(...)` calls to stack wrappers (outermost wrapper outermost).
+Prepends `nextWrapper` to every route's `wrappers` array and returns a new record with the same keys, so a domain's route record joins the app's route map by name. The result is typed as `GroupedRouteMap<TWrapper, TRoutes>`: each value is `PrependWrapper<TWrapper, TRoutes[K]>`, so `navigate`, `buildPath` and `warm` stay typed by name. An object literal needs no `as const`. Symbol keys are dropped. Nest `group(...)` calls to stack wrappers (outermost call, outermost wrapper). The input record and its routes are not changed.
 
 ```ts
-const [account, login] = group(publicLayout, [
-  accountRoutes.account,
-  accountRoutes.login,
-] as const);
-```
-
-Given a record of named routes, `group` prepends `nextWrapper` to every route and keeps every key, so a domain's route record joins the app's route map without destructuring. The result is typed as `GroupedRouteMap<TWrapper, TRoutes>`, whose every value is `PrependWrapper<TWrapper, TRoutes[K]>`. An object literal needs no `as const`: its keys and route types are inferred as written. The record form nests like the list form (outermost call, outermost wrapper), and neither form changes its input: both return new route objects.
-
-```ts
-const appRoutes = {
-  ...group(publicLayout, accountRoutes),
-  ...group(publicLayout, marketingRoutes),
-} as const;
+const accountRoutes = group(publicLayout, {
+  account: route({ url: "/account", content: AccountPage }),
+  login: route({ url: "/login", content: LoginPage }),
+});
 ```
 
 #### The publicLayout pattern
 
-Assemble routes flat, attach shared layout with `group`, then collect into a route map:
+Each domain exports a record of routes. Attach the shared layout with `group` and spread the results into the route map:
 
 ```ts
-const [guide, home] = group(publicLayout, [marketingRoutes.guide, marketingRoutes.home] as const);
-const [account, login] = group(publicLayout, [accountRoutes.account, accountRoutes.login] as const);
-
-const appRoutes = { guide, home, account, login } as const;
+const appRoutes = {
+  ...group(publicLayout, { ...marketingRoutes, ...accountRoutes }),
+  ...group(appLayout, dashboardRoutes),
+} as const;
 export type AppRoutes = typeof appRoutes;
 ```
 

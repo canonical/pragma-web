@@ -175,10 +175,10 @@ const appShell = wrapper({
   component: ({ children }) => `<main>${String(children)}</main>`,
 });
 
-const [dashboardRoute, reportsRoute] = group(appShell, [
-  route({ url: "/dashboard", content: () => "Dashboard" }),
-  route({ url: "/reports", content: () => "Reports" }),
-] as const);
+const appRoutes = group(appShell, {
+  dashboard: route({ url: "/dashboard", content: () => "Dashboard" }),
+  reports: route({ url: "/reports", content: () => "Reports" }),
+});
 ```
 
 ### Error signalling
