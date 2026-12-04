@@ -45,8 +45,9 @@ const Navigation = ({ tier }: { readonly tier: Tier }) => (
  * aligns to its row label. The bare table is a row-fit diagnostic.
  * Its guides mark the row edges, the ticks mark each cell's baseline,
  * and the orange bands show the Chip's clearance. The fit remains open.
- * A static Badge beside a tab label sets its text at the body size, in a
- * circle 0.125rem larger than 1em, and aligns without growing the tab.
+ * A standalone Badge aligns with the body reference and keeps its compact
+ * painted size. A static Badge beside a tab label keeps the tab's own baseline
+ * and height.
  * Chips are not supported in tabs.
  */
 export const Density: Story = {
@@ -90,8 +91,11 @@ export const Density: Story = {
             </Peer>
           </Row>
           <Row>
-            <Peer name="Badge, standalone" target=".badge">
-              <Badge value={42} />
+            <Peer name="Body text">
+              <p>Body text</p>
+            </Peer>
+            <Peer name="Badge, standalone" target=".badge-label, .badge">
+              <Badge value={42} placement="standalone" />
             </Peer>
             <Peer
               name="Badge, static tab indicator"
