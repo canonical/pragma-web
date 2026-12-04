@@ -446,8 +446,8 @@ the menu, under the header:
 
 Both opener types use the secondary pane in place of primary content and
 footer. The mobile pane has no visible title, but keeps a distinct navigation
-landmark name. It shows a Back button (`messages.back`) in primary colors,
-followed by an inset divider and the child rows on the secondary surface.
+landmark name. Its Back button (`messages.back`), inset divider and child
+rows sit on the same primary surface as the main menu.
 Back returns focus to the opener. Focus lands on Back when the pane opens,
 except when a desktop disclosure was opened by keyboard: then it lands on
 the first interactive child if there is one. Without JavaScript, a native
