@@ -1,20 +1,22 @@
 /* Ported from @canonical/react-ds-app SideNavigation
  * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
 @layer ds.components.apps {
-  /* The secondary pane: a titled header over the navigation content, in the
-    secondary navigation colours. */
+  /* Desktop uses a distinct secondary surface. On mobile the child page
+    inherits the same navigation colours as the main menu. */
   .ds.side-navigation-secondary {
-    --sidenav-pane-background: var(--color-foreground-navigation-secondary);
-    --sidenav-row-background: var(--color-foreground-navigation-secondary);
-    --sidenav-row-background-hover: var(
-      --color-foreground-navigation-secondary-hover
-    );
-    --sidenav-row-background-active: var(
-      --color-foreground-navigation-secondary-active
-    );
-    --sidenav-row-background-disabled: var(
-      --color-foreground-navigation-secondary-disabled
-    );
+    @media (width > 620px) {
+      --sidenav-pane-background: var(--color-foreground-navigation-secondary);
+      --sidenav-row-background: var(--color-foreground-navigation-secondary);
+      --sidenav-row-background-hover: var(
+        --color-foreground-navigation-secondary-hover
+      );
+      --sidenav-row-background-active: var(
+        --color-foreground-navigation-secondary-active
+      );
+      --sidenav-row-background-disabled: var(
+        --color-foreground-navigation-secondary-disabled
+      );
+    }
 
     box-sizing: border-box;
     display: flex;
@@ -70,7 +72,7 @@
       padding-inline: var(--dimension-200);
       box-sizing: border-box;
       border: none;
-      background: var(--color-foreground-navigation-primary);
+      background: var(--sidenav-pane-background);
       color: var(--color-text);
       font-family: var(--typography-text-primary-font-family);
       font-size: var(--typography-text-primary-font-size);
@@ -80,12 +82,14 @@
       text-align: start;
       cursor: pointer;
 
-      &:hover {
-        background: var(--color-foreground-navigation-primary-hover);
+      @media (hover: hover) {
+        &:hover {
+          background: var(--sidenav-row-background-hover);
+        }
       }
 
       &:active {
-        background: var(--color-foreground-navigation-primary-active);
+        background: var(--sidenav-row-background-active);
       }
 
       &:focus-visible {
