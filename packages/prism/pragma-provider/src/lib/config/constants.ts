@@ -119,26 +119,9 @@ export const PREFIX_DECL = /(?:^|\s)@?prefix\s+([^\s:]+):\s*<([^>]*)>/gi;
 export const CHANNEL_DOTTED_REF = /\b([A-Za-z][\w-]*):\.(?=[A-Za-z_])/g;
 
 /**
- * The pragma CLI's cache location (`pragma sources update` populates it).
- *
- * It is NOT a default any more: the ref packages are read from the installed
- * npm packages unless `PRAGMA_REFS_DIR` or the `refsRoot` option names a
- * cache. The constant stays so the override has a documented home to point
- * at, and so a message can name where the CLI keeps the cache.
- */
-export const DEFAULT_REFS_ROOT: string = join(
-  homedir(),
-  ".cache",
-  "pragma",
-  "refs",
-  "@canonical",
-);
-
-/**
  * The sibling semantics working tree — the sem root when nothing overrides it.
  *
- * Unlike {@link DEFAULT_REFS_ROOT}, which is a tool-owned cache at a location
- * the pragma CLI defines, this is a GUESS at where a developer keeps a second
+ * This is a GUESS at where a developer keeps a second
  * checkout. It is right on the machines the docsite is developed on and wrong
  * everywhere else, which is why the collector announces the miss rather than
  * treating it as ordinary: override it with `PRAGMA_SEM_DIR` or the

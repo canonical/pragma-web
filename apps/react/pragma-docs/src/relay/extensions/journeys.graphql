@@ -9,8 +9,10 @@
 # without a semantics tree; the add-on degrades to its empty state. When
 # journeys becomes its own package with its own graph, this file goes with it.
 #
-# Hand-maintained. Regenerate only from a provider boot that includes the
-# semantics tree, and never by editing the generated half above.
+# This is a frozen copy of what the provider once emitted with a semantics
+# tree, not hand-written SDL. Nothing regenerates it, and nothing checks it
+# against the live ontology, so it can drift from it. Only the journeys
+# explorer query consumes these types.
 
 """
 Why an item is no longer (or never was) live: Superseded, Deprecated, Cancelled, Rejected (data/validities.ttl). Invalid items STAY in the graph with a mandatory note — the know-your-neighbour rule: anyone who finds the node learns its fate and its reason. Distinct from deferred (still wanted, consciously parked) and from assume:status (the epistemics of assumptions). Absence of validity means live.

@@ -57,6 +57,11 @@ bun run relay          # regenerate src/relay/__generated__ after schema/query e
 bun run relay:watch    # the same, re-running on change — pair with dev:*
 ```
 
+`bun run check` fails with a message when `schema.graphql` is stale: run
+`bun run schema` and commit the result. Outside nx, build the provider first
+(`bun run build` in `packages/prism/pragma-provider`), because the script
+imports its built output.
+
 ## Adding routes
 
 `summon` scaffolds the building blocks of the app so new features follow the
@@ -154,10 +159,10 @@ The repository-root `bun run build`, the CI `build:all` target, and the local
 `preview*` commands explicitly opt into preview mode so they can build without
 a deployed endpoint. Do not deploy their client artifacts.
 
-**Prerequisite:** the *default* provider compiles from the pragma CLI's refs
-cache, so `~/.cache/pragma/refs/@canonical` must be populated (`pragma sources
-update`, or point `PRAGMA_REFS_DIR` at a cache) before any server script serves
-data. See
+**Prerequisite:** the *default* provider compiles from the ref packages it
+installs as npm dependencies, so `bun install` is the only setup before a
+server script serves data (`PRAGMA_REFS_DIR` can point it at a pragma refs
+cache instead, for unpublished ontology work). See
 [the provider's README](../../../packages/prism/pragma-provider/README.md)
 for the source layout it expects. This is a prerequisite of *that provider*,
 not of this app: any provider implementing `@canonical/prism-contract` can take
