@@ -1,0 +1,20 @@
+/* Ported from @canonical/react-ds-app SideNavigation
+ * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
+@layer ds.components.apps {
+  /* SideNavigation.Item's secondary variant: the row — the item's, on a
+    <button> — opens the secondary navigation pane, and takes the active
+    background while its pane shows. */
+  .ds.side-navigation-item[data-variant="secondary"] {
+    &:not([data-disabled]) > .row[aria-expanded="true"] {
+      background: var(--sidenav-row-background-active);
+    }
+
+    & > .row > .end.caret {
+      color: var(--color-icon);
+    }
+
+    &[data-disabled] > .row > .end.caret {
+      color: var(--color-icon-disabled);
+    }
+  }
+}

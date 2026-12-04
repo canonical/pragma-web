@@ -2,8 +2,11 @@
  * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
 @layer ds.components.apps {
   .ds.side-navigation-footer {
-    /* 0.5rem of bottom spacing. */
-    padding-block-end: var(--dimension-100);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-block: var(--dimension-100);
+    background: var(--sidenav-pane-background);
 
     /* Flat list reset — rows are always a flat list (leaves and depth-1
       expandables; no groups). */
@@ -16,16 +19,45 @@
     }
   }
 
-  /* Collapsed rail: the Footer stays visible, degrading to icon-only rows.
-     Label hover tooltips are a documented follow-up. */
-  .ds.side-navigation[data-expanded="false"] > .ds.side-navigation-footer {
+  /* Collapsed rail: the Footer stays visible, degrading to icon-only rows
+     centred in the rail. Each leaf row names itself in a tooltip. */
+  .ds.side-navigation-primary[data-expanded="false"]
+    > .ds.side-navigation-footer {
     .label,
     .end {
       display: none;
     }
 
     .row {
-      grid-template-columns: var(--sidenav-icon-column-inline-size);
+      padding-inline: var(--dimension-200);
+    }
+
+    /* Keep a badge's colour and accessible count, but show only a dot next
+      to the icon when the row has no room for the full badge. */
+    & > .list > .ds.side-navigation-item:not([data-variant="expandable"]) {
+      & .row:has(> .start) {
+        position: relative;
+
+        & > .end:has(> .ds.badge) {
+          display: flex;
+          position: absolute;
+          inset-block-start: calc(50% - var(--dimension-100));
+          inset-inline-start: calc(50% + var(--dimension-050));
+
+          & > .ds.badge {
+            inline-size: var(--dimension-075, 0.375rem);
+            block-size: var(--dimension-075, 0.375rem);
+            min-inline-size: 0;
+            padding: 0;
+            overflow: hidden;
+            font-size: 0;
+            background-color: var(
+              --modifier-color-foreground-primary,
+              var(--badge-color-background)
+            );
+          }
+        }
+      }
     }
   }
 }

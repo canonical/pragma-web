@@ -6,34 +6,38 @@
 @layer ds.components.apps {
   :root {
     /* ── Rail ───────────────────────────────────────────────────────── */
-    /* 240px on all breakpoints ≥ small. */
+    /* 240px expanded, 48px collapsed. */
     --sidenav-rail-inline-size: 15rem;
-
-    /* Derived: logo width + one spacing unit
-      (--dimension-200, 1rem) on each side, with the logo horizontally
-      centred. */
-    --sidenav-rail-inline-size-collapsed: calc(
-      var(--sidenav-logo-inline-size) +
-      2 *
-      var(--dimension-200)
-    );
+    --sidenav-rail-inline-size-collapsed: 3rem;
 
     /* ── Logo ───────────────────────────────────────────────────────── */
-    /* Deliberate deviation from the upstream 24.04 design's 2.25rem: this
-      ships 2.5rem (the design's own 1:2 aspect ratio kept, both sides
-      scaled). Width follows the same ratio: 1.25rem. */
-    --sidenav-logo-block-size: 2.5rem;
-    --sidenav-logo-inline-size: 1.25rem;
+    /* The logo mark: 22px wide, dimension.500 tall. No symbol declares the
+      22px width. */
+    --sidenav-logo-block-size: var(--dimension-500);
+    --sidenav-logo-inline-size: 1.375rem;
+    /* Centres the 22px mark in the 48px collapsed rail; a one-off value no
+      symbol covers. */
+    --sidenav-header-inset-inline-start: 13px;
 
-    /* ── Row insets (Header + Item, shared so icons/logo/toggle line up) ─ */
-    /* 0.5rem from the left and the right (aligns with the collapse
-     toggle / context-switcher chevron beyond it). */
-    --sidenav-inset-inline: var(--dimension-100);
+    /* ── Rows (Item, ItemExpandable, ItemButton) ───────────────────── */
+    --sidenav-row-inset-inline-start: var(--dimension-200); /* 1rem */
+    --sidenav-row-inset-inline-end: var(--dimension-300); /* 1.5rem */
     /* 0.5rem between a leading icon and its label. */
     --sidenav-icon-gap: var(--dimension-100);
-    /* Leading-icon column so labels align with or without an icon. No token
-     names it; provisional, scoped here. */
-    --sidenav-icon-column-inline-size: 1.5rem;
+    --sidenav-icon-size: 1rem;
+    /* Where a label starts past a leading icon (1rem + 1rem + 0.5rem =
+      dimension.500). Group headings, the context switcher and an expandable
+      item's children all align with it. */
+    --sidenav-label-inset: calc(
+      var(--sidenav-row-inset-inline-start) +
+      var(--sidenav-icon-size) +
+      var(--sidenav-icon-gap)
+    );
+
+    /* ── Pane background channel ───────────────────────────────────────
+     The header, content fades and footer paint the pane's background, so
+     the secondary pane retints them by overriding this channel. */
+    --sidenav-pane-background: var(--color-foreground-navigation-primary);
 
     /* ── Row background channel ────────────────────────────────────────
      Rows consume this channel, not the navigation-primary token directly,
@@ -49,51 +53,33 @@
       --color-foreground-navigation-primary-disabled
     );
 
+    /* ── Overflow lines ─────────────────────────────────────────────── */
+    /* No stroke-thickness symbol of 2px is declared, so it is a literal. */
+    --sidenav-overflow-line-block-size: 2px;
+
     /* ── Collapsed-rail popover ──────────────────────────────────────── */
     /* No token names an elevated-popover shadow; scoped here so any
      ancestor can override. */
     --sidenav-popover-shadow: 0 0.25rem 0.5rem rgb(0 0 0 / 20%);
-
-    /* ── CollapseToggle ─────────────────────────────────────────────── */
-    /* Hit target: icon square (2rem) plus 0.25rem breathing room. */
-    --sidenav-collapse-toggle-inline-size: calc(
-      var(--dimension-400) +
-      var(--dimension-050)
-    );
   }
 
+  /* The root lays the primary pane and, when one is open, the secondary
+    pane out side by side. */
   .ds.side-navigation {
     box-sizing: border-box;
     /* Skip-link's absolute overlay anchors to this box. */
     position: relative;
-    background: var(--color-foreground-navigation-primary);
     display: flex;
-    flex-direction: column;
-    /* Deliberate deviation from the upstream design's per-seam 1rem: one flex
-      gap, 0.5rem, so the rail reads tight. */
-    gap: var(--dimension-100); /* 0.5rem */
-
-    inline-size: var(--sidenav-rail-inline-size);
-    padding-inline: var(--sidenav-inset-inline); /* 0.5rem */
+    flex-direction: row;
     flex-shrink: 0;
 
-    /* The nav spans the full viewport height. Content (flex:1, min-height:0)
-      absorbs the remainder and scrolls internally so Footer stays pinned
-      to the bottom. */
+    /* The nav spans the full viewport height; each pane's content scrolls
+      internally. */
     block-size: 100%;
 
     /* Override of the shared overflow-fade token (2rem default in
        @canonical/styles/overflow.css): the design calls for 1.75rem. */
     --overflow-gradient-height: 1.75rem;
-
-    /* The width change animates — a deliberate deviation from the upstream
-       design's no-animation stance. Reduced motion is honoured via the
-       zeroed motion tokens. Both physical and logical properties
-       transition, for engines that implement only one. */
-
-    transition:
-      width var(--motion-duration-medium) ease-in-out,
-      inline-size var(--motion-duration-medium) ease-in-out;
 
     /* Skip navigation — visually hidden until keyboard focus, then it
      overlays the rail so keyboard users can bypass the block. */
@@ -126,24 +112,10 @@
       }
     }
 
-    &[data-expanded="false"] {
-      inline-size: var(--sidenav-rail-inline-size-collapsed);
-      justify-content: space-between;
-
-      /* Content holds the context switcher too: label-driven rows,
-         nothing survives icon-only degradation. */
-      & > .ds.side-navigation-content {
-        display: none;
-      }
-
-      /* Footer (icon-only) and ItemExpandable (popover) keep rendering —
-         their collapsed anatomy lives in their own stylesheets. */
-    }
-
-    /* Below the small breakpoint (620px) the rail stops being a rail: the
-      body (Content AND Footer) stays hidden until Menu activates it, then
-      takes over the full screen. Drill-down navigation is out of scope. */
-    @media (width < 620px) {
+    /* At the small breakpoint (620px) and below the navigation stops being
+      a rail: open, it takes over the full screen as a fixed overlay. */
+    @media (width <= 620px) {
+      flex-direction: column;
       inline-size: 100%;
       flex-shrink: 1;
       block-size: auto;
@@ -153,17 +125,24 @@
         position: fixed;
         inset: 0;
         z-index: var(--z-index-overlay, 100);
-        inline-size: 100%;
         block-size: 100dvh;
       }
 
-      &[data-expanded="false"] {
-        inline-size: 100%;
+      /* Drilled down into a secondary pane: the primary pane keeps only its
+        header, and the secondary pane fills the rest. Closed, the menu shows
+        the header alone. */
+      &:has(> .ds.side-navigation-secondary) > .ds.side-navigation-primary {
+        flex: 0 0 auto;
+        block-size: auto;
 
-        /* Overrides the desktop icon-only footer: hidden entirely on mobile. */
+        & > .ds.side-navigation-content,
         & > .ds.side-navigation-footer {
           display: none;
         }
+      }
+
+      &[data-expanded="false"] > .ds.side-navigation-secondary {
+        display: none;
       }
     }
   }

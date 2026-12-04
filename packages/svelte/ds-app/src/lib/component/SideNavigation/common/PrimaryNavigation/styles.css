@@ -1,0 +1,63 @@
+/* Ported from @canonical/react-ds-app SideNavigation
+ * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
+@layer ds.components.apps {
+  /* The primary pane: header, content and footer in a column. The header
+    and footer keep their size while the content scrolls between them. */
+  .ds.side-navigation-primary {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+    inline-size: var(--sidenav-rail-inline-size);
+    block-size: 100%;
+    background: var(--sidenav-pane-background);
+
+    /* The width change animates. Reduced motion is honoured via the
+       zeroed motion tokens. Both physical and logical properties
+       transition, for engines that implement only one. */
+    transition:
+      width var(--motion-duration-medium) ease-in-out,
+      inline-size var(--motion-duration-medium) ease-in-out;
+
+    & > .ds.side-navigation-header,
+    & > .ds.side-navigation-footer {
+      flex-shrink: 0;
+    }
+
+    &[data-expanded="false"] {
+      inline-size: var(--sidenav-rail-inline-size-collapsed);
+      justify-content: space-between;
+      /* The collapsed footer's popovers and tooltips leave the rail. */
+      overflow: visible;
+
+      /* Content holds the context switcher too: label-driven rows,
+         nothing survives icon-only degradation. */
+      & > .ds.side-navigation-content {
+        display: none;
+      }
+
+      /* Footer (icon-only) and ItemExpandable (popover) keep rendering —
+         their collapsed anatomy lives in their own stylesheets. */
+    }
+
+    /* At the small breakpoint (620px) and below the pane fills the
+      navigation: the body (Content AND Footer) stays hidden until Menu
+      opens it, then takes over the full screen. */
+    @media (width <= 620px) {
+      flex: 1;
+      min-block-size: 0;
+      inline-size: 100%;
+      transition: none;
+
+      &[data-expanded="false"] {
+        inline-size: 100%;
+
+        /* Overrides the desktop icon-only footer: hidden entirely on mobile. */
+        & > .ds.side-navigation-footer {
+          display: none;
+        }
+      }
+    }
+  }
+}

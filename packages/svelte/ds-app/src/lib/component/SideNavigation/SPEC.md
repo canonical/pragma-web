@@ -8,51 +8,71 @@ React's, unchanged apart from their header comment.
 
 ## Anatomy
 
-The anatomy comes from the knowledge graph (`pragma block_lookup
-SideNavigation*`). It names five blocks:
+The anatomy lives in the design-system graph (`@canonical/design-system`, in
+pragma-core) and follows the Side navigation entry of the Pragma
+documentation database. The folders follow the block URI tree, as React's
+do: each live block has a folder under `common/`, and every part without a
+URI of its own lives under the block that owns it.
 
-| Block | URI | Implemented by |
-|-------|-----|----------------|
-| SideNavigation | `apps.component.side_navigation` | `SideNavigation.svelte` |
-| SideNavigation.Content | `apps.subcomponent.side_navigation-content` | `common/Content` |
-| SideNavigation.ContextSwitcher | `apps.subcomponent.side_navigation-context_switcher` | `common/ContextSwitcher` |
-| SideNavigation.ItemGroup | `apps.subcomponent.side_navigation-item_group` | `common/Group` |
-| SideNavigation.Item | `apps.subcomponent.side_navigation-item` | `common/Item`, `common/ItemExpandable`, `common/ItemButton` |
+| Folder | Block | Owns |
+|--------|-------|------|
+| `SideNavigation.svelte` | `apps.component.side_navigation` | the row of panes, the skip link |
+| `common/PrimaryNavigation` | `apps.subcomponent.side_navigation-primary_navigation` | |
+| `common/SecondaryNavigation` | `apps.subcomponent.side_navigation-secondary_navigation` | the back button |
+| `common/Header` | `apps.subcomponent.side_navigation-header` | `common/CollapseToggle`, the action role |
+| `common/Content` | `apps.subcomponent.side_navigation-content` | `common/NavTree`, and the group roles `common/Group` and `common/GroupHeader` |
+| `common/ContextSwitcher` | `apps.subcomponent.side_navigation-context_switcher` | `common/ContextualMenuStandIn` |
+| `common/Item` | `apps.subcomponent.side_navigation-item` | the `common/Expandable`, `common/Button` and `common/Secondary` variants |
+| `common/Footer` | `apps.subcomponent.side_navigation-footer` | |
+| `common/Icon` | — | a private stand-in for `global.component.icon`, shared by every part |
 
-Header, Footer, GroupHeader and CollapseToggle are referenced by the
-anatomy but have no anatomy of their own; they follow React.
+SideNavigation.ItemGroup and ContextSwitcher's Field and ItemContent were
+retired on 2026-11-28 into roles of Content and ContextSwitcher. A group and
+its header carry role classes (`.group`, `.group-header`) styled by
+Content. Every group after the first has a 1px muted divider inset 16px on
+both sides; empty groups do not count. The
+item variants share the item's `ds side-navigation-item` class, told apart
+by `data-variant`. An expandable item's children carry no icons.
 
 ```
-div.ds.side-navigation[data-expanded]        root (also the primary pane)
+div.ds.side-navigation[data-expanded]        root: a row of panes
 ├── a.skip-link                               first in DOM order
-├── header.ds.side-navigation-header          brand, application name, collapse toggle
-├── div.ds.side-navigation-content[id]        scrolls; hidden when collapsed
-│   ├── div.ds.side-navigation-context-switcher   optional, outside the landmark
-│   └── nav[aria-label]                       the only navigation landmark
-│       └── div.ds.nav-tree
-│           └── section.ds.side-navigation-group  repeatable
-│               ├── hr.divider                every group but the first
-│               ├── span.ds.side-navigation-group-header   optional
-│               └── ul.list > li rows         Item / ItemExpandable
-└── footer.ds.side-navigation-footer          always rendered; rows optional
+├── div.ds.side-navigation-primary[data-expanded]   the primary pane
+│   ├── header.ds.side-navigation-header      logo, collapse toggle
+│   │   └── a.logo (div.logo without a logoUrl)   span.logo-mark (brand) + h1.title
+│   ├── div.ds.side-navigation-content[id]    hidden when collapsed
+│   │   ├── div.ds.side-navigation-context-switcher   optional, outside the landmark
+│   │   └── nav[aria-label]                   scrolls; the primary landmark
+│   │       └── div.ds.nav-tree
+│   │           └── section.group             repeatable
+│   │               ├── hr.divider          after the first group
+│   │               ├── span.group-header     optional
+│   │               └── ul.list > li.ds.side-navigation-item[data-variant]   rows
+│   └── footer.ds.side-navigation-footer      always rendered; rows optional
+└── div.ds.side-navigation-secondary[id]      while a secondary variant has opened it
+    ├── button.back                           at the small breakpoint and below
+    ├── hr.child-divider                       at the small breakpoint and below
+    ├── header.ds.side-navigation-header > h2.pane-title   desktop only
+    └── div.ds.side-navigation-content > nav[aria-label=title]
 ```
 
 ## Properties
 
 | Prop | Type | Default | Notes |
 |------|------|---------|-------|
-| `root` | `NavRoot` | — | Its direct children (groups) render as the item list. |
+| `root` | `NavRoot` | — | Its direct children (groups) render as the item list. An entry with `secondary` opens the secondary pane. |
 | `contextSwitcher` | `ContextSwitcherProps` | — | Rendered at the top of the content region, before the `<nav>`. |
-| `brand` | `Snippet` | — | Logo/wordmark in the Header. |
-| `applicationName` | `string \| Snippet` | — | Shown beside the brand. |
+| `brand` | `Snippet` | — | The logo mark's glyph, seated in the brand-coloured tag. It sits outside the logo link, so a brand that is a link of its own still works. |
+| `applicationName` | `string \| Snippet` | — | Shown beside the brand; it names the logo link. |
+| `logoUrl` | `string` | first item in `root` that links to a page | The page the logo opens, rendered through `link`. With neither, the logo is not a link. |
 | `footerRoot` | `FooterRoot` | — | The footer's rows: leaves and depth-1 expandables. |
 | `link` | `Snippet<[LinkAttributes, Snippet]>` | plain `<a>` | Renders navigable rows. Spread the attributes onto your anchor and render the content inside it. |
 | `currentUrl` | `string` | — | Resolves the active item (`aria-current="page"`) and opens its branch. |
-| `defaultExpanded` | `boolean` | `true` | Initial rail state. Unset, a viewport under 620px starts collapsed after mount. |
+| `defaultExpanded` | `boolean` | `true` | Initial rail state. Unset, a viewport of 620px or less starts collapsed after mount. |
 | `keyboardShortcut` | `boolean` | `true` | Binds Ctrl+B to the collapse toggle. |
 | `skipTo` | `string` | `"#main-content"` | Skip-link target. |
 | `aria-label` | `string` | `messages.navigation()` | The `<nav>` landmark's name. |
-| `messages` | `Partial<SideNavigationMessages>` | English | `skipToContent`, `navigation`, `collapseNavigation`, `expandNavigation`, `collapse`, `expand`, `openMenu`, `closeMenu`. |
+| `messages` | `Partial<SideNavigationMessages>` | English | `skipToContent`, `navigation`, `collapseNavigation`, `expandNavigation`, `collapse`, `expand`, `openMenu`, `closeMenu`, `home`, `back`. |
 
 Other `<div>` attributes pass through to the root.
 
@@ -71,11 +91,28 @@ optional `url` and `badge` (`Snippet`).
 
 ## State and keyboard
 
+- A `SecondaryNavItem` (`key`, `label`, optional `icon`, `secondary:
+  { title?, items }`) opens the secondary pane beside the primary one,
+  titled after it. The pane follows navigation: a page inside it opens it
+  and marks its opener, any other page closes it; activating the opener
+  toggles it, and activating any other primary row hides it. Collapsing
+  the rail closes it, and expanding the rail reopens the pane holding the
+  current page, if any.
+- At the small breakpoint (620px) and below, both types of opener show a
+  right-pointing chevron and open the same child-page layout in place of the
+  primary content and footer. No title is visible. A Back button in primary
+  colors takes focus and returns it to the opener; an inset divider separates
+  it from the list. Both mobile views use the primary surface. Reopening the
+  menu starts at the primary level. Switching context closes the menu.
+- Opened from the keyboard, an expandable item moves focus to its first
+  interactive child if one is available.
 - The rail is uncontrolled: `defaultExpanded` seeds it and the collapse
   toggle or Ctrl+B flips it. The root's `data-expanded` drives all collapsed
   styling.
-- Collapsed, the content region is hidden and the footer shows icons only;
-  a footer expandable opens as a popover beside the rail.
+- Collapsed, the rail is 48px wide, the content region is hidden and the
+  footer shows icons only, each leaf row carrying its label as a tooltip; a
+  footer expandable opens as a popover beside the rail, and notification
+  badges are shown as dots.
 - Expandable rows are native `<details>`: they open and close without
   JavaScript. A branch holding the current location opens, and re-opens
   when navigation moves into it.
@@ -86,15 +123,16 @@ optional `url` and `badge` (`Snippet`).
 
 ## Without JavaScript
 
-Links, the skip link and the `<details>` disclosures work in server-rendered
-markup. The collapse toggle, the Ctrl+B shortcut, the context switcher and
-the small-viewport collapsed start need JavaScript.
+Links, the skip link and inline `<details>` disclosures work in
+server-rendered markup. The small-screen drill-down, collapse
+toggle, the Ctrl+B shortcut, the context switcher, the secondary pane's
+opener and the small-viewport collapsed start need JavaScript.
 
 ## Differences from React
 
-1. **The collapse toggle has no tooltip.** It keeps the Tooltip's wrapper
-   markup, and a hidden element gives the button the tooltip's text as its
-   description.
+1. **The collapse toggle and the collapsed footer rows have no tooltip.**
+   They keep the Tooltip's wrapper markup, and a hidden element gives each
+   the tooltip's text as its description.
 2. **The context switcher uses a stand-in menu** with ContextualMenu's
    markup and the keyboard basics above, without viewport fitment, the
    portal, type-ahead or hover highlighting. Its `preferredDirections`,
@@ -104,8 +142,8 @@ the small-viewport collapsed start need JavaScript.
 
 ## Gaps
 
-- Tooltips: the collapse toggle's 1s "Collapse"/"Expand" tooltip.
+- Tooltips: the collapse toggle's 1s "Collapse"/"Expand" tooltip and the
+  collapsed footer rows' 800ms label tooltips.
 - ContextualMenu: viewport fitment, the portal, type-ahead, hover highlight.
-- Shared with React: footer labels as tooltips on the collapsed rail, the
-  collapsed-rail notification indicator for footer badges, the secondary
-  navigation pane, and drill-down navigation on small screens.
+- Shared with React: the custom tooltip on truncated labels (both use a
+  native `title`).
