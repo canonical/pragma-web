@@ -68,7 +68,6 @@ const en = {
   "app.name": "Boilerplate",
   "nav.dashboard": "Dashboard",
   "dashboard.nav.label": "Dashboard",
-  "dashboard.nav.home": "Dashboard overview",
   "dashboard.nav.overview": "Overview",
   "dashboard.nav.instances": "Instances",
   "dashboard.nav.settings": "Settings",

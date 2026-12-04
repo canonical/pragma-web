@@ -61,10 +61,10 @@ describe("ApplicationShell", () => {
     expect(
       screen.getByRole("navigation", { name: "Dashboard" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Boilerplate")).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Dashboard overview" }),
-    ).toHaveAttribute("href", "/dashboard");
+    expect(screen.getByRole("link", { name: "Boilerplate" })).toHaveAttribute(
+      "href",
+      "/dashboard",
+    );
   });
 
   it("marks the item for the current URL as the current page", () => {

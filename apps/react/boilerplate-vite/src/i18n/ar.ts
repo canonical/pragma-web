@@ -72,7 +72,6 @@ const ar: Record<MessageKey, MessageValue> = {
   "app.name": "Boilerplate",
   "nav.dashboard": "لوحة التحكم",
   "dashboard.nav.label": "لوحة التحكم",
-  "dashboard.nav.home": "نظرة عامة على لوحة التحكم",
   "dashboard.nav.overview": "نظرة عامة",
   "dashboard.nav.instances": "المثيلات",
   "dashboard.nav.settings": "الإعدادات",

@@ -1,7 +1,10 @@
 import { Badge } from "@canonical/react-ds-global";
-import type { ContextSwitcherItem } from "../../lib/SideNavigation/common/ContextSwitcher/types.js";
-import { createHelpItem } from "../../lib/SideNavigation/helpItem.js";
-import type { FooterRoot, NavRoot } from "../../lib/SideNavigation/types.js";
+import type { ContextSwitcherItem } from "../../lib/component/SideNavigation/common/ContextSwitcher/types.js";
+import { createHelpItem } from "../../lib/component/SideNavigation/helpItem.js";
+import type {
+  FooterRoot,
+  NavRoot,
+} from "../../lib/component/SideNavigation/types.js";
 
 /**
  * Story fixtures for SideNavigation. Story-only (this folder is excluded
@@ -78,6 +81,83 @@ export const maasContentRoot: NavRoot = {
 };
 
 /**
+ * MAAS main navigation with its settings in the secondary navigation pane:
+ * the "Settings" row opens a pane of grouped settings pages, which have no
+ * icons and do not expand.
+ */
+export const secondaryContentRoot: NavRoot = {
+  key: "secondary-content-root",
+  items: [
+    {
+      key: "hardware",
+      label: "Hardware",
+      items: [
+        { url: "/machines", label: "Machines", icon: "machines" },
+        { url: "/devices", label: "Devices", icon: "units" },
+        { url: "/controllers", label: "Controllers", icon: "controllers" },
+      ],
+    },
+    {
+      key: "administration",
+      label: "Administration",
+      items: [
+        {
+          key: "settings",
+          label: "Settings",
+          icon: "settings",
+          secondary: {
+            items: [
+              {
+                key: "configuration",
+                label: "Configuration",
+                items: [
+                  { url: "/settings/configuration/general", label: "General" },
+                  {
+                    url: "/settings/configuration/commissioning",
+                    label: "Commissioning",
+                  },
+                  {
+                    url: "/settings/configuration/deploy",
+                    label: "Deploy",
+                  },
+                  {
+                    url: "/settings/configuration/kernel-parameters",
+                    label: "Kernel parameters",
+                  },
+                ],
+              },
+              {
+                key: "security",
+                label: "Security",
+                items: [
+                  {
+                    url: "/settings/security/ssl",
+                    label: "Security protocols",
+                  },
+                  {
+                    url: "/settings/security/secret-storage",
+                    label: "Secret storage",
+                  },
+                  {
+                    url: "/settings/security/session-timeout",
+                    label: "Session timeout",
+                  },
+                ],
+              },
+              {
+                key: "storage",
+                label: "Storage",
+                items: [{ url: "/settings/storage", label: "Storage" }],
+              },
+            ],
+          },
+        },
+      ],
+    },
+  ],
+};
+
+/**
  * MAAS footer — admin settings and the logged-in user. Flat
  * `FooterRoot`: the "Log out" row demonstrates the Footer-only button
  * vocabulary flowing through data (`control`/`onClick`).
@@ -87,6 +167,12 @@ export const maasFooterRoot: FooterRoot = {
   items: [
     { url: "/settings", label: "Settings", icon: "settings" },
     { url: "/account/prefs", label: "Ada Lovelace", icon: "user" },
+    {
+      url: "/notifications",
+      label: "Notifications",
+      icon: "notifications",
+      slot: <Badge value={3} criticality="warning" />,
+    },
     { label: "Log out", icon: "log-out", control: "button" },
   ],
 };
@@ -244,13 +330,9 @@ export const contextSwitcherContentRoot: NavRoot = {
           label: "Policies",
           icon: "clipboard-list",
           items: [
-            { url: "/legal/privacy", label: "Privacy Policy", icon: "locked" },
-            { url: "/legal/terms", label: "Terms of Service", icon: "file" },
-            {
-              url: "/legal/cookie",
-              label: "Cookie Policy",
-              icon: "information",
-            },
+            { url: "/legal/privacy", label: "Privacy Policy" },
+            { url: "/legal/terms", label: "Terms of Service" },
+            { url: "/legal/cookie", label: "Cookie Policy" },
           ],
         },
       ],
@@ -276,9 +358,9 @@ export const contextSwitcherFooterRoot: FooterRoot = {
       label: "Theme",
       icon: "dark-theme",
       items: [
-        { label: "Light", icon: "light-theme", control: "button" },
-        { label: "Dark", icon: "dark-theme", control: "button" },
-        { label: "System", icon: "system-theme", control: "button" },
+        { label: "Light", control: "button" },
+        { label: "Dark", control: "button" },
+        { label: "System", control: "button" },
       ],
     },
     { label: "Log out", icon: "log-out", control: "button" },
