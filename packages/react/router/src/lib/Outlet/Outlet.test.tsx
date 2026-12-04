@@ -14,10 +14,18 @@ import {
   waitFor,
 } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
-import { createElement, use, useEffect, useRef, useState } from "react";
+import {
+  Component,
+  createElement,
+  use,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import useRoute from "../hooks/useRoute.js";
 import RouterProvider from "../RouterProvider/Provider.js";
 import Outlet from "./Outlet.js";
 
@@ -451,10 +459,9 @@ describe("Outlet wrapper persistence", () => {
     return { Layer, Page };
   }
 
-  async function renderRoutes(
-    routeMap: Parameters<typeof createRouter>[0],
-    initialUrl: string,
-  ) {
+  async function renderRoutes<
+    const TRoutes extends Parameters<typeof createRouter>[0],
+  >(routeMap: TRoutes, initialUrl: string) {
     const router = createRouter(routeMap, {
       adapter: createMemoryAdapter(initialUrl),
     });
@@ -788,30 +795,155 @@ describe("Outlet wrapper persistence", () => {
     const onRecoverableError = vi.fn();
     let root: ReturnType<typeof hydrateRoot> | undefined;
 
-    await act(async () => {
-      root = hydrateRoot(
-        container,
-        <RouterProvider router={clientRouter}>
-          <Outlet fallback={<span>loading</span>} />
-        </RouterProvider>,
-        { onRecoverableError },
+    try {
+      await act(async () => {
+        root = hydrateRoot(
+          container,
+          <RouterProvider router={clientRouter}>
+            <Outlet fallback={<span>loading</span>} />
+          </RouterProvider>,
+          { onRecoverableError },
+        );
+      });
+
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      expect(container.querySelector("section")).toBe(serverShell);
+      expect(container.textContent).toContain("overview");
+
+      await act(async () => {
+        await clientRouter.navigate("graph");
+      });
+
+      expect(container.querySelector("section")).toBe(serverShell);
+      expect(container.textContent).toContain("graph");
+    } finally {
+      act(() => {
+        root?.unmount();
+      });
+      container.remove();
+    }
+  });
+
+  it("updates content in place when only the params change", async () => {
+    const page = createCountedLayer("item");
+
+    function Item({ params }: { readonly params: { readonly id: string } }) {
+      return (
+        <>
+          <page.Page />
+          <span>{`item ${params.id}`}</span>
+        </>
       );
-    });
+    }
 
-    expect(onRecoverableError).not.toHaveBeenCalled();
-    expect(container.querySelector("section")).toBe(serverShell);
-    expect(container.textContent).toContain("overview");
+    // The counted page sits inside `Item`, so it remounts only if `Item` does.
+    const router = await renderRoutes(
+      { item: route({ url: "/items/:id", content: Item }) },
+      "/items/1",
+    );
+
+    expect(screen.getByText("item 1")).toBeTruthy();
 
     await act(async () => {
-      await clientRouter.navigate("graph");
+      await router.navigate("item", { params: { id: "2" } });
     });
 
-    expect(container.querySelector("section")).toBe(serverShell);
-    expect(container.textContent).toContain("graph");
+    expect(screen.getByText("item 2")).toBeTruthy();
+    expect(screen.getByText("item mount 1")).toBeTruthy();
+  });
 
-    act(() => {
-      root?.unmount();
+  describe("an error boundary inside a shared wrapper", () => {
+    interface BoundaryProps {
+      readonly children: ReactNode;
+      readonly resetKey?: string;
+    }
+
+    interface BoundaryState {
+      readonly error: unknown | null;
+      readonly resetKey?: string;
+    }
+
+    class Boundary extends Component<BoundaryProps, BoundaryState> {
+      state: BoundaryState = { error: null, resetKey: this.props.resetKey };
+
+      static getDerivedStateFromError(error: unknown): Partial<BoundaryState> {
+        return { error };
+      }
+
+      static getDerivedStateFromProps(
+        props: BoundaryProps,
+        state: BoundaryState,
+      ): BoundaryState | null {
+        return props.resetKey === state.resetKey
+          ? null
+          : { error: null, resetKey: props.resetKey };
+      }
+
+      render(): ReactNode {
+        return this.state.error === null ? this.props.children : <p>crashed</p>;
+      }
+    }
+
+    function Crash(): ReactElement {
+      throw new Error("crash");
+    }
+
+    function routesWith(
+      component: (props: WrapperComponentProps<ReactNode>) => ReactElement,
+    ) {
+      const [broken, healthy] = group(
+        wrapper<ReactNode>({ id: "section", component }),
+        [
+          route({ url: "/", content: Crash }),
+          route({ url: "/healthy", content: () => <p>healthy</p> }),
+        ] as const,
+      );
+
+      return { broken, healthy };
+    }
+
+    beforeEach(() => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
     });
-    container.remove();
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("stays in its error state on a sibling route", async () => {
+      const router = await renderRoutes(
+        routesWith(({ children }) => <Boundary>{children}</Boundary>),
+        "/",
+      );
+
+      expect(screen.getByText("crashed")).toBeTruthy();
+
+      await act(async () => {
+        await router.navigate("healthy");
+      });
+
+      expect(screen.getByText("crashed")).toBeTruthy();
+      expect(screen.queryByText("healthy")).toBeNull();
+    });
+
+    it("recovers on a sibling route when it resets on href", async () => {
+      function ResettingSection({
+        children,
+      }: WrapperComponentProps<ReactNode>) {
+        const { href } = useRoute();
+
+        return <Boundary resetKey={href}>{children}</Boundary>;
+      }
+
+      const router = await renderRoutes(routesWith(ResettingSection), "/");
+
+      expect(screen.getByText("crashed")).toBeTruthy();
+
+      await act(async () => {
+        await router.navigate("healthy");
+      });
+
+      expect(screen.getByText("healthy")).toBeTruthy();
+    });
   });
 });
