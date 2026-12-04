@@ -10,4 +10,4 @@ ds:implementation.library.svelte-ds-global-form a ds:ImplementationLibrary;
     ds:summary "Svelte form fields for the Pragma design system, with bindable values.";
     ds:documentation "https://pragma.canonical.com/svelte";
     ds:libraryTier ds:global;
-    ds:version "0.48.0".
+    ds:version "0.49.0".
