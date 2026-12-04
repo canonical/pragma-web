@@ -38,4 +38,35 @@
       user-select: none;
     }
   }
+
+  /* The plain text chrome owns the compact seat and leaves editing on its
+     native input. Affixes and other native types have separate layouts. */
+  .ds.input.text.spacing-control-seat:where(
+    :has(> input:is([type="text"], :not([type]))):not(
+      :has(> .prefix, > .suffix)
+    )
+  ) {
+    --_control-seat-inset: var(--_compact-cell-inset);
+    --_form-focus-inset-width: var(--_compact-cell-focus-width);
+    --_form-focus-halo-width: var(--_compact-cell-inset);
+    font-size: var(
+      --_compact-cell-font-size,
+      var(--ds-control-seat-font-size, var(--ds-typography-body-font-size))
+    );
+    line-height: var(
+      --_compact-cell-line-height,
+      var(--ds-control-seat-line-height, var(--ds-typography-body-line-height))
+    );
+
+    @media (forced-colors: active) {
+      &.chrome.stroke-paint-overlay:focus-within::after {
+        --_text-input-inward-focus: var(--_form-focus-inset-width) solid
+          Highlight;
+        border: var(
+          --_text-input-inward-focus,
+          var(--ds-stroke-width) solid CanvasText
+        );
+      }
+    }
+  }
 }

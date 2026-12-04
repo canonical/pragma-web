@@ -195,6 +195,8 @@
    * locally. Only the block padding (baseline-grid height) is shared here.
    */
   .ds.input.chrome {
+    --_form-focus-inset-width: initial;
+    --_form-focus-halo-width: initial;
     display: block;
     box-sizing: border-box;
     width: 100%;
@@ -301,9 +303,11 @@
        colour and a 1px ring outside. The stroke paints the edges. */
     &.spacing-control-seat.stroke-paint:focus-visible,
     &.spacing-control-seat.stroke-paint:focus-within {
-      --ds-stroke-slot: inset 0 0 0 var(--ds-stroke-width)
+      --ds-stroke-slot: inset 0 0 0
+        var(--_form-focus-inset-width, var(--ds-stroke-width))
         var(--form-input-border-color-focus);
-      --ds-focus-slot: 0 0 0 1px var(--form-focus-ring-color);
+      --ds-focus-slot: 0 0 0 var(--_form-focus-halo-width, 1px)
+        var(--form-focus-ring-color);
       outline: none;
     }
 
@@ -377,9 +381,11 @@
 
   .danger > .payload .ds.input.chrome.spacing-control-seat:focus-visible,
   .danger > .payload .ds.input.chrome.spacing-control-seat:focus-within {
-    --ds-stroke-slot: inset 0 0 0 var(--ds-stroke-width)
+    --ds-stroke-slot: inset 0 0 0
+      var(--_form-focus-inset-width, var(--ds-stroke-width))
       var(--form-focus-ring-color-error);
-    --ds-focus-slot: 0 0 0 1px var(--form-focus-ring-color-error);
+    --ds-focus-slot: 0 0 0 var(--_form-focus-halo-width, 1px)
+      var(--form-focus-ring-color-error);
   }
 
   /* Forced colours: chrome shows all four edges at rest and on focus, as

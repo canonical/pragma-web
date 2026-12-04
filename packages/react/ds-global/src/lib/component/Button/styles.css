@@ -126,13 +126,13 @@
     /* A text-bearing boxed Button uses the cell's body line. The cell owns
        both block insets, so the Button needs no nudge or closure. */
     &.spacing-control-seat:has(> .label) {
-      --_react-button-seat-inset: var(--_react-button-cell-inset);
+      --_control-seat-inset: var(--_compact-cell-inset);
       --ds-control-seat-font-size: var(
-        --_react-button-cell-font-size,
+        --_compact-cell-font-size,
         var(--font-size)
       );
       --ds-control-seat-line-height: var(
-        --_react-button-cell-line-height,
+        --_compact-cell-line-height,
         var(--line-height)
       );
       font-size: var(--ds-control-seat-font-size);
@@ -165,10 +165,10 @@
       &.spacing-control-seat:has(> .label) {
         --_button-cell-focus-offset: calc(
           -1 *
-          var(--_react-button-cell-focus-width)
+          var(--_compact-cell-focus-width)
         );
         outline-width: var(
-          --_react-button-cell-focus-width,
+          --_compact-cell-focus-width,
           var(--focus-outline-width, 2px)
         );
         outline-offset: var(
