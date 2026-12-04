@@ -1,7 +1,16 @@
 import type { IconName } from "@canonical/ds-assets";
 import type { ComponentProps, ReactNode } from "react";
 
+export type DrillDown = {
+  title: string;
+  rows: ReactNode;
+  opener: HTMLElement;
+  fromKeyboard: boolean;
+};
+
 type OwnProps = {
+  /** Return true if the side navigation handled this as a mobile child page. */
+  onDrillDown?: (page: DrillDown) => boolean;
   /**
    * The row's label in the `<summary>` — composed, not a string prop,
    * matching `Accordion.Item`'s `heading`/`children` split.

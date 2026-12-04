@@ -2,7 +2,11 @@ import type { ComponentProps, ComponentType } from "react";
 import type { LinkComponentProps, NavRoot } from "../../types.js";
 import type { ContextSwitcherProps } from "../ContextSwitcher/types.js";
 
+import type { DrillDown } from "../Item/common/Expandable/types.js";
+
 type OwnProps = {
+  onDrillDown?: (page: DrillDown) => boolean;
+  childRows?: DrillDown["rows"];
   /** Root whose direct children render as groups — see NavRoot. */
   root?: NavRoot;
   /** The context switcher, rendered before the `<nav>` landmark. Omitted renders none. */

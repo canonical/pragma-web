@@ -87,6 +87,7 @@ const NavTree = ({
   secondaryKey,
   secondaryId,
   onSecondaryToggle,
+  onDrillDown,
   className,
   ...props
 }: NavTreeProps): React.ReactElement => {
@@ -170,6 +171,7 @@ const NavTree = ({
                   key={stableKey(entry, entryIndex)}
                   {...expandableFields}
                   heading={label}
+                  onDrillDown={onDrillDown}
                   defaultExpanded={nav.getNodeStatus(entry).inSelectedBranch}
                 >
                   {/* Children never show icons: their labels align with

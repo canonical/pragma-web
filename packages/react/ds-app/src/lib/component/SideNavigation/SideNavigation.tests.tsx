@@ -30,6 +30,13 @@ const footerRoot: FooterRoot = {
   items: [{ label: "Settings", url: "/settings" }],
 };
 
+const mockSmallViewport = () =>
+  vi.spyOn(window, "matchMedia").mockReturnValue({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  } as unknown as MediaQueryList);
+
 describe("SideNavigation", () => {
   it("renders as a self-contained nav landmark", () => {
     render(<SideNavigation root={root} />);
@@ -243,9 +250,7 @@ describe("SideNavigation", () => {
     // The expanded state renders as a fullscreen overlay below the small
     // breakpoint, so the unset default (true, desktop) must not ship as a
     // first-paint takeover on a phone. Post-mount, SSR-pure.
-    const matchMediaSpy = vi
-      .spyOn(window, "matchMedia")
-      .mockReturnValue({ matches: true } as MediaQueryList);
+    const matchMediaSpy = mockSmallViewport();
     const { container } = render(<SideNavigation root={root} />);
     await waitFor(() =>
       expect(
@@ -256,9 +261,7 @@ describe("SideNavigation", () => {
   });
 
   it("keeps an explicit defaultExpanded on every viewport", async () => {
-    const matchMediaSpy = vi
-      .spyOn(window, "matchMedia")
-      .mockReturnValue({ matches: true } as MediaQueryList);
+    const matchMediaSpy = mockSmallViewport();
     const { container } = render(
       <SideNavigation root={root} defaultExpanded />,
     );
@@ -444,8 +447,7 @@ describe("SideNavigation", () => {
     expect(pane?.parentElement).toBe(rootEl);
   });
 
-  // Skipped while the divider is hidden (operator, 2026-11-28).
-  it.skip("starts every group but the first with a divider", () => {
+  it("starts every group but the first with a divider", () => {
     const grouped: NavRoot = {
       key: "root",
       items: [
@@ -677,9 +679,7 @@ describe("SideNavigation", () => {
     });
 
     it("moves focus through the drill-down on a small viewport", async () => {
-      const matchMediaSpy = vi
-        .spyOn(window, "matchMedia")
-        .mockReturnValue({ matches: true } as MediaQueryList);
+      const matchMediaSpy = mockSmallViewport();
       render(<SideNavigation root={withSecondary} defaultExpanded />);
       const opener = screen.getByRole("button", { name: "Settings" });
       fireEvent.click(opener);
@@ -702,10 +702,69 @@ describe("SideNavigation", () => {
     });
   });
 
+  it("uses the secondary pane for content and footer disclosures on mobile", () => {
+    const matchMediaSpy = mockSmallViewport();
+    const { container } = render(
+      <SideNavigation
+        defaultExpanded
+        root={{
+          key: "root",
+          items: [
+            {
+              key: "main",
+              items: [
+                {
+                  key: "help",
+                  label: "Help",
+                  items: [{ label: "Docs", url: "/docs" }],
+                },
+              ],
+            },
+          ],
+        }}
+        footerRoot={{
+          key: "footer",
+          items: [
+            {
+              label: "Account",
+              items: [{ label: "Sign out", control: "button" }],
+            },
+          ],
+        }}
+      />,
+    );
+
+    const help = screen.getByText("Help").closest("summary") as HTMLElement;
+    fireEvent.click(help, { detail: 0 });
+    const childNav = screen.getByRole("navigation", { name: "Help" });
+    expect(within(childNav).getByRole("link", { name: "Docs" })).toHaveFocus();
+    expect(help.closest("details")).not.toHaveAttribute("open");
+    expect(
+      container.querySelector(".side-navigation-secondary > .child-divider"),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(help).toHaveFocus();
+
+    const account = screen
+      .getByText("Account")
+      .closest("summary") as HTMLElement;
+    fireEvent.click(account, { detail: 1 });
+    const back = screen.getByRole("button", { name: "Back" });
+    expect(back).toHaveFocus();
+    expect(
+      within(screen.getByRole("navigation", { name: "Account" })).getByRole(
+        "button",
+        { name: "Sign out" },
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(back);
+    expect(account).toHaveFocus();
+    matchMediaSpy.mockRestore();
+  });
+
   it("closes the menu on a context switch on a small viewport", async () => {
-    const matchMediaSpy = vi
-      .spyOn(window, "matchMedia")
-      .mockReturnValue({ matches: true } as MediaQueryList);
+    const matchMediaSpy = mockSmallViewport();
     const onContextChange = vi.fn();
     const contexts = [
       { key: "default", name: "default", description: "Default" },

@@ -25,6 +25,7 @@ const componentCssClassName = "ds side-navigation-secondary";
 const SecondaryNavigation = ({
   title,
   root,
+  childRows,
   LinkComponent = "a",
   currentUrl,
   backLabel = "Back",
@@ -35,18 +36,21 @@ const SecondaryNavigation = ({
 }: SecondaryNavigationProps): React.ReactElement => (
   <div
     className={[componentCssClassName, className].filter(Boolean).join(" ")}
+    data-mobile-only={childRows != null || undefined}
     {...props}
   >
     <button className="back" type="button" onClick={onBack} ref={backRef}>
       <Icon icon="chevron-left" className="caret" />
       <span className="label">{backLabel}</span>
     </button>
+    <hr className="divider child-divider" />
     <Header title={title} />
     <Content
       root={root}
       LinkComponent={LinkComponent}
       currentUrl={currentUrl}
       aria-label={title}
+      childRows={childRows}
     />
   </div>
 );
