@@ -51,6 +51,15 @@ export const StackedMultiple: Story = {
   },
 };
 
+export const StackedWithDescriptions: Story = {
+  args: {
+    name: "select_stacked_descriptions",
+    label: "Choose update frequency",
+    options: fixtures.describedOptions,
+    layout: "stacked",
+  },
+};
+
 /**
  * Column layout: options are laid out in a grid of equal-width columns, so each
  * option's width is column-based rather than sized to its content. The
@@ -78,5 +87,16 @@ export const ColumnsMultiple: Story = {
     isMultiple: true,
     layout: "columns",
     columns: 2,
+  },
+};
+
+export const ColumnsWithDescriptions: Story = {
+  parameters: { grid: "responsive" },
+  args: {
+    name: "select_columns_descriptions",
+    label: "Choose update frequency",
+    options: fixtures.describedOptions,
+    layout: "columns",
+    columns: 3,
   },
 };

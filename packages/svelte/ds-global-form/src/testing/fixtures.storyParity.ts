@@ -122,11 +122,19 @@ export const svelteOnlyStories: Readonly<Record<string, readonly string[]>> = {
 /**
  * Stories a React file has that its Svelte counterpart does not mirror yet, by
  * React path. The image preview shows the whole image in a design-system
- * tooltip, which the Svelte global package does not have yet.
+ * tooltip, which the Svelte global package does not have yet; described options
+ * wait for the Svelte Choices to render an option's description.
  */
 export const pendingSvelteStories: Readonly<Record<string, readonly string[]>> =
   {
     "lib/subcomponent/FileUploadInput/FileUploadInput.stories.tsx": [
       "Image Preview",
+    ],
+    "lib/component/ChoicesField/ChoicesField.stories.tsx": [
+      "Stacked With Descriptions",
+      "Columns With Descriptions",
+    ],
+    "lib/component/ChoicesField/common/Option/Option.stories.tsx": [
+      "With Description",
     ],
   };
