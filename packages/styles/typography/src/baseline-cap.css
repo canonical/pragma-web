@@ -10,12 +10,13 @@
  *   (fallback: --line-height-multiplier: <number> if --line-height is unset)
  *
  * Browser floor: Chrome 125, Safari 17.2, Firefox 118 — a different feature
- * binds each column, and this engine uses two:
+ * binds each column, and this engine uses three:
  *
- *   mod()            Chrome 125, Safari 15.4, Firefox 118
+ *   mod(), round()   Chrome 125, Safari 15.4, Firefox 118
  *   cap unit         Chrome 118, Safari 17.2, Firefox 97
  *
- * Chrome and Firefox are held by `mod()`, Safari by the `cap` unit.
+ * Chrome and Firefox are held by `mod()` and `round()`, Safari by the `cap`
+ * unit.
  *
  * The grid unit:
  *   --baseline-height may be a length in any unit — 0.5rem and 8px are both
@@ -70,6 +71,16 @@
    * Both nudges are padding (not margin) so the element's border-box block size
    * participates correctly in flex and grid layouts. margin-block-end is reserved
    * solely for --space-after (editorial element-owned spacing, default 0).
+   *
+   * The start nudge is rounded to ¼px so that both pads are exactly
+   * representable in the browser's 1/64px layout units. Unrounded they are
+   * arbitrary fractions (2.6px and 1.4px for a 15px face on a 24px line), the
+   * browser truncates each pad on its own, and every block comes out up to
+   * 1/64px short of a whole number of units, a shortfall that adds up down the
+   * page. The end nudge is the unit minus the ROUNDED start, so the two still
+   * sum to exactly one unit; the first baseline moves by at most 0.125px.
+   * `min()` keeps the start within one unit when the unit is not itself a
+   * multiple of ¼px.
    */
   h1,
   h2,
@@ -88,9 +99,16 @@
     font-size: var(--font-size);
 
     --baseline-position: calc((var(--computed-line-height) + 1cap) / 2);
-    --start-nudge: calc(
-      var(--baseline-height) -
-      mod(var(--baseline-position), var(--baseline-height))
+    --start-nudge: min(
+      var(--baseline-height),
+      round(
+        nearest,
+        calc(
+          var(--baseline-height) -
+          mod(var(--baseline-position), var(--baseline-height))
+        ),
+        0.25px
+      )
     );
     --end-nudge: calc(var(--baseline-height) - var(--start-nudge));
   }

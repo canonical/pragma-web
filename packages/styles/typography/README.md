@@ -140,7 +140,7 @@ This section is the reference for this package's share of the arrangement. The r
 
 The browser adds invisible **half-leading** above and below each line of text. The exact amount depends on the font's internal metrics, the computed `font-size`, and `line-height`. This makes vertical alignment between different text elements unpredictable.
 
-The baseline engines solve this by computing where the first baseline falls within a line box, then applying a `padding-top` / `margin-bottom` pair that nudges the element so its baseline lands exactly on a grid line. The complementary `margin-bottom` ensures the element's total outer height remains a multiple of `--baseline-height`.
+The baseline engines solve this by computing where the first baseline falls within a line box, then applying a `padding-block-start` / `padding-block-end` pair that nudges the element so its baseline lands exactly on a grid line. The complementary `padding-block-end` ensures the element's total outer height remains a multiple of `--baseline-height`.
 
 ```
  line-height (computed)
@@ -157,14 +157,24 @@ The baseline engines solve this by computing where the first baseline falls with
  +----------------------------------------------+
 ```
 
-The `mod()` CSS function does the heavy lifting:
+The `mod()` CSS function does the heavy lifting, and `round()` makes the result exact:
 
 ```css
---top-nudge: calc(
-  var(--baseline-height) -
-  mod(var(--baseline-position), var(--baseline-height))
+--start-nudge: min(
+  var(--baseline-height),
+  round(
+    nearest,
+    calc(
+      var(--baseline-height) -
+      mod(var(--baseline-position), var(--baseline-height))
+    ),
+    0.25px
+  )
 );
+--end-nudge: calc(var(--baseline-height) - var(--start-nudge));
 ```
+
+The start nudge is rounded to ¼px because browsers lay boxes out in 1/64px units and truncate each padding on its own. Unrounded, the two nudges are arbitrary fractions (2.6px and 1.4px for a 15px face with a 0.72em cap height on a 24px line) that land at 2.59375px and 1.390625px, so every block comes out 1/64px short of a whole number of units, and forty blocks down a page the grid has drifted by about 0.6px. A quarter pixel is a whole number of layout units, and the end nudge is the unit minus the rounded start, so the two pads sum to exactly one unit. The first baseline moves by at most 0.125px. `min()` matters only when the unit is not itself a multiple of ¼px: it keeps the start within one unit.
 
 Multi-line blocks stay on-grid because `line-height` is always set to a multiple of `--baseline-height`. The nudge only compensates for the first line's half-leading offset.
 
@@ -350,12 +360,12 @@ The baseline grid is rendered as a red 1px line overlay so alignment errors are 
 
 ## Browser Support
 
-All engines require `mod()` for the grid-snap calculation:
+All engines require `mod()` for the grid-snap calculation and `round()` for the nudges:
 
 | Feature | Used by | Chrome | Safari | Firefox |
 |---------|---------|--------|--------|---------|
 | `mod()` | all three engines | 125 | 15.4 | 118 |
-| `round()` | the line-height fallback in `elements.css` | 125 | 15.4 | 118 |
+| `round()` | all three engines, and the line-height fallback in `elements.css` | 125 | 15.4 | 118 |
 | `cap` unit | the cap and text-trim engines | 118 | 17.2 | 97 |
 | `text-box-trim` | the text-trim engine only | 133 | 18.2 | 154 |
 
@@ -363,8 +373,8 @@ Read the table by engine, not row by row — an engine's floor is the highest nu
 
 | Engine | Chrome | Safari | Firefox | What binds |
 |--------|--------|--------|---------|------------|
-| `baseline-cap.css` | 125 | 17.2 | 118 | `mod()`, and the `cap` unit in Safari |
-| `baseline-metrics.css` | 125 | 15.4 | 118 | `mod()` throughout |
+| `baseline-cap.css` | 125 | 17.2 | 118 | `mod()` and `round()`, and the `cap` unit in Safari |
+| `baseline-metrics.css` | 125 | 15.4 | 118 | `mod()` and `round()` throughout |
 | `baseline-trim.css` | 133 | 18.2 | 154 | `text-box-trim` throughout |
 
 One caveat on that table, and it is a real one.

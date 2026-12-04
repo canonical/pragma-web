@@ -659,7 +659,9 @@
     }
 
     /* Baseline alignment: each text element's total height snaps to a multiple
-       of --baseline-height, through padding nudges inside the element's box. */
+       of --baseline-height, through padding nudges inside the element's box.
+       The start nudge is rounded to ¼px so both nudges are exactly
+       representable in 1/64px layout units and still sum to one unit. */
     :where(:scope, :scope *):is(h1, h2, h3, h4, h5, h6, p),
     .p,
     .code,
@@ -673,9 +675,16 @@
       font-size: var(--font-size);
 
       --baseline-position: calc((var(--computed-line-height) + 1cap) / 2);
-      --start-nudge: calc(
-        var(--baseline-height) -
-        mod(var(--baseline-position), var(--baseline-height))
+      --start-nudge: min(
+        var(--baseline-height),
+        round(
+          nearest,
+          calc(
+            var(--baseline-height) -
+            mod(var(--baseline-position), var(--baseline-height))
+          ),
+          0.25px
+        )
       );
       --end-nudge: calc(var(--baseline-height) - var(--start-nudge));
     }

@@ -9,11 +9,11 @@
  *   element { --font-size: <length>; --line-height: <length>; }
  *   (fallback: --line-height-multiplier: <number> if --line-height is unset)
  *
- * Browser floor: Chrome 133, Safari 18.2, Firefox 154. This engine uses three
+ * Browser floor: Chrome 133, Safari 18.2, Firefox 154. This engine uses four
  * features:
  *
  *   text-box-trim    Chrome 133, Safari 18.2, Firefox 154
- *   mod()            Chrome 125, Safari 15.4, Firefox 118
+ *   mod(), round()   Chrome 125, Safari 15.4, Firefox 118
  *   cap unit         Chrome 118, Safari 17.2, Firefox 97
  *
  * The `cap` unit is there because the nudge measures the cap height itself:
@@ -77,6 +77,10 @@
    * Both nudges use padding (not margin) so the element's border-box block size
    * participates correctly in flex and grid layouts. margin-block-end is reserved
    * solely for --space-after (editorial element-owned spacing, default 0).
+   *
+   * The start nudge is rounded to ¼px, and the end nudge is the unit minus the
+   * rounded start, so both pads are exactly representable in 1/64px layout
+   * units and still sum to one unit; baseline-cap.css explains why.
    */
   h1,
   h2,
@@ -93,6 +97,12 @@
     );
     line-height: var(--computed-line-height);
     font-size: var(--font-size);
+
+    --start-nudge: min(
+      var(--baseline-height),
+      round(nearest, mod(calc(-1 * 1cap), var(--baseline-height)), 0.25px)
+    );
+    --end-nudge: calc(var(--baseline-height) - var(--start-nudge));
   }
 
   /* Block-level baseline trimming/nudges only — bare inline `.code` is excluded
@@ -108,11 +118,8 @@
     text-box: trim-both cap alphabetic;
 
     /* Nudges as padding — inside the box for flex/grid compatibility */
-    padding-block-start: mod(calc(-1 * 1cap), var(--baseline-height));
-    padding-block-end: calc(
-      var(--baseline-height) -
-      mod(calc(-1 * 1cap), var(--baseline-height))
-    );
+    padding-block-start: var(--start-nudge);
+    padding-block-end: var(--end-nudge);
 
     /* Element-owned spacing — only active in .editorial contexts */
     margin-block-end: calc(var(--space-after, 0) * var(--baseline-height));
