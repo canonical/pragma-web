@@ -14,8 +14,6 @@ const componentCssClassName = "ds side-navigation-item";
  * whether its pane is showing, and `aria-controls` points at the pane
  * while it does. The end slot is a right-pointing chevron. `active` marks
  * the row whose pane holds the current page.
- *
- * @implements ds:apps.subcomponent.side_navigation-item
  */
 const Secondary = ({
   children,
