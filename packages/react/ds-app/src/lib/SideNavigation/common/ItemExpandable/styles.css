@@ -25,6 +25,7 @@
       align-items: center;
       gap: var(--sidenav-icon-gap);
       width: 100%;
+      min-block-size: var(--dimension-400);
       overflow: hidden;
       padding-block: var(--dimension-050);
       padding-inline: var(--sidenav-row-inset-inline-start)
@@ -128,7 +129,7 @@
 
   /* Collapsed rail: sub-items degrade into a floating popover on the
      inline-end; the expanded state keeps its inline disclosure. */
-  .ds.side-navigation[data-expanded="false"]
+  .ds.side-navigation-primary[data-expanded="false"]
     .ds.side-navigation-item-expandable {
     position: relative;
 

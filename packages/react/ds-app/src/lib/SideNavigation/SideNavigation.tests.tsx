@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import SideNavigation from "./SideNavigation.js";
@@ -411,9 +412,9 @@ describe("SideNavigation", () => {
   });
 
   it("hides the ContextSwitcher with Content when collapsed", () => {
-    // CSS hides Content when collapsed via the ROOT's data-expanded; the
-    // switcher carries no state of its own and lives inside Content, so it
-    // hides with it.
+    // CSS hides Content when collapsed via the primary pane's
+    // data-expanded; the switcher carries no state of its own and lives
+    // inside Content, so it hides with it.
     const { container } = render(
       <SideNavigation
         root={root}
@@ -437,7 +438,10 @@ describe("SideNavigation", () => {
     );
     expect(switcher).not.toHaveAttribute("data-expanded");
     expect(switcher?.parentElement).toHaveClass("side-navigation-content");
-    expect(switcher?.parentElement?.parentElement).toBe(rootEl);
+    const pane = switcher?.parentElement?.parentElement;
+    expect(pane).toHaveClass("side-navigation-primary");
+    expect(pane).toHaveAttribute("data-expanded", "false");
+    expect(pane?.parentElement).toBe(rootEl);
   });
 
   it("starts every group but the first with a divider", () => {
@@ -464,12 +468,196 @@ describe("SideNavigation", () => {
 
   it("always renders the footer, empty without footerRoot", () => {
     const { container } = render(<SideNavigation root={root} />);
-    const rootEl = container.firstElementChild as HTMLElement;
-    const footer = rootEl.lastElementChild;
+    const pane = container.querySelector(
+      ".ds.side-navigation-primary",
+    ) as HTMLElement;
+    const footer = pane.lastElementChild;
     expect(footer?.tagName).toBe("FOOTER");
     expect(footer).toHaveClass("ds", "side-navigation-footer");
     expect(footer?.childElementCount).toBe(0);
-    // Skip link, header, content, footer: one of each region.
-    expect(rootEl.children).toHaveLength(4);
+    // Header, content, footer: one of each region.
+    expect(pane.children).toHaveLength(3);
+  });
+
+  describe("secondary navigation", () => {
+    const withSecondary: NavRoot = {
+      key: "root",
+      items: [
+        {
+          key: "main",
+          items: [
+            { url: "/machines", label: "Machines" },
+            {
+              key: "settings",
+              label: "Settings",
+              icon: "settings",
+              secondary: {
+                items: [
+                  {
+                    key: "general",
+                    label: "General",
+                    items: [
+                      { url: "/settings/security", label: "Security" },
+                      { url: "/settings/storage", label: "Storage" },
+                    ],
+                  },
+                ],
+              },
+            },
+            {
+              key: "account",
+              label: "ada",
+              secondary: {
+                title: "Account settings",
+                items: [
+                  {
+                    key: "profile",
+                    items: [{ url: "/account/profile", label: "Profile" }],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    };
+
+    it("renders an opener as a collapsed disclosure button", () => {
+      render(<SideNavigation root={withSecondary} />);
+      const opener = screen.getByRole("button", { name: "Settings" });
+      expect(opener).toHaveAttribute("aria-expanded", "false");
+      expect(opener).not.toHaveAttribute("aria-controls");
+      expect(
+        screen.queryByRole("navigation", { name: "Settings" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("opens the pane titled after the opener, beside the primary pane", () => {
+      const { container } = render(<SideNavigation root={withSecondary} />);
+      const opener = screen.getByRole("button", { name: "Settings" });
+      fireEvent.click(opener);
+
+      expect(opener).toHaveAttribute("aria-expanded", "true");
+      const pane = container.querySelector(
+        ".ds.side-navigation-secondary",
+      ) as HTMLElement;
+      expect(opener).toHaveAttribute("aria-controls", pane.id);
+      expect(pane.previousElementSibling).toHaveClass(
+        "side-navigation-primary",
+      );
+      expect(
+        screen.getByRole("heading", { level: 2, name: "Settings" }),
+      ).toBeInTheDocument();
+      const nav = screen.getByRole("navigation", { name: "Settings" });
+      expect(
+        within(nav).getByRole("link", { name: "Security" }),
+      ).toHaveAttribute("href", "/settings/security");
+    });
+
+    it("closes the pane when its opener is activated again", () => {
+      render(<SideNavigation root={withSecondary} />);
+      const opener = screen.getByRole("button", { name: "Settings" });
+      fireEvent.click(opener);
+      fireEvent.click(opener);
+      expect(opener).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.queryByRole("navigation", { name: "Settings" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("titles the pane with secondary.title when given", () => {
+      render(<SideNavigation root={withSecondary} />);
+      fireEvent.click(screen.getByRole("button", { name: "ada" }));
+      expect(
+        screen.getByRole("navigation", { name: "Account settings" }),
+      ).toBeInTheDocument();
+    });
+
+    it("hides the pane when another primary row is activated", () => {
+      render(<SideNavigation root={withSecondary} />);
+      fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+      fireEvent.click(screen.getByRole("link", { name: "Machines" }));
+      expect(
+        screen.queryByRole("navigation", { name: "Settings" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("opens the pane holding the current page and marks its opener", () => {
+      const { container, rerender } = render(
+        <SideNavigation root={withSecondary} currentUrl="/settings/storage" />,
+      );
+      const nav = screen.getByRole("navigation", { name: "Settings" });
+      expect(
+        within(nav).getByRole("link", { name: "Storage" }),
+      ).toHaveAttribute("aria-current", "page");
+      expect(
+        container.querySelector(".ds.side-navigation-item-secondary"),
+      ).toHaveAttribute("data-active", "true");
+
+      rerender(<SideNavigation root={withSecondary} currentUrl="/machines" />);
+      expect(
+        screen.queryByRole("navigation", { name: "Settings" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("closes the pane when the rail collapses", () => {
+      render(<SideNavigation root={withSecondary} />);
+      fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+      fireEvent.click(
+        screen.getByRole("button", { name: "Collapse navigation" }),
+      );
+      expect(
+        screen.queryByRole("navigation", { name: "Settings" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("reopens the pane holding the current page when the rail expands", () => {
+      render(
+        <SideNavigation root={withSecondary} currentUrl="/settings/storage" />,
+      );
+      fireEvent.click(
+        screen.getByRole("button", { name: "Collapse navigation" }),
+      );
+      expect(
+        screen.queryByRole("navigation", { name: "Settings" }),
+      ).not.toBeInTheDocument();
+      fireEvent.click(
+        screen.getByRole("button", { name: "Expand navigation" }),
+      );
+      expect(
+        screen.getByRole("navigation", { name: "Settings" }),
+      ).toBeInTheDocument();
+    });
+
+    it("does not take the logo's default target from a secondary pane", () => {
+      const onlySecondary: NavRoot = {
+        key: "root",
+        items: [
+          {
+            key: "main",
+            items: [
+              {
+                key: "settings",
+                label: "Settings",
+                secondary: {
+                  items: [
+                    {
+                      key: "g",
+                      items: [{ url: "/settings/a", label: "A" }],
+                    },
+                  ],
+                },
+              },
+              { url: "/machines", label: "Machines" },
+            ],
+          },
+        ],
+      };
+      render(<SideNavigation root={onlySecondary} applicationName="Acme" />);
+      expect(screen.getByRole("link", { name: "Acme" })).toHaveAttribute(
+        "href",
+        "/machines",
+      );
+    });
   });
 });

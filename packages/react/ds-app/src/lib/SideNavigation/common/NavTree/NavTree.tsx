@@ -4,10 +4,12 @@ import type { LinkComponent } from "@canonical/react-ds-global";
 import { useNavigationTree } from "@canonical/react-hooks";
 import type React from "react";
 import { useEffect } from "react";
+import { secondaryHolds } from "../../tree.js";
 import type { _AnyNavNode } from "../../types.js";
 import { Group } from "../Group/index.js";
 import { Item } from "../Item/index.js";
 import { ItemExpandable } from "../ItemExpandable/index.js";
+import { ItemSecondary } from "../ItemSecondary/index.js";
 import type { NavTreeProps } from "./types.js";
 import "./styles.css";
 
@@ -73,11 +75,18 @@ const renderEntry = (
  * mount-only), keeping the active item — and its `ItemExpandable`
  * ancestors' open state (`inSelectedBranch`) — in sync with the consumer's
  * router.
+ *
+ * An entry with a `secondary` navigation renders as `ItemSecondary`, which
+ * opens it through `onSecondaryToggle`; `secondaryKey` names the entry
+ * whose pane is showing.
  */
 const NavTree = ({
   root,
   currentUrl,
   LinkComponent = "a",
+  secondaryKey,
+  secondaryId,
+  onSecondaryToggle,
   className,
   ...props
 }: NavTreeProps): React.ReactElement => {
@@ -122,6 +131,27 @@ const NavTree = ({
           {/* Loop 2 — a group's entries: leaf rows or expandable items */}
           {(section.items ?? []).map((entry, entryIndex) => {
             const children = entry.items ?? [];
+
+            if (entry.secondary) {
+              const key = stableKey(entry, entryIndex);
+              return (
+                <ItemSecondary
+                  key={key}
+                  icon={entry.icon}
+                  disabled={entry.disabled}
+                  className={entry.className}
+                  open={secondaryKey === key}
+                  active={
+                    currentUrl !== undefined &&
+                    secondaryHolds(entry.secondary, currentUrl)
+                  }
+                  controls={secondaryId}
+                  onToggle={() => onSecondaryToggle?.(key)}
+                >
+                  {entry.label}
+                </ItemSecondary>
+              );
+            }
 
             if (children.length > 0) {
               const {

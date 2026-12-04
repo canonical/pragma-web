@@ -8,6 +8,12 @@ type OwnProps = {
   currentUrl?: string;
   /** Component used to render navigable items. Defaults to `"a"`. */
   LinkComponent?: ComponentType<LinkComponentProps> | "a";
+  /** Key of the entry whose secondary navigation pane is showing. */
+  secondaryKey?: string;
+  /** id of the secondary navigation pane, for its opener's `aria-controls`. */
+  secondaryId?: string;
+  /** Called with an entry's key when its secondary navigation opener is activated. */
+  onSecondaryToggle?: (key: string) => void;
 };
 
 export type NavTreeProps = OwnProps &

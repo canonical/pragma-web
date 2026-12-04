@@ -92,6 +92,19 @@ export const LXD: Story = {
   },
 };
 
+/**
+ * A primary row opening the secondary navigation pane: "Settings" shows its
+ * grouped pages in a second pane, titled after it. Opening a settings page
+ * keeps the pane open; any other primary row hides it.
+ */
+export const WithSecondaryNavigation: Story = {
+  args: {
+    applicationName: "MAAS",
+    root: fixtures.secondaryContentRoot,
+    footerRoot: fixtures.maasFooterRoot,
+  },
+};
+
 /** Collapsed by default. */
 export const Collapsed: Story = {
   args: {

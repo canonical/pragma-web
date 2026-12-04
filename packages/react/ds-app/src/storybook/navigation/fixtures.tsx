@@ -78,6 +78,83 @@ export const maasContentRoot: NavRoot = {
 };
 
 /**
+ * MAAS main navigation with its settings in the secondary navigation pane:
+ * the "Settings" row opens a pane of grouped settings pages, which have no
+ * icons and do not expand.
+ */
+export const secondaryContentRoot: NavRoot = {
+  key: "secondary-content-root",
+  items: [
+    {
+      key: "hardware",
+      label: "Hardware",
+      items: [
+        { url: "/machines", label: "Machines", icon: "machines" },
+        { url: "/devices", label: "Devices", icon: "units" },
+        { url: "/controllers", label: "Controllers", icon: "controllers" },
+      ],
+    },
+    {
+      key: "administration",
+      label: "Administration",
+      items: [
+        {
+          key: "settings",
+          label: "Settings",
+          icon: "settings",
+          secondary: {
+            items: [
+              {
+                key: "configuration",
+                label: "Configuration",
+                items: [
+                  { url: "/settings/configuration/general", label: "General" },
+                  {
+                    url: "/settings/configuration/commissioning",
+                    label: "Commissioning",
+                  },
+                  {
+                    url: "/settings/configuration/deploy",
+                    label: "Deploy",
+                  },
+                  {
+                    url: "/settings/configuration/kernel-parameters",
+                    label: "Kernel parameters",
+                  },
+                ],
+              },
+              {
+                key: "security",
+                label: "Security",
+                items: [
+                  {
+                    url: "/settings/security/ssl",
+                    label: "Security protocols",
+                  },
+                  {
+                    url: "/settings/security/secret-storage",
+                    label: "Secret storage",
+                  },
+                  {
+                    url: "/settings/security/session-timeout",
+                    label: "Session timeout",
+                  },
+                ],
+              },
+              {
+                key: "storage",
+                label: "Storage",
+                items: [{ url: "/settings/storage", label: "Storage" }],
+              },
+            ],
+          },
+        },
+      ],
+    },
+  ],
+};
+
+/**
  * MAAS footer — admin settings and the logged-in user. Flat
  * `FooterRoot`: the "Log out" row demonstrates the Footer-only button
  * vocabulary flowing through data (`control`/`onClick`).

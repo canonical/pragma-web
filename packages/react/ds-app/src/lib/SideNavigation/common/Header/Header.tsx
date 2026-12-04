@@ -18,6 +18,9 @@ const componentCssClassName = "ds side-navigation-header";
  * provided. Collapsed: the logo shows its mark only, and the toggle stacks
  * below it, driven by `data-expanded` on the root.
  *
+ * In the secondary pane the header holds the pane's `title` instead: a
+ * single-line heading that truncates, with no logo and no toggle.
+ *
  * @implements ds:apps.subcomponent.side_navigation-header
  */
 const Header = ({
@@ -31,9 +34,26 @@ const Header = ({
   onToggle,
   collapseControls,
   collapseToggleMessages,
+  title,
   ...props
 }: HeaderProps): React.ReactElement => {
   const Link = LinkComponent;
+
+  if (title != null) {
+    return (
+      <header
+        className={[componentCssClassName, className].filter(Boolean).join(" ")}
+        {...props}
+      >
+        <h2
+          className="pane-title"
+          title={typeof title === "string" ? title : undefined}
+        >
+          {title}
+        </h2>
+      </header>
+    );
+  }
 
   const name =
     applicationName != null ? (

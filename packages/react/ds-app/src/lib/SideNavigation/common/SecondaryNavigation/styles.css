@@ -1,0 +1,56 @@
+/* Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
+@layer ds.components.apps {
+  /* The secondary pane: a titled header over the navigation content, in the
+    secondary navigation colours. Its group headings sit dimension.200 in,
+    as its items have no icons. */
+  .ds.side-navigation-secondary {
+    --sidenav-pane-background: var(--color-foreground-navigation-secondary);
+    --sidenav-row-background: var(--color-foreground-navigation-secondary);
+    --sidenav-row-background-hover: var(
+      --color-foreground-navigation-secondary-hover
+    );
+    --sidenav-row-background-active: var(
+      --color-foreground-navigation-secondary-active
+    );
+    --sidenav-row-background-disabled: var(
+      --color-foreground-navigation-secondary-disabled
+    );
+    --sidenav-label-inset: var(--dimension-200);
+
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+    inline-size: var(--sidenav-rail-inline-size);
+    block-size: 100%;
+    background: var(--sidenav-pane-background);
+
+    & > .ds.side-navigation-header {
+      flex-direction: column;
+      flex-shrink: 0;
+      padding-block: var(--dimension-225) var(--dimension-175);
+      padding-inline: var(--dimension-200);
+
+      & > .pane-title {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        color: var(--color-text);
+        font-family: var(--typography-heading-4-font-family);
+        font-size: var(--typography-heading-4-font-size);
+        font-weight: var(--typography-heading-4-font-weight);
+        line-height: var(--typography-heading-4-line-height);
+        letter-spacing: var(--typography-heading-4-letter-spacing);
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+    }
+
+    /* No bottom overflow line: the content scrolls past the viewport. */
+    & > .ds.side-navigation-content > nav::after {
+      display: none;
+    }
+  }
+}

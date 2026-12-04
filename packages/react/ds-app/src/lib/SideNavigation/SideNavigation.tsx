@@ -1,24 +1,19 @@
 import type React from "react";
 import { useCallback, useEffect, useId, useState } from "react";
-import { Content, Footer, Header } from "./common/index.js";
+import {
+  Content,
+  Footer,
+  Header,
+  PrimaryNavigation,
+  SecondaryNavigation,
+} from "./common/index.js";
 import { DEFAULT_MESSAGES } from "./constants.js";
 import { useCollapseShortcut } from "./hooks/useCollapseShortcut/index.js";
-import type { NavRoot, SideNavigationProps } from "./types.js";
+import { firstPageUrl, secondaryItems, secondaryKeyFor } from "./tree.js";
+import type { SideNavigationProps } from "./types.js";
 import "./styles.css";
 
 const componentCssClassName = "ds side-navigation";
-
-/** The url of the first item in `root` that links to a page, in tree order. */
-const firstPageUrl = (root?: NavRoot): string | undefined => {
-  for (const group of root?.items ?? []) {
-    for (const entry of group.items ?? []) {
-      const candidates = "items" in entry ? entry.items : [entry];
-      const match = candidates.find((item) => item.url && !item.disabled);
-      if (match?.url) return match.url;
-    }
-  }
-  return undefined;
-};
 
 /**
  * SideNavigation — full-height application navigation rendered from a WD405
@@ -38,6 +33,13 @@ const firstPageUrl = (root?: NavRoot): string | undefined => {
  * banner/contentinfo landmarks. The footer always renders, empty without
  * `footerRoot`. `aria-label` is forwarded to the `<nav>` and defaults to
  * `"Main navigation"`.
+ *
+ * The primary navigation pane holds the three regions. A content entry with
+ * a `secondary` navigation opens it in a second pane beside the primary
+ * one, titled after the entry (or `secondary.title`) and with a `<nav>`
+ * landmark of its own. The pane follows navigation — a page inside it opens
+ * it, any other page closes it — and activating any other primary row
+ * hides it.
  *
  * The logo links to `logoUrl`, by default the first item in `root` that
  * links to a page.
@@ -75,6 +77,7 @@ const SideNavigation = ({
   ...props
 }: SideNavigationProps): React.ReactElement => {
   const contentId = useId();
+  const secondaryId = useId();
   const messages = { ...DEFAULT_MESSAGES, ...messagesProp };
 
   const [expanded, setExpanded] = useState(defaultExpandedProp ?? true);
@@ -95,6 +98,36 @@ const SideNavigation = ({
     setExpanded((current) => !current);
   }, []);
 
+  // The secondary pane showing, by its opener's key. It follows navigation:
+  // a page inside a secondary navigation opens that pane, and any other page
+  // closes it. Between navigations the opener toggles it. Collapsing the rail
+  // closes it, and expanding the rail reopens the pane holding the current
+  // page, if any.
+  const currentSecondaryKey = secondaryKeyFor(root, currentUrl);
+  const [secondaryKey, setSecondaryKey] = useState(currentSecondaryKey);
+  useEffect(() => {
+    setSecondaryKey(expanded ? currentSecondaryKey : undefined);
+  }, [expanded, currentSecondaryKey]);
+
+  const handleSecondaryToggle = useCallback((key: string) => {
+    setSecondaryKey((current) => (current === key ? undefined : key));
+  }, []);
+
+  // Activating any other primary row hides the secondary pane.
+  const handleContentClick = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      const row = (event.target as Element).closest("nav .row");
+      if (row && !row.closest(".ds.side-navigation-item-secondary")) {
+        setSecondaryKey(undefined);
+      }
+    },
+    [],
+  );
+
+  const secondaryOpener = secondaryItems(root).find(
+    (entry) => entry.key === secondaryKey,
+  );
+
   // Ctrl+B rail-collapse shortcut — on unless
   // `keyboardShortcut` opts out. See hooks/useCollapseShortcut.
   useCollapseShortcut({ condition: keyboardShortcut, onTrigger: handleToggle });
@@ -110,31 +143,49 @@ const SideNavigation = ({
       <a className="skip-link" href={skipTo}>
         {messages.skipToContent()}
       </a>
-      <Header
-        brand={brand}
-        applicationName={applicationName}
-        logoUrl={logoUrl ?? firstPageUrl(root)}
-        LinkComponent={LinkComponent}
-        homeLabel={messages.home()}
-        expanded={expanded}
-        onToggle={handleToggle}
-        collapseControls={contentId}
-        collapseToggleMessages={messages}
-      />
-      <Content
-        id={contentId}
-        root={root}
-        contextSwitcher={contextSwitcher}
-        LinkComponent={LinkComponent}
-        currentUrl={currentUrl}
-        aria-label={ariaLabel ?? messages.navigation()}
-      />
-      <Footer
-        root={footerRoot}
-        LinkComponent={LinkComponent}
-        currentUrl={currentUrl}
-        expanded={expanded}
-      />
+      <PrimaryNavigation expanded={expanded}>
+        <Header
+          brand={brand}
+          applicationName={applicationName}
+          logoUrl={logoUrl ?? firstPageUrl(root)}
+          LinkComponent={LinkComponent}
+          homeLabel={messages.home()}
+          expanded={expanded}
+          onToggle={handleToggle}
+          collapseControls={contentId}
+          collapseToggleMessages={messages}
+        />
+        <Content
+          id={contentId}
+          root={root}
+          contextSwitcher={contextSwitcher}
+          LinkComponent={LinkComponent}
+          currentUrl={currentUrl}
+          aria-label={ariaLabel ?? messages.navigation()}
+          secondaryKey={secondaryKey}
+          secondaryId={secondaryId}
+          onSecondaryToggle={handleSecondaryToggle}
+          onClick={handleContentClick}
+        />
+        <Footer
+          root={footerRoot}
+          LinkComponent={LinkComponent}
+          currentUrl={currentUrl}
+          expanded={expanded}
+        />
+      </PrimaryNavigation>
+      {secondaryOpener ? (
+        <SecondaryNavigation
+          id={secondaryId}
+          title={secondaryOpener.secondary.title ?? secondaryOpener.label ?? ""}
+          root={{
+            key: secondaryOpener.key,
+            items: secondaryOpener.secondary.items,
+          }}
+          LinkComponent={LinkComponent}
+          currentUrl={currentUrl}
+        />
+      ) : null}
     </div>
   );
 };

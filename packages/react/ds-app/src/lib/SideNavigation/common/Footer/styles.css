@@ -6,7 +6,7 @@
     flex-direction: column;
     position: relative;
     padding-block: var(--dimension-100);
-    background: var(--color-foreground-navigation-primary);
+    background: var(--sidenav-pane-background);
 
     /* Flat list reset — rows are always a flat list (leaves and depth-1
       expandables; no groups). */
@@ -21,7 +21,8 @@
 
   /* Collapsed rail: the Footer stays visible, degrading to icon-only rows
      centred in the rail. Each leaf row names itself in a tooltip. */
-  .ds.side-navigation[data-expanded="false"] > .ds.side-navigation-footer {
+  .ds.side-navigation-primary[data-expanded="false"]
+    > .ds.side-navigation-footer {
     .label,
     .end {
       display: none;

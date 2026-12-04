@@ -27,6 +27,11 @@ type OwnProps = {
   collapseControls?: string;
   /** The collapse toggle's text. Any message left out keeps its default. */
   collapseToggleMessages?: Partial<CollapseToggleMessages>;
+  /**
+   * The secondary pane's title. When set, the header holds it alone, in
+   * place of the logo and the collapse toggle.
+   */
+  title?: ReactNode;
 };
 
 // The root is a `<header>` landmark, not a `<div>` — the previous

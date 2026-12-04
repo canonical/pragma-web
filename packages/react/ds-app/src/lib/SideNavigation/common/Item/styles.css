@@ -13,14 +13,15 @@
 
     /* The row: link or label. [icon] [label] [end] — dimension.200 before
       the icon, dimension.300 after the end slot, dimension.100 between the
-      icon and its label. Its height follows the label's line height plus
-      dimension.050 above and below. */
+      icon and its label. At least dimension.400 tall, with or without an
+      icon. */
     & .row {
       display: flex;
       flex-direction: row;
       align-items: center;
       gap: var(--sidenav-icon-gap);
       width: 100%;
+      min-block-size: var(--dimension-400);
       overflow: hidden;
       padding-block: var(--dimension-050);
       padding-inline: var(--sidenav-row-inset-inline-start)

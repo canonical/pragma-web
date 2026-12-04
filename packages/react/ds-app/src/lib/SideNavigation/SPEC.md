@@ -2,8 +2,8 @@
 
 > **Status:** Aligned with the Side navigation entry of the Pragma
 > documentation database (UI Blocks) and its linked Figma styling, for the
-> primary navigation pane. The secondary navigation pane and the mobile
-> drill-down are not implemented yet (§6).
+> primary and secondary navigation panes. The mobile drill-down is not
+> implemented yet (§6).
 
 ---
 
@@ -19,11 +19,19 @@
 
 ## 1. Anatomy
 
-The `SideNavigation` is a full-height container that partitions its vertical space among three subcomponents: Header, Content and Footer, each rendered exactly once. Content grows to fill the remaining space and holds the optional ContextSwitcher before its `<nav>`; the Footer renders even when empty.
+The `SideNavigation` is a full-height row of panes: the PrimaryNavigation,
+always, and the SecondaryNavigation beside it while a primary row has opened
+it. The primary pane partitions its vertical space among three
+subcomponents: Header, Content and Footer, each rendered exactly once.
+Content grows to fill the remaining space and holds the optional
+ContextSwitcher before its `<nav>`; the Footer renders even when empty. The
+secondary pane holds a Header with its title, then a Content of its own,
+and no Footer.
 
 The component's root element is a plain `<div>` layout container — it is
-**not** a landmark. The component's single *navigation* landmark is
-Content's `<nav>`. The header's branding and the footer's actions are
+**not** a landmark. The primary pane's *navigation* landmark is its
+Content's `<nav>`; the secondary pane, while open, adds a second one, named
+by its title. The header's branding and the footer's actions are
 deliberately kept outside it, so assistive technology announces exactly one
 navigation region. The regions themselves are semantic elements — Header
 renders `<header>` and Footer renders `<footer>`, so the component as a
@@ -33,9 +41,15 @@ each, which is the accepted trade-off for region-level semantics inside
 the rail.
 
 ```
+div.ds.side-navigation  (row)
+├─ a.skip-link  [visually hidden] Skip to main content — first in DOM order
+├─ SideNavigation.PrimaryNavigation  div.ds.side-navigation-primary[data-expanded]
+└─ SideNavigation.SecondaryNavigation  div.ds.side-navigation-secondary  (0..1)
+     ├─ header.ds.side-navigation-header > h2.pane-title
+     └─ div.ds.side-navigation-content > nav[aria-label=title]
+
+PrimaryNavigation:
 ┌─────────────────────────────────────────┐ ─┐
-│  [visually hidden] Skip to main content │  │ first in DOM order
-├─────────────────────────────────────────┤ ─┤
 │  SideNavigation.Header                  │  │ required
 │  ┌─────────────┐         ┌────────────┐ │  │
 │  │ logo: mark +│         │  collapse  │ │  │
@@ -75,7 +89,8 @@ deliberate and enforced by the component API:
 | Header  | `<header>` | logo (brand mark + application name, a link to `logoUrl`), `CollapseToggle` | navigation rows     |
 | Content | `<div>` region holding the ContextSwitcher, then the `<nav>` | — | — |
 | ContextSwitcher | plain `<div>` inside Content, before the `<nav>` (not a landmark) | `ContextSwitcherProps` — title, contexts, callbacks | navigation rows; rendered content inside the `<nav>` |
-| Content's `<nav>` | `<nav>`    | `Item` (link or plain label), `ItemExpandable`, `Group` (with its `hr.divider` and `GroupHeader`) | `<button>`-based rows — actions are Footer's job |
+| Content's `<nav>` | `<nav>`    | `Item` (link or plain label), `ItemExpandable`, `ItemSecondary` (opens the secondary pane), `Group` (with its `hr.divider` and `GroupHeader`) | action `<button>` rows — actions are Footer's job |
+| SecondaryNavigation's `<nav>` | `<nav>` | `Item` (link or plain label), `Group` | icons, expandables, secondary openers |
 | Footer  | `<footer>` | `Item` (link), `ItemButton`, free-form `footerRoot` (leaves + depth-1 expandables, buttons via `control`) | expandables deeper than one level |
 
 **Strict Content vocabulary.** Content rows are links (rendered through
@@ -84,7 +99,9 @@ non-navigational controls — buttons, toggles — belong exclusively to the
 Footer. Keeping "navigate here" and "do this action" in separate regions
 prevents screen-reader users from conflating them inside the navigation
 landmark. A toggle-style row is composed with `ItemButton` whose `slot`
-renders the control.
+renders the control. The one `<button>` row in Content is `ItemSecondary`,
+a disclosure like `ItemExpandable`'s `<summary>`: it reveals more
+navigation rather than performing an action.
 
 **Every group but the first starts with a divider.** Each `Group` after
 the first opens with an `hr.divider`, per SideNavigation.ItemGroup: a
@@ -107,10 +124,11 @@ icon-only).
 
 Every subcomponent is **private**
 (`cs:react.component.subcomponent_export_api`): none carries a
-dot-static export or a named export — not the regions (`Header`,
+dot-static export or a named export — not the panes
+(`PrimaryNavigation`, `SecondaryNavigation`), not the regions (`Header`,
 `ContextSwitcher`, `Content`, `Footer`) and not the row-level components
-(`Item`, `ItemExpandable`, `Group`, `GroupHeader`, `ItemButton`,
-`CollapseToggle`). All render exclusively from data (`root`, `footerRoot`,
+(`Item`, `ItemExpandable`, `ItemSecondary`, `Group`, `GroupHeader`,
+`ItemButton`, `CollapseToggle`). All render exclusively from data (`root`, `footerRoot`,
 `contextSwitcher`); there is no public surface to compose
 them by hand.
 
@@ -119,6 +137,8 @@ them by hand.
 | Component                    | URI                                              | File |
 |------------------------------|--------------------------------------------------|------|
 | `SideNavigation`             | `apps.component.side_navigation`               | [SideNavigation.anatomy.yaml](./SideNavigation.anatomy.yaml) |
+| `SideNavigation.PrimaryNavigation` | `apps.subcomponent.side_navigation-primary_navigation` | [PrimaryNavigation.anatomy.yaml](./common/PrimaryNavigation/PrimaryNavigation.anatomy.yaml) |
+| `SideNavigation.SecondaryNavigation` | `apps.subcomponent.side_navigation-secondary_navigation` | [SecondaryNavigation.anatomy.yaml](./common/SecondaryNavigation/SecondaryNavigation.anatomy.yaml) |
 | `SideNavigation.Header`      | `apps.subcomponent.side_navigation-header`     | [Header.anatomy.yaml](./common/Header/Header.anatomy.yaml) |
 | `SideNavigation.Content`     | `apps.subcomponent.side_navigation-content`    | [Content.anatomy.yaml](./common/Content/Content.anatomy.yaml) |
 | `SideNavigation.Footer`      | `apps.subcomponent.side_navigation-footer`     | [Footer.anatomy.yaml](./common/Footer/Footer.anatomy.yaml) |
@@ -129,6 +149,7 @@ them by hand.
 | `SideNavigation.Item`        | `apps.subcomponent.side_navigation-item`       | [Item.anatomy.yaml](./common/Item/Item.anatomy.yaml) |
 | `SideNavigation.ItemButton`  | `apps.subcomponent.side_navigation-item_button` | [ItemButton.anatomy.yaml](./common/ItemButton/ItemButton.anatomy.yaml) |
 | `SideNavigation.ItemExpandable` | `apps.subcomponent.side_navigation-item_expandable` | [ItemExpandable.anatomy.yaml](./common/ItemExpandable/ItemExpandable.anatomy.yaml) |
+| `SideNavigation.ItemSecondary` | `apps.subcomponent.side_navigation-item` | [ItemSecondary.anatomy.yaml](./common/ItemSecondary/ItemSecondary.anatomy.yaml) |
 
 `GroupHeader` is a semantic divider — it carries no tooltip and has no
 standalone interactive story; its rendering is covered by the grouped
@@ -250,7 +271,7 @@ all.
 
 | Prop | Type | Default | Notes |
 |------|------|---------|-------|
-| `root` | `NavRoot` | — | WD405 root; its direct children (groups) render as the item list. |
+| `root` | `NavRoot` | — | WD405 root; its direct children (groups) render as the item list. An entry with `secondary` opens the secondary pane (see below). |
 | `contextSwitcher` | `ContextSwitcherProps` | — | Typed props for the switcher, rendered inside Content before the `<nav>` landmark (outside it). Omitted renders none. |
 | `brand` | `ReactNode` | — | The logo mark's glyph, seated in the brand-coloured tag. It sits outside the logo link, so a brand that is a link of its own still works. |
 | `applicationName` | `ReactNode` | — | Application name shown beside the mark; it names the logo link. |
@@ -266,6 +287,21 @@ all.
 
 The remaining native `<div>` attributes (`id`, `data-*`, `style`, …) pass
 through to the root.
+
+### Secondary navigation — `SecondaryNavItem`
+
+A content entry with a `secondary` field opens the secondary navigation
+pane instead of linking or expanding. It has no `url` and no `slot` (its
+end slot is a right-pointing chevron), and needs a `key`: the open pane is
+tracked by it.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `key` | `string` | Required — identity of the opener and its pane. |
+| `label` | `string` | The opener's text, and the pane's title by default. |
+| `icon` | `IconName` | Leading icon on the opener. |
+| `secondary.title` | `string` | The pane's title and landmark name, when the content is better named by its nature (e.g. "Account settings" under a username). |
+| `secondary.items` | `SecondaryNavGroup[]` | Groups (`key`, optional `label`) of `SecondaryNavLeaf` rows: links or labels, with no icons and no children. |
 
 ### Footer rows — `LeafFooterItem` / `ExpandableFooterItem` / `FooterItem`
 
@@ -388,6 +424,18 @@ is a sub-item under an `ItemExpandable`, it is highlighted under its
 automatically expanded parent. Keep `currentUrl` in sync with the consumer's
 router so active state tracks navigation.
 
+### Secondary pane
+
+One secondary pane shows at a time, tracked by its opener's `key`. It
+follows navigation: when `currentUrl` is a page inside an entry's secondary
+navigation, that pane opens (and its opener takes the active accent); when
+`currentUrl` moves to any other page, the pane closes. Between navigations,
+activating an opener toggles its pane, and activating any other primary
+row hides it. The pane cannot be collapsed on its own: collapsing the rail
+closes it, and expanding the rail reopens the pane holding the current
+page, if any. The opener is a disclosure button: `aria-expanded` follows
+the pane, and `aria-controls` points at it while it shows.
+
 ### Responsive behaviour
 
 At the small breakpoint (**620px**) and below, the rail stops being a rail: expanded, it takes over the
@@ -407,14 +455,15 @@ the expanded rail on a phone before the flip.
 
 ## 5. Accessibility
 
-### One navigation landmark
+### Navigation landmarks
 
-The component renders exactly **one** `navigation` landmark: Content's
-`<nav>`, labelled `"Main navigation"` by default and overridable via
-`aria-label`. The root is a plain `<div>` — deliberately not an `<aside>`
-and not a landmark of its own — so screen readers announce a single,
-unambiguous navigation region rather than nested or competing landmarks.
-Branding (Header) and actions (Footer) sit outside the landmark by design.
+The primary pane renders one `navigation` landmark: its Content's `<nav>`,
+labelled `"Main navigation"` by default and overridable via `aria-label`.
+While open, the secondary pane adds a second, distinctly named by the
+pane's title. The root is a plain `<div>` — deliberately not an `<aside>`
+and not a landmark of its own — so screen readers announce the navigation
+regions rather than nested or competing landmarks. Branding (Header) and
+actions (Footer) sit outside the landmarks by design.
 
 ### Skip navigation
 
@@ -427,8 +476,9 @@ Enter.
 
 ### Landmark vocabulary discipline
 
-- Content is **strictly navigational**: links and expandable disclosures
-  only. No `<button>` rows — non-navigational actions live in the Footer,
+- Content is **strictly navigational**: links and disclosures (expandable
+  items and secondary openers) only. No action `<button>` rows —
+  non-navigational actions live in the Footer,
   outside the landmark, so the landmark's contents always read as
   destinations.
 - Expandable items use native `<details>`/`<summary>`: the browser supplies
@@ -440,13 +490,15 @@ Enter.
 ### Focus order
 
 Focus moves skip link → header (logo → collapse toggle) → context
-switcher → content items top-to-bottom → footer items top-to-bottom, matching DOM order.
+switcher → content items top-to-bottom → footer items top-to-bottom →
+the secondary pane's items, matching DOM order.
 
 ---
 
 ## 6. Deliberate exclusions
 
-- **No buttons in Content** — action rows live in the Footer only (§1, §5).
+- **No action buttons in Content** — action rows live in the Footer only;
+  the secondary opener is a disclosure (§1, §5).
 - **No navigation content when collapsed (for now)** — Content hides; the
   footer stays, icon-only, with `ItemExpandable` sub-items degrading into
   an inline-end popover (§4).
@@ -456,10 +508,6 @@ switcher → content items top-to-bottom → footer items top-to-bottom, matchin
 - **No `GroupHeader` interactive story or tooltip** — semantic divider,
   covered by the grouped stories (§1).
 - **No controlled expansion circuit** — uncontrolled only, pending design.
-- **No secondary navigation pane yet** — the documented second pane (a
-  titled header and item groups without icons or expandables, opened by a
-  primary item showing a right chevron) is a follow-up; the root still
-  carries the primary pane's anatomy alone.
 - **No custom tooltip on truncated labels** — item labels, group headers
   and the context switcher caption truncate with a native `title`
   fallback, not the documented 800ms tooltip.
