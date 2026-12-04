@@ -27,14 +27,11 @@ function createRouter<
   const TNotFound extends AnyRoute | undefined = undefined,
 >(
   routes: TRoutes,
-  ...[options]: RouterOptionsArgs<TNotFound>,
+  options?: RouterOptions<TNotFound>,
 ): Router<TRoutes, TNotFound>;
-
-// options is optional, unless a declared RouterContext makes `context` required
-type RouterOptionsArgs<TNotFound> = undefined extends RouterContext
-  ? [options?: RouterOptions<TNotFound>]
-  : [options: RouterOptions<TNotFound>];
 ```
+
+`options` becomes required when a context type that excludes `undefined` is declared on [`RouterRegister.context`](#register--typed-routing-without-generics).
 
 The only router constructor. Applies `options.middleware` to the route map, asserts unique wrapper ids (construction **throws** on a duplicate), wires accessibility managers, constructs the store, and — when an adapter is present — performs the initial load (or resumes from `options.hydratedState`).
 
@@ -181,7 +178,7 @@ Three intersected types turn path/schema mistakes into `route()`-call diagnostic
 - **`RedirectTarget<TPath, TTarget>`** (redirect overload only) rejects a redirect `target` the router cannot render: a target `:param` carrying a `?`/`*`/`+`/`(regex)` modifier is faulted for the modifier itself (the same treatment `ValidPath` gives a path param), and a plain target `:param` must appear in the route's own `path` — the target is rendered from the params matched off `path`, so an unsatisfiable param would throw at request time instead of failing to compile.
 - **`ParamsSchemaFor<TPath>`** constrains a `params` schema's *output* to cover every `:param` name in `TPath`, so `render()` can always substitute each pattern segment from the schema's output; declaring a params schema that omits one of the path's params is a type error on the schema argument itself, not on an intersected phantom.
 
-These three are diagnostic devices, not contracts: they live in (and are exported from) `route.ts` for the type tests, but are deliberately not part of the package surface. The declared return types additionally wrap each schema-derived generic in `NoInfer` (elided above). Without it, a route declared inline inside a router factory call would have its schema generics inferred from `TParamsSchema`'s own *constraint* rather than the argument, and `params`/`search` would silently degrade to `unknown`.
+These three are diagnostic devices, not contracts: they live in `route.ts`, but are deliberately not part of the package surface. The declared return types additionally wrap each schema-derived generic in `NoInfer` (elided above). Without it, a route declared inline inside a router factory call would have its schema generics inferred from `TParamsSchema`'s own *constraint* rather than the argument, and `params`/`search` would silently degrade to `unknown`.
 
 #### `DataRouteInput`
 
@@ -190,7 +187,7 @@ interface DataRouteInput<TPath, TSearchSchema, TRendered, TWrappers, TParamsSche
   readonly url: TPath;
   readonly content: RouteContent<TPath, TSearchSchema, TRendered, TParamsSchema>;
   readonly warm?: BivariantCallback<
-    [params: InferParams<TPath, TParamsSchema>, search: InferSearch<TSearchSchema>, context: NavigationContext],
+    [params: InferParams<TPath, TParamsSchema>, search: InferSearch<TSearchSchema>, navigation: NavigationContext],
     void | Promise<void>
   >;
   readonly params?: TParamsSchema;
@@ -244,7 +241,7 @@ function AccountPage({ params, search }: RouteContentProps<{ readonly id: string
 readonly warm?: (
   params: InferParams<TPath, TParamsSchema>,
   search: InferSearch<TSearchSchema>,
-  context: NavigationContext,
+  navigation: NavigationContext,
 ) => void | Promise<void>;
 ```
 
@@ -332,7 +329,7 @@ Identity passthrough that fixes the single type parameter `TRendered`. The defin
 interface WrapperDefinition<TRendered = unknown> {
   readonly id: string;                                          // must be unique across the route map
   readonly component: (props: WrapperComponentProps<TRendered>) => TRendered;
-  readonly warm?: (params: RouteParamValues, context: NavigationContext) => void | Promise<void>;
+  readonly warm?: (params: RouteParamValues, navigation: NavigationContext) => void | Promise<void>;
 }
 
 interface WrapperComponentProps<TRendered = unknown> {
@@ -342,7 +339,7 @@ interface WrapperComponentProps<TRendered = unknown> {
 
 `id` uniqueness is enforced: `createRouter` **throws at construction** when the same id is attached to two different wrapper definitions (sharing one definition across routes is fine — that is the point).
 
-Note the wrapper `warm` takes **two** args `(params, context)` — no `search`, unlike route `warm`. Wrapper warms run for every wrapper on the matched route, are fire-and-forget within a load, and follow the same [control-flow semantics](#the-warm-hook) as route warms. Wrappers are shared across routes, so `params` is always the **raw string params** extracted from the URL (`RouteParamValues`) — a route's [params schema](#params-validation) only transforms what the route's own hooks receive.
+Note the wrapper `warm` takes **two** args `(params, navigation)` — no `search`, unlike route `warm`. Wrapper warms run for every wrapper on the matched route, are fire-and-forget within a load, and follow the same [control-flow semantics](#the-warm-hook) as route warms. Wrappers are shared across routes, so `params` is always the **raw string params** extracted from the URL (`RouteParamValues`) — a route's [params schema](#params-validation) only transforms what the route's own hooks receive.
 
 ```ts
 const publicLayout = wrapper<ReactElement>({
@@ -1065,7 +1062,7 @@ Module-augmentation interface for ambient typing. Declare `RouterRegister.routes
 
 Declare `RouterRegister.meta` to type every route's `meta` (`RouteMeta`). `route()` lives in `@canonical/router-core`, so the core package has its own `RouterRegister`; `@canonical/router-react` merges its register into it, so a React app declares `meta` beside `routes`. Without the React binding, augment `@canonical/router-core` instead. Without a declaration `meta` stays `Readonly<Record<string, unknown>>`.
 
-Declare `RouterRegister.context` to type the [`context`](#routeroptions) option and the `context` every `warm` receives (`RouterContext`). Once declared, `createRouter` requires the option, unless the declared type admits `undefined`. Without a declaration the option is optional and `context` is `unknown`.
+Declare `RouterRegister.context` to type the [`context`](#routeroptions) option and the `context` every `warm` receives (`RouterContext`). Once declared, `createRouter` requires the option, unless the declared type admits `undefined`. Without a declaration the option is optional and `context` is `unknown`. The declaration covers the whole program: every `createRouter` call must then pass `context`, including test routers, a server-side matcher router and Storybook routers. To keep the option optional, declare `context: AppContext | undefined`.
 
 ```ts
 declare module "@canonical/router-react" {

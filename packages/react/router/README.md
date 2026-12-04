@@ -112,9 +112,9 @@ declare module "@canonical/router-react" {
 
 A declared `meta` is checked at each `route()` call and typed wherever a route is read (`router.routes[name].meta`, `match.route.meta`). Without it, `meta` is `Readonly<Record<string, unknown>>`.
 
-A declared `context` types the `context` option of `createRouter` and the `context` every `warm` receives (see [Data ownership](#data-ownership)). Once declared, `createRouter` requires the option. Without it, `context` is optional and typed `unknown`.
+A declared `context` types the `context` option of `createRouter` and the `context` every `warm` receives (see [Data ownership](#data-ownership)). Once declared, `createRouter` requires the option. Without it, `context` is optional and typed `unknown`. The declaration covers the whole program: every `createRouter` call must then pass `context`, including test routers, a server-side matcher router and Storybook routers. To keep the option optional, declare `context: AppContext | undefined`.
 
-Explicit generics (`<typeof routes>`) still work as an escape hatch for multi-router apps or library code.
+Explicit generics (`<typeof routes>`) still work as an escape hatch for multi-router apps or library code. They cover the route map only: `meta` and `context` come from the declaration alone.
 
 Important distinction:
 
@@ -149,14 +149,15 @@ function UserProfile({ id }: { id: string }) {
 When `warm()` needs an application value, such as a Relay environment or the query client, pass it as `createRouter`'s `context` option rather than importing a module-level singleton. On the server, each request builds its router with its own value:
 
 ```tsx
-const router = createRouter(routes, { adapter, context: { environment } });
-
 const entityRoute = route({
   url: "/entities/:uri",
-  warm: ({ uri }, _search, { signal, context }) =>
-    warmQuery(context.environment, EntityPageQuery, { uri }, { signal }),
+  warm: ({ uri }, _search, { context }) => {
+    void fetchQuery(context.environment, EntityPageQuery, { uri }).toPromise();
+  },
   content: ({ params }) => <EntityPage uri={params.uri} />,
 });
+
+const router = createRouter({ entity: entityRoute }, { adapter, context: { environment } });
 ```
 
 The value reaches `warm()` only: there is no hook for it, and components get their environment from their data library's own provider.
