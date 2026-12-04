@@ -4,9 +4,9 @@ import type { WithTooltipOptions } from "./types.js";
 
 /**
  * A higher-order component that wraps a component with a tooltip. It is the
- * single public tooltip primitive: it owns the engine (hover-mode
- * {@link useDisclosure}, client-only portal, arrow positioning) and renders
- * the wrapped component as the tooltip target.
+ * single public tooltip primitive: it owns the engine (hover and focus
+ * behaviour, client-only portal, arrow positioning) and renders the wrapped
+ * component as the tooltip target.
  *
  * `Message` is fixed at wrap time — not reactive to the wrapped component's
  * props. When the message must follow prop state (e.g. a toggle whose
