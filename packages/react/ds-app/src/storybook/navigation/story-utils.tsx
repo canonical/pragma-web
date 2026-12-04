@@ -6,13 +6,13 @@ import {
 } from "@canonical/storybook-addon-utils";
 import type { Decorator } from "@storybook/react-vite";
 import type { ReactNode } from "react";
-import type { LinkComponentProps } from "../../lib/SideNavigation/types.js";
+import type { LinkComponentProps } from "../../lib/component/SideNavigation/types.js";
 // The SideNavigation architecture tokens (--sidenav-*) used to ship globally
 // via @canonical/styles/navigation.css; they now live on SideNavigation's own
 // stylesheet. Import it here so standalone subcomponent stories (Header,
 // Footer, Item, CanonicalLogo, …) resolve them without mounting the whole
 // component.
-import "../../lib/SideNavigation/styles.css";
+import "../../lib/component/SideNavigation/styles.css";
 
 /**
  * Shared Storybook helpers for SideNavigation stories — the brand asset, the

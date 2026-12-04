@@ -1,7 +1,10 @@
 import { Badge } from "@canonical/react-ds-global";
-import type { ContextSwitcherItem } from "../../lib/SideNavigation/common/ContextSwitcher/types.js";
-import { createHelpItem } from "../../lib/SideNavigation/helpItem.js";
-import type { FooterRoot, NavRoot } from "../../lib/SideNavigation/types.js";
+import type { ContextSwitcherItem } from "../../lib/component/SideNavigation/common/ContextSwitcher/types.js";
+import { createHelpItem } from "../../lib/component/SideNavigation/helpItem.js";
+import type {
+  FooterRoot,
+  NavRoot,
+} from "../../lib/component/SideNavigation/types.js";
 
 /**
  * Story fixtures for SideNavigation. Story-only (this folder is excluded
@@ -321,13 +324,9 @@ export const contextSwitcherContentRoot: NavRoot = {
           label: "Policies",
           icon: "clipboard-list",
           items: [
-            { url: "/legal/privacy", label: "Privacy Policy", icon: "locked" },
-            { url: "/legal/terms", label: "Terms of Service", icon: "file" },
-            {
-              url: "/legal/cookie",
-              label: "Cookie Policy",
-              icon: "information",
-            },
+            { url: "/legal/privacy", label: "Privacy Policy" },
+            { url: "/legal/terms", label: "Terms of Service" },
+            { url: "/legal/cookie", label: "Cookie Policy" },
           ],
         },
       ],
@@ -353,9 +352,9 @@ export const contextSwitcherFooterRoot: FooterRoot = {
       label: "Theme",
       icon: "dark-theme",
       items: [
-        { label: "Light", icon: "light-theme", control: "button" },
-        { label: "Dark", icon: "dark-theme", control: "button" },
-        { label: "System", icon: "system-theme", control: "button" },
+        { label: "Light", control: "button" },
+        { label: "Dark", control: "button" },
+        { label: "System", control: "button" },
       ],
     },
     { label: "Log out", icon: "log-out", control: "button" },
