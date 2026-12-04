@@ -137,7 +137,7 @@ export interface WrapperDefinition<TRendered = unknown> {
     TRendered
   >;
   readonly warm?: BivariantCallback<
-    [params: RouteParamValues, context: NavigationContext],
+    [params: RouteParamValues, navigation: NavigationContext],
     void | Promise<void>
   >;
 }
@@ -232,7 +232,7 @@ export interface DataRouteInput<
     [
       params: InferParams<TPath, TParamsSchema>,
       search: InferSearch<TSearchSchema>,
-      context: NavigationContext,
+      navigation: NavigationContext,
     ],
     void | Promise<void>
   >;
@@ -286,7 +286,7 @@ export interface DataRouteDefinition<
     [
       params: InferParams<TPath, TParamsSchema>,
       search: InferSearch<TSearchSchema>,
-      context: NavigationContext,
+      navigation: NavigationContext,
     ],
     void | Promise<void>
   >;
@@ -333,7 +333,7 @@ export interface AnyRoute {
     [
       params: Readonly<Record<string, unknown>>,
       search: unknown,
-      context: NavigationContext,
+      navigation: NavigationContext,
     ],
     void | Promise<void>
   >;

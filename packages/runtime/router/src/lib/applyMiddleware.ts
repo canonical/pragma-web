@@ -2,7 +2,7 @@ import { createRouteCodec } from "./pathUtils.js";
 import type { AnyRoute, RouteMiddleware } from "./types.js";
 
 /**
- * Apply route endomorphisms with outermost-first array semantics.
+ * Apply route middleware with outermost-first array semantics.
  *
  * After middleware transforms each route, `parse` and `render` are rebuilt
  * from the (possibly changed) `url` pattern so the codec stays coherent.

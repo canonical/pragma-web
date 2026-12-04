@@ -127,7 +127,7 @@ Throwing from `warm()` is meaningful control flow: `redirect(to, status)` redire
 
 A data layer usually needs an application value in `warm()`: a Relay environment, a query client, the current request. Pass it once as `createRouter`'s `context` option. Every route and wrapper `warm()` receives it, unchanged, as `context` beside `signal`, on every path that warms: navigation, `router.warm()`, redirects, and server loads. On the server, build one router per request with that request's value, so nothing is shared through a module-level singleton.
 
-Declare its type on `RouterRegister`. Once declared, `createRouter` requires the option (unless the declared type admits `undefined`). Without a declaration, `context` is optional and typed `unknown`.
+Declare its type on `RouterRegister`. Once declared, `createRouter` requires the option (unless the declared type admits `undefined`). Without a declaration, `context` is optional and typed `unknown`. The declaration covers the whole program: every `createRouter` call must then pass `context`, including test routers, a server-side matcher router and Storybook routers. To keep the option optional, declare `context: AppContext | undefined`.
 
 ```ts
 declare module "@canonical/router-core" {
@@ -138,8 +138,9 @@ declare module "@canonical/router-core" {
 
 const entityRoute = route({
   url: "/entities/:uri",
-  warm: ({ uri }, _search, { signal, context }) =>
-    warmQuery(context.environment, EntityPageQuery, { uri }, { signal }),
+  warm: ({ uri }, _search, { context }) => {
+    void fetchQuery(context.environment, EntityPageQuery, { uri }).toPromise();
+  },
   content: EntityPage,
 });
 
