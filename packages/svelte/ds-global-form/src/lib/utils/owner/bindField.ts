@@ -1,4 +1,4 @@
-import type { FieldBinding, FormOwner, FormValues } from "./types.js";
+import type { FieldBinding, FormOwner, FormValues, Path } from "./types.js";
 
 /**
  * Returns a field's error and blur handler from an owner, to
@@ -11,12 +11,14 @@ import type { FieldBinding, FormOwner, FormValues } from "./types.js";
  *   {...bindField(owner, "email")} />
  * ```
  *
- * The properties are getters, so the spread stays reactive.
+ * A nested name reads and writes its path, as `address.city`; read the value
+ * with `owner.getValue` when the owner has it. The properties are getters, so
+ * the spread stays reactive.
  * @note Pure.
  */
 export default function bindField<Values extends FormValues>(
   owner: FormOwner<Values>,
-  name: keyof Values & string,
+  name: Path<Values>,
 ): FieldBinding {
   return {
     get error() {
