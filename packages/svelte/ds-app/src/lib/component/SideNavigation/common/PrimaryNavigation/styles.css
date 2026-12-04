@@ -48,6 +48,7 @@
       flex: 1;
       min-block-size: 0;
       inline-size: 100%;
+      transition: none;
 
       &[data-expanded="false"] {
         inline-size: 100%;

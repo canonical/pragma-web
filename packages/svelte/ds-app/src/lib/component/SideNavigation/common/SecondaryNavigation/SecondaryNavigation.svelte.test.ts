@@ -1,6 +1,7 @@
 // Ported from @canonical/react-ds-app SideNavigation SecondaryNavigation
 
 import { describe, expect, it } from "vitest";
+import { page as browser } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import type { NavRoot } from "../../types.js";
 import SecondaryNavigation from "./SecondaryNavigation.svelte";
@@ -17,7 +18,8 @@ const root: NavRoot = {
 };
 
 describe("SecondaryNavigation", () => {
-  it("renders the title as the header's heading", async () => {
+  it("renders the title as the header's heading on desktop", async () => {
+    await browser.viewport(900, 800);
     const page = await render(SecondaryNavigation, { title: "Settings", root });
     const heading = page
       .getByRole("heading", { level: 2, name: "Settings" })

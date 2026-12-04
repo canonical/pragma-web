@@ -1,7 +1,9 @@
 import type { SvelteHTMLElements } from "svelte/elements";
 import type { LinkSnippet, NavRoot } from "../../../../types.js";
+import type { DrillDown } from "../../../Item/common/Expandable/types.js";
 
 type OwnProps = {
+  ondrilldown?: (page: DrillDown) => boolean;
   /** Root whose direct children (level-1 groups) are rendered. */
   root: NavRoot;
   /** Live current location; resolves and keeps the active item in sync. */

@@ -32,8 +32,7 @@ describe("Group", () => {
     await expect.element(element).toHaveClass("custom-class");
   });
 
-  // Skipped while the divider is hidden (operator, 2026-11-28).
-  it.skip("starts with a divider when divider is set, before the header", async () => {
+  it("starts with a divider when divider is set, before the header", async () => {
     // Content's anatomy draws a divider before every group except the
     // first.
     const page = await render(Group, {

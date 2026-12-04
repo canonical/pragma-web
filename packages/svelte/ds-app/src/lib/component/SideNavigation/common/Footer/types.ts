@@ -1,7 +1,9 @@
 import type { SvelteHTMLElements } from "svelte/elements";
 import type { FooterRoot, LinkSnippet } from "../../types.js";
+import type { DrillDown } from "../Item/common/Expandable/types.js";
 
 type OwnProps = {
+  ondrilldown?: (page: DrillDown) => boolean;
   /** The footer's items — the footer's only data surface. See FooterRoot. */
   root?: FooterRoot;
   /** Renders the link of a navigable item. Defaults to a plain `<a>`. */

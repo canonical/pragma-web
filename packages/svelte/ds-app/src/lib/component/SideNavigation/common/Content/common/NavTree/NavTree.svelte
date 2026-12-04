@@ -46,6 +46,7 @@ pane is showing.
     secondaryKey,
     secondaryId,
     onsecondarytoggle,
+    ondrilldown,
     class: className,
     ...rest
   }: NavTreeProps = $props();
@@ -148,6 +149,7 @@ pane is showing.
 					<Expandable
 						{...branchProps(node)}
 						heading={node.label}
+						{ondrilldown}
 						defaultExpanded={inSelectedBranch(node)}
 					>
 						{#each node.items ?? [] as child, childIndex (stableKey(child, childIndex))}

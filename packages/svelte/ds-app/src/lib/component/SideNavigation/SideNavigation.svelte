@@ -48,6 +48,7 @@ JavaScript; the collapse toggle and the context switcher need it.
 <script lang="ts">
   import { tick, untrack } from "svelte";
   import type { ContextSwitcherItem } from "./common/ContextSwitcher/types.js";
+  import type { DrillDown } from "./common/Item/common/Expandable/types.js";
   import {
     Content,
     Footer,
@@ -63,9 +64,9 @@ JavaScript; the collapse toggle and the context switcher need it.
 
   const componentCssClassName = "ds side-navigation";
 
-  /** Whether the viewport is at the small breakpoint (620px) or below. */
+  const smallViewportQuery = "(width <= 620px)";
   const isSmallViewport = (): boolean =>
-    window.matchMedia("(width <= 620px)").matches;
+    window.matchMedia(smallViewportQuery).matches;
 
   let {
     class: className,
@@ -90,6 +91,7 @@ JavaScript; the collapse toggle and the context switcher need it.
   const messages = $derived({ ...DEFAULT_MESSAGES, ...messagesProp });
 
   let expanded = $state(untrack(() => defaultExpanded ?? true));
+  let drillDown = $state.raw<DrillDown>();
 
   // Mobile seed: at the small breakpoint and below the expanded state renders as a
   // fullscreen overlay — a takeover, not a rail — so with `defaultExpanded`
@@ -103,8 +105,18 @@ JavaScript; the collapse toggle and the context switcher need it.
   });
 
   const handleToggle = () => {
+    drillDown = undefined;
     expanded = !expanded;
   };
+
+  $effect(() => {
+    const viewport = window.matchMedia(smallViewportQuery);
+    const resetOnDesktop = () => {
+      if (!viewport.matches) drillDown = undefined;
+    };
+    viewport.addEventListener("change", resetOnDesktop);
+    return () => viewport.removeEventListener("change", resetOnDesktop);
+  });
 
   // The secondary pane showing, by its opener's key. It follows navigation:
   // a page inside a secondary navigation opens that pane, and any other page
@@ -114,7 +126,8 @@ JavaScript; the collapse toggle and the context switcher need it.
   const currentSecondaryKey = $derived(secondaryKeyFor(root, currentUrl));
   let secondaryKey = $state(untrack(() => secondaryKeyFor(root, currentUrl)));
   $effect.pre(() => {
-    secondaryKey = expanded ? currentSecondaryKey : undefined;
+    secondaryKey =
+      expanded && !isSmallViewport() ? currentSecondaryKey : undefined;
   });
 
   // At the small breakpoint and below the pane replaces the primary
@@ -122,6 +135,26 @@ JavaScript; the collapse toggle and the context switcher need it.
   // pane's back button when it opens, and back onto its opener when the back
   // button closes it.
   let secondaryBack: HTMLButtonElement | undefined = $state();
+
+  const openDrillDown = async (page: DrillDown) => {
+    drillDown = page;
+    await tick();
+    if (drillDown !== page) return;
+    const child = page.fromKeyboard
+      ? document
+          .getElementById(secondaryId)
+          ?.querySelector<HTMLElement>(
+            "nav :is(a[href], button:not([disabled]))",
+          )
+      : undefined;
+    (child ?? secondaryBack)?.focus();
+  };
+
+  const handleDrillDown = (page: DrillDown) => {
+    if (!isSmallViewport()) return false;
+    void openDrillDown(page);
+    return true;
+  };
 
   const handleSecondaryToggle = async (key: string) => {
     const next = secondaryKey === key ? undefined : key;
@@ -133,6 +166,13 @@ JavaScript; the collapse toggle and the context switcher need it.
   };
 
   const handleSecondaryBack = async () => {
+    if (drillDown) {
+      const { opener } = drillDown;
+      drillDown = undefined;
+      await tick();
+      opener.focus();
+      return;
+    }
     const opener = secondaryKey;
     secondaryKey = undefined;
     if (opener === undefined) return;
@@ -206,11 +246,21 @@ JavaScript; the collapse toggle and the context switcher need it.
 			{secondaryKey}
 			{secondaryId}
 			onsecondarytoggle={handleSecondaryToggle}
+			ondrilldown={handleDrillDown}
 			onclick={handleContentClick}
 		/>
-		<Footer root={footerRoot} {link} {currentUrl} {expanded} />
+		<Footer root={footerRoot} {link} {currentUrl} {expanded} ondrilldown={handleDrillDown} />
 	</PrimaryNavigation>
-	{#if secondaryOpener}
+	{#if drillDown}
+		<SecondaryNavigation
+			id={secondaryId}
+			title={drillDown.title || messages.back()}
+			childRows={drillDown.rows}
+			backLabel={messages.back()}
+			onback={handleSecondaryBack}
+			bind:backElement={secondaryBack}
+		/>
+	{:else if secondaryOpener}
 		<SecondaryNavigation
 			id={secondaryId}
 			title={secondaryOpener.secondary.title ?? secondaryOpener.label ?? ""}

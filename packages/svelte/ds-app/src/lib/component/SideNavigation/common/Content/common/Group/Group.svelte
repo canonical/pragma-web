@@ -16,8 +16,7 @@ stylesheet: a role, not a block of its own.
 
   let {
     label,
-    // The divider is hidden for now (operator, 2026-11-28); restore the render below.
-    divider: _divider = false,
+    divider = false,
     children,
     class: className,
     ...rest
@@ -25,7 +24,7 @@ stylesheet: a role, not a block of its own.
 </script>
 
 <section class={[componentCssClassName, className]} {...rest}>
-	<!-- {#if divider}<hr class="divider" />{/if} -->
+	{#if divider}<hr class="divider" />{/if}
 	{#if label != null}<GroupHeader children={label} />{/if}
 	<ul class="list">{@render children?.()}</ul>
 </section>

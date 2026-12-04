@@ -2,7 +2,7 @@
 
 import { tick } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { page as browser } from "vitest/browser";
+import { page as browser, userEvent } from "vitest/browser";
 import type { RenderResult } from "vitest-browser-svelte";
 import { render } from "vitest-browser-svelte";
 import SideNavigation from "./SideNavigation.svelte";
@@ -303,9 +303,7 @@ describe("SideNavigation", () => {
     // The expanded state renders as a fullscreen overlay below the small
     // breakpoint, so the unset default must not ship as a first-paint
     // takeover on a phone.
-    vi.spyOn(window, "matchMedia").mockReturnValue({
-      matches: true,
-    } as MediaQueryList);
+    await browser.viewport(620, 800);
     const page = await render(SideNavigation, { root });
     await expect
       .element(componentRoot(page))
@@ -313,9 +311,7 @@ describe("SideNavigation", () => {
   });
 
   it("keeps an explicit defaultExpanded on every viewport", async () => {
-    vi.spyOn(window, "matchMedia").mockReturnValue({
-      matches: true,
-    } as MediaQueryList);
+    await browser.viewport(620, 800);
     const page = await render(SideNavigation, { root, defaultExpanded: true });
     await tick();
     expect(componentRoot(page).dataset.expanded).toBe("true");
@@ -667,12 +663,26 @@ describe("SideNavigation", () => {
     });
 
     it("moves focus through the drill-down on a small viewport", async () => {
-      await browser.viewport(400, 800);
+      await browser.viewport(620, 800);
       const page = await render(SideNavigation, {
         root: withSecondary,
         defaultExpanded: true,
       });
       await page.getByRole("button", { name: "Settings" }).click();
+      await expect
+        .element(page.getByRole("navigation", { name: "Settings" }))
+        .toBeVisible();
+      expect(
+        page.container.querySelector(".side-navigation-secondary .pane-title"),
+      ).not.toBeVisible();
+      await expect
+        .element(
+          page.getByRole("navigation", {
+            name: "Main navigation",
+            includeHidden: true,
+          }),
+        )
+        .not.toBeVisible();
       await expect
         .element(page.getByRole("button", { name: "Back" }))
         .toHaveFocus();
@@ -681,6 +691,15 @@ describe("SideNavigation", () => {
       await expect
         .element(page.getByRole("button", { name: "Settings" }))
         .toHaveFocus();
+
+      await page.getByRole("button", { name: "Settings" }).click();
+      await browser.viewport(621, 800);
+      await expect
+        .element(page.getByRole("heading", { name: "Settings" }))
+        .toBeVisible();
+      expect(
+        page.container.querySelector(".side-navigation-secondary > .back"),
+      ).not.toBeVisible();
     });
 
     it("keeps focus on the opener on a wide viewport", async () => {
@@ -689,6 +708,69 @@ describe("SideNavigation", () => {
       await opener.click();
       await expect.element(opener).toHaveFocus();
     });
+  });
+
+  it("opens content and footer disclosures as mobile child pages", async () => {
+    await browser.viewport(390, 844);
+    const page = await render(SideNavigation, {
+      defaultExpanded: true,
+      root: {
+        key: "root",
+        items: [
+          {
+            key: "main",
+            items: [
+              {
+                key: "help",
+                label: "Help",
+                items: [{ label: "Docs", url: "/docs" }],
+              },
+            ],
+          },
+        ],
+      },
+      footerRoot: {
+        key: "footer",
+        items: [
+          {
+            label: "Account",
+            items: [{ label: "Sign out", control: "button" }],
+          },
+        ],
+      },
+    });
+
+    const help = page
+      .getByText("Help", { exact: true })
+      .element()
+      .closest("summary");
+    expect(help).not.toBeNull();
+    help?.focus();
+    await userEvent.keyboard("{Enter}");
+    const childNav = page.getByRole("navigation", { name: "Help" });
+    await expect
+      .element(childNav.getByRole("link", { name: "Docs" }))
+      .toHaveFocus();
+    await expect.element(page.getByRole("separator")).toBeVisible();
+
+    const back = page.getByRole("button", { name: "Back" });
+    await back.click();
+    await expect.element(help).toHaveFocus();
+
+    const account = page.getByText("Account", { exact: true });
+    const accountSummary = account.element().closest("summary");
+    expect(accountSummary).not.toBeNull();
+    await account.click();
+    await expect.element(back).toHaveFocus();
+    await expect
+      .element(
+        page
+          .getByRole("navigation", { name: "Account" })
+          .getByRole("button", { name: "Sign out" }),
+      )
+      .toBeVisible();
+    await back.click();
+    await expect.element(accountSummary).toHaveFocus();
   });
 
   it("closes the menu on a context switch on a small viewport", async () => {
