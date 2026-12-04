@@ -67,9 +67,9 @@ attribute: take it out of the props you spread onto an element, or React writes
 `node="[object Object]"` into the markup.
 
 ```tsx
-import type { ComponentProps } from "react";
+import type { MarkdownElementProps } from "@canonical/react-markdown";
 
-function RouterLink({ node, ...props }: ComponentProps<"a"> & { node?: unknown }) {
+function RouterLink({ node, ...props }: MarkdownElementProps<"a">) {
   return <Link {...props} />;
 }
 ```
@@ -171,7 +171,8 @@ parts.
    });
    ```
 
-   The preset needs `vite` (an optional peer dependency) and runs only in the
+   The preset needs `vite` and `@mdx-js/rollup` installed (both optional peer
+   dependencies: `bun add -d vite @mdx-js/rollup`) and runs only in the
    build: never import `@canonical/react-markdown/mdx/vite` from application
    code. It compiles `.mdx` files only; `.md` imports, `?raw` ones included,
    are left alone.
@@ -214,6 +215,7 @@ sanitised.
 - `remarkPreset`, `rehypePreset` — the unified plugins every renderer runs.
 - `MarkdownProps` — the props of `Markdown`.
 - `MarkdownComponents` — the shape of a components map.
+- `MarkdownElementProps` — the props an override receives for its tag.
 - `Heading`, `HeadingDepth` — an entry of `extractHeadings`, and its level.
 
 From `@canonical/react-markdown/mdx`:
