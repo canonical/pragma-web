@@ -5,11 +5,8 @@
    * Tile.Content styles
    * @implements ds:global.subcomponent.tile-content
    *
-   * DSL anatomy mapping:
-   * - layout.type: stack, layout.direction: vertical -> flex column
-   * - spacing.padding.top: dimension/100, spacing.padding.bottom: dimension/200,
-   *   spacing.internal.horizontal: dimension/200 -> top 100, bottom 200,
-   *   sides 200. With a header above (padding-bottom 100), the two sections read
+   * A vertical stack padded top 100, bottom 200 and sides 200. With a header
+   * above (padding-bottom 100), the two sections read
    *   as top 100 / sides 200 / bottom 200 with the sections meeting in between.
    */
   :root {

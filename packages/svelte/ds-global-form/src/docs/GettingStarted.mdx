@@ -327,7 +327,8 @@ The errors and touched fields under the array move with their items, as with
 react-hook-form's `useFieldArray`, without validating: `remove(1)` drops
 `contacts.1.*` and shifts `contacts.2.email` to `contacts.1.email`, `move`
 carries an item's messages to its new index, `append` adds an item with none,
-and `replace` clears them, since every item is new. A message on the array
+and `replace` keeps the messages at the indices within the new length and drops
+those beyond it, as `useFieldArray`'s `replace` does. A message on the array
 itself, such as `contacts`, stays. The field array tells the owner through its
 optional `reindex(name, toIndex)` method, which `createFormState` implements. Without an owner, a plain `{#each}` over your own `$state` array, with
 `bind:value` on each field, works too.

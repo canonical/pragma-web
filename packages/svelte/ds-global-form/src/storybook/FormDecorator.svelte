@@ -2,7 +2,7 @@
   import type { Snippet } from "svelte";
   import type { ClassValue } from "svelte/elements";
   import { Form } from "../lib/pattern/Form/index.js";
-  import createFormState from "../lib/utils/owner/createFormState.svelte.js";
+  import { createFormState } from "../lib/utils/index.js";
 
   let {
     class: className,

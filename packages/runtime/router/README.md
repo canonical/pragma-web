@@ -201,10 +201,10 @@ const appShell = wrapper({
   component: ({ children }) => `<main>${String(children)}</main>`,
 });
 
-const [dashboardRoute, reportsRoute] = group(appShell, [
-  route({ url: "/dashboard", content: () => "Dashboard" }),
-  route({ url: "/reports", content: () => "Reports" }),
-] as const);
+const appRoutes = group(appShell, {
+  dashboard: route({ url: "/dashboard", content: () => "Dashboard" }),
+  reports: route({ url: "/reports", content: () => "Reports" }),
+});
 ```
 
 `render()` nests the content in its wrappers afresh on every call. Keeping a shared wrapper mounted across navigation is the view binding's job: in React, `Outlet` does it.
