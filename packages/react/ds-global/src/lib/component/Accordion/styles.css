@@ -5,19 +5,13 @@
    * Accordion styles
    * @implements ds:global.component.accordion
    *
-   * DSL anatomy mapping:
-   * - layout.type: stack -> display: flex; flex-direction: column
-   * - layout.direction: vertical -> flex-direction: column
-   * - appearance.border: color-border-$root
-   *
-   * Tokens follow the Figma spec.
+   * A vertical stack of items.
    */
   :root {
     --accordion-border-radius: var(--dimension-radius-small);
   }
 
   .ds.accordion {
-    /* layout.type: stack, layout.direction: vertical */
     display: flex;
     flex-direction: column;
 
@@ -31,8 +25,8 @@
        .surface context; outside any .surface it defaults to the base background. */
     background: var(--surface-color-background, var(--color-background));
 
-    /* Per the Figma anatomy the accordion has no outer border/frame — only the
-       per-item dividers (see Accordion.Item). */
+    /* The accordion has no outer border or frame, only the per-item dividers
+       (see Accordion.Item). */
     border-radius: var(--accordion-border-radius);
 
     /* Clip item corners to the accordion radius */

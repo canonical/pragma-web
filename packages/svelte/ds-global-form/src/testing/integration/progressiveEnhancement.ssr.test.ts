@@ -1,8 +1,6 @@
 import { render } from "@canonical/svelte-ssr-test";
 import { describe, expect, it } from "vitest";
-import ActionForm from "../ActionForm.fixtures.svelte";
-import createEnhance from "../createEnhance.js";
-import OwnedActionForm from "../OwnedActionForm.fixtures.svelte";
+import { ActionForm, createEnhance, OwnedActionForm } from "../index.js";
 
 const answer = {
   values: { name: "Ada", email: "ada" },

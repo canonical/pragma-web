@@ -2,7 +2,7 @@ import { flushSync } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import RemoteValidation from "../../../testing/RemoteValidation.fixtures.svelte";
+import { RemoteValidation } from "../../../testing/index.js";
 import { VALIDITY_EVENT } from "../../common/constants.js";
 import type { RemoteCheck } from "./types.js";
 
