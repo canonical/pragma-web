@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 /**
- * End-to-end test of the build: boot each of the four server scripts and assert
+ * End-to-end test of the build: boot each of the six server scripts and assert
  * it serves correctly over HTTP. The defects this guards against live at the
  * HTTP/content-type layer (assets served as text/html; a 500 page), so
  * fetch-level assertions catch them — no browser needed.
@@ -31,8 +31,8 @@ interface Cell {
   timeoutMs: number;
   /**
    * Whether this cell server-renders. The plain `dev`/`preview` cells are the
-   * Vite SPA path (no SSR), so they have no `/sitemap.xml` route; the two
-   * `*:bun` cells render it from the sitemap step.
+   * Vite SPA path (no SSR), so they have no `/sitemap.xml` route; the four
+   * `*:bun` and `*:express` cells render it from the sitemap step.
    */
   ssr: boolean;
 }
@@ -40,8 +40,10 @@ interface Cell {
 const MATRIX: Cell[] = [
   { script: "dev", timeoutMs: DEV_READY_MS, ssr: false },
   { script: "dev:bun", timeoutMs: DEV_READY_MS, ssr: true },
+  { script: "dev:express", timeoutMs: DEV_READY_MS, ssr: true },
   { script: "preview", timeoutMs: PREVIEW_READY_MS, ssr: false },
   { script: "preview:bun", timeoutMs: PREVIEW_READY_MS, ssr: true },
+  { script: "preview:express", timeoutMs: PREVIEW_READY_MS, ssr: true },
 ];
 
 /** A JS/TS module or CSS-as-JS asset must never come back as the HTML page. */
@@ -230,6 +232,14 @@ describe("server matrix serves correctly", () => {
 
             const authorized = await fetch(`${server.base}/account?auth=1`);
             expect(authorized.status).toBe(200);
+
+            // A path with malformed percent-encoding is a client error,
+            // answered without a stack trace.
+            const malformed = await fetch(`${server.base}/guides/%E0%A4%A`);
+            expect(malformed.status).toBe(400);
+            expect(await malformed.text()).not.toMatch(
+              /node_modules|at \w+ \(/,
+            );
           }
 
           // SSR cells fetch a route's data by running its warm before

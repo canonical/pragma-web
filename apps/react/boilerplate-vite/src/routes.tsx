@@ -126,7 +126,7 @@ const [dashboard, dashboardInstances, dashboardSettings] = group(
 );
 
 // Static redirect route: matched entirely from the URL, no content — the
-// router (and the SSR disposition helper) answers with a real 301. Static
+// router (and the server's `resolveRoute`) answers with a real 301. Static
 // redirects accept 301 or 308 only; runtime redirect() covers the 302 family.
 const legacyHome = route({
   url: "/home",

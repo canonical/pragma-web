@@ -38,12 +38,18 @@ const port = resolvePort(undefined, process.env.PORT);
 Bun.serve({
   port,
   async fetch(request) {
-    return (
-      (await handleStaticFile(request)) ??
-      (await respondToPreferenceForm(request)) ??
-      (await renderSitemap(request)) ??
-      render(request, htmlString)
-    );
+    try {
+      return (
+        (await handleStaticFile(request)) ??
+        (await respondToPreferenceForm(request)) ??
+        (await renderSitemap(request)) ??
+        (await render(request, htmlString))
+      );
+    } catch (error) {
+      console.error(error);
+
+      return new Response("Internal server error", { status: 500 });
+    }
   },
 });
 

@@ -12,11 +12,7 @@ import {
   type ServerEntrypointProps,
 } from "@canonical/react-ssr/renderer";
 import { getRequestUrl } from "@canonical/react-ssr/server";
-import {
-  createRouter,
-  resolveRoute,
-  warmRoute,
-} from "@canonical/router-core";
+import { createRouter, resolveRoute, warmRoute } from "@canonical/router-core";
 import { i18nConfig } from "#i18n";
 import { fetchLocally, readGraphqlUrl } from "#relay";
 import { appRoutes, middleware, notFoundRoute } from "../routes.js";
@@ -61,6 +57,10 @@ export default async function renderPage(
       AbortSignal.timeout(WARM_TIMEOUT_MS),
     ]),
     context,
+    // The page still renders; the browser fetches what is missing.
+    onError: (error) => {
+      console.warn(`Data for ${url} failed; rendering without it.`, error);
+    },
   });
 
   if (answer.kind === "redirect") {

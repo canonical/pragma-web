@@ -1,8 +1,8 @@
 # React Vite Boilerplate
 
 A production-ready React application scaffold built on Canonical's shared design
-system, router, and SSR packages. It ships server-side rendering on Bun,
-route-based data loading, a component library wired to design tokens,
+system, router, and SSR packages. It ships server-side rendering on Bun by
+default, or on Node with Express, route-based data loading, a component library wired to design tokens,
 and Storybook — configured so the golden path works on first run.
 
 This is the reference application behind `@canonical/summon`'s `application/react`
@@ -20,17 +20,22 @@ build before shipping, run `bun run preview:bun` instead.
 
 ## Running the app
 
-The server scripts form a **2×2 matrix** — two modes (development and preview)
-across two targets (a client-only SPA, and SSR on Bun). Picking a cell is
-picking a column and a row:
+The server scripts form a **2×3 matrix** — two modes (development and preview)
+across three targets (a client-only SPA, SSR on Bun, SSR on Node/Express).
+Picking a cell is picking a column and a row:
 
 |                  | `dev` — transform, HMR | `preview` — compiled, production-faithful |
 | ---------------- | ---------------------- | ----------------------------------------- |
 | **SPA** (no SSR) | `bun run dev`          | `bun run preview`                         |
 | **SSR · Bun**    | `bun run dev:bun`      | `bun run preview:bun`                     |
+| **SSR · Node**   | `bun run dev:express`  | `bun run preview:express`                 |
 
-The naming is systematic: the bare name is the **SPA**, the `:bun` suffix
-selects **SSR**, and the `dev` / `preview` prefix selects the **mode**. Reach for `dev:*` while building — it is the fast inner loop — and for
+The naming is systematic: the bare name is the **SPA**, the `:bun` / `:express`
+suffix selects the **SSR stack**, and the `dev` / `preview` prefix selects the
+**mode**. **Bun is the default stack** — the quick start uses it. To serve on
+Node instead, run the `:express` scripts: they run the same steps, so the
+pages, statuses and redirects are the same; an application that keeps only
+one stack deletes the other pair of server files and scripts. Reach for `dev:*` while building — it is the fast inner loop — and for
 `preview:*` when verifying that the production bundle behaves before a deploy.
 
 One asymmetry to expect in the **SPA** cells: this app is the server-rendered
@@ -51,9 +56,9 @@ different priorities, and a single server cannot serve both well.
   own middleware — there is no build step, so changes appear immediately.
 - **`preview*`** optimises for fidelity. `build:client` produces `dist/client`
   (hashed assets and a built `index.html`), `build:server` compiles the page and
-  sitemap steps to `dist/server`, and `src/server/preview.bun.ts` serves the
-  built client statically while server-rendering from the built shell — the
-  same artifact that deploys.
+  sitemap steps to `dist/server`, and `src/server/preview.bun.ts` (or
+  `preview.express.ts`) serves the built client statically while
+  server-rendering from the built shell — the same artifact that deploys.
 
 ### The server is a list of steps
 
@@ -74,10 +79,14 @@ Bun.serve({
 });
 ```
 
-`renderPage` (`src/server/renderPage.tsx`) is the same in every cell, from
-source under Vite or compiled: it creates the request's Relay environment and
-router, then runs the steps
-[`@canonical/react-ssr`](../../../packages/react/ssr) provides —
+The Express servers run the same list inside one middleware, turning the Node
+request into a Fetch `Request` with `toFetchRequest` and writing the answer back
+with `sendFetchResponse` (both from `@canonical/react-ssr/server`).
+
+`renderPage` (`src/server/renderPage.tsx`) is the same in every cell and on
+both stacks, from source under Vite or compiled: it creates the request's Relay
+environment and router, then runs the steps
+[`@canonical/router-core`](../../../packages/runtime/router) provides —
 `resolveRoute` (a redirect, or the document's status), `warmRoute` (run the
 matched route's `warm` and wait for its data) — and streams the document with
 `JSXRenderer`, embedding the router state and the Relay records the browser
@@ -106,14 +115,14 @@ production behaviour.
 ```bash
 bun run test          # unit + component tests (Vitest, jsdom)
 bun run test:coverage # the same, with a coverage report
-bun run test:e2e      # boots all four matrix servers and asserts each serves
+bun run test:e2e      # boots all six matrix servers and asserts each serves
 ```
 
 `src/client/hydrateApp.test.tsx` renders a page with the real server step and
 hydrates it with the real client step, failing when the server's HTML and the
 first client render differ.
 
-`test:e2e` is an end-to-end test *of the build*: it runs each of the four scripts
+`test:e2e` is an end-to-end test *of the build*: it runs each of the six scripts
 above — including the production builds that `preview:*` performs — and asserts
 that every server returns a rendered document and serves its client assets with
 the correct content type. It is slower than the unit suite by design and is kept
@@ -129,8 +138,10 @@ src/
 │   └── readInitialData.ts The data the server embedded, or the page's own
 ├── server/
 │   ├── renderPage.tsx    Renders a page: resolve, warm, render
-│   ├── server.bun.ts     Bun dev server (Vite middleware)
-│   └── preview.bun.ts    Bun preview server (the production build)
+│   ├── server.bun.ts     Bun dev server (Vite middleware), the default
+│   ├── preview.bun.ts    Bun preview server (the production build)
+│   ├── server.express.ts Node/Express dev server (Vite middleware)
+│   └── preview.express.ts Node/Express preview server
 ├── sitemap/              The sitemap step
 ├── domains/              Feature domains, each owning its routes and pages
 │   ├── marketing/        Home, guides

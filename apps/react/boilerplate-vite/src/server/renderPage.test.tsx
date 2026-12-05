@@ -47,6 +47,58 @@ describe("renderPage", () => {
     expect(response.headers.get("location")).toBe("/login?from=%2Faccount");
   });
 
+  it("renders a path with malformed percent-encoding as a 400 page", async () => {
+    expect((await render("/guides/%E0%A4%A")).status).toBe(400);
+  });
+
+  it("embeds records holding </script> without closing the data script", async () => {
+    const hostile = "</script><script>alert(1)</script>";
+    vi.stubEnv("VITE_GRAPHQL_URL", "https://api.example.test/graphql");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          data: {
+            viewer: {
+              name: hostile,
+              products: {
+                totalCount: 0,
+                pageInfo: { hasNextPage: false },
+                edges: [],
+              },
+            },
+          },
+        }),
+      ),
+    );
+
+    const html = await (await render("/catalog")).text();
+    const data = html.slice(html.indexOf("__INITIAL_DATA__"));
+
+    expect(data).not.toContain(hostile);
+    expect(data).toContain("\\u003c/script>\\u003cscript>alert(1)");
+    vi.unstubAllEnvs();
+  });
+
+  it("logs a failed fetch and still renders the page", async () => {
+    vi.stubEnv("VITE_GRAPHQL_URL", "https://api.example.test/graphql");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("down", { status: 503 })),
+    );
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const response = await render("/catalog");
+
+    expect(response.status).toBe(200);
+    expect(warn).toHaveBeenCalledWith(
+      "Data for /catalog failed; rendering without it.",
+      expect.objectContaining({ message: expect.stringContaining("503") }),
+    );
+    warn.mockRestore();
+    vi.unstubAllEnvs();
+  });
+
   it("renders an unknown URL as a 404 page", async () => {
     expect((await render("/nowhere")).status).toBe(404);
   });

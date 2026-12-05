@@ -1,0 +1,84 @@
+/**
+ * The development server on Node and Express: Vite serves the client modules
+ * with hot reload, and every page is rendered on the server from the source,
+ * reloaded on each request. The steps are the Bun server's, in the same
+ * order; each answers the request or passes it on.
+ */
+import { readFile } from "node:fs/promises";
+import {
+  resolvePort,
+  sendFetchResponse,
+  toFetchRequest,
+} from "@canonical/react-ssr/server";
+import express from "express";
+import { createServer as createViteServer } from "vite";
+import { respondToPreferenceForm } from "./handlePreferenceForm.js";
+
+const vite = await createViteServer({
+  server: { middlewareMode: true },
+  appType: "custom",
+});
+
+async function renderSitemap(request: Request): Promise<Response | null> {
+  const { default: render } = await vite.ssrLoadModule(
+    "/src/sitemap/renderSitemap.ts",
+  );
+
+  return render(request);
+}
+
+async function renderPage(request: Request): Promise<Response> {
+  const { pathname, search } = new URL(request.url);
+  const htmlString = await vite.transformIndexHtml(
+    pathname + search,
+    await readFile("index.html", "utf-8"),
+  );
+  const { default: render } = await vite.ssrLoadModule(
+    "/src/server/renderPage.tsx",
+  );
+
+  return render(request, htmlString);
+}
+
+const port = resolvePort(undefined, process.env.PORT);
+const app = express();
+
+app.use(vite.middlewares);
+app.use(async (req, res, next) => {
+  try {
+    const request = toFetchRequest(req, res);
+
+    await sendFetchResponse(
+      res,
+      (await respondToPreferenceForm(request)) ??
+        (await renderSitemap(request)) ??
+        (await renderPage(request)),
+    );
+  } catch (error) {
+    vite.ssrFixStacktrace(error as Error);
+    next(error);
+  }
+});
+
+// The last step. Vite decodes asset paths first, so malformed
+// percent-encoding is the client's error; anything else answers 500.
+app.use(
+  (
+    error: unknown,
+    _req: express.Request,
+    res: express.Response,
+    _next: express.NextFunction,
+  ) => {
+    if (error instanceof URIError) {
+      res.status(400).type("text/plain").send("Bad request");
+      return;
+    }
+
+    console.error(error);
+    res.status(500).type("text/plain").send("Internal server error");
+  },
+);
+
+app.listen(port, () => {
+  console.log(`Express dev server on http://localhost:${port}/`);
+});

@@ -47,6 +47,12 @@ Bun.serve({
         (await renderPage(request))
       );
     } catch (error) {
+      // Vite decodes asset paths first: malformed percent-encoding is the
+      // client's error.
+      if (error instanceof URIError) {
+        return new Response("Bad request", { status: 400 });
+      }
+
       vite.ssrFixStacktrace(error as Error);
       console.error(error);
 
