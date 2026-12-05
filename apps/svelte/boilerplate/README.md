@@ -58,7 +58,7 @@ src/
 │   │   ├── (public)/       The public pages, in one constrained column
 │   │   └── dashboard/      The dashboard, in the application shell
 │   ├── preferences/, language/  The theme and language forms' targets without JavaScript
-│   ├── home/, icons/, sitemap.xml/
+│   ├── home/, sitemap.xml/
 ├── spa/routes/             The SPA route tree: the same pages, browser-only loads
 ├── params/                 Route matchers (the guide slug)
 ├── layouts/                The layouts both trees share: root, top bar, public, error
