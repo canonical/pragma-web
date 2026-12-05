@@ -16,19 +16,16 @@ import {
   useId,
   useRef,
 } from "react";
-import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
-import { useSuggestedFacets } from "../../../../hooks/index.js";
-import type {
-  DataViewsQueryBarPreset,
-  QueryBarOption,
-} from "../../../../types.js";
+import { useDataViewsRoot } from "../../../../../hooks/index.js";
+import { useSuggestedFacets } from "../../hooks/index.js";
+import type { DataViewsQueryBarPreset, QueryBarOption } from "../../types.js";
 import {
   entryFormat,
   listChipClauses,
   speakClause,
   suggestOptions,
-} from "../../../../utils/index.js";
-import { StepListbox } from "../StepListbox/index.js";
+} from "../../utils/index.js";
+import { StepListbox } from "./common/StepListbox/index.js";
 import { useWalk } from "./hooks/index.js";
 import type { AddFilterWalkProps } from "./types.js";
 import "./styles.css";

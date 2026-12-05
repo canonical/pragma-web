@@ -228,8 +228,13 @@ export type BundleOutput = {
   readonly output: readonly (
     | {
         readonly type: "chunk";
+        readonly fileName: string;
+        readonly isEntry: boolean;
+        readonly imports: readonly string[];
         readonly moduleIds: readonly string[];
         readonly code: string;
+        /** Vite's record of the stylesheets the chunk brings. */
+        readonly viteMetadata?: { readonly importedCss: ReadonlySet<string> };
       }
     | {
         readonly type: "asset";

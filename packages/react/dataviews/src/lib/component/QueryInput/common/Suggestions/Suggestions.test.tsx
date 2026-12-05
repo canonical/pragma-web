@@ -9,7 +9,7 @@ import {
   vi,
 } from "vitest";
 import { installPopoverStandIn } from "../../../../../../testing/index.js";
-import useSuggestions from "../../hooks/useSuggestions.js";
+import { useSuggestions } from "../SuggestionsEngine/hooks/index.js";
 import type { QueryInputOption } from "../types.js";
 import Suggestions from "./Suggestions.js";
 

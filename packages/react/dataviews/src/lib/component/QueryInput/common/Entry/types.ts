@@ -5,6 +5,6 @@ import type { GetEntryProps } from "../types.js";
 export type EntryProps = ComponentProps<"input"> & {
   /** Whether scripts have run. */
   isMounted: boolean;
-  /** Merges the combobox props into the input's own. */
-  getEntryProps: GetEntryProps;
+  /** Merges the combobox props into the input's own, once it has loaded. */
+  getEntryProps?: GetEntryProps | undefined;
 };

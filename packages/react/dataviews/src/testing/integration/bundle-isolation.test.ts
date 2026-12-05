@@ -23,11 +23,18 @@ const lib = path.resolve(
   "../../lib",
 );
 
-/** Bundle one consumer module; return its module graph, its code and its CSS. */
+/**
+ * Bundle one consumer module; return its module graph, the part of it the
+ * page loads first (the entry and its static imports), each chunk it loads
+ * later, its code, its CSS and the CSS it loads first.
+ */
 const bundle = async (
   source: string,
 ): Promise<{
   readonly modules: string[];
+  readonly initial: string[];
+  readonly deferred: string[][];
+  readonly initialCss: string;
   readonly code: string;
   readonly css: string;
 }> => {
@@ -59,9 +66,22 @@ const bundle = async (
   const files = (Array.isArray(result) ? result : [result]).flatMap(
     (output) => output.output,
   );
+  const chunks = files.flatMap((file) => (file.type === "chunk" ? [file] : []));
+  const loadedFirst = new Set<string>();
+  const visit = (fileName: string): void => {
+    if (loadedFirst.has(fileName)) return;
+    loadedFirst.add(fileName);
+    const chunk = chunks.find((each) => each.fileName === fileName);
+    for (const imported of chunk?.imports ?? []) visit(imported);
+  };
+  for (const chunk of chunks) if (chunk.isEntry) visit(chunk.fileName);
   return {
-    modules: files.flatMap((file) =>
-      file.type === "chunk" ? file.moduleIds : [],
+    modules: chunks.flatMap((chunk) => chunk.moduleIds),
+    initial: chunks.flatMap((chunk) =>
+      loadedFirst.has(chunk.fileName) ? chunk.moduleIds : [],
+    ),
+    deferred: chunks.flatMap((chunk) =>
+      loadedFirst.has(chunk.fileName) ? [] : [[...chunk.moduleIds]],
     ),
     code: files
       .flatMap((file) => (file.type === "chunk" ? [file.code] : []))
@@ -69,6 +89,18 @@ const bundle = async (
     css: files
       .flatMap((file) =>
         file.type === "asset" && file.fileName.endsWith(".css")
+          ? [String(file.source)]
+          : [],
+      )
+      .join(""),
+    initialCss: files
+      .flatMap((file) =>
+        file.type === "asset" &&
+        chunks.some(
+          (chunk) =>
+            loadedFirst.has(chunk.fileName) &&
+            chunk.viteMetadata?.importedCss.has(file.fileName) === true,
+        )
           ? [String(file.source)]
           : [],
       )
@@ -129,6 +161,28 @@ describe("bundle isolation", () => {
     expect(modules.filter((id) => id.includes("/PaginationBar/"))).toEqual([]);
     expect(css).toContain("data-table");
     expect(css).not.toContain("virtual");
+  });
+
+  it("loads every deferred part late in a whole screen, over one core", async () => {
+    const { modules, initial, deferred } = await bundle(
+      `export { DataTableSettingsMenu, DataViewsQueryBar, DataViewsTable } from ${quotePath("index.ts")};`,
+    );
+    expect(
+      initial.filter((id) =>
+        /\/(SuggestionsEngine|useSuggestions|AddFilterWalk|ResizeHandle|HeaderMenu)\.tsx?$|\/downshift\//.test(
+          id,
+        ),
+      ),
+    ).toEqual([]);
+    expect(deferred.length).toBeGreaterThanOrEqual(4);
+    // The placed settings menu ships first, with the table.
+    expect(
+      initial.some((id) => id.endsWith("/DataTableSettingsMenu.tsx")),
+    ).toBe(true);
+    // Each core module is in one chunk only.
+    const core = modules.filter((id) => id.includes("/runtime/dataviews/"));
+    expect(core.length).toBeGreaterThan(0);
+    expect(new Set(core).size).toBe(core.length);
   });
 
   it("ships the root without any part", async () => {
@@ -222,5 +276,93 @@ export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
     ).toEqual([]);
     // A virtualized table's root rules ship with the table's own sheet.
     expect(css).toContain(".ds.data-table > .table.bounded");
+  });
+
+  it("loads the query suggestions after hydration", async () => {
+    const { initial, deferred } = await bundle(
+      `export { QueryInput } from ${quotePath("index.ts")};`,
+    );
+    expect(initial.some((id) => id.endsWith("/QueryInput.tsx"))).toBe(true);
+    expect(
+      initial.filter((id) =>
+        /\/downshift\/|\/useSuggestions\.ts$|\/Suggestions\.tsx$/.test(id),
+      ),
+    ).toEqual([]);
+    expect(
+      deferred.some(
+        (chunk) =>
+          chunk.some((id) => id.endsWith("/useSuggestions.ts")) &&
+          chunk.some((id) => id.includes("/downshift/")),
+      ),
+    ).toBe(true);
+  });
+
+  it("loads the sheet's filter walk after hydration", async () => {
+    const { initial, deferred } = await bundle(
+      `export { DataViewsQueryBar } from ${quotePath("index.ts")};`,
+    );
+    expect(initial.some((id) => id.endsWith("/Sheet.tsx"))).toBe(true);
+    expect(
+      initial.filter((id) => /\/(AddFilterWalk|StepListbox)\.tsx$/.test(id)),
+    ).toEqual([]);
+    expect(
+      deferred.some((chunk) =>
+        chunk.some((id) => id.endsWith("/AddFilterWalk.tsx")),
+      ),
+    ).toBe(true);
+  });
+
+  it("loads the column resize handle after hydration", async () => {
+    const { initial, deferred } = await bundle(
+      `export { DataTable } from ${quotePath("index.ts")};`,
+    );
+    expect(initial.some((id) => id.endsWith("/HeaderCell.tsx"))).toBe(true);
+    expect(initial.filter((id) => id.endsWith("/ResizeHandle.tsx"))).toEqual(
+      [],
+    );
+    expect(
+      deferred.some((chunk) =>
+        chunk.some((id) => id.endsWith("/ResizeHandle.tsx")),
+      ),
+    ).toBe(true);
+  });
+
+  it("loads the column menu after hydration", async () => {
+    const { initial, deferred } = await bundle(
+      `export { DataTable } from ${quotePath("index.ts")};`,
+    );
+    expect(initial.filter((id) => id.endsWith("/HeaderMenu.tsx"))).toEqual([]);
+    expect(
+      deferred.some((chunk) =>
+        chunk.some((id) => id.endsWith("/HeaderMenu.tsx")),
+      ),
+    ).toBe(true);
+  });
+
+  it("keeps the settings menu out of a bare table", async () => {
+    const { initial } = await bundle(
+      `export { DataTable } from ${quotePath("index.ts")};`,
+    );
+    expect(
+      initial.filter((id) =>
+        /\/(DataTableSettingsMenu|withDropdownMenu)\.tsx$/.test(id),
+      ),
+    ).toEqual([]);
+  });
+
+  it("sizes a bare table's menu slot from its first stylesheet", async () => {
+    const { initialCss } = await bundle(
+      `export { DataTable } from ${quotePath("index.ts")};`,
+    );
+    expect(initialCss).toContain(".ds.icon-button");
+  });
+
+  it("ships the settings menu with the table that places it", async () => {
+    const { initial } = await bundle(
+      `export { DataTable, DataTableSettingsMenu } from ${quotePath("index.ts")};`,
+    );
+    expect(
+      initial.some((id) => id.endsWith("/DataTableSettingsMenu.tsx")),
+    ).toBe(true);
   });
 });

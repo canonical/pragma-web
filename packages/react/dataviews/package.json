@@ -14,6 +14,10 @@
       "types": "./dist/types/index.d.ts",
       "import": "./dist/esm/index.js"
     },
+    "./testing": {
+      "types": "./dist/types/testing/index.d.ts",
+      "import": "./dist/esm/testing/index.js"
+    },
     "./virtualization": {
       "types": "./dist/types/lib/virtualization/index.d.ts",
       "import": "./dist/esm/lib/virtualization/index.js"

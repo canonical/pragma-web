@@ -4,7 +4,7 @@ import type {
   QueryGroup,
 } from "@canonical/dataviews-core";
 import type { ComponentProps } from "react";
-import type { UseAnnounceOutcomeResult } from "../../../../hooks/index.js";
+import type { UseAnnounceOutcomeResult } from "../../hooks/index.js";
 
 /** A step of "Add filter", or none while the walk is closed. */
 export type WalkStep = "closed" | "field" | "operator" | "value";

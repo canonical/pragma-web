@@ -9,13 +9,53 @@ import {
   useEffect,
   useRef,
 } from "react";
+import { IconButtonStandIn } from "../../../../../../../common/IconButtonStandIn/index.js";
 import { MessagesContext } from "../../../../../../../common/index.js";
 import { useHydrationFocusHandoff } from "../../../../../../../hooks/index.js";
-import { HeaderMenu } from "../HeaderMenu/index.js";
-import { ResizeHandle } from "../ResizeHandle/index.js";
+import { deferPart } from "../../../../../../../utils/index.js";
+import type { HeaderMenuProps } from "../HeaderMenu/index.js";
+import type { ResizeHandleProps } from "../ResizeHandle/index.js";
 import type { HeaderCellProps } from "./types.js";
 
 const componentCssClassName = "ds data-table-header-cell";
+
+/**
+ * The handle's place, kept until it arrives, so the label does not shrink
+ * at hydration, as the handle's code loads, or as held columns are let go.
+ * Without scripting the stylesheet drops it.
+ */
+const handleSlot = <span className="handle-slot" aria-hidden="true" />;
+
+/**
+ * The column menu's place until its code loads: the menu's own button,
+ * unseen and inert, so its size and stylesheet are there from the first
+ * chunk and the label keeps its width as the menu arrives. Hidden from
+ * assistive technology, it is named for the column all the same.
+ */
+const drawMenuSlot = ({ header, columnId }: HeaderMenuProps): ReactElement => (
+  <IconButtonStandIn
+    icon="menu-contextual"
+    importance="tertiary"
+    className="menu-slot"
+    aria-label={typeof header === "string" ? header : columnId}
+    aria-hidden="true"
+    tabIndex={-1}
+    disabled
+  />
+);
+
+/** The column's menu, loaded after hydration; its slot until then. */
+const DeferredHeaderMenu = deferPart<HeaderMenuProps>(
+  () => import("../HeaderMenu/index.js").then(({ HeaderMenu }) => HeaderMenu),
+  { name: "HeaderMenu", fallback: drawMenuSlot },
+);
+
+/** The column's resize handle, loaded after hydration; its slot until then. */
+const DeferredResizeHandle = deferPart<ResizeHandleProps>(
+  () =>
+    import("../ResizeHandle/index.js").then(({ ResizeHandle }) => ResizeHandle),
+  { name: "ResizeHandle", fallback: handleSlot },
+);
 
 /** The ordering's icon. A column the ordering does not name shows none. */
 const sortIcon = {
@@ -246,7 +286,7 @@ export default function HeaderCell({
         offers.hide ||
         offers["move-left"] ||
         offers["move-right"]) ? (
-        <HeaderMenu
+        <DeferredHeaderMenu
           columnId={column.id}
           header={column.header}
           sortable={sortable}
@@ -262,14 +302,9 @@ export default function HeaderCell({
       {/* A focusable handle whose keys resize only once scripts run and
           while columns may change: none otherwise, so nothing is offered
           that does not work. */}
-      {resizable && (!hydrated || held) ? (
-        // The handle's place, kept until it arrives, so the label does not
-        // shrink at hydration or as held columns are let go. Without
-        // scripting the stylesheet drops it.
-        <span className="handle-slot" aria-hidden="true" />
-      ) : null}
+      {resizable && (!hydrated || held) ? handleSlot : null}
       {resizable && hydrated && !held ? (
-        <ResizeHandle
+        <DeferredResizeHandle
           interaction={interaction}
           columnId={column.id}
           name={column.header}

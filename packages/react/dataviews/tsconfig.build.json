@@ -12,13 +12,15 @@
     "types": ["node", "react", "react-dom"]
   },
   // Built from the entry points, so only what an export reaches is emitted:
-  // the unexported prototypes stay out. The Vite types declare the
-  // stylesheets the parts import; the invoker types, the dialogs' commands.
+  // the unexported prototypes and all of src/testing but its entry stay out.
+  // The Vite types declare the stylesheets the parts import; the invoker
+  // types, the dialogs' commands.
   "include": [],
   "files": [
     "src/vite-env.d.ts",
     "src/react-invoker-commands.d.ts",
     "src/index.ts",
-    "src/lib/virtualization/index.ts"
+    "src/lib/virtualization/index.ts",
+    "src/testing/index.ts"
   ]
 }

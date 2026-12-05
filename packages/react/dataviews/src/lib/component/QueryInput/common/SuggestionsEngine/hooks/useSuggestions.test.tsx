@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import type { FocusEvent, RefObject } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { QueryInputOption } from "../common/types.js";
+import type { QueryInputOption } from "../../types.js";
 import useSuggestions from "./useSuggestions.js";
 
 /** The hook's inputs by name, so a test overrides one. */

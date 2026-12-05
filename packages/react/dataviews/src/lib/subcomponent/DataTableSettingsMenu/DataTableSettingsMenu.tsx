@@ -15,6 +15,7 @@ import { IconButtonStandIn } from "../../common/IconButtonStandIn/index.js";
 import { MessagesContext } from "../../common/index.js";
 import { composeMessage } from "../../utils/index.js";
 import { ItemLabel } from "./common/ItemLabel/index.js";
+import { SETTINGS_MENU_MARK } from "./constants.js";
 import LabelsContext from "./LabelsContext.js";
 import SettingsMenuContext from "./SettingsMenuContext.js";
 import type {
@@ -221,3 +222,9 @@ export default function DataTableSettingsMenu({
     </LabelsContext>
   );
 }
+
+// The table knows the menu among its settings by this mark, never by
+// importing it, so a table that places no menu ships none.
+Object.defineProperty(DataTableSettingsMenu, SETTINGS_MENU_MARK, {
+  value: true,
+});

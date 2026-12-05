@@ -2,8 +2,12 @@ import type { Meta, StoryFn } from "@storybook/react-vite";
 import type { ReactElement } from "react";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { withServerMarkup } from "../../../storybook/decorators/index.js";
+import {
+  withHeldParts,
+  withServerMarkup,
+} from "../../../storybook/decorators/index.js";
 import { QueryBuilder } from "../../../storybook/QueryBuilder/index.js";
+import { holdDeferredParts } from "../../../testing/index.js";
 import { QueryChips } from "../../group/QueryChips/index.js";
 import { QueryChip } from "../QueryChip/index.js";
 import Component from "./QueryInput.js";
@@ -426,6 +430,37 @@ Suggestions.play = async ({ canvasElement }) => {
   await expect(findEntry(canvasElement)).toHaveAttribute(
     "aria-activedescendant",
     expect.stringMatching(/./),
+  );
+};
+
+/**
+ * Before the suggestions' code loads, the entry is a text input that takes
+ * text. As the code arrives, the same element becomes the combobox,
+ * keeping its text and its focus.
+ */
+export const BeforeItsCodeLoads: StoryFn = () => <TextHost options={FIELDS} />;
+BeforeItsCodeLoads.loaders = [() => ({ hold: holdDeferredParts() })];
+BeforeItsCodeLoads.decorators = [withHeldParts];
+BeforeItsCodeLoads.tags = ["!autodocs"];
+BeforeItsCodeLoads.play = async ({ canvasElement, loaded }) => {
+  const canvas = within(canvasElement);
+  const entry = canvas.getByRole("textbox", { name: "Filter machines" });
+  await expect(canvas.queryByRole("listbox", { hidden: true })).toBeNull();
+  await userEvent.click(entry);
+  await userEvent.keyboard("s");
+  await expect(entry).toHaveValue("s");
+  await loaded["hold"].release();
+  await expect(
+    await canvas.findByRole("combobox", { name: "Filter machines" }),
+  ).toBe(entry);
+  await expect(entry).toHaveFocus();
+  await expect(entry).toHaveValue("s");
+  await userEvent.keyboard("{ArrowDown}");
+  await waitFor(() =>
+    expect(entry).toHaveAttribute(
+      "aria-activedescendant",
+      expect.stringMatching(/./),
+    ),
   );
 };
 

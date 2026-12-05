@@ -440,6 +440,12 @@
       --focus-outline-offset: calc(-1 * var(--focus-outline-width, 2px));
       flex: none;
     }
+
+    /* The menu button's place until its code loads: its size, unseen. */
+    & > .menu-slot {
+      flex: none;
+      visibility: hidden;
+    }
   }
 
   /* Without anchor positioning the reason stands below the heading, in

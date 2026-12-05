@@ -32,7 +32,7 @@ import {
   speakChip,
   spellInvoker,
 } from "../../utils/index.js";
-import { AddFilterWalk } from "./common/AddFilterWalk/index.js";
+import { DeferredAddFilterWalk } from "../DeferredAddFilterWalk/index.js";
 import { SheetChip } from "./common/SheetChip/index.js";
 import type { SheetProps } from "./types.js";
 import "./styles.css";
@@ -125,6 +125,12 @@ export default function Sheet({
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
   // Every part inside speaks through the sheet's region while it is open.
   const context = useMemo(() => ({ ...root, announce }), [root, announce]);
+
+  // The walk's code loads once scripts take over, before a press asks.
+  // @note Impure: starts a chunk's load.
+  useEffect(() => {
+    if (hydrated) void DeferredAddFilterWalk.load();
+  }, [hydrated]);
 
   // A dialog opened before scripts ran is open as they take over.
   // @note Impure: reads the dialog's open state.
@@ -342,7 +348,7 @@ export default function Sheet({
                 </QueryChips>
               )}
               {hydrated && (
-                <AddFilterWalk
+                <DeferredAddFilterWalk
                   group={ownGroup}
                   announceOutcome={announceOutcome}
                   onAdded={(added) =>

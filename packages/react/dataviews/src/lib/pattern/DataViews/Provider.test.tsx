@@ -62,8 +62,15 @@ describe("DataViews root", () => {
     expect(screen.getByText("inside the collection")).toBeInTheDocument();
   });
 
+  it("is named DataViews in the developer tools", () => {
+    expect(Reflect.get(DataViews, "displayName")).toBe("DataViews");
+  });
+
   it("carries no parts as members", () => {
-    expect(Object.keys(DataViews)).toEqual([]);
+    // Its name for the developer tools is no part.
+    expect(
+      Object.keys(DataViews).filter((key) => key !== "displayName"),
+    ).toEqual([]);
   });
 
   it("throws when the provider is not a genuine DataViews provider", () => {

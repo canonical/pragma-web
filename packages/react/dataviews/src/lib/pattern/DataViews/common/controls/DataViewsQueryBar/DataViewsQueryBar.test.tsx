@@ -41,6 +41,7 @@ import {
   vi,
 } from "vitest";
 import {
+  holdPartsForTest,
   installPopoverStandIn,
   installResizeObserverStandIn,
   type ResizeObserverStandIn,
@@ -2887,6 +2888,59 @@ describe("DataViewsQueryBar", () => {
       fireEvent.click(sheet.getByRole("button", { name: "Close filters" }));
       expect(dialog).not.toHaveAttribute("open");
       expect(dialog.querySelector(".body")).toBeNull();
+    });
+
+    it("opens the sheet once its walk has loaded, pressed meanwhile", async () => {
+      const hold = holdPartsForTest();
+      mount({ query: "status=deployed" });
+      resizeBar(320);
+      const summary = screen.getByRole("button", {
+        name: "Filters, 1 applied",
+      });
+      fireEvent.click(summary);
+      const dialog = screen.getByRole("dialog", { hidden: true });
+      expect(dialog).not.toHaveAttribute("open");
+      expect(summary).toHaveAttribute("aria-busy", "true");
+      await hold.release();
+      await waitFor(() => expect(dialog).toHaveAttribute("open"));
+      expect(summary).not.toHaveAttribute("aria-busy");
+      expect(
+        within(dialog).getByRole("button", { name: "Add filter" }),
+      ).toBeInTheDocument();
+    });
+
+    it("opens the sheet once for two presses while its walk loads", async () => {
+      const hold = holdPartsForTest();
+      mount({ query: "status=deployed" });
+      resizeBar(320);
+      const summary = screen.getByRole("button", {
+        name: "Filters, 1 applied",
+      });
+      fireEvent.click(summary);
+      fireEvent.click(summary);
+      const dialog = screen.getByRole("dialog", { hidden: true });
+      expect(summary).toHaveAttribute("aria-busy", "true");
+      await hold.release();
+      await waitFor(() => expect(dialog).toHaveAttribute("open"));
+      expect(summary).not.toHaveAttribute("aria-busy");
+    });
+
+    it("leaves a sheet opened while its walk loaded as it is", async () => {
+      const hold = holdPartsForTest();
+      mount({ query: "status=deployed" });
+      resizeBar(320);
+      const summary = screen.getByRole("button", {
+        name: "Filters, 1 applied",
+      });
+      fireEvent.click(summary);
+      const dialog = screen.getByRole("dialog", {
+        hidden: true,
+      }) as HTMLDialogElement;
+      expect(summary).toHaveAttribute("aria-busy", "true");
+      act(() => dialog.showModal());
+      await hold.release();
+      await waitFor(() => expect(summary).not.toHaveAttribute("aria-busy"));
+      expect(dialog).toHaveAttribute("open");
     });
 
     it("closes the sheet as the bar widens, focus on the entry", () => {

@@ -12,6 +12,14 @@
       gap: var(--dimension-050);
     }
 
+    /* Drawn pressed while the sheet waits for its walk. */
+    &[aria-busy="true"] {
+      background-color: var(
+        --modifier-surface-active,
+        var(--button-color-background-active)
+      );
+    }
+
     /* The count's words: text for assistive technology only. Unthemable
        geometry. */
     & .assistive {

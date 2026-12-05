@@ -1,5 +1,11 @@
 import { installFakeClock } from "@canonical/dataviews-core/testing";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { createRef, useState } from "react";
 import {
@@ -11,7 +17,10 @@ import {
   it,
   vi,
 } from "vitest";
-import { installPopoverStandIn } from "../../../../testing/index.js";
+import {
+  holdPartsForTest,
+  installPopoverStandIn,
+} from "../../../../testing/index.js";
 import { useQueryEntry } from "../../common/QueryEntry/index.js";
 import { useRovingItem } from "../../common/Roving/index.js";
 import QueryInput from "./QueryInput.js";
@@ -781,6 +790,63 @@ describe("QueryInput", () => {
       fireEvent.focus(own);
       expect(hide).not.toHaveBeenCalled();
       expect(status).toHaveTextContent("No matches");
+    });
+  });
+
+  describe("before its suggestions load", () => {
+    it("is a text input that takes text, with no list", async () => {
+      const hold = holdPartsForTest();
+      const onValueChange = vi.fn();
+      render(
+        <QueryInput
+          {...base}
+          options={OPTIONS}
+          onValueChange={onValueChange}
+        />,
+      );
+      const entry = screen.getByRole("textbox", { name: "Filter machines" });
+      expect(entry).toHaveAttribute("type", "text");
+      expect(entry).toBeEnabled();
+      expect(screen.queryByRole("listbox", { hidden: true })).toBeNull();
+      fireEvent.change(entry, { target: { value: "stat" } });
+      expect(onValueChange).toHaveBeenCalledWith("stat");
+      await hold.release();
+      expect(
+        await screen.findByRole("combobox", { name: "Filter machines" }),
+      ).toBe(entry);
+    });
+
+    it("keeps the focus it finds, and opens the list on it", async () => {
+      const hold = holdPartsForTest();
+      render(<QueryInput {...base} options={OPTIONS} />);
+      const entry = screen.getByRole("textbox", { name: "Filter machines" });
+      act(() => entry.focus());
+      await hold.release();
+      const combobox = await screen.findByRole("combobox", {
+        name: "Filter machines",
+      });
+      expect(combobox).toBe(entry);
+      expect(entry).toHaveFocus();
+      expect(entry).toHaveAttribute("aria-expanded", "true");
+    });
+
+    it("keeps a chip entry's focus, and opens the list on it", async () => {
+      const hold = holdPartsForTest();
+      render(
+        <QueryInput {...base} options={OPTIONS}>
+          <ChipEntry />
+        </QueryInput>,
+      );
+      const chip = screen.getByRole("textbox", { name: "Value for status" });
+      act(() => chip.focus());
+      await hold.release();
+      expect(
+        await screen.findByRole("combobox", { name: "Value for status" }),
+      ).toBe(chip);
+      await waitFor(() =>
+        expect(chip).toHaveAttribute("aria-expanded", "true"),
+      );
+      expect(chip).toHaveFocus();
     });
   });
 

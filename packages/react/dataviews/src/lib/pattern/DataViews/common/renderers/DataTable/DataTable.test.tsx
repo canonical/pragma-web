@@ -60,6 +60,7 @@ import {
   elementAt,
   expectNoAxeViolations,
   fakeAnnouncerClock,
+  holdPartsForTest,
   installPopoverStandIn,
   MACHINE_CAPABILITIES,
   type Machine,
@@ -2656,6 +2657,38 @@ describe("DataTable", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it("keeps each column menu's place until its code loads", async () => {
+    const hold = holdPartsForTest();
+    renderLoadedTable();
+    const header = screen.getByRole("columnheader", { name: "Status" });
+    const slot = header.querySelector(":scope > .menu-slot");
+    expect(slot).toHaveAttribute("aria-hidden", "true");
+    expect(
+      screen.queryByRole("button", { name: "Column options for Status" }),
+    ).toBeNull();
+    await hold.release();
+    expect(
+      await screen.findByRole("button", { name: "Column options for Status" }),
+    ).toBeInTheDocument();
+    expect(header.querySelector(":scope > .menu-slot")).toBeNull();
+  });
+
+  it("keeps each handle's place until its code loads", async () => {
+    const hold = holdPartsForTest();
+    renderLoadedTable([buildMachine("m-1", "alpha")], {
+      columns: [
+        { id: "name", header: "Name", resizable: true },
+        { id: "status", header: "Status" },
+      ],
+    });
+    const header = screen.getByRole("columnheader", { name: "Name" });
+    expect(header.querySelector(":scope > .handle-slot")).not.toBeNull();
+    expect(screen.queryByRole("separator")).toBeNull();
+    await hold.release();
+    expect(await screen.findByRole("separator")).toHaveAccessibleName("Name");
+    expect(header.querySelector(":scope > .handle-slot")).toBeNull();
   });
 
   it("resizes a column from its header, publishing new tracks", () => {

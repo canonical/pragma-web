@@ -1,18 +1,48 @@
 import { Button, Icon } from "@canonical/react-ds-global";
 import type { MouseEvent, ReactElement, ReactNode } from "react";
-import { Children, isValidElement, useCallback, useId, useRef } from "react";
+import {
+  Children,
+  isValidElement,
+  useCallback,
+  useId,
+  useRef,
+  useState,
+} from "react";
+import type { QueryEntryInputProps } from "../../common/QueryEntry/index.js";
 import { QueryEntryProvider } from "../../common/QueryEntry/index.js";
 import { RovingProvider } from "../../common/Roving/index.js";
 import { useIsHydrated, useMergedRef } from "../../hooks/index.js";
+import { deferPart } from "../../utils/index.js";
 import { ENTRY_ITEM_ID } from "./common/constants.js";
 import { Entry } from "./common/Entry/index.js";
 import { StopClaim } from "./common/StopClaim/index.js";
-import { Suggestions } from "./common/Suggestions/index.js";
-import { useActiveItem, useChipLayout, useSuggestions } from "./hooks/index.js";
+import type {
+  SuggestionsEngineProps,
+  UseSuggestionsResult,
+} from "./common/SuggestionsEngine/index.js";
+import { useActiveItem, useChipLayout } from "./hooks/index.js";
 import type { QueryInputProps } from "./types.js";
 import "./styles.css";
 
 const componentCssClassName = "ds query-input";
+
+/** No options: one identity, so the suggestions draw again only on change. */
+const NO_OPTIONS: never[] = [];
+
+/** The suggestions, downshift with them, loaded after hydration. */
+const DeferredSuggestionsEngine = deferPart<SuggestionsEngineProps>(
+  () =>
+    import("./common/SuggestionsEngine/index.js").then(
+      ({ SuggestionsEngine }) => SuggestionsEngine,
+    ),
+  { name: "SuggestionsEngine" },
+);
+
+/** An entry's props as they are before the suggestions load. */
+const keepEntryProps = (
+  _entry: unknown,
+  props: QueryEntryInputProps,
+): QueryEntryInputProps => props;
 
 /**
  * The field a host places where people type text beside a set of structured
@@ -38,7 +68,7 @@ export default function QueryInput({
   value,
   onValueChange,
   placeholder,
-  options = [],
+  options = NO_OPTIONS,
   onOptionSelect,
   onHighlightChange,
   loading = false,
@@ -94,22 +124,12 @@ export default function QueryInput({
     [setRovingItem],
   );
   const layout = useChipLayout(contentRef);
-  const suggestions = useSuggestions(
-    options,
-    value,
-    isMounted,
-    baseId,
-    rootRef,
-    {
-      loading,
-      hasEmptyText: Boolean(emptyText),
-      hasFooter: Boolean(footer),
-      disabled,
-      onOptionSelect,
-      onHighlightChange,
-    },
+  // The combobox's state, once the suggestions have loaded.
+  const [suggestions, setSuggestions] = useState<UseSuggestionsResult | null>(
+    null,
   );
-  const { hasFocus, getEntryProps } = suggestions;
+  const hasFocus = suggestions?.hasFocus ?? false;
+  const getEntryProps = suggestions?.getEntryProps;
   const isOverflowing = layout.hiddenCount > 0;
 
   // A press on the field outside the chips, the entry and the clear control,
@@ -204,7 +224,7 @@ export default function QueryInput({
       data-overflowing={isOverflowing || undefined}
       onFocus={(event) => {
         layout.measure();
-        suggestions.closeOnFocusElsewhere(event);
+        suggestions?.closeOnFocusElsewhere(event);
       }}
       onBlur={layout.measure}
     >
@@ -217,7 +237,9 @@ export default function QueryInput({
         >
           <StopClaim rootRef={rootRef} isClaimingRef={isClaimingRef} />
           <QueryEntryProvider
-            getInputProps={(entryProps) => getEntryProps("chip", entryProps)}
+            getInputProps={(entryProps) =>
+              (getEntryProps ?? keepEntryProps)("chip", entryProps)
+            }
           >
             <div ref={contentRef} className="content" {...toolbarProps}>
               {children}
@@ -249,17 +271,20 @@ export default function QueryInput({
         </span>
       )}
       {isMounted && (
-        <Suggestions
-          isOpen={suggestions.isOpen}
-          anchorName={suggestions.anchorName}
-          footerId={suggestions.footerId}
-          getMenuProps={suggestions.getMenuProps}
-          getItemProps={suggestions.getItemProps}
-          label={label}
+        <DeferredSuggestionsEngine
           options={options}
+          value={value}
+          baseId={baseId}
+          rootRef={rootRef}
+          entryRef={entryRef}
+          label={label}
           loading={loading}
           emptyText={emptyText}
           footer={footer}
+          disabled={disabled}
+          onOptionSelect={onOptionSelect}
+          onHighlightChange={onHighlightChange}
+          onReady={setSuggestions}
         />
       )}
       <span role="status" className="assistive">
