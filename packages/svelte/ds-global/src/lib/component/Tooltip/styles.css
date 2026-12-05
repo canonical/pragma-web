@@ -7,8 +7,9 @@
      placement is exact. */
   .ds.tooltip-area {
     position: relative;
-    /* Each tooltip finds its own trigger under the one shared anchor name. */
-    anchor-scope: --tooltip-target;
+    /* Each tooltip finds its own trigger, and its arrows their tooltip, under
+       the shared anchor names. */
+    anchor-scope: --tooltip-target, --tooltip-message;
     & .target {
       anchor-name: --tooltip-target;
       cursor: pointer;
@@ -338,14 +339,15 @@
     }
   }
 
-  /* Where anchor positioning and anchored container queries are available, a
-     tooltip with a logical side class is tethered to its trigger by CSS: it
-     takes its preferred side, falls back to the others in order when it does
-     not fit, and shifts to stay `--tooltip-gutter` inside the viewport. The
-     arrows are tethered to the trigger too, so they point at its centre after
-     a shift, and the anchored queries turn them to the side in use. The engine
-     sets `--tooltip-distance`, `--tooltip-gutter` and
-     `--tooltip-position-try-fallbacks` from its options. */
+  /* Where anchor positioning is available, a tooltip with a logical side class
+     is tethered to its trigger by CSS: it takes its preferred side, falls back
+     to the others in order when it does not fit, and shifts to stay
+     `--tooltip-gutter` inside the viewport. The engine sets
+     `--tooltip-distance`, `--tooltip-gutter` and
+     `--tooltip-position-try-fallbacks` from its options. Support for anchored
+     container queries marks the level of anchor positioning this needs:
+     browsers without them restart the open transition of a tooltip in a
+     fallback position, so it never shows, and are left to the engine. */
   @supports (container-type: anchored) and (anchor-scope: all) {
     @position-try --tooltip-placement-block-start {
       position-area: block-start;
@@ -380,20 +382,15 @@
     }
 
     .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end) {
-      /* The outer arrow's tip stops `--tooltip-arrow-depth` short of the box
-         edge; the inner one sits a border width further in. */
-      --tooltip-arrow-gap-outer: calc(
+      /* The gap the arrow tip leaves to the trigger. */
+      --tooltip-arrow-gap: calc(
         var(--tooltip-distance) -
         var(--tooltip-arrow-depth)
       );
-      --tooltip-arrow-gap-inner: calc(
-        var(--tooltip-arrow-gap-outer) +
-        var(--tooltip-border-width)
-      );
 
+      anchor-name: --tooltip-message;
       position-anchor: --tooltip-target;
       position-try-fallbacks: var(--tooltip-position-try-fallbacks);
-      container-type: anchored;
       inset: var(--tooltip-gutter);
       margin: 0;
 
@@ -405,15 +402,85 @@
         }
       }
 
+      /* Four arrows, one per side, each fixed between the trigger and the
+         tooltip's facing edge and centred on the trigger. Each spans from the
+         tooltip's edge to `--tooltip-arrow-gap` short of the trigger, so only
+         the arrow on the side the tooltip took has room to show: the others
+         collapse to nothing. They point at the trigger whichever fallback
+         applies, and after a shift. The box carries the block arrows, its
+         content row the inline ones. */
       &::before,
-      &::after {
+      &::after,
+      & > .content::before,
+      & > .content::after {
+        content: "";
         position: fixed;
-        position-anchor: --tooltip-target;
         inset: auto;
-        margin: 0;
-        border-color: transparent;
-        border-style: solid;
+        width: auto;
+        height: auto;
+        border: 0;
         transform: none;
+        background-color: var(--tooltip-color-background);
+      }
+
+      /* Above the trigger: points down. */
+      &::before {
+        top: anchor(--tooltip-message bottom);
+        bottom: calc(anchor(--tooltip-target top) + var(--tooltip-arrow-gap));
+        left: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        right: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+      }
+
+      /* Below the trigger: points up. */
+      &::after {
+        top: calc(anchor(--tooltip-target bottom) + var(--tooltip-arrow-gap));
+        bottom: anchor(--tooltip-message top);
+        left: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        right: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      }
+
+      /* Left of the trigger: points right. */
+      & > .content::before {
+        left: anchor(--tooltip-message right);
+        right: calc(anchor(--tooltip-target left) + var(--tooltip-arrow-gap));
+        top: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        bottom: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        clip-path: polygon(0 0, 100% 50%, 0 100%);
+      }
+
+      /* Right of the trigger: points left. */
+      & > .content::after {
+        left: calc(anchor(--tooltip-target right) + var(--tooltip-arrow-gap));
+        right: anchor(--tooltip-message left);
+        top: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        bottom: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        clip-path: polygon(100% 0, 100% 100%, 0 50%);
       }
     }
 
@@ -439,116 +506,6 @@
       position-area: inline-end;
       inset-inline-start: 0;
       margin-inline-start: var(--tooltip-distance);
-    }
-
-    /* The arrows of each side point at the trigger: down from above it, up
-       from below it, and towards it from beside it. Each rule sets every
-       border, so a fallback's rule fully replaces the preferred side's. */
-    .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end) {
-      &::before {
-        --tooltip-arrow-color: var(--tooltip-color-border);
-        --tooltip-arrow-gap: var(--tooltip-arrow-gap-outer);
-      }
-      &::after {
-        --tooltip-arrow-color: var(--tooltip-color-background);
-        --tooltip-arrow-gap: var(--tooltip-arrow-gap-inner);
-      }
-    }
-
-    .ds.tooltip.block-start::before,
-    .ds.tooltip.block-start::after {
-      position-area: block-start;
-      border-block-width: var(--tooltip-arrow-depth) 0;
-      border-inline-width: var(--tooltip-arrow-half-width);
-      border-color: transparent;
-      border-block-start-color: var(--tooltip-arrow-color);
-      margin: 0;
-      margin-block-end: var(--tooltip-arrow-gap);
-    }
-
-    .ds.tooltip.block-end::before,
-    .ds.tooltip.block-end::after {
-      position-area: block-end;
-      border-block-width: 0 var(--tooltip-arrow-depth);
-      border-inline-width: var(--tooltip-arrow-half-width);
-      border-color: transparent;
-      border-block-end-color: var(--tooltip-arrow-color);
-      margin: 0;
-      margin-block-start: var(--tooltip-arrow-gap);
-    }
-
-    .ds.tooltip.inline-start::before,
-    .ds.tooltip.inline-start::after {
-      position-area: inline-start;
-      border-inline-width: var(--tooltip-arrow-depth) 0;
-      border-block-width: var(--tooltip-arrow-half-width);
-      border-color: transparent;
-      border-inline-start-color: var(--tooltip-arrow-color);
-      margin: 0;
-      margin-inline-end: var(--tooltip-arrow-gap);
-    }
-
-    .ds.tooltip.inline-end::before,
-    .ds.tooltip.inline-end::after {
-      position-area: inline-end;
-      border-inline-width: 0 var(--tooltip-arrow-depth);
-      border-block-width: var(--tooltip-arrow-half-width);
-      border-color: transparent;
-      border-inline-end-color: var(--tooltip-arrow-color);
-      margin: 0;
-      margin-inline-start: var(--tooltip-arrow-gap);
-    }
-
-    @container anchored(fallback: --tooltip-placement-block-start) {
-      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::before,
-      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::after {
-        position-area: block-start;
-        border-block-width: var(--tooltip-arrow-depth) 0;
-        border-inline-width: var(--tooltip-arrow-half-width);
-        border-color: transparent;
-        border-block-start-color: var(--tooltip-arrow-color);
-        margin: 0;
-        margin-block-end: var(--tooltip-arrow-gap);
-      }
-    }
-
-    @container anchored(fallback: --tooltip-placement-block-end) {
-      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::before,
-      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::after {
-        position-area: block-end;
-        border-block-width: 0 var(--tooltip-arrow-depth);
-        border-inline-width: var(--tooltip-arrow-half-width);
-        border-color: transparent;
-        border-block-end-color: var(--tooltip-arrow-color);
-        margin: 0;
-        margin-block-start: var(--tooltip-arrow-gap);
-      }
-    }
-
-    @container anchored(fallback: --tooltip-placement-inline-start) {
-      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::before,
-      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::after {
-        position-area: inline-start;
-        border-inline-width: var(--tooltip-arrow-depth) 0;
-        border-block-width: var(--tooltip-arrow-half-width);
-        border-color: transparent;
-        border-inline-start-color: var(--tooltip-arrow-color);
-        margin: 0;
-        margin-inline-end: var(--tooltip-arrow-gap);
-      }
-    }
-
-    @container anchored(fallback: --tooltip-placement-inline-end) {
-      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::before,
-      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::after {
-        position-area: inline-end;
-        border-inline-width: 0 var(--tooltip-arrow-depth);
-        border-block-width: var(--tooltip-arrow-half-width);
-        border-color: transparent;
-        border-inline-end-color: var(--tooltip-arrow-color);
-        margin: 0;
-        margin-inline-start: var(--tooltip-arrow-gap);
-      }
     }
   }
 }

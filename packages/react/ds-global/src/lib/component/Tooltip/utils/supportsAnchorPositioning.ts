@@ -1,8 +1,9 @@
 /**
  * Whether the browser can tether a tooltip with CSS alone: anchor positioning
- * with scoped anchor names, and anchored container queries to turn the arrow
- * to the fallback side in use. The stylesheet applies its anchored placement
- * under the same condition.
+ * with scoped anchor names, at the level that anchored container queries
+ * mark. Browsers below it restart the open transition of a tooltip in a
+ * fallback position, so it never shows. The stylesheet applies its anchored
+ * placement under the same condition.
  * @note Impure: reads the browser's CSS support.
  */
 const supportsAnchorPositioning = (): boolean =>
