@@ -310,7 +310,7 @@ export const middleware = [withAuth("/login")] as const;
 
 ## See a working example
 
-The live auth middleware, `withAuth`, is in [apps/react/boilerplate-vite/src/routes.tsx](../../apps/react/boilerplate-vite/src/routes.tsx). The routes it transforms, including the Standard Schema v1 search schemas, are in [apps/react/boilerplate-vite/src/domains/account/routes.ts](../../apps/react/boilerplate-vite/src/domains/account/routes.ts) and [apps/react/boilerplate-vite/src/domains/marketing/routes.ts](../../apps/react/boilerplate-vite/src/domains/marketing/routes.ts). The client and server steps that apply the middleware are [src/client/hydrateApp.tsx](../../apps/react/boilerplate-vite/src/client/hydrateApp.tsx) and [src/server/renderPage.tsx](../../apps/react/boilerplate-vite/src/server/renderPage.tsx).
+The live auth middleware, `withAuth`, is in [apps/react/boilerplate-vite/src/routes.tsx](../../apps/react/boilerplate-vite/src/routes.tsx). The routes it transforms, including the Standard Schema v1 search schemas, are in [apps/react/boilerplate-vite/src/domains/account/routes.ts](../../apps/react/boilerplate-vite/src/domains/account/routes.ts) and [apps/react/boilerplate-vite/src/domains/marketing/routes.ts](../../apps/react/boilerplate-vite/src/domains/marketing/routes.ts). The client and server steps that apply the middleware are [src/client/entry.tsx](../../apps/react/boilerplate-vite/src/client/entry.tsx) and [src/server/renderPage.tsx](../../apps/react/boilerplate-vite/src/server/renderPage.tsx).
 
 ## Reference
 

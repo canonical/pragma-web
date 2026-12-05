@@ -12,7 +12,7 @@ import type { InitialData } from "../types.js";
  * and the browser's languages, and the endpoint is the one set at build time.
  *
  * @param page - The browser window.
- * @returns The initial data `hydrateApp` takes.
+ * @returns The initial data the browser entry starts from.
  */
 export default function readInitialData(page: Window): InitialData {
   const embedded = (page as unknown as Record<string, InitialData | undefined>)[
