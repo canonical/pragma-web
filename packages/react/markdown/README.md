@@ -121,6 +121,11 @@ Sanitised, it is removed; with `sanitize={false}`, it is shown as literal text.
 Turn sanitising off only for trusted documents whose generated attributes must
 all survive.
 
+Links and image sources are guarded whatever `sanitize` says: a URL is kept
+when it is relative or uses `http`, `https`, `irc`, `ircs`, `mailto` or
+`xmpp`, the protocols the allow-list accepts, and is emptied otherwise, so a
+`javascript:`, `vbscript:` or `data:` URL never reaches the page.
+
 ## Admonitions
 
 A blockquote whose first line is exactly one of the five GitHub markers

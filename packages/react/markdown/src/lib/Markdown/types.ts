@@ -28,7 +28,8 @@ export type MarkdownProps = {
    * Raw HTML in the source never becomes live markup either way: sanitised,
    * it is removed; unsanitised, it is shown as literal text. Turn sanitising
    * off only for trusted documents whose other attributes (`class`, `style`
-   * on generated elements, unknown protocols in links) must survive.
+   * on generated elements) must survive. Links and image sources with an
+   * unsafe protocol are emptied either way.
    */
   readonly sanitize?: boolean;
 };
