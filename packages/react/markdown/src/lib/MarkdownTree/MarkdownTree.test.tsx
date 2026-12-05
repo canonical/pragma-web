@@ -3,7 +3,6 @@ import { guardTree } from "@canonical/markdown-core/draw";
 import type { Root } from "hast";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { visit } from "unist-util-visit";
 import { describe, expect, it, vi } from "vitest";
 import {
   admonitionDocument,
@@ -41,17 +40,6 @@ function paragraph(...children: unknown[]): Root {
   } as Root;
 }
 
-/** The number of elements and text nodes in a tree. */
-function countNodes(tree: Root): number {
-  let count = 0;
-  visit(tree, (node) => {
-    if (node.type === "element" || node.type === "text") {
-      count += 1;
-    }
-  });
-  return count;
-}
-
 /** Draw a tree to static markup with the default components. */
 function draw(tree: unknown, components?: MarkdownComponents): string {
   return renderToStaticMarkup(
@@ -85,10 +73,8 @@ describe("MarkdownTree", () => {
         const { tree } = readMarkdown(source, { sanitize });
 
         expect(
-          countNodes(
-            guardTree(tree, { tagNames: Object.keys(defaultComponents) }),
-          ),
-        ).toBe(countNodes(tree));
+          guardTree(tree, { tagNames: Object.keys(defaultComponents) }),
+        ).toEqual(tree);
       },
     );
   });
