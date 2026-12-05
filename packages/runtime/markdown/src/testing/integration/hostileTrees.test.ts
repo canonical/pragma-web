@@ -28,4 +28,11 @@ describe("hostile stored trees", () => {
       );
     },
   );
+
+  it.each(hostileTrees.map((tree) => [tree.id, tree]))(
+    "guard %s to the tree the corpus expects",
+    (_id, { tree, guarded }) => {
+      expect(guardTree(tree, { tagNames: CORPUS_TAGS })).toEqual(guarded);
+    },
+  );
 });

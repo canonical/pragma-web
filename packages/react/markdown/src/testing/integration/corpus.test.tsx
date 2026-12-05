@@ -2,6 +2,7 @@ import {
   featureDocuments,
   hostileDocuments,
   hostileTrees,
+  markdownDocuments,
   proseDocuments,
 } from "@canonical/markdown-core/testing";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -22,10 +23,9 @@ describe("corpus", () => {
   );
 
   it.each(
-    [...proseDocuments, ...hostileDocuments].map((document) => [
-      document.id,
-      document,
-    ]),
+    [...markdownDocuments, ...proseDocuments, ...hostileDocuments].map(
+      (document) => [document.id, document],
+    ),
   )("draws %s as the corpus expects", (_id, document) => {
     expect(
       renderToStaticMarkup(

@@ -17,10 +17,29 @@
  * `readMarkdown` reports for the source; a source with problems is drawn as
  * plain Markdown.
  *
+ * `markdownDocuments` are the plain Markdown fixtures, so the HTML every
+ * element the reader produces is drawn as is part of the corpus.
+ *
  * `hostileTrees` are stored trees that did not come from `readMarkdown`;
  * their `html` is what a drawer produces for the tree drawn with the same
- * components and `CORPUS_TAGS` as its tags.
+ * components and `CORPUS_TAGS` as its tags, and `guarded` is the tree
+ * `guardTree` returns for it, so a drawer can check its guard step and its
+ * drawing step apart.
+ *
+ * The HTML is written as React's server renderer writes it (`<input/>`,
+ * attributes in the tree's order); a drawer that writes HTML otherwise
+ * compares after normalising both.
  */
+
+import {
+  admonitionDocument,
+  duplicateHeadingsDocument,
+  footnoteDocument,
+  gfmDocument,
+  hardBreakAdmonitionDocument,
+  hostileDocument,
+  proseDocument,
+} from "./fixtures.js";
 
 /** One document of the corpus. */
 export type CorpusDocument = {
@@ -287,6 +306,62 @@ export const featureDocuments: readonly CorpusDocument[] = [
       'See <Link href="//example.com/a">this</Link> and [that](//example.com/b).',
     html: '<p>See <a class="link" href="//example.com/a">this</a> and <a href="//example.com/b">that</a>.</p>',
     errors: 0,
+  },
+];
+
+/**
+ * Plain Markdown documents, with no tags: every element the reader produces,
+ * drawn as itself.
+ */
+export const markdownDocuments: readonly CorpusDocument[] = [
+  {
+    id: "M01",
+    title: "every GitHub-flavoured extension",
+    source: gfmDocument,
+    html: '<table><thead><tr><th align="left">Name</th><th align="right">Count</th></tr></thead><tbody><tr><td align="left">Apples</td><td align="right">3</td></tr></tbody></table>\n<ul class="contains-task-list">\n<li class="task-list-item"><input type="checkbox" disabled="" checked=""/> Done</li>\n<li class="task-list-item"><input type="checkbox" disabled=""/> To do</li>\n</ul>\n<p><del>Struck</del> and <code>inline</code> code.</p>\n<pre><code class="language-js">const answer = 42;\n</code></pre>',
+    errors: 0,
+  },
+  {
+    id: "M02",
+    title: "one admonition of each kind",
+    source: admonitionDocument,
+    html: '<blockquote data-admonition="note">\n<p>A note.</p>\n</blockquote>\n<blockquote data-admonition="tip">\n<p>A tip.</p>\n</blockquote>\n<blockquote data-admonition="important">\n<p>Important.</p>\n</blockquote>\n<blockquote data-admonition="warning">\n<p>A warning.</p>\n</blockquote>\n<blockquote data-admonition="caution">\n<p>A caution.</p>\n</blockquote>\n<blockquote>\n<p>Just a quote.</p>\n</blockquote>',
+    errors: 0,
+  },
+  {
+    id: "M03",
+    title: "an admonition marker with a hard break",
+    source: hardBreakAdmonitionDocument,
+    html: '<blockquote data-admonition="note">\n<p>A note.</p>\n</blockquote>',
+    errors: 0,
+  },
+  {
+    id: "M04",
+    title: "raw script, event handler and javascript: link",
+    source: hostileDocument,
+    html: "\n\n<p><a>click</a></p>",
+    errors: 1,
+  },
+  {
+    id: "M05",
+    title: "duplicate headings and a footnote",
+    source: duplicateHeadingsDocument,
+    html: '<h1 id="user-content-hello-world">Hello <em>world</em></h1>\n<h2 id="user-content-hello-world-1">Hello world</h2>\n<p>A claim.<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="true" aria-describedby="footnote-label">1</a></sup></p>\n<section data-footnotes="true" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>\n<ol>\n<li id="user-content-fn-1">\n<p>The source. <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>\n</li>\n</ol>\n</section>',
+    errors: 0,
+  },
+  {
+    id: "M06",
+    title: "footnotes, one used twice",
+    source: footnoteDocument,
+    html: '<p>A claim.<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="true" aria-describedby="footnote-label">1</a></sup> Another.<sup><a href="#user-content-fn-note" id="user-content-fnref-note" data-footnote-ref="true" aria-describedby="footnote-label">2</a></sup> The first again.<sup><a href="#user-content-fn-1" id="user-content-fnref-1-2" data-footnote-ref="true" aria-describedby="footnote-label">1</a></sup></p>\n<section data-footnotes="true" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>\n<ol>\n<li id="user-content-fn-1">\n<p>The first source. <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a> <a href="#user-content-fnref-1-2" data-footnote-backref="" aria-label="Back to reference 1-2" class="data-footnote-backref">↩<sup>2</sup></a></p>\n</li>\n<li id="user-content-fn-note">\n<p>The second source. <a href="#user-content-fnref-note" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>\n</li>\n</ol>\n</section>',
+    errors: 0,
+  },
+  {
+    id: "M07",
+    title: "inline and block constructs",
+    source: proseDocument,
+    html: '<link rel="preload" as="image" href="https://example.com/a.png"/><h1 id="user-content-title-with-code">Title with <code>code</code></h1>\n<p>Some <em>emphasis</em>, <strong>strong</strong>, a <a href="./page#part" title="Title">relative link</a>, an\n<img src="https://example.com/a.png" alt="image"/> and <a href="https://example.com">https://example.com</a>. Literal &lt;b&gt;.</p>\n<ol>\n<li>First\n<ul>\n<li>Nested <em>item</em></li>\n</ul>\n</li>\n<li>Second</li>\n</ol>\n<pre><code class="language-ts">const greeting: string = &quot;hello&quot;;\n</code></pre>\n<hr/>\n<blockquote>\n<p>Quoted with a <a href="mailto:someone@example.com">link</a>.</p>\n</blockquote>',
+    errors: 1,
   },
 ];
 
@@ -915,6 +990,8 @@ export type CorpusTree = {
    * themselves and each corpus tag with its corpus component.
    */
   readonly html: string;
+  /** What `guardTree` returns for it, with `CORPUS_TAGS` as its tags. */
+  readonly guarded: unknown;
 };
 
 /** A tree holding the given nodes. */
@@ -962,6 +1039,12 @@ export const hostileTrees: readonly CorpusTree[] = [
       }),
     ),
     html: "<input/>",
+    guarded: {
+      type: "root",
+      children: [
+        { type: "element", tagName: "input", properties: {}, children: [] },
+      ],
+    },
   },
   {
     id: "S02",
@@ -975,6 +1058,12 @@ export const hostileTrees: readonly CorpusTree[] = [
       }),
     ),
     html: "<input/>",
+    guarded: {
+      type: "root",
+      children: [
+        { type: "element", tagName: "input", properties: {}, children: [] },
+      ],
+    },
   },
   {
     id: "S03",
@@ -989,6 +1078,12 @@ export const hostileTrees: readonly CorpusTree[] = [
       }),
     ),
     html: "<input/>",
+    guarded: {
+      type: "root",
+      children: [
+        { type: "element", tagName: "input", properties: {}, children: [] },
+      ],
+    },
   },
   {
     id: "S04",
@@ -1002,6 +1097,7 @@ export const hostileTrees: readonly CorpusTree[] = [
       }),
     ),
     html: "t",
+    guarded: { type: "root", children: [{ type: "text", value: "t" }] },
   },
   {
     id: "S05",
@@ -1016,6 +1112,17 @@ export const hostileTrees: readonly CorpusTree[] = [
       }),
     ),
     html: '<a href="https://example.com">t</a>',
+    guarded: {
+      type: "root",
+      children: [
+        {
+          type: "element",
+          tagName: "a",
+          properties: { href: "https://example.com" },
+          children: [{ type: "text", value: "t" }],
+        },
+      ],
+    },
   },
   {
     id: "S06",
@@ -1024,6 +1131,17 @@ export const hostileTrees: readonly CorpusTree[] = [
       element("a", { dataHxGet: "/delete", dataBsToggle: "modal", is: "x-y" }),
     ),
     html: "<a>t</a>",
+    guarded: {
+      type: "root",
+      children: [
+        {
+          type: "element",
+          tagName: "a",
+          properties: {},
+          children: [{ type: "text", value: "t" }],
+        },
+      ],
+    },
   },
   {
     id: "S07",
@@ -1037,6 +1155,17 @@ export const hostileTrees: readonly CorpusTree[] = [
       }),
     ),
     html: '<a href="x">t</a>',
+    guarded: {
+      type: "root",
+      children: [
+        {
+          type: "element",
+          tagName: "a",
+          properties: { href: "x" },
+          children: [{ type: "text", value: "t" }],
+        },
+      ],
+    },
   },
   {
     id: "S08",
@@ -1050,6 +1179,18 @@ export const hostileTrees: readonly CorpusTree[] = [
       }),
     ),
     html: "t<a>t</a>",
+    guarded: {
+      type: "root",
+      children: [
+        { type: "text", value: "t" },
+        {
+          type: "element",
+          tagName: "a",
+          properties: {},
+          children: [{ type: "text", value: "t" }],
+        },
+      ],
+    },
   },
   {
     id: "S09",
@@ -1058,6 +1199,23 @@ export const hostileTrees: readonly CorpusTree[] = [
       '{"type":"root","children":[{"type":"element","tagName":"p","properties":{"hasOwnProperty":"h","__proto__":{"href":"javascript:alert(1)"},"constructor":"c","toString":"t","valueOf":"v","prototype":"p"},"children":[{"type":"text","value":"x"}]},{"type":"element","tagName":"Link","properties":{"hasOwnProperty":"h","href":"/a"},"children":[{"type":"text","value":"y"}]}]}',
     ),
     html: '<p>x</p><a class="link" href="/a">y</a>',
+    guarded: {
+      type: "root",
+      children: [
+        {
+          type: "element",
+          tagName: "p",
+          properties: {},
+          children: [{ type: "text", value: "x" }],
+        },
+        {
+          type: "element",
+          tagName: "Link",
+          properties: { href: "/a" },
+          children: [{ type: "text", value: "y" }],
+        },
+      ],
+    },
   },
   {
     id: "S10",
@@ -1076,6 +1234,17 @@ export const hostileTrees: readonly CorpusTree[] = [
       }),
     ),
     html: '<a class="link">t</a>',
+    guarded: {
+      type: "root",
+      children: [
+        {
+          type: "element",
+          tagName: "Link",
+          properties: {},
+          children: [{ type: "text", value: "t" }],
+        },
+      ],
+    },
   },
   {
     id: "S11",
@@ -1090,6 +1259,7 @@ export const hostileTrees: readonly CorpusTree[] = [
       element("Marquee", {}),
     ),
     html: "",
+    guarded: { type: "root", children: [] },
   },
   {
     id: "S12",
@@ -1108,6 +1278,17 @@ export const hostileTrees: readonly CorpusTree[] = [
       },
     ),
     html: "<p>kept</p>",
+    guarded: {
+      type: "root",
+      children: [
+        {
+          type: "element",
+          tagName: "p",
+          properties: {},
+          children: [{ type: "text", value: "kept" }],
+        },
+      ],
+    },
   },
   {
     id: "S13",
@@ -1123,6 +1304,36 @@ export const hostileTrees: readonly CorpusTree[] = [
       },
     ),
     html: '<a>t</a><h1>t</h1><ol><li id="user-content-fn-1">t</li></ol>',
+    guarded: {
+      type: "root",
+      children: [
+        {
+          type: "element",
+          tagName: "a",
+          properties: {},
+          children: [{ type: "text", value: "t" }],
+        },
+        {
+          type: "element",
+          tagName: "h1",
+          properties: {},
+          children: [{ type: "text", value: "t" }],
+        },
+        {
+          type: "element",
+          tagName: "ol",
+          properties: {},
+          children: [
+            {
+              type: "element",
+              tagName: "li",
+              properties: { id: "user-content-fn-1" },
+              children: [{ type: "text", value: "t" }],
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     id: "S14",
@@ -1133,6 +1344,50 @@ export const hostileTrees: readonly CorpusTree[] = [
       row(element("td", { align: "justify" })),
     ),
     html: "<blockquote>t</blockquote><code>t</code><table><tbody><tr><td>t</td></tr></tbody></table>",
+    guarded: {
+      type: "root",
+      children: [
+        {
+          type: "element",
+          tagName: "blockquote",
+          properties: {},
+          children: [{ type: "text", value: "t" }],
+        },
+        {
+          type: "element",
+          tagName: "code",
+          properties: {},
+          children: [{ type: "text", value: "t" }],
+        },
+        {
+          type: "element",
+          tagName: "table",
+          properties: {},
+          children: [
+            {
+              type: "element",
+              tagName: "tbody",
+              properties: {},
+              children: [
+                {
+                  type: "element",
+                  tagName: "tr",
+                  properties: {},
+                  children: [
+                    {
+                      type: "element",
+                      tagName: "td",
+                      properties: {},
+                      children: [{ type: "text", value: "t" }],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     id: "S15",
@@ -1145,6 +1400,17 @@ export const hostileTrees: readonly CorpusTree[] = [
       }),
     ),
     html: '<img alt="a"/>',
+    guarded: {
+      type: "root",
+      children: [
+        {
+          type: "element",
+          tagName: "img",
+          properties: { src: "", alt: "a" },
+          children: [],
+        },
+      ],
+    },
   },
   {
     id: "S16",
@@ -1158,6 +1424,47 @@ export const hostileTrees: readonly CorpusTree[] = [
       element("a", { href: ["javascript:alert(1)"] }),
     ),
     html: '<a href="">t</a><a href="">t</a><a href="">t</a><a href="">t</a><a href="">t</a><a>t</a>',
+    guarded: {
+      type: "root",
+      children: [
+        {
+          type: "element",
+          tagName: "a",
+          properties: { href: "" },
+          children: [{ type: "text", value: "t" }],
+        },
+        {
+          type: "element",
+          tagName: "a",
+          properties: { href: "" },
+          children: [{ type: "text", value: "t" }],
+        },
+        {
+          type: "element",
+          tagName: "a",
+          properties: { href: "" },
+          children: [{ type: "text", value: "t" }],
+        },
+        {
+          type: "element",
+          tagName: "a",
+          properties: { href: "" },
+          children: [{ type: "text", value: "t" }],
+        },
+        {
+          type: "element",
+          tagName: "a",
+          properties: { href: "" },
+          children: [{ type: "text", value: "t" }],
+        },
+        {
+          type: "element",
+          tagName: "a",
+          properties: {},
+          children: [{ type: "text", value: "t" }],
+        },
+      ],
+    },
   },
   {
     id: "S17",
@@ -1173,6 +1480,23 @@ export const hostileTrees: readonly CorpusTree[] = [
       element("Link", { innerHTML: "<img src=x onerror=alert(1)>" }),
     ),
     html: '<a>t</a><a class="link">t</a>',
+    guarded: {
+      type: "root",
+      children: [
+        {
+          type: "element",
+          tagName: "a",
+          properties: {},
+          children: [{ type: "text", value: "t" }],
+        },
+        {
+          type: "element",
+          tagName: "Link",
+          properties: {},
+          children: [{ type: "text", value: "t" }],
+        },
+      ],
+    },
   },
   {
     id: "S18",
@@ -1184,5 +1508,43 @@ export const hostileTrees: readonly CorpusTree[] = [
       ),
     ),
     html: '<table><tbody><tr><td>t</td><th align="center">t</th></tr></tbody></table>',
+    guarded: {
+      type: "root",
+      children: [
+        {
+          type: "element",
+          tagName: "table",
+          properties: {},
+          children: [
+            {
+              type: "element",
+              tagName: "tbody",
+              properties: {},
+              children: [
+                {
+                  type: "element",
+                  tagName: "tr",
+                  properties: {},
+                  children: [
+                    {
+                      type: "element",
+                      tagName: "td",
+                      properties: {},
+                      children: [{ type: "text", value: "t" }],
+                    },
+                    {
+                      type: "element",
+                      tagName: "th",
+                      properties: { align: "center" },
+                      children: [{ type: "text", value: "t" }],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
   },
 ];

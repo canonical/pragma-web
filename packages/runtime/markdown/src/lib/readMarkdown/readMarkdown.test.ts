@@ -6,6 +6,7 @@ import {
   CORPUS_TAGS,
   featureDocuments,
   hostileDocuments,
+  markdownDocuments,
   proseDocuments,
 } from "../../testing/corpus.js";
 import {
