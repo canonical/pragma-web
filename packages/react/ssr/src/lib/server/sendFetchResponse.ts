@@ -1,8 +1,14 @@
+import { once } from "node:events";
 import type { ServerResponse } from "node:http";
 
 /**
  * Write a Fetch API `Response` to a Node response: its status, its headers
- * (each `Set-Cookie` kept separate) and its body, streamed as it arrives.
+ * (each `Set-Cookie` kept separate) and its body, streamed as it arrives and
+ * paused while the connection's buffer is full.
+ *
+ * If the body fails once the headers are sent, the status can no longer
+ * change: the error is thrown, and the caller's error handler should end the
+ * connection (`response.destroy()`) when `response.headersSent`.
  *
  * @param response - The Node response to write to.
  * @param answer - The Fetch response a request step returned.
@@ -27,7 +33,9 @@ export async function sendFetchResponse(
   if (cookies.length > 0) response.setHeader("set-cookie", cookies);
 
   if (answer.body) {
-    for await (const chunk of answer.body) response.write(chunk);
+    for await (const chunk of answer.body) {
+      if (!response.write(chunk)) await once(response, "drain");
+    }
   }
 
   response.end();

@@ -161,6 +161,26 @@ vite build --ssr src/server/renderer.tsx --outDir dist/server
 serve-bun dist/server/renderer.js --static assets:dist/client/assets
 ```
 
+## Node servers and Fetch request steps
+
+Request steps written for the Fetch API (`(request: Request) => Promise<Response | null>`) run unchanged on Node:
+
+- `toFetchRequest(req, res, origin)` turns a Node request into a `Request` whose URL is `origin` followed by the request path. The origin comes from your server file (for example an `ORIGIN` environment variable), never from the `Host` or `X-Forwarded-*` headers, so a request cannot name another host and an `https://` origin is what marks the site as served over HTTPS. A request target that is not a path throws a `URIError`; answer it with 400.
+- `sendFetchResponse(res, response)` writes the status, the headers (each `Set-Cookie` separately) and the streamed body, waiting for `drain` when the connection is full. A body that fails after the headers are sent throws; end the connection with `res.destroy()` when `res.headersSent`.
+
+```ts
+const origin = process.env.ORIGIN ?? `http://localhost:${port}`;
+
+app.use(async (req, res, next) => {
+  try {
+    const request = toFetchRequest(req, res, origin);
+    await sendFetchResponse(res, (await renderSitemap(request)) ?? (await renderPage(request)));
+  } catch (error) {
+    next(error);
+  }
+});
+```
+
 ## Relay
 
 `@canonical/react-ssr/relay` needs `relay-runtime` (an optional peer

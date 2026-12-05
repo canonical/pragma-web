@@ -1,4 +1,5 @@
-import { createServer, type Server } from "node:http";
+import { EventEmitter } from "node:events";
+import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 import { sendFetchResponse } from "./sendFetchResponse.js";
@@ -56,5 +57,61 @@ describe("sendFetchResponse", () => {
       "a=1; Path=/",
       "b=2; Path=/",
     ]);
+  });
+
+  it("waits for the connection to drain before writing more", async () => {
+    const written: string[] = [];
+    const response = Object.assign(new EventEmitter(), {
+      statusCode: 0,
+      setHeader: () => {},
+      write(chunk: Uint8Array) {
+        written.push(new TextDecoder().decode(chunk));
+        // Full after the first chunk, drained a moment later.
+        if (written.length === 1) {
+          setTimeout(() => response.emit("drain"), 10);
+          return false;
+        }
+        return true;
+      },
+      end: () => {},
+    });
+
+    await sendFetchResponse(
+      response as unknown as ServerResponse,
+      new Response(
+        new ReadableStream({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode("a"));
+            controller.enqueue(new TextEncoder().encode("b"));
+            controller.close();
+          },
+        }),
+      ),
+    );
+
+    expect(written).toEqual(["a", "b"]);
+  });
+
+  it("throws when the body fails after the headers are sent", async () => {
+    const response = Object.assign(new EventEmitter(), {
+      statusCode: 0,
+      setHeader: () => {},
+      write: () => true,
+      end: () => {},
+    });
+    const failure = new Error("stream broke");
+
+    await expect(
+      sendFetchResponse(
+        response as unknown as ServerResponse,
+        new Response(
+          new ReadableStream({
+            pull(controller) {
+              controller.error(failure);
+            },
+          }),
+        ),
+      ),
+    ).rejects.toThrow("stream broke");
   });
 });
