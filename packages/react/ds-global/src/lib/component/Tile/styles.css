@@ -10,11 +10,7 @@
    * nest). It paints that background so it stands out on the page (dashboards,
    * bento layouts). It shares the Card radius and has no border of its own. It is
    * a static container — no cursor, hover, or focus affordance.
-   *
-   * DSL anatomy mapping:
-   * - layout.type: stack, layout.direction: vertical -> flex column
-   * - appearance.background: color/surface/tile -> the surface background channel
-   * - appearance.radius: radius/card -> shared card radius (--dimension-radius-medium)
+   * Its sections stack vertically.
    */
   :root {
     /* Shared with Card. --dimension-radius-medium is currently 0; intended 9. */

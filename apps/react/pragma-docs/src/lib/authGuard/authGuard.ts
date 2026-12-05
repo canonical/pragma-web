@@ -24,12 +24,7 @@
  * a real session to read and the rest of this file still holds.
  */
 
-import type {
-  AnyRoute,
-  NavigationContext,
-  RouteMiddleware,
-  RouteParamValues,
-} from "@canonical/router-core";
+import type { RouteMiddleware } from "@canonical/router-core";
 import { redirect } from "@canonical/router-core";
 
 /** The paths the guard covers. */
@@ -71,28 +66,24 @@ export function getAuthRedirectHref(input: string | URL): string | null {
  * the mechanism.
  */
 export function withAuth(loginPath: string): RouteMiddleware {
-  return ((currentRoute: AnyRoute) => {
+  return (currentRoute) => {
     if (!protectedPaths.has(currentRoute.url)) {
       return currentRoute;
     }
 
-    const currentPrefetch = currentRoute.warm;
+    const currentWarm = currentRoute.warm;
 
     return {
       ...currentRoute,
-      warm: (params: unknown, search: unknown, context: NavigationContext) => {
+      warm: (params, search, navigation) => {
         if (!hasDemoAuth(search)) {
-          const from = currentRoute.render(
-            (params ?? {}) as RouteParamValues | Record<string, never>,
-          );
+          const from = currentRoute.render(params);
 
           redirect(`${loginPath}?from=${encodeURIComponent(from)}`, 302);
         }
 
-        if (currentPrefetch) {
-          return currentPrefetch(params, search, context);
-        }
+        return currentWarm?.(params, search, navigation);
       },
     };
-  }) as RouteMiddleware;
+  };
 }

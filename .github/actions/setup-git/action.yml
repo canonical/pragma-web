@@ -12,8 +12,6 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Install dependencies
+    - name: Set the committer identity
       shell: bash
-      run: |
-        git config --global user.email "${{ inputs.email }}"
-        git config --global user.name "${{ inputs.name }}"
+      run: ${{ github.action_path }}/setup-git.sh "${{ inputs.name }}" "${{ inputs.email }}"

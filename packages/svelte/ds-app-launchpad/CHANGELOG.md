@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
+
+### Reverts
+
+* Revert "test(svelte-ds-app-launchpad): enables client tests in CI (#1518)" (#1824) ([00d438a](https://github.com/canonical/pragma-web/commit/00d438a5903d6f4869b209721e39e56d65e513de)), closes [#1518](https://github.com/canonical/pragma-web/issues/1518) [#1824](https://github.com/canonical/pragma-web/issues/1824)
+
+
 # [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
 
 ### Bug Fixes

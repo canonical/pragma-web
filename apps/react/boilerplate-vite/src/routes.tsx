@@ -3,9 +3,7 @@ import { Head } from "@canonical/react-head";
 import {
   type AnyRoute,
   group,
-  type NavigationContext,
   type RouteMiddleware,
-  type RouteParamValues,
   redirect,
   route,
   wrapper,
@@ -49,34 +47,25 @@ export function getAuthRedirectForMatch(match: {
 }
 
 export function withAuth(loginPath: string): RouteMiddleware {
-  return <TRoute extends AnyRoute>(currentRoute: TRoute): TRoute => {
+  return (currentRoute) => {
     if (!protectedPaths.has(currentRoute.url)) {
       return currentRoute;
     }
 
     const currentWarm = currentRoute.warm;
-    const guardedWarm = (
-      params: unknown,
-      search: unknown,
-      context: NavigationContext,
-    ) => {
-      if (!hasDemoAuth(search)) {
-        const from = currentRoute.render(
-          (params ?? {}) as RouteParamValues | Record<string, never>,
-        );
 
-        redirect(`${loginPath}?from=${encodeURIComponent(from)}`, 302);
-      }
+    return {
+      ...currentRoute,
+      warm: (params, search, navigation) => {
+        if (!hasDemoAuth(search)) {
+          const from = currentRoute.render(params);
 
-      if (currentWarm) {
-        return currentWarm(params, search, context);
-      }
+          redirect(`${loginPath}?from=${encodeURIComponent(from)}`, 302);
+        }
+
+        return currentWarm?.(params, search, navigation);
+      },
     };
-
-    // Overriding `warm` widens the property's type, so the object needs a
-    // local assertion back to TRoute; the middleware's signature itself is
-    // now the real generic contract.
-    return { ...currentRoute, warm: guardedWarm } as TRoute;
   };
 }
 
@@ -129,35 +118,6 @@ const notFoundRoute = route({
   content: NotFoundPage,
 });
 
-const [guide, home] = group(
-  topBarLayout,
-  group(publicLayout, [marketingRoutes.guide, marketingRoutes.home] as const),
-);
-
-const [account, login] = group(
-  topBarLayout,
-  group(publicLayout, [accountRoutes.account, accountRoutes.login] as const),
-);
-
-const [contact] = group(
-  topBarLayout,
-  group(publicLayout, [contactRoutes.contact] as const),
-);
-
-const [catalog] = group(
-  topBarLayout,
-  group(publicLayout, [catalogRoutes.catalog] as const),
-);
-
-const [dashboard, dashboardInstances, dashboardSettings] = group(
-  topBarLayout,
-  group(applicationLayout, [
-    dashboardRoutes.dashboard,
-    dashboardRoutes.dashboardInstances,
-    dashboardRoutes.dashboardSettings,
-  ] as const),
-);
-
 // Static redirect route: matched entirely from the URL, no content — the
 // router (and the SSR disposition helper) answers with a real 301. Static
 // redirects accept 301 or 308 only; runtime redirect() covers the 302 family.
@@ -168,16 +128,17 @@ const legacyHome = route({
 });
 
 const appRoutes = {
-  guide,
-  home,
+  ...group(
+    topBarLayout,
+    group(publicLayout, {
+      ...marketingRoutes,
+      ...accountRoutes,
+      ...contactRoutes,
+      ...catalogRoutes,
+    }),
+  ),
   legacyHome,
-  account,
-  login,
-  contact,
-  catalog,
-  dashboard,
-  dashboardInstances,
-  dashboardSettings,
+  ...group(topBarLayout, group(applicationLayout, dashboardRoutes)),
 } as const;
 
 export type AppRoutes = typeof appRoutes;

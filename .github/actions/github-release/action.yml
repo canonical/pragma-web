@@ -1,5 +1,5 @@
 name: GitHub Release
-description: Creates the GitHub Release for a tag and attaches the release artifacts.
+description: Creates the GitHub Release for a tag, with notes generated from its commits, and attaches the files the caller lists.
 inputs:
   version:
     description: "The released version number (without tag prefix)."
@@ -8,9 +8,16 @@ inputs:
     description: "Prefix for the git tag. Default is 'v'."
     required: false
     default: "v"
+  files:
+    description: "The files to attach to the release, separated by spaces or new lines, relative to the repository root; an empty value attaches nothing. Required: each repository writes its own list, or an empty one, in its tag.yml. Every listed file must exist and be non-empty."
+    required: true
 runs:
   using: composite
   steps:
-    - name: Create release and upload artifacts
+    - name: Create the release
       shell: bash
-      run: ${{ github.action_path }}/release.sh ${{ inputs.version }} ${{ inputs.tag_prefix }}
+      # The list goes through the environment, not the command line, so file
+      # names reach the script unchanged.
+      env:
+        RELEASE_FILES: ${{ inputs.files }}
+      run: ${{ github.action_path }}/release.sh "${{ inputs.version }}" "${{ inputs.tag_prefix }}" "$RELEASE_FILES"

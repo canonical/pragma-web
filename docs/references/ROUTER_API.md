@@ -31,6 +31,8 @@ function createRouter<
 ): Router<TRoutes, TNotFound>;
 ```
 
+`options` becomes required when a context type that excludes `undefined` is declared on [`RouterRegister.context`](#register--typed-routing-without-generics).
+
 The only router constructor. Applies `options.middleware` to the route map, asserts unique wrapper ids (construction **throws** on a duplicate), wires accessibility managers, constructs the store, and — when an adapter is present — performs the initial load (or resumes from `options.hydratedState`).
 
 **The adapter is the environment axis.** Pick one:
@@ -63,6 +65,7 @@ interface RouterOptions<TNotFound extends AnyRoute | undefined = undefined> {
   readonly initialUrl?: string | URL;
   readonly middleware?: readonly RouteMiddleware[];
   readonly notFound?: TNotFound;
+  readonly context?: RouterContext;   // required when a declared RouterContext excludes undefined
 }
 ```
 
@@ -72,6 +75,7 @@ interface RouterOptions<TNotFound extends AnyRoute | undefined = undefined> {
 - **`initialUrl`** — the starting location **for adapterless routers only**; when an adapter is present, the adapter's `getLocation()` wins and `initialUrl` is ignored.
 - **`middleware`** — applied to the route map before construction; see [Middleware](#middleware--applymiddleware).
 - **`notFound`** — the route rendered for unmatched URLs (committed with status 404).
+- **`context`** — an application value passed, unchanged, to every route and wrapper `warm` as `context` (see [the warm hook](#the-warm-hook)). Typed `RouterContext`: the type declared on [`RouterRegister.context`](#register--typed-routing-without-generics), else `unknown`. A declared type makes the option required, unless it admits `undefined`.
 
 ### `Router`
 
@@ -111,7 +115,7 @@ interface Router<TRoutes extends RouteMap, TNotFound extends AnyRoute | undefine
 - **`warm(name, ...args)`** returns `Promise<void>` — runs the route's `warm` hook ahead of navigation and caches the resolved load per href. **The cached entry is consumed by the next navigation to that href, and the `warm` hooks do not run again for it**; the cache is cleared on every committed navigation. `Link` calls this on hover.
 - **`match(url)`** is pure — it runs no hooks — but **can throw** a 400 `StatusResponse` when the matched route's [search schema](#search-validation) rejects the query string. `load()` catches that and commits it as an error result; call sites that use `match()` directly (e.g. a server disposition helper) must catch it themselves.
 - **`block(isActive)`** — see [Blocking navigation](#blocking-navigation--block).
-- **`render(result?)`** returns `unknown` (framework-agnostic); the React layer consumes it via `<Outlet>`. Typing is supplied by `TRendered` on `content`/`wrapper.component`.
+- **`render(result?)`** returns `unknown` (framework-agnostic): the content nested in its wrappers, built fresh on each call. Typing is supplied by `TRendered` on `content`/`wrapper.component`. React does not use it: [`<Outlet>`](#outlet) builds elements itself, so each component gets its own fiber and shared wrappers stay mounted.
 - **`dispose()`** aborts the in-flight load and unsubscribes from the adapter.
 - **`content.preload`**, when a route declares it, is **awaited during the load** — unlike `warm`, it gates navigation completion (it exists for code-splitting, where rendering without the module is impossible).
 - **`setSearchParams`/`subscribeToSearchParam`** key their `key`/update-object keys against [`SearchParamKey<TRoutes>`](#search-validation) — the union of every key declared by a route's `search` schema across the route map, falling back to `string` when no route declares one. `setSearchParams` merges into the current search params; a key set to `null` **or `undefined`** removes it (an explicit `undefined` value in an update object removes the param rather than serializing the literal string `"undefined"`). **`setSearchParams` is not a navigation:** it commits the location, notifies subscribers and writes the adapter (push, or replace with `replace: true`), but runs no view transition, scroll restoration, focus move or announcement — only `getTitle`. A `navigate()` to an address that differs only in its search, adapter-driven back/forward, and a redirect reached from a search update remain navigations and run them all. Consecutive `setSearchParams()` calls compose: each builds on the address the previous call scheduled, so two calls in the same tick, or a function-form updater reading the pending params, keep both updates. A navigation issued in between supersedes the pending update, so its target never carries the stale search params.
@@ -174,7 +178,7 @@ Three intersected types turn path/schema mistakes into `route()`-call diagnostic
 - **`RedirectTarget<TPath, TTarget>`** (redirect overload only) rejects a redirect `target` the router cannot render: a target `:param` carrying a `?`/`*`/`+`/`(regex)` modifier is faulted for the modifier itself (the same treatment `ValidPath` gives a path param), and a plain target `:param` must appear in the route's own `path` — the target is rendered from the params matched off `path`, so an unsatisfiable param would throw at request time instead of failing to compile.
 - **`ParamsSchemaFor<TPath>`** constrains a `params` schema's *output* to cover every `:param` name in `TPath`, so `render()` can always substitute each pattern segment from the schema's output; declaring a params schema that omits one of the path's params is a type error on the schema argument itself, not on an intersected phantom.
 
-These three are diagnostic devices, not contracts: they live in (and are exported from) `route.ts` for the type tests, but are deliberately not part of the package surface. The declared return types additionally wrap each schema-derived generic in `NoInfer` (elided above). Without it, a route declared inline inside a router factory call would have its schema generics inferred from `TParamsSchema`'s own *constraint* rather than the argument, and `params`/`search` would silently degrade to `unknown`.
+These three are diagnostic devices, not contracts: they live in `route.ts`, but are deliberately not part of the package surface. The declared return types additionally wrap each schema-derived generic in `NoInfer` (elided above). Without it, a route declared inline inside a router factory call would have its schema generics inferred from `TParamsSchema`'s own *constraint* rather than the argument, and `params`/`search` would silently degrade to `unknown`.
 
 #### `DataRouteInput`
 
@@ -183,13 +187,13 @@ interface DataRouteInput<TPath, TSearchSchema, TRendered, TWrappers, TParamsSche
   readonly url: TPath;
   readonly content: RouteContent<TPath, TSearchSchema, TRendered, TParamsSchema>;
   readonly warm?: BivariantCallback<
-    [params: InferParams<TPath, TParamsSchema>, search: InferSearch<TSearchSchema>, context: NavigationContext],
+    [params: InferParams<TPath, TParamsSchema>, search: InferSearch<TSearchSchema>, navigation: NavigationContext],
     void | Promise<void>
   >;
   readonly params?: TParamsSchema;
   readonly search?: TSearchSchema;
   readonly wrappers?: TWrappers;
-  readonly meta?: Readonly<Record<string, unknown>>;
+  readonly meta?: RouteMeta;
 }
 ```
 
@@ -199,7 +203,7 @@ interface DataRouteInput<TPath, TSearchSchema, TRendered, TWrappers, TParamsSche
 - **`params`** — a [Standard Schema](#params-validation) validator for the path params; its output type replaces `RouteParams<TPath>` everywhere (`content`, `warm`, `Link`, `navigate`, `buildPath`). A failed validation makes the URL a **non-match** (404), not an error.
 - **`search`** — a [Standard Schema](#search-validation) validator; its output type flows to `content`'s `search` prop and the route's `SearchOf`. A failed validation throws a 400 `StatusResponse`.
 - **`wrappers`** — layout wrappers (usually applied via `group`, not set by hand).
-- **`meta`** — arbitrary readonly metadata.
+- **`meta`** — readonly metadata, typed `RouteMeta`: the shape declared on [`RouterRegister.meta`](#register--typed-routing-without-generics), else `Readonly<Record<string, unknown>>`. A declared shape checks `meta` at the `route()` call and types it wherever a route is read (`router.routes[name].meta`, `match.route.meta`, `AnyRoute`). Redirect routes take the same `meta`.
 
 ```ts
 const account = route({
@@ -237,7 +241,7 @@ function AccountPage({ params, search }: RouteContentProps<{ readonly id: string
 readonly warm?: (
   params: InferParams<TPath, TParamsSchema>,
   search: InferSearch<TSearchSchema>,
-  context: NavigationContext,
+  navigation: NavigationContext,
 ) => void | Promise<void>;
 ```
 
@@ -245,19 +249,22 @@ The third argument is the navigation context:
 
 ```ts
 interface NavigationContext {
-  readonly signal: AbortSignal;   // aborts when the navigation is superseded
+  readonly signal: AbortSignal;    // aborts when the navigation is superseded
+  readonly context: RouterContext; // the `context` option given to createRouter
 }
 ```
 
 ```ts
-warm: (params, search, context) => {
-  void queryClient.prefetchQuery({
+warm: (params, search, { signal, context }) => {
+  void context.queryClient.prefetchQuery({
     queryKey: ["user", params.id],
     queryFn: ({ signal }) => fetchUser(params.id, signal),
-    signal: context.signal,
+    signal,
   });
 },
 ```
+
+`context` is the value given to `createRouter` as its `context` option, the same object on every path that runs `warm`: navigation, `router.warm()` and `Link` hover, static and runtime redirects, and server loads. Wrapper `warm` receives it too. It is how a data layer reaches a per-app or per-request value (a Relay environment, a query client) without a module-level singleton; on the server, build each request's router with that request's value. It is nested under its own key, so it never collides with `signal` or with fields the router adds later. It reaches `warm` only; `content` does not receive it.
 
 **Control flow from `warm`.** Throwing (or rejecting with) a [`StatusResponse`](#statusresponse), a `Response`, or the [`redirect()`](#runtime-redirects--redirect-redirect-routeredirect) throwable is meaningful — it becomes a redirect or a status **on the committed location**, never a React exception:
 
@@ -279,7 +286,7 @@ interface RedirectRouteInput<TPath, TTarget, TWrappers, TParamsSchema> {
   readonly status: StaticRedirectStatus;
   readonly params?: TParamsSchema;  // optional params schema, gates matching like data routes
   readonly wrappers?: TWrappers;
-  readonly meta?: Readonly<Record<string, unknown>>;
+  readonly meta?: RouteMeta;
 }
 ```
 
@@ -306,7 +313,7 @@ The definition is the input shape with `wrappers` made required (defaulted to `[
 
 ### Composition — `wrapper`, `group`
 
-A **wrapper** is a reusable layout shell; **`group`** applies one wrapper to a list of routes. This replaces nested layout routes.
+A **wrapper** is a reusable layout shell; **`group`** applies one wrapper to a record of routes. This replaces nested layout routes.
 
 #### `wrapper`
 
@@ -322,7 +329,7 @@ Identity passthrough that fixes the single type parameter `TRendered`. The defin
 interface WrapperDefinition<TRendered = unknown> {
   readonly id: string;                                          // must be unique across the route map
   readonly component: (props: WrapperComponentProps<TRendered>) => TRendered;
-  readonly warm?: (params: RouteParamValues, context: NavigationContext) => void | Promise<void>;
+  readonly warm?: (params: RouteParamValues, navigation: NavigationContext) => void | Promise<void>;
 }
 
 interface WrapperComponentProps<TRendered = unknown> {
@@ -332,7 +339,7 @@ interface WrapperComponentProps<TRendered = unknown> {
 
 `id` uniqueness is enforced: `createRouter` **throws at construction** when the same id is attached to two different wrapper definitions (sharing one definition across routes is fine — that is the point).
 
-Note the wrapper `warm` takes **two** args `(params, context)` — no `search`, unlike route `warm`. Wrapper warms run for every wrapper on the matched route, are fire-and-forget within a load, and follow the same [control-flow semantics](#the-warm-hook) as route warms. Wrappers are shared across routes, so `params` is always the **raw string params** extracted from the URL (`RouteParamValues`) — a route's [params schema](#params-validation) only transforms what the route's own hooks receive.
+Note the wrapper `warm` takes **two** args `(params, navigation)` — no `search`, unlike route `warm`. Wrapper warms run for every wrapper on the matched route, are fire-and-forget within a load, and follow the same [control-flow semantics](#the-warm-hook) as route warms. Wrappers are shared across routes, so `params` is always the **raw string params** extracted from the URL (`RouteParamValues`) — a route's [params schema](#params-validation) only transforms what the route's own hooks receive.
 
 ```ts
 const publicLayout = wrapper<ReactElement>({
@@ -349,40 +356,42 @@ const publicLayout = wrapper<ReactElement>({
 #### `group`
 
 ```ts
-function group<TWrapper extends AnyWrapper, TRoutes extends readonly AnyRoute[]>(
+function group<TWrapper extends AnyWrapper, TRoutes extends RouteMap>(
   nextWrapper: TWrapper,
   routes: TRoutes,
-): GroupedRoutes<TWrapper, TRoutes>;
+): GroupedRouteMap<TWrapper, TRoutes>;
 ```
 
-Prepends `nextWrapper` to every route's `wrappers` array and returns the rewrapped list (positionally typed, so destructuring preserves each route's type). Nest `group(...)` calls to stack wrappers (outermost wrapper outermost).
+Prepends `nextWrapper` to every route's `wrappers` array and returns a new record with the same keys, so a domain's route record joins the app's route map by name. The result is typed as `GroupedRouteMap<TWrapper, TRoutes>`: each value is `PrependWrapper<TWrapper, TRoutes[K]>`, so `navigate`, `buildPath` and `warm` stay typed by name. An object literal needs no `as const`. Symbol keys are dropped. Nest `group(...)` calls to stack wrappers (outermost call, outermost wrapper). The input record and its routes are not changed. In React, navigating between routes of one group keeps the wrapper mounted (see [`Outlet`](#outlet)).
 
 ```ts
-const [account, login] = group(publicLayout, [
-  accountRoutes.account,
-  accountRoutes.login,
-] as const);
+const accountRoutes = group(publicLayout, {
+  account: route({ url: "/account", content: AccountPage }),
+  login: route({ url: "/login", content: LoginPage }),
+});
 ```
 
 #### The publicLayout pattern
 
-Assemble routes flat, attach shared layout with `group`, then collect into a route map:
+Each domain exports a record of routes. Attach the shared layout with `group` and spread the results into the route map:
 
 ```ts
-const [guide, home] = group(publicLayout, [marketingRoutes.guide, marketingRoutes.home] as const);
-const [account, login] = group(publicLayout, [accountRoutes.account, accountRoutes.login] as const);
-
-const appRoutes = { guide, home, account, login } as const;
+const appRoutes = {
+  ...group(publicLayout, { ...marketingRoutes, ...accountRoutes }),
+  ...group(appLayout, dashboardRoutes),
+} as const;
 export type AppRoutes = typeof appRoutes;
 ```
 
 ### Middleware — `applyMiddleware`
 
-A **`RouteMiddleware`** is a route endomorphism applied before the router is built. Use it for auth, i18n, analytics — anything cross-cutting that rewrites routes.
+A **`RouteMiddleware`** is a route-to-route transformation applied before the router is built. Use it for auth, i18n, analytics — anything cross-cutting that rewrites routes.
 
 ```ts
-type RouteMiddleware = <TRoute extends AnyRoute>(route: TRoute) => TRoute;
+type RouteMiddleware = (route: AnyRoute) => AnyRoute;
 ```
+
+It works on `AnyRoute` because the router erases each route to `AnyRoute` while applying middleware; `createRouter` and `applyMiddleware` keep the route map's own types (names, params, search) for their result. So a middleware can replace `url`, `warm` or `content` without a type assertion.
 
 #### `applyMiddleware`
 
@@ -399,28 +408,28 @@ Applies each middleware to each route, then rebuilds `parse`/`render` from the p
 
 #### Middleware contract (the `withAuth` pattern)
 
-A middleware that guards protected paths wraps the route's existing `warm`, preserving it for the authorized case. Written generically, no cast on the middleware itself is needed:
+A middleware that guards protected paths wraps the route's existing `warm`, preserving it for the authorized case. No type assertion is needed:
 
 ```ts
 export function withAuth(loginPath: string): RouteMiddleware {
-  return <TRoute extends AnyRoute>(currentRoute: TRoute): TRoute => {
+  return (currentRoute) => {
     if (!protectedPaths.has(currentRoute.url)) {
       return currentRoute;                          // leave unprotected routes untouched
     }
 
     const currentWarm = currentRoute.warm;          // preserve the original
-    const guardedWarm = (params: unknown, search: unknown, context: NavigationContext) => {
-      if (!hasDemoAuth(search)) {
-        const from = currentRoute.render((params ?? {}) as RouteParamValues | Record<string, never>);
-        redirect(`${loginPath}?from=${encodeURIComponent(from)}`, 302);  // throws RouteRedirect
-      }
-      if (currentWarm) {
-        return currentWarm(params, search, context);
-      }
-    };
 
-    // Overriding `warm` widens the property's type; assert the object back to TRoute.
-    return { ...currentRoute, warm: guardedWarm } as TRoute;
+    return {
+      ...currentRoute,
+      warm: (params, search, navigation) => {
+        if (!hasDemoAuth(search)) {
+          const from = currentRoute.render(params);
+          redirect(`${loginPath}?from=${encodeURIComponent(from)}`, 302);  // throws RouteRedirect
+        }
+
+        return currentWarm?.(params, search, navigation);
+      },
+    };
   };
 }
 
@@ -765,6 +774,9 @@ function createTrackedLocation<TLocation extends object>(
 | Type | Shape / meaning |
 |---|---|
 | `RouteMap` | `Record<string, AnyRoute>` |
+| `RouteMeta` | the type of every route's `meta`: `RouterRegister.meta` when declared, else `Readonly<Record<string, unknown>>` (see [register](#register--typed-routing-without-generics)) |
+| `RouterContext` | the type of the `context` option and of `NavigationContext.context`: `RouterRegister.context` when declared, else `unknown` (see [register](#register--typed-routing-without-generics)) |
+| `NavigationContext` | `{ signal: AbortSignal; context: RouterContext }`, the third argument of route `warm` and the second of wrapper `warm` (see [the warm hook](#the-warm-hook)) |
 | `RouterState` | `{ location: RouterLocationState; match: RouterMatch \| null; navigation: { state } }` |
 | `RouterLocationState` | `{ hash; href; pathname; searchParams: URLSearchParams; status: number; url: URL }` — `url` is absolute against the synthetic `https://router.local` origin for relative inputs |
 | `RouterNavigationState` | `"idle" \| "loading"` |
@@ -857,7 +869,7 @@ interface OutletProps {
 function Outlet({ fallback = null }: OutletProps): ReactElement;
 ```
 
-Renders the matched route subtree (route content wrapped by its wrappers). Rerenders only when the location `href` or `match` changes — not on `idle → loading` transitions. Output is wrapped in `<Suspense key={routeName} fallback={fallback}>`. Render errors from route content propagate **past** `Outlet`; wrap it in an error boundary to catch them (data errors never throw — see the [error model](#error-model-errors-are-state)).
+Renders the matched route subtree (route content wrapped by its wrappers). Rerenders only when the location `href` or `match` changes — not on `idle → loading` transitions. Each layer gets its own `<Suspense fallback={fallback}>`: each wrapper keyed by its `id`, the content keyed by the route name. A wrapper stays mounted across a navigation, keeping its state, effects and DOM, when it sits at the same position in both routes' `wrappers` chains, with the same `id` (a router rejects two wrapper definitions that share an id, so the same id always means the same component), and every wrapper outside it does too. Other wrappers remount. The content remounts when the route name changes; a navigation within one route (new params or search) updates it in place. An error boundary or a mount effect inside a kept wrapper therefore no longer resets per route: reset it on `useRoute().href`, as the [react README](../../packages/react/router/README.md#error-handling) shows. A suspending layer shows `fallback` in its place, inside the wrappers around it. Render errors from route content propagate **past** `Outlet`; wrap it in an error boundary to catch them (data errors never throw — see the [error model](#error-model-errors-are-state)).
 
 ```tsx
 <Outlet fallback={<p>Loading…</p>} />
@@ -1039,20 +1051,34 @@ interface RouterRegister {}   // augment this
 
 type RegisteredRouteMap = RouterRegister extends { routes: infer T extends RouteMap } ? T : RouteMap;
 type RegisteredNotFound = RouterRegister extends { notFound: infer T extends AnyRoute | undefined } ? T : undefined;
+
+// @canonical/router-core
+interface RouterRegister {}   // merged with the one above when router-react is installed
+type RouteMeta = RouterRegister extends { meta: infer T } ? T : Readonly<Record<string, unknown>>;
+type RouterContext = RouterRegister extends { context: infer T } ? T : unknown;
 ```
 
 Module-augmentation interface for ambient typing. Declare `RouterRegister.routes` (and optionally `notFound`) once, and every hook plus `Link` infers your route map — no per-call generics. Without registration the fallback is `RouteMap` (any string key: compiles, but no autocomplete or typo detection).
+
+Declare `RouterRegister.meta` to type every route's `meta` (`RouteMeta`). `route()` lives in `@canonical/router-core`, so the core package has its own `RouterRegister`; `@canonical/router-react` merges its register into it, so a React app declares `meta` beside `routes`. Without the React binding, augment `@canonical/router-core` instead. Without a declaration `meta` stays `Readonly<Record<string, unknown>>`.
+
+Declare `RouterRegister.context` to type the [`context`](#routeroptions) option and the `context` every `warm` receives (`RouterContext`). Once declared, `createRouter` requires the option, unless the declared type admits `undefined`. Without a declaration the option is optional and `context` is `unknown`. The declaration covers the whole program: every `createRouter` call must then pass `context`, including test routers, a server-side matcher router and Storybook routers. To keep the option optional, declare `context: AppContext | undefined`.
 
 ```ts
 declare module "@canonical/router-react" {
   interface RouterRegister {
     routes: typeof appRoutes;
+    meta: { readonly label?: string; readonly lensOf?: string };
+    context: { readonly environment: Environment };
   }
 }
 
 // now fully typed, no generics:
 <Link to="account" />;          // "account" autocompleted, typos caught
 useRouter().navigate("home");
+route({ url: "/a", content: A, meta: { lable: "A" } });   // error: misspelt key
+useRouter().routes.account.meta?.label;                   // string | undefined
+createRouter(appRoutes, { adapter });                      // error: `context` is required
 ```
 
 ---

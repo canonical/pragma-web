@@ -108,8 +108,12 @@ export type InferParams<TPath extends string, TParamsSchema> = [
       : InferOutput<Exclude<TParamsSchema, undefined>>
     : RouteParams<TPath>;
 
+/** The last argument of every route and wrapper `warm`. */
 export interface NavigationContext {
+  /** Aborts when the navigation that ran this `warm` is superseded. */
   readonly signal: AbortSignal;
+  /** The value passed to `createRouter()` as `context`. */
+  readonly context: RouterContext;
 }
 
 export type RouteModule = object;
@@ -133,7 +137,7 @@ export interface WrapperDefinition<TRendered = unknown> {
     TRendered
   >;
   readonly warm?: BivariantCallback<
-    [params: RouteParamValues, context: NavigationContext],
+    [params: RouteParamValues, navigation: NavigationContext],
     void | Promise<void>
   >;
 }
@@ -172,6 +176,44 @@ export type AnyRouteContent = BivariantCallback<
   preload?: () => Promise<RouteModule>;
 };
 
+/**
+ * Augmentable registration interface for application-wide router types.
+ *
+ * Declare `meta` once to type every route's `meta`, and `context` to type
+ * the value every `warm` receives:
+ *
+ * ```ts
+ * declare module "@canonical/router-core" {
+ *   interface RouterRegister {
+ *     meta: { readonly label?: string };
+ *     context: { readonly environment: Environment };
+ *   }
+ * }
+ * ```
+ *
+ * `@canonical/router-react` merges its own `RouterRegister` into this one,
+ * so a React app declares `meta` there, beside `routes`.
+ */
+// biome-ignore lint/suspicious/noEmptyInterface: must be an interface for declaration merging
+export interface RouterRegister {}
+
+/**
+ * The type of every route's `meta`: the shape declared on
+ * {@link RouterRegister}, or a readonly record when none is declared.
+ */
+export type RouteMeta = RouterRegister extends { meta: infer TMeta }
+  ? TMeta
+  : Readonly<Record<string, unknown>>;
+
+/**
+ * The type of the application value `createRouter()` takes as `context` and
+ * passes to every `warm`: the type declared on {@link RouterRegister}, or
+ * `unknown` when none is declared.
+ */
+export type RouterContext = RouterRegister extends { context: infer TContext }
+  ? TContext
+  : unknown;
+
 export interface DataRouteInput<
   TPath extends string = string,
   TSearchSchema extends StandardSchemaV1 | undefined = undefined,
@@ -190,14 +232,14 @@ export interface DataRouteInput<
     [
       params: InferParams<TPath, TParamsSchema>,
       search: InferSearch<TSearchSchema>,
-      context: NavigationContext,
+      navigation: NavigationContext,
     ],
     void | Promise<void>
   >;
   readonly params?: TParamsSchema;
   readonly search?: TSearchSchema;
   readonly wrappers?: TWrappers;
-  readonly meta?: Readonly<Record<string, unknown>>;
+  readonly meta?: RouteMeta;
 }
 
 export type StaticRedirectStatus = 301 | 308;
@@ -213,7 +255,7 @@ export interface RedirectRouteInput<
   readonly status: StaticRedirectStatus;
   readonly params?: TParamsSchema;
   readonly wrappers?: TWrappers;
-  readonly meta?: Readonly<Record<string, unknown>>;
+  readonly meta?: RouteMeta;
 }
 
 export type RouteInput<
@@ -244,14 +286,14 @@ export interface DataRouteDefinition<
     [
       params: InferParams<TPath, TParamsSchema>,
       search: InferSearch<TSearchSchema>,
-      context: NavigationContext,
+      navigation: NavigationContext,
     ],
     void | Promise<void>
   >;
   readonly params?: TParamsSchema;
   readonly search?: TSearchSchema;
   readonly wrappers: TWrappers;
-  readonly meta?: Readonly<Record<string, unknown>>;
+  readonly meta?: RouteMeta;
 }
 
 export interface RedirectRouteDefinition<
@@ -265,7 +307,7 @@ export interface RedirectRouteDefinition<
   readonly status: StaticRedirectStatus;
   readonly params?: TParamsSchema;
   readonly wrappers: TWrappers;
-  readonly meta?: Readonly<Record<string, unknown>>;
+  readonly meta?: RouteMeta;
 }
 
 export type RouteDefinition<
@@ -288,7 +330,11 @@ export interface AnyRoute {
   readonly url: string;
   readonly content?: AnyRouteContent;
   readonly warm?: BivariantCallback<
-    [params: unknown, search: unknown, context: NavigationContext],
+    [
+      params: Readonly<Record<string, unknown>>,
+      search: unknown,
+      navigation: NavigationContext,
+    ],
     void | Promise<void>
   >;
   readonly params?: StandardSchemaV1;
@@ -296,11 +342,12 @@ export interface AnyRoute {
   readonly redirect?: string;
   readonly status?: number;
   readonly wrappers: readonly AnyWrapper[];
-  readonly meta?: Readonly<Record<string, unknown>>;
+  readonly meta?: RouteMeta;
   parse(url: string | URL): Readonly<Record<string, unknown>> | null;
   render(params: Readonly<Record<string, unknown>>): string;
 }
 
+/** A route with `TWrapper` prepended to its wrappers, outermost first. */
 export type PrependWrapper<
   TWrapper extends AnyWrapper,
   TRoute extends AnyRoute,
@@ -308,18 +355,31 @@ export type PrependWrapper<
   readonly wrappers: readonly [TWrapper, ...TRoute["wrappers"]];
 };
 
-export type GroupedRoutes<
+/**
+ * A route record whose every route has `TWrapper` prepended to its wrappers.
+ * String keys are preserved; symbol keys are dropped, as `group` drops them.
+ */
+export type GroupedRouteMap<
   TWrapper extends AnyWrapper,
-  TRoutes extends readonly AnyRoute[],
+  TRoutes extends RouteMap,
 > = {
-  readonly [TIndex in keyof TRoutes]: TRoutes[TIndex] extends AnyRoute
-    ? PrependWrapper<TWrapper, TRoutes[TIndex]>
+  readonly [TName in keyof TRoutes as Extract<
+    TName,
+    string
+  >]: TRoutes[TName] extends AnyRoute
+    ? PrependWrapper<TWrapper, TRoutes[TName]>
     : never;
 };
 
-export type RouteMiddleware = <TRoute extends AnyRoute>(
-  route: TRoute,
-) => TRoute;
+/**
+ * A route-to-route transformation applied once, before the router exists.
+ *
+ * Typed over {@link AnyRoute}: the router erases each route to `AnyRoute`
+ * while applying middleware, and `createRouter()` keeps the route map's
+ * own types, so a middleware can replace `warm` or `content` without a
+ * type assertion.
+ */
+export type RouteMiddleware = (route: AnyRoute) => AnyRoute;
 
 export type RouteMap = Record<string, AnyRoute>;
 
@@ -779,6 +839,14 @@ export interface RouterLoadResult<
 }
 
 /**
+ * The `context` option: required when a {@link RouterContext} that excludes
+ * `undefined` is declared, optional otherwise.
+ */
+type RouterContextOption = undefined extends RouterContext
+  ? { readonly context?: RouterContext }
+  : { readonly context: RouterContext };
+
+/**
  * Options accepted by `createRouter()`.
  *
  * Deliberately not generic over the route map (considered and declined):
@@ -786,10 +854,12 @@ export interface RouterLoadResult<
  * `hydratedState.routeId`, a serialized string that `hydrate()` already
  * re-validates against the live match at runtime, so the extra generic
  * would thread through every consumer without adding a check.
+ *
+ * `context` is passed, unchanged, to every route and wrapper `warm`.
  */
 export interface RouterOptions<
   TNotFound extends AnyRoute | undefined = undefined,
-> {
+> extends RouterContextOption {
   readonly adapter?: PlatformAdapter;
   readonly accessibility?: RouterAccessibilityOptions;
   readonly hydratedState?: RouterDehydratedState<RouteMap>;

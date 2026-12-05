@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
+
+### Bug Fixes
+
+* **react-ds-global-form:** draw the select caret and combobox glyphs from ds-assets icons ([#1662](https://github.com/canonical/pragma-web/issues/1662)) ([e486cf7](https://github.com/canonical/pragma-web/commit/e486cf7e4bd24fefe8d4f43f5c5c9b1363c9b012))
+
+
 # [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
 
 ### Bug Fixes

@@ -420,17 +420,44 @@ describe("the pages", () => {
     });
   });
 
-  test("the contact form requires the email and logs the values", async () => {
+  test("the contact form checks the email before it posts, then posts to the action", async () => {
     await withPage({}, async (page) => {
-      const logs = [];
-      page.on("console", (message) => logs.push(message.text()));
+      const posts = [];
+      page.on("request", (request) => {
+        if (request.method() === "POST") posts.push(request.url());
+      });
+      const logged = [];
+      page.on("console", async (message) => {
+        if (message.text().startsWith("Form submitted:"))
+          logged.push(await message.args()[1].jsonValue());
+      });
       await open(page, "/contact");
       await page.getByLabel("Full name").fill("Ada");
-      await page.getByLabel("Email address").fill("ada@example.com");
+      await page.getByLabel("Email address").fill(" ");
       await page.getByLabel("Message").fill("Hello");
       await page.getByRole("button", { name: "Send message" }).click();
-      assert.ok(logs.some((line) => line.startsWith("Form submitted:")));
+      await page.getByText("Email is required").waitFor();
+      assert.deepEqual(posts, []);
+      await page.getByLabel("Email address").fill("ada@example.com");
+      const answer = page.waitForResponse(
+        (response) => response.request().method() === "POST",
+      );
+      await page.getByRole("button", { name: "Send message" }).click();
+      assert.equal((await answer).status(), 200);
+      for (let attempt = 0; attempt < 50 && logged.length === 0; attempt++)
+        await page.waitForTimeout(100);
+      assert.deepEqual(posts, [`${base}/contact`]);
+      assert.deepEqual(logged, [
+        {
+          name: "Ada",
+          email: "ada@example.com",
+          subject: "general",
+          message: "Hello",
+        },
+      ]);
       assert.equal(page.url(), `${base}/contact`);
+      assert.equal(await page.getByLabel("Full name").inputValue(), "Ada");
+      assert.equal(await page.getByText("Email is required").count(), 0);
     });
   });
 
@@ -446,6 +473,29 @@ describe("the pages", () => {
       accept: "text/html",
     });
     assert.equal(valid.status, 200);
+  });
+
+  test("the contact form posts to the action in a browser without JavaScript", async () => {
+    await withPage({ javaScriptEnabled: false }, async (page) => {
+      await page.goto(`${base}/contact`);
+      await page.getByLabel("Full name").fill("Ada");
+      await page.getByLabel("Email address").fill(" ");
+      await page.getByLabel("Subject").selectOption("support");
+      await page.getByLabel("Message").fill("Hello");
+      await page.getByRole("button", { name: "Send message" }).click();
+      await page.getByText("Email is required").waitFor();
+      assert.equal(await page.getByLabel("Full name").inputValue(), "Ada");
+      assert.equal(await page.getByLabel("Subject").inputValue(), "support");
+      await page.getByLabel("Email address").fill("ada@example.com");
+      await page.getByRole("button", { name: "Send message" }).click();
+      await page.waitForLoadState("load");
+      assert.equal(await page.getByText("Email is required").count(), 0);
+      assert.equal(
+        await page.getByLabel("Email address").inputValue(),
+        "ada@example.com",
+      );
+      assert.equal(await page.getByLabel("Message").inputValue(), "Hello");
+    });
   });
 
   test("Create instance on the overview navigates to the instances", async () => {

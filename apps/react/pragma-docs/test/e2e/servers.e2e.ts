@@ -222,7 +222,7 @@ describe("server matrix (2×3) serves correctly", () => {
             //    without a graph they all fail for the same uninformative
             //    reason ("expected … to contain <h2>Button</h2>"). Asserting
             //    the graph is up first makes the failure self-diagnosing.
-            //    Deliberately NOT a `skipIf`: a machine with no refs cache
+            //    Deliberately NOT a `skipIf`: a machine with no ref packages
             //    must see red, not a quietly green suite that proved
             //    nothing.
             const graphUp = await fetch(`${server.graphBase}/graphql`, {
@@ -235,7 +235,7 @@ describe("server matrix (2×3) serves correctly", () => {
             }).catch(() => undefined);
             expect(
               graphUp?.status,
-              `graph server must be serving at ${server.graphBase}/graphql — populate ~/.cache/pragma/refs with \`pragma sources update\` (or point PRAGMA_REFS_DIR at a cache), then re-run`,
+              `graph server must be serving at ${server.graphBase}/graphql — run \`bun install\` so the provider's ref packages are installed (or point PRAGMA_REFS_DIR at a pragma refs cache), then re-run`,
             ).toBe(200);
             expect(graphUp?.headers.get("content-type")).toMatch(
               /application\/json/,
