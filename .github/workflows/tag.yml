@@ -74,8 +74,28 @@ jobs:
       - name: Code quality checks
         run: bun run check
 
+    # Every test except the browser suites (the projects tagged `playwright`),
+    # which run in the browser-suites job beside it.
   test:
-    name: Test
+    name: Unit tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+
+      - name: Setup environment
+        uses: ./.github/actions/setup-env
+
+      - name: Unit tests
+        run: bunx nx run-many -t test --exclude=tag:playwright
+
+    # The browser suites, every project tagged `playwright`, on the newest LTS
+    # (setup-env's default Node).
+  browser-suites:
+    name: Browser suites
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -99,15 +119,15 @@ jobs:
         with:
           install: 'true'
 
-      - name: Test
-        run: bun run test
+      - name: Browser suites
+        run: bunx nx run-many -t test --projects=tag:playwright
 
   version:
     name: Bump package versions
     runs-on: ubuntu-latest
     # Deployable from main only: DEPLOY_KEY is readable here and on no pull request branch.
     environment: release
-    needs: [check, test]
+    needs: [check, test, browser-suites]
     outputs:
       VERSION: ${{ steps.lerna_version.outputs.VERSION }}
     steps:

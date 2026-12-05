@@ -9,7 +9,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-matrix:
+    # Builds, checks and runs every test except the browser suites, once per
+    # Node line engines.node declares. The browser suites (the projects tagged
+    # `playwright`) run once, in the browser-suites job below, since browsers
+    # do not vary with Node.
+  unit-tests:
+    name: Build, check and unit tests (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -33,8 +38,39 @@ jobs:
       - name: Code quality checks
         run: bunx nx affected -t check --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
 
+      - name: Unit tests
+        run: bunx nx affected -t test --exclude=tag:playwright --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
+
+        # Only the newest commit of a pull request reaches this step: a push
+        # cancels the run of the commit before it (see concurrency above).
+      - name: Save the Nx cache
+        if: ${{ steps.setup.outputs.nx-cache-hit != 'true' }}
+        uses: ./.github/actions/nx-cache-save
+        with:
+          key: ${{ steps.setup.outputs.nx-cache-key }}
+          max-age-days: 7
+
+    # The browser suites: every project tagged `playwright`, once, on the
+    # newest LTS, in parallel with the unit tests. Builds come from the Nx
+    # cache the setup step restores; what is not cached yet is built here.
+  browser-suites:
+    name: Browser suites (Node 24)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup environment
+        id: setup
+        uses: ./.github/actions/setup-env
+        with:
+          node-version: '24'
+          build-command: bunx nx affected -t build:all --exclude='*,!tag:playwright' --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
+
         # Detection runs HERE, after setup has already run Nx (the build), so
-        # the project graph is warm: the same conditions under which the Test
+        # the project graph is warm: the same conditions under which the test
         # step below selects its projects (#901). It fails open on anything
         # suspect; the action's script prints the affected set and its verdict.
       - name: Detect affected browser suites
@@ -55,16 +91,16 @@ jobs:
         with:
           install: ${{ steps.pw.outputs.required }}
 
-      - name: Test
-        run: bunx nx affected -t test --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
+      - name: Browser suites
+        run: bunx nx affected -t test --exclude='*,!tag:playwright' --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
 
-        # Only the newest commit of a pull request reaches this step: a push
-        # cancels the run of the commit before it (see concurrency above).
+        # Saved under its own family, "-browser-", so it never collides with
+        # the Node 24 unit-test job's key for the same commit. setup-env's
+        # restore prefix matches both families, and restores the newer one.
       - name: Save the Nx cache
-        if: ${{ steps.setup.outputs.nx-cache-hit != 'true' }}
         uses: ./.github/actions/nx-cache-save
         with:
-          key: ${{ steps.setup.outputs.nx-cache-key }}
+          key: nx-remote-cache-${{ runner.os }}-${{ env.OS_VERSION }}-24-browser-${{ github.sha }}
           max-age-days: 7
 
     # The implementation graph data (data/*.ttl) is committed and must match
@@ -133,8 +169,8 @@ jobs:
 
   build-gate:
     runs-on: ubuntu-latest
-    needs: build-matrix
+    needs: [unit-tests, browser-suites]
     if: ${{ success() }}
     steps:
       - name: All checks passed
-        run: echo "All build matrix jobs completed successfully"
+        run: echo "All unit-test and browser-suite jobs completed successfully"
