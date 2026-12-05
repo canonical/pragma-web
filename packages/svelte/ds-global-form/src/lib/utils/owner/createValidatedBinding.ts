@@ -68,6 +68,7 @@ export default function createValidatedBinding<Values extends FormValues>(
     },
     getError,
     blur: owner.blur?.bind(owner),
+    reindex: owner.reindex?.bind(owner),
     submit(event) {
       if (messages.size > 0) event.preventDefault();
       else owner.submit?.(event);

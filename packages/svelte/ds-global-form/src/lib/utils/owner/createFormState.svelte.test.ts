@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import createFormState from "./createFormState.svelte.js";
 import createSchemaValidator from "./createSchemaValidator.js";
-import type { FormState, FormValues } from "./types.js";
+import type { FormErrors, FormState, FormValues } from "./types.js";
 
 type Values = { email?: string; age?: number };
 
@@ -291,21 +291,19 @@ describe("createFormState with nested names", () => {
     });
   });
 
-  it("moves the messages showing inside a written branch with their items", () => {
+  it("leaves the messages inside a written branch where they are, without validating", () => {
+    const validate = vi.fn(createSchemaValidator(nestedSchema));
     const state = createFormState({
-      mode: "onBlur",
-      validate: createSchemaValidator(nestedSchema),
+      validate,
+      errors: { "contacts.0.email": "Bad contact" },
       defaultValues: {
         address: { city: "Rye" },
         contacts: [{ email: "x" }, { email: "ada@example.com" }],
       },
     });
-    state.blur("contacts.0.email");
-    expect(state.errors).toEqual({ "contacts.0.email": "Bad contact" });
     state.setValue("contacts", [{ email: "ada@example.com" }, { email: "x" }]);
-    expect(state.errors).toEqual({ "contacts.1.email": "Bad contact" });
-    state.setValue("address", { city: "" });
-    expect(state.errors).toEqual({ "contacts.1.email": "Bad contact" });
+    expect(state.errors).toEqual({ "contacts.0.email": "Bad contact" });
+    expect(validate).not.toHaveBeenCalled();
   });
 
   it("keys the messages of a validate function written in the bracket form by the dotted path", () => {
@@ -314,5 +312,222 @@ describe("createFormState with nested names", () => {
     });
     submit(state);
     expect(state.errors).toEqual({ "contacts.0.email": "Bad contact" });
+  });
+});
+
+describe("createFormState reindex", () => {
+  it("moves the errors and touched fields under an array with their items, without validating", () => {
+    const validate = vi.fn(() => ({}));
+    const state = createFormState<Nested>({
+      validate,
+      errors: {
+        contacts: "Add a contact",
+        "contacts.0.email": "Bad 0",
+        "contacts.1.email": "Bad 1",
+        "contacts.2.email": "Bad 2",
+        "contacts.first": "Not an item" as never,
+        name: "Name is required",
+      } as never,
+    });
+    state.blur("contacts[2].email" as never);
+    state.reindex("contacts", (index) =>
+      index === 1 ? undefined : index > 1 ? index - 1 : index,
+    );
+    expect(state.errors).toEqual({
+      contacts: "Add a contact",
+      "contacts.0.email": "Bad 0",
+      "contacts.1.email": "Bad 2",
+      "contacts.first": "Not an item",
+      name: "Name is required",
+    });
+    expect(state.touched).toEqual({ "contacts.1.email": true });
+    expect(validate).not.toHaveBeenCalled();
+  });
+});
+
+/** A validate function whose every call waits for the test to settle it. */
+function createPendingValidate<V extends FormValues>() {
+  const calls: {
+    values: Readonly<V>;
+    resolve: (errors: FormErrors<V>) => void;
+    reject: (error: unknown) => void;
+  }[] = [];
+  const validate = (values: Readonly<V>) =>
+    new Promise<FormErrors<V>>((resolve, reject) => {
+      calls.push({ values, resolve, reject });
+    });
+  return { validate, calls };
+}
+
+/**
+ * Mounts a form whose submits go through the owner, and records the value of
+ * the submitter of each submit the browser would have posted.
+ */
+function mountForm<V extends FormValues>(state: FormState<V>) {
+  const form = document.createElement("form");
+  form.innerHTML =
+    '<input id="email" aria-invalid="true"><button name="intent" value="save">Save</button>';
+  document.body.append(form);
+  const posted: (string | undefined)[] = [];
+  form.addEventListener("submit", (event) => {
+    state.submit(event);
+    if (!event.defaultPrevented)
+      posted.push((event.submitter as HTMLButtonElement | null)?.value);
+    event.preventDefault();
+  });
+  const button = form.querySelector("button") as HTMLButtonElement;
+  return { form, button, posted };
+}
+
+/** Lets the settled promises' callbacks run. */
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+describe("createFormState with asynchronous validation", () => {
+  it("waits for a validate function's promise, and is validating until it settles", async () => {
+    const { validate, calls } = createPendingValidate<Values>();
+    const state = createFormState<Values>({ validate, mode: "onChange" });
+    state.setValue("email", "");
+    expect(state.isValidating).toBe(true);
+    expect(state.errors).toEqual({});
+    calls.at(0)?.resolve({ email: "Email is required", age: "Too young" });
+    await expect.poll(() => state.isValidating).toBe(false);
+    expect(state.errors).toEqual({ email: "Email is required" });
+  });
+
+  it("counts only the latest validation, which also updates the fields of the ones it supersedes", async () => {
+    const { validate, calls } = createPendingValidate<Values>();
+    const state = createFormState<Values>({ validate, mode: "onChange" });
+    state.setValue("email", "");
+    state.setValue("age", 3);
+    calls.at(1)?.resolve({ email: "Email is required", age: "Too young" });
+    calls.at(0)?.resolve({ email: "Stale" });
+    await settle();
+    expect(state.errors).toEqual({
+      email: "Email is required",
+      age: "Too young",
+    });
+    expect(state.isValidating).toBe(false);
+  });
+
+  it("stops a submit while it validates, then submits again with the same submitter once valid", async () => {
+    const { validate, calls } = createPendingValidate<Values>();
+    const state = createFormState<Values>({ validate });
+    const { form, button, posted } = mountForm(state);
+    button.click();
+    expect(posted).toEqual([]);
+    expect(state.isSubmitted).toBe(true);
+    expect(state.isValidating).toBe(true);
+    calls.at(0)?.resolve({});
+    await expect.poll(() => posted).toEqual(["save"]);
+    expect(calls).toHaveLength(1);
+    form.remove();
+  });
+
+  it("focuses the first invalid control when a submit's validation fails", async () => {
+    const { validate, calls } = createPendingValidate<Values>();
+    const state = createFormState<Values>({ validate });
+    const { form, button, posted } = mountForm(state);
+    button.click();
+    calls.at(0)?.resolve({ email: "Email is required" });
+    await expect.poll(() => document.activeElement?.id).toBe("email");
+    expect(state.errors).toEqual({ email: "Email is required" });
+    expect(posted).toEqual([]);
+    form.remove();
+  });
+
+  it("calls onSubmit once a submit's validation passes, without submitting again", async () => {
+    const { validate, calls } = createPendingValidate<Values>();
+    const onSubmit = vi.fn();
+    const state = createFormState<Values>({
+      defaultValues: { email: "ada@example.com" },
+      validate,
+      onSubmit,
+    });
+    const { form, button, posted } = mountForm(state);
+    button.click();
+    calls.at(0)?.resolve({});
+    await expect.poll(() => onSubmit.mock.calls.length).toBe(1);
+    expect(onSubmit).toHaveBeenCalledWith({ email: "ada@example.com" });
+    expect(posted).toEqual([]);
+    form.remove();
+  });
+
+  it("completes a waiting submit with the latest validation, when a change supersedes the submit's", async () => {
+    const { validate, calls } = createPendingValidate<Values>();
+    const state = createFormState<Values>({ validate });
+    const { form, button, posted } = mountForm(state);
+    button.click();
+    state.setValue("email", "ada@example.com");
+    calls.at(0)?.resolve({ email: "Email is required" });
+    await settle();
+    expect(posted).toEqual([]);
+    expect(state.errors).toEqual({});
+    calls.at(1)?.resolve({});
+    await expect.poll(() => posted).toEqual(["save"]);
+    form.remove();
+  });
+
+  it("cancels the running validation and the waiting submit on reset", async () => {
+    const { validate, calls } = createPendingValidate<Values>();
+    const state = createFormState<Values>({ validate });
+    const { form, button, posted } = mountForm(state);
+    button.click();
+    state.reset();
+    expect(state.isValidating).toBe(false);
+    calls.at(0)?.resolve({ email: "Email is required" });
+    await settle();
+    expect(state.errors).toEqual({});
+    expect(posted).toEqual([]);
+    form.remove();
+  });
+
+  it("keeps the messages and drops the waiting submit when the latest validation throws", async () => {
+    const { validate, calls } = createPendingValidate<Values>();
+    const state = createFormState<Values>({
+      validate,
+      errors: { email: "Taken" },
+    });
+    const { form, button, posted } = mountForm(state);
+    button.click();
+    button.click();
+    calls.at(0)?.reject(new Error("offline"));
+    await settle();
+    expect(state.isValidating).toBe(true);
+    calls.at(1)?.reject(new Error("offline"));
+    await expect.poll(() => state.isValidating).toBe(false);
+    expect(state.errors).toEqual({ email: "Taken" });
+    expect(posted).toEqual([]);
+    form.remove();
+  });
+
+  it("starts a running validation again at its fields' new places when the items move", async () => {
+    const { validate, calls } = createPendingValidate<Nested>();
+    const state = createFormState<Nested>({ validate, mode: "onBlur" });
+    state.blur("contacts.2.email");
+    state.blur("contacts.1.email");
+    state.reindex("contacts", (index) =>
+      index === 1 ? undefined : index > 1 ? index - 1 : index,
+    );
+    expect(calls).toHaveLength(3);
+    calls.at(2)?.resolve({
+      "contacts.0.email": "Bad 0",
+      "contacts.1.email": "Bad 1",
+      "contacts.2.email": "Bad 2",
+    });
+    calls.at(0)?.resolve({ "contacts.2.email": "Stale" });
+    await settle();
+    expect(state.errors).toEqual({ "contacts.1.email": "Bad 1" });
+  });
+
+  it("validates the whole form again when the items move under a waiting submit", async () => {
+    const { validate, calls } = createPendingValidate<Nested>();
+    const state = createFormState<Nested>({ validate });
+    const { form, button, posted } = mountForm(state);
+    button.click();
+    state.reindex("contacts", () => undefined);
+    calls.at(1)?.resolve({ name: "Name is required" });
+    await expect.poll(() => state.errors).toEqual({ name: "Name is required" });
+    expect(posted).toEqual([]);
+    form.remove();
   });
 });
