@@ -32,6 +32,10 @@
  *   PUT /v1/cache/{hash}  — store a gzip tar (application/octet-stream)
  *   GET /v1/cache/{hash}  — retrieve a gzip tar
  *
+ * Every tar served is touched, and every tar stored is new, so the files
+ * modified during the job are exactly the ones it used. save-nx-cache keeps
+ * only those, so a cache restored from an earlier commit does not grow forever.
+ *
  * ENVIRONMENT VARIABLES
  *   NX_CACHE_SERVER_DIR   — storage directory (default: /tmp/nx-remote-cache)
  *   NX_CACHE_SERVER_PORT  — listen port (default: 9876)
@@ -41,7 +45,13 @@
  *   bunx biome check .github/actions/setup-env/nx-cache-server.ts
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  utimesSync,
+  writeFileSync,
+} from "fs";
 import { execSync } from "child_process";
 
 const CACHE_DIR = process.env.NX_CACHE_SERVER_DIR || "/tmp/nx-remote-cache";
@@ -115,6 +125,8 @@ const server = Bun.serve({
         hashesWithOutputs.add(hash);
       }
 
+      const now = new Date();
+      utimesSync(filePath, now, now);
       return new Response(readFileSync(filePath), {
         headers: { "Content-Type": "application/octet-stream" },
       });
