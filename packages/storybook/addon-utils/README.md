@@ -27,7 +27,7 @@ export default config;
 | Control | Shortcut | Values | Description |
 |---|---|---|---|
 | Grid mode | `G` | none → intrinsic → responsive → showcase | Wraps story in a `.grid` container (`showcase` = one clamped, centred column in a tall canvas) |
-| Color scheme | `S` | none (system) → light → dark | Toggles `.light`/`.dark` class on body |
+| Color scheme | `S` | none (system) → light → dark | Toggles `.light`/`.dark` class on the root element |
 | Baseline grid | `B` | on/off | Shows baseline grid overlay |
 | Outlines | `O` | on/off | Shows element outline overlay |
 
