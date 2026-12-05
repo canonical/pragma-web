@@ -100,6 +100,86 @@ function bestTime(call: () => unknown): number {
   return best;
 }
 
+/** How long a call takes, in milliseconds: the median of five runs. */
+function medianTime(call: () => unknown): number {
+  const times = Array.from({ length: 5 }, () => {
+    const start = performance.now();
+    call();
+    return performance.now() - start;
+  }).sort((a, b) => a - b);
+  return times[2] as number;
+}
+
+/** The text sizes growth is measured over: 64 to 512 KiB. */
+const GROWTH_SIZES = [65_536, 131_072, 262_144, 524_288];
+
+/**
+ * The growth exponent between a linear routine (1) and a quadratic one (2):
+ * a measured exponent below it is linear.
+ */
+const GROWTH_THRESHOLD = 1.5;
+
+/** How many times a growth is measured before a verdict. */
+const GROWTH_ATTEMPTS = 3;
+
+/**
+ * Measure how a routine's time grows with its input: the least-squares
+ * slope of log time over log size across `GROWTH_SIZES`, each time the
+ * median of five runs. A linear routine measures about 1, a quadratic one
+ * about 2.
+ */
+function measureGrowth(
+  calls: readonly (readonly [number, () => unknown])[],
+): number {
+  const points = calls.map(([size, call]) => [
+    Math.log(size),
+    Math.log(Math.max(0.05, medianTime(call))),
+  ]);
+  const mean = (values: number[]) =>
+    values.reduce((sum, value) => sum + value, 0) / values.length;
+  const meanX = mean(points.map(([x]) => x as number));
+  const meanY = mean(points.map(([, y]) => y as number));
+  let covariance = 0;
+  let variance = 0;
+  for (const [x, y] of points) {
+    covariance += ((x as number) - meanX) * ((y as number) - meanY);
+    variance += ((x as number) - meanX) ** 2;
+  }
+  return covariance / variance;
+}
+
+/**
+ * Tell whether a routine grows linearly. Load on the machine can make one
+ * measure stray, so a routine is measured up to `GROWTH_ATTEMPTS` times and
+ * called linear as soon as one measure is below `GROWTH_THRESHOLD`; a
+ * quadratic routine is slow in every one.
+ */
+function growsLinearly(prepare: (size: number) => () => unknown): boolean {
+  const calls = GROWTH_SIZES.map((size) => [size, prepare(size)] as const);
+  for (let attempt = 0; attempt < GROWTH_ATTEMPTS; attempt += 1) {
+    if (measureGrowth(calls) < GROWTH_THRESHOLD) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * A routine known to take quadratic time: it compares every 64th character
+ * of a text with every other 64th one.
+ */
+function quadraticReference(text: string): number {
+  let matches = 0;
+  for (let i = 0; i < text.length; i += 64) {
+    for (let j = 0; j < text.length; j += 64) {
+      if (text.charCodeAt(i) === text.charCodeAt(j)) {
+        matches += 1;
+      }
+    }
+  }
+  return matches;
+}
+
 describe("scanText", () => {
   it.each(slowFamilies)(
     "refuses %s under 64 KiB, in bounded time",
@@ -157,24 +237,24 @@ describe("scanText", () => {
       (size) => repeat("`a``", size),
       ...slowFamilies.map(([, generate]) => generate),
     ];
+    // The measure must tell a quadratic routine from a linear one on this
+    // machine, under its current load, or its verdict on the scan means
+    // nothing.
+    expect(
+      growsLinearly((size) => {
+        const text = "a".repeat(size);
+        return () => quadraticReference(text);
+      }),
+    ).toBe(false);
     for (const generate of generators) {
-      const small = generate(65_536);
-      const large = generate(262_144);
-      // Four times the text should take about four times as long; a
-      // quadratic scan would take sixteen. Times under a millisecond are
-      // rounded up, so timer noise cannot fail the test.
-      const ratio =
-        Math.max(
-          1,
-          bestTime(() => scanText(large, unbounded, TAGS)),
-        ) /
-        Math.max(
-          1,
-          bestTime(() => scanText(small, unbounded, TAGS)),
-        );
-      expect(ratio).toBeLessThan(10);
+      expect(
+        growsLinearly((size) => {
+          const text = generate(size);
+          return () => scanText(text, unbounded, TAGS);
+        }),
+      ).toBe(true);
     }
-  }, 60_000);
+  }, 120_000);
 
   it.each([
     ["a fenced block", "```\n> > > > > > > > > > > > > > > > > a\n```", 1],
