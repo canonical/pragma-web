@@ -4,9 +4,15 @@ import { render } from "vitest-browser-svelte";
 import { Bound, readBound } from "../../../testing/index.js";
 import { RangeField } from "./index.js";
 
-/** Places a form in the document for a field to render into. */
+/**
+ * Places an empty form in the document, for a field to join through its
+ * `form` attribute. The Bound fixture's `<output>` stays outside the form: a
+ * reset also resets an `<output>`, and WebKit replaces its text node, which
+ * would leave the printed value stale.
+ */
 function createForm(): HTMLFormElement {
   const form = document.body.appendChild(document.createElement("form"));
+  form.id = "range-form";
   onTestFinished(() => form.remove());
   return form;
 }
@@ -60,8 +66,11 @@ describe("RangeField", () => {
   it("restores its default to the binding on a form reset", async () => {
     const form = createForm();
     const page = await render(Bound, {
-      target: form,
-      props: { of: RangeField, name: "volume", min: 0, max: 10 },
+      of: RangeField,
+      name: "volume",
+      min: 0,
+      max: 10,
+      form: form.id,
     });
     await userEvent.fill(page.getByRole("spinbutton"), "8");
     await expect.poll(() => readBound(page.container)).toBe(8);

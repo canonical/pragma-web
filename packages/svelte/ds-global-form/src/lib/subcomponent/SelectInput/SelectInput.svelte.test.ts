@@ -10,20 +10,24 @@ const options = [
   { value: "cherry", label: "Cherry" },
 ];
 
-/** Renders a bound multiple select inside a form in the document. */
+/**
+ * Renders a bound multiple select that joins a form through its `form`
+ * attribute. The Bound fixture's `<output>` stays outside the form: a reset
+ * also resets an `<output>`, and WebKit replaces its text node, which would
+ * leave the printed value stale.
+ */
 async function renderInForm(value?: string[]) {
   const form = document.body.appendChild(document.createElement("form"));
+  form.id = "fruit-form";
   onTestFinished(() => form.remove());
   const page = await render(Bound, {
-    target: form,
-    props: {
-      of: SelectInput,
-      name: "fruit",
-      "aria-label": "Fruit",
-      multiple: true,
-      options,
-      value,
-    },
+    of: SelectInput,
+    name: "fruit",
+    "aria-label": "Fruit",
+    multiple: true,
+    options,
+    value,
+    form: form.id,
   });
   return { form, page, select: page.getByRole("listbox", { name: "Fruit" }) };
 }
