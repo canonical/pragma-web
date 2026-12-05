@@ -33,7 +33,12 @@ describe("ProductList component", () => {
     renderProductList(createEnvironment({ fetchFunction: fetchLocally }));
 
     expect(
-      await screen.findByRole("article", { name: FIRST_PRODUCT }),
+      await screen.findByRole(
+        "article",
+        { name: FIRST_PRODUCT },
+        // The first operation loads the mock schema and graphql-js.
+        { timeout: 5_000 },
+      ),
     ).toBeInTheDocument();
     expect(screen.getByText("Ada Lovelace")).toBeInTheDocument();
     expect(
@@ -90,7 +95,12 @@ describe("ProductList component", () => {
     renderProductList(createEnvironment({ fetchFunction: fetchLocally }), "fr");
 
     expect(
-      await screen.findByRole("article", { name: FIRST_PRODUCT }),
+      await screen.findByRole(
+        "article",
+        { name: FIRST_PRODUCT },
+        // The first operation loads the mock schema and graphql-js.
+        { timeout: 5_000 },
+      ),
     ).toBeInTheDocument();
     // Chrome is translated; product data (names, taglines) is not.
     expect(
