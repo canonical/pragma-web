@@ -135,8 +135,11 @@ describe("bindFieldArray", () => {
     contacts.append({ email: "" });
     expect(Object.keys(owner.errors)).toHaveLength(3);
     contacts.replace([ada]);
-    expect(owner.errors).toEqual({ contacts: "Add a teammate" });
-    expect(owner.touched).toEqual({});
+    expect(owner.errors).toEqual({
+      contacts: "Add a teammate",
+      "contacts.0.email": "Bad 2",
+    });
+    expect(owner.touched).toEqual({ "contacts.0.email": true });
     expect(validate).not.toHaveBeenCalled();
   });
 

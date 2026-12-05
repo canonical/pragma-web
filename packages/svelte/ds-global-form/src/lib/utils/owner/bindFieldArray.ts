@@ -24,9 +24,9 @@ import type {
  * `replace` write, the owner's `reindex`, if any, moves the errors and
  * touched fields kept under the array with their items, as `useFieldArray`
  * does: `remove` drops the removed item's, `move` carries them along,
- * `replace` clears them, and `append` adds none. A change made elsewhere,
- * such as a `reset`, keeps the keys of the items still in place and adds keys
- * for new ones.
+ * `replace` keeps those within the new length and drops the rest, and
+ * `append` adds none. A change made elsewhere, such as a `reset`, keeps the
+ * keys of the items still in place and adds keys for new ones.
  * @note Pure: the returned binding holds only its items' keys.
  */
 export default function bindFieldArray<
@@ -92,7 +92,7 @@ export default function bindFieldArray<
     },
     replace(values) {
       keys.length = 0;
-      reindex([]);
+      reindex(values.map((_, at) => at));
       write([...values]);
     },
   };
