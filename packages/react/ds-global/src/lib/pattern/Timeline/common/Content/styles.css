@@ -5,12 +5,9 @@
    * Timeline.Content styles
    * @implements ds:global.subcomponent.timeline-content
    *
-   * DSL anatomy mapping:
-   * - layout.type: stack -> display: flex; flex-direction: column
-   * - layout.direction: vertical -> flex-direction: column
+   * Stacks the events vertically, in order.
    */
   .ds.timeline-content {
-    /* layout.type: stack, layout.direction: vertical */
     display: flex;
     flex-direction: column;
   }

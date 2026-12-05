@@ -7,7 +7,7 @@
   const componentCssClassName = "ds announcement";
 
   let {
-    criticality = "information",
+    severity = "information",
     heading,
     children,
     class: className,
@@ -16,7 +16,7 @@
 </script>
 
 <div
-  class={[componentCssClassName, criticality, className]}
+  class={[componentCssClassName, severity, className]}
   {...rest}
 >
   <span class="icon" aria-hidden="true"></span>
@@ -43,7 +43,7 @@ warnings, or upcoming deadlines.
 
 ## Example Usage
 ```svelte
-<Announcement criticality="information" heading="System Maintenance">
+<Announcement severity="information" heading="System Maintenance">
   Maintenance is scheduled for tonight from 11 PM - 2 AM PST.
   Some services may be unavailable.
 </Announcement>
@@ -52,7 +52,7 @@ warnings, or upcoming deadlines.
 ### Rich content in the heading
 For markup inside the heading, pass a snippet:
 ```svelte
-<Announcement criticality="information">
+<Announcement severity="information">
   {#snippet heading()}<strong>Important</strong> notice{/snippet}
   Body content.
 </Announcement>

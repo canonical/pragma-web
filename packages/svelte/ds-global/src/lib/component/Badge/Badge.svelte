@@ -14,7 +14,7 @@
 
   const {
     class: className,
-    criticality,
+    severity,
     value,
     formatter = roundedValueFormatter,
     capped,
@@ -33,7 +33,7 @@
   });
 </script>
 
-<span class={[componentCssClassName, className, criticality]} {...rest}>
+<span class={[componentCssClassName, className, severity]} {...rest}>
   {displayValue}
 </span>
 
@@ -42,7 +42,7 @@
 
 ## Example Usage
 ```svelte
-<Badge value={42} criticality="warning" />
+<Badge value={42} severity="warning" />
 <Badge value={2351} capped />
 ```
 -->

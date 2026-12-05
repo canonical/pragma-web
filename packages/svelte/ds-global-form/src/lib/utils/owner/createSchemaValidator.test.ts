@@ -64,13 +64,21 @@ describe("createSchemaValidator", () => {
       });
     });
 
-    it("throws a TypeError for a schema that validates asynchronously", () => {
+    it("returns a promise of the messages for a schema that validates asynchronously", async () => {
       const remote = z.object({
-        name: z.string().refine(async (name) => name !== "taken"),
+        name: z
+          .string()
+          .refine(async (name) => name !== "taken", "That name is taken"),
       });
-      expect(() => createSchemaValidator(remote)({ name: "free" })).toThrow(
-        TypeError,
-      );
+      const validate = createSchemaValidator(remote);
+      const pending = validate({ name: "taken" });
+      expect(pending).toBeInstanceOf(Promise);
+      await expect(pending).resolves.toEqual({ name: "That name is taken" });
+      await expect(validate({ name: "free" })).resolves.toEqual({});
+    });
+
+    it("returns the messages at once for a schema that validates synchronously", () => {
+      expect(createSchemaValidator(schema)(valid)).not.toBeInstanceOf(Promise);
     });
 
     it("validates a form owner's values", () => {
@@ -105,7 +113,7 @@ describe("createSchemaValidator", () => {
       });
     });
 
-    it("throws a TypeError when its validation returns a promise", () => {
+    it("resolves to the messages when its validation returns a promise", async () => {
       const pending: StandardSchema<{ email: string }> = {
         "~standard": {
           version: 1,
@@ -113,9 +121,9 @@ describe("createSchemaValidator", () => {
           validate: async (value) => ({ value: value as { email: string } }),
         },
       };
-      expect(() => createSchemaValidator(pending)({ email: "" })).toThrow(
-        "validated asynchronously",
-      );
+      await expect(
+        createSchemaValidator(pending)({ email: "" }),
+      ).resolves.toEqual({});
     });
   });
 });

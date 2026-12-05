@@ -19,7 +19,7 @@ export const FirstComponents: Story = {
       <Card style={{ gridColumn: "1 / -1" }}>
         <Card.Header>
           <h2>Deployments</h2>
-          <Badge value={3} criticality="success" />
+          <Badge value={3} className="completed" />
         </Card.Header>
         <Card.Content>
           <p>All services running normally.</p>

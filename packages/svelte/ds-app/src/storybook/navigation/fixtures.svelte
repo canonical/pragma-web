@@ -381,7 +381,7 @@ MAAS and LXD trees mirror those apps' real navigation.
   };
 </script>
 
-{#snippet badge42()}<Badge value={42} criticality="warning" />{/snippet}
-{#snippet badge12()}<Badge value={12} criticality="warning" />{/snippet}
-{#snippet badge7()}<Badge value={7} criticality="warning" />{/snippet}
-{#snippet badge3()}<Badge value={3} criticality="warning" />{/snippet}
+{#snippet badge42()}<Badge value={42} severity="warning" />{/snippet}
+{#snippet badge12()}<Badge value={12} severity="warning" />{/snippet}
+{#snippet badge7()}<Badge value={7} severity="warning" />{/snippet}
+{#snippet badge3()}<Badge value={3} severity="warning" />{/snippet}

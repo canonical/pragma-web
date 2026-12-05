@@ -7,7 +7,7 @@
 
   let {
     class: className,
-    criticality,
+    severity,
     density,
     value = $bindable(),
     ...rest
@@ -15,7 +15,7 @@
 </script>
 
 <InputPrimitive
-	class={[componentCssClassName, className, criticality, density]}
+	class={[componentCssClassName, className, severity, density]}
 	bind:value
 	{...rest}
 />

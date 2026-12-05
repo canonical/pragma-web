@@ -21,7 +21,7 @@ const componentCssClassName = "ds application-shell";
  * colours from the surface channels it sets, and the side panels and modals
  * opened inside it paint from them.
  *
- * `import { ApplicationShell } from "#lib/index.js";`
+ * `import { ApplicationShell } from "#lib";`
  */
 export default function ApplicationShell({
   root,

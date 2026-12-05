@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import TanStackForm from "../TanStackForm.fixtures.svelte";
+import { TanStackForm } from "../index.js";
 
 type TanStack = {
   state: { values: Record<string, unknown> };

@@ -1,7 +1,7 @@
 {
   "name": "@canonical/dataviews-react",
   "description": "React bindings for @canonical/dataviews-core: the DataViews root with its connected QueryBar, Search, Filters, SortPanel, ActionBar, Pagination and SavedViews parts, provider context, the four scoped observation hooks, the DataTable renderer with its explicitly imported row virtualization, the PaginationBar, the QueryChip and QueryChips, and the FilterButton, FilterOptions and QueryInput",
-  "version": "0.49.0",
+  "version": "0.50.0",
   "type": "module",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
@@ -41,7 +41,7 @@
     "access": "public"
   },
   "engines": {
-    "node": "^22.13.0 || ^24.0.0 || ^26.0.0"
+    "node": "^24.0.0 || ^26.0.0"
   },
   "scripts": {
     "build": "bun run build:package",
@@ -63,11 +63,11 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@canonical/dataviews-core": "^0.49.0",
-    "@canonical/react-ds-global": "^0.49.0",
-    "@canonical/react-ds-global-form": "^0.49.0",
-    "@canonical/react-hooks": "^0.49.0",
-    "@canonical/styles": "^0.49.0",
+    "@canonical/dataviews-core": "^0.50.0",
+    "@canonical/react-ds-global": "^0.50.0",
+    "@canonical/react-ds-global-form": "^0.50.0",
+    "@canonical/react-hooks": "^0.50.0",
+    "@canonical/styles": "^0.50.0",
     "downshift": "^9.3.2",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
@@ -75,12 +75,12 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@canonical/biome-config": "0.47.0",
-    "@canonical/design-tokens": "0.46.0",
-    "@canonical/storybook-addon-msw": "^0.49.0",
-    "@canonical/storybook-config": "^0.49.0",
+    "@canonical/design-tokens": "0.49.0",
+    "@canonical/storybook-addon-msw": "^0.50.0",
+    "@canonical/storybook-config": "^0.50.0",
     "@canonical/typescript-config": "0.46.0",
-    "@canonical/typescript-config-react": "^0.49.0",
-    "@canonical/vitest-config-react": "^0.49.0",
+    "@canonical/typescript-config-react": "^0.50.0",
+    "@canonical/vitest-config-react": "^0.50.0",
     "@canonical/webarchitect": "0.46.0",
     "@chromatic-com/storybook": "^5.0.1",
     "@storybook/addon-docs": "^10.6.0",

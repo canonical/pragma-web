@@ -5,7 +5,7 @@ import * as Stories from "./Modifiers.stories";
 
 # Modifiers
 
-A modifier is a semantic annotation that changes a component's visual presentation without altering its structure. Applying `anticipation="constructive"` to a button makes it green; applying `criticality="error"` to a badge renders it red. The component's layout, behaviour, and DOM structure are unchanged — only its colour shifts.
+A modifier is a semantic annotation that changes a component's visual presentation without altering its structure. Applying `anticipation="constructive"` to a button makes it green; applying `severity="error"` to a badge renders it red. The component's layout, behaviour, and DOM structure are unchanged — only its colour shifts.
 
 Modifiers are consumer choices. A developer applies a modifier to express authored intent: _this action is destructive_, _this feedback is a warning_, _this element is branded_. When no modifier is present, channel variables are uninitialised, the platform's fallback mechanism activates, and the component renders its default appearance. This **silent no-op** is a foundational property — components must never require a modifier to function correctly.
 
@@ -66,7 +66,7 @@ The indirection through channel variables is what makes the system compositional
 
 ## Modifier families
 
-A modifier family is a group of mutually exclusive modifiers that share a semantic axis. Within the criticality family, a component can be `error`, `warning`, `success`, or `information` — but not two simultaneously. Mutual exclusivity is enforced by the architecture: each modifier in a family writes to the same channel variables, so applying a second modifier from the same family overwrites the first.
+A modifier family is a group of mutually exclusive modifiers that share a semantic axis. Within the severity family, a component can be `information`, `warning` or `error` — but not two simultaneously. Mutual exclusivity is enforced by the architecture: each modifier in a family writes to the same channel variables, so applying a second modifier from the same family overwrites the first.
 
 All families are peers — there is no hierarchy of categories.
 
@@ -117,11 +117,11 @@ Expected consequence of an action, applied before the action occurs.
 
 Anticipation modifiers set channels for the **primary foreground tier** (`--modifier-color-foreground-primary`), the **ghost foreground** (`--modifier-color-foreground-ghost`), text, icon, border, and focus ring. This makes them the primary modifier for filled interactive elements like buttons.
 
-### Criticality
+### Severity
 
-Feedback about an outcome or current state.
+How serious a condition is, on the scale of log levels. A successful outcome is not a severity: it is Lifecycle's `completed`.
 
-<Canvas of={Stories.CriticalityOnBadge} />
+<Canvas of={Stories.SeverityOnBadge} />
 
 <table>
   <thead>
@@ -134,21 +134,12 @@ Feedback about an outcome or current state.
   <tbody>
     <tr>
       <td>
-        <code>success</code>
+        <code>information</code>
       </td>
       <td>
-        <code>.success</code>
+        <code>.information</code>
       </td>
-      <td>Positive outcome achieved</td>
-    </tr>
-    <tr>
-      <td>
-        <code>error</code>
-      </td>
-      <td>
-        <code>.error</code>
-      </td>
-      <td>Failure or invalid state</td>
+      <td>Neutral informational state</td>
     </tr>
     <tr>
       <td>
@@ -161,21 +152,21 @@ Feedback about an outcome or current state.
     </tr>
     <tr>
       <td>
-        <code>information</code>
+        <code>error</code>
       </td>
       <td>
-        <code>.information</code>
+        <code>.error</code>
       </td>
-      <td>Neutral informational state</td>
+      <td>Failure or invalid state</td>
     </tr>
   </tbody>
 </table>
 
-Criticality modifiers set channels for the **secondary foreground tier** (`--modifier-color-foreground-secondary`), **input foreground** (`--modifier-color-foreground-input`), text, icon, border, and focus ring. This makes them the primary modifier for status indicators (badges, chips) and form field states.
+Severity modifiers set channels for the **secondary foreground tier** (`--modifier-color-foreground-secondary`), **input foreground** (`--modifier-color-foreground-input`), text, icon, border, and focus ring. This makes them the primary modifier for status indicators (badges, chips) and form field states.
 
 ### Lifecycle
 
-Temporal state of an entity.
+Temporal state of an entity or an operation. A notification that reports an operation (saved, running, failed) takes Lifecycle; one that reports a condition takes Severity, never both.
 
 <Canvas of={Stories.LifecycleOnLabel} />
 
@@ -202,7 +193,7 @@ Temporal state of an entity.
         <code>in_progress</code>
       </td>
       <td>
-        <code>.inProgress</code>
+        <code>.in-progress</code>
       </td>
       <td>Active, ongoing</td>
     </tr>
@@ -227,7 +218,7 @@ Temporal state of an entity.
   </tbody>
 </table>
 
-Lifecycle modifiers set the secondary foreground tier, text, icon, and border channels. They reuse criticality semantic tokens as colour mappings (planned/in-progress → information blue, completed → success green, failed → error red).
+Lifecycle modifiers set the secondary foreground tier, text, icon, and border channels. They reuse the information, success and error semantic tokens as colour mappings (planned/in-progress → information blue, completed → success green, failed → error red).
 
 ### Release
 
@@ -289,11 +280,9 @@ Release modifiers set the secondary foreground tier, text, icon, and border chan
 
 The following families are defined in the architecture but not yet fully wired:
 
-**Emphasis** (`muted`, `branded`) — visual weight modulation without semantic change. CSS classes are generated and set text, icon, border, and foreground channels. The `branded` modifier has broader coverage than `muted`. Emphasis coverage normalisation across modifiers is an open design question.
+**Emphasis** (`muted`, `highlighted`, `branded`, all provisional) — visual weight modulation without semantic change. CSS classes are generated for `muted` and `branded` and set text, icon, border, and foreground channels; `highlighted` has no tokens yet. The `branded` modifier has broader coverage than `muted`. Emphasis coverage normalisation across modifiers is an open design question.
 
 **Importance** (`primary`, `secondary`, `tertiary`) — structural hierarchy of actions and elements. Bound to the **hierarchy contract** rather than the colour contract — it governs structural properties (border weight, font weight) not colour. The importance CSS file is currently empty; the contract scope is under active design.
-
-**Severity** (`positive`, `negative`, `caution`, `information`) — degree of risk or importance. Token files exist and are registered in the resolver, but the semantic distinction from criticality needs clarification.
 
 ## Foreground tiers
 
@@ -302,7 +291,7 @@ The channel variables include two foreground tiers that correspond to different 
 - **`--modifier-color-foreground-primary`** — the filled foreground (high saturation, step 520 in the palette). Used by buttons for their solid background.
 - **`--modifier-color-foreground-secondary`** — the tinted foreground (low saturation, step 100 in light / step 820 in dark). Used by badges and chips for their subtle background.
 
-Anticipation modifiers provide the primary tier. Criticality, lifecycle, and release modifiers provide the secondary tier. A component subscribes to the tier that matches its visual weight — this is a component design decision, not a modifier decision.
+Anticipation modifiers provide the primary tier. Severity, lifecycle, and release modifiers provide the secondary tier. A component subscribes to the tier that matches its visual weight — this is a component design decision, not a modifier decision.
 
 ## The `.ds` boundary
 
@@ -312,11 +301,11 @@ Only elements whose CSS explicitly reads the `--modifier-color-*` channels are a
 
 ## Nesting and overrides
 
-Modifiers compose through nesting. An `.error` context can contain a `.success` element:
+Modifiers compose through nesting. An `.error` context can contain an `.information` element:
 
 <Canvas of={Stories.NestingOverride} />
 
-The inner `.success` overrides `--modifier-color-text` for its descendants, while the outer `.error` continues to apply elsewhere. CSS custom property inheritance handles this automatically — the closest ancestor setting a channel variable wins.
+The inner `.information` overrides `--modifier-color-text` for its descendants, while the outer `.error` continues to apply elsewhere. CSS custom property inheritance handles this automatically — the closest ancestor setting a channel variable wins.
 
 ## What modifiers do not do
 

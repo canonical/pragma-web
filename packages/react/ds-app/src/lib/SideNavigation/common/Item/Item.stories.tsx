@@ -79,7 +79,7 @@ export const WithSlot: Story = {
     url: "/machines",
     children: "Machines",
     icon: "machines",
-    slot: <Badge value={42} criticality="warning" />,
+    slot: <Badge value={42} severity="warning" />,
   },
 };
 

@@ -4,8 +4,10 @@ export { parseStaticPair } from "./parseStaticPair.js";
 export { resolvePort } from "./resolvePort.js";
 export { resolveStaticFile } from "./resolveStaticFile.js";
 export type { StaticMount } from "./StaticMount.js";
+export { sendFetchResponse } from "./sendFetchResponse.js";
 export { serveStream } from "./serveStream.js";
 export { serveString } from "./serveString.js";
+export { toFetchRequest } from "./toFetchRequest.js";
 export {
   type ViteMiddlewareServer,
   viteFetchMiddleware,

@@ -298,7 +298,7 @@ const RichContentStory = () => {
             <Chip
               lead="Status"
               value="Running"
-              criticality="success"
+              className="completed"
               onClick={fn()}
             />
             <Chip lead="Image" value="ubuntu:24.04" onClick={fn()} />
@@ -353,7 +353,7 @@ const close = () => modalRef.current?.close();
       </p>
       <InlineCode>ssh ubuntu@10.0.1.42 -i ~/.ssh/id_ed25519</InlineCode>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--dimension-100, 8px)" }}>
-        <Chip lead="Status" value="Running" criticality="success" onClick={fn()} />
+        <Chip lead="Status" value="Running" className="completed" onClick={fn()} />
         <Chip lead="Image" value="ubuntu:24.04" onClick={fn()} />
         <Chip lead="Agent" value="beta" onClick={fn()} />
       </div>

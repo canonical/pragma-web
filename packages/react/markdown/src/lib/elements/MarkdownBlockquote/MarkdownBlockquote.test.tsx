@@ -23,16 +23,16 @@ describe("MarkdownBlockquote", () => {
 
   it.each([
     ["note", "information", "Note"],
-    ["tip", "success", "Tip"],
+    ["tip", "information", "Tip"],
     ["important", "information", "Important"],
     ["caution", "error", "Caution"],
-  ])("presents %s as %s with the heading %s", (kind, criticality, label) => {
+  ])("presents %s as %s with the heading %s", (kind, severity, label) => {
     const { container } = render(
       <MarkdownBlockquote data-admonition={kind}>Body.</MarkdownBlockquote>,
     );
 
     const announcement = container.querySelector(".ds.announcement");
-    expect(announcement?.classList.contains(criticality)).toBe(true);
+    expect(announcement?.classList.contains(severity)).toBe(true);
     expect(announcement?.querySelector(".heading")?.textContent).toBe(label);
   });
 

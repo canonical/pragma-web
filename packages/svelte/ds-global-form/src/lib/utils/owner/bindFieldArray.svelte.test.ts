@@ -104,6 +104,57 @@ describe("bindFieldArray", () => {
     expect(owner.errors).toEqual({ "contacts.1.email": "Bad" });
   });
 
+  it("moves the errors and touched fields with their items, as useFieldArray does", () => {
+    const validate = vi.fn(() => ({}));
+    const owner = createFormState<Values>({
+      validate,
+      defaultValues: { contacts: [ada, grace, alan] },
+      errors: {
+        contacts: "Add a teammate",
+        "contacts.0.email": "Bad 0",
+        "contacts.1.email": "Bad 1",
+        "contacts.2.email": "Bad 2",
+      },
+    });
+    owner.blur("contacts.2.email");
+    const contacts = bindFieldArray(owner, "contacts");
+    contacts.remove(1);
+    expect(owner.errors).toEqual({
+      contacts: "Add a teammate",
+      "contacts.0.email": "Bad 0",
+      "contacts.1.email": "Bad 2",
+    });
+    expect(owner.touched).toEqual({ "contacts.1.email": true });
+    contacts.move(1, 0);
+    expect(owner.errors).toEqual({
+      contacts: "Add a teammate",
+      "contacts.0.email": "Bad 2",
+      "contacts.1.email": "Bad 0",
+    });
+    expect(owner.touched).toEqual({ "contacts.0.email": true });
+    contacts.append({ email: "" });
+    expect(Object.keys(owner.errors)).toHaveLength(3);
+    contacts.replace([ada]);
+    expect(owner.errors).toEqual({
+      contacts: "Add a teammate",
+      "contacts.0.email": "Bad 2",
+    });
+    expect(owner.touched).toEqual({ "contacts.0.email": true });
+    expect(validate).not.toHaveBeenCalled();
+  });
+
+  it("removes and moves items in an owner that keeps no state under them", () => {
+    const setValue = vi.fn();
+    const contacts = bindFieldArray<Values, "contacts">(
+      { values: { contacts: [ada, grace] }, setValue },
+      "contacts",
+    );
+    contacts.move(0, 1);
+    expect(setValue).toHaveBeenLastCalledWith("contacts", [grace, ada]);
+    contacts.remove(0);
+    expect(setValue).toHaveBeenLastCalledWith("contacts", [grace]);
+  });
+
   it("is reactive: an effect reading the items runs again on each change", () => {
     const owner = createFormState<Values>({
       defaultValues: { contacts: [ada] },

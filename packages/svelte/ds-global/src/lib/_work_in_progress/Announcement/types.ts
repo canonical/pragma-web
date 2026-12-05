@@ -11,15 +11,14 @@ type BaseProps = SvelteHTMLElements["div"];
  */
 export interface AnnouncementProps extends BaseProps {
   /**
-   * Criticality modifier — the type of announcement. Drives the icon,
-   * side-bar colour, and background via the criticality modifier family.
+   * Severity modifier — the type of announcement. Drives the icon,
+   * side-bar colour, and background via the severity modifier family.
    * Defaults to `"information"`.
    * - `"information"`: neutral, informative (default)
-   * - `"success"`: positive status
    * - `"warning"`: cautionary status
    * - `"error"`: negative status
    */
-  criticality?: ModifierFamily<"criticality">;
+  severity?: ModifierFamily<"severity">;
 
   /** Optional heading — the subject of the announcement. */
   heading?: Snippet | string;

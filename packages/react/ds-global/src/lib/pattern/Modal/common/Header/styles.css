@@ -5,14 +5,9 @@
    * Modal.Header styles
    * @implements ds:global.subcomponent.modal-header
    *
-   * DSL anatomy mapping:
-   * - layout.type: flow, layout.direction: horizontal -> display: flex; flex-direction: row
-   * - layout.align: center -> align-items: center
-   * - layout.justify: space-between -> justify-content: space-between
-   * - spacing.internal: spacing/medium -> padding-block / padding-inline
-   * - appearance.border.bottom: border/style/divider -> an inset ::after rule,
-   *   not a border (a border would span the full dialog width; the design insets
-   *   the rule to the inline padding)
+   * A centred row with its items spread to both ends. The divider below it is
+   * an inset ::after rule, not a border: a border would span the full dialog
+   * width, and the rule stops at the inline padding.
    */
 
   :root {
@@ -54,7 +49,6 @@
       )
     );
 
-    /* layout.type: flow, direction horizontal, align center, justify space-between */
     display: flex;
     flex-direction: row;
     align-items: center;

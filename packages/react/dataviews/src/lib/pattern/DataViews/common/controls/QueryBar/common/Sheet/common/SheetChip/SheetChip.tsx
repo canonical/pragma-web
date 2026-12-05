@@ -142,7 +142,7 @@ export default function SheetChip({
     <QueryChip
       data-clause={clause.id}
       label={spoken}
-      {...(clause.kind === "refused" ? { criticality: "error" } : {})}
+      {...(clause.kind === "refused" ? { severity: "error" } : {})}
       {...removeProps}
     >
       {renderParts(clause)}

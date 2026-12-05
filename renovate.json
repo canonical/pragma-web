@@ -1,6 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>canonical/pragma-core//configs/renovate/default.json"],
+  "extends": [
+    "github>canonical/pragma-core//configs/renovate/default.json"
+  ],
   "packageRules": [
     {
       "description": "Toolchain-only updates cannot change rendered UI. Chromatic workflows skip builds on this label",
@@ -11,7 +13,33 @@
         "@vitest/{/,}**",
         "renovate"
       ],
-      "addLabels": ["Chromatic: skip"]
+      "addLabels": [
+        "Chromatic: skip"
+      ]
+    },
+    {
+      "description": "The Playwright image must carry the same version as the playwright package bun.lock resolves, or bun run test:browser fails; one pull request moves the package, the lockfile and the image's tag and digest together",
+      "matchPackageNames": [
+        "playwright",
+        "playwright-core",
+        "@playwright/test",
+        "mcr.microsoft.com/playwright"
+      ],
+      "groupName": "playwright"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The Playwright image the browser suites run in, by tag and digest (scripts/playwright-image.json, read by bun run test:browser)",
+      "managerFilePatterns": [
+        "/^scripts/playwright-image\\.json$/"
+      ],
+      "matchStrings": [
+        "\"image\": \"(?<depName>mcr\\.microsoft\\.com/playwright):(?<currentValue>v[^@\"]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<compatibility>.+)$"
     }
   ]
 }

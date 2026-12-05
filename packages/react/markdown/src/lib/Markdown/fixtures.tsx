@@ -7,7 +7,7 @@ import type { MarkdownComponents, MarkdownTagProps } from "../types.js";
 function Callout({ heading, children }: MarkdownTagProps): ReactElement {
   return (
     <Announcement
-      criticality="information"
+      severity="information"
       heading={typeof heading === "string" ? heading : undefined}
     >
       {children}

@@ -77,7 +77,7 @@
 
     /* Hover shifts ONLY the track background, not the knob (per design review):
      * the track swaps to the hovered shade while the `::before` knob keeps its
-     * colour. Shades come from the `--hover--…` channels (criticality-style OKLCH
+     * colour. Shades come from the `--hover--…` channels (severity-style OKLCH
      * delta shim), replacing the old whole-element `filter: brightness()` that
      * also dimmed the knob. */
     &:hover:not(:disabled):not(:checked) {

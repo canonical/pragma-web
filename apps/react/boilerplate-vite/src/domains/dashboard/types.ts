@@ -1,4 +1,4 @@
-import type { MessageKey } from "#i18n/en.js";
+import type { MessageKey } from "#i18n";
 
 /** An instance's lifecycle state; its label comes from the catalogs. */
 export type InstanceStatus = "running" | "stopped" | "starting";
@@ -39,6 +39,8 @@ export interface ActivityEvent {
   /** The catalog key of the event's text, and the values it interpolates. */
   readonly messageKey: MessageKey;
   readonly values: Readonly<Record<string, string>>;
-  /** Status of the event, mapped onto the timeline's criticality. */
-  readonly criticality?: "success" | "warning" | "error";
+  /** A condition the event reports, mapped onto the timeline's severity. */
+  readonly severity?: "warning" | "error";
+  /** An operation the event reports as finished, as Lifecycle's class. */
+  readonly lifecycle?: "completed";
 }
