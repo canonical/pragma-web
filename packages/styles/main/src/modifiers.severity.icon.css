@@ -1,0 +1,35 @@
+/* @canonical/styles — Severity icon channel
+ *
+ * The generated `@canonical/design-tokens/dist/modifiers.severity.css` gives
+ * each Severity class its colour channels; no token says which glyph signals
+ * information, warning or error. This file adds that channel, keyed off the
+ * Severity class:
+ *
+ *   --modifier-icon   a `mask-image` value; a component masks a pseudo-element
+ *                     with it and fills it with `--modifier-color-icon`, so the
+ *                     glyph both matches the severity AND takes its colour.
+ *
+ * Components listen to the channel, never to the class: a consumer must not key
+ * off `.information` or `.warning`, so any severity gets the right glyph for
+ * free. This mirrors the mask technique used by Accordion's chevron and the
+ * form CheckboxInput's checkmark (mask-image + background-color, so the glyph
+ * is recolourable, unlike a background-image SVG).
+ *
+ * Layer: ds.modifiers, the layer the generated `modifiers.severity.css` opens.
+ * Imported after it. Custom properties only, so nothing here selects an
+ * element.
+ */
+
+@layer ds.modifiers {
+  .information {
+    --modifier-icon: url("/icons/information.svg#information");
+  }
+
+  .warning {
+    --modifier-icon: url("/icons/warning.svg#warning");
+  }
+
+  .error {
+    --modifier-icon: url("/icons/error.svg#error");
+  }
+}

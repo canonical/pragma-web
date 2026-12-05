@@ -167,7 +167,7 @@ Read it from the bottom up — each position is an argument.
 | `ds.tokens` | The primitive values, and the spacing, motion and overflow tokens. | Above the reset, because a token has to exist before anything reads it; below everything that reads one. |
 | `ds.reset` | The declarations the document root makes for itself: font, colour, line height, weight, text wrapping, font smoothing — and border-box sizing for it and everything inside. | Above the tokens because it reads them; below the typographic engine and the components, which refine what it starts. |
 | `ds.typography` | The element rules that apply the typographic mapping, and the baseline engine, from `@canonical/styles-typography`. | Above the reset because it is a more specific statement about text; below the modifiers, which can retune the scale. |
-| `ds.modifiers` | Theme, the typographic scale, the intent families (anticipation, criticality, emphasis, importance) and their shims, and the context and density classes. | Above typography, because a modifier's job is to shift what the layers below produced. |
+| `ds.modifiers` | Theme, the typographic scale, the intent families (anticipation, severity, emphasis, importance), their shims and Severity's icon channel, and the context and density classes. | Above typography, because a modifier's job is to shift what the layers below produced. |
 | `ds.surfaces` | The surface families: `surface`, `contrasted`, `modal`. | Above the modifiers, because a surface re-points colour channels the modifiers set. |
 | `ds.states` | The derived hover, active and disabled channels. | Above the surfaces, because a state is derived from whatever the surface resolved to. |
 | `ds.components` | Nothing, by rule. It is the parent of the tier layers below and holds no rule of its own. | Highest of the design system's eight top-level layers, so a component is the final word on its own box. A rule written *directly* into a parent layer sits in that layer's implicit final sublayer, which is above every named sublayer — so such a rule would outrank every tier and no component package could override it by layer. Everything this package puts in `ds.components` therefore sits in a tier. |
@@ -239,7 +239,7 @@ on, and the two are chosen by different people for different reasons.
 | `grid.css` layout presets, and the content-flow container | `ds.components.global` | yes |
 | `grid.css` `:root` defaults | `ds.components.global` | no — tokens the presets read, kept with them rather than moved to `ds.tokens` |
 | `modifiers.density.css` | `ds.modifiers` | no |
-| `modifiers.states.shim.css`, `modifiers.importance.shim.css`, `modifiers.criticality.shim.css` | `ds.modifiers` | no |
+| `modifiers.states.shim.css`, `modifiers.importance.shim.css`, `modifiers.severity.icon.css` | `ds.modifiers` | no |
 | `controls.hover.shim.css` | `ds.surfaces` and `ds.states` | no |
 | `@canonical/styles-typography` | `ds.tokens` for its naming shims, `ds.typography` for its element rules and engine, `ds.modifiers` for the typographic scale it imports | its element rules, yes; its tokens, no |
 | `@canonical/design-tokens` distribution files | `ds.tokens`, `ds.modifiers`, `ds.surfaces`, `ds.states` — each file opens its own, except `modifiers.importance.css`, which is empty and opens none | no |
@@ -249,7 +249,7 @@ custom properties, which do nothing until a rule reads them, and a rule that rea
 design-system class. Two exceptions, both deliberate and both in files this package imports
 rather than writes:
 
-- **`modifiers.theme.css` sets `color-scheme`** — `light dark` on `:root`, `light` on `.light`, `dark`
+- **`modifiers.color.css` sets `color-scheme`** — `light dark` on `:root`, `light` on `.light`, `dark`
   on `.dark` — document-wide. That is the point of it: the colour scheme is what every
   `light-dark()` token resolves against, including the browser's own form controls and scrollbars, and
   it has to reach them.
@@ -395,10 +395,11 @@ The following token sets from `@canonical/design-tokens` are included:
 | Token set | Contents | Layer it opens |
 | --- | --- | --- |
 | `sets.primitive` | Base colour palette, spacing scale, font sizes | `ds.tokens` |
-| `modifiers.theme` | Light/dark theme mappings, and `color-scheme` on the document root | `ds.modifiers` |
-| `modifiers.surfaces` | Surface elevation tokens | `ds.surfaces` |
+| `modifiers.color` | Light/dark colour mappings, and `color-scheme` on the document root | `ds.modifiers` |
+| `modifiers.surface` | Surface layer tokens | `ds.surfaces` |
 | `modifiers.anticipation` | Constructive/destructive/caution intents | `ds.modifiers` |
-| `modifiers.criticality` | Error/warning/success/information states | `ds.modifiers` |
+| `modifiers.severity` | Information/warning/error severities | `ds.modifiers` |
+| `modifiers.lifecycle` | Planned/in progress/completed/failed operations | `ds.modifiers` |
 | `modifiers.emphasis` | Branded/highlighted/muted emphasis | `ds.modifiers` |
 | `modifiers.importance` | Primary/secondary importance levels — the generated file is empty today, so the shipped mapping is this package's own shim, and a stacked change drops the import until the generated file has content | none |
 | `modifiers.typography` | The typographic scale, through `@canonical/styles-typography` | `ds.modifiers` |
@@ -423,6 +424,7 @@ src/
   overflow.css                    -- scroll overflow affordance
   grid.css                        -- layout presets
   modifiers.density.css           -- the context x density family
+  modifiers.severity.icon.css     -- the glyph of each severity (--modifier-icon)
   modifiers.*.shim.css            -- temporary shims for unfinished generated modifiers
   controls.hover.shim.css         -- temporary shim for control selected/hover channels
   fonts.css                       -- opt-in @font-face, unlayered
