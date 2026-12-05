@@ -1,6 +1,6 @@
 import type { Attachment } from "svelte/attachments";
 import { VALIDITY_EVENT } from "../../common/constants.js";
-import runLatest from "../owner/runLatest.js";
+import { runLatest } from "../owner/index.js";
 import type {
   RESTValidationOptions,
   RemoteCheck,

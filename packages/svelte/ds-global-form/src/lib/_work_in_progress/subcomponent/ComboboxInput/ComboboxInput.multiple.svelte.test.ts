@@ -7,7 +7,7 @@ import {
   readBound,
 } from "../../../../testing/index.js";
 import type { Option } from "../../../subcomponent/types.js";
-import createFormState from "../../../utils/owner/createFormState.svelte.js";
+import { createFormState } from "../../../utils/index.js";
 import { ComboboxInput } from "./index.js";
 import type { ConvertValueToItem } from "./types.js";
 
