@@ -73,6 +73,29 @@
     );
   };
 
+  // Asynchronous schema validation: an `async` refinement makes the schema
+  // validate asynchronously, as a server lookup does; the owner waits for it,
+  // on submit too. "ada" stands for a taken username.
+  const asyncSchema = z.object({
+    username: z
+      .string()
+      .min(1, "Username is required")
+      .refine(async (username) => {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        return username.toLowerCase() !== "ada";
+      }, "That username is taken"),
+  });
+
+  let asyncSubmitted = $state<Values | null>(null);
+  const asyncOwner = createFormState({
+    mode: "onBlur",
+    validate: createSchemaValidator(asyncSchema),
+    defaultValues: { username: "" },
+    onSubmit: (values) => {
+      asyncSubmitted = values;
+    },
+  });
+
   // Nested fields: a dotted name reads and writes a nested value.
   let nestedSubmitted = $state<Values | null>(null);
   const nested = createFormState({
@@ -320,5 +343,22 @@
       <Field name="email" inputType="text" label="Email address" />
       <Button type="submit">Save</Button>
     </Form>
+  {/snippet}
+</Story>
+
+<Story name="Asynchronous schema validation" exportName="AsyncSchemaValidation">
+  {#snippet template()}
+    <Form owner={asyncOwner}>
+      <Field
+        name="username"
+        inputType="text"
+        label="Username"
+        description="Try “ada”, which is taken."
+      />
+      <Button type="submit" disabled={asyncOwner.isValidating}>
+        {asyncOwner.isValidating ? "Checking…" : "Send"}
+      </Button>
+    </Form>
+    <SubmittedValues data={asyncSubmitted} />
   {/snippet}
 </Story>
