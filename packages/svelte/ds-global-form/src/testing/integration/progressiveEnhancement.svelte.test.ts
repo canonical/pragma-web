@@ -41,6 +41,33 @@ const createResponder =
 
 const respond = createResponder();
 
+/**
+ * Types each value into the field with that label, waits until every field
+ * shows its value, then presses Enter in the last one, which submits the form
+ * as its Send button would. Enter goes to the focused field; a pointer click
+ * on Send is sometimes dropped by Firefox under load, so the form never sees
+ * a submit.
+ */
+const typeAndSubmit = async (
+  page: Awaited<ReturnType<typeof render>>,
+  fields: Record<string, string>,
+): Promise<void> => {
+  let lastLabel = "";
+  for (const [label, value] of Object.entries(fields)) {
+    await userEvent.type(page.getByLabelText(label), value);
+    lastLabel = label;
+  }
+  for (const [label, value] of Object.entries(fields))
+    await expect.element(page.getByLabelText(label)).toHaveValue(value);
+  await submitFrom(page, lastLabel);
+};
+
+/** Presses Enter in the field with that label, submitting its form. */
+const submitFrom = (
+  page: Awaited<ReturnType<typeof render>>,
+  label: string,
+): Promise<unknown> => userEvent.type(page.getByLabelText(label), "{Enter}");
+
 describe("A form posted to a SvelteKit action", () => {
   it("shows the action's values and errors, and keeps the native constraints", async () => {
     const page = await render(ActionForm, {
@@ -62,11 +89,12 @@ describe("A form posted to a SvelteKit action", () => {
   it("posts nested names as they are without an owner, through enhance", async () => {
     const { enhance, posts } = createEnhance(respond);
     const page = await render(ActionForm, { enhance });
-    await userEvent.type(page.getByLabelText("Full name"), "Ada");
-    await userEvent.type(page.getByLabelText("Email address"), "ada@b.c");
-    await userEvent.type(page.getByLabelText("City"), "Rye");
-    await userEvent.type(page.getByLabelText("Contact email"), "g@b.c");
-    await page.getByRole("button", { name: "Send" }).click();
+    await typeAndSubmit(page, {
+      "Full name": "Ada",
+      "Email address": "ada@b.c",
+      City: "Rye",
+      "Contact email": "g@b.c",
+    });
     await expect
       .poll(() => posts)
       .toEqual([
@@ -84,16 +112,11 @@ describe("An owner that validates before enhance posts", () => {
   it("shows the owner's message and does not post an invalid form", async () => {
     const { enhance, posts } = createEnhance(respond);
     const page = await render(OwnedActionForm, { enhance });
-    await userEvent.type(page.getByLabelText("Email address"), "ada");
-    await page.getByRole("button", { name: "Send" }).click();
+    await typeAndSubmit(page, { "Email address": "ada" });
     await expect.element(page.getByText("Enter a valid email")).toBeVisible();
     expect(posts).toEqual([]);
     await userEvent.clear(page.getByLabelText("Email address"));
-    await userEvent.type(
-      page.getByLabelText("Email address"),
-      "ada@example.com",
-    );
-    await page.getByRole("button", { name: "Send" }).click();
+    await typeAndSubmit(page, { "Email address": "ada@example.com" });
     await expect
       .poll(() => posts)
       .toEqual([{ name: "", email: "ada@example.com" }]);
@@ -140,14 +163,14 @@ describe("An owner that validates before enhance posts", () => {
       },
     );
     page = await render(OwnedActionForm, { enhance });
-    await userEvent.type(page.getByLabelText("Full name"), "Ada");
-    await userEvent.type(
-      page.getByLabelText("Email address"),
-      "ada@example.com",
-    );
-    await page.getByRole("button", { name: "Send" }).click();
-    await expect.poll(() => applied.length).toBe(1);
-    expect(posts).toHaveLength(1);
+    await typeAndSubmit(page, {
+      "Full name": "Ada",
+      "Email address": "ada@example.com",
+    });
+    await expect
+      .poll(() => posts)
+      .toEqual([{ name: "Ada", email: "ada@example.com" }]);
+    await expect.poll(() => applied).toHaveLength(1);
     await expect.element(page.getByLabelText("Full name")).toHaveValue("");
     await expect.element(page.getByLabelText("Email address")).toHaveValue("");
     expect(page.getByText("Enter a valid email").query()).toBeNull();
@@ -162,29 +185,25 @@ describe("An owner that validates before enhance posts", () => {
       },
     );
     page = await render(OwnedActionForm, { enhance, afterPost: "keep" });
-    await userEvent.type(
-      page.getByLabelText("Email address"),
-      "ada@example.com",
-    );
-    await page.getByRole("button", { name: "Send" }).click();
-    await expect.poll(() => applied.length).toBe(1);
-    expect(posts).toHaveLength(1);
+    await typeAndSubmit(page, { "Email address": "ada@example.com" });
+    await expect
+      .poll(() => posts)
+      .toEqual([{ name: "", email: "ada@example.com" }]);
+    await expect.poll(() => applied).toHaveLength(1);
     await expect
       .element(page.getByLabelText("Email address"))
       .toHaveValue("ada@example.com");
-    await page.getByRole("button", { name: "Send" }).click();
+    await submitFrom(page, "Email address");
     await expect.poll(() => posts.length).toBe(2);
   });
 
   it("shows errors on the emptied form when an owner the answer does not replace is not reset", async () => {
     const { enhance, posts } = createEnhance(respond);
     const page = await render(OwnedActionForm, { enhance });
-    await userEvent.type(
-      page.getByLabelText("Email address"),
-      "ada@example.com",
-    );
-    await page.getByRole("button", { name: "Send" }).click();
-    await expect.poll(() => posts.length).toBe(1);
+    await typeAndSubmit(page, { "Email address": "ada@example.com" });
+    await expect
+      .poll(() => posts)
+      .toEqual([{ name: "", email: "ada@example.com" }]);
     await expect.element(page.getByLabelText("Email address")).toHaveValue("");
     await expect.element(page.getByText("Enter a valid email")).toBeVisible();
   });
@@ -192,13 +211,13 @@ describe("An owner that validates before enhance posts", () => {
   it("empties cleanly when an owner the answer does not replace is reset", async () => {
     const { enhance, posts } = createEnhance(respond);
     const page = await render(OwnedActionForm, { enhance, afterPost: "reset" });
-    await userEvent.type(page.getByLabelText("Full name"), "Ada");
-    await userEvent.type(
-      page.getByLabelText("Email address"),
-      "ada@example.com",
-    );
-    await page.getByRole("button", { name: "Send" }).click();
-    await expect.poll(() => posts.length).toBe(1);
+    await typeAndSubmit(page, {
+      "Full name": "Ada",
+      "Email address": "ada@example.com",
+    });
+    await expect
+      .poll(() => posts)
+      .toEqual([{ name: "Ada", email: "ada@example.com" }]);
     await expect.element(page.getByLabelText("Full name")).toHaveValue("");
     await expect.element(page.getByLabelText("Email address")).toHaveValue("");
     expect(page.getByText("Enter a valid email").query()).toBeNull();
@@ -209,17 +228,12 @@ describe("An owner that validates asynchronously before enhance posts", () => {
   it("stops the submit, then lets enhance post the form submitted again once it is valid", async () => {
     const { enhance, posts } = createEnhance(respond);
     const page = await render(OwnedActionForm, { enhance, isAsync: true });
-    await userEvent.type(page.getByLabelText("Email address"), "ada");
-    await page.getByRole("button", { name: "Send" }).click();
+    await typeAndSubmit(page, { "Email address": "ada" });
     await expect.element(page.getByText("Enter a valid email")).toBeVisible();
     await expect.element(page.getByLabelText("Email address")).toHaveFocus();
     expect(posts).toEqual([]);
     await userEvent.clear(page.getByLabelText("Email address"));
-    await userEvent.type(
-      page.getByLabelText("Email address"),
-      "ada@example.com",
-    );
-    await page.getByRole("button", { name: "Send" }).click();
+    await typeAndSubmit(page, { "Email address": "ada@example.com" });
     await expect
       .poll(() => posts)
       .toEqual([{ name: "", email: "ada@example.com" }]);
