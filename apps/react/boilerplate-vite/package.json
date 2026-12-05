@@ -15,8 +15,11 @@
     "#relay": "./src/relay/index.ts"
   },
   "scripts": {
+    "predev": "bun run relay",
     "dev": "bun run --parallel relay:watch client",
+    "predev:bun": "bun run relay",
     "dev:bun": "bun run --parallel relay:watch server:bun",
+    "predev:express": "bun run relay",
     "dev:express": "bun run --parallel relay:watch server:express",
     "client": "vite",
     "server:bun": "bun src/server/server.bun.ts",

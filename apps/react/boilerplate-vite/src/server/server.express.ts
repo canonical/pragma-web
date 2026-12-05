@@ -25,7 +25,7 @@ async function renderSitemap(request: Request): Promise<Response | null> {
     "/src/sitemap/renderSitemap.ts",
   );
 
-  return render(request);
+  return render(request, origin);
 }
 
 async function renderPage(request: Request): Promise<Response> {

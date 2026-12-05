@@ -1,13 +1,10 @@
 /**
  * Renders `/sitemap.xml` from the route getters (`getSitemapItems`), with
- * `<loc>` URLs made absolute against the site's origin: `ORIGIN`, the same
- * setting the servers use, or localhost on `PORT`.
+ * `<loc>` URLs made absolute against the site's origin, which the server
+ * passes in after checking it at start.
  */
 import { SitemapRenderer } from "@canonical/react-ssr/renderer";
-import readOrigin from "../server/readOrigin.js";
 import getSitemapItems from "./getSitemapItems.js";
-
-const baseUrl = readOrigin(process.env.ORIGIN, process.env.PORT ?? 5174);
 
 /**
  * Answer a request for `/sitemap.xml`, or resolve `null` for any other path.
@@ -17,10 +14,13 @@ const baseUrl = readOrigin(process.env.ORIGIN, process.env.PORT ?? 5174);
  */
 export default async function renderSitemap(
   request: Request,
+  origin: string,
 ): Promise<Response | null> {
   if (new URL(request.url).pathname !== "/sitemap.xml") return null;
 
-  const renderer = new SitemapRenderer([getSitemapItems], { baseUrl });
+  const renderer = new SitemapRenderer([getSitemapItems], {
+    baseUrl: origin,
+  });
   const stream = await renderer.renderToReadableStream(request.signal);
 
   return new Response(stream, {

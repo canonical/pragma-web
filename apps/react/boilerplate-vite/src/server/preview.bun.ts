@@ -55,7 +55,7 @@ Bun.serve({
         rejectUnreadableUrl(request) ??
         (await handleStaticFile(request)) ??
         (await respondToPreferenceForm(request, origin)) ??
-        (await renderSitemap(request)) ??
+        (await renderSitemap(request, origin)) ??
         (await render(request, htmlString))
       );
     } catch (error) {

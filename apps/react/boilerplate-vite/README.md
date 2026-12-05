@@ -10,6 +10,11 @@ generator; a scaffolded app inherits this layout and these scripts.
 
 ## Quick start
 
+You need [Bun](https://bun.sh) and Node.js (22.13 or later): the `dev*`
+scripts recompile Relay's artifacts on change with `node --watch-path`, which
+Bun's own `--watch` cannot do (it only follows the modules a script imports),
+and the `:express` scripts run on Node.
+
 ```bash
 bun install
 bun run dev:bun      # SSR dev server with HMR, on http://localhost:5174
@@ -116,7 +121,8 @@ production behaviour.
 - `bun run relay:watch` — the compiler again on every change under `src/` or
   to `schema.graphql`, through `node --watch-path` (no watchman). The `dev*`
   scripts run it beside the server as two named processes, `relay:watch` and
-  `client` (or `server:bun`, `server:express`).
+  `client` (or `server:bun`, `server:express`), after compiling once
+  (`predev`) so the first request finds the artifacts.
 
 ## Testing
 
@@ -220,6 +226,8 @@ in-process against an executable mock schema (`src/relay/schema.ts`, built
 from the SDL in `schema.graphql`, at the project root, written by hand) backed by a small deterministic
 catalog. Set `VITE_GRAPHQL_URL` to post operations to a real GraphQL endpoint
 instead; the server passes the endpoint to the browser with the page.
+A build without it prints a warning, because it serves the mock catalog; the
+mock schema stays out of the main bundle either way.
 
 **Generated artifacts are not committed.** Each `__generated__/` folder sits
 beside its queries and is ignored by git (`.gitignore`) and Biome; the `dev*`
