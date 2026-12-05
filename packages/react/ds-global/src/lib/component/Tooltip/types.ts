@@ -1,5 +1,8 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
-import type { UseDisclosureProps } from "../../hooks/index.js";
+import type {
+  UseDisclosureProps,
+  WindowFitmentSide,
+} from "../../hooks/index.js";
 
 /**
  * The full option surface of the tooltip engine that `withTooltip` owns:
@@ -45,12 +48,31 @@ export interface TooltipEngineProps extends Omit<UseDisclosureProps, "mode"> {
   /** Styles applied to the tooltip/message element */
   messageElementStyle?: CSSProperties;
   /**
-   * The element to which the tooltip should be attached.
-   * This can be any valid React element.
-   * When not provided, the tooltip will be attached to the `document.body`.
-   * No default is provided at the engine signature level in order to prevent the component from failing builds in server environments, where `document` is not available.
+   * An element to move the tooltip into after mount. When not provided, the
+   * tooltip renders beside its target, on the server too, and is shown in
+   * the top layer as a popover. A moved tooltip is placed by script, as it is
+   * out of reach of its target's anchor name.
    */
   parentElement?: HTMLElement;
+}
+
+/**
+ * Where the stylesheet places a tooltip with CSS anchor positioning, as
+ * derived from its preferred placements.
+ */
+export interface AnchorPlacement {
+  /** The preferred side, set on the tooltip as a class. */
+  side: WindowFitmentSide;
+  /**
+   * The other sides in order, as a `position-try-fallbacks` list of the
+   * stylesheet's `@position-try` rules, or `none`.
+   */
+  fallbacks: string;
+  /**
+   * Whether every placement is centred on its side. CSS places only centred
+   * tooltips; aligned ones are placed by script.
+   */
+  centred: boolean;
 }
 
 export interface UseTooltipStateProps {
@@ -108,8 +130,8 @@ type OwnProps = {
 
 /**
  * Props for the Tooltip message element, extending the native props of its
- * `<div>` root — so `id`, `className`, `style`, `ref`, and native handlers such
+ * `<span>` root — so `id`, `className`, `style`, `ref`, and native handlers such
  * as `onPointerEnter`/`onFocus` are all forwarded to the DOM node.
  */
 export type TooltipProps = OwnProps &
-  Omit<ComponentProps<"div">, keyof OwnProps>;
+  Omit<ComponentProps<"span">, keyof OwnProps>;

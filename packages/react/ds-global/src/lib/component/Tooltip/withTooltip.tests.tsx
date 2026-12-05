@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createPortal } from "react-dom";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { WithTooltipOptions } from "./index.js";
 import { withTooltip } from "./index.js";
 
@@ -9,6 +9,10 @@ vi.mock("react-dom", () => ({
 }));
 
 describe("withTooltip", () => {
+  beforeEach(() => {
+    vi.mocked(createPortal).mockClear();
+  });
+
   const Message = "Tooltip Message";
   const Trigger = () => <span>Target Element</span>;
 
@@ -86,20 +90,24 @@ describe("withTooltip", () => {
     expect(message.closest(".ds.tooltip")).toHaveClass("contrasted");
   });
 
-  it("uses createPortal to render tooltip", async () => {
-    renderTooltip();
+  it("renders the tooltip beside its target without a portal by default", async () => {
+    const { container } = renderTooltip();
     const target = screen.getByText("Target Element");
     fireEvent.pointerEnter(target);
-    await screen.findByText(Message);
-    expect(createPortal).toHaveBeenCalled();
+    const message = await screen.findByText(Message);
+    expect(createPortal).not.toHaveBeenCalled();
+    expect(container.querySelector(".ds.tooltip-area")).toContainElement(
+      message,
+    );
   });
 
-  it("renders tooltip with default parentElement document.body if parentElement not provided", async () => {
-    renderTooltip();
+  it("portals the tooltip into parentElement when given", async () => {
+    const parentElement = document.createElement("section");
+    renderTooltip({ parentElement });
     const target = screen.getByText("Target Element");
     fireEvent.pointerEnter(target);
     await screen.findByText(Message);
-    expect(createPortal).toHaveBeenCalledWith(expect.anything(), document.body);
+    expect(createPortal).toHaveBeenCalledWith(expect.anything(), parentElement);
   });
 
   it("sets the wrapped component's displayName", () => {

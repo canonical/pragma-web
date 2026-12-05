@@ -11,7 +11,15 @@ import { TooltipEngine } from "./index.js";
 
 const EXPLICIT_DIRECTIONS: readonly WindowFitmentSide[] = ["block-end"];
 
+/** Makes the browser report no CSS anchor positioning, for this test. */
+const withoutAnchorPositioning = () =>
+  vi.spyOn(CSS, "supports").mockReturnValue(false);
+
 describe("TooltipEngine", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   const Target = ({ state }: { state: string }) => (
     <button type="button">{`Target (${state})`}</button>
   );
@@ -57,6 +65,7 @@ describe("TooltipEngine", () => {
   });
 
   it("resolves placement and reveals role='tooltip' on hover and focus when preferredDirections is explicit", async () => {
+    withoutAnchorPositioning();
     render(
       <TooltipEngine
         Message="Positioned tooltip"
@@ -87,6 +96,7 @@ describe("TooltipEngine", () => {
   });
 
   it("resolves placement and reveals role='tooltip' when controlled open with explicit preferredDirections", async () => {
+    withoutAnchorPositioning();
     render(
       <TooltipEngine
         open
@@ -246,5 +256,126 @@ describe("TooltipEngine", () => {
     expect(
       screen.getByRole("button").getAttribute("aria-describedby")?.split(" "),
     ).toEqual(["existing", tooltip.id]);
+  });
+
+  describe("placement", () => {
+    const tooltip = () => document.querySelector(".ds.tooltip") as HTMLElement;
+
+    it("tethers the tooltip with CSS where anchor positioning is supported", () => {
+      vi.spyOn(CSS, "supports").mockReturnValue(true);
+      render(
+        <TooltipEngine
+          Message="Anchored"
+          preferredDirections={["block-end", "block-start"]}
+          distance="12px"
+          gutter="8px"
+          maxWidth="200px"
+          messageElementStyle={{ color: "red" }}
+        >
+          <Target state="idle" />
+        </TooltipEngine>,
+      );
+      expect(tooltip()).toHaveClass("block-end");
+      expect(tooltip()).toHaveAttribute("popover", "manual");
+      expect(tooltip().style.color).toBe("red");
+      expect(tooltip().style.maxWidth).toBe("200px");
+      expect(tooltip().style.getPropertyValue("--tooltip-distance")).toBe(
+        "12px",
+      );
+      expect(tooltip().style.getPropertyValue("--tooltip-gutter")).toBe("8px");
+      expect(
+        tooltip().style.getPropertyValue("--tooltip-position-try-fallbacks"),
+      ).toBe("--tooltip-placement-block-start");
+      expect(tooltip().style.top).toBe("");
+    });
+
+    it("reveals a CSS-placed tooltip without waiting for a measured position", () => {
+      vi.spyOn(CSS, "supports").mockReturnValue(true);
+      render(
+        <TooltipEngine open Message="Open">
+          <Target state="idle" />
+        </TooltipEngine>,
+      );
+      expect(tooltip()).toHaveAttribute("aria-hidden", "false");
+      expect(tooltip()).toHaveClass("block-start");
+    });
+
+    it.each([
+      [
+        "an aligned placement",
+        { preferredDirections: [{ side: "block-end", align: "start" }] },
+      ],
+      ["a gutter per edge", { gutter: "8px 16px" }],
+      ["a parentElement", { parentElement: document.createElement("div") }],
+    ] as const)("places a tooltip with %s by script", (_, options) => {
+      vi.spyOn(CSS, "supports").mockReturnValue(true);
+      render(
+        <TooltipEngine open Message="Scripted" {...options}>
+          <Target state="idle" />
+        </TooltipEngine>,
+      );
+      const root =
+        "parentElement" in options ? options.parentElement : document.body;
+      const scripted = root.querySelector(".ds.tooltip");
+      expect(scripted).toBeInTheDocument;
+      expect(scripted).not.toBeNull();
+      expect(scripted).not.toHaveClass("block-start");
+      expect(scripted).not.toHaveClass("block-end");
+    });
+
+    it("marks the area hydrated once mounted", () => {
+      const { container } = render(
+        <TooltipEngine Message="Hydrated">
+          <Target state="idle" />
+        </TooltipEngine>,
+      );
+      expect(container.querySelector(".ds.tooltip-area")).toHaveAttribute(
+        "data-hydrated",
+        "",
+      );
+    });
+
+    it("shows the open tooltip as a popover and hides it when it closes", () => {
+      const shown = new WeakSet<HTMLElement>();
+      const showPopover = vi.fn(function (this: HTMLElement) {
+        shown.add(this);
+      });
+      const hidePopover = vi.fn(function (this: HTMLElement) {
+        shown.delete(this);
+      });
+      const matches = HTMLElement.prototype.matches;
+      Object.assign(HTMLElement.prototype, { showPopover, hidePopover });
+      vi.spyOn(HTMLElement.prototype, "matches").mockImplementation(function (
+        this: HTMLElement,
+        selector: string,
+      ) {
+        return selector === ":popover-open"
+          ? shown.has(this)
+          : matches.call(this, selector);
+      });
+      try {
+        const { rerender } = render(
+          <TooltipEngine open Message="Popover">
+            <Target state="idle" />
+          </TooltipEngine>,
+        );
+        expect(showPopover).toHaveBeenCalledTimes(1);
+        rerender(
+          <TooltipEngine open Message="Popover again">
+            <Target state="idle" />
+          </TooltipEngine>,
+        );
+        expect(showPopover).toHaveBeenCalledTimes(1);
+        rerender(
+          <TooltipEngine open={false} Message="Popover again">
+            <Target state="idle" />
+          </TooltipEngine>,
+        );
+        expect(hidePopover).toHaveBeenCalledTimes(1);
+      } finally {
+        Reflect.deleteProperty(HTMLElement.prototype, "showPopover");
+        Reflect.deleteProperty(HTMLElement.prototype, "hidePopover");
+      }
+    });
   });
 });

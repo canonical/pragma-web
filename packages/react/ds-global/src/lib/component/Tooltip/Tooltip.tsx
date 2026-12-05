@@ -23,19 +23,17 @@ const Tooltip = ({
   ...props
 }: TooltipProps): React.ReactElement => {
   return (
-    // Native props (id, ref, onPointerEnter, onFocus, …) are spread first; the
+    // Native props (id, ref, popover, onPointerEnter, …) are spread first; the
     // DS-controlled attributes (role, aria-hidden, merged className/style) come
-    // after so they win.
-    <div
+    // after so they win. The root is a `<span>` so the tooltip can render
+    // inside its trigger's phrasing content; `aria-hidden` drives its
+    // visibility from the stylesheet.
+    <span
       {...props}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       role="tooltip"
       aria-hidden={!isOpen}
-      style={{
-        ...style,
-        visibility: isOpen ? "visible" : "hidden",
-        zIndex,
-      }}
+      style={{ ...style, zIndex }}
     >
       {/* The icon+text row lives in an inner wrapper so the arrow
           pseudo-elements on the outer box are never flex items (which would
@@ -49,7 +47,7 @@ const Tooltip = ({
         ) : null}
         <span className="text">{children}</span>
       </span>
-    </div>
+    </span>
   );
 };
 

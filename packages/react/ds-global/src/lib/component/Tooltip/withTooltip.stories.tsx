@@ -57,7 +57,7 @@ const stage: Decorator = (Story) => (
 );
 
 /**
- * Tooltips are `position: fixed` and portalled to the body, so on the long
+ * Open tooltips are shown in the top layer, so on the long
  * autodocs page (many previews stacked vertically) every open-by-default tooltip
  * would pile up at the same viewport coordinates. `InStoryViewContext` carries
  * whether the current render is the isolated story view or the docs page. A

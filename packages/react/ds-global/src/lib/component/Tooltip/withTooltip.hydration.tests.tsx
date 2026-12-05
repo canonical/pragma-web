@@ -7,9 +7,9 @@ import { withTooltip } from "./index.js";
 /**
  * Unlike withTooltip.tests.tsx, this file deliberately does NOT mock
  * `createPortal` — it exercises the real server/client contract: server HTML
- * must hydrate without a recoverable-error (React 19 reports hydration
- * mismatches through `onRecoverableError`, not `console.error`), and the
- * message must portal into the document body only after mount.
+ * carrying the message must hydrate without a recoverable error (React 19
+ * reports hydration mismatches through `onRecoverableError`, not
+ * `console.error`), and the message stays beside its target.
  */
 describe("withTooltip (hydration)", () => {
   beforeEach(() => {
@@ -21,7 +21,7 @@ describe("withTooltip (hydration)", () => {
     vi.restoreAllMocks();
   });
 
-  it("hydrates server HTML with no recoverable error and portals the message after mount", () => {
+  it("hydrates server HTML carrying the message with no recoverable error", () => {
     const Trigger = () => <button type="button">Trigger</button>;
     const Tooltipped = withTooltip(Trigger, "Helpful message");
     const ui = <Tooltipped />;
@@ -30,8 +30,8 @@ describe("withTooltip (hydration)", () => {
     container.innerHTML = renderToString(ui);
     document.body.appendChild(container);
 
-    // The message is not in the server HTML — it is deferred until after mount.
-    expect(container.textContent).not.toContain("Helpful message");
+    // The message is in the server HTML, so it works before any script runs.
+    expect(container.textContent).toContain("Helpful message");
 
     // A hydration mismatch surfaces here in React 19; assert it never fires.
     const onRecoverableError = vi.fn();
@@ -41,11 +41,13 @@ describe("withTooltip (hydration)", () => {
     });
     expect(onRecoverableError).not.toHaveBeenCalled();
 
-    // After mount the message is portalled to the document body, outside the
-    // inline tooltip-area wrapper.
-    const message = document.body.querySelector(".ds.tooltip .text");
+    // After hydration the message is still the one beside its target, and
+    // the area is marked hydrated.
+    const message = container.querySelector(".ds.tooltip .text");
     expect(message?.textContent).toBe("Helpful message");
-    expect(message?.closest(".ds.tooltip-area")).toBeNull();
+    expect(message?.closest(".ds.tooltip-area")).toHaveAttribute(
+      "data-hydrated",
+    );
 
     // Unmounting runs the effect cleanups, which cancel pending debounced work;
     // a timer left behind would fire after the test environment is torn down.
