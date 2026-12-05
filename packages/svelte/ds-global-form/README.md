@@ -86,6 +86,7 @@ values, errors and touched fields in `$state`, with react-hook-form's options:
 <Form
   owner={createFormState({
     defaultValues: { email: "" },
+    errors: form?.errors, // messages to show from the start, such as an action's
     validate: (values) => ({ email: values.email ? undefined : "Email is required" }),
     mode: "onSubmit", // or "onChange", "onBlur", "onTouched"
     onSubmit: (values) => save(values), // unset: a valid form posts natively
@@ -101,13 +102,17 @@ show the owner's message for a missing required value. The owner also exposes
 
 The owner sees each submit before the form's other listeners, and a submit it
 stops reaches `onsubmit` but none of them, so `<Form method="POST" owner={…}
-{@attach fromAction(enhance)}>` posts only a valid form.
+{@attach fromAction(enhance)}>` posts only a valid form. Seed such an owner from the
+action's answer (`defaultValues: form?.values`, `errors: form?.errors`) so it
+renders the answer on the server; the Progressive Enhancement guide in the
+package's Storybook walks through the pattern and `enhance`'s reset.
 
 Any object meeting the contract is an owner:
 
 ```ts
 type FormOwner<Values> = {
   readonly values: Values; // must be reactive under runes, as `$state` is
+  getValue?(name): unknown; // unset: fields read the path in `values`
   setValue(name, value): void; // `undefined` drops the value
   getError?(name): string | undefined;
   blur?(name): void;
@@ -115,9 +120,14 @@ type FormOwner<Values> = {
 };
 ```
 
-- `createBinding(source)` adapts a store that is not reactive under runes, such
-  as TanStack Form (`getValues`, `setValue`, `subscribe`, plus the optional
-  methods above), into an owner.
+- `bindTanStackForm(form)` makes a TanStack Form instance an owner:
+  `<Form owner={bindTanStackForm(form)}>`. It reads values (nested ones too) with
+  TanStack's own path read, shows a schema issue's `message`, runs the `onBlur`
+  validators when a field is left, submits through `handleSubmit`, and resets
+  the form. `@tanstack/svelte-form` is an optional peer dependency.
+- `createBinding(source)` adapts any other store that is not reactive under
+  runes (`getValues`, `setValue`, `subscribe`, plus the optional methods
+  above) into an owner; `bindTanStackForm` is built on it.
 - `createValidatedBinding(owner, checks)` adds latest-only asynchronous checks
   per field to an owner that can `reset`. A field keeps its previous message
   while its check runs and when the check fails; a submit is stopped while a
@@ -126,6 +136,199 @@ type FormOwner<Values> = {
 - Outside a `Form` with an owner, bind a field yourself:
   `bind:value={() => owner.values.email, (v) => owner.setValue("email", v)}`
   and spread `{...bindField(owner, "email")}` for `error` and `onblur`.
+
+### Nested names
+
+A name reaches into nested values, as react-hook-form's names do:
+`address.city` or `contacts.0.email`, and SvelteKit's `contacts[0].email`.
+`createFormState` writes the value at its path, creating the objects along it
+(an array where the next segment is an index), and keys `errors` and `touched`
+by the path joined with `.`, the keys `createSchemaValidator` gives its messages.
+`getPath(values, name)` and `setPath(values, name, value)` read and write a
+path in either form. `Path<Values>` and `PathValue<Values, Path>` type the
+names and values of the owner methods, `bindField` and `bindFieldArray`;
+`Field`'s `name` stays a string. A `condition` receives the nested values, and
+a field that hides writes `undefined` at its path. Without an owner, a nested
+name is posted as given, for the server to decode.
+
+### Field arrays
+
+`bindFieldArray(owner, name)` binds a list of repeated fields to the array at
+`name`, as react-hook-form's `useFieldArray`. Its `items` carry a `key` that
+stays with each item across `move` and `remove`; `append`, `remove`, `move` and
+`replace` write the whole array through `owner.setValue`, so the owner's
+validation mode applies, and `createFormState` moves the messages showing
+inside the array with their items:
+
+```svelte
+<script lang="ts">
+  const owner = createFormState({ defaultValues: { contacts: [{ email: "" }] } });
+  const contacts = bindFieldArray(owner, "contacts");
+</script>
+
+<Form {owner}>
+  {#each contacts.items as item, index (item.key)}
+    <Field inputType="email" name={`contacts.${index}.email`} label="Email" />
+    <Button type="button" onclick={() => contacts.remove(index)}>Remove</Button>
+  {/each}
+  <Button type="button" onclick={() => contacts.append({ email: "" })}>Add</Button>
+</Form>
+```
+
+Without an owner, a plain `{#each}` over your own `$state` array works too.
+
+### Checkbox and radio groups
+
+Checkboxes that share a `name` and give a `controlValue` hold an array of the
+checked ones' values in the owner, as react-hook-form's checkboxes do:
+`<Field inputType="checkbox" name="toppings" controlValue="ham" controlLabel="Ham" />`.
+Without an owner, bind `group` on `CheckboxField` or `CheckboxInput` (an array)
+or `RadioInput` (a string, empty when nothing is selected), as Svelte's
+`bind:group` does for inputs in one component. `bind:group` takes no function
+binding; bind an accessor to reach an owner:
+
+```svelte
+<script lang="ts">
+  const plan = {
+    get value() { return owner.values.plan; },
+    set value(next) { owner.setValue("plan", next); },
+  };
+</script>
+
+<RadioInput name="plan" value="pro" bind:group={plan.value} />
+```
+
+`ChoicesField` keeps binding its `value` for a group rendered from `options`.
+
+### Schema validation (optional)
+
+To check the whole form against one schema instead of writing `validate` by
+hand, use `createSchemaValidator(schema)`. It accepts any
+[Standard Schema](https://standardschema.dev): Zod 3.24 or later, Valibot or
+ArkType. This package does not include a schema library, so add one:
+
+```bash
+bun add zod
+```
+
+```ts
+import { createFormState, createSchemaValidator } from "@canonical/svelte-ds-global-form";
+import { z } from "zod";
+
+const schema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Enter a valid email"),
+});
+
+const owner = createFormState({
+  validate: createSchemaValidator(schema),
+  defaultValues: { name: "", email: "" },
+});
+// <Form {owner} …> — no per-field checks needed
+```
+
+The values are typed from the schema. Messages are keyed by the issue's path
+joined with `.` (`address.city`), and the first message for a path wins.
+`createFormState` validates synchronously, so a schema that validates
+asynchronously throws a `TypeError`; check that rule with
+`createValidatedBinding`. The same schema validates a SvelteKit action through
+`schema.safeParse(…)`, and TanStack Form through its own `validators`.
+
+### SvelteKit remote forms
+
+A SvelteKit [remote form](https://svelte.dev/docs/kit/remote-functions#form)
+holds its values, validates them with a Standard Schema on the server, and can
+check them in the browser first with `preflight`. Remote functions are
+experimental: turn on `kit.experimental.remoteFunctions` and
+`compilerOptions.experimental.async` in `svelte.config.js`. `@sveltejs/kit` is
+an optional peer dependency, read for its types only.
+
+```ts
+// data.remote.ts
+import { form } from "$app/server";
+import { z } from "zod";
+
+export const save = form(
+  z.object({ name: z.string().min(1), age: z.number(), agree: z.boolean().optional() }),
+  async (data) => { /* … */ },
+);
+```
+
+For a field whose value is a string, spread SvelteKit's own `.as(type)` and
+pass the first issue as `error`:
+
+```svelte
+<form {...save}>
+  <Field inputType="text" label="Name" {...save.fields.name.as("text")}
+    error={save.fields.name.issues()?.at(0)?.message} />
+</form>
+```
+
+This works for `text`, `email`, `tel`, `url`, `password`, `select`, multiple
+`select` and `hidden` (a hidden field takes no `label`). SvelteKit tracks the
+value through the form's `input` events, and `set()` shows in the field.
+
+`bindRemoteField(field, inputType)` covers every field kind, and is the way
+for the rest:
+
+```svelte
+<script lang="ts">
+  import { Field, bindRemoteField } from "@canonical/svelte-ds-global-form";
+  import { save } from "./data.remote";
+</script>
+
+<form {...save}>
+  <Field {...bindRemoteField(save.fields.name, "text")} label="Name" />
+  <Field {...bindRemoteField(save.fields.age, "number")} label="Age" />
+  <Field {...bindRemoteField(save.fields.agree, "checkbox")} controlLabel="I agree" isOptional />
+  <Field {...bindRemoteField(save.fields.tags, "choices", { multiple: true })} label="Tags" {options} />
+</form>
+```
+
+- `name` is the one `.as(type)` gives: `n:age` for a number and `b:agree` for a
+  checkbox, so the server decodes the right type, and `tags[]` for an array.
+- `value` reads and writes the remote form's value, so every control binds,
+  including those that fire no `input` event (a combobox, a dropped file). A
+  single file is bound as a list of one.
+- `error` is the field's first issue.
+- The `inputType` must post the field's value type: a number field takes
+  `number`, `range`, `rating` or `hidden`, and TypeScript rejects `text`. A kind that
+  holds several values (`select`, `choices`, `rich-choices`, `combobox`,
+  `file`) takes `{ multiple: true }` when the value is an array, and the
+  binding sets the field's `multiple` or `isMultiple`. A `custom` field names
+  its SvelteKit type: `{ type: "number" }`.
+
+`bindRemoteForm(form)` makes the remote form a `Form`'s owner, so fields bind by
+name, nested names and field arrays included:
+
+```svelte
+<script lang="ts">
+  const owner = bindRemoteForm(save);
+</script>
+
+<Form {...save} {owner}>
+  <Field inputType="text" name="address.city" label="City" />
+  <Field inputType="number" name={save.fields.age.as("number").name} label="Age" />
+</Form>
+```
+
+It reads the values, writes through each field's `set`, and shows each field's
+first issue. It has no `submit`: the remote form submits and validates. A
+number or checkbox field still needs SvelteKit's prefixed name to post its
+type; the owner finds the field under either name.
+
+Caveats:
+
+- Prefer `bindRemoteField` or the owner to the native spread when you pass your
+  own `error`: the spread's `aria-invalid` follows SvelteKit's issues and
+  replaces the field's own.
+- The native spread gives a number or date field a string value, which
+  TypeScript rejects; use `bindRemoteField`.
+- A hidden field's prefix follows its value's type, so give it a value.
+- SvelteKit resets the form after a successful submit, and shows a field's
+  issues once it was changed or the form submitted.
+- Without JavaScript the form posts natively and the server validates; the
+  issues show when the page renders again.
 
 ## Remote validation and options
 
@@ -199,9 +402,10 @@ the browser fires no event. A custom `component` renders its own error.
 Fields render their values on the server, carry native `name`, `required` and
 constraint attributes, and post with the form, so a `Form` without an owner
 works with SvelteKit actions and with JavaScript disabled. Pass the action's
-messages back as `error`. Owners, `condition`, `validateRemotely` and
-`createRemoteOptions` need JavaScript; fetch options in `load` to have them on
-the server.
+messages back as `error`. An owned form renders and posts without JavaScript
+too, showing the action's answer when the owner is seeded from it; the owner's
+checks, `condition`, `validateRemotely` and `createRemoteOptions` need
+JavaScript. Fetch options in `load` to have them on the server.
 
 `file` fields post their files without JavaScript: the named file input mirrors
 the bound files, including dropped ones. A plain form needs
@@ -219,7 +423,8 @@ The presentational inputs work outside a form, for example in a filter bar:
 `TextInput`, `NumberInput`, `PasswordInput`, `TextareaInput`, `SelectInput`,
 `DateInput`, `TimeInput`, `DateTimeInput`, `RangeInput`, `HiddenInput` and
 `PhoneInput` bind `value`; `CheckboxInput`, `SwitchInput` and `RadioInput` bind
-`checked`; `FileUploadInput` binds `files`.
+`checked`, and `CheckboxInput` and `RadioInput` also bind `group`;
+`FileUploadInput` binds `files`.
 
 ## File upload
 

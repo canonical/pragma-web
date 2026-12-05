@@ -2,7 +2,7 @@ import { createAttachmentKey } from "svelte/attachments";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import NativeValidity from "../../testing/NativeValidity.fixtures.svelte";
+import { NativeValidity } from "../../testing/index.js";
 
 const username = {
   inputType: "text",

@@ -39,7 +39,7 @@ type BuiltinFields =
   | ({ inputType: TextInputType } & Omit<TextFieldProps, "inputType">)
   | ({ inputType: "password" } & PasswordFieldProps)
   | ({ inputType: "number" } & NumberFieldProps)
-  | ({ inputType: "checkbox" } & CheckboxFieldProps)
+  | ({ inputType: "checkbox" } & Omit<CheckboxFieldProps, "group">)
   | ({ inputType: "switch" } & SwitchFieldProps)
   | ({ inputType: "hidden" } & HiddenFieldProps)
   | ({ inputType: "range" } & RangeFieldProps)

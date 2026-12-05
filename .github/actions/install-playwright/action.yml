@@ -1,0 +1,14 @@
+name: Install Playwright browsers
+description: Installs the browsers the browser test suites launch, through the suites' own Playwright, and verifies the exact revisions they expect, or skips when not requested.
+inputs:
+  install:
+    description: "'true' installs the browsers; any other value skips the install and says so in the log. pr.yml passes the result of detect-browser-suites; push.yml and tag.yml pass 'true', since the full suite always includes the browser suites."
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Install and verify the browsers
+      shell: bash
+      env:
+        INSTALL_PLAYWRIGHT: ${{ inputs.install }}
+      run: ${{ github.action_path }}/install-playwright.sh

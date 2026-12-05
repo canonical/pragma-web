@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
+
+**Note:** Version bump only for package @canonical/react-ds-app-anbox
+
+
+
+
+
 # [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
 
 * refactor(react-ds-app-anbox)!: extends the Button's native button props (#1699) ([459ceea](https://github.com/canonical/pragma-web/commit/459ceeabbb65f8e7d5c52122ea4a8632d572b62f)), closes [#1699](https://github.com/canonical/pragma-web/issues/1699)

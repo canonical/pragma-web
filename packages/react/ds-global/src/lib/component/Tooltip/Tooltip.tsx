@@ -37,10 +37,11 @@ const Tooltip = ({
         zIndex,
       }}
     >
-      {/* The icon+text row lives in an inner wrapper so the arrow `::before`
-          on the outer box is never a flex item (which would displace it). */}
+      {/* The icon+text row lives in an inner wrapper so the arrow
+          pseudo-elements on the outer box are never flex items (which would
+          displace them). */}
       <span className="content">
-        {/* The optional icon always precedes the text (Figma), decorative only. */}
+        {/* The optional icon always precedes the text, decorative only. */}
         {icon ? (
           <span className="icon" aria-hidden="true">
             {icon}

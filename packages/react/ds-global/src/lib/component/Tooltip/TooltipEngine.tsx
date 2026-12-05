@@ -1,6 +1,22 @@
-import type { CSSProperties, ReactElement } from "react";
+import {
+  type CSSProperties,
+  cloneElement,
+  type FocusEvent,
+  isValidElement,
+  type PointerEvent,
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+} from "react";
 import { createPortal } from "react-dom";
-import { useDisclosure, useIsMounted } from "../../hooks/index.js";
+import {
+  type DisableableElement,
+  useIsMounted,
+  useWindowFitment,
+} from "../../hooks/index.js";
+import useTooltipState from "./hooks/useTooltipState.js";
 import Tooltip from "./Tooltip.js";
 import type { TooltipEngineProps } from "./types.js";
 
@@ -8,10 +24,15 @@ import "./styles.css";
 
 const componentCssClassName = "ds tooltip-area";
 
+const isDisabled = (event: { target: EventTarget }) =>
+  Boolean((event.target as DisableableElement)?.disabled);
+
 /**
  * The tooltip engine: wraps a target element with a hover/focus tooltip. It
- * drives {@link useDisclosure} in `hover` mode, portals the message to the
- * client only, positions it against the target span, and points the arrow.
+ * opens after a delay on hover or keyboard focus, closes on pointer leave,
+ * blur or Escape, keeps only one tooltip open at a time, portals the message
+ * to the client only, positions it against the target span, and points the
+ * arrow. Touch input never opens it.
  * {@link withTooltip} builds on this; render it directly when the message
  * must follow prop state (e.g. a toggle whose tooltip names the current
  * action).
@@ -24,39 +45,123 @@ const TooltipEngine = ({
   className,
   Message,
   icon,
-  open,
+  open: openProp,
+  isOpen: isOpenProp,
+  activateDelay,
+  deactivateDelay,
+  onShow,
+  onHide,
+  onEnter,
+  onLeave,
+  onFocus,
+  onBlur,
+  closeOnEscape = true,
+  closeOnOutsideClick: _closeOnOutsideClick,
+  returnFocus: _returnFocus,
   distance = "16px",
+  gutter = "24px",
+  maxWidth = "284px",
+  autoFit = true,
   targetElementId,
   targetElementClassName,
   targetElementStyle,
   messageElementClassName,
   messageElementStyle,
   parentElement,
-  autoFit,
   ...props
 }: TooltipEngineProps): ReactElement => {
+  const isServer = typeof window === "undefined";
+  const popupId = useId();
   const {
-    targetRef,
-    popupRef,
-    popupPositionStyle,
-    popupId,
-    isOpen,
-    bestPosition,
-    arrowOffset,
-    getToggleProps,
-    getContentProps,
-    // `open` is the public alias for the hook's controlled `isOpen`; when set it
-    // overrides hover/focus so the tooltip stays in the given state.
-  } = useDisclosure({
-    distance,
-    autoFit,
-    ...props,
-    isOpen: open ?? props.isOpen,
-    mode: "hover",
+    isOpen: isOpenInternal,
+    skipTransition,
+    scheduleShow,
+    scheduleHide,
+    hide,
+  } = useTooltipState({
+    activateDelay,
+    deactivateDelay,
+    onShow,
+    onHide,
   });
 
-  const triggerProps = getToggleProps();
-  const contentProps = getContentProps();
+  // `open` (or the `isOpen` alias) makes the tooltip controlled: a boolean
+  // overrides hover/focus so the tooltip stays in the given state.
+  const controlledOpen = openProp ?? isOpenProp;
+  const isControlled = typeof controlledOpen === "boolean";
+  const isOpen = isControlled ? controlledOpen : isOpenInternal;
+
+  const { targetRef, popupRef, popupPositionStyle, bestPosition, arrowOffset } =
+    useWindowFitment({
+      ...props,
+      distance,
+      gutter,
+      maxWidth,
+      autoFit,
+      isOpen,
+    });
+
+  // The pointer that last pressed the trigger. A tap focuses the trigger, and
+  // touch input must not open the tooltip, so focus that follows a touch press
+  // is ignored until the trigger blurs.
+  const lastPointerType = useRef<string | null>(null);
+
+  const handlePointerDown = useCallback((event: PointerEvent) => {
+    lastPointerType.current = event.pointerType;
+  }, []);
+
+  const handlePointerEnter = useCallback(
+    (event: PointerEvent) => {
+      if (isServer || event.pointerType === "touch" || isDisabled(event)) {
+        return;
+      }
+      if (!isControlled) scheduleShow();
+      onEnter?.(event);
+    },
+    [isServer, isControlled, scheduleShow, onEnter],
+  );
+
+  const handlePointerLeave = useCallback(
+    (event: PointerEvent) => {
+      if (isServer || event.pointerType === "touch" || isDisabled(event)) {
+        return;
+      }
+      if (!isControlled) scheduleHide();
+      onLeave?.(event);
+    },
+    [isServer, isControlled, scheduleHide, onLeave],
+  );
+
+  const handleFocus = useCallback(
+    (event: FocusEvent) => {
+      if (isServer) return;
+      if (!isControlled && lastPointerType.current !== "touch") scheduleShow();
+      onFocus?.(event);
+    },
+    [isServer, isControlled, scheduleShow, onFocus],
+  );
+
+  const handleBlur = useCallback(
+    (event: FocusEvent) => {
+      if (isServer) return;
+      lastPointerType.current = null;
+      if (!isControlled) scheduleHide();
+      onBlur?.(event);
+    },
+    [isServer, isControlled, scheduleHide, onBlur],
+  );
+
+  // Escape closes the tooltip without moving focus.
+  useEffect(() => {
+    if (isServer || isControlled || !closeOnEscape || !isOpen) return;
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") hide();
+    };
+
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [isServer, isControlled, closeOnEscape, isOpen, hide]);
 
   // The message is portalled to the client only. Rendering it on the server (or
   // on the first client render) would differ from the post-mount portal output
@@ -76,6 +181,17 @@ const TooltipEngine = ({
       }
     : {};
 
+  // The description is announced from the focusable trigger itself, so a
+  // single element child is given the reference directly, merged with any it
+  // already carries.
+  const target = isValidElement<{ "aria-describedby"?: string }>(children)
+    ? cloneElement(children, {
+        "aria-describedby": [children.props["aria-describedby"], popupId]
+          .filter(Boolean)
+          .join(" "),
+      })
+    : children;
+
   const TooltipMessageElement = (
     <Tooltip
       id={popupId}
@@ -83,7 +199,10 @@ const TooltipEngine = ({
         .filter(Boolean)
         .join(" ")}
       icon={icon}
-      onPointerEnter={contentProps.onPointerEnter}
+      data-transition={skipTransition && !isOpen ? "none" : undefined}
+      // Moving the pointer onto the tooltip keeps it open.
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
       ref={popupRef}
       style={{
         ...messageElementStyle,
@@ -94,7 +213,8 @@ const TooltipEngine = ({
       // exists the popup would render at the fallback top:0/left:0 with no
       // placement class (and so no arrow); gating the reveal on it means that
       // unpositioned frame stays `visibility:hidden` and never paints — no
-      // visible 0,0 flash, and the open fade always runs from an anchored spot.
+      // visible 0,0 flash, and the open transition always runs from an
+      // anchored spot.
       isOpen={isOpen && Boolean(bestPosition)}
     >
       {Message}
@@ -106,10 +226,11 @@ const TooltipEngine = ({
     <span
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       style={style}
-      onFocus={triggerProps.onFocus}
-      onBlur={triggerProps.onBlur}
-      onPointerEnter={triggerProps.onPointerEnter}
-      onPointerLeave={triggerProps.onPointerLeave}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+      onPointerDown={handlePointerDown}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
     >
       <span
         id={targetElementId}
@@ -118,7 +239,7 @@ const TooltipEngine = ({
         ref={targetRef}
         aria-describedby={popupId}
       >
-        {children}
+        {target}
       </span>
       {/*
         The tooltip is portalled out of the flow (so it escapes scrollable or

@@ -49,12 +49,18 @@ server to compete with.
 bun run storybook    # component workshop
 ```
 
-Relay's compiler artifacts are committed, not rebuilt on the fly:
+The Relay schema and the compiler artifacts are committed, not rebuilt on the fly:
 
 ```bash
+bun run schema         # regenerate src/relay/schema.graphql from the provider's ref packages
 bun run relay          # regenerate src/relay/__generated__ after schema/query edits
 bun run relay:watch    # the same, re-running on change — pair with dev:*
 ```
+
+`bun run check` fails with a message when `schema.graphql` is stale: run
+`bun run schema` and commit the result. Outside nx, build the provider first
+(`bun run build` in `packages/prism/pragma-provider`), because the script
+imports its built output.
 
 ## Adding routes
 
@@ -127,8 +133,8 @@ spreads it.
 ([`@canonical/prism-pragma-provider`](../../../packages/prism/pragma-provider))
 and serves its compiled schema at `http://127.0.0.1:5175/graphql` — nothing
 else, no HTML. **The app assembles no provider of its own**: the ref-package
-list, the ontology exclusions, the custom field mapping and the compiler
-options all live in that package, and this app depends on no knowledge engine
+list, the ontology exclusions and the compiler options all live in that
+package, and this app depends on no knowledge engine
 (no `@canonical/ke`, no `@canonical/ke-graphql`). `graph.ts` is transport plus
 one factory call. Every `dev*` / `preview*` script starts one for you via the
 launcher (`src/server/withGraph.ts`), so in normal use you never run it by
@@ -153,15 +159,26 @@ The repository-root `bun run build`, the CI `build:all` target, and the local
 `preview*` commands explicitly opt into preview mode so they can build without
 a deployed endpoint. Do not deploy their client artifacts.
 
-**Prerequisite:** the *default* provider compiles from the pragma CLI's refs
-cache, so `~/.cache/pragma/refs/@canonical` must be populated (`pragma sources
-update`, or point `PRAGMA_REFS_DIR` at a cache) before any server script serves
-data. See
+**Prerequisite:** the *default* provider compiles from the ref packages it
+installs as npm dependencies, so `bun install` is the only setup before a
+server script serves data (`PRAGMA_REFS_DIR` can point it at a pragma refs
+cache instead, for unpublished ontology work). See
 [the provider's README](../../../packages/prism/pragma-provider/README.md)
 for the source layout it expects. This is a prerequisite of *that provider*,
 not of this app: any provider implementing `@canonical/prism-contract` can take
 its place — `@canonical/prism-graph-example` is a second one, written by
 hand without the compiler — and set `VITE_GRAPHQL_URL`.
+
+**The schema is generated, and gated.** `src/relay/schema.graphql` is what
+relay-compiler validates every operation against. `bun run schema`
+(`src/server/schema.ts`) writes it from two halves: the SDL the pragma provider
+emits over the ref packages it declares as dependencies, at the exact versions
+in its `package.json` and with no semantics tree, plus the authored extensions
+under `src/relay/extensions/` (today the journeys add-on's types, which have no
+published source yet). `bun run check` runs `schema:check`, which regenerates
+and fails on a diff, so a schema change is always a visible diff with a cause:
+a bumped ref package, a changed extension, or a changed compiler. The graph
+server never writes this file; what it serves may be a superset of it.
 
 **Generated artifacts are committed.** The Vite plugin runs with
 `codegen: false`, so `src/relay/__generated__/` is not rebuilt on the fly:
