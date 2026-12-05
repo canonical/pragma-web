@@ -3,7 +3,8 @@ import { createHashAdapter, createRouter, route } from "@canonical/router-core";
 import { RouterProvider } from "@canonical/router-react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { catalogs, i18nConfig } from "#i18n/index.js";
+import { catalogs, i18nConfig } from "#i18n";
+import { routerContext } from "../../testing/fixtures.js";
 import Navigation from "./Navigation.js";
 
 // jsdom ships no matchMedia; ThemeSelector's usePreferredTheme queries it.
@@ -38,7 +39,10 @@ const routes = {
  * entries mount, and a hash router so `Link` resolves without a server.
  */
 function renderShell() {
-  const router = createRouter(routes, { adapter: createHashAdapter() });
+  const router = createRouter(routes, {
+    adapter: createHashAdapter(),
+    context: routerContext,
+  });
 
   return render(
     <I18nProvider config={i18nConfig} catalogs={catalogs}>

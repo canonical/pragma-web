@@ -2,7 +2,7 @@ import type { RelayParameters } from "@canonical/storybook-addon-relay";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Suspense } from "react";
 import { expect } from "storybook/test";
-import { catalogs } from "#i18n/index.js";
+import { catalogs } from "#i18n";
 import Component from "./ProductList.js";
 
 /**

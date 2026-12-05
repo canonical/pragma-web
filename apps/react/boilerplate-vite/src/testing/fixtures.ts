@@ -1,4 +1,6 @@
+import { createEnvironment } from "@canonical/react-ssr/relay";
 import { route } from "@canonical/router-core";
+import { fetchLocally } from "#relay";
 
 /**
  * The app's route names and URL shapes, with no page content: chrome and page
@@ -21,3 +23,11 @@ export const stubRoutes = {
     content: () => null,
   }),
 } as const;
+
+/**
+ * The router context every router in the application takes: a Relay
+ * environment over the mock schema, for routers in tests.
+ */
+export const routerContext = {
+  environment: createEnvironment({ fetchFunction: fetchLocally }),
+};

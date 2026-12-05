@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 /**
- * End-to-end test of the build: boot each of the 2×3 server scripts and assert
+ * End-to-end test of the build: boot each of the four server scripts and assert
  * it serves correctly over HTTP. The defects this guards against live at the
  * HTTP/content-type layer (assets served as text/html; a 500 page), so
  * fetch-level assertions catch them — no browser needed.
@@ -31,8 +31,8 @@ interface Cell {
   timeoutMs: number;
   /**
    * Whether this cell server-renders. The plain `dev`/`preview` cells are the
-   * Vite SPA path (no SSR), so they have no `/sitemap.xml` route; the four
-   * `*:bun`/`*:express` cells render it from the sitemap renderer.
+   * Vite SPA path (no SSR), so they have no `/sitemap.xml` route; the two
+   * `*:bun` cells render it from the sitemap step.
    */
   ssr: boolean;
 }
@@ -40,16 +40,14 @@ interface Cell {
 const MATRIX: Cell[] = [
   { script: "dev", timeoutMs: DEV_READY_MS, ssr: false },
   { script: "dev:bun", timeoutMs: DEV_READY_MS, ssr: true },
-  { script: "dev:express", timeoutMs: DEV_READY_MS, ssr: true },
   { script: "preview", timeoutMs: PREVIEW_READY_MS, ssr: false },
   { script: "preview:bun", timeoutMs: PREVIEW_READY_MS, ssr: true },
-  { script: "preview:express", timeoutMs: PREVIEW_READY_MS, ssr: true },
 ];
 
 /** A JS/TS module or CSS-as-JS asset must never come back as the HTML page. */
 const JS_CONTENT_TYPE = /javascript/;
 
-describe("server matrix (2×3) serves correctly", () => {
+describe("server matrix serves correctly", () => {
   for (const cell of MATRIX) {
     it(
       `${cell.script} serves an HTML page and JS assets (not HTML)`,
@@ -234,19 +232,30 @@ describe("server matrix (2×3) serves correctly", () => {
             expect(authorized.status).toBe(200);
           }
 
-          // SSR cells serialize Relay data across the boundary: the catalog
-          // page arrives with server-rendered product markup (a name only
-          // real data produces) and carries the captured operation payloads
-          // for the client to replay — while data-less pages carry none.
+          // SSR cells fetch a route's data by running its warm before
+          // rendering: the catalog page arrives with server-rendered product
+          // markup (a name only real data produces) and embeds the Relay
+          // records and router state the client hydrates from — while a page
+          // whose route fetches nothing embeds no catalog records.
           if (cell.ssr) {
             const catalog = await fetch(`${server.base}/catalog`);
             expect(catalog.status).toBe(200);
             const catalogHtml = await catalog.text();
+            const catalogData = catalogHtml.slice(
+              catalogHtml.indexOf("__INITIAL_DATA__"),
+            );
             expect(catalogHtml).toContain("Vanguard Workstation");
-            expect(catalogHtml).toContain("relayPayloads");
+            expect(catalogData).toContain('"relay":{"records":{');
+            expect(catalogData).toContain('"Product:1"');
+            expect(catalogData).toContain(
+              '"router":{"href":"/catalog","kind":"route","routeId":"catalog"',
+            );
 
             const home = await fetch(`${server.base}/`);
-            expect(await home.text()).not.toContain("relayPayloads");
+            const homeHtml = await home.text();
+            expect(
+              homeHtml.slice(homeHtml.indexOf("__INITIAL_DATA__")),
+            ).not.toContain('"Product:1"');
           }
 
           // SSR cells render the dashboard under the top bar, inside the

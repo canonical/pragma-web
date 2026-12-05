@@ -1,7 +1,7 @@
 import { useFormatters, useTranslation } from "@canonical/i18n-react";
 import type { ReactElement } from "react";
 import { graphql, useFragment } from "react-relay";
-import type { ProductCard_product$key } from "#relay/__generated__/ProductCard_product.graphql.js";
+import type { ProductCard_product$key } from "./__generated__/ProductCard_product.graphql.js";
 
 // Data this card needs, colocated with the component. The parent query
 // spreads the fragment, so the card can evolve its field selection without

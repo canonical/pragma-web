@@ -1,8 +1,8 @@
 # React Vite Boilerplate
 
 A production-ready React application scaffold built on Canonical's shared design
-system, router, and SSR packages. It ships server-side rendering on two runtimes
-(Bun and Node), file-based routing, a component library wired to design tokens,
+system, router, and SSR packages. It ships server-side rendering on Bun,
+route-based data loading, a component library wired to design tokens,
 and Storybook — configured so the golden path works on first run.
 
 This is the reference application behind `@canonical/summon`'s `application/react`
@@ -20,19 +20,17 @@ build before shipping, run `bun run preview:bun` instead.
 
 ## Running the app
 
-The server scripts form a **2×3 matrix** — two modes (development and preview)
-across three targets (a client-only SPA, SSR on Bun, SSR on Node/Express).
-Picking a cell is picking a column and a row:
+The server scripts form a **2×2 matrix** — two modes (development and preview)
+across two targets (a client-only SPA, and SSR on Bun). Picking a cell is
+picking a column and a row:
 
 |                  | `dev` — transform, HMR | `preview` — compiled, production-faithful |
 | ---------------- | ---------------------- | ----------------------------------------- |
 | **SPA** (no SSR) | `bun run dev`          | `bun run preview`                         |
 | **SSR · Bun**    | `bun run dev:bun`      | `bun run preview:bun`                     |
-| **SSR · Node**   | `bun run dev:express`  | `bun run preview:express`                 |
 
-The naming is systematic: the bare name is the **SPA**, the `:bun` / `:express`
-suffix selects the **SSR runtime**, and the `dev` / `preview` prefix selects the
-**mode**. Reach for `dev:*` while building — it is the fast inner loop — and for
+The naming is systematic: the bare name is the **SPA**, the `:bun` suffix
+selects **SSR**, and the `dev` / `preview` prefix selects the **mode**. Reach for `dev:*` while building — it is the fast inner loop — and for
 `preview:*` when verifying that the production bundle behaves before a deploy.
 
 One asymmetry to expect in the **SPA** cells: this app is the server-rendered
@@ -52,28 +50,52 @@ different priorities, and a single server cannot serve both well.
   transforms `/src/**` on the fly, and serves client assets and HMR through its
   own middleware — there is no build step, so changes appear immediately.
 - **`preview*`** optimises for fidelity. `build:client` produces `dist/client`
-  (hashed assets and a built `index.html`), `build:server` compiles the renderer
-  to `dist/server`, and the [`@canonical/react-ssr`](../../../packages/react/ssr)
-  `serve-bun` / `serve-express` bin serves the built client statically while
-  server-rendering from the built shell — the same artifact that deploys.
+  (hashed assets and a built `index.html`), `build:server` compiles the page and
+  sitemap steps to `dist/server`, and `src/server/preview.bun.ts` serves the
+  built client statically while server-rendering from the built shell — the
+  same artifact that deploys.
 
-The renderer is the invariant across every cell: `src/server/entry.tsx` produces
-the same document whether it runs from source under Vite or compiled behind a
-static server. Only the HTML shell source and the asset-serving strategy change,
-which is what keeps the dev experience fast without letting it drift from
+### The server is a list of steps
+
+Each server file is a `Bun.serve` whose `fetch` tries a short list of steps in
+order; each answers the request or passes it on:
+
+```ts
+Bun.serve({
+  port,
+  async fetch(request) {
+    return (
+      (await handleAsset(request)) ??
+      (await respondToPreferenceForm(request)) ??
+      (await renderSitemap(request)) ??
+      (await renderPage(request))
+    );
+  },
+});
+```
+
+`renderPage` (`src/server/renderPage.tsx`) is the same in every cell, from
+source under Vite or compiled: it creates the request's Relay environment and
+router, then runs the steps
+[`@canonical/react-ssr`](../../../packages/react/ssr) provides —
+`resolveRoute` (a redirect, or the document's status), `warmRoute` (run the
+matched route's `warm` and wait for its data) — and streams the document with
+`JSXRenderer`, embedding the router state and the Relay records the browser
+hydrates from. Only the HTML shell source and the asset serving change between
+modes, which keeps the dev experience fast without letting it drift from
 production behaviour.
 
 ### Build scripts
 
 - `bun run build` — the client bundle (alias for `build:client`).
 - `bun run build:client` — `vite build --ssrManifest` → `dist/client`.
-- `bun run build:server` — `vite build --ssr src/server/renderer.tsx` →
-  `dist/server`. Needed only for `preview:*`; the `preview:*` scripts run it.
+- `bun run build:server` — `vite build --mode server` → `dist/server`
+  (`renderPage.js`, `renderSitemap.js`). Needed only for `preview:*`; the
+  `preview:*` scripts run it.
 - `bun run build:all` — the client bundle plus the static Storybook.
-- `bun run relay` — `relay-compiler`, regenerating the artifacts in
-  `src/relay/__generated__`. The artifacts are committed (the Vite plugin runs
-  with `codegen: false`), so run this after editing any `graphql` tag or the
-  schema — the build does not regenerate them for you.
+- `bun run relay` — `relay-compiler`, generating the artifacts in a
+  `__generated__/` folder beside each `graphql` tag. They are not committed:
+  every dev, test, build and check script runs this first.
 - `bun run relay:watch` — the same, re-running on change; pair it with `dev:*`
   while working on queries.
 
@@ -82,10 +104,14 @@ production behaviour.
 ```bash
 bun run test          # unit + component tests (Vitest, jsdom)
 bun run test:coverage # the same, with a coverage report
-bun run test:e2e      # boots all six matrix servers and asserts each serves
+bun run test:e2e      # boots all four matrix servers and asserts each serves
 ```
 
-`test:e2e` is an end-to-end test *of the build*: it runs each of the six scripts
+`src/client/hydrateApp.test.tsx` renders a page with the real server step and
+hydrates it with the real client step, failing when the server's HTML and the
+first client render differ.
+
+`test:e2e` is an end-to-end test *of the build*: it runs each of the four scripts
 above — including the production builds that `preview:*` performs — and asserts
 that every server returns a rendered document and serves its client assets with
 the correct content type. It is slower than the unit suite by design and is kept
@@ -95,13 +121,15 @@ out of the default `test` run.
 
 ```
 src/
-├── client/entry.tsx      Client entry — hydrates the server-rendered markup
+├── client/
+│   ├── entry.tsx         Client entry — reads the page, calls hydrateApp
+│   ├── hydrateApp.tsx    Hydrates the application from its initial data
+│   └── readInitialData.ts The data the server embedded, or the page's own
 ├── server/
-│   ├── entry.tsx         Server entry — the document component (the invariant)
-│   ├── renderer.tsx      Compiled renderer for preview/production
+│   ├── renderPage.tsx    Renders a page: resolve, warm, render
 │   ├── server.bun.ts     Bun dev server (Vite middleware)
-│   ├── server.express.ts Node/Express dev server (Vite middleware)
-│   └── sitemap.ts        Sitemap generation
+│   └── preview.bun.ts    Bun preview server (the production build)
+├── sitemap/              The sitemap step
 ├── domains/              Feature domains, each owning its routes and pages
 │   ├── marketing/        Home, guides
 │   ├── account/          Account, login
@@ -111,13 +139,14 @@ src/
 │                         a side panel and a modal
 ├── i18n/                 Locale configuration and message catalogs (en/fr/ar)
 ├── lib/                  Shared components (TopBar, ApplicationShell, …)
-├── relay/                Relay environment factory, executable mock schema,
-│                         and generated artifacts (__generated__/)
+├── relay/                The executable mock schema and the endpoint setting
 ├── styles/               Application CSS
 ├── assets/               Assets imported in code (bundled and hashed by Vite)
-└── routes.tsx            Root route map
+├── routes.tsx            Root route map, and the router's context type
+├── Shell.tsx             The application inside #root, on both sides
+└── types.ts              The initial data the page carries
 public/                   Files served verbatim at a fixed URL (favicon, robots.txt)
-test/e2e/                 The 2×3 server-matrix end-to-end suite
+test/e2e/                 The server-matrix end-to-end suite
 ```
 
 Domains are the unit of feature organisation: each owns its routes and pages, so
@@ -154,18 +183,26 @@ layer: `ProductList` fetches a page of products with `useLazyLoadQuery`, and
 each `ProductCard` reads its own colocated `useFragment` — the component owns
 its field selection, the parent query just spreads it.
 
-**By default the app needs no backend.** `createEnvironment`
-(`src/relay/environment.ts`) resolves every GraphQL operation in-process
-against an executable mock schema (`src/relay/schema.ts`, built from the SDL
-in `src/relay/schema.graphql`) backed by a small deterministic catalog. Set
-`VITE_GRAPHQL_URL` (or pass `graphqlUrl` to `createEnvironment`) to switch the
-environment to posting operations to a real GraphQL endpoint instead — no code
-changes needed.
+**Data loads one way: through the route's `warm`.** The router gets the
+page's Relay environment as its `context` (declared on `RouterRegister` in
+`src/routes.tsx`), and a route's `warm` fetches its query into that
+environment. In the browser the router runs `warm` on navigation and on hover
+without waiting; on the server `warmRoute` waits for it, the page renders from
+the filled store, and `readRecords` embeds the store so the browser's
+environment starts from it and fetches nothing again.
 
-**Generated artifacts are committed.** The Vite plugin runs with
-`codegen: false`, so `src/relay/__generated__/` is not rebuilt on the fly:
-after editing a `graphql` tag or the schema, run `bun run relay` (or keep
-`bun run relay:watch` running) to regenerate the artifacts, and commit them.
+**By default the app needs no backend.** The environment comes from
+`createEnvironment` in `@canonical/react-ssr/relay`; with no endpoint, the app
+passes it `fetchLocally` (`src/relay/fetchLocally.ts`), which resolves every
+operation in-process against an executable mock schema (`src/relay/schema.ts`,
+built from the SDL in `src/relay/schema.graphql`) backed by a small
+deterministic catalog. Set `VITE_GRAPHQL_URL` to post operations to a real
+GraphQL endpoint instead; the server passes the endpoint to the browser with
+the page.
+
+**Generated artifacts are not committed.** `bun run relay` generates them
+before every dev, test, build and check script; keep `bun run relay:watch`
+running while editing queries.
 
 ## Internationalisation (i18n)
 
@@ -186,16 +223,14 @@ app-specific lives in `src/i18n/`:
   which Arabic spells out across all six CLDR categories).
 - `catalogs.ts` — the `Record<Locale, Messages>` handed to the provider.
 
-**How a request gets its language.** Every server entry (both dev servers and
-the compiled `renderer.tsx`) calls i18n-core's `negotiateLocale(config,
-{ cookieHeader, acceptLanguage })`: an explicit `locale` cookie wins, then
-`Accept-Language` negotiation (exact tag, then base language), then the
-default. The result flows into `EntryServer` through the existing
-`initialData` mechanism, where `getDocumentAttributes` renders the matching
-`<html lang dir>` and the `I18nProvider` receives it as the initial locale.
-The client entry reads the same value back from `window.__INITIAL_DATA__`, so
-the first client render agrees with the server markup; the SPA cells (no SSR)
-run the identical negotiation locally against `document.cookie` and
+**How a request gets its language.** `renderPage` calls i18n-core's
+`negotiateLocale(config, { cookieHeader, acceptLanguage })`: an explicit
+`locale` cookie wins, then `Accept-Language` negotiation (exact tag, then base
+language), then the default. `getDocumentAttributes` renders the matching
+`<html lang dir>`, the `I18nProvider` receives it as the initial locale, and
+the page's initial data carries it to the browser, so the first client render
+agrees with the server markup; in the SPA cells (no SSR) `readInitialData`
+runs the identical negotiation against `document.cookie` and
 `navigator.languages`.
 
 **Switching at runtime.** `LocaleSelector` (`src/lib/LocaleSelector`, built on
@@ -233,9 +268,10 @@ and the toolbar's Locale menu (globe icon) switches the story's language.
 
 ## Conventions
 
-Path aliases (`#lib`, `#domains`, `#relay`, `#styles`) are Node subpath
-imports declared in `package.json`, resolved natively by Vite and TypeScript
-without a resolver plugin. Linting and formatting run through Biome (`bun run check`). The
+Import aliases (`#lib`, `#i18n`, `#relay`, and `#domains/<name>` for each
+domain) are Node subpath imports declared in `package.json`, one per barrel
+and no wildcards, resolved natively by Vite and TypeScript without a resolver
+plugin. Linting and formatting run through Biome (`bun run check`). The
 application is built on `@canonical/react-ds-global`, `@canonical/react-ds-global-form`,
 `@canonical/react-ds-app`, `@canonical/react-ssr`,
 `@canonical/router-react`, and the shared design tokens — the same packages every

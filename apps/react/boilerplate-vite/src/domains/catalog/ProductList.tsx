@@ -1,7 +1,7 @@
 import { useTranslation } from "@canonical/i18n-react";
 import type { ReactElement } from "react";
 import { graphql, useLazyLoadQuery } from "react-relay";
-import type { ProductListQuery } from "#relay/__generated__/ProductListQuery.graphql.js";
+import type { ProductListQuery } from "./__generated__/ProductListQuery.graphql.js";
 import ProductCard from "./ProductCard.js";
 
 /** How many products the list requests from the connection. */

@@ -16,7 +16,7 @@ function hasModifierKey(event: MouseEvent<HTMLAnchorElement>): boolean {
  * or middle click — is left to the browser. `aria-current` is forwarded as
  * given, because the design-system component owns the active state.
  *
- * `import { RouterLink } from "#lib/index.js";`
+ * `import { RouterLink } from "#lib";`
  */
 export default function RouterLink({
   href,

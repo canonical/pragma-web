@@ -18,7 +18,7 @@ const componentCssClassName = "ds top-bar";
  * below it. It is a `.surface`, so the selectors read the surface channels the
  * design system's inputs expect.
  *
- * `import { TopBar } from "#lib/index.js";`
+ * `import { TopBar } from "#lib";`
  */
 export default function TopBar({
   className,

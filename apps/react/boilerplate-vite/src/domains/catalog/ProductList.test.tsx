@@ -1,15 +1,19 @@
 import type { Locale } from "@canonical/i18n-core";
 import { I18nProvider } from "@canonical/i18n-react";
+import { createEnvironment } from "@canonical/react-ssr/relay";
 import { render, screen } from "@testing-library/react";
 import { Suspense } from "react";
 import { RelayEnvironmentProvider } from "react-relay";
 import type { IEnvironment } from "relay-runtime";
 import { createMockEnvironment, MockPayloadGenerator } from "relay-test-utils";
 import { describe, expect, it } from "vitest";
-import { catalogs, i18nConfig } from "#i18n/index.js";
-import { createEnvironment } from "#relay/environment.js";
-import { CATALOG_PRODUCTS } from "#relay/schema.js";
+import { catalogs, i18nConfig } from "#i18n";
+import { fetchLocally } from "#relay";
 import ProductList from "./ProductList.js";
+
+/** The mock schema's catalog: its first product, and how many it holds. */
+const FIRST_PRODUCT = "Vanguard Workstation";
+const PRODUCT_COUNT = 6;
 
 const renderProductList = (environment: IEnvironment, locale: Locale = "en") =>
   render(
@@ -26,15 +30,14 @@ describe("ProductList component", () => {
   it("renders the first page from the app's local mock schema", async () => {
     // Integration path: the real factory, whose local executor resolves the
     // query against src/relay/schema.ts — no relay-test-utils involved.
-    renderProductList(createEnvironment());
+    renderProductList(createEnvironment({ fetchFunction: fetchLocally }));
 
-    const firstProduct = CATALOG_PRODUCTS[0];
     expect(
-      await screen.findByRole("article", { name: firstProduct?.name }),
+      await screen.findByRole("article", { name: FIRST_PRODUCT }),
     ).toBeInTheDocument();
     expect(screen.getByText("Ada Lovelace")).toBeInTheDocument();
     expect(
-      screen.getByText(new RegExp(`of ${CATALOG_PRODUCTS.length} products`)),
+      screen.getByText(new RegExp(`of ${PRODUCT_COUNT} products`)),
     ).toBeInTheDocument();
     // Product:3 (Beacon Micro Server) is the first page's out-of-stock,
     // 4.2-rated product — pins the stock label and the rating formatting.
@@ -84,16 +87,15 @@ describe("ProductList component", () => {
   });
 
   it("renders French copy and localized formatting for locale fr", async () => {
-    renderProductList(createEnvironment(), "fr");
+    renderProductList(createEnvironment({ fetchFunction: fetchLocally }), "fr");
 
-    const firstProduct = CATALOG_PRODUCTS[0];
     expect(
-      await screen.findByRole("article", { name: firstProduct?.name }),
+      await screen.findByRole("article", { name: FIRST_PRODUCT }),
     ).toBeInTheDocument();
     // Chrome is translated; product data (names, taglines) is not.
     expect(
       screen.getByText(
-        new RegExp(`affichage de 4 sur ${CATALOG_PRODUCTS.length} produits`),
+        new RegExp(`affichage de 4 sur ${PRODUCT_COUNT} produits`),
       ),
     ).toBeInTheDocument();
     expect(screen.getByText(/en rupture de stock/)).toBeInTheDocument();

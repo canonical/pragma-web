@@ -1,5 +1,5 @@
 import { isSupportedLocale } from "@canonical/i18n-core";
-import { i18nConfig } from "#i18n/config.js";
+import { i18nConfig } from "#i18n";
 import resolveReturnTo from "./resolveReturnTo.js";
 
 /** The cookies' lifetime, in seconds: one year, as the browser writes them. */
