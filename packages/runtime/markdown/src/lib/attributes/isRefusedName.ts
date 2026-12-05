@@ -1,10 +1,16 @@
-import { EVENT_HANDLER, REFUSED_NAMES } from "./constants.js";
+import { EVENT_HANDLER, PROTOTYPE_NAMES, REFUSED_NAMES } from "./constants.js";
 
 /**
- * Tell whether a property is never passed on, whatever its value and its
- * case: an event handler (`on…`), `style`, or one React treats as an
- * instruction (`children`, `dangerouslySetInnerHTML`, `key`, `ref`).
+ * Tell whether a property is never passed on, whatever its value: an event
+ * handler (`on…`), `style`, or one React treats as an instruction
+ * (`children`, `dangerouslySetInnerHTML`, `key`, `ref`), in any case; or a
+ * name every object inherits (`PROTOTYPE_NAMES`: `hasOwnProperty`,
+ * `constructor`, `__proto__`, …), spelled exactly.
  */
 export default function isRefusedName(name: string): boolean {
-  return EVENT_HANDLER.test(name) || REFUSED_NAMES.has(name.toLowerCase());
+  return (
+    EVENT_HANDLER.test(name) ||
+    REFUSED_NAMES.has(name.toLowerCase()) ||
+    PROTOTYPE_NAMES.has(name)
+  );
 }

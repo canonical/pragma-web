@@ -339,7 +339,7 @@ describe("MarkdownTree", () => {
       ).toBe('<p><span class="c" for="f"></span></p>');
     });
 
-    it("draws a property named after an Object member as itself", () => {
+    it("refuses a property named after an Object member", () => {
       expect(
         draw(
           paragraph({
@@ -351,7 +351,7 @@ describe("MarkdownTree", () => {
           undefined,
           false,
         ),
-      ).toBe('<p><span constructor="x" valueOf="y"></span></p>');
+      ).toBe("<p><span></span></p>");
     });
 
     it("refuses raw HTML, comments and MDX nodes", () => {

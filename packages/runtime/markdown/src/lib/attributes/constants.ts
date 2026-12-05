@@ -27,6 +27,21 @@ export const REFUSED_NAMES: ReadonlySet<string> = new Set([
   "style",
 ]);
 
+/**
+ * Names every object inherits, compared exactly: the own properties of
+ * `Object.prototype` (`hasOwnProperty`, `toString`, `valueOf`, `__proto__`,
+ * …), and `constructor` and `prototype`. A prop of that name hides the
+ * inherited member from code that calls it on the props object, and React's
+ * client calls `props.hasOwnProperty`: one such attribute on an element
+ * makes the whole render throw.
+ */
+export const PROTOTYPE_NAMES: ReadonlySet<string> = new Set([
+  ...Object.getOwnPropertyNames(Object.prototype),
+  "__proto__",
+  "constructor",
+  "prototype",
+]);
+
 /** Matches an event-handler name, such as `onClick`, in any case. */
 export const EVENT_HANDLER = /^on/i;
 

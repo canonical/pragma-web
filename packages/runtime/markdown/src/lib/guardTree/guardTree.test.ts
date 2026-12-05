@@ -201,6 +201,35 @@ describe("guardTree", () => {
     expect(kept.filter((kept) => kept !== "")).toEqual([]);
   });
 
+  it("refuses a name every object inherits, on an element and on a tag", () => {
+    const names = JSON.parse(
+      '{"hasOwnProperty":"x","toString":"x","valueOf":"x","constructor":"x","isPrototypeOf":"x","prototype":"x","__proto__":"x","title":"t"}',
+    );
+
+    expect(
+      guardedChildren(
+        paragraph(
+          { type: "element", tagName: "p", properties: names, children: [] },
+          { type: "element", tagName: "Link", properties: names, children: [] },
+        ),
+        ["Link"],
+      ),
+    ).toEqual([
+      {
+        type: "element",
+        tagName: "p",
+        properties: { title: "t" },
+        children: [],
+      },
+      {
+        type: "element",
+        tagName: "Link",
+        properties: { title: "t" },
+        children: [],
+      },
+    ]);
+  });
+
   it("keeps no children in a void element", () => {
     expect(
       guardedChildren(

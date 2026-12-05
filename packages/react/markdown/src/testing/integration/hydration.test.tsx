@@ -6,7 +6,7 @@ import {
 import { evaluateSync } from "@mdx-js/mdx";
 import { act, type ReactElement, useState } from "react";
 import * as runtime from "react/jsx-runtime";
-import { hydrateRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { corpusComponents } from "../../../testing/corpusComponents.js";
@@ -196,4 +196,53 @@ describe("attacks after hydration", () => {
       }
     },
   );
+});
+
+describe("a name every object inherits", () => {
+  /** A button that spreads every prop, as the design system's Button does. */
+  function Button({ node: _node, ...props }: MarkdownTagProps) {
+    return <button type="button" {...(props as object)} />;
+  }
+  const tree = JSON.parse(
+    '{"type":"root","children":[{"type":"element","tagName":"p","properties":{"hasOwnProperty":"x"},"children":[{"type":"text","value":"kept"}]}]}',
+  );
+  const cases: readonly (readonly [string, () => ReactElement])[] = [
+    [
+      "a tag's attribute",
+      () => (
+        <Markdown
+          source={'<Button hasOwnProperty="x">kept</Button>'}
+          components={{ ...defaultComponents, Button }}
+        />
+      ),
+    ],
+    [
+      "a stored tree's property, unsanitised",
+      () => <MarkdownTree tree={tree} sanitize={false} />,
+    ],
+  ];
+
+  it.each(cases)(
+    "cannot blank a client render with %s",
+    async (_name, build) => {
+      const container = document.createElement("div");
+      document.body.append(container);
+      const uncaught: unknown[] = [];
+      await act(async () => {
+        createRoot(container, {
+          onUncaughtError: (error) => uncaught.push(error),
+        }).render(build());
+      });
+
+      expect(uncaught).toEqual([]);
+      expect(container.textContent).toBe("kept");
+    },
+  );
+
+  it.each(cases)("cannot break hydration with %s", async (_name, build) => {
+    const { container, recoverable } = await serverThenHydrate(build());
+
+    expect(recoverable).toEqual([]);
+    expect(container.textContent).toBe("kept");
+  });
 });

@@ -299,6 +299,23 @@ describe("readMarkdown", () => {
       );
     });
 
+    it.each([
+      "hasOwnProperty",
+      "toString",
+      "valueOf",
+      "constructor",
+      "isPrototypeOf",
+      "propertyIsEnumerable",
+      "toLocaleString",
+      "prototype",
+    ])("refuses %s, a name every object inherits", (name) => {
+      const { errors } = readMarkdown(`<Link ${name}="x">y</Link>`, { tags });
+
+      expect(errors).toEqual([
+        { line: 1, column: 7, message: `Attribute \`${name}\` is not allowed` },
+      ]);
+    });
+
     it("guards every URL-like attribute of a tag", () => {
       const { tree } = readMarkdown(
         '<Link formaction="javascript:x" imageSrc="javascript:x" profileHref="data:x" title="javascript:kept">x</Link>',
