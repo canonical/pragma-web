@@ -1,14 +1,15 @@
 # @canonical/markdown-react
 
-Renders Markdown and MDX through design-system elements. A document is parsed as
-GitHub-flavoured Markdown, with GitHub-style admonitions, and each HTML
-element it produces is rendered by the component the components map names for
-its tag: inline code as `InlineCode`, admonitions as `Announcement`, fenced
-code and tables with the design system's styles.
+Renders text written by anyone through design-system elements, in React, on
+the server and in the browser. A text is GitHub-flavoured Markdown with
+GitHub-style admonitions; the components map decides how each element is
+drawn, and which tags, if any, the text may use. Full MDX pages, compiled at
+build time, render through the same map.
 
-Rendering is synchronous, so a server render and a client render produce the
-same markup. The package knows nothing about routing: a router-aware link is
-the consumer's `a` entry in the components map.
+Reading a text is done by `@canonical/markdown-core`, which uses no framework;
+this package draws. Rendering is synchronous, so a server render and a client
+render produce the same markup. The package knows nothing about routing: a
+router-aware link is the consumer's `a` entry in the components map.
 
 ## Installation
 
@@ -35,40 +36,99 @@ export default function ReleaseNotes({ notes }: { notes: string }) {
 }
 ```
 
-`Markdown` renders the document's elements as a fragment, with no wrapper of
-its own: put it inside whatever element the page needs.
+`Markdown` renders the text's elements as a fragment, with no wrapper of its
+own: put it inside whatever element the page needs.
+
+## Three modes, one components map
+
+| Mode | Who may write it | What it can hold | Runs code | How |
+|---|---|---|---|---|
+| Markdown | Anyone | GitHub-flavoured Markdown and admonitions | Never | `<Markdown source={text} />` |
+| Markdown with tags | Anyone | The same, and the tags the map allows, with string attributes | Never | A capitalised key in `components` |
+| MDX | Files in the repository only | Anything: imports, exports, expressions | Yes, by design | A `.mdx` file and `createMdxVitePreset` |
+
+There is no mode flag. With no capitalised key in `components`, a text is
+plain Markdown. A text written for a lower mode renders the same in a higher
+one.
+
+## Markdown with tags
+
+```tsx
+import { defaultComponents, Markdown } from "@canonical/markdown-react";
+
+const components = { ...defaultComponents, Callout, Icon };
+
+<Markdown source={text} components={components} />;
+```
+
+The capitalised keys, here `Callout` and `Icon`, are the tags a text may use:
+
+```md
+<Callout heading="Before you start">
+
+Back up your **data** first. <Icon name="warning" />
+
+</Callout>
+```
+
+- Attributes are quoted strings, or bare (`<Icon spin />` passes `true`). A
+  tag's component receives them as props, with `children` and `node`
+  (`MarkdownTagProps`).
+- A tag may not carry an event handler (`on…`), `style`, `ref`, `key`,
+  `children` or `dangerouslySetInnerHTML`. Its URL attributes (`href`,
+  `src`, …) are guarded like a link's. `id` and `name` are passed as written:
+  a component that puts them on an element decides what they may be.
+- Only capitalised names are tags. Raw HTML (`<kbd>`, `<img>`) and anything
+  that is not on the list, a brace value (`size={2}`), a spread, or a tag
+  left open is an error.
+- A text with any error renders as plain Markdown, where raw HTML never
+  becomes live and the same words show. `Markdown` falls back silently;
+  `readMarkdown` from `@canonical/markdown-core` returns the errors, with a
+  line and column each, for showing to the author when the text is saved.
+- A paragraph that holds only tags loses its `<p>`, as in MDX, so a block
+  component is not drawn inside a paragraph. A tag in a line of text stays in
+  its paragraph, so its component must render phrasing content (a `<span>`,
+  a link, an icon), never a block such as a `<div>`, or the browser repairs
+  the HTML and React discards the server's markup.
 
 ## Reading and drawing
 
-`Markdown` is two steps, each exported on its own. `readMarkdown`, from
-`@canonical/markdown-core`, reads a
-document into its HTML syntax tree, as plain data and without React;
+`Markdown` is two steps. `readMarkdown`, from `@canonical/markdown-core`,
+reads a text into its HTML syntax tree, as plain data and without React;
 `MarkdownTree` draws such a tree, with no Markdown parser in its bundle.
 
 ```tsx
 import { readMarkdown } from "@canonical/markdown-core";
 import { MarkdownTree } from "@canonical/markdown-react";
 
-// When the document is saved: read it once and store the tree.
-const { tree } = readMarkdown(source);
+// When the text is saved: read it once, show the errors, store the tree.
+const { tree, errors } = readMarkdown(source, {
+  tags: Object.keys(components),
+});
 const stored = JSON.stringify(tree);
 
 // When the page renders: draw the stored tree.
-<MarkdownTree tree={JSON.parse(stored)} />;
+<MarkdownTree tree={JSON.parse(stored)} components={components} />;
 ```
 
-`readMarkdown` takes the same `sanitize` option as `Markdown`, and returns
-`errors` beside the tree, a list of `{ line, column, message }` that is
-always empty for now. `MarkdownTree` takes `tree` and `components`, and trusts
-neither the tree nor where it was stored: it draws only text and the elements
-GitHub's allow-list accepts or that `components` names, drops event-handler
-and other non-attribute properties, and empties links and image sources with
-an unsafe protocol.
+`MarkdownTree` trusts neither the tree nor where it was stored. Before
+drawing, it runs `guardTree` from `@canonical/markdown-core/draw`: only text,
+the elements Markdown produces and the tags `components` has a component for
+are drawn; event handlers, `style` and other non-attribute properties are
+dropped, unsafe URLs are emptied, and the tree is sanitised again with the
+schema `readMarkdown` uses. A tag with no component is dropped, not drawn as
+a bare element. Pass `sanitize={false}` only for a tree read with
+`sanitize: false` from a trusted text.
+
+A stored tree is eight to ten times the size of its source, and about three
+times gzipped.
 
 ## Components
 
-`components` maps a tag name to the component that renders it, or to another
-tag name to render in its place. It defaults to `defaultComponents`.
+`components` maps a lower-case tag name to the component that renders that
+HTML element, or to another tag name to render in its place, and a
+capitalised name to a tag a text may use (see "Markdown with tags"). It
+defaults to `defaultComponents`.
 
 A map you pass **replaces** the defaults; it is never merged with them. To keep
 the design-system elements and change one of them, spread them:
@@ -141,11 +201,12 @@ generates is not listed.
 
 `sanitize` defaults to `true`: the rendered HTML is filtered against a
 GitHub-like allow-list, which removes scripts, event-handler attributes,
-`style`, and links with unsafe protocols. Admonition markers survive it.
+`style`, and links with unsafe protocols. Admonition markers and allowed tags
+survive it.
 
 Raw HTML in the source never becomes live markup, whatever `sanitize` says.
 Sanitised, it is removed; with `sanitize={false}`, it is shown as literal text.
-Turn sanitising off only for trusted documents whose generated attributes must
+Turn sanitising off only for trusted texts whose generated attributes must
 all survive.
 
 Links and image sources are guarded whatever `sanitize` says: a URL is kept
@@ -174,14 +235,6 @@ line:
 
 The headings are English. To translate them, override `blockquote`: the
 blockquote of an admonition carries its kind as `data-admonition`.
-
-## Presets
-
-`remarkPreset` and `rehypePreset`, from `@canonical/markdown-core`, are the
-unified plugin lists `Markdown`
-runs: GitHub-flavoured Markdown and admonitions on the Markdown side, heading
-ids on the HTML side. Use them to build your own unified pipeline that agrees
-with `Markdown` on what a document means.
 
 ## MDX
 
@@ -240,18 +293,60 @@ parts.
 MDX is compiled from files that ship with the application, so it is not
 sanitised.
 
+MDX is compiled with the presets `readMarkdown` runs, so a text that is
+valid in every mode draws the same as an MDX page as through `Markdown`.
+Braces are the exception: MDX runs them as expressions, Markdown shows them.
+
+## On the server
+
+| Mode | Server render | When the text is saved | In the browser |
+|---|---|---|---|
+| Markdown, with or without tags | `Markdown` renders in the server pass; it is synchronous | `readMarkdown`: keep the source or the tree, return the errors to the author | Hydrates from the same source, or `MarkdownTree` draws the stored tree with no parser |
+| MDX | Compiled at build time into the server and browser bundles | Not applicable | The compiled page hydrates |
+
+- **Store the source or the tree, never rendered HTML.** Either draws the same
+  markup on the server and in the browser; HTML would bypass every guarantee
+  below.
+- **Read when the text is saved, not on every request.** Reading is most of
+  the work; drawing a stored tree is cheap.
+- **Use the same components map on the server and in the browser.** A tag one
+  side has and the other lacks makes React discard the server's HTML.
+- **Never compile MDX from a text a user wrote.** MDX runs code. Users write
+  Markdown, with tags if the application allows them.
+- **Slow texts.** `readMarkdown` refuses a text longer than 64 KiB, or nested
+  deeper than 128 levels, with an error and an empty tree; both limits can be
+  changed (`maxLength`, `maxDepth`). They do not bound time: a few kilobytes
+  of nested emphasis or link labels can hold the parser for seconds, in plain
+  Markdown as much as with tags. A server must read a user's text when it is
+  saved, in a worker it can stop after a time limit, and never while
+  answering a request. In the browser, a slow text costs only the reader who
+  opened it.
+
+## Guarantees
+
+For any text, with tags or without, sanitised or not, on the server and after
+hydration, and for any stored tree drawn by `MarkdownTree`:
+
+| Guarantee | Proved by |
+|---|---|
+| No code runs: no script, frame, object, style element or event handler reaches the DOM | Hostile corpus after hydration; tampered trees |
+| No executable link: every `href`, `src` and other URL attribute is relative or uses a safe protocol | The same, sanitised and not |
+| Only allowed elements and tags: raw HTML never becomes live, a tag needs a component | The same |
+| No global is shadowed by an id or name Markdown or a stored tree supplies (a tag's own component excepted) | Tampered trees |
+| The browser keeps the server's HTML, given the same components | Server render then hydration, for every mode |
+| A hostile text cannot overflow the stack | Depth limits on reading and drawing |
+
 ## Public API
 
-Reading (`readMarkdown`, `extractHeadings`, the presets and their types) is in
-`@canonical/markdown-core`; this package only draws.
-
-- `Markdown` — render a Markdown `source` through a components map.
-- `MarkdownTree` — draw a tree from `readMarkdown` through a components map.
+- `Markdown` — render a text through a components map.
+- `MarkdownTree` — draw a tree read by `readMarkdown` through a components
+  map, guarding it first.
 - `defaultComponents` — the design-system elements `Markdown` uses by default.
-- `MarkdownProps` — the props of `Markdown`.
-- `MarkdownTreeProps` — the props of `MarkdownTree`.
+- `MarkdownProps`, `MarkdownTreeProps` — their props.
 - `MarkdownComponents` — the shape of a components map.
-- `MarkdownElementProps` — the props an override receives for its tag.
+- `MarkdownElementProps` — the props an element override receives for its tag.
+- `MarkdownTagProps`, `MarkdownTagComponent` — the props a tag's component
+  receives, and the type of a tag's entry in the map.
 
 From `@canonical/markdown-react/mdx`:
 
@@ -263,3 +358,8 @@ From `@canonical/markdown-react/mdx`:
 From `@canonical/markdown-react/mdx/vite`:
 
 - `createMdxVitePreset` — create the Vite plugin that compiles `.mdx` files.
+
+Reading (`readMarkdown`, `extractHeadings`, the presets, the limits and their
+types) is in `@canonical/markdown-core`, and is not re-exported here: one
+import path per capability, as with `@canonical/router-core` and
+`@canonical/router-react`.

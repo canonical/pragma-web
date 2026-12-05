@@ -3,7 +3,8 @@ import type { Root } from "hast";
 /**
  * A Markdown document read into its HTML syntax tree (hast): plain data that
  * survives `JSON.stringify` and `JSON.parse` unchanged, so it can be computed
- * once, stored or sent over the network, and drawn later by `MarkdownTree`.
+ * once, stored or sent over the network, and drawn later by a drawer such as
+ * `MarkdownTree` in `@canonical/markdown-react`.
  */
 export type MarkdownTreeData = Root;
 
@@ -48,7 +49,7 @@ export type ReadMarkdownOptions = {
 
 /** What `readMarkdown` returns. */
 export type ReadMarkdownResult = {
-  /** The document's HTML syntax tree, ready for `MarkdownTree`. */
+  /** The text's HTML syntax tree, ready to draw. */
   readonly tree: MarkdownTreeData;
   /**
    * The problems found: in the text's tags, or a limit the text goes past.

@@ -15,7 +15,8 @@ export type MarkdownProps = {
   /** The Markdown document to render. */
   readonly source: string;
   /**
-   * Which component renders each HTML element, keyed by tag name. Replaces
+   * Which component renders each HTML element, keyed by tag name, and, under
+   * capitalised keys, the tags the text may use. Replaces
    * `defaultComponents` rather than merging with it; spread
    * `defaultComponents` into the map to keep them. Defaults to
    * `defaultComponents`.
