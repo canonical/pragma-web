@@ -1,0 +1,28 @@
+// This file is generated: run `bun run generate:icons` to change it.
+import type { ReactElement } from "react";
+import Icon from "../Icon.js";
+import type { IconComponentProps } from "../types.js";
+
+/**
+ * The `copy` icon of `@canonical/ds-assets`, drawn inline.
+ *
+ * `import { CopyIcon } from "@canonical/react-ds-global";`
+ */
+export default function CopyIcon(props: IconComponentProps): ReactElement {
+  return (
+    <Icon {...props} icon="copy">
+      <g>
+        <path
+          d="M4.25195 4.9375H4.25V13.5107L10.6777 13.5117C10.6772 14.3396 10.0057 15.0106 9.17773 15.0107H4.25C3.4216 15.0107 2.75004 14.3391 2.75 13.5107V4.9375C2.75 4.10907 3.42157 3.4375 4.25 3.4375H4.25195V4.9375Z"
+          fill="currentColor"
+        />
+        <path
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M9.2793 1.00781C9.62243 1.04199 9.9454 1.19353 10.1914 1.43945L12.8125 4.06055C13.0938 4.3418 13.2519 4.72335 13.252 5.12109V11C13.252 11.8284 12.5804 12.5 11.752 12.5H6.75195C5.92369 12.4998 5.25195 11.8283 5.25195 11V2.5C5.25195 1.72346 5.8424 1.08478 6.59863 1.00781L6.75195 1H9.13086L9.2793 1.00781ZM6.75195 11H11.752V5.96777H9.50195C8.67382 5.96758 8.00216 5.2959 8.00195 4.46777V2.5H6.75195V11ZM9.50195 4.46777H11.0986L9.50195 2.87109V4.46777Z"
+          fill="currentColor"
+        />
+      </g>
+    </Icon>
+  );
+}

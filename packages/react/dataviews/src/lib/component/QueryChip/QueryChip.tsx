@@ -1,4 +1,4 @@
-import { Icon } from "@canonical/react-ds-global";
+import { CloseIcon } from "@canonical/react-ds-global";
 import type React from "react";
 import Context from "./common/Context.js";
 import { Entry, Segment } from "./common/index.js";
@@ -58,7 +58,7 @@ export default function QueryChip({
     removeHref,
     removeLabel,
   });
-  const removeIcon = <Icon icon="close" />;
+  const removeIcon = <CloseIcon />;
 
   return (
     <span

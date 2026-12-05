@@ -1,4 +1,4 @@
-import { Icon } from "@canonical/react-ds-global";
+import { ChevronDownIcon } from "@canonical/react-ds-global";
 import { forwardRef, type ReactElement } from "react";
 import type { SelectInputProps } from "./types.js";
 import "./styles.css";
@@ -42,9 +42,7 @@ export const SelectInput = forwardRef<HTMLSelectElement, SelectInputProps>(
         </select>
         {/* A <select> is a replaced element — no ::before/::after, no children
          * — so the chevron overlays it as a grid sibling in the wrapper. */}
-        {!nativeProps.multiple && (
-          <Icon icon="chevron-down" className="chevron" />
-        )}
+        {!nativeProps.multiple && <ChevronDownIcon className="chevron" />}
       </div>
     );
   },

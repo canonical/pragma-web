@@ -1,6 +1,6 @@
 import { useTranslation } from "@canonical/i18n-react";
 import { ContentLayout, ViewLayout } from "@canonical/react-ds-app";
-import { Button, Modal } from "@canonical/react-ds-global";
+import { Button, DeleteIcon, Modal } from "@canonical/react-ds-global";
 import { Field, Form } from "@canonical/react-ds-global-form";
 import { Head } from "@canonical/react-head";
 import { type ReactElement, useRef } from "react";
@@ -86,7 +86,7 @@ export default function SettingsPage(): ReactElement {
           <div className="actions">
             <Button
               anticipation="destructive"
-              icon="delete"
+              icon={<DeleteIcon />}
               importance="primary"
               onClick={() => modalRef.current?.showModal()}
             >
@@ -111,7 +111,7 @@ export default function SettingsPage(): ReactElement {
           </Button>
           <Button
             anticipation="destructive"
-            icon="delete"
+            icon={<DeleteIcon />}
             importance="primary"
             onClick={closeModal}
           >

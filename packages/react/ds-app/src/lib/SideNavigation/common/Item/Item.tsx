@@ -1,4 +1,3 @@
-import { Icon } from "@canonical/react-ds-global";
 import type React from "react";
 import type { ItemProps } from "./types.js";
 import "./styles.css";
@@ -22,7 +21,7 @@ const componentCssClassName = "ds side-navigation-item";
 const Item = ({
   url,
   children,
-  icon,
+  icon: Glyph,
   slot,
   disabled = false,
   active = false,
@@ -37,7 +36,7 @@ const Item = ({
       {/* Start cell is always rendered (empty when no icon) so content
           stays in the middle column — labels align with or without icons. */}
       <span className="start">
-        {icon ? <Icon width={16} height={16} icon={icon} /> : null}
+        {Glyph ? <Glyph width={16} height={16} /> : null}
       </span>
       {/* `title` — native-tooltip fallback for the truncated label,
           not the custom 800ms-delay one. Only meaningful when `children` is

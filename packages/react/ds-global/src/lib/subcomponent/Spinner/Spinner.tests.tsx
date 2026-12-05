@@ -3,17 +3,19 @@ import { describe, expect, it } from "vitest";
 import Component from "./Spinner.js";
 
 describe("Spinner subcomponent", () => {
-  it("renders the spinner icon", () => {
+  it("draws the spinner icon inline", () => {
     const { container } = render(<Component />);
+    const symbol = container.querySelector("symbol");
+    expect(symbol?.id).toMatch(/-spinner$/);
     expect(container.querySelector("use")).toHaveAttribute(
       "href",
-      "/icons/spinner.svg#spinner",
+      `#${symbol?.id}`,
     );
   });
 
   it("applies the spinner class", () => {
     const { container } = render(<Component />);
-    expect(container.querySelector("svg")).toHaveClass("ds", "spinner");
+    expect(container.querySelector("svg")).toHaveClass("ds", "icon", "spinner");
   });
 
   it("is decorative by default", () => {
@@ -48,13 +50,5 @@ describe("Spinner subcomponent", () => {
   it("merges a consumer className alongside the spinner class", () => {
     const { container } = render(<Component className="test-class" />);
     expect(container.querySelector("svg")).toHaveClass("spinner", "test-class");
-  });
-
-  it("resolves the icon from a custom rootPath", () => {
-    const { container } = render(<Component rootPath="/assets/icons" />);
-    expect(container.querySelector("use")).toHaveAttribute(
-      "href",
-      "/assets/icons/spinner.svg#spinner",
-    );
   });
 });

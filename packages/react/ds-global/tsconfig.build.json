@@ -10,6 +10,7 @@
     "skipLibCheck": false,
     "types": ["node", "react", "react-dom"]
   },
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
   "exclude": [
     "src/**/*.stories.ts",
     "src/**/*.stories.tsx",
@@ -18,6 +19,7 @@
     "src/**/*.tests.ts",
     "src/**/*.tests.tsx",
     "src/storybook",
+    "src/testing",
     "vite.config.ts",
     "vitest.setup.ts",
     ".storybook"

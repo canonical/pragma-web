@@ -1,4 +1,4 @@
-import { Badge } from "@canonical/react-ds-global";
+import { Badge, MachinesIcon } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   HashLink,
@@ -44,7 +44,7 @@ export const WithIcon: Story = {
   args: {
     url: "/machines",
     children: "Machines",
-    icon: "machines",
+    icon: MachinesIcon,
   },
 };
 
@@ -78,7 +78,7 @@ export const WithSlot: Story = {
   args: {
     url: "/machines",
     children: "Machines",
-    icon: "machines",
+    icon: MachinesIcon,
     slot: <Badge value={42} criticality="warning" />,
   },
 };
@@ -87,7 +87,7 @@ export const WithSlot: Story = {
 export const ComposedContent: Story = {
   args: {
     url: "/machines",
-    icon: "machines",
+    icon: MachinesIcon,
     children: (
       <>
         Machines <em>(42 online)</em>

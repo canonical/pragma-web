@@ -207,38 +207,71 @@ An application's own **unlayered** CSS now beats every rule in this package, wha
 
 A component that renders a native element — a `<button>`, an `<input>`, a `<label>` — is responsible for that element's box: its margin, its width, its `min-width`, its `box-sizing`. Anything a component leaves undeclared is filled in by whatever else the host page loads, and on a page that also runs another framework that is a visible bug rather than a default. Declaring the box is being done as its own change; until it lands, treat "the native looks right on our own page" as a weaker guarantee than it sounds.
 
-## Icon assets
+## Icons
 
-Components that render an icon — `Icon`, `Spinner`, and any component with an
-icon affordance (e.g. the `Accordion` caret) — reference SVGs from
-`@canonical/ds-assets` **at runtime**, not from the JavaScript bundle. Each
-glyph is fetched by URL, e.g. `/icons/spinner.svg#spinner`.
+Every icon in `@canonical/ds-assets` is a component named after it: `user` is `UserIcon`, `arrow-down` is `ArrowDownIcon`. Each one carries its own SVG paths, so it draws on first paint, server rendering included, without a request, and only the icons an application imports end up in its bundle. `Icon`, `Spinner` and the components that render an icon need no SVG files.
 
-Your application must therefore **serve the `@canonical/ds-assets` icons at
-`/icons`**. In most setups this means copying (or symlinking) the package's
-`icons/` directory into the app's static/public directory so the files are
-reachable at `/icons/*.svg`. If the icons are not served, icon-rendering
-components mount but appear empty (the SVG `<use>` resolves to nothing).
+```tsx
+import { UserIcon, WarningIcon } from "@canonical/react-ds-global";
 
-If you serve the icons from a different path:
+<UserIcon />
+<WarningIcon aria-label="Warning" />
+```
 
-- **`Icon` and `Spinner`** accept a `rootPath` prop (default `/icons`) to
-  override the location per instance:
+Icons are decorative by default (`aria-hidden="true"`). Pass an `aria-label` (or `aria-labelledby`) when the icon conveys meaning on its own; it is then exposed as a named `img`. An explicit `role` wins. A component with an icon slot, such as `Button`, takes the icon element: `<Button icon={<EditIcon />}>Edit</Button>`.
 
-  ```tsx
-  <Spinner rootPath="/assets/icons" />
-  ```
+Each icon stamps its paths once as a `<symbol>` and draws it with `<use>`. Wrap the application root in an `IconProvider` so that all instances of an icon share the symbol stamped by the first one, and a page that repeats an icon carries its paths once:
 
-  There is currently no global default — the override is per component
-  instance.
+```tsx
+import { IconProvider } from "@canonical/react-ds-global";
 
-- **CSS-referenced icons** (such as the `Accordion` caret) are fixed at
-  `/icons` in the stylesheet and cannot be redirected via a prop. Serve the
-  icons at `/icons`, or override the relevant component CSS custom property in
-  your own styles.
+<IconProvider>
+  <App />
+</IconProvider>
+```
 
-A single global source of truth for the icon root is planned; until then,
-serving the assets at `/icons` is the path of least resistance.
+Outside a provider, every instance stamps its own symbol.
+
+### Custom icons
+
+An application builds its own icons on `Icon`, the shared base, passing the SVG content as `children`: a 16x16 viewBox and `currentColor` fills. Declare the name in the `CustomIcons` interface of `@canonical/ds-assets` (see its README), prefixed with the product:
+
+```tsx
+import { Icon, type IconComponentProps } from "@canonical/react-ds-global";
+
+const MaasClusterIcon = (props: IconComponentProps) => (
+  <Icon {...props} icon="maas-cluster">
+    <path d="…" fill="currentColor" />
+  </Icon>
+);
+```
+
+To use ids inside the content, pass a function: it receives the symbol id. Prefix every id inside the content with it, so two copies of the symbol never share one:
+
+```tsx
+<Icon {...props} icon="maas-cutout">
+  {(id) => (
+    <>
+      <mask id={`${id}-mask`}>…</mask>
+      <rect width="16" height="16" fill="currentColor" mask={`url(#${id}-mask)`} />
+    </>
+  )}
+</Icon>
+```
+
+### Regenerating the icon components
+
+The components in `src/lib/component/Icon/glyphs/` are generated from the SVG files of `@canonical/ds-assets` by `scripts/generateIcons.ts`. When those icons change, run:
+
+```bash
+bun run generate:icons
+```
+
+A test fails while the checked-in components differ from what the script produces.
+
+### Icons drawn from CSS
+
+A few stylesheets draw an icon as a CSS mask, such as the `Accordion` caret. Those reference the `@canonical/ds-assets` SVG files **at runtime**, at `/icons/<name>.svg`, so an application that uses them must serve the package's `icons/` directory at `/icons`, for example by copying it into its public directory. If the icons are not served, those affordances appear empty.
 
 ## Storybook
 

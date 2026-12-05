@@ -1,5 +1,6 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { EditIcon } from "../Icon/index.js";
 import Component from "./Button.js";
 
 describe("Button SSR", () => {
@@ -59,10 +60,10 @@ describe("Button SSR", () => {
     expect(html).toContain("link");
   });
 
-  it("renders the named design-system icon inside the icon slot", () => {
-    const html = renderToString(<Component icon="edit">Add</Component>);
-    expect(html).toContain('class="icon"');
+  it("renders the icon inside the icon slot", () => {
+    const html = renderToString(<Component icon={<EditIcon />}>Add</Component>);
+    expect(html).toContain('<span class="icon"><svg');
     expect(html).toContain("ds icon");
-    expect(html).toContain("/icons/edit.svg#edit");
+    expect(html).toMatch(/<symbol id="[^"]+-edit"/);
   });
 });

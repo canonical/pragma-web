@@ -1,4 +1,4 @@
-import { TooltipEngine } from "@canonical/react-ds-global";
+import { CloseIcon, TooltipEngine } from "@canonical/react-ds-global";
 import { type FocusEvent, type ReactElement, useCallback, useRef } from "react";
 import { IconButtonStandIn } from "../../../../../common/IconButtonStandIn/index.js";
 import { useDataViewsValue, useMergedRef } from "../../../../../hooks/index.js";
@@ -106,7 +106,7 @@ export default function ActionBar({
         <IconButtonStandIn
           type="button"
           importance="tertiary"
-          icon="close"
+          icon={<CloseIcon />}
           className="deselect"
           aria-label={messages.clearSelection(count)}
           onClick={() => {

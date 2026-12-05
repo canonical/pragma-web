@@ -26,9 +26,10 @@ export default defineConfig(({ mode }) => ({
   // only a peer-version warning). `codegen: false` because artifacts are
   // committed and regenerated explicitly via `bun run relay` / `relay:watch`.
   // dsIcons() serves the @canonical/ds-assets icons at /icons in dev and
-  // copies them into the client build output — design-system components
-  // fetch glyphs at runtime from `/icons/<name>.svg#<name>`, and an
-  // unserved icon renders empty with no error.
+  // copies them into the client build output — design-system stylesheets
+  // that draw an icon from CSS fetch it at runtime from
+  // `/icons/<name>.svg#<name>`, and an unserved icon renders empty with no
+  // error. Icon components draw their glyphs inline.
   plugins: [dsIcons(), relay({ codegen: false }), react()],
   // Honour the PORT env var for `dev` (SPA) and `preview` so all server scripts
   // — including the SSR ones, which already read PORT — respond to it uniformly.

@@ -1,6 +1,6 @@
 import type { SortDirection } from "@canonical/dataviews-core";
 import { assertInvariant } from "@canonical/dataviews-core/bindings";
-import { Icon, type IconProps } from "@canonical/react-ds-global";
+import { ChevronDownIcon, ChevronUpIcon } from "@canonical/react-ds-global";
 import {
   type FocusEvent,
   type KeyboardEvent,
@@ -19,9 +19,9 @@ const componentCssClassName = "ds data-table-header-cell";
 
 /** The ordering's icon. A column the ordering does not name shows none. */
 const sortIcon = {
-  asc: "chevron-up",
-  desc: "chevron-down",
-} as const satisfies Readonly<Record<SortDirection, IconProps["icon"]>>;
+  asc: <ChevronUpIcon />,
+  desc: <ChevronDownIcon />,
+} as const satisfies Readonly<Record<SortDirection, ReactElement>>;
 
 /** The value `aria-sort` takes for each direction. */
 const ariaSort = {
@@ -119,7 +119,7 @@ export default function HeaderCell({
   const indicator =
     precedence === null ? null : (
       <>
-        <Icon icon={sortIcon[precedence.direction]} />
+        {sortIcon[precedence.direction]}
         {precedence.count > 1 ? (
           <span className="precedence" aria-hidden="true">
             {precedence.position}

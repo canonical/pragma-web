@@ -470,7 +470,7 @@ describe("DataTable", () => {
     expect(findSortGlyph()).toHaveAttribute("aria-hidden", "true");
     expect(findSortGlyph()?.querySelector("use")).toHaveAttribute(
       "href",
-      expect.stringMatching(/#chevron-up$/),
+      expect.stringMatching(/-chevron-up$/),
     );
     expect(button).toHaveAccessibleName("Name");
     expect(button).toHaveAccessibleDescription("ascending");
@@ -488,7 +488,7 @@ describe("DataTable", () => {
     );
     expect(findSortGlyph()?.querySelector("use")).toHaveAttribute(
       "href",
-      expect.stringMatching(/#chevron-down$/),
+      expect.stringMatching(/-chevron-down$/),
     );
     expect(button).toHaveAccessibleDescription("descending");
 

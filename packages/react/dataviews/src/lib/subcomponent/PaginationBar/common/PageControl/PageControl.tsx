@@ -1,4 +1,3 @@
-import { Icon } from "@canonical/react-ds-global";
 import type { ReactElement } from "react";
 import { IconButtonStandIn } from "../../../../common/IconButtonStandIn/index.js";
 import { isPlainClick } from "../../../../utils/index.js";
@@ -16,7 +15,7 @@ const componentCssClassName = "ds page-control";
  */
 export default function PageControl({
   label,
-  icon,
+  icon: Glyph,
   className,
   destination,
   reachable,
@@ -32,7 +31,7 @@ export default function PageControl({
     // attribute for a name, and the name from content reaches every router.
     const content = (
       <span className="icon">
-        <Icon icon={icon} aria-label={label} />
+        <Glyph aria-label={label} />
       </span>
     );
     if (LinkComponent === "a") {
@@ -61,7 +60,7 @@ export default function PageControl({
     <IconButtonStandIn
       type="button"
       importance="tertiary"
-      icon={icon}
+      icon={<Glyph />}
       className={[destination === null && "scripted", className]
         .filter(Boolean)
         .join(" ")}

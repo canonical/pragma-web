@@ -1,4 +1,11 @@
 import { createHelpItem } from "@canonical/react-ds-app";
+import {
+  BookIcon,
+  ConnectedIcon,
+  ContainersIcon,
+  SettingsIcon,
+  SwitcherDashboardIcon,
+} from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import withRouter from "../../../.storybook/decorators/withRouter.js";
@@ -25,13 +32,17 @@ const meta = {
         {
           key: "pages",
           items: [
-            { url: "/", label: "Overview", icon: "switcher-dashboard" },
+            { url: "/", label: "Overview", icon: SwitcherDashboardIcon },
             {
               url: "/dashboard/instances",
               label: "Instances",
-              icon: "containers",
+              icon: ContainersIcon,
             },
-            { url: "/dashboard/settings", label: "Settings", icon: "settings" },
+            {
+              url: "/dashboard/settings",
+              label: "Settings",
+              icon: SettingsIcon,
+            },
           ],
         },
         {
@@ -41,7 +52,7 @@ const meta = {
             {
               key: "networks",
               label: "Networks",
-              icon: "connected",
+              icon: ConnectedIcon,
               disabled: true,
             },
           ],
@@ -55,7 +66,7 @@ const meta = {
     footerRoot: {
       key: "footer",
       items: [
-        { url: "/guides/router-core", label: "Router guide", icon: "book" },
+        { url: "/guides/router-core", label: "Router guide", icon: BookIcon },
       ],
     },
     children: <h1>Page content</h1>,

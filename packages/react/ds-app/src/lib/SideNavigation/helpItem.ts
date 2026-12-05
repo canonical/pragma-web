@@ -1,3 +1,4 @@
+import { ExternalLinkIcon, HelpIcon } from "@canonical/react-ds-global";
 import type { ExpandableNavItem } from "./types.js";
 
 /**
@@ -25,13 +26,13 @@ export const createHelpItem = (
 ): ExpandableNavItem => ({
   key: "help",
   label: options.label ?? "Help",
-  icon: "help",
+  icon: HelpIcon,
   items: [
     {
       key: "help-legal",
       url: legalUrl,
       label: options.legalLabel ?? "Legal information",
-      icon: "external-link",
+      icon: ExternalLinkIcon,
     },
     ...(options.additionalItems ?? []),
   ],

@@ -1,4 +1,4 @@
-import type { IconName } from "@canonical/ds-assets";
+import type { ReactNode } from "react";
 import type { ButtonProps } from "../../component/Button/index.js";
 
 /** An accessible name: `aria-label`, `aria-labelledby`, or both. */
@@ -18,8 +18,8 @@ type AccessibleName =
 
 /** The stand-in's own props; the rest are Button's. */
 type OwnProps = {
-  /** The design-system icon, the button's only visible content. */
-  icon: IconName;
+  /** The icon element, such as `<CloseIcon />`: the button's only visible content. */
+  icon: ReactNode;
   /** No visible children: name it with `aria-label` or `aria-labelledby`. */
   children?: never;
 } & AccessibleName;

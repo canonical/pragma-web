@@ -1,4 +1,4 @@
-import { Button, Icon } from "@canonical/react-ds-global";
+import { Button, CloseIcon, SearchIcon } from "@canonical/react-ds-global";
 import type { MouseEvent, ReactElement, ReactNode } from "react";
 import { Children, isValidElement, useCallback, useId, useRef } from "react";
 import { QueryEntryProvider } from "../../common/QueryEntry/index.js";
@@ -174,7 +174,7 @@ export default function QueryInput({
           onClick={onClear}
         >
           <span className="icon">
-            <Icon icon="close" />
+            <CloseIcon />
           </span>
         </a>
       );
@@ -185,7 +185,7 @@ export default function QueryInput({
         type="button"
         className="clear"
         importance="tertiary"
-        icon="close"
+        icon={<CloseIcon />}
         aria-label={clearLabel}
         onClick={onClear}
         disabled={disabled || !isMounted}
@@ -210,7 +210,7 @@ export default function QueryInput({
     >
       {/* biome-ignore lint/a11y/noStaticElementInteractions: a press on the field's padding moves focus to its entry, which keyboard users reach with Tab */}
       <div className="field" onMouseDown={handleFieldPress}>
-        <Icon icon="search" className="search-icon" />
+        <SearchIcon className="search-icon" />
         <RovingProvider
           activeItem={roving.activeItem}
           onActiveItemChange={handleRovingChange}

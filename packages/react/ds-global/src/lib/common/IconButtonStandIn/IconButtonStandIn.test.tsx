@@ -1,11 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { CloseIcon, SettingsIcon } from "../../component/Icon/index.js";
 import IconButtonStandIn from "./IconButtonStandIn.js";
 
 describe("IconButtonStandIn", () => {
   it("renders the <button> as its root, named by its label", () => {
     const { container } = render(
-      <IconButtonStandIn icon="settings" aria-label="Settings" />,
+      <IconButtonStandIn icon={<SettingsIcon />} aria-label="Settings" />,
     );
     const button = screen.getByRole("button", { name: "Settings" });
     expect(container.firstElementChild).toBe(button);
@@ -14,7 +15,7 @@ describe("IconButtonStandIn", () => {
   it("carries Button's classes, then the consumer's", () => {
     render(
       <IconButtonStandIn
-        icon="settings"
+        icon={<SettingsIcon />}
         importance="tertiary"
         aria-label="Settings"
         className="close"
@@ -28,7 +29,7 @@ describe("IconButtonStandIn", () => {
   it("passes every other prop to the button", () => {
     render(
       <IconButtonStandIn
-        icon="close"
+        icon={<CloseIcon />}
         aria-labelledby="label"
         type="button"
         data-testid="stand-in"
@@ -43,7 +44,7 @@ describe("IconButtonStandIn", () => {
   });
 
   it("renders no label", () => {
-    render(<IconButtonStandIn icon="settings" aria-label="Settings" />);
+    render(<IconButtonStandIn icon={<SettingsIcon />} aria-label="Settings" />);
     expect(screen.getByRole("button").querySelector(".label")).toBeNull();
   });
 });

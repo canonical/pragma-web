@@ -11,7 +11,13 @@ import {
   readProviderHost,
   resolvePagination,
 } from "@canonical/dataviews-core/bindings";
-import { Button } from "@canonical/react-ds-global";
+import {
+  Button,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  SkipToEndIcon,
+  SkipToStartIcon,
+} from "@canonical/react-ds-global";
 import { SelectInput } from "@canonical/react-ds-global-form";
 import { type ReactElement, useEffect, useId, useMemo, useRef } from "react";
 import {
@@ -254,7 +260,7 @@ export default function PaginationBar<
         <div className="navigation" {...trackFocus}>
           <PageControl
             LinkComponent={LinkComponent}
-            icon="skip-to-start"
+            icon={SkipToStartIcon}
             className="first"
             label={messages.goToFirstPage}
             destination={destinations.first}
@@ -263,7 +269,7 @@ export default function PaginationBar<
           />
           <PageControl
             LinkComponent={LinkComponent}
-            icon="chevron-left"
+            icon={ChevronLeftIcon}
             className="previous"
             label={messages.goToPreviousPage}
             destination={destinations.previous}
@@ -272,7 +278,7 @@ export default function PaginationBar<
           />
           <PageControl
             LinkComponent={LinkComponent}
-            icon="chevron-right"
+            icon={ChevronRightIcon}
             className="next"
             label={messages.goToNextPage}
             destination={destinations.next}
@@ -281,7 +287,7 @@ export default function PaginationBar<
           />
           <PageControl
             LinkComponent={LinkComponent}
-            icon="skip-to-end"
+            icon={SkipToEndIcon}
             className="last"
             label={messages.goToLastPage}
             destination={destinations.last}

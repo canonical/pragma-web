@@ -1,5 +1,5 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
-import { Icon } from "../../component/Icon/index.js";
+import { InformationIcon } from "../../component/Icon/index.js";
 import Component from "./Tooltip.js";
 
 /**
@@ -55,7 +55,7 @@ export const Default: Story = {
 
 export const WithIcon: Story = {
   args: {
-    icon: <Icon icon="information" />,
+    icon: <InformationIcon />,
     children: "The standard tooltip explains an icon or control.",
     className: "top",
     isOpen: true,
@@ -64,7 +64,7 @@ export const WithIcon: Story = {
 
 export const Multiline: Story = {
   args: {
-    icon: <Icon icon="information" />,
+    icon: <InformationIcon />,
     children:
       "The standard tooltip explains an icon or control, or adds a short clarification that runs across several lines when the content is long.",
     className: "top",

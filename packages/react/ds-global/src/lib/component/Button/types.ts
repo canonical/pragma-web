@@ -1,4 +1,3 @@
-import type { IconName } from "@canonical/ds-assets";
 import type { ModifierFamily } from "@canonical/ds-types";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -37,12 +36,13 @@ type OwnProps = {
    */
   variant?: "link";
   /**
-   * Name of the design-system icon to display before the label, rendered via
-   * the `Icon` component (an `@canonical/ds-assets` sprite). The button has a
-   * single, leading icon slot — the right-side icon was removed when the
-   * select and dropdown affordances became their own components.
+   * Leading icon slot, such as `<EditIcon />`. Renders before the label inside
+   * a `.icon` span. The button has a single, leading icon slot — the
+   * right-side icon was removed when the select and dropdown affordances
+   * became their own components. Icon-only buttons need an explicit
+   * `aria-label` or `aria-labelledby` to be accessible.
    */
-  icon?: IconName;
+  icon?: ReactNode;
   /**
    * Whether the button is in a loading (busy) state. Overlays a Spinner,
    * marks the button `aria-busy` and `aria-disabled`, and blocks activation
