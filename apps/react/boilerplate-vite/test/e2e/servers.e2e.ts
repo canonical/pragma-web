@@ -20,7 +20,8 @@ const CWD = process.cwd();
 
 // Readiness budgets: dev* boots straight away; preview* builds the client +
 // renderer before serving, so it needs a larger budget.
-const DEV_READY_MS = 20_000;
+// A cold dev start pre-bundles dependencies, which takes longer on a busy machine.
+const DEV_READY_MS = 40_000;
 const PREVIEW_READY_MS = 90_000;
 const TEST_TIMEOUT_MS = PREVIEW_READY_MS + 30_000;
 
