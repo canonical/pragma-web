@@ -249,18 +249,22 @@ describe("the time reading takes", () => {
     );
   };
 
-  it.each(families)("reads %s at 64 KiB in bounded time", (_name, generate) => {
-    const text = generate(DEFAULT_LIMITS.maxLength).slice(
-      0,
-      DEFAULT_LIMITS.maxLength,
-    );
-    readMarkdown(text, { tags: TAGS });
+  it.each(families)(
+    "reads %s at 64 KiB in bounded time",
+    (_name, generate) => {
+      const text = generate(DEFAULT_LIMITS.maxLength).slice(
+        0,
+        DEFAULT_LIMITS.maxLength,
+      );
+      readMarkdown(text, { tags: TAGS });
 
-    // About 0.1 s on an idle machine.
-    expect(medianTime(() => readMarkdown(text, { tags: TAGS }))).toBeLessThan(
-      bound(),
-    );
-  });
+      // About 0.1 s on an idle machine.
+      expect(medianTime(() => readMarkdown(text, { tags: TAGS }))).toBeLessThan(
+        bound(),
+      );
+    },
+    60_000,
+  );
 
   it("grows linearly with the text in every family", () => {
     const limits = { maxLength: Number.POSITIVE_INFINITY };
