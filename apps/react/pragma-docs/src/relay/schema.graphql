@@ -3,7 +3,7 @@
 # provider: @canonical/prism-pragma-provider
 # mode: annotated
 # validated-store: false
-# revision: design-system@0.46.0 code-standards@0.46.0 anatomy-dsl@0.46.0
+# revision: design-system@0.49.0 code-standards@0.46.0 anatomy-dsl@0.46.0
 # prefixing: none
 
 """
@@ -57,6 +57,11 @@ type TokenBinding {
   The node's TREE PATH in the viaBlock's tree, not its role: "$root", then one step per edge descended, joined by "/". A node edge's step is the child's uri, or its role where it has no uri; a switch edge's step is case[<name>]; a step whose name recurs among its siblings carries a 1-based ordinal in brackets.
   """
   node: String
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
 }
 
 type UIBlockConnection {
@@ -85,6 +90,11 @@ type ConceptType implements Node & Entity {
 
   """Self-describing TBox access for this entity."""
   _meta: EntityMeta!
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
 
   """Log of decisions with [date][author][content]"""
   decisionLog: String
@@ -132,6 +142,11 @@ type Concept implements Node & Entity {
   The long-form Markdown body of a Concept — the full documentation text (sections, prose, tables, links). Stored as a plain string literal; the content is Markdown.
   """
   content: String
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
 
   """Log of decisions with [date][author][content]"""
   decisionLog: String
@@ -182,6 +197,11 @@ type ChangeLogEntry {
   """The date and time at which the change was recorded"""
   timestamp: String
 
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
+
   """Log of decisions with [date][author][content]"""
   decisionLog: String
 
@@ -208,6 +228,11 @@ type TagCategory implements Node & Entity {
 
   """Self-describing TBox access for this entity."""
   _meta: EntityMeta!
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
 
   """Log of decisions with [date][author][content]"""
   decisionLog: String
@@ -250,6 +275,11 @@ type Tag implements Node & Entity {
   Guidance on the conditions under which this tag should be applied to a UI Block
   """
   whenToApply: String
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
 
   """Log of decisions with [date][author][content]"""
   decisionLog: String
@@ -304,6 +334,11 @@ type ImplementationLibrary implements Node & Entity {
 
   """The package or library name as published (e.g. npm package name)"""
   libraryName: String
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
 
   """Log of decisions with [date][author][content]"""
   decisionLog: String
@@ -371,6 +406,11 @@ type ImplementationObject implements Node & Entity {
   """
   implementationVersion: String
 
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
+
   """Log of decisions with [date][author][content]"""
   decisionLog: String
 
@@ -397,6 +437,11 @@ type Tier implements Node & Entity {
 
   """Self-describing TBox access for this entity."""
   _meta: EntityMeta!
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
 
   """Log of decisions with [date][author][content]"""
   decisionLog: String
@@ -438,6 +483,11 @@ type Property {
   """
   propertyType: String
 
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
+
   """Log of decisions with [date][author][content]"""
   decisionLog: String
 
@@ -455,7 +505,181 @@ type Property {
   name: String
 }
 
-"""A grouping of related modifiers that can be applied to UI Blocks"""
+"""
+A modifier that says what a block means, such as its importance, severity or release stage. It is set on the block itself, changes how the block is understood and sometimes how it is perceived, and does not cascade.
+"""
+type SemanticModifier implements Node & Modifier & UIElement & Entity {
+  """The entity's absolute IRI — the primary key."""
+  uri: ID!
+
+  """Self-describing TBox access for this entity."""
+  _meta: EntityMeta!
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
+
+  """The modifier family to which this modifier belongs"""
+  modifierFamily: ModifierFamily
+
+  """Log of decisions with [date][author][content]"""
+  decisionLog: String
+
+  """Semantic version of the entity following semver specification"""
+  version: String
+
+  """
+  A comprehensive paragraph of text that states the singular purpose of the entity.
+  """
+  summary: String
+
+  """
+  A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  """
+  name: String
+}
+
+"""
+A modifier that places a block on a layer of its surface stack. It is set at layout or local level, changes how blocks are perceived, and resets with each elevated layer, which starts a new stack.
+"""
+type SurfaceModifier implements Node & Modifier & UIElement & Entity {
+  """The entity's absolute IRI — the primary key."""
+  uri: ID!
+
+  """Self-describing TBox access for this entity."""
+  _meta: EntityMeta!
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
+
+  """The modifier family to which this modifier belongs"""
+  modifierFamily: ModifierFamily
+
+  """Log of decisions with [date][author][content]"""
+  decisionLog: String
+
+  """Semantic version of the entity following semver specification"""
+  version: String
+
+  """
+  A comprehensive paragraph of text that states the singular purpose of the entity.
+  """
+  summary: String
+
+  """
+  A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  """
+  name: String
+}
+
+"""
+A modifier that adapts the interface to its user and their environment, such as color, contrast, color vision or density. It is set at shell level, changes how blocks are perceived, and cascades to every child.
+"""
+type ModeModifier implements Node & Modifier & UIElement & Entity {
+  """The entity's absolute IRI — the primary key."""
+  uri: ID!
+
+  """Self-describing TBox access for this entity."""
+  _meta: EntityMeta!
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
+
+  """The modifier family to which this modifier belongs"""
+  modifierFamily: ModifierFamily
+
+  """Log of decisions with [date][author][content]"""
+  decisionLog: String
+
+  """Semantic version of the entity following semver specification"""
+  version: String
+
+  """
+  A comprehensive paragraph of text that states the singular purpose of the entity.
+  """
+  summary: String
+
+  """
+  A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  """
+  name: String
+}
+
+"""
+A modifier that expresses a brand. It is set at shell level, changes how blocks are perceived, and cascades to every child.
+"""
+type ThemeModifier implements Node & Modifier & UIElement & Entity {
+  """The entity's absolute IRI — the primary key."""
+  uri: ID!
+
+  """Self-describing TBox access for this entity."""
+  _meta: EntityMeta!
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
+
+  """The modifier family to which this modifier belongs"""
+  modifierFamily: ModifierFamily
+
+  """Log of decisions with [date][author][content]"""
+  decisionLog: String
+
+  """Semantic version of the entity following semver specification"""
+  version: String
+
+  """
+  A comprehensive paragraph of text that states the singular purpose of the entity.
+  """
+  summary: String
+
+  """
+  A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  """
+  name: String
+}
+
+"""
+A condition of a UI block that changes or signals the availability, progress or history of its content and actions.
+"""
+type State implements Node & UIElement & Entity {
+  """The entity's absolute IRI — the primary key."""
+  uri: ID!
+
+  """Self-describing TBox access for this entity."""
+  _meta: EntityMeta!
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
+
+  """Log of decisions with [date][author][content]"""
+  decisionLog: String
+
+  """Semantic version of the entity following semver specification"""
+  version: String
+
+  """
+  A comprehensive paragraph of text that states the singular purpose of the entity.
+  """
+  summary: String
+
+  """
+  A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  """
+  name: String
+}
+
+"""
+A modifier family is the aspect of a UI block whose possible expressions are partitioned by its modifier values.
+"""
 type ModifierFamily implements Node & UIElement & Entity {
   """The entity's absolute IRI — the primary key."""
   uri: ID!
@@ -463,8 +687,18 @@ type ModifierFamily implements Node & UIElement & Entity {
   """Self-describing TBox access for this entity."""
   _meta: EntityMeta!
 
+  """
+  The type every value of this family belongs to: ds:ThemeModifier, ds:ModeModifier, ds:SurfaceModifier or ds:SemanticModifier, each a subclass of ds:Modifier. Each value of the family is typed with it.
+  """
+  modifierType: String
+
   """Modifiers belonging to this modifier family"""
   modifiers(first: Int, after: String, last: Int, before: String): ModifierConnection!
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
 
   """Log of decisions with [date][author][content]"""
   decisionLog: String
@@ -494,36 +728,6 @@ type ModifierEdge {
 }
 
 """
-A named variant value within a ModifierFamily that alters the appearance or behaviour of a UIBlock (e.g. 'primary', 'secondary' within the 'importance' family)
-"""
-type Modifier implements Node & UIElement & Entity {
-  """The entity's absolute IRI — the primary key."""
-  uri: ID!
-
-  """Self-describing TBox access for this entity."""
-  _meta: EntityMeta!
-
-  """The modifier family to which this modifier belongs"""
-  modifierFamily: ModifierFamily
-
-  """Log of decisions with [date][author][content]"""
-  decisionLog: String
-
-  """Semantic version of the entity following semver specification"""
-  version: String
-
-  """
-  A comprehensive paragraph of text that states the singular purpose of the entity.
-  """
-  summary: String
-
-  """
-  A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
-  """
-  name: String
-}
-
-"""
 A set of sibling UIBlocks documented and used together as a collective unit, where the collection itself carries design-system identity distinct from its members (e.g. a coherent icon set, a family of related chips). Distinct from a Layout (which arranges space) and a Pattern (a single situated solution): a Group's identity is the collection.
 """
 type Group implements Node & UIBlock & UIElement & Entity {
@@ -532,6 +736,11 @@ type Group implements Node & UIBlock & UIElement & Entity {
 
   """Self-describing TBox access for this entity."""
   _meta: EntityMeta!
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
 
   """
   A token binding of this block: one record per consumed symbol per rank, over the block's own anatomy tree and the trees of every block its anatomy references.
@@ -654,6 +863,11 @@ type Subcomponent implements Node & UIBlock & UIElement & Entity {
   standalone: Boolean
 
   """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
+
+  """
   A token binding of this block: one record per consumed symbol per rank, over the block's own anatomy tree and the trees of every block its anatomy references.
   """
   tokenBindings: [TokenBinding!]!
@@ -768,6 +982,11 @@ type Layout implements Node & UIBlock & UIElement & Entity {
   grid: String
 
   """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
+
+  """
   A token binding of this block: one record per consumed symbol per rank, over the block's own anatomy tree and the trees of every block its anatomy references.
   """
   tokenBindings: [TokenBinding!]!
@@ -856,6 +1075,11 @@ type Pattern implements Node & UIBlock & UIElement & Entity {
 
   """Self-describing TBox access for this entity."""
   _meta: EntityMeta!
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
 
   """
   A token binding of this block: one record per consumed symbol per rank, over the block's own anatomy tree and the trees of every block its anatomy references.
@@ -951,6 +1175,11 @@ type Component implements Node & UIBlock & UIElement & Entity {
 
   """Subcomponents that are structural parts of this component"""
   subcomponents(first: Int, after: String, last: Int, before: String): SubcomponentConnection!
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
 
   """
   A token binding of this block: one record per consumed symbol per rank, over the block's own anatomy tree and the trees of every block its anatomy references.
@@ -1666,6 +1895,41 @@ type Specification implements Node {
 }
 
 """
+An intentional, non-essential (without altering its identity) variation in how a UI block is perceived or understood, without changing what users can do with it.
+"""
+interface Modifier implements Node & UIElement & Entity {
+  """The entity's absolute IRI — the primary key."""
+  uri: ID!
+
+  """Self-describing TBox access for this entity."""
+  _meta: EntityMeta!
+
+  """The modifier family to which this modifier belongs"""
+  modifierFamily: ModifierFamily
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
+
+  """Log of decisions with [date][author][content]"""
+  decisionLog: String
+
+  """Semantic version of the entity following semver specification"""
+  version: String
+
+  """
+  A comprehensive paragraph of text that states the singular purpose of the entity.
+  """
+  summary: String
+
+  """
+  A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  """
+  name: String
+}
+
+"""
 A category of visual or abstract entity that fulfills a particular role in composing user interfaces
 """
 interface UIBlock implements Node & UIElement & Entity {
@@ -1740,6 +2004,11 @@ interface UIBlock implements Node & UIElement & Entity {
   """Link to the Figma design file for this UI block"""
   figmaLink: String
 
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
+
   """Log of decisions with [date][author][content]"""
   decisionLog: String
 
@@ -1764,6 +2033,11 @@ interface UIElement implements Node & Entity {
 
   """Self-describing TBox access for this entity."""
   _meta: EntityMeta!
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
 
   """Log of decisions with [date][author][content]"""
   decisionLog: String
@@ -1797,6 +2071,11 @@ interface Entity implements Node {
 
   """Semantic version of the entity following semver specification"""
   version: String
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
 
   """
   A comprehensive paragraph of text that states the singular purpose of the entity.
@@ -1967,10 +2246,18 @@ type Query {
   implementationObjects(first: Int, after: String, last: Int, before: String): ImplementationObjectConnection!
   tier(uri: String!): Tier
   tiers(first: Int, after: String, last: Int, before: String): TierConnection!
+  semanticModifier(uri: String!): SemanticModifier
+  semanticModifiers(first: Int, after: String, last: Int, before: String): SemanticModifierConnection!
+  surfaceModifier(uri: String!): SurfaceModifier
+  surfaceModifiers(first: Int, after: String, last: Int, before: String): SurfaceModifierConnection!
+  modeModifier(uri: String!): ModeModifier
+  modeModifiers(first: Int, after: String, last: Int, before: String): ModeModifierConnection!
+  themeModifier(uri: String!): ThemeModifier
+  themeModifiers(first: Int, after: String, last: Int, before: String): ThemeModifierConnection!
+  state(uri: String!): State
+  states(first: Int, after: String, last: Int, before: String): StateConnection!
   modifierFamily(uri: String!): ModifierFamily
   modifierFamilies(first: Int, after: String, last: Int, before: String): ModifierFamilyConnection!
-  modifier(uri: String!): Modifier
-  modifiers(first: Int, after: String, last: Int, before: String): ModifierConnection!
   group(uri: String!): Group
   groups(first: Int, after: String, last: Int, before: String): GroupConnection!
   subcomponent(uri: String!): Subcomponent
@@ -2165,6 +2452,56 @@ type ImplementationObjectConnection {
 
 type ImplementationObjectEdge {
   node: ImplementationObject!
+  cursor: String!
+}
+
+type SemanticModifierConnection {
+  edges: [SemanticModifierEdge!]!
+  pageInfo: PageInfo!
+}
+
+type SemanticModifierEdge {
+  node: SemanticModifier!
+  cursor: String!
+}
+
+type SurfaceModifierConnection {
+  edges: [SurfaceModifierEdge!]!
+  pageInfo: PageInfo!
+}
+
+type SurfaceModifierEdge {
+  node: SurfaceModifier!
+  cursor: String!
+}
+
+type ModeModifierConnection {
+  edges: [ModeModifierEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ModeModifierEdge {
+  node: ModeModifier!
+  cursor: String!
+}
+
+type ThemeModifierConnection {
+  edges: [ThemeModifierEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ThemeModifierEdge {
+  node: ThemeModifier!
+  cursor: String!
+}
+
+type StateConnection {
+  edges: [StateEdge!]!
+  pageInfo: PageInfo!
+}
+
+type StateEdge {
+  node: State!
   cursor: String!
 }
 
