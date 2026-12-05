@@ -1,12 +1,12 @@
-import type { IconName } from "@canonical/ds-assets";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
+import type { IconSnippet } from "../../types.js";
 
 type OwnProps = {
   /** The row's label in the `<summary>`: text, or a snippet rendering it. */
   heading?: string | Snippet;
-  /** Leading icon (start slot), by ds-assets icon name. */
-  icon?: IconName;
+  /** Leading icon (start slot): a snippet rendering an icon component. */
+  icon?: IconSnippet;
   /** Whether the item (and its disclosure) is interactive. */
   disabled?: boolean;
   /**

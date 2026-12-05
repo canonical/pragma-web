@@ -14,7 +14,6 @@ badge, count, …), or nothing.
 
 <script lang="ts">
   import type { LinkAttributes } from "../../types.js";
-  import { Icon } from "../Icon/index.js";
   import type { ItemProps } from "./types.js";
   import "./styles.css";
 
@@ -42,7 +41,7 @@ badge, count, …), or nothing.
 {#snippet content()}
 	<!-- Start cell is always rendered (empty when no icon) so content stays
 	     in the middle column — labels align with or without icons. -->
-	<span class="start">{#if icon}<Icon width="16" height="16" {icon} />{/if}</span>
+	<span class="start">{#if icon}{@render icon({ width: 16, height: 16 })}{/if}</span>
 	<!-- `title` — native-tooltip fallback for the truncated label. Only
 	     meaningful when the content is plain text. -->
 	<span class="label" title={typeof children === "string" ? children : undefined}>{#if typeof children === "string"}{children}{:else}{@render children?.()}{/if}</span>

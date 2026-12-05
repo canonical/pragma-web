@@ -23,7 +23,7 @@ const fruits: Option[] = [
  */
 const readChips = (container: HTMLElement): string[] =>
   [...container.querySelectorAll(".selected-items .chip")].map((chip) =>
-    (chip.textContent ?? "").replace("×", "").trim(),
+    (chip.textContent ?? "").trim(),
   );
 
 /** The values a native submission of the rendered form would post. */

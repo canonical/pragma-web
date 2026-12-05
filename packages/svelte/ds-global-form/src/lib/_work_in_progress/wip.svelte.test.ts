@@ -256,6 +256,9 @@ describe("List and ResetButton", () => {
     });
     const button = page.getByRole("button", { name: "Reset" }).element();
     expect(button.className).toBe("ds button primary ds combobox-reset-button");
-    expect(button.querySelector("span.label")?.textContent).toBe("x");
+    // The label is the decorative close icon; the name comes from aria-label.
+    const icon = button.querySelector("span.label > svg.ds.icon");
+    expect(icon?.getAttribute("aria-hidden")).toBe("true");
+    expect(icon?.querySelector("symbol[id$='-close']")).not.toBeNull();
   });
 });

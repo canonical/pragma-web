@@ -30,6 +30,9 @@ export default defineConfig({
           name: "ssr",
           environment: "node",
           include: ["src/**/*.ssr.test.{js,ts}"],
+          // The global package's Avatar imports `.svelte` files from this
+          // transitive dependency; Node cannot load them, so Vite compiles it.
+          server: { deps: { inline: ["@canonical/svelte-icons"] } },
         },
       },
       {
@@ -42,6 +45,9 @@ export default defineConfig({
             "src/**/*.svelte.test.{js,ts}",
             "src/**/*.ssr.test.{js,ts}",
           ],
+          // The global package's Avatar imports `.svelte` files from this
+          // transitive dependency; Node cannot load them, so Vite compiles it.
+          server: { deps: { inline: ["@canonical/svelte-icons"] } },
         },
       },
     ],

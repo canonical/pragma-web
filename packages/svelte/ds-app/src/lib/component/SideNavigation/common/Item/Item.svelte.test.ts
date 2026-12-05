@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
+import { machinesIcon } from "../../../../../testing/icons.fixtures.svelte";
 import {
   customLink,
   fixtureText,
@@ -67,12 +68,12 @@ describe("Item", () => {
   it("renders the leading icon", async () => {
     const page = await render(Item, {
       url: "/machines",
-      icon: "machines",
+      icon: machinesIcon,
       children: "Machines",
     });
-    expect(
-      page.container.querySelector(".start use[href$='machines.svg#machines']"),
-    ).not.toBeNull();
+    const icon = page.container.querySelector(".start svg.ds.icon");
+    expect(icon?.querySelector("symbol[id$='-machines']")).not.toBeNull();
+    expect(icon?.getAttribute("width")).toBe("16");
   });
 
   // React's `LinkComponent` is a component; Svelte takes a `link` snippet

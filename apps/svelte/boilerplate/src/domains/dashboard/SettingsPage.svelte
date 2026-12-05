@@ -1,10 +1,9 @@
 <script lang="ts">
   import { ContentLayout, ViewLayout } from "@canonical/svelte-ds-app";
-  import { Button, Modal } from "@canonical/svelte-ds-global";
+  import { Button, DeleteIcon, Modal } from "@canonical/svelte-ds-global";
   import { Field, Form } from "@canonical/svelte-ds-global-form";
   import formatDocumentTitle from "../../formatDocumentTitle.js";
   import { createAppTranslator, getLocaleSource } from "../../i18n/index.js";
-  import { Icon } from "../../lib/index.js";
   import {
     BRIDGE_OPTIONS,
     PROJECT_NAME,
@@ -26,7 +25,7 @@
 
 <svelte:head><title>{formatDocumentTitle(t("dashboard.settings.title"))}</title></svelte:head>
 
-{#snippet deleteIcon()}<Icon name="delete" />{/snippet}
+{#snippet deleteIcon()}<DeleteIcon />{/snippet}
 
 <ViewLayout class="dashboard-view">
   <ContentLayout>

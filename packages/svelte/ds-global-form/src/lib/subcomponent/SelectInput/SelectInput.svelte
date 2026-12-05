@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ChevronDownIcon } from "@canonical/svelte-ds-global";
   import { untrack } from "svelte";
   import readEditedSelection from "../../utils/readEditedSelection.js";
   import type { SelectInputProps } from "./types.js";
@@ -45,9 +46,14 @@
   };
 </script>
 
-<!-- A bound select cannot be multiple, and a server-rendered multiple select
+<!-- The wrapper carries the chrome and the chevron; `id` goes on the <select>
+     so a Field label's `for` targets a labelable element. A <select> is a
+     replaced element, with no ::before/::after and no children, so the
+     chevron overlays it as a grid sibling in the wrapper.
+
+     A bound select cannot be multiple, and a server-rendered multiple select
      needs its `selected` attributes, so the multiple select is wired by hand.
-     Option attributes are spread so an option's value is written as given. -->{#if multiple}<select {id} class={[componentCssClassName, className]} {style} multiple {...rest} onchange={readSelectedOptions} {@attach adoptEditedSelection} {@attach writeSelectedOptions}>{#each options as option (option.value)}<option {...{ value: option.value, disabled: option.disabled, lang: option.lang, selected: isSelected(option.value) }}>{option.label}</option>{/each}</select>{:else}<select {id} class={[componentCssClassName, className]} {style} bind:value {...rest} {onchange} {@attach adoptEditedSelection}>{#each options as option (option.value)}<option {...{ value: option.value, disabled: option.disabled, lang: option.lang }}>{option.label}</option>{/each}</select>{/if}
+     Option attributes are spread so an option's value is written as given. --><div class={[componentCssClassName, className]} {style}>{#if multiple}<select {id} class="p" multiple {...rest} onchange={readSelectedOptions} {@attach adoptEditedSelection} {@attach writeSelectedOptions}>{#each options as option (option.value)}<option {...{ value: option.value, disabled: option.disabled, lang: option.lang, selected: isSelected(option.value) }}>{option.label}</option>{/each}</select>{:else}<select {id} class="p" bind:value {...rest} {onchange} {@attach adoptEditedSelection}>{#each options as option (option.value)}<option {...{ value: option.value, disabled: option.disabled, lang: option.lang }}>{option.label}</option>{/each}</select><ChevronDownIcon class="chevron" />{/if}</div>
 
 <!-- @component
 Presentational select. Bind `value` for two-way binding: a string, or a string

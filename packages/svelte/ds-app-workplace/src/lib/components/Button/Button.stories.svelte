@@ -2,6 +2,7 @@
 
 <script lang="ts" module>
   import { MODIFIER_FAMILIES } from "@canonical/ds-types";
+  import { EditIcon } from "@canonical/svelte-ds-global";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { fn } from "storybook/test";
   import Button from "./Button.svelte";
@@ -155,13 +156,7 @@
   }}
 >
   {#snippet template(args)}
-    {#snippet editIcon()}
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-      ><use href="/icons/edit.svg#edit" /></svg>
-    {/snippet}
+    {#snippet editIcon()}<EditIcon />{/snippet}
     <div
       class="surface"
       style="background: var(--surface-color-background); color: var(--surface-color-text); padding: var(--dimension-300, 24px);"
@@ -198,13 +193,7 @@
   }}
 >
   {#snippet template(args)}
-    {#snippet editIcon()}
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-      ><use href="/icons/edit.svg#edit" /></svg>
-    {/snippet}
+    {#snippet editIcon()}<EditIcon />{/snippet}
     <div
       class="surface"
       style="background: var(--surface-color-background); color: var(--surface-color-text); padding: var(--dimension-300, 24px);"

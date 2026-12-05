@@ -3,6 +3,7 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { fn } from "storybook/test";
   import Surface from "../../../storybook/Surface.svelte";
+  import { EditIcon } from "../Icon/index.js";
   import Button from "./Button.svelte";
 
   const matrixCols = `auto repeat(${MODIFIER_FAMILIES.anticipation.length + 1}, auto)`;
@@ -156,13 +157,7 @@
   argTypes={matrixArgTypes}
 >
   {#snippet template(args)}
-    {#snippet editIcon()}
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-      ><use href="/icons/edit.svg#edit" /></svg>
-    {/snippet}
+    {#snippet editIcon()}<EditIcon />{/snippet}
     <div
       style="display: grid; grid-template-columns: {matrixCols}; gap: 0.75rem 1rem; align-items: center; justify-items: start;"
     >
@@ -192,13 +187,7 @@
   argTypes={disabledMatrixArgTypes}
 >
   {#snippet template(args)}
-    {#snippet editIcon()}
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-      ><use href="/icons/edit.svg#edit" /></svg>
-    {/snippet}
+    {#snippet editIcon()}<EditIcon />{/snippet}
     <div
       style="display: grid; grid-template-columns: {matrixCols}; gap: 0.75rem 1rem; align-items: center; justify-items: start;"
     >

@@ -1,6 +1,11 @@
 <script lang="ts">
   import { ContentLayout, ViewLayout } from "@canonical/svelte-ds-app";
-  import { Badge, Button } from "@canonical/svelte-ds-global";
+  import {
+    Badge,
+    Button,
+    CloseIcon,
+    PlusIcon,
+  } from "@canonical/svelte-ds-global";
   import { Field, Form } from "@canonical/svelte-ds-global-form";
   import formatDocumentTitle from "../../formatDocumentTitle.js";
   import {
@@ -8,7 +13,6 @@
     createAppTranslator,
     getLocaleSource,
   } from "../../i18n/index.js";
-  import { Icon } from "../../lib/index.js";
   import {
     CREATE_DEFAULTS,
     INSTANCES,
@@ -101,8 +105,8 @@
 
 <svelte:head><title>{formatDocumentTitle(t("dashboard.instances.title"))}</title></svelte:head>
 
-{#snippet plusIcon()}<Icon name="plus" />{/snippet}
-{#snippet closeIcon()}<Icon name="close" />{/snippet}
+{#snippet plusIcon()}<PlusIcon />{/snippet}
+{#snippet closeIcon()}<CloseIcon />{/snippet}
 
 <!-- Without JavaScript, Create instance asks for the page with the panel
      open, and each Details button for the page with that instance chosen;

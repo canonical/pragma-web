@@ -1,5 +1,6 @@
 // Ported from @canonical/react-ds-app SideNavigation
 
+import { externalLinkIcon, helpIcon } from "./helpItemIcons.svelte";
 import type { ExpandableNavItem } from "./types.js";
 
 /**
@@ -27,13 +28,13 @@ export const createHelpItem = (
 ): ExpandableNavItem => ({
   key: "help",
   label: options.label ?? "Help",
-  icon: "help",
+  icon: helpIcon,
   items: [
     {
       key: "help-legal",
       url: legalUrl,
       label: options.legalLabel ?? "Legal information",
-      icon: "external-link",
+      icon: externalLinkIcon,
     },
     ...(options.additionalItems ?? []),
   ],

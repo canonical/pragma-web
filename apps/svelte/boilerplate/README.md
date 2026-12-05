@@ -127,8 +127,8 @@ are not part of this app.
 
 `@canonical/svelte-ds-*` does not ship these blocks yet, so the app renders
 their markup itself, with their stylesheets copied from the React packages into
-`src/styles/standins/`: `SidePanel`, `Card`, `Tile`, `Timeline`,
-`InlineCode` and `Icon`. Swap each for the Svelte block when it lands, and
+`src/styles/standins/`: `SidePanel`, `Card`, `Tile`, `Timeline` and
+`InlineCode`. Swap each for the Svelte block when it lands, and
 delete its stand-in stylesheet.
 
 The account flow is a demo, not authentication; real reads and actions must

@@ -64,10 +64,7 @@ describe("ComboboxInput hydration", () => {
       [...container.querySelectorAll('input[type="hidden"]')].map(
         (input) => (input as HTMLInputElement).value,
       );
-    expect(chips.map((chip) => chip.textContent)).toEqual([
-      "Apple×",
-      "Banana×",
-    ]);
+    expect(chips.map((chip) => chip.textContent)).toEqual(["Apple", "Banana"]);
     expect(readPosted()).toEqual(["apple", "banana"]);
 
     const app = hydrate(HydrationMultipleCombobox, { target: container });

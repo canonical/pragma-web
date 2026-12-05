@@ -33,9 +33,12 @@ describe("ComboboxInput (SSR)", () => {
         value: ["apple", "banana"],
       },
     });
+    // Each chip is its label followed by the decorative remove icon.
+    const chips = [...container.querySelectorAll(".chip")];
+    expect(chips.map((chip) => chip.textContent)).toEqual(["Apple", "Banana"]);
     expect(
-      [...container.querySelectorAll(".chip")].map((chip) => chip.textContent),
-    ).toEqual(["Apple×", "Banana×"]);
+      chips.map((chip) => chip.lastElementChild?.getAttribute("class")),
+    ).toEqual(["ds icon remove-icon", "ds icon remove-icon"]);
     expect(
       [...container.querySelectorAll('input[type="hidden"]')].map((input) => [
         input.getAttribute("name"),
