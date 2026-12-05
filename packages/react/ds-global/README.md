@@ -271,7 +271,7 @@ A test fails while the checked-in components differ from what the script produce
 
 ### Icons drawn from CSS
 
-A few stylesheets draw an icon as a CSS mask, such as the `Accordion` caret. Those reference the `@canonical/ds-assets` SVG files **at runtime**, at `/icons/<name>.svg`, so an application that uses them must serve the package's `icons/` directory at `/icons`, for example by copying it into its public directory. If the icons are not served, those affordances appear empty.
+A few stylesheets draw an icon as a CSS mask, such as the `Accordion` caret. Each mask carries the `@canonical/ds-assets` icon inline, as a data URI, so it needs no request and there are no SVG files to serve. A page whose Content Security Policy restricts `img-src` must allow `data:` for those masks to draw.
 
 ## Storybook
 

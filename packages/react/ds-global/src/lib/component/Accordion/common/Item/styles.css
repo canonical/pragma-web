@@ -209,11 +209,12 @@
       width: 100%;
       height: 100%;
       background-color: var(--accordion-item-color-icon);
-      mask-image: url("/icons/chevron-down.svg#chevron-down");
+      /* The ds-assets `chevron-down` icon, inline: no request. */
+      mask-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='chevron-down'%3E%3Cpath d='M8.187 11.748L14.374 5.561L13.314 4.5L8.187 9.627L3.061 4.5L2 5.561L8.187 11.748Z' fill='currentColor'/%3E%3C/g%3E%3C/svg%3E");
       mask-repeat: no-repeat;
       mask-position: center;
       mask-size: contain;
-      -webkit-mask-image: url("/icons/chevron-down.svg#chevron-down");
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='chevron-down'%3E%3Cpath d='M8.187 11.748L14.374 5.561L13.314 4.5L8.187 9.627L3.061 4.5L2 5.561L8.187 11.748Z' fill='currentColor'/%3E%3C/g%3E%3C/svg%3E");
       -webkit-mask-repeat: no-repeat;
       -webkit-mask-position: center;
       -webkit-mask-size: contain;
