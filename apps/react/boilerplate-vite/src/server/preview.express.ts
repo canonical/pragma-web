@@ -1,88 +1,77 @@
 /**
- * Express preview server — serves the compiled production artifact.
- *
- * The request path is a chain of small, independent pieces snapped together —
- * the first that can handle the request wins:
- *
- *   1. static file      — any extension-bearing path that exists under
- *                          `dist/client` (`/robots.txt`, `/favicon.*`, the
- *                          hashed `/assets/*`); extensionless routes fall through.
- *   2. sitemap renderer — `/sitemap.xml` → the XML `SitemapRenderer`.
- *   3. JSX app renderer — everything else → the HTML app.
- *
- * The two renderers are separate Lego bricks, each built and imported
- * individually (`createAppRenderer` from the compiled `renderer.js`,
- * `createSitemapRenderer` from the compiled `sitemap/renderer.js`). They know
- * nothing about each other or about routing — this server is the only thing
- * that looks at the URL and picks one, hard-coded right here. The dev server
- * (`server.express.ts`) makes the same pick the same way; only the module
- * source differs (Vite `ssrLoadModule` there, compiled `dist` here), and only
- * the transport differs from `preview.bun.ts` (express streams via
- * `renderToPipeableStream`, Bun via `renderToReadableStream`).
- *
- * Run after `build:client` + `build:server` (the `preview:express` script does
- * both). Production itself uses platform adapters (Vercel, Cloudflare, …), not
- * this server.
+ * The preview server on Node and Express: serves the production build as a
+ * deployment would, after `build:client` and `build:server`. The steps are
+ * the Bun preview server's, in the same order; each answers the request or
+ * passes it on.
  */
-import * as process from "node:process";
+import { readFile } from "node:fs/promises";
+import {
+  resolvePort,
+  sendFetchResponse,
+  toFetchRequest,
+} from "@canonical/react-ssr/server";
 import express from "express";
-// The compiled renderers (built by `build:server`) — the same bundled artifacts
-// a production deploy ships. The build output has no `.d.ts`; each default
-// export matches its source factory.
-// @ts-expect-error — importing a build artifact with no declarations
-import createAppRenderer from "../../dist/server/renderer.js";
-// @ts-expect-error — importing a build artifact with no declarations
-import createSitemapRenderer from "../../dist/server/sitemap.js";
-import preferenceFormMiddleware from "./preferenceFormMiddleware.js";
+// The compiled server modules (from `build:server`), which carry no
+// declarations; each default export matches its source module's.
+// @ts-expect-error — a build artifact with no declarations
+import renderBuiltPage from "../../dist/server/renderPage.js";
+// @ts-expect-error — a build artifact with no declarations
+import renderBuiltSitemap from "../../dist/server/renderSitemap.js";
+import { respondToPreferenceForm } from "./handlePreferenceForm.js";
+import readOrigin from "./readOrigin.js";
 
-type CreateAppRenderer = typeof import("./renderer.js").default;
-type CreateSitemapRenderer = typeof import("../sitemap/renderer.js").default;
-
-const PORT = Number(process.env.PORT) || 5174;
-
+const render = renderBuiltPage as typeof import("./renderPage.js").default;
+const renderSitemap =
+  renderBuiltSitemap as typeof import("../sitemap/renderSitemap.js").default;
+const htmlString = await readFile("dist/client/index.html", "utf-8");
+const port = resolvePort(undefined, process.env.PORT);
+// The site's own origin, checked here at start. Same-origin decisions and
+// `Secure` cookies rest on it, never on the request's `Host`; set ORIGIN to
+// the public origin (`https://…`) when deployed.
+const origin = readOrigin(process.env.ORIGIN, port);
 const app = express();
 
-// Serve any real file under `dist/client` — `/robots.txt`, `/favicon.*`, the
-// hashed `/assets/*`. `express.static` falls through (calls `next`) when the
-// file does not exist, so extensionless routes and rendered ones like
-// `/sitemap.xml` (never written to `dist`) reach the renderers below.
+// Any real file under `dist/client`; other paths fall through to the steps.
 app.use(express.static("dist/client", { index: false }));
-
-// The theme and language forms post here without JavaScript.
-app.use(preferenceFormMiddleware);
-
 app.use(async (req, res, next) => {
   try {
-    if (req.path === "/sitemap.xml") {
-      const renderer = (createSitemapRenderer as CreateSitemapRenderer)();
-      const result = renderer.renderToPipeableStream();
+    const request = toFetchRequest(req, res, origin);
 
-      await renderer.statusReady;
-      res.status(renderer.statusCode);
-      res.setHeader("content-type", renderer.contentType);
-      result.pipe(res);
-      return;
-    }
-
-    const appResult = await (createAppRenderer as CreateAppRenderer)(req);
-
-    if (appResult.kind === "redirect") {
-      res.redirect(appResult.status, appResult.location);
-      return;
-    }
-
-    const renderer = appResult.renderer;
-    const result = renderer.renderToPipeableStream();
-
-    await renderer.statusReady;
-    res.status(renderer.statusCode);
-    res.setHeader("content-type", renderer.contentType);
-    result.pipe(res);
+    await sendFetchResponse(
+      res,
+      (await respondToPreferenceForm(request, origin)) ??
+        (await renderSitemap(request, origin)) ??
+        (await render(request, htmlString)),
+    );
   } catch (error) {
     next(error);
   }
 });
+// The last step. A request target that is not a path is the client's error;
+// anything else answers 500 with no stack trace in the page.
+app.use(
+  (
+    error: unknown,
+    _req: express.Request,
+    res: express.Response,
+    _next: express.NextFunction,
+  ) => {
+    // A body that failed mid-stream: the status is sent, end the connection.
+    if (res.headersSent) {
+      res.destroy();
+      return;
+    }
 
-app.listen(PORT, () => {
-  console.log(`Express preview server on http://localhost:${PORT}/`);
+    if (error instanceof URIError) {
+      res.status(400).type("text/plain").send("Bad request");
+      return;
+    }
+
+    console.error(error);
+    res.status(500).type("text/plain").send("Internal server error");
+  },
+);
+
+app.listen(port, () => {
+  console.log(`Express preview server on http://localhost:${port}/`);
 });

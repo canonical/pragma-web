@@ -2,7 +2,7 @@
 import { I18nProvider } from "@canonical/i18n-react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { catalogs, i18nConfig } from "#i18n/index.js";
+import { catalogs, i18nConfig } from "#i18n";
 import ServerThemeContext from "./ServerThemeContext.js";
 import ThemeSelector from "./ThemeSelector.js";
 

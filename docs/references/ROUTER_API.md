@@ -113,7 +113,7 @@ interface Router<TRoutes extends RouteMap, TNotFound extends AnyRoute | undefine
 
 - **`navigate(name, ...args)`** and **`buildPath(name, ...args)`** take a route name and, for routes that need them, a `PathBuildOptions` argument. `params` is required at the type level iff the route's `url` contains `:params`; `search`, `hash`, and `replace` are optional. `navigate` returns a `NavigationIntent` (`{ name, href, params, search, hash? }` — `search` is typed by the search schema's **input**, not its output, since build values have not passed through the schema); `buildPath` returns the built path string. **Both `navigate` and `setSearchParams` throw on an adapterless router** — an adapterless router only matches and builds URLs.
 - **`warm(name, ...args)`** returns `Promise<void>` — runs the route's `warm` hook ahead of navigation and caches the resolved load per href. **The cached entry is consumed by the next navigation to that href, and the `warm` hooks do not run again for it**; the cache is cleared on every committed navigation. `Link` calls this on hover.
-- **`match(url)`** is pure — it runs no hooks — but **can throw** a 400 `StatusResponse` when the matched route's [search schema](#search-validation) rejects the query string. `load()` catches that and commits it as an error result; call sites that use `match()` directly (e.g. a server disposition helper) must catch it themselves.
+- **`match(url)`** is pure — it runs no hooks — but **can throw** a 400 `StatusResponse` when the matched route's [search schema](#search-validation) rejects the query string. `load()` catches that and commits it as an error result; call sites that use `match()` directly must catch it themselves; `resolveRoute` does.
 - **`block(isActive)`** — see [Blocking navigation](#blocking-navigation--block).
 - **`render(result?)`** returns `unknown` (framework-agnostic): the content nested in its wrappers, built fresh on each call. Typing is supplied by `TRendered` on `content`/`wrapper.component`. React does not use it: [`<Outlet>`](#outlet) builds elements itself, so each component gets its own fiber and shared wrappers stay mounted.
 - **`dispose()`** aborts the in-flight load and unsubscribes from the adapter.
@@ -442,25 +442,10 @@ Wire it into both entries:
 
 ```ts
 createRouter(appRoutes, { adapter: createBrowserAdapter(), middleware: [...middleware], notFound: notFoundRoute });  // client
-createRouter(appRoutes, { adapter: createServerAdapter(url), middleware: [...middleware], notFound: notFoundRoute }); // server
+createRouter(appRoutes, { middleware: [...middleware], notFound: notFoundRoute, context });                  // server, per request
 ```
 
-For a server-side pre-render decision that must not throw, mirror the same logic in a pure helper — and hand it the router's **match**, never the raw URL. A raw-URL check normalizes differently from the router (trailing slashes are ignored by matching, and the last duplicate search value wins), so it could let a protected page render unauthenticated:
-
-```ts
-function getAuthRedirectForMatch(match: {
-  readonly route: AnyRoute;
-  readonly search: unknown;
-  readonly pathname: string;
-}): string | null {
-  if (!protectedPaths.has(match.route.url) || hasDemoAuth(match.search)) {
-    return null;
-  }
-  return `/login?from=${encodeURIComponent(match.pathname)}`;
-}
-```
-
-The server matches first, then asks (see [Entry wiring](#entry-wiring-reference)).
+On the server the same guard decides the HTTP answer: `warmRoute` runs the replaced `warm` and waits for it, so its thrown redirect becomes the response (see [Entry wiring](#entry-wiring-reference)). The decision comes from the router's own match, never the raw URL, which normalizes differently (trailing slashes are ignored by matching, and the last duplicate search value wins).
 
 ### Error model: errors are state
 
@@ -497,7 +482,9 @@ class RouteRedirect {        // export { default as Redirect } from "./RouteRedi
 }
 ```
 
-The throwable value `redirect()` constructs. The router follows it internally (up to a redirect depth of 10); on the server, prefer matching first and answering redirects at the HTTP layer (see [Entry wiring](#entry-wiring-reference)).
+The throwable value `redirect()` constructs. The router follows it internally (up to a redirect depth of 10); on the server, `resolveRoute` and `warmRoute` turn it into an HTTP redirect before rendering (see [Entry wiring](#entry-wiring-reference)).
+
+A `Response` thrown from `warm` is followed the same way when it has a `Location` and status 301, 302, 307 or 308; any other `Response`, a 303 included, sets the status only. In the browser the router follows a redirect within the application, so an absolute target (`https://other.example/x`) navigates to its path (`/x`) on this site; the server answers with the target as given.
 
 ### `StatusResponse`
 
@@ -593,7 +580,7 @@ This is the mechanism for syntactic constraints — a `(regex)` modifier in the 
 
 `search` validates the query string. Its output type flows to `content`'s `search` prop and to `SearchOf<TRoute>`.
 
-**Failure semantics: a rejected query string throws `StatusResponse(400, { issues, message })`** (the payload shape is the `SearchValidationFailure` interface). During `load()`/navigation the router catches it and commits an error result — `location.status === 400`, `result.error instanceof StatusResponse` — per the [error model](#error-model-errors-are-state); a server disposition helper that calls `match()` directly must catch it and answer 400. A shared URL with a garbage query is a *bad request*, not a crash — and for that reason, prefer **normalizing** schemas that supply defaults over rejecting ones (`z.coerce.number().catch(1)` rather than `.int()` alone), reserving hard failure for genuinely unrenderable input.
+**Failure semantics: a rejected query string throws `StatusResponse(400, { issues, message })`** (the payload shape is the `SearchValidationFailure` interface). During `load()`/navigation the router catches it and commits an error result — `location.status === 400`, `result.error instanceof StatusResponse` — per the [error model](#error-model-errors-are-state); `resolveRoute` catches it and answers 400. A shared URL with a garbage query is a *bad request*, not a crash — and for that reason, prefer **normalizing** schemas that supply defaults over rejecting ones (`z.coerce.number().catch(1)` rather than `.int()` alone), reserving hard failure for genuinely unrenderable input.
 
 ```ts
 const accountSearchSchema: StandardSchemaV1<
@@ -1015,7 +1002,7 @@ const router = createRouter(appRoutes, {
 });
 ```
 
-This is the client half of SSR hydration; the server half is `renderToStream`'s `bootstrapScriptContent` or the manual flat-spread shown in [Entry wiring](#entry-wiring-reference). There is exactly one payload channel — `INITIAL_DATA_KEY` — shared with the rest of the app's initial data.
+This is the client half of SSR hydration; the server half is `renderToStream`'s `bootstrapScriptContent`, or the application's own initial data as in [Entry wiring](#entry-wiring-reference). There is exactly one payload channel — `INITIAL_DATA_KEY` — shared with the rest of the app's initial data.
 
 ### `renderToStream`
 
@@ -1085,103 +1072,48 @@ createRouter(appRoutes, { adapter });                      // error: `context` i
 
 ## Entry wiring (reference)
 
-The reference app (`apps/react/boilerplate-vite`) wires the full pattern; the summon templates scaffold the same shape.
+The reference app (`apps/react/boilerplate-vite`) wires the full pattern in `src/server/renderPage.tsx` and `src/client/hydrateApp.tsx`.
 
-**Server — answer with the router's disposition first.** A module-scope **adapterless** router is a pure matcher (construction runs no load and no `warm` hooks; never use a server-adapter router here — it warms at construction). Resolve every request to a redirect or a render + status before touching React:
+**Server — answer with the router's decision first.** Create a router per request **without an adapter** (one with an adapter starts loading, and running every `warm`, as soon as it is created), with that request's `context`. `resolveRoute` turns the match into a redirect or a render with its status; `warmRoute` runs the matched `warm` hooks and waits for them, so a guard's redirect becomes the HTTP answer and the data is fetched before rendering:
 
 ```ts
-const dispositionMatcher = createRouter(appRoutes, {
-  middleware: [...middleware],
-  notFound: notFoundRoute,
+const router = createRouter(appRoutes, { middleware, notFound: notFoundRoute, context });
+const answer = await warmRoute(resolveRoute(router, url), {
+  signal: AbortSignal.timeout(5_000),
+  context,
+  onError: (error) => console.warn(error),
 });
 
-export function resolveRouteDisposition(url: string): RouteDisposition {
-  let matchResult: ReturnType<typeof dispositionMatcher.match>;
-  try {
-    matchResult = dispositionMatcher.match(url);
-  } catch (error) {
-    // A rejected search schema is a client error, not a crash.
-    return {
-      kind: "render",
-      status: error instanceof StatusResponse ? error.status : 500,
-      dehydratedState: null,
-    };
-  }
-
-  if (matchResult?.kind === "redirect") {
-    return { kind: "redirect", status: matchResult.status, location: matchResult.redirectTo };
-  }
-
-  // Auth is decided AFTER matching, from the router's own data — the matched
-  // pattern and the schema-validated search — so the server can never
-  // normalize differently from the router.
-  const authRedirect =
-    matchResult?.kind === "route" ? getAuthRedirectForMatch(matchResult) : null;
-  if (authRedirect) {
-    return { kind: "redirect", status: 302, location: authRedirect };
-  }
-
-  const status = matchResult?.status ?? 404;
-  return {
-    kind: "render",
-    status,
-    dehydratedState: {
-      href: url,
-      kind: matchResult?.kind === "route" ? "route" : "not-found",
-      routeId: matchResult?.kind === "route" ? String(matchResult.name) : null,
-      status,
-    },
-  };
-}
-```
-
-The HTTP layer answers `redirect` dispositions directly (a 301 for a static redirect route, the auth guard's 302) and passes a `render` disposition's `status` to the response (via `@canonical/react-ssr`'s `RendererOptions.statusCode`) — a matched not-found page is a real 404, never a soft 200. The `dehydratedState` fields are flat-spread into the page's `__INITIAL_DATA__` payload next to the app's own initial data.
-
-**Server — render the request.** The server entry builds a per-request router pinned to the URL and hydrates it synchronously so `render()`/`<Outlet>` work without awaiting `load()`:
-
-```tsx
-const router = createRouter(appRoutes, {
-  middleware: [...middleware],
-  notFound: notFoundRoute,
-  adapter: createServerAdapter(url),
-});
-const serverMatch = router.match(url);
-
-if (serverMatch?.kind === "route" || serverMatch?.kind === "not-found") {
-  router.hydrate({
-    href: url,
-    kind: serverMatch.kind,
-    routeId: serverMatch.kind === "route" ? serverMatch.name : null,
-    status: serverMatch.status,
-  });
+if (answer.kind === "redirect") {
+  return new Response(null, { status: answer.status, headers: { location: answer.location } });
 }
 
-<RouterProvider router={router}>
-  <Outlet fallback={<p>Loading…</p>} />
-</RouterProvider>;
+// Hydrate synchronously so render()/<Outlet> work without awaiting load().
+if (answer.state) router.hydrate(answer.state);
 ```
 
-(Alternatively, `renderToStream(router, url)` performs load + stream + payload in one call.)
+Pass `answer.status` to the renderer (`@canonical/react-ssr`'s `RendererOptions.statusCode`) — a matched not-found page is a real 404, never a soft 200 — and embed `answer.state` in the page's initial data.
 
-**Client — resume from the payload:**
+**Client — resume from the embedded state:**
 
 ```tsx
 const router = createRouter(appRoutes, {
   adapter: createBrowserAdapter(),
-  middleware: [...middleware],
+  middleware,
   notFound: notFoundRoute,
-  hydratedState: readDehydratedState() ?? undefined,   // null on SPA pages → normal initial load
+  hydratedState: initialData.router,   // absent on SPA pages → normal initial load
+  context,
 });
 
 hydrateRoot(
-  document.getElementById("root")!,
+  container,
   <RouterProvider router={router}>
     <Outlet fallback={<p>Loading…</p>} />
   </RouterProvider>,
 );
 ```
 
-On SSR pages the router resumes the server-rendered match and skips the duplicate initial load; in SPA cells `readDehydratedState()` returns `null` and a normal load runs.
+On SSR pages the router resumes the server-rendered match and skips the duplicate initial load; without the state a normal load runs.
 
 ---
 

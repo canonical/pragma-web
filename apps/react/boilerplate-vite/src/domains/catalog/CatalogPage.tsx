@@ -3,7 +3,7 @@ import { Head } from "@canonical/react-head";
 import { type ReactElement, Suspense } from "react";
 import { useRelayEnvironment } from "react-relay";
 import { createOperationDescriptor, getRequest } from "relay-runtime";
-import { CodeMessage } from "#lib/index.js";
+import { CodeMessage } from "#lib";
 import ErrorBoundary from "./ErrorBoundary.js";
 import ProductList, { PAGE_SIZE, productListQuery } from "./ProductList.js";
 
@@ -25,13 +25,10 @@ export default function CatalogPage(): ReactElement {
       <h1 id="catalog-title">{t("catalog.heading")}</h1>
       <CodeMessage message={t("catalog.intro")} />
       {/*
-        SSR: the server prefetches this route's declared query (see
-        `serverQueries` in src/routes.tsx) and seeds both render environments
-        from the captured payloads, so `useLazyLoadQuery` (store-or-network)
-        renders synchronously on the server and on first client render — the
-        product list is real server-rendered HTML and the client issues no
-        second fetch. If the prefetch failed, the query suspends and fetches
-        through the active environment instead.
+        SSR: the server waits for the route's `warm` (see `routes.ts`) and
+        renders from the store it filled; the same records reach the browser
+        with the page, so `useLazyLoadQuery` (store-or-network) renders
+        synchronously on both sides and the client fetches nothing again.
       */}
       {/*
         The canonical Relay pairing: Suspense renders the pending state while
@@ -41,8 +38,8 @@ export default function CatalogPage(): ReactElement {
         unmount the whole tree to a blank page.
       */}
       {/*
-        On the server, the query renders only when the SSR prefetch already
-        seeded the store — after a failed or timed-out prefetch, querying here
+        On the server, the query renders only when the route's warm already
+        filled the store — after a failed or timed-out fetch, querying here
         would re-issue the same doomed request mid-stream. The loading
         fallback is rendered instead and the client fetches after hydration;
         markup matches, since a client without payloads paints the same

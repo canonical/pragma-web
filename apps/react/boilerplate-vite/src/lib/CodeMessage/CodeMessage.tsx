@@ -8,7 +8,7 @@ import type { CodeMessageProps } from "./types.js";
  * `InlineCode`, so a translator writes a natural sentence and the names stay
  * exactly as they are in the source.
  *
- * `import { CodeMessage } from "#lib/index.js";`
+ * `import { CodeMessage } from "#lib";`
  */
 export default function CodeMessage({
   message,

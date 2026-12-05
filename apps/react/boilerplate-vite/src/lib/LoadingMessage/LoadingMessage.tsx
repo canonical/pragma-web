@@ -6,7 +6,7 @@ import type { ReactElement } from "react";
  * locale. The server and the client render the same one, so the streamed
  * shell hydrates without a mismatch.
  *
- * `import { LoadingMessage } from "#lib/index.js";`
+ * `import { LoadingMessage } from "#lib";`
  */
 export default function LoadingMessage(): ReactElement {
   const { t } = useTranslation();

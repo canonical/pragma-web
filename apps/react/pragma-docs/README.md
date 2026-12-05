@@ -185,14 +185,13 @@ server never writes this file; what it serves may be a superset of it.
 after editing a `graphql` tag or the schema, run `bun run relay` (or keep
 `bun run relay:watch` running) to regenerate the artifacts, and commit them.
 
-**Patched dependencies.** `patches/` carries two package patches applied via
-`patchedDependencies` in `package.json` (a bun feature — with another package
-manager, apply the equivalent mechanism): `react-relay@18.2.0` needs a
-cjs-module-lexer export hint so named imports survive Node SSR, and
-`relay-runtime-network@0.1.0` ships a broken `imports` map. The latter patch
-is temporary until the fixed upstream release lands; drop it and its
-`patchedDependencies` entry once a fixed version is published.
+**Patched dependencies.** `patches/` carries package patches applied via
+`patchedDependencies` in the root `package.json` (a bun feature — with another
+package manager, apply the equivalent mechanism): `react-relay` needs a
+cjs-module-lexer export hint so named imports survive Node SSR.
+`relay-runtime-network` needs none: its `^0.1.0` range resolves to 0.1.2,
+which fixed the `imports` map 0.1.0 shipped.
 
-**Not yet on npm.** `@canonical/storybook-addon-relay` and the fixed
-`relay-runtime-network` release have not been published yet, so a fresh
-install of this app will not fully resolve until they land on npm.
+**Not yet on npm.** `@canonical/storybook-addon-relay` has not been published
+yet, so a fresh install of this app will not fully resolve until it lands on
+npm.
