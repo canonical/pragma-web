@@ -2,11 +2,15 @@
 
 @layer ds.components.global {
   /* The tooltip engine wrapper (rendered by `withTooltip`) — a relatively
-     positioned inline span around the target. The `.target` child carries the
-     measuring ref and strips margins from its content so placement is exact. */
+     positioned inline span around the target and its tooltip. The `.target`
+     child carries the measuring ref and strips margins from its content so
+     placement is exact. */
   .ds.tooltip-area {
     position: relative;
+    /* Each tooltip finds its own trigger under the one shared anchor name. */
+    anchor-scope: --tooltip-target;
     & .target {
+      anchor-name: --tooltip-target;
       cursor: pointer;
       position: relative;
       display: inline-block;
@@ -121,6 +125,10 @@
     font-weight: var(--tooltip-font-weight);
     letter-spacing: var(--tooltip-letter-spacing);
     line-height: var(--tooltip-line-height);
+    /* The engine renders the tooltip as a popover; these reset the popover's
+       user-agent centring before the tooltip's own placement applies. */
+    inset: auto;
+    margin: 0;
     margin-block-end: var(--tooltip-margin-bottom, 0);
     margin-inline-end: var(--tooltip-margin-left, 0);
     padding-block: var(--tooltip-padding-vertical);
@@ -184,7 +192,8 @@
     transition:
       opacity var(--tooltip-motion-duration) var(--tooltip-motion-easing),
       transform var(--tooltip-motion-duration) var(--tooltip-motion-easing),
-      visibility var(--tooltip-motion-duration) allow-discrete;
+      visibility var(--tooltip-motion-duration) allow-discrete,
+      overlay var(--tooltip-motion-duration) allow-discrete;
 
     &[aria-hidden="false"] {
       opacity: 1;
@@ -303,6 +312,242 @@
         border-right: var(--tooltip-arrow-depth) solid
           var(--tooltip-color-background);
         left: var(--tooltip-arrow-edge-inner);
+      }
+    }
+  }
+
+  /* Without JavaScript the tooltip opens while its trigger is hovered or holds
+     focus. Once the engine hydrates it owns the open state, with its delays. */
+  .ds.tooltip-area:not([data-hydrated]):is(:hover, :focus-within)
+    > .ds.tooltip {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  /* The engine first renders the tooltip with its preferred logical side as a
+     class. Where anchor positioning is unavailable, that tooltip sits below
+     its trigger until the engine measures and places it. */
+  @supports not ((container-type: anchored) and (anchor-scope: all)) {
+    .ds.tooltip-area
+      > .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end) {
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline-start: 0;
+      margin-block-start: var(--tooltip-distance);
+    }
+  }
+
+  /* Where anchor positioning and anchored container queries are available, a
+     tooltip with a logical side class is tethered to its trigger by CSS: it
+     takes its preferred side, falls back to the others in order when it does
+     not fit, and shifts to stay `--tooltip-gutter` inside the viewport. The
+     arrows are tethered to the trigger too, so they point at its centre after
+     a shift, and the anchored queries turn them to the side in use. The engine
+     sets `--tooltip-distance`, `--tooltip-gutter` and
+     `--tooltip-position-try-fallbacks` from its options. */
+  @supports (container-type: anchored) and (anchor-scope: all) {
+    @position-try --tooltip-placement-block-start {
+      position-area: block-start;
+      inset: var(--tooltip-gutter);
+      inset-block-end: 0;
+      margin: 0;
+      margin-block-end: var(--tooltip-distance);
+    }
+
+    @position-try --tooltip-placement-block-end {
+      position-area: block-end;
+      inset: var(--tooltip-gutter);
+      inset-block-start: 0;
+      margin: 0;
+      margin-block-start: var(--tooltip-distance);
+    }
+
+    @position-try --tooltip-placement-inline-start {
+      position-area: inline-start;
+      inset: var(--tooltip-gutter);
+      inset-inline-end: 0;
+      margin: 0;
+      margin-inline-end: var(--tooltip-distance);
+    }
+
+    @position-try --tooltip-placement-inline-end {
+      position-area: inline-end;
+      inset: var(--tooltip-gutter);
+      inset-inline-start: 0;
+      margin: 0;
+      margin-inline-start: var(--tooltip-distance);
+    }
+
+    .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end) {
+      /* The outer arrow's tip stops `--tooltip-arrow-depth` short of the box
+         edge; the inner one sits a border width further in. */
+      --tooltip-arrow-gap-outer: calc(
+        var(--tooltip-distance) -
+        var(--tooltip-arrow-depth)
+      );
+      --tooltip-arrow-gap-inner: calc(
+        var(--tooltip-arrow-gap-outer) +
+        var(--tooltip-border-width)
+      );
+
+      position-anchor: --tooltip-target;
+      position-try-fallbacks: var(--tooltip-position-try-fallbacks);
+      container-type: anchored;
+      inset: var(--tooltip-gutter);
+      margin: 0;
+
+      /* The arrows are fixed to the trigger, and any transform on the box
+         would become their containing block, so the tooltip only fades. */
+      &[aria-hidden="false"] {
+        @starting-style {
+          transform: none;
+        }
+      }
+
+      &::before,
+      &::after {
+        position: fixed;
+        position-anchor: --tooltip-target;
+        inset: auto;
+        margin: 0;
+        border-color: transparent;
+        border-style: solid;
+        transform: none;
+      }
+    }
+
+    .ds.tooltip.block-start {
+      position-area: block-start;
+      inset-block-end: 0;
+      margin-block-end: var(--tooltip-distance);
+    }
+
+    .ds.tooltip.block-end {
+      position-area: block-end;
+      inset-block-start: 0;
+      margin-block-start: var(--tooltip-distance);
+    }
+
+    .ds.tooltip.inline-start {
+      position-area: inline-start;
+      inset-inline-end: 0;
+      margin-inline-end: var(--tooltip-distance);
+    }
+
+    .ds.tooltip.inline-end {
+      position-area: inline-end;
+      inset-inline-start: 0;
+      margin-inline-start: var(--tooltip-distance);
+    }
+
+    /* The arrows of each side point at the trigger: down from above it, up
+       from below it, and towards it from beside it. Each rule sets every
+       border, so a fallback's rule fully replaces the preferred side's. */
+    .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end) {
+      &::before {
+        --tooltip-arrow-color: var(--tooltip-color-border);
+        --tooltip-arrow-gap: var(--tooltip-arrow-gap-outer);
+      }
+      &::after {
+        --tooltip-arrow-color: var(--tooltip-color-background);
+        --tooltip-arrow-gap: var(--tooltip-arrow-gap-inner);
+      }
+    }
+
+    .ds.tooltip.block-start::before,
+    .ds.tooltip.block-start::after {
+      position-area: block-start;
+      border-block-width: var(--tooltip-arrow-depth) 0;
+      border-inline-width: var(--tooltip-arrow-half-width);
+      border-color: transparent;
+      border-block-start-color: var(--tooltip-arrow-color);
+      margin: 0;
+      margin-block-end: var(--tooltip-arrow-gap);
+    }
+
+    .ds.tooltip.block-end::before,
+    .ds.tooltip.block-end::after {
+      position-area: block-end;
+      border-block-width: 0 var(--tooltip-arrow-depth);
+      border-inline-width: var(--tooltip-arrow-half-width);
+      border-color: transparent;
+      border-block-end-color: var(--tooltip-arrow-color);
+      margin: 0;
+      margin-block-start: var(--tooltip-arrow-gap);
+    }
+
+    .ds.tooltip.inline-start::before,
+    .ds.tooltip.inline-start::after {
+      position-area: inline-start;
+      border-inline-width: var(--tooltip-arrow-depth) 0;
+      border-block-width: var(--tooltip-arrow-half-width);
+      border-color: transparent;
+      border-inline-start-color: var(--tooltip-arrow-color);
+      margin: 0;
+      margin-inline-end: var(--tooltip-arrow-gap);
+    }
+
+    .ds.tooltip.inline-end::before,
+    .ds.tooltip.inline-end::after {
+      position-area: inline-end;
+      border-inline-width: 0 var(--tooltip-arrow-depth);
+      border-block-width: var(--tooltip-arrow-half-width);
+      border-color: transparent;
+      border-inline-end-color: var(--tooltip-arrow-color);
+      margin: 0;
+      margin-inline-start: var(--tooltip-arrow-gap);
+    }
+
+    @container anchored(fallback: --tooltip-placement-block-start) {
+      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::before,
+      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::after {
+        position-area: block-start;
+        border-block-width: var(--tooltip-arrow-depth) 0;
+        border-inline-width: var(--tooltip-arrow-half-width);
+        border-color: transparent;
+        border-block-start-color: var(--tooltip-arrow-color);
+        margin: 0;
+        margin-block-end: var(--tooltip-arrow-gap);
+      }
+    }
+
+    @container anchored(fallback: --tooltip-placement-block-end) {
+      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::before,
+      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::after {
+        position-area: block-end;
+        border-block-width: 0 var(--tooltip-arrow-depth);
+        border-inline-width: var(--tooltip-arrow-half-width);
+        border-color: transparent;
+        border-block-end-color: var(--tooltip-arrow-color);
+        margin: 0;
+        margin-block-start: var(--tooltip-arrow-gap);
+      }
+    }
+
+    @container anchored(fallback: --tooltip-placement-inline-start) {
+      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::before,
+      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::after {
+        position-area: inline-start;
+        border-inline-width: var(--tooltip-arrow-depth) 0;
+        border-block-width: var(--tooltip-arrow-half-width);
+        border-color: transparent;
+        border-inline-start-color: var(--tooltip-arrow-color);
+        margin: 0;
+        margin-inline-end: var(--tooltip-arrow-gap);
+      }
+    }
+
+    @container anchored(fallback: --tooltip-placement-inline-end) {
+      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::before,
+      .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end)::after {
+        position-area: inline-end;
+        border-inline-width: 0 var(--tooltip-arrow-depth);
+        border-block-width: var(--tooltip-arrow-half-width);
+        border-color: transparent;
+        border-inline-end-color: var(--tooltip-arrow-color);
+        margin: 0;
+        margin-inline-start: var(--tooltip-arrow-gap);
       }
     }
   }

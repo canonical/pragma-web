@@ -36,8 +36,9 @@ export default function useTooltipState(
     timer = undefined;
   };
 
+  // Opening and closing only ever change the state: an open tooltip is never
+  // shown again, and a closed one never hidden.
   const setOpen = (next: boolean) => {
-    if (isOpen === next) return;
     isOpen = next;
     if (next) getProps().onshow?.();
     else getProps().onhide?.();
@@ -59,9 +60,10 @@ export default function useTooltipState(
     setOpen(true);
   };
 
+  // Only an open tooltip hides, and the open tooltip is the shared one.
   const hide = () => {
     clearTimer();
-    if (openTooltip === entry) openTooltip = null;
+    openTooltip = null;
     setOpen(false);
   };
 

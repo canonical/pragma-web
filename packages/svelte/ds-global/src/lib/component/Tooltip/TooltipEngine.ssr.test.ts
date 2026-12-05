@@ -9,10 +9,9 @@ import {
 } from "./test.fixtures.svelte";
 
 /**
- * The server-rendered floor. The portalled message is deferred until after
- * mount, so the server HTML carries the target and its `aria-describedby`
- * association but not the message itself — the same output the first client
- * render produces, which is what keeps hydration free of mismatches.
+ * The server-rendered floor. The message is rendered beside its target as a
+ * manual popover, so without JavaScript the stylesheet can open it on hover
+ * or focus, and anchor positioning can tether it to the target.
  */
 describe("TooltipEngine SSR", () => {
   it("renders to static HTML without throwing", () => {
@@ -21,17 +20,21 @@ describe("TooltipEngine SSR", () => {
     ).not.toThrow();
   });
 
-  it("emits the target with aria-describedby but not the deferred message", () => {
+  it("emits the target and the message as a popover it describes", () => {
     const page = render(TooltipEngine, {
-      props: { children: target, message, open: true },
+      props: { children: target, message },
     });
-    expect(page.container.innerHTML).toContain("ds tooltip-area");
-    expect(page.container.innerHTML).toContain(targetText);
-    expect(page.container.innerHTML).toContain("aria-describedby");
-    // The message is portalled only after mount, so it must be absent on the
-    // server — emitting it here would mismatch the first client render.
-    expect(page.container.innerHTML).not.toContain(messageText);
-    expect(page.container.querySelector("[role='tooltip']")).toBeNull();
+    const area = page.container.querySelector(".ds.tooltip-area");
+    const tooltip = page.container.querySelector("[role='tooltip']");
+    expect(area?.hasAttribute("data-hydrated")).toBe(false);
+    expect(area?.textContent).toContain(targetText);
+    expect(tooltip?.textContent).toBe(messageText);
+    expect(tooltip?.getAttribute("popover")).toBe("manual");
+    expect(tooltip?.getAttribute("aria-hidden")).toBe("true");
+    expect(tooltip?.className).toBe("ds tooltip contrasted block-start");
+    expect(
+      page.container.querySelector(".target")?.getAttribute("aria-describedby"),
+    ).toBe(tooltip?.id);
   });
 
   it("matches the React markup of the area and target", () => {

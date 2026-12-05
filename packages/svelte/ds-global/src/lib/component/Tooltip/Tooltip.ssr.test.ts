@@ -32,7 +32,7 @@ describe("Tooltip SSR", () => {
     });
     const tooltip = page.getByRole("tooltip");
     expect(tooltip.getAttribute("role")).toBe("tooltip");
-    expect(tooltip.style.visibility).toBe("visible");
+    expect(tooltip.getAttribute("aria-hidden")).toBe("false");
     expect(tooltip.style.zIndex).toBe("3");
     expect(tooltip.querySelector(".content > .icon > svg")).not.toBeNull();
     expect(tooltip.querySelector(".content > .text")?.textContent).toBe(

@@ -1,5 +1,9 @@
 <script lang="ts">
-  import { Tooltip, TooltipEngine } from "../lib/component/index.js";
+  import {
+    Tooltip,
+    TooltipEngine,
+    type TooltipTargetAttributes,
+  } from "../lib/component/index.js";
   import {
     goldenIcon,
     goldenMessage,
@@ -13,9 +17,10 @@
 
 {#snippet glyph()}{@html goldenIcon}{/snippet}
 {#snippet message()}{goldenMessage}{/snippet}
+{#snippet target(attributes: TooltipTargetAttributes)}<button type="button" {...attributes}>{goldenTarget.replace(/<[^>]*>/g, "")}</button>{/snippet}
 
 {#if component === "Tooltip"}
   <Tooltip {...props} icon={withIcon ? glyph : undefined}>{goldenMessage}</Tooltip>
 {:else}
-  <TooltipEngine {...props} {message} icon={withIcon ? glyph : undefined}>{@html goldenTarget}</TooltipEngine>
+  <TooltipEngine {...props} {message} icon={withIcon ? glyph : undefined} children={target} />
 {/if}

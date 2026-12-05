@@ -7,8 +7,8 @@
   import Component from "./TooltipEngine.svelte";
 
   /**
-   * Wraps a target with a hover/focus tooltip. Tooltips are `position: fixed`
-   * and portalled to the body, so on the docs page every open-by-default
+   * Wraps a target with a hover/focus tooltip. Open tooltips are shown in the
+   * top layer, so on the docs page every open-by-default
    * tooltip would pile up at the same viewport coordinates: the stories
    * force the tooltip open only in the isolated story view, and leave it
    * hover-driven on the docs page.

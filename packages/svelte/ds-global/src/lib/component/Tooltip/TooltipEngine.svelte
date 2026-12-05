@@ -3,6 +3,11 @@
   import useTooltipState from "./hooks/useTooltipState.svelte.js";
   import Tooltip from "./Tooltip.svelte";
   import type { TooltipEngineProps } from "./types.js";
+  import {
+    supportsAnchorPositioning,
+    toAnchorPlacement,
+    toArrowStyle,
+  } from "./utils/index.js";
   import "./styles.css";
 
   const componentCssClassName = "ds tooltip-area";
@@ -42,7 +47,8 @@
   const isServer = typeof window === "undefined";
   const popupId = $props.id();
   let targetRef = $state<HTMLSpanElement>();
-  let popupRef = $state<HTMLDivElement>();
+  let messageElement = $state<HTMLSpanElement>();
+  const placement = $derived(toAnchorPlacement(rest.preferredDirections));
 
   const tooltipState = useTooltipState(() => ({
     activateDelay,
@@ -59,6 +65,23 @@
     isControlled ? Boolean(controlledOpen) : tooltipState.isOpen,
   );
 
+  // Until it mounts the engine cannot tell what the browser supports, so the
+  // server and first client render take the CSS placement, which the
+  // stylesheet applies only where anchor positioning works. After mount the
+  // script places a tooltip the stylesheet cannot: an aligned one, one moved
+  // into `parentElement` (out of reach of its trigger's anchor name), one with
+  // a gutter per edge, or any in a browser without anchor positioning.
+  const mounted = useIsMounted();
+  const anchored = $derived(
+    !mounted.current ||
+      (placement.centred &&
+        !parentElement &&
+        !gutter.trim().includes(" ") &&
+        supportsAnchorPositioning()),
+  );
+
+  // The fitment measures the message only when the script places it; while
+  // CSS places it the fitment has no popup and stays idle.
   const fitment = useWindowFitment(
     () => ({ ...rest, distance, gutter, maxWidth, autoFit, isOpen }),
     {
@@ -66,10 +89,27 @@
         return targetRef;
       },
       get popupRef() {
-        return popupRef;
+        return anchored ? undefined : messageElement;
       },
     },
   );
+
+  // A scripted placement is revealed only once it has been resolved, so the
+  // unpositioned first frame stays hidden and never paints at 0,0, and the
+  // open transition always runs from an anchored spot.
+  const isVisible = $derived(
+    isOpen && (anchored || Boolean(fitment.bestPosition)),
+  );
+
+  // The open message is shown as a popover, in the top layer, so it escapes
+  // clipping, scrolling and stacking ancestors without a portal.
+  $effect(() => {
+    const node = messageElement;
+    if (!node || typeof node.showPopover !== "function") return;
+    const isShown = node.matches(":popover-open");
+    if (isVisible && !isShown) node.showPopover();
+    if (!isVisible && isShown) node.hidePopover();
+  });
 
   /** Whether the event came from a disabled element, which never opens it. */
   const isDisabled = (event: Event) =>
@@ -119,41 +159,36 @@
     return () => document.removeEventListener("keydown", handleEscape);
   });
 
-  // The message is portalled on the client only. Rendering it on the server
-  // (or on the first client render) would differ from the post-mount output
-  // and mismatch hydration. Deferring to a mounted gate makes the server and
-  // first client render identical (nothing at the call site); the tooltip
-  // mounts once, cleanly, after hydration.
-  const mounted = useIsMounted();
-
   // The always-on arrow offset keeps the arrow pointing at the target centre
   // for every placement, not only when auto-fit clamps.
-  const arrowStyle = $derived.by(() => {
-    const offset = fitment.arrowOffset;
-    if (!offset) return undefined;
-    const property =
-      offset.axis === "x"
-        ? "--tooltip-arrow-offset-left"
-        : "--tooltip-arrow-offset-top";
-    return `${property}: ${offset.offset}px`;
-  });
+  const arrowStyle = $derived(toArrowStyle(fitment.arrowOffset));
 
   const tooltipStyle = $derived(
-    [messageElementStyle, fitment.popupPositionStyle, arrowStyle]
+    (anchored
+      ? [
+          messageElementStyle,
+          `max-width: ${maxWidth}`,
+          `--tooltip-distance: ${distance}`,
+          `--tooltip-gutter: ${gutter}`,
+          `--tooltip-position-try-fallbacks: ${placement.fallbacks}`,
+        ]
+      : [messageElementStyle, fitment.popupPositionStyle, arrowStyle]
+    )
       .filter(Boolean)
       .join("; "),
   );
 
   /**
-   * Moves the message into `parentElement` (default `document.body`), so it
-   * escapes scrollable or clipping ancestors, and tracks it as the popup.
+   * Tracks the message element, and after mount moves it into a given
+   * `parentElement`. Without one the message stays beside its target, so the
+   * server and first client render agree.
    */
-  const movePopupToParent = (node: HTMLDivElement) => {
-    (parentElement ?? document.body).appendChild(node);
-    popupRef = node;
+  const trackMessage = (node: HTMLSpanElement) => {
+    messageElement = node;
+    if (parentElement) parentElement.appendChild(node);
     return () => {
-      popupRef = undefined;
-      node.remove();
+      messageElement = undefined;
+      if (parentElement) node.remove();
     };
   };
 </script>
@@ -162,26 +197,31 @@
   The wrapper forwards pointer and focus to the tooltip trigger. Focus
   listeners use `focusin`/`focusout`, so focus moving onto any element inside
   the target reveals the tooltip. The target snippet receives the reference to
-  the tooltip, for the focusable element it describes. The markup is written
-  without whitespace between tags, matching the React component's output.
+  the tooltip, for the focusable element it describes. Once hydrated the area
+  is marked so the stylesheet's script-free opening stands down. The markup is
+  written without whitespace between tags, matching the React component's
+  output.
 -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<span class={[componentCssClassName, className]} {style} onfocusin={handleFocus} onfocusout={handleBlur} onpointerdown={handlePointerDown} onpointerenter={handlePointerEnter} onpointerleave={handlePointerLeave}><span id={targetElementId} style={targetElementStyle} class={["target", targetElementClass]} bind:this={targetRef} aria-describedby={popupId}>{@render children({ "aria-describedby": popupId })}</span>{#if mounted.current}<Tooltip {@attach movePopupToParent} id={popupId} class={[fitment.bestPosition?.positionName, messageElementClass]} {icon} data-transition={tooltipState.skipTransition && !isOpen ? "none" : undefined} onpointerenter={handlePointerEnter} onpointerleave={handlePointerLeave} style={tooltipStyle} isOpen={isOpen && Boolean(fitment.bestPosition)}>{@render message()}</Tooltip>{/if}</span>
+<span class={[componentCssClassName, className]} {style} data-hydrated={mounted.current ? "" : undefined} onfocusin={handleFocus} onfocusout={handleBlur} onpointerdown={handlePointerDown} onpointerenter={handlePointerEnter} onpointerleave={handlePointerLeave}><span id={targetElementId} style={targetElementStyle} class={["target", targetElementClass]} bind:this={targetRef} aria-describedby={popupId}>{@render children({ "aria-describedby": popupId })}</span><Tooltip {@attach trackMessage} id={popupId} popover="manual" class={[anchored ? placement.side : fitment.bestPosition?.positionName, messageElementClass]} {icon} data-transition={tooltipState.skipTransition && !isOpen ? "none" : undefined} onpointerenter={handlePointerEnter} onpointerleave={handlePointerLeave} style={tooltipStyle} isOpen={isVisible}>{@render message()}</Tooltip></span>
 
 <!-- @component
 The tooltip engine: wraps a target with a hover/focus tooltip. It opens after
 a delay on hover or keyboard focus, closes on pointer leave, blur or Escape,
-keeps only one tooltip open at a time, portals the message on the client only,
-positions it against the target span, and points the arrow. Touch input never
-opens it. It is the Svelte form of the React `withTooltip` higher-order
+keeps only one tooltip open at a time, and points the arrow at the target.
+Touch input never opens it. It is the Svelte form of the React `withTooltip` higher-order
 component: `children` is the target and the `message` snippet is the tooltip
 content, which stays reactive.
 
 The `children` snippet receives `{ "aria-describedby" }`; spread it onto the
 focusable element so the tooltip is announced as its description.
 
-The message is revealed only once a position has been resolved, so the
-unpositioned first frame stays hidden and never paints at 0,0.
+The message is rendered beside the target, on the server too, as a manual
+popover that is shown in the top layer while open. Without JavaScript the
+stylesheet opens it while the target is hovered or holds focus. CSS anchor
+positioning tethers it to the target where the browser supports it;
+elsewhere, and for aligned placements or a `parentElement`, the window
+fitment places it by script.
 
 `import { TooltipEngine } from "@canonical/svelte-ds-global";`
 

@@ -29,6 +29,16 @@ export const goldenCases: Record<string, GoldenCase> = {
   },
   "engine-default": { component: "TooltipEngine", props: {} },
   "engine-open": { component: "TooltipEngine", props: { open: true } },
+  "engine-placement": {
+    component: "TooltipEngine",
+    props: {
+      preferredDirections: ["inline-end", "block-end"],
+      distance: "8px",
+      gutter: "12px",
+      maxWidth: "200px",
+      messageElementStyle: { color: "red" },
+    },
+  },
   "engine-attributes": {
     component: "TooltipEngine",
     props: {
