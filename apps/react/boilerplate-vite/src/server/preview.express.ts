@@ -24,17 +24,21 @@ const renderSitemap =
   renderBuiltSitemap as typeof import("../sitemap/renderSitemap.js").default;
 const htmlString = await readFile("dist/client/index.html", "utf-8");
 const port = resolvePort(undefined, process.env.PORT);
+// The site's own origin. Same-origin decisions and `Secure` cookies rest on
+// it, never on the request's `Host`; set ORIGIN to the public origin
+// (`https://…`) when deployed.
+const origin = process.env.ORIGIN ?? `http://localhost:${port}`;
 const app = express();
 
 // Any real file under `dist/client`; other paths fall through to the steps.
 app.use(express.static("dist/client", { index: false }));
 app.use(async (req, res, next) => {
   try {
-    const request = toFetchRequest(req, res);
+    const request = toFetchRequest(req, res, origin);
 
     await sendFetchResponse(
       res,
-      (await respondToPreferenceForm(request)) ??
+      (await respondToPreferenceForm(request, origin)) ??
         (await renderSitemap(request)) ??
         (await render(request, htmlString)),
     );
@@ -42,7 +46,8 @@ app.use(async (req, res, next) => {
     next(error);
   }
 });
-// The last step: an error answers 500 with no stack trace in the page.
+// The last step. A request target that is not a path is the client's error;
+// anything else answers 500 with no stack trace in the page.
 app.use(
   (
     error: unknown,
@@ -50,6 +55,17 @@ app.use(
     res: express.Response,
     _next: express.NextFunction,
   ) => {
+    // A body that failed mid-stream: the status is sent, end the connection.
+    if (res.headersSent) {
+      res.destroy();
+      return;
+    }
+
+    if (error instanceof URIError) {
+      res.status(400).type("text/plain").send("Bad request");
+      return;
+    }
+
     console.error(error);
     res.status(500).type("text/plain").send("Internal server error");
   },

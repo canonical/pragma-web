@@ -33,15 +33,27 @@ async function handleStaticFile(request: Request): Promise<Response | null> {
   return file && (await file.exists()) ? new Response(file) : null;
 }
 
+/** Answer 400 to a request whose URL cannot be read (an invalid `Host`). */
+function rejectUnreadableUrl(request: Request): Response | null {
+  return URL.canParse(request.url)
+    ? null
+    : new Response("Bad request", { status: 400 });
+}
+
 const port = resolvePort(undefined, process.env.PORT);
+// The site's own origin. Same-origin decisions and `Secure` cookies rest on
+// it, never on the request's `Host`; set ORIGIN to the public origin
+// (`https://…`) when deployed.
+const origin = process.env.ORIGIN ?? `http://localhost:${port}`;
 
 Bun.serve({
   port,
   async fetch(request) {
     try {
       return (
+        rejectUnreadableUrl(request) ??
         (await handleStaticFile(request)) ??
-        (await respondToPreferenceForm(request)) ??
+        (await respondToPreferenceForm(request, origin)) ??
         (await renderSitemap(request)) ??
         (await render(request, htmlString))
       );

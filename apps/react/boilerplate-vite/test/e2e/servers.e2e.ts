@@ -146,9 +146,7 @@ describe("server matrix serves correctly", () => {
               body: "theme=dark",
             });
             expect(themeForm.status).toBe(303);
-            expect(themeForm.headers.get("location")).toBe(
-              `${server.base}/catalog`,
-            );
+            expect(themeForm.headers.get("location")).toBe("/catalog");
             const themeCookie = themeForm.headers.get("set-cookie") ?? "";
             expect(themeCookie).toMatch(
               /^theme=dark; Path=\/; Max-Age=31536000; SameSite=Lax/,
@@ -233,10 +231,41 @@ describe("server matrix serves correctly", () => {
             const authorized = await fetch(`${server.base}/account?auth=1`);
             expect(authorized.status).toBe(200);
 
+            // A path starting with // is a path on this site, never another
+            // host: the same 404 on every stack, and a preference form
+            // posted there from elsewhere sends the reader home.
+            const doubled = await fetch(`${server.base}//evil.com/catalog`);
+            expect(doubled.status).toBe(404);
+            const phished = await fetch(
+              `${server.base}//evil.com/preferences`,
+              {
+                method: "POST",
+                redirect: "manual",
+                headers: {
+                  "content-type": "application/x-www-form-urlencoded",
+                  referer: "http://evil.com/phish",
+                },
+                body: "theme=dark",
+              },
+            );
+            expect(phished.status).toBe(404);
+            expect(phished.headers.get("location")).toBeNull();
+            const offsite = await fetch(`${server.base}/preferences`, {
+              method: "POST",
+              redirect: "manual",
+              headers: {
+                "content-type": "application/x-www-form-urlencoded",
+                referer: "http://evil.com/phish",
+              },
+              body: "theme=dark",
+            });
+            expect(offsite.headers.get("location")).toBe("/");
+
             // A path with malformed percent-encoding is a client error,
             // answered without a stack trace.
             const malformed = await fetch(`${server.base}/guides/%E0%A4%A`);
             expect(malformed.status).toBe(400);
+            expect((await fetch(`${server.base}/%E0%A4%A`)).status).toBe(400);
             expect(await malformed.text()).not.toMatch(
               /node_modules|at \w+ \(/,
             );

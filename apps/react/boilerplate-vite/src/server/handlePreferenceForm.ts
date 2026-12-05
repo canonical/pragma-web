@@ -27,7 +27,10 @@ export interface PreferenceFormRequest {
   readonly form: URLSearchParams;
   /** The `Referer` header, if any. */
   readonly referer: string | null | undefined;
-  /** The request's own origin, e.g. `http://localhost:5174`. */
+  /**
+   * The site's own origin, e.g. `https://example.com`, as the server file
+   * states it; never one read from the request's headers.
+   */
   readonly origin: string;
 }
 
@@ -90,23 +93,26 @@ export default function handlePreferenceForm({
 }
 
 /**
- * Answers a Fetch API request (`Bun.serve`) that posts a preference form, or
- * resolves `null` for any other request.
+ * Answers a Fetch API request that posts a preference form, or resolves
+ * `null` for any other request. `origin` is the site's own, from the server
+ * file: whether the referer is on this site, and whether the cookies are
+ * `Secure`, never rest on the request's `Host`.
  */
 export async function respondToPreferenceForm(
   request: Request,
+  origin: string,
 ): Promise<Response | null> {
-  const url = new URL(request.url);
+  const { pathname } = new URL(request.url);
 
-  if (request.method !== "POST" || !PREFERENCE_FORM_PATHS.has(url.pathname)) {
+  if (request.method !== "POST" || !PREFERENCE_FORM_PATHS.has(pathname)) {
     return null;
   }
 
   const answer = handlePreferenceForm({
-    pathname: url.pathname,
+    pathname,
     form: new URLSearchParams(await request.text()),
     referer: request.headers.get("referer"),
-    origin: url.origin,
+    origin,
   });
 
   if (!answer) return null;

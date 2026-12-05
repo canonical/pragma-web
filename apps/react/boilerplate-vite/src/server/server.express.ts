@@ -41,16 +41,20 @@ async function renderPage(request: Request): Promise<Response> {
 }
 
 const port = resolvePort(undefined, process.env.PORT);
+// The site's own origin. Same-origin decisions and `Secure` cookies rest on
+// it, never on the request's `Host`; set ORIGIN to the public origin
+// (`https://…`) when deployed.
+const origin = process.env.ORIGIN ?? `http://localhost:${port}`;
 const app = express();
 
 app.use(vite.middlewares);
 app.use(async (req, res, next) => {
   try {
-    const request = toFetchRequest(req, res);
+    const request = toFetchRequest(req, res, origin);
 
     await sendFetchResponse(
       res,
-      (await respondToPreferenceForm(request)) ??
+      (await respondToPreferenceForm(request, origin)) ??
         (await renderSitemap(request)) ??
         (await renderPage(request)),
     );
@@ -69,6 +73,12 @@ app.use(
     res: express.Response,
     _next: express.NextFunction,
   ) => {
+    // A body that failed mid-stream: the status is sent, end the connection.
+    if (res.headersSent) {
+      res.destroy();
+      return;
+    }
+
     if (error instanceof URIError) {
       res.status(400).type("text/plain").send("Bad request");
       return;

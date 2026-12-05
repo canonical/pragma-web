@@ -35,7 +35,13 @@ suffix selects the **SSR stack**, and the `dev` / `preview` prefix selects the
 **mode**. **Bun is the default stack** — the quick start uses it. To serve on
 Node instead, run the `:express` scripts: they run the same steps, so the
 pages, statuses and redirects are the same; an application that keeps only
-one stack deletes the other pair of server files and scripts. Reach for `dev:*` while building — it is the fast inner loop — and for
+one stack deletes the other pair of server files and scripts.
+
+Every server takes the site's own origin from `ORIGIN` (default
+`http://localhost:<PORT>`). Set it to the public origin, `https://…` behind
+TLS or a proxy, when deployed: the preference forms judge a same-origin
+`Referer` and mark cookies `Secure` from it, never from the request's `Host`
+or `X-Forwarded-*` headers. Reach for `dev:*` while building — it is the fast inner loop — and for
 `preview:*` when verifying that the production bundle behaves before a deploy.
 
 One asymmetry to expect in the **SPA** cells: this app is the server-rendered
