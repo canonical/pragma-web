@@ -181,19 +181,6 @@ app.use(async (req, res, next) => {
 });
 ```
 
-## Relay
-
-`@canonical/react-ssr/relay` needs `relay-runtime` (an optional peer
-dependency).
-
-- `createEnvironment({ graphqlUrl | fetchFunction, records? })` creates an
-  environment that posts every operation to `graphqlUrl` as JSON, or runs it
-  through `fetchFunction`, starting from `records`. Create one per request on
-  the server and one per page in the browser, and give it to the router as
-  `context`, so a route's `warm` fetches into the store the page renders from.
-- `readRecords(environment)` takes the store's records, for the page to embed;
-  the browser passes them back to `createEnvironment` as `records`.
-
 ## Entry Points
 
 ### Server Entry

@@ -1,5 +1,5 @@
-import type { StoreRecords } from "@canonical/react-ssr/relay";
 import type { RouterDehydratedState } from "@canonical/router-core";
+import type { StoreRecords } from "#relay";
 
 /**
  * What the server embeds in the page for the browser, and what the browser

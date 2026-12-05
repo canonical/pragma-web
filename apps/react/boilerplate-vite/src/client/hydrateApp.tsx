@@ -1,8 +1,7 @@
-import { createEnvironment } from "@canonical/react-ssr/relay";
 import { createBrowserAdapter, createRouter } from "@canonical/router-core";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { i18nConfig } from "#i18n";
-import { fetchLocally } from "#relay";
+import { createEnvironment } from "#relay";
 import { appRoutes, middleware, notFoundRoute } from "../routes.js";
 import Shell from "../Shell.js";
 import type { InitialData } from "../types.js";
@@ -24,12 +23,10 @@ export default function hydrateApp(
   container: Element,
   initial: InitialData,
 ): Root {
-  const records = initial.relay?.records;
-  const environment = createEnvironment(
-    initial.graphqlUrl
-      ? { graphqlUrl: initial.graphqlUrl, records }
-      : { fetchFunction: fetchLocally, records },
-  );
+  const environment = createEnvironment({
+    graphqlUrl: initial.graphqlUrl,
+    records: initial.relay?.records,
+  });
   const router = createRouter(appRoutes, {
     adapter: createBrowserAdapter(),
     middleware,

@@ -1,7 +1,25 @@
-import { createEnvironment } from "@canonical/react-ssr/relay";
-import { Observable } from "relay-runtime";
+import {
+  Environment,
+  type FetchFunction,
+  Network,
+  Observable,
+  RecordSource,
+  Store,
+} from "relay-runtime";
 import { describe, expect, it, vi } from "vitest";
 import routes from "./routes.js";
+
+/** An environment over the test's own network. */
+function createEnvironment({
+  fetchFunction,
+}: {
+  readonly fetchFunction: FetchFunction;
+}): Environment {
+  return new Environment({
+    network: Network.create(fetchFunction),
+    store: new Store(new RecordSource()),
+  });
+}
 
 /** An environment whose network never answers, recording cancellation. */
 function hangingEnvironment() {

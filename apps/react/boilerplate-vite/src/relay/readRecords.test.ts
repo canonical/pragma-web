@@ -1,6 +1,6 @@
 import { Environment, Network, RecordSource, Store } from "relay-runtime";
 import { describe, expect, it, vi } from "vitest";
-import { readRecords } from "./readRecords.js";
+import readRecords from "./readRecords.js";
 
 describe("readRecords", () => {
   it("returns the store's records as plain JSON", () => {

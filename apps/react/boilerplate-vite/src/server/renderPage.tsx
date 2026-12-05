@@ -6,7 +6,6 @@
 import "../styles/app.css";
 import { getDocumentAttributes, negotiateLocale } from "@canonical/i18n-core";
 import { extractPreferences } from "@canonical/react-hooks";
-import { createEnvironment, readRecords } from "@canonical/react-ssr/relay";
 import {
   JSXRenderer,
   type ServerEntrypointProps,
@@ -14,7 +13,7 @@ import {
 import { getRequestUrl } from "@canonical/react-ssr/server";
 import { createRouter, resolveRoute, warmRoute } from "@canonical/router-core";
 import { i18nConfig } from "#i18n";
-import { fetchLocally, readGraphqlUrl } from "#relay";
+import { createEnvironment, readGraphqlUrl, readRecords } from "#relay";
 import { appRoutes, middleware, notFoundRoute } from "../routes.js";
 import Shell, { type ShellProps } from "../Shell.js";
 import type { InitialData } from "../types.js";
@@ -39,9 +38,7 @@ export default async function renderPage(
 ): Promise<Response> {
   const url = getRequestUrl(request);
   const graphqlUrl = readGraphqlUrl();
-  const environment = createEnvironment(
-    graphqlUrl ? { graphqlUrl } : { fetchFunction: fetchLocally },
-  );
+  const environment = createEnvironment({ graphqlUrl });
   const context = { environment };
   // No adapter: a router with one would start loading the URL, and running
   // every `warm`, as soon as it is created.

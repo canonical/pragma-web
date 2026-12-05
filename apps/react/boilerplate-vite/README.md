@@ -212,13 +212,12 @@ the filled store, and `readRecords` embeds the store so the browser's
 environment starts from it and fetches nothing again.
 
 **By default the app needs no backend.** The environment comes from
-`createEnvironment` in `@canonical/react-ssr/relay`; with no endpoint, the app
-passes it `fetchLocally` (`src/relay/fetchLocally.ts`), which resolves every
-operation in-process against an executable mock schema (`src/relay/schema.ts`,
-built from the SDL in `src/relay/schema.graphql`) backed by a small
-deterministic catalog. Set `VITE_GRAPHQL_URL` to post operations to a real
-GraphQL endpoint instead; the server passes the endpoint to the browser with
-the page.
+`src/relay/createEnvironment.ts`, a short file that is yours to edit (to add
+an authorisation header, say). With no endpoint it runs every operation
+in-process against an executable mock schema (`src/relay/schema.ts`, built
+from the SDL in `src/relay/schema.graphql`) backed by a small deterministic
+catalog. Set `VITE_GRAPHQL_URL` to post operations to a real GraphQL endpoint
+instead; the server passes the endpoint to the browser with the page.
 
 **Generated artifacts are committed.** The Vite plugin runs with
 `codegen: false`, so the `__generated__/` folders are not rebuilt on the fly:

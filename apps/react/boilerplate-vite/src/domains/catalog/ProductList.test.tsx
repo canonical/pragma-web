@@ -1,6 +1,5 @@
 import type { Locale } from "@canonical/i18n-core";
 import { I18nProvider } from "@canonical/i18n-react";
-import { createEnvironment } from "@canonical/react-ssr/relay";
 import { render, screen } from "@testing-library/react";
 import { Suspense } from "react";
 import { RelayEnvironmentProvider } from "react-relay";
@@ -8,7 +7,7 @@ import type { IEnvironment } from "relay-runtime";
 import { createMockEnvironment, MockPayloadGenerator } from "relay-test-utils";
 import { describe, expect, it } from "vitest";
 import { catalogs, i18nConfig } from "#i18n";
-import { fetchLocally } from "#relay";
+import { createEnvironment } from "#relay";
 import ProductList from "./ProductList.js";
 
 /** The mock schema's catalog: its first product, and how many it holds. */
@@ -30,7 +29,7 @@ describe("ProductList component", () => {
   it("renders the first page from the app's local mock schema", async () => {
     // Integration path: the real factory, whose local executor resolves the
     // query against src/relay/schema.ts — no relay-test-utils involved.
-    renderProductList(createEnvironment({ fetchFunction: fetchLocally }));
+    renderProductList(createEnvironment({}));
 
     expect(
       await screen.findByRole(
@@ -92,7 +91,7 @@ describe("ProductList component", () => {
   });
 
   it("renders French copy and localized formatting for locale fr", async () => {
-    renderProductList(createEnvironment({ fetchFunction: fetchLocally }), "fr");
+    renderProductList(createEnvironment({}), "fr");
 
     expect(
       await screen.findByRole(

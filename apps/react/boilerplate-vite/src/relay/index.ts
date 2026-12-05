@@ -1,4 +1,6 @@
-/** @module The application's GraphQL data: the mock schema and how to reach an endpoint. */
+/** @module The application's GraphQL data: its Relay environment and mock schema. */
 
-export { default as fetchLocally } from "./fetchLocally.js";
+export { default as createEnvironment } from "./createEnvironment.js";
 export { default as readGraphqlUrl } from "./readGraphqlUrl.js";
+export { default as readRecords } from "./readRecords.js";
+export type { StoreRecords } from "./types.js";

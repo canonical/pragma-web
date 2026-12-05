@@ -61,10 +61,6 @@
     "./adapter": {
       "import": "./dist/esm/lib/adapter/index.js",
       "types": "./dist/types/lib/adapter/index.d.ts"
-    },
-    "./relay": {
-      "import": "./dist/esm/lib/relay/index.js",
-      "types": "./dist/types/lib/relay/index.d.ts"
     }
   },
   "devDependencies": {
@@ -78,7 +74,6 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitest/coverage-v8": "^5.0.0",
-    "relay-runtime": "21.0.1",
     "typescript": "^7.0.2",
     "vitest": "^5.0.0"
   },
@@ -90,14 +85,10 @@
   },
   "peerDependencies": {
     "express": "^5.2.1",
-    "relay-runtime": "^21.0.1",
     "vite": "^8.0.0"
   },
   "peerDependenciesMeta": {
     "express": {
-      "optional": true
-    },
-    "relay-runtime": {
       "optional": true
     },
     "vite": {

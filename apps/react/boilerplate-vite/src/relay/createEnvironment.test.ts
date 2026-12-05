@@ -1,12 +1,11 @@
 import {
   type ConcreteRequest,
   createOperationDescriptor,
-  type FetchFunction,
   fetchQuery,
 } from "relay-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createEnvironment } from "./createEnvironment.js";
-import { readRecords } from "./readRecords.js";
+import createEnvironment from "./createEnvironment.js";
+import readRecords from "./readRecords.js";
 
 /** A compiled query `query ViewerQuery { viewer { id name } }`. */
 const viewerQuery: ConcreteRequest = {
@@ -85,6 +84,22 @@ const viewerQuery: ConcreteRequest = {
     operationKind: "query",
     text: "query ViewerQuery { viewer { id name } }",
   },
+};
+
+/** The same query with only `name`, which the mock schema's viewer has. */
+const nameQuery: ConcreteRequest = {
+  ...(JSON.parse(
+    JSON.stringify(viewerQuery).replaceAll(
+      '{"kind":"ScalarField","name":"id","alias":null,"args":null,"storageKey":null},',
+      "",
+    ),
+  ) as ConcreteRequest),
+  params: {
+    ...viewerQuery.params,
+    cacheID: "name",
+    name: "NameQuery",
+    text: "query NameQuery { viewer { name } }",
+  } as ConcreteRequest["params"],
 };
 
 const viewer = { data: { viewer: { id: "v1", name: "Ada" } } };
@@ -179,34 +194,40 @@ describe("createEnvironment", () => {
     expect(error).not.toHaveBeenCalled();
   });
 
-  it("runs operations through fetchFunction instead of an endpoint", async () => {
-    const fetchFunction = vi.fn<FetchFunction>(async () => viewer);
-    const environment = createEnvironment({ fetchFunction });
+  it("runs operations against the mock schema without an endpoint", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
 
-    await fetchQuery(environment, viewerQuery, {}).toPromise();
-
-    expect(fetchFunction).toHaveBeenCalledOnce();
+    await expect(
+      fetchQuery(createEnvironment({}), nameQuery, {}).toPromise(),
+    ).resolves.toEqual({ viewer: { name: "Ada Lovelace" } });
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("starts from the records another environment's store held", async () => {
-    const server = createEnvironment({ fetchFunction: async () => viewer });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json(viewer)),
+    );
+    const server = createEnvironment({ graphqlUrl: "https://x.test/gql" });
     await fetchQuery(server, viewerQuery, {}).toPromise();
 
-    const fetchFunction = vi.fn<FetchFunction>();
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
     const browser = createEnvironment({
-      fetchFunction,
+      graphqlUrl: "https://x.test/gql",
       records: readRecords(server),
     });
     const operation = createOperationDescriptor(viewerQuery, {});
 
     expect(browser.check(operation).status).toBe("available");
     expect(browser.lookup(operation.fragment).data).toEqual(viewer.data);
-    expect(fetchFunction).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("starts with only the root record without records", () => {
-    const environment = createEnvironment({ fetchFunction: vi.fn() });
-
-    expect(Object.keys(readRecords(environment))).toEqual(["client:root"]);
+    expect(Object.keys(readRecords(createEnvironment({})))).toEqual([
+      "client:root",
+    ]);
   });
 });
