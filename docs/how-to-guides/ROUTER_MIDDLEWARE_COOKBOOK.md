@@ -2,7 +2,7 @@
 
 Middleware in `@canonical/router-core` transforms routes once, before the router is created. Use middleware when a concern should apply consistently across a route map without editing every route declaration by hand.
 
-This is a recipe collection. Each recipe is a self-contained middleware factory you can copy, adapt, and compose. Every example is valid against the current API: the route data hook is `warm(params, search, context)` — there is no `fetch` field.
+This is a recipe collection. Each recipe is a self-contained middleware factory you can copy, adapt, and compose. Every example is valid against the current API: the route data hook is `warm(params, search, navigation)`, where `navigation` is `{ signal, context }` — there is no `fetch` field.
 
 ## When to use middleware
 
@@ -17,32 +17,28 @@ Avoid middleware when the concern is relevant to a single route. In that case, k
 
 ## The middleware contract
 
-A `RouteMiddleware` is a route endomorphism: a function from a route to a route of the same type.
+A `RouteMiddleware` is a function from a route to a route: `(route: AnyRoute) => AnyRoute`.
 
 ```ts
-import type { AnyRoute, RouteMiddleware } from "@canonical/router-core";
+import type { RouteMiddleware } from "@canonical/router-core";
 
-const passthrough: RouteMiddleware = <TRoute extends AnyRoute>(
-  currentRoute: TRoute,
-): TRoute => {
-  return currentRoute;
-};
+const passthrough: RouteMiddleware = (currentRoute) => currentRoute;
 ```
 
-The `<TRoute extends AnyRoute>` generic is what keeps middleware type-preserving: the route you return is the same shape (and same named-route type) as the one you received. Returning the route unchanged is always valid — that is the correct response when a rule does not apply.
+It works on `AnyRoute` because the router erases every route to `AnyRoute` while it applies middleware. `createRouter` keeps the route map's own types (route names, params, search) for the router it returns, so nothing is lost by writing middleware against `AnyRoute`. Those types describe the routes as declared, before middleware ran: a middleware that rewrites `url` or adds a param does not change them. Returning the route unchanged is always valid — that is the correct response when a rule does not apply.
 
-A middleware **factory** is a function that captures configuration and returns a `RouteMiddleware`. Write the inner function with the real generic signature — no `as RouteMiddleware` cast on the whole function:
+A middleware **factory** is a function that captures configuration and returns a `RouteMiddleware`. Annotate the factory's return type and the inner function's parameter and return types are inferred:
 
 ```ts
 function withSomething(config: string): RouteMiddleware {
-  return <TRoute extends AnyRoute>(currentRoute: TRoute): TRoute => {
+  return (currentRoute) => {
     // inspect currentRoute.url, currentRoute.meta, etc.
     return currentRoute;
   };
 }
 ```
 
-One narrow assertion remains when you *replace a property*: overriding `warm` (or `url`) on the spread object widens that property's type, and TypeScript cannot prove the result is still `TRoute`. Assert the constructed object back — `return { ...currentRoute, warm: guardedWarm } as TRoute;` — and keep the function signature itself honest. This mirrors the real `withAuth` factory in the boilerplate.
+Replacing a property needs no type assertion either: `{ ...currentRoute, warm: guardedWarm }` is an `AnyRoute`, and a replacement `warm` gets its parameter types from `AnyRoute`.
 
 ## How middleware is applied
 
@@ -74,10 +70,8 @@ Redirect anonymous visitors away from protected routes before their data is warm
 ```ts
 import {
   type AnyRoute,
-  type NavigationContext,
   redirect,
   type RouteMiddleware,
-  type RouteParamValues,
 } from "@canonical/router-core";
 
 const protectedPaths = new Set(["/account"]);
@@ -87,41 +81,32 @@ function hasDemoAuth(search: unknown): boolean {
 }
 
 export function withAuth(loginPath: string): RouteMiddleware {
-  return <TRoute extends AnyRoute>(currentRoute: TRoute): TRoute => {
+  return (currentRoute) => {
     if (!protectedPaths.has(currentRoute.url)) {
       return currentRoute;
     }
 
     const currentWarm = currentRoute.warm;
-    const guardedWarm = (
-      params: unknown,
-      search: unknown,
-      context: NavigationContext,
-    ) => {
-      if (!hasDemoAuth(search)) {
-        const from = currentRoute.render(
-          (params ?? {}) as RouteParamValues | Record<string, never>,
-        );
 
-        redirect(`${loginPath}?from=${encodeURIComponent(from)}`, 302);
-      }
+    return {
+      ...currentRoute,
+      warm: (params, search, navigation) => {
+        if (!hasDemoAuth(search)) {
+          const from = currentRoute.render(params);
 
-      if (currentWarm) {
-        return currentWarm(params, search, context);
-      }
+          redirect(`${loginPath}?from=${encodeURIComponent(from)}`, 302);
+        }
+
+        return currentWarm?.(params, search, navigation);
+      },
     };
-
-    // Overriding `warm` widens the property's type, so the object needs a
-    // local assertion back to TRoute; the middleware's signature itself is
-    // the real generic contract.
-    return { ...currentRoute, warm: guardedWarm } as TRoute;
   };
 }
 ```
 
 What makes this correct against the current API:
 
-- **The data hook is `warm`, not `fetch`.** The route's only data hook is `warm(params, search, context)`. The middleware captures the original (`const currentWarm = currentRoute.warm;`) and delegates to it once the auth check passes.
+- **The data hook is `warm`, not `fetch`.** The route's only data hook is `warm(params, search, navigation)`. The middleware captures the original (`const currentWarm = currentRoute.warm;`) and delegates to it once the auth check passes.
 - **`redirect()` does not return — it throws.** `redirect(to, status)` constructs a `RouteRedirect` (exported as `Redirect`) and throws it; its return type is `never`. You do not `return redirect(...)`. The throw unwinds out of the void-returning `warm`, and the router catches it and performs the navigation. Because the redirect throws, the `currentWarm(...)` call below it is unreachable for unauthenticated visitors — exactly the intent.
 - **The throw is honored from async hooks too.** A synchronous throw is applied before the navigation commits. If the guard is `async` (say, a session fetch precedes the check), the rejection carrying the `RouteRedirect` arrives after the route has already committed and rendered — the router then applies it late: the page shows briefly, then the redirect lands (as a history *replace*, so Back does not return to the guarded page). A superseded or abandoned navigation drops the late redirect. Fire-and-forget means render is never blocked; the flash is the honest price.
 - **`warm` returns `void | Promise<void>`.** The redirect is a side effect on the control flow, not a value the hook hands back. Never try to model the redirect as a return value or a resolved promise.
@@ -171,35 +156,27 @@ This is the corrected shape of the auth recipe: the **throwing** path lives insi
 Prefix every route with a `:locale` segment and inject the resolved locale into downstream `warm` work. Because `applyMiddleware` rebuilds the codec from the rewritten `url`, both matching and link-building pick up the new segment automatically.
 
 ```ts
-import {
-  type AnyRoute,
-  type NavigationContext,
-  type RouteMiddleware,
-} from "@canonical/router-core";
+import type { RouteMiddleware } from "@canonical/router-core";
 
 export function withI18n(defaultLocale: string): RouteMiddleware {
-  return <TRoute extends AnyRoute>(currentRoute: TRoute): TRoute => {
+  return (currentRoute) => {
     const currentWarm = currentRoute.warm;
 
     return {
       ...currentRoute,
       url: `/:locale${currentRoute.url === "/" ? "" : currentRoute.url}`,
       warm: currentWarm
-        ? (
-            params: Record<string, string>,
-            search: unknown,
-            context: NavigationContext,
-          ) => {
+        ? (params, search, navigation) => {
             const locale = params.locale ?? defaultLocale;
 
             return currentWarm(
               params,
               { ...(search as object), locale },
-              context,
+              navigation,
             );
           }
         : undefined,
-    } as TRoute;
+    };
   };
 }
 ```
@@ -208,7 +185,7 @@ Notes:
 
 - The rewritten `url` becomes `/:locale/account`, `/:locale/guides/:slug`, and so on. You do not call `matchPath`/`renderPattern` yourself — `applyMiddleware` does it from `transformed.url`.
 - `warm` stays `undefined` when the source route has no data hook. Wrapping a non-existent hook would force a hook onto a route that never had one.
-- The locale is folded into `search` for the delegated `warm` call; the original three-argument shape `(params, search, context)` is preserved.
+- The locale is folded into `search` for the delegated `warm` call; the original three-argument shape `(params, search, navigation)` is preserved.
 
 ### Rationale
 
@@ -221,40 +198,33 @@ Notes:
 Measure how long a route's navigation-time `warm` runs. Pure instrumentation: it never changes routing behaviour.
 
 ```ts
-import {
-  type AnyRoute,
-  type NavigationContext,
-  type RouteMiddleware,
-} from "@canonical/router-core";
+import type { RouteMiddleware } from "@canonical/router-core";
 
 export function withTiming(
   report: (event: { route: string; durationMs: number }) => void,
 ): RouteMiddleware {
-  return <TRoute extends AnyRoute>(currentRoute: TRoute): TRoute => {
+  return (currentRoute) => {
     const currentWarm = currentRoute.warm;
 
     if (!currentWarm) {
       return currentRoute;
     }
 
-    const timedWarm = async (
-      params: unknown,
-      search: unknown,
-      context: NavigationContext,
-    ) => {
-      const startedAt = performance.now();
+    return {
+      ...currentRoute,
+      warm: async (params, search, navigation) => {
+        const startedAt = performance.now();
 
-      try {
-        return await currentWarm(params, search, context);
-      } finally {
-        report({
-          durationMs: performance.now() - startedAt,
-          route: currentRoute.url,
-        });
-      }
+        try {
+          return await currentWarm(params, search, navigation);
+        } finally {
+          report({
+            durationMs: performance.now() - startedAt,
+            route: currentRoute.url,
+          });
+        }
+      },
     };
-
-    return { ...currentRoute, warm: timedWarm } as TRoute;
   };
 }
 ```
@@ -277,7 +247,6 @@ Share one wrapper across a set of routes by prepending it to each route's `wrapp
 
 ```ts
 import {
-  type AnyRoute,
   type RouteMiddleware,
   type WrapperDefinition,
   wrapper,
@@ -292,19 +261,17 @@ const shellBoundary = wrapper<ReactElement>({
 export function withErrorBoundary(
   boundary: WrapperDefinition<ReactElement> = shellBoundary,
 ): RouteMiddleware {
-  return <TRoute extends AnyRoute>(currentRoute: TRoute): TRoute => {
-    return {
-      ...currentRoute,
-      wrappers: [boundary, ...currentRoute.wrappers],
-    } as TRoute;
-  };
+  return (currentRoute) => ({
+    ...currentRoute,
+    wrappers: [boundary, ...currentRoute.wrappers],
+  });
 }
 ```
 
 Notes:
 
 - `wrappers` is always present on a `RouteDefinition` (it defaults to `[]`), so `[boundary, ...currentRoute.wrappers]` is safe without a guard.
-- `wrapper()` takes a single type parameter, `wrapper<TRendered>` (here `ReactElement`). A wrapper's own optional `warm` is `(params, context)` — two arguments, no `search` — distinct from a route's three-argument `warm`.
+- `wrapper()` takes a single type parameter, `wrapper<TRendered>` (here `ReactElement`). A wrapper's own optional `warm` is `(params, navigation)` — two arguments, no `search` — distinct from a route's three-argument `warm`.
 - The boundary in the wrapper's JSX catches **render errors** only. Data errors never throw into React: a `StatusResponse` thrown from a `warm` becomes the committed location's `status`, so the wrapper (or any component) reads `useRoute().status` and conditionally renders error UI. Router handles data errors as state; React handles render errors — two channels, two mechanisms.
 
 ### Rationale
@@ -347,7 +314,7 @@ export const middleware = [withAuth("/login")] as const;
 
 - return the original route unchanged when the rule does not apply
 - capture and delegate to `currentRoute.warm` — never assume it exists, and never replace it with a hook the route never had
-- there is no `fetch` field; `warm(params, search, context)` is the only route data hook
+- there is no `fetch` field; `warm(params, search, navigation)` is the only route data hook
 - `redirect()` throws (`never`) — call it for its side effect inside `warm`, never `return` it; thrown sync it applies before commit, thrown from an async hook it applies late (render never blocks)
 - factor any decision a server also needs into a pure helper fed by the router's match (the `getAuthRedirectForMatch` pattern) so client and server share one policy
 - prefer middleware for cross-cutting policy, wrappers (`wrapper()` + `group()`) for layout and shared UI

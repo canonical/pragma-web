@@ -108,8 +108,12 @@ export type InferParams<TPath extends string, TParamsSchema> = [
       : InferOutput<Exclude<TParamsSchema, undefined>>
     : RouteParams<TPath>;
 
+/** The last argument of every route and wrapper `warm`. */
 export interface NavigationContext {
+  /** Aborts when the navigation that ran this `warm` is superseded. */
   readonly signal: AbortSignal;
+  /** The value passed to `createRouter()` as `context`. */
+  readonly context: RouterContext;
 }
 
 export type RouteModule = object;
@@ -133,7 +137,7 @@ export interface WrapperDefinition<TRendered = unknown> {
     TRendered
   >;
   readonly warm?: BivariantCallback<
-    [params: RouteParamValues, context: NavigationContext],
+    [params: RouteParamValues, navigation: NavigationContext],
     void | Promise<void>
   >;
 }
@@ -175,12 +179,14 @@ export type AnyRouteContent = BivariantCallback<
 /**
  * Augmentable registration interface for application-wide router types.
  *
- * Declare `meta` once to type every route's `meta`:
+ * Declare `meta` once to type every route's `meta`, and `context` to type
+ * the value every `warm` receives:
  *
  * ```ts
  * declare module "@canonical/router-core" {
  *   interface RouterRegister {
  *     meta: { readonly label?: string };
+ *     context: { readonly environment: Environment };
  *   }
  * }
  * ```
@@ -198,6 +204,15 @@ export interface RouterRegister {}
 export type RouteMeta = RouterRegister extends { meta: infer TMeta }
   ? TMeta
   : Readonly<Record<string, unknown>>;
+
+/**
+ * The type of the application value `createRouter()` takes as `context` and
+ * passes to every `warm`: the type declared on {@link RouterRegister}, or
+ * `unknown` when none is declared.
+ */
+export type RouterContext = RouterRegister extends { context: infer TContext }
+  ? TContext
+  : unknown;
 
 export interface DataRouteInput<
   TPath extends string = string,
@@ -217,7 +232,7 @@ export interface DataRouteInput<
     [
       params: InferParams<TPath, TParamsSchema>,
       search: InferSearch<TSearchSchema>,
-      context: NavigationContext,
+      navigation: NavigationContext,
     ],
     void | Promise<void>
   >;
@@ -271,7 +286,7 @@ export interface DataRouteDefinition<
     [
       params: InferParams<TPath, TParamsSchema>,
       search: InferSearch<TSearchSchema>,
-      context: NavigationContext,
+      navigation: NavigationContext,
     ],
     void | Promise<void>
   >;
@@ -315,7 +330,11 @@ export interface AnyRoute {
   readonly url: string;
   readonly content?: AnyRouteContent;
   readonly warm?: BivariantCallback<
-    [params: unknown, search: unknown, context: NavigationContext],
+    [
+      params: Readonly<Record<string, unknown>>,
+      search: unknown,
+      navigation: NavigationContext,
+    ],
     void | Promise<void>
   >;
   readonly params?: StandardSchemaV1;
@@ -352,9 +371,15 @@ export type GroupedRouteMap<
     : never;
 };
 
-export type RouteMiddleware = <TRoute extends AnyRoute>(
-  route: TRoute,
-) => TRoute;
+/**
+ * A route-to-route transformation applied once, before the router exists.
+ *
+ * Typed over {@link AnyRoute}: the router erases each route to `AnyRoute`
+ * while applying middleware, and `createRouter()` keeps the route map's
+ * own types, so a middleware can replace `warm` or `content` without a
+ * type assertion.
+ */
+export type RouteMiddleware = (route: AnyRoute) => AnyRoute;
 
 export type RouteMap = Record<string, AnyRoute>;
 
@@ -814,6 +839,14 @@ export interface RouterLoadResult<
 }
 
 /**
+ * The `context` option: required when a {@link RouterContext} that excludes
+ * `undefined` is declared, optional otherwise.
+ */
+type RouterContextOption = undefined extends RouterContext
+  ? { readonly context?: RouterContext }
+  : { readonly context: RouterContext };
+
+/**
  * Options accepted by `createRouter()`.
  *
  * Deliberately not generic over the route map (considered and declined):
@@ -821,10 +854,12 @@ export interface RouterLoadResult<
  * `hydratedState.routeId`, a serialized string that `hydrate()` already
  * re-validates against the live match at runtime, so the extra generic
  * would thread through every consumer without adding a check.
+ *
+ * `context` is passed, unchanged, to every route and wrapper `warm`.
  */
 export interface RouterOptions<
   TNotFound extends AnyRoute | undefined = undefined,
-> {
+> extends RouterContextOption {
   readonly adapter?: PlatformAdapter;
   readonly accessibility?: RouterAccessibilityOptions;
   readonly hydratedState?: RouterDehydratedState<RouteMap>;
