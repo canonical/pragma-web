@@ -41,7 +41,7 @@ jobs:
         # How many test tasks Nx runs at once on the 4-core runner, written
         # out rather than left to Nx's default.
       - name: Unit tests
-        run: bunx nx affected -t test --exclude=tag:playwright --parallel=4 --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
+        run: bunx nx affected -t test --exclude=tag:playwright --parallel=3 --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
         env:
           NX_PROFILE: nx-profile.json
 
@@ -105,7 +105,7 @@ jobs:
         # written out rather than left to Nx's default.
       - name: Browser suites
         if: ${{ steps.pw.outputs.required == 'true' }}
-        run: bun run test:browser affected --parallel=3 --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
+        run: bun run test:browser affected --parallel=1 --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
         env:
           NX_PROFILE: nx-profile.json
 
