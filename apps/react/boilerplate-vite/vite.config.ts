@@ -24,8 +24,8 @@ export default defineConfig(({ mode }) => ({
   // `@rolldown/plugin-babel` escape hatch; `vite-plugin-relay-lite` does the
   // same rewrite with its own parser and no Babel, and works on Vite 8 /
   // rolldown despite its peer range stopping at Vite 7 (bun installs it with
-  // only a peer-version warning). `codegen: false` because artifacts are
-  // committed and regenerated explicitly via `bun run relay` / `relay:watch`.
+  // only a peer-version warning). `codegen: false` because the compiler runs
+  // as its own visible step: the `pre` scripts and `relay:watch` in `dev*`.
   // dsIcons() serves the @canonical/ds-assets icons at /icons in dev and
   // copies them into the client build output — design-system components
   // fetch glyphs at runtime from `/icons/<name>.svg#<name>`, and an

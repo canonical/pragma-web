@@ -109,13 +109,14 @@ production behaviour.
   (`renderPage.js`, `renderSitemap.js`). Needed only for `preview:*`; the
   `preview:*` scripts run it.
 - `bun run build:all` — the client bundle plus the static Storybook.
-- `bun run relay` — `relay-compiler`, regenerating the artifacts in the
-  `__generated__/` folder beside each `graphql` tag. The artifacts are
-  committed (the Vite plugin runs with `codegen: false`), so run this after
-  editing any `graphql` tag or the schema — the build does not regenerate them
-  for you.
-- `bun run relay:watch` — the same, re-running on change; pair it with `dev:*`
-  while working on queries.
+- `bun run relay` — `relay-compiler`, generating the artifacts in the
+  `__generated__/` folder beside each `graphql` tag. They are not committed;
+  each script that needs them runs this first, as a `pre` script
+  (`prebuild:client`, `pretest`, `precheck:ts`, the Storybook ones).
+- `bun run relay:watch` — the compiler again on every change under `src/` or
+  to `schema.graphql`, through `node --watch-path` (no watchman). The `dev*`
+  scripts run it beside the server as two named processes, `relay:watch` and
+  `client` (or `server:bun`, `server:express`).
 
 ## Testing
 
@@ -165,6 +166,7 @@ src/
 ├── routes.tsx            Root route map, and the router's context type
 ├── Shell.tsx             The application inside #root, on both sides
 └── types.ts              The initial data the page carries
+schema.graphql            The GraphQL schema, by hand: the compiler and the mock read it
 public/                   Files served verbatim at a fixed URL (favicon, robots.txt)
 test/e2e/                 The server-matrix end-to-end suite
 ```
@@ -215,14 +217,15 @@ environment starts from it and fetches nothing again.
 `src/relay/createEnvironment.ts`, a short file that is yours to edit (to add
 an authorisation header, say). With no endpoint it runs every operation
 in-process against an executable mock schema (`src/relay/schema.ts`, built
-from the SDL in `src/relay/schema.graphql`) backed by a small deterministic
+from the SDL in `schema.graphql`, at the project root, written by hand) backed by a small deterministic
 catalog. Set `VITE_GRAPHQL_URL` to post operations to a real GraphQL endpoint
 instead; the server passes the endpoint to the browser with the page.
 
-**Generated artifacts are committed.** The Vite plugin runs with
-`codegen: false`, so the `__generated__/` folders are not rebuilt on the fly:
-after editing a `graphql` tag or the schema, run `bun run relay` (or keep
-`bun run relay:watch` running) to regenerate the artifacts, and commit them.
+**Generated artifacts are not committed.** Each `__generated__/` folder sits
+beside its queries and is ignored by git (`.gitignore`) and Biome; the `dev*`
+scripts keep it current with `relay:watch`, and every build, test and check
+script compiles it first. The schema the compiler reads is `schema.graphql`,
+at the project root, written by hand.
 
 ## Internationalisation (i18n)
 
