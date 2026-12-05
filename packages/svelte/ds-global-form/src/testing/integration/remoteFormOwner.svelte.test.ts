@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import createRemoteForm from "../createRemoteForm.svelte.js";
-import RemoteOwnedForm from "../RemoteOwnedForm.fixtures.svelte";
-import type { RemoteOwnedInput } from "../types.js";
+import type { RemoteOwnedInput } from "../index.js";
+import { createRemoteForm, RemoteOwnedForm } from "../index.js";
 
 describe("A SvelteKit remote form as a form owner", () => {
   it("binds fields by name, nested and prefixed ones too", async () => {

@@ -48,7 +48,7 @@ export interface LensEntry {
  * THE ORDER STAYS DECLARED HERE, and must not be derived from the
  * collector. `appRoutes`' key order happens to filter down to exactly this
  * sequence today, which makes deriving it tempting and wrong: it would
- * couple the rail's visual order to a destructuring order in `routes.tsx`,
+ * couple the rail's visual order to the spread order in `routes.tsx`,
  * and it inverts the rule — the owner ruled the ORDER, and the digits
  * follow from it, not the reverse.
  */

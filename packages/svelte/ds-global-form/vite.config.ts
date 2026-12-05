@@ -86,7 +86,12 @@ export default defineConfig({
           name: "server",
           environment: "node",
           include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
-          exclude: ["src/**/*.svelte.test.ts", "src/**/*.ssr.test.ts"],
+          // Type tests are checked by svelte-check, never run.
+          exclude: [
+            "src/**/*.svelte.test.ts",
+            "src/**/*.ssr.test.ts",
+            "src/**/*.types.test.ts",
+          ],
         },
       },
     ],
