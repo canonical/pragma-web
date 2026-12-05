@@ -68,8 +68,9 @@
           --surface-color-foreground-checkbox-checkmark,
           var(--color-foreground-checkbox-checkmark)
         );
-        mask-image: url("/icons/checkmark.svg#checkmark");
-        -webkit-mask-image: url("/icons/checkmark.svg#checkmark");
+        /* The ds-assets `checkmark` icon, inline: no request. */
+        mask-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='checkmark'%3E%3Cpath d='M11.9191 3.524L13.1261 4.414L6.65414 13.2L2.99414 9.32L4.08614 8.29L6.51214 10.861L11.9191 3.524Z' fill='currentColor'/%3E%3C/g%3E%3C/svg%3E");
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='checkmark'%3E%3Cpath d='M11.9191 3.524L13.1261 4.414L6.65414 13.2L2.99414 9.32L4.08614 8.29L6.51214 10.861L11.9191 3.524Z' fill='currentColor'/%3E%3C/g%3E%3C/svg%3E");
       }
     }
 
@@ -89,8 +90,9 @@
           --surface-color-foreground-checkbox-checkmark,
           var(--color-foreground-checkbox-checkmark)
         );
-        mask-image: url("/icons/minus.svg#minus");
-        -webkit-mask-image: url("/icons/minus.svg#minus");
+        /* The ds-assets `minus` icon, inline: no request. */
+        mask-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='minus'%3E%3Cpath d='M14.8489 7.25V8.75H1.1499V7.25H14.8489Z' fill='currentColor'/%3E%3C/g%3E%3C/svg%3E");
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='minus'%3E%3Cpath d='M14.8489 7.25V8.75H1.1499V7.25H14.8489Z' fill='currentColor'/%3E%3C/g%3E%3C/svg%3E");
       }
     }
 
