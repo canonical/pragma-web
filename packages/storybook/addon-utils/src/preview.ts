@@ -10,6 +10,8 @@ import {
   KEY_GRID,
   KEY_OUTLINES,
   KEY_SCHEME,
+  KEY_SPACING_BUCKET_ALL_TIERS,
+  KEY_SPACING_BUCKET_BANDS,
   KEY_SPACING_BUCKET_BASELINE,
 } from "./constants.js";
 import { withUtilStyles } from "./withUtilStyles.js";
@@ -27,6 +29,8 @@ const preview: ProjectAnnotations<Renderer> = {
     [KEY_SCHEME]: undefined,
     [KEY_BASELINE]: undefined,
     [KEY_SPACING_BUCKET_BASELINE]: false,
+    [KEY_SPACING_BUCKET_BANDS]: true,
+    [KEY_SPACING_BUCKET_ALL_TIERS]: false,
     [KEY_OUTLINES]: undefined,
     [KEY_DENSITY]: undefined,
     [KEY_CONTEXT]: undefined,

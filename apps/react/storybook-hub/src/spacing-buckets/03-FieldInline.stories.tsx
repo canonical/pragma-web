@@ -1,5 +1,8 @@
 import { Button, InlineCode, KeyboardKey } from "@canonical/react-ds-global";
 import {
+  ComboboxInput,
+  NumberInput,
+  PasswordInput,
   SelectInput,
   TextareaInput,
   TextInput,
@@ -15,50 +18,126 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Entered data and input-like text, then a Button as the breaker. The blue
- * bands are the inline insets: every field-like owner takes the 8px field
- * inset in every tier, while the Button keeps its wider action inset. A
- * select's chevron room is its own, not part of the text inset.
- */
+const releases = [
+  { value: "jammy", label: "22.04" },
+  { value: "noble", label: "24.04" },
+];
+
 export const FieldInline: Story = {
   name: "03 Field inline",
   render: () => (
     <BucketPage
-      rule="Entered data and input-like rows use the field inset on their inline edges; the role stays separate from action insets and mark gaps."
-      why="Text you type or read as data sits the same distance from its box edge, so fields, code and keys line their text up. It is 8px in every tier."
+      rule="Fields, inline code and keys use the 8px field inset."
+      why="Compare where entered text and inline data start. The Select, Password and Combobox reserve room for their trailing controls. The Button shows the action inset."
     >
-      {() => (
-        <Row>
-          <Peer measure="inline" name="TextInput">
-            <TextInput aria-label="Name" defaultValue="Ada Lovelace" />
-          </Peer>
-          <Peer measure="inline" name="SelectInput">
-            <SelectInput
-              aria-label="Release"
-              options={[
-                { value: "jammy", label: "22.04" },
-                { value: "noble", label: "24.04" },
-              ]}
-            />
-          </Peer>
-          <Peer measure="inline" name="TextareaInput">
-            <TextareaInput aria-label="Notes" rows={2} defaultValue="Notes" />
-          </Peer>
-          <Peer measure="inline" name="InlineCode" target="code">
-            <p>
-              <InlineCode>apt install</InlineCode>
-            </p>
-          </Peer>
-          <Peer measure="inline" name="KeyboardKey" target=".keyboard-key, kbd">
-            <p>
-              <KeyboardKey keyValue="a" />
-            </p>
-          </Peer>
-          <Peer measure="inline" name="Button (action inset)">
-            <Button>Save</Button>
-          </Peer>
-        </Row>
+      {(tier) => (
+        <>
+          <h3 className="h5">Field inset · 8px</h3>
+          <Row layout="stack">
+            <Peer
+              aside
+              axis="inline"
+              measure="inline"
+              name="Text input"
+              target="input"
+            >
+              <div className="bucket-control-field">
+                <TextInput aria-label="Name" defaultValue="Ada Lovelace" />
+              </div>
+            </Peer>
+            <Peer
+              aside
+              axis="inline"
+              measure="inline"
+              name="Select"
+              target="select"
+            >
+              <div className="bucket-control-field">
+                <SelectInput aria-label="Release" options={releases} />
+              </div>
+            </Peer>
+            <Peer
+              aside
+              axis="inline"
+              measure="inline"
+              name="Number input"
+              target="input"
+            >
+              <div className="bucket-control-field">
+                <NumberInput aria-label="Count" defaultValue={3} />
+              </div>
+            </Peer>
+            <Peer
+              aside
+              axis="inline"
+              measure="inline"
+              name="Password input"
+              target="input"
+            >
+              <div className="bucket-control-field">
+                <PasswordInput aria-label="Password" defaultValue="secret" />
+              </div>
+            </Peer>
+            <Peer
+              aside
+              axis="inline"
+              measure="inline"
+              name="Combobox input"
+              target='input[role="combobox"]'
+            >
+              <div className="bucket-control-field">
+                <ComboboxInput
+                  aria-label="Release codename"
+                  options={releases}
+                  value="noble"
+                />
+              </div>
+            </Peer>
+            <Peer
+              aside
+              axis="inline"
+              measure="inline"
+              name="Textarea"
+              target="textarea"
+            >
+              <div className="bucket-control-field">
+                <TextareaInput
+                  aria-label="Notes"
+                  rows={2}
+                  defaultValue={"Ubuntu\nSummit"}
+                />
+              </div>
+            </Peer>
+            <Peer
+              aside
+              axis="inline"
+              measure="inline"
+              name="Inline code"
+              target="code"
+            >
+              <p>
+                <InlineCode>apt install</InlineCode>
+              </p>
+            </Peer>
+            <Peer
+              aside
+              axis="inline"
+              measure="inline"
+              name="Keyboard key"
+              target=".keyboard-key, kbd"
+            >
+              <p>
+                <KeyboardKey keyValue="a" />
+              </p>
+            </Peer>
+          </Row>
+          <h3 className="h5">Action inset · {tier === "site" ? 16 : 12}px</h3>
+          <Row layout="stack">
+            <Peer aside axis="inline" measure="inline" name="Button">
+              <Button>Save</Button>
+            </Peer>
+          </Row>
+        </>
       )}
     </BucketPage>
   ),

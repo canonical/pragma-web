@@ -1,4 +1,3 @@
-import { SwitchInput } from "@canonical/react-ds-global-form";
 import type { Meta } from "@storybook/react-vite";
 import {
   type CSSProperties,
@@ -6,12 +5,12 @@ import {
   type ReactElement,
   type ReactNode,
   useContext,
-  useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import "./comparison.css";
 
 export const tiers = [
   { tier: "site", label: "Sites" },
@@ -36,27 +35,33 @@ type BaselineGrid = Box & {
   step: number;
 };
 
-const colors: Record<Kind, string> = {
-  inset: "rgb(0 102 204 / 0.22)",
-  gap: "rgb(204 102 0 / 0.3)",
-  keyline: "rgb(204 0 102 / 0.9)",
-  tick: "rgb(204 0 102 / 0.9)",
-  guide: "rgb(204 0 102 / 0.45)",
-};
-
 const BandsContext = createContext(true);
 const BucketGridContext = createContext(false);
+const TierContext = createContext<Tier | "all">("app");
 
 export const bucketStory = {
   parameters: { layout: "fullscreen", spacingBucketBaseline: true },
   decorators: [
-    (Story, { globals }) => (
-      <BucketGridContext.Provider
-        value={globals.spacingBucketBaseline === true}
-      >
-        <Story />
-      </BucketGridContext.Provider>
-    ),
+    (Story, { globals }) => {
+      const currentTier = tiers.find(({ tier }) => tier === globals.context);
+      return (
+        <TierContext.Provider
+          value={
+            globals.spacingBucketAllTiers === true
+              ? "all"
+              : (currentTier?.tier ?? "app")
+          }
+        >
+          <BandsContext.Provider value={globals.spacingBucketBands !== false}>
+            <BucketGridContext.Provider
+              value={globals.spacingBucketBaseline === true}
+            >
+              <Story />
+            </BucketGridContext.Provider>
+          </BandsContext.Provider>
+        </TierContext.Provider>
+      );
+    },
   ],
 } satisfies Pick<Meta, "parameters" | "decorators">;
 const px = (value: string): number => Number.parseFloat(value) || 0;
@@ -103,6 +108,66 @@ const textStart = (element: Element): number | undefined => {
   const rect = range.getClientRects()[0];
   if (!rect) return undefined;
   return styleOf(element).direction === "rtl" ? rect.right : rect.left;
+};
+
+const inlineEdges = (element: Element): number[] => {
+  const rect = element.getBoundingClientRect();
+  const style = styleOf(element);
+  return style.direction === "rtl"
+    ? [
+        rect.right,
+        rect.right - px(style.borderRightWidth) - px(style.paddingRight),
+      ]
+    : [
+        rect.left,
+        rect.left + px(style.borderLeftWidth) + px(style.paddingLeft),
+      ];
+};
+
+/** Measures the CSS alignment baseline exposed by the native control. */
+const nativeBaselineOf = (
+  element: Element,
+  box: DOMRect,
+): number | undefined => {
+  if (!element.matches('input:not([type="range"]), select')) return undefined;
+  const doc = element.ownerDocument;
+  const rig = doc.createElement("span");
+  rig.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
+  const clone = element.cloneNode(true) as HTMLInputElement | HTMLSelectElement;
+  clone.removeAttribute("id");
+  clone.removeAttribute("name");
+  clone.tabIndex = -1;
+  const style = styleOf(element);
+  Object.assign(clone.style, {
+    display: "inline-block",
+    position: "static",
+    verticalAlign: "baseline",
+    font: style.font,
+    lineHeight: style.lineHeight,
+    boxSizing: "border-box",
+    appearance: style.appearance,
+    padding: style.padding,
+    borderWidth: style.borderWidth,
+    borderStyle: style.borderStyle,
+    margin: "0",
+    inlineSize: `${box.width}px`,
+    blockSize: `${box.height}px`,
+    minInlineSize: "0",
+    maxInlineSize: "none",
+  });
+  const marker = doc.createElement("span");
+  marker.style.cssText = "display:inline-block;inline-size:0;block-size:0";
+  rig.append(clone, marker);
+  element.parentElement?.append(rig);
+  const measured = clone.getBoundingClientRect();
+  const baseline = marker.getBoundingClientRect().top;
+  rig.remove();
+  if (
+    Math.abs(box.width - measured.width) > 0.02 ||
+    Math.abs(box.height - measured.height) > 0.02
+  )
+    return undefined;
+  return box.top + baseline - measured.top;
 };
 
 /** Whether `element` paints a box: hidden or collapsed parts are skipped. */
@@ -201,6 +266,42 @@ const measureGrid = (
   ];
 };
 
+const gridOutsideCaptions = (
+  row: HTMLElement,
+  origin: DOMRect,
+  grids: BaselineGrid[],
+  rowTops: number[],
+): BaselineGrid[] => {
+  const captions = [
+    ...row.querySelectorAll(":scope > [data-peer] > small"),
+  ].map((caption) => caption.getBoundingClientRect());
+  return grids.flatMap((grid) =>
+    rowTops.flatMap((top, index) => {
+      const band = intersect(grid, {
+        left: origin.left,
+        right: origin.right,
+        top: origin.top + top,
+        bottom: origin.top + (rowTops[index + 1] ?? origin.height),
+      });
+      const visible = captions.reduce<Box[]>(
+        (boxes, caption) => boxes.flatMap((box) => cutOut(box, caption)),
+        hasArea(band) ? [band] : [],
+      );
+      return visible.map(
+        (box): BaselineGrid => ({
+          scope: grid.scope,
+          step: grid.step,
+          left: box.left - origin.left,
+          right: box.right - origin.left,
+          top: box.top - origin.top,
+          bottom: box.bottom - origin.top,
+          baseline: grid.baseline - origin.top + top,
+        }),
+      );
+    }),
+  );
+};
+
 /**
  * The area where `element` can be seen, in page coordinates: its frame's
  * viewport, cut by every scrollport between it and `stop`.
@@ -259,14 +360,18 @@ const targetsOf = (peer: HTMLElement, selector = peer.dataset.target) => {
     }));
   const framed = [...peer.querySelectorAll("iframe")].flatMap((frame) => {
     const r = frame.getBoundingClientRect();
+    const port = clipOf(frame, peer);
     return [...(frame.contentDocument?.querySelectorAll(selector) ?? [])]
       .filter(isRendered)
-      .map((element) => ({
-        element,
-        dx: r.left,
-        dy: r.top,
-        clip: clipOf(element, null, r),
-      }));
+      .map((element) => {
+        const clip = clipOf(element, null, r);
+        return {
+          element,
+          dx: r.left,
+          dy: r.top,
+          clip: port && clip ? intersect(port, clip) : clip,
+        };
+      });
   });
   return [...own, ...framed];
 };
@@ -334,18 +439,34 @@ const measurePeer = (peer: HTMLElement): Shape[] => {
         add(r.left, r.top, r.width, t, "inset");
         add(r.left, r.bottom - b, r.width, b, "inset");
         add(r.left, r.bottom, r.width, px(s.marginBottom), "gap");
-        const base = baselineOf(target);
+        if (peer.parentElement?.dataset.layout === "control" && (t || b)) {
+          add(r.left - 4, r.top - 0.5, 8, 1, "tick");
+          add(r.left - 4, r.bottom + px(s.marginBottom) - 0.5, 8, 1, "tick");
+        }
+        const base = baselineOf(target) ?? nativeBaselineOf(target, r);
         if (base !== undefined) add(r.left - 4, base - 0.5, 8, 1, "tick");
       }
       if (measure.includes("inline")) {
-        add(r.left, r.top + t, l, r.height - t - b, "inset");
-        add(r.right - e, r.top + t, e, r.height - t - b, "inset");
+        const left = r.left + px(s.borderLeftWidth);
+        const right = r.right - px(s.borderRightWidth);
+        add(left, r.top + t, l, r.height - t - b, "inset");
+        add(right - e, r.top + t, e, r.height - t - b, "inset");
+        if (peer.dataset.axis === "inline") {
+          const edges = inlineEdges(target);
+          const label = textStart(target);
+          if (
+            label !== undefined &&
+            Math.abs(label - (edges[1] ?? label)) > 0.5
+          )
+            edges.push(label);
+          for (const x of edges) add(x - 0.5, r.top, 1, r.height, "keyline");
+        }
       }
     }
     if (measure.includes("gaps")) {
       // Block gaps run between margin boxes, so a text's own grid
       // compensation is not read as a gap.
-      const kids = [...target.children].map((kid) => {
+      const kids = [...target.children].filter(isRendered).map((kid) => {
         const rect = kid.getBoundingClientRect();
         const s = styleOf(kid);
         return {
@@ -356,9 +477,15 @@ const measurePeer = (peer: HTMLElement): Shape[] => {
       });
       kids.slice(1).forEach(({ rect: next, top }, i) => {
         const { rect: prev, bottom } = kids[i] as (typeof kids)[number];
-        if (next.top >= prev.bottom - 0.5)
-          add(prev.left, bottom, prev.width, top - bottom, "gap");
-        else {
+        const block =
+          peer.dataset.axis === "block" ||
+          (peer.dataset.axis !== "inline" && next.top >= prev.bottom - 0.5);
+        if (block) {
+          const gap = top - bottom;
+          if (gap > 0.5) add(prev.left, bottom, prev.width, gap, "gap");
+          else if (peer.dataset.axis === "block" && gap >= -0.5)
+            add(prev.left, bottom - 0.5, prev.width, 1, "keyline");
+        } else {
           const start = Math.min(prev.right, next.right);
           const end = Math.max(prev.left, next.left);
           add(start, prev.top, end - start, prev.height, "gap");
@@ -368,6 +495,15 @@ const measurePeer = (peer: HTMLElement): Shape[] => {
     if (measure.includes("keyline")) {
       const x = textStart(target);
       if (x !== undefined) add(x - 0.5, r.top, 1, r.height, "keyline");
+    }
+    if (measure === "lines") {
+      const style = styleOf(target);
+      const seam = r.top + px(style.paddingTop) + px(style.lineHeight);
+      add(r.left, seam - 0.5, r.width, 1, "keyline");
+      for (const line of target.querySelectorAll("label, span")) {
+        const base = baselineOf(line);
+        if (base !== undefined) add(r.left, base - 0.5, 8, 1, "tick");
+      }
     }
     if (measure.includes("fit")) {
       // A target in a table cell: every row's edges and each cell's baseline.
@@ -409,59 +545,46 @@ const measurePeer = (peer: HTMLElement): Shape[] => {
 };
 
 /**
- * One bucket: its rule, why the peers share it, the measurement bands switch,
- * and one section per tier.
+ * One bucket with the active Storybook context or the all-tier comparison.
  */
 export function BucketPage({
   rule,
   why,
+  controls,
   children,
 }: {
   readonly rule: ReactNode;
   readonly why: ReactNode;
+  readonly controls?: ReactNode;
   readonly children: (tier: Tier) => ReactNode;
 }): ReactElement {
-  const [bands, setBands] = useState(true);
-  const switchId = useId();
+  const context = useContext(TierContext);
   return (
-    <BandsContext.Provider value={bands}>
-      <main
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(0, 1fr)",
-          gap: "var(--ds-spacing-group)",
-          padding:
-            "var(--ds-spacing-inset-surface-standard-block) var(--ds-spacing-inset-surface-standard-inline)",
-        }}
-      >
-        <header>
-          <p>
-            <strong>{rule}</strong>
-          </p>
-          <p>{why}</p>
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "var(--ds-spacing-mark)",
-            }}
-          >
-            <SwitchInput
-              id={switchId}
-              checked={bands}
-              onChange={(event) => setBands(event.currentTarget.checked)}
-            />
-            <label htmlFor={switchId}>Measurement bands</label>
-          </div>
-        </header>
-        {tiers.map(({ tier, label }) => (
+    <main
+      style={{
+        display: "grid",
+        gridTemplateColumns: "minmax(0, 1fr)",
+        gap: "var(--ds-spacing-group)",
+        padding:
+          "var(--ds-spacing-inset-surface-standard-block) var(--ds-spacing-inset-surface-standard-inline)",
+      }}
+    >
+      <header>
+        <p>
+          <strong>{rule}</strong>
+        </p>
+        <p>{why}</p>
+        {controls}
+      </header>
+      {tiers
+        .filter(({ tier }) => context === "all" || context === tier)
+        .map(({ tier, label }) => (
           <section key={tier} className={tier} aria-label={label}>
             <h2>{label}</h2>
             {children(tier)}
           </section>
         ))}
-      </main>
-    </BandsContext.Provider>
+    </main>
   );
 }
 
@@ -474,18 +597,24 @@ export function BucketPage({
 export function Row({
   children,
   style,
+  layout = "scroll",
+  dir,
 }: {
   readonly children: ReactNode;
   readonly style?: CSSProperties;
+  readonly layout?: "scroll" | "stack" | "control";
+  readonly dir?: "ltr" | "rtl";
 }): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   const bands = useContext(BandsContext);
   const grid = useContext(BucketGridContext);
   const [shapes, setShapes] = useState<Shape[]>([]);
   const [grids, setGrids] = useState<BaselineGrid[]>([]);
+  const [lines, setLines] = useState<number[]>([]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: direction changes DOM geometry without resizing the row.
   useLayoutEffect(() => {
     const row = ref.current;
-    if (!row || (!bands && !grid)) {
+    if (!row || (!bands && !grid && layout !== "control")) {
       setShapes([]);
       setGrids([]);
       return;
@@ -497,42 +626,90 @@ export function Row({
         ...row.querySelectorAll<HTMLElement>(":scope > [data-peer]"),
       ];
       const next = bands ? peers.flatMap(measurePeer) : [];
-      const reference = peers[0]?.firstElementChild;
-      if (bands && reference) {
+      const body = row.querySelector("[data-body-reference]");
+      const reference = body ?? peers[0]?.firstElementChild;
+      const rowTops = body
+        ? [
+            ...new Set(
+              peers.map(
+                (peer) => peer.getBoundingClientRect().top - origin.top,
+              ),
+            ),
+          ]
+        : [0];
+      if (body) setLines(rowTops.slice(1));
+      if (bands && reference && layout === "stack") {
+        const first = peers[0];
+        const target = first && targetsOf(first)[0];
+        if (
+          target &&
+          (first.dataset.measure === "inline" ||
+            first.dataset.measure === "keyline")
+        ) {
+          const edges =
+            first.dataset.measure === "inline"
+              ? inlineEdges(target.element)
+              : [textStart(target.element)];
+          for (const x of edges) {
+            if (x !== undefined)
+              next.push({
+                x: x + target.dx - 0.5,
+                y: origin.top,
+                w: 1,
+                h: origin.height,
+                kind: "guide",
+              });
+          }
+        }
+      }
+      if (bands && reference && layout !== "stack") {
         const r = reference.getBoundingClientRect();
         const base = baselineOf(reference);
-        next.push(
-          { x: r.left, y: origin.top, w: 1, h: origin.height, kind: "guide" },
-          {
-            x: origin.left,
-            y: r.bottom + px(styleOf(reference).marginBottom),
-            w: origin.width,
-            h: 1,
+        if (!body)
+          next.push({
+            x: r.left,
+            y: origin.top,
+            w: 1,
+            h: origin.height,
             kind: "guide",
-          },
-        );
-        if (base !== undefined)
+          });
+        for (const top of rowTops) {
+          if (body)
+            next.push({
+              x: origin.left,
+              y: top + origin.top,
+              w: origin.width,
+              h: 1,
+              kind: "guide",
+            });
           next.push({
             x: origin.left,
-            y: base,
+            y: r.bottom + top + px(styleOf(reference).marginBottom),
             w: origin.width,
             h: 1,
             kind: "guide",
           });
+          if (base !== undefined)
+            next.push({
+              x: origin.left,
+              y: base + top,
+              w: origin.width,
+              h: 1,
+              kind: "guide",
+            });
+        }
       }
       setShapes(
         next.map((s) => ({ ...s, x: s.x - origin.left, y: s.y - origin.top })),
       );
       setGrids(
         grid
-          ? measureGrid(row, origin, reference).map((box) => ({
-              ...box,
-              left: box.left - origin.left,
-              right: box.right - origin.left,
-              top: box.top - origin.top,
-              bottom: box.bottom - origin.top,
-              baseline: box.baseline - origin.top,
-            }))
+          ? gridOutsideCaptions(
+              row,
+              origin,
+              measureGrid(row, origin, reference),
+              rowTops,
+            )
           : [],
       );
       // Measuring inserts and removes baseline markers; those are not moves.
@@ -546,6 +723,9 @@ export function Row({
     };
     const observer = new ResizeObserver(schedule);
     observer.observe(row);
+    for (const peer of row.querySelectorAll(":scope > [data-peer]"))
+      observer.observe(peer);
+    row.addEventListener("toggle", schedule, true);
     const scrollport = row.parentElement;
     if (grid && scrollport) {
       observer.observe(scrollport);
@@ -574,6 +754,7 @@ export function Row({
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      row.removeEventListener("toggle", schedule, true);
       scrollport?.removeEventListener("scroll", schedule);
       row.ownerDocument.fonts.removeEventListener("loadingdone", schedule);
       for (const mutations of watched) mutations.disconnect();
@@ -584,9 +765,10 @@ export function Row({
         doc.fonts.removeEventListener("loadingdone", schedule);
       }
     };
-  }, [bands, grid]);
+  }, [bands, grid, layout, dir]);
   return (
     <div
+      dir={dir}
       style={{
         overflowX: "auto",
         paddingBlock: "var(--ds-spacing-item-block)",
@@ -594,15 +776,26 @@ export function Row({
     >
       <div
         ref={ref}
-        style={{
-          position: "relative",
-          display: "flex",
-          alignItems: "flex-start",
-          gap: "var(--ds-spacing-group)",
-          inlineSize: "max-content",
-          ...style,
-        }}
+        className="spacing-bucket-row"
+        data-layout={layout}
+        style={style}
       >
+        {layout === "control" && (
+          <p className="bucket-body-reference" data-body-reference="">
+            Body text
+          </p>
+        )}
+        {layout === "control" &&
+          lines.map((top) => (
+            <p
+              aria-hidden="true"
+              className="bucket-body-reference"
+              key={top}
+              style={{ top }}
+            >
+              Body text
+            </p>
+          ))}
         {children}
         {grids.map(({ left, right, top, bottom, baseline, step, scope }) => {
           // Center the 1px stroke on the measured baseline.
@@ -618,8 +811,6 @@ export function Row({
                 top,
                 width: right - left,
                 height: bottom - top,
-                backgroundImage:
-                  "linear-gradient(to bottom, rgb(221 75 135 / 0.24) 0 1px, transparent 1px)",
                 backgroundSize: `100% ${step}px`,
                 backgroundPosition: `0 ${phase}px`,
                 backgroundRepeat: "repeat-y",
@@ -632,6 +823,7 @@ export function Row({
           <span
             // biome-ignore lint/suspicious/noArrayIndexKey: overlay shapes have no identity beyond their order.
             key={i}
+            data-measurement={s.kind}
             aria-hidden="true"
             style={{
               position: "absolute",
@@ -640,7 +832,6 @@ export function Row({
               transform: `translate(${s.x}px, ${s.y}px)`,
               width: Math.max(s.w, 0),
               height: Math.max(s.h, 0),
-              background: colors[s.kind],
               pointerEvents: "none",
             }}
           >
@@ -653,7 +844,6 @@ export function Row({
                   fontSize: "0.625rem",
                   lineHeight: 1,
                   whiteSpace: "nowrap",
-                  color: colors.keyline,
                 }}
               >
                 {s.label}
@@ -677,6 +867,8 @@ export function Peer({
   measure = "block",
   target,
   edge,
+  axis,
+  aside,
   gridReference,
   children,
 }: {
@@ -685,11 +877,14 @@ export function Peer({
     | "block"
     | "block fit"
     | "inline"
+    | "lines"
     | "gaps"
     | "keyline"
     | "block inline gaps";
   readonly target?: string;
   readonly edge?: string;
+  readonly axis?: "inline" | "block";
+  readonly aside?: boolean;
   /** Measured text in an embedded frame, which supplies the frame's grid. */
   readonly gridReference?: string;
   readonly children: ReactNode;
@@ -700,13 +895,9 @@ export function Peer({
       data-measure={measure}
       data-target={target}
       data-edge={edge}
+      data-axis={axis}
       data-grid-reference={gridReference}
-      style={{
-        display: "grid",
-        justifyItems: "start",
-        alignContent: "start",
-        gap: "var(--ds-spacing-item-block)",
-      }}
+      className={aside ? "bucket-peer bucket-peer-aside" : "bucket-peer"}
     >
       {children}
       <small style={{ maxInlineSize: "20rem" }}>{name}</small>
@@ -725,12 +916,14 @@ export function DesktopFrame({
   title,
   className,
   dir,
+  rail,
   blockSize = "20rem",
   children,
 }: {
   readonly title: string;
   readonly className: string;
   readonly dir?: "ltr" | "rtl";
+  readonly rail?: boolean;
   readonly blockSize?: string;
   readonly children: ReactNode;
 }): ReactElement {
@@ -748,8 +941,12 @@ export function DesktopFrame({
     doc.body.style.margin = "0";
     setBody(doc.body);
   }, []);
+  useLayoutEffect(() => {
+    const root = ref.current?.contentDocument?.documentElement;
+    if (root && dir) root.dir = dir;
+  }, [dir]);
   return (
-    <>
+    <div className={rail ? "spacing-bucket-rail" : undefined} dir={dir}>
       <iframe
         ref={ref}
         title={title}
@@ -762,6 +959,6 @@ export function DesktopFrame({
           </div>,
           body,
         )}
-    </>
+    </div>
   );
 }

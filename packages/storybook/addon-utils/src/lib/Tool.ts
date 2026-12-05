@@ -25,6 +25,8 @@ import {
   KEY_GRID,
   KEY_OUTLINES,
   KEY_SCHEME,
+  KEY_SPACING_BUCKET_ALL_TIERS,
+  KEY_SPACING_BUCKET_BANDS,
   KEY_SPACING_BUCKET_BASELINE,
   SCHEME_MODES,
   type SchemeMode,
@@ -70,6 +72,8 @@ export const Tool: FC<{ api: API }> = memo(function UtilsToolbar({ api }) {
     false,
   );
   const bucketBaseline = globals[KEY_SPACING_BUCKET_BASELINE] === true;
+  const bucketBands = globals[KEY_SPACING_BUCKET_BANDS] !== false;
+  const bucketAllTiers = globals[KEY_SPACING_BUCKET_ALL_TIERS] === true;
 
   // undefined = user hasn't touched → fall back to story parameter
   // any string (including "none") = user explicitly chose
@@ -113,8 +117,14 @@ export const Tool: FC<{ api: API }> = memo(function UtilsToolbar({ api }) {
   );
 
   const setContext = useCallback(
-    (mode: ContextMode) => updateGlobals({ [KEY_CONTEXT]: mode }),
-    [updateGlobals],
+    (mode: ContextMode) =>
+      updateGlobals({
+        [KEY_CONTEXT]: mode,
+        ...(showBucketBaseline
+          ? { [KEY_SPACING_BUCKET_ALL_TIERS]: false }
+          : {}),
+      }),
+    [showBucketBaseline, updateGlobals],
   );
 
   const toggleBaseline = useCallback(
@@ -271,6 +281,36 @@ export const Tool: FC<{ api: API }> = memo(function UtilsToolbar({ api }) {
           size: "small",
         },
         createElement(RulerIcon),
+      ),
+
+    showBucketBaseline &&
+      createElement(
+        ToggleButton,
+        {
+          variant: "ghost",
+          title: "Measurement bands",
+          "aria-label": "Measurement bands",
+          pressed: bucketBands,
+          onClick: () =>
+            updateGlobals({ [KEY_SPACING_BUCKET_BANDS]: !bucketBands }),
+          size: "small",
+        },
+        createElement(OutlineIcon),
+      ),
+
+    showBucketBaseline &&
+      createElement(
+        ToggleButton,
+        {
+          variant: "ghost",
+          title: "Compare all tiers",
+          "aria-label": "Compare all tiers",
+          pressed: bucketAllTiers,
+          onClick: () =>
+            updateGlobals({ [KEY_SPACING_BUCKET_ALL_TIERS]: !bucketAllTiers }),
+          size: "small",
+        },
+        "All tiers",
       ),
 
     // Outlines toggle
