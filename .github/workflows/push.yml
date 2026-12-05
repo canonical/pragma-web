@@ -16,7 +16,17 @@ jobs:
           fetch-depth: 1
 
       - name: Setup environment
+        id: setup
         uses: ./.github/actions/setup-env
+
+        # Main's cache is the one every pull request falls back to. The check
+        # and test jobs restore this exact key, so only this job saves it.
+      - name: Save the Nx cache
+        if: ${{ steps.setup.outputs.nx-cache-hit != 'true' }}
+        uses: ./.github/actions/nx-cache-save
+        with:
+          key: ${{ steps.setup.outputs.nx-cache-key }}
+          max-age-days: 7
 
   check:
     name: Code quality checks
