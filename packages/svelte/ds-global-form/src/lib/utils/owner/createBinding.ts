@@ -16,6 +16,12 @@ export default function createBinding<Values extends FormValues>(
       track();
       return source.getValues();
     },
+    getValue: source.getValue
+      ? (name) => {
+          track();
+          return source.getValue?.(name);
+        }
+      : undefined,
     setValue: (name, value) => source.setValue(name, value),
     getError: (name) => {
       track();

@@ -178,6 +178,41 @@ test("the SPA dashboard creates an instance and confirms a deletion", async () =
   });
 });
 
+test("the SPA contact form checks the email and logs the values, posting nothing", async () => {
+  await withServer("build-spa", async (page, base) => {
+    const posts = [];
+    page.on("request", (request) => {
+      if (request.method() === "POST") posts.push(request.url());
+    });
+    const logged = [];
+    page.on("console", async (message) => {
+      if (message.text().startsWith("Form submitted:"))
+        logged.push(await message.args()[1].jsonValue());
+    });
+    await page.goto(`${base}/contact`);
+    await page.waitForLoadState("networkidle");
+    await page.getByLabel("Full name").fill("Ada");
+    await page.getByLabel("Email address").fill(" ");
+    await page.getByLabel("Message").fill("Hello");
+    await page.getByRole("button", { name: "Send message" }).click();
+    await page.getByText("Email is required").waitFor();
+    await page.getByLabel("Email address").fill("ada@example.com");
+    await page.getByRole("button", { name: "Send message" }).click();
+    for (let attempt = 0; attempt < 50 && logged.length === 0; attempt++)
+      await page.waitForTimeout(100);
+    assert.deepEqual(logged, [
+      {
+        name: "Ada",
+        email: "ada@example.com",
+        subject: "general",
+        message: "Hello",
+      },
+    ]);
+    assert.deepEqual(posts, []);
+    assert.equal(page.url(), `${base}/contact`);
+  });
+});
+
 test("the built Storybook holds the React app's stories, in every locale", async () => {
   await withServer("storybook-static", async (page, base) => {
     const index = await (await page.request.get(`${base}/index.json`)).json();

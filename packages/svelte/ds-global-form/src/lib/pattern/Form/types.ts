@@ -1,6 +1,6 @@
 import type { Snippet } from "svelte";
 import type { HTMLFormAttributes } from "svelte/elements";
-import type { FormOwner, FormValues } from "../../utils/owner/types.js";
+import type { FormOwner, FormValues } from "../../utils/index.js";
 
 /**
  * Props for the Form. Native form attributes (`method`, `action`, …),

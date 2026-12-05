@@ -5,11 +5,10 @@
    * Card.Content styles
    * @implements ds:global.subcomponent.card-content
    *
-   * DSL anatomy: layout.type stack, direction vertical.
-   * A content-bearing section: it pads itself (the card frame applies no general
-   * padding). Vertical padding is in baseline multiples, asymmetric per the
-   * Figma styling frame: one baseline on top, two below (top 100 / bottom 200 /
-   * sides 200).
+   * A vertical stack and a content-bearing section: it pads itself (the card
+   * frame applies no general padding). Vertical padding is in baseline
+   * multiples and asymmetric: one baseline on top, two below (top 100 /
+   * bottom 200 / sides 200).
    */
   :root {
     --card-content-gap: var(--dimension-100);

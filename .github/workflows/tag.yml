@@ -27,6 +27,15 @@ on:
 env:
   MAIN_BRANCH: "refs/heads/main"
 
+# One release at a time, and never cancelled: a second dispatch waits for the
+# running release instead of racing it for the next version. The group is this
+# workflow's own, so no push or pull request run can cancel a release; merges
+# that land on main during a release are handled by the version job, which
+# re-bumps on the new main when its push is rejected.
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build
@@ -36,11 +45,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Validate input
-        run: |
-          if [[ "${{ github.ref }}" != "${{ env.MAIN_BRANCH }}" ]]; then
-            echo "This action can only be run on the main branch"
-            exit 1
-          fi
+        uses: ./.github/actions/require-branch
+        with:
+          ref: ${{ github.ref }}
+          expected: ${{ env.MAIN_BRANCH }}
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -87,9 +95,9 @@ jobs:
           key: playwright-${{ runner.os }}-${{ env.OS_VERSION }}-${{ hashFiles('bun.lock') }}
 
       - name: Install Playwright browsers
-        env:
-          INSTALL_PLAYWRIGHT: 'true'
-        run: bash .github/actions/setup-env/install-playwright.sh
+        uses: ./.github/actions/install-playwright
+        with:
+          install: 'true'
 
       - name: Test
         run: bun run test
@@ -97,6 +105,8 @@ jobs:
   version:
     name: Bump package versions
     runs-on: ubuntu-latest
+    # Deployable from main only: DEPLOY_KEY is readable here and on no pull request branch.
+    environment: release
     needs: [check, test]
     outputs:
       VERSION: ${{ steps.lerna_version.outputs.VERSION }}
@@ -110,12 +120,15 @@ jobs:
       - name: Setup environment
         uses: ./.github/actions/setup-env
 
-      - name: Bump package versions, commit, tag, and push to Git
+      - name: Bump package versions, commit, tag, and push to Git (re-bump if main moved)
         id: lerna_version
         uses: ./.github/actions/lerna-version
         with:
           release_type: ${{ github.event.inputs.release_type }}
           force_publish: ${{ github.event.inputs.force_publish }}
+          # Regenerates the implementation graph data, so the tagged commit
+          # carries ds:version and ds:versionedLink for this release.
+          regenerate-command: bun scripts/collect-implementations.ts --version "$RELEASE_VERSION"
 
   publish:
     name: Publish packages
@@ -155,9 +168,16 @@ jobs:
         with:
           version: ${{ env.VERSION }}
 
+      - name: Build the implementations dataset
+        uses: ./.github/actions/build-implementations-dataset
+        with:
+          source: data
+          file: pragma-implementations.v${{ env.VERSION }}.ttl
+
       - name: Create GitHub Release with artifacts
         uses: ./.github/actions/github-release
         env:
           GH_TOKEN: ${{ github.token }}
         with:
           version: ${{ env.VERSION }}
+          files: pragma-implementations.v${{ env.VERSION }}.ttl
