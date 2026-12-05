@@ -38,8 +38,20 @@ jobs:
       - name: Code quality checks
         run: bunx nx affected -t check --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
 
+        # How many test tasks Nx runs at once on the 4-core runner, written
+        # out rather than left to Nx's default.
       - name: Unit tests
-        run: bunx nx affected -t test --exclude=tag:playwright --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
+        run: bunx nx affected -t test --exclude=tag:playwright --parallel=4 --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
+        env:
+          NX_PROFILE: nx-profile.json
+
+      - name: Upload the Nx profile
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: nx-profile-unit-${{ matrix.node-version }}-${{ github.run_attempt }}
+          path: nx-profile.json
+          if-no-files-found: ignore
 
         # Only the newest commit of a pull request reaches this step: a push
         # cancels the run of the commit before it (see concurrency above).
@@ -89,9 +101,21 @@ jobs:
         with:
           base: origin/${{ github.event.pull_request.base.ref }}
 
+        # How many browser suites Nx runs at once inside the container,
+        # written out rather than left to Nx's default.
       - name: Browser suites
         if: ${{ steps.pw.outputs.required == 'true' }}
-        run: bun run test:browser affected --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
+        run: bun run test:browser affected --parallel=2 --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
+        env:
+          NX_PROFILE: nx-profile.json
+
+      - name: Upload the Nx profile
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: nx-profile-browser-${{ github.run_attempt }}
+          path: nx-profile.json
+          if-no-files-found: ignore
 
         # Saved under its own family, "-browser-", so it never collides with
         # the Node 24 unit-test job's key for the same commit. setup-env's
