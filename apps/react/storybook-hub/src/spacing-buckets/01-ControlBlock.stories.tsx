@@ -1,8 +1,4 @@
 import { QueryInput } from "@canonical/dataviews-react";
-import { Button as AnboxButton } from "@canonical/react-ds-app-anbox";
-import { Button as LandscapeButton } from "@canonical/react-ds-app-landscape";
-import { Button as LxdButton } from "@canonical/react-ds-app-lxd";
-import { Button as PortalButton } from "@canonical/react-ds-app-portal";
 import {
   Accordion,
   Badge,
@@ -228,16 +224,6 @@ const composite: readonly Sample[] = [
   })),
 ];
 
-const productButtons: readonly Sample[] = [
-  { name: "Anbox Button", fixture: <AnboxButton>Save</AnboxButton> },
-  {
-    name: "Landscape Button",
-    fixture: <LandscapeButton>Save</LandscapeButton>,
-  },
-  { name: "LXD Button", fixture: <LxdButton>Save</LxdButton> },
-  { name: "Portal Button", fixture: <PortalButton>Save</PortalButton> },
-];
-
 function Comparison({
   samples,
   fields = false,
@@ -269,7 +255,7 @@ export const ControlBlock: Story = {
       rule="Standalone controls use symmetric block padding and close on the baseline grid."
       why="Compare body text with these inspection samples on each row. They show the controls’ current spacing. Pink ticks mark text baselines or native controls’ CSS alignment baselines. Blue shows padding and orange shows trailing space."
     >
-      {(tier) => (
+      {() => (
         <>
           <h3 className="h5">Actions and indicators</h3>
           <Comparison samples={actions} />
@@ -277,17 +263,6 @@ export const ControlBlock: Story = {
           <Comparison samples={fields} fields />
           <h3 className="h5">Composite controls</h3>
           <Comparison samples={composite} />
-          {tier === "app" && (
-            <>
-              <h3 className="h5">Product Buttons</h3>
-              <p>
-                These specimens show an open styling interaction in the combined
-                Storybook. Shared styles give their text Buttons a square box
-                here.
-              </p>
-              <Comparison samples={productButtons} />
-            </>
-          )}
           <h3 className="h5">Square icon action</h3>
           <Row>
             <Peer name="Button">
