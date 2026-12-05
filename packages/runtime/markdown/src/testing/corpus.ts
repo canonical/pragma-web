@@ -889,6 +889,14 @@ export const hostileDocuments: readonly CorpusDocument[] = [
     html: "<p>See docs.</p>",
     errors: 1,
   },
+  {
+    id: "H56",
+    title: "DOM content properties on a tag",
+    source:
+      'See <Link innerHTML="<img src=x onerror=alert(1)>" outerHTML="x" innerText="x" outerText="x" textContent="x">docs</Link>.',
+    html: "<p>See docs.</p>",
+    errors: 5,
+  },
 ];
 
 /**
@@ -1134,5 +1142,20 @@ export const hostileTrees: readonly CorpusTree[] = [
       element("a", { href: ["javascript:alert(1)"] }),
     ),
     html: '<a href="">t</a><a href="">t</a><a href="">t</a><a href="">t</a><a href="">t</a><a>t</a>',
+  },
+  {
+    id: "S17",
+    title: "DOM content properties on an element and a tag",
+    tree: root(
+      element("a", {
+        innerHTML: "<img src=x onerror=alert(1)>",
+        outerHTML: "x",
+        innerText: "x",
+        outerText: "x",
+        textContent: "x",
+      }),
+      element("Link", { innerHTML: "<img src=x onerror=alert(1)>" }),
+    ),
+    html: '<a>t</a><a class="link">t</a>',
   },
 ];

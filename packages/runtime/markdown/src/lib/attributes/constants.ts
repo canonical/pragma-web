@@ -28,7 +28,10 @@ export const CANONICAL_TAG_ATTRIBUTE =
  *   submit a form of the host page, to anywhere;
  * - `httpEquiv`, which turns a `<meta>` into a header (a refresh to another
  *   site, a content policy);
- * - `contentEditable`, which lets a reader type into the page.
+ * - `contentEditable`, which lets a reader type into the page;
+ * - `innerHTML`, `outerHTML`, `innerText`, `outerText` and `textContent`,
+ *   which a drawer that sets DOM properties rather than attributes would
+ *   write as the element's content, markup included.
  *
  * It is not a list of every risky attribute: names that hold URLs are
  * checked by value (`isUrlAttribute`), and every tag value by its scheme.
@@ -44,11 +47,16 @@ export const REFUSED_NAMES: ReadonlySet<string> = new Set([
   "formnovalidate",
   "formtarget",
   "httpequiv",
+  "innerhtml",
+  "innertext",
   "is",
   "key",
+  "outerhtml",
+  "outertext",
   "ref",
   "srcdoc",
   "style",
+  "textcontent",
 ]);
 
 /**

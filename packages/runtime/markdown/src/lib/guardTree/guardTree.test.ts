@@ -285,6 +285,11 @@ describe("guardTree", () => {
     ["is", "x-evil"],
     ["httpEquiv", "refresh"],
     ["contentEditable", "true"],
+    ["innerHTML", "<img src=x onerror=alert(1)>"],
+    ["outerHTML", "<b>x</b>"],
+    ["innerText", "x"],
+    ["outerText", "x"],
+    ["textContent", "x"],
     ["srcSet", "a.png 1x, javascript:alert(1) 2x"],
     ["xmlBase", "ftp://example.com/"],
   ])("drops %s from a tag", (name, value) => {

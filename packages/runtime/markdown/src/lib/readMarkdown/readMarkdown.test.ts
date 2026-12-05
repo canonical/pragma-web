@@ -326,6 +326,11 @@ describe("readMarkdown", () => {
       ["formNoValidate", "<Link formNoValidate>x</Link>"],
       ["httpEquiv", '<Link httpEquiv="refresh">x</Link>'],
       ["contentEditable", "<Link contentEditable>x</Link>"],
+      ["innerHTML", '<Link innerHTML="<img src=x onerror=alert(1)>">x</Link>'],
+      ["outerHTML", '<Link outerHTML="<b>x</b>">x</Link>'],
+      ["innerText", '<Link innerText="x">x</Link>'],
+      ["outerText", '<Link outerText="x">x</Link>'],
+      ["textContent", '<Link textContent="x">x</Link>'],
     ])(
       "refuses %s, which changes what the page around it does",
       (name, source) => {
