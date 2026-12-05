@@ -178,3 +178,78 @@ export function generateTree(random: Random): unknown {
     ],
   };
 }
+
+/**
+ * The pieces `generateMarkdown` strings together: the markers of every
+ * block and inline construct the reader knows, in and out of place, with
+ * line endings, indentation and plain words between them.
+ */
+const MARKDOWN_PIECES: readonly string[] = [
+  "# ",
+  "> ",
+  "- ",
+  "1. ",
+  "- [ ] ",
+  "[x] ",
+  "```",
+  "~~~",
+  "    ",
+  "\t",
+  "|a|b|\n|-|:-:|\n",
+  "|",
+  "[^1]",
+  "[^1]: ",
+  "*",
+  "**",
+  "_",
+  "~~",
+  "~~~",
+  "`",
+  "[",
+  "](",
+  ")",
+  "![",
+  "<",
+  ">",
+  "<Callout>",
+  "</Callout>",
+  '<A href="/x">',
+  "</A>",
+  "<Input />",
+  "<div>",
+  "<!--",
+  "-->",
+  "{",
+  "}",
+  '"',
+  "&amp;",
+  "&#",
+  "\\",
+  "\n",
+  "\n\n",
+  "  \n",
+  "\r\n",
+  "\r",
+  "www.",
+  "https://",
+  "@",
+  ".",
+  "a",
+  "b ",
+  "[!NOTE]",
+  "=",
+  "---",
+];
+
+/**
+ * Generate a text of up to `maxPieces` random Markdown pieces, so reading
+ * and drawing can be checked never to throw on texts no one would write.
+ */
+export function generateMarkdown(random: Random, maxPieces = 200): string {
+  const count = Math.floor(random() * maxPieces);
+  let text = "";
+  for (let index = 0; index < count; index += 1) {
+    text += pick(random, MARKDOWN_PIECES);
+  }
+  return text;
+}
