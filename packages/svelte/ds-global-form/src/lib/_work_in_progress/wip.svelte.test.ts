@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import Bound from "../../testing/Bound.fixtures.svelte";
-import readBound from "../../testing/readBound.js";
+import { Bound, readBound } from "../../testing/index.js";
 import { ColorField } from "./component/ColorField/index.js";
 import { ComboboxField } from "./component/ComboboxField/index.js";
 import { RatingField } from "./component/RatingField/index.js";

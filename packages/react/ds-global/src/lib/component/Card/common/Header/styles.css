@@ -5,8 +5,7 @@
    * Card.Header styles
    * @implements ds:global.subcomponent.card-header
    *
-   * DSL anatomy: layout.type flow, space-between; title uses font/weight/semibold.
-   * A content-bearing section: it pads itself (the card frame applies no general
+   * A row with its items spread to both ends, and a content-bearing section: it pads itself (the card frame applies no general
    * padding). Vertical padding is in baseline multiples.
    */
   :root {

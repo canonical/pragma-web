@@ -68,4 +68,37 @@ describe("createBinding", () => {
     owner.submit?.(new SubmitEvent("submit"));
     expect(owner.getError?.("email")).toBeUndefined();
   });
+
+  it("reads a value through the store's own path read, reactively", () => {
+    let values = { address: { city: "Rye" } };
+    const listeners = new Set<() => void>();
+    const owner = createBinding<typeof values>({
+      getValues: () => values,
+      getValue: (name) =>
+        (name === "address.city" ? values.address.city : undefined) as never,
+      setValue: (_name, value) => {
+        values = { address: { city: String(value) } };
+        for (const notify of listeners) notify();
+      },
+      subscribe: (notify) => {
+        listeners.add(notify);
+        return () => listeners.delete(notify);
+      },
+    });
+    const seen: unknown[] = [];
+    const stop = $effect.root(() => {
+      $effect(() => {
+        seen.push(owner.getValue?.("address.city"));
+      });
+    });
+    flushSync();
+    owner.setValue("address.city", "Ely");
+    flushSync();
+    expect(seen).toEqual(["Rye", "Ely"]);
+    stop();
+  });
+
+  it("leaves getValue unset for a store without a path read", () => {
+    expect(createBinding(createPlainStore()).getValue).toBeUndefined();
+  });
 });

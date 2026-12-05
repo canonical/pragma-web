@@ -151,4 +151,50 @@ describe("createValidatedBinding", () => {
     calls.at(2)?.resolve(undefined);
     expect(await again).toBe(true);
   });
+
+  it("reads and checks a nested field by its path", async () => {
+    const validate = vi.fn(async (value: string) =>
+      value === "London" ? undefined : "Unknown city",
+    );
+    const owner = createValidatedBinding(
+      createFormState({ defaultValues: { address: { city: "Paris" } } }),
+      { "address.city": validate },
+    );
+    expect(owner.getValue?.("address.city")).toBe("Paris");
+    expect(await owner.validate()).toBe(false);
+    expect(validate).toHaveBeenCalledWith("Paris", expect.any(AbortSignal));
+    expect(owner.getError?.("address.city")).toBe("Unknown city");
+    owner.setValue("address.city", "London");
+    expect(await owner.validate()).toBe(true);
+    expect(owner.values).toEqual({ address: { city: "London" } });
+  });
+
+  it("matches a check to a field named in either path form", async () => {
+    const validate = vi.fn(async (value?: string) =>
+      value?.includes("@") ? undefined : "Enter an email",
+    );
+    const owner = createValidatedBinding(
+      createFormState({ defaultValues: { contacts: [{ email: "" }] } }),
+      { "contacts.0.email": validate },
+    );
+    owner.setValue("contacts[0].email" as "contacts.0.email", "ada");
+    await settle();
+    expect(validate).toHaveBeenCalledWith("ada", expect.any(AbortSignal));
+    expect(owner.getError?.("contacts[0].email" as "contacts.0.email")).toBe(
+      "Enter an email",
+    );
+    expect(owner.getError?.("contacts.0.email")).toBe("Enter an email");
+  });
+
+  it("hands a field array's reindex to the owner it wraps", () => {
+    const owner = createValidatedBinding(
+      createFormState({
+        defaultValues: { contacts: [{ email: "" }, { email: "x" }] },
+        errors: { "contacts.1.email": "Enter an email" },
+      }),
+      {},
+    );
+    owner.reindex?.("contacts", (index) => (index === 0 ? undefined : 0));
+    expect(owner.getError?.("contacts.0.email")).toBe("Enter an email");
+  });
 });

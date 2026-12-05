@@ -20,7 +20,7 @@ export interface TooltipEngineProps extends Omit<UseDisclosureProps, "mode"> {
   Message: ReactNode;
   /**
    * An optional leading icon for the tooltip, rendered before the message
-   * (Figma: 16px glyph, dimension-100 gap). Purely decorative.
+   * (16px glyph, dimension-100 gap). Purely decorative.
    */
   icon?: ReactNode;
   /**
@@ -53,6 +53,33 @@ export interface TooltipEngineProps extends Omit<UseDisclosureProps, "mode"> {
   parentElement?: HTMLElement;
 }
 
+export interface UseTooltipStateProps {
+  /** Delay in milliseconds before opening. Defaults to 400. */
+  activateDelay?: number;
+  /** Delay in milliseconds before closing. Defaults to 400. */
+  deactivateDelay?: number;
+  /** Called when the tooltip opens. */
+  onShow?: () => void;
+  /** Called when the tooltip closes. */
+  onHide?: () => void;
+}
+
+export interface UseTooltipStateResult {
+  /** Whether the tooltip is open. */
+  isOpen: boolean;
+  /**
+   * Whether the last close skipped the exit transition, because another
+   * tooltip opened in its place.
+   */
+  skipTransition: boolean;
+  /** Opens after the activate delay, or at once while another tooltip is open. */
+  scheduleShow: () => void;
+  /** Closes after the deactivate delay, cancelling a pending open. */
+  scheduleHide: () => void;
+  /** Closes at once. */
+  hide: () => void;
+}
+
 /**
  * The tooltip options for {@link withTooltip}: everything the tooltip engine
  * accepts except the wrapped content and the message (which are supplied
@@ -69,7 +96,7 @@ type OwnProps = {
   children: ReactNode;
   /**
    * An optional leading icon, rendered before the text and top-aligned with the
-   * first line (Figma: 16px glyph, dimension-100 gap). Pass any glyph node
+   * first line (16px glyph, dimension-100 gap). Pass any glyph node
    * (e.g. an icon component such as `<InformationIcon />`).
    */
   icon?: ReactNode;

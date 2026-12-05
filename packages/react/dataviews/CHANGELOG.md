@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
+
+### Bug Fixes
+
+* **dataviews-react:** expect a loading button to stay focusable ([#1815](https://github.com/canonical/pragma-web/issues/1815)) ([c4ad5e5](https://github.com/canonical/pragma-web/commit/c4ad5e5707b590e137d183e6dc76631efd63ccc2))
+
+
 # [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
 
 * feat(dataviews-core,dataviews-react)!: marks loading parts busy (#1687) ([2390c52](https://github.com/canonical/pragma-web/commit/2390c52668e60aacc5c9757f8775d3d995beedc9)), closes [#1687](https://github.com/canonical/pragma-web/issues/1687)

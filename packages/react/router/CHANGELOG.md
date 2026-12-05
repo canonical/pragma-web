@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
+
+### Features
+
+* **router-core,router-react:** types route meta through a RouterRegister declaration ([#1829](https://github.com/canonical/pragma-web/issues/1829)) ([db3d817](https://github.com/canonical/pragma-web/commit/db3d817b9351f24ab4c4adae0f5d3c7a21211f80))
+
+
 # [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
 
 ### Bug Fixes

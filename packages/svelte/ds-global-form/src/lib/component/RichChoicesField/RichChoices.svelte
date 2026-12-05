@@ -1,8 +1,10 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import readEditedChoices from "../../utils/readEditedChoices.js";
-  import isChoiceChecked from "../ChoicesField/isChoiceChecked.js";
-  import toggleChoice from "../ChoicesField/toggleChoice.js";
+  import {
+    isChoiceChecked,
+    readEditedChoices,
+    toggleChoice,
+  } from "../../utils/index.js";
   import { Option } from "./common/index.js";
   import type { RichChoicesProps } from "./types.js";
   import "./styles.css";

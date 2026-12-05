@@ -14,8 +14,18 @@ import type { OutletProps } from "./types.js";
  *
  * `Outlet` subscribes to router state and only rerenders when the location
  * href changes — navigation-state transitions (`idle` → `loading`) do not
- * cause a rerender. The rendered content is keyed by route name so React
- * cleanly unmounts/remounts when the matched route changes.
+ * cause a rerender.
+ *
+ * Each layer sits in its own `Suspense` boundary showing `fallback`: every
+ * wrapper in a boundary keyed by its `id`, the route content in a boundary
+ * keyed by the route name. A wrapper therefore stays mounted, with its state
+ * and DOM, across a navigation when it sits at the same position in both
+ * routes' chains with the same `id` (the router allows one definition per
+ * id, so that is also the same component), and every wrapper outside it
+ * does too. Other wrappers remount; the content remounts
+ * when the route name changes.
+ * A layer that suspends shows `fallback` in its place while the layers
+ * around it stay rendered.
  *
  * Component-level render errors (e.g. a route's error component itself throws)
  * propagate past `Outlet`. Wrap it in a React `ErrorBoundary` to catch those.
@@ -67,31 +77,36 @@ export default function Outlet({ fallback = null }: OutletProps): ReactElement {
   // `createElement` gives each component its own fiber, so its hooks belong
   // to it. Core's `render()` is left alone: it is the correct shape for a
   // non-React consumer, and this is a React-layer concern.
-  let rendered: ReactNode = null;
+  let contentElement: ReactNode = null;
+  let wrappers: readonly {
+    readonly id: string;
+    readonly component: ComponentType<{ readonly children: ReactNode }>;
+  }[] = [];
 
   if (match && "route" in match && match.route.content) {
-    const contentElement = createElement(
+    contentElement = createElement(
       match.route.content as ComponentType<{
         readonly params: unknown;
         readonly search: unknown;
       }>,
       { params: match.params, search: match.search },
     );
-
-    rendered = (
-      match.route.wrappers as readonly {
-        readonly component: ComponentType<{ readonly children: ReactNode }>;
-      }[]
-    ).reduceRight<ReactNode>(
-      (children, currentWrapper) =>
-        createElement(currentWrapper.component, null, children),
-      contentElement,
-    );
+    wrappers = match.route.wrappers as typeof wrappers;
   }
 
-  return (
-    <Suspense key={routeKey} fallback={fallback}>
-      {rendered}
-    </Suspense>
+  // Wrapper and content keys live in separate namespaces, so a wrapper whose
+  // id equals a route name never matches that route's content boundary.
+  return wrappers.reduceRight<ReactElement>(
+    (children, currentWrapper) => (
+      <Suspense key={`wrapper:${currentWrapper.id}`} fallback={fallback}>
+        {createElement(currentWrapper.component, null, children)}
+      </Suspense>
+    ),
+    <Suspense
+      key={routeKey === undefined ? undefined : `route:${routeKey}`}
+      fallback={fallback}
+    >
+      {contentElement}
+    </Suspense>,
   );
 }

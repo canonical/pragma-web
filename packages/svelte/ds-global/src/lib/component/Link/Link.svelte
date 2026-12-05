@@ -8,7 +8,7 @@
 </script>
 
 <a class={[componentCssClassName, appearance, className]} {...rest}>
-  {@render children?.()}wh
+  {@render children?.()}
 </a>
 
 <!-- @component

@@ -10,7 +10,7 @@ Before diving into version-specific translations, understand the pragma router's
 
 **Flat routes, not nested trees.** Every route is a top-level entry in a route map object. There is no route tree or hierarchy. Shared layout and data live in wrappers, not parent routes.
 
-**Wrappers for layout.** Where other routers use nested routes for shared layout, pragma uses `wrapper()` + `group()`. A wrapper provides a layout shell; `group()` applies it to a set of routes.
+**Wrappers for layout.** Where other routers use nested routes for shared layout, pragma uses `wrapper()` + `group()`. A wrapper provides a layout shell; `group()` applies it to a record of routes.
 
 **Middleware for cross-cutting concerns.** Auth checks, i18n, analytics, and similar concerns are expressed as middleware — functions that transform routes before the router is created.
 
@@ -96,10 +96,10 @@ const dashboardLayout = wrapper({
   component: ({ children }) => <DashboardLayout>{children}</DashboardLayout>,
 });
 
-const [dashboard, settings] = group(dashboardLayout, [
-  route({ url: "/dashboard", content: DashboardPage }),
-  route({ url: "/settings", content: SettingsPage }),
-] as const);
+const dashboardRoutes = group(dashboardLayout, {
+  dashboard: route({ url: "/dashboard", content: DashboardPage }),
+  settings: route({ url: "/settings", content: SettingsPage }),
+});
 ```
 
 ---
