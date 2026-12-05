@@ -23,5 +23,11 @@ export default defineConfig({
       },
     ],
   },
-  test: reactTestConfig({ glob: "test", coverage: true }),
+  test: reactTestConfig({
+    glob: "test",
+    coverage: {
+      // Stories and their fixtures are drawn by Storybook, not run by tests.
+      exclude: ["src/**/*.stories.tsx", "src/**/fixtures.tsx"],
+    },
+  }),
 });

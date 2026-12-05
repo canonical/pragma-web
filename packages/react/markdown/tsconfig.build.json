@@ -9,5 +9,11 @@
     "sourceMap": true
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],
-  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/testing/**"]
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/testing/**",
+    "src/**/*.stories.tsx",
+    "src/**/fixtures.tsx"
+  ]
 }
