@@ -38,7 +38,10 @@ export const Gaps: Story = {
         <>
           Orange shows space between boxes. A pink seam shows where boxes meet.
           See{" "}
-          <a href="?path=/story/spacing-buckets-04-marks--marks" target="_top">
+          <a
+            href="./?path=/story/spacing-buckets-04-marks--marks"
+            target="_top"
+          >
             04 Marks
           </a>{" "}
           for the separate 8px gap from a mark to its label.
