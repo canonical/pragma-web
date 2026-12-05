@@ -22,8 +22,13 @@ describe("expectNoAxeViolations", () => {
 
   it("fails naming the broken rule and its target", async () => {
     const container = createContainer('<input id="unlabelled" type="text" />');
-    await expect(expectNoAxeViolations(container)).rejects.toThrow(
-      /label[\s\S]*#unlabelled/,
+    const error = await expectNoAxeViolations(container).then(
+      () => undefined,
+      (failure: { actual?: unknown }) => failure,
     );
+    expect(error?.actual).toContainEqual({
+      rule: "label",
+      targets: ["#unlabelled"],
+    });
   });
 });
