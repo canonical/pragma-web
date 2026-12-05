@@ -123,6 +123,32 @@ const userRoute = route({
 
 Throwing from `warm()` is meaningful control flow: `redirect(to, status)` redirects, `throw new StatusResponse(404)` sets the location status. Both work from sync and async hooks — an async throw is applied late (after the route rendered) and only while the navigation is still current; any other async rejection is deliberately ignored, because a failed cache warm must never break navigation.
 
+### Warm context
+
+A data layer usually needs an application value in `warm()`: a Relay environment, a query client, the current request. Pass it once as `createRouter`'s `context` option. Every route and wrapper `warm()` receives it, unchanged, as `context` beside `signal`, on every path that warms: navigation, `router.warm()`, redirects, and server loads. On the server, build one router per request with that request's value, so nothing is shared through a module-level singleton.
+
+Declare its type on `RouterRegister`. Once declared, `createRouter` requires the option (unless the declared type admits `undefined`). Without a declaration, `context` is optional and typed `unknown`. The declaration covers the whole program: every `createRouter` call must then pass `context`, including test routers, a server-side matcher router and Storybook routers. To keep the option optional, declare `context: AppContext | undefined`.
+
+```ts
+declare module "@canonical/router-core" {
+  interface RouterRegister {
+    context: { readonly environment: Environment };
+  }
+}
+
+const entityRoute = route({
+  url: "/entities/:uri",
+  warm: ({ uri }, _search, { context }) => {
+    void fetchQuery(context.environment, EntityPageQuery, { uri }).toPromise();
+  },
+  content: EntityPage,
+});
+
+const router = createRouter(routes, { adapter, context: { environment } });
+```
+
+The value reaches `warm()` only. Components read their data from the cache the value fills, so the router gives `content()` no access to it.
+
 ### Schema validation for URL params
 
 Routes accept [Standard Schema](https://standardschema.dev) validators for both kinds of URL parameters. Any spec-compliant library schema (Zod ≥3.24, Valibot, ArkType) can be passed directly; raw values always arrive as strings, so use coercion.
@@ -180,6 +206,8 @@ const [dashboardRoute, reportsRoute] = group(appShell, [
   route({ url: "/reports", content: () => "Reports" }),
 ] as const);
 ```
+
+`render()` nests the content in its wrappers afresh on every call. Keeping a shared wrapper mounted across navigation is the view binding's job: in React, `Outlet` does it.
 
 ### Error signalling
 
@@ -281,23 +309,21 @@ Blockers intercept `router.navigate()` only — `setSearchParams()` and adapter-
 
 ## Middleware
 
-Middleware is a route-to-route transformation (`<TRoute extends AnyRoute>(route: TRoute) => TRoute`), applied once before the router exists. Pass it through `RouterOptions.middleware` — the first entry in the array is the outermost transformation (applied last):
+Middleware is a route-to-route transformation (`(route: AnyRoute) => AnyRoute`), applied once before the router exists. Pass it through `RouterOptions.middleware` — the first entry in the array is the outermost transformation (applied last). `createRouter` keeps the route map's own types, so a middleware works on `AnyRoute` and can replace `url`, `warm` or `content` without a type assertion:
 
 ```ts
 import {
-  type AnyRoute,
   createBrowserAdapter,
   createRouter,
+  type RouteMiddleware,
   route,
 } from "@canonical/router-core";
 
-function withBasePath(basePath: string) {
-  return <TRoute extends AnyRoute>(currentRoute: TRoute): TRoute => {
-    return {
-      ...currentRoute,
-      url: `${basePath}${currentRoute.url}`,
-    } as TRoute;
-  };
+function withBasePath(basePath: string): RouteMiddleware {
+  return (currentRoute) => ({
+    ...currentRoute,
+    url: `${basePath}${currentRoute.url}`,
+  });
 }
 
 const routes = {
@@ -433,7 +459,7 @@ They run for navigations — `navigate()`, back/forward, and redirects — and n
 - `Redirect`
 - `StatusResponse`
 
-All supporting types (`Router`, `RouterOptions`, `RouterRegister`, `RouteMeta`, `RouterBlockerHandle`, `PlatformAdapter`, `MemoryAdapterOptions`, `StandardSchemaV1`, …) are exported from the package root.
+All supporting types (`Router`, `RouterOptions`, `RouterRegister`, `RouteMeta`, `RouterContext`, `NavigationContext`, `RouterBlockerHandle`, `PlatformAdapter`, `MemoryAdapterOptions`, `StandardSchemaV1`, …) are exported from the package root.
 
 ### Reference docs
 
