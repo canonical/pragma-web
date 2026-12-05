@@ -2,11 +2,16 @@
 
 @layer ds.components.global {
   /* The tooltip engine wrapper (rendered by `withTooltip`) — a relatively
-     positioned inline span around the target. The `.target` child carries the
-     measuring ref and strips margins from its content so placement is exact. */
+     positioned inline span around the target and its tooltip. The `.target`
+     child carries the measuring ref and strips margins from its content so
+     placement is exact. */
   .ds.tooltip-area {
     position: relative;
+    /* Each tooltip finds its own trigger, and its arrows their tooltip, under
+       the shared anchor names. */
+    anchor-scope: --tooltip-target, --tooltip-message;
     & .target {
+      anchor-name: --tooltip-target;
       cursor: pointer;
       position: relative;
       display: inline-block;
@@ -25,35 +30,39 @@
      element below, NOT via a :root intermediate (which would see them unset and
      fall back to the base colour). */
   :root {
-    --tooltip-border-radius: 0;
+    --tooltip-border-radius: var(--dimension-radius-small);
+    --tooltip-border-width: var(--dimension-stroke-thickness-medium);
     --tooltip-margin-left: 0;
     --tooltip-margin-bottom: 0;
-    /* Block padding 8px (dimension-100), inline padding 16px (dimension-200). */
     --tooltip-padding-vertical: var(--dimension-100);
     --tooltip-padding-horizontal: var(--dimension-200);
-    --tooltip-border-width: 0;
-    /* Secondary text: 14px on a 20px line height. */
-    --tooltip-font-size: var(--font-size-small, 14px);
-    --tooltip-font-weight: var(--font-weight-default);
-    --tooltip-line-height: var(--line-height-small, 20px);
+    --tooltip-font-family: var(--typography-text-secondary-font-family);
+    --tooltip-font-size: var(--typography-text-secondary-font-size, 14px);
+    --tooltip-font-weight: var(--typography-text-secondary-font-weight);
+    --tooltip-letter-spacing: var(--typography-text-secondary-letter-spacing);
+    --tooltip-line-height: var(--typography-text-secondary-line-height, 20px);
     --tooltip-max-width: 284px;
-    /* Gap between an optional leading icon and the text (dimension-100). */
+    /* Gap between an optional leading icon and the text. */
     --tooltip-gap: var(--dimension-100);
 
-    /* Arrow geometry, independent of `distance` (the gap to the trigger).
-       A 14px base (dimension-175) across the edge, 8px depth pointing out. */
+    /* Arrow geometry, independent of `distance` (the gap to the trigger):
+       14px across the edge, 8px deep pointing out. */
     --tooltip-arrow-width: var(--dimension-175, 14px);
     --tooltip-arrow-depth: var(--dimension-100, 8px);
 
-    /* Duration of the open/close fade. */
-    --tooltip-motion-duration: 0.1s;
+    /* Open and close transition: a fade and a slight scale from the arrow. */
+    --tooltip-motion-duration: 0.4s;
+    --tooltip-motion-easing: cubic-bezier(0.22, 1, 0.36, 1);
+    --tooltip-motion-scale: 0.96;
   }
 
   /* component variables
       --tooltip-color-background: background color of the tooltip
       --tooltip-color-text: text color of the tooltip
-      --tooltip-color-border: border color of the tooltip
+      --tooltip-color-border: border color of the tooltip and its arrow
 
+      --tooltip-border-radius: corner radius of the tooltip
+      --tooltip-border-width: border width of the tooltip and its arrow
       --tooltip-margin-left: left margin of the tooltip
       --tooltip-margin-bottom: bottom margin of the tooltip
       --tooltip-padding-vertical: vertical padding of the tooltip
@@ -62,62 +71,83 @@
       --tooltip-font-weight: font weight of the tooltip
       --tooltip-line-height: line height of the tooltip
 
-      --tooltip-spacing-arrow-size: size of the arrow (independent of `distance`)
-
+      --tooltip-arrow-width: width of the arrow base (independent of `distance`)
+      --tooltip-arrow-depth: depth of the arrow (independent of `distance`)
       --tooltip-arrow-offset-left: offset of the arrow along the x-axis (top/bottom placements)
       --tooltip-arrow-offset-top: offset of the arrow along the y-axis (left/right placements)
+
+      --tooltip-motion-duration: duration of the open/close transition
+      --tooltip-motion-easing: easing of the open/close transition
+      --tooltip-motion-scale: scale the tooltip opens from
   */
 
   .ds.tooltip {
-    /* The tooltip's own background colour, read from the contrasted surface on
-       this element (so the arrow, which reuses it, is coloured correctly too). */
+    /* The tooltip's own colours, read from the contrasted surface on this
+       element (so the arrow, which reuses them, is coloured correctly too). The
+       contrasted surface has no border channel, so the border matches the
+       background. */
     --tooltip-color-background: var(
       --surface-color-background,
       var(--color-background)
     );
     --tooltip-color-text: var(--surface-color-text, var(--color-text));
+    --tooltip-color-border: var(--tooltip-color-background);
 
-    /* The arrow: 14px across the edge (base), 8px deep (point). The base is
-       built from two half-width transparent borders; the depth from the coloured
+    /* The arrow is two CSS border-triangles: an outer one in the border colour
+       and an inner one in the background colour, inset by the border width so
+       a border-width outline remains along its slanted edges. The base is built
+       from two half-width transparent borders; the depth from the coloured
        border on the pointing side. */
     --tooltip-arrow-half-width: calc(var(--tooltip-arrow-width) / 2);
     /* Centre of the edge. `left`/`top` positions the ZERO-width pseudo-element's
        origin, but its two half-width side borders render the triangle from that
        origin OUTWARD, so the visible apex sits half-a-width past `left`. To centre
        the apex on the box we therefore pull the origin back by half-width:
-       `50% - half-width`. (Verified by pixel measurement: plain `50%` renders the
-       apex +7px off-centre.) The magnetic offset then shifts from this centre. */
+       `50% - half-width`. The magnetic offset then shifts from this centre. */
     --tooltip-arrow-middle: calc(50% - var(--tooltip-arrow-half-width));
-    --tooltip-arrow-edge: calc(-1 * var(--tooltip-arrow-depth));
+    /* Absolute offsets resolve against the padding box, inside the border.
+       The outer triangle starts at the outer border edge; the inner one starts
+       at the inner border edge, covering the border where the arrow meets the
+       box. */
+    --tooltip-arrow-edge-outer: calc(
+      -1 *
+      (var(--tooltip-arrow-depth) + var(--tooltip-border-width))
+    );
+    --tooltip-arrow-edge-inner: calc(-1 * var(--tooltip-arrow-depth));
     --tooltip-arrow-offset-left: 0px;
     --tooltip-arrow-offset-top: 0px;
 
     color: var(--tooltip-color-text);
     background-color: var(--tooltip-color-background);
-    border-color: var(--tooltip-color-background);
-    border-style: solid;
+    border: var(--tooltip-border-width) solid var(--tooltip-color-border);
     border-radius: var(--tooltip-border-radius);
-    border-width: var(--tooltip-border-width, 1px);
-    font-size: var(--tooltip-font-size, var(--font-size-small));
-    font-weight: var(--tooltip-font-weight, var(--font-weight-default));
-    line-height: var(--tooltip-line-height, var(--line-height-small));
+    font-family: var(--tooltip-font-family);
+    font-size: var(--tooltip-font-size);
+    font-weight: var(--tooltip-font-weight);
+    letter-spacing: var(--tooltip-letter-spacing);
+    line-height: var(--tooltip-line-height);
+    /* The engine renders the tooltip as a popover; these reset the popover's
+       user-agent centring before the tooltip's own placement applies. */
+    inset: auto;
+    margin: 0;
     margin-block-end: var(--tooltip-margin-bottom, 0);
     margin-inline-end: var(--tooltip-margin-left, 0);
-    padding-block: var(--tooltip-padding-vertical, 5px);
-    padding-inline: var(--tooltip-padding-horizontal, 10px);
+    padding-block: var(--tooltip-padding-vertical);
+    padding-inline: var(--tooltip-padding-horizontal);
     text-align: left;
     text-decoration: initial;
     pointer-events: auto;
     /* The box stays `inline-block` — it is the positioning context for the arrow
-       `::before`, and its `50%` centring must resolve against this box. The
-       icon+text layout lives in an inner `.content` flex row so the pseudo-element
-       is never a flex item (which would shift the arrow and reserve gap for it). */
+       pseudo-elements, and their `50%` centring must resolve against this box.
+       The icon+text layout lives in an inner `.content` flex row so the
+       pseudo-elements are never flex items (which would shift the arrow and
+       reserve gap for it). */
     display: inline-block;
     max-width: var(--tooltip-max-width);
     position: fixed;
-    /* MUST stay `visible`: the arrow is a `::before` positioned just outside the
-       box (e.g. bottom: -8px). Any `overflow: auto | hidden | clip` clips it and
-       the triangle disappears entirely. */
+    /* MUST stay `visible`: the arrow is positioned just outside the box (e.g.
+       bottom: -8px). Any `overflow: auto | hidden | clip` clips it and the
+       triangle disappears entirely. */
     overflow: visible;
     /* Above the overlay tier, so a tooltip inside a popover or menu is not covered by it. */
     z-index: var(--z-index-overlay, 1000);
@@ -130,15 +160,12 @@
       gap: var(--tooltip-gap);
     }
 
-    /* Leading icon: fixed 16px box, top-aligned with the first text line, purely
-       decorative (the text carries the meaning). */
+    /* Leading icon: fixed 16px box, nudged down to sit on the first text line,
+       purely decorative (the text carries the meaning). */
     & .icon {
       flex: 0 0 auto;
       display: inline-flex;
-      align-items: center;
-      justify-content: center;
       inline-size: var(--dimension-200, 16px);
-      block-size: var(--tooltip-line-height, 20px);
 
       & > svg {
         inline-size: var(--dimension-200, 16px);
@@ -146,22 +173,28 @@
       }
     }
 
-    /* The text wraps at max-width, over several lines, while honouring any
-       explicit newlines in the message. */
+    /* The text wraps at max-width while honouring any explicit newlines in the
+       message. */
     & .text {
       white-space: pre-wrap;
     }
 
     /*
-      CSS-only enter/exit animation. `allow-discrete` lets `visibility` (a discrete
+      CSS-only enter/exit transition: the tooltip fades in and scales up from
+      its arrow, and fades out. `allow-discrete` lets `visibility` (a discrete
       property) transition alongside `opacity`, and `@starting-style` gives the
-      opening frame a starting opacity so the fade-in runs. No JavaScript timing.
+      opening frame its starting values so the transition runs. No JavaScript
+      timing. The closed tooltip is never scaled, so it is measured at its true
+      size when it is positioned before opening.
     */
     opacity: 0;
     visibility: hidden;
+    transform-origin: center;
     transition:
-      opacity var(--tooltip-motion-duration) ease-in-out,
-      visibility var(--tooltip-motion-duration) allow-discrete;
+      opacity var(--tooltip-motion-duration) var(--tooltip-motion-easing),
+      transform var(--tooltip-motion-duration) var(--tooltip-motion-easing),
+      visibility var(--tooltip-motion-duration) allow-discrete,
+      overlay var(--tooltip-motion-duration) allow-discrete;
 
     &[aria-hidden="false"] {
       opacity: 1;
@@ -170,6 +203,7 @@
 
       @starting-style {
         opacity: 0;
+        transform: scale(var(--tooltip-motion-scale));
       }
     }
 
@@ -179,18 +213,18 @@
       visibility: hidden;
     }
 
-    @media (prefers-reduced-motion: reduce) {
+    /* Closed because another tooltip opened in its place: no exit transition. */
+    &[data-transition="none"] {
       transition: none;
     }
 
-    /*
-      The arrow is a CSS border-triangle: 14px across the edge (two
-      half-width transparent borders) and 8px deep (the coloured border on the
-      pointing side). The always-on offset shifts it along the edge so the tip
-      stays pinned to the trigger centre for every placement — including after a
-      resize or scroll reposition (the offset is recomputed live).
-    */
-    &::before {
+    /* Reduced motion keeps the fade and drops the scale. */
+    @media (prefers-reduced-motion: reduce) {
+      --tooltip-motion-scale: 1;
+    }
+
+    &::before,
+    &::after {
       content: "";
       width: 0;
       height: 0;
@@ -200,39 +234,278 @@
     }
 
     /* Placed above the trigger → arrow points down, on the tooltip's bottom edge. */
-    &.top::before {
-      border-inline: var(--tooltip-arrow-half-width) solid transparent;
-      border-top: var(--tooltip-arrow-depth) solid
-        var(--tooltip-color-background);
-      bottom: var(--tooltip-arrow-edge);
-      left: var(--tooltip-arrow-middle);
+    &.top {
+      transform-origin: calc(50% + var(--tooltip-arrow-offset-left)) 100%;
+
+      &::before,
+      &::after {
+        border-inline: var(--tooltip-arrow-half-width) solid transparent;
+        left: var(--tooltip-arrow-middle);
+      }
+      &::before {
+        border-top: var(--tooltip-arrow-depth) solid var(--tooltip-color-border);
+        bottom: var(--tooltip-arrow-edge-outer);
+      }
+      &::after {
+        border-top: var(--tooltip-arrow-depth) solid
+          var(--tooltip-color-background);
+        bottom: var(--tooltip-arrow-edge-inner);
+      }
     }
 
     /* Placed below → arrow points up, on the top edge. */
-    &.bottom::before {
-      border-inline: var(--tooltip-arrow-half-width) solid transparent;
-      border-bottom: var(--tooltip-arrow-depth) solid
-        var(--tooltip-color-background);
-      top: var(--tooltip-arrow-edge);
-      left: var(--tooltip-arrow-middle);
+    &.bottom {
+      transform-origin: calc(50% + var(--tooltip-arrow-offset-left)) 0;
+
+      &::before,
+      &::after {
+        border-inline: var(--tooltip-arrow-half-width) solid transparent;
+        left: var(--tooltip-arrow-middle);
+      }
+      &::before {
+        border-bottom: var(--tooltip-arrow-depth) solid
+          var(--tooltip-color-border);
+        top: var(--tooltip-arrow-edge-outer);
+      }
+      &::after {
+        border-bottom: var(--tooltip-arrow-depth) solid
+          var(--tooltip-color-background);
+        top: var(--tooltip-arrow-edge-inner);
+      }
     }
 
     /* Placed left → arrow points right, on the right edge. */
-    &.left::before {
-      border-block: var(--tooltip-arrow-half-width) solid transparent;
-      border-left: var(--tooltip-arrow-depth) solid
-        var(--tooltip-color-background);
-      right: var(--tooltip-arrow-edge);
-      top: var(--tooltip-arrow-middle);
+    &.left {
+      transform-origin: 100% calc(50% + var(--tooltip-arrow-offset-top));
+
+      &::before,
+      &::after {
+        border-block: var(--tooltip-arrow-half-width) solid transparent;
+        top: var(--tooltip-arrow-middle);
+      }
+      &::before {
+        border-left: var(--tooltip-arrow-depth) solid
+          var(--tooltip-color-border);
+        right: var(--tooltip-arrow-edge-outer);
+      }
+      &::after {
+        border-left: var(--tooltip-arrow-depth) solid
+          var(--tooltip-color-background);
+        right: var(--tooltip-arrow-edge-inner);
+      }
     }
 
     /* Placed right → arrow points left, on the left edge. */
-    &.right::before {
-      border-block: var(--tooltip-arrow-half-width) solid transparent;
-      border-right: var(--tooltip-arrow-depth) solid
-        var(--tooltip-color-background);
-      left: var(--tooltip-arrow-edge);
-      top: var(--tooltip-arrow-middle);
+    &.right {
+      transform-origin: 0 calc(50% + var(--tooltip-arrow-offset-top));
+
+      &::before,
+      &::after {
+        border-block: var(--tooltip-arrow-half-width) solid transparent;
+        top: var(--tooltip-arrow-middle);
+      }
+      &::before {
+        border-right: var(--tooltip-arrow-depth) solid
+          var(--tooltip-color-border);
+        left: var(--tooltip-arrow-edge-outer);
+      }
+      &::after {
+        border-right: var(--tooltip-arrow-depth) solid
+          var(--tooltip-color-background);
+        left: var(--tooltip-arrow-edge-inner);
+      }
+    }
+  }
+
+  /* Without JavaScript the tooltip opens while its trigger is hovered or holds
+     focus. Once the engine hydrates it owns the open state, with its delays. */
+  .ds.tooltip-area:not([data-hydrated]):is(:hover, :focus-within)
+    > .ds.tooltip {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  /* The engine first renders the tooltip with its preferred logical side as a
+     class. Where anchor positioning is unavailable, that tooltip sits below
+     its trigger until the engine measures and places it. */
+  @supports not ((container-type: anchored) and (anchor-scope: all)) {
+    .ds.tooltip-area
+      > .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end) {
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline-start: 0;
+      margin-block-start: var(--tooltip-distance);
+    }
+  }
+
+  /* Where anchor positioning is available, a tooltip with a logical side class
+     is tethered to its trigger by CSS: it takes its preferred side, falls back
+     to the others in order when it does not fit, and shifts to stay
+     `--tooltip-gutter` inside the viewport. The engine sets
+     `--tooltip-distance`, `--tooltip-gutter` and
+     `--tooltip-position-try-fallbacks` from its options. Support for anchored
+     container queries marks the level of anchor positioning this needs:
+     browsers without them restart the open transition of a tooltip in a
+     fallback position, so it never shows, and are left to the engine. */
+  @supports (container-type: anchored) and (anchor-scope: all) {
+    @position-try --tooltip-placement-block-start {
+      position-area: block-start;
+      inset: var(--tooltip-gutter);
+      inset-block-end: 0;
+      margin: 0;
+      margin-block-end: var(--tooltip-distance);
+    }
+
+    @position-try --tooltip-placement-block-end {
+      position-area: block-end;
+      inset: var(--tooltip-gutter);
+      inset-block-start: 0;
+      margin: 0;
+      margin-block-start: var(--tooltip-distance);
+    }
+
+    @position-try --tooltip-placement-inline-start {
+      position-area: inline-start;
+      inset: var(--tooltip-gutter);
+      inset-inline-end: 0;
+      margin: 0;
+      margin-inline-end: var(--tooltip-distance);
+    }
+
+    @position-try --tooltip-placement-inline-end {
+      position-area: inline-end;
+      inset: var(--tooltip-gutter);
+      inset-inline-start: 0;
+      margin: 0;
+      margin-inline-start: var(--tooltip-distance);
+    }
+
+    .ds.tooltip:is(.block-start, .block-end, .inline-start, .inline-end) {
+      /* The gap the arrow tip leaves to the trigger. */
+      --tooltip-arrow-gap: calc(
+        var(--tooltip-distance) -
+        var(--tooltip-arrow-depth)
+      );
+
+      anchor-name: --tooltip-message;
+      position-anchor: --tooltip-target;
+      position-try-fallbacks: var(--tooltip-position-try-fallbacks);
+      inset: var(--tooltip-gutter);
+      margin: 0;
+
+      /* The arrows are fixed to the trigger, and any transform on the box
+         would become their containing block, so the tooltip only fades. */
+      &[aria-hidden="false"] {
+        @starting-style {
+          transform: none;
+        }
+      }
+
+      /* Four arrows, one per side, each fixed between the trigger and the
+         tooltip's facing edge and centred on the trigger. Each spans from the
+         tooltip's edge to `--tooltip-arrow-gap` short of the trigger, so only
+         the arrow on the side the tooltip took has room to show: the others
+         collapse to nothing. They point at the trigger whichever fallback
+         applies, and after a shift. The box carries the block arrows, its
+         content row the inline ones. */
+      &::before,
+      &::after,
+      & > .content::before,
+      & > .content::after {
+        content: "";
+        position: fixed;
+        inset: auto;
+        width: auto;
+        height: auto;
+        border: 0;
+        transform: none;
+        background-color: var(--tooltip-color-background);
+      }
+
+      /* Above the trigger: points down. */
+      &::before {
+        top: anchor(--tooltip-message bottom);
+        bottom: calc(anchor(--tooltip-target top) + var(--tooltip-arrow-gap));
+        left: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        right: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+      }
+
+      /* Below the trigger: points up. */
+      &::after {
+        top: calc(anchor(--tooltip-target bottom) + var(--tooltip-arrow-gap));
+        bottom: anchor(--tooltip-message top);
+        left: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        right: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      }
+
+      /* Left of the trigger: points right. */
+      & > .content::before {
+        left: anchor(--tooltip-message right);
+        right: calc(anchor(--tooltip-target left) + var(--tooltip-arrow-gap));
+        top: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        bottom: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        clip-path: polygon(0 0, 100% 50%, 0 100%);
+      }
+
+      /* Right of the trigger: points left. */
+      & > .content::after {
+        left: calc(anchor(--tooltip-target right) + var(--tooltip-arrow-gap));
+        right: anchor(--tooltip-message left);
+        top: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        bottom: calc(
+          anchor(--tooltip-target center) -
+          var(--tooltip-arrow-half-width)
+        );
+        clip-path: polygon(100% 0, 100% 100%, 0 50%);
+      }
+    }
+
+    .ds.tooltip.block-start {
+      position-area: block-start;
+      inset-block-end: 0;
+      margin-block-end: var(--tooltip-distance);
+    }
+
+    .ds.tooltip.block-end {
+      position-area: block-end;
+      inset-block-start: 0;
+      margin-block-start: var(--tooltip-distance);
+    }
+
+    .ds.tooltip.inline-start {
+      position-area: inline-start;
+      inset-inline-end: 0;
+      margin-inline-end: var(--tooltip-distance);
+    }
+
+    .ds.tooltip.inline-end {
+      position-area: inline-end;
+      inset-inline-start: 0;
+      margin-inline-start: var(--tooltip-distance);
     }
   }
 }

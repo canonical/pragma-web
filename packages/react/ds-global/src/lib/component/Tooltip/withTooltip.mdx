@@ -5,7 +5,7 @@ import * as Stories from "./withTooltip.stories";
 
 # withTooltip
 
-`withTooltip` is a higher-order component: give it a component type and a message, and it returns a new component that carries a hover tooltip wherever it is rendered. It is the tooltip primitive of this library — it owns the engine: the hover and focus behaviour, positioning, the client-only portal and the arrow.
+`withTooltip` is a higher-order component: give it a component type and a message, and it returns a new component that carries a hover tooltip wherever it is rendered. It is the tooltip primitive of this library — it owns the engine: the hover and focus behaviour, positioning, the popover and the arrow.
 
 ```tsx
 import { withTooltip, Button } from "@canonical/react-ds-global";
@@ -226,7 +226,7 @@ The tooltip renders on the `contrasted` surface, so its colours invert against t
       <td><code>onBestPositionChange</code></td>
       <td><code>(best?: BestPosition) =&gt; void</code></td>
       <td>—</td>
-      <td>Called when the resolved placement changes — useful for pointing an arrow or logging.</td>
+      <td>Called when the resolved placement changes — useful for pointing an arrow or logging. Only a tooltip placed by script reports placements; one tethered by CSS anchor positioning does not.</td>
     </tr>
   </tbody>
 </table>
@@ -272,13 +272,17 @@ Crucially, **this does not break the tooltip.** Positioning does not anchor to t
 
 The gap only bites if _your_ component needs a ref for its own reasons — imperative focus, measurement, integration with another library. `withTooltip` cannot supply that; you would need your own `forwardRef` wrapper with a component that forwards its ref.
 
-### SSR renders nothing but the trigger
+### The server renders the message as a popover
 
-`withTooltip` renders the tooltip message through `createPortal` into `document.body` (or a `parentElement` you supply). The portal is gated on a `useIsMounted` flag, which is `false` during server rendering **and** the first client render, then `true` after mount — so the server HTML and the first client render agree (neither emits the message) and hydration never mismatches. The server therefore renders only the trigger and its `aria-describedby` target wrapper; the message portals in after hydration. In effect the tooltip is dormant until hydration — the trigger renders on the server, the floating bubble is a client-only concern. This keeps the component build-safe in server environments and hydration-clean on the client.
+The engine renders the message beside its trigger, on the server too, as a closed `popover="manual"` element. While the tooltip is open the engine shows that popover, so it sits in the top layer and escapes clipping, scrolling and stacking ancestors without a portal. A `parentElement` you supply still receives the message, after mount, so the server HTML and the first client render agree and hydration never mismatches.
+
+Without JavaScript the tooltip still works: the stylesheet opens it while the trigger is hovered or holds focus. Once the engine hydrates it marks its wrapper `data-hydrated` and takes over the open state, with its delays, Escape and one-at-a-time behaviour. Escape cannot close a tooltip opened by the stylesheet alone.
 
 ### How positioning actually anchors
 
-The anchor for positioning is the engine's own inner `<span class="target">`, which carries the measuring ref — **not** the component you wrapped. The bubble is placed relative to that span's bounding box, trying your `preferredDirections` in order and, with `autoFit`, nudging the bubble to stay within the viewport `gutter`. Because the span wraps your component tightly, this is usually exactly what you want; but be aware the anchor box is the wrapper span, so if your component's inline layout differs from what you expect, the tooltip anchors to the span rather than to your component's own border box.
+The anchor for positioning is the engine's own inner `<span class="target">` — **not** the component you wrapped. Because the span wraps your component tightly, this is usually exactly what you want; but be aware the anchor box is the wrapper span, so if your component's inline layout differs from what you expect, the tooltip anchors to the span rather than to your component's own border box.
+
+Where the browser supports CSS anchor positioning, the stylesheet tethers the tooltip to that span: it takes the first of your `preferredDirections`, falls back to the others in order when it does not fit, and shifts to stay the `gutter` inside the viewport. The arrows are tethered between the span and the tooltip, so they point at the span's centre on whichever side the tooltip lands, after a shift too. Elsewhere, and for a placement with an `align`, a `gutter` with a value per edge, or a `parentElement`, the engine measures the span and places the bubble by script, trying your `preferredDirections` in order and, with `autoFit`, nudging the bubble to stay within the viewport `gutter`. Without JavaScript or anchor positioning the bubble sits below the trigger. A tooltip tethered by CSS fades as it opens, without the scale.
 
 ## Accessibility
 

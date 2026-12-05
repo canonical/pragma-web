@@ -366,7 +366,8 @@ export const findBestPosition = (
 const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-const DEFAULT_PREFERRED_DIRECTIONS: readonly (
+/** The placements a popup tries, in order, when none are given. */
+export const DEFAULT_PREFERRED_DIRECTIONS: readonly (
   | WindowFitmentSide
   | WindowFitmentPlacement
 )[] = ["block-start", "block-end", "inline-start", "inline-end"];
