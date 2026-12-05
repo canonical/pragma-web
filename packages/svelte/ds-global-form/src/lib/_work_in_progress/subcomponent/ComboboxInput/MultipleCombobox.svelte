@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import type { Option } from "../../../subcomponent/types.js";
-  import runLatest from "../../../utils/owner/runLatest.js";
+  import { runLatest } from "../../../utils/index.js";
   import { List, ResetButton } from "./common/index.js";
   import { VALUE_KEY } from "./constants.js";
   import createCombobox from "./createCombobox.svelte.js";

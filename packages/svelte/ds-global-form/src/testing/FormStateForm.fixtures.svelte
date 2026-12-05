@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Field, Form } from "../lib/pattern/index.js";
-  import createFormState from "../lib/utils/owner/createFormState.svelte.js";
+  import { createFormState } from "../lib/utils/index.js";
 
   // A Form whose owner is created inline, as the docs show. `novalidate` lets
   // the owner's messages replace the browser's own.
