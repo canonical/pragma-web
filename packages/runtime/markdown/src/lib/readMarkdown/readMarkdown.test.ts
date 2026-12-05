@@ -6,7 +6,6 @@ import {
   CORPUS_TAGS,
   featureDocuments,
   hostileDocuments,
-  markdownDocuments,
   proseDocuments,
 } from "../../testing/corpus.js";
 import {
@@ -20,9 +19,9 @@ import {
 import readMarkdown from "./readMarkdown.js";
 
 /** The elements of a tree with a given tag, in document order. */
-function elements(tree: Root, tagName: string): Element[] {
+function elements(tree: unknown, tagName: string): Element[] {
   const found: Element[] = [];
-  visit(tree, "element", (element: Element) => {
+  visit(tree as Root, "element", (element: Element) => {
     if (element.tagName === tagName) {
       found.push(element);
     }
@@ -462,7 +461,7 @@ describe("readMarkdown", () => {
       ["plain Markdown", []],
       ["tags", ["Callout"]],
     ])("refuses a text that nests too deep, in %s", (_name, tags) => {
-      const source = "> - > - > x";
+      const source = "a\n\n> - > - > x";
       const { tree, errors } = readMarkdown(source, {
         tags,
         limits: { maxDepth: 5 },
@@ -471,54 +470,77 @@ describe("readMarkdown", () => {
       expect(tree).toEqual(asText(source));
       expect(errors).toEqual([
         {
-          line: 1,
-          column: 7,
+          line: 3,
+          column: 1,
           message: "The text nests too deep (the limit is 5 levels)",
         },
       ]);
     });
 
-    it("refuses a known slow structure before parsing, with its position", () => {
-      const source = `Fine.\n\n${"*".repeat(17)}a${"*".repeat(17)}`;
+    it("refuses inline markup that nests too deep, where it starts", () => {
+      const source = `a\n\n  ${"*".repeat(300)}b${"*".repeat(300)}`;
 
       expect(readMarkdown(source).errors).toEqual([
         {
           line: 3,
-          column: 1,
-          message: "A run of emphasis markers is too long (the limit is 16)",
+          column: 3,
+          message: "The text nests too deep (the limit is 128 levels)",
         },
       ]);
     });
 
     it("lets a caller raise a limit", () => {
-      const source = `${"*".repeat(17)}a${"*".repeat(17)}`;
+      const source = `${"> ".repeat(20)}x`;
 
       expect(
-        readMarkdown(source, { limits: { maxDelimiterRun: 17 } }).errors,
-      ).toEqual([]);
-    });
-
-    it("refuses deep nesting before it can overflow the stack", () => {
-      const { errors } = readMarkdown(`${">".repeat(20_000)} x`, {
-        limits: { maxQuoteDepth: 100_000, maxDepth: 128 },
-      });
-
-      expect(errors[0]?.message).toBe(
-        "The text nests too deep (the limit is 128 levels)",
+        readMarkdown(source, { limits: { maxDepth: 10 } }).errors,
+      ).toHaveLength(1);
+      expect(readMarkdown(source, { limits: { maxDepth: 40 } }).errors).toEqual(
+        [],
       );
     });
 
+    it("refuses deep nesting before it can overflow the stack", () => {
+      for (const source of [
+        `${">".repeat(20_000)} x`,
+        `${"- ".repeat(20_000)}x`,
+        `${"*".repeat(30_000)}x${"*".repeat(30_000)}`,
+      ]) {
+        expect(readMarkdown(source).errors[0]?.message).toBe(
+          "The text nests too deep (the limit is 128 levels)",
+        );
+      }
+    });
+
+    it("refuses a tree its parts nest too deep together", () => {
+      const source = `${"<Callout>\n".repeat(100)}${"> ".repeat(100)}x\n${"</Callout>\n".repeat(100)}`;
+
+      expect(readMarkdown(source, { tags: ["Callout"] }).errors).toEqual([
+        {
+          line: 1,
+          column: 1,
+          message: "The text nests too deep (the limit is 128 levels)",
+        },
+      ]);
+    });
+
     it("refuses deeply nested tags without falling back", () => {
-      const source = `${'<Callout title="a">\n\n'.repeat(40)}x\n\n${"</Callout>\n\n".repeat(40)}`;
+      const source = `${'<Callout title="a">\n\n'.repeat(200)}x\n\n${"</Callout>\n\n".repeat(200)}`;
       const { tree, errors } = readMarkdown(source, { tags: ["Callout"] });
 
       expect(tree).toEqual(asText(source));
-      expect(errors[0]?.message).toBe("Tags nest too deep (the limit is 32)");
+      expect(errors).toEqual([
+        {
+          line: 257,
+          column: 1,
+          message: "The text nests too deep (the limit is 128 levels)",
+        },
+      ]);
     });
   });
 
   it("drops source positions from the tree", () => {
-    visit(readMarkdown(proseDocument).tree, (node) => {
+    visit(readMarkdown(proseDocument).tree as Root, (node) => {
       expect(node.position).toBeUndefined();
     });
   });

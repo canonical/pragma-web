@@ -1,10 +1,7 @@
-import type { Element, Root } from "hast";
-import { toString as getText } from "hast-util-to-string";
-import { visit } from "unist-util-visit";
-import { DEFAULT_LIMITS, isLimitExceeded } from "../limits/index.js";
-import { readHast } from "../pipeline/index.js";
-import { scanText } from "../prescan/index.js";
-import { HEADING_DEPTHS } from "./constants.js";
+import readMarkdown from "../readMarkdown/readMarkdown.js";
+import type { MarkdownContent } from "../tree/types.js";
+import { HEADING_DEPTHS, HEADING_ID_PREFIX } from "./constants.js";
+import getText from "./getText.js";
 import type { Heading } from "./types.js";
 
 /** Tell whether an element's tag is one of the six heading tags. */
@@ -24,42 +21,28 @@ function isHeadingTag(tagName: string): tagName is keyof typeof HEADING_DEPTHS {
  * `readMarkdown`'s default limits, which it refuses, has no headings.
  */
 export default function extractHeadings(source: string): readonly Heading[] {
-  if (scanText(source, DEFAULT_LIMITS, { tags: false }) !== undefined) {
-    return [];
-  }
-  let tree: Root;
-  try {
-    // Read sanitised, as `Markdown` renders by default: a heading written in
-    // raw HTML is removed by the sanitiser, so it is not listed, as it is not
-    // drawn.
-    tree = readHast(source, { sanitize: true });
-  } catch (thrown) {
-    /* v8 ignore start -- only a fault in a dependency is not a limit */
-    if (isLimitExceeded(thrown)) {
-      return [];
-    }
-    throw thrown;
-    /* v8 ignore stop */
-  }
+  const { tree } = readMarkdown(source);
   const headings: Heading[] = [];
-
-  visit(tree, "element", (element: Element) => {
-    if (!isHeadingTag(element.tagName) || element.position === undefined) {
-      return;
+  const pending: MarkdownContent[] = [...tree.children].reverse();
+  for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
+    if (node.type !== "element") {
+      continue;
     }
-    const { id } = element.properties;
-    /* v8 ignore start -- rehype-slug gives every heading a string id, and the
-       source cannot carry one of its own past the sanitiser */
-    if (typeof id !== "string") {
-      throw new Error(`Heading <${element.tagName}> has no id`);
+    const { id } = node.properties;
+    if (
+      isHeadingTag(node.tagName) &&
+      typeof id === "string" &&
+      id.startsWith(HEADING_ID_PREFIX)
+    ) {
+      headings.push({
+        depth: HEADING_DEPTHS[node.tagName],
+        id,
+        text: getText(node),
+      });
     }
-    /* v8 ignore stop */
-    headings.push({
-      depth: HEADING_DEPTHS[element.tagName],
-      id,
-      text: getText(element),
-    });
-  });
-
+    for (let index = node.children.length - 1; index >= 0; index -= 1) {
+      pending.push(node.children[index] as MarkdownContent);
+    }
+  }
   return headings;
 }

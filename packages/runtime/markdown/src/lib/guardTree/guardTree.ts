@@ -1,4 +1,3 @@
-import type { ElementContent, Properties, Root } from "hast";
 import { findTagAttributeProblem } from "../attributes/index.js";
 import {
   type ContentRule,
@@ -7,6 +6,11 @@ import {
 } from "../elements/index.js";
 import { MAX_TREE_DEPTH } from "../limits/constants.js";
 import isTagName from "../tags/isTagName.js";
+import type {
+  MarkdownContent,
+  MarkdownProperties,
+  MarkdownRoot,
+} from "../tree/types.js";
 import { KNOWN_ELEMENTS, VOID_ELEMENTS } from "./constants.js";
 import type { GuardTreeOptions } from "./types.js";
 
@@ -21,8 +25,8 @@ function isRecord(value: unknown): value is UnknownRecord {
  * Keep a tag's attributes that a text could have written and
  * `findTagAttributeProblem` accepts: quoted strings and bare attributes.
  */
-function filterTagAttributes(properties: UnknownRecord): Properties {
-  const result: Properties = {};
+function filterTagAttributes(properties: UnknownRecord): MarkdownProperties {
+  const result: MarkdownProperties = {};
   for (const [name, value] of Object.entries(properties)) {
     if (
       (typeof value === "string" || value === true) &&
@@ -38,7 +42,10 @@ function filterTagAttributes(properties: UnknownRecord): Properties {
  * Keep the properties an element of this tag may carry: on a tag, what a
  * text could have written; on an HTML element, what the reader produces.
  */
-function guardProperties(tagName: string, properties: unknown): Properties {
+function guardProperties(
+  tagName: string,
+  properties: unknown,
+): MarkdownProperties {
   if (!isRecord(properties)) {
     return {};
   }
@@ -81,7 +88,10 @@ function isWhitespace(value: string): boolean {
  * Guard a list of children against what may sit in `state.context`,
  * dropping the ones that are refused and unwrapping the ones out of place.
  */
-function guardChildren(children: unknown, state: GuardState): ElementContent[] {
+function guardChildren(
+  children: unknown,
+  state: GuardState,
+): MarkdownContent[] {
   if (!Array.isArray(children) || state.depthLeft <= 0) {
     return [];
   }
@@ -94,7 +104,7 @@ function guardChildren(children: unknown, state: GuardState): ElementContent[] {
  * from plain values; the guarded content of a known element that may not
  * sit here, in its place; or nothing when it is refused.
  */
-function guardNode(node: unknown, state: GuardState): ElementContent[] {
+function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
   if (!isRecord(node)) {
     return [];
   }
@@ -179,7 +189,7 @@ function guardNode(node: unknown, state: GuardState): ElementContent[] {
 export default function guardTree(
   tree: unknown,
   { tagNames = [], maxDepth = MAX_TREE_DEPTH }: GuardTreeOptions = {},
-): Root {
+): MarkdownRoot {
   return {
     type: "root",
     children:

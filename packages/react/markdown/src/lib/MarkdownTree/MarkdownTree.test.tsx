@@ -1,4 +1,4 @@
-import { readMarkdown } from "@canonical/markdown-core";
+import { type MarkdownTreeData, readMarkdown } from "@canonical/markdown-core";
 import { guardTree } from "@canonical/markdown-core/draw";
 import type { Root } from "hast";
 import type { ReactElement } from "react";
@@ -43,7 +43,10 @@ function paragraph(...children: unknown[]): Root {
 /** Draw a tree to static markup with the default components. */
 function draw(tree: unknown, components?: MarkdownComponents): string {
   return renderToStaticMarkup(
-    <MarkdownTree tree={tree as Root} {...(components && { components })} />,
+    <MarkdownTree
+      tree={tree as MarkdownTreeData}
+      {...(components && { components })}
+    />,
   );
 }
 

@@ -1,4 +1,4 @@
-import type { Properties } from "hast";
+import type { MarkdownProperties } from "../tree/types.js";
 import { sanitizeUrl } from "../urls/index.js";
 import { ELEMENT_PROPERTIES } from "./constants.js";
 import type { AllowedValue, PropertyRule } from "./types.js";
@@ -29,7 +29,7 @@ function isPrimitive(value: unknown): value is string | number | boolean {
 function applyRule(
   rule: PropertyRule,
   value: unknown,
-): Properties[string] | undefined {
+): MarkdownProperties[string] | undefined {
   if (rule === "url") {
     return typeof value === "string" ? sanitizeUrl(value) : undefined;
   }
@@ -58,11 +58,11 @@ function applyRule(
 export default function filterElementProperties(
   tagName: string,
   properties: { readonly [name: string]: unknown },
-): Properties {
+): MarkdownProperties {
   const rules = Object.hasOwn(ELEMENT_PROPERTIES, tagName)
     ? ELEMENT_PROPERTIES[tagName]
     : undefined;
-  const result: Properties = {};
+  const result: MarkdownProperties = {};
   for (const [name, value] of Object.entries(properties)) {
     if (rules !== undefined && Object.hasOwn(rules, name)) {
       const kept = applyRule(rules[name] as PropertyRule, value);

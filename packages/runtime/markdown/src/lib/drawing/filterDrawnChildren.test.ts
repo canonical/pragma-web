@@ -1,8 +1,8 @@
-import type { ElementContent } from "hast";
 import { describe, expect, it } from "vitest";
+import type { MarkdownContent } from "../tree/types.js";
 import filterDrawnChildren from "./filterDrawnChildren.js";
 
-const children: ElementContent[] = [
+const children: MarkdownContent[] = [
   { type: "text", value: "\n" },
   { type: "element", tagName: "td", properties: {}, children: [] },
   { type: "text", value: "x" },

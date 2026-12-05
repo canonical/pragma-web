@@ -1,4 +1,4 @@
-import type { ElementContent } from "hast";
+import type { MarkdownContent } from "../tree/types.js";
 import { TABLE_SECTIONS } from "./constants.js";
 
 /**
@@ -8,8 +8,8 @@ import { TABLE_SECTIONS } from "./constants.js";
  */
 export default function filterDrawnChildren(
   tagName: string,
-  children: readonly ElementContent[],
-): readonly ElementContent[] {
+  children: readonly MarkdownContent[],
+): readonly MarkdownContent[] {
   return TABLE_SECTIONS.has(tagName)
     ? children.filter(
         (child) =>

@@ -44,7 +44,7 @@ function guardPlaced(element: {
   for (const tagName of [...parents].reverse()) {
     tree = { type: "element", tagName, properties: {}, children: [tree] };
   }
-  let node = guardTree({ type: "root", children: [tree] }).children[0];
+  let node: unknown = guardTree({ type: "root", children: [tree] }).children[0];
   for (const _parent of parents) {
     node = (node as { children: Root["children"] }).children[0];
   }

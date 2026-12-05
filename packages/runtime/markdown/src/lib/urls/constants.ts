@@ -46,3 +46,16 @@ export const URL_EDGE_WHITESPACE = /^[\u0000-\u0020]+|[\u0000-\u0020]+$/g;
 
 /** The characters a browser removes from anywhere in a URL: tab and newlines. */
 export const URL_INNER_WHITESPACE = /[\t\n\r]/g;
+
+/**
+ * The properties whose protocol the sanitiser checks against
+ * `SAFE_URL_PROTOCOLS`, comparing it exactly: a URL in one of them whose
+ * protocol is not listed, or is spelled in capitals, is removed when a text
+ * is read sanitised.
+ */
+export const SANITIZED_URL_PROPERTIES: ReadonlySet<string> = new Set([
+  "cite",
+  "href",
+  "longDesc",
+  "src",
+]);

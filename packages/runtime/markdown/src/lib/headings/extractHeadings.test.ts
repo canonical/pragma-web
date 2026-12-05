@@ -30,7 +30,16 @@ describe("extractHeadings", () => {
 
   it("lists no headings for a text past the limits", () => {
     expect(extractHeadings(`# A\n\n${"a".repeat(65_536)}`)).toEqual([]);
-    expect(extractHeadings(`# A\n\n${"> ".repeat(17)}x`)).toEqual([]);
     expect(extractHeadings(`# A\n\n${"- > ".repeat(64)}x`)).toEqual([]);
+  });
+
+  it("lists headings nested in quotes, lists and footnotes, by their ids", () => {
+    expect(
+      extractHeadings("> # Quoted\n\n- ## Listed\n\nx[^1]\n\n[^1]: ### Noted"),
+    ).toEqual([
+      { depth: 1, id: "user-content-quoted", text: "Quoted" },
+      { depth: 2, id: "user-content-listed", text: "Listed" },
+      { depth: 3, id: "user-content-noted", text: "Noted" },
+    ]);
   });
 });

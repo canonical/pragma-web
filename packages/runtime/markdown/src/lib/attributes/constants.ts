@@ -1,5 +1,3 @@
-import { urlAttributes } from "html-url-attributes";
-
 /**
  * Matches a property name in its canonical hast spelling: lower camel case,
  * as `href`, `className` or `dataFootnoteRef`. A name spelled any other way
@@ -93,17 +91,25 @@ export const NAMESPACED_VALUE = /-/;
 
 /**
  * The attributes HTML defines as URLs on some element, in lower case:
- * `href`, `src`, `cite`, `action`, `data`, `formaction`, `ping`, `poster`
- * and the rest, with `background` and `longdesc`. `icon` is left out: it is
- * a URL only on `<menuitem>`, which no browser draws, and a component's
- * `icon` prop names an icon (`icon="mdi:home"`).
+ * `action`, `cite`, `data`, `formaction`, `href`, `itemid`, `manifest`,
+ * `ping`, `poster` and `src` (the list `html-url-attributes` publishes),
+ * with `background` and `longdesc`. `icon` is left out: it is a URL only on
+ * `<menuitem>`, which no browser draws, and a component's `icon` prop names
+ * an icon (`icon="mdi:home"`).
  */
 export const URL_ATTRIBUTE_NAMES: ReadonlySet<string> = new Set([
-  ...Object.keys(urlAttributes)
-    .map((name) => name.toLowerCase())
-    .filter((name) => name !== "icon"),
+  "action",
   "background",
+  "cite",
+  "data",
+  "formaction",
+  "href",
+  "itemid",
   "longdesc",
+  "manifest",
+  "ping",
+  "poster",
+  "src",
 ]);
 
 /**

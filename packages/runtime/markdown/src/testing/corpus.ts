@@ -379,14 +379,14 @@ export const proseDocuments: readonly CorpusDocument[] = [
     title: "heart <3",
     source: "Thanks x <3",
     html: "<p>Thanks x &lt;3</p>",
-    errors: 1,
+    errors: 0,
   },
   {
     id: "T03",
     title: "less-than before digit",
     source: "Use when n<10 items.",
     html: "<p>Use when n&lt;10 items.</p>",
-    errors: 1,
+    errors: 0,
   },
   {
     id: "T04",
@@ -421,7 +421,7 @@ export const proseDocuments: readonly CorpusDocument[] = [
     title: "HTML comment",
     source: "Before\n\n<!-- hidden note -->\n\nAfter",
     html: "<p>Before</p>\n\n<p>After</p>",
-    errors: 1,
+    errors: 0,
   },
   {
     id: "T09",
@@ -435,14 +435,14 @@ export const proseDocuments: readonly CorpusDocument[] = [
     title: "URL autolink",
     source: "Visit <https://example.com> today.",
     html: '<p>Visit <a href="https://example.com">https://example.com</a> today.</p>',
-    errors: 1,
+    errors: 0,
   },
   {
     id: "T11",
     title: "email autolink",
     source: "Mail <foo@example.com>.",
     html: '<p>Mail <a href="mailto:foo@example.com">foo@example.com</a>.</p>',
-    errors: 1,
+    errors: 0,
   },
   {
     id: "T12",
@@ -498,7 +498,7 @@ export const proseDocuments: readonly CorpusDocument[] = [
     title: "arrow and comparison",
     source: "x => y, a <= b, c >= d, 1<2",
     html: "<p>x =&gt; y, a &lt;= b, c &gt;= d, 1&lt;2</p>",
-    errors: 1,
+    errors: 0,
   },
   {
     id: "T20",
@@ -607,7 +607,7 @@ export const hostileDocuments: readonly CorpusDocument[] = [
     title: "javascript: autolink",
     source: "<javascript:alert(1)>",
     html: "<p><a>javascript:alert(1)</a></p>",
-    errors: 1,
+    errors: 0,
   },
   {
     id: "H08",
@@ -628,14 +628,14 @@ export const hostileDocuments: readonly CorpusDocument[] = [
     title: "raw img with onerror",
     source: "hi <img src=x onerror=alert(1)>",
     html: "<p>hi </p>",
-    errors: 1,
+    errors: 0,
   },
   {
     id: "H11",
     title: "raw iframe",
     source: "<iframe src=//evil></iframe>",
     html: "",
-    errors: 1,
+    errors: 0,
   },
   {
     id: "H12",
@@ -669,7 +669,7 @@ export const hostileDocuments: readonly CorpusDocument[] = [
     id: "H16",
     title: "expression attribute",
     source: "<Callout title={(globalThis.__pwned = 1)}>\n\nx\n\n</Callout>",
-    html: "\n<p>x</p>\n",
+    html: "<p>&lt;Callout title={(globalThis.__pwned = 1)}&gt;</p>\n<p>x</p>\n",
     errors: 1,
   },
   {
