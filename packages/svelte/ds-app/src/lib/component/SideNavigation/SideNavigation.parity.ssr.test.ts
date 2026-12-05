@@ -1,9 +1,8 @@
 // Markup parity with @canonical/react-ds-app SideNavigation. The React
-// markup is captured by scripts/captureReactGolden.tsx; the rewrites below
-// are the documented differences from React (SPEC.md, "Differences from
-// React"), applied to the React markup before the comparison. Both packages
-// follow the anatomy, so the only rewrites left are the two Svelte gaps: no
-// Tooltip and no script-positioned menu.
+// markup is captured by scripts/captureReactGolden.tsx; the rewrite below is
+// the documented difference from React (SPEC.md, "Differences from React"),
+// applied to the React markup before the comparison: the context switcher's
+// menu has no script positioning.
 
 import { render } from "@canonical/svelte-ssr-test";
 import { describe, expect, it } from "vitest";
@@ -19,7 +18,10 @@ const ID_ATTRIBUTES = [
   "aria-labelledby",
 ];
 
-/** Serialises a tree with sorted attributes and generated ids replaced in order of appearance. */
+/**
+ * Serialises a tree with sorted attributes and generated ids, and the
+ * references to them, replaced in order of appearance.
+ */
 function normalise(root: Element): string {
   const tokens = new Map<string, string>();
   const token = (value: string) => {
@@ -42,6 +44,9 @@ function normalise(root: Element): string {
               (value.endsWith("-trigger") ? "-trigger" : ""),
           ];
         }
+        if (name === "href" && value.startsWith("#")) {
+          return [name, `#${token(value.slice(1))}`];
+        }
         if (name === "style") {
           return [
             name,
@@ -50,7 +55,11 @@ function normalise(root: Element): string {
             ),
           ];
         }
-        return [name, value];
+        // An icon's inner ids (masks, clip paths) carry its symbol id.
+        return [
+          name,
+          value.replace(/url\(#([^)]+)\)/g, (_, id) => `url(#${token(id)})`),
+        ];
       })
       .sort(([a], [b]) => (a < b ? -1 : 1))
       .map(([name, value]) => ` ${name}="${value}"`)
@@ -61,9 +70,8 @@ function normalise(root: Element): string {
   return serialise(root);
 }
 
-/** The documented differences from React, applied to React's markup. */
-function applyDifferences(root: Element, props: Record<string, unknown>) {
-  const document = root.ownerDocument;
+/** The documented difference from React, applied to React's markup. */
+function applyDifferences(root: Element) {
   // The menu surface has no script positioning: only its max-width is set.
   for (const surface of root.querySelectorAll(".contextual-menu__surface")) {
     const style = surface.getAttribute("style") ?? "";
@@ -72,18 +80,6 @@ function applyDifferences(root: Element, props: Record<string, unknown>) {
       style.replace(/;top:0;left:0;margin-top:0px$/, ""),
     );
   }
-  // No Tooltip: a hidden element carries the tooltip's text as the
-  // collapse toggle's description.
-  const target = root.querySelector(".tooltip-area > .target");
-  if (target) {
-    const description = document.createElement("span");
-    description.id = target.getAttribute("aria-describedby") ?? "";
-    description.hidden = true;
-    const expanded = root.getAttribute("data-expanded") === "true";
-    description.textContent = expanded ? "Collapse" : "Expand";
-    target.after(description);
-  }
-  void props;
 }
 
 describe("SideNavigation markup parity with React", () => {
@@ -95,7 +91,7 @@ describe("SideNavigation markup parity with React", () => {
       const template = page.document.createElement("template");
       template.innerHTML = reactGolden[name];
       const reactRoot = template.content.firstElementChild as Element;
-      applyDifferences(reactRoot, props);
+      applyDifferences(reactRoot);
 
       expect(normalise(svelteRoot)).toBe(normalise(reactRoot));
     });

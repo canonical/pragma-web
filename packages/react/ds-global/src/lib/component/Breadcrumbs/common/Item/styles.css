@@ -5,15 +5,9 @@
    * Breadcrumbs.Item styles
    * @implements ds:global.subcomponent.breadcrumbs-item
    *
-   * DSL anatomy mapping:
-   * - layout.type: flow -> display: flex
-   * - layout.direction: horizontal -> flex-direction: row
-   * - layout.align: center -> align-items: center
-   *
-   * Tokens follow the Figma spec: links use color-text-link, the current item
-   * and the separator use color-text, and the spacing around the separator
-   * uses the dimension scale (Figma specs 6px, which is not on the scale; the
-   * nearest token is dimension-100 = 8px).
+   * A centred row. Links use color-text-link, the current item and the
+   * separator use color-text, and the spacing around the separator is
+   * dimension-100 (8px), the nearest step of the dimension scale to 6px.
    */
   .ds.breadcrumbs-item {
     /* Component tokens — pure aliases to semantic tokens, component-scoped
@@ -26,25 +20,23 @@
     --breadcrumbs-item-separator-color: var(--color-text);
     --breadcrumbs-item-focus-color: var(--color-text-link);
 
-    /* layout.type: flow, layout.direction: horizontal */
     display: flex;
     flex-direction: row;
 
     /* Distance between the separator and the link. */
     column-gap: var(--breadcrumbs-item-separator-margin);
 
-    /* layout.align: center */
     align-items: center;
 
     /* Remove list styling */
     list-style: none;
 
-    /* Link element — DSL role: link, typography.color: color/text/link */
+    /* Link element. */
     & > .link {
       color: var(--breadcrumbs-item-link-color);
       text-decoration: none;
 
-      /* Figma: typography-text-underline modifier on interaction. */
+      /* Underlined on interaction. */
       &:hover {
         text-decoration: underline;
       }
@@ -56,7 +48,7 @@
       }
     }
 
-    /* Separator element — DSL role: separator. Rendered before the link so a
+    /* Separator element. Rendered before the link so a
        wrapped row starts with the slash; hidden on the first item. Spacing
        around it is gap-based (the list column-gap before, the item
        column-gap after) rather than separator margins, so a separator that

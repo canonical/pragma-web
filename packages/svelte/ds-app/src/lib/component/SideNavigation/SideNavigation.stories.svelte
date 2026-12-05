@@ -1,6 +1,8 @@
 <!-- Ported from @canonical/react-ds-app SideNavigation -->
 
 <script lang="ts" module>
+  import type { IconComponentProps } from "@canonical/svelte-ds-global";
+  import { CertificateIcon } from "@canonical/svelte-ds-global";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { fn } from "storybook/test";
   import * as fixtures from "../../../storybook/navigation/fixtures.svelte";
@@ -77,7 +79,7 @@
 		root={fixtures.lxdContentRoot}
 		footerRoot={{
 			key: "certificate-user-footer",
-			items: [{ label: "admin", icon: "certificate", url: "/ui/settings/account" }],
+			items: [{ label: "admin", icon: certificateIcon, url: "/ui/settings/account" }],
 		}}
 	/>
 </Story>
@@ -113,3 +115,5 @@
 		footerRoot={fixtures.contextSwitcherFooterRoot}
 	/>
 </Story>
+
+{#snippet certificateIcon(iconProps: IconComponentProps)}<CertificateIcon {...iconProps} />{/snippet}

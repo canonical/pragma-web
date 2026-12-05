@@ -1,7 +1,8 @@
 <!-- Ported from @canonical/react-ds-app SideNavigation Item -->
 
 <script lang="ts" module>
-  import { Badge } from "@canonical/svelte-ds-global";
+  import type { IconComponentProps } from "@canonical/svelte-ds-global";
+  import { Badge, MachinesIcon } from "@canonical/svelte-ds-global";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import SideNavShell from "../../../../../storybook/navigation/SideNavShell.svelte";
   import Item from "./Item.svelte";
@@ -21,7 +22,7 @@
 
 <!-- A link item with a leading icon (icon ↔ label baseline alignment). -->
 <Story name="WithIcon" asChild>
-	<SideNavShell list><Item url="/machines" icon="machines" children="Machines" /></SideNavShell>
+	<SideNavShell list><Item url="/machines" icon={machinesIcon} children="Machines" /></SideNavShell>
 </Story>
 
 <!-- The active (current) item. -->
@@ -42,7 +43,7 @@
 <!-- A leaf item with a trailing slot (badge) in the end slot. -->
 <Story name="WithSlot" asChild>
 	<SideNavShell list>
-		<Item url="/machines" icon="machines" children="Machines">
+		<Item url="/machines" icon={machinesIcon} children="Machines">
 			{#snippet slot()}<Badge value={42} criticality="warning" />{/snippet}
 		</Item>
 	</SideNavShell>
@@ -51,6 +52,8 @@
 <!-- Composed (non-string) content — a snippet, not only text. -->
 <Story name="ComposedContent" asChild>
 	<SideNavShell list>
-		<Item url="/machines" icon="machines">Machines <em>(42 online)</em></Item>
+		<Item url="/machines" icon={machinesIcon}>Machines <em>(42 online)</em></Item>
 	</SideNavShell>
 </Story>
+
+{#snippet machinesIcon(iconProps: IconComponentProps)}<MachinesIcon {...iconProps} />{/snippet}

@@ -1,5 +1,6 @@
 import { createRawSnippet } from "svelte";
 import type { SideNavigationProps } from "../lib/component/SideNavigation/index.js";
+import { iconSnippets } from "./icons.fixtures.svelte";
 
 // biome-ignore lint/suspicious/noExplicitAny: case props are data
 type Data = any;
@@ -10,22 +11,29 @@ const span = (text: unknown) =>
     : undefined;
 const handler = (flag: unknown) => (flag ? () => {} : undefined);
 
+const icon = (name: unknown) =>
+  typeof name === "string" ? iconSnippets[name] : undefined;
+
 const leaf = ({ onClick, className, slot, ...item }: Data) => ({
   ...item,
   class: className,
+  icon: icon(item.icon),
   slot: span(slot),
   onclick: handler(onClick),
 });
 const entries = (items: Data[] | undefined) =>
   items?.map((entry: Data) =>
-    entry.items ? { ...entry, items: entry.items.map(leaf) } : leaf(entry),
+    entry.items
+      ? { ...entry, icon: icon(entry.icon), items: entry.items.map(leaf) }
+      : leaf(entry),
   );
 const context = (item: Data) => ({ ...item, badge: span(item.badge) });
 
 /**
  * Turns a golden case (plain data, shared with the React capture script)
  * into SideNavigation props: text fields that React renders as nodes become
- * snippets, and React's prop names become Svelte's.
+ * snippets, icon names become icon snippets, and React's prop names become
+ * Svelte's.
  */
 export default function toSvelteProps(props: Data): SideNavigationProps {
   const {

@@ -19,16 +19,28 @@ const { renderToStaticMarkup } = await import(resolve("react-dom/server"));
 const { SideNavigation } = await import(
   new URL("dist/esm/index.js", reactPackage).pathname
 );
+const globalComponents = await import(resolve("@canonical/react-ds-global"));
 
 const span = (text: unknown) =>
   typeof text === "string" ? createElement("span", null, text) : undefined;
 const handler = (flag: unknown) => (flag ? () => {} : undefined);
+/** `"log-out"` → the generated `LogOutIcon` of the React global package. */
+const icon = (name: unknown) =>
+  typeof name === "string"
+    ? globalComponents[
+        `${name
+          .split("-")
+          .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+          .join("")}Icon`
+      ]
+    : undefined;
 
 // biome-ignore lint/suspicious/noExplicitAny: case props are data
 type Data = any;
 
 const leaf = (item: Data) => ({
   ...item,
+  icon: icon(item.icon),
   slot: span(item.slot),
   onClick: handler(item.onClick),
 });
@@ -38,7 +50,9 @@ const tree = (root: Data) =>
     items: root.items?.map((group: Data) => ({
       ...group,
       items: group.items?.map((entry: Data) =>
-        entry.items ? { ...entry, items: entry.items.map(leaf) } : leaf(entry),
+        entry.items
+          ? { ...entry, icon: icon(entry.icon), items: entry.items.map(leaf) }
+          : leaf(entry),
       ),
     })),
   };
@@ -46,7 +60,9 @@ const footer = (root: Data) =>
   root && {
     ...root,
     items: root.items.map((entry: Data) =>
-      entry.items ? { ...entry, items: entry.items.map(leaf) } : leaf(entry),
+      entry.items
+        ? { ...entry, icon: icon(entry.icon), items: entry.items.map(leaf) }
+        : leaf(entry),
     ),
   };
 const context = (item: Data) => ({ ...item, badge: span(item.badge) });

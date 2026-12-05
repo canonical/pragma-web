@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import expectNoAxeViolations from "../../../../testing/expectNoAxeViolations.js";
+import { expectNoAxeViolations } from "../../../../testing/index.js";
 import type { Option } from "../../../subcomponent/types.js";
 import { ComboboxField } from "../../component/ComboboxField/index.js";
 import { ComboboxInput } from "./index.js";

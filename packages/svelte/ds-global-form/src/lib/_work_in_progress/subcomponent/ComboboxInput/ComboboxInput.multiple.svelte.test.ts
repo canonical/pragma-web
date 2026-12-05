@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { page as browserPage, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import ComboboxHarness from "../../../../testing/ComboboxHarness.fixtures.svelte";
-import OwnedForm from "../../../../testing/OwnedForm.fixtures.svelte";
-import readBound from "../../../../testing/readBound.js";
+import {
+  ComboboxHarness,
+  OwnedForm,
+  readBound,
+} from "../../../../testing/index.js";
 import type { Option } from "../../../subcomponent/types.js";
-import createFormState from "../../../utils/owner/createFormState.svelte.js";
+import { createFormState } from "../../../utils/index.js";
 import { ComboboxInput } from "./index.js";
 import type { ConvertValueToItem } from "./types.js";
 
@@ -21,7 +23,7 @@ const fruits: Option[] = [
  */
 const readChips = (container: HTMLElement): string[] =>
   [...container.querySelectorAll(".selected-items .chip")].map((chip) =>
-    (chip.textContent ?? "").replace("×", "").trim(),
+    (chip.textContent ?? "").trim(),
   );
 
 /** The values a native submission of the rendered form would post. */

@@ -216,7 +216,7 @@ describe("Button component", () => {
     it("overlays a Spinner while loading", async () => {
       const page = await render(Component, { ...baseProps, loading: true });
       const spinner = page.container.querySelector(
-        ".loading-spinner .ds.spinner",
+        ".loading-spinner .ds.icon.spinner",
       );
       expect(spinner).not.toBeNull();
     });

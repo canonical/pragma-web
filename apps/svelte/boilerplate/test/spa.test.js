@@ -131,10 +131,6 @@ test("the SPA serves every route from the fallback", async () => {
     await page.getByText("— showing 4 of 6 products.").waitFor();
     await page.goto(`${base}/`);
     await page.getByText("Streamed in after a delay").waitFor();
-    assert.equal(
-      (await page.request.get(`${base}/icons/plus.svg`)).status(),
-      200,
-    );
   });
 });
 

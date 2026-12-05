@@ -131,16 +131,11 @@ describe("the server", () => {
     assert.doesNotMatch(html, /top-bar/);
   });
 
-  test("serves the sitemap, the icons and the stylesheet", async () => {
+  test("serves the sitemap and the stylesheet", async () => {
     const sitemap = await (await request("/sitemap.xml")).text().then(strip);
     assert.equal(sitemap.match(/<url>/g).length, 9);
     assert.match(sitemap, /<loc>[^<]*\/guides\/router-core<\/loc>/);
     assert.match(sitemap, /<priority>0.3<\/priority>/);
-    const icon = await request("/icons/plus.svg");
-    assert.equal(icon.status, 200);
-    assert.match(icon.headers.get("content-type"), /image\/svg\+xml/);
-    assert.equal((await request("/icons/..%2Fpackage.json")).status, 404);
-    assert.equal((await request("/icons/not-an-icon.svg")).status, 404);
     const html = await (await request("/")).text().then(strip);
     const css = html.match(/href="([^"]+\.css)"/);
     assert.ok(css);

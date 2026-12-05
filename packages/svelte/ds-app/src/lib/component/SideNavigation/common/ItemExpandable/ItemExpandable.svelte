@@ -16,8 +16,8 @@ the `children` collapses the disclosure.
 -->
 
 <script lang="ts">
+  import { ChevronDownIcon } from "@canonical/svelte-ds-global";
   import { untrack } from "svelte";
-  import { Icon } from "../Icon/index.js";
   import type { ItemExpandableProps } from "./types.js";
   import "./styles.css";
 
@@ -94,10 +94,10 @@ the `children` collapses the disclosure.
 		<summary class="row" onclick={handleSummaryClick} style={`anchor-name:${anchorName}`}>
 			<!-- Start cell is always rendered (empty when no icon), matching
 			     Item, so content stays aligned whether or not a row has an icon. -->
-			<span class="start">{#if icon}<Icon width="16" height="16" {icon} />{/if}</span>
+			<span class="start">{#if icon}{@render icon({ width: 16, height: 16 })}{/if}</span>
 			<!-- `title` — native tooltip fallback for truncated text. -->
 			<span class="label" title={typeof heading === "string" ? heading : undefined}>{#if typeof heading === "string"}{heading}{:else}{@render heading?.()}{/if}</span>
-			<Icon icon="chevron-down" class="end caret" />
+			<ChevronDownIcon class="end caret" />
 		</summary>
 		<!-- Delegated listener only: keyboard users activate the rows' own
 		     <a>/<button> elements, and that click bubbles here. -->

@@ -1,13 +1,12 @@
 <script lang="ts">
   import { ContentLayout, ViewLayout } from "@canonical/svelte-ds-app";
-  import { Button } from "@canonical/svelte-ds-global";
+  import { Button, PlusIcon } from "@canonical/svelte-ds-global";
   import formatDocumentTitle from "../../formatDocumentTitle.js";
   import {
     createAppFormatters,
     createAppTranslator,
     getLocaleSource,
   } from "../../i18n/index.js";
-  import { Icon } from "../../lib/index.js";
   import {
     ACTIVITY,
     CHANNEL_KEYS,
@@ -62,7 +61,7 @@
 
 <svelte:head><title>{formatDocumentTitle(t("dashboard.overview.title"))}</title></svelte:head>
 
-{#snippet plusIcon()}<Icon name="plus" />{/snippet}
+{#snippet plusIcon()}<PlusIcon />{/snippet}
 
 <!-- The create buttons navigate to the instances page. They submit this GET
      form, which SvelteKit turns into a client-side navigation, so they also

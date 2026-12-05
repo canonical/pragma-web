@@ -1,10 +1,12 @@
 import { flushSync, hydrate, unmount } from "svelte";
 import { beforeAll, describe, expect, it, onTestFinished } from "vitest";
 import { userEvent } from "vitest/browser";
-import HydrationCombobox from "../../../../testing/HydrationCombobox.fixtures.svelte";
-import HydrationMultipleCombobox from "../../../../testing/HydrationMultipleCombobox.fixtures.svelte";
-import serveFixture from "../../../../testing/serveFixture.js";
-import warmFixtures from "../../../../testing/warmFixtures.js";
+import {
+  HydrationCombobox,
+  HydrationMultipleCombobox,
+  serveFixture,
+  warmFixtures,
+} from "../../../../testing/index.js";
 
 describe("ComboboxInput hydration", () => {
   beforeAll(() =>
@@ -62,10 +64,7 @@ describe("ComboboxInput hydration", () => {
       [...container.querySelectorAll('input[type="hidden"]')].map(
         (input) => (input as HTMLInputElement).value,
       );
-    expect(chips.map((chip) => chip.textContent)).toEqual([
-      "Apple×",
-      "Banana×",
-    ]);
+    expect(chips.map((chip) => chip.textContent)).toEqual(["Apple", "Banana"]);
     expect(readPosted()).toEqual(["apple", "banana"]);
 
     const app = hydrate(HydrationMultipleCombobox, { target: container });

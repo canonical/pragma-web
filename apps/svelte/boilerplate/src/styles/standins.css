@@ -4,7 +4,6 @@
  * its import here, when the Svelte block lands. */
 
 @import url("./standins/Card.css");
-@import url("./standins/Icon.css");
 @import url("./standins/InlineCode.css");
 @import url("./standins/SidePanel.css");
 @import url("./standins/Tile.css");

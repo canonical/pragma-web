@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import Bound from "../../../testing/Bound.fixtures.svelte";
-import CustomScore from "../../../testing/CustomScore.svelte";
-import readBound from "../../../testing/readBound.js";
+import { Bound, CustomScore, readBound } from "../../../testing/index.js";
 import { Field } from "./index.js";
 
 const options = [

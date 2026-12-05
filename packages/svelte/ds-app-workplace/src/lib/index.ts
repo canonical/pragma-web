@@ -9,4 +9,3 @@
 export * from "./_work_in_progress/index.js";
 export * from "./components/index.js";
 export * from "./group/index.js";
-export * from "./subcomponent/index.js";
