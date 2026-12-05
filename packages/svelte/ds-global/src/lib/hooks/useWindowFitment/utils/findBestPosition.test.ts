@@ -26,6 +26,26 @@ describe("findBestPosition", () => {
     });
   });
 
+  it("keeps the first placement when it fits", () => {
+    const target = createRect(150, 200, 40, 20);
+    const best = findBestPosition(
+      target,
+      popup,
+      [
+        { direction: "top", align: "center" },
+        { direction: "bottom", align: "center" },
+      ],
+      { distance: 0, bounds, autoFit: false },
+    );
+    expect(best).toEqual({
+      positionName: "top",
+      align: "center",
+      position: { top: 150, left: 120 },
+      fits: true,
+      autoFitOffset: { top: 0, left: 0 },
+    });
+  });
+
   it("falls back to the first placement when none fits and auto-fit is off", () => {
     const target = createRect(0, 0, 400, 400);
     const best = findBestPosition(
@@ -71,6 +91,20 @@ describe("findBestPosition", () => {
     expect(best).toMatchObject({
       position: { top: 20, left: 0 },
       autoFitOffset: { top: -100, left: -30 },
+    });
+  });
+
+  it("clamps only the overflowing axis", () => {
+    const best = findBestPosition(
+      createRect(370, 100, 20, 20),
+      popup,
+      [{ direction: "bottom", align: "center" }],
+      { distance: 0, bounds: { ...bounds, right: 380 }, autoFit: true },
+    );
+    expect(best).toMatchObject({
+      fits: false,
+      position: { top: 120, left: 280 },
+      autoFitOffset: { top: 0, left: 50 },
     });
   });
 

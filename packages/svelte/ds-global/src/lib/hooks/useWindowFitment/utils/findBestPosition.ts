@@ -25,14 +25,13 @@ export default function findBestPosition(
     autoFit,
   }: { distance: number; bounds: FitmentBounds; autoFit: boolean },
 ): BestPosition {
-  let fallbackPosition: BestPosition | undefined;
-  let fallbackScore = Number.POSITIVE_INFINITY;
-
-  if (!placements.length) {
+  const [firstPlacement, ...otherPlacements] = placements;
+  if (!firstPlacement) {
     throw new Error("Preferred directions must not be empty.");
   }
 
-  for (const { direction, align } of placements) {
+  /** Resolve one placement into a candidate position. */
+  const evaluate = ({ direction, align }: PhysicalPlacement): BestPosition => {
     const relativePosition = calculateRelativePosition(
       direction,
       align,
@@ -49,12 +48,9 @@ export default function findBestPosition(
 
     // Whether this side fits WITHOUT auto-fit clamping. This must be tested
     // on the natural position — testing a clamped position would always
-    // report `fits: true`, so the loop would return the first placement and
+    // report `fits: true`, so the search would keep the first placement and
     // never flip to a side that actually has room.
-    const naturallyFits = fitsInWindow(naturalPosition, popupRect, bounds);
-
-    // A side that naturally fits wins immediately, at its exact position.
-    if (naturallyFits) {
+    if (fitsInWindow(naturalPosition, popupRect, bounds)) {
       return {
         positionName: direction,
         align,
@@ -88,27 +84,30 @@ export default function findBestPosition(
       }
     }
 
-    // No side fits naturally → this placement is a fallback candidate. Keep
-    // the LEAST-clamped one (smallest total auto-fit offset) rather than
-    // always taking the first: the placement that overflows the viewport
-    // least sits closest to its ideal spot.
-    const clampCost =
-      Math.abs(autoFitOffset.top) + Math.abs(autoFitOffset.left);
-    if (!fallbackPosition || clampCost < fallbackScore) {
-      fallbackPosition = {
-        positionName: direction,
-        align,
-        position: absolutePosition,
-        fits: false,
-        autoFitOffset,
-      };
-      fallbackScore = clampCost;
+    return {
+      positionName: direction,
+      align,
+      position: absolutePosition,
+      fits: false,
+      autoFitOffset,
+    };
+  };
+
+  /** The total distance auto-fit moved a candidate to keep it in bounds. */
+  const clampCost = ({ autoFitOffset }: BestPosition): number =>
+    Math.abs(autoFitOffset.top) + Math.abs(autoFitOffset.left);
+
+  // The first side that naturally fits wins, at its exact position. Until one
+  // does, keep the LEAST-clamped candidate (smallest total auto-fit offset),
+  // the earlier one on a tie: the placement that overflows the viewport least
+  // sits closest to its ideal spot.
+  let best = evaluate(firstPlacement);
+  for (const placement of otherPlacements) {
+    if (best.fits) break;
+    const candidate = evaluate(placement);
+    if (candidate.fits || clampCost(candidate) < clampCost(best)) {
+      best = candidate;
     }
   }
-
-  /* v8 ignore next 3 -- unreachable: `placements` is not empty, and the first placement either returns or becomes the fallback */
-  if (!fallbackPosition) {
-    throw new Error("No placement was evaluated.");
-  }
-  return fallbackPosition;
+  return best;
 }
