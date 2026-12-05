@@ -232,6 +232,23 @@ function quadraticReference(text: string): number {
 }
 
 describe("the time reading takes", () => {
+  /**
+   * The bound on reading 64 KiB of any family: two seconds, or 30 times
+   * as long as reading 64 KiB of an ordinary document takes now, whichever
+   * is longer, so a machine loaded by other work does not fail the test
+   * while a slow family, hundreds of times slower, still does.
+   */
+  const bound = () => {
+    const ordinary = (families[0] as (typeof families)[number])[1](
+      DEFAULT_LIMITS.maxLength,
+    ).slice(0, DEFAULT_LIMITS.maxLength);
+    readMarkdown(ordinary, { tags: TAGS });
+    return Math.max(
+      2_000,
+      30 * medianTime(() => readMarkdown(ordinary, { tags: TAGS })),
+    );
+  };
+
   it.each(families)("reads %s at 64 KiB in bounded time", (_name, generate) => {
     const text = generate(DEFAULT_LIMITS.maxLength).slice(
       0,
@@ -239,9 +256,9 @@ describe("the time reading takes", () => {
     );
     readMarkdown(text, { tags: TAGS });
 
-    // About 0.1 s on an idle machine; the bound leaves room for a busy one.
+    // About 0.1 s on an idle machine.
     expect(medianTime(() => readMarkdown(text, { tags: TAGS }))).toBeLessThan(
-      2_000,
+      bound(),
     );
   });
 
