@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.50.0](https://github.com/canonical/pragma-web/compare/v0.49.0...v0.50.0) (2026-12-05)
+
+* feat(svelte-ds-global-form)!: validates asynchronously in createFormState and moves field array errors with their items (#1843) ([698be52](https://github.com/canonical/pragma-web/commit/698be528ca79cc302a56c0a8372a3dd9179dc921)), closes [#1843](https://github.com/canonical/pragma-web/issues/1843)
+
+### Bug Fixes
+
+* **svelte-ds-global-form:** keeps the errors of replaced field array items within the new length, as react-hook-form ([#1844](https://github.com/canonical/pragma-web/issues/1844)) ([c53dfa5](https://github.com/canonical/pragma-web/commit/c53dfa5404e4c9d312adb71c407c2c7836facd94))
+
+### BREAKING CHANGES
+
+* createSchemaValidator's returned function is typed to
+  return the messages or a promise of them, and FormState has isValidating and
+  reindex.
+
+  * docs(svelte-ds-global-form): documents asynchronous validation and field array errors, with an asynchronous schema story
+
+
 # [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
 
 ### Features

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.50.0](https://github.com/canonical/pragma-web/compare/v0.49.0...v0.50.0) (2026-12-05)
+
+### Features
+
+* **react-ds-global:** align Tooltip with the design spec ([#1799](https://github.com/canonical/pragma-web/issues/1799)) ([80a0a6d](https://github.com/canonical/pragma-web/commit/80a0a6df87128d2f7d586d237aa94d258bc5660c))
+
+
 # [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
 
 ### Bug Fixes

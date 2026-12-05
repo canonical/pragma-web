@@ -6,18 +6,19 @@
       "name": "ds25",
       "devDependencies": {
         "@canonical/design-system": "0.49.0",
+        "@nx/devkit": "24.0.6",
         "@vitest/coverage-v8": "^5.0.0",
-        "lerna": "^10.1.3",
-        "nx": "^24.0.0",
+        "lerna": "10.1.3",
+        "nx": "24.0.6",
         "tinyglobby": "^0.2.14",
       },
     },
     "apps/lit/demo": {
       "name": "@canonical/lit-demo",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/lit-ds-prototype": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
+        "@canonical/lit-ds-prototype": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
         "@lit-labs/ssr": "^4.0.0",
         "@lit-labs/ssr-client": "^1.1.7",
         "lit": "^3.3.2",
@@ -25,7 +26,7 @@
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/typescript-config-lit": "^0.49.0",
+        "@canonical/typescript-config-lit": "^0.50.0",
         "@types/express": "^5.0.6",
         "@types/node": "^26.0.0",
         "express": "^5.2.1",
@@ -35,25 +36,25 @@
     },
     "apps/react/boilerplate-vite": {
       "name": "@canonical/react-boilerplate-vite",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/ds-assets": "^0.49.0",
-        "@canonical/ds-types": "^0.49.0",
-        "@canonical/ds-utils": "^0.49.0",
-        "@canonical/i18n-core": "^0.49.0",
-        "@canonical/i18n-react": "^0.49.0",
-        "@canonical/react-ds-app": "^0.49.0",
-        "@canonical/react-ds-global": "^0.49.0",
-        "@canonical/react-ds-global-form": "^0.49.0",
-        "@canonical/react-head": "^0.49.0",
-        "@canonical/react-hooks": "^0.49.0",
-        "@canonical/react-ssr": "^0.49.0",
-        "@canonical/router-core": "^0.49.0",
-        "@canonical/router-react": "^0.49.0",
-        "@canonical/storybook-addon-relay": "^0.49.0",
-        "@canonical/storybook-addon-utils": "^0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
+        "@canonical/ds-assets": "^0.50.0",
+        "@canonical/ds-types": "^0.50.0",
+        "@canonical/ds-utils": "^0.50.0",
+        "@canonical/i18n-core": "^0.50.0",
+        "@canonical/i18n-react": "^0.50.0",
+        "@canonical/react-ds-app": "^0.50.0",
+        "@canonical/react-ds-global": "^0.50.0",
+        "@canonical/react-ds-global-form": "^0.50.0",
+        "@canonical/react-head": "^0.50.0",
+        "@canonical/react-hooks": "^0.50.0",
+        "@canonical/react-ssr": "^0.50.0",
+        "@canonical/router-core": "^0.50.0",
+        "@canonical/router-react": "^0.50.0",
+        "@canonical/storybook-addon-relay": "^0.50.0",
+        "@canonical/storybook-addon-utils": "^0.50.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
         "express": "^5.2.1",
         "graphql": "^17.0.0",
         "react": "^19.2.4",
@@ -65,7 +66,7 @@
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/typescript-config-react": "^0.49.0",
+        "@canonical/typescript-config-react": "^0.50.0",
         "@chromatic-com/storybook": "^5.0.1",
         "@storybook/react-vite": "^10.6.0",
         "@testing-library/jest-dom": "^7.0.0",
@@ -95,14 +96,14 @@
     },
     "apps/react/demo": {
       "name": "@canonical/ds-demo-site",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/react-ds-global": "^0.49.0",
-        "@canonical/react-ds-global-form": "^0.49.0",
-        "@canonical/react-ssr": "^0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
-        "@canonical/styles-debug": "^0.49.0",
+        "@canonical/react-ds-global": "^0.50.0",
+        "@canonical/react-ds-global-form": "^0.50.0",
+        "@canonical/react-ssr": "^0.50.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
+        "@canonical/styles-debug": "^0.50.0",
         "@canonical/styles-primitives-canonical": "^0.26.0",
         "express": "^5.2.1",
         "react": "^19.2.4",
@@ -112,7 +113,7 @@
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/typescript-config-react": "^0.49.0",
+        "@canonical/typescript-config-react": "^0.50.0",
         "@chromatic-com/storybook": "^5.0.1",
         "@storybook/react-vite": "^10.6.0",
         "@types/express": "^5.0.6",
@@ -128,18 +129,18 @@
     },
     "apps/react/pragma-docs": {
       "name": "@canonical/pragma-docs",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/prism-pragma-provider": "^0.49.0",
-        "@canonical/react-ds-global": "^0.49.0",
-        "@canonical/react-head": "^0.49.0",
-        "@canonical/react-hooks": "^0.49.0",
-        "@canonical/react-ssr": "^0.49.0",
-        "@canonical/router-core": "^0.49.0",
-        "@canonical/router-react": "^0.49.0",
-        "@canonical/storybook-addon-relay": "^0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
+        "@canonical/prism-pragma-provider": "^0.50.0",
+        "@canonical/react-ds-global": "^0.50.0",
+        "@canonical/react-head": "^0.50.0",
+        "@canonical/react-hooks": "^0.50.0",
+        "@canonical/react-ssr": "^0.50.0",
+        "@canonical/router-core": "^0.50.0",
+        "@canonical/router-react": "^0.50.0",
+        "@canonical/storybook-addon-relay": "^0.50.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
         "@xyflow/react": "^12.11.2",
         "express": "^5.2.1",
         "graphql": "^17.0.0",
@@ -152,7 +153,7 @@
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/typescript-config-react": "^0.49.0",
+        "@canonical/typescript-config-react": "^0.50.0",
         "@storybook/react-vite": "^10.6.0",
         "@testing-library/jest-dom": "^7.0.0",
         "@testing-library/react": "^16.3.2",
@@ -181,28 +182,28 @@
     },
     "apps/react/storybook-hub": {
       "name": "@canonical/storybook-hub",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/dataviews-react": "^0.49.0",
-        "@canonical/ds-types": "^0.49.0",
-        "@canonical/react-ds-app": "^0.49.0",
-        "@canonical/react-ds-app-anbox": "^0.49.0",
-        "@canonical/react-ds-app-landscape": "^0.49.0",
-        "@canonical/react-ds-app-launchpad": "^0.49.0",
-        "@canonical/react-ds-app-lxd": "^0.49.0",
-        "@canonical/react-ds-app-portal": "^0.49.0",
-        "@canonical/react-ds-global": "^0.49.0",
-        "@canonical/react-ds-global-form": "^0.49.0",
-        "@canonical/storybook-addon-form-state": "^0.49.0",
-        "@canonical/storybook-addon-msw": "^0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
-        "@canonical/styles-debug": "^0.49.0",
+        "@canonical/dataviews-react": "^0.50.0",
+        "@canonical/ds-types": "^0.50.0",
+        "@canonical/react-ds-app": "^0.50.0",
+        "@canonical/react-ds-app-anbox": "^0.50.0",
+        "@canonical/react-ds-app-landscape": "^0.50.0",
+        "@canonical/react-ds-app-launchpad": "^0.50.0",
+        "@canonical/react-ds-app-lxd": "^0.50.0",
+        "@canonical/react-ds-app-portal": "^0.50.0",
+        "@canonical/react-ds-global": "^0.50.0",
+        "@canonical/react-ds-global-form": "^0.50.0",
+        "@canonical/storybook-addon-form-state": "^0.50.0",
+        "@canonical/storybook-addon-msw": "^0.50.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
+        "@canonical/styles-debug": "^0.50.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/typescript-config-react": "^0.49.0",
+        "@canonical/typescript-config-react": "^0.50.0",
         "@storybook/addon-docs": "^10.6.0",
         "@storybook/react-vite": "^10.6.0",
         "@types/node": "^26.0.0",
@@ -217,21 +218,21 @@
     },
     "apps/svelte/boilerplate": {
       "name": "@canonical/svelte-boilerplate",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/ds-assets": "^0.49.0",
-        "@canonical/ds-types": "^0.49.0",
-        "@canonical/ds-utils": "^0.49.0",
-        "@canonical/i18n-core": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
-        "@canonical/svelte-ds-app": "^0.49.0",
-        "@canonical/svelte-ds-global": "^0.49.0",
-        "@canonical/svelte-ds-global-form": "^0.49.0",
+        "@canonical/ds-assets": "^0.50.0",
+        "@canonical/ds-types": "^0.50.0",
+        "@canonical/ds-utils": "^0.50.0",
+        "@canonical/i18n-core": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
+        "@canonical/svelte-ds-app": "^0.50.0",
+        "@canonical/svelte-ds-global": "^0.50.0",
+        "@canonical/svelte-ds-global-form": "^0.50.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/storybook-config": "^0.49.0",
+        "@canonical/storybook-config": "^0.50.0",
         "@storybook/addon-svelte-csf": "^5.1.3",
         "@storybook/sveltekit": "^10.6.0",
         "@sveltejs/adapter-node": "5.5.8",
@@ -250,12 +251,12 @@
     },
     "configs/storybook": {
       "name": "@canonical/storybook-config",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/ds-assets": "^0.49.0",
-        "@canonical/storybook-addon-shell-theme": "^0.49.0",
-        "@canonical/storybook-addon-utils": "^0.49.0",
-        "@canonical/styles-debug": "^0.49.0",
+        "@canonical/ds-assets": "^0.50.0",
+        "@canonical/storybook-addon-shell-theme": "^0.50.0",
+        "@canonical/storybook-addon-utils": "^0.50.0",
+        "@canonical/styles-debug": "^0.50.0",
         "@chromatic-com/storybook": "^5.0.1",
         "@storybook/addon-a11y": "^10.6.0",
         "@storybook/addon-docs": "^10.6.0",
@@ -270,7 +271,7 @@
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/typescript-config-react": "^0.49.0",
+        "@canonical/typescript-config-react": "^0.50.0",
         "@testing-library/jest-dom": "^7.0.0",
         "@testing-library/react": "^16.3.2",
         "@types/node": "^26.0.0",
@@ -289,7 +290,7 @@
     },
     "configs/typescript-lit": {
       "name": "@canonical/typescript-config-lit",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
         "@canonical/typescript-config": "0.46.0",
       },
@@ -304,7 +305,7 @@
     },
     "configs/typescript-react": {
       "name": "@canonical/typescript-config-react",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
         "@canonical/typescript-config": "0.46.0",
       },
@@ -319,7 +320,7 @@
     },
     "configs/typescript-svelte": {
       "name": "@canonical/typescript-config-svelte",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
         "@canonical/typescript-config": "0.46.0",
       },
@@ -334,7 +335,7 @@
     },
     "configs/vitest-config-react": {
       "name": "@canonical/vitest-config-react",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
@@ -352,7 +353,7 @@
     },
     "packages/ds-assets": {
       "name": "@canonical/ds-assets",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
@@ -368,7 +369,7 @@
     },
     "packages/ds-types": {
       "name": "@canonical/ds-types",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
@@ -384,17 +385,17 @@
     },
     "packages/lit/ds-prototype": {
       "name": "@canonical/lit-ds-prototype",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
         "lit": "^3.3.2",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/ds-types": "^0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
-        "@canonical/typescript-config-lit": "^0.49.0",
+        "@canonical/ds-types": "^0.50.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
+        "@canonical/typescript-config-lit": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@chromatic-com/storybook": "^5.0.1",
         "@storybook/web-components-vite": "^10.6.0",
@@ -408,7 +409,7 @@
     },
     "packages/prism/contract": {
       "name": "@canonical/prism-contract",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
@@ -426,9 +427,9 @@
     },
     "packages/prism/graph-example": {
       "name": "@canonical/prism-graph-example",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/prism-contract": "^0.49.0",
+        "@canonical/prism-contract": "^0.50.0",
         "graphql": "^17.0.0",
       },
       "devDependencies": {
@@ -445,7 +446,7 @@
     },
     "packages/prism/pragma-provider": {
       "name": "@canonical/prism-pragma-provider",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
         "@canonical/anatomy-dsl": "0.46.0",
         "@canonical/code-standards": "0.46.0",
@@ -456,7 +457,7 @@
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/prism-contract": "^0.49.0",
+        "@canonical/prism-contract": "^0.50.0",
         "@canonical/typescript-config": "0.46.0",
         "@canonical/webarchitect": "0.46.0",
         "@types/bun": "^1.3.10",
@@ -468,13 +469,13 @@
     },
     "packages/react/dataviews": {
       "name": "@canonical/dataviews-react",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/dataviews-core": "^0.49.0",
-        "@canonical/react-ds-global": "^0.49.0",
-        "@canonical/react-ds-global-form": "^0.49.0",
-        "@canonical/react-hooks": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
+        "@canonical/dataviews-core": "^0.50.0",
+        "@canonical/react-ds-global": "^0.50.0",
+        "@canonical/react-ds-global-form": "^0.50.0",
+        "@canonical/react-hooks": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
         "downshift": "^9.3.2",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
@@ -483,11 +484,11 @@
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/design-tokens": "0.49.0",
-        "@canonical/storybook-addon-msw": "^0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
+        "@canonical/storybook-addon-msw": "^0.50.0",
+        "@canonical/storybook-config": "^0.50.0",
         "@canonical/typescript-config": "0.46.0",
-        "@canonical/typescript-config-react": "^0.49.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/typescript-config-react": "^0.50.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@chromatic-com/storybook": "^5.0.1",
         "@storybook/addon-docs": "^10.6.0",
@@ -514,14 +515,14 @@
     },
     "packages/react/ds-app": {
       "name": "@canonical/react-ds-app",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/ds-assets": "^0.49.0",
-        "@canonical/ds-types": "^0.49.0",
-        "@canonical/ds-utils": "^0.49.0",
-        "@canonical/react-ds-global": "^0.49.0",
-        "@canonical/react-hooks": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
+        "@canonical/ds-assets": "^0.50.0",
+        "@canonical/ds-types": "^0.50.0",
+        "@canonical/ds-utils": "^0.50.0",
+        "@canonical/react-ds-global": "^0.50.0",
+        "@canonical/react-hooks": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
       },
@@ -529,14 +530,14 @@
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/design-tokens": "0.49.0",
-        "@canonical/react-ds-global-form": "^0.49.0",
-        "@canonical/router-core": "^0.49.0",
-        "@canonical/router-react": "^0.49.0",
-        "@canonical/storybook-addon-utils": "^0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/storybook-helpers": "^0.49.0",
-        "@canonical/typescript-config-react": "^0.49.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/react-ds-global-form": "^0.50.0",
+        "@canonical/router-core": "^0.50.0",
+        "@canonical/router-react": "^0.50.0",
+        "@canonical/storybook-addon-utils": "^0.50.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/storybook-helpers": "^0.50.0",
+        "@canonical/typescript-config-react": "^0.50.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@chromatic-com/storybook": "^5.0.1",
         "@storybook/addon-docs": "^10.6.0",
@@ -566,10 +567,10 @@
     },
     "packages/react/ds-app-anbox": {
       "name": "@canonical/react-ds-app-anbox",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/react-ds-global": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
+        "@canonical/react-ds-global": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
       },
@@ -577,10 +578,10 @@
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/design-tokens": "0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/storybook-helpers": "^0.49.0",
-        "@canonical/typescript-config-react": "^0.49.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/storybook-helpers": "^0.50.0",
+        "@canonical/typescript-config-react": "^0.50.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@chromatic-com/storybook": "^5.0.1",
         "@storybook/addon-docs": "^10.6.0",
@@ -602,10 +603,10 @@
     },
     "packages/react/ds-app-landscape": {
       "name": "@canonical/react-ds-app-landscape",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/react-ds-global": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
+        "@canonical/react-ds-global": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
       },
@@ -613,10 +614,10 @@
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/design-tokens": "0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/storybook-helpers": "^0.49.0",
-        "@canonical/typescript-config-react": "^0.49.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/storybook-helpers": "^0.50.0",
+        "@canonical/typescript-config-react": "^0.50.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@chromatic-com/storybook": "^5.0.1",
         "@storybook/addon-docs": "^10.6.0",
@@ -638,10 +639,10 @@
     },
     "packages/react/ds-app-launchpad": {
       "name": "@canonical/react-ds-app-launchpad",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/ds-utils": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
+        "@canonical/ds-utils": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
         "@js-temporal/polyfill": "^0.5.1",
         "highlight.js": "^11.11.1",
         "react": ">=18.0.0 <20.0.0",
@@ -655,10 +656,10 @@
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/design-tokens": "0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/storybook-helpers": "^0.49.0",
-        "@canonical/typescript-config-react": "^0.49.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/storybook-helpers": "^0.50.0",
+        "@canonical/typescript-config-react": "^0.50.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@chromatic-com/storybook": "^5.0.1",
         "@storybook/addon-docs": "^10.6.0",
@@ -681,10 +682,10 @@
     },
     "packages/react/ds-app-lxd": {
       "name": "@canonical/react-ds-app-lxd",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/react-ds-global": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
+        "@canonical/react-ds-global": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
       },
@@ -692,10 +693,10 @@
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/design-tokens": "0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/storybook-helpers": "^0.49.0",
-        "@canonical/typescript-config-react": "^0.49.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/storybook-helpers": "^0.50.0",
+        "@canonical/typescript-config-react": "^0.50.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@chromatic-com/storybook": "^5.0.1",
         "@storybook/addon-docs": "^10.6.0",
@@ -717,10 +718,10 @@
     },
     "packages/react/ds-app-portal": {
       "name": "@canonical/react-ds-app-portal",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/react-ds-global": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
+        "@canonical/react-ds-global": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
       },
@@ -728,10 +729,10 @@
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/design-tokens": "0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/storybook-helpers": "^0.49.0",
-        "@canonical/typescript-config-react": "^0.49.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/storybook-helpers": "^0.50.0",
+        "@canonical/typescript-config-react": "^0.50.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@chromatic-com/storybook": "^5.0.1",
         "@storybook/addon-docs": "^10.6.0",
@@ -753,12 +754,12 @@
     },
     "packages/react/ds-global": {
       "name": "@canonical/react-ds-global",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/ds-assets": "^0.49.0",
-        "@canonical/ds-utils": "^0.49.0",
-        "@canonical/react-hooks": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
+        "@canonical/ds-assets": "^0.50.0",
+        "@canonical/ds-utils": "^0.50.0",
+        "@canonical/react-hooks": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
       },
@@ -766,14 +767,14 @@
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/design-tokens": "0.49.0",
-        "@canonical/ds-types": "^0.49.0",
-        "@canonical/router-core": "^0.49.0",
-        "@canonical/router-react": "^0.49.0",
-        "@canonical/storybook-addon-utils": "^0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/storybook-helpers": "^0.49.0",
-        "@canonical/typescript-config-react": "^0.49.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/ds-types": "^0.50.0",
+        "@canonical/router-core": "^0.50.0",
+        "@canonical/router-react": "^0.50.0",
+        "@canonical/storybook-addon-utils": "^0.50.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/storybook-helpers": "^0.50.0",
+        "@canonical/typescript-config-react": "^0.50.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@chromatic-com/storybook": "^5.0.1",
         "@storybook/addon-docs": "^10.6.0",
@@ -795,11 +796,11 @@
     },
     "packages/react/ds-global-form": {
       "name": "@canonical/react-ds-global-form",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/ds-utils": "^0.49.0",
-        "@canonical/react-ds-global": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
+        "@canonical/ds-utils": "^0.50.0",
+        "@canonical/react-ds-global": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
         "@canonical/utils": "0.46.0",
         "downshift": "^9.3.2",
         "react": "^19.2.4",
@@ -810,12 +811,12 @@
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/design-tokens": "0.49.0",
-        "@canonical/storybook-addon-form-state": "^0.49.0",
-        "@canonical/storybook-addon-msw": "^0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/storybook-helpers": "^0.49.0",
-        "@canonical/typescript-config-react": "^0.49.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/storybook-addon-form-state": "^0.50.0",
+        "@canonical/storybook-addon-msw": "^0.50.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/storybook-helpers": "^0.50.0",
+        "@canonical/typescript-config-react": "^0.50.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@chromatic-com/storybook": "^5.0.1",
         "@hookform/resolvers": "^7.0.10",
@@ -842,15 +843,15 @@
     },
     "packages/react/head": {
       "name": "@canonical/react-head",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
         "react": "^19.2.4",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/typescript-config-react": "^0.49.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/typescript-config-react": "^0.50.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@testing-library/jest-dom": "^7.0.0",
         "@testing-library/react": "^16.3.2",
@@ -869,10 +870,10 @@
     },
     "packages/react/hooks": {
       "name": "@canonical/react-hooks",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/ds-types": "^0.49.0",
-        "@canonical/ds-utils": "^0.49.0",
+        "@canonical/ds-types": "^0.50.0",
+        "@canonical/ds-utils": "^0.50.0",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
       },
@@ -880,8 +881,8 @@
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/typescript-config": "0.46.0",
-        "@canonical/typescript-config-react": "^0.49.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/typescript-config-react": "^0.50.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@testing-library/jest-dom": "^7.0.0",
         "@testing-library/react": "^16.3.2",
@@ -899,16 +900,16 @@
     },
     "packages/react/i18n": {
       "name": "@canonical/i18n-react",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/i18n-core": "^0.49.0",
+        "@canonical/i18n-core": "^0.50.0",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/typescript-config-react": "^0.49.0",
+        "@canonical/typescript-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@testing-library/jest-dom": "^7.0.0",
         "@testing-library/react": "^16.3.2",
@@ -925,18 +926,18 @@
     },
     "packages/react/motion-control": {
       "name": "@canonical/react-motion-control",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/motion-control": "^0.49.0",
+        "@canonical/motion-control": "^0.50.0",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
-        "@canonical/typescript-config-react": "^0.49.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
+        "@canonical/typescript-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@chromatic-com/storybook": "^5.0.1",
         "@storybook/addon-docs": "^10.6.0",
@@ -954,18 +955,18 @@
     },
     "packages/react/router": {
       "name": "@canonical/router-react",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/react-ssr": "^0.49.0",
-        "@canonical/router-core": "^0.49.0",
+        "@canonical/react-ssr": "^0.50.0",
+        "@canonical/router-core": "^0.50.0",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/typescript-config-react": "^0.49.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/typescript-config-react": "^0.50.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@testing-library/jest-dom": "^7.0.0",
         "@testing-library/react": "^16.3.2",
@@ -982,7 +983,7 @@
     },
     "packages/react/ssr": {
       "name": "@canonical/react-ssr",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "bin": {
         "serve-express": "./dist/esm/bin/serve-express.js",
         "serve-bun": "./dist/esm/bin/serve-bun.js",
@@ -996,8 +997,8 @@
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/typescript-config-react": "^0.49.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/typescript-config-react": "^0.50.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@types/express": "^5.0.6",
         "@types/node": "^26.0.0",
@@ -1018,15 +1019,15 @@
     },
     "packages/react/ssr-adapter-cloudflare": {
       "name": "@canonical/ssr-adapter-cloudflare",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/react-ssr": "^0.49.0",
+        "@canonical/react-ssr": "^0.50.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/typescript-config": "0.46.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@cloudflare/workers-types": "^5.0.0",
         "@vitest/coverage-v8": "^5.0.0",
@@ -1036,15 +1037,15 @@
     },
     "packages/react/ssr-adapter-deno": {
       "name": "@canonical/ssr-adapter-deno",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/react-ssr": "^0.49.0",
+        "@canonical/react-ssr": "^0.50.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/typescript-config": "0.46.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@types/node": "^26.0.0",
         "@vitest/coverage-v8": "^5.0.0",
@@ -1054,15 +1055,15 @@
     },
     "packages/react/ssr-adapter-vercel": {
       "name": "@canonical/ssr-adapter-vercel",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/react-ssr": "^0.49.0",
+        "@canonical/react-ssr": "^0.50.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/typescript-config": "0.46.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@types/node": "^26.0.0",
         "@vitest/coverage-v8": "^5.0.0",
@@ -1072,9 +1073,9 @@
     },
     "packages/react/tokens": {
       "name": "@canonical/react-tokens",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/styles": "^0.49.0",
+        "@canonical/styles": "^0.50.0",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
       },
@@ -1082,10 +1083,10 @@
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/design-tokens": "0.49.0",
-        "@canonical/ds-types": "^0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/typescript-config-react": "^0.49.0",
-        "@canonical/vitest-config-react": "^0.49.0",
+        "@canonical/ds-types": "^0.50.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/typescript-config-react": "^0.50.0",
+        "@canonical/vitest-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@chromatic-com/storybook": "^5.0.1",
         "@storybook/addon-docs": "^10.6.0",
@@ -1107,12 +1108,12 @@
     },
     "packages/runtime/dataviews": {
       "name": "@canonical/dataviews-core",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/i18n-core": "^0.49.0",
-        "@canonical/router-core": "^0.49.0",
+        "@canonical/i18n-core": "^0.50.0",
+        "@canonical/router-core": "^0.50.0",
         "@canonical/typescript-config": "0.46.0",
         "@canonical/webarchitect": "0.46.0",
         "@tanstack/query-core": "^5.102.8",
@@ -1127,9 +1128,9 @@
     },
     "packages/runtime/ds-utils": {
       "name": "@canonical/ds-utils",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/ds-types": "^0.49.0",
+        "@canonical/ds-types": "^0.50.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
@@ -1143,7 +1144,7 @@
     },
     "packages/runtime/i18n": {
       "name": "@canonical/i18n-core",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
@@ -1156,7 +1157,7 @@
     },
     "packages/runtime/motion-control": {
       "name": "@canonical/motion-control",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "bin": {
         "motion-control": "dist/esm/cli.js",
       },
@@ -1174,7 +1175,7 @@
     },
     "packages/runtime/router": {
       "name": "@canonical/router-core",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
@@ -1187,7 +1188,7 @@
     },
     "packages/semantics/ds-implementations": {
       "name": "@canonical/ds-implementations",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "devDependencies": {
         "n3": "^2.0.1",
         "tinyglobby": "^0.2.14",
@@ -1195,7 +1196,7 @@
     },
     "packages/storybook/addon-canonical-shell-theme": {
       "name": "@canonical/storybook-addon-shell-theme",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
@@ -1214,11 +1215,11 @@
     },
     "packages/storybook/addon-form-state": {
       "name": "@canonical/storybook-addon-form-state",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/typescript-config-react": "^0.49.0",
+        "@canonical/typescript-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@storybook/react-vite": "^10.6.0",
         "@types/react": "^19.2.14",
@@ -1238,16 +1239,16 @@
     },
     "packages/storybook/addon-msw": {
       "name": "@canonical/storybook-addon-msw",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/styles-debug": "^0.49.0",
+        "@canonical/styles-debug": "^0.50.0",
         "@storybook/icons": "^2.0.1",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/typescript-config-react": "^0.49.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/typescript-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@storybook/addon-docs": "^10.6.0",
         "@storybook/react-vite": "^10.6.0",
@@ -1274,14 +1275,14 @@
     },
     "packages/storybook/addon-relay": {
       "name": "@canonical/storybook-addon-relay",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
         "relay-test-utils": "^21.0.1",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/typescript-config-react": "^0.49.0",
+        "@canonical/typescript-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@testing-library/react": "^16.3.2",
         "@types/node": "^26.0.0",
@@ -1312,19 +1313,19 @@
     },
     "packages/storybook/addon-utils": {
       "name": "@canonical/storybook-addon-utils",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/styles-debug": "^0.49.0",
+        "@canonical/styles-debug": "^0.50.0",
         "@storybook/icons": "^2.0.1",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/router-core": "^0.49.0",
-        "@canonical/router-react": "^0.49.0",
-        "@canonical/storybook-addon-shell-theme": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
-        "@canonical/typescript-config-react": "^0.49.0",
+        "@canonical/router-core": "^0.50.0",
+        "@canonical/router-react": "^0.50.0",
+        "@canonical/storybook-addon-shell-theme": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
+        "@canonical/typescript-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@storybook/addon-docs": "^10.6.0",
         "@storybook/react-vite": "^10.6.0",
@@ -1358,9 +1359,9 @@
     },
     "packages/storybook/helpers": {
       "name": "@canonical/storybook-helpers",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/ds-types": "^0.49.0",
+        "@canonical/ds-types": "^0.50.0",
         "minisearch": "^7.2.0",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
@@ -1368,7 +1369,7 @@
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/typescript-config-react": "^0.49.0",
+        "@canonical/typescript-config-react": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@testing-library/jest-dom": "^7.0.0",
         "@testing-library/react": "^16.3.2",
@@ -1384,7 +1385,7 @@
     },
     "packages/styles/debug": {
       "name": "@canonical/styles-debug",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
@@ -1399,10 +1400,10 @@
     },
     "packages/styles/main": {
       "name": "@canonical/styles",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
         "@canonical/design-tokens": "0.49.0",
-        "@canonical/styles-typography": "^0.49.0",
+        "@canonical/styles-typography": "^0.50.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
@@ -1418,7 +1419,7 @@
     },
     "packages/styles/typography": {
       "name": "@canonical/styles-typography",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "bin": {
         "extract-font-data": "./src/scripts/extractFontData.ts",
       },
@@ -1439,15 +1440,15 @@
     },
     "packages/styles/vanilla-adapter": {
       "name": "@canonical/styles-vanilla-adapter",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/styles": "^0.49.0",
+        "@canonical/styles": "^0.50.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/react-ds-global": "^0.49.0",
-        "@canonical/react-ds-global-form": "^0.49.0",
+        "@canonical/react-ds-global": "^0.50.0",
+        "@canonical/react-ds-global-form": "^0.50.0",
         "@canonical/typescript-config": "0.46.0",
         "@canonical/webarchitect": "0.46.0",
         "@types/node": "^26.0.0",
@@ -1464,22 +1465,22 @@
     },
     "packages/svelte/ds-app": {
       "name": "@canonical/svelte-ds-app",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/ds-assets": "^0.49.0",
-        "@canonical/ds-types": "^0.49.0",
-        "@canonical/ds-utils": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
-        "@canonical/svelte-ds-global": "^0.49.0",
+        "@canonical/ds-assets": "^0.50.0",
+        "@canonical/ds-types": "^0.50.0",
+        "@canonical/ds-utils": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
+        "@canonical/svelte-ds-global": "^0.50.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/design-tokens": "0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/storybook-helpers": "^0.49.0",
-        "@canonical/svelte-ssr-test": "^0.49.0",
-        "@canonical/typescript-config-svelte": "^0.49.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/storybook-helpers": "^0.50.0",
+        "@canonical/svelte-ssr-test": "^0.50.0",
+        "@canonical/typescript-config-svelte": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@storybook/addon-docs": "^10.6.0",
         "@storybook/addon-svelte-csf": "^5.1.3",
@@ -1503,21 +1504,20 @@
     },
     "packages/svelte/ds-app-launchpad": {
       "name": "@canonical/svelte-ds-app-launchpad",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
         "@canonical/design-tokens": "0.49.0",
-        "@canonical/styles": "^0.49.0",
+        "@canonical/styles": "^0.50.0",
         "@floating-ui/dom": "^1.7.6",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/ds-types": "^0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/storybook-helpers": "^0.49.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/storybook-helpers": "^0.50.0",
         "@canonical/svelte-icons": "^0.2.0",
-        "@canonical/svelte-ssr-test": "^0.49.0",
-        "@canonical/typescript-config-svelte": "^0.49.0",
+        "@canonical/svelte-ssr-test": "^0.50.0",
+        "@canonical/typescript-config-svelte": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@storybook/addon-docs": "^10.6.0",
         "@storybook/addon-svelte-csf": "^5.1.3",
@@ -1541,21 +1541,21 @@
     },
     "packages/svelte/ds-app-workplace": {
       "name": "@canonical/svelte-ds-app-workplace",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/svelte-ds-global": "^0.49.0",
+        "@canonical/svelte-ds-global": "^0.50.0",
         "@canonical/svelte-icons": "0.1.0",
         "@floating-ui/dom": "^1.7.6",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/ds-types": "^0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/storybook-helpers": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
-        "@canonical/svelte-ssr-test": "^0.49.0",
-        "@canonical/typescript-config-svelte": "^0.49.0",
+        "@canonical/ds-types": "^0.50.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/storybook-helpers": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
+        "@canonical/svelte-ssr-test": "^0.50.0",
+        "@canonical/typescript-config-svelte": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@storybook/addon-docs": "^10.6.0",
         "@storybook/addon-svelte-csf": "^5.1.3",
@@ -1578,22 +1578,22 @@
     },
     "packages/svelte/ds-global": {
       "name": "@canonical/svelte-ds-global",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/ds-assets": "^0.49.0",
-        "@canonical/ds-utils": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
+        "@canonical/ds-assets": "^0.50.0",
+        "@canonical/ds-utils": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
         "@canonical/design-tokens": "0.49.0",
-        "@canonical/ds-types": "^0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/storybook-helpers": "^0.49.0",
+        "@canonical/ds-types": "^0.50.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/storybook-helpers": "^0.50.0",
         "@canonical/svelte-icons": "^0.2.0",
-        "@canonical/svelte-ssr-test": "^0.49.0",
-        "@canonical/typescript-config-svelte": "^0.49.0",
+        "@canonical/svelte-ssr-test": "^0.50.0",
+        "@canonical/typescript-config-svelte": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@storybook/addon-docs": "^10.6.0",
         "@storybook/addon-svelte-csf": "^5.1.3",
@@ -1618,20 +1618,20 @@
     },
     "packages/svelte/ds-global-form": {
       "name": "@canonical/svelte-ds-global-form",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
-        "@canonical/ds-utils": "^0.49.0",
-        "@canonical/styles": "^0.49.0",
+        "@canonical/ds-utils": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
-        "@canonical/storybook-addon-msw": "^0.49.0",
-        "@canonical/storybook-config": "^0.49.0",
-        "@canonical/storybook-helpers": "^0.49.0",
-        "@canonical/svelte-ds-global": "^0.49.0",
-        "@canonical/svelte-ssr-test": "^0.49.0",
-        "@canonical/typescript-config-svelte": "^0.49.0",
+        "@canonical/storybook-addon-msw": "^0.50.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/storybook-helpers": "^0.50.0",
+        "@canonical/svelte-ds-global": "^0.50.0",
+        "@canonical/svelte-ssr-test": "^0.50.0",
+        "@canonical/typescript-config-svelte": "^0.50.0",
         "@canonical/webarchitect": "0.46.0",
         "@storybook/addon-docs": "^10.6.0",
         "@storybook/addon-svelte-csf": "^5.1.3",
@@ -1668,7 +1668,7 @@
     },
     "packages/svelte/ssr-test": {
       "name": "@canonical/svelte-ssr-test",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "dependencies": {
         "@testing-library/dom": "^10.4.1",
         "jsdom": "^31.0.0",
@@ -2125,7 +2125,7 @@
 
     "@npmcli/run-script": ["@npmcli/run-script@11.0.0", "", { "dependencies": { "@npmcli/node-gyp": "^6.0.0", "@npmcli/package-json": "^8.0.0", "@npmcli/promise-spawn": "^10.0.0", "node-gyp": "^13.0.0", "proc-log": "^7.0.0" } }, "sha512-leBRl6F5F0TvWut8m1/aZcMTUHi2vXjKeMJ/Ik1lW7Q7Yy16Dhtkklu+cEqQww1p1NeLnUNzV3+uwpzqRcy9vw=="],
 
-    "@nx/devkit": ["@nx/devkit@23.1.3", "", { "dependencies": { "ejs": "5.0.1", "enquirer": "~2.3.6", "minimatch": "10.2.5", "semver": "^7.6.3", "tslib": "^2.3.0", "yargs-parser": "21.1.1" }, "peerDependencies": { "nx": ">= 22 <= 24 || ^23.0.0-0" } }, "sha512-ksqOGPnQtDbvZGW20EcQ6bK323Y1e41FPOgaAIyRnxPNkYRaUkjGKqlVt1kT6JLhoU+jwqlaI1xFzEpUnYUepw=="],
+    "@nx/devkit": ["@nx/devkit@24.0.6", "", { "dependencies": { "ejs": "5.0.1", "minimatch": "10.2.5", "semver": "^7.6.3", "tslib": "^2.3.0", "yargs-parser": "21.1.1" }, "peerDependencies": { "nx": ">= 23 <= 25 || ^24.0.0-0" } }, "sha512-b/VfBRKLcjQm3w8m+tsQCpUIq8ChTiAghMFk2zgNDwXHFkQNblAA96Hm7a7+kbX2diPsQ7a1HpMXPp0iNbL6AA=="],
 
     "@nx/nx-darwin-arm64": ["@nx/nx-darwin-arm64@24.0.6", "", { "os": "darwin", "cpu": "arm64" }, "sha512-XzMU1QvSqCTe0UI/rTpmLcWMljEzqkQ1w2Qvk9HZeJ0CLvET6MBKgb/nzsjj6ieXLNxkvJ7GDQmFm6uPm5uitw=="],
 
@@ -2681,8 +2681,6 @@
 
     "ajv": ["ajv@8.18.0", "", { "dependencies": { "fast-deep-equal": "^3.1.3", "fast-uri": "^3.0.1", "json-schema-traverse": "^1.0.0", "require-from-string": "^2.0.2" } }, "sha512-PlXPeEWMXMZ7sPYOHqmDyCJzcfNrUr3fGNKtezX14ykXOEIvyK81d+qydx89KY5O71FKMPaQ2vBfBFI5NHR63A=="],
 
-    "ansi-colors": ["ansi-colors@4.1.3", "", {}, "sha512-/6w/C21Pm1A7aZitlI5Ni/2J6FFQN8i1Cvz3kHABAAbw93v/NlvKdVOqz7CCWz/3iv/JplRSEEZ83XION15ovw=="],
-
     "ansi-regex": ["ansi-regex@5.0.1", "", {}, "sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ=="],
 
     "ansi-styles": ["ansi-styles@4.3.0", "", { "dependencies": { "color-convert": "^2.0.1" } }, "sha512-zbB9rCJAT1rbjiVDb2hqKFHNYLxgtk8NURxZ3IZwD3F6NtxbXZQCnnSi1Lkx+IDohdPlFp222wVALIheZJQSEg=="],
@@ -2964,8 +2962,6 @@
     "end-of-stream": ["end-of-stream@1.4.5", "", { "dependencies": { "once": "^1.4.0" } }, "sha512-ooEGc6HP26xXq/N+GCGOT0JKCLDGrq2bQUZrQ7gyrJiZANJ/8YDTxTpQBXGMn+WbIQXNVpyWymm7KYVICQnyOg=="],
 
     "enhanced-resolve": ["enhanced-resolve@5.22.1", "", { "dependencies": { "graceful-fs": "^4.2.4", "tapable": "^2.3.3" } }, "sha512-6QEuw3zoX1SJQc7b87aBXke/no+mG2bTBgw29gWMQonLmpEkWoCAVkl+M49e48AZlWzxiDzDZzYdp6kobcyLww=="],
-
-    "enquirer": ["enquirer@2.3.6", "", { "dependencies": { "ansi-colors": "^4.1.1" } }, "sha512-yjNnPr315/FjS4zIsUxYguYUPP2e1NK4d7E7ZOLiyYCcbFBiTMyID+2wvm2w6+pZ/odMA7cRkjhsPbltwBOrLg=="],
 
     "entities": ["entities@7.0.1", "", {}, "sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA=="],
 
@@ -3465,7 +3461,7 @@
 
     "min-indent": ["min-indent@1.0.1", "", {}, "sha512-I9jwMn07Sy/IwOj3zVkVik2JTvgpaykDZEigL6Rx6N9LbMywwUSMtxET+7lVoDLLd3O3IXwJwvuuns8UB/HeAg=="],
 
-    "minimatch": ["minimatch@11.0.8", "", { "dependencies": { "@isaacs/nonrecursive-glob-match": "^1.1.0", "brace-expansion": "^5.0.12" } }, "sha512-nFQuYSTVrGvysVBps5Ih+0BdnYFN/Cj3C816r6+p7yK+FHrVLGE4O4N9AFwykrlNlvM2HYt+Rad1Uiro6h88Ig=="],
+    "minimatch": ["minimatch@10.2.5", "", { "dependencies": { "brace-expansion": "^5.0.5" } }, "sha512-MULkVLfKGYDFYejP07QOurDLLQpcjk7Fw+7jXS2R2czRQzR56yHRveU5NDJEOviH+hETZKSkIk5c+T23GjFUMg=="],
 
     "minimist": ["minimist@1.2.8", "", {}, "sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA=="],
 
@@ -4247,8 +4243,6 @@
 
     "@napi-rs/wasm-runtime/@emnapi/runtime": ["@emnapi/runtime@1.9.0", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-QN75eB0IH2ywSpRpNddCRfQIhmJYBCJ1x5Lb3IscKAL8bMnVAKnRg8dCoXbHzVLLH7P38N2Z3mtulB7W0J0FKw=="],
 
-    "@npmcli/arborist/minimatch": ["minimatch@10.2.5", "", { "dependencies": { "brace-expansion": "^5.0.5" } }, "sha512-MULkVLfKGYDFYejP07QOurDLLQpcjk7Fw+7jXS2R2czRQzR56yHRveU5NDJEOviH+hETZKSkIk5c+T23GjFUMg=="],
-
     "@npmcli/git/which": ["which@7.0.0", "", { "dependencies": { "isexe": "^4.0.0" }, "bin": { "node-which": "bin/which.js" } }, "sha512-RancgH2dmbLdHl6LRhEqvklWMgl/Hdnun0Y90KhBOLkMefg8Qa7/Zel8Sm+8HEcP6DEjzsWzpkuBQEZok58isA=="],
 
     "@npmcli/map-workspaces/glob": ["glob@14.0.6", "", { "dependencies": { "minimatch": "^11.0.5", "minipass": "^7.1.3", "path-scurry": "^3.0.0" } }, "sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw=="],
@@ -4258,8 +4252,6 @@
     "@npmcli/package-json/glob": ["glob@14.0.6", "", { "dependencies": { "minimatch": "^11.0.5", "minipass": "^7.1.3", "path-scurry": "^3.0.0" } }, "sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw=="],
 
     "@npmcli/promise-spawn/which": ["which@7.0.0", "", { "dependencies": { "isexe": "^4.0.0" }, "bin": { "node-which": "bin/which.js" } }, "sha512-RancgH2dmbLdHl6LRhEqvklWMgl/Hdnun0Y90KhBOLkMefg8Qa7/Zel8Sm+8HEcP6DEjzsWzpkuBQEZok58isA=="],
-
-    "@nx/devkit/minimatch": ["minimatch@10.2.5", "", { "dependencies": { "brace-expansion": "^5.0.5" } }, "sha512-MULkVLfKGYDFYejP07QOurDLLQpcjk7Fw+7jXS2R2czRQzR56yHRveU5NDJEOviH+hETZKSkIk5c+T23GjFUMg=="],
 
     "@octokit/plugin-paginate-rest/@octokit/types": ["@octokit/types@16.0.0", "", { "dependencies": { "@octokit/openapi-types": "^27.0.0" } }, "sha512-sKq+9r1Mm4efXW1FCk7hFSeJo4QKreL/tTbR0rz/qx/r1Oa2VV83LTA/H/MuCOX7uCIJmQVRKBcbmWoySjAnSg=="],
 
@@ -4427,6 +4419,8 @@
 
     "jsonld/lru-cache": ["lru-cache@6.0.0", "", { "dependencies": { "yallist": "^4.0.0" } }, "sha512-Jo6dJ04CmSjuznwJSS3pUeWmd/H0ffTlkXXgwZi+eq1UCmqQwCh+eLsYOYCwY991i2Fah4h1BEMCx4qThGbsiA=="],
 
+    "lerna/minimatch": ["minimatch@11.0.8", "", { "dependencies": { "@isaacs/nonrecursive-glob-match": "^1.1.0", "brace-expansion": "^5.0.12" } }, "sha512-nFQuYSTVrGvysVBps5Ih+0BdnYFN/Cj3C816r6+p7yK+FHrVLGE4O4N9AFwykrlNlvM2HYt+Rad1Uiro6h88Ig=="],
+
     "lerna/tinyglobby": ["tinyglobby@0.2.17", "", { "dependencies": { "fdir": "^6.5.0", "picomatch": "^4.0.4" } }, "sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g=="],
 
     "lit-element/@lit-labs/ssr-dom-shim": ["@lit-labs/ssr-dom-shim@1.5.1", "", {}, "sha512-Aou5UdlSpr5whQe8AA/bZG0jMj96CoJIWbGfZ91qieWu5AWUMKw8VR/pAkQkJYvBNhmCcWnZlyyk5oze8JIqYA=="],
@@ -4439,7 +4433,7 @@
 
     "micromatch/picomatch": ["picomatch@2.3.1", "", {}, "sha512-JU3teHTNjmE2VCGFzuY8EXzCDVwEqB2a8fsIvwaStHhAWJEeVd1o1QD80CU6+ZdEXXSLbSsuLwJjkCBWqRQUVA=="],
 
-    "minimatch/brace-expansion": ["brace-expansion@5.0.13", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-Vh3dmFbc4wZeox7M9I/0L9GfFd83Su4+yCck/OF9Gi/P/dAHn0RT7X4K9R7gMNMhDck3DvhR6QXsnQdjjgwNvQ=="],
+    "minimatch/brace-expansion": ["brace-expansion@5.0.7", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-7oFy703dxfY3/NLxC1fh2SUCQ0H9rmAY+5EpDVfXjUTTs+HEwR2nYaqLv+GWcTsumwxPfiz6CzCNkwXwBUwqCA=="],
 
     "minipass-flush/minipass": ["minipass@3.3.6", "", { "dependencies": { "yallist": "^4.0.0" } }, "sha512-DxiNidxSEK+tHG6zOIklvNOwm3hvCrbUrdtzY74U6HKTJxvIDfOUL5W5P2Ghd3DTkhhKPYGqeNUIh5qcM4YBfw=="],
 
@@ -4458,8 +4452,6 @@
     "noms/readable-stream": ["readable-stream@1.0.34", "", { "dependencies": { "core-util-is": "~1.0.0", "inherits": "~2.0.1", "isarray": "0.0.1", "string_decoder": "~0.10.x" } }, "sha512-ok1qVCJuRkNmvebYikljxJA/UEsKwLl2nI1OmaqAu4/UE+h0wKCHok4XkL/gvi39OacXvw59RJUOFUkDib2rHg=="],
 
     "npm-packlist/glob": ["glob@13.0.6", "", { "dependencies": { "minimatch": "^10.2.2", "minipass": "^7.1.3", "path-scurry": "^2.0.2" } }, "sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw=="],
-
-    "nx/minimatch": ["minimatch@10.2.5", "", { "dependencies": { "brace-expansion": "^5.0.5" } }, "sha512-MULkVLfKGYDFYejP07QOurDLLQpcjk7Fw+7jXS2R2czRQzR56yHRveU5NDJEOviH+hETZKSkIk5c+T23GjFUMg=="],
 
     "nx/signal-exit": ["signal-exit@3.0.7", "", {}, "sha512-wnD2ZE+l+SPC/uoS0vXeE9L1+0wuaMqKlfz9AMUo38JsyLSBWSFcHR1Rri62LZc12vLr1gb3jl7iwQhgwpAbGQ=="],
 
@@ -4701,8 +4693,6 @@
 
     "@napi-rs/wasm-runtime/@emnapi/core/@emnapi/wasi-threads": ["@emnapi/wasi-threads@1.2.0", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-N10dEJNSsUx41Z6pZsXU8FjPjpBEplgH24sfkmITrBED1/U2Esum9F3lfLrMjKHHjmi557zQn7kR9R+XWXu5Rg=="],
 
-    "@npmcli/arborist/minimatch/brace-expansion": ["brace-expansion@5.0.7", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-7oFy703dxfY3/NLxC1fh2SUCQ0H9rmAY+5EpDVfXjUTTs+HEwR2nYaqLv+GWcTsumwxPfiz6CzCNkwXwBUwqCA=="],
-
     "@npmcli/git/which/isexe": ["isexe@4.0.0", "", {}, "sha512-FFUtZMpoZ8RqHS3XeXEmHWLA4thH+ZxCv2lOiPIn1Xc7CxrqhWzNSDzD+/chS/zbYezmiwWLdQC09JdQKmthOw=="],
 
     "@npmcli/map-workspaces/minimatch/brace-expansion": ["brace-expansion@5.0.13", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-Vh3dmFbc4wZeox7M9I/0L9GfFd83Su4+yCck/OF9Gi/P/dAHn0RT7X4K9R7gMNMhDck3DvhR6QXsnQdjjgwNvQ=="],
@@ -4710,8 +4700,6 @@
     "@npmcli/package-json/glob/minimatch": ["minimatch@11.0.9", "", { "dependencies": { "@isaacs/nonrecursive-glob-match": "^1.1.0", "brace-expansion": "^5.0.12" } }, "sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q=="],
 
     "@npmcli/promise-spawn/which/isexe": ["isexe@4.0.0", "", {}, "sha512-FFUtZMpoZ8RqHS3XeXEmHWLA4thH+ZxCv2lOiPIn1Xc7CxrqhWzNSDzD+/chS/zbYezmiwWLdQC09JdQKmthOw=="],
-
-    "@nx/devkit/minimatch/brace-expansion": ["brace-expansion@5.0.7", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-7oFy703dxfY3/NLxC1fh2SUCQ0H9rmAY+5EpDVfXjUTTs+HEwR2nYaqLv+GWcTsumwxPfiz6CzCNkwXwBUwqCA=="],
 
     "@octokit/plugin-paginate-rest/@octokit/types/@octokit/openapi-types": ["@octokit/openapi-types@27.0.0", "", {}, "sha512-whrdktVs1h6gtR+09+QsNk2+FO+49j6ga1c55YZudfEG+oKJVvJLQi3zkOm5JjiUXAagWK2tI2kTGKJ2Ys7MGA=="],
 
@@ -4815,6 +4803,8 @@
 
     "jsonld/lru-cache/yallist": ["yallist@4.0.0", "", {}, "sha512-3wdGidZyq5PB084XLES5TpOSRA3wjXAlIWMhum2kRcv/41Sn2emQ0dycQW4uZXLejwKvg6EsvbdlVL+FYEct7A=="],
 
+    "lerna/minimatch/brace-expansion": ["brace-expansion@5.0.13", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-Vh3dmFbc4wZeox7M9I/0L9GfFd83Su4+yCck/OF9Gi/P/dAHn0RT7X4K9R7gMNMhDck3DvhR6QXsnQdjjgwNvQ=="],
+
     "lerna/tinyglobby/picomatch": ["picomatch@4.0.7", "", {}, "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA=="],
 
     "minimatch/brace-expansion/balanced-match": ["balanced-match@4.0.4", "", {}, "sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA=="],
@@ -4832,8 +4822,6 @@
     "npm-packlist/glob/minimatch": ["minimatch@10.2.4", "", { "dependencies": { "brace-expansion": "^5.0.2" } }, "sha512-oRjTw/97aTBN0RHbYCdtF1MQfvusSIBQM0IZEgzl6426+8jSC0nF1a/GmnVLpfB9yyr6g6FTqWqiZVbxrtaCIg=="],
 
     "npm-packlist/glob/path-scurry": ["path-scurry@2.0.2", "", { "dependencies": { "lru-cache": "^11.0.0", "minipass": "^7.1.2" } }, "sha512-3O/iVVsJAPsOnpwWIeD+d6z/7PmqApyQePUtCndjatj/9I5LylHvt5qluFaBT3I5h3r1ejfR056c+FCv+NnNXg=="],
-
-    "nx/minimatch/brace-expansion": ["brace-expansion@5.0.7", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-7oFy703dxfY3/NLxC1fh2SUCQ0H9rmAY+5EpDVfXjUTTs+HEwR2nYaqLv+GWcTsumwxPfiz6CzCNkwXwBUwqCA=="],
 
     "patch-package/open/is-docker": ["is-docker@2.2.1", "", { "bin": { "is-docker": "cli.js" } }, "sha512-F+i2BKsFrH66iaUFc0woD8sLy8getkwTwtOBjvs56Cx4CgJDeKQeqfz8wAYiSb8JOprWhHH5p77PbmYCvvUuXQ=="],
 
@@ -4921,13 +4909,9 @@
 
     "@joshwooding/vite-plugin-react-docgen-typescript/glob/path-scurry/lru-cache": ["lru-cache@11.2.7", "", {}, "sha512-aY/R+aEsRelme17KGQa/1ZSIpLpNYYrhcrepKTZgE+W3WM16YMCaPwOHLHsmopZHELU0Ojin1lPVxKR0MihncA=="],
 
-    "@npmcli/arborist/minimatch/brace-expansion/balanced-match": ["balanced-match@4.0.4", "", {}, "sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA=="],
-
     "@npmcli/map-workspaces/minimatch/brace-expansion/balanced-match": ["balanced-match@4.0.4", "", {}, "sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA=="],
 
     "@npmcli/package-json/glob/minimatch/brace-expansion": ["brace-expansion@5.0.13", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-Vh3dmFbc4wZeox7M9I/0L9GfFd83Su4+yCck/OF9Gi/P/dAHn0RT7X4K9R7gMNMhDck3DvhR6QXsnQdjjgwNvQ=="],
-
-    "@nx/devkit/minimatch/brace-expansion/balanced-match": ["balanced-match@4.0.4", "", {}, "sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA=="],
 
     "@tufjs/models/minimatch/brace-expansion/balanced-match": ["balanced-match@4.0.4", "", {}, "sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA=="],
 
@@ -4949,11 +4933,11 @@
 
     "ignore-walk/minimatch/brace-expansion/balanced-match": ["balanced-match@4.0.4", "", {}, "sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA=="],
 
+    "lerna/minimatch/brace-expansion/balanced-match": ["balanced-match@4.0.4", "", {}, "sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA=="],
+
     "npm-packlist/glob/minimatch/brace-expansion": ["brace-expansion@5.0.4", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-h+DEnpVvxmfVefa4jFbCf5HdH5YMDXRsmKflpf1pILZWRFlTbJpxeU55nJl4Smt5HQaGzg1o6RHFPJaOqnmBDg=="],
 
     "npm-packlist/glob/path-scurry/lru-cache": ["lru-cache@11.2.7", "", {}, "sha512-aY/R+aEsRelme17KGQa/1ZSIpLpNYYrhcrepKTZgE+W3WM16YMCaPwOHLHsmopZHELU0Ojin1lPVxKR0MihncA=="],
-
-    "nx/minimatch/brace-expansion/balanced-match": ["balanced-match@4.0.4", "", {}, "sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA=="],
 
     "vite-plugin-relay-lite/vite/esbuild/@esbuild/aix-ppc64": ["@esbuild/aix-ppc64@0.27.4", "", { "os": "aix", "cpu": "ppc64" }, "sha512-cQPwL2mp2nSmHHJlCyoXgHGhbEPMrEEU5xhkcy3Hs/O7nGZqEpZ2sUtLaL9MORLtDfRvVl2/3PAuEkYZH0Ty8Q=="],
 

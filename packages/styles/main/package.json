@@ -1,7 +1,7 @@
 {
   "name": "@canonical/styles",
   "description": "Canonical Design System global stylesheet. The reset, typography, and design tokens, in named cascade layers.",
-  "version": "0.49.0",
+  "version": "0.50.0",
   "type": "module",
   "exports": {
     ".": "./src/index.css",
@@ -12,7 +12,7 @@
     "./fonts": "./src/fonts.css",
     "./modifiers.states.shim.css": "./src/modifiers.states.shim.css",
     "./modifiers.importance.shim.css": "./src/modifiers.importance.shim.css",
-    "./modifiers.severity.icon.css": "./src/modifiers.severity.icon.css",
+    "./modifiers.criticality.shim.css": "./src/modifiers.criticality.shim.css",
     "./modifiers.density.css": "./src/modifiers.density.css",
     "./spacing.css": "./src/spacing.css",
     "./package.json": "./package.json"
@@ -46,7 +46,7 @@
   },
   "dependencies": {
     "@canonical/design-tokens": "0.49.0",
-    "@canonical/styles-typography": "^0.49.0"
+    "@canonical/styles-typography": "^0.50.0"
   },
   "peerDependencies": {
     "@canonical/ds-assets": ">=0.18.0"
