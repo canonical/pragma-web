@@ -50,9 +50,13 @@ jobs:
           key: ${{ steps.setup.outputs.nx-cache-key }}
           max-age-days: 7
 
-    # The browser suites: every project tagged `playwright`, once, on the
-    # newest LTS, in parallel with the unit tests. Builds come from the Nx
-    # cache the setup step restores; what is not cached yet is built here.
+    # The browser suites: every project tagged `playwright`, once, in
+    # parallel with the unit tests, inside Playwright's container image on the
+    # plain runner (Podman is preinstalled). bun run test:browser picks the
+    # image from bun.lock and scripts/playwright-image.json, the same command a
+    # contributor runs locally, so this job installs no browsers. The image
+    # ships the newest LTS Node; the build happens inside it, through the test
+    # tasks' dependsOn, from the Nx cache the setup step restores where it can.
   browser-suites:
     name: Browser suites (Node 24)
     runs-on: ubuntu-latest
@@ -67,32 +71,11 @@ jobs:
         uses: ./.github/actions/setup-env
         with:
           node-version: '24'
-          build-command: bunx nx affected -t build:all --exclude='*,!tag:playwright' --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
-
-        # Detection runs HERE, after setup has already run Nx (the build), so
-        # the project graph is warm: the same conditions under which the test
-        # step below selects its projects (#901). It fails open on anything
-        # suspect; the action's script prints the affected set and its verdict.
-      - name: Detect affected browser suites
-        id: pw
-        uses: ./.github/actions/detect-browser-suites
-        with:
-          base: origin/${{ github.event.pull_request.base.ref }}
-
-      - name: Cache Playwright browsers
-        if: ${{ steps.pw.outputs.required == 'true' }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ env.OS_VERSION }}-${{ hashFiles('bun.lock') }}
-
-      - name: Install Playwright browsers
-        uses: ./.github/actions/install-playwright
-        with:
-          install: ${{ steps.pw.outputs.required }}
+          # The test tasks build what they need inside the container.
+          build-command: "echo 'build skipped: the browser suites build inside the container'"
 
       - name: Browser suites
-        run: bunx nx affected -t test --exclude='*,!tag:playwright' --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
+        run: bun run test:browser affected --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
 
         # Saved under its own family, "-browser-", so it never collides with
         # the Node 24 unit-test job's key for the same commit. setup-env's

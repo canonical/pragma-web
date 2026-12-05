@@ -62,8 +62,8 @@ jobs:
       - name: Unit tests
         run: bunx nx run-many -t test --exclude=tag:playwright
 
-    # The browser suites, every project tagged `playwright`, on the newest LTS
-    # (setup-env's default Node).
+    # The browser suites, every project tagged `playwright`, inside
+    # Playwright's container image (bun run test:browser; see pr.yml).
   browser-suites:
     name: Browser suites
     needs: build
@@ -77,17 +77,6 @@ jobs:
       - name: Setup environment
         uses: ./.github/actions/setup-env
 
-        # The full suite always includes the browser suites — no detection.
-      - name: Cache Playwright browsers
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ env.OS_VERSION }}-${{ hashFiles('bun.lock') }}
-
-      - name: Install Playwright browsers
-        uses: ./.github/actions/install-playwright
-        with:
-          install: 'true'
-
+        # Inside Playwright's container image, as in pr.yml; no browser install.
       - name: Browser suites
-        run: bunx nx run-many -t test --projects=tag:playwright
+        run: bun run test:browser
