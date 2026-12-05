@@ -76,14 +76,17 @@
 {#snippet informationIcon()}<InformationIcon />{/snippet}
 
 <!--
-  The minimal form: wrap a target with a message. Hover the button to reveal
-  the tooltip.
+  The minimal form: wrap a target with a message, spreading the target
+  attributes onto the button so the tooltip describes it. Hover the button to
+  reveal the tooltip.
 -->
 <Story name="Default">
   {#snippet template()}
     <Component>
       {#snippet message()}<span>Tooltip content</span>{/snippet}
-      <Button importance="tertiary">Hover me</Button>
+      {#snippet children(target)}
+        <Button importance="tertiary" {...target}>Hover me</Button>
+      {/snippet}
     </Component>
   {/snippet}
 </Story>
@@ -124,11 +127,10 @@
 </Story>
 
 <!--
-  The tooltip's max-width is a token (--tooltip-max-width, 284px). This
-  story exposes it as a control so the wrapping width can be tested. The value
-  is applied to the message element via `messageElementStyle`. The arg is a
-  pixel number for the range control, as in React, not the disclosure's own
-  `maxWidth` string option.
+  The tooltip's max-width defaults to 284px. This story exposes it as a
+  control so the wrapping width can be tested. The value is passed as the
+  `maxWidth` option; the arg is a pixel number for the range control, as in
+  React.
 -->
 <Story
   name="Max width"
@@ -139,13 +141,33 @@
 >
   {#snippet template(args, context)}
     <Component
-      messageElementStyle="max-width: {args.maxWidth}px"
+      maxWidth="{args.maxWidth}px"
       preferredDirections={["block-start"]}
       open={resolveForcedOpen(context.viewMode)}
     >
       {#snippet message()}The standard tooltip explains an icon or control, or adds a short clarification that wraps at the configured maximum width.{/snippet}
       <Button importance="tertiary">Max width: {args.maxWidth}px</Button>
     </Component>
+  {/snippet}
+</Story>
+
+<!--
+  Hover the triggers in turn: once one tooltip is open, moving straight to the
+  next trigger opens its tooltip at once and closes the previous one without
+  its exit transition. Only one tooltip is open at a time.
+-->
+<Story name="Chaining">
+  {#snippet template()}
+    <div style="display: flex; gap: var(--dimension-100);">
+      {#each ["Cut", "Copy", "Paste"] as label (label)}
+        <Component preferredDirections={["block-start"]}>
+          {#snippet message()}{label}{/snippet}
+          {#snippet children(target)}
+            <Button importance="tertiary" {...target}>{label}</Button>
+          {/snippet}
+        </Component>
+      {/each}
+    </div>
   {/snippet}
 </Story>
 

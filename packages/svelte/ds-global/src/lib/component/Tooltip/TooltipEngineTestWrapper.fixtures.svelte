@@ -7,12 +7,16 @@
     text: string;
     /** The label of the target button, reactive. */
     label?: string;
+    /** Whether the target button is disabled. */
+    disabled?: boolean;
   };
 
-  const { text, label = "Target", ...rest }: Props = $props();
+  const { text, label = "Target", disabled, ...rest }: Props = $props();
 </script>
 
 <TooltipEngine {...rest}>
   {#snippet message()}{text}{/snippet}
-  <button type="button">{label}</button>
+  {#snippet children(target)}
+    <button type="button" {disabled} {...target}>{label}</button>
+  {/snippet}
 </TooltipEngine>

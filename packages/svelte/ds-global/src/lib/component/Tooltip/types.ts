@@ -8,8 +8,12 @@ import type { UseDisclosureProps } from "../../hooks/index.js";
  * callbacks) are those of the hover-mode disclosure that drives it.
  */
 export interface TooltipEngineProps extends Omit<UseDisclosureProps, "mode"> {
-  /** The target element to which the tooltip is attached. */
-  children: Snippet;
+  /**
+   * The target element to which the tooltip is attached. It receives the
+   * attributes that reference the tooltip; spread them onto the focusable
+   * element so it is described by the tooltip.
+   */
+  children: Snippet<[TooltipTargetAttributes]>;
   /** The content of the tooltip. */
   message: Snippet;
   /**
@@ -43,6 +47,42 @@ export interface TooltipEngineProps extends Omit<UseDisclosureProps, "mode"> {
    * resolved on the client only.
    */
   parentElement?: HTMLElement;
+}
+
+/**
+ * The attributes the tooltip engine passes to its target snippet, for the
+ * focusable element the tooltip describes.
+ */
+export interface TooltipTargetAttributes {
+  /** The id of the tooltip message. */
+  "aria-describedby": string;
+}
+
+export interface UseTooltipStateProps {
+  /** Delay in milliseconds before opening. Defaults to 400. */
+  activateDelay?: number;
+  /** Delay in milliseconds before closing. Defaults to 400. */
+  deactivateDelay?: number;
+  /** Called when the tooltip opens. */
+  onshow?: () => void;
+  /** Called when the tooltip closes. */
+  onhide?: () => void;
+}
+
+export interface UseTooltipStateResult {
+  /** Whether the tooltip is open. */
+  readonly isOpen: boolean;
+  /**
+   * Whether the last close skipped the exit transition, because another
+   * tooltip opened in its place.
+   */
+  readonly skipTransition: boolean;
+  /** Opens after the activate delay, or at once while another tooltip is open. */
+  scheduleShow: () => void;
+  /** Closes after the deactivate delay, cancelling a pending open. */
+  scheduleHide: () => void;
+  /** Closes at once. */
+  hide: () => void;
 }
 
 type BaseProps = Omit<SvelteHTMLElements["div"], "children">;

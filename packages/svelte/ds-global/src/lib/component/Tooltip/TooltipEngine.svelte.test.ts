@@ -79,11 +79,15 @@ describe("TooltipEngine", () => {
       ".ds.tooltip-area",
     ) as HTMLElement;
     areaElement.dispatchEvent(new PointerEvent("pointerenter"));
-    await vi.advanceTimersByTimeAsync(150);
+    await vi.advanceTimersByTimeAsync(400);
     areaElement.dispatchEvent(new PointerEvent("pointerleave"));
     findTooltip()?.dispatchEvent(new PointerEvent("pointerenter"));
-    await vi.advanceTimersByTimeAsync(300);
+    await vi.advanceTimersByTimeAsync(1000);
     expect(findTooltip()).toHaveAttribute("aria-hidden", "false");
+
+    findTooltip()?.dispatchEvent(new PointerEvent("pointerleave"));
+    await vi.advanceTimersByTimeAsync(400);
+    expect(findTooltip()).toHaveAttribute("aria-hidden", "true");
   });
 
   it("associates the target with the tooltip", async () => {
@@ -181,7 +185,7 @@ describe("TooltipEngine", () => {
     expect(findTooltip()?.querySelector(".icon > svg")).not.toBeNull();
   });
 
-  it("caps the width at the disclosure's 350px default, over the CSS token", async () => {
+  it("caps the width at the 284px default, over the message style", async () => {
     await render(TooltipEngine, {
       children: target,
       message,
@@ -189,8 +193,8 @@ describe("TooltipEngine", () => {
       messageElementStyle: "max-width: 200px",
     });
     await expect.element(page.getByRole("tooltip")).toBeVisible();
-    expect(findTooltip()?.style.maxWidth).toBe("350px");
-    expect(getComputedStyle(findTooltip() as Element).maxWidth).toBe("350px");
+    expect(findTooltip()?.style.maxWidth).toBe("284px");
+    expect(getComputedStyle(findTooltip() as Element).maxWidth).toBe("284px");
   });
 
   it("renders the message as a live snippet, reactive to prop changes", async () => {
@@ -284,5 +288,150 @@ describe("TooltipEngine", () => {
       ?.dispatchEvent(new PointerEvent("pointerenter"));
     await vi.advanceTimersByTimeAsync(300);
     expect(findTooltip()).toHaveAttribute("aria-hidden", "true");
+  });
+
+  describe("open and close behaviour", () => {
+    /** The tooltip root holding the given message text. */
+    const tooltipFor = (text: string) =>
+      [...document.querySelectorAll<HTMLElement>(".ds.tooltip")].find(
+        (element) => element.textContent === text,
+      ) as HTMLElement;
+
+    const pointer = (element: Element, type: string, pointerType = "mouse") =>
+      element.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, pointerType }),
+      );
+
+    it("opens 400ms after hover and closes 400ms after the pointer leaves", async () => {
+      vi.useFakeTimers();
+      await render(Wrapper, { text: "Delayed" });
+      const button = page.getByRole("button").element();
+
+      pointer(button, "pointerenter");
+      await vi.advanceTimersByTimeAsync(399);
+      expect(tooltipFor("Delayed")).toHaveAttribute("aria-hidden", "true");
+      await vi.advanceTimersByTimeAsync(1);
+      expect(tooltipFor("Delayed")).toHaveAttribute("aria-hidden", "false");
+
+      pointer(button, "pointerleave");
+      await vi.advanceTimersByTimeAsync(399);
+      expect(tooltipFor("Delayed")).toHaveAttribute("aria-hidden", "false");
+      await vi.advanceTimersByTimeAsync(1);
+      expect(tooltipFor("Delayed")).toHaveAttribute("aria-hidden", "true");
+    });
+
+    it("cancels opening when the pointer leaves before the delay elapses", async () => {
+      vi.useFakeTimers();
+      await render(Wrapper, { text: "Cancelled" });
+      const button = page.getByRole("button").element();
+
+      pointer(button, "pointerenter");
+      await vi.advanceTimersByTimeAsync(200);
+      pointer(button, "pointerleave");
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(tooltipFor("Cancelled")).toHaveAttribute("aria-hidden", "true");
+    });
+
+    it("opens on focus after the delay and closes on Escape without moving focus", async () => {
+      vi.useFakeTimers();
+      await render(Wrapper, { text: "Focused" });
+      const button = page.getByRole("button").element() as HTMLButtonElement;
+
+      button.focus();
+      await vi.advanceTimersByTimeAsync(400);
+      expect(tooltipFor("Focused")).toHaveAttribute("aria-hidden", "false");
+
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+      expect(tooltipFor("Focused")).toHaveAttribute("aria-hidden", "false");
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(tooltipFor("Focused")).toHaveAttribute("aria-hidden", "true");
+      expect(document.activeElement).toBe(button);
+    });
+
+    it("keeps one tooltip open, and opens the next one at once", async () => {
+      vi.useFakeTimers();
+      await render(Wrapper, { text: "First", label: "First trigger" });
+      await render(Wrapper, { text: "Second", label: "Second trigger" });
+      const first = page.getByRole("button", { name: "First trigger" });
+      const second = page.getByRole("button", { name: "Second trigger" });
+
+      pointer(first.element(), "pointerenter");
+      await vi.advanceTimersByTimeAsync(400);
+      pointer(first.element(), "pointerleave");
+      pointer(second.element(), "pointerenter");
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(tooltipFor("Second")).toHaveAttribute("aria-hidden", "false");
+      expect(tooltipFor("First")).toHaveAttribute("aria-hidden", "true");
+      expect(tooltipFor("First")).toHaveAttribute("data-transition", "none");
+    });
+
+    it("ignores touch input", async () => {
+      vi.useFakeTimers();
+      await render(Wrapper, { text: "Touch" });
+      const button = page.getByRole("button").element() as HTMLButtonElement;
+
+      pointer(button, "pointerdown", "touch");
+      pointer(button, "pointerenter", "touch");
+      pointer(button, "pointerleave", "touch");
+      button.focus();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(tooltipFor("Touch")).toHaveAttribute("aria-hidden", "true");
+    });
+
+    it("ignores the pointer on a disabled trigger", async () => {
+      vi.useFakeTimers();
+      await render(Wrapper, { text: "Disabled", disabled: true });
+      const button = page.getByRole("button").element();
+
+      pointer(button, "pointerenter");
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(tooltipFor("Disabled")).toHaveAttribute("aria-hidden", "true");
+      pointer(button, "pointerleave");
+    });
+
+    it("calls the lifecycle callbacks", async () => {
+      vi.useFakeTimers();
+      const onshow = vi.fn();
+      const onhide = vi.fn();
+      const onenter = vi.fn();
+      const onleave = vi.fn();
+      const onfocus = vi.fn();
+      const onblur = vi.fn();
+      await render(Wrapper, {
+        text: "Callbacks",
+        onshow,
+        onhide,
+        onenter,
+        onleave,
+        onfocus,
+        onblur,
+      });
+      const button = page.getByRole("button").element() as HTMLButtonElement;
+
+      pointer(button, "pointerenter");
+      await vi.advanceTimersByTimeAsync(400);
+      pointer(button, "pointerleave");
+      await vi.advanceTimersByTimeAsync(400);
+      button.focus();
+      button.blur();
+      expect(onenter).toHaveBeenCalledOnce();
+      expect(onleave).toHaveBeenCalledOnce();
+      expect(onshow).toHaveBeenCalledOnce();
+      expect(onhide).toHaveBeenCalledOnce();
+      expect(onfocus).toHaveBeenCalledOnce();
+      expect(onblur).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("describes the trigger element by the tooltip", async () => {
+    await render(Wrapper, { text: "Description" });
+    const id = page
+      .getByRole("button")
+      .element()
+      .getAttribute("aria-describedby");
+    expect(id).toBeTruthy();
+    expect(findTooltip()?.id).toBe(id);
   });
 });
