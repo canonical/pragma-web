@@ -18,7 +18,7 @@ const componentCssClassName = "ds chip";
 const Chip = (props: ChipProps): React.ReactElement => {
   const className = [
     componentCssClassName,
-    props.criticality,
+    props.severity,
     props.release,
     props.className,
   ]
@@ -44,7 +44,7 @@ const Chip = (props: ChipProps): React.ReactElement => {
   // are forwarded after the DS-owned props are stripped off.
   if (props.onClick) {
     const {
-      criticality: _criticality,
+      severity: _severity,
       release: _release,
       lead: _lead,
       value: _value,
@@ -64,7 +64,7 @@ const Chip = (props: ChipProps): React.ReactElement => {
 
   // Static chip → <span>.
   const {
-    criticality: _criticality,
+    severity: _severity,
     release: _release,
     lead: _lead,
     value: _value,

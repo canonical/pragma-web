@@ -45,15 +45,15 @@ describe("Announcement component", () => {
     expect(root.querySelector(".heading")).toBeNull();
   });
 
-  it("applies the criticality modifier class", async () => {
+  it("applies the severity modifier class", async () => {
     const page = await render(Component, {
       ...baseProps,
-      criticality: "error",
+      severity: "error",
     });
     await expect.element(componentLocator(page)).toHaveClass("error");
   });
 
-  it("defaults criticality to information", async () => {
+  it("defaults severity to information", async () => {
     const page = await render(Component, { ...baseProps });
     await expect.element(componentLocator(page)).toHaveClass("information");
   });

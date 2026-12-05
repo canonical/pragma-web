@@ -10,6 +10,6 @@ export type CloseButtonProps = Omit<
   | "importance"
   | "anticipation"
   | "emphasis"
-  | "criticality"
+  | "severity"
   | "density"
 >;

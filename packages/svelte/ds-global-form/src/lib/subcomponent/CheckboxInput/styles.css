@@ -101,7 +101,7 @@
     /* Hover on a selected/indeterminate box shifts ONLY the fill, not the
      * checkmark/minus glyph (per design review): the background swaps to the
      * hovered selected shade while `::before` keeps its own colour. The hover
-     * shade comes from the `--hover--…-selected` channel (criticality-style OKLCH
+     * shade comes from the `--hover--…-selected` channel (severity-style OKLCH
      * delta shim), replacing the old whole-element `filter: brightness()` that
      * also dimmed the glyph. */
     &:checked:hover:not(:disabled),

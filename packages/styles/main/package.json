@@ -45,7 +45,7 @@
     "@canonical/webarchitect": "0.46.0"
   },
   "dependencies": {
-    "@canonical/design-tokens": "0.46.0",
+    "@canonical/design-tokens": "0.49.0",
     "@canonical/styles-typography": "^0.50.0"
   },
   "peerDependencies": {

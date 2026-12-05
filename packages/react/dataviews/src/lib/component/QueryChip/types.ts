@@ -15,16 +15,12 @@ export type {
 export type QueryChipUnity = "separated" | "joined";
 
 /**
- * A Criticality value. Local, since this package takes no dependency on
+ * A Severity value. Local, since this package takes no dependency on
  * @canonical/ds-types, which lists the family.
  *
  * @experimental Its block is a draft; the props may change.
  */
-export type QueryChipCriticality =
-  | "error"
-  | "warning"
-  | "success"
-  | "information";
+export type QueryChipSeverity = "information" | "warning" | "error";
 
 /**
  * The remove control's click. On the link route, a host that removes the
@@ -81,12 +77,12 @@ type OwnProps = {
   /** The whole clause, spoken as the name of the chip's parts. */
   label?: string;
   /**
-   * The chip's Criticality value, read by every segment through the
+   * The chip's Severity value, read by every segment through the
    * modifier channels. Only `error` carries behaviour: the clause is refused,
    * and the first segment shows Error's glyph and gives the reason in its
    * `description`.
    */
-  criticality?: QueryChipCriticality;
+  severity?: QueryChipSeverity;
   /**
    * How the parts hold together: `separated` makes each segment its own
    * target, `joined` makes the chip one target.

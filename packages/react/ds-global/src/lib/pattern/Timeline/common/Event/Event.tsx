@@ -16,12 +16,12 @@ const Event = ({
   actor,
   datetime,
   children,
-  criticality,
+  severity,
   className,
   ...props
 }: EventProps): React.ReactElement => (
   <div
-    className={[componentCssClassName, criticality, className]
+    className={[componentCssClassName, severity, className]
       .filter(Boolean)
       .join(" ")}
     {...props}

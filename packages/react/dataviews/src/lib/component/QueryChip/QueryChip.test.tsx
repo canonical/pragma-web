@@ -45,7 +45,7 @@ describe("QueryChip", () => {
   describe("root", () => {
     it("renders a span with its classes, tone and unity", () => {
       const { container } = render(
-        <Component criticality="warning" className="mine">
+        <Component severity="warning" className="mine">
           {clause}
         </Component>,
       );
@@ -79,7 +79,7 @@ describe("QueryChip", () => {
       expect(root).toHaveAttribute("title", "A clause");
       fireEvent.mouseEnter(root);
       expect(onMouseEnter).toHaveBeenCalled();
-      for (const name of ["unity", "criticality"]) {
+      for (const name of ["unity", "severity"]) {
         expect(root).not.toHaveAttribute(name);
       }
     });
@@ -598,11 +598,7 @@ describe("QueryChip", () => {
 
     it("describes a refused read-only chip's remove control by its reason", () => {
       render(
-        <Component
-          criticality="error"
-          onRemove={vi.fn()}
-          removeLabel="Remove cpu"
-        >
+        <Component severity="error" onRemove={vi.fn()} removeLabel="Remove cpu">
           <Component.Segment description="Refused: not indexed">
             cpu
           </Component.Segment>
@@ -618,7 +614,7 @@ describe("QueryChip", () => {
         <Toolbar initial="other">
           <Component
             id="chip"
-            criticality="error"
+            severity="error"
             label="cpu"
             onRemove={vi.fn()}
             removeLabel="Remove cpu"
@@ -642,11 +638,7 @@ describe("QueryChip", () => {
 
     it("describes a read-only chip's remove control by its faults too", () => {
       render(
-        <Component
-          criticality="error"
-          onRemove={vi.fn()}
-          removeLabel="Remove cpu"
-        >
+        <Component severity="error" onRemove={vi.fn()} removeLabel="Remove cpu">
           <Component.Segment invalid description="Refused: not indexed">
             cpu
           </Component.Segment>
@@ -664,7 +656,7 @@ describe("QueryChip", () => {
 
     it("reads a reason inline while nothing references it", () => {
       const { container } = render(
-        <Component criticality="error">
+        <Component severity="error">
           <Component.Segment description="Refused: not indexed">
             cpu
           </Component.Segment>
@@ -679,7 +671,7 @@ describe("QueryChip", () => {
     it("points no description from a control that cannot take focus", () => {
       render(
         <Component
-          criticality="error"
+          severity="error"
           disabled
           onRemove={vi.fn()}
           removeLabel="Remove cpu"
@@ -713,7 +705,7 @@ describe("QueryChip", () => {
     it("reads a reason inline while its only reference is disabled", () => {
       render(
         <Component
-          criticality="error"
+          severity="error"
           disabled
           onRemove={vi.fn()}
           removeLabel="Remove cpu"
@@ -770,7 +762,7 @@ describe("QueryChip", () => {
 
     it("gives a refused chip with no reason no description", () => {
       render(
-        <Component criticality="error" onRemove={vi.fn()} removeLabel="Remove">
+        <Component severity="error" onRemove={vi.fn()} removeLabel="Remove">
           <Component.Segment>cpu</Component.Segment>
         </Component>,
       );

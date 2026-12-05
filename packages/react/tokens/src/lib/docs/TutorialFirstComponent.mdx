@@ -17,7 +17,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 A card component with a title, description, and a subtle border. It will:
 
 - Use semantic color tokens (not hardcoded values)
-- Respond to `.error`, `.success`, and `.warning` modifier classes
+- Respond to `.error`, `.completed`, and `.warning` modifier classes
 - Switch between light and dark themes without any code changes
 
 ## Steps
@@ -117,8 +117,8 @@ Wrap the card in modifier containers:
     </InfoCard>
   </div>
 
-  <div className="success">
-    <InfoCard title="Success context">
+  <div className="completed">
+    <InfoCard title="Completed context">
       Text and border have shifted to success colors.
     </InfoCard>
   </div>
@@ -131,7 +131,7 @@ Wrap the card in modifier containers:
 </div>
 ```
 
-You should see: four cards. The first has default colors. The other three have text and borders that match their modifier context — red tones for error, green for success, amber for warning. **You did not change the component code.** The modifier classes set `--modifier-color-text` and `--modifier-color-border`, which the card's CSS reads through its fallback chain.
+You should see: four cards. The first has default colors. The other three have text and borders that match their modifier context — red tones for error, green for completed, amber for warning. **You did not change the component code.** The modifier classes set `--modifier-color-text` and `--modifier-color-border`, which the card's CSS reads through its fallback chain.
 
 ### 5. Test with the theme switcher
 

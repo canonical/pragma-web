@@ -12,7 +12,7 @@
     ref = $bindable(),
     value = $bindable(),
     children,
-    criticality,
+    severity,
     density,
     importance,
     "data-testid": dataTestId,
@@ -27,7 +27,7 @@
   - alternatively, anchor positioning support is widespread enough to position the chevron icon without needing a wrapper element.
 -->
 <div
-  class={[componentCssClassName, className, criticality, density, importance]}
+  class={[componentCssClassName, className, severity, density, importance]}
   data-testid={dataTestId}
 >
   <select bind:value bind:this={ref} {...rest}>

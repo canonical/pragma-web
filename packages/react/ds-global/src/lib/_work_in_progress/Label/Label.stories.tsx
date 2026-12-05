@@ -10,9 +10,9 @@ const meta = {
       control: "select",
       options: [undefined, ...MODIFIER_FAMILIES.anticipation],
     },
-    criticality: {
+    severity: {
       control: "select",
-      options: [undefined, ...MODIFIER_FAMILIES.criticality],
+      options: [undefined, ...MODIFIER_FAMILIES.severity],
     },
     lifecycle: {
       control: "select",
@@ -48,14 +48,14 @@ export const Anticipation: Story = {
 };
 
 /**
- * Criticality modifiers reflect status.
+ * Severity modifiers reflect status.
  */
-export const Criticality: Story = {
+export const Severity: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.5rem" }}>
       <Component {...args}>Default</Component>
-      {MODIFIER_FAMILIES.criticality.map((value) => (
-        <Component key={value} {...args} criticality={value}>
+      {MODIFIER_FAMILIES.severity.map((value) => (
+        <Component key={value} {...args} severity={value}>
           {value}
         </Component>
       ))}

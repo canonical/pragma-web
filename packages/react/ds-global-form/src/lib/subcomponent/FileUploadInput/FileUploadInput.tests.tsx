@@ -463,7 +463,7 @@ describe("FileUploadInput (presentational)", () => {
     const dropArea = (container: HTMLElement) =>
       container.querySelector(".drop-area") as HTMLElement;
 
-    it("puts the error Criticality class on the drop area while invalid", () => {
+    it("puts the error Severity class on the drop area while invalid", () => {
       const { container, rerender } = render(<FileUploadInput />);
       expect(dropArea(container)).not.toHaveClass("error");
 
@@ -480,7 +480,7 @@ describe("FileUploadInput (presentational)", () => {
       expect(dropArea(container)).toHaveClass("error");
     });
 
-    it("keeps the Criticality class off the Choose file button", () => {
+    it("keeps the Severity class off the Choose file button", () => {
       render(<FileUploadInput aria-invalid />);
       expect(chooseButton()).not.toHaveClass("error");
     });

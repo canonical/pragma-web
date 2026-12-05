@@ -33,7 +33,7 @@
       gap: var(--dimension-100);
     }
 
-    /* The border and fill read the Criticality channels; the drop area takes
+    /* The border and fill read the Severity channels; the drop area takes
        the `error` class while the field is invalid. Their hover, active and
        disabled values have no channel, so those states name the neutral
        tokens. */
@@ -72,7 +72,7 @@
       }
 
       /* The Choose file button stays neutral in the error state. The
-         Criticality class on the drop area sets these channels for the area's
+         Severity class on the drop area sets these channels for the area's
          own border and fill, but they inherit, and the button would read them
          for its border, icon and focus ring. `initial` unsets each one, so the
          button falls back to its own colours. */
@@ -119,8 +119,8 @@
   }
 
   .ds.input.file-upload > .file-list > .file-item {
-    /* Hover and active fills of the tile's actions. The Criticality family has
-       no hover or active channel yet, so each criticality is named here. */
+    /* Hover and active fills of the tile's actions. The Severity family has
+       no hover or active channel yet, so each severity is named here. */
     --file-upload-tile-hover: var(--color-foreground-input-hover);
     --file-upload-tile-active: var(--color-foreground-input-active);
 
@@ -232,7 +232,7 @@
       font-size: var(--typography-text-primary-font-size);
       font-weight: var(--typography-text-primary-font-weight);
       color: var(
-        --modifier-color-text-onForegroundSecondary,
+        --modifier-color-text-on-foreground-secondary,
         var(--color-text-onForegroundSecondary)
       );
     }
@@ -279,7 +279,7 @@
     }
 
     /* Icon buttons, 28×28. Their colours come from the tile: the icon reads
-       the tile's Criticality icon channel, and the hover and active fills are
+       the tile's Severity icon channel, and the hover and active fills are
        the tile's own. */
     &
       > .tile

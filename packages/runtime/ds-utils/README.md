@@ -162,6 +162,18 @@ pluralize(1, { singular: "box", plural: "boxes" }); // "box"
 pluralize(3, { singular: "box", plural: "boxes" }); // "boxes"
 ```
 
+### modifierClass
+
+Returns the CSS class that applies a modifier value. Modifier values are snake case, as in `ModifierFamily<"lifecycle">`; the classes the design tokens emit are kebab case. Components keep the value as it is and convert it where it becomes a class.
+
+```typescript
+import { modifierClass } from "@canonical/ds-utils";
+
+modifierClass("in_progress"); // "in-progress"
+modifierClass("warning"); // "warning"
+modifierClass(undefined); // undefined
+```
+
 ### AllOrNone
 
 A type helper for props where a group of fields must be supplied together or not at all.
