@@ -47,7 +47,13 @@ Every server takes the site's own origin from `ORIGIN` (default
 TLS or a proxy, when deployed: the preference forms judge a same-origin
 `Referer` and mark cookies `Secure` from it, never from the request's `Host`
 or `X-Forwarded-*` headers, and the sitemap makes its URLs absolute with it. A
-value that is not an absolute `http` or `https` URL stops the server at start. Reach for `dev:*` while building — it is the fast inner loop — and for
+value that is not an absolute `http` or `https` URL stops the server at start.
+
+**Before deploying, set `VITE_GRAPHQL_URL` at build time** to the GraphQL
+endpoint. Without it the build serves the in-process mock catalog; the build
+prints a warning, but nothing stops it.
+
+Reach for `dev:*` while building — it is the fast inner loop — and for
 `preview:*` when verifying that the production bundle behaves before a deploy.
 
 One asymmetry to expect in the **SPA** cells: this app is the server-rendered

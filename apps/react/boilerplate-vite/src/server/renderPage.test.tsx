@@ -80,6 +80,28 @@ describe("renderPage", () => {
     vi.unstubAllEnvs();
   });
 
+  it("embeds no record and no error text for a failed answer", async () => {
+    vi.stubEnv("VITE_GRAPHQL_URL", "https://api.example.test/graphql");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json(
+          { errors: [{ message: "upstream exploded" }] },
+          { status: 500 },
+        ),
+      ),
+    );
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const html = await (await render("/catalog")).text();
+    const data = html.slice(html.indexOf("__INITIAL_DATA__"));
+
+    expect(data).toContain('"relay":{"records":[]}');
+    expect(data).not.toContain("upstream exploded");
+    warn.mockRestore();
+    vi.unstubAllEnvs();
+  });
+
   it("logs a failed fetch and still renders the page", async () => {
     vi.stubEnv("VITE_GRAPHQL_URL", "https://api.example.test/graphql");
     vi.stubGlobal(

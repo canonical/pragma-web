@@ -18,10 +18,13 @@ import readInitialData from "./readInitialData.js";
 const initial = readInitialData(window);
 
 // 2. The page's Relay environment, answering first from the responses the
-//    server captured, so the first render fetches nothing.
+//    server captured, so the first render fetches nothing; the replay ends
+//    on the first navigation.
+const replay = new AbortController();
 const environment = createEnvironment({
   graphqlUrl: initial.graphqlUrl,
   records: initial.relay?.records,
+  replayUntil: replay.signal,
 });
 
 // 3. The router, resuming the server's match; each route's `warm` fetches
@@ -33,6 +36,7 @@ const router = createRouter(appRoutes, {
   hydratedState: initial.router,
   context: { environment },
 });
+router.subscribeToNavigation(() => replay.abort());
 
 // 4. Hydrate the server's HTML with the tree the server rendered.
 const container = document.getElementById("root");

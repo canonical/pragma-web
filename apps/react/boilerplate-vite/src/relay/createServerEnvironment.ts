@@ -1,12 +1,34 @@
 import { Environment, RecordSource, Store } from "relay-runtime";
-import { createReplayCollector } from "relay-runtime-network";
+import {
+  type CreateReplayCollectorOptions,
+  createReplayCollector,
+} from "relay-runtime-network";
 import createNetwork from "./createNetwork.js";
 import type { ReplayRecords } from "./types.js";
 
 /**
+ * Whether a response is worth replaying: a successful one that carries data.
+ * A failed status or an answer with `errors` and no data is left out, so its
+ * error text never reaches the page and the browser asks the network again;
+ * the server rendered its loading state for it, which the browser's first
+ * render also shows while it fetches, so the two still match.
+ */
+const isReplayable: NonNullable<
+  CreateReplayCollectorOptions["shouldCapture"]
+> = (_context, output) => {
+  const { data } = output.payload as { readonly data?: unknown };
+
+  return (
+    (output.status === null || output.status < 400) &&
+    data !== undefined &&
+    data !== null
+  );
+};
+
+/**
  * The Relay environment of one server request, with the library's replay
- * collector capturing every response it receives. `readRecords` returns
- * those responses, which is all that crosses to the browser: only what the
+ * collector capturing each successful response it receives. `readRecords`
+ * returns them, which is all that crosses to the browser: only what the
  * page's operations fetched, never the whole store.
  */
 export default function createServerEnvironment({
@@ -14,7 +36,7 @@ export default function createServerEnvironment({
 }: {
   readonly graphqlUrl?: string;
 }): { readonly environment: Environment; readRecords(): ReplayRecords } {
-  const collector = createReplayCollector();
+  const collector = createReplayCollector({ shouldCapture: isReplayable });
 
   return {
     environment: new Environment({

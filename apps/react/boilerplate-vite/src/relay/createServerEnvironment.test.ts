@@ -1,6 +1,6 @@
 import type { ConcreteRequest } from "relay-runtime";
 import { fetchQuery } from "relay-runtime";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import createServerEnvironment from "./createServerEnvironment.js";
 
 /** A compiled query `query NameQuery { viewer { name } }`. */
@@ -90,4 +90,45 @@ describe("createServerEnvironment", () => {
 
     expect(second.readRecords()).toEqual([]);
   });
+
+  it("leaves out a failed answer, so its error never reaches the page", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json(
+          { errors: [{ message: "upstream exploded" }] },
+          { status: 500 },
+        ),
+      ),
+    );
+    const { environment, readRecords } = createServerEnvironment({
+      graphqlUrl: "https://x.test/gql",
+    });
+
+    await fetchQuery(environment, nameQuery, {})
+      .toPromise()
+      .catch(() => undefined);
+
+    expect(readRecords()).toEqual([]);
+  });
+
+  it("leaves out an answer with errors and no data", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ errors: [{ message: "denied" }] })),
+    );
+    const { environment, readRecords } = createServerEnvironment({
+      graphqlUrl: "https://x.test/gql",
+    });
+
+    await fetchQuery(environment, nameQuery, {})
+      .toPromise()
+      .catch(() => undefined);
+
+    expect(readRecords()).toEqual([]);
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });

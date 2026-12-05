@@ -241,4 +241,30 @@ describe("createEnvironment", () => {
     ).toPromise();
     expect(fetchSpy).toHaveBeenCalledOnce();
   });
+
+  it("stops replaying once replayUntil aborts", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json(viewer)),
+    );
+    const server = createServerEnvironment({
+      graphqlUrl: "https://x.test/gql",
+    });
+    await fetchQuery(server.environment, viewerQuery, {}).toPromise();
+    const records = JSON.parse(JSON.stringify(server.readRecords()));
+
+    const fetchSpy = vi.fn(async () => Response.json(viewer));
+    vi.stubGlobal("fetch", fetchSpy);
+    const replay = new AbortController();
+    const browser = createEnvironment({
+      graphqlUrl: "https://x.test/gql",
+      records,
+      replayUntil: replay.signal,
+    });
+    replay.abort();
+
+    await fetchQuery(browser, viewerQuery, {}).toPromise();
+
+    expect(fetchSpy).toHaveBeenCalledOnce();
+  });
 });
