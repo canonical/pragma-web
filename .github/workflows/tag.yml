@@ -169,9 +169,16 @@ jobs:
         with:
           version: ${{ env.VERSION }}
 
+      - name: Build the implementations dataset
+        uses: ./.github/actions/build-implementations-dataset
+        with:
+          source: data
+          file: pragma-implementations.v${{ env.VERSION }}.ttl
+
       - name: Create GitHub Release with artifacts
         uses: ./.github/actions/github-release
         env:
           GH_TOKEN: ${{ github.token }}
         with:
           version: ${{ env.VERSION }}
+          files: pragma-implementations.v${{ env.VERSION }}.ttl
