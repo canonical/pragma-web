@@ -347,6 +347,7 @@ export interface AnyRoute {
   render(params: Readonly<Record<string, unknown>>): string;
 }
 
+/** A route with `TWrapper` prepended to its wrappers, outermost first. */
 export type PrependWrapper<
   TWrapper extends AnyWrapper,
   TRoute extends AnyRoute,
@@ -354,12 +355,19 @@ export type PrependWrapper<
   readonly wrappers: readonly [TWrapper, ...TRoute["wrappers"]];
 };
 
-export type GroupedRoutes<
+/**
+ * A route record whose every route has `TWrapper` prepended to its wrappers.
+ * String keys are preserved; symbol keys are dropped, as `group` drops them.
+ */
+export type GroupedRouteMap<
   TWrapper extends AnyWrapper,
-  TRoutes extends readonly AnyRoute[],
+  TRoutes extends RouteMap,
 > = {
-  readonly [TIndex in keyof TRoutes]: TRoutes[TIndex] extends AnyRoute
-    ? PrependWrapper<TWrapper, TRoutes[TIndex]>
+  readonly [TName in keyof TRoutes as Extract<
+    TName,
+    string
+  >]: TRoutes[TName] extends AnyRoute
+    ? PrependWrapper<TWrapper, TRoutes[TName]>
     : never;
 };
 
