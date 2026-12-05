@@ -57,20 +57,34 @@ snapshot_tracked_files() {
   fi
 }
 
+# Writes the untracked files of the working tree to file $1, NUL-separated.
+list_untracked_files() {
+  git ls-files -z --others --exclude-standard > "$1"
+}
+
 # Undoes what lerna version wrote since snapshot $1 was taken: restores the
 # tracked files it changed and deletes the files it created, which are those
-# untracked now but absent from $2, the untracked files listed before.
+# untracked now but absent from file $2, the list list_untracked_files wrote
+# before. Paths travel NUL-separated and are compared as bytes, so no name and
+# no locale can break the undo. Run from the repository root.
 discard_bump() {
   local snapshot="$1" untracked_before="$2"
-  local changed created
-  changed=$(git diff --name-only "$snapshot") || return 1
-  if [ -n "$changed" ]; then
-    xargs -d '\n' git checkout "$snapshot" -- <<<"$changed" || return 1
+  local path
+  local -a changed=()
+  local -A existed=()
+  git rev-parse -q --verify "$snapshot^{commit}" > /dev/null || return 1
+  mapfile -t -d '' changed < <(git diff -z --name-only "$snapshot")
+  if [ "${#changed[@]}" -gt 0 ]; then
+    git checkout -q "$snapshot" -- "${changed[@]}" || return 1
   fi
-  created=$(comm -13 <(sort <<<"$untracked_before") <(git ls-files --others --exclude-standard | sort)) || return 1
-  if [ -n "$created" ]; then
-    xargs -d '\n' rm -f -- <<<"$created" || return 1
-  fi
+  while IFS= read -r -d '' path; do
+    existed["$path"]=1
+  done < "$untracked_before"
+  while IFS= read -r -d '' path; do
+    if [ -z "${existed["$path"]+set}" ]; then
+      rm -f -- "$path" || return 1
+    fi
+  done < <(git ls-files -z --others --exclude-standard)
 }
 
 # Prints the pre-release version to release instead of lerna's proposal: the
@@ -174,7 +188,7 @@ main() {
   local tag_prefix="${2:-v}"
   local force_publish="${3:-false}"
 
-  local OLD_VERSION NEW_VERSION VERSION_ARGS CAPPED_VERSION SNAPSHOT UNTRACKED_BEFORE
+  local OLD_VERSION NEW_VERSION VERSION_ARGS CAPPED_VERSION SNAPSHOT UNTRACKED_BEFORE TREE_STATUS
 
   OLD_VERSION=$(jq -r '.version' lerna.json)
   if [ -z "$OLD_VERSION" ] || [ "$OLD_VERSION" == "null" ]; then
@@ -202,8 +216,10 @@ main() {
     fi
   fi
 
-  # Kept so that a bump can be discarded and redone (see cap_zero_major below).
-  if ! SNAPSHOT=$(snapshot_tracked_files) || ! UNTRACKED_BEFORE=$(git ls-files --others --exclude-standard); then
+  # Recorded so that a bump can be discarded and redone (see cap_zero_major below).
+  UNTRACKED_BEFORE=$(mktemp) || exit 1
+  trap 'rm -f "$UNTRACKED_BEFORE"' EXIT
+  if ! SNAPSHOT=$(snapshot_tracked_files) || ! list_untracked_files "$UNTRACKED_BEFORE" || ! TREE_STATUS=$(git status --porcelain); then
     echo "Error: could not record the working tree before the bump. Aborting release."
     exit 1
   fi
@@ -231,6 +247,13 @@ main() {
     fi
     if [ "$CAPPED_VERSION" != "$NEW_VERSION" ]; then
       echo "A breaking change before 1.0.0 bumps the minor: versioning $CAPPED_VERSION instead of $NEW_VERSION."
+      # Redoing the bump resets the index of the files lerna changed. In CI the
+      # checkout is the release's own; on a contributor's machine with local
+      # changes, stop rather than touch them.
+      if [ -n "$TREE_STATUS" ] && [ "${CI:-}" != "true" ]; then
+        echo "Error: the working tree had local changes before the bump, so it cannot be redone safely. Commit or stash them, discard the bump to $NEW_VERSION and run again."
+        exit 1
+      fi
       if ! discard_bump "$SNAPSHOT" "$UNTRACKED_BEFORE"; then
         echo "Error: could not discard the bump to $NEW_VERSION. Aborting release."
         exit 1
@@ -242,6 +265,10 @@ main() {
         exit 1
       fi
       NEW_VERSION=$(jq -r '.version' lerna.json)
+      if [ "$NEW_VERSION" != "$CAPPED_VERSION" ]; then
+        echo "Error: lerna versioned $NEW_VERSION, not the requested $CAPPED_VERSION. Aborting release."
+        exit 1
+      fi
     fi
   fi
 
