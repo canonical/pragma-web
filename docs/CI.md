@@ -66,7 +66,7 @@ CI uses `actions/cache` in the `setup-env` composite action to persist three thi
 
 - **`node_modules/`** — keyed on `bun.lock` hash and Node version. Eliminates redundant dependency downloads.
 - **`~/.bun/install/cache/`** — Bun's global download cache. Speeds up `bun install` even when `node_modules` misses.
-- **`/tmp/nx-remote-cache/`** — the task outputs the local Nx cache server stores. It is restored from the exact commit if saved, else from the newest entry of the branch, then of `main`; Nx uses a restored result only when the task's inputs hash to it. It is saved only by `pr.yml`'s matrix jobs (the newest commit of a pull request, since a push cancels the run before it) and by `push.yml`'s build job, dropping the entries no job has used for more than seven days.
+- **`/tmp/nx-remote-cache/`** — the task outputs the local Nx cache server stores. It is restored from the exact commit if saved, else from the newest entry of the branch, then of `main`; Nx uses a restored result only when the task's inputs hash to it. It is saved only by `pr.yml`'s unit-test and browser-suite jobs (the newest commit of a pull request, since a push cancels the run before it; the browser-suite job under its own `-browser-` key family) and by `push.yml`'s build job, dropping the entries no job has used for more than seven days.
 
 `prune-caches.yml` deletes every cache of a closed pull request, and every cache superseded by a newer one of the same family on the same ref, when a pull request closes and daily, so the repository's Actions cache stays under GitHub's 10 GB limit.
 
@@ -78,7 +78,10 @@ Locally, `bun install` still triggers the `prepare` hook and builds the workspac
 
 ### Pull Request Workflow (pr.yml)
 
-The pull request workflow runs on every PR. It uses a build matrix to test against multiple Node versions.
+The pull request workflow runs on every PR. Its test jobs are written out in the workflow, so a reader sees which suites run where:
+
+- **Build, check and unit tests**, one job per Node version in the matrix below. Each builds the affected packages, runs their `check`, and runs their `test` except for the projects tagged `playwright`.
+- **Browser suites**, one job on the newest LTS (Node 24), in parallel with the unit tests. It runs the `test` task of every affected project tagged `playwright` (the Svelte libraries, the vanilla adapter and the Svelte boilerplate), whose suites launch real browsers. Browsers do not vary with Node, so these suites run once instead of once per Node version.
 
 ```yaml
 strategy:
@@ -88,13 +91,11 @@ strategy:
 
 Bun is not a matrix axis. It is pinned once in `.bun-version` at the repository root, which every `setup-bun` step reads through `bun-version-file`, so a bump moves every job at once.
 
-Each matrix job performs three steps:
+Build outputs are shared between jobs and commits through the Nx cache (see [Caching](#caching)), so a job reuses what an earlier run already built.
 
-1. `lerna run build:all` builds all packages and their Storybook configurations
-2. `bun run check` runs Biome, TypeScript, and webarchitect checks
-3. `bun run test` runs Vitest for all packages
+A separate `build-gate` job waits for the unit-test and browser-suite jobs. This gate job is the required status check for branch protection; PRs cannot merge until all of them pass.
 
-A separate `build-gate` job waits for all matrix jobs to complete. This gate job is the required status check for branch protection; PRs cannot merge until all matrix combinations pass.
+`push.yml` and `tag.yml` split their tests the same way: a `Unit tests` job (`nx run-many -t test --exclude=tag:playwright`) and a `Browser suites` job (`nx run-many -t test --projects=tag:playwright`), both after the build job.
 
 ### Tag Workflow (tag.yml)
 

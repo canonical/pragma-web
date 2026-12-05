@@ -205,7 +205,7 @@ For focused development on a single package, navigate to that package and use it
 
 ## CI/CD
 
-Pull requests trigger a build matrix that tests against Node 24 and Node 26. The workflow builds all packages, runs checks, and executes tests. All matrix jobs must pass before merge.
+Pull requests trigger a build matrix that tests against Node 24 and Node 26: it builds the affected packages, runs their checks, and runs their tests except the browser suites. The browser suites (the projects tagged `playwright`) run once, in a separate job on Node 24, in parallel with the matrix. All jobs must pass before merge.
 
 Chromatic workflows run visual regression tests for component packages. Each Storybook package has a dedicated Chromatic workflow filtered by path, so changes to `react-ds-global` only trigger visual tests for that package. This conserves Chromatic snapshots while ensuring visual changes are reviewed.
 
