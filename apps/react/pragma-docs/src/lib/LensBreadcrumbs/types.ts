@@ -2,7 +2,7 @@ import type { HTMLAttributes } from "react";
 
 /**
  * The named lens-index routes a breadcrumb trail can link back to — the
- * lens keys the Rail's `LENS_ENTRIES` register, all param-less. Kept a
+ * lens list routes the navigation links, all param-less. Kept a
  * closed union (not `RouteName<RegisteredRouteMap>`) so the back-link crumb
  * can only target a real index route, and so the router `Link` adapter can
  * pass `to={lensRouteName}` with no params, the way every index route wants.
@@ -34,7 +34,7 @@ export const LENS_INDEX_PATH: Readonly<Record<LensRouteName, string>> = {
 export interface LensBreadcrumbsProps
   extends Omit<HTMLAttributes<HTMLElement>, "children"> {
   /** The lens's own name — the trail's first (and, on an index page, only)
-   * crumb, matching how the Rail's `LENS_ENTRIES` labels it. */
+   * crumb, matching the lens's `meta.lens.label`. */
   readonly lensLabel: string;
   /** The lens's index route, the crumb the back-link points at. On an
    * index page the same crumb is the terminal one and renders as text. */

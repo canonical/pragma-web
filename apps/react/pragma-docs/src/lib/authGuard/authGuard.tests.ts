@@ -1,46 +1,48 @@
 // @vitest-environment node
 
 /**
- * The guard's server half, which is the half that used to be unreachable.
- *
- * `withAuth` runs from the route's asynchronous `warm` hook, and SSR matches
- * and renders synchronously without awaiting it — so a hard `GET /account`
- * rendered the protected page while an in-app navigation to the same URL
- * redirected. The four HTTP entry points now ask `getAuthRedirectHref` before
- * they render, and these are its answers.
+ * The guard as the server meets it: the page step resolves the route and
+ * waits for its `warm` before rendering, so a hard request for a protected
+ * page is redirected exactly as an in-app navigation to it is.
  */
 
+import { createRouter, resolveRoute, warmRoute } from "@canonical/router-core";
 import { describe, expect, it } from "vitest";
-import { getAuthRedirectHref } from "./authGuard.js";
+import { offlineContext } from "#lib/router";
+import { appRoutes, middleware, notFoundRoute } from "../../routes.js";
 
-describe("getAuthRedirectHref", () => {
-  it("sends an unauthenticated request for a protected path to the login page", () => {
-    expect(getAuthRedirectHref("/account")).toBe("/login?from=%2Faccount");
+const answer = (url: string) =>
+  warmRoute(
+    resolveRoute(
+      createRouter(appRoutes, {
+        middleware,
+        notFound: notFoundRoute,
+        context: offlineContext,
+      }),
+      url,
+    ),
+    { signal: new AbortController().signal, context: offlineContext },
+  );
+
+describe("withAuth", () => {
+  it("sends an unauthenticated request for a protected path to the login page", async () => {
+    expect(await answer("/account")).toEqual({
+      kind: "redirect",
+      status: 302,
+      location: "/login?from=%2Faccount",
+    });
   });
 
-  it("lets an authenticated request through", () => {
-    expect(getAuthRedirectHref("/account?auth=1")).toBeNull();
+  it("lets an authenticated request through", async () => {
+    expect((await answer("/account?auth=1")).kind).toBe("render");
   });
 
-  it("leaves unprotected paths alone", () => {
-    expect(getAuthRedirectHref("/components")).toBeNull();
-    expect(getAuthRedirectHref("/")).toBeNull();
+  it("leaves unprotected paths alone", async () => {
+    expect((await answer("/login")).kind).toBe("render");
   });
 
-  it("reads an absolute URL as well as a path", () => {
-    expect(getAuthRedirectHref(new URL("https://docs.example/account"))).toBe(
-      "/login?from=%2Faccount",
-    );
-  });
-
-  it("does not accept an auth value other than the demo one", () => {
-    // The credential is `?auth=1` and nothing else — the demo the scaffold
-    // ships and the login page documents. Any other value is not a session.
-    expect(getAuthRedirectHref("/account?auth=0")).toBe(
-      "/login?from=%2Faccount",
-    );
-    expect(getAuthRedirectHref("/account?auth=true")).toBe(
-      "/login?from=%2Faccount",
-    );
+  it("does not accept an auth value other than the demo one", async () => {
+    expect((await answer("/account?auth=0")).kind).toBe("redirect");
+    expect((await answer("/account?auth=true")).kind).toBe("redirect");
   });
 });

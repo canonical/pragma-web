@@ -227,3 +227,25 @@ One-line rulings that need a record but not a fight entry:
 - **Collapse stage 2.** The spec's drawer stage is deferred — it would need
   a second viewport MQ (breaking the AX.1 single-collapse certification) or
   JS, and no narrow-viewport need is proven yet.
+
+## 10 — The frame moves into the engine; the navigation leaves the grid
+
+**What.** The shell is now `@canonical/prism`'s `SiteLayout`. The rail used
+to take the first two columns of the shell's intrinsic grid, so its width
+changed with the window and the canvas started on whatever column was third.
+The spans also drifted from the rule that a layout uses the grid in powers
+of two.
+
+**Fix.** The navigation is off the grid, at a fixed width of thirty 8px
+lines, and the page region alone is `.grid.intrinsic`. The engine's sheet
+redefines `--grid-intrinsic` on that region so each column's minimum is the
+smaller of `--grid-col-min` and a quarter of the width less three gaps: a
+phone keeps four columns and never scrolls sideways. Each child of the page
+takes a whole row; a view lays out its parts in spans of 2, 4 or 8 (12 as
+8 + 4). Spacing sits on an 8px rhythm: lines of 24, atoms of 48. The one
+layout that changes with the screen is still the frame's collapse, now at
+45rem, below which the navigation sits above the page and the document
+scrolls.
+
+**Why logged.** The census in `frameStability.tests.tsx` left with the shell;
+the engine's own tests and this entry carry the rule now.

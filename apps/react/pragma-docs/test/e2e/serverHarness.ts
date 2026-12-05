@@ -86,7 +86,7 @@ async function waitForServer(
  *
  * Flakiness is designed out, not retried away:
  * - **OS-assigned port** (`getFreePort` + `PORT` env) → no collisions across the
- *   six matrix servers.
+ *   four matrix servers.
  * - **Poll until the port accepts a connection** (not a fixed sleep) → no
  *   readiness race; tolerates Vite's first-boot dep-optimization and the
  *   `preview:*` build via a generous timeout.
@@ -100,7 +100,7 @@ export async function startServer(
 ): Promise<RunningServer> {
   const port = await getFreePort();
   // A SECOND reserved port for the graph server every script now launches
-  // (`src/server/withGraph.ts`), so the six cells never collide on it either.
+  // (`src/server/withGraph.ts`), so the four cells never collide on it either.
   const graphPort = await getFreePort();
   const base = `http://localhost:${port}`;
   const graphBase = `http://127.0.0.1:${graphPort}`;

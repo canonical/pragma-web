@@ -1,14 +1,10 @@
 /**
- * The rail's icon set — 16px stroke glyphs adapted from the A.06 exhibit
- * (`docs-shell-prototype.html`), which is the rail's look-and-feel
- * reference. Inline SVG (no asset pipeline), `currentColor`, and always
- * `aria-hidden`: the accessible name is the entry's visible label. The
- * icons are what survives the sanctioned small-viewport collapse (AX.1),
- * so every rail entry must carry one.
+ * The navigation's icon set: 16px stroke glyphs drawn inline, in
+ * `currentColor`, and always `aria-hidden`, because the accessible name is
+ * the entry's visible label.
  */
 
 import type { ReactElement } from "react";
-import type { LensEntry } from "./constants.js";
 
 interface IconProps {
   readonly size?: number;
@@ -83,15 +79,3 @@ export const SignInIcon = ({ size = 15 }: IconProps): ReactElement => (
     <path d="M3.5 13.5c.6-2.6 2.3-4 4.5-4s3.9 1.4 4.5 4" />
   </svg>
 );
-
-/** The lens → glyph pairing, keyed by route name. */
-export const LENS_ICONS: Readonly<
-  Record<LensEntry["to"], (props: IconProps) => ReactElement>
-> = {
-  components: ComponentsIcon,
-  definitions: DefinitionsIcon,
-  guides: GuidesIcon,
-  home: HomeIcon,
-  journeys: JourneysIcon,
-  standards: StandardsIcon,
-};

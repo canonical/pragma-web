@@ -6,13 +6,13 @@
  * endpoint. Where that endpoint lives is decided in one place —
  * `graphqlEndpoint.ts` — and an explicit `graphqlUrl` overrides it.
  *
- * Three options serve the SSR data track (one factory, both runtimes):
- * `records` seeds the store from a serialised snapshot — the server render
- * and the client hydration consume the same bytes, so nothing refetches;
- * `headers` stamps the outgoing request (the prepare step marks itself
+ * The site creates one per server request and one per page in the browser,
+ * and hands it to the router as `context.environment`, where each route's
+ * `warm` fetches into it. Three options: `records` seeds the store with what
+ * the server fetched, so the browser's first render fetches nothing;
+ * `headers` stamps the outgoing request (the server marks itself
  * `x-pragma-ssr: 1` so the graph server can tell server traffic from
- * browser traffic); and `fetchFn` replaces the network wholesale, which is
- * how `entry.tsx` installs its cold-store guard.
+ * browser traffic); and `fetchFn` replaces the network wholesale, for tests.
  */
 
 import {
@@ -47,7 +47,7 @@ import { resolveGraphqlUrl } from "./graphqlEndpoint.js";
  * REJECTION, which Node treats as fatal. Version 0.1.2, which this app now
  * resolves to, attaches that handler itself, so this middleware is redundant
  * there and can go. The caller's own rejection is delivered separately and is handled
- * (the prepare step catches it and degrades), so this leak is pure collateral.
+ * (the server's page step logs it and renders without the data), so this leak is pure collateral.
  *
  * The reason it appears now: until the PRD-3 process split nothing in this
  * app ever ran a FAILING request through the real HTTP pipeline — the server
@@ -75,7 +75,7 @@ export interface CreateEnvironmentOptions {
    */
   readonly graphqlUrl?: string;
   /**
-   * Extra headers stamped onto every outgoing request. The server's prepare
+   * Extra headers stamped onto every outgoing request. The server's page
    * step passes `x-pragma-ssr: 1`; the graph server reads it to distinguish
    * server-side traffic from browser traffic. Ignored when `fetchFn` is
    * provided.
@@ -84,7 +84,7 @@ export interface CreateEnvironmentOptions {
   /**
    * Serialised record map to seed the store with — the output of
    * `environment.getStore().getSource().toJSON()` on the server, delivered
-   * to the client via `window.__INITIAL_DATA__.relay.records`. A fully
+   * to the client via `window.__INITIAL_DATA__.records`. A fully
    * walkable snapshot renders without any network request (no
    * `queryCacheExpirationTime` is configured, so restored records are never
    * considered stale).
@@ -92,9 +92,7 @@ export interface CreateEnvironmentOptions {
   readonly records?: RecordMap;
   /**
    * Replaces the HTTP network entirely: every operation executes through
-   * this function. `entry.tsx` passes one that always rejects, so a server
-   * render that misses the prepared store fails loudly in the suspended
-   * boundary instead of reaching the network.
+   * this function. Tests pass one to answer without a graph server.
    */
   readonly fetchFn?: FetchFunction;
 }

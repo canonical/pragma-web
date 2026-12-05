@@ -6,11 +6,13 @@
  * fulfilment key for every SSR-warmed render.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { createEnvironment } from "#relay";
 import {
+  definitionsExplorerQueryNode,
   definitionsExplorerVariables,
-  definitionsRouteEntry,
   readTermParam,
+  warmDefinitions,
 } from "./definitionsQuery.js";
 
 describe("readTermParam", () => {
@@ -44,19 +46,29 @@ describe("definitionsExplorerVariables", () => {
   });
 });
 
-describe("definitionsRouteEntry", () => {
-  it("carries the compiled operation text", () => {
-    expect(definitionsRouteEntry.query.params.text).toContain(
+describe("warmDefinitions", () => {
+  it("fetches the compiled operation", () => {
+    expect(definitionsExplorerQueryNode.params.text).toContain(
       "query DefinitionsExplorerQuery",
     );
   });
 
-  it("derives variables from route params through the one builder", () => {
-    expect(definitionsRouteEntry.variables({ term: "ds:UIBlock" }, {})).toEqual(
+  it("derives variables from route params through the one builder", async () => {
+    const fetchFn = vi.fn(() => Promise.resolve({ data: {} }));
+    const environment = createEnvironment({ fetchFn });
+    const navigation = {
+      context: { environment },
+      signal: new AbortController().signal,
+    };
+
+    await warmDefinitions({ term: "ds:UIBlock" }, {}, navigation).catch(
+      () => {},
+    );
+    await warmDefinitions({}, {}, navigation).catch(() => {});
+
+    expect(fetchFn.mock.calls.map((call) => (call as unknown[])[1])).toEqual([
       definitionsExplorerVariables("ds:UIBlock"),
-    );
-    expect(definitionsRouteEntry.variables({}, {})).toEqual(
       definitionsExplorerVariables(undefined),
-    );
+    ]);
   });
 });

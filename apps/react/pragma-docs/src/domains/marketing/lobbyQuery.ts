@@ -1,10 +1,9 @@
 /**
  * The Home lobby's query contract (the `standardsIndexQuery.ts` sibling):
  * the compiled `LobbyQuery` operation plus the one variables builder,
- * shared by the server prepare step (`routes.ts` meta), the client
- * prefetch seam (`warmRouteQuery`), and the page's hook — byte-identical
+ * shared by the route's `warm` and the page's hook — byte-identical
  * variables everywhere. Artifact-only imports: this module rides the
- * server bricks' native import chain; the tag lives in `HomePage.tsx`.
+ * server's import chain; the tag lives in `HomePage.tsx`.
  *
  * ── The honest-count ruling (AV-350 ground truth) ──────────────────────
  *
@@ -38,9 +37,13 @@
  * stub route and the copy says so.
  */
 
+import { warmQuery } from "@canonical/prism";
+import type { NavigationContext } from "@canonical/router-core";
 import { GRAPH_BINDINGS } from "#lib/graphBindings";
-import type { RouteQueryEntry } from "#relay";
-import type { LobbyQuery$variables } from "#relay/__generated__/LobbyQuery.graphql.js";
+import type {
+  LobbyQuery,
+  LobbyQuery$variables,
+} from "#relay/__generated__/LobbyQuery.graphql.js";
 import lobbyQueryNode from "#relay/__generated__/LobbyQuery.graphql.js";
 
 /**
@@ -83,10 +86,14 @@ export const lobbyVariables = (): LobbyQuery$variables => ({
 });
 
 /**
- * The route's one query entry — parked under BOTH `meta` (the P-2 server
- * prepare contract) and `prefetch` (the P-5 warm-up seam) by `routes.ts`.
+ * The route's `warm`: fetches the query into the page's Relay environment
+ * ahead of the page, and does nothing when the store already holds it.
  */
-export const lobbyRouteEntry: RouteQueryEntry = {
-  query: lobbyQueryNode,
-  variables: lobbyVariables,
-};
+export const warmLobby = (
+  _params: Readonly<Record<string, unknown>>,
+  _search: unknown,
+  { context, signal }: NavigationContext,
+): Promise<void> =>
+  warmQuery<LobbyQuery>(context.environment, lobbyQueryNode, lobbyVariables(), {
+    signal,
+  });

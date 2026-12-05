@@ -9,26 +9,21 @@
  * Standards graduated to the reading views (`./standards`, P-5) and left
  * as well.
  *
- * None of these declare `SHELL_STRIP_META_KEY` strip slots: a stub has no
- * controls or status to claim, so every strip socket renders its sensible
- * empty — which is exactly what `frameStability.tests.tsx` measures.
+ * None of these declares `meta.strip`: a stub has no controls or status
+ * to claim, so the mode strip renders its empty band.
  *
- * `guides` does declare ONE thing, and only one: its keyboard shortcut
- * (`#lib/routeShortcut`). A stub is still a destination, and the digit
- * belongs to whichever route owns the address — being unbuilt does not
- * change who allocates it.
+ * `guides` declares its `meta.lens`: a stub is still a lens in the
+ * navigation, with its label, icon and shortcut.
  */
 
 import { route } from "@canonical/router-core";
-import { routeShortcutFacet } from "#lib/routeShortcut";
+import { GuidesIcon } from "#lib/LensIcons";
 import LensPlaceholder from "./LensPlaceholder.js";
 
 const routes = {
   guides: route({
     url: "/guides",
-    meta: {
-      ...routeShortcutFacet.of("6"),
-    },
+    meta: { lens: { label: "Guides", icon: GuidesIcon, shortcut: "6" } },
     content: () => (
       <LensPlaceholder
         builtBy="P-5 (reading views)"
