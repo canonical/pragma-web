@@ -44,16 +44,16 @@ jobs:
     if: inputs.publish_version == ''
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+
       - name: Validate input
         uses: ./.github/actions/require-branch
         with:
           ref: ${{ github.ref }}
           expected: ${{ env.MAIN_BRANCH }}
-
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 1
 
       - name: Setup environment
         uses: ./.github/actions/setup-env
