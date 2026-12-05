@@ -30,8 +30,7 @@ synchronous.
 |---|---|---|
 | `sanitize` | `true` | Filter the tree against a GitHub-like allow-list. Raw HTML never becomes elements either way: sanitised, it is removed; unsanitised, it is kept as text. Links and image sources with an unsafe protocol are emptied either way. |
 | `tags` | none | The tags the text may use: names that start with a capital letter. With none, the text is plain Markdown. |
-| `maxLength` | `DEFAULT_MAX_LENGTH`, 64 KiB | A longer text is refused before parsing. |
-| `maxDepth` | `DEFAULT_MAX_DEPTH`, 128 | A text nesting deeper is refused before any recursive step. |
+| `limits` | `DEFAULT_LIMITS` | Any of `MarkdownLimits` to raise or lower; see "Limits". |
 
 `errors` lists `{ line, column, message }`:
 
@@ -40,16 +39,51 @@ synchronous.
   `children` or `dangerouslySetInnerHTML` attribute, or a tag the parser
   cannot read. The text is then read as plain Markdown, where it shows the
   same words and raw HTML never becomes live, and `tree` is that reading.
-- **A limit**: the tree is empty, and the one error names the limit.
+- **A limit**: the tree is the text as written, in one paragraph of plain
+  text, and the one error names the limit, where it was passed.
 
 Tags are read with the tag part of the MDX parser only, with raw HTML off, so
 no expression or import can be written. Attributes are quoted strings, or
 bare (`true`). A paragraph that holds only tags loses its `<p>`, as in MDX.
 
-The limits do not bound time: some short texts (a few kilobytes of nested
-emphasis or link labels) hold the parser for seconds, in plain Markdown as
-much as with tags. Read a user's text when it is saved, in a worker a server
-can stop after a time limit, and never while answering a request.
+## Limits
+
+Some structures make the Markdown parser take time that grows faster than
+the text: a few kilobytes of them hold it for seconds, in plain Markdown as
+much as with tags. The time is spent in the parser's tokeniser and in two
+GFM extensions; no published version fixes it, and none of these constructs
+can be switched off without changing GitHub-flavoured Markdown. So before
+parsing, `readMarkdown` scans the text in linear time and refuses the known
+slow structures, and after parsing it refuses a text that nests too deep for
+the recursive steps that follow.
+
+| Limit | Default | Stops |
+|---|---|---|
+| `maxLength` | 262,144 characters (256 KiB) | any longer text |
+| `maxDelimiterRun` | 16 | a run of `*`, `_` or `~` longer than that inside a paragraph (nested emphasis) |
+| `maxEmphasisRuns` | 256 per paragraph | long chains of emphasis |
+| `maxBracketDepth` | 16 | links and images nested deeper |
+| `maxQuoteDepth` | 16 | quotes nested deeper on one line |
+| `maxListDepth` | 16 | lists nested deeper on one line |
+| `maxTagDepth` | 32 | tags nested deeper, when tags are allowed |
+| `maxFootnotes` | 500 | more footnote references |
+| `maxSetextHeadings` | 64 | more underlined headings (`#` headings are not limited) |
+| `maxBlockquotes` | 64 | more separate blockquotes |
+| `maxDepth` | 128 | a parsed text nesting deeper |
+
+The structural bounds leave 3 to 16 times the room 60 real READMEs and
+changelogs needed; none of them, no CommonMark example and no corpus document
+is refused. Fenced code and inline code are not counted. Measured: a text up
+to 64 KiB either reads in at most about twice the time of an ordinary 64 KiB
+text, or is refused in a few milliseconds; the scan takes about 2 ms for
+256 KiB.
+
+The scan covers known patterns; it is not a proof that no other slow input
+exists. A server should still read a user's text when it is saved, under a
+time limit, and never while answering a request. A client-only application
+should read in a Web Worker it can stop; build that worker with the `worker`
+export condition, or the HTML entity decoder throws `document is not
+defined` (see `@canonical/markdown-react`).
 
 ## Drawing
 
@@ -101,7 +135,7 @@ components described in its documentation, and the number of errors
 - `extractHeadings` — list a text's headings with their rendered ids.
 - `remarkPreset`, `rehypePreset` — the unified plugins every renderer runs.
 - `HEADING_ID_PREFIX` — the prefix every heading id carries.
-- `DEFAULT_MAX_LENGTH`, `DEFAULT_MAX_DEPTH` — the default limits.
+- `DEFAULT_LIMITS`, `MarkdownLimits` — the default limits, and their type.
 - `MarkdownTreeData`, `MarkdownError`, `ReadMarkdownOptions`,
   `ReadMarkdownResult`, `Heading`, `HeadingDepth` — their types.
 

@@ -1,4 +1,5 @@
 import type { Root } from "hast";
+import type { MarkdownLimits } from "../limits/types.js";
 
 /**
  * A Markdown document read into its HTML syntax tree (hast): plain data that
@@ -34,17 +35,11 @@ export type ReadMarkdownOptions = {
    */
   readonly tags?: readonly string[];
   /**
-   * The longest text to read, in characters (UTF-16 code units). A longer
-   * text is refused before parsing: the tree is empty and the error says
-   * why. Defaults to `DEFAULT_MAX_LENGTH`, 64 KiB.
+   * Limits to apply in place of the defaults (`DEFAULT_LIMITS`): any of
+   * `MarkdownLimits`, such as `{ maxLength: 1_000_000 }`. A text past one is
+   * refused; see `readMarkdown`.
    */
-  readonly maxLength?: number;
-  /**
-   * How deep the text may nest: blockquotes, lists, emphasis and tags inside
-   * one another. A deeper text is refused: the tree is empty and the error
-   * says why. Defaults to `DEFAULT_MAX_DEPTH`, 128.
-   */
-  readonly maxDepth?: number;
+  readonly limits?: Partial<MarkdownLimits>;
 };
 
 /** What `readMarkdown` returns. */

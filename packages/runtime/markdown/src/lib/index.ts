@@ -1,6 +1,7 @@
 export type { Heading, HeadingDepth } from "./headings/index.js";
 export { extractHeadings } from "./headings/index.js";
-export { DEFAULT_MAX_DEPTH, DEFAULT_MAX_LENGTH } from "./limits/index.js";
+export { DEFAULT_LIMITS } from "./limits/index.js";
+export type { MarkdownLimits } from "./limits/types.js";
 export {
   HEADING_ID_PREFIX,
   rehypePreset,

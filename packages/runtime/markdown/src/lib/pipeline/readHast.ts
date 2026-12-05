@@ -5,7 +5,7 @@ import { fromMarkdown } from "mdast-util-from-markdown";
 import { toHast } from "mdast-util-to-hast";
 import type { Pluggable } from "unified";
 import {
-  DEFAULT_MAX_DEPTH,
+  DEFAULT_LIMITS,
   findTooDeep,
   type LimitExceeded,
 } from "../limits/index.js";
@@ -58,7 +58,7 @@ function createPipeline(
         error: {
           line: tooDeep.line,
           column: tooDeep.column,
-          message: `The text nests deeper than ${maxDepth} levels`,
+          message: `The text nests too deep (the limit is ${maxDepth} levels)`,
         },
       };
       throw exceeded;
@@ -120,7 +120,7 @@ export default function readHast(
     sanitize,
     tags,
     errors = [],
-    maxDepth = DEFAULT_MAX_DEPTH,
+    maxDepth = DEFAULT_LIMITS.maxDepth,
   }: ReadHastOptions,
 ): HastRoot {
   if (tags !== undefined && tags.size > 0) {

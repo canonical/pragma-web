@@ -1,11 +1,8 @@
 import type { Root } from "hast";
 import { visit } from "unist-util-visit";
-import {
-  DEFAULT_MAX_DEPTH,
-  DEFAULT_MAX_LENGTH,
-  isLimitExceeded,
-} from "../limits/index.js";
+import { DEFAULT_LIMITS, isLimitExceeded } from "../limits/index.js";
 import { readHast } from "../pipeline/index.js";
+import { scanText } from "../prescan/index.js";
 import { isTagName } from "../tags/index.js";
 import { sanitizeUrlProperties } from "../urls/index.js";
 import toMarkdownError from "./toMarkdownError.js";
@@ -34,9 +31,26 @@ function finishTree(tree: Root): Root {
   return tree;
 }
 
-/** The result for a text refused for going past a limit: an empty tree. */
-function refuse(error: MarkdownError): ReadMarkdownResult {
-  return { tree: { type: "root", children: [] }, errors: [error] };
+/**
+ * The result for a text refused for going past a limit: the text as it was
+ * written, in one paragraph of plain text. Reading it as plain Markdown
+ * instead would run into the same slow or deep structure.
+ */
+function refuse(source: string, error: MarkdownError): ReadMarkdownResult {
+  return {
+    tree: {
+      type: "root",
+      children: [
+        {
+          type: "element",
+          tagName: "p",
+          properties: {},
+          children: [{ type: "text", value: source }],
+        },
+      ],
+    },
+    errors: [error],
+  };
 }
 
 /** Read a text within the limits, falling back to plain Markdown. */
@@ -44,11 +58,10 @@ function readWithin(
   source: string,
   {
     sanitize,
-    tags,
+    allowed,
     maxDepth,
-  }: { sanitize: boolean; tags: readonly string[]; maxDepth: number },
+  }: { sanitize: boolean; allowed: ReadonlySet<string>; maxDepth: number },
 ): ReadMarkdownResult {
-  const allowed = new Set(tags.filter(isTagName));
   if (allowed.size === 0) {
     return {
       tree: finishTree(readHast(source, { sanitize, maxDepth })),
@@ -86,11 +99,13 @@ function readWithin(
  * Markdown, where it reads as the same text, and its problems are returned in
  * `errors`.
  *
- * A text longer than `maxLength` or nesting deeper than `maxDepth` is
- * refused: the tree is empty, and the one error says which limit. Neither
- * limit bounds the time every text can take, since some short texts are slow
- * to parse: read a user's text when it is saved, where it can be stopped,
- * and never while answering a request.
+ * Before parsing, a linear scan refuses a text past any of `limits` (see
+ * `MarkdownLimits`): too long, or holding a structure known to make the
+ * parser slow. After parsing, a text nesting deeper than `limits.maxDepth` is
+ * refused. A refused text's tree is the text as written, in one paragraph of
+ * plain text, and the one error says which limit, where. The scan covers
+ * known slow patterns and is not a proof: read a user's text when it is
+ * saved, under a time limit, and never while answering a request.
  *
  * Reading is synchronous.
  *
@@ -98,26 +113,20 @@ function readWithin(
  */
 export default function readMarkdown(
   source: string,
-  {
-    sanitize = true,
-    tags = [],
-    maxLength = DEFAULT_MAX_LENGTH,
-    maxDepth = DEFAULT_MAX_DEPTH,
-  }: ReadMarkdownOptions = {},
+  { sanitize = true, tags = [], limits = {} }: ReadMarkdownOptions = {},
 ): ReadMarkdownResult {
-  if (source.length > maxLength) {
-    return refuse({
-      line: 1,
-      column: 1,
-      message: `The text is ${source.length} characters long, over the limit of ${maxLength}`,
-    });
+  const bounds = { ...DEFAULT_LIMITS, ...limits };
+  const allowed = new Set(tags.filter(isTagName));
+  const refusal = scanText(source, bounds, { tags: allowed.size > 0 });
+  if (refusal !== undefined) {
+    return refuse(source, refusal);
   }
   try {
-    return readWithin(source, { sanitize, tags, maxDepth });
+    return readWithin(source, { sanitize, allowed, maxDepth: bounds.maxDepth });
   } catch (thrown) {
     /* v8 ignore start -- only a fault in a dependency is not a limit */
     if (isLimitExceeded(thrown)) {
-      return refuse(thrown.error);
+      return refuse(source, thrown.error);
     }
     throw thrown;
     /* v8 ignore stop */

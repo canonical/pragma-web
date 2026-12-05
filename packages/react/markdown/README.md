@@ -313,14 +313,20 @@ Braces are the exception: MDX runs them as expressions, Markdown shows them.
   side has and the other lacks makes React discard the server's HTML.
 - **Never compile MDX from a text a user wrote.** MDX runs code. Users write
   Markdown, with tags if the application allows them.
-- **Slow texts.** `readMarkdown` refuses a text longer than 64 KiB, or nested
-  deeper than 128 levels, with an error and an empty tree; both limits can be
-  changed (`maxLength`, `maxDepth`). They do not bound time: a few kilobytes
-  of nested emphasis or link labels can hold the parser for seconds, in plain
-  Markdown as much as with tags. A server must read a user's text when it is
-  saved, in a worker it can stop after a time limit, and never while
-  answering a request. In the browser, a slow text costs only the reader who
-  opened it.
+- **Slow texts.** Some structures make the Markdown parser take time that
+  grows faster than the text: unbounded, a few kilobytes of nested emphasis
+  or link labels hold it for seconds, in plain Markdown as much as with tags.
+  Before parsing, `readMarkdown` scans the text in linear time and refuses
+  the known slow structures, and any text over 256 KiB (see "Limits" in
+  `@canonical/markdown-core`). Measured: a text up to 64 KiB either reads in
+  at most about twice the time of an ordinary 64 KiB text, or is refused in a
+  few milliseconds. The scan covers known patterns and is not a proof, so a
+  server should still read a user's text when it is saved, under a time
+  limit, and never while answering a request.
+- **What a refused text shows.** `Markdown` draws a text refused for a limit
+  as written, in one paragraph of plain text: reading it as plain Markdown
+  would run into the same slow structure. `readMarkdown` returns the error,
+  with its line and column, for the author.
 
 ## In a client-only application
 
@@ -361,6 +367,7 @@ hydration, and for any stored tree drawn by `MarkdownTree`:
 | No global is shadowed by an id or name Markdown or a stored tree supplies (a tag's own component excepted) | Tampered trees |
 | The browser keeps the server's HTML, given the same components | Server render then hydration, for every mode |
 | A hostile text cannot overflow the stack | Depth limits on reading and drawing |
+| A known slow structure is refused before parsing, in a few milliseconds | Every slow family at 64 KiB; a linear-time scan at 256 KiB |
 
 ## Public API
 

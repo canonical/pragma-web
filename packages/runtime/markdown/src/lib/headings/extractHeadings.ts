@@ -1,8 +1,9 @@
 import type { Element, Root } from "hast";
 import { toString as getText } from "hast-util-to-string";
 import { visit } from "unist-util-visit";
-import { DEFAULT_MAX_LENGTH, isLimitExceeded } from "../limits/index.js";
+import { DEFAULT_LIMITS, isLimitExceeded } from "../limits/index.js";
 import { readHast } from "../pipeline/index.js";
+import { scanText } from "../prescan/index.js";
 import { HEADING_DEPTHS } from "./constants.js";
 import type { Heading } from "./types.js";
 
@@ -23,7 +24,7 @@ function isHeadingTag(tagName: string): tagName is keyof typeof HEADING_DEPTHS {
  * `readMarkdown`'s default limits, which it refuses, has no headings.
  */
 export default function extractHeadings(source: string): readonly Heading[] {
-  if (source.length > DEFAULT_MAX_LENGTH) {
+  if (scanText(source, DEFAULT_LIMITS, { tags: false }) !== undefined) {
     return [];
   }
   let tree: Root;
