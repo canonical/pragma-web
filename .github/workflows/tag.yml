@@ -104,6 +104,12 @@ jobs:
         with:
           fetch-depth: 1
 
+        # The pull overlaps setup; bun run test:browser waits for it.
+      - name: Start pulling the Playwright image
+        uses: ./.github/actions/start-image-pull
+        with:
+          image-file: scripts/playwright-image.json
+
       - name: Setup environment
         uses: ./.github/actions/setup-env
 

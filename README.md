@@ -215,10 +215,10 @@ bun run test:browser affected --base=origin/main --head=HEAD  # only the affecte
 
 Any other argument is passed to Nx unchanged.
 
-- **Install Podman** (the default engine): `sudo apt install podman` on Ubuntu, or see [podman.io](https://podman.io/docs/installation). Rootless Podman works as is. To use Docker instead, set `CONTAINER_ENGINE=docker`.
-- **The first run pulls the image**, about 1.5 GB, once per Playwright version, and installs the Bun version from `.bun-version` inside it, into `node_modules/.cache/test-browser`. Later runs start in seconds.
+- **Install Podman** (the default engine): `sudo apt install podman` on Ubuntu; on macOS `brew install podman`, then `podman machine init` and `podman machine start` once; otherwise see [podman.io](https://podman.io/docs/installation). Rootless Podman works as is. To use Docker instead, set `CONTAINER_ENGINE=docker`.
+- **The first run pulls the image**, about 1.5 GB, once per Playwright version, and installs the Bun version from `.bun-version` inside it, into `~/.cache/pragma-web/test-browser`. Later runs start in seconds.
 - **The image is chosen from the lockfile.** Its version is the one Playwright version in `bun.lock`, and its digest is recorded in `scripts/playwright-image.json`. Renovate moves both in one pull request; if they disagree, the script fails and names both versions.
-- **The workspace is mounted** at its own path, and the container uses the `node_modules` you installed with `bun install`. That works on a Linux machine of the image's architecture; on macOS the installed dependencies are macOS builds, so the container cannot use them yet.
+- **The workspace is mounted** at its own path. On Linux the container uses the `node_modules` you installed with `bun install`. On macOS (or any other system) those are builds for your system, so the script installs the dependencies again inside the image, into a named volume (`pragma-web-node-modules-arm64` or `-amd64`) mounted over `node_modules`; your own `node_modules` is untouched. The first run on macOS takes a few minutes for that install, later ones a few seconds. `TEST_BROWSER_DEPENDENCIES=volume` or `=host` overrides the choice; `podman volume rm pragma-web-node-modules-arm64` starts the volume afresh.
 - **Files stay yours.** Podman runs as your user inside the container (`--userns=keep-id`), and Docker runs with your user and group ids, so build outputs, caches and reports written by the suites belong to you, not root.
 
 `bun run test` still runs every suite on your machine directly, once the browsers are installed through a suite's own Playwright: `bun packages/svelte/ds-global/node_modules/playwright/cli.js install --with-deps chromium firefox webkit`.

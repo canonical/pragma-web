@@ -66,6 +66,13 @@ jobs:
         with:
           fetch-depth: 0
 
+        # The pull overlaps setup; bun run test:browser waits for it. When no
+        # browser suite is affected, the pull is simply left unused.
+      - name: Start pulling the Playwright image
+        uses: ./.github/actions/start-image-pull
+        with:
+          image-file: scripts/playwright-image.json
+
       - name: Setup environment
         id: setup
         uses: ./.github/actions/setup-env
@@ -74,13 +81,23 @@ jobs:
           # The test tasks build what they need inside the container.
           build-command: "echo 'build skipped: the browser suites build inside the container'"
 
+        # Runs after setup, on a warmed project graph (#901), and fails open:
+        # when its answer is suspect, the browser suites run.
+      - name: Detect affected browser suites
+        id: pw
+        uses: ./.github/actions/detect-browser-suites
+        with:
+          base: origin/${{ github.event.pull_request.base.ref }}
+
       - name: Browser suites
+        if: ${{ steps.pw.outputs.required == 'true' }}
         run: bun run test:browser affected --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
 
         # Saved under its own family, "-browser-", so it never collides with
         # the Node 24 unit-test job's key for the same commit. setup-env's
         # restore prefix matches both families, and restores the newer one.
       - name: Save the Nx cache
+        if: ${{ steps.pw.outputs.required == 'true' }}
         uses: ./.github/actions/nx-cache-save
         with:
           key: nx-remote-cache-${{ runner.os }}-${{ env.OS_VERSION }}-24-browser-${{ github.sha }}
