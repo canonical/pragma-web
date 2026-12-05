@@ -15,11 +15,10 @@ import {
   describe,
   expect,
   it,
-  onTestFinished,
   vi,
 } from "vitest";
 import {
-  holdDeferredParts,
+  holdPartsForTest,
   installPopoverStandIn,
 } from "../../../../testing/index.js";
 import { useQueryEntry } from "../../common/QueryEntry/index.js";
@@ -47,13 +46,6 @@ const OPTIONS: QueryInputOption[] = [
     group: "values",
   },
 ];
-
-/** Holds the parts loaded after hydration until the test releases them or ends. */
-const holdParts = () => {
-  const hold = holdDeferredParts();
-  onTestFinished(() => hold.release());
-  return hold;
-};
 
 const DEPLOYED = /^deployed,\s?12 machines$/;
 
@@ -803,7 +795,7 @@ describe("QueryInput", () => {
 
   describe("before its suggestions load", () => {
     it("is a text input that takes text, with no list", async () => {
-      const hold = holdParts();
+      const hold = holdPartsForTest();
       const onValueChange = vi.fn();
       render(
         <QueryInput
@@ -825,7 +817,7 @@ describe("QueryInput", () => {
     });
 
     it("keeps the focus it finds, and opens the list on it", async () => {
-      const hold = holdParts();
+      const hold = holdPartsForTest();
       render(<QueryInput {...base} options={OPTIONS} />);
       const entry = screen.getByRole("textbox", { name: "Filter machines" });
       act(() => entry.focus());
@@ -839,7 +831,7 @@ describe("QueryInput", () => {
     });
 
     it("keeps a chip entry's focus, and opens the list on it", async () => {
-      const hold = holdParts();
+      const hold = holdPartsForTest();
       render(
         <QueryInput {...base} options={OPTIONS}>
           <ChipEntry />

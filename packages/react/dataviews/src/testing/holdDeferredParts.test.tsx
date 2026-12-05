@@ -1,16 +1,9 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it } from "vitest";
+import { holdPartsForTest } from "../../testing/index.js";
 import { deferPart } from "../lib/utils/index.js";
-import holdDeferredParts from "./holdDeferredParts.js";
 
 const Greeting = ({ name }: { name: string }) => `Hello ${name}`;
-
-/** A hold the test releases, or its end does. */
-const holdParts = () => {
-  const hold = holdDeferredParts();
-  onTestFinished(() => hold.release());
-  return hold;
-};
 
 describe("holdDeferredParts", () => {
   it("holds a part in its fallback until released", async () => {
@@ -18,7 +11,7 @@ describe("holdDeferredParts", () => {
       name: "Greeting",
       fallback: "slot",
     });
-    const hold = holdParts();
+    const hold = holdPartsForTest();
     const { container } = render(<Part name="Ada" />);
     expect(container.textContent).toBe("slot");
     await hold.release();
@@ -31,7 +24,7 @@ describe("holdDeferredParts", () => {
       fallback: "slot",
     });
     await Part.load();
-    const hold = holdParts();
+    const hold = holdPartsForTest();
     expect(Part.isLoaded()).toBe(false);
     const { container } = render(<Part name="Ada" />);
     expect(container.textContent).toBe("slot");
@@ -45,8 +38,8 @@ describe("holdDeferredParts", () => {
       name: "Greeting",
       fallback: "slot",
     });
-    const first = holdParts();
-    const second = holdParts();
+    const first = holdPartsForTest();
+    const second = holdPartsForTest();
     // The earlier release settles only once the later hold lets go.
     const released = first.release();
     expect(Part.isLoaded()).toBe(false);
@@ -60,7 +53,7 @@ describe("holdDeferredParts", () => {
       name: "Greeting",
       fallback: "slot",
     });
-    const hold = holdParts();
+    const hold = holdPartsForTest();
     expect(Part.isLoaded()).toBe(false);
     await hold.release();
     expect(Part.isLoaded()).toBe(true);
@@ -72,7 +65,7 @@ describe("holdDeferredParts", () => {
       fallback: "slot",
     });
     const underWay = Part.load();
-    const hold = holdParts();
+    const hold = holdPartsForTest();
     await underWay;
     expect(Part.isLoaded()).toBe(false);
     const { container } = render(<Part name="Ada" />);

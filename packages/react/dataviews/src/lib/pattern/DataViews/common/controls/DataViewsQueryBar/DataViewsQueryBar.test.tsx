@@ -41,7 +41,7 @@ import {
   vi,
 } from "vitest";
 import {
-  holdDeferredParts,
+  holdPartsForTest,
   installPopoverStandIn,
   installResizeObserverStandIn,
   type ResizeObserverStandIn,
@@ -2891,8 +2891,7 @@ describe("DataViewsQueryBar", () => {
     });
 
     it("opens the sheet once its walk has loaded, pressed meanwhile", async () => {
-      const hold = holdDeferredParts();
-      onTestFinished(() => hold.release());
+      const hold = holdPartsForTest();
       mount({ query: "status=deployed" });
       resizeBar(320);
       const summary = screen.getByRole("button", {
@@ -2911,8 +2910,7 @@ describe("DataViewsQueryBar", () => {
     });
 
     it("opens the sheet once for two presses while its walk loads", async () => {
-      const hold = holdDeferredParts();
-      onTestFinished(() => hold.release());
+      const hold = holdPartsForTest();
       mount({ query: "status=deployed" });
       resizeBar(320);
       const summary = screen.getByRole("button", {
@@ -2928,8 +2926,7 @@ describe("DataViewsQueryBar", () => {
     });
 
     it("leaves a sheet opened while its walk loaded as it is", async () => {
-      const hold = holdDeferredParts();
-      onTestFinished(() => hold.release());
+      const hold = holdPartsForTest();
       mount({ query: "status=deployed" });
       resizeBar(320);
       const summary = screen.getByRole("button", {

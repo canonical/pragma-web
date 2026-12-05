@@ -60,7 +60,7 @@ import {
   elementAt,
   expectNoAxeViolations,
   fakeAnnouncerClock,
-  holdDeferredParts,
+  holdPartsForTest,
   installPopoverStandIn,
   MACHINE_CAPABILITIES,
   type Machine,
@@ -2660,8 +2660,7 @@ describe("DataTable", () => {
   });
 
   it("keeps each column menu's place until its code loads", async () => {
-    const hold = holdDeferredParts();
-    onTestFinished(() => hold.release());
+    const hold = holdPartsForTest();
     renderLoadedTable();
     const header = screen.getByRole("columnheader", { name: "Status" });
     const slot = header.querySelector(":scope > .menu-slot");
@@ -2677,8 +2676,7 @@ describe("DataTable", () => {
   });
 
   it("keeps each handle's place until its code loads", async () => {
-    const hold = holdDeferredParts();
-    onTestFinished(() => hold.release());
+    const hold = holdPartsForTest();
     renderLoadedTable([buildMachine("m-1", "alpha")], {
       columns: [
         { id: "name", header: "Name", resizable: true },

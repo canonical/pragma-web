@@ -7,10 +7,10 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createMachineProvider,
-  holdDeferredParts,
+  holdPartsForTest,
 } from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
 import SummaryButton from "./SummaryButton.js";
@@ -84,8 +84,7 @@ describe("SummaryButton", () => {
   it("opens nothing for a press whose button hid while it waited", async () => {
     uninstall = withoutInvokers();
     fixture = createMachineProvider();
-    const hold = holdDeferredParts();
-    onTestFinished(() => hold.release());
+    const hold = holdPartsForTest();
     const onShow = vi.fn();
     const { container } = render(<Harness onShow={onShow} />);
     const dialog = container.querySelector("dialog") as HTMLDialogElement;
@@ -154,8 +153,7 @@ describe("SummaryButton", () => {
   it("waits for the sheet's walk, busy, then shows the sheet once", async () => {
     uninstall = withoutInvokers();
     fixture = createMachineProvider();
-    const hold = holdDeferredParts();
-    onTestFinished(() => hold.release());
+    const hold = holdPartsForTest();
     const onShow = vi.fn();
     const { container } = render(<Harness onShow={onShow} />);
     const dialog = container.querySelector("dialog") as HTMLDialogElement;
@@ -174,8 +172,7 @@ describe("SummaryButton", () => {
   it("leaves a sheet opened while it waited as it is", async () => {
     uninstall = withoutInvokers();
     fixture = createMachineProvider();
-    const hold = holdDeferredParts();
-    onTestFinished(() => hold.release());
+    const hold = holdPartsForTest();
     const onShow = vi.fn();
     const { container } = render(<Harness onShow={onShow} />);
     const dialog = container.querySelector("dialog") as HTMLDialogElement;
