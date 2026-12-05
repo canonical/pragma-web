@@ -1,0 +1,15 @@
+name: Cache pruning (pull request closed)
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  prune:
+    name: Repository cache
+    permissions:
+      actions: write
+      pull-requests: read
+    uses: ./.github/workflows/_prune-caches.yml

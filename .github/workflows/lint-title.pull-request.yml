@@ -1,0 +1,99 @@
+# Checks the pull request title, and labels the pull request from it.
+# This is separate from the pull request checks, as a title edit needs no
+# build or test.
+# Follows https://github.com/amannn/action-semantic-pull-request/blob/66e72920af32222769c386d81f89656ebcb6d6d5/README.md
+name: Pull request title
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - synchronize
+      - reopened
+permissions:
+  pull-requests: read
+
+jobs:
+  validate-pr-metadata:
+    name: Title follows the conventions
+    runs-on: ubuntu-latest
+    permissions:
+      # A job that declares any permission gets none of the others, so the read
+      # the checkout step needs has to be named here explicitly.
+      contents: read
+      pull-requests: read
+    steps:
+      # The scope of a title is the name of a workspace package, so the allowed
+      # scopes are read from the tree at run time rather than kept in a list: a
+      # pull request that adds a package may use the new name, and nothing goes
+      # stale. On a `pull_request` event the checkout is the same ref this
+      # workflow file is read from, so the tree is no less trusted than the
+      # workflow already is; the next step only reads `package.json` files with
+      # `jq` and executes nothing from the tree.
+      - name: Check out the workspace manifests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Nothing in this job pushes, so the checkout keeps no credentials.
+          persist-credentials: false
+          fetch-depth: 1
+
+      # Every `package.json` that the root `workspaces` globs match contributes
+      # its name without the `@canonical/` prefix, and four scopes that name no
+      # package are appended: `deps`, `monorepo`, `constitution` and `ci`.
+      - name: Compute the allowed scopes from the workspace packages
+        id: scopes
+        uses: canonical/pragma-core/ci/actions/compute-title-scopes@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+
+      - name: Check the title against the conventions
+        uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          # The closed type vocabulary. Every entry has a label of the same
+          # name, applied by `apply-type-label` below; keep this list in step
+          # with `TYPES` in that shared action.
+          types: |
+            feat
+            fix
+            docs
+            refactor
+            chore
+            test
+            ci
+            revert
+          # The scope is required and is one of the names computed above. A title
+          # may carry several, comma-separated (`fix(ke, ke-graphql): …`): the
+          # action splits on the comma and checks each one on its own.
+          requireScope: true
+          scopes: ${{ steps.scopes.outputs.scopes }}
+
+  apply-type-label:
+    name: Type label matches the title
+    needs: validate-pr-metadata
+    runs-on: ubuntu-latest
+    # ONE run at a time per pull request. Two edits in quick succession queue
+    # two runs, and run side by side they can each read the labels before the
+    # other writes them: a `feat` → `docs` → `fix` retitle then leaves BOTH
+    # `docs` and `fix` behind. A newer run cancels an older one; the label is
+    # reconciled from the title read live, so only the newest run can be right,
+    # and it reconciles the whole managed set against the current title.
+    concurrency:
+      group: apply-type-label-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    # No checkout: the action is fetched from pragma-core at its pinned commit
+    # and reads the pull request through the API. Do not move this job to
+    # `pull_request_target`, where it would get a writable token on a fork's
+    # pull request.
+    permissions:
+      pull-requests: write
+      # Creating a managed label that does not exist yet goes through the issues API.
+      issues: write
+    steps:
+      # The title is the source of truth. It has just been validated, so the
+      # type label is derived from it rather than applied by hand: `feat(x): …`
+      # gets `feat`, and a `!` marker gets `breaking` alongside it. Labels
+      # this job manages are removed when the title stops implying them.
+      - name: Derive the type label from the title
+        uses: canonical/pragma-core/ci/actions/apply-type-label@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        with:
+          github-token: ${{ github.token }}

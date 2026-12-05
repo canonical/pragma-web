@@ -1,6 +1,6 @@
-# select-chromatic
+# select-storybooks
 
-Lists the Storybook packages that a change affects, so `chromatic.yml` runs one Chromatic job per affected package.
+Lists the Storybook packages that a change affects, so `_publish-storybooks.yml` runs one Chromatic job per affected package.
 
 ## Inputs
 
@@ -41,7 +41,7 @@ Before asking Nx, it checks with `git grep -l '"chromatic"' -- '*/package.json'`
 
 ## What it never does
 
-It changes no file, builds nothing and calls no remote service. Run it locally with `.github/actions/select-chromatic/select.sh <base> <head>`.
+It changes no file, builds nothing and calls no remote service. Run it locally with `.github/actions/select-storybooks/select.sh <base> <head>`.
 
 ## Adding a Storybook
 

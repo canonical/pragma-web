@@ -67,7 +67,7 @@ describe("the regression that broke main", () => {
 describe("caret semantics from 1.0.0 up", () => {
 	// The 0.x trap above is one half of the caret; this is the other. Getting
 	// this half wrong would make the guard reject legitimate 1.x sibling
-	// ranges, and it runs inside lerna-version — a false positive here blocks
+	// ranges, and it runs inside bump-versions — a false positive here blocks
 	// the release rather than letting a bad one through.
 	test("^1.2.3 is >=1.2.3 <2.0.0", () => {
 		expect(satisfies("1.2.3", "^1.2.3")).toBe(true);

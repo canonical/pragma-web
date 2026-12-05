@@ -2,7 +2,7 @@
 # A form can only apply fixed labels, so the labels that depend on an answer
 # (the kind of problem or proposal, and "Will you do this yourself?") are added
 # here, once, when the issue is opened. Triage owns the labels after that.
-name: "Issue form labels"
+name: Issue form labels
 on:
   issues:
     types:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   apply-issue-form-labels:
-    name: Apply issue form labels
+    name: Labels match the form answers
     runs-on: ubuntu-latest
     permissions:
       # A job that declares any permission gets none of the others, so the read
@@ -28,8 +28,12 @@ jobs:
       - name: Check out the label action
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          # Nothing in this job pushes, so the checkout keeps no credentials.
+          persist-credentials: false
           fetch-depth: 1
           sparse-checkout: .github/actions
 
       - name: Add the labels the form answers imply
         uses: ./.github/actions/apply-issue-form-labels
+        with:
+          github-token: ${{ github.token }}

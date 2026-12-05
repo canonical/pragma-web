@@ -1,12 +1,15 @@
-name: "Pull request"
+name: Pull request checks
 on:
   pull_request:
 
 # One run per pull request: a push cancels the run of the commit before it, so
 # only the newest commit saves its Nx cache.
 concurrency:
-  group: pr-${{ github.event.pull_request.number }}
+  group: verify-pull-request-${{ github.event.pull_request.number }}
   cancel-in-progress: true
+
+# Every job states the access it needs; none is granted by default.
+permissions: {}
 
 jobs:
     # Builds, checks and runs every test except the browser suites, once per
@@ -14,7 +17,7 @@ jobs:
     # `playwright`) run once, in the browser-suites job below, since browsers
     # do not vary with Node.
   unit-tests:
-    name: Build, check and unit tests (Node ${{ matrix.node-version }})
+    name: Build, checks and unit tests (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -22,30 +25,38 @@ jobs:
         # Bun is pinned once in .bun-version; only Node varies here.
         # The lines engines.node declares: 24 (LTS) and 26 (current).
         node-version: ['24', '26']
+    permissions:
+      contents: read
+    # The base branch reaches every command as a variable, never expanded into
+    # the command text, so no branch name can inject shell.
+    env:
+      BASE_REF: ${{ github.event.pull_request.base.ref }}
     steps:
-      - name: Checkout repo
+      - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          # Nothing in this job pushes, so the checkout keeps no credentials.
+          persist-credentials: false
           fetch-depth: 0
 
-      - name: Setup environment
+      - name: Set up the environment
         id: setup
-        uses: ./.github/actions/setup-env
+        uses: canonical/pragma-core/ci/actions/setup-env@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
         with:
           node-version: ${{ matrix.node-version }}
-          build-command: bunx nx affected -t build:all --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
+          build-command: bunx nx affected -t build:all --base="origin/$BASE_REF" --head=HEAD
 
-      - name: Code quality checks
-        run: bunx nx affected -t check --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
+      - name: Run the code quality checks
+        run: bunx nx affected -t check --base="origin/$BASE_REF" --head=HEAD
 
-      - name: Unit tests
-        run: bunx nx affected -t test --exclude=tag:playwright --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
+      - name: Run the unit tests
+        run: bunx nx affected -t test --exclude=tag:playwright --base="origin/$BASE_REF" --head=HEAD
 
         # Only the newest commit of a pull request reaches this step: a push
         # cancels the run of the commit before it (see concurrency above).
-      - name: Save the Nx cache
+      - name: Save the task cache
         if: ${{ steps.setup.outputs.nx-cache-hit != 'true' }}
-        uses: ./.github/actions/nx-cache-save
+        uses: canonical/pragma-core/ci/actions/save-nx-cache@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
         with:
           key: ${{ steps.setup.outputs.nx-cache-key }}
           max-age-days: 7
@@ -60,10 +71,16 @@ jobs:
   browser-suites:
     name: Browser suites (Node 24)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      BASE_REF: ${{ github.event.pull_request.base.ref }}
     steps:
-      - name: Checkout repo
+      - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          # Nothing in this job pushes, so the checkout keeps no credentials.
+          persist-credentials: false
           fetch-depth: 0
 
         # The pull overlaps setup; bun run test:browser waits for it. When no
@@ -73,9 +90,9 @@ jobs:
         with:
           image-file: scripts/playwright-image.json
 
-      - name: Setup environment
+      - name: Set up the environment
         id: setup
-        uses: ./.github/actions/setup-env
+        uses: canonical/pragma-core/ci/actions/setup-env@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
         with:
           node-version: '24'
           # The test tasks build what they need inside the container.
@@ -83,44 +100,56 @@ jobs:
 
         # Runs after setup, on a warmed project graph (#901), and fails open:
         # when its answer is suspect, the browser suites run.
-      - name: Detect affected browser suites
+      - name: Detect the affected browser suites
         id: pw
         uses: ./.github/actions/detect-browser-suites
         with:
           base: origin/${{ github.event.pull_request.base.ref }}
 
-      - name: Browser suites
+      - name: Run the browser suites
         if: ${{ steps.pw.outputs.required == 'true' }}
-        run: bun run test:browser affected --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
+        run: bun run test:browser affected --base="origin/$BASE_REF" --head=HEAD
+
+        # The OS release goes into the key below, as setup-env puts it into
+        # its own keys.
+      - name: Detect the operating system release
+        id: os
+        if: ${{ steps.pw.outputs.required == 'true' }}
+        uses: ./.github/actions/detect-os-release
 
         # Saved under its own family, "-browser-", so it never collides with
         # the Node 24 unit-test job's key for the same commit. setup-env's
         # restore prefix matches both families, and restores the newer one.
-      - name: Save the Nx cache
+      - name: Save the task cache
         if: ${{ steps.pw.outputs.required == 'true' }}
-        uses: ./.github/actions/nx-cache-save
+        uses: canonical/pragma-core/ci/actions/save-nx-cache@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
         with:
-          key: nx-remote-cache-${{ runner.os }}-${{ env.OS_VERSION }}-24-browser-${{ github.sha }}
+          key: nx-remote-cache-${{ runner.os }}-${{ steps.os.outputs.version }}-24-browser-${{ github.sha }}
           max-age-days: 7
 
     # The implementation graph data (data/*.ttl) is committed and must match
     # what the collector generates from the @implements annotations in-tree.
   implementation-data:
-    name: Implementation graph freshness
+    name: Implementation graph is current
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - name: Checkout repo
+      - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          # Nothing in this job pushes, so the checkout keeps no credentials.
+          persist-credentials: false
           fetch-depth: 1
 
-      - name: Setup environment
-        uses: ./.github/actions/setup-env
+      - name: Set up the environment
+        uses: canonical/pragma-core/ci/actions/setup-env@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
         with:
+          node-version: '24'
           # The collector scans sources only; no package build is needed.
           build-command: "echo 'build skipped: not needed to collect implementations'"
 
-      - name: Check implementation graph data is up to date
+      - name: Check the implementation graph data is up to date
         run: bun run collect:check
 
     # A workspace package must never declare a range on a workspace sibling
@@ -134,19 +163,23 @@ jobs:
     # spends ~60-90s in `bun install` would delay the repo's cheapest signal
     # and make it contingent on the very dependency resolution this class of
     # bug corrupts. And a failure needs to surface under a check named for what
-    # actually broke; reporting a stale range under "Implementation graph
-    # freshness" is exactly the 2am misdirection the guard exists to avoid.
-    # No new workflow file: it shares pr.yml with the job it is modelled on.
+    # actually broke; reporting a stale range under the implementation graph
+    # check is exactly the 2am misdirection the guard exists to avoid.
+    # No new workflow file: it shares this workflow with the job it is modelled on.
   workspace-ranges:
     name: Workspace sibling version ranges
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - name: Checkout repo
+      - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          # Nothing in this job pushes, so the checkout keeps no credentials.
+          persist-credentials: false
           fetch-depth: 1
 
-      - name: Setup Bun
+      - name: Set up Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version-file: .bun-version
@@ -168,9 +201,11 @@ jobs:
         run: bun run check:ranges
 
   build-gate:
+    name: Pull request checks pass
     runs-on: ubuntu-latest
     needs: [unit-tests, browser-suites]
     if: ${{ success() }}
+    permissions: {}
     steps:
-      - name: All checks passed
+      - name: Confirm every unit-test and browser-suite job passed
         run: echo "All unit-test and browser-suite jobs completed successfully"

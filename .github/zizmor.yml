@@ -1,0 +1,9 @@
+# The configuration of zizmor, the workflow security audit, over
+# .github/workflows and .github/actions.
+rules:
+  # self-repository asks for GitHub's `$/<path>` form instead of a local
+  # `./<path>` action. This repository's workflows keep `./`: it runs the
+  # actions of the checked-out tree, the one a pull request puts under test,
+  # and actionlint rejects `$/` as an action without a ref.
+  self-repository:
+    disable: true

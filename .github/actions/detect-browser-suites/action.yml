@@ -1,4 +1,4 @@
-name: Detect affected browser suites
+name: Detect the affected browser suites
 description: Reports whether any project tagged `playwright` is affected between a base and HEAD, failing open (required) whenever the answer is suspect, so the browser job can skip starting Playwright's image.
 inputs:
   base:
@@ -14,4 +14,8 @@ runs:
     - name: Ask Nx for the affected projects tagged playwright
       id: detect
       shell: bash
-      run: ${{ github.action_path }}/detect-browser-suites.sh "${{ inputs.base }}"
+      # The input goes through the environment, not the command line, so no
+      # branch name is expanded into the shell script.
+      env:
+        BASE: ${{ inputs.base }}
+      run: '"$GITHUB_ACTION_PATH/detect-browser-suites.sh" "$BASE"'
