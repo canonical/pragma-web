@@ -17,7 +17,7 @@ function Callout({ title, open, children }: MarkdownTagProps): ReactElement {
 
 /** `Icon` as the corpus describes it. */
 function Icon({
-  name,
+  icon,
   size,
   iconSet,
   children,
@@ -25,7 +25,7 @@ function Icon({
   return (
     <i
       className="icon"
-      data-name={text(name)}
+      data-name={text(icon)}
       data-size={text(size)}
       data-set={text(iconSet)}
     >

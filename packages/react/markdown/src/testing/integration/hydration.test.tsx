@@ -163,11 +163,24 @@ describe("server render, then hydration", () => {
   });
 });
 
+/**
+ * A link override that spreads every prop onto an `<a>`, as the README's own
+ * pattern does, so nothing the guard lets through is filtered by the
+ * component.
+ */
+function SpreadingLink({ node: _node, ...props }: MarkdownTagProps) {
+  return <a {...(props as object)} />;
+}
+
 describe("attacks after hydration", () => {
   it.each(hostileDocuments.map((document) => [document.id, document]))(
     "leaves nothing that runs in the live DOM for %s",
     async (_id, document) => {
-      for (const tags of [{}, corpusComponents]) {
+      for (const tags of [
+        {},
+        corpusComponents,
+        { ...corpusComponents, Link: SpreadingLink, Callout: SpreadingLink },
+      ]) {
         for (const sanitize of [true, false]) {
           const { container } = await serverThenHydrate(
             <Markdown

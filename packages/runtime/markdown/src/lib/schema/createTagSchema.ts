@@ -1,13 +1,13 @@
 import type { Root } from "hast";
 import type { Schema } from "hast-util-sanitize";
 import { visit } from "unist-util-visit";
-import isAllowedTagAttribute from "../tags/isAllowedTagAttribute.js";
+import findTagAttributeProblem from "../attributes/findTagAttributeProblem.js";
 import { SANITIZE_SCHEMA } from "./constants.js";
 
 /**
  * The sanitising schema for a tree that holds tags: `SANITIZE_SCHEMA`, which
  * also lets through each tag in `tagNames` with the attributes it carries in
- * this tree, except the ones `isAllowedTagAttribute` refuses.
+ * this tree, except the ones `findTagAttributeProblem` refuses.
  *
  * The attributes are taken from the tree because a tag's attributes are
  * whatever its component accepts, which no list could know in advance. The
@@ -25,8 +25,8 @@ export default function createTagSchema(
     }
     const names = attributes[element.tagName] ?? new Set<string>();
     attributes[element.tagName] = names;
-    for (const name of Object.keys(element.properties)) {
-      if (isAllowedTagAttribute(name)) {
+    for (const [name, value] of Object.entries(element.properties)) {
+      if (findTagAttributeProblem(name, value) === undefined) {
         names.add(name);
       }
     }

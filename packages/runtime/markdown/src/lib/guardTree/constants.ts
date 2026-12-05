@@ -63,20 +63,6 @@ export const KNOWN_ELEMENTS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Properties a drawer never passes on, whatever their value: `style`, which
- * Markdown never generates and the sanitiser removes, and those React treats
- * as instructions rather than attributes. Event handlers (`on*`) are refused
- * by name as well.
- */
-export const REFUSED_PROPERTIES: ReadonlySet<string> = new Set([
-  "children",
-  "dangerouslySetInnerHTML",
-  "key",
-  "ref",
-  "style",
-]);
-
-/**
  * The known elements that hold no content. Their children are dropped, since
  * a renderer may refuse to draw a void element with children at all.
  */
@@ -87,20 +73,3 @@ export const VOID_ELEMENTS: ReadonlySet<string> = new Set([
   "input",
   "source",
 ]);
-
-/** Matches the name of an event-handler property, such as `onClick`. */
-export const EVENT_HANDLER_PROPERTY = /^on/i;
-
-/**
- * Properties that name an element in the page's global namespaces: an
- * element's `id` or `name` can shadow a global variable or a `document`
- * property of the same name.
- */
-export const NAMING_PROPERTIES: ReadonlySet<string> = new Set(["id", "name"]);
-
-/**
- * Matches a name that cannot shadow a global: one with a hyphen, which is
- * never an identifier. Every id Markdown generates has one
- * (`user-content-…`, `footnote-label`).
- */
-export const NAMESPACED_VALUE = /-/;

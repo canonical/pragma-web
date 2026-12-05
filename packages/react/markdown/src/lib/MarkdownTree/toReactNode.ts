@@ -18,7 +18,9 @@ function toReactName(name: string): string {
   if (/^aria[A-Z]/.test(name)) {
     return `aria-${name.slice(4).toLowerCase()}`;
   }
-  return REACT_PROPERTY_NAMES[name] ?? name;
+  return Object.hasOwn(REACT_PROPERTY_NAMES, name)
+    ? (REACT_PROPERTY_NAMES[name] as string)
+    : name;
 }
 
 /**
@@ -86,7 +88,9 @@ export default function toReactNode(
     return null;
   }
   /* v8 ignore stop */
-  const entry = (components as Record<string, unknown>)[node.tagName];
+  const entry = Object.hasOwn(components, node.tagName)
+    ? (components as Record<string, unknown>)[node.tagName]
+    : undefined;
   const type = (entry ?? node.tagName) as Parameters<typeof createElement>[0];
   const props = toReactProps(node);
   if (typeof type !== "string") {

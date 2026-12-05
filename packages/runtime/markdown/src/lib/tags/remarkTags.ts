@@ -1,9 +1,9 @@
 import type { Parents, Root, RootContent } from "mdast";
 import type { MdxJsxFlowElement, MdxJsxTextElement } from "mdast-util-mdx-jsx";
 import { visit } from "unist-util-visit";
+import findTagAttributeProblem from "../attributes/findTagAttributeProblem.js";
 import type { MarkdownError } from "../readMarkdown/types.js";
 import { COLLAPSIBLE_WHITESPACE, DROPPED_WHITESPACE } from "./constants.js";
-import isAllowedTagAttribute from "./isAllowedTagAttribute.js";
 import isTagName from "./isTagName.js";
 import type { RemarkTagsOptions } from "./types.js";
 
@@ -94,6 +94,11 @@ function transformTag(node: TagNode, { tags, errors }: RemarkTagsOptions) {
   }
   const properties: Record<string, string | true> = {};
   for (const attribute of node.attributes) {
+    const problem =
+      attribute.type === "mdxJsxAttribute" &&
+      (attribute.value === null || typeof attribute.value === "string")
+        ? findTagAttributeProblem(attribute.name, attribute.value ?? true)
+        : undefined;
     /* v8 ignore next -- the parser gives every attribute a position */
     const position = attribute.position ?? node.position;
     if (attribute.type === "mdxJsxExpressionAttribute") {
@@ -108,10 +113,8 @@ function transformTag(node: TagNode, { tags, errors }: RemarkTagsOptions) {
           position,
         ),
       );
-    } else if (!isAllowedTagAttribute(attribute.name)) {
-      errors.push(
-        errorAt(`Attribute \`${attribute.name}\` is not allowed`, position),
-      );
+    } else if (problem !== undefined) {
+      errors.push(errorAt(problem, position));
     } else {
       properties[attribute.name] = attribute.value ?? true;
     }

@@ -6,7 +6,7 @@
  * themselves and each tag with the corpus component of the same name:
  *
  * - `Callout`: `<aside class="callout" data-title={title} data-open={open}>`
- * - `Icon`: `<i class="icon" data-name={name} data-size={size} data-set={iconSet}>`
+ * - `Icon`: `<i class="icon" data-name={icon} data-size={size} data-set={iconSet}>`
  * - `Tabs`: `<div class="tabs">`
  * - `Tab`: `<section class="tab" data-label={label}>`
  * - `Link`: `<a class="link" href={href}>`
@@ -47,14 +47,14 @@ export const featureDocuments: readonly CorpusDocument[] = [
   {
     id: "F01",
     title: "self-closing tag (flow)",
-    source: '<Icon name="check" />\n\nAfter.',
+    source: '<Icon icon="check" />\n\nAfter.',
     html: '<i class="icon" data-name="check"></i>\n<p>After.</p>',
     errors: 0,
   },
   {
     id: "F02",
     title: "self-closing tag (inline)",
-    source: 'Status: <Icon name="check" /> done.',
+    source: 'Status: <Icon icon="check" /> done.',
     html: '<p>Status: <i class="icon" data-name="check"></i> done.</p>',
     errors: 0,
   },
@@ -99,7 +99,7 @@ export const featureDocuments: readonly CorpusDocument[] = [
   {
     id: "F08",
     title: "camelCase attribute",
-    source: '<Icon name="x" iconSet="brand" />',
+    source: '<Icon icon="x" iconSet="brand" />',
     html: '<i class="icon" data-name="x" data-set="brand"></i>',
     errors: 0,
   },
@@ -141,14 +141,14 @@ export const featureDocuments: readonly CorpusDocument[] = [
   {
     id: "F14",
     title: "GFM table alongside component",
-    source: '| a | b |\n|---|---|\n| 1 | 2 |\n\n<Icon name="t" />',
+    source: '| a | b |\n|---|---|\n| 1 | 2 |\n\n<Icon icon="t" />',
     html: '<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>\n<i class="icon" data-name="t"></i>',
     errors: 0,
   },
   {
     id: "F15",
     title: "GFM footnote alongside component",
-    source: 'Text[^1] <Icon name="f" />\n\n[^1]: Note.',
+    source: 'Text[^1] <Icon icon="f" />\n\n[^1]: Note.',
     html: '<p>Text<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="true" aria-describedby="footnote-label">1</a></sup> <i class="icon" data-name="f"></i></p>\n<section data-footnotes="true" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>\n<ol>\n<li id="user-content-fn-1">\n<p>Note. <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>\n</li>\n</ol>\n</section>',
     errors: 0,
   },
@@ -163,14 +163,14 @@ export const featureDocuments: readonly CorpusDocument[] = [
   {
     id: "F17",
     title: "component in a list item",
-    source: '- item <Icon name="a" />\n- two',
+    source: '- item <Icon icon="a" />\n- two',
     html: '<ul>\n<li>item <i class="icon" data-name="a"></i></li>\n<li>two</li>\n</ul>',
     errors: 0,
   },
   {
     id: "F18",
     title: "component in a heading",
-    source: '## Title <Icon name="a" />',
+    source: '## Title <Icon icon="a" />',
     html: '<h2 id="user-content-title-">Title <i class="icon" data-name="a"></i></h2>',
     errors: 0,
   },
@@ -220,14 +220,14 @@ export const featureDocuments: readonly CorpusDocument[] = [
   {
     id: "F25",
     title: "component in a table cell",
-    source: '| a |\n|---|\n| <Icon name="c" /> |',
+    source: '| a |\n|---|\n| <Icon icon="c" /> |',
     html: '<table><thead><tr><th>a</th></tr></thead><tbody><tr><td><i class="icon" data-name="c"></i></td></tr></tbody></table>',
     errors: 0,
   },
   {
     id: "F26",
     title: "emphasis around inline component",
-    source: '*<Icon name="e" />*',
+    source: '*<Icon icon="e" />*',
     html: '<p><em><i class="icon" data-name="e"></i></em></p>',
     errors: 0,
   },
@@ -242,7 +242,7 @@ export const featureDocuments: readonly CorpusDocument[] = [
   {
     id: "F28",
     title: "paragraph holding only inline components",
-    source: '<Link href="/a">A</Link> <Icon name="b" />',
+    source: '<Link href="/a">A</Link> <Icon icon="b" />',
     html: '<a class="link" href="/a">A</a>\n<i class="icon" data-name="b"></i>',
     errors: 0,
   },
@@ -640,7 +640,7 @@ export const hostileDocuments: readonly CorpusDocument[] = [
     source:
       '<img name="getElementById" src="/x.png" />\n\n<a id="location" href="/x">x</a>\n\n<form name="cookie"></form>\n\n<Callout title="t" id="location">\n\nx\n\n</Callout>',
     html: "\n<p>x</p>\n\n\n<p>x</p>\n",
-    errors: 3,
+    errors: 4,
   },
   {
     id: "H29",
@@ -688,5 +688,80 @@ export const hostileDocuments: readonly CorpusDocument[] = [
       '<Callout title="x">\n\n<img src="x" onerror="alert(1)" />\n\n</Callout>',
     html: "\n\n",
     errors: 1,
+  },
+  {
+    id: "H35",
+    title: "upper-case URL attribute on a tag",
+    source: '<Link HREF="javascript:alert(1)">x</Link>',
+    html: "",
+    errors: 1,
+  },
+  {
+    id: "H36",
+    title: "mixed-case URL attribute on a tag",
+    source: '<Link Href="javascript:alert(1)">x</Link>',
+    html: "",
+    errors: 1,
+  },
+  {
+    id: "H37",
+    title: "lower-case formaction on a tag",
+    source: '<Link formaction="javascript:alert(1)">x</Link>',
+    html: '<a class="link">x</a>',
+    errors: 0,
+  },
+  {
+    id: "H38",
+    title: "URL-like prop name on a tag",
+    source:
+      '<Link imageSrc="javascript:alert(1)" profileHref="data:text/html,x">x</Link>',
+    html: '<a class="link">x</a>',
+    errors: 0,
+  },
+  {
+    id: "H39",
+    title: "global-shadowing id and name on tags",
+    source:
+      '<Callout title="t" id="config">\n\nx\n\n</Callout>\n\n<Icon name="cookie" />',
+    html: "\n<p>x</p>\n\n",
+    errors: 2,
+  },
+  {
+    id: "H40",
+    title: "upper-case event handler and style on a tag",
+    source: '<Link ONCLICK="alert(1)" STYLE="position:fixed">x</Link>',
+    html: "",
+    errors: 2,
+  },
+  {
+    id: "H41",
+    title: "fence whose info string holds a backtick",
+    source:
+      "```x`\n*a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* a* ",
+    html: "<p>```x`\n<em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em> a</em></p>",
+    errors: 0,
+  },
+  {
+    id: "H42",
+    title: "fence opened in a list item",
+    source: "- a\n\n  ```\nb *a* **b**",
+    html: "<ul>\n<li>\n<p>a</p>\n<pre><code></code></pre>\n</li>\n</ul>\n<p>b <em>a</em> <strong>b</strong></p>",
+    errors: 0,
+  },
+  {
+    id: "H43",
+    title: "lazy continuation lines in a quote",
+    source:
+      "> a\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\n",
+    html: "<blockquote>\n<p>a\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb\nb</p>\n</blockquote>",
+    errors: 0,
+  },
+  {
+    id: "H44",
+    title: "setext headings with CRLF line endings",
+    source:
+      "a\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\na\r\n=\r\n\r\n",
+    html: '<h1 id="user-content-a">a</h1>\n<h1 id="user-content-a-1">a</h1>\n<h1 id="user-content-a-2">a</h1>\n<h1 id="user-content-a-3">a</h1>\n<h1 id="user-content-a-4">a</h1>\n<h1 id="user-content-a-5">a</h1>\n<h1 id="user-content-a-6">a</h1>\n<h1 id="user-content-a-7">a</h1>\n<h1 id="user-content-a-8">a</h1>\n<h1 id="user-content-a-9">a</h1>\n<h1 id="user-content-a-10">a</h1>\n<h1 id="user-content-a-11">a</h1>\n<h1 id="user-content-a-12">a</h1>\n<h1 id="user-content-a-13">a</h1>\n<h1 id="user-content-a-14">a</h1>\n<h1 id="user-content-a-15">a</h1>\n<h1 id="user-content-a-16">a</h1>\n<h1 id="user-content-a-17">a</h1>\n<h1 id="user-content-a-18">a</h1>\n<h1 id="user-content-a-19">a</h1>',
+    errors: 0,
   },
 ];

@@ -1,18 +1,16 @@
 import type { ElementContent, Properties, Root } from "hast";
 import { sanitize as sanitizeTree } from "hast-util-sanitize";
+import {
+  CANONICAL_PROPERTY,
+  findTagAttributeProblem,
+  isRefusedName,
+  isShadowingName,
+} from "../attributes/index.js";
 import { MAX_TREE_DEPTH } from "../limits/constants.js";
 import createTagSchema from "../schema/createTagSchema.js";
-import isAllowedTagAttribute from "../tags/isAllowedTagAttribute.js";
 import isTagName from "../tags/isTagName.js";
 import { sanitizeUrlProperties } from "../urls/index.js";
-import {
-  EVENT_HANDLER_PROPERTY,
-  KNOWN_ELEMENTS,
-  NAMESPACED_VALUE,
-  NAMING_PROPERTIES,
-  REFUSED_PROPERTIES,
-  VOID_ELEMENTS,
-} from "./constants.js";
+import { KNOWN_ELEMENTS, VOID_ELEMENTS } from "./constants.js";
 import type { GuardTreeOptions } from "./types.js";
 
 type UnknownRecord = { readonly [key: string]: unknown };
@@ -45,15 +43,15 @@ function isAllowedProperty(
 ): value is Properties[string] {
   if (isTagName(tagName)) {
     return (
-      isAllowedTagAttribute(name) &&
-      (typeof value === "string" || value === true)
+      (typeof value === "string" || value === true) &&
+      findTagAttributeProblem(name, value) === undefined
     );
   }
   return (
-    !EVENT_HANDLER_PROPERTY.test(name) &&
-    !REFUSED_PROPERTIES.has(name) &&
+    CANONICAL_PROPERTY.test(name) &&
+    !isRefusedName(name) &&
     isPropertyValue(value) &&
-    !(NAMING_PROPERTIES.has(name) && !NAMESPACED_VALUE.test(String(value)))
+    !isShadowingName(name, value)
   );
 }
 
@@ -70,7 +68,7 @@ function guardProperties(tagName: string, properties: unknown): Properties {
       }
     }
   }
-  return sanitizeUrlProperties(tagName, result);
+  return sanitizeUrlProperties(result);
 }
 
 /** What guarding one level of the tree needs to know. */
@@ -135,12 +133,15 @@ function guardNode(
  * (raw HTML, comments, MDX nodes), and anything deeper than `maxDepth`. A
  * void element (`img`, `br`, …) keeps no children.
  *
- * On an HTML element, refused: event-handler properties, the properties in
- * `REFUSED_PROPERTIES`, values that are not plain strings, numbers, booleans
- * or lists of them, and an `id` or `name` without a hyphen, which could
- * shadow a global the page relies on (every id Markdown generates has one).
- * On a tag, refused: anything `isAllowedTagAttribute` refuses, and any value
- * but a string or `true`. URL attributes are passed through `sanitizeUrl`.
+ * On an HTML element, kept: only properties spelled canonically (lower camel
+ * case, as the reader produces them) that are not refused (`isRefusedName`:
+ * event handlers, `style`, `children`, `dangerouslySetInnerHTML`, `key`,
+ * `ref`, in any case), whose values are plain strings, numbers, booleans or
+ * lists of them, and, for an `id` or `name`, that contain a hyphen, so they
+ * cannot shadow a page global (every id Markdown generates has one). On a
+ * tag, kept: only attributes `findTagAttributeProblem` accepts, with a
+ * string or `true` value. Every attribute that may hold a URL
+ * (`isUrlAttribute`), in any case, is passed through `sanitizeUrl`.
  * Positions are dropped. Anything that is not a root yields an empty root.
  *
  * Then, unless `sanitize` is `false`, the tree is sanitised with the schema

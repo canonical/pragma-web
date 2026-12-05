@@ -162,7 +162,7 @@ describe("readMarkdown", () => {
 
     it("takes the paragraph away from a line that holds only tags", () => {
       const { tree } = readMarkdown(
-        '<Icon name="a" /> <Link href="/b">B</Link>',
+        '<Icon icon="a" /> <Link href="/b">B</Link>',
         { tags },
       );
 
@@ -175,7 +175,7 @@ describe("readMarkdown", () => {
     });
 
     it("keeps whitespace HTML does not collapse between unwrapped tags", () => {
-      const { tree } = readMarkdown('<Icon name="a" />\f<Icon name="b" />', {
+      const { tree } = readMarkdown('<Icon icon="a" />\f<Icon icon="b" />', {
         tags,
       });
 
@@ -189,7 +189,7 @@ describe("readMarkdown", () => {
     });
 
     it("keeps the paragraph around a tag in a line of text", () => {
-      const { tree } = readMarkdown('Status: <Icon name="a" /> done.', {
+      const { tree } = readMarkdown('Status: <Icon icon="a" /> done.', {
         tags,
       });
 
@@ -256,18 +256,61 @@ describe("readMarkdown", () => {
       ).toMatchObject({ tagName: "Link", properties: { href: "" } });
     });
 
-    it("lets a tag keep any other attribute, without prefixing ids", () => {
-      const { tree } = readMarkdown(
-        '<Link href="/x" id="location" name="cookie" iconSet="brand">x</Link>',
+    it("lets a tag keep other attributes, and ids and names with a hyphen", () => {
+      const { tree, errors } = readMarkdown(
+        '<Link href="/x" id="intro-link" name="intro-link" iconSet="brand" data-x="1" aria-label="l">x</Link>',
         { tags },
+      );
+
+      expect(errors).toEqual([]);
+      expect(tree.children[0]).toMatchObject({
+        properties: {
+          href: "/x",
+          id: "intro-link",
+          name: "intro-link",
+          iconSet: "brand",
+          "data-x": "1",
+          "aria-label": "l",
+        },
+      });
+    });
+
+    it.each([
+      ['<Link HREF="javascript:alert(1)">x</Link>', "HREF"],
+      ['<Link Href="javascript:alert(1)">x</Link>', "Href"],
+      ['<Link ONCLICK="x">x</Link>', "ONCLICK"],
+      ['<Link Style="x">x</Link>', "Style"],
+    ])(
+      "refuses %s, an attribute not in its canonical spelling",
+      (source, name) => {
+        const { errors } = readMarkdown(source, { tags });
+
+        expect(errors).toHaveLength(1);
+        expect(errors[0]?.message).toContain(`\`${name}\``);
+      },
+    );
+
+    it.each([
+      ['<Link id="location">x</Link>', "id"],
+      ['<Link name="cookie">x</Link>', "name"],
+    ])("refuses %s, a name that could shadow a global", (source, name) => {
+      expect(readMarkdown(source, { tags }).errors[0]?.message).toBe(
+        `Attribute \`${name}\` must contain a hyphen, so it cannot shadow a global`,
+      );
+    });
+
+    it("guards every URL-like attribute of a tag", () => {
+      const { tree } = readMarkdown(
+        '<Link formaction="javascript:x" imageSrc="javascript:x" profileHref="data:x" title="javascript:kept">x</Link>',
+        { tags, sanitize: false },
       );
 
       expect(tree.children[0]).toMatchObject({
         properties: {
-          href: "/x",
-          id: "location",
-          name: "cookie",
-          iconSet: "brand",
+          formaction: "",
+          imageSrc: "",
+          profileHref: "",
+          title: "javascript:kept",
         },
       });
     });

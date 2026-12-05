@@ -145,11 +145,24 @@ describe("MarkdownTree", () => {
         }),
       ],
       ["a global-shadowing id", element("a", { id: "location", href: "/x" })],
+      ["an upper-case HREF", element("a", { HREF: "javascript:alert(1)" })],
+      [
+        "an upper-case HREF on a tag",
+        element("Link", { HREF: "javascript:x" }),
+      ],
+      ["a mixed-case Href on a tag", element("Link", { Href: "javascript:x" })],
+      [
+        "a lower-case formaction",
+        element("input", { type: "submit", formaction: "javascript:x" }),
+      ],
+      ["an upper-case STYLE", element("p", { STYLE: "position:fixed" })],
+      ["upper-case ID and NAME", element("p", { ID: "config", NAME: "x" })],
+      ["a global-shadowing id on a tag", element("Link", { id: "config" })],
     ];
     const components = {
       Callout: ({ children }: MarkdownTagProps) => <aside>{children}</aside>,
-      Link: ({ href, children }: MarkdownTagProps) => (
-        <a href={String(href ?? "")}>{children}</a>
+      Link: ({ node: _node, ...props }: MarkdownTagProps) => (
+        <a {...(props as object)} />
       ),
     };
 
@@ -158,7 +171,7 @@ describe("MarkdownTree", () => {
         const markup = draw(paragraph(node), components, sanitize);
 
         expect(markup).not.toMatch(
-          /<(script|iframe|button|marquee|Marquee|style)\b|\son[a-z]+=|javascript:|position:fixed|onerror|id="location"/i,
+          /<(script|iframe|button|marquee|Marquee|style)\b|\son[a-z]+=|javascript:|position:fixed|onerror|id="(location|config)"|name="x"/i,
         );
       }
     });
@@ -309,6 +322,36 @@ describe("MarkdownTree", () => {
       ).toBe(
         '<p><span hidden="" tabindex="0" class="a b"></span><span></span></p>',
       );
+    });
+
+    it("spells class and for the way React expects", () => {
+      expect(
+        draw(
+          paragraph({
+            type: "element",
+            tagName: "span",
+            properties: { class: "c", for: "f" },
+            children: [],
+          }),
+          undefined,
+          false,
+        ),
+      ).toBe('<p><span class="c" for="f"></span></p>');
+    });
+
+    it("draws a property named after an Object member as itself", () => {
+      expect(
+        draw(
+          paragraph({
+            type: "element",
+            tagName: "span",
+            properties: { constructor: "x", valueOf: "y" },
+            children: [],
+          }),
+          undefined,
+          false,
+        ),
+      ).toBe('<p><span constructor="x" valueOf="y"></span></p>');
     });
 
     it("refuses raw HTML, comments and MDX nodes", () => {

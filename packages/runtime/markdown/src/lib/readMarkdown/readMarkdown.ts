@@ -25,7 +25,7 @@ function finishTree(tree: Root): Root {
       return;
     }
     if (node.type === "element") {
-      node.properties = sanitizeUrlProperties(node.tagName, node.properties);
+      node.properties = sanitizeUrlProperties(node.properties);
     }
   });
   return tree;

@@ -66,7 +66,7 @@ The capitalised keys, here `Callout` and `Icon`, are the tags a text may use:
 ```md
 <Callout heading="Before you start">
 
-Back up your **data** first. <Icon name="warning" />
+Back up your **data** first. <Icon icon="warning" />
 
 </Callout>
 ```
@@ -74,10 +74,17 @@ Back up your **data** first. <Icon name="warning" />
 - Attributes are quoted strings, or bare (`<Icon spin />` passes `true`). A
   tag's component receives them as props, with `children` and `node`
   (`MarkdownTagProps`).
-- A tag may not carry an event handler (`on…`), `style`, `ref`, `key`,
-  `children` or `dangerouslySetInnerHTML`. Its URL attributes (`href`,
-  `src`, …) are guarded like a link's. `id` and `name` are passed as written:
-  a component that puts them on an element decides what they may be.
+- An attribute name must be spelled in lower camel case (`href`, `iconSet`)
+  or as a lower-case `data-…` or `aria-…` name; `HREF` or `Href` is an
+  error. A tag may not carry an event handler (`on…`), `style`, `ref`,
+  `key`, `children` or `dangerouslySetInnerHTML`, in any case. An `id` or
+  `name` must contain a hyphen (`id="intro-note"`), so a component that
+  spreads its props onto an element cannot shadow a page global; an icon
+  name goes in another attribute (`<Icon icon="check" />`).
+- Every attribute that may hold a URL is guarded like a link's, whatever its
+  case and whatever the tag: the attributes HTML defines as URLs (`href`,
+  `src`, `cite`, `formaction`, `poster`, …) and any name containing `href`,
+  `src` or `action` (`imageSrc`, `profileHref`).
 - Only capitalised names are tags. Raw HTML (`<kbd>`, `<img>`) and anything
   that is not on the list, a brace value (`size={2}`), a spread, or a tag
   left open is an error.
@@ -313,16 +320,16 @@ Braces are the exception: MDX runs them as expressions, Markdown shows them.
   side has and the other lacks makes React discard the server's HTML.
 - **Never compile MDX from a text a user wrote.** MDX runs code. Users write
   Markdown, with tags if the application allows them.
-- **Slow texts.** Some structures make the Markdown parser take time that
-  grows faster than the text: unbounded, a few kilobytes of nested emphasis
-  or link labels hold it for seconds, in plain Markdown as much as with tags.
-  Before parsing, `readMarkdown` scans the text in linear time and refuses
-  the known slow structures, and any text over 256 KiB (see "Limits" in
-  `@canonical/markdown-core`). Measured: a text up to 64 KiB either reads in
-  at most about twice the time of an ordinary 64 KiB text, or is refused in a
-  few milliseconds. The scan covers known patterns and is not a proof, so a
-  server should still read a user's text when it is saved, under a time
-  limit, and never while answering a request.
+- **Slow texts: read under a time limit.** Some texts of a few kilobytes
+  hold the Markdown parser for seconds, in plain Markdown as much as with
+  tags. Read a user's text when it is saved, in a worker or process the
+  server stops after a time limit, and never while answering a request; in a
+  client-only application, read in a Web Worker you can stop (below). That
+  time limit is the guarantee. Before parsing, `readMarkdown` also refuses
+  any text over 64 KiB and scans the text in linear time for the slow
+  structures known so far (see "Limits" in `@canonical/markdown-core`); the
+  scan is a best-effort first line, not a bound: slow texts it does not
+  catch are known.
 - **What a refused text shows.** `Markdown` draws a text refused for a limit
   as written, in one paragraph of plain text: reading it as plain Markdown
   would run into the same slow structure. `readMarkdown` returns the error,
@@ -361,13 +368,16 @@ hydration, and for any stored tree drawn by `MarkdownTree`:
 
 | Guarantee | Proved by |
 |---|---|
-| No code runs: no script, frame, object, style element or event handler reaches the DOM | Hostile corpus after hydration; tampered trees |
-| No executable link: every `href`, `src` and other URL attribute is relative or uses a safe protocol | The same, sanitised and not |
-| Only allowed elements and tags: raw HTML never becomes live, a tag needs a component | The same |
-| No global is shadowed by an id or name Markdown or a stored tree supplies (a tag's own component excepted) | Tampered trees |
-| The browser keeps the server's HTML, given the same components | Server render then hydration, for every mode |
-| A hostile text cannot overflow the stack | Depth limits on reading and drawing |
-| A known slow structure is refused before parsing, in a few milliseconds | Every slow family at 64 KiB; a linear-time scan at 256 KiB |
+| No script, frame, object, form, style element, `style` attribute or event handler (in any case) reaches the DOM | Hostile corpus after hydration, with a component that spreads every prop; tampered trees, sanitised and not |
+| No executable URL: every attribute that may hold one, in any case, is relative or uses `http`, `https`, `irc`, `ircs`, `mailto` or `xmpp` | The same |
+| Raw HTML never becomes live; only the elements Markdown produces and the tags with a component are drawn | The same |
+| No `id` or `name` without a hyphen, which could shadow a page global, is drawn from a text or a stored tree | The same |
+| The browser keeps the server's HTML, given the same components and package version | Server render then hydration, for every mode |
+| A deeply nested text or tree cannot overflow the stack | Depth limits on reading and drawing |
+
+These hold for what the package draws. A component you put in the map
+receives the attributes that pass, and is trusted with what it does with
+them.
 
 ## Public API
 

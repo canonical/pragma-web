@@ -160,6 +160,47 @@ describe("guardTree", () => {
     ).toEqual([]);
   });
 
+  it.each([
+    ["a", { HREF: "javascript:alert(1)" }],
+    ["input", { type: "submit", formaction: "javascript:alert(1)" }],
+    ["p", { STYLE: "position:fixed" }],
+    ["p", { ID: "config", NAME: "x" }],
+    ["p", { OnClick: "x" }],
+  ])(
+    "leaves nothing live of a property of <%s> spelled oddly, unsanitised",
+    (tagName, properties) => {
+      const [element] = guardedChildren(
+        paragraph({ type: "element", tagName, properties, children: [] }),
+      ) as { properties: Record<string, unknown> }[];
+      const kept = Object.entries(element?.properties ?? {});
+
+      expect(
+        kept.filter(([name, value]) => name !== "type" && value !== ""),
+      ).toEqual([]);
+    },
+  );
+
+  it.each([
+    ["HREF", "javascript:alert(1)"],
+    ["Href", "javascript:alert(1)"],
+    ["formaction", "javascript:alert(1)"],
+    ["id", "location"],
+    ["name", "cookie"],
+  ])("drops or guards %s on a tag", (name, value) => {
+    const [element] = guardedChildren(
+      paragraph({
+        type: "element",
+        tagName: "Link",
+        properties: { [name]: value },
+        children: [],
+      }),
+      ["Link"],
+    ) as { properties: Record<string, unknown> }[];
+    const kept = Object.values(element?.properties ?? {});
+
+    expect(kept.filter((kept) => kept !== "")).toEqual([]);
+  });
+
   it("keeps no children in a void element", () => {
     expect(
       guardedChildren(
