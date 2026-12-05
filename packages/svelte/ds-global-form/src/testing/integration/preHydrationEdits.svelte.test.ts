@@ -1,9 +1,11 @@
 import { flushSync, hydrate, unmount } from "svelte";
 import { beforeAll, describe, expect, it, onTestFinished } from "vitest";
-import HydrationAdoption from "../HydrationAdoption.fixtures.svelte";
-import HydrationPhone from "../HydrationPhone.fixtures.svelte";
-import serveFixture from "../serveFixture.js";
-import warmFixtures from "../warmFixtures.js";
+import {
+  HydrationAdoption,
+  HydrationPhone,
+  serveFixture,
+  warmFixtures,
+} from "../index.js";
 
 /** Types into a control as a user would before the page hydrates. */
 function edit(control: Element | null, value: string) {

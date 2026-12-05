@@ -2,11 +2,13 @@ import type { ActionResult } from "@sveltejs/kit";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import ActionForm from "../ActionForm.fixtures.svelte";
-import createEnhance from "../createEnhance.js";
-import { contactSchema } from "../fixtures.js";
-import OwnedActionForm from "../OwnedActionForm.fixtures.svelte";
-import type { ContactInput } from "../types.js";
+import type { ContactInput } from "../index.js";
+import {
+  ActionForm,
+  contactSchema,
+  createEnhance,
+  OwnedActionForm,
+} from "../index.js";
 
 /** The action's answer: the posted values, and the messages on a failure. */
 type Answer = { values?: ContactInput; errors?: Partial<ContactInput> };
