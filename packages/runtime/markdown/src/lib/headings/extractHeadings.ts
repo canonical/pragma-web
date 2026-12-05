@@ -23,7 +23,7 @@ function isHeadingTag(tagName: string): tagName is keyof typeof HEADING_DEPTHS {
 export default function extractHeadings(source: string): readonly Heading[] {
   // Read sanitised, as `Markdown` renders by default: a heading written in raw
   // HTML is removed by the sanitiser, so it is not listed, as it is not drawn.
-  const tree: Root = readHast(source, true);
+  const tree: Root = readHast(source, { sanitize: true });
   const headings: Heading[] = [];
 
   visit(tree, "element", (element: Element) => {

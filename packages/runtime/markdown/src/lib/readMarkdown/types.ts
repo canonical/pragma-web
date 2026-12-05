@@ -25,6 +25,13 @@ export type ReadMarkdownOptions = {
    * sanitised, it is removed; unsanitised, it is kept as literal text.
    */
   readonly sanitize?: boolean;
+  /**
+   * The tags the text may use, such as `["Callout", "Icon"]`: names that
+   * start with a capital letter. Other names are ignored. With none, the
+   * text is plain Markdown, and `<` before a letter is raw HTML. Defaults to
+   * none.
+   */
+  readonly tags?: readonly string[];
 };
 
 /** What `readMarkdown` returns. */
@@ -32,8 +39,8 @@ export type ReadMarkdownResult = {
   /** The document's HTML syntax tree, ready for `MarkdownTree`. */
   readonly tree: MarkdownTreeData;
   /**
-   * The problems found while reading, in source order. A document with
-   * problems still has a tree.
+   * The problems found in the text's tags. A text with problems still has a
+   * tree: the text read as plain Markdown.
    */
   readonly errors: readonly MarkdownError[];
 };

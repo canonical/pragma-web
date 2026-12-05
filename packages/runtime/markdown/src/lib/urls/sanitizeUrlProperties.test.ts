@@ -27,6 +27,16 @@ describe("sanitizeUrlProperties", () => {
     });
   });
 
+  it("treats every URL attribute of a tag as a URL", () => {
+    expect(
+      sanitizeUrlProperties("Link", {
+        href: "javascript:alert(1)",
+        src: "data:text/html,x",
+        title: "javascript:kept",
+      }),
+    ).toEqual({ href: "", src: "", title: "javascript:kept" });
+  });
+
   it("does not modify its input", () => {
     const properties = { href: "javascript:alert(1)" };
     sanitizeUrlProperties("a", properties);

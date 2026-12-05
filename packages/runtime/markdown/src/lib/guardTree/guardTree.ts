@@ -1,4 +1,6 @@
 import type { ElementContent, Properties, Root } from "hast";
+import isAllowedTagAttribute from "../tags/isAllowedTagAttribute.js";
+import isTagName from "../tags/isTagName.js";
 import { sanitizeUrlProperties } from "../urls/index.js";
 import {
   EVENT_HANDLER_PROPERTY,
@@ -29,16 +31,34 @@ function isPropertyValue(value: unknown): value is Properties[string] {
   );
 }
 
-/** Keep the properties that are plain values and not instructions. */
+/** Tell whether a property may be kept on an element of this tag. */
+function isAllowedProperty(
+  tagName: string,
+  name: string,
+  value: unknown,
+): value is Properties[string] {
+  if (isTagName(tagName)) {
+    return (
+      isAllowedTagAttribute(name) &&
+      (typeof value === "string" || value === true)
+    );
+  }
+  return (
+    !EVENT_HANDLER_PROPERTY.test(name) &&
+    !REFUSED_PROPERTIES.has(name) &&
+    isPropertyValue(value)
+  );
+}
+
+/**
+ * Keep the properties that are plain values and not instructions: on a tag,
+ * only quoted strings and bare attributes, as a text can write them.
+ */
 function guardProperties(tagName: string, properties: unknown): Properties {
   const result: Properties = {};
   if (isRecord(properties)) {
     for (const [name, value] of Object.entries(properties)) {
-      if (
-        !EVENT_HANDLER_PROPERTY.test(name) &&
-        !REFUSED_PROPERTIES.has(name) &&
-        isPropertyValue(value)
-      ) {
+      if (isAllowedProperty(tagName, name, value)) {
         result[name] = value;
       }
     }
@@ -96,11 +116,13 @@ function guardNode(
  * drawers for different frameworks agree on what is drawn.
  *
  * Kept: text, and elements that are in `KNOWN_ELEMENTS` or named in
- * `tagNames`. Refused, with everything inside them: any other element, and
+ * `tagNames`; a tag (a name that starts with a capital letter) with no entry
+ * there is refused, so a drawer never draws it as a bare element. Refused, with everything inside them: any other element, and
  * any other kind of node (raw HTML, comments, MDX nodes). Refused on the
  * elements that are kept: event-handler properties, the properties in
  * `REFUSED_PROPERTIES`, and values that are not plain strings, numbers,
- * booleans or lists of them. URL attributes are passed through `sanitizeUrl`.
+ * booleans or lists of them; on a tag, anything `isAllowedTagAttribute`
+ * refuses and any value but a string or `true`. URL attributes are passed through `sanitizeUrl`.
  * Anything that is not a root yields an empty root.
  *
  * `import { guardTree } from "@canonical/markdown-core/draw";`

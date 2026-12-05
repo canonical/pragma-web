@@ -1,15 +1,19 @@
 import type { Root as HastRoot } from "hast";
+import { sanitize as sanitizeTree } from "hast-util-sanitize";
 import type { Root as MdastRoot } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { toHast } from "mdast-util-to-hast";
+import type { Pluggable } from "unified";
 import {
+  createTagSchema,
   rehypePreset,
   remarkPreset,
   sanitizedRehypePreset,
 } from "../presets/index.js";
+import { remarkTagSyntax, remarkTags } from "../tags/index.js";
 import attachPreset from "./attachPreset.js";
 import { TO_HAST_OPTIONS } from "./constants.js";
-import type { PipelineData, Transformer } from "./types.js";
+import type { PipelineData, ReadHastOptions, Transformer } from "./types.js";
 
 /** Run transformers over a tree in order, keeping any tree one returns. */
 function runTransformers<Tree>(
@@ -23,15 +27,16 @@ function runTransformers<Tree>(
   return current;
 }
 
-/**
- * The parser settings and transformers of one pipeline, attached once.
- */
-function createPipeline(rehype: typeof rehypePreset) {
+/** Attach a remark and a rehype preset once, and return the pipeline. */
+function createPipeline(
+  remark: readonly Pluggable[],
+  rehype: readonly Pluggable[],
+): (source: string) => HastRoot {
   const data: PipelineData = {};
   const context = { data: () => data };
-  const remarkTransformers = attachPreset<MdastRoot>(remarkPreset, context);
+  const remarkTransformers = attachPreset<MdastRoot>(remark, context);
   const rehypeTransformers = attachPreset<HastRoot>(rehype, context);
-  return (source: string): HastRoot => {
+  return (source) => {
     const mdast = fromMarkdown(source, {
       extensions: data.micromarkExtensions,
       mdastExtensions: data.fromMarkdownExtensions,
@@ -44,20 +49,45 @@ function createPipeline(rehype: typeof rehypePreset) {
   };
 }
 
-const readSanitized = createPipeline(sanitizedRehypePreset);
-const readUnsanitized = createPipeline(rehypePreset);
+const readSanitized = createPipeline(remarkPreset, sanitizedRehypePreset);
+const readUnsanitized = createPipeline(remarkPreset, rehypePreset);
+
+/**
+ * Read a text that may hold tags: the same steps as plain Markdown, with the
+ * tag syntax switched on, the tags checked and turned into elements, and the
+ * sanitiser letting the allowed tags through.
+ */
+function readWithTags(
+  source: string,
+  { sanitize, tags, errors }: Required<ReadHastOptions>,
+): HastRoot {
+  const rehypeSanitizeTags = () => (tree: HastRoot) =>
+    sanitizeTree(tree, createTagSchema(tree, tags)) as HastRoot;
+  return createPipeline(
+    [remarkTagSyntax, ...remarkPreset, [remarkTags, { tags, errors }]],
+    sanitize ? [rehypeSanitizeTags, ...rehypePreset] : rehypePreset,
+  )(source);
+}
 
 /**
  * Read Markdown into its HTML syntax tree with the presets every renderer
  * runs: `remarkPreset`, then the conversion to HTML with raw HTML kept as
  * `raw` nodes, then `rehypePreset`, preceded by the sanitiser when
- * `sanitize` is `true`.
+ * `sanitize` is `true`. With `tags`, the text is read as Markdown with tags,
+ * and the problems found in its tags are added to `errors`; the parser
+ * throws on a tag it cannot read.
  *
  * The presets are unified plugins, so a unified pipeline (the MDX preset, or
  * one a consumer builds) runs exactly the same steps. Here they are attached
  * without a unified processor, which keeps the processor out of every bundle
  * that only reads.
  */
-export default function readHast(source: string, sanitize: boolean): HastRoot {
+export default function readHast(
+  source: string,
+  { sanitize, tags, errors = [] }: ReadHastOptions,
+): HastRoot {
+  if (tags !== undefined && tags.size > 0) {
+    return readWithTags(source, { sanitize, tags, errors });
+  }
   return sanitize ? readSanitized(source) : readUnsanitized(source);
 }

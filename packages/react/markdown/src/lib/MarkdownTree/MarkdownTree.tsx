@@ -1,5 +1,5 @@
 import { guardTree } from "@canonical/markdown-core/draw";
-import { toJsxRuntime } from "hast-util-to-jsx-runtime";
+import { type Components, toJsxRuntime } from "hast-util-to-jsx-runtime";
 import type { ReactElement } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { defaultComponents } from "../elements/index.js";
@@ -25,7 +25,7 @@ export default function MarkdownTree({
 }: MarkdownTreeProps): ReactElement {
   return toJsxRuntime(guardTree(tree, { tagNames: Object.keys(components) }), {
     Fragment,
-    components,
+    components: components as Components,
     ignoreInvalidStyle: true,
     jsx,
     jsxs,

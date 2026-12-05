@@ -1,5 +1,6 @@
 import type { Extension as FromMarkdownExtension } from "mdast-util-from-markdown";
 import type { Extension as MicromarkExtension } from "micromark-util-types";
+import type { MarkdownError } from "../readMarkdown/types.js";
 
 /**
  * The data the presets' plugins keep on a processor: the syntax extensions
@@ -23,3 +24,13 @@ export type PresetPlugin<Tree> = (
   this: PluginContext,
   options?: unknown,
 ) => Transformer<Tree> | undefined;
+
+/** Options of `readHast`. */
+export type ReadHastOptions = {
+  /** Whether to sanitise the tree. */
+  readonly sanitize: boolean;
+  /** The tags the text may use; none means plain Markdown. */
+  readonly tags?: ReadonlySet<string>;
+  /** Where the problems found in tags are reported. */
+  readonly errors?: MarkdownError[];
+};

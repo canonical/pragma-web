@@ -16,7 +16,7 @@ import {
 } from "../../../testing/fixtures.js";
 import { defaultComponents } from "../elements/index.js";
 import { Markdown } from "../Markdown/index.js";
-import type { MarkdownElementProps } from "../types.js";
+import type { MarkdownComponents, MarkdownElementProps } from "../types.js";
 import MarkdownTree from "./MarkdownTree.js";
 
 const documents: readonly (readonly [string, string])[] = [
@@ -49,7 +49,7 @@ function countNodes(tree: Root): number {
 }
 
 /** Draw a tree to static markup with the default components. */
-function draw(tree: unknown, components?: object): string {
+function draw(tree: unknown, components?: MarkdownComponents): string {
   return renderToStaticMarkup(
     <MarkdownTree tree={tree as Root} {...(components && { components })} />,
   );

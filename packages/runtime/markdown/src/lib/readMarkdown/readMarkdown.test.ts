@@ -3,6 +3,12 @@ import { toString as getText } from "hast-util-to-string";
 import { visit } from "unist-util-visit";
 import { describe, expect, it, vi } from "vitest";
 import {
+  CORPUS_TAGS,
+  featureDocuments,
+  hostileDocuments,
+  proseDocuments,
+} from "../../testing/corpus.js";
+import {
   admonitionDocument,
   duplicateHeadingsDocument,
   footnoteDocument,
@@ -134,5 +140,180 @@ describe("readMarkdown", () => {
       vi.doUnmock("react/jsx-runtime");
       vi.resetModules();
     }
+  });
+
+  describe("with tags", () => {
+    const tags = ["Callout", "Icon", "Link"];
+
+    it("reads an allowed tag into an element with string attributes", () => {
+      const { tree, errors } = readMarkdown(
+        '<Callout title="Hi" open>\n\n**Bold**\n\n</Callout>',
+        { tags },
+      );
+
+      expect(errors).toEqual([]);
+      expect(tree.children[0]).toMatchObject({
+        type: "element",
+        tagName: "Callout",
+        properties: { title: "Hi", open: true },
+      });
+      expect(elements(tree, "strong")).toHaveLength(1);
+    });
+
+    it("takes the paragraph away from a line that holds only tags", () => {
+      const { tree } = readMarkdown(
+        '<Icon name="a" /> <Link href="/b">B</Link>',
+        { tags },
+      );
+
+      expect(elements(tree, "p")).toEqual([]);
+      expect(
+        tree.children.flatMap((child) =>
+          child.type === "element" ? [child.tagName] : [],
+        ),
+      ).toEqual(["Icon", "Link"]);
+    });
+
+    it("keeps whitespace HTML does not collapse between unwrapped tags", () => {
+      const { tree } = readMarkdown('<Icon name="a" />\f<Icon name="b" />', {
+        tags,
+      });
+
+      expect(tree.children.map((child) => child.type)).toEqual([
+        "element",
+        "text",
+        "text",
+        "text",
+        "element",
+      ]);
+    });
+
+    it("keeps the paragraph around a tag in a line of text", () => {
+      const { tree } = readMarkdown('Status: <Icon name="a" /> done.', {
+        tags,
+      });
+
+      expect(elements(tree, "p")).toHaveLength(1);
+    });
+
+    it("ignores names that are not tag names", () => {
+      expect(readMarkdown("<em>x</em>", { tags: ["em"] })).toEqual(
+        readMarkdown("<em>x</em>"),
+      );
+    });
+
+    it.each([
+      ["<Marquee>x</Marquee>", 1, 1, "`<Marquee>` is not an allowed tag"],
+      [
+        "a <kbd>b</kbd>",
+        1,
+        3,
+        "`<kbd>` is an HTML element; only tags that start with a capital letter are allowed",
+      ],
+      ["<>x</>", 1, 1, "Fragments (`<>`) are not allowed"],
+      [
+        "<Icon\n  size={2} />",
+        2,
+        3,
+        "Attribute `size` must be a quoted string",
+      ],
+      ["<Icon {...x} />", 1, 7, "Spread attributes are not allowed"],
+      ['<Icon onClick="x" />', 1, 7, "Attribute `onClick` is not allowed"],
+      ['<Icon style="x" />', 1, 7, "Attribute `style` is not allowed"],
+    ])("reports %j at %i:%i", (source, line, column, message) => {
+      const { errors } = readMarkdown(source, { tags });
+
+      expect(errors).toEqual([{ line, column, message }]);
+    });
+
+    it("reports what the parser cannot read, with its position", () => {
+      const { errors } = readMarkdown('one\n\n<Callout title="x">', {
+        tags,
+      });
+
+      expect(errors).toHaveLength(1);
+      expect(errors[0]).toMatchObject({ line: 3 });
+      expect(errors[0]?.message).toMatch(/closing tag/i);
+    });
+
+    it("reads a text with problems as plain Markdown", () => {
+      const source = "**Bold** <Marquee>x</Marquee>";
+      const { tree, errors } = readMarkdown(source, { tags });
+
+      expect(errors).toHaveLength(1);
+      expect(tree).toEqual(readMarkdown(source).tree);
+    });
+
+    it("keeps a tag's unsafe URL out, sanitised or not", () => {
+      const source = '<Link href="javascript:alert(1)">x</Link>';
+
+      expect(readMarkdown(source, { tags }).tree.children[0]).toMatchObject({
+        tagName: "Link",
+        properties: {},
+      });
+      expect(
+        readMarkdown(source, { tags, sanitize: false }).tree.children[0],
+      ).toMatchObject({ tagName: "Link", properties: { href: "" } });
+    });
+
+    it("lets a tag keep any other attribute, without prefixing ids", () => {
+      const { tree } = readMarkdown(
+        '<Link href="/x" id="location" name="cookie" iconSet="brand">x</Link>',
+        { tags },
+      );
+
+      expect(tree.children[0]).toMatchObject({
+        properties: {
+          href: "/x",
+          id: "location",
+          name: "cookie",
+          iconSet: "brand",
+        },
+      });
+    });
+  });
+
+  describe("corpus", () => {
+    it.each(featureDocuments.map((document) => [document.id, document]))(
+      "reports the expected problems for %s",
+      (_id, document) => {
+        expect(
+          readMarkdown(document.source, { tags: CORPUS_TAGS }).errors,
+        ).toHaveLength(document.errors);
+      },
+    );
+
+    it.each(proseDocuments.map((document) => [document.id, document]))(
+      "reads prose %s the same with tags as without",
+      (_id, document) => {
+        expect(
+          readMarkdown(document.source, { tags: CORPUS_TAGS }).tree,
+        ).toEqual(readMarkdown(document.source).tree);
+      },
+    );
+
+    it.each(hostileDocuments.map((document) => [document.id, document]))(
+      "reads %s into nothing that runs",
+      (_id, document) => {
+        for (const tags of [[], CORPUS_TAGS]) {
+          for (const sanitize of [true, false]) {
+            const { tree } = readMarkdown(document.source, { tags, sanitize });
+            visit(tree, "element", (element: Element) => {
+              expect(element.tagName).not.toMatch(
+                /^(script|style|iframe|object|embed|svg|math|form)$/i,
+              );
+              for (const [name, value] of Object.entries(element.properties)) {
+                expect(name).not.toMatch(
+                  /^on|^dangerouslySetInnerHTML$|^style$/i,
+                );
+                expect(String(value)).not.toMatch(
+                  /^\s*(javascript|vbscript|data):/i,
+                );
+              }
+            });
+          }
+        }
+      },
+    );
   });
 });

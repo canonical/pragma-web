@@ -108,6 +108,48 @@ describe("guardTree", () => {
     ]);
   });
 
+  it("keeps a named tag's string and bare attributes only", () => {
+    expect(
+      guardedChildren(
+        paragraph({
+          type: "element",
+          tagName: "Link",
+          properties: {
+            href: "javascript:alert(1)",
+            title: "t",
+            open: true,
+            hidden: false,
+            size: 2,
+            style: "color:red",
+            onClick: "x",
+          },
+          children: [],
+        }),
+        ["Link"],
+      ),
+    ).toEqual([
+      {
+        type: "element",
+        tagName: "Link",
+        properties: { href: "", title: "t", open: true },
+        children: [],
+      },
+    ]);
+  });
+
+  it("refuses a tag that is not named, with what it holds", () => {
+    expect(
+      guardedChildren(
+        paragraph({
+          type: "element",
+          tagName: "Callout",
+          properties: {},
+          children: [{ type: "text", value: "x" }],
+        }),
+      ),
+    ).toEqual([]);
+  });
+
   it("empties an unsafe link", () => {
     expect(
       guardedChildren(
