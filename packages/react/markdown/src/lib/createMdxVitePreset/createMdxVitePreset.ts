@@ -1,6 +1,6 @@
-import { rehypePreset, remarkPreset } from "@canonical/markdown-core";
 import mdx from "@mdx-js/rollup";
 import type { Plugin } from "vite";
+import { MDX_PLUGINS } from "./constants.js";
 
 /**
  * Create the Vite plugin that compiles `.mdx` files with the same unified
@@ -21,8 +21,7 @@ import type { Plugin } from "vite";
 export default function createMdxVitePreset(): Plugin {
   return {
     ...mdx({
-      remarkPlugins: [...remarkPreset],
-      rehypePlugins: [...rehypePreset],
+      ...MDX_PLUGINS,
       providerImportSource: "@canonical/markdown-react/mdx",
       mdExtensions: [],
     }),
