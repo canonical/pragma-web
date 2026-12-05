@@ -6,7 +6,7 @@ import { RESULT_DISPLAY_DURATION } from "./constants.js";
 import { FileUploadInput } from "./index.js";
 import type { UploadOptions } from "./types.js";
 
-const file = (name: string, size = 1, type = "text/plain"): File => {
+const createFile = (name: string, size = 1, type = "text/plain"): File => {
   const created = new File(["x"], name, { type, lastModified: 0 });
   Object.defineProperty(created, "size", { value: size });
   return created;
@@ -81,8 +81,8 @@ describe("FileUploadInput (presentational)", () => {
     expect(choose.textContent).toBe("Choose file");
     expect(choose.type).toBe("button");
     expect(choose.className).toBe("ds button secondary");
-    expect(choose.querySelector("use")?.getAttribute("href")).toBe(
-      "/icons/upload.svg#upload",
+    expect(choose.querySelector("use")?.getAttribute("href")).toMatch(
+      /^#\w+-upload$/,
     );
   });
 
@@ -97,9 +97,9 @@ describe("FileUploadInput (presentational)", () => {
       disabled: true,
       "data-testid": "root",
     } as never);
-    const root = page.container.querySelector(".ds.input.file-upload");
-    expect(root?.className).toBe("ds input file-upload disabled extra");
-    expect(root?.getAttribute("data-testid")).toBe("root");
+    const rootElement = page.container.querySelector(".ds.input.file-upload");
+    expect(rootElement?.className).toBe("ds input file-upload disabled extra");
+    expect(rootElement?.getAttribute("data-testid")).toBe("root");
   });
 
   it("keeps a hidden native input with the accept list beside the drop area", async () => {
@@ -165,12 +165,12 @@ describe("FileUploadInput (presentational)", () => {
       binding: "files",
       multiple: true,
     });
-    choose(page.container, [file("a.txt"), file("b.txt")]);
+    choose(page.container, [createFile("a.txt"), createFile("b.txt")]);
     await expect
       .poll(() => readNames(page.container))
       .toEqual(["a.txt", "b.txt"]);
     expect(readBound(page.container)).toEqual([{}, {}]);
-    choose(page.container, [file("c.txt")]);
+    choose(page.container, [createFile("c.txt")]);
     await expect
       .poll(() => readNames(page.container))
       .toEqual(["a.txt", "b.txt", "c.txt"]);
@@ -178,7 +178,7 @@ describe("FileUploadInput (presentational)", () => {
 
   it("keeps only the first file in single-file mode", async () => {
     const page = await render(Bound, { of: FileUploadInput, binding: "files" });
-    choose(page.container, [file("a.txt"), file("b.txt")]);
+    choose(page.container, [createFile("a.txt"), createFile("b.txt")]);
     await expect.poll(() => readNames(page.container)).toEqual(["a.txt"]);
   });
 
@@ -186,7 +186,7 @@ describe("FileUploadInput (presentational)", () => {
     const page = await render(Bound, {
       of: FileUploadInput,
       binding: "files",
-      value: [file("a.txt")],
+      value: [createFile("a.txt")],
       multiple: true,
     });
     // Some browsers fire `change` with no files when the picker is cancelled.
@@ -220,7 +220,7 @@ describe("FileUploadInput (presentational)", () => {
       drag(area, "drop");
       await expect.poll(() => area.classList.contains("drag-over")).toBe(false);
       expect(readBound(page.container)).toBeNull();
-      drag(area, "drop", [file("a.txt")]);
+      drag(area, "drop", [createFile("a.txt")]);
       await expect.poll(() => readNames(page.container)).toEqual(["a.txt"]);
     });
 
@@ -232,7 +232,7 @@ describe("FileUploadInput (presentational)", () => {
       });
       const area = dropArea(page.container);
       drag(area, "dragover");
-      drag(area, "drop", [file("a.txt")]);
+      drag(area, "drop", [createFile("a.txt")]);
       await tick();
       expect(area.classList.contains("drag-over")).toBe(false);
       expect(readBound(page.container)).toBeNull();
@@ -243,11 +243,13 @@ describe("FileUploadInput (presentational)", () => {
     it("shows each file's name, with the full name as a tooltip, and size", async () => {
       const page = await render(FileUploadInput, {
         multiple: true,
-        files: [file("report.pdf", 2048)],
+        files: [createFile("report.pdf", 2048)],
       });
-      const name = page.container.querySelector(".file-name") as HTMLElement;
-      expect(name.textContent).toBe("report.pdf");
-      expect(name.title).toBe("report.pdf");
+      const nameElement = page.container.querySelector(
+        ".file-name",
+      ) as HTMLElement;
+      expect(nameElement.textContent).toBe("report.pdf");
+      expect(nameElement.title).toBe("report.pdf");
       expect(page.container.querySelector(".file-size")?.textContent).toBe(
         "2 kB",
       );
@@ -256,14 +258,14 @@ describe("FileUploadInput (presentational)", () => {
     it("hides the size when showFileSize is off", async () => {
       const page = await render(FileUploadInput, {
         showFileSize: false,
-        files: [file("a.txt")],
+        files: [createFile("a.txt")],
       });
       expect(page.container.querySelector(".file-size")).toBeNull();
     });
 
     it("renders the size with the messages' format", async () => {
       const page = await render(FileUploadInput, {
-        files: [file("a.txt", 3)],
+        files: [createFile("a.txt", 3)],
         messages: { fileSize: (bytes) => `${bytes} octets` },
       });
       expect(page.container.querySelector(".file-size")?.textContent).toBe(
@@ -276,7 +278,7 @@ describe("FileUploadInput (presentational)", () => {
         of: FileUploadInput,
         binding: "files",
         multiple: true,
-        value: [file("a.txt"), file("b.txt")],
+        value: [createFile("a.txt"), createFile("b.txt")],
       });
       const input = nativeInput(page.container);
       await expect.poll(() => input.files?.length).toBe(2);
@@ -286,10 +288,10 @@ describe("FileUploadInput (presentational)", () => {
     });
 
     it("gives two files with the same name, or one file listed twice, their own tiles", async () => {
-      const twice = file("a.txt");
+      const twice = createFile("a.txt");
       const page = await render(FileUploadInput, {
         multiple: true,
-        files: [file("a.txt"), file("a.txt"), twice, twice],
+        files: [createFile("a.txt"), createFile("a.txt"), twice, twice],
       });
       expect(readNames(page.container)).toHaveLength(4);
     });
@@ -298,14 +300,16 @@ describe("FileUploadInput (presentational)", () => {
       const page = await render(FileUploadInput, {
         disabled: true,
         multiple: true,
-        files: [file("a.txt")],
+        files: [createFile("a.txt")],
       });
       expect(page.container.querySelector(".file-list")).toBeNull();
       expect(chooseButton(page.container).disabled).toBe(true);
     });
 
     it("draws no status for a file that is not uploaded live", async () => {
-      const page = await render(FileUploadInput, { files: [file("a.txt")] });
+      const page = await render(FileUploadInput, {
+        files: [createFile("a.txt")],
+      });
       expect(page.container.querySelector(".file-status")).toBeNull();
     });
   });
@@ -322,11 +326,11 @@ describe("FileUploadInput (presentational)", () => {
       const revokeObjectURL = vi
         .spyOn(URL, "revokeObjectURL")
         .mockImplementation(() => {});
-      const image = file("photo.png", 10, "image/png");
+      const image = createFile("photo.png", 10, "image/png");
       const page = await render(FileUploadInput, { files: [image] });
-      const preview = page.container.querySelector(".thumbnail > img");
-      expect(preview?.getAttribute("src")).toBe("blob:preview");
-      expect(preview?.getAttribute("alt")).toBe("");
+      const previewElement = page.container.querySelector(".thumbnail > img");
+      expect(previewElement?.getAttribute("src")).toBe("blob:preview");
+      expect(previewElement?.getAttribute("alt")).toBe("");
       expect(createObjectURL).toHaveBeenCalledWith(image);
 
       await page.rerender({ files: [] });
@@ -339,7 +343,7 @@ describe("FileUploadInput (presentational)", () => {
       (URL as any).createObjectURL = undefined;
       try {
         const page = await render(FileUploadInput, {
-          files: [file("photo.png", 10, "image/png")],
+          files: [createFile("photo.png", 10, "image/png")],
         });
         expect(
           page.container.querySelector(".thumbnail")?.childElementCount,
@@ -349,8 +353,25 @@ describe("FileUploadInput (presentational)", () => {
       }
     });
 
+    it("has no preview where object URLs are unsupported", async () => {
+      const original = URL.createObjectURL;
+      // biome-ignore lint/suspicious/noExplicitAny: removes a browser API
+      (URL as any).createObjectURL = undefined;
+      try {
+        const page = await render(FileUploadInput, {
+          files: [createFile("photo.png", 10, "image/png")],
+        });
+        expect(page.container.querySelector(".thumbnail-preview")).toBeNull();
+        expect(document.querySelector(".file-upload-preview")).toBeNull();
+      } finally {
+        URL.createObjectURL = original;
+      }
+    });
+
     it("draws no thumbnail for a file that is not an image", async () => {
-      const page = await render(FileUploadInput, { files: [file("a.txt")] });
+      const page = await render(FileUploadInput, {
+        files: [createFile("a.txt")],
+      });
       expect(page.container.querySelector(".thumbnail")).toBeNull();
     });
   });
@@ -359,30 +380,32 @@ describe("FileUploadInput (presentational)", () => {
     it("errors on a file that accept does not allow, and links the message", async () => {
       const page = await render(FileUploadInput, {
         accept: ".pdf",
-        files: [file("notes.txt")],
+        files: [createFile("notes.txt")],
       });
-      const tile = page.container.querySelector("li") as HTMLElement;
-      const paragraph = page.container.querySelector(
+      const tileElement = page.container.querySelector("li") as HTMLElement;
+      const paragraphElement = page.container.querySelector(
         ".file-message",
       ) as HTMLElement;
-      expect(paragraph.textContent).toBe("File type is not accepted.");
-      expect(tile.className).toBe("file-item error");
-      expect(tile.getAttribute("aria-describedby")).toBe(paragraph.id);
+      expect(paragraphElement.textContent).toBe("File type is not accepted.");
+      expect(tileElement.className).toBe("file-item error");
+      expect(tileElement.getAttribute("aria-describedby")).toBe(
+        paragraphElement.id,
+      );
       expect(
         button(page.container, "Remove notes.txt").getAttribute(
           "aria-describedby",
         ),
-      ).toBe(paragraph.id);
-      const icon = paragraph.querySelector("svg") as SVGElement;
-      expect(icon.getAttribute("role")).toBe("img");
-      expect(icon.getAttribute("aria-label")).toBe("Error:");
-      expect(icon.hasAttribute("aria-hidden")).toBe(false);
+      ).toBe(paragraphElement.id);
+      const iconElement = paragraphElement.querySelector("svg") as SVGElement;
+      expect(iconElement.getAttribute("role")).toBe("img");
+      expect(iconElement.getAttribute("aria-label")).toBe("Error:");
+      expect(iconElement.hasAttribute("aria-hidden")).toBe(false);
     });
 
     it("errors on a file larger than maxSize", async () => {
       const page = await render(FileUploadInput, {
         maxSize: 1024,
-        files: [file("big.txt", 4096)],
+        files: [createFile("big.txt", 4096)],
       });
       expect(page.container.querySelector(".message-text")?.textContent).toBe(
         "File size exceeds 1 kB.",
@@ -391,7 +414,7 @@ describe("FileUploadInput (presentational)", () => {
 
     it("shows a validateFile warning", async () => {
       const page = await render(FileUploadInput, {
-        files: [file("a.txt")],
+        files: [createFile("a.txt")],
         validateFile: () => ({
           level: "warning",
           message: "This file is large.",
@@ -413,7 +436,7 @@ describe("FileUploadInput (presentational)", () => {
         accept: "text/*",
         maxSize: 10,
         validateFile: () => undefined,
-        files: [file("a.txt", 5)],
+        files: [createFile("a.txt", 5)],
       });
       expect(page.container.querySelector(".file-message")).toBeNull();
       expect(
@@ -428,7 +451,7 @@ describe("FileUploadInput (presentational)", () => {
         of: FileUploadInput,
         binding: "files",
       });
-      choose(page.container, [file("a.txt")]);
+      choose(page.container, [createFile("a.txt")]);
       await expect.poll(() => dropArea(page.container)).toBeNull();
       // The native input stays, so the file still posts.
       expect(nativeInput(page.container)).not.toBeNull();
@@ -438,7 +461,7 @@ describe("FileUploadInput (presentational)", () => {
 
     it("keeps the field error while a chosen file hides the drop area", async () => {
       const page = await render(FileUploadInput, {
-        files: [file("a.txt")],
+        files: [createFile("a.txt")],
         "aria-describedby": "field-error",
         error: fieldError,
       });
@@ -455,7 +478,7 @@ describe("FileUploadInput (presentational)", () => {
     it("stays when multiple", async () => {
       const page = await render(FileUploadInput, {
         multiple: true,
-        files: [file("a.txt")],
+        files: [createFile("a.txt")],
       });
       expect(dropArea(page.container)).not.toBeNull();
     });
@@ -498,16 +521,16 @@ describe("FileUploadInput (presentational)", () => {
       const page = await render(FileUploadInput, {
         showDropArea: false,
         multiple: true,
-        files: [file("a.txt")],
+        files: [createFile("a.txt")],
         error: fieldError,
       });
       expect(dropArea(page.container)).toBeNull();
       // The group stays, holding only the error.
-      const group = page.container.querySelector(".drop-area-group");
-      expect(group?.children).toHaveLength(1);
-      expect(group?.querySelector(":scope > .field-error")?.textContent).toBe(
-        "Too many files.",
-      );
+      const groupElement = page.container.querySelector(".drop-area-group");
+      expect(groupElement?.children).toHaveLength(1);
+      expect(
+        groupElement?.querySelector(":scope > .field-error")?.textContent,
+      ).toBe("Too many files.");
       // The native input stays, so the files still post, and the list shows.
       expect(nativeInput(page.container)).not.toBeNull();
       expect(readNames(page.container)).toEqual(["a.txt"]);
@@ -517,7 +540,7 @@ describe("FileUploadInput (presentational)", () => {
       const page = await render(FileUploadInput, {
         showDropArea: false,
         multiple: true,
-        files: [file("a.txt")],
+        files: [createFile("a.txt")],
       });
       expect(page.container.querySelector(".drop-area-group")).toBeNull();
     });
@@ -526,7 +549,7 @@ describe("FileUploadInput (presentational)", () => {
       const page = await render(FileUploadInput, {
         showDropArea: false,
         multiple: true,
-        files: [file("a.txt"), file("b.exe")],
+        files: [createFile("a.txt"), createFile("b.exe")],
         accept: ".txt",
         "aria-describedby": "field-error",
         error: fieldError,
@@ -548,7 +571,7 @@ describe("FileUploadInput (presentational)", () => {
     it("leaves the file actions their own description while the drop area shows", async () => {
       const page = await render(FileUploadInput, {
         multiple: true,
-        files: [file("a.txt")],
+        files: [createFile("a.txt")],
         "aria-describedby": "field-error",
       });
       expect(
@@ -563,7 +586,7 @@ describe("FileUploadInput (presentational)", () => {
       const page = await render(FileUploadInput, {
         showFileList: false,
         multiple: true,
-        files: [file("a.txt")],
+        files: [createFile("a.txt")],
       });
       expect(page.container.querySelector(".file-list")).toBeNull();
       expect(dropArea(page.container)).not.toBeNull();
@@ -572,7 +595,7 @@ describe("FileUploadInput (presentational)", () => {
     it("keeps the single-file drop area while the file list is off", async () => {
       const page = await render(FileUploadInput, {
         showFileList: false,
-        files: [file("a.txt")],
+        files: [createFile("a.txt")],
       });
       expect(dropArea(page.container)).not.toBeNull();
     });
@@ -586,7 +609,7 @@ describe("FileUploadInput (presentational)", () => {
       try {
         const page = await render(FileUploadInput, {
           name: "docs",
-          files: [file("a.txt")],
+          files: [createFile("a.txt")],
         });
         expect(nativeInput(page.container).files?.length).toBe(0);
       } finally {
@@ -615,7 +638,7 @@ describe("FileUploadInput (live upload)", () => {
 
   it("uploads each chosen file with a signal and shows its progress", async () => {
     const { upload, calls } = deferredUpload();
-    const chosen = file("a.txt");
+    const chosen = createFile("a.txt");
     const page = await render(FileUploadInput, { upload, files: [chosen] });
     await settle();
 
@@ -624,9 +647,9 @@ describe("FileUploadInput (live upload)", () => {
     const region = status(page.container);
     expect(region.getAttribute("aria-live")).toBe("polite");
     expect(region.textContent).toBe("0%");
-    const spinner = region.querySelector("svg") as SVGElement;
-    expect(spinner.getAttribute("class")).toBe("ds spinner");
-    expect(spinner.getAttribute("aria-label")).toBe("Uploading a.txt");
+    const spinnerElement = region.querySelector("svg") as SVGElement;
+    expect(spinnerElement.getAttribute("class")).toBe("ds icon spinner");
+    expect(spinnerElement.getAttribute("aria-label")).toBe("Uploading a.txt");
     expect(button(page.container, "Cancel upload of a.txt")).not.toBeNull();
 
     calls[0].options.onProgress(0.456);
@@ -648,7 +671,7 @@ describe("FileUploadInput (live upload)", () => {
     const { upload, calls } = deferredUpload();
     const page = await render(FileUploadInput, {
       upload,
-      files: [file("a.txt")],
+      files: [createFile("a.txt")],
     });
     await settle();
     calls[0].resolve();
@@ -656,11 +679,11 @@ describe("FileUploadInput (live upload)", () => {
 
     const region = status(page.container);
     expect(region.textContent).toBe("100%");
-    const icon = region.querySelector("svg") as SVGElement;
-    expect(icon.getAttribute("class")).toBe("ds icon");
-    expect(icon.getAttribute("aria-label")).toBe("a.txt uploaded");
-    expect(icon.querySelector("use")?.getAttribute("href")).toBe(
-      "/icons/success-fill.svg#success-fill",
+    const iconElement = region.querySelector("svg") as SVGElement;
+    expect(iconElement.getAttribute("class")).toBe("ds icon");
+    expect(iconElement.getAttribute("aria-label")).toBe("a.txt uploaded");
+    expect(iconElement.querySelector("use")?.getAttribute("href")).toMatch(
+      /^#\w+-success-fill$/,
     );
     expect(button(page.container, "Remove a.txt")).not.toBeNull();
 
@@ -675,7 +698,7 @@ describe("FileUploadInput (live upload)", () => {
     const { upload, calls } = deferredUpload();
     const page = await render(FileUploadInput, {
       upload,
-      files: [file("a.txt")],
+      files: [createFile("a.txt")],
       validateFile: () => ({ level: "warning", message: "Check this." }),
     });
     await settle();
@@ -693,7 +716,7 @@ describe("FileUploadInput (live upload)", () => {
     const onuploadstatuschange = vi.fn();
     const page = await render(FileUploadInput, {
       upload,
-      files: [file("a.txt")],
+      files: [createFile("a.txt")],
       onuploadstatuschange,
     });
     await settle();
@@ -736,8 +759,8 @@ describe("FileUploadInput (live upload)", () => {
     expect(retry.getAttribute("aria-describedby")).toBe(
       page.container.querySelector(".file-message")?.id,
     );
-    expect(retry.querySelector("use")?.getAttribute("href")).toBe(
-      "/icons/change-version.svg#change-version",
+    expect(retry.querySelector("use")?.getAttribute("href")).toMatch(
+      /^#\w+-change-version$/,
     );
     retry.click();
     await settle();
@@ -750,7 +773,7 @@ describe("FileUploadInput (live upload)", () => {
     const { upload, calls } = deferredUpload();
     const page = await render(FileUploadInput, {
       upload,
-      files: [file("a.txt")],
+      files: [createFile("a.txt")],
       messages: {
         uploadFailed: (failed, reason) =>
           `${failed.name}: ${(reason as Error).message}`,
@@ -770,7 +793,7 @@ describe("FileUploadInput (live upload)", () => {
     });
     const page = await render(FileUploadInput, {
       upload,
-      files: [file("a.txt")],
+      files: [createFile("a.txt")],
     });
     await settle();
     expect(page.container.querySelector(".message-text")?.textContent).toBe(
@@ -786,7 +809,7 @@ describe("FileUploadInput (live upload)", () => {
       upload,
       multiple: true,
     });
-    choose(page.container, [file("a.txt")]);
+    choose(page.container, [createFile("a.txt")]);
     await settle();
 
     button(page.container, "Cancel upload of a.txt").click();
@@ -806,7 +829,7 @@ describe("FileUploadInput (live upload)", () => {
     const page = await render(FileUploadInput, {
       upload,
       multiple: true,
-      files: [file("a.txt"), file("b.txt")],
+      files: [createFile("a.txt"), createFile("b.txt")],
     });
     await settle();
     const retries = () =>
@@ -830,7 +853,7 @@ describe("FileUploadInput (live upload)", () => {
     const { upload, calls } = deferredUpload();
     const page = await render(FileUploadInput, {
       upload,
-      files: [file("a.txt")],
+      files: [createFile("a.txt")],
     });
     await settle();
     await page.rerender({ files: [] });
@@ -844,7 +867,7 @@ describe("FileUploadInput (live upload)", () => {
 
   it("stops being live when upload is removed", async () => {
     const { upload, calls } = deferredUpload();
-    const chosen = file("a.txt");
+    const chosen = createFile("a.txt");
     const page = await render(FileUploadInput, { upload, files: [chosen] });
     await settle();
     await page.rerender({ upload: undefined });
@@ -857,7 +880,7 @@ describe("FileUploadInput (live upload)", () => {
     await render(FileUploadInput, {
       upload,
       maxSize: 1,
-      files: [file("a.txt", 9)],
+      files: [createFile("a.txt", 9)],
     });
     await settle();
     expect(upload).not.toHaveBeenCalled();
@@ -865,7 +888,7 @@ describe("FileUploadInput (live upload)", () => {
 
   it("uploads each file once across renders", async () => {
     const { upload } = deferredUpload();
-    const chosen = file("a.txt");
+    const chosen = createFile("a.txt");
     const page = await render(FileUploadInput, { upload, files: [chosen] });
     await settle();
     await page.rerender({ files: [chosen], multiple: true });
@@ -877,7 +900,7 @@ describe("FileUploadInput (live upload)", () => {
     const { upload, calls } = deferredUpload();
     const page = await render(FileUploadInput, {
       upload,
-      files: [file("a.txt")],
+      files: [createFile("a.txt")],
     });
     await settle();
     page.unmount();
@@ -886,7 +909,7 @@ describe("FileUploadInput (live upload)", () => {
 
   it("clears a pending result timer when the file is removed", async () => {
     const { upload, calls } = deferredUpload();
-    const chosen = file("a.txt");
+    const chosen = createFile("a.txt");
     const page = await render(FileUploadInput, { upload, files: [chosen] });
     await settle();
     calls[0].resolve();

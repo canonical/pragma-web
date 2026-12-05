@@ -69,7 +69,7 @@ declare module "@canonical/ds-assets" {
 }
 ```
 
-Serve each SVG next to the built-in ones, at `/icons/maas-cluster.svg`. With Vite, that means putting it in `public/icons/`. Each file follows the same [specification](docs/ICONS.md#specification) as the built-in icons: a 16x16 viewBox, a `<g id="maas-cluster">` wrapper and `currentColor` fills. Start every name with your product (`maas-`), so it can never collide with an icon this package adds later. Only an application should declare custom icons: a published library that did would give every consumer the names without the SVG files behind them. `ICON_NAMES` and `ICON_METADATA` list only the built-in icons (`BuiltInIconName`), so custom icons don't appear in the icon search.
+With the React components, serve each SVG next to the built-in ones, at `/icons/maas-cluster.svg`. With Vite, that means putting it in `public/icons/`. The Svelte components draw icons inline instead: build the icon on the shared `Icon` of `@canonical/svelte-ds-global` (see its README), and serve no file. Each file follows the same [specification](docs/ICONS.md#specification) as the built-in icons: a 16x16 viewBox, a `<g id="maas-cluster">` wrapper and `currentColor` fills. Start every name with your product (`maas-`), so it can never collide with an icon this package adds later. Only an application should declare custom icons: a published library that did would give every consumer the names without the SVG files behind them. `ICON_NAMES` and `ICON_METADATA` list only the built-in icons (`BuiltInIconName`), so custom icons don't appear in the icon search.
 
 ## Fonts
 

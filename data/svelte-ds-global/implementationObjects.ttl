@@ -3,7 +3,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#>.
 @prefix ds: <https://ds.canonical.com/>.
 
-ds:implementation.library.svelte-ds-global ds:hasImplementation ds:implementation.svelte-ds-global.global.component.announcement, ds:implementation.svelte-ds-global.global.component.avatar, ds:implementation.svelte-ds-global.global.component.breadcrumbs, ds:implementation.svelte-ds-global.global.component.button, ds:implementation.svelte-ds-global.global.component.card, ds:implementation.svelte-ds-global.global.component.inline_code, ds:implementation.svelte-ds-global.global.component.link, ds:implementation.svelte-ds-global.global.component.tile, ds:implementation.svelte-ds-global.global.pattern.modal, ds:implementation.svelte-ds-global.global.pattern.skip_link, ds:implementation.svelte-ds-global.global.subcomponent.breadcrumbs-item, ds:implementation.svelte-ds-global.global.subcomponent.card-content, ds:implementation.svelte-ds-global.global.subcomponent.card-footer, ds:implementation.svelte-ds-global.global.subcomponent.card-header, ds:implementation.svelte-ds-global.global.subcomponent.card-image, ds:implementation.svelte-ds-global.global.subcomponent.modal-content, ds:implementation.svelte-ds-global.global.subcomponent.modal-footer, ds:implementation.svelte-ds-global.global.subcomponent.modal-header, ds:implementation.svelte-ds-global.global.subcomponent.tile-content, ds:implementation.svelte-ds-global.global.subcomponent.tile-header.
+ds:implementation.library.svelte-ds-global ds:hasImplementation ds:implementation.svelte-ds-global.global.component.announcement, ds:implementation.svelte-ds-global.global.component.avatar, ds:implementation.svelte-ds-global.global.component.breadcrumbs, ds:implementation.svelte-ds-global.global.component.button, ds:implementation.svelte-ds-global.global.component.card, ds:implementation.svelte-ds-global.global.component.icon, ds:implementation.svelte-ds-global.global.component.inline_code, ds:implementation.svelte-ds-global.global.component.link, ds:implementation.svelte-ds-global.global.component.tile, ds:implementation.svelte-ds-global.global.component.tooltip, ds:implementation.svelte-ds-global.global.component.tooltip_wrapper, ds:implementation.svelte-ds-global.global.pattern.modal, ds:implementation.svelte-ds-global.global.pattern.skip_link, ds:implementation.svelte-ds-global.global.subcomponent.breadcrumbs-item, ds:implementation.svelte-ds-global.global.subcomponent.card-content, ds:implementation.svelte-ds-global.global.subcomponent.card-footer, ds:implementation.svelte-ds-global.global.subcomponent.card-header, ds:implementation.svelte-ds-global.global.subcomponent.card-image, ds:implementation.svelte-ds-global.global.subcomponent.modal-content, ds:implementation.svelte-ds-global.global.subcomponent.modal-footer, ds:implementation.svelte-ds-global.global.subcomponent.modal-header, ds:implementation.svelte-ds-global.global.subcomponent.spinner, ds:implementation.svelte-ds-global.global.subcomponent.tile-content, ds:implementation.svelte-ds-global.global.subcomponent.tile-header.
 ds:implementation.svelte-ds-global.global.component.announcement a ds:ImplementationObject;
     ds:implementsBlock ds:global.component.announcement;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global/src/lib/_work_in_progress/Announcement/Announcement.svelte";
@@ -29,6 +29,11 @@ ds:implementation.svelte-ds-global.global.component.card a ds:ImplementationObje
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global/src/lib/component/Card/Card.svelte";
     ds:importStatement "import { Card } from \"@canonical/svelte-ds-global\";";
     ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.49.0/packages/svelte/ds-global/src/lib/component/Card/Card.svelte".
+ds:implementation.svelte-ds-global.global.component.icon a ds:ImplementationObject;
+    ds:implementsBlock ds:global.component.icon;
+    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global/src/lib/component/Icon/Icon.svelte";
+    ds:importStatement "import { Icon } from \"@canonical/svelte-ds-global\";";
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.49.0/packages/svelte/ds-global/src/lib/component/Icon/Icon.svelte".
 ds:implementation.svelte-ds-global.global.component.inline_code a ds:ImplementationObject;
     ds:implementsBlock ds:global.component.inline_code;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global/src/lib/component/InlineCode/InlineCode.svelte";
@@ -44,6 +49,16 @@ ds:implementation.svelte-ds-global.global.component.tile a ds:ImplementationObje
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global/src/lib/component/Tile/Tile.svelte";
     ds:importStatement "import { Tile } from \"@canonical/svelte-ds-global\";";
     ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.49.0/packages/svelte/ds-global/src/lib/component/Tile/Tile.svelte".
+ds:implementation.svelte-ds-global.global.component.tooltip a ds:ImplementationObject;
+    ds:implementsBlock ds:global.component.tooltip;
+    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global/src/lib/component/Tooltip/Tooltip.svelte";
+    ds:importStatement "import { Tooltip } from \"@canonical/svelte-ds-global\";";
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.49.0/packages/svelte/ds-global/src/lib/component/Tooltip/Tooltip.svelte".
+ds:implementation.svelte-ds-global.global.component.tooltip_wrapper a ds:ImplementationObject;
+    ds:implementsBlock ds:global.component.tooltip_wrapper;
+    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global/src/lib/component/Tooltip/TooltipEngine.svelte";
+    ds:importStatement "import { TooltipEngine } from \"@canonical/svelte-ds-global\";";
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.49.0/packages/svelte/ds-global/src/lib/component/Tooltip/TooltipEngine.svelte".
 ds:implementation.svelte-ds-global.global.pattern.modal a ds:ImplementationObject;
     ds:implementsBlock ds:global.pattern.modal;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global/src/lib/_work_in_progress/Modal/Modal.svelte";
@@ -86,6 +101,11 @@ ds:implementation.svelte-ds-global.global.subcomponent.modal-header a ds:Impleme
     ds:implementsBlock ds:global.subcomponent.modal-header;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global/src/lib/_work_in_progress/Modal/common/Header/Header.svelte";
     ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.49.0/packages/svelte/ds-global/src/lib/_work_in_progress/Modal/common/Header/Header.svelte".
+ds:implementation.svelte-ds-global.global.subcomponent.spinner a ds:ImplementationObject;
+    ds:implementsBlock ds:global.subcomponent.spinner;
+    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global/src/lib/subcomponent/Spinner/Spinner.svelte";
+    ds:importStatement "import { Spinner } from \"@canonical/svelte-ds-global\";";
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.49.0/packages/svelte/ds-global/src/lib/subcomponent/Spinner/Spinner.svelte".
 ds:implementation.svelte-ds-global.global.subcomponent.tile-content a ds:ImplementationObject;
     ds:implementsBlock ds:global.subcomponent.tile-content;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global/src/lib/component/Tile/common/Content/Content.svelte";
