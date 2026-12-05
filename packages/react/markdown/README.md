@@ -38,6 +38,31 @@ export default function ReleaseNotes({ notes }: { notes: string }) {
 `Markdown` renders the document's elements as a fragment, with no wrapper of
 its own: put it inside whatever element the page needs.
 
+## Reading and drawing
+
+`Markdown` is two steps, each exported on its own. `readMarkdown` reads a
+document into its HTML syntax tree, as plain data and without React;
+`MarkdownTree` draws such a tree, with no Markdown parser in its bundle.
+
+```tsx
+import { MarkdownTree, readMarkdown } from "@canonical/react-markdown";
+
+// When the document is saved: read it once and store the tree.
+const { tree } = readMarkdown(source);
+const stored = JSON.stringify(tree);
+
+// When the page renders: draw the stored tree.
+<MarkdownTree tree={JSON.parse(stored)} />;
+```
+
+`readMarkdown` takes the same `sanitize` option as `Markdown`, and returns
+`errors` beside the tree, a list of `{ line, column, message }` that is
+always empty for now. `MarkdownTree` takes `tree` and `components`, and trusts
+neither the tree nor where it was stored: it draws only text and the elements
+GitHub's allow-list accepts or that `components` names, drops event-handler
+and other non-attribute properties, and empties links and image sources with
+an unsafe protocol.
+
 ## Components
 
 `components` maps a tag name to the component that renders it, or to another
@@ -215,10 +240,17 @@ sanitised.
 ## Public API
 
 - `Markdown` — render a Markdown `source` through a components map.
+- `readMarkdown` — read a Markdown `source` into an HTML syntax tree.
+- `MarkdownTree` — draw a tree from `readMarkdown` through a components map.
 - `defaultComponents` — the design-system elements `Markdown` uses by default.
 - `extractHeadings` — list a document's headings with their rendered ids.
 - `remarkPreset`, `rehypePreset` — the unified plugins every renderer runs.
 - `MarkdownProps` — the props of `Markdown`.
+- `MarkdownTreeProps` — the props of `MarkdownTree`.
+- `MarkdownTreeData` — the tree `readMarkdown` returns and `MarkdownTree` draws.
+- `ReadMarkdownOptions`, `ReadMarkdownResult` — what `readMarkdown` takes and
+  returns.
+- `MarkdownError` — a problem `readMarkdown` reports, with its position.
 - `MarkdownComponents` — the shape of a components map.
 - `MarkdownElementProps` — the props an override receives for its tag.
 - `Heading`, `HeadingDepth` — an entry of `extractHeadings`, and its level.

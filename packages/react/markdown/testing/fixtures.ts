@@ -76,3 +76,26 @@ export const footnoteDocument = `A claim.[^1] Another.[^note] The first again.[^
 
 /** The heading `testing/sample.mdx` opens with, as Markdown. */
 export const sampleMdxHeading = "# Getting started";
+
+/**
+ * Inline and block constructs the other fixtures leave out: emphasis, links,
+ * images, an autolink, nested lists, a fenced block with meta, a rule and an
+ * escaped angle bracket.
+ */
+export const proseDocument = `# Title with \`code\`
+
+Some *emphasis*, **strong**, a [relative link](./page#part "Title"), an
+![image](https://example.com/a.png) and <https://example.com>. Literal \\<b>.
+
+1. First
+   - Nested *item*
+2. Second
+
+\`\`\`ts title="example.ts"
+const greeting: string = "hello";
+\`\`\`
+
+---
+
+> Quoted with a [link](mailto:someone@example.com).
+`;

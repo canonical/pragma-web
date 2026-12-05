@@ -1,0 +1,290 @@
+import type { Root } from "hast";
+import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { visit } from "unist-util-visit";
+import { describe, expect, it, vi } from "vitest";
+import {
+  admonitionDocument,
+  duplicateHeadingsDocument,
+  footnoteDocument,
+  gfmDocument,
+  hardBreakAdmonitionDocument,
+  hostileDocument,
+  proseDocument,
+} from "../../../testing/fixtures.js";
+import { defaultComponents } from "../elements/index.js";
+import { Markdown } from "../Markdown/index.js";
+import { readMarkdown } from "../readMarkdown/index.js";
+import type { MarkdownElementProps } from "../types.js";
+import guardTree from "./guardTree.js";
+import MarkdownTree from "./MarkdownTree.js";
+
+const documents: readonly (readonly [string, string])[] = [
+  ["GitHub-flavoured Markdown", gfmDocument],
+  ["admonitions", admonitionDocument],
+  ["a hard-break admonition", hardBreakAdmonitionDocument],
+  ["duplicate headings", duplicateHeadingsDocument],
+  ["footnotes", footnoteDocument],
+  ["hostile markup", hostileDocument],
+  ["prose and code", proseDocument],
+];
+
+/** A tree holding one paragraph with the given children. */
+function paragraph(...children: unknown[]): Root {
+  return {
+    type: "root",
+    children: [{ type: "element", tagName: "p", properties: {}, children }],
+  } as Root;
+}
+
+/** The number of elements and text nodes in a tree. */
+function countNodes(tree: Root): number {
+  let count = 0;
+  visit(tree, (node) => {
+    if (node.type === "element" || node.type === "text") {
+      count += 1;
+    }
+  });
+  return count;
+}
+
+/** Draw a tree to static markup with the default components. */
+function draw(tree: unknown, components?: object): string {
+  return renderToStaticMarkup(
+    <MarkdownTree tree={tree as Root} {...(components && { components })} />,
+  );
+}
+
+describe("MarkdownTree", () => {
+  describe.each([true, false])("sanitize: %s", (sanitize) => {
+    it.each(documents)(
+      "draws %s the same after a JSON round trip",
+      (_name, source) => {
+        const { tree } = readMarkdown(source, { sanitize });
+        const markup = draw(tree);
+
+        expect(markup).not.toBe("");
+        expect(draw(JSON.parse(JSON.stringify(tree)))).toBe(markup);
+        expect(
+          renderToStaticMarkup(
+            <Markdown source={source} sanitize={sanitize} />,
+          ),
+        ).toBe(markup);
+      },
+    );
+  });
+
+  describe.each([true, false])("sanitize: %s", (sanitize) => {
+    it.each(documents)(
+      "refuses nothing readMarkdown produces for %s",
+      (_name, source) => {
+        const { tree } = readMarkdown(source, { sanitize });
+
+        expect(countNodes(guardTree(tree, defaultComponents))).toBe(
+          countNodes(tree),
+        );
+      },
+    );
+  });
+
+  it("draws through the components map it is given", () => {
+    function Probe({
+      node: _node,
+      children,
+    }: MarkdownElementProps<"em">): ReactElement {
+      return <i className="probe">{children}</i>;
+    }
+
+    expect(draw(readMarkdown("*hi*").tree, { em: Probe })).toBe(
+      '<p><i class="probe">hi</i></p>',
+    );
+  });
+
+  describe("tampered trees", () => {
+    it("refuses a script element", () => {
+      expect(
+        draw(
+          paragraph(
+            { type: "text", value: "a" },
+            {
+              type: "element",
+              tagName: "script",
+              properties: {},
+              children: [{ type: "text", value: "alert(1)" }],
+            },
+          ),
+        ),
+      ).toBe("<p>a</p>");
+    });
+
+    it("refuses an unknown tag, with what it holds", () => {
+      expect(
+        draw(
+          paragraph({
+            type: "element",
+            tagName: "iframe",
+            properties: { src: "https://evil.example" },
+            children: [{ type: "text", value: "x" }],
+          }),
+        ),
+      ).toBe("<p></p>");
+      expect(
+        draw(
+          paragraph({
+            type: "element",
+            tagName: "my-widget",
+            properties: {},
+            children: [],
+          }),
+        ),
+      ).toBe("<p></p>");
+    });
+
+    it("draws a tag that is not an HTML element when the map has it", () => {
+      expect(
+        draw(
+          paragraph({
+            type: "element",
+            tagName: "mark",
+            properties: {},
+            children: [{ type: "text", value: "x" }],
+          }),
+          { mark: "mark" },
+        ),
+      ).toBe("<p><mark>x</mark></p>");
+    });
+
+    it("refuses event-handler attributes", () => {
+      expect(
+        draw(
+          paragraph({
+            type: "element",
+            tagName: "span",
+            properties: {
+              onClick: "alert(1)",
+              onerror: "alert(1)",
+              title: "t",
+            },
+            children: [],
+          }),
+        ),
+      ).toBe('<p><span title="t"></span></p>');
+    });
+
+    it("empties a javascript: href", () => {
+      expect(
+        draw(
+          paragraph({
+            type: "element",
+            tagName: "a",
+            properties: { href: "javascript:alert(1)" },
+            children: [{ type: "text", value: "x" }],
+          }),
+        ),
+      ).toBe('<p><a href="">x</a></p>');
+    });
+
+    it("refuses properties React would treat as instructions", () => {
+      expect(
+        draw(
+          paragraph({
+            type: "element",
+            tagName: "span",
+            properties: {
+              dangerouslySetInnerHTML: {
+                __html: "<img src=x onerror=alert(1)>",
+              },
+              style: { color: "red" },
+              children: "smuggled",
+            },
+            children: [],
+          }),
+        ),
+      ).toBe("<p><span></span></p>");
+    });
+
+    it("keeps plain property values and refuses the rest", () => {
+      expect(
+        draw(
+          paragraph(
+            {
+              type: "element",
+              tagName: "span",
+              properties: {
+                hidden: true,
+                tabIndex: 0,
+                className: ["a", "b"],
+                title: ["x", { y: 1 }],
+                disabled: null,
+              },
+              children: [],
+            },
+            {
+              type: "element",
+              tagName: "span",
+              properties: "id=x",
+              children: [{ type: "text", value: 5 }],
+            },
+          ),
+        ),
+      ).toBe(
+        '<p><span hidden="" tabindex="0" class="a b"></span><span></span></p>',
+      );
+    });
+
+    it("refuses raw HTML, comments and MDX nodes", () => {
+      expect(
+        draw(
+          paragraph(
+            { type: "raw", value: "<script>alert(1)</script>" },
+            { type: "comment", value: "x" },
+            { type: "mdxTextExpression", value: "alert(1)" },
+            { type: "mdxJsxTextElement", name: "script", attributes: [] },
+            null,
+            "<script>alert(1)</script>",
+            { type: "text", value: "kept" },
+          ),
+        ),
+      ).toBe("<p>kept</p>");
+    });
+
+    it("draws nothing for a value that is not a tree", () => {
+      expect(draw(null)).toBe("");
+      expect(draw({ type: "element", tagName: "p", children: [] })).toBe("");
+      expect(draw({ type: "root", children: "x" })).toBe("");
+    });
+
+    it("leaves the tree it is given unchanged", () => {
+      const tree = paragraph({
+        type: "element",
+        tagName: "a",
+        properties: { href: "javascript:alert(1)", onClick: "x" },
+        children: [],
+      });
+      const copy = structuredClone(tree);
+
+      draw(tree);
+
+      expect(tree).toEqual(copy);
+    });
+  });
+
+  it("does not load a Markdown parser", async () => {
+    vi.resetModules();
+    const parsers = ["remark-parse", "micromark", "mdast-util-from-markdown"];
+    for (const parser of parsers) {
+      vi.doMock(parser, () => {
+        throw new Error(`MarkdownTree loaded ${parser}`);
+      });
+    }
+    try {
+      const module = await import("./MarkdownTree.js");
+      expect(typeof module.default).toBe("function");
+    } finally {
+      for (const parser of parsers) {
+        vi.doUnmock(parser);
+      }
+      vi.resetModules();
+    }
+  });
+});

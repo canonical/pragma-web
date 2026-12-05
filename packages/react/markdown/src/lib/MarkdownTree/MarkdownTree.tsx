@@ -1,0 +1,35 @@
+import { toJsxRuntime } from "hast-util-to-jsx-runtime";
+import type { ReactElement } from "react";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { defaultComponents } from "../elements/index.js";
+import guardTree from "./guardTree.js";
+import type { MarkdownTreeProps } from "./types.js";
+
+/**
+ * Draw an HTML syntax tree read by `readMarkdown` through design-system
+ * elements, with no Markdown parser in the bundle.
+ *
+ * The tree is not trusted, so a tree that comes back from storage can be
+ * drawn as it is. Only text and the elements `readMarkdown` produces, or that
+ * have an entry in `components`, are drawn; event-handler attributes are
+ * dropped, and links and image sources with an unsafe protocol are emptied.
+ * Drawing is synchronous.
+ *
+ * Renders a fragment, with no root element of its own.
+ *
+ * `import { MarkdownTree } from "@canonical/react-markdown";`
+ */
+export default function MarkdownTree({
+  tree,
+  components = defaultComponents,
+}: MarkdownTreeProps): ReactElement {
+  return toJsxRuntime(guardTree(tree, components), {
+    Fragment,
+    components,
+    ignoreInvalidStyle: true,
+    jsx,
+    jsxs,
+    passKeys: true,
+    passNode: true,
+  });
+}

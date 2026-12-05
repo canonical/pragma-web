@@ -1,0 +1,25 @@
+import type { MarkdownTreeData } from "../readMarkdown/types.js";
+import type { MarkdownComponents } from "../types.js";
+
+/**
+ * Props accepted by `MarkdownTree`.
+ *
+ * `MarkdownTree` renders the tree's elements as a fragment, with no root
+ * element of its own, so it is exempt from the convention that a component's
+ * props extend its root element's native props.
+ */
+export type MarkdownTreeProps = {
+  /**
+   * The HTML syntax tree to draw, as `readMarkdown` returns it, or as it
+   * comes back from storage. It is not trusted: anything `readMarkdown`
+   * could not have produced is refused while drawing.
+   */
+  readonly tree: MarkdownTreeData;
+  /**
+   * Which component renders each HTML element, keyed by tag name. Replaces
+   * `defaultComponents` rather than merging with it; spread
+   * `defaultComponents` into the map to keep them. Defaults to
+   * `defaultComponents`.
+   */
+  readonly components?: MarkdownComponents;
+};

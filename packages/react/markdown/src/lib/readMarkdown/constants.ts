@@ -15,7 +15,7 @@ import {
 const REMARK_REHYPE_OPTIONS = { allowDangerousHtml: true } as const;
 
 /**
- * The pipeline `Markdown` runs when sanitising, from Markdown source to a
+ * The pipeline `readMarkdown` runs when sanitising, from Markdown source to a
  * sanitised HTML syntax tree. Every plugin in it is synchronous.
  */
 export const SANITIZED_PROCESSOR = unified()
@@ -26,7 +26,7 @@ export const SANITIZED_PROCESSOR = unified()
   .freeze();
 
 /**
- * The pipeline `Markdown` runs with `sanitize={false}`: the same as
+ * The pipeline `readMarkdown` runs with `sanitize: false`: the same as
  * `SANITIZED_PROCESSOR`, without the sanitiser.
  */
 export const UNSANITIZED_PROCESSOR = unified()
