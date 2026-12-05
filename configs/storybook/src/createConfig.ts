@@ -1,4 +1,4 @@
-import { dirname } from "node:path";
+import { dirname, posix, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { StorybookConfig } from "storybook/internal/types";
 
@@ -10,6 +10,25 @@ function getAddonPath(value: string): string {
   return dirname(fileURLToPath(import.meta.resolve(`${value}/manager`)));
 }
 
+/**
+ * Write a resolved framework directory with forward slashes on Windows.
+ *
+ * Storybook framework presets recognise each other by package name in the
+ * framework path (for example `includes("@storybook/sveltekit")`), which a
+ * Windows path with backslashes never matches. A POSIX path is returned
+ * unchanged, because a backslash there is part of a directory name.
+ */
+export function toFrameworkPath(
+  path: string,
+  platform: NodeJS.Platform = process.platform,
+): string {
+  return platform === "win32" ? path.replaceAll(win32.sep, posix.sep) : path;
+}
+
+function getFrameworkPath(value: string): string {
+  return toFrameworkPath(getAbsolutePath(value));
+}
+
 type StorybookFrameworkConfig = {
   framework: string;
   addons: StorybookConfig["addons"];
@@ -17,19 +36,19 @@ type StorybookFrameworkConfig = {
 
 const frameworks = {
   react: {
-    framework: getAbsolutePath("@storybook/react-vite"),
+    framework: getFrameworkPath("@storybook/react-vite"),
     addons: [],
   },
   svelte: {
-    framework: getAbsolutePath("@storybook/svelte-vite"),
+    framework: getFrameworkPath("@storybook/svelte-vite"),
     addons: [getAbsolutePath("@storybook/addon-svelte-csf")],
   },
   sveltekit: {
-    framework: getAbsolutePath("@storybook/sveltekit"),
+    framework: getFrameworkPath("@storybook/sveltekit"),
     addons: [getAbsolutePath("@storybook/addon-svelte-csf")],
   },
   lit: {
-    framework: getAbsolutePath("@storybook/web-components-vite"),
+    framework: getFrameworkPath("@storybook/web-components-vite"),
     addons: [],
   },
 } as const satisfies Record<string, StorybookFrameworkConfig>;

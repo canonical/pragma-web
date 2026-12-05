@@ -16,7 +16,9 @@
     "check:fix": "bun run check:biome:fix && bun run check:ts",
     "check:biome": "biome check",
     "check:biome:fix": "biome check --write",
-    "check:ts": "APP_SPA=1 svelte-kit sync && APP_SPA=1 svelte-check --tsconfig ./tsconfig.spa.json && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check:ts": "bun run check:ts:spa && bun run check:ts:app",
+    "check:ts:spa": "APP_SPA=1 svelte-kit sync && APP_SPA=1 svelte-check --tsconfig ./tsconfig.spa.json",
+    "check:ts:app": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "bun run test:unit && bun run test:browser",
     "test:unit": "svelte-kit sync && vitest run",
     "test:browser": "bun run build:spa && bun run build:storybook && node --test test/spa.test.js && bun run build && node --test test/app.test.js"
