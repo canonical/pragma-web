@@ -93,9 +93,11 @@ production behaviour.
   (`renderPage.js`, `renderSitemap.js`). Needed only for `preview:*`; the
   `preview:*` scripts run it.
 - `bun run build:all` — the client bundle plus the static Storybook.
-- `bun run relay` — `relay-compiler`, generating the artifacts in a
-  `__generated__/` folder beside each `graphql` tag. They are not committed:
-  every dev, test, build and check script runs this first.
+- `bun run relay` — `relay-compiler`, regenerating the artifacts in the
+  `__generated__/` folder beside each `graphql` tag. The artifacts are
+  committed (the Vite plugin runs with `codegen: false`), so run this after
+  editing any `graphql` tag or the schema — the build does not regenerate them
+  for you.
 - `bun run relay:watch` — the same, re-running on change; pair it with `dev:*`
   while working on queries.
 
@@ -200,9 +202,10 @@ deterministic catalog. Set `VITE_GRAPHQL_URL` to post operations to a real
 GraphQL endpoint instead; the server passes the endpoint to the browser with
 the page.
 
-**Generated artifacts are not committed.** `bun run relay` generates them
-before every dev, test, build and check script; keep `bun run relay:watch`
-running while editing queries.
+**Generated artifacts are committed.** The Vite plugin runs with
+`codegen: false`, so the `__generated__/` folders are not rebuilt on the fly:
+after editing a `graphql` tag or the schema, run `bun run relay` (or keep
+`bun run relay:watch` running) to regenerate the artifacts, and commit them.
 
 ## Internationalisation (i18n)
 
