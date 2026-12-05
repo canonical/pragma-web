@@ -63,9 +63,9 @@ jobs:
           key: playwright-${{ runner.os }}-${{ env.OS_VERSION }}-${{ hashFiles('bun.lock') }}
 
       - name: Install Playwright browsers
-        env:
-          INSTALL_PLAYWRIGHT: ${{ steps.pw.outputs.required }}
-        run: bash .github/actions/setup-env/install-playwright.sh
+        uses: ./.github/actions/install-playwright
+        with:
+          install: ${{ steps.pw.outputs.required }}
 
       - name: Test
         run: bunx nx affected -t test --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD

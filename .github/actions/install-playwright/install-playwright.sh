@@ -22,7 +22,7 @@
 #    at the CAUSE (with the exact missing revision named) instead of 200
 #    browser tests later.
 #
-# Expected env vars (injected by the calling workflow step):
+# Expected env vars (set by the sibling action.yml from its `install` input):
 #   INSTALL_PLAYWRIGHT — 'true' installs; anything else skips; empty errors.
 #   pr.yml passes its warm-graph detection result; push.yml/tag.yml pass
 #   'true' (the full suite always includes the browser suites).
@@ -33,7 +33,7 @@ ANCHOR="packages/svelte/ds-global"
 
 echo "install-playwright input = '${INSTALL_PLAYWRIGHT}'"
 if [ -z "${INSTALL_PLAYWRIGHT}" ]; then
-  echo "::error::install-playwright arrived EMPTY — a real value always exists via the input default, so empty means input propagation into the composite failed"
+  echo "::error::install-playwright arrived EMPTY — the install input is required and every caller writes it, so empty means input propagation into the composite failed"
   exit 1
 fi
 if [ "${INSTALL_PLAYWRIGHT}" != "true" ]; then
