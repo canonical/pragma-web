@@ -43,7 +43,7 @@
     <DescriptionList.Item>
       <dt>Status</dt>
       <dd>
-        <Chip value="Active" readonly criticality="success" />
+        <Chip value="Active" readonly class="completed" />
       </dd>
     </DescriptionList.Item>
     <DescriptionList.Item>
