@@ -27,16 +27,16 @@ function answerFor(
     component: ({ children }) => children,
     warm: hooks.layoutWarm as never,
   });
-  const [item] = group(layout, [
-    route({
+  const { item } = group(layout, {
+    item: route({
       url: "/items/:id",
       content: () => "item",
       warm: hooks.pageWarm as never,
     }),
-  ] as const);
-  const [notFound] = group(layout, [
-    route({ url: "/not-found", content: () => "missing" }),
-  ] as const);
+  });
+  const { notFound } = group(layout, {
+    notFound: route({ url: "/not-found", content: () => "missing" }),
+  });
 
   return resolveRoute(createRouter({ item }, { notFound }), url);
 }
