@@ -1,6 +1,8 @@
 {
   "extends": "@canonical/typescript-config-react",
   "compilerOptions": {
+    // relay-runtime ships declarations that do not compile on their own.
+    "skipLibCheck": true,
     "types": ["node", "react", "react-dom", "express"]
   },
   "include": ["src/**/*.ts"],

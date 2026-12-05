@@ -1,0 +1,185 @@
+import {
+  createRouter,
+  group,
+  redirect,
+  route,
+  StatusResponse,
+  wrapper,
+} from "@canonical/router-core";
+import { describe, expect, it, vi } from "vitest";
+import { resolveRoute } from "./resolveRoute.js";
+import { warmRoute } from "./warmRoute.js";
+
+const context = { environment: "request environment" };
+
+function navigation(signal = new AbortController().signal) {
+  return { signal, context };
+}
+
+/** Resolve `url` against a one-route map whose hooks are the test's. */
+function answerFor(
+  url: string,
+  hooks: {
+    readonly layoutWarm?: (...args: unknown[]) => unknown;
+    readonly pageWarm?: (...args: unknown[]) => unknown;
+  },
+) {
+  const layout = wrapper({
+    id: "layout",
+    component: ({ children }) => children,
+    warm: hooks.layoutWarm as never,
+  });
+  const [item] = group(layout, [
+    route({
+      url: "/items/:id",
+      content: () => "item",
+      warm: hooks.pageWarm as never,
+    }),
+  ] as const);
+  const [notFound] = group(layout, [
+    route({ url: "/not-found", content: () => "missing" }),
+  ] as const);
+
+  return resolveRoute(createRouter({ item }, { notFound }), url);
+}
+
+describe("warmRoute", () => {
+  it("waits for the wrapper and route hooks, passing what the router passes", async () => {
+    const order: string[] = [];
+    const layoutWarm = vi.fn(async () => {
+      await Promise.resolve();
+      order.push("layout");
+    });
+    const pageWarm = vi.fn(async () => {
+      await Promise.resolve();
+      order.push("page");
+    });
+    const answer = answerFor("/items/a%20b", { layoutWarm, pageWarm });
+    const signal = new AbortController().signal;
+
+    await expect(warmRoute(answer, navigation(signal))).resolves.toBe(answer);
+    expect(order).toEqual(["layout", "page"]);
+    expect(layoutWarm).toHaveBeenCalledWith({ id: "a b" }, { signal, context });
+    expect(pageWarm).toHaveBeenCalledWith(
+      { id: "a b" },
+      {},
+      { signal, context },
+    );
+  });
+
+  it("gives wrappers empty params when the not-found route cannot re-match the URL", async () => {
+    const layoutWarm = vi.fn();
+
+    const signal = new AbortController().signal;
+
+    await warmRoute(
+      answerFor("/elsewhere", { layoutWarm }),
+      navigation(signal),
+    );
+
+    expect(layoutWarm).toHaveBeenCalledWith({}, { signal, context });
+  });
+
+  it("turns a redirect thrown by a hook into a redirect answer", async () => {
+    const answer = answerFor("/items/1", {
+      pageWarm: () => redirect("/login?from=%2Fitems%2F1", 302),
+    });
+
+    await expect(warmRoute(answer, navigation())).resolves.toEqual({
+      kind: "redirect",
+      status: 302,
+      location: "/login?from=%2Fitems%2F1",
+    });
+  });
+
+  it("sets the status a hook throws, in the answer and its state", async () => {
+    const answer = answerFor("/items/1", {
+      pageWarm: async () => {
+        throw new StatusResponse(403);
+      },
+    });
+
+    await expect(warmRoute(answer, navigation())).resolves.toMatchObject({
+      kind: "render",
+      status: 403,
+      state: { routeId: "item", status: 403 },
+    });
+  });
+
+  it("takes the status of a thrown Response", async () => {
+    const answer = answerFor("/items/1", {
+      pageWarm: () => {
+        throw new Response(null, { status: 410 });
+      },
+    });
+
+    await expect(warmRoute(answer, navigation())).resolves.toMatchObject({
+      status: 410,
+    });
+  });
+
+  it("lets the first hook in order win, wrappers before the route", async () => {
+    const answer = answerFor("/items/1", {
+      layoutWarm: async () => {
+        throw new StatusResponse(503);
+      },
+      pageWarm: () => redirect("/elsewhere"),
+    });
+
+    await expect(warmRoute(answer, navigation())).resolves.toMatchObject({
+      kind: "render",
+      status: 503,
+    });
+  });
+
+  it("ignores any other failure", async () => {
+    const answer = answerFor("/items/1", {
+      layoutWarm: () => {
+        throw new Error("network down");
+      },
+    });
+
+    await expect(warmRoute(answer, navigation())).resolves.toBe(answer);
+  });
+
+  it("stops waiting when the signal aborts", async () => {
+    const controller = new AbortController();
+    const answer = answerFor("/items/1", {
+      pageWarm: () => new Promise(() => {}),
+    });
+    const warmed = warmRoute(answer, navigation(controller.signal));
+
+    controller.abort();
+
+    await expect(warmed).resolves.toBe(answer);
+  });
+
+  it("does not wait at all when the signal has already aborted", async () => {
+    const answer = answerFor("/items/1", {
+      pageWarm: () => new Promise(() => {}),
+    });
+
+    await expect(
+      warmRoute(answer, navigation(AbortSignal.abort())),
+    ).resolves.toBe(answer);
+  });
+
+  it("returns a redirect, or a render with no match, unchanged", async () => {
+    const redirectAnswer = {
+      kind: "redirect",
+      status: 301,
+      location: "/",
+    } as const;
+    const rejected = {
+      kind: "render",
+      status: 400,
+      match: null,
+      state: null,
+    } as const;
+
+    await expect(warmRoute(redirectAnswer, navigation())).resolves.toBe(
+      redirectAnswer,
+    );
+    await expect(warmRoute(rejected, navigation())).resolves.toBe(rejected);
+  });
+});
