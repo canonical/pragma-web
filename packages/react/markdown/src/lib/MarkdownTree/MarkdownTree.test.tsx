@@ -238,7 +238,7 @@ describe("MarkdownTree", () => {
         draw(
           paragraph({
             type: "element",
-            tagName: "span",
+            tagName: "em",
             properties: {
               dangerouslySetInnerHTML: {
                 __html: "<img src=x onerror=alert(1)>",
@@ -249,7 +249,7 @@ describe("MarkdownTree", () => {
             children: [],
           }),
         ),
-      ).toBe("<p><span></span></p>");
+      ).toBe("<p><em></em></p>");
     });
 
     it("draws on an element only what the reader produces", () => {
@@ -270,7 +270,7 @@ describe("MarkdownTree", () => {
             },
             {
               type: "element",
-              tagName: "span",
+              tagName: "em",
               properties: {
                 hidden: true,
                 tabIndex: 0,
@@ -281,9 +281,7 @@ describe("MarkdownTree", () => {
             },
           ),
         ),
-      ).toBe(
-        '<p><input type="checkbox" disabled="" checked=""/><span></span></p>',
-      );
+      ).toBe('<p><input type="checkbox" disabled="" checked=""/><em></em></p>');
     });
 
     it("passes a tag's class and for the way React spells them", () => {
@@ -309,12 +307,12 @@ describe("MarkdownTree", () => {
         draw(
           paragraph({
             type: "element",
-            tagName: "span",
+            tagName: "em",
             properties: { constructor: "x", valueOf: "y" },
             children: [],
           }),
         ),
-      ).toBe("<p><span></span></p>");
+      ).toBe("<p><em></em></p>");
     });
 
     it("refuses raw HTML, comments and MDX nodes", () => {

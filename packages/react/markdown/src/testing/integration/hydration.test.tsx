@@ -283,3 +283,52 @@ describe("stored trees after hydration", () => {
     },
   );
 });
+
+describe("tampered nesting", () => {
+  /** An element of a stored tree. */
+  const node = (tagName: string, ...children: unknown[]) => ({
+    type: "element",
+    tagName,
+    properties: {},
+    children,
+  });
+  const text = (value: string) => ({ type: "text", value });
+  const trees: readonly (readonly [string, unknown])[] = [
+    ["a paragraph in a paragraph", node("p", text("a"), node("p", text("b")))],
+    ["a div in a paragraph", node("p", text("a"), node("div", text("b")))],
+    ["a heading in a paragraph", node("p", node("h1", text("b")))],
+    ["a link in a link", node("a", text("a"), node("a", text("b")))],
+    ["a list item outside a list", node("p", node("li", text("b")))],
+    ["a row outside a table", node("tr", node("td", text("b")))],
+    [
+      "text directly in a table",
+      node(
+        "table",
+        text("x"),
+        node("tbody", node("tr", node("td", text("c")))),
+      ),
+    ],
+    [
+      "a cell in a list",
+      node("ul", node("li", text("a")), node("td", text("b"))),
+    ],
+    [
+      "a block tag in a list",
+      node("ul", node("Callout", node("li", text("b")))),
+    ],
+    ["a list in a paragraph", node("p", node("ul", node("li", text("b"))))],
+    ["a paragraph in code", node("pre", node("code", node("p", text("b"))))],
+  ];
+
+  it.each(trees)("hydrates %s", async (_name, element) => {
+    const { container, recoverable } = await serverThenHydrate(
+      <MarkdownTree
+        tree={{ type: "root", children: [element] } as never}
+        components={{ ...defaultComponents, ...corpusComponents }}
+      />,
+    );
+
+    expect(recoverable).toEqual([]);
+    expect(container.textContent).not.toBe("");
+  });
+});

@@ -19,6 +19,38 @@ function guardedChildren(
   return (root.children[0] as { children: unknown }).children;
 }
 
+/** The elements an element of each tag sits in, in the reader's trees. */
+const PARENTS: Readonly<Record<string, readonly string[]>> = {
+  td: ["table", "tbody", "tr"],
+  th: ["table", "tbody", "tr"],
+  li: ["ul"],
+  code: ["pre"],
+};
+
+/** The elements that sit at the top of a tree; the others sit in a `p`. */
+const BLOCKS = new Set(["p", "h1", "h2", "ul", "ol", "blockquote", "table"]);
+
+/**
+ * Guard one element, placed where the reader would place it, and return
+ * what the guard keeps of it.
+ */
+function guardPlaced(element: {
+  readonly tagName: string;
+  readonly [key: string]: unknown;
+}): unknown {
+  const parents =
+    PARENTS[element.tagName] ?? (BLOCKS.has(element.tagName) ? [] : ["p"]);
+  let tree: unknown = element;
+  for (const tagName of [...parents].reverse()) {
+    tree = { type: "element", tagName, properties: {}, children: [tree] };
+  }
+  let node = guardTree({ type: "root", children: [tree] }).children[0];
+  for (const _parent of parents) {
+    node = (node as { children: Root["children"] }).children[0];
+  }
+  return node;
+}
+
 describe("guardTree", () => {
   it("keeps an honest tree as it is, without positions", () => {
     const tree: Root = {
@@ -133,7 +165,7 @@ describe("guardTree", () => {
     ],
     [
       "an editable overlay",
-      "div",
+      "p",
       {
         className: ["modal", "is-open"],
         contentEditable: "true",
@@ -171,10 +203,8 @@ describe("guardTree", () => {
     ],
   ])("draws nothing of %s", (_name, tagName, properties) => {
     expect(
-      guardedChildren(
-        paragraph({ type: "element", tagName, properties, children: [] }),
-      ),
-    ).toEqual([{ type: "element", tagName, properties: {}, children: [] }]);
+      guardPlaced({ type: "element", tagName, properties, children: [] }),
+    ).toEqual({ type: "element", tagName, properties: {}, children: [] });
   });
 
   it("keeps on an element every value the reader gives it", () => {
@@ -187,25 +217,11 @@ describe("guardTree", () => {
       ["a", { href: "#user-content-fn-1", id: "user-content-fnref-1" }],
     ] as const;
 
-    expect(
-      guardedChildren(
-        paragraph(
-          ...elements.map(([tagName, properties]) => ({
-            type: "element",
-            tagName,
-            properties,
-            children: [],
-          })),
-        ),
-      ),
-    ).toEqual(
-      elements.map(([tagName, properties]) => ({
-        type: "element",
-        tagName,
-        properties,
-        children: [],
-      })),
-    );
+    for (const [tagName, properties] of elements) {
+      const element = { type: "element", tagName, properties, children: [] };
+
+      expect(guardPlaced(element)).toEqual(element);
+    }
   });
 
   it("keeps a named tag's string and bare attributes only", () => {
@@ -374,7 +390,7 @@ describe("guardTree", () => {
           },
           {
             type: "element",
-            tagName: "p",
+            tagName: "em",
             properties: {},
             children: [],
             data: { meta: "x" },
@@ -390,7 +406,7 @@ describe("guardTree", () => {
         data: { meta: "title=a" },
       },
       { type: "element", tagName: "code", properties: {}, children: [] },
-      { type: "element", tagName: "p", properties: {}, children: [] },
+      { type: "element", tagName: "em", properties: {}, children: [] },
     ]);
   });
 
@@ -438,14 +454,14 @@ describe("guardTree", () => {
           { type: "mdxTextExpression", value: "alert(1)" },
           { type: "mdxJsxTextElement", name: "script", attributes: [] },
           { type: "text", value: 5 },
-          { type: "element", tagName: "span", properties: "id=x" },
+          { type: "element", tagName: "em", properties: "id=x" },
           null,
           "text",
           { type: "text", value: "kept" },
         ),
       ),
     ).toEqual([
-      { type: "element", tagName: "span", properties: {}, children: [] },
+      { type: "element", tagName: "em", properties: {}, children: [] },
       { type: "text", value: "kept" },
     ]);
   });
@@ -485,7 +501,7 @@ describe("guardTree", () => {
     for (let depth = 0; depth < 5; depth += 1) {
       const child = {
         type: "element",
-        tagName: "div",
+        tagName: "blockquote",
         properties: {},
         children: [],
       };
@@ -502,6 +518,77 @@ describe("guardTree", () => {
     }
 
     expect(depth).toBe(3);
+  });
+
+  describe("nesting", () => {
+    /** An element of a stored tree. */
+    const node = (tagName: string, ...children: unknown[]) => ({
+      type: "element",
+      tagName,
+      properties: {},
+      children,
+    });
+    const text = (value: string) => ({ type: "text", value });
+    /** Guard nodes placed at the top of a tree. */
+    const guard = (tagNames: string[], ...children: unknown[]) =>
+      guardTree({ type: "root", children }, { tagNames }).children;
+
+    it.each([
+      [
+        "a paragraph in a paragraph",
+        node("p", text("a"), node("p", text("b"))),
+        node("p", text("a"), text("b")),
+      ],
+      [
+        "a link in a link",
+        node("a", text("a"), node("a", text("b"))),
+        node("a", text("a"), text("b")),
+      ],
+      [
+        "a list item outside a list",
+        node("p", node("li", text("b"))),
+        node("p", text("b")),
+      ],
+      [
+        "a heading in a paragraph",
+        node("p", node("h1", node("em", text("b")))),
+        node("p", node("em", text("b"))),
+      ],
+      ["a void element out of place", node("ul", node("img")), node("ul")],
+    ])("unwraps %s", (_name, tree, expected) => {
+      expect(guard([], tree)).toEqual([expected]);
+    });
+
+    it("keeps only whitespace where only parts of a list or table sit", () => {
+      expect(
+        guard([], node("ul", text("\n"), text("x"), node("li", text("y")))),
+      ).toEqual([node("ul", text("\n"), node("li", text("y")))]);
+      expect(
+        guard([], node("pre", text("\n"), node("code", text("y")))),
+      ).toEqual([node("pre", node("code", text("y")))]);
+    });
+
+    it("keeps a tag where text may sit, and checks its content as its place's", () => {
+      expect(
+        guard(
+          ["Callout", "mark"],
+          node(
+            "Callout",
+            node("p", node("mark", text("a"), node("p", text("b")))),
+          ),
+          node("ul", node("Callout", node("li", text("c")))),
+        ),
+      ).toEqual([
+        node("Callout", node("p", node("mark", text("a"), text("b")))),
+        node("ul", node("li", text("c"))),
+      ]);
+    });
+
+    it("unwraps an element no placement allows", () => {
+      expect(guard([], node("div", node("p", text("a"))))).toEqual([
+        node("p", text("a")),
+      ]);
+    });
   });
 
   it("yields an empty root for a value that is not a tree", () => {

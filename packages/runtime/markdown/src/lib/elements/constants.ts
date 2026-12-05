@@ -1,5 +1,5 @@
 import { ADMONITION_KINDS } from "../admonitions/constants.js";
-import type { ElementProperties } from "./types.js";
+import type { ElementContent, ElementProperties } from "./types.js";
 
 /** A heading id: a slug with the `user-content-` prefix. */
 const HEADING_ID = /^user-content-/;
@@ -55,4 +55,94 @@ export const ELEMENT_PROPERTIES: ElementProperties = {
   td: { align: ["left", "center", "right"] },
   th: { align: ["left", "center", "right"] },
   ul: { className: ["contains-task-list"] },
+};
+
+/** The phrasing elements the reader produces, inside a line of text. */
+const PHRASING: readonly string[] = [
+  "a",
+  "br",
+  "code",
+  "del",
+  "em",
+  "img",
+  "input",
+  "strong",
+  "sup",
+];
+
+/** The block elements the reader produces. */
+const FLOW: readonly string[] = [
+  "blockquote",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "hr",
+  "ol",
+  "p",
+  "pre",
+  "section",
+  "table",
+  "ul",
+];
+
+/** Blocks and lines of text, with text. */
+const FLOW_CONTENT: ElementContent = {
+  elements: [...FLOW, ...PHRASING],
+  text: true,
+  whitespace: true,
+};
+
+/** A line of text. */
+const PHRASING_CONTENT: ElementContent = {
+  elements: PHRASING,
+  text: true,
+  whitespace: true,
+};
+
+/**
+ * What the reader puts directly inside each element, and at the top of a
+ * tree (`root`), from its output over every CommonMark example, the corpus
+ * and the fixtures. Any other placement makes a browser move the markup
+ * (a paragraph in a paragraph, a link in a link, a row outside a table),
+ * and a framework then throws away the server's HTML. An element that is
+ * not listed holds nothing; a void element holds nothing in any case.
+ *
+ * A tag, and an element a drawer's components map adds, may sit wherever
+ * text may; what it holds is checked against the same entry as itself, as
+ * if it were not there, since only its component knows what it draws.
+ */
+export const ELEMENT_CONTENT: { readonly [context: string]: ElementContent } = {
+  root: FLOW_CONTENT,
+  blockquote: FLOW_CONTENT,
+  li: FLOW_CONTENT,
+  section: FLOW_CONTENT,
+  p: PHRASING_CONTENT,
+  h1: PHRASING_CONTENT,
+  h2: PHRASING_CONTENT,
+  h3: PHRASING_CONTENT,
+  h4: PHRASING_CONTENT,
+  h5: PHRASING_CONTENT,
+  h6: PHRASING_CONTENT,
+  em: PHRASING_CONTENT,
+  strong: PHRASING_CONTENT,
+  del: PHRASING_CONTENT,
+  sup: PHRASING_CONTENT,
+  td: PHRASING_CONTENT,
+  th: PHRASING_CONTENT,
+  a: {
+    elements: PHRASING.filter((name) => name !== "a" && name !== "input"),
+    text: true,
+    whitespace: true,
+  },
+  code: { elements: [], text: true, whitespace: true },
+  pre: { elements: ["code"], text: false, whitespace: false },
+  ol: { elements: ["li"], text: false, whitespace: true },
+  ul: { elements: ["li"], text: false, whitespace: true },
+  table: { elements: ["thead", "tbody"], text: false, whitespace: true },
+  thead: { elements: ["tr"], text: false, whitespace: true },
+  tbody: { elements: ["tr"], text: false, whitespace: true },
+  tr: { elements: ["td", "th"], text: false, whitespace: true },
 };

@@ -932,6 +932,17 @@ function element(tagName: string, properties: unknown): unknown {
   };
 }
 
+/** A table holding one row of the given cells. */
+function row(...cells: unknown[]): unknown {
+  const wrap = (tagName: string, ...children: unknown[]) => ({
+    type: "element",
+    tagName,
+    properties: {},
+    children,
+  });
+  return wrap("table", wrap("tbody", wrap("tr", ...cells)));
+}
+
 /**
  * Stored trees that try to draw what `readMarkdown` never produces, each
  * with what a drawer draws of it.
@@ -990,7 +1001,7 @@ export const hostileTrees: readonly CorpusTree[] = [
         tabIndex: 1,
       }),
     ),
-    html: "<div>t</div>",
+    html: "t",
   },
   {
     id: "S05",
@@ -1038,7 +1049,7 @@ export const hostileTrees: readonly CorpusTree[] = [
         dangerouslySetInnerHTML: { __html: "<img src=x onerror=alert(1)>" },
       }),
     ),
-    html: "<div>t</div><a>t</a>",
+    html: "t<a>t</a>",
   },
   {
     id: "S09",
@@ -1104,9 +1115,14 @@ export const hostileTrees: readonly CorpusTree[] = [
     tree: root(
       element("a", { id: "location" }),
       element("h1", { id: "config" }),
-      element("li", { id: "user-content-fn-1", name: "cookie" }),
+      {
+        type: "element",
+        tagName: "ol",
+        properties: {},
+        children: [element("li", { id: "user-content-fn-1", name: "cookie" })],
+      },
     ),
-    html: '<a>t</a><h1>t</h1><li id="user-content-fn-1">t</li>',
+    html: '<a>t</a><h1>t</h1><ol><li id="user-content-fn-1">t</li></ol>',
   },
   {
     id: "S14",
@@ -1114,9 +1130,9 @@ export const hostileTrees: readonly CorpusTree[] = [
     tree: root(
       element("blockquote", { dataAdmonition: "evil", className: ["x"] }),
       element("code", { className: ["language-js", "x"] }),
-      element("td", { align: "justify" }),
+      row(element("td", { align: "justify" })),
     ),
-    html: "<blockquote>t</blockquote><code>t</code><td>t</td>",
+    html: "<blockquote>t</blockquote><code>t</code><table><tbody><tr><td>t</td></tr></tbody></table>",
   },
   {
     id: "S15",
@@ -1162,9 +1178,11 @@ export const hostileTrees: readonly CorpusTree[] = [
     id: "S18",
     title: "a style smuggled through a table cell's alignment",
     tree: root(
-      element("td", { align: "left;background:url(https://evil.example/x)" }),
-      element("th", { align: "center" }),
+      row(
+        element("td", { align: "left;background:url(https://evil.example/x)" }),
+        element("th", { align: "center" }),
+      ),
     ),
-    html: '<td>t</td><th style="text-align:center">t</th>',
+    html: '<table><tbody><tr><td>t</td><th style="text-align:center">t</th></tr></tbody></table>',
   },
 ];

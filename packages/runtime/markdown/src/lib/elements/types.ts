@@ -16,3 +16,16 @@ export type PropertyRule = true | "url" | readonly AllowedValue[];
 export type ElementProperties = {
   readonly [tagName: string]: { readonly [property: string]: PropertyRule };
 };
+
+/** What may sit directly inside an element, or at the top of a tree. */
+export type ElementContent = {
+  /** The HTML elements that may. */
+  readonly elements: readonly string[];
+  /** Whether text, and tags, may. */
+  readonly text: boolean;
+  /**
+   * Whether text that is only whitespace may, as between the parts of a
+   * list or a table. Always so where text may.
+   */
+  readonly whitespace: boolean;
+};

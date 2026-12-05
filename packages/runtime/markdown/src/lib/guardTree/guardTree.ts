@@ -1,6 +1,10 @@
 import type { ElementContent, Properties, Root } from "hast";
 import { findTagAttributeProblem } from "../attributes/index.js";
-import { filterElementProperties } from "../elements/index.js";
+import {
+  ELEMENT_CONTENT,
+  type ElementContent as ElementContentRule,
+  filterElementProperties,
+} from "../elements/index.js";
 import { MAX_TREE_DEPTH } from "../limits/constants.js";
 import isTagName from "../tags/isTagName.js";
 import { KNOWN_ELEMENTS, VOID_ELEMENTS } from "./constants.js";
@@ -61,32 +65,47 @@ function guardData(
 type GuardState = {
   readonly tagNames: ReadonlySet<string>;
   readonly depthLeft: number;
+  /**
+   * The element whose content is being guarded, or `root`: what may sit
+   * here is `ELEMENT_CONTENT[context]`.
+   */
+  readonly context: string;
 };
 
-/** Guard a list of children, dropping the ones that are refused. */
+/** Tell whether text is only whitespace. */
+function isWhitespace(value: string): boolean {
+  return /^[\t\n\f\r ]*$/.test(value);
+}
+
+/**
+ * Guard a list of children against what may sit in `state.context`,
+ * dropping the ones that are refused and unwrapping the ones out of place.
+ */
 function guardChildren(children: unknown, state: GuardState): ElementContent[] {
   if (!Array.isArray(children) || state.depthLeft <= 0) {
     return [];
   }
   const inner = { ...state, depthLeft: state.depthLeft - 1 };
-  return children.flatMap((child) => guardNode(child, inner) ?? []);
+  return children.flatMap((child) => guardNode(child, inner));
 }
 
 /**
- * Guard one node: a text node or an element that is allowed, rebuilt from
- * plain values, or `undefined` when it is refused.
+ * Guard one node: a text node or an element that is allowed here, rebuilt
+ * from plain values; the guarded content of a known element that may not
+ * sit here, in its place; or nothing when it is refused.
  */
-function guardNode(
-  node: unknown,
-  state: GuardState,
-): ElementContent | undefined {
+function guardNode(node: unknown, state: GuardState): ElementContent[] {
   if (!isRecord(node)) {
-    return undefined;
+    return [];
   }
+  // The context is `root` or an element some entry lets hold content, and
+  // every such element has an entry of its own.
+  const content = ELEMENT_CONTENT[state.context] as ElementContentRule;
   if (node.type === "text") {
-    return typeof node.value === "string"
-      ? { type: "text", value: node.value }
-      : undefined;
+    return typeof node.value === "string" &&
+      (content.text || (content.whitespace && isWhitespace(node.value)))
+      ? [{ type: "text", value: node.value }]
+      : [];
   }
   const { tagName } = node;
   if (
@@ -94,17 +113,34 @@ function guardNode(
     typeof tagName !== "string" ||
     !(KNOWN_ELEMENTS.has(tagName) || state.tagNames.has(tagName))
   ) {
-    return undefined;
+    return [];
   }
-  return {
-    type: "element",
-    tagName,
-    properties: guardProperties(tagName, node.properties),
-    children: VOID_ELEMENTS.has(tagName)
+  // A tag, or an element only the components map knows, is drawn by a
+  // component: it may sit wherever text may, and what it holds is checked
+  // as if it were not there.
+  const drawnByComponent = !KNOWN_ELEMENTS.has(tagName) || isTagName(tagName);
+  const allowed = drawnByComponent
+    ? content.text
+    : content.elements.includes(tagName);
+  if (!allowed) {
+    return VOID_ELEMENTS.has(tagName)
       ? []
-      : guardChildren(node.children, state),
-    ...guardData(tagName, node.data),
-  };
+      : guardChildren(node.children, state);
+  }
+  return [
+    {
+      type: "element",
+      tagName,
+      properties: guardProperties(tagName, node.properties),
+      children: VOID_ELEMENTS.has(tagName)
+        ? []
+        : guardChildren(node.children, {
+            ...state,
+            context: drawnByComponent ? state.context : tagName,
+          }),
+      ...guardData(tagName, node.data),
+    },
+  ];
 }
 
 /**
@@ -120,6 +156,13 @@ function guardNode(
  * with everything inside them: any other element, any other kind of node
  * (raw HTML, comments, MDX nodes), and anything deeper than `maxDepth`. A
  * void element (`img`, `br`, …) keeps no children.
+ *
+ * What sits inside each element follows `ELEMENT_CONTENT`, the placements
+ * the reader produces, so a browser keeps the markup where it is drawn: a
+ * known element out of place (a paragraph in a paragraph, a link in a link,
+ * a row outside a table) is unwrapped, its content guarded in its place;
+ * text where only parts of a list or table may sit is dropped. A tag sits
+ * wherever text may, and its content is checked as if it were not there.
  *
  * On an HTML element, kept: only the properties `ELEMENT_PROPERTIES` lists
  * for its tag, with the values the reader gives them, a URL emptied when its
@@ -144,6 +187,7 @@ export default function guardTree(
         ? guardChildren(tree.children, {
             tagNames: new Set(tagNames),
             depthLeft: maxDepth,
+            context: "root",
           })
         : [],
   };
