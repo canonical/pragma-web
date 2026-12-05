@@ -1,9 +1,18 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
   /* The component tokens are read with their defaults, so a theme or an
      application can set any of them on the chip or any container. */
   .ds.query-chip {
+    /* The outer text layout supplies the baseline padding. The joined and
+       forced-colors edges start at the painted segments, below that padding. */
+    --_query-chip-paint-start: calc(
+      var(--_text-seat-applied-inset) +
+      var(--ds-text-baseline-nudge)
+    );
+
     /* The paint owner of the chip's edge (SP-5): its overlay is unraised and
        paints last, over the parts, with no stacking context of its own. */
     position: relative;
@@ -189,6 +198,7 @@
     &::after {
       position: absolute;
       inset: 0;
+      inset-block-start: var(--_query-chip-paint-start);
       content: "";
       pointer-events: none;
       /* An all-sided stroke is an inset shadow (SP-5). */
@@ -269,6 +279,7 @@
     .ds.query-chip::after {
       position: absolute;
       inset: 0;
+      inset-block-start: var(--_query-chip-paint-start);
       content: "";
       pointer-events: none;
       outline: var(--dimension-stroke-thickness-medium) solid CanvasText;

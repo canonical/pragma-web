@@ -96,7 +96,7 @@ describe("QueryChip SSR", () => {
 
   it("sends the root's id and classes", () => {
     expect(renderRoving({ criticality: "error", unity: "joined" })).toMatch(
-      /^<span id="chip" class="ds query-chip error joined">/,
+      /^<span id="chip" class="ds query-chip error joined spacing-text-seat">/,
     );
   });
 });
