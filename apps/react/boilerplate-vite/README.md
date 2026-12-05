@@ -132,9 +132,9 @@ bun run test:coverage # the same, with a coverage report
 bun run test:e2e      # boots all six matrix servers and asserts each serves
 ```
 
-`src/client/hydrateApp.test.tsx` renders a page with the real server step and
-hydrates it with the real client step, failing when the server's HTML and the
-first client render differ.
+`src/client/entry.test.tsx` renders a page with the real server step, then
+runs the real client entry against it: it fails when the server's HTML and the
+first client render differ, or when the browser fetches what the server sent.
 
 `test:e2e` is an end-to-end test *of the build*: it runs each of the six scripts
 above — including the production builds that `preview:*` performs — and asserts
@@ -147,8 +147,7 @@ out of the default `test` run.
 ```
 src/
 ├── client/
-│   ├── entry.tsx         Client entry — reads the page, calls hydrateApp
-│   ├── hydrateApp.tsx    Hydrates the application from its initial data
+│   ├── entry.tsx         Client entry: initial data, environment, router, hydrate
 │   └── readInitialData.ts The data the server embedded, or the page's own
 ├── server/
 │   ├── renderPage.tsx    Renders a page: resolve, warm, render
@@ -166,7 +165,7 @@ src/
 │                         a side panel and a modal
 ├── i18n/                 Locale configuration and message catalogs (en/fr/ar)
 ├── lib/                  Shared components (TopBar, ApplicationShell, …)
-├── relay/                The executable mock schema and the endpoint setting
+├── relay/                Relay environments on relay-runtime-network, the mock schema
 ├── styles/               Application CSS
 ├── assets/               Assets imported in code (bundled and hashed by Vite)
 ├── routes.tsx            Root route map, and the router's context type
@@ -215,14 +214,25 @@ its field selection, the parent query just spreads it.
 page's Relay environment as its `context` (declared on `RouterRegister` in
 `src/routes.tsx`), and a route's `warm` fetches its query into that
 environment. In the browser the router runs `warm` on navigation and on hover
-without waiting; on the server `warmRoute` waits for it, the page renders from
-the filled store, and `readRecords` embeds the store so the browser's
-environment starts from it and fetches nothing again.
+without waiting; on the server `warmRoute` waits for it and the page renders
+from the filled store.
 
-**By default the app needs no backend.** The environment comes from
-`src/relay/createEnvironment.ts`, a short file that is yours to edit (to add
-an authorisation header, say). With no endpoint it runs every operation
-in-process against an executable mock schema (`src/relay/schema.ts`, built
+**What crosses to the browser is the server's responses, not its store.** The
+network is built with [`relay-runtime-network`](https://www.npmjs.com/package/relay-runtime-network),
+following its README's "SSR request-scoped recipe" and "Replay capture": on
+the server, `createServerEnvironment` adds the library's replay collector, and
+the page embeds the responses it captured; in the browser, `createEnvironment`
+answers the first operations from them through the library's hydrated replay
+executor, once each, so the first render fetches nothing, and sends anything
+else to the endpoint.
+
+**By default the app needs no backend.** The network is assembled in
+`src/relay/createNetwork.ts`, a short file that is yours to edit: an endpoint
+uses the library's `httpExecutor` and `urlMiddleware`, and headers or
+authentication are more middleware in its list (`headersMiddleware`,
+`authMiddleware`; see the library's README). With no endpoint it runs every
+operation in-process through the library's `localGraphExecutor`, against an
+executable mock schema (`src/relay/schema.ts`, built
 from the SDL in `schema.graphql`, at the project root, written by hand) backed by a small deterministic
 catalog. Set `VITE_GRAPHQL_URL` to post operations to a real GraphQL endpoint
 instead; the server passes the endpoint to the browser with the page.

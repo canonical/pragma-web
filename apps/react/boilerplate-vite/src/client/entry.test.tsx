@@ -5,8 +5,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import renderPage from "../server/renderPage.js";
 import { installMatchMedia } from "../testing/browserStubs.js";
 import type { InitialData } from "../types.js";
-import hydrateApp from "./hydrateApp.js";
-import readInitialData from "./readInitialData.js";
 
 const htmlShell = readFileSync("index.html", "utf-8");
 
@@ -70,7 +68,18 @@ function collectReportedErrors(): string[] {
 
 const removeListeners: Array<() => void> = [];
 
-describe("hydrateApp", () => {
+/**
+ * Run the client entry against the prepared document, as the browser runs
+ * it: a fresh module each time, so it reads this test's page.
+ */
+async function runEntry(): Promise<void> {
+  vi.resetModules();
+  await act(async () => {
+    await import("./entry.js");
+  });
+}
+
+describe("client entry", () => {
   beforeAll(() => {
     installMatchMedia();
   });
@@ -90,16 +99,41 @@ describe("hydrateApp", () => {
 
     expect(container.textContent).toContain("Vanguard Workstation");
 
-    const root = await act(async () =>
-      hydrateApp(container, readInitialData(window)),
-    );
+    await runEntry();
 
     expect(reported).toEqual([]);
     // Read from the server's records: the list is there with no loading pass.
     expect(
       screen.getByRole("article", { name: "Vanguard Workstation" }),
     ).toBeInTheDocument();
-    act(() => root.unmount());
+  });
+
+  it("replays the server's responses, so the browser fetches nothing at first", async () => {
+    // An endpoint backed by the mock schema, for the server render only.
+    const { executeLocalOperation } = await import("../relay/schema.js");
+    vi.stubEnv("VITE_GRAPHQL_URL", "https://api.example.test/graphql");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: RequestInit) => {
+        const { query, variables } = JSON.parse(String(init.body));
+        return Response.json(
+          await executeLocalOperation({ text: query, variables }),
+        );
+      }),
+    );
+    const container = await loadServerPage("/catalog");
+    const browserFetch = vi.fn();
+    vi.stubGlobal("fetch", browserFetch);
+    const reported = collectReportedErrors();
+
+    await runEntry();
+
+    expect(reported).toEqual([]);
+    expect(
+      screen.getByRole("article", { name: "Vanguard Workstation" }),
+    ).toBeInTheDocument();
+    expect(browserFetch).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
   });
 
   it("reports a mismatch when the server's HTML differs from the client render", async () => {
@@ -108,13 +142,10 @@ describe("hydrateApp", () => {
     const heading = container.querySelector("h1") as Element;
     heading.textContent = `${heading.textContent} (changed)`;
 
-    const root = await act(async () =>
-      hydrateApp(container, readInitialData(window)),
-    );
+    await runEntry();
 
     expect(reported).toContainEqual(
       expect.stringContaining("Hydration failed"),
     );
-    act(() => root.unmount());
   });
 });
