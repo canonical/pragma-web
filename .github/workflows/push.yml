@@ -23,7 +23,7 @@ jobs:
         # and test jobs restore this exact key, so only this job saves it.
       - name: Save the Nx cache
         if: ${{ steps.setup.outputs.nx-cache-hit != 'true' }}
-        uses: ./.github/actions/save-nx-cache
+        uses: ./.github/actions/nx-cache-save
         with:
           key: ${{ steps.setup.outputs.nx-cache-key }}
 

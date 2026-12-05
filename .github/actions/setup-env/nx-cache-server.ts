@@ -33,7 +33,7 @@
  *   GET /v1/cache/{hash}  — retrieve a gzip tar
  *
  * Every tar served is touched, and every tar stored is new, so the files
- * modified during the job are exactly the ones it used. save-nx-cache keeps
+ * modified during the job are exactly the ones it used. nx-cache-save keeps
  * only those, so a cache restored from an earlier commit does not grow forever.
  *
  * ENVIRONMENT VARIABLES

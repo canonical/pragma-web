@@ -11,7 +11,7 @@ inputs:
     description: Build command to run. Override with nx affected for PR workflows.
 outputs:
   nx-cache-key:
-    description: "The key this job's Nx remote cache is saved under, for save-nx-cache."
+    description: "The key this job's Nx remote cache is saved under, for nx-cache-save."
     value: ${{ steps.nx-cache.outputs.cache-primary-key }}
   nx-cache-hit:
     description: "'true' when the Nx remote cache of this very key was restored, so saving it again would only fail."
@@ -56,7 +56,7 @@ runs:
         key: bun-cache-${{ runner.os }}-${{ env.OS_VERSION }}-${{ hashFiles('bun.lock', '.bun-version') }}
 
       # Restored only: a job that should keep its results saves them with
-      # save-nx-cache as its last step. The key ends with the commit, and the
+      # nx-cache-save as its last step. The key ends with the commit, and the
       # prefix restores the newest entry of this branch, then of the base
       # branch and main, which GitHub's cache scoping searches in that order.
       # Nx hashes every task's inputs, so a restored result is used only when

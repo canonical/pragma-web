@@ -3,10 +3,10 @@ set -euo pipefail
 
 # Starts the local Nx remote cache server in the background and points Nx at it
 # for the rest of the job. The server serves /tmp/nx-remote-cache, which the
-# cache step of this action restores and save-nx-cache saves.
+# cache step of this action restores and nx-cache-save saves.
 #
 # The job's start is marked first: the server touches every entry it serves or
-# stores, so save-nx-cache keeps only the entries this job used.
+# stores, so nx-cache-save keeps only the entries this job used.
 #
 # OUTPUTS:
 # $GITHUB_ENV: NX_SELF_HOSTED_REMOTE_CACHE_SERVER and

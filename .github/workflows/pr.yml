@@ -62,7 +62,7 @@ jobs:
         # cancels the run of the commit before it (see concurrency above).
       - name: Save the Nx cache
         if: ${{ steps.setup.outputs.nx-cache-hit != 'true' }}
-        uses: ./.github/actions/save-nx-cache
+        uses: ./.github/actions/nx-cache-save
         with:
           key: ${{ steps.setup.outputs.nx-cache-key }}
 
