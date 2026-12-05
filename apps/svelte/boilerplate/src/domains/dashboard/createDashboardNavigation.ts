@@ -4,6 +4,14 @@ import {
   type NavRoot,
 } from "@canonical/svelte-ds-app";
 import type { MessageKey } from "../../i18n/index.js";
+import {
+  bookIcon,
+  connectedIcon,
+  containersIcon,
+  podsIcon,
+  settingsIcon,
+  switcherDashboardIcon,
+} from "./navigationIcons.svelte";
 
 export interface DashboardNavigation {
   /** The side navigation's tree, labelled in the active locale. */
@@ -40,17 +48,17 @@ export default function createDashboardNavigation({
             {
               url: "/dashboard",
               label: t("dashboard.nav.overview"),
-              icon: "switcher-dashboard",
+              icon: switcherDashboardIcon,
             },
             {
               url: "/dashboard/instances",
               label: t("dashboard.nav.instances"),
-              icon: "containers",
+              icon: containersIcon,
             },
             {
               url: "/dashboard/settings",
               label: t("dashboard.nav.settings"),
-              icon: "settings",
+              icon: settingsIcon,
             },
           ],
         },
@@ -61,13 +69,13 @@ export default function createDashboardNavigation({
             {
               key: "networks",
               label: t("dashboard.nav.networks"),
-              icon: "connected",
+              icon: connectedIcon,
               disabled: true,
             },
             {
               key: "storage",
               label: t("dashboard.nav.storage"),
-              icon: "pods",
+              icon: podsIcon,
               disabled: true,
             },
           ],
@@ -89,7 +97,7 @@ export default function createDashboardNavigation({
         {
           url: "/guides/router-core",
           label: t("dashboard.nav.guide"),
-          icon: "book",
+          icon: bookIcon,
         },
       ],
     },
