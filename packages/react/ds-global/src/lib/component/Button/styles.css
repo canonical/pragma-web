@@ -299,7 +299,7 @@
 
   /* Icon-only buttons make the visible box square. The side length excludes
      the trailing compensation; that margin still closes the occupied size. */
-  .ds.button:not(.link):not(:has(> .label)) {
+  .ds.button[data-button-icon-only]:not(.link) {
     block-size: calc(var(--line-height) + 2 * var(--ds-control-padding-block));
     inline-size: calc(var(--line-height) + 2 * var(--ds-control-padding-block));
     padding-inline: 0;

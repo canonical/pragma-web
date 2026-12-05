@@ -11,7 +11,8 @@ describe("Button component", () => {
 
     it("renders without children", () => {
       render(<Component aria-label="Empty button" />);
-      expect(screen.getByRole("button")).toBeInTheDocument();
+      const button = screen.getByRole("button", { name: "Empty button" });
+      expect(button).toHaveAttribute("data-button-icon-only");
     });
 
     it("applies base classes", () => {
@@ -120,7 +121,9 @@ describe("Button component", () => {
       );
 
       expect(container.querySelector("svg.ds.icon")).toBeInTheDocument();
-      expect(screen.getByRole("button")).toHaveAttribute("aria-label", "Close");
+      const button = screen.getByRole("button", { name: "Close" });
+      expect(button).toHaveAttribute("aria-label", "Close");
+      expect(button).toHaveAttribute("data-button-icon-only");
     });
 
     it("wraps the Icon in the icon slot class", () => {
@@ -183,6 +186,8 @@ describe("Button component", () => {
     it("does not warn when children is the number 0", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       render(<Component icon="plus">{0}</Component>);
+      const button = screen.getByRole("button", { name: "0" });
+      expect(button).not.toHaveAttribute("data-button-icon-only");
       expect(warn).not.toHaveBeenCalled();
     });
   });

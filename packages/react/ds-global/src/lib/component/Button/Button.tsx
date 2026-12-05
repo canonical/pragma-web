@@ -94,6 +94,7 @@ const Button = ({
         aria-disabled={isBlocked || undefined}
         disabled={disabled}
         {...props}
+        data-button-icon-only={!hasVisibleChildren || undefined}
         onClick={handleClick}
       >
         {/* The icon and label stay in the DOM while loading to avoid layout
