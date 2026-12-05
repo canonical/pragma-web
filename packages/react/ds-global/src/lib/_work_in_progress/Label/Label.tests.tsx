@@ -20,6 +20,13 @@ describe("Label", () => {
     expect(label).toHaveClass("ds", "label", "warning");
   });
 
+  it("applies a lifecycle value as its kebab-case class", () => {
+    render(<Label lifecycle="in_progress">In progress</Label>);
+    const label = screen.getByText("In progress");
+    expect(label).toHaveClass("in-progress");
+    expect(label).not.toHaveClass("in_progress");
+  });
+
   it("applies custom className", () => {
     render(<Label className="custom">Label</Label>);
     const label = screen.getByText("Label");

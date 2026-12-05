@@ -33,6 +33,9 @@ type OwnProps = {
    * - in_progress: Active/ongoing
    * - completed: Finished successfully
    * - failed: Terminal failure
+   *
+   * The value is applied as its kebab-case class: `in_progress` becomes
+   * `in-progress`.
    */
   lifecycle?: ModifierFamily<"lifecycle">;
 };
