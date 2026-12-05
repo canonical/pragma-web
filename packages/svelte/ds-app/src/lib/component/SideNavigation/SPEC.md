@@ -92,19 +92,16 @@ the small-viewport collapsed start need JavaScript.
 
 ## Differences from React
 
-1. **The collapse toggle has no tooltip.** It keeps the Tooltip's wrapper
-   markup, and a hidden element gives the button the tooltip's text as its
-   description.
-2. **The context switcher uses a stand-in menu** with ContextualMenu's
+1. **The context switcher uses a stand-in menu** with ContextualMenu's
    markup and the keyboard basics above, without viewport fitment, the
    portal, type-ahead or hover highlighting. Its `preferredDirections`,
    `distance`, `gutter` and `autoFit` props are not ported.
-3. **Icons** render React's Icon markup through a private component that
-   carries the Icon stylesheet.
+2. **A row's leading `icon` is a snippet**, where React takes an icon
+   component. It receives the icon's attributes to spread onto an icon
+   component: `{#snippet machines(iconProps)}<MachinesIcon {...iconProps} />{/snippet}`.
 
 ## Gaps
 
-- Tooltips: the collapse toggle's 1s "Collapse"/"Expand" tooltip.
 - ContextualMenu: viewport fitment, the portal, type-ahead, hover highlight.
 - Shared with React: footer labels as tooltips on the collapsed rail, the
   collapsed-rail notification indicator for footer badges, the secondary

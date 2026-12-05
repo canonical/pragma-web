@@ -2,13 +2,14 @@
 
 import { describe, expect, it } from "vitest";
 import { createHelpItem } from "./helpItem.js";
+import { externalLinkIcon, helpIcon } from "./helpItemIcons.svelte";
 
 describe("createHelpItem", () => {
   it("builds a collapsible Help item", () => {
     const item = createHelpItem("https://ubuntu.com/legal");
     expect(item.key).toBe("help");
     expect(item.label).toBe("Help");
-    expect(item.icon).toBe("help");
+    expect(item.icon).toBe(helpIcon);
   });
 
   it("includes an external link to legal information by default", () => {
@@ -17,7 +18,7 @@ describe("createHelpItem", () => {
     expect(item.items[0]).toMatchObject({
       url: "https://ubuntu.com/legal",
       label: "Legal information",
-      icon: "external-link",
+      icon: externalLinkIcon,
     });
   });
 

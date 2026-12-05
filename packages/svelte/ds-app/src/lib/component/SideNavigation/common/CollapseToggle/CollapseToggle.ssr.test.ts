@@ -11,13 +11,13 @@ describe("CollapseToggle SSR", () => {
     expect(page.container.innerHTML).toContain('aria-expanded="true"');
   });
 
-  it("renders the tooltip text as a hidden description", () => {
+  it("renders the tooltip's target, its message left to the client", () => {
     const page = render(CollapseToggle, { props: { expanded: false } });
-    const target = page.container.querySelector(".target") as HTMLElement;
-    const description = page.document.getElementById(
-      target.getAttribute("aria-describedby") ?? "",
-    );
-    expect(description?.hidden).toBe(true);
-    expect(description?.textContent).toBe("Expand");
+    const target = page.container.querySelector(
+      ".tooltip-area > .target",
+    ) as HTMLElement;
+    expect(target.getAttribute("aria-describedby")).toBeTruthy();
+    expect(target.querySelector("button.ds.collapse-toggle")).not.toBeNull();
+    expect(page.container.querySelector("[role='tooltip']")).toBeNull();
   });
 });

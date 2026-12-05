@@ -1,6 +1,6 @@
 // Ported from @canonical/react-ds-app SideNavigation
 
-import type { IconName } from "@canonical/ds-assets";
+import type { IconComponentProps } from "@canonical/svelte-ds-global";
 import type { Snippet } from "svelte";
 import type {
   ClassValue,
@@ -34,6 +34,12 @@ export type LinkSnippet = Snippet<
 >;
 
 /**
+ * Renders a row's leading icon: spread `iconProps` onto an icon component,
+ * such as `HomeIcon` from `@canonical/svelte-ds-global`.
+ */
+export type IconSnippet = Snippet<[iconProps: IconComponentProps]>;
+
+/**
  * A single navigable, non-expandable row — the leaf of the content tree.
  * Renders as a link (via `link`) when `url` is set, otherwise a plain
  * non-navigable label. The content tree carries links and labels only —
@@ -48,8 +54,8 @@ export interface LeafNavItem {
   label?: string;
   /** Whether the item is interactive. A disabled item's `url` is not rendered as a link. */
   disabled?: boolean;
-  /** Leading icon (start slot), by ds-assets icon name. */
-  icon?: IconName;
+  /** Leading icon (start slot): a snippet rendering an icon component. */
+  icon?: IconSnippet;
   /** Trailing content (end slot): a badge, count, etc. */
   slot?: Snippet;
   /** CSS class applied to this item's row, in addition to the base classes. */
@@ -109,8 +115,8 @@ export interface NavRoot {
 export interface LeafFooterItem {
   /** Display text. Required — the component supplies no default labels. */
   label: string;
-  /** Leading icon (start slot), by ds-assets icon name. */
-  icon?: IconName;
+  /** Leading icon (start slot): a snippet rendering an icon component. */
+  icon?: IconSnippet;
   /** Navigable footer items render as a link when this is set. */
   url?: string;
   /** Selects the rendered row: `"link"` (default when `url` is set) or `"button"` (an action row). */
@@ -154,7 +160,7 @@ export interface FooterRoot {
 type _AnyNavNodeFields = {
   label?: string;
   disabled?: boolean;
-  icon?: IconName;
+  icon?: IconSnippet;
   slot?: Snippet;
   class?: ClassValue;
   items?: _AnyNavNode[];

@@ -1,12 +1,12 @@
 // Ported from @canonical/react-ds-app SideNavigation CollapseToggle
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RenderResult } from "vitest-browser-svelte";
 import { render } from "vitest-browser-svelte";
 import CollapseToggle from "./CollapseToggle.svelte";
 
-/** The element the toggle's tooltip text lives in (no Tooltip in Svelte yet). */
-function description(page: RenderResult<typeof CollapseToggle>) {
+/** The toggle's tooltip, which the target points at with aria-describedby. */
+function tooltip(page: RenderResult<typeof CollapseToggle>) {
   const target = page.container.querySelector(".target") as HTMLElement;
   return document.getElementById(
     target.getAttribute("aria-describedby") ?? "",
@@ -14,6 +14,10 @@ function description(page: RenderResult<typeof CollapseToggle>) {
 }
 
 describe("CollapseToggle", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("renders a button", async () => {
     const page = await render(CollapseToggle, {});
     await expect.element(page.getByRole("button")).toBeInTheDocument();
@@ -75,19 +79,16 @@ describe("CollapseToggle", () => {
       name: "Développer la navigation",
     });
     expect(button.element().textContent).toContain("Menu FR");
-    expect(description(page).textContent).toBe("Développer");
+    await expect.element(tooltip(page)).toHaveTextContent("Développer");
   });
 
-  // React shows the text in a Tooltip after a 1s hover. Svelte has no
-  // Tooltip yet: the same text is a hidden element the toggle's target
-  // points at with aria-describedby.
-  it("wires the tooltip text naming the action for each state", async () => {
+  it("wires a tooltip naming the action for each state", async () => {
     const page = await render(CollapseToggle, { expanded: true });
-    expect(description(page).hidden).toBe(true);
-    expect(description(page).textContent).toBe("Collapse");
+    await expect.element(tooltip(page)).toHaveAttribute("role", "tooltip");
+    await expect.element(tooltip(page)).toHaveTextContent("Collapse");
 
     await page.rerender({ expanded: false });
-    await expect.element(description(page)).toHaveTextContent("Expand");
+    await expect.element(tooltip(page)).toHaveTextContent("Expand");
   });
 
   it("keeps the same button mounted across state changes, retaining focus", async () => {
@@ -101,9 +102,17 @@ describe("CollapseToggle", () => {
     const buttonAfter = page.getByRole("button").element();
     expect(buttonAfter).toBe(button);
     expect(document.activeElement).toBe(buttonAfter);
-    await expect.element(description(page)).toHaveTextContent("Expand");
+    await expect.element(tooltip(page)).toHaveTextContent("Expand");
   });
 
-  // React-only: the 1s hover activation delay belongs to the Tooltip, which
-  // Svelte does not have yet.
+  it("shows the tooltip only after a 1s hover", async () => {
+    vi.useFakeTimers();
+    const page = await render(CollapseToggle, { expanded: true });
+    const area = page.container.querySelector(".tooltip-area") as HTMLElement;
+    area.dispatchEvent(new PointerEvent("pointerenter"));
+    await vi.advanceTimersByTimeAsync(900);
+    expect(tooltip(page)).toHaveAttribute("aria-hidden", "true");
+    await vi.advanceTimersByTimeAsync(200);
+    expect(tooltip(page)).toHaveAttribute("aria-hidden", "false");
+  });
 });

@@ -3,6 +3,12 @@
 import { describe, expect, it, vi } from "vitest";
 import type { RenderResult } from "vitest-browser-svelte";
 import { render } from "vitest-browser-svelte";
+import {
+  certificateIcon,
+  darkThemeIcon,
+  lightThemeIcon,
+  userIcon,
+} from "../../../../../testing/icons.fixtures.svelte";
 import { fixtureText, slot } from "../../test.fixtures.svelte";
 import type { FooterRoot } from "../../types.js";
 import Footer from "./Footer.svelte";
@@ -100,13 +106,11 @@ describe("Footer", () => {
       const page = await render(Footer, {
         root: {
           key: "footer",
-          items: [{ label: "Ada Lovelace", icon: "certificate" }],
+          items: [{ label: "Ada Lovelace", icon: certificateIcon }],
         },
       });
       expect(
-        page.container.querySelector(
-          "use[href$='certificate.svg#certificate']",
-        ),
+        page.container.querySelector("svg.ds.icon symbol[id$='-certificate']"),
       ).not.toBeNull();
     });
 
@@ -152,10 +156,10 @@ describe("Footer", () => {
           items: [
             {
               label: "Theme",
-              icon: "dark-theme",
+              icon: darkThemeIcon,
               items: [
-                { label: "Light", icon: "light-theme" },
-                { label: "Dark", icon: "dark-theme" },
+                { label: "Light", icon: lightThemeIcon },
+                { label: "Dark", icon: darkThemeIcon },
               ],
             },
           ],
@@ -192,8 +196,8 @@ describe("Footer", () => {
             {
               label: "Theme",
               items: [
-                { label: "Light", icon: "light-theme" },
-                { label: "Dark", icon: "dark-theme" },
+                { label: "Light", icon: lightThemeIcon },
+                { label: "Dark", icon: darkThemeIcon },
               ],
             },
           ],
@@ -241,7 +245,7 @@ describe("Footer", () => {
       const page = await render(Footer, {
         root: {
           key: "footer",
-          items: [{ label: "Ada Lovelace", icon: "user" }],
+          items: [{ label: "Ada Lovelace", icon: userIcon }],
         },
       });
       await expect.element(page.getByText("Ada Lovelace")).toBeInTheDocument();

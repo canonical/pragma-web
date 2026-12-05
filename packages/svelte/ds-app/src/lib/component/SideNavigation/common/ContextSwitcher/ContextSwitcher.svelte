@@ -14,10 +14,10 @@ basics (see ContextualMenuStandIn).
 -->
 
 <script lang="ts">
+  import { ChevronDownIcon, PlusIcon } from "@canonical/svelte-ds-global";
   import type { StandInEntry } from "../ContextualMenuStandIn/index.js";
   import { ContextualMenuStandIn } from "../ContextualMenuStandIn/index.js";
   import { GroupHeader } from "../GroupHeader/index.js";
-  import { Icon } from "../Icon/index.js";
   import type { ContextSwitcherProps } from "./types.js";
   import "./styles.css";
 
@@ -66,7 +66,7 @@ basics (see ContextualMenuStandIn).
 	{@const context = contexts.find((candidate) => candidate.key === key)}
 	{#if key === CREATE_CONTEXT_KEY}
 		<span class="create-context">
-			<Icon icon="plus" />
+			<PlusIcon />
 			<span class="label">{#if typeof createContextLabel === "string"}{createContextLabel}{:else}{@render createContextLabel()}{/if}</span>
 		</span>
 	{:else if context}
@@ -91,7 +91,7 @@ basics (see ContextualMenuStandIn).
 	>
 		<span class="row">
 			<span class="label">{currentContext.name}</span>
-			<Icon icon="chevron-down" class="end caret" />
+			<ChevronDownIcon class="end caret" />
 		</span>
 	</ContextualMenuStandIn>
 </div>
