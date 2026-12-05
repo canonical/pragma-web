@@ -11,3 +11,4 @@ export { ADMONITION_KINDS } from "./lib/admonitions/constants.js";
 export { default as isAdmonitionKind } from "./lib/admonitions/isAdmonitionKind.js";
 export type { AdmonitionKind } from "./lib/admonitions/types.js";
 export * from "./lib/guardTree/index.js";
+export { MAX_TREE_DEPTH } from "./lib/limits/constants.js";
