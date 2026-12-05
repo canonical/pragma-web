@@ -39,13 +39,14 @@ import { resolveGraphqlUrl } from "./graphqlEndpoint.js";
  * Owns the pipeline's incremental-payload stream so a failed operation cannot
  * take the process down.
  *
- * relay-runtime-network@0.1.0 gives every execution an incremental payload
- * stream whose `closed` promise it REJECTS when the pipeline throws
+ * relay-runtime-network@0.1.0 gave every execution an incremental payload
+ * stream whose `closed` promise it REJECTED when the pipeline threw
  * (`createFetchPipeline.js` → `failIncrementalPayloadStream` →
- * `rejectClosed`). Nothing in the library ever attaches a handler to that
- * promise, so a plain fetch failure — a graph server that is down, a refused
- * connection — surfaces as an UNHANDLED REJECTION, which Node treats as
- * fatal. The caller's own rejection is delivered separately and is handled
+ * `rejectClosed`), with no handler attached, so a plain fetch failure — a
+ * graph server that is down, a refused connection — surfaced as an UNHANDLED
+ * REJECTION, which Node treats as fatal. Version 0.1.2, which this app now
+ * resolves to, attaches that handler itself, so this middleware is redundant
+ * there and can go. The caller's own rejection is delivered separately and is handled
  * (the prepare step catches it and degrades), so this leak is pure collateral.
  *
  * The reason it appears now: until the PRD-3 process split nothing in this

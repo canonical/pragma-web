@@ -1,7 +1,7 @@
 import { I18nProvider } from "@canonical/i18n-react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { catalogs, i18nConfig } from "#i18n/index.js";
+import { catalogs, i18nConfig } from "#i18n";
 import { installMatchMedia } from "../../testing/browserStubs.js";
 import ThemeSelector from "./ThemeSelector.js";
 

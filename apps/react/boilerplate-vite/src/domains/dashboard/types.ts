@@ -1,4 +1,4 @@
-import type { MessageKey } from "#i18n/en.js";
+import type { MessageKey } from "#i18n";
 
 /** An instance's lifecycle state; its label comes from the catalogs. */
 export type InstanceStatus = "running" | "stopped" | "starting";

@@ -1,4 +1,4 @@
-import type { MessageKey } from "#i18n/en.js";
+import type { MessageKey } from "#i18n";
 import type {
   ActivityEvent,
   Instance,
