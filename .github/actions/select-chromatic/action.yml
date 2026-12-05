@@ -1,0 +1,23 @@
+name: Select the affected Storybooks
+description: Lists the Storybook packages (Nx tag "chromatic") that a change affects, with the root, token secret name and externals each declares in metadata.chromatic.
+inputs:
+  base:
+    description: "Commit the change is compared against: the pull request's base commit, or the commit before a push."
+    required: true
+  head:
+    description: "Commit of the change."
+    required: true
+outputs:
+  packages:
+    description: "JSON array of { name, root, secret, externals }, one entry per affected Storybook package; '[]' when none is affected."
+    value: ${{ steps.select.outputs.packages }}
+runs:
+  using: composite
+  steps:
+    - name: Select the affected Storybooks
+      id: select
+      shell: bash
+      env:
+        BASE: ${{ inputs.base }}
+        HEAD: ${{ inputs.head }}
+      run: ${{ github.action_path }}/select.sh "$BASE" "$HEAD"
