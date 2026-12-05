@@ -20,9 +20,13 @@ import type {
  * ```
  *
  * Every change writes the whole array through `owner.setValue`, so the
- * owner's validation mode applies to it. A change made elsewhere, such as a
- * `reset`, keeps the keys of the items still in place and adds keys for new
- * ones.
+ * owner's validation mode applies to it. Before `remove`, `move` and
+ * `replace` write, the owner's `reindex`, if any, moves the errors and
+ * touched fields kept under the array with their items, as `useFieldArray`
+ * does: `remove` drops the removed item's, `move` carries them along,
+ * `replace` clears them, and `append` adds none. A change made elsewhere,
+ * such as a `reset`, keeps the keys of the items still in place and adds keys
+ * for new ones.
  * @note Pure: the returned binding holds only its items' keys.
  */
 export default function bindFieldArray<
@@ -45,6 +49,17 @@ export default function bindFieldArray<
     return items;
   }
 
+  /**
+   * Tells the owner where each item went: `order` holds the old index of
+   * each item, in the new order.
+   */
+  function reindex(order: readonly number[]): void {
+    owner.reindex?.(name, (index) => {
+      const to = order.indexOf(index);
+      return to === -1 ? undefined : to;
+    });
+  }
+
   /** Writes the array through the owner. */
   function write(items: Item[]): void {
     owner.setValue(name, items as never);
@@ -63,16 +78,21 @@ export default function bindFieldArray<
     remove(index) {
       const items = readItems();
       keys.splice(index, 1);
+      reindex(items.map((_, at) => at).filter((at) => at !== index));
       write(items.filter((_, at) => at !== index));
     },
     move(from, to) {
       const items = [...readItems()];
+      const order = items.map((_, at) => at);
       items.splice(to, 0, ...items.splice(from, 1));
+      order.splice(to, 0, ...order.splice(from, 1));
       keys.splice(to, 0, ...keys.splice(from, 1));
+      reindex(order);
       write(items);
     },
     replace(values) {
       keys.length = 0;
+      reindex([]);
       write([...values]);
     },
   };

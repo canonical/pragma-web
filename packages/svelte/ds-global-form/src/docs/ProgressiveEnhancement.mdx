@@ -136,6 +136,11 @@ show the browser's message first. Without JavaScript the owner's check never
 runs: the form posts natively, the action validates, and the server renders the answer
 through the seeded owner, as in layer 1.
 
+A schema that validates asynchronously works the same way. The owner stops the
+submit while it waits, then submits the form again with the same submitter
+once the values are valid, and lets that submit through to `enhance`, which
+posts it.
+
 ## The rules
 
 - **Share one schema or validator between the page and the action.** The
