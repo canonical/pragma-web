@@ -216,10 +216,7 @@ describe("a name every object inherits", () => {
         />
       ),
     ],
-    [
-      "a stored tree's property, unsanitised",
-      () => <MarkdownTree tree={tree} sanitize={false} />,
-    ],
+    ["a stored tree's property", () => <MarkdownTree tree={tree} />],
   ];
 
   it.each(cases)(

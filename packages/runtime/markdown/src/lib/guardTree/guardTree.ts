@@ -1,13 +1,7 @@
 import type { ElementContent, Properties, Root } from "hast";
-import { sanitize as sanitizeTree } from "hast-util-sanitize";
-import {
-  CANONICAL_PROPERTY,
-  findTagAttributeProblem,
-  isRefusedName,
-  isShadowingName,
-} from "../attributes/index.js";
+import { findTagAttributeProblem } from "../attributes/index.js";
+import { filterElementProperties } from "../elements/index.js";
 import { MAX_TREE_DEPTH } from "../limits/constants.js";
-import createTagSchema from "../schema/createTagSchema.js";
 import isTagName from "../tags/isTagName.js";
 import { sanitizeUrlProperties } from "../urls/index.js";
 import { KNOWN_ELEMENTS, VOID_ELEMENTS } from "./constants.js";
@@ -20,55 +14,48 @@ function isRecord(value: unknown): value is UnknownRecord {
   return typeof value === "object" && value !== null;
 }
 
-/** Tell whether a value is one a hast property may hold. */
-function isPropertyValue(value: unknown): value is Properties[string] {
-  if (Array.isArray(value)) {
-    return value.every(
-      (item) => typeof item === "string" || typeof item === "number",
-    );
-  }
-  return (
-    value === null ||
-    typeof value === "string" ||
-    typeof value === "number" ||
-    typeof value === "boolean"
-  );
-}
-
-/** Tell whether a property may be kept on an element of this tag. */
-function isAllowedProperty(
-  tagName: string,
-  name: string,
-  value: unknown,
-): value is Properties[string] {
-  if (isTagName(tagName)) {
-    return (
+/**
+ * Keep a tag's attributes that a text could have written and
+ * `findTagAttributeProblem` accepts: quoted strings and bare attributes.
+ */
+function filterTagAttributes(properties: UnknownRecord): Properties {
+  const result: Properties = {};
+  for (const [name, value] of Object.entries(properties)) {
+    if (
       (typeof value === "string" || value === true) &&
       findTagAttributeProblem(name, value) === undefined
-    );
-  }
-  return (
-    CANONICAL_PROPERTY.test(name) &&
-    !isRefusedName(name) &&
-    isPropertyValue(value) &&
-    !isShadowingName(name, value)
-  );
-}
-
-/**
- * Keep the properties that are plain values and not instructions: on a tag,
- * only quoted strings and bare attributes, as a text can write them.
- */
-function guardProperties(tagName: string, properties: unknown): Properties {
-  const result: Properties = {};
-  if (isRecord(properties)) {
-    for (const [name, value] of Object.entries(properties)) {
-      if (isAllowedProperty(tagName, name, value)) {
-        result[name] = value;
-      }
+    ) {
+      result[name] = value;
     }
   }
   return sanitizeUrlProperties(result);
+}
+
+/**
+ * Keep the properties an element of this tag may carry: on a tag, what a
+ * text could have written; on an HTML element, what the reader produces.
+ */
+function guardProperties(tagName: string, properties: unknown): Properties {
+  if (!isRecord(properties)) {
+    return {};
+  }
+  return isTagName(tagName)
+    ? filterTagAttributes(properties)
+    : filterElementProperties(tagName, properties);
+}
+
+/**
+ * Keep the one piece of data the reader puts on an element: the meta string
+ * of a fenced block's `code` (`title="a.ts"` after ```` ```ts ````), which a
+ * drawer's component may read from `node` and never draws as an attribute.
+ */
+function guardData(
+  tagName: string,
+  data: unknown,
+): { data?: { meta: string } } {
+  return tagName === "code" && isRecord(data) && typeof data.meta === "string"
+    ? { data: { meta: data.meta } }
+    : {};
 }
 
 /** What guarding one level of the tree needs to know. */
@@ -117,6 +104,7 @@ function guardNode(
     children: VOID_ELEMENTS.has(tagName)
       ? []
       : guardChildren(node.children, state),
+    ...guardData(tagName, node.data),
   };
 }
 
@@ -124,7 +112,8 @@ function guardNode(
  * Rebuild an untrusted HTML syntax tree from what is safe to draw, leaving
  * the input unchanged. Every drawer applies it before drawing a tree, so
  * drawers for different frameworks agree on what is drawn, and a tree read
- * back from storage can be drawn as it is.
+ * back from storage can be drawn as it is. It needs no framework to hold:
+ * what it returns is safe to write into a page as it is.
  *
  * Kept: text, and elements that are in `KNOWN_ELEMENTS` or named in
  * `tagNames`; a tag (a name that starts with a capital letter) with no entry
@@ -133,45 +122,30 @@ function guardNode(
  * (raw HTML, comments, MDX nodes), and anything deeper than `maxDepth`. A
  * void element (`img`, `br`, …) keeps no children.
  *
- * On an HTML element, kept: only properties spelled canonically (lower camel
- * case, as the reader produces them) that are not refused (`isRefusedName`:
- * event handlers, `style`, `children`, `dangerouslySetInnerHTML`, `key`,
- * `ref`, in any case), whose values are plain strings, numbers, booleans or
- * lists of them, and, for an `id` or `name`, that contain a hyphen, so they
- * cannot shadow a page global (every id Markdown generates has one). On a
- * tag, kept: only attributes `findTagAttributeProblem` accepts, with a
- * string or `true` value. Every attribute that may hold a URL
- * (`isUrlAttribute`), in any case, is passed through `sanitizeUrl`.
- * Positions are dropped. Anything that is not a root yields an empty root.
+ * On an HTML element, kept: only the properties `ELEMENT_PROPERTIES` lists
+ * for its tag, with the values the reader gives them, a URL emptied when its
+ * protocol is not safe; an element it does not list keeps none. On a tag,
+ * kept: only attributes `findTagAttributeProblem` accepts, with a string or
+ * `true` value; the others are dropped. A `code` element keeps its meta
+ * string, and any other data and positions are dropped. Anything that is not
+ * a root yields an empty root.
  *
- * Then, unless `sanitize` is `false`, the tree is sanitised with the schema
- * `readMarkdown` uses, letting each named tag through with its attributes,
- * so a stored tree can hold nothing a freshly read one could not.
+ * Every tree `readMarkdown` returns, sanitised or not, comes back unchanged.
  *
  * `import { guardTree } from "@canonical/markdown-core/draw";`
  */
 export default function guardTree(
   tree: unknown,
-  {
-    tagNames = [],
-    sanitize = true,
-    maxDepth = MAX_TREE_DEPTH,
-  }: GuardTreeOptions = {},
+  { tagNames = [], maxDepth = MAX_TREE_DEPTH }: GuardTreeOptions = {},
 ): Root {
-  const drawable = new Set(tagNames);
-  const guarded: Root = {
+  return {
     type: "root",
     children:
       isRecord(tree) && tree.type === "root"
         ? guardChildren(tree.children, {
-            tagNames: drawable,
+            tagNames: new Set(tagNames),
             depthLeft: maxDepth,
           })
         : [],
   };
-  if (!sanitize) {
-    return guarded;
-  }
-  const tags = new Set([...drawable].filter(isTagName));
-  return sanitizeTree(guarded, createTagSchema(guarded, tags)) as Root;
 }

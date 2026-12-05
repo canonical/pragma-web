@@ -12,7 +12,8 @@ export type MarkdownTreeProps = {
   /**
    * The HTML syntax tree to draw, as `readMarkdown` returns it, or as it
    * comes back from storage. It is not trusted: anything `readMarkdown`
-   * could not have produced is refused while drawing.
+   * could not have produced is refused while drawing, whether the text was
+   * read sanitised or not.
    */
   readonly tree: MarkdownTreeData;
   /**
@@ -22,12 +23,4 @@ export type MarkdownTreeProps = {
    * `defaultComponents`.
    */
   readonly components?: MarkdownComponents;
-  /**
-   * Whether to sanitise the tree again before drawing it, with the schema
-   * `readMarkdown` uses. Defaults to `true`. Pass `false` only to draw a tree
-   * read with `sanitize: false` from a trusted text; the structural checks
-   * (no script, no event handler, no unsafe link, no tag without a
-   * component) apply either way.
-   */
-  readonly sanitize?: boolean;
 };

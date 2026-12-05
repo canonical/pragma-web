@@ -29,7 +29,5 @@ export default function Markdown({
     sanitize,
     tags: Object.keys(components),
   });
-  return (
-    <MarkdownTree tree={tree} components={components} sanitize={sanitize} />
-  );
+  return <MarkdownTree tree={tree} components={components} />;
 }

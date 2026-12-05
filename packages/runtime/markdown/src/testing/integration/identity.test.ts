@@ -1,5 +1,6 @@
 import { tests as specExamples } from "commonmark-spec";
 import type { Root } from "hast";
+import { defaultSchema, type Schema } from "hast-util-sanitize";
 import rehypeSanitize from "rehype-sanitize";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
@@ -8,8 +9,11 @@ import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
 import { describe, expect, it } from "vitest";
-import { remarkAdmonitions } from "../../lib/admonitions/index.js";
-import { HEADING_ID_PREFIX, SANITIZE_SCHEMA } from "../../lib/presets/index.js";
+import {
+  ADMONITION_KINDS,
+  remarkAdmonitions,
+} from "../../lib/admonitions/index.js";
+import { HEADING_ID_PREFIX } from "../../lib/presets/index.js";
 import { readMarkdown } from "../../lib/readMarkdown/index.js";
 import { sanitizeUrlProperties } from "../../lib/urls/index.js";
 import {
@@ -18,6 +22,24 @@ import {
   proseDocuments,
 } from "../corpus.js";
 import * as fixtures from "../fixtures.js";
+
+/**
+ * The schema the package was first built on: GitHub's default allow-list,
+ * with admonition kinds on blockquotes and no id prefix. The reader's own
+ * schema allows only what the reader produces, so reading the same texts
+ * with either must give the same tree.
+ */
+const ORIGINAL_SCHEMA: Schema = {
+  ...defaultSchema,
+  clobber: [],
+  attributes: {
+    ...defaultSchema.attributes,
+    blockquote: [
+      ...(defaultSchema.attributes?.blockquote ?? []),
+      ["dataAdmonition", ...ADMONITION_KINDS],
+    ],
+  },
+};
 
 /**
  * The reference: the unified pipeline the package was first built on, with
@@ -31,7 +53,7 @@ function readWithUnified(source: string, sanitize: boolean): Root {
     .use(remarkGfm)
     .use(remarkAdmonitions)
     .use(remarkRehype, { allowDangerousHtml: true })
-    .use(sanitize ? [[rehypeSanitize, SANITIZE_SCHEMA]] : [])
+    .use(sanitize ? [[rehypeSanitize, ORIGINAL_SCHEMA]] : [])
     .use(rehypeSlug, { prefix: HEADING_ID_PREFIX });
   const tree = processor.runSync(processor.parse(source)) as Root;
   visit(tree, (node, index, parent) => {

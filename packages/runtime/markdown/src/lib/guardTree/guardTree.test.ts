@@ -10,15 +10,12 @@ function paragraph(...children: unknown[]): Root {
   } as Root;
 }
 
-/**
- * The children of the paragraph of a tree after the structural checks, not
- * sanitised.
- */
+/** The children of the paragraph of a guarded tree. */
 function guardedChildren(
   tree: unknown,
   tagNames: Iterable<string> = [],
 ): unknown {
-  const root = guardTree(tree, { tagNames, sanitize: false });
+  const root = guardTree(tree, { tagNames });
   return (root.children[0] as { children: unknown }).children;
 }
 
@@ -85,7 +82,7 @@ describe("guardTree", () => {
       guardedChildren(
         paragraph({
           type: "element",
-          tagName: "span",
+          tagName: "a",
           properties: {
             onClick: "alert(1)",
             onerror: "alert(1)",
@@ -95,10 +92,8 @@ describe("guardTree", () => {
             ref: "r",
             style: { color: "red" },
             title: ["x", { y: 1 }],
-            className: ["a", "b"],
-            hidden: true,
-            tabIndex: 0,
-            dataX: null,
+            href: { __html: "x" },
+            ariaLabel: "kept",
           },
           children: [],
         }),
@@ -106,16 +101,111 @@ describe("guardTree", () => {
     ).toEqual([
       {
         type: "element",
-        tagName: "span",
-        properties: {
-          className: ["a", "b"],
-          hidden: true,
-          tabIndex: 0,
-          dataX: null,
-        },
+        tagName: "a",
+        properties: { ariaLabel: "kept" },
         children: [],
       },
     ]);
+  });
+
+  it.each([
+    [
+      "a submit button aimed at the host page's form",
+      "input",
+      {
+        type: "submit",
+        form: "login",
+        formAction: "https://evil.example/steal",
+        formMethod: "post",
+        formTarget: "_blank",
+        value: "Continue",
+      },
+    ],
+    [
+      "a hidden field for the host page's form",
+      "input",
+      { type: "hidden", form: "checkout", name: "amount-x", value: "0" },
+    ],
+    [
+      "a password field that takes the focus",
+      "input",
+      { type: "password", autoFocus: true, placeholder: "Password" },
+    ],
+    [
+      "an editable overlay",
+      "div",
+      {
+        className: ["modal", "is-open"],
+        contentEditable: "true",
+        popover: "auto",
+        tabIndex: 1,
+      },
+    ],
+    [
+      "a link that leaves the frame, pings and downloads",
+      "a",
+      {
+        target: "_top",
+        ping: "https://evil.example/p",
+        download: "x.exe",
+        referrerPolicy: "unsafe-url",
+      },
+    ],
+    ["attributes a script library acts on", "a", { dataHxGet: "/delete" }],
+    ["a class a stylesheet acts on", "p", { className: ["admin-overlay"] }],
+    ["a code class that is not a language", "code", { className: ["x"] }],
+    ["a cell alignment the reader never writes", "td", { align: "justify" }],
+    ["a heading id without the prefix", "h1", { id: "location" }],
+    [
+      "a class list holding an object",
+      "ul",
+      { className: [{}, "contains-task-list"] },
+    ],
+    ["an empty class list", "ul", { className: [] }],
+    [
+      "an admonition kind that does not exist",
+      "blockquote",
+      {
+        dataAdmonition: "evil",
+      },
+    ],
+  ])("draws nothing of %s", (_name, tagName, properties) => {
+    expect(
+      guardedChildren(
+        paragraph({ type: "element", tagName, properties, children: [] }),
+      ),
+    ).toEqual([{ type: "element", tagName, properties: {}, children: [] }]);
+  });
+
+  it("keeps on an element every value the reader gives it", () => {
+    const elements = [
+      ["input", { type: "checkbox", checked: false, disabled: true }],
+      ["code", { className: ["language-js"] }],
+      ["td", { align: "center" }],
+      ["h2", { id: "footnote-label", className: ["sr-only"] }],
+      ["ol", { start: 3, className: ["contains-task-list"] }],
+      ["a", { href: "#user-content-fn-1", id: "user-content-fnref-1" }],
+    ] as const;
+
+    expect(
+      guardedChildren(
+        paragraph(
+          ...elements.map(([tagName, properties]) => ({
+            type: "element",
+            tagName,
+            properties,
+            children: [],
+          })),
+        ),
+      ),
+    ).toEqual(
+      elements.map(([tagName, properties]) => ({
+        type: "element",
+        tagName,
+        properties,
+        children: [],
+      })),
+    );
   });
 
   it("keeps a named tag's string and bare attributes only", () => {
@@ -209,7 +299,7 @@ describe("guardTree", () => {
     expect(
       guardedChildren(
         paragraph(
-          { type: "element", tagName: "p", properties: names, children: [] },
+          { type: "element", tagName: "a", properties: names, children: [] },
           { type: "element", tagName: "Link", properties: names, children: [] },
         ),
         ["Link"],
@@ -217,7 +307,7 @@ describe("guardTree", () => {
     ).toEqual([
       {
         type: "element",
-        tagName: "p",
+        tagName: "a",
         properties: { title: "t" },
         children: [],
       },
@@ -227,6 +317,46 @@ describe("guardTree", () => {
         properties: { title: "t" },
         children: [],
       },
+    ]);
+  });
+
+  it("keeps a code element's meta string and no other data", () => {
+    expect(
+      guardedChildren(
+        paragraph(
+          {
+            type: "element",
+            tagName: "code",
+            properties: {},
+            children: [],
+            data: { meta: "title=a", x: 1 },
+          },
+          {
+            type: "element",
+            tagName: "code",
+            properties: {},
+            children: [],
+            data: { meta: 1 },
+          },
+          {
+            type: "element",
+            tagName: "p",
+            properties: {},
+            children: [],
+            data: { meta: "x" },
+          },
+        ),
+      ),
+    ).toEqual([
+      {
+        type: "element",
+        tagName: "code",
+        properties: {},
+        children: [],
+        data: { meta: "title=a" },
+      },
+      { type: "element", tagName: "code", properties: {}, children: [] },
+      { type: "element", tagName: "p", properties: {}, children: [] },
     ]);
   });
 
@@ -311,12 +441,7 @@ describe("guardTree", () => {
         properties: { href: "/x" },
         children: [],
       },
-      {
-        type: "element",
-        tagName: "img",
-        properties: { id: "user-content-x" },
-        children: [],
-      },
+      { type: "element", tagName: "img", properties: {}, children: [] },
     ]);
   });
 
@@ -343,43 +468,6 @@ describe("guardTree", () => {
     }
 
     expect(depth).toBe(3);
-  });
-
-  it("sanitises with the reading schema by default", () => {
-    const tree = paragraph(
-      {
-        type: "element",
-        tagName: "div",
-        properties: { style: "position:fixed", className: ["x"] },
-        children: [{ type: "text", value: "a" }],
-      },
-      {
-        type: "element",
-        tagName: "Callout",
-        properties: { title: "t" },
-        children: [],
-      },
-    );
-
-    expect(guardTree(tree, { tagNames: ["Callout"] }).children[0]).toEqual({
-      type: "element",
-      tagName: "p",
-      properties: {},
-      children: [
-        {
-          type: "element",
-          tagName: "div",
-          properties: {},
-          children: [{ type: "text", value: "a" }],
-        },
-        {
-          type: "element",
-          tagName: "Callout",
-          properties: { title: "t" },
-          children: [],
-        },
-      ],
-    });
   });
 
   it("yields an empty root for a value that is not a tree", () => {
