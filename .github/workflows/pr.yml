@@ -9,8 +9,8 @@ jobs:
       fail-fast: false
       matrix:
         # Bun is pinned once in .bun-version; only Node varies here.
-        # The lines engines.node declares: 22 and 24 (LTS) and 26 (current).
-        node-version: ['22', '24', '26']
+        # The lines engines.node declares: 24 (LTS) and 26 (current).
+        node-version: ['24', '26']
     steps:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -26,34 +26,15 @@ jobs:
       - name: Code quality checks
         run: bunx nx affected -t check --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
 
-        # Detection runs HERE — after setup has already run nx (build) — so
+        # Detection runs HERE, after setup has already run Nx (the build), so
         # the project graph is warm: the same conditions under which the Test
-        # step below selects its projects. The old gate ran the same query
-        # inside setup-env as the job's FIRST nx invocation, where it silently
-        # resolved an empty set while Test still ran the browser suites
-        # (#901). Fail-open on anything suspect: an unneeded install costs
-        # ~60-90s; a skipped needed install costs the whole run.
-      - name: Detect Playwright need
+        # step below selects its projects (#901). It fails open on anything
+        # suspect; the action's script prints the affected set and its verdict.
+      - name: Detect affected browser suites
         id: pw
-        run: |
-          if ! AFFECTED=$(bunx nx show projects --affected --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD); then
-            echo "affected query failed — failing open"; echo "required=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          if ! UNIVERSE=$(bunx nx show projects --projects tag:playwright); then
-            echo "tag query failed — failing open"; echo "required=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          echo "affected: $(echo "$AFFECTED" | tr '\n' ' ')"
-          echo "tag:playwright universe: $(echo "$UNIVERSE" | tr '\n' ' ')"
-          if [ -z "$UNIVERSE" ]; then
-            echo "tag universe resolved EMPTY while tagged projects exist in-tree — graph suspect, failing open"
-            echo "required=true" >> "$GITHUB_OUTPUT"
-          elif NEEDED=$(grep -Fxf <(echo "$UNIVERSE") <(echo "$AFFECTED")); [ -n "$NEEDED" ]; then
-            echo "browser suites affected: $(echo "$NEEDED" | tr '\n' ' ')"
-            echo "required=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "no browser suite affected — skipping browser install"
-            echo "required=false" >> "$GITHUB_OUTPUT"
-          fi
+        uses: ./.github/actions/detect-browser-suites
+        with:
+          base: origin/${{ github.event.pull_request.base.ref }}
 
       - name: Cache Playwright browsers
         if: ${{ steps.pw.outputs.required == 'true' }}
@@ -63,9 +44,9 @@ jobs:
           key: playwright-${{ runner.os }}-${{ env.OS_VERSION }}-${{ hashFiles('bun.lock') }}
 
       - name: Install Playwright browsers
-        env:
-          INSTALL_PLAYWRIGHT: ${{ steps.pw.outputs.required }}
-        run: bash .github/actions/setup-env/install-playwright.sh
+        uses: ./.github/actions/install-playwright
+        with:
+          install: ${{ steps.pw.outputs.required }}
 
       - name: Test
         run: bunx nx affected -t test --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
@@ -127,8 +108,9 @@ jobs:
         # Bun silently skips a patch whose version no longer resolves, and the
         # release's package signing depends on this one.
       - name: Check the sigstore patch still applies
-        run: |
-          grep -qF '"sigstore@5.0.1": "patches/sigstore@5.0.1.patch"' bun.lock
+        uses: ./.github/actions/check-patch-applies
+        with:
+          dependency: sigstore@5.0.1
 
       - name: Check workspace sibling version ranges
         run: bun run check:ranges
