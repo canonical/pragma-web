@@ -20,18 +20,30 @@ const routes = {
           return;
         }
 
-        const subscription = fetchQuery(
+        let subscription: { unsubscribe(): void } | undefined;
+        const stop = () => {
+          subscription?.unsubscribe();
+          resolve();
+        };
+
+        // Listen first: a query the store already holds completes during
+        // subscribe, and its completion must remove the listener.
+        signal.addEventListener("abort", stop, { once: true });
+        subscription = fetchQuery(
           context.environment,
           productListQuery,
           { count: PAGE_SIZE },
           { fetchPolicy: "store-or-network" },
-        ).subscribe({ complete: () => resolve(), error: reject });
-        const stop = () => {
-          subscription.unsubscribe();
-          resolve();
-        };
-
-        signal.addEventListener("abort", stop, { once: true });
+        ).subscribe({
+          complete: () => {
+            signal.removeEventListener("abort", stop);
+            resolve();
+          },
+          error: (error: Error) => {
+            signal.removeEventListener("abort", stop);
+            reject(error);
+          },
+        });
       }),
     content: CatalogPage,
   }),

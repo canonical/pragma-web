@@ -76,4 +76,42 @@ describe("catalog route", () => {
       warm(environment, new AbortController().signal),
     ).rejects.toThrow("down");
   });
+
+  it("stops listening for abort once the query completes or fails", async () => {
+    const answered = new AbortController();
+    const answeredRemove = vi.spyOn(answered.signal, "removeEventListener");
+    await warm(
+      createEnvironment({
+        fetchFunction: () =>
+          Observable.from({
+            data: {
+              viewer: {
+                name: "Ada",
+                products: {
+                  totalCount: 0,
+                  pageInfo: { hasNextPage: false },
+                  edges: [],
+                },
+              },
+            },
+          }),
+      }),
+      answered.signal,
+    );
+
+    const failed = new AbortController();
+    const failedRemove = vi.spyOn(failed.signal, "removeEventListener");
+    await expect(
+      warm(
+        createEnvironment({
+          fetchFunction: () =>
+            Observable.from(Promise.reject(new Error("down"))),
+        }),
+        failed.signal,
+      ),
+    ).rejects.toThrow("down");
+
+    expect(answeredRemove).toHaveBeenCalledWith("abort", expect.any(Function));
+    expect(failedRemove).toHaveBeenCalledWith("abort", expect.any(Function));
+  });
 });

@@ -6,6 +6,7 @@
 import { resolvePort, viteFetchMiddleware } from "@canonical/react-ssr/server";
 import { createServer as createViteServer } from "vite";
 import { respondToPreferenceForm } from "./handlePreferenceForm.js";
+import readOrigin from "./readOrigin.js";
 
 const vite = await createViteServer({
   server: { middlewareMode: true },
@@ -42,10 +43,10 @@ function rejectUnreadableUrl(request: Request): Response | null {
 }
 
 const port = resolvePort(undefined, process.env.PORT);
-// The site's own origin. Same-origin decisions and `Secure` cookies rest on
-// it, never on the request's `Host`; set ORIGIN to the public origin
-// (`https://…`) when deployed.
-const origin = process.env.ORIGIN ?? `http://localhost:${port}`;
+// The site's own origin, checked here at start. Same-origin decisions and
+// `Secure` cookies rest on it, never on the request's `Host`; set ORIGIN to
+// the public origin (`https://…`) when deployed.
+const origin = readOrigin(process.env.ORIGIN, port);
 
 Bun.serve({
   port,

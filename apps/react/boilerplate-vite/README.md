@@ -41,7 +41,8 @@ Every server takes the site's own origin from `ORIGIN` (default
 `http://localhost:<PORT>`). Set it to the public origin, `https://…` behind
 TLS or a proxy, when deployed: the preference forms judge a same-origin
 `Referer` and mark cookies `Secure` from it, never from the request's `Host`
-or `X-Forwarded-*` headers. Reach for `dev:*` while building — it is the fast inner loop — and for
+or `X-Forwarded-*` headers, and the sitemap makes its URLs absolute with it. A
+value that is not an absolute `http` or `https` URL stops the server at start. Reach for `dev:*` while building — it is the fast inner loop — and for
 `preview:*` when verifying that the production bundle behaves before a deploy.
 
 One asymmetry to expect in the **SPA** cells: this app is the server-rendered

@@ -18,16 +18,17 @@ import renderBuiltPage from "../../dist/server/renderPage.js";
 // @ts-expect-error — a build artifact with no declarations
 import renderBuiltSitemap from "../../dist/server/renderSitemap.js";
 import { respondToPreferenceForm } from "./handlePreferenceForm.js";
+import readOrigin from "./readOrigin.js";
 
 const render = renderBuiltPage as typeof import("./renderPage.js").default;
 const renderSitemap =
   renderBuiltSitemap as typeof import("../sitemap/renderSitemap.js").default;
 const htmlString = await readFile("dist/client/index.html", "utf-8");
 const port = resolvePort(undefined, process.env.PORT);
-// The site's own origin. Same-origin decisions and `Secure` cookies rest on
-// it, never on the request's `Host`; set ORIGIN to the public origin
-// (`https://…`) when deployed.
-const origin = process.env.ORIGIN ?? `http://localhost:${port}`;
+// The site's own origin, checked here at start. Same-origin decisions and
+// `Secure` cookies rest on it, never on the request's `Host`; set ORIGIN to
+// the public origin (`https://…`) when deployed.
+const origin = readOrigin(process.env.ORIGIN, port);
 const app = express();
 
 // Any real file under `dist/client`; other paths fall through to the steps.
