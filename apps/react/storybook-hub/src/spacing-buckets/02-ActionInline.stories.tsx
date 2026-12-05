@@ -35,13 +35,17 @@ export const ActionInline: Story = {
           <Peer measure="inline" name="Button, leading icon">
             <Button icon="edit">Edit</Button>
           </Peer>
-          <Peer measure="inline" name="Chip, static">
+          <Peer measure="inline" name="Chip, static" target=".chip > .pill">
             <Chip value="24.04" />
           </Peer>
-          <Peer measure="inline" name="Chip, dismissible">
+          <Peer
+            measure="inline"
+            name="Chip, dismissible"
+            target=".chip > .pill"
+          >
             <Chip value="Desktop" onDismiss={noop} />
           </Peer>
-          <Peer measure="inline" name="Chip, clickable">
+          <Peer measure="inline" name="Chip, clickable" target=".chip > .pill">
             <Chip value="Server" onClick={noop} />
           </Peer>
           <Peer measure="inline" name="Tabs item" target=".tabs-link">

@@ -32,7 +32,7 @@ const Chip = (props: ChipProps): React.ReactElement => {
   const isSingle = !hasBadge && !props.onDismiss && countGraphemes(text) === 1;
   const className = [
     componentCssClassName,
-    "spacing-control-seat spacing-indicator-seat stroke-paint stroke-paint-overlay stroke",
+    "spacing-control-seat",
     isSingle && "single",
     props.criticality,
     props.release,
@@ -42,7 +42,7 @@ const Chip = (props: ChipProps): React.ReactElement => {
     .join(" ");
 
   const content = (
-    <>
+    <span className="pill">
       {props.lead && <span className="lead">{props.lead}</span>}
       {props.value && <span className="value">{props.value}</span>}
       {hasBadge && (props.lead || props.value) ? " " : null}
@@ -55,7 +55,7 @@ const Chip = (props: ChipProps): React.ReactElement => {
           onClick={() => props.onDismiss?.()}
         />
       )}
-    </>
+    </span>
   );
 
   // Interactive chip → <button>. Its native button props (including onClick)

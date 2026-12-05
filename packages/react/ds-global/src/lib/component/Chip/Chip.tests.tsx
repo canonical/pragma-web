@@ -50,9 +50,42 @@ describe("Chip component", () => {
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
     const slot = badge.parentElement;
+    const pill = chip?.firstElementChild;
+    expect(chip?.children).toHaveLength(1);
+    expect(pill).toHaveClass("pill");
     expect(slot).toHaveClass("badge-slot");
-    expect(slot?.parentElement).toBe(chip);
+    expect(slot?.parentElement).toBe(pill);
+    expect(dismiss.parentElement).toBe(pill);
     expect(slot?.querySelectorAll("a, button")).toHaveLength(0);
+  });
+
+  it("keeps native props on the root and gives dismiss its own action", () => {
+    const rootRef = vi.fn();
+    const onClick = vi.fn();
+    const onDismiss = vi.fn();
+    render(
+      <>
+        <Component
+          value="Open"
+          onClick={onClick}
+          ref={rootRef}
+          title="Open machines"
+          className="custom"
+          style={{ color: "red" }}
+        />
+        <Component value="Machines" onDismiss={onDismiss} />
+      </>,
+    );
+
+    const button = screen.getByRole("button", { name: "Open" });
+    expect(rootRef).toHaveBeenCalledWith(button);
+    expect(button).toHaveClass("ds chip spacing-control-seat custom");
+    expect(button).toHaveAttribute("title", "Open machines");
+    expect(button).toHaveStyle({ color: "rgb(255, 0, 0)" });
+    fireEvent.click(screen.getByText("Open"));
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onDismiss).toHaveBeenCalledOnce();
   });
 
   it("supports the noninteractive Badge slot on an interactive Chip", () => {

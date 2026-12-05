@@ -30,6 +30,14 @@
     /* A Chip and its text-bearing peers share the first baseline. */
     &:has(> .ds.chip) {
       align-items: first baseline;
+
+      /* Global icon-only Buttons have an importance and an unlabelled slot. */
+      &
+        > .ds.button:where(.primary, .secondary, .tertiary):not(
+          :has(> .label)
+        ):has(> .icon, > .loading-spinner) {
+        align-self: center;
+      }
     }
 
     & > * {

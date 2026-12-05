@@ -9,7 +9,7 @@
  */
 
 @layer ds.components.global {
-  :where(.ds.spacing-text-seat) {
+  :where(.ds.spacing-text-seat, .ds.spacing-control-seat) {
     /* Compare the font this owner renders, including direct font-size rules.
        Exact equality selects the whole default inset; any difference keeps
        the original text geometry. The rounding step is nonzero at zero inset. */
@@ -30,6 +30,9 @@
         )
       )
     );
+  }
+
+  :where(.ds.spacing-text-seat) {
     --ds-text-baseline-offset: calc(
       (var(--ds-typography-body-line-height) + 1cap) /
       2
@@ -114,8 +117,9 @@
   ) {
     /* A control owner binds the cell inset at its own seat. */
     --_control-seat-inset: initial;
+    --_control-seat-metric-line-height: var(--ds-typography-body-line-height);
     --ds-control-baseline-offset: calc(
-      (var(--ds-typography-body-line-height) + 1cap) /
+      (var(--_control-seat-metric-line-height) + 1cap) /
       2
     );
     --ds-control-baseline-nudge: round(
@@ -135,7 +139,7 @@
       calc(var(--ds-spacing-control-inset) + var(--ds-control-baseline-nudge))
     );
     --ds-control-occupied-size: calc(
-      var(--ds-typography-body-line-height) +
+      var(--_control-seat-metric-line-height) +
       2 *
       var(--ds-control-padding-block)
     );

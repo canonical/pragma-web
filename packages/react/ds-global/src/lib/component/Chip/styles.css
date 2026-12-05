@@ -1,5 +1,4 @@
 @import url("@canonical/styles/spacing-seat.css");
-@import url("@canonical/styles/stroke-paint.css");
 
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
@@ -13,91 +12,150 @@
     --chip-color-text: var(--color-text);
 
     --chip-border-radius: 999rem;
-    --chip-font-size: var(--ds-typography-body-font-size);
     --chip-font-weight: var(--font-weight-default);
-    --chip-line-height: var(--ds-typography-body-line-height);
     --chip-border-width: var(--dimension-stroke-thickness-medium, 1px);
-    --chip-padding-horizontal: var(--ds-spacing-field);
   }
 
   .ds.chip {
-    /* Resolve these inherited aliases on the actual tier owner. */
-    --chip-font-size: var(--ds-typography-body-font-size);
-    --chip-line-height: var(--ds-typography-body-line-height);
-    /* The indicator seat aligns the body line and closes at block end. */
-    --chip-padding-horizontal: var(--ds-spacing-field);
-    --ds-control-seat-font-size: var(--chip-font-size);
-    --ds-control-seat-line-height: var(--chip-line-height);
-    --ds-stroke-width: var(--chip-border-width);
-    --ds-stroke-color: var(--modifier-color-border, var(--chip-color-border));
-    border-color: var(--modifier-color-border, var(--chip-color-border));
-    border-style: solid;
-    border-radius: var(--chip-border-radius);
-
-    color: var(--modifier-color-text, var(--chip-color-text));
-    background-color: var(
-      --modifier-color-foreground-secondary,
-      var(--chip-color-background)
+    --ds-control-seat-font-size: var(
+      --chip-font-size,
+      var(--ds-typography-body-font-size)
+    );
+    --ds-control-seat-line-height: var(
+      --chip-line-height,
+      var(--ds-typography-body-line-height)
+    );
+    --_control-seat-metric-line-height: 1lh;
+    --_chip-placement-inset: var(
+      --_compact-cell-inset,
+      var(--_indicator-role-list-hold)
+    );
+    --_control-seat-inset: var(
+      --_chip-placement-inset,
+      calc(var(--_text-seat-applied-inset) + var(--ds-control-baseline-nudge))
+    );
+    --ds-control-seat-margin-block-end: var(
+      --_chip-placement-inset,
+      var(--ds-control-grid-compensation)
     );
 
+    color: var(--modifier-color-text, var(--chip-color-text));
+    background: transparent;
     display: inline-flex;
     align-items: baseline;
-
     user-select: none;
     white-space: nowrap;
-
     font-weight: var(--chip-font-weight);
+    padding-inline: 0;
 
-    padding-inline: var(--chip-padding-horizontal);
+    & > .pill {
+      display: inline-flex;
+      align-items: baseline;
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      min-block-size: 1lh;
+      position: relative;
+      padding-inline: var(--chip-padding-horizontal, var(--ds-spacing-field));
+      border-radius: var(--chip-border-radius);
+      background-color: var(
+        --modifier-color-foreground-secondary,
+        var(--chip-color-background)
+      );
+
+      /* Paint over the badge and dismiss surfaces without affecting layout. */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-sizing: border-box;
+        pointer-events: none;
+        box-shadow: inset 0 0 0 var(--chip-border-width)
+          var(--modifier-color-border, var(--chip-color-border));
+      }
+
+      & > .lead {
+        font-variant-caps: all-small-caps;
+        font-variant-numeric: oldstyle-nums;
+      }
+
+      & > .lead + .value::before {
+        content: ": ";
+      }
+
+      & > .lead,
+      & > .value {
+        display: inline;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      & > .dismiss {
+        align-self: center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        margin-inline-start: var(--ds-spacing-mark);
+        flex: 0 0 auto;
+        border-radius: 50%;
+        border: 0;
+        padding: 0;
+        inline-size: var(--ds-typography-body-font-size);
+        block-size: var(--ds-typography-body-font-size);
+        color: inherit;
+        background-color: transparent;
+
+        &::before {
+          inline-size: var(--ds-typography-body-font-size);
+          block-size: var(--ds-typography-body-font-size);
+          background-color: currentColor;
+          content: "";
+          mask:
+            url("data:image/svg+xml,%3Csvg width='16' height='16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23000' fill-rule='nonzero' d='M13.041 1.898l1.06 1.06L9.062 8l5.04 5.042-1.06 1.06L8 9.062 2.96 14.1l-1.06-1.06L6.938 8 1.9 2.96l1.06-1.06 5.04 5.04z'/%3E%3C/svg%3E")
+            center / contain no-repeat;
+        }
+      }
+
+      /* Isolate the slotted content from this Chip's primary criticality channel.
+       * initial makes a neutral Badge fall back to the neutral primary surface;
+       * a critical Badge supplies its own generic channel on the Badge itself. */
+      & > .badge-slot {
+        --modifier-color-foreground-primary: initial;
+
+        display: contents;
+      }
+
+      /* Context-specific styling for the public Badge slot. */
+      & > .badge-slot .ds.badge {
+        /* Own the local paint so the Chip's inherited secondary criticality
+         * channel cannot replace it. Consumer aliases remain overridable. */
+        --badge-color-background: var(
+          --modifier-color-foreground-primary,
+          var(--color-foreground-primary)
+        );
+        --badge-color-text: var(--color-text-onForegroundPrimary);
+
+        /* Pull the badge closer to the edge of a chip. */
+        --badge-chip-margin-tweak: var(--dimension-025);
+
+        align-self: baseline;
+        background-color: var(--badge-color-background);
+        color: var(--badge-color-text);
+        margin-inline-start: var(--ds-spacing-mark);
+        margin-inline-end: var(--badge-chip-margin-tweak);
+      }
+    }
 
     /* One character: a circle as wide as its painted height. */
     &.single {
       flex-shrink: 0;
-      justify-content: center;
-      inline-size: var(--_indicator-painted-block-size);
-      padding-inline: 0;
-    }
 
-    & > .lead {
-      font-variant-caps: all-small-caps;
-      font-variant-numeric: oldstyle-nums;
-    }
-
-    & > .lead + .value::before {
-      content: ": ";
-    }
-
-    & > .lead,
-    & > .value {
-      display: inline;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    & > .dismiss {
-      align-self: center;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      margin-inline-start: var(--ds-spacing-mark);
-      flex: 0 0 auto;
-      border-radius: 50%;
-      border: 0;
-      padding: 0;
-      inline-size: var(--ds-typography-body-font-size);
-      block-size: var(--ds-typography-body-font-size);
-      color: inherit;
-      background-color: transparent;
-
-      &::before {
-        inline-size: var(--ds-typography-body-font-size);
-        block-size: var(--ds-typography-body-font-size);
-        background-color: currentColor;
-        content: "";
-        mask:
-          url("data:image/svg+xml,%3Csvg width='16' height='16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23000' fill-rule='nonzero' d='M13.041 1.898l1.06 1.06L9.062 8l5.04 5.042-1.06 1.06L8 9.062 2.96 14.1l-1.06-1.06L6.938 8 1.9 2.96l1.06-1.06 5.04 5.04z'/%3E%3C/svg%3E")
-          center / contain no-repeat;
+      & > .pill {
+        flex: none;
+        justify-content: center;
+        inline-size: 1lh;
+        padding-inline: 0;
       }
     }
 
@@ -105,49 +163,51 @@
       cursor: pointer;
     }
 
-    &:hover:not(:has(.dismiss)),
-    & > .dismiss:hover {
+    &:hover:not(:has(.dismiss)) > .pill,
+    & > .pill > .dismiss:hover {
       background-color: var(
         --hover--color-foreground-secondary,
         var(--chip-color-background-hover)
       );
     }
 
-    &:active:not(:has(.dismiss)),
-    & > .dismiss:active {
+    &:active:not(:has(.dismiss)) > .pill,
+    & > .pill > .dismiss:active {
       background-color: var(
         --active--color-foreground-secondary,
         var(--chip-color-background-active)
       );
     }
 
-    /* Isolate the slotted content from this Chip's primary criticality channel.
-     * initial makes a neutral Badge fall back to the neutral primary surface;
-     * a critical Badge supplies its own generic channel on the Badge itself. */
-    & > .badge-slot {
-      --modifier-color-foreground-primary: initial;
-
-      display: contents;
+    &:focus-visible {
+      outline: none;
     }
 
-    /* Context-specific styling for the public Badge slot. */
-    & .badge-slot .ds.badge {
-      /* Own the local paint so the Chip's inherited secondary criticality
-       * channel cannot replace it. Consumer aliases remain overridable. */
-      --badge-color-background: var(
-        --modifier-color-foreground-primary,
-        var(--color-foreground-primary)
-      );
-      --badge-color-text: var(--color-text-onForegroundPrimary);
+    &:focus-visible > .pill::after,
+    & > .pill > .dismiss:focus-visible {
+      outline: 0.125rem solid
+        var(--modifier-color-focus-ring, var(--color-focus-ring, currentColor));
+      outline-offset: -0.125rem;
+    }
+  }
 
-      /* Pull the badge closer to the edge of a chip. */
-      --badge-chip-margin-tweak: var(--dimension-025);
+  /* The paragraph seats text and direct inline Chips on its own line. */
+  :where(p, .p) > .ds.chip {
+    --_chip-placement-inset: 0px;
+  }
 
-      align-self: baseline;
-      background-color: var(--badge-color-background);
-      color: var(--badge-color-text);
-      margin-inline-start: var(--ds-spacing-mark);
-      margin-inline-end: var(--badge-chip-margin-tweak);
+  @media (forced-colors: active) {
+    .ds.chip > .pill::after {
+      border: var(--chip-border-width) solid CanvasText;
+    }
+
+    .ds.chip:focus-visible > .pill::after,
+    .ds.chip > .pill > .dismiss:focus-visible {
+      outline-color: Highlight;
+    }
+
+    button.ds.chip:focus > .pill::after {
+      border-color: Highlight;
     }
   }
 }
