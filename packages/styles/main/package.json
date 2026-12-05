@@ -12,7 +12,7 @@
     "./fonts": "./src/fonts.css",
     "./modifiers.states.shim.css": "./src/modifiers.states.shim.css",
     "./modifiers.importance.shim.css": "./src/modifiers.importance.shim.css",
-    "./modifiers.criticality.shim.css": "./src/modifiers.criticality.shim.css",
+    "./modifiers.severity.icon.css": "./src/modifiers.severity.icon.css",
     "./modifiers.density.css": "./src/modifiers.density.css",
     "./spacing.css": "./src/spacing.css",
     "./package.json": "./package.json"
