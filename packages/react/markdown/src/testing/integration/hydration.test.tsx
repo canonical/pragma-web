@@ -1,0 +1,186 @@
+import { readMarkdown } from "@canonical/markdown-core";
+import {
+  featureDocuments,
+  hostileDocuments,
+} from "@canonical/markdown-core/testing";
+import { evaluateSync } from "@mdx-js/mdx";
+import { act, type ReactElement, useState } from "react";
+import * as runtime from "react/jsx-runtime";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { afterEach, describe, expect, it } from "vitest";
+import { corpusComponents } from "../../../testing/corpusComponents.js";
+import { defaultComponents, Markdown, MarkdownTree } from "../../index.js";
+import { MDX_PLUGINS } from "../../lib/createMdxVitePreset/constants.js";
+import type { MarkdownComponents, MarkdownTagProps } from "../../lib/types.js";
+
+/** An interactive tag: a button that counts its clicks. */
+function Counter({ label }: MarkdownTagProps): ReactElement {
+  const [count, setCount] = useState(0);
+  return (
+    <button type="button" onClick={() => setCount(count + 1)}>
+      {String(label)}: {count}
+    </button>
+  );
+}
+
+const components: MarkdownComponents = {
+  ...defaultComponents,
+  ...corpusComponents,
+  Counter,
+};
+
+const TEXT = `# Counting
+
+A paragraph with a [link](https://example.com) and a footnote.[^1]
+
+> [!NOTE]
+> An admonition.
+
+| a | b |
+| - | - |
+| 1 | 2 |
+
+<Counter label="Clicks" />
+
+[^1]: The note.
+`;
+
+/**
+ * Render an element on the server inside an `<article>`, put the HTML in the
+ * page, and hydrate it, collecting the errors React recovers from by
+ * discarding server HTML. The wrapper matters: React does not report extra
+ * server nodes directly under the root container, so a mismatch there would
+ * go unnoticed.
+ */
+async function serverThenHydrate(
+  element: ReactElement,
+  browserElement: ReactElement = element,
+) {
+  const container = document.createElement("div");
+  container.innerHTML = renderToString(<article>{element}</article>);
+  document.body.append(container);
+  const recoverable: unknown[] = [];
+  await act(async () => {
+    hydrateRoot(container, <article>{browserElement}</article>, {
+      onRecoverableError: (error) => recoverable.push(error),
+    });
+  });
+  return { container, recoverable };
+}
+
+/** Compile a text as an MDX page with the Vite preset's plugins. */
+function compileMdx(source: string) {
+  return evaluateSync(source, { ...runtime, ...MDX_PLUGINS }).default;
+}
+
+/** What in a live DOM could run code or leave the page. */
+function findHazards(container: HTMLElement): string[] {
+  const hazards: string[] = [];
+  for (const element of container.querySelectorAll("*")) {
+    if (
+      /^(script|iframe|object|embed|style|form|svg|math)$/i.test(
+        element.tagName,
+      )
+    ) {
+      hazards.push(`<${element.tagName.toLowerCase()}>`);
+    }
+    for (const { name, value } of element.attributes) {
+      if (/^on/i.test(name) || name === "style" || name === "srcdoc") {
+        hazards.push(`${name} on <${element.tagName.toLowerCase()}>`);
+      }
+      if (/^\s*(javascript|vbscript|data):/i.test(value)) {
+        hazards.push(`${name}="${value}"`);
+      }
+    }
+  }
+  return hazards;
+}
+
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+describe("server render, then hydration", () => {
+  it.each([
+    ["Markdown", () => <Markdown source={TEXT.replace(/<Counter.*\n/, "")} />],
+    [
+      "Markdown with tags",
+      () => <Markdown source={TEXT} components={components} />,
+    ],
+    [
+      "a tree read ahead of time",
+      () => (
+        <MarkdownTree
+          tree={JSON.parse(
+            JSON.stringify(readMarkdown(TEXT, { tags: ["Counter"] }).tree),
+          )}
+          components={components}
+        />
+      ),
+    ],
+    [
+      "MDX",
+      () => {
+        const Page = compileMdx(TEXT);
+        return <Page components={components as never} />;
+      },
+    ],
+  ])("keeps the server's HTML for %s", async (_mode, build) => {
+    const { container, recoverable } = await serverThenHydrate(build());
+
+    expect(recoverable).toEqual([]);
+    const button = container.querySelector("button");
+    if (button !== null) {
+      await act(async () => button.click());
+      expect(button.textContent).toBe("Clicks: 1");
+    } else {
+      expect(container.querySelector("h1")?.id).toBe("user-content-counting");
+    }
+  });
+
+  it("notices when the browser's components differ from the server's", async () => {
+    const { recoverable } = await serverThenHydrate(
+      <Markdown source={TEXT} components={components} />,
+      <Markdown source={TEXT} components={defaultComponents} />,
+    );
+
+    expect(recoverable).not.toEqual([]);
+  });
+
+  it.each(
+    featureDocuments
+      .filter((document) => document.errors === 0)
+      .map((document) => [document.id, document]),
+  )("keeps the server's HTML for feature %s", async (_id, document) => {
+    const { recoverable } = await serverThenHydrate(
+      <Markdown source={document.source} components={corpusComponents} />,
+    );
+
+    expect(recoverable).toEqual([]);
+  });
+});
+
+describe("attacks after hydration", () => {
+  it.each(hostileDocuments.map((document) => [document.id, document]))(
+    "leaves nothing that runs in the live DOM for %s",
+    async (_id, document) => {
+      for (const tags of [{}, corpusComponents]) {
+        for (const sanitize of [true, false]) {
+          const { container } = await serverThenHydrate(
+            <Markdown
+              source={document.source}
+              components={{ ...defaultComponents, ...tags }}
+              sanitize={sanitize}
+            />,
+          );
+
+          expect(findHazards(container)).toEqual([]);
+          container.remove();
+        }
+      }
+    },
+  );
+});
