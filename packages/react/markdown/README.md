@@ -322,6 +322,32 @@ Braces are the exception: MDX runs them as expressions, Markdown shows them.
   answering a request. In the browser, a slow text costs only the reader who
   opened it.
 
+## In a client-only application
+
+With no server, the browser reads. Two measured habits keep the page
+responsive:
+
+- **Load the reader lazily**, with `import()` after the page's shell has
+  rendered, so it is not on the critical path. On a throttled connection
+  this showed text sooner than loading it eagerly.
+- **Read in a Web Worker you can stop.** Post the text to a worker that
+  calls `readMarkdown`, post the tree back, and draw it with `MarkdownTree`.
+  Terminate the worker after a time limit (250 ms kept a page responsive
+  where reading on the main thread froze it for seconds), and start a new one
+  for the next text.
+
+Build the worker bundle with the `worker` export condition (for Vite,
+`worker: { format: "es" }` with `resolve.conditions` including `"worker"`;
+for esbuild or Bun, `--conditions=worker`). Built with the `browser`
+condition, the HTML entity decoder the parser uses calls
+`document.createElement`, and the worker throws `document is not defined` on
+the first entity it reads. The `worker` build carries the full table of named
+entities instead, about 12 KB more gzipped.
+
+Read on both sides with this package. A different Markdown parser in the
+browser than on the server disagrees on some markup in practice, and React
+then discards the server's HTML.
+
 ## Guarantees
 
 For any text, with tags or without, sanitised or not, on the server and after

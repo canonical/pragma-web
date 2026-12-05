@@ -77,7 +77,10 @@
     "@canonical/typescript-config": "0.46.0",
     "@canonical/webarchitect": "0.46.0",
     "@types/node": "^26.0.0",
+    "commonmark-spec": "0.31.2",
+    "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
     "typescript": "^7.0.2",
     "vitest": "^5.0.0"
   }
