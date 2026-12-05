@@ -1,5 +1,5 @@
 import type { RouterDehydratedState } from "@canonical/router-core";
-import type { StoreRecords } from "#relay";
+import type { ReplayRecords } from "#relay";
 
 /**
  * What the server embeds in the page for the browser, and what the browser
@@ -14,6 +14,6 @@ export interface InitialData extends Record<string, unknown> {
   readonly graphqlUrl?: string;
   /** The router's state for the rendered URL, which the client resumes. */
   readonly router?: RouterDehydratedState;
-  /** The Relay store the page was rendered from. */
-  readonly relay?: { readonly records: StoreRecords };
+  /** The GraphQL responses the page was rendered from, for the browser to replay. */
+  readonly relay?: { readonly records: ReplayRecords };
 }

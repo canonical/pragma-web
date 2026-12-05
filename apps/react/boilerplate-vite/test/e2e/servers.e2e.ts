@@ -285,7 +285,7 @@ describe("server matrix serves correctly", () => {
               catalogHtml.indexOf("__INITIAL_DATA__"),
             );
             expect(catalogHtml).toContain("Vanguard Workstation");
-            expect(catalogData).toContain('"relay":{"records":{');
+            expect(catalogData).toContain('"relay":{"records":[{');
             expect(catalogData).toContain('"Product:1"');
             expect(catalogData).toContain(
               '"router":{"href":"/catalog","kind":"route","routeId":"catalog"',

@@ -30,7 +30,7 @@ describe("renderPage", () => {
     expect(response.headers.get("content-type")).toMatch(/text\/html/);
     expect(html).toContain("Vanguard Workstation");
     expect(html).toMatch(/"router":\{"href":"\/catalog","kind":"route"/);
-    expect(html).toContain('"relay":{"records":{');
+    expect(html).toContain('"relay":{"records":[{');
   });
 
   it("answers a static redirect route with its redirect", async () => {

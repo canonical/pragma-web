@@ -1,11 +1,8 @@
-import {
-  type ConcreteRequest,
-  createOperationDescriptor,
-  fetchQuery,
-} from "relay-runtime";
+import { type ConcreteRequest, fetchQuery } from "relay-runtime";
+import { RelayNetworkError } from "relay-runtime-network";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import createEnvironment from "./createEnvironment.js";
-import readRecords from "./readRecords.js";
+import createServerEnvironment from "./createServerEnvironment.js";
 
 /** A compiled query `query ViewerQuery { viewer { id name } }`. */
 const viewerQuery: ConcreteRequest = {
@@ -109,8 +106,10 @@ afterEach(() => {
 });
 
 describe("createEnvironment", () => {
-  it("posts each operation's text, name and variables to graphqlUrl", async () => {
-    const fetchSpy = vi.fn(async () => Response.json(viewer));
+  it("posts each operation's text, name and variables to graphqlUrl as JSON", async () => {
+    const fetchSpy = vi.fn(async (_url: string, _init: RequestInit) =>
+      Response.json(viewer),
+    );
     vi.stubGlobal("fetch", fetchSpy);
     const environment = createEnvironment({
       graphqlUrl: "https://example.test/graphql",
@@ -119,43 +118,47 @@ describe("createEnvironment", () => {
     await expect(
       fetchQuery(environment, viewerQuery, {}).toPromise(),
     ).resolves.toEqual(viewer.data);
-    expect(fetchSpy).toHaveBeenCalledWith("https://example.test/graphql", {
-      signal: expect.any(AbortSignal),
-      method: "POST",
-      headers: {
-        accept: "application/json",
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        query: "query ViewerQuery { viewer { id name } }",
-        operationName: "ViewerQuery",
-        variables: {},
-      }),
+    const [url, init] = fetchSpy.mock.calls[0] ?? [];
+    expect(url).toBe("https://example.test/graphql");
+    expect(init?.method).toBe("POST");
+    expect(new Headers(init?.headers).get("content-type")).toBe(
+      "application/json",
+    );
+    expect(JSON.parse(String(init?.body))).toEqual({
+      operationName: "ViewerQuery",
+      variables: {},
+      query: "query ViewerQuery { viewer { id name } }",
     });
   });
 
-  it("fails an operation with the status of a response that is not 2xx", async () => {
+  it("fails with the library's typed error on a non-2xx JSON answer", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ data: null }, { status: 503 })),
+    );
+    const environment = createEnvironment({ graphqlUrl: "https://x.test/gql" });
+
+    const failure = await fetchQuery(environment, viewerQuery, {})
+      .toPromise()
+      .catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(RelayNetworkError);
+    expect(failure).toMatchObject({ status: 503 });
+  });
+
+  it("fails with the library's typed error on an answer that is not JSON", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => new Response("<h1>Bad gateway</h1>", { status: 502 })),
     );
     const environment = createEnvironment({ graphqlUrl: "https://x.test/gql" });
 
-    await expect(
-      fetchQuery(environment, viewerQuery, {}).toPromise(),
-    ).rejects.toThrow("answered 502");
-  });
+    const failure = await fetchQuery(environment, viewerQuery, {})
+      .toPromise()
+      .catch((error: unknown) => error);
 
-  it("fails an operation whose 2xx response is not JSON", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response("<html></html>", { status: 200 })),
-    );
-    const environment = createEnvironment({ graphqlUrl: "https://x.test/gql" });
-
-    await expect(
-      fetchQuery(environment, viewerQuery, {}).toPromise(),
-    ).rejects.toThrow(SyntaxError);
+    expect(failure).toBeInstanceOf(RelayNetworkError);
+    expect(failure).toMatchObject({ status: 502 });
   });
 
   it("fails an operation the endpoint answers with GraphQL errors only", async () => {
@@ -187,6 +190,7 @@ describe("createEnvironment", () => {
       error,
     });
 
+    await vi.waitFor(() => expect(signal).toBeDefined());
     subscription.unsubscribe();
     await Promise.resolve();
 
@@ -204,30 +208,37 @@ describe("createEnvironment", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("starts from the records another environment's store held", async () => {
+  it("answers from the server's records once, then from the endpoint", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => Response.json(viewer)),
     );
-    const server = createEnvironment({ graphqlUrl: "https://x.test/gql" });
-    await fetchQuery(server, viewerQuery, {}).toPromise();
+    const server = createServerEnvironment({
+      graphqlUrl: "https://x.test/gql",
+    });
+    await fetchQuery(server.environment, viewerQuery, {}).toPromise();
+    const records = JSON.parse(JSON.stringify(server.readRecords()));
 
-    const fetchSpy = vi.fn();
+    const fetchSpy = vi.fn(async () => Response.json(viewer));
     vi.stubGlobal("fetch", fetchSpy);
     const browser = createEnvironment({
       graphqlUrl: "https://x.test/gql",
-      records: readRecords(server),
+      records,
     });
-    const operation = createOperationDescriptor(viewerQuery, {});
 
-    expect(browser.check(operation).status).toBe("available");
-    expect(browser.lookup(operation.fragment).data).toEqual(viewer.data);
+    await expect(
+      fetchQuery(browser, viewerQuery, {}).toPromise(),
+    ).resolves.toEqual(viewer.data);
     expect(fetchSpy).not.toHaveBeenCalled();
-  });
 
-  it("starts with only the root record without records", () => {
-    expect(Object.keys(readRecords(createEnvironment({})))).toEqual([
-      "client:root",
-    ]);
+    await fetchQuery(
+      browser,
+      viewerQuery,
+      {},
+      {
+        fetchPolicy: "network-only",
+      },
+    ).toPromise();
+    expect(fetchSpy).toHaveBeenCalledOnce();
   });
 });

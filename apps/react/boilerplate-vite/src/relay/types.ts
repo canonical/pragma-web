@@ -1,6 +1,4 @@
-import type { RecordSource } from "relay-runtime";
+import type { RelayReplayRecord } from "relay-runtime-network";
 
-/** A Relay store's records as plain JSON, as `readRecords` returns them. */
-export type StoreRecords = NonNullable<
-  Parameters<typeof RecordSource.create>[0]
->;
+/** The responses a server request captured, as the browser replays them. */
+export type ReplayRecords = readonly RelayReplayRecord[];

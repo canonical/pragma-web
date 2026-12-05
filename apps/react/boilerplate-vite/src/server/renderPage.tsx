@@ -13,7 +13,7 @@ import {
 import { getRequestUrl } from "@canonical/react-ssr/server";
 import { createRouter, resolveRoute, warmRoute } from "@canonical/router-core";
 import { i18nConfig } from "#i18n";
-import { createEnvironment, readGraphqlUrl, readRecords } from "#relay";
+import { createServerEnvironment, readGraphqlUrl } from "#relay";
 import { appRoutes, middleware, notFoundRoute } from "../routes.js";
 import Shell, { type ShellProps } from "../Shell.js";
 import type { InitialData } from "../types.js";
@@ -38,7 +38,7 @@ export default async function renderPage(
 ): Promise<Response> {
   const url = getRequestUrl(request);
   const graphqlUrl = readGraphqlUrl();
-  const environment = createEnvironment({ graphqlUrl });
+  const { environment, readRecords } = createServerEnvironment({ graphqlUrl });
   const context = { environment };
   // No adapter: a router with one would start loading the URL, and running
   // every `warm`, as soon as it is created.
@@ -83,7 +83,7 @@ export default async function renderPage(
     // Spread into a plain object: the route map's state widens to the
     // serialized shape the client router takes.
     router: answer.state ? { ...answer.state } : undefined,
-    relay: { records: readRecords(environment) },
+    relay: { records: readRecords() },
   };
   const shell: ShellProps = {
     environment,
