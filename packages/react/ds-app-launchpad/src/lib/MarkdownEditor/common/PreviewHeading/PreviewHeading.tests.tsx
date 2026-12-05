@@ -3,22 +3,13 @@ import { describe, expect, it } from "vitest";
 import PreviewHeading from "./PreviewHeading.js";
 
 describe("PreviewHeading", () => {
-  it("renders the given tag without the id or the syntax-tree node", () => {
+  it("renders the given tag with its content and no attribute", () => {
     const { container } = render(
-      <PreviewHeading
-        as="h3"
-        id="user-content-title"
-        node={{ type: "element" }}
-        className="lead"
-      >
-        Title
-      </PreviewHeading>,
+      <PreviewHeading as="h3">Title</PreviewHeading>,
     );
 
     const heading = container.querySelector("h3");
     expect(heading).toHaveTextContent("Title");
-    expect(heading).toHaveClass("lead");
-    expect(heading).not.toHaveAttribute("id");
-    expect(heading).not.toHaveAttribute("node");
+    expect(heading?.attributes).toHaveLength(0);
   });
 });

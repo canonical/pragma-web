@@ -34,12 +34,12 @@ const borderCssClassName = "bordered";
 // which several previews on one page would otherwise duplicate.
 const previewComponents: MarkdownComponents = {
   ...defaultComponents,
-  h1: (props) => <PreviewHeading {...props} as="h3" />,
-  h2: (props) => <PreviewHeading {...props} as="h3" />,
-  h3: (props) => <PreviewHeading {...props} as="h3" />,
-  h4: (props) => <PreviewHeading {...props} as="h4" />,
-  h5: (props) => <PreviewHeading {...props} as="h5" />,
-  h6: (props) => <PreviewHeading {...props} as="h6" />,
+  h1: ({ children }) => <PreviewHeading as="h3">{children}</PreviewHeading>,
+  h2: ({ children }) => <PreviewHeading as="h3">{children}</PreviewHeading>,
+  h3: ({ children }) => <PreviewHeading as="h3">{children}</PreviewHeading>,
+  h4: ({ children }) => <PreviewHeading as="h4">{children}</PreviewHeading>,
+  h5: ({ children }) => <PreviewHeading as="h5">{children}</PreviewHeading>,
+  h6: ({ children }) => <PreviewHeading as="h6">{children}</PreviewHeading>,
 };
 
 /**
