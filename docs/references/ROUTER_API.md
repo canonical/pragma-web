@@ -1072,7 +1072,7 @@ createRouter(appRoutes, { adapter });                      // error: `context` i
 
 ## Entry wiring (reference)
 
-The reference app (`apps/react/boilerplate-vite`) wires the full pattern in `src/server/renderPage.tsx` and `src/client/hydrateApp.tsx`.
+The reference app (`apps/react/boilerplate-vite`) wires the full pattern in `src/server/renderPage.tsx` and `src/client/entry.tsx`.
 
 **Server — answer with the router's decision first.** Create a router per request **without an adapter** (one with an adapter starts loading, and running every `warm`, as soon as it is created), with that request's `context`. `resolveRoute` turns the match into a redirect or a render with its status; `warmRoute` runs the matched `warm` hooks and waits for them, so a guard's redirect becomes the HTTP answer and the data is fetched before rendering:
 
