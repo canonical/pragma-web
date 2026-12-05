@@ -386,7 +386,7 @@ Host values are normalized at the boundary: `getLocation` reads and subscription
 On the server, a request goes through two steps before rendering. Create the router per request without an adapter (one with an adapter starts loading, and running every `warm`, as soon as it is created), with that request's `context`:
 
 1. `resolveRoute(router, url)` decides from the router's match alone: a static redirect, or a document with its status (200; 404 for no match or the not-found route; the schema's status for a rejected search) and the dehydrated state the client resumes from.
-2. `warmRoute(answer, { signal, context })` runs the matched route's `warm`, and its wrappers', with the arguments the router passes, and waits for them, so the data is fetched before the page renders. A redirect or status a hook throws changes the answer; any other failure is ignored, as in the browser; `signal` bounds the wait.
+2. `warmRoute(answer, { signal, context })` runs the matched route's `warm`, and its wrappers', with the arguments the router passes, and waits for them, so the data is fetched before the page renders. The hooks run through the same code as navigation. The first redirect or status a hook throws, as it happens, decides the answer at once; any other failure goes to `onError` and the page renders; `signal` bounds the wait.
 
 ```ts
 import { createRouter, resolveRoute, warmRoute } from "@canonical/router-core";
@@ -395,6 +395,7 @@ const router = createRouter(routes, { notFound: notFoundRoute, context });
 const answer = await warmRoute(resolveRoute(router, url), {
   signal: AbortSignal.timeout(5_000),
   context,
+  onError: (error) => console.warn("Data for the page failed", error),
 });
 
 if (answer.kind === "redirect") {

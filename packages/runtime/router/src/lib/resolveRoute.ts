@@ -8,8 +8,9 @@ import type { AnyRoute, RouteMap, Router } from "./types.js";
  *
  * Only the router's match is consulted, so nothing runs: a static redirect
  * route answers with its redirect, a matched route with 200, the not-found
- * route or no match with 404, and a URL whose search the route's schema
- * rejects with that error's status. Redirects a route's `warm` decides at
+ * route or no match with 404, a URL whose search the route's schema
+ * rejects with that error's status, and a path with malformed
+ * percent-encoding with 400. Redirects a route's `warm` decides at
  * request time are `warmRoute`'s to find.
  *
  * Pass a router created without an adapter: a router with one starts loading
@@ -39,6 +40,12 @@ export default function resolveRoute<
   try {
     match = router.match(url);
   } catch (error) {
+    // A path with malformed percent-encoding cannot be matched: a client
+    // error, like a search the route's schema rejects.
+    if (error instanceof URIError) {
+      return { kind: "render", status: 400, match: null, state: null };
+    }
+
     if (!(error instanceof StatusResponse)) throw error;
 
     return { kind: "render", status: error.status, match: null, state: null };

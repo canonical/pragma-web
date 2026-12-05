@@ -116,28 +116,106 @@ describe("warmRoute", () => {
     });
   });
 
-  it("lets the first hook in order win, wrappers before the route", async () => {
+  it("lets the first decision in time win, as the router does", async () => {
     const answer = answerFor("/items/1", {
       layoutWarm: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
         throw new StatusResponse(503);
       },
-      pageWarm: () => redirect("/elsewhere"),
+      pageWarm: async () => redirect("/elsewhere"),
+    });
+
+    await expect(warmRoute(answer, navigation())).resolves.toEqual({
+      kind: "redirect",
+      status: 302,
+      location: "/elsewhere",
+    });
+  });
+
+  it("applies a redirect at once, though a slower hook outlasts the signal", async () => {
+    const answer = answerFor("/items/1", {
+      layoutWarm: async () => redirect("/login", 302),
+      pageWarm: () => new Promise((resolve) => setTimeout(resolve, 500)),
+    });
+
+    await expect(
+      warmRoute(answer, navigation(AbortSignal.timeout(50))),
+    ).resolves.toEqual({ kind: "redirect", status: 302, location: "/login" });
+  });
+
+  it("applies a redirect thrown synchronously, as the router does", async () => {
+    const pageWarm = vi.fn();
+    const answer = answerFor("/items/1", {
+      layoutWarm: () => redirect("/login", 307),
+      pageWarm,
+    });
+
+    await expect(warmRoute(answer, navigation())).resolves.toEqual({
+      kind: "redirect",
+      status: 307,
+      location: "/login",
+    });
+    expect(pageWarm).not.toHaveBeenCalled();
+  });
+
+  it("answers a thrown 3xx Response with a Location as a redirect", async () => {
+    const answer = answerFor("/items/1", {
+      pageWarm: async () => {
+        throw new Response(null, {
+          status: 303,
+          headers: { location: "/moved" },
+        });
+      },
+    });
+
+    await expect(warmRoute(answer, navigation())).resolves.toEqual({
+      kind: "redirect",
+      status: 303,
+      location: "/moved",
+    });
+  });
+
+  it("takes only the status of a 3xx Response without a Location", async () => {
+    const answer = answerFor("/items/1", {
+      pageWarm: async () => {
+        throw new Response(null, { status: 304 });
+      },
     });
 
     await expect(warmRoute(answer, navigation())).resolves.toMatchObject({
       kind: "render",
-      status: 503,
+      status: 304,
     });
   });
 
-  it("ignores any other failure", async () => {
+  it("hands any other failure to onError and renders", async () => {
+    const failure = new Error("network down");
+    const onError = vi.fn();
     const answer = answerFor("/items/1", {
-      layoutWarm: () => {
-        throw new Error("network down");
+      layoutWarm: async () => {
+        throw failure;
       },
     });
 
-    await expect(warmRoute(answer, navigation())).resolves.toBe(answer);
+    await expect(warmRoute(answer, { ...navigation(), onError })).resolves.toBe(
+      answer,
+    );
+    expect(onError).toHaveBeenCalledWith(failure);
+  });
+
+  it("hands a synchronous failure to onError and renders", async () => {
+    const failure = new Error("broken hook");
+    const onError = vi.fn();
+    const answer = answerFor("/items/1", {
+      pageWarm: () => {
+        throw failure;
+      },
+    });
+
+    await expect(warmRoute(answer, { ...navigation(), onError })).resolves.toBe(
+      answer,
+    );
+    expect(onError).toHaveBeenCalledWith(failure);
   });
 
   it("stops waiting when the signal aborts", async () => {

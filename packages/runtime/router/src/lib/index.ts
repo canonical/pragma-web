@@ -18,5 +18,8 @@ export { default as resolveRoute } from "./resolveRoute.js";
 export { default as route } from "./route.js";
 export { default as StatusResponse } from "./StatusResponse.js";
 export * from "./types.js";
-export { default as warmRoute } from "./warmRoute.js";
+export {
+  default as warmRoute,
+  type WarmRouteOptions,
+} from "./warmRoute.js";
 export { default as wrapper } from "./wrapper.js";

@@ -1,37 +1,48 @@
-import { matchPath } from "./pathUtils.js";
+import dispatchWarm from "./dispatchWarm.js";
 import type { RouteAnswer } from "./RouteAnswer.js";
 import Redirect from "./RouteRedirect.js";
 import StatusResponse from "./StatusResponse.js";
 import type { AnyRoute, NavigationContext, RouteMap } from "./types.js";
 
+/** The second argument of {@link warmRoute}. */
+export interface WarmRouteOptions extends NavigationContext {
+  /**
+   * Receives each failure that is not a redirect or a status, such as a fetch
+   * that failed. The page still renders, and the client fetches what is
+   * missing; this is where the server logs it.
+   */
+  readonly onError?: (error: unknown) => void;
+}
+
 /**
  * Run the matched route's `warm`, and its wrappers' `warm`, and wait for them,
  * so the data they fetch is ready before the page renders.
  *
- * In the browser the router runs `warm` without waiting for it. On the server
- * the response cannot start until the data is there, so this step waits, with
- * the same arguments the router passes: the wrappers get the URL's raw
- * params, the route its parsed params and search, and every hook the
- * `signal` and `context`.
+ * The hooks run exactly as the router runs them on navigation, with the same
+ * arguments: the wrappers get the URL's raw params, the route its parsed
+ * params and search, and every hook the `signal` and `context`. Where the
+ * router does not wait for them, this step does.
  *
- * A hook that throws a redirect turns the answer into that redirect, and one
- * that throws a `StatusResponse` or a `Response` changes the document's
- * status; the first such hook in order wins, wrappers before the route. Any
- * other failure is ignored, as the router ignores it: the page renders and
- * the client fetches what is missing. When `signal` aborts first, the answer
- * is returned as it is and the hooks carry on unawaited.
+ * The first redirect, `StatusResponse` or `Response` a hook throws, in the
+ * order they happen, decides the answer at once, as it does in the router: a
+ * redirect, or a thrown 3xx `Response` with a `Location`, answers with that
+ * redirect, and any other status becomes the document's status. Other
+ * failures go to `onError`. When `signal` aborts first, the answer is
+ * returned as it stands and the remaining hooks carry on unawaited.
  *
  * @param answer - The answer from `resolveRoute`; a redirect, or a render
  *   with no match, is returned unchanged.
- * @param navigation - The `signal` that bounds the wait, and the `context`
- *   given to the router, passed on to every hook.
- * @returns The answer once every hook has settled or `signal` has aborted.
+ * @param options - The `signal` that bounds the wait and the `context` given
+ *   to the router, both passed on to every hook, and `onError`.
+ * @returns The answer once every hook has settled, one has decided it, or
+ *   `signal` has aborted.
  *
  * @example
  * ```ts
  * const answer = await warmRoute(resolveRoute(router, url), {
  *   signal: AbortSignal.timeout(5_000),
  *   context,
+ *   onError: (error) => console.warn("Data for the page failed", error),
  * });
  * ```
  */
@@ -40,7 +51,7 @@ export default async function warmRoute<
   TNotFound extends AnyRoute | undefined,
 >(
   answer: RouteAnswer<TRoutes, TNotFound>,
-  navigation: NavigationContext,
+  { signal, context, onError }: WarmRouteOptions,
 ): Promise<RouteAnswer<TRoutes, TNotFound>> {
   if (answer.kind === "redirect") return answer;
 
@@ -49,36 +60,18 @@ export default async function warmRoute<
   // A match always comes with its state; only a rejected URL has neither.
   if (match === null || state === null) return answer;
 
-  const { route, url, params, search } = match;
-  const rawParams = matchPath(route.url, url) ?? {};
-  const hooks: Array<() => unknown> = [];
-
-  for (const { warm } of route.wrappers) {
-    if (warm) hooks.push(() => warm(rawParams, navigation));
-  }
-
-  const routeWarm = route.warm;
-
-  if (routeWarm) hooks.push(() => routeWarm(params, search, navigation));
-
-  const settled = Promise.allSettled(
-    hooks.map((hook) => Promise.resolve().then(hook)),
-  );
-  const aborted = new Promise<null>((resolve) => {
-    if (navigation.signal.aborted) resolve(null);
-    navigation.signal.addEventListener("abort", () => resolve(null), {
-      once: true,
-    });
-  });
-  const results = await Promise.race([settled, aborted]);
-
-  for (const result of results ?? []) {
-    if (result.status === "fulfilled") continue;
-
-    const thrown: unknown = result.reason;
-
+  /** Turn a thrown value into the answer it decides, or `null`. */
+  const decide = (thrown: unknown): RouteAnswer<TRoutes, TNotFound> | null => {
     if (thrown instanceof Redirect) {
       return { kind: "redirect", status: thrown.status, location: thrown.to };
+    }
+
+    if (thrown instanceof Response) {
+      const location = thrown.headers.get("location");
+
+      if (location && thrown.status >= 300 && thrown.status < 400) {
+        return { kind: "redirect", status: thrown.status, location };
+      }
     }
 
     if (thrown instanceof StatusResponse || thrown instanceof Response) {
@@ -88,7 +81,40 @@ export default async function warmRoute<
         state: { ...state, status: thrown.status },
       };
     }
+
+    onError?.(thrown);
+
+    return null;
+  };
+
+  let decided: RouteAnswer<TRoutes, TNotFound> | null = null;
+  let settleDecided: () => void = () => {};
+  const decidedEarly = new Promise<void>((resolve) => {
+    settleDecided = resolve;
+  });
+  const onRejection = (thrown: unknown): void => {
+    const decision = decide(thrown);
+
+    if (decision && !decided) {
+      decided = decision;
+      settleDecided();
+    }
+  };
+
+  let settled: Promise<void>;
+
+  try {
+    settled = dispatchWarm(match, { signal, context }, onRejection);
+  } catch (thrown) {
+    return decide(thrown) ?? answer;
   }
 
-  return answer;
+  const aborted = new Promise<void>((resolve) => {
+    if (signal.aborted) resolve();
+    signal.addEventListener("abort", () => resolve(), { once: true });
+  });
+
+  await Promise.race([settled, decidedEarly, aborted]);
+
+  return decided ?? answer;
 }

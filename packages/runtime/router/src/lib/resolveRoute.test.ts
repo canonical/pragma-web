@@ -75,6 +75,19 @@ describe("resolveRoute", () => {
     });
   });
 
+  it("renders a path with malformed percent-encoding as a 400", () => {
+    const router = createRouter({
+      item: route({ url: "/items/:id", content: () => "item" }),
+    });
+
+    expect(resolveRoute(router, "/items/%E0%A4%A")).toEqual({
+      kind: "render",
+      status: 400,
+      match: null,
+      state: null,
+    });
+  });
+
   it("rethrows an error that is not a status", () => {
     const router = createRouter(routes);
     const failure = new Error("broken");
