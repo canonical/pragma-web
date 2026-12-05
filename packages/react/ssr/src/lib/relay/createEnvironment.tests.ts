@@ -105,6 +105,7 @@ describe("createEnvironment", () => {
       fetchQuery(environment, viewerQuery, {}).toPromise(),
     ).resolves.toEqual(viewer.data);
     expect(fetchSpy).toHaveBeenCalledWith("https://example.test/graphql", {
+      signal: expect.any(AbortSignal),
       method: "POST",
       headers: {
         accept: "application/json",
@@ -116,6 +117,66 @@ describe("createEnvironment", () => {
         variables: {},
       }),
     });
+  });
+
+  it("fails an operation with the status of a response that is not 2xx", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("<h1>Bad gateway</h1>", { status: 502 })),
+    );
+    const environment = createEnvironment({ graphqlUrl: "https://x.test/gql" });
+
+    await expect(
+      fetchQuery(environment, viewerQuery, {}).toPromise(),
+    ).rejects.toThrow("answered 502");
+  });
+
+  it("fails an operation whose 2xx response is not JSON", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("<html></html>", { status: 200 })),
+    );
+    const environment = createEnvironment({ graphqlUrl: "https://x.test/gql" });
+
+    await expect(
+      fetchQuery(environment, viewerQuery, {}).toPromise(),
+    ).rejects.toThrow(SyntaxError);
+  });
+
+  it("fails an operation the endpoint answers with GraphQL errors only", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ errors: [{ message: "denied" }] })),
+    );
+    const environment = createEnvironment({ graphqlUrl: "https://x.test/gql" });
+
+    await expect(
+      fetchQuery(environment, viewerQuery, {}).toPromise(),
+    ).rejects.toThrow("denied");
+  });
+
+  it("aborts the HTTP request when Relay cancels the operation", async () => {
+    let signal: AbortSignal | undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_url: string, init: RequestInit) => {
+        signal = init.signal ?? undefined;
+        return new Promise<Response>((_resolve, reject) => {
+          signal?.addEventListener("abort", () => reject(signal?.reason));
+        });
+      }),
+    );
+    const environment = createEnvironment({ graphqlUrl: "https://x.test/gql" });
+    const error = vi.fn();
+    const subscription = fetchQuery(environment, viewerQuery, {}).subscribe({
+      error,
+    });
+
+    subscription.unsubscribe();
+    await Promise.resolve();
+
+    expect(signal?.aborted).toBe(true);
+    expect(error).not.toHaveBeenCalled();
   });
 
   it("runs operations through fetchFunction instead of an endpoint", async () => {
