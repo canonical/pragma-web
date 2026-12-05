@@ -127,6 +127,9 @@ jobs:
         with:
           release_type: ${{ github.event.inputs.release_type }}
           force_publish: ${{ github.event.inputs.force_publish }}
+          # Regenerates the implementation graph data, so the tagged commit
+          # carries ds:version and ds:versionedLink for this release.
+          regenerate-command: bun scripts/collect-implementations.ts --version "$RELEASE_VERSION"
 
   publish:
     name: Publish packages
