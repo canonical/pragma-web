@@ -1,8 +1,7 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
-  /* Component tokens — sourced from @canonical/design-tokens.
-     Mapped strictly to the Figma "Contextual menu item" frame:
+  /* Component tokens — sourced from @canonical/design-tokens:
      px = dimension-200 (16px), py = dimension-050 (4px), gap = dimension-050 (4px)
      between icon<->text and text<->caret, text = color-text (black),
      fills = color-foreground-ghost/-active, line-height 24px.
@@ -19,7 +18,7 @@
     );
     --contextual-menu-item-padding-block: var(--dimension-050);
     --contextual-menu-item-padding-inline: var(--dimension-200);
-    /* 4px gap: icon<->text and text<->caret (per the spec). */
+    /* 4px gap: icon<->text and text<->caret. */
     --contextual-menu-item-gap: var(--dimension-050);
     /* De-emphasised slot text (badge / shortcut) — muted, matching
        KeyboardKey / Tabs. */
@@ -37,7 +36,7 @@
 
   .ds.contextual-menu-item {
     display: flex;
-    /* Icon and first line of text are centre-aligned (Figma annotation). */
+    /* Icon and first line of text are centre-aligned. */
     align-items: center;
     gap: var(--contextual-menu-item-gap);
     padding-block: var(--contextual-menu-item-padding-block);
@@ -57,8 +56,7 @@
       background-color: var(--contextual-menu-item-color-background-hover);
     }
 
-    /* The highlighted (roving) item shows the active fill — matching the Figma
-       "Active" state. */
+    /* The highlighted (roving) item shows the active fill. */
     &:focus-visible,
     &[tabindex="0"] {
       background-color: var(--contextual-menu-item-color-background-active);
@@ -69,8 +67,7 @@
        non-text minimum — so keyboard focus additionally draws a ring (WCAG
        1.4.11 / 2.4.13). Inset (negative offset) so the popup surface's
        `overflow-y: auto` never clips it; :focus-visible only, so pointer users
-       keep the quiet Figma look. Deliberately diverges from the Figma "Active"
-       state, which fails WCAG. */
+       keep the quiet look. The active fill alone fails WCAG. */
     &:focus-visible {
       outline: var(--contextual-menu-item-focus-ring-width) solid
         var(--contextual-menu-item-focus-ring-color);
@@ -88,7 +85,7 @@
       color: var(--contextual-menu-item-slot-color);
     }
 
-    /* The submenu caret sits on the trailing edge in a fixed icon box (Figma:
+    /* The submenu caret sits on the trailing edge in a fixed icon box (a
        16px chevron in a 24px-tall wrapper). It always follows the reading
        direction — chevron-right in LTR, mirrored to point left in RTL — rather
        than flipping per-item with the side the submenu opens on, so sibling carets

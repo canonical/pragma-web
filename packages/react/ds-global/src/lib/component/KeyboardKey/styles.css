@@ -10,12 +10,11 @@
        below, where the key's own `.surface` scope is in effect. */
     --keyboard-key-color-border: var(--color-border-muted);
 
-    /* Figma corner radius is 2px, but that token is not yet validated / does not
-       exist — the spec note says "maybe 0 for now", so this stays on radius-small
-       (currently 0). Revisit once a 2px radius token lands. */
+    /* The corner radius is meant to be 2px, but no 2px radius token exists yet,
+       so this stays on radius-small (currently 0). Revisit once one lands. */
     --keyboard-key-border-radius: var(--dimension-radius-small);
     --keyboard-key-border-width: var(--dimension-stroke-thickness-medium);
-    /* 4px inline padding (Figma: 4px left/right). */
+    /* 4px inline padding. */
     --keyboard-key-padding-inline: var(--dimension-050);
   }
 
@@ -28,15 +27,14 @@
   .ds.keyboard-key {
     display: inline-block;
 
-    /* Figma (26.10 Keyboard Key, node 6004-72): a key-cap sits on a surface+1 fill
-       "like an input", with a muted border and the surface's text colour.
+    /* A key-cap sits on a surface+1 fill, like an input, with a muted border and the surface's text colour.
 
        The key establishes its own `.surface` (see KeyboardKey.tsx), so it IS the
        next surface layer and paints ITSELF with that layer's background — exactly
        like the Tile. These reads MUST be here on the class (not `:root`) so
        `--surface-color-*` resolves against the key's own surface depth: nested in
-       the ambient surface the background steps to the next layer (the "surface+1,
-       like inputs" the spec asks for), and on a `.contrasted` surface it inverts
+       the ambient surface the background steps to the next layer (surface+1,
+       like inputs), and on a `.contrasted` surface it inverts
        for free. The fallbacks keep it sane when placed outside any surface. */
     background-color: var(--surface-color-background, var(--color-background));
     color: var(--surface-color-text, var(--color-text));

@@ -4,7 +4,7 @@
   /**
    * Tabs Item styles (internal renderer)
    *
-   * Figma (node 4388-106316): each tab is text with `--dimension-200` (16px)
+   * Each tab is text with `--dimension-200` (16px)
    * horizontal padding, no gap to its neighbours. The tab shows a bottom border
    * on hover (muted) and when active (highlighted), and a focus border on
    * every side when keyboard-focused; an inert tab (no url) is muted with no
