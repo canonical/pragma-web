@@ -11,6 +11,7 @@ export { default as createServerAdapter } from "./createServerAdapter.js";
 export { default as createSubject } from "./createSubject.js";
 export { default as createTrackedLocation } from "./createTrackedLocation.js";
 export { default as group } from "./group.js";
+export { matchPath } from "./pathUtils.js";
 export { default as Redirect } from "./RouteRedirect.js";
 export { default as redirect } from "./redirect.js";
 export { default as route } from "./route.js";
