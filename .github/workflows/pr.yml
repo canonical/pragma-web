@@ -91,6 +91,8 @@ jobs:
 
       - name: Browser suites
         if: ${{ steps.pw.outputs.required == 'true' }}
+        env:
+          TEST_BROWSER_DEPENDENCIES: volume
         run: bun run test:browser affected --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
 
         # Saved under its own family, "-browser-", so it never collides with
