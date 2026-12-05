@@ -514,7 +514,7 @@ The reference integration lives in [apps/react/boilerplate-vite](../../../apps/r
 
 - domain-colocated route modules assembled into one flat map
 - a shell-as-layout wrapper applied with `group()`
-- SSR with real HTTP statuses and redirects (`resolveRouteDisposition` in its server entry) and hydration via `readDehydratedState()`
+- SSR with real HTTP statuses and redirects (`resolveRoute` and `warmRoute` in `src/server/renderPage.tsx`) and hydration from the embedded router state
 - a route-level `warm` hook priming the Relay store, read by the component's own query hook
 - an auth middleware redirect flow
 - a static redirect route answering 301
