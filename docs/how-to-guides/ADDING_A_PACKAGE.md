@@ -397,7 +397,7 @@ The `build:package:copycss` script copies CSS files to the distribution director
 
 React component packages need Storybook configuration. See the existing `packages/react/ds-global/.storybook/` directory for the configuration structure. The shared `@canonical/storybook-config` package provides the base configuration factory.
 
-For component packages with Storybook, consider adding a Chromatic workflow for visual regression testing. Copy an existing workflow from `.github/workflows/chromatic.*.yml` and modify the path filters to match the new package and its dependencies.
+For component packages with Storybook, add visual regression testing with Chromatic: a top-level `chromatic` block in the package's `package.json` (see below).
 
 ## CI integration
 
@@ -409,7 +409,7 @@ If your PR introduces a brand-new npm package, the first publish must be done ma
 
 The automated release workflow publishes via [OIDC trusted publishing](https://docs.npmjs.com/trusted-publishers), so after the first manual publish you must configure a trusted publisher for the new package on npmjs.com (repo `canonical/pragma-web`, workflow `tag.yml`) and set its publishing access to disallow tokens. The order matters: the package must already be published, because the trusted-publisher settings live on the package's npm page, which does not exist until the first publish — you cannot configure OIDC in advance. Until the trusted publisher is configured, the tag workflow cannot publish new versions of the package. You can confirm which packages are publishing with provenance by running `bun run publish:status` from the repository root and reading the Provenance column. See [How to publish a package](./PUBLISH_A_PACKAGE.md#authentication-oidc-trusted-publishing) for the full procedure and [Verifying provenance](./PUBLISH_A_PACKAGE.md#verifying-provenance) for how to interpret the status output.
 
-Chromatic workflows require explicit configuration because they run per-package with path filtering. If your package has a Storybook, create a workflow file that triggers on changes to the package and its dependencies. The workflow template at `.github/workflows/chromatic._template.yml` provides the common structure.
+If your package has a Storybook, add a top-level `chromatic` block to its `package.json`, naming the repository secret that holds its Chromatic project token and the paths outside the package whose change rebuilds every story, and add the token as a repository secret under that name. No workflow changes: `_publish-storybooks.yml` publishes every Storybook a change affects, as `.github/actions/select-storybooks/README.md` explains.
 
 ## Checklist
 

@@ -99,7 +99,7 @@ Releases happen through a manual GitHub Actions workflow. Only maintainers with 
 
 To create a release:
 
-1. Navigate to Actions → "Update package versions" workflow
+1. Navigate to Actions → "Release" workflow
 2. Click "Run workflow"
 3. Select the release type from the dropdown
 4. Click "Run workflow" to start
