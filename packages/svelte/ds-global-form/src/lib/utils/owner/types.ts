@@ -312,7 +312,10 @@ export type FieldArray<Item> = {
    * errors and touched fields.
    */
   move(from: number, to: number): void;
-  /** Replaces every item, with new keys, clearing their errors and touched fields. */
+  /**
+   * Replaces every item, with new keys. The errors and touched fields at the
+   * indices within the new length stay; those beyond it are dropped.
+   */
   replace(values: readonly Item[]): void;
 };
 
