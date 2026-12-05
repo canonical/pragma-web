@@ -19,8 +19,11 @@ describe("PhoneInput (SSR)", () => {
     const html = renderToString(
       <PhoneInput defaultCountry="US" name="mobile" />,
     );
-    expect(html).toContain('name="mobile"');
+    expect(html).toContain('name="mobile-national"');
     expect(html).toContain('name="mobile-country"');
+    // The E.164 input is empty on the server, so a post without scripting
+    // carries no stale number: the parts decide it.
+    expect(html).toContain('<input type="hidden" name="mobile" value=""/>');
     // Matched case-insensitively: HTML attribute names are, and which casing
     // React emits for these is its business, not this component's contract.
     expect(html).toMatch(/autocomplete="tel-national"/i);
