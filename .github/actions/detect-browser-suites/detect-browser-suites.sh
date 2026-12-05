@@ -2,14 +2,14 @@
 set -uo pipefail
 
 # Reports whether a browser suite (a project tagged `playwright`) is affected
-# between a base and HEAD, so the browser install runs only when needed.
+# between a base and HEAD, so the browser job skips starting Playwright's image
+# when none is.
 #
-# Run AFTER setup-env has run Nx (the build), so the project graph is warm: the
-# same conditions under which the test step selects its projects. The old gate
-# ran the same query as a job's FIRST Nx invocation, where it silently resolved
-# an empty set while the tests still ran the browser suites (#901). It fails
-# open on anything suspect: an unneeded install costs ~60-90s; a skipped needed
-# install costs the whole run.
+# The first Nx query of a job once silently resolved an empty set on a cold
+# project graph while the test step, minutes later, still ran the browser
+# suites (#901). So this script warms the graph with a query whose answer it
+# discards, then asks, and fails open on anything suspect: running the image
+# for nothing costs about a minute; skipping a needed run hides a failure.
 #
 # INPUTS:
 # $1: base (required) - The base the affected projects are computed against.
@@ -19,6 +19,9 @@ set -uo pipefail
 base="${1:?base argument is required}"
 output="${GITHUB_OUTPUT:-/dev/stdout}"
 
+if ! bunx nx show projects > /dev/null; then
+  echo "graph warm-up failed — failing open"; echo "required=true" >> "$output"; exit 0
+fi
 if ! AFFECTED=$(bunx nx show projects --affected --base="$base" --head=HEAD); then
   echo "affected query failed — failing open"; echo "required=true" >> "$output"; exit 0
 fi
@@ -34,6 +37,6 @@ elif NEEDED=$(grep -Fxf <(echo "$UNIVERSE") <(echo "$AFFECTED")); [ -n "$NEEDED"
   echo "browser suites affected: $(echo "$NEEDED" | tr '\n' ' ')"
   echo "required=true" >> "$output"
 else
-  echo "no browser suite affected — skipping browser install"
+  echo "no browser suite affected — skipping the browser suites"
   echo "required=false" >> "$output"
 fi

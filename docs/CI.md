@@ -81,7 +81,7 @@ Locally, `bun install` still triggers the `prepare` hook and builds the workspac
 The pull request workflow runs on every PR. Its test jobs are written out in the workflow, so a reader sees which suites run where:
 
 - **Build, check and unit tests**, one job per Node version in the matrix below. Each builds the affected packages, runs their `check`, and runs their `test` except for the projects tagged `playwright`.
-- **Browser suites**, one job on the newest LTS (Node 24), in parallel with the unit tests. It runs the `test` task of every affected project tagged `playwright` (the Svelte libraries, the vanilla adapter and the Svelte boilerplate), whose suites launch real browsers. Browsers do not vary with Node, so these suites run once instead of once per Node version.
+- **Browser suites**, one job on the newest LTS (Node 24), in parallel with the unit tests. It runs the `test` task of every affected project tagged `playwright` (the Svelte libraries, the vanilla adapter and the Svelte boilerplate), whose suites launch real browsers. Browsers do not vary with Node, so these suites run once instead of once per Node version. The job runs `bun run test:browser affected`, the same root script a contributor runs locally: it starts Playwright's container image (`mcr.microsoft.com/playwright:v<version>-noble`, the version read from `bun.lock` and the digest from `scripts/playwright-image.json`) with Podman, which the runner image ships, and runs those `test` tasks through Nx inside it. The image carries the browsers, their system libraries and Node 24, so the job installs no browsers. A first step starts pulling the image in the background, so the pull overlaps the job's setup, and the script waits for it. After setup, a step asks Nx whether any project tagged `playwright` is affected; when none is, the browser step is skipped. That step fails open: if its query fails or finds no tagged project at all, the browser suites run. The README's "Running the browser suites" section explains the script.
 
 ```yaml
 strategy:
@@ -95,7 +95,7 @@ Build outputs are shared between jobs and commits through the Nx cache (see [Cac
 
 A separate `build-gate` job waits for the unit-test and browser-suite jobs. This gate job is the required status check for branch protection; PRs cannot merge until all of them pass.
 
-`push.yml` and `tag.yml` split their tests the same way: a `Unit tests` job (`nx run-many -t test --exclude=tag:playwright`) and a `Browser suites` job (`nx run-many -t test --projects=tag:playwright`), both after the build job.
+`push.yml` and `tag.yml` split their tests the same way: a `Unit tests` job (`nx run-many -t test --exclude=tag:playwright`) and a `Browser suites` job (`bun run test:browser`, every project tagged `playwright`, in the same image), both after the build job.
 
 ### Tag Workflow (tag.yml)
 
