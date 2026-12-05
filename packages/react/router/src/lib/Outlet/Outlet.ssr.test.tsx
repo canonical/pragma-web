@@ -26,17 +26,17 @@ function Panel({ children }: WrapperComponentProps<ReactNode>) {
 
 describe("Outlet on the server", () => {
   it("renders route content inside its wrappers, outermost first", async () => {
-    const [overview] = group(
+    const { overview } = group(
       wrapper<ReactNode>({ id: "shell", component: Shell }),
-      [
-        route({
+      {
+        overview: route({
           url: "/",
           content: () => <p>overview</p>,
           wrappers: [
             wrapper<ReactNode>({ id: "panel", component: Panel }),
           ] as const,
         }),
-      ] as const,
+      },
     );
     const router = createRouter({ overview });
 

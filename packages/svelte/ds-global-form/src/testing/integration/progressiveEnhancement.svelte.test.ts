@@ -202,3 +202,24 @@ describe("An owner that validates before enhance posts", () => {
     expect(page.getByText("Enter a valid email").query()).toBeNull();
   });
 });
+
+describe("An owner that validates asynchronously before enhance posts", () => {
+  it("stops the submit, then lets enhance post the form submitted again once it is valid", async () => {
+    const { enhance, posts } = createEnhance(respond);
+    const page = await render(OwnedActionForm, { enhance, isAsync: true });
+    await userEvent.type(page.getByLabelText("Email address"), "ada");
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect.element(page.getByText("Enter a valid email")).toBeVisible();
+    await expect.element(page.getByLabelText("Email address")).toHaveFocus();
+    expect(posts).toEqual([]);
+    await userEvent.clear(page.getByLabelText("Email address"));
+    await userEvent.type(
+      page.getByLabelText("Email address"),
+      "ada@example.com",
+    );
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect
+      .poll(() => posts)
+      .toEqual([{ name: "", email: "ada@example.com" }]);
+  });
+});

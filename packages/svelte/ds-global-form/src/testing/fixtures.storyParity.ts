@@ -113,10 +113,12 @@ export const storyFilePairs: ReadonlyArray<readonly [string, string]> = [
 
 /**
  * Stories a Svelte file adds to its React counterpart, by Svelte path. Binding
- * a field to an owner outside a `Form` has no React equivalent.
+ * a field to an owner outside a `Form` has no React equivalent, and the React
+ * guide shows no asynchronous schema.
  */
 export const svelteOnlyStories: Readonly<Record<string, readonly string[]>> = {
   "lib/pattern/Form/Form.stories.svelte": ["Bind Field"],
+  "docs/GettingStarted.stories.svelte": ["Asynchronous schema validation"],
 };
 
 /**

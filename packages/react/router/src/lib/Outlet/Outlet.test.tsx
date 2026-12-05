@@ -484,10 +484,10 @@ describe("Outlet wrapper persistence", () => {
       id: "shell",
       component: shell.Layer,
     });
-    const [overview, graph] = group(shellWrapper, [
-      route({ url: "/", content: () => <p>overview</p> }),
-      route({ url: "/graph", content: () => <p>graph</p> }),
-    ] as const);
+    const { overview, graph } = group(shellWrapper, {
+      overview: route({ url: "/", content: () => <p>overview</p> }),
+      graph: route({ url: "/graph", content: () => <p>graph</p> }),
+    });
     const router = await renderRoutes({ overview, graph }, "/");
     const shellRegion = screen.getByRole("region", { name: "shell" });
 
@@ -513,10 +513,10 @@ describe("Outlet wrapper persistence", () => {
       component: ({ children }) => <section>{children}</section>,
     });
     const page = createCountedLayer("page");
-    const [first, second] = group(shellWrapper, [
-      route({ url: "/", content: page.Page }),
-      route({ url: "/second", content: page.Page }),
-    ] as const);
+    const { first, second } = group(shellWrapper, {
+      first: route({ url: "/", content: page.Page }),
+      second: route({ url: "/second", content: page.Page }),
+    });
     const router = await renderRoutes({ first, second }, "/");
 
     expect(screen.getByText("page mount 1")).toBeTruthy();
@@ -578,18 +578,18 @@ describe("Outlet wrapper persistence", () => {
       id: "second-inner",
       component: inner.Layer,
     });
-    const [first, second] = group(outerWrapper, [
-      route({
+    const { first, second } = group(outerWrapper, {
+      first: route({
         url: "/",
         content: () => <p>first</p>,
         wrappers: [firstInner] as const,
       }),
-      route({
+      second: route({
         url: "/second",
         content: () => <p>second</p>,
         wrappers: [secondInner] as const,
       }),
-    ] as const);
+    });
     const router = await renderRoutes({ first, second }, "/");
 
     fireEvent.click(screen.getByText("outer mount 1 clicks 0"));
@@ -610,10 +610,10 @@ describe("Outlet wrapper persistence", () => {
       id: "shell",
       component: shell.Layer,
     });
-    const [home, missing] = group(shellWrapper, [
-      route({ url: "/", content: () => <p>home</p> }),
-      route({ url: "/404", content: () => <p>not found</p> }),
-    ] as const);
+    const { home, missing } = group(shellWrapper, {
+      home: route({ url: "/", content: () => <p>home</p> }),
+      missing: route({ url: "/404", content: () => <p>not found</p> }),
+    });
     const router = createRouter(
       { home },
       { adapter: createMemoryAdapter("/"), notFound: missing },
@@ -725,15 +725,15 @@ describe("Outlet wrapper persistence", () => {
       id: "shell",
       component: shell.Layer,
     });
-    const [first, second] = group(shellWrapper, [
-      route({ url: "/", content: () => <p>first</p> }),
-      route({
+    const { first, second } = group(shellWrapper, {
+      first: route({ url: "/", content: () => <p>first</p> }),
+      second: route({
         url: "/second",
         content: function SuspendingPage() {
           return <p>{use(secondReady)}</p>;
         },
       }),
-    ] as const);
+    });
     const router = await renderRoutes({ first, second }, "/");
 
     fireEvent.click(screen.getByRole("button"));
@@ -767,10 +767,10 @@ describe("Outlet wrapper persistence", () => {
         <section aria-label="shell">{children}</section>
       ),
     });
-    const [overview, graph] = group(shellWrapper, [
-      route({ url: "/", content: () => <p>overview</p> }),
-      route({ url: "/graph", content: () => <p>graph</p> }),
-    ] as const);
+    const { overview, graph } = group(shellWrapper, {
+      overview: route({ url: "/", content: () => <p>overview</p> }),
+      graph: route({ url: "/graph", content: () => <p>graph</p> }),
+    });
     const routeMap = { overview, graph };
     const serverRouter = createRouter(routeMap);
 
@@ -891,12 +891,12 @@ describe("Outlet wrapper persistence", () => {
     function routesWith(
       component: (props: WrapperComponentProps<ReactNode>) => ReactElement,
     ) {
-      const [broken, healthy] = group(
+      const { broken, healthy } = group(
         wrapper<ReactNode>({ id: "section", component }),
-        [
-          route({ url: "/", content: Crash }),
-          route({ url: "/healthy", content: () => <p>healthy</p> }),
-        ] as const,
+        {
+          broken: route({ url: "/", content: Crash }),
+          healthy: route({ url: "/healthy", content: () => <p>healthy</p> }),
+        },
       );
 
       return { broken, healthy };
