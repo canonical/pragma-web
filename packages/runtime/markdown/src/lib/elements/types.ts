@@ -18,7 +18,7 @@ export type ElementProperties = {
 };
 
 /** What may sit directly inside an element, or at the top of a tree. */
-export type ElementContent = {
+export type ContentRule = {
   /** The HTML elements that may. */
   readonly elements: readonly string[];
   /** Whether text, and tags, may. */

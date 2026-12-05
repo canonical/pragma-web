@@ -1,8 +1,8 @@
 import type { ElementContent, Properties, Root } from "hast";
 import { findTagAttributeProblem } from "../attributes/index.js";
 import {
+  type ContentRule,
   ELEMENT_CONTENT,
-  type ElementContent as ElementContentRule,
   filterElementProperties,
 } from "../elements/index.js";
 import { MAX_TREE_DEPTH } from "../limits/constants.js";
@@ -100,7 +100,7 @@ function guardNode(node: unknown, state: GuardState): ElementContent[] {
   }
   // The context is `root` or an element some entry lets hold content, and
   // every such element has an entry of its own.
-  const content = ELEMENT_CONTENT[state.context] as ElementContentRule;
+  const content = ELEMENT_CONTENT[state.context] as ContentRule;
   if (node.type === "text") {
     return typeof node.value === "string" &&
       (content.text || (content.whitespace && isWhitespace(node.value)))

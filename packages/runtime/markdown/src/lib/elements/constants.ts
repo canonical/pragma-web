@@ -1,5 +1,5 @@
 import { ADMONITION_KINDS } from "../admonitions/constants.js";
-import type { ElementContent, ElementProperties } from "./types.js";
+import type { ContentRule, ElementProperties } from "./types.js";
 
 /** A heading id: a slug with the `user-content-` prefix. */
 const HEADING_ID = /^user-content-/;
@@ -89,14 +89,14 @@ const FLOW: readonly string[] = [
 ];
 
 /** Blocks and lines of text, with text. */
-const FLOW_CONTENT: ElementContent = {
+const FLOW_CONTENT: ContentRule = {
   elements: [...FLOW, ...PHRASING],
   text: true,
   whitespace: true,
 };
 
 /** A line of text. */
-const PHRASING_CONTENT: ElementContent = {
+const PHRASING_CONTENT: ContentRule = {
   elements: PHRASING,
   text: true,
   whitespace: true,
@@ -114,7 +114,7 @@ const PHRASING_CONTENT: ElementContent = {
  * text may; what it holds is checked against the same entry as itself, as
  * if it were not there, since only its component knows what it draws.
  */
-export const ELEMENT_CONTENT: { readonly [context: string]: ElementContent } = {
+export const ELEMENT_CONTENT: { readonly [context: string]: ContentRule } = {
   root: FLOW_CONTENT,
   blockquote: FLOW_CONTENT,
   li: FLOW_CONTENT,
