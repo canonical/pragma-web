@@ -25,10 +25,13 @@ export interface WarmRouteOptions extends NavigationContext {
  *
  * The first redirect, `StatusResponse` or `Response` a hook throws, in the
  * order they happen, decides the answer at once, as it does in the router: a
- * redirect (including a thrown redirect `Response` with a `Location`, which
- * the shared dispatch turns into one) answers with that redirect, and any
- * other status becomes the document's status. Other
- * failures go to `onError`. When `signal` aborts first, the answer is
+ * redirect answers with that redirect, and any other status becomes the
+ * document's status. A thrown `Response` counts as a redirect only with a
+ * `Location` and status 301, 302, 307 or 308, which the shared dispatch
+ * turns into one; any other `Response`, a 303 included, is a status. In the
+ * browser the router follows a redirect within the application, so an
+ * absolute target navigates to its path on this site. Other failures go to
+ * `onError`. When `signal` aborts first, the answer is
  * returned as it stands and the remaining hooks carry on unawaited.
  *
  * @param answer - The answer from `resolveRoute`; a redirect, or a render

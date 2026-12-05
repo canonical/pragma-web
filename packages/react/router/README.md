@@ -157,20 +157,29 @@ const entityRoute = route({
   warm: ({ uri }, _search, { signal, context }) =>
     new Promise<void>((resolve, reject) => {
       if (signal.aborted) return resolve();
-      const subscription = fetchQuery(
+      let subscription: { unsubscribe(): void } | undefined;
+      const stop = () => {
+        subscription?.unsubscribe();
+        resolve();
+      };
+      // Listen first: a query the store already holds completes during
+      // subscribe, and its completion must remove the listener.
+      signal.addEventListener("abort", stop, { once: true });
+      subscription = fetchQuery(
         context.environment,
         EntityPageQuery,
         { uri },
         { fetchPolicy: "store-or-network" },
-      ).subscribe({ complete: () => resolve(), error: reject });
-      signal.addEventListener(
-        "abort",
-        () => {
-          subscription.unsubscribe();
+      ).subscribe({
+        complete: () => {
+          signal.removeEventListener("abort", stop);
           resolve();
         },
-        { once: true },
-      );
+        error: (error: Error) => {
+          signal.removeEventListener("abort", stop);
+          reject(error);
+        },
+      });
     }),
   content: ({ params }) => <EntityPage uri={params.uri} />,
 });

@@ -484,6 +484,8 @@ class RouteRedirect {        // export { default as Redirect } from "./RouteRedi
 
 The throwable value `redirect()` constructs. The router follows it internally (up to a redirect depth of 10); on the server, `resolveRoute` and `warmRoute` turn it into an HTTP redirect before rendering (see [Entry wiring](#entry-wiring-reference)).
 
+A `Response` thrown from `warm` is followed the same way when it has a `Location` and status 301, 302, 307 or 308; any other `Response`, a 303 included, sets the status only. In the browser the router follows a redirect within the application, so an absolute target (`https://other.example/x`) navigates to its path (`/x`) on this site; the server answers with the target as given.
+
 ### `StatusResponse`
 
 ```ts
