@@ -25,6 +25,7 @@ const Link = forwardRef(function Link<
   TName extends RouteName<TRoutes> = RouteName<TRoutes>,
 >(
   {
+    "aria-current": ariaCurrent,
     children,
     download,
     hash,
@@ -57,7 +58,7 @@ const Link = forwardRef(function Link<
   return (
     <a
       {...props}
-      aria-current={isCurrent ? "page" : undefined}
+      aria-current={ariaCurrent ?? (isCurrent ? "page" : undefined)}
       download={download}
       href={href}
       onClick={(event) => {
