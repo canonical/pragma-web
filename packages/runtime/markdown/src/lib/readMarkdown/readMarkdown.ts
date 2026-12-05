@@ -1,7 +1,7 @@
 import type { Root } from "hast";
 import { visit } from "unist-util-visit";
+import { readHast } from "../pipeline/index.js";
 import { sanitizeUrlProperties } from "../urls/index.js";
-import { SANITIZED_PROCESSOR, UNSANITIZED_PROCESSOR } from "./constants.js";
 import type { ReadMarkdownOptions, ReadMarkdownResult } from "./types.js";
 
 /**
@@ -23,8 +23,7 @@ export default function readMarkdown(
   source: string,
   { sanitize = true }: ReadMarkdownOptions = {},
 ): ReadMarkdownResult {
-  const processor = sanitize ? SANITIZED_PROCESSOR : UNSANITIZED_PROCESSOR;
-  const tree: Root = processor.runSync(processor.parse(source));
+  const tree: Root = readHast(source, sanitize);
 
   visit(tree, (node, index, parent) => {
     if (node.type === "raw" && parent && index !== undefined) {

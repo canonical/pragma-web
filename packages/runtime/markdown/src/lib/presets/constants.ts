@@ -9,9 +9,9 @@ import rehypeSanitize, {
   type Options as SanitizeOptions,
 } from "rehype-sanitize";
 import rehypeSlug from "rehype-slug";
-import remarkGfm from "remark-gfm";
 import type { Pluggable } from "unified";
 import { ADMONITION_KINDS, remarkAdmonitions } from "../admonitions/index.js";
+import remarkGfmSyntax from "./remarkGfmSyntax.js";
 
 /**
  * The prefix every heading id carries: `# Hello world` gets the id
@@ -31,10 +31,11 @@ export const HEADING_ID_PREFIX = "user-content-";
 /**
  * The remark (Markdown syntax tree) plugins: GitHub-flavoured Markdown
  * (tables, task lists, strikethrough, autolinks, footnotes) and GitHub-style
- * admonitions (`> [!NOTE]`).
+ * admonitions (`> [!NOTE]`). They read Markdown; they do not teach a
+ * Markdown serialiser to write GitHub-flavoured Markdown back out.
  */
 export const remarkPreset: readonly Pluggable[] = [
-  remarkGfm,
+  remarkGfmSyntax,
   remarkAdmonitions,
 ];
 
