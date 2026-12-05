@@ -8,7 +8,7 @@ import {
 } from "@storybook/addon-docs/blocks";
 import { ICON_METADATA } from "@canonical/ds-assets";
 import { IconExplorer } from "@canonical/storybook-helpers";
-import { Icon } from "./index.js";
+import { findGlyph, formatComponentName } from "../../../storybook/icons/fixtures.js";
 // Named `IconStories` rather than `Stories`: the `Stories` block imported
 // above already owns that name on this page.
 import * as IconStories from "./Icon.stories";
@@ -21,16 +21,20 @@ import * as IconStories from "./Icon.stories";
 
 ## Find an icon
 
-Search by what the icon means, not only by what it is called: "trash" finds
+Every icon is a component named after it: `user` is `UserIcon`, `arrow-down`
+is `ArrowDownIcon`. Search by what the icon means, not only by what it is called: "trash" finds
 `delete`, and the name an icon had in Vanilla still finds it. Press `/` to jump
 to the search box, then use the arrow keys to move through the grid and `Enter`
 to open an icon's details.
 
 <IconExplorer
   metadata={ICON_METADATA}
-  renderIcon={(name) => <Icon icon={name} />}
-  snippet={(name) => `<Icon icon="${name}" />`}
-  importLine={'import { Icon } from "@canonical/react-ds-global";'}
+  renderIcon={(name) => {
+    const Glyph = findGlyph(name);
+    return <Glyph />;
+  }}
+  snippet={(name) => `<${formatComponentName(name)} />`}
+  importLine={'import { UserIcon } from "@canonical/react-ds-global";'}
 />
 
 <Primary />

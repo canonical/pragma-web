@@ -7,7 +7,9 @@ import type { Plugin, ResolvedConfig } from "vite";
 /**
  * The design system's icons at `/icons`, in development and in the build.
  *
- * `Icon`, `Spinner`, and every component that renders one resolve
+ * `Icon`, `Spinner` and the generated icon components draw their glyphs
+ * inline and need no file. The stylesheets that draw an icon from CSS (a
+ * checkbox mark, an accordion caret, a password toggle) still resolve
  * `/icons/<name>.svg#<name>` at runtime, from the site root. An unserved
  * icon renders as nothing at all — no error, no broken-image glyph — so the
  * files must be reachable in development and in the assembled app alike.
@@ -15,10 +17,11 @@ import type { Plugin, ResolvedConfig } from "vite";
  * rather than copying them into the repository, so they can never drift
  * from the installed package version.
  *
- * The application's own icons (`CustomIcons` in `@canonical/ds-assets`) live
- * in `public/icons/`, which Vite serves and copies as usual: in development
- * this plugin hands any name it does not ship on to Vite, and in the build
- * the two directories merge into one.
+ * The application's own icons (`CustomIcons` in `@canonical/ds-assets`) are
+ * components built on `Icon` with inline paths. An SVG file the application
+ * still needs at `/icons` lives in `public/icons/`, which Vite serves and
+ * copies as usual: in development this plugin hands any name it does not
+ * ship on to Vite, and in the build the two directories merge into one.
  */
 const iconsDir = () =>
   join(

@@ -3,7 +3,7 @@ import {
   listOfferedOperators,
   spellWireKey,
 } from "@canonical/dataviews-core/bindings";
-import { Button, Icon } from "@canonical/react-ds-global";
+import { Button, SearchIcon } from "@canonical/react-ds-global";
 import { CheckboxInput, TextInput } from "@canonical/react-ds-global-form";
 import type { KeyboardEvent, ReactElement } from "react";
 import { useState } from "react";
@@ -214,7 +214,7 @@ export default function ChoicesPanel({
       {/* The search filters only once scripts run, so it waits for them. */}
       {isSearched && (
         <div className="search">
-          <Icon icon="search" />
+          <SearchIcon />
           <TextInput
             // The text input has no search type: the role says what it is.
             role="searchbox"

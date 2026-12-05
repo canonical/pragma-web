@@ -797,10 +797,7 @@ describe("QueryChip", () => {
       expect(remove).toBeEnabled();
       expect(remove).toHaveAttribute("type", "button");
       expect(remove).not.toHaveAttribute("tabindex");
-      expect(remove.querySelector("svg use")).toHaveAttribute(
-        "href",
-        "/icons/close.svg#close",
-      );
+      expect(remove.querySelector("svg symbol")?.id).toMatch(/-close$/);
       fireEvent.click(remove);
       expect(onRemove).toHaveBeenCalledTimes(1);
     });

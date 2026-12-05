@@ -1,6 +1,6 @@
 /* @canonical/generator-ds 0.9.0-experimental.9 */
 
-import { Icon } from "@canonical/react-ds-global";
+import { ErrorIcon } from "@canonical/react-ds-global";
 import type React from "react";
 import type { ErrorProps } from "./types.js";
 import "./styles.css";
@@ -28,7 +28,7 @@ const FieldError = ({
     >
       {/* Decorative: the alert role already announces the message, so the
           icon adds no information a screen reader needs. */}
-      <Icon icon="error" />
+      <ErrorIcon />
       {children}
     </p>
   );

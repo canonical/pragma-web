@@ -26,7 +26,11 @@ import {
   type DataTableColumn,
   useDataViews,
 } from "@canonical/dataviews-react";
-import { Button, type ButtonProps } from "@canonical/react-ds-global";
+import {
+  Button,
+  type ButtonProps,
+  DeleteIcon,
+} from "@canonical/react-ds-global";
 import { useState } from "react";
 import {
   archiveMachines,
@@ -94,7 +98,11 @@ export function Machines() {
       />
       <DataViews.ActionBar>
         <SelectionAction action="archive">Archive</SelectionAction>
-        <SelectionAction action="delete" anticipation="destructive" icon="delete">
+        <SelectionAction
+          action="delete"
+          anticipation="destructive"
+          icon={<DeleteIcon />}
+        >
           Delete
         </SelectionAction>
       </DataViews.ActionBar>

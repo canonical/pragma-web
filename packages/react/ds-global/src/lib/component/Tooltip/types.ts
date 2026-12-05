@@ -97,7 +97,7 @@ type OwnProps = {
   /**
    * An optional leading icon, rendered before the text and top-aligned with the
    * first line (16px glyph, dimension-100 gap). Pass any glyph node
-   * (e.g. an `<Icon>` or inline SVG).
+   * (e.g. an icon component such as `<InformationIcon />`).
    */
   icon?: ReactNode;
   /** Whether the tooltip is open or not */

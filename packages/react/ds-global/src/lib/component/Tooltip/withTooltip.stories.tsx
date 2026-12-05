@@ -11,7 +11,7 @@ import {
 } from "react";
 import type { WindowFitmentSide } from "../../hooks/index.js";
 import { Button } from "../Button/index.js";
-import { Icon } from "../Icon/index.js";
+import { DragIcon, InformationIcon } from "../Icon/index.js";
 import type { WithTooltipOptions } from "./index.js";
 import { withTooltip } from "./index.js";
 
@@ -157,7 +157,7 @@ export const WithIcon: StoryFn = () => (
     triggerProps={{ ...anchorButtonProps, children: "Icon tooltip" }}
     Message="The standard tooltip explains an icon or control."
     options={{
-      icon: <Icon icon="information" />,
+      icon: <InformationIcon />,
       preferredDirections: ["block-start"],
     }}
   />
@@ -173,7 +173,7 @@ export const Multiline: StoryFn = () => (
     triggerProps={{ ...anchorButtonProps, children: "Long tooltip" }}
     Message="The standard tooltip explains an icon or control, or adds a short clarification that runs across several lines when the content is long."
     options={{
-      icon: <Icon icon="information" />,
+      icon: <InformationIcon />,
       preferredDirections: ["block-start"],
     }}
   />
@@ -265,7 +265,7 @@ export const AutoFit: StoryFn = () => {
         "block-start",
       ],
       autoFit: true,
-      icon: <Icon icon="information" />,
+      icon: <InformationIcon />,
     },
   );
   return (
@@ -333,7 +333,7 @@ export const AutoFitPlayground: StoryFn<{ x: number; y: number }> = ({
       // being dragged); dragging updates the anchor position live. A fixed
       // width keeps the anchor from reflowing as it moves.
       style={props.style}
-      icon="drag"
+      icon={<DragIcon />}
       onPointerDown={props.onPointerDown}
     >
       Move me

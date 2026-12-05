@@ -1,5 +1,5 @@
-import type { IconName } from "@canonical/ds-assets";
-import type { ComponentProps, ReactNode } from "react";
+import type { IconComponentProps } from "@canonical/react-ds-global";
+import type { ComponentProps, ComponentType, ReactNode } from "react";
 
 type OwnProps = {
   /**
@@ -7,8 +7,8 @@ type OwnProps = {
    * matching `Accordion.Item`'s `heading`/`children` split.
    */
   heading?: ReactNode;
-  /** Leading icon (start slot), by ds-assets icon name. */
-  icon?: IconName;
+  /** Leading icon (start slot): an icon component, such as `HomeIcon`. */
+  icon?: ComponentType<IconComponentProps>;
   /** Whether the item (and its disclosure) is interactive. */
   disabled?: boolean;
   /**

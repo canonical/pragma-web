@@ -1,3 +1,4 @@
+import { MachinesIcon, UnitsIcon } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { withSideNavShell } from "../../../../storybook/navigation/story-utils.js";
 import Item from "../Item/Item.js";
@@ -19,10 +20,10 @@ export const Labelled: Story = {
     label: "Hardware",
     children: (
       <>
-        <Item url="/machines" icon="machines">
+        <Item url="/machines" icon={MachinesIcon}>
           Machines
         </Item>
-        <Item url="/devices" icon="units">
+        <Item url="/devices" icon={UnitsIcon}>
           Devices
         </Item>
       </>

@@ -1,4 +1,5 @@
 import type { LinkComponentProps } from "@canonical/react-ds-global";
+import { ChevronRightIcon } from "@canonical/react-ds-global";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import PageControl from "./PageControl.js";
@@ -10,7 +11,7 @@ const renderControl = (props: Partial<PageControlProps> = {}) => {
   const result = render(
     <PageControl
       label="Next page"
-      icon="chevron-right"
+      icon={ChevronRightIcon}
       className="next"
       destination={new URLSearchParams("page=2")}
       reachable

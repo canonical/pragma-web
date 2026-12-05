@@ -251,8 +251,9 @@ describe("server matrix (2×3) serves correctly", () => {
 
           // SSR cells render the dashboard under the top bar, inside the
           // application shell, each a surface: its own title in <head>, the
-          // side navigation with the current page marked, and the design
-          // system's icons served at /icons, which its items reference.
+          // side navigation with the current page marked and its icons drawn
+          // inline, and the design system's icons served at /icons for the
+          // stylesheets that draw one.
           if (cell.ssr) {
             const dashboard = await fetch(`${server.base}/dashboard`);
             expect(dashboard.status).toBe(200);
@@ -274,6 +275,8 @@ describe("server matrix (2×3) serves correctly", () => {
             expect(dashboardHtml).toContain(
               'aria-current="page" class="row" href="/dashboard"',
             );
+
+            expect(dashboardHtml).toMatch(/<symbol id="[^"]+-containers"/);
 
             const icon = await fetch(`${server.base}/icons/containers.svg`);
             expect(icon.status).toBe(200);

@@ -1,24 +1,32 @@
-import { ICON_NAMES } from "@canonical/ds-assets";
+import { ICON_NAMES, type IconName } from "@canonical/ds-assets";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import * as decorators from "../../../storybook/decorators.js";
+import {
+  findGlyph,
+  formatComponentName,
+} from "../../../storybook/icons/fixtures.js";
+import { renderMasked, square } from "../../../testing/fixtures.js";
+import { LinkIcon, SuccessFillIcon, UserIcon } from "./glyphs/index.js";
 import Component from "./Icon.js";
+
+/** Custom icon names, which a real application declares in `CustomIcons`. */
+const maasSquare = "maas-square" as IconName;
+const maasFrame = "maas-frame" as IconName;
 
 const meta = {
   title: "components/Icon",
   component: Component,
+  args: {
+    icon: "user",
+    children: square,
+  },
   argTypes: {
     icon: {
       options: ICON_NAMES,
       control: { type: "select" },
       description: "The name of the icon to display.",
     },
-  },
-  parameters: {
-    docs: {
-      description: {
-        component:
-          "Icons are visual symbols that represent actions, objects, or concepts.",
-      },
-    },
+    children: { control: false },
   },
 } satisfies Meta<typeof Component>;
 
@@ -27,15 +35,13 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  args: {
-    icon: "user",
+  render: ({ icon, children: _, ...args }) => {
+    const Glyph = findGlyph(icon);
+    return <Glyph {...args} />;
   },
 };
 
 export const Size: Story = {
-  args: {
-    icon: "link",
-  },
   parameters: {
     docs: {
       description: {
@@ -44,40 +50,37 @@ export const Size: Story = {
       },
     },
   },
-  render: (args) => (
+  render: () => (
     <div>
       <h1>
         Button&nbsp;
-        <Component {...args} />
+        <LinkIcon />
       </h1>
       <h2>
         Variants&nbsp;
-        <Component {...args} />
+        <LinkIcon />
       </h2>
       <h3>
         Positive&nbsp;
-        <Component {...args} />
+        <LinkIcon />
       </h3>
       <h4>
         Usage&nbsp;
-        <Component {...args} />
+        <LinkIcon />
       </h4>
       <h5>
         When to use&nbsp;
-        <Component {...args} />
+        <LinkIcon />
       </h5>
       <h6>
         To indicate a positive and/or prominent action&nbsp;
-        <Component {...args} />
+        <LinkIcon />
       </h6>
     </div>
   ),
 };
 
 export const Color: Story = {
-  args: {
-    icon: "user",
-  },
   parameters: {
     docs: {
       description: {
@@ -86,20 +89,92 @@ export const Color: Story = {
       },
     },
   },
-  render: (args) => (
+  render: () => (
     <div>
       <p style={{ color: "blue" }}>
         Blue
-        <Component {...args} />
+        <UserIcon />
       </p>
       <p style={{ color: "red" }}>
         Red
-        <Component {...args} />
+        <UserIcon />
       </p>
       <p style={{ color: "green" }}>
         Green
-        <Component {...args} />
+        <UserIcon />
       </p>
     </div>
+  ),
+};
+
+export const SharedSymbols: Story = {
+  name: "Shared symbols",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Inside an `IconProvider`, the first instance of each icon stamps its glyph as a `<symbol>` and every other instance references it, so a repeated icon carries its paths once. Wrap the application root in one.",
+      },
+    },
+  },
+  decorators: [decorators.iconProvider()],
+  render: () => (
+    <ul>
+      {["Alice", "Bob", "Carol"].map((name) => (
+        <li key={name}>
+          <UserIcon /> {name} <SuccessFillIcon aria-label="Active" />
+        </li>
+      ))}
+    </ul>
+  ),
+};
+
+export const CustomIcon: Story = {
+  name: "Custom icon",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "An application's own icon passes its SVG content to `Icon` as `children`: a 16x16 viewBox and `currentColor` fills. Declare its name in the `CustomIcons` interface of `@canonical/ds-assets` and prefix it with the product (`maas-`). Pass a function to receive the symbol id, and prefix any id inside the content, such as a mask, with it.",
+      },
+    },
+  },
+  render: () => (
+    <p>
+      <Component icon={maasSquare}>{square}</Component>
+      <Component icon={maasFrame}>{renderMasked}</Component>
+    </p>
+  ),
+};
+
+export const AllIcons: Story = {
+  name: "All icons",
+  parameters: {
+    docs: {
+      description: {
+        story: "Every icon `@canonical/ds-assets` ships, by component name.",
+      },
+    },
+  },
+  decorators: [decorators.iconProvider()],
+  render: () => (
+    <ul
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fill, minmax(14rem, 1fr))",
+        gap: "0.5rem",
+        listStyle: "none",
+        padding: 0,
+      }}
+    >
+      {ICON_NAMES.map((icon) => {
+        const Glyph = findGlyph(icon);
+        return (
+          <li key={icon}>
+            <Glyph /> <code>{formatComponentName(icon)}</code>
+          </li>
+        );
+      })}
+    </ul>
   ),
 };

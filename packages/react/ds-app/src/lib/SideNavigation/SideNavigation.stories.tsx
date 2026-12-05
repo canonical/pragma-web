@@ -1,3 +1,4 @@
+import { CertificateIcon } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import * as fixtures from "../../storybook/navigation/fixtures.js";
@@ -116,7 +117,7 @@ export const CertificateUser: Story = {
       items: [
         {
           label: "admin",
-          icon: "certificate",
+          icon: CertificateIcon,
           url: "/ui/settings/account",
         },
       ],

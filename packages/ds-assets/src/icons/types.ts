@@ -6,7 +6,7 @@ export type BuiltInIconName = (typeof ICON_NAMES)[number];
 /**
  * Icons an application adds on top of the ones this package ships. Empty
  * here; an application fills it in by module augmentation, one key per
- * icon, and serves each SVG next to the built-in ones:
+ * icon, and builds each icon on the shared `Icon` component:
  *
  * ```ts
  * declare module "@canonical/ds-assets" {
@@ -19,7 +19,7 @@ export type BuiltInIconName = (typeof ICON_NAMES)[number];
  * Prefix every name with the product (`maas-`) so it can never collide with
  * an icon this package adds later. Only applications augment this: a
  * published library that did would hand its icon names to every consumer
- * without the SVGs behind them.
+ * without the icons behind them.
  */
 // biome-ignore lint/suspicious/noEmptyInterface: filled in by consumers through module augmentation
 export interface CustomIcons {}

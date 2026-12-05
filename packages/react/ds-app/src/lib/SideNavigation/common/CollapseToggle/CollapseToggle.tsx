@@ -1,4 +1,8 @@
-import { Icon, TooltipEngine } from "@canonical/react-ds-global";
+import {
+  CollapseSideNavIcon,
+  ExpandSideNavIcon,
+  TooltipEngine,
+} from "@canonical/react-ds-global";
 import type React from "react";
 import { DEFAULT_MESSAGES } from "./constants.js";
 import type { CollapseToggleProps } from "./types.js";
@@ -37,7 +41,7 @@ const CollapseToggleTrigger = ({
           breakpoint (<620px), a text label reading
           "Menu"/"Close menu" replaces it — CSS-toggled siblings (see
           styles.css), no media-query read in JS, so it stays SSR-identical. */}
-      <Icon icon={expanded ? "collapse-side-nav" : "expand-side-nav"} />
+      {expanded ? <CollapseSideNavIcon /> : <ExpandSideNavIcon />}
       <span>{expanded ? messages.closeMenu() : messages.openMenu()}</span>
     </button>
   );

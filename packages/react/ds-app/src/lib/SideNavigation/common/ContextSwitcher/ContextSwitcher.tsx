@@ -1,5 +1,9 @@
 import type { MenuEntry, MenuItem } from "@canonical/react-ds-global";
-import { ContextualMenu, Icon } from "@canonical/react-ds-global";
+import {
+  ChevronDownIcon,
+  ContextualMenu,
+  PlusIcon,
+} from "@canonical/react-ds-global";
 import type React from "react";
 import { GroupHeader } from "../GroupHeader/index.js";
 import type { ContextSwitcherItem, ContextSwitcherProps } from "./types.js";
@@ -37,7 +41,7 @@ const ContextItemContent = ({
   if (renderLabel != null) {
     return (
       <span className="create-context">
-        <Icon icon="plus" />
+        <PlusIcon />
         <span className="label">{renderLabel}</span>
       </span>
     );
@@ -146,7 +150,7 @@ const ContextSwitcher = ({
       >
         <span className="row">
           <span className="label">{currentContext.name}</span>
-          <Icon icon="chevron-down" className="end caret" />
+          <ChevronDownIcon className="end caret" />
         </span>
       </ContextualMenu>
     </div>

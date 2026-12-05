@@ -3,6 +3,7 @@
   "files": {
     "includes": [
       "src",
+      "scripts",
       ".storybook",
       "*.json",
       "vite.config.ts",

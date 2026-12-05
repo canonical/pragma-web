@@ -1,3 +1,4 @@
+import { MachinesIcon } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   HashLink,
@@ -27,7 +28,7 @@ type Story = StoryObj<typeof ItemExpandable>;
 export const Closed: Story = {
   args: {
     heading: "Hardware",
-    icon: "machines",
+    icon: MachinesIcon,
     children: (
       <>
         <Item url="/machines" LinkComponent={HashLink}>

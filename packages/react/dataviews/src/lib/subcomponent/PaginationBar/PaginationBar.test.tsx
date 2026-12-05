@@ -263,8 +263,8 @@ describe("PaginationBar", () => {
     load(source, buildMachines(2), 6);
     const readIcon = (control: HTMLElement) =>
       control.querySelector("use")?.getAttribute("href");
-    expect(readIcon(getFirst())).toMatch(/skip-to-start\.svg#skip-to-start$/);
-    expect(readIcon(getLast())).toMatch(/skip-to-end\.svg#skip-to-end$/);
+    expect(readIcon(getFirst())).toMatch(/-skip-to-start$/);
+    expect(readIcon(getLast())).toMatch(/-skip-to-end$/);
   });
 
   it("steps one page from wherever it is", () => {

@@ -1,5 +1,8 @@
-import type { Icon, LinkComponent } from "@canonical/react-ds-global";
-import type { ComponentProps } from "react";
+import type {
+  IconComponentProps,
+  LinkComponent,
+} from "@canonical/react-ds-global";
+import type { ComponentType } from "react";
 
 /**
  * Props of one page control of the bar.
@@ -11,8 +14,8 @@ import type { ComponentProps } from "react";
 export type PageControlProps = {
   /** The page it leads to, named for the reader ("Next page"). */
   readonly label: string;
-  /** The design system's icon that draws the direction. */
-  readonly icon: ComponentProps<typeof Icon>["icon"];
+  /** The design system's icon component that draws the direction. */
+  readonly icon: ComponentType<IconComponentProps>;
   /** The control's own class, which places it in the bar. */
   readonly className: string;
   /**
