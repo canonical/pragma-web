@@ -2,18 +2,21 @@
 
 # Selects the Storybook packages a change affects, for the Chromatic matrix.
 #
-# A Storybook package is a project tagged "chromatic" that declares
-# metadata.chromatic { secret, externals } in its Nx project configuration.
-# The script asks Nx two questions and nothing else:
+# A Storybook package is a workspace package whose package.json has a top-level
+# "chromatic" key: { "secret": <token secret name>, "externals": [<paths>] }.
+# Nx answers which projects a change affects and where each project lives:
 #
-#   nx show projects --affected --base=<base> --head=<head> --projects tag:chromatic --json
-#   nx show project <name> --json   (root and metadata.chromatic of each)
+#   nx show projects --affected --base=<base> --head=<head> --json
+#   nx show project <name> --json   (root of each project)
 #
-# and prints the answer before writing it. Nx's project graph decides what is
-# affected: a change to a package's own files, or to any package it depends on,
-# selects it. An empty selection is a valid answer (nothing to publish); an
-# empty set of tagged projects is not, since that means the graph could not be
-# read, so the script fails rather than skip every Storybook silently.
+# and the script keeps the projects whose <root>/package.json has the key. A
+# project is affected when one of its own files changes or one of the projects
+# it depends on does, as Nx's project graph records it.
+#
+# Everything it reads and decides is printed in the log. An empty selection is
+# a valid answer (nothing to publish). It fails loudly instead when no package
+# in the workspace has the key, which means the project graph could not be
+# read, or when a key lacks "secret" or "externals".
 #
 # INPUTS:
 # $1: base (required) - Commit the change is compared against.
@@ -27,30 +30,34 @@ set -euo pipefail
 BASE="${1:?base is required}"
 HEAD="${2:?head is required}"
 
-UNIVERSE=$(bunx nx show projects --projects tag:chromatic --json)
+# Prints { name, root, secret, externals } for a project whose package.json has
+# a "chromatic" key, and nothing for any other project.
+storybook() {
+  local root
+  root=$(bunx nx show project "$1" --json | jq -r '.root')
+  jq -c --arg name "$1" --arg root "$root" \
+    'select(has("chromatic")) | {name: $name, root: $root, secret: .chromatic.secret, externals: .chromatic.externals}' \
+    "$root/package.json"
+}
+export -f storybook
+
+# Every project's root, read four at a time: the universe of Storybook packages.
+UNIVERSE=$(bunx nx show projects --json | jq -r '.[]' | xargs -P 4 -I {} bash -c 'storybook "$1"' _ {} | jq -s -c 'sort_by(.name)')
 if [ "$(jq 'length' <<<"$UNIVERSE")" -eq 0 ]; then
-  echo "No project is tagged chromatic: the project graph could not be read." >&2
+  echo "No workspace package.json has a \"chromatic\" key: the project graph could not be read." >&2
   exit 1
 fi
-echo "Storybook packages (tag:chromatic): $(jq -r 'join(" ")' <<<"$UNIVERSE")"
+INVALID=$(jq -r '.[] | select((.secret | type) != "string" or (.externals | type) != "array") | .name' <<<"$UNIVERSE")
+if [ -n "$INVALID" ]; then
+  echo "A \"chromatic\" key lacks \"secret\" or \"externals\" in: $INVALID" >&2
+  exit 1
+fi
+echo "Storybook packages (package.json \"chromatic\" key): $(jq -r 'map(.name) | join(" ")' <<<"$UNIVERSE")"
 
-AFFECTED=$(bunx nx show projects --affected --base="$BASE" --head="$HEAD" --projects tag:chromatic --json)
-echo "Affected between $BASE and $HEAD: $(jq -r 'if length == 0 then "none" else join(" ") end' <<<"$AFFECTED")"
+AFFECTED=$(bunx nx show projects --affected --base="$BASE" --head="$HEAD" --json)
+echo "Projects affected between $BASE and $HEAD: $(jq -r 'if length == 0 then "none" else join(" ") end' <<<"$AFFECTED")"
 
-PACKAGES="[]"
-for NAME in $(jq -r '.[]' <<<"$AFFECTED"); do
-  PACKAGE=$(bunx nx show project "$NAME" --json | jq -c '{
-    name,
-    root,
-    secret: .metadata.chromatic.secret,
-    externals: .metadata.chromatic.externals
-  }')
-  if ! jq -e '(.secret | type) == "string" and (.externals | type) == "array"' <<<"$PACKAGE" >/dev/null; then
-    echo "$NAME is tagged chromatic but lacks metadata.chromatic { secret, externals }." >&2
-    exit 1
-  fi
-  PACKAGES=$(jq -c --argjson package "$PACKAGE" '. + [$package]' <<<"$PACKAGES")
-done
+PACKAGES=$(jq -c --argjson affected "$AFFECTED" 'map(select(.name as $name | $affected | index($name)))' <<<"$UNIVERSE")
 
 echo "Selection:"
 jq '.' <<<"$PACKAGES"

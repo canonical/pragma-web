@@ -1,5 +1,5 @@
 name: Select the affected Storybooks
-description: Lists the Storybook packages (Nx tag "chromatic") that a change affects, with the root, token secret name and externals each declares in metadata.chromatic.
+description: Lists the Storybook packages (those whose package.json has a "chromatic" key) that a change affects, as Nx's project graph decides, with the root, token secret name and externals of each.
 inputs:
   base:
     description: "Commit the change is compared against: the pull request's base commit, or the commit before a push."

@@ -8,9 +8,9 @@ on:
       - main
 
 jobs:
-  # A Storybook package declares itself with the Nx tag "chromatic" and its
-  # metadata.chromatic { secret, externals }; Nx's project graph decides which
-  # of them a change affects. The selection is printed in this job's log.
+  # A Storybook package declares itself with a "chromatic" key in its
+  # package.json ({ secret, externals }); Nx's project graph decides which of
+  # them a change affects. The selection is printed in this job's log.
   select:
     name: Select the affected Storybooks
     runs-on: ubuntu-latest
