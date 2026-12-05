@@ -7,7 +7,7 @@ import type { MarkdownLimits } from "./types.js";
  * stops.
  */
 export const DEFAULT_LIMITS: Readonly<MarkdownLimits> = {
-  maxLength: 262_144,
+  maxLength: 65_536,
   maxDepth: 128,
   maxDelimiterRun: 16,
   maxEmphasisRuns: 256,

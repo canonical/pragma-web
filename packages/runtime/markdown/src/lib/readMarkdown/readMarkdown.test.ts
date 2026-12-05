@@ -343,9 +343,9 @@ describe("readMarkdown", () => {
       });
     });
 
-    it("refuses 256 KiB and more by default", () => {
-      expect(readMarkdown("a".repeat(262_145)).errors).toHaveLength(1);
-      expect(readMarkdown("a".repeat(262_144)).errors).toEqual([]);
+    it("refuses more than 64 KiB by default", () => {
+      expect(readMarkdown("a".repeat(65_537)).errors).toHaveLength(1);
+      expect(readMarkdown("a".repeat(65_536)).errors).toEqual([]);
     });
 
     it.each([

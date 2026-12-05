@@ -29,7 +29,7 @@ describe("extractHeadings", () => {
   });
 
   it("lists no headings for a text past the limits", () => {
-    expect(extractHeadings(`# A\n\n${"a".repeat(262_144)}`)).toEqual([]);
+    expect(extractHeadings(`# A\n\n${"a".repeat(65_536)}`)).toEqual([]);
     expect(extractHeadings(`# A\n\n${"> ".repeat(17)}x`)).toEqual([]);
     expect(extractHeadings(`# A\n\n${"- > ".repeat(64)}x`)).toEqual([]);
   });

@@ -59,7 +59,7 @@ the recursive steps that follow.
 
 | Limit | Default | Stops |
 |---|---|---|
-| `maxLength` | 262,144 characters (256 KiB) | any longer text |
+| `maxLength` | 65,536 characters (64 KiB) | any longer text |
 | `maxDelimiterRun` | 16 | a run of `*`, `_` or `~` longer than that inside a paragraph (nested emphasis) |
 | `maxEmphasisRuns` | 256 per paragraph | long chains of emphasis |
 | `maxBracketDepth` | 16 | links and images nested deeper |
@@ -73,14 +73,14 @@ the recursive steps that follow.
 
 The structural bounds leave 3 to 16 times the room 60 real READMEs and
 changelogs needed; none of them, no CommonMark example and no corpus document
-is refused. Fenced code and inline code are not counted. Measured: a text up
-to 64 KiB either reads in at most about twice the time of an ordinary 64 KiB
-text, or is refused in a few milliseconds; the scan takes about 2 ms for
-256 KiB.
+is refused. Fenced code and inline code are not counted. The scan runs in
+linear time.
 
-The scan covers known patterns; it is not a proof that no other slow input
-exists. A server should still read a user's text when it is saved, under a
-time limit, and never while answering a request. A client-only application
+The scan is a best-effort first line, not a bound: it refuses the slow
+structures known so far, and slow texts it does not catch are known. The
+guarantee is a time limit: a server reads a user's text when it is saved, in
+a worker or process it stops after a time limit, and never while answering a
+request. A client-only application
 should read in a Web Worker it can stop; build that worker with the `worker`
 export condition, or the HTML entity decoder throws `document is not
 defined` (see `@canonical/markdown-react`).

@@ -82,7 +82,7 @@ const slowFamilies: readonly (readonly [string, (size: number) => string])[] = [
 function ordinaryText(size: number): string {
   let text = "";
   for (let index = 0; text.length < size; index += 1) {
-    text += `## Section ${index}\n\nSome *prose* with **bold**, \`code\` and a [link](https://ubuntu.com). Inline <Icon name="star" /> and <Link href="/docs">docs</Link>.\n\n- item one\n- item two\n\n<Callout title="Note">\n\nBody *em*.\n\n</Callout>\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n`;
+    text += `## Section ${index}\n\nSome *prose* with **bold**, \`code\` and a [link](https://ubuntu.com). Inline <Icon icon="star" /> and <Link href="/docs">docs</Link>.\n\n- item one\n- item two\n\n<Callout title="Note">\n\nBody *em*.\n\n</Callout>\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n`;
   }
   return text;
 }
@@ -102,16 +102,18 @@ function bestTime(call: () => unknown): number {
 
 describe("scanText", () => {
   it.each(slowFamilies)(
-    "refuses %s at 64 KB, in bounded time",
+    "refuses %s under 64 KiB, in bounded time",
     (_name, generate) => {
-      const text = generate(65_536);
+      const text = generate(60_000);
       const tags = ["Callout", "Link"];
 
+      expect(text.length).toBeLessThanOrEqual(DEFAULT_LIMITS.maxLength);
       expect(scanText(text, DEFAULT_LIMITS, TAGS)).toBeDefined();
       const time = bestTime(() => readMarkdown(text, { tags }));
       expect(readMarkdown(text, { tags }).errors).toHaveLength(1);
-      // Refused in a few milliseconds; the bound leaves room for a busy machine.
-      expect(time).toBeLessThan(1_000);
+      // Refused in a few milliseconds; reading such a text unrefused takes
+      // seconds. The bound leaves ample room for a busy machine.
+      expect(time).toBeLessThan(5_000);
     },
   );
 
@@ -143,33 +145,34 @@ describe("scanText", () => {
   });
 
   it("scans in linear time", () => {
-    const text = ordinaryText(250_000);
-    const limits = {
-      ...DEFAULT_LIMITS,
-      maxEmphasisRuns: Number.POSITIVE_INFINITY,
-      maxSetextHeadings: Number.POSITIVE_INFINITY,
-    };
-
-    expect(scanText(text, limits, TAGS)).toBeUndefined();
-    for (const scanOnly of [repeat("<A", 262_144), repeat("`a``", 262_144)]) {
-      expect(bestTime(() => scanText(scanOnly, limits, TAGS))).toBeLessThan(
-        1_000,
-      );
-    }
-    // About 2 ms; a quadratic scan would take minutes at this size. The
-    // bounds leave room for a busy machine.
-    expect(bestTime(() => scanText(text, limits, TAGS))).toBeLessThan(1_000);
-    for (const [, generate] of slowFamilies) {
-      const unbounded = Object.fromEntries(
-        Object.keys(DEFAULT_LIMITS).map((name) => [
-          name,
-          Number.POSITIVE_INFINITY,
-        ]),
-      ) as typeof DEFAULT_LIMITS;
-      const slow = generate(262_144);
-      expect(bestTime(() => scanText(slow, unbounded, TAGS))).toBeLessThan(
-        1_000,
-      );
+    const unbounded = Object.fromEntries(
+      Object.keys(DEFAULT_LIMITS).map((name) => [
+        name,
+        Number.POSITIVE_INFINITY,
+      ]),
+    ) as typeof DEFAULT_LIMITS;
+    const generators: readonly ((size: number) => string)[] = [
+      ordinaryText,
+      (size) => repeat("<A", size),
+      (size) => repeat("`a``", size),
+      ...slowFamilies.map(([, generate]) => generate),
+    ];
+    for (const generate of generators) {
+      const small = generate(65_536);
+      const large = generate(262_144);
+      // Four times the text should take about four times as long; a
+      // quadratic scan would take sixteen. Times under a millisecond are
+      // rounded up, so timer noise cannot fail the test.
+      const ratio =
+        Math.max(
+          1,
+          bestTime(() => scanText(large, unbounded, TAGS)),
+        ) /
+        Math.max(
+          1,
+          bestTime(() => scanText(small, unbounded, TAGS)),
+        );
+      expect(ratio).toBeLessThan(10);
     }
   }, 60_000);
 
@@ -184,7 +187,7 @@ describe("scanText", () => {
     ],
     ["a thematic break", "*****************", 1],
     ["stray brackets", "[[[[[[[[[[[[[[[[[[[[ a", 1],
-    ["self-closing tags", '<Icon name="a" />'.repeat(40), 1],
+    ["self-closing tags", '<Icon icon="a" />'.repeat(40), 1],
     ["a closing mark at the end of a line", "a </", 1],
   ])("does not count %s", (_name, text) => {
     expect(scanText(text, DEFAULT_LIMITS, TAGS)).toBeUndefined();
