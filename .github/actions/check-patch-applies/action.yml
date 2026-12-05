@@ -1,0 +1,12 @@
+name: Check a patch applies
+description: Fails the job unless bun.lock still records the patch of a dependency, which Bun silently skips once its version no longer resolves.
+inputs:
+  dependency:
+    description: "The patched dependency and version, as `name@version`; its patch is `patches/<name@version>.patch`."
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Find the patch in bun.lock
+      shell: bash
+      run: ${{ github.action_path }}/check-patch-applies.sh "${{ inputs.dependency }}"

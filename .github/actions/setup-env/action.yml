@@ -82,11 +82,7 @@ runs:
       # as named steps AFTER this composite.
     - name: Start Nx cache server
       shell: bash
-      run: |
-        bun ${{ github.action_path }}/nx-cache-server.ts &
-        sleep 1
-        echo "NX_SELF_HOSTED_REMOTE_CACHE_SERVER=http://localhost:9876" >> "$GITHUB_ENV"
-        echo "NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN=local" >> "$GITHUB_ENV"
+      run: ${{ github.action_path }}/start-nx-cache-server.sh
 
     - name: Build packages
       shell: bash

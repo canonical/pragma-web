@@ -45,11 +45,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Validate input
-        run: |
-          if [[ "${{ github.ref }}" != "${{ env.MAIN_BRANCH }}" ]]; then
-            echo "This action can only be run on the main branch"
-            exit 1
-          fi
+        uses: ./.github/actions/require-branch
+        with:
+          ref: ${{ github.ref }}
+          expected: ${{ env.MAIN_BRANCH }}
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
