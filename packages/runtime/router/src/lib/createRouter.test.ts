@@ -154,19 +154,19 @@ describe("createRouter", () => {
       component: ({ children }) => children,
     });
 
-    const homeRoute = group(appLayout, [
-      route({
+    const { home: homeRoute } = group(appLayout, {
+      home: route({
         url: "/",
         content: () => "home",
       }),
-    ] as const)[0];
+    });
 
-    const notFoundRoute = group(conflictingLayout, [
-      route({
+    const { notFound: notFoundRoute } = group(conflictingLayout, {
+      notFound: route({
         url: "/*",
         content: () => "not-found",
       }),
-    ] as const)[0];
+    });
 
     expect(() => {
       createRouter(
@@ -516,19 +516,19 @@ describe("createRouter", () => {
       component: ({ children }) => children,
     });
 
-    const homeRoute = group(firstLayout, [
-      route({
+    const { home: homeRoute } = group(firstLayout, {
+      home: route({
         url: "/",
         content: () => "home",
       }),
-    ] as const)[0];
+    });
 
-    const dashboardRoute = group(secondLayout, [
-      route({
+    const { dashboard: dashboardRoute } = group(secondLayout, {
+      dashboard: route({
         url: "/dashboard",
         content: () => "dashboard",
       }),
-    ] as const)[0];
+    });
 
     expect(() => {
       createRouter({
@@ -546,19 +546,19 @@ describe("createRouter", () => {
       component: ({ children }) => children,
     });
 
-    const homeRoute = group(appLayout, [
-      route({
+    const { home: homeRoute } = group(appLayout, {
+      home: route({
         url: "/",
         content: () => "home",
       }),
-    ] as const)[0];
+    });
 
-    const dashboardRoute = group(appLayout, [
-      route({
+    const { dashboard: dashboardRoute } = group(appLayout, {
+      dashboard: route({
         url: "/dashboard",
         content: () => "dashboard",
       }),
-    ] as const)[0];
+    });
 
     expect(() => {
       createRouter({
@@ -1216,17 +1216,14 @@ describe("createRouter", () => {
       component: ({ children }) => `section(${String(children)})`,
     });
 
-    const sectionRoutes = group(sectionLayout, [
-      route({
+    const sectionRoutes = group(sectionLayout, {
+      details: route({
         url: "/users/:userId",
         content: ({ params }) => `content(user:${params.userId})`,
       }),
-    ] as const);
-    const [detailsRoute] = group(appLayout, sectionRoutes);
-
-    const router = createRouter({
-      details: detailsRoute,
     });
+
+    const router = createRouter(group(appLayout, sectionRoutes));
 
     const result = await router.load("/users/42");
 
@@ -1933,12 +1930,8 @@ describe("createRouter", () => {
       warm: wrapperWarm,
     });
 
-    const [home] = group(layout, [
-      route({ url: "/", content: () => "home" }),
-    ] as const);
-
     const router = createRouter(
-      { home },
+      group(layout, { home: route({ url: "/", content: () => "home" }) }),
       { adapter: createMemoryAdapter("/") },
     );
 
@@ -2217,18 +2210,18 @@ describe("createRouter", () => {
         },
       });
 
-      const [userRoute] = group(shell, [
-        route({
-          url: "/users/:id",
-          params: numericIdSchema,
-          warm: (params) => {
-            routeSpy(params);
-          },
-          content: ({ params }) => String(params.id),
+      const router = createRouter(
+        group(shell, {
+          user: route({
+            url: "/users/:id",
+            params: numericIdSchema,
+            warm: (params) => {
+              routeSpy(params);
+            },
+            content: ({ params }) => String(params.id),
+          }),
         }),
-      ] as const);
-
-      const router = createRouter({ user: userRoute });
+      );
 
       await router.load("/users/42");
 
@@ -3049,9 +3042,9 @@ describe("createRouter", () => {
         component: ({ children }) => children,
         warm: notFoundWarm,
       });
-      const [notFoundRoute] = group(notFoundWrapper, [
-        route({ url: "/not-found", content: () => "not-found" }),
-      ] as const);
+      const { notFound: notFoundRoute } = group(notFoundWrapper, {
+        notFound: route({ url: "/not-found", content: () => "not-found" }),
+      });
 
       const router = createRouter(
         { home: route({ url: "/", content: () => "home" }) },
@@ -3076,9 +3069,9 @@ describe("createRouter", () => {
         component: ({ children }) => children,
         warm: layoutWarm,
       });
-      const [page] = group(layout, [
-        route({ url: "/page", content: () => "page", warm: pageWarm }),
-      ] as const);
+      const { page } = group(layout, {
+        page: route({ url: "/page", content: () => "page", warm: pageWarm }),
+      });
 
       const router = createRouter(
         { page },

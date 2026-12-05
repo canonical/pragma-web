@@ -5,19 +5,13 @@
    * Label styles
    * @implements ds:global.component.label
    *
-   * DSL anatomy mapping:
-   * - layout.display: inline -> display: inline
-   * - typography.size: font/size/label -> font-size: var(--font-size-label)
-   * - typography.weight: font/weight/medium -> font-weight: var(--font-weight-medium)
+   * Inline text at the label font size and the medium font weight.
    */
   .ds.label {
-    /* layout.display: inline */
     display: inline;
 
-    /* typography.size: font/size/label */
     font-size: var(--label-font-size, var(--font-size-label, 0.75rem));
 
-    /* typography.weight: font/weight/medium */
     font-weight: var(--label-font-weight, var(--font-weight-medium, 500));
 
     /* Additional styling */

@@ -11,6 +11,10 @@ on:
         description: A JSON array string of external paths, relative to the working directory, that should cause a full re-build when changed.
         type: string
         default: "[]"
+      base:
+        required: true
+        description: Commit the change is compared against, for the affected build. The pull request's base commit, or the commit before a push.
+        type: string
     secrets:
       CHROMATIC_PROJECT_TOKEN:
         required: true
@@ -35,9 +39,7 @@ jobs:
       - name: Setup environment
         uses: ./.github/actions/setup-env
         with:
-          # A pull request builds what it affects against its base; a push to
-          # main, what the pushed commit affects.
-          build-command: ${{ github.event_name == 'pull_request' && format('bunx nx affected -t build:all --base=origin/{0} --head=HEAD', github.event.pull_request.base.ref) || 'bunx nx affected -t build:all --base=HEAD~1 --head=HEAD' }}
+          build-command: bunx nx affected -t build:all --base=${{ inputs.base }} --head=HEAD
 
       - name: Publish to Chromatic
         uses: chromaui/action@0a7067e5ffc663a631b14db505d8a94b26e1bf2f # v18

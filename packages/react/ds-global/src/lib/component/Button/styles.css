@@ -23,7 +23,7 @@
     --button-color-text: var(--color-text);
     --button-color-border: var(--color-border-highlighted, var(--color-border));
 
-    /* Inline padding (Figma):
+    /* Inline padding:
        - end (right): always dimension-200 (16px) — the label always sits 16px
          from the trailing edge.
        - start (left): dimension-200 (16px) with no icon; dimension-100 (8px) when

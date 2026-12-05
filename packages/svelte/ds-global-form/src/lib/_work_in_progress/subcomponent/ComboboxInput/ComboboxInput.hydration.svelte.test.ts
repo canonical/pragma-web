@@ -1,10 +1,12 @@
 import { flushSync, hydrate, unmount } from "svelte";
 import { beforeAll, describe, expect, it, onTestFinished } from "vitest";
 import { userEvent } from "vitest/browser";
-import HydrationCombobox from "../../../../testing/HydrationCombobox.fixtures.svelte";
-import HydrationMultipleCombobox from "../../../../testing/HydrationMultipleCombobox.fixtures.svelte";
-import serveFixture from "../../../../testing/serveFixture.js";
-import warmFixtures from "../../../../testing/warmFixtures.js";
+import {
+  HydrationCombobox,
+  HydrationMultipleCombobox,
+  serveFixture,
+  warmFixtures,
+} from "../../../../testing/index.js";
 
 describe("ComboboxInput hydration", () => {
   beforeAll(() =>

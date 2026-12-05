@@ -6,8 +6,8 @@
    * @implements ds:global.subcomponent.accordion-item
    *
    * Rendered with native <details>/<summary>. Typography and baseline alignment
-   * come from the `.p` class on the heading and content. Tokens follow the Figma
-   * spec: header interactive background uses the ghost surface channel (which
+   * come from the `.p` class on the heading and content. The header's
+   * interactive background uses the ghost surface channel (which
    * auto-steps on nested .surface contexts to layer2/layer3), text uses
    * color-text, the chevron uses color-icon, and dividers use color-border-muted.
    * Vertical padding is expressed in baseline multiples.
@@ -56,7 +56,7 @@
     /* Vertical content padding in baseline multiples (dimension-100 = 1 bU). */
     --accordion-item-content-padding-block: var(--dimension-100);
 
-    /* Fixed chevron size (per Figma) so every item reserves the same chevron
+    /* Fixed chevron size so every item reserves the same chevron
        column width and all headings start at the same x-position, regardless of
        heading level — no horizontal drift. */
     --accordion-item-chevron-size: var(--dimension-200);
@@ -76,8 +76,7 @@
     /* Inline (side) borders — off by default, see the token above. */
     border-inline: var(--accordion-item-border-inline);
 
-    /* Divider at the end of each item (Figma anatomy #6: "the divider at the end
-       of an accordion item indicates the end of an accordion item"). */
+    /* The divider at the end of each item marks where the item ends. */
     border-block-end: var(--dimension-stroke-thickness-medium) solid
       var(--accordion-item-color-border);
   }
@@ -220,7 +219,7 @@
     }
   }
 
-  /* Open: chevron points down (Figma: right when closed, down when open). */
+  /* Open: the chevron points down (it points right when closed). */
   .ds.accordion-item[open] > .header > .chevron {
     transform: rotate(0deg);
   }
