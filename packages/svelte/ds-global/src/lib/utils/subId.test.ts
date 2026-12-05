@@ -1,3 +1,4 @@
+// CI measurement only: makes svelte-ds-global affected; reverted next.
 import { describe, expect, it } from "vitest";
 import { createSubId, subId } from "./subId.js";
 
