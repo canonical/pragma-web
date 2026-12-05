@@ -97,9 +97,11 @@ Back up your **data** first. <Icon icon="warning" />
   with each prop: name the props it uses and pass each one on by name, as
   this package's own components do. A component that spreads unknown props
   onto an element is trusted with whatever passes.
-- Only capitalised names are tags. Raw HTML (`<kbd>`, `<img>`) and anything
-  that is not on the list, a brace value (`size={2}`), a spread, or a tag
-  left open is an error.
+- Only capitalised names are tags. A lower-case tag (`<kbd>`,
+  `<img src="x">`), a tag that is not on the list, a brace value
+  (`size={2}`), a spread, or a tag left open is an error. Raw HTML the tag
+  syntax cannot read (a comment, `<img src=x>` with an unquoted value)
+  stays raw HTML: removed, or shown as text, with no error.
 - A text with any error renders as plain Markdown, where raw HTML never
   becomes live and the same words show. `Markdown` falls back silently;
   `readMarkdown` from `@canonical/markdown-core` returns the errors, with a
@@ -265,11 +267,12 @@ blockquote of an admonition carries its kind as `data-admonition`.
 
 ## MDX
 
-MDX pages render through the same components map as `Markdown`, and compile
-with the same presets, so a page's elements and heading ids are the same
-whether its content is Markdown rendered at runtime or MDX compiled at build
-time. Using MDX is an addition to the consumer's build contract, in three
-parts.
+MDX pages render through the same components map as `Markdown`. MDX has a
+parser of its own (micromark); the preset runs it with `remark-gfm`, this
+package's admonitions plugin and `rehype-slug` with the `user-content-`
+prefix, so a page's elements and heading ids are those `Markdown` draws for
+the same text, but for the differences below. Using MDX is an addition to
+the consumer's build contract, in three parts.
 
 1. Add the preset to the Vite configuration, before the React plugin:
 
@@ -284,11 +287,13 @@ parts.
    });
    ```
 
-   The preset needs `vite` and `@mdx-js/rollup` installed (both optional peer
-   dependencies: `bun add -d vite @mdx-js/rollup`) and runs only in the
-   build: never import `@canonical/markdown-react/mdx/vite` from application
-   code. It compiles `.mdx` files only; `.md` imports, `?raw` ones included,
-   are left alone.
+   The preset needs `vite`, `@mdx-js/rollup`, `remark-gfm` and
+   `rehype-slug` installed, all optional peer dependencies
+   (`bun add -d vite @mdx-js/rollup remark-gfm rehype-slug`), so an
+   application that never compiles MDX installs none of them. It runs only
+   in the build: never import `@canonical/markdown-react/mdx/vite` from
+   application code. It compiles `.mdx` files only; `.md` imports, `?raw`
+   ones included, are left alone.
 
 2. Declare `.mdx` modules for TypeScript:
 
@@ -320,9 +325,21 @@ parts.
 MDX is compiled from files that ship with the application, so it is not
 sanitised.
 
-MDX is compiled with the presets `readMarkdown` runs, so a text that is
-valid in every mode draws the same as an MDX page as through `Markdown`.
-Braces are the exception: MDX runs them as expressions, Markdown shows them.
+A text valid in every mode draws the same as an MDX page as through
+`Markdown`: every corpus document both accept does. MDX is not Markdown,
+though, and the parity test counts where the two differ over the 652
+CommonMark examples and the corpus (775 texts): 540 draw the same, MDX
+refuses 109, and the other 126 differ for one of four reasons.
+
+| Difference | Texts | Example |
+|---|---|---|
+| Indentation of four columns: MDX has no indented code, so indented lines, indented code inside a tag included, are a paragraph to it | 52 | `<Callout>` + blank line + `    code` draws code through `Markdown`, a paragraph in MDX |
+| Raw HTML: `Markdown` removes it (or shows it as text); MDX reads a lower-case tag as JSX and draws it | 56 | `<kbd>x</kbd>` |
+| Braces, `import` and `export`: MDX runs them as JavaScript; `Markdown` shows them as text | 10 | `{1, 2, 3}` draws `3` in MDX |
+| Unsafe URLs and attributes: `Markdown` empties them or refuses the tag; MDX, trusted, keeps them | 8 | `[x](javascript:alert(1))` |
+
+MDX also refuses what is not valid MDX, which `Markdown` reads: a `<`
+before a digit or a space, autolinks in angle brackets, HTML comments.
 
 ## On the server
 
@@ -340,20 +357,16 @@ Braces are the exception: MDX runs them as expressions, Markdown shows them.
   side has and the other lacks makes React discard the server's HTML.
 - **Never compile MDX from a text a user wrote.** MDX runs code. Users write
   Markdown, with tags if the application allows them.
-- **Slow texts: read under a time limit.** Some texts of a few kilobytes
-  hold the Markdown parser for seconds, in plain Markdown as much as with
-  tags. Read a user's text when it is saved, in a worker or process the
-  server stops after a time limit, and never while answering a request; in a
-  client-only application, read in a Web Worker you can stop (below). That
-  time limit is the guarantee. Before parsing, `readMarkdown` also refuses
-  any text over 64 KiB and scans the text in linear time for the slow
-  structures known so far (see "Limits" in `@canonical/markdown-core`); the
-  scan is a best-effort first line, not a bound: slow texts it does not
-  catch are known.
+- **Read when the text is saved.** Reading takes time about linear in the
+  length of the text on every family of slow text measured, 64 KiB in well
+  under a second, with no scan before parsing (see "Limits and time" in
+  `@canonical/markdown-core`); `readMarkdown` refuses a text over 64 KiB, or
+  nesting deeper than 128 levels. That is a measurement, not a proof: read a
+  user's text when it is saved, or in a worker that can be stopped, rather
+  than while answering every request.
 - **What a refused text shows.** `Markdown` draws a text refused for a limit
-  as written, in one paragraph of plain text: reading it as plain Markdown
-  would run into the same slow structure. `readMarkdown` returns the error,
-  with its line and column, for the author.
+  as written, in one paragraph of plain text. `readMarkdown` returns the
+  error, with its line and column, for the author.
 
 ## In a client-only application
 
@@ -363,19 +376,11 @@ responsive:
 - **Load the reader lazily**, with `import()` after the page's shell has
   rendered, so it is not on the critical path. On a throttled connection
   this showed text sooner than loading it eagerly.
-- **Read in a Web Worker you can stop.** Post the text to a worker that
-  calls `readMarkdown`, post the tree back, and draw it with `MarkdownTree`.
-  Terminate the worker after a time limit (250 ms kept a page responsive
-  where reading on the main thread froze it for seconds), and start a new one
-  for the next text.
-
-Build the worker bundle with the `worker` export condition (for Vite,
-`worker: { format: "es" }` with `resolve.conditions` including `"worker"`;
-for esbuild or Bun, `--conditions=worker`). Built with the `browser`
-condition, the HTML entity decoder the parser uses calls
-`document.createElement`, and the worker throws `document is not defined` on
-the first entity it reads. The `worker` build carries the full table of named
-entities instead, about 12 KB more gzipped.
+- **Read long texts in a Web Worker you can stop.** Post the text to a
+  worker that calls `readMarkdown`, post the tree back, and draw it with
+  `MarkdownTree`; terminate the worker after a time limit, and start a new
+  one for the next text. The reader needs no DOM, so the worker is built
+  like any other module, with no special export condition.
 
 Read on both sides with this package. A different Markdown parser in the
 browser than on the server disagrees on some markup in practice, and React
@@ -396,7 +401,9 @@ hydration, and for any stored tree drawn by `MarkdownTree`:
 | No `id` or `name` without a hyphen, which could shadow a page global, is drawn from a text or a stored tree | Hostile corpus `H28`, `H39`; tree `S13` |
 | No text or tree can make reading or drawing throw, whatever its attribute names (every name an object inherits, React's own props) | Seeded random texts and trees, read and guarded in the core and drawn in a server render, a client render and hydration (`attributeNames.test.tsx`) |
 | The browser keeps the server's HTML, given the same components and package version, even for a tree with tampered nesting | Server render then hydration, for every mode and for tampered placements (`hydration.test.tsx`) |
-| A deeply nested text or tree cannot overflow the stack | Depth limits on reading and drawing |
+| No text makes reading or drawing throw, and every tree read passes the guard unchanged, whatever its Markdown | 8,000 seeded random texts of Markdown pieces, read with and without tags, sanitised or not (`markdownFuzz.test.ts` in the core) |
+| A deeply nested text or tree cannot overflow the stack | `maxDepth` on reading (markdown-it's nesting limit, then the tree's depth) and `MAX_TREE_DEPTH` on drawing; walks without recursion (`readMarkdown.test.ts`, `guardTree.test.ts`) |
+| Reading takes time about linear in the text, on every slow family measured: lazy lines, fences, emphasis and link bombs, list and task items, hard breaks, table rows, footnotes, CRLF, tags | Each family read at 64 KiB in bounded time, and its growth from 16 to 128 KiB measured against a quadratic routine (`readingTime.test.ts` in the core) |
 
 These hold for what the package draws. Its own components take each prop
 by name and never spread a document's attributes onto an element. A
@@ -428,7 +435,7 @@ From `@canonical/markdown-react/mdx/vite`:
 
 - `createMdxVitePreset` — create the Vite plugin that compiles `.mdx` files.
 
-Reading (`readMarkdown`, `extractHeadings`, the presets, the limits and their
-types) is in `@canonical/markdown-core`, and is not re-exported here: one
+Reading (`readMarkdown`, `extractHeadings`, the limits and their types) is
+in `@canonical/markdown-core`, and is not re-exported here: one
 import path per capability, as with `@canonical/router-core` and
 `@canonical/router-react`.
