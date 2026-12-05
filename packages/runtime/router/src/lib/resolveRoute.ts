@@ -1,10 +1,6 @@
-import {
-  type AnyRoute,
-  type RouteMap,
-  type Router,
-  StatusResponse,
-} from "@canonical/router-core";
 import type { RouteAnswer } from "./RouteAnswer.js";
+import StatusResponse from "./StatusResponse.js";
+import type { AnyRoute, RouteMap, Router } from "./types.js";
 
 /**
  * Decide how the server answers `url`: a redirect, or a document to render
@@ -31,7 +27,7 @@ import type { RouteAnswer } from "./RouteAnswer.js";
  * }
  * ```
  */
-export function resolveRoute<
+export default function resolveRoute<
   TRoutes extends RouteMap,
   TNotFound extends AnyRoute | undefined,
 >(

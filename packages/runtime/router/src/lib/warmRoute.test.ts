@@ -1,14 +1,12 @@
-import {
-  createRouter,
-  group,
-  redirect,
-  route,
-  StatusResponse,
-  wrapper,
-} from "@canonical/router-core";
 import { describe, expect, it, vi } from "vitest";
-import { resolveRoute } from "./resolveRoute.js";
-import { warmRoute } from "./warmRoute.js";
+import createRouter from "./createRouter.js";
+import group from "./group.js";
+import redirect from "./redirect.js";
+import resolveRoute from "./resolveRoute.js";
+import route from "./route.js";
+import StatusResponse from "./StatusResponse.js";
+import warmRoute from "./warmRoute.js";
+import wrapper from "./wrapper.js";
 
 const context = { environment: "request environment" };
 

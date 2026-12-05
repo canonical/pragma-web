@@ -161,41 +161,6 @@ vite build --ssr src/server/renderer.tsx --outDir dist/server
 serve-bun dist/server/renderer.js --static assets:dist/client/assets
 ```
 
-## The steps of a page request
-
-A routed page goes through three steps, each a function you call from your own
-server file, in order:
-
-1. `resolveRoute(router, url)` (`@canonical/react-ssr/server`) decides from the
-   router's match alone: a static redirect, or a document with its status (200,
-   404 for no match or the not-found route, the schema's status for a rejected
-   search). Pass a router created without an adapter.
-2. `warmRoute(answer, { signal, context })` runs the matched route's `warm`, and
-   its wrappers', with the same arguments the router passes, and waits for
-   them. A redirect or status a hook throws changes the answer; any other
-   failure is ignored; `signal` bounds the wait.
-3. Render with `JSXRenderer`, embedding `answer.state` for the client router's
-   `hydratedState`.
-
-```tsx
-const environment = createEnvironment({ graphqlUrl });
-const router = createRouter(routes, { notFound, context: { environment } });
-const answer = await warmRoute(resolveRoute(router, url), {
-  signal: AbortSignal.timeout(5_000),
-  context: { environment },
-});
-
-if (answer.kind === "redirect") {
-  return new Response(null, {
-    status: answer.status,
-    headers: { location: answer.location },
-  });
-}
-
-if (answer.state) router.hydrate(answer.state);
-// render with JSXRenderer, statusCode: answer.status
-```
-
 ## Relay
 
 `@canonical/react-ssr/relay` needs `relay-runtime` (an optional peer

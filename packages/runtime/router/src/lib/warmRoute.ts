@@ -1,12 +1,8 @@
-import {
-  type AnyRoute,
-  matchPath,
-  type NavigationContext,
-  Redirect,
-  type RouteMap,
-  StatusResponse,
-} from "@canonical/router-core";
+import { matchPath } from "./pathUtils.js";
 import type { RouteAnswer } from "./RouteAnswer.js";
+import Redirect from "./RouteRedirect.js";
+import StatusResponse from "./StatusResponse.js";
+import type { AnyRoute, NavigationContext, RouteMap } from "./types.js";
 
 /**
  * Run the matched route's `warm`, and its wrappers' `warm`, and wait for them,
@@ -39,7 +35,7 @@ import type { RouteAnswer } from "./RouteAnswer.js";
  * });
  * ```
  */
-export async function warmRoute<
+export default async function warmRoute<
   TRoutes extends RouteMap,
   TNotFound extends AnyRoute | undefined,
 >(

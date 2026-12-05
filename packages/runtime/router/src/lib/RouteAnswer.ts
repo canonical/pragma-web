@@ -3,7 +3,7 @@ import type {
   RouteMap,
   RouterDehydratedState,
   RouterMatch,
-} from "@canonical/router-core";
+} from "./types.js";
 
 /**
  * How the server answers a request for a URL, as the router decides it.

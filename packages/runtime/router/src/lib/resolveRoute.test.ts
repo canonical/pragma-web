@@ -1,10 +1,8 @@
-import {
-  createRouter,
-  route,
-  type StandardSchemaV1,
-} from "@canonical/router-core";
 import { describe, expect, it } from "vitest";
-import { resolveRoute } from "./resolveRoute.js";
+import createRouter from "./createRouter.js";
+import resolveRoute from "./resolveRoute.js";
+import route from "./route.js";
+import type { StandardSchemaV1 } from "./types.js";
 
 const pageSchema: StandardSchemaV1<{ page?: string }, { page: number }> = {
   "~standard": {

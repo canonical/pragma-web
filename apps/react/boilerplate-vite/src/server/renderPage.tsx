@@ -11,12 +11,12 @@ import {
   JSXRenderer,
   type ServerEntrypointProps,
 } from "@canonical/react-ssr/renderer";
+import { getRequestUrl } from "@canonical/react-ssr/server";
 import {
-  getRequestUrl,
+  createRouter,
   resolveRoute,
   warmRoute,
-} from "@canonical/react-ssr/server";
-import { createRouter } from "@canonical/router-core";
+} from "@canonical/router-core";
 import { i18nConfig } from "#i18n";
 import { fetchLocally, readGraphqlUrl } from "#relay";
 import { appRoutes, middleware, notFoundRoute } from "../routes.js";
