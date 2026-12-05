@@ -2,7 +2,7 @@ import { useTranslation } from "@canonical/i18n-react";
 import { Breadcrumbs } from "@canonical/react-ds-global";
 import { useRoute } from "@canonical/router-react";
 import type { ReactElement } from "react";
-import { RouterLink } from "#lib/index.js";
+import { RouterLink } from "#lib";
 import { LEGAL_URL, PROJECT_NAME } from "./constants.js";
 import { useDashboardNavigation } from "./hooks/index.js";
 import projectBreadcrumbs from "./projectBreadcrumbs.js";

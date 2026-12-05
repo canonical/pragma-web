@@ -1,7 +1,7 @@
 import { I18nProvider } from "@canonical/i18n-react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { catalogs, i18nConfig } from "#i18n/index.js";
+import { catalogs, i18nConfig } from "#i18n";
 import LocaleSelector from "./LocaleSelector.js";
 
 function renderSelector() {

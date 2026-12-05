@@ -44,17 +44,16 @@ jobs:
     if: inputs.publish_version == ''
     runs-on: ubuntu-latest
     steps:
-      - name: Validate input
-        run: |
-          if [[ "${{ github.ref }}" != "${{ env.MAIN_BRANCH }}" ]]; then
-            echo "This action can only be run on the main branch"
-            exit 1
-          fi
-
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
+
+      - name: Validate input
+        uses: ./.github/actions/require-branch
+        with:
+          ref: ${{ github.ref }}
+          expected: ${{ env.MAIN_BRANCH }}
 
       - name: Setup environment
         uses: ./.github/actions/setup-env
@@ -75,8 +74,10 @@ jobs:
       - name: Code quality checks
         run: bun run check
 
+    # Every test except the browser suites (the projects tagged `playwright`),
+    # which run in the browser-suites job beside it.
   test:
-    name: Test
+    name: Unit tests
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -88,25 +89,40 @@ jobs:
       - name: Setup environment
         uses: ./.github/actions/setup-env
 
-        # The full suite always includes the browser suites — no detection.
-      - name: Cache Playwright browsers
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - name: Unit tests
+        run: bunx nx run-many -t test --exclude=tag:playwright
+
+    # The browser suites, every project tagged `playwright`, inside
+    # Playwright's container image (bun run test:browser; see pr.yml).
+  browser-suites:
+    name: Browser suites
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ env.OS_VERSION }}-${{ hashFiles('bun.lock') }}
+          fetch-depth: 1
 
-      - name: Install Playwright browsers
-        env:
-          INSTALL_PLAYWRIGHT: 'true'
-        run: bash .github/actions/setup-env/install-playwright.sh
+        # The pull overlaps setup; bun run test:browser waits for it.
+      - name: Start pulling the Playwright image
+        uses: ./.github/actions/start-image-pull
+        with:
+          image-file: scripts/playwright-image.json
 
-      - name: Test
-        run: bun run test
+      - name: Setup environment
+        uses: ./.github/actions/setup-env
+
+        # Inside Playwright's container image, as in pr.yml; no browser install.
+      - name: Browser suites
+        run: bun run test:browser
 
   version:
     name: Bump package versions
     runs-on: ubuntu-latest
-    needs: [check, test]
+    # Deployable from main only: DEPLOY_KEY is readable here and on no pull request branch.
+    environment: release
+    needs: [check, test, browser-suites]
     outputs:
       VERSION: ${{ steps.lerna_version.outputs.VERSION }}
     steps:
@@ -125,6 +141,9 @@ jobs:
         with:
           release_type: ${{ github.event.inputs.release_type }}
           force_publish: ${{ github.event.inputs.force_publish }}
+          # Regenerates the implementation graph data, so the tagged commit
+          # carries ds:version and ds:versionedLink for this release.
+          regenerate-command: bun scripts/collect-implementations.ts --version "$RELEASE_VERSION"
 
   publish:
     name: Publish packages
@@ -164,9 +183,16 @@ jobs:
         with:
           version: ${{ env.VERSION }}
 
+      - name: Build the implementations dataset
+        uses: ./.github/actions/build-implementations-dataset
+        with:
+          source: data
+          file: pragma-implementations.v${{ env.VERSION }}.ttl
+
       - name: Create GitHub Release with artifacts
         uses: ./.github/actions/github-release
         env:
           GH_TOKEN: ${{ github.token }}
         with:
           version: ${{ env.VERSION }}
+          files: pragma-implementations.v${{ env.VERSION }}.ttl

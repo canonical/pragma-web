@@ -12,6 +12,9 @@ inputs:
     description: "'true' bumps every package, changed or not. Default 'false'."
     required: false
     default: "false"
+  regenerate-command:
+    description: "The command that regenerates this repository's release data for the new version, run before the version commit on every attempt, so a retry regenerates on the new main. It runs in bash from the repository root, with the new version, without tag prefix, in RELEASE_VERSION. Required: each repository writes its own in its tag.yml."
+    required: true
   attempts:
     description: "How many times to bump and push before giving up when main keeps moving. Default 3."
     required: false
@@ -29,12 +32,16 @@ runs:
         # This param sets the name of the committer to the person who ran the action.
         name: ${{ github.actor }}
 
-      # release.sh runs bump.sh (version, repair, lockfile, format, regenerate,
-      # verify, commit, tag) and pushes the commit and tag atomically. When the
+      # release.sh runs bump.sh (version, repair, lockfile, format, the
+      # regenerate command, verify, commit, tag) and pushes the commit and tag atomically. When the
       # push is rejected because a merge landed on main during the run, it
       # discards the local commit and tag, resets to the new main and bumps
       # again, so the release includes the merged commits.
     - name: Bump, commit, tag and push
       id: release
       shell: bash
-      run: ${{ github.action_path }}/release.sh "${{ inputs.release_type }}" "${{ inputs.tag_prefix }}" "${{ inputs.force_publish }}" "${{ inputs.attempts }}"
+      # The command goes through the environment, not the command line, so its
+      # own quotes and expansions reach bash unchanged.
+      env:
+        REGENERATE_COMMAND: ${{ inputs.regenerate-command }}
+      run: ${{ github.action_path }}/release.sh "${{ inputs.release_type }}" "${{ inputs.tag_prefix }}" "${{ inputs.force_publish }}" "${{ inputs.attempts }}" "$REGENERATE_COMMAND"

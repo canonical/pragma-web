@@ -1,7 +1,7 @@
 import { useTranslation } from "@canonical/i18n-react";
 import { Head } from "@canonical/react-head";
 import { type ReactElement, Suspense } from "react";
-import { CodeMessage, ExampleComponent, LazyComponent } from "#lib/index.js";
+import { CodeMessage, ExampleComponent, LazyComponent } from "#lib";
 
 export default function HomePage(): ReactElement {
   const { t } = useTranslation();

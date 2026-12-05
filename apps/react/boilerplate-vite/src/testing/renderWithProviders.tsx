@@ -6,7 +6,7 @@ import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import formatDocumentTitle from "../formatDocumentTitle.js";
 import { catalogs, i18nConfig } from "../i18n/index.js";
-import { stubRoutes } from "./fixtures.js";
+import { routerContext, stubRoutes } from "./fixtures.js";
 
 /**
  * Renders `ui` under the providers both entries mount — i18n, head and the
@@ -23,6 +23,7 @@ export default function renderWithProviders(
 ) {
   const router = createRouter(stubRoutes, {
     adapter: createMemoryAdapter(path),
+    context: routerContext,
   });
 
   const result = render(

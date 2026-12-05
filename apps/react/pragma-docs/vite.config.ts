@@ -95,12 +95,13 @@ export default defineConfig(({ mode }) => ({
     // future @canonical dependency is handled.
     //
     // The Relay packages (react-relay, relay-runtime, relay-runtime-network,
-    // graphql) stay externalised like react itself. Two packaging defects
-    // made that possible and are fixed via `patchedDependencies` (see
-    // patches/): react-relay's CJS exports are member expressions
-    // cjs-module-lexer cannot detect (breaking named imports under Node SSR
-    // and Vite's dev module runner), and relay-runtime-network@0.1.0 ships an
-    // `imports` map pointing at its unpublished src/ directory.
+    // graphql) stay externalised like react itself. One packaging defect
+    // stood in the way and is fixed via `patchedDependencies` (see patches/):
+    // react-relay's CJS exports are member expressions cjs-module-lexer
+    // cannot detect (breaking named imports under Node SSR and Vite's dev
+    // module runner). relay-runtime-network 0.1.2 resolves its own modules;
+    // the `imports` map 0.1.0 shipped, which pointed at its unpublished src/,
+    // is gone.
     noExternal: [/^@canonical\//],
   },
 }));

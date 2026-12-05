@@ -23,6 +23,8 @@
 # $2: tag_prefix (optional, default "v") - Prefix of the release git tag.
 # $3: force_publish (optional, default "false") - "true" bumps every package.
 # $4: attempts (optional, default 3) - Bump-and-push attempts before giving up.
+# $5: regenerate_command (required) - Regenerates the repository's release data;
+#     bump.sh runs it on every attempt, so a retry regenerates on the new main.
 # OUTPUTS:
 # $GITHUB_OUTPUT: VERSION, the released version, once its commit and tag are pushed.
 
@@ -34,6 +36,7 @@ release_type="${1:?release_type argument is required}"
 tag_prefix="${2:-v}"
 force_publish="${3:-false}"
 attempts="${4:-3}"
+regenerate_command="${5:?regenerate_command argument is required}"
 remote="origin"
 branch="main"
 
@@ -46,7 +49,7 @@ for ((attempt = 1; attempt <= attempts; attempt++)); do
   base="$(git rev-parse HEAD)"
   echo "Attempt $attempt of $attempts: bumping on $branch at $base."
 
-  if ! "$SCRIPT_DIR/bump.sh" "$release_type" "$tag_prefix" "$force_publish"; then
+  if ! "$SCRIPT_DIR/bump.sh" "$release_type" "$tag_prefix" "$force_publish" "$regenerate_command"; then
     echo "::error::The version bump failed on attempt $attempt. Nothing was pushed, tagged on origin or published."
     exit 1
   fi

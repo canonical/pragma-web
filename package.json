@@ -43,6 +43,7 @@
     "check": "lerna run check",
     "check:fix": "lerna run check:fix",
     "test": "lerna run test",
+    "test:browser": "bun scripts/test-browser.ts",
     "test:coverage": "lerna run test:coverage",
     "publish:status": "bun scripts/publish-status.ts",
     "special:clean": "bun run nx reset && lerna clean --yes && rm -rf node_modules **/dist **/node_modules"
@@ -60,12 +61,11 @@
     ]
   },
   "patchedDependencies": {
-    "relay-runtime-network@0.1.0": "patches/relay-runtime-network@0.1.0.patch",
     "react-relay@21.0.1": "patches/react-relay@21.0.1.patch",
     "relay-runtime@21.0.1": "patches/relay-runtime@21.0.1.patch",
     "sigstore@5.0.1": "patches/sigstore@5.0.1.patch"
   },
   "engines": {
-    "node": "^22.13.0 || ^24.0.0 || ^26.0.0"
+    "node": "^24.0.0 || ^26.0.0"
   }
 }

@@ -8,6 +8,9 @@
 # $1: release_type (required) - "stable" or a pre-release identifier.
 # $2: tag_prefix (optional, default "v") - Prefix of the release git tag.
 # $3: force_publish (optional, default "false") - "true" bumps every package.
+# $4: regenerate_command (required) - Regenerates the repository's release data.
+#     Run in bash from the repository root, with the new version in
+#     RELEASE_VERSION.
 
 set -euo pipefail
 
@@ -16,6 +19,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 release_type="${1:?release_type argument is required}"
 tag_prefix="${2:-v}"
 force_publish="${3:-false}"
+regenerate_command="${4:?regenerate_command argument is required}"
 
 step() {
   echo "::endgroup::"
@@ -64,10 +68,12 @@ step "Apply formatting fixes"
 bun run check:fix
 
 # The repository's own release data, regenerated for the new version so the
-# tagged commit carries it. regenerate.sh is the one file of this action that
-# differs between repositories.
+# tagged commit carries it. The command is the caller's regenerate-command
+# input, written in its own tag.yml: the one step of this action that differs
+# between repositories.
 step "Regenerate release data"
-"$SCRIPT_DIR/regenerate.sh" "$version"
+echo "$regenerate_command"
+RELEASE_VERSION="$version" bash -euo pipefail -c "$regenerate_command"
 
 # LAST GATE BEFORE THE BUMP BECOMES PERMANENT. Everything above has
 # rewritten versions and ranges in the working tree; nothing has been
