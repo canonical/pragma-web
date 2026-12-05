@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CloseIcon } from "@canonical/svelte-ds-global";
   import { untrack } from "svelte";
   import type { Option } from "../../../subcomponent/types.js";
   import runLatest from "../../../utils/owner/runLatest.js";
@@ -226,7 +227,7 @@
   };
 </script>
 
-<div {style} class={[componentCssClassName, className]}><div class="selected-items">{#each selectedItems as item, index}<button type="button" {...selection.getSelectedItem(index)} aria-label={messages.remove(convertItemToString(item))} {disabled} onclick={(event) => removeChip(event, item, index)} class="chip">{convertItemToString(item)}<span class="remove-icon" aria-hidden="true">×</span></button>{/each}</div><div class="ds input combobox-input chrome"><input bind:this={inputElement} class="p" {...combobox.input} {...selection.dropdown} aria-describedby={ariaDescribedBy} aria-errormessage={ariaErrorMessage} aria-invalid={ariaInvalid} aria-required={ariaRequired} onkeydown={handleKeyDown} onclick={handleClick} {disabled} {placeholder} onblur={handleBlur} /><ResetButton {disabled} onclick={resetSelection} /></div><List
+<div {style} class={[componentCssClassName, className]}><div class="selected-items">{#each selectedItems as item, index}<button type="button" {...selection.getSelectedItem(index)} aria-label={messages.remove(convertItemToString(item))} {disabled} onclick={(event) => removeChip(event, item, index)} class="chip">{convertItemToString(item)}<CloseIcon class="remove-icon" /></button>{/each}</div><div class="ds input combobox-input chrome"><input bind:this={inputElement} class="p" {...combobox.input} {...selection.dropdown} aria-describedby={ariaDescribedBy} aria-errormessage={ariaErrorMessage} aria-invalid={ariaInvalid} aria-required={ariaRequired} onkeydown={handleKeyDown} onclick={handleClick} {disabled} {placeholder} onblur={handleBlur} /><ResetButton {disabled} onclick={resetSelection} /></div><List
     menu={combobox.menu}
     getItem={(index) => combobox.getItem(index)}
     {items}
