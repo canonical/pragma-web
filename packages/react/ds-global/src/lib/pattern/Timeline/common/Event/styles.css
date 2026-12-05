@@ -1,6 +1,29 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
+  /* Component tokens, sourced from @canonical/design-tokens. The marker
+     border and connecting line widths and the payload line height have no
+     design token yet, nor has the datetime colour, so they hold their values
+     here. The actor and payload take the surrounding text colour. */
+  :root {
+    --timeline-event-gap: var(--dimension-200);
+    --timeline-event-spacing: var(--dimension-300);
+    --timeline-marker-size: var(--dimension-150);
+    --timeline-marker-offset: var(--dimension-050);
+    --timeline-marker-color: var(--color-border);
+    --timeline-marker-border-width: 2px;
+    --timeline-marker-border-color: var(--color-palette-white);
+    --timeline-line-width: 2px;
+    --timeline-line-color: var(--color-border);
+    --timeline-content-gap: var(--dimension-100);
+    --timeline-actor-font-weight: var(--typography-weight-semi-bold);
+    --timeline-actor-color: currentcolor;
+    --timeline-datetime-font-size: var(--typography-text-secondary-font-size);
+    --timeline-datetime-color: #666;
+    --timeline-payload-color: currentcolor;
+    --timeline-payload-line-height: 1.6;
+  }
+
   /**
    * Timeline.Event styles
    * @implements ds:global.subcomponent.timeline-event
@@ -13,7 +36,7 @@
     /* layout.type: flow, layout.direction: horizontal */
     display: flex;
     flex-direction: row;
-    gap: var(--timeline-event-gap, var(--spacing-medium, 1rem));
+    gap: var(--timeline-event-gap);
 
     /* Position relative for the connecting line */
     position: relative;
@@ -25,19 +48,16 @@
    */
   .ds.timeline-event > .marker {
     flex-shrink: 0;
-    width: var(--timeline-marker-size, 12px);
-    height: var(--timeline-marker-size, 12px);
+    width: var(--timeline-marker-size);
+    height: var(--timeline-marker-size);
     border-radius: 50%;
     background-color: var(
       --modifier-color-foreground-primary,
-      var(--timeline-marker-color, var(--color-border, #ccc))
+      var(--timeline-marker-color)
     );
-    border: var(--timeline-marker-border-width, 2px) solid
-      var(
-        --modifier-color-border,
-        var(--timeline-marker-border-color, var(--color-surface, #fff))
-      );
-    margin-top: var(--timeline-marker-offset, 0.25rem);
+    border: var(--timeline-marker-border-width) solid
+      var(--modifier-color-border, var(--timeline-marker-border-color));
+    margin-top: var(--timeline-marker-offset);
 
     /* Position for connecting line */
     position: relative;
@@ -48,17 +68,11 @@
   .ds.timeline-event::before {
     content: "";
     position: absolute;
-    left: calc(var(--timeline-marker-size, 12px) / 2 - 1px);
-    top: calc(
-      var(--timeline-marker-size, 12px) +
-      var(--timeline-marker-offset, 0.25rem)
-    );
-    bottom: calc(
-      -1 *
-      var(--timeline-event-spacing, var(--spacing-large, 1.5rem))
-    );
-    width: var(--timeline-line-width, 2px);
-    background-color: var(--timeline-line-color, var(--color-border, #e0e0e0));
+    left: calc(var(--timeline-marker-size) / 2 - 1px);
+    top: calc(var(--timeline-marker-size) + var(--timeline-marker-offset));
+    bottom: calc(-1 * var(--timeline-event-spacing));
+    width: var(--timeline-line-width);
+    background-color: var(--timeline-line-color);
   }
 
   /* Hide line for last event */
@@ -74,14 +88,14 @@
   .ds.timeline-event > .content {
     flex: 1;
     min-width: 0;
-    padding-bottom: var(--timeline-event-spacing, var(--spacing-large, 1.5rem));
+    padding-bottom: var(--timeline-event-spacing);
 
     /* DSL edges flow horizontally: actor → datetime → payload */
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--timeline-content-gap, var(--spacing-small, 0.5rem));
+    gap: var(--timeline-content-gap);
   }
 
   /**
@@ -89,11 +103,8 @@
    * DSL: role: actor (cardinality: 0..1)
    */
   .ds.timeline-event > .content > .actor {
-    font-weight: var(
-      --timeline-actor-font-weight,
-      var(--font-weight-semibold, 600)
-    );
-    color: var(--timeline-actor-color, var(--color-text-primary, inherit));
+    font-weight: var(--timeline-actor-font-weight);
+    color: var(--timeline-actor-color);
   }
 
   /**
@@ -101,11 +112,8 @@
    * DSL: role: datetime (cardinality: 0..1)
    */
   .ds.timeline-event > .content > .datetime {
-    font-size: var(
-      --timeline-datetime-font-size,
-      var(--font-size-small, 0.875rem)
-    );
-    color: var(--timeline-datetime-color, var(--color-text-secondary, #666));
+    font-size: var(--timeline-datetime-font-size);
+    color: var(--timeline-datetime-color);
   }
 
   /**
@@ -113,11 +121,8 @@
    * DSL: role: payload (cardinality: 1, slotName: default)
    */
   .ds.timeline-event > .content > .payload {
-    color: var(--timeline-payload-color, var(--color-text-primary, inherit));
-    line-height: var(
-      --timeline-payload-line-height,
-      var(--font-line-height-relaxed, 1.6)
-    );
+    color: var(--timeline-payload-color);
+    line-height: var(--timeline-payload-line-height);
     /* Allow payload to wrap to full width on its own line when content is long */
     flex-basis: 100%;
   }
