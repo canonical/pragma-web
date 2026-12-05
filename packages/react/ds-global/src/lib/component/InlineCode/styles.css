@@ -11,9 +11,8 @@
 
   /* The `.code` baseline utility (from @canonical/styles) supplies the
      monospace typography tier; inline `.code` gets no vertical padding of its
-     own, so the chip adds it — 2px top and bottom per the design review —
-     plus the horizontal padding and the code colour and background (both
-     mode-aware). */
+     own, so the chip adds it (2px top and bottom), plus the horizontal padding
+     and the code colour and background (both mode-aware). */
   .ds.inline-code {
     color: var(--inline-code-color-text);
     background-color: var(--inline-code-color-background);

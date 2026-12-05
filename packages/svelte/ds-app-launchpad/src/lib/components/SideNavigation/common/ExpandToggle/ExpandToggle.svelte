@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { ExpandSideNavIcon } from "@canonical/svelte-icons";
   import { ButtonPrimitive } from "../../../common/ButtonPrimitive/index.js";
-  import { ExpandRightIcon } from "../../../icons/index.js";
   import "./styles.css";
   import type { ExpandToggleProps } from "./types.js";
 
@@ -10,5 +10,5 @@
 </script>
 
 <ButtonPrimitive class={[componentCssClassName, className]} {...rest}>
-  <ExpandRightIcon class="expand-icon" />
+  <ExpandSideNavIcon class="expand-icon" />
 </ButtonPrimitive>

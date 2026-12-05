@@ -6,8 +6,10 @@ import {
 import type { Actions } from "./$types";
 
 /**
- * The form's fallback without JavaScript: it validates as the page does and
- * redisplays the values. With JavaScript the page handles the submit itself.
+ * Validates the contact form with the rules the page checks before posting,
+ * and answers with the values, and the errors when it is invalid. With
+ * JavaScript the page posts here in place once its own check passes; without
+ * it the browser posts here and the page redisplays the answer.
  */
 export const actions: Actions = {
   default: async ({ request }) => {

@@ -33,6 +33,7 @@ import type {
   Router,
   RouterAccessibilityContext,
   RouterAccessibilityDocumentLike,
+  RouterContext,
   RouterDehydratedState,
   RouterLoadResult,
   RouterMatch,
@@ -580,14 +581,24 @@ function createIdleSignal(): AbortSignal {
   return new AbortController().signal;
 }
 
+/**
+ * The `options` argument of `createRouter()`: optional, unless a declared
+ * {@link RouterContext} excludes `undefined` and so makes `context` required.
+ */
+type RouterOptionsArgs<TNotFound extends AnyRoute | undefined> =
+  undefined extends RouterContext
+    ? [options?: RouterOptions<TNotFound>]
+    : [options: RouterOptions<TNotFound>];
+
 /** Create a typed router view over a complete flat route map. */
 export default function createRouter<
   const TRoutes extends RouteMap,
   const TNotFound extends AnyRoute | undefined = undefined,
 >(
   routes: TRoutes,
-  options?: RouterOptions<TNotFound>,
+  ...[options]: RouterOptionsArgs<TNotFound>
 ): Router<TRoutes, TNotFound> {
+  const context = options?.context;
   const middleware = options?.middleware ?? [];
   const resolvedRoutes = applyRouteMapMiddleware(routes, middleware);
 
@@ -777,7 +788,7 @@ export default function createRouter<
       for (const currentWrapper of nextRoute.wrappers) {
         if (currentWrapper.warm) {
           void Promise.resolve(
-            currentWrapper.warm(rawWrapperParams, { signal }),
+            currentWrapper.warm(rawWrapperParams, { signal, context }),
           ).catch(handleScheduledRejection);
         }
       }
@@ -786,6 +797,7 @@ export default function createRouter<
         void Promise.resolve(
           nextRoute.warm(currentMatch.params, currentMatch.search, {
             signal,
+            context,
           }),
         ).catch(handleScheduledRejection);
       }

@@ -5,22 +5,18 @@
    * Modal styles
    * @implements ds:global.pattern.modal
    *
-   * DSL anatomy mapping:
-   * - edges[0] backdrop -> ::backdrop (painted by the native top layer, no DOM node)
-   * - edges[1] dialog container -> the <dialog> element itself
-   *   - layout.type: stack, direction vertical -> display: flex; flex-direction: column
-   *   - layout.overflow: hidden -> overflow: hidden
-   *   -  appearance.background: color/surface/overlay -> --surface-color-background,
-   *     supplied by the `.modal` surface class in @canonical/design-tokens'
-   *     modifiers.surfaces.css. That class is matched by this component's own
-   *     `ds modal` className, so renaming the component class would silently drop
-   *     the surface reset and the modal would inherit the page's layer depth.
+   * The backdrop is the native top layer's ::backdrop, with no DOM node of its
+   * own. The <dialog> itself is a vertical stack that clips its overflow, with
+   * a bounded inline and block size and its own radius.
    *
-   *   - appearance.radius: radius/modal -> --modal-border-radius
-   *   - appearance.shadow: shadow/overlay -> no shadow token exists at
-   *     design-tokens 0.8.1, and the design shows no outline on the panel, so the
-   *     overlay alone separates the modal from the page
-   *   - size.max.width / size.max.height -> --modal-max-inline-size / --modal-max-block-size
+   * Its background is --surface-color-background, supplied by the `.modal`
+   * surface class in @canonical/design-tokens' modifiers.surfaces.css. That
+   * class is matched by this component's own `ds modal` className, so renaming
+   * the component class would silently drop the surface reset and the modal
+   * would inherit the page's layer depth.
+   *
+   * There is no shadow token at design-tokens 0.8.1 and the panel has no
+   * outline, so the overlay alone separates the modal from the page.
    */
 
   /* Component tokens — sourced from @canonical/design-tokens */
@@ -66,7 +62,7 @@
       landing on the dialog box itself can only be a backdrop click.
     */
     padding: 0;
-    /* layout.overflow: hidden — the content pane is the only scroller */
+    /* The content pane is the only scroller. */
     overflow: hidden;
 
     inline-size: var(--modal-inline-size);
@@ -77,8 +73,7 @@
       Read the surface channels on the element itself. The token layer defines a
       `.modal` surface (identical to top-level `.surface`), matched by this
       component's own `ds modal` className, so the dialog paints at base surface
-      depth even when opened from a nested `.surface` — which is the DSL's
-      `color/surface/overlay`.
+      depth even when opened from a nested `.surface`.
 
       The background channel is always emitted on the `.modal` surface, so it is
       read bare. The text channel is different: the surface family emits
@@ -105,12 +100,11 @@
       visible, so the stack layout is scoped to the open state.
     */
     &[open] {
-      /* layout.type: stack, layout.direction: vertical */
       display: flex;
       flex-direction: column;
     }
 
-    /* edges[0]: backdrop — mutes the page while the modal is active */
+    /* The backdrop mutes the page while the modal is active. */
     &::backdrop {
       background-color: var(--modal-color-backdrop);
       backdrop-filter: blur(var(--modal-backdrop-blur));

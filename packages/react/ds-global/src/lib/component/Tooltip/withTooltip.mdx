@@ -5,7 +5,7 @@ import * as Stories from "./withTooltip.stories";
 
 # withTooltip
 
-`withTooltip` is a higher-order component: give it a component type and a message, and it returns a new component that carries a hover tooltip wherever it is rendered. It is the tooltip primitive of this library — it owns the engine (positioning, the client-only portal, the arrow) and drives `useDisclosure` in `hover` mode internally.
+`withTooltip` is a higher-order component: give it a component type and a message, and it returns a new component that carries a hover tooltip wherever it is rendered. It is the tooltip primitive of this library — it owns the engine: the hover and focus behaviour, positioning, the client-only portal and the arrow.
 
 ```tsx
 import { withTooltip, Button } from "@canonical/react-ds-global";
@@ -18,7 +18,7 @@ const TooltippedButton = withTooltip(Button, <span>Tooltip content</span>);
 
 <Canvas of={Stories.Default} />
 
-The tooltip opens when the pointer enters the wrapped element or when it receives keyboard focus, and closes when the pointer leaves or focus moves away, each after a short delay. It is **hover-mode only** — see [It is hover-only](#it-is-hover-only--you-cannot-make-it-open-on-click) below.
+The tooltip opens 400 ms after the pointer enters the wrapped element or it receives keyboard focus, and closes 400 ms after the pointer leaves or focus moves away. Leaving before the open delay elapses cancels the open, and the pointer can move onto the tooltip without it closing. <kbd>Escape</kbd> closes it without moving focus. Only one tooltip is open at a time: while one is open, moving to another trigger opens the new tooltip at once and closes the previous one without its exit transition. Touch input never opens a tooltip, so information a tooltip carries must also be available another way. It is **hover-mode only** — see [It is hover-only](#it-is-hover-only--you-cannot-make-it-open-on-click) below.
 
 ## When to reach for it
 
@@ -129,31 +129,34 @@ const TopOnly = withTooltip(Button, "Always above", {
 });
 ```
 
-Push the tooltip further from its anchor, cap a long message's width, and keep it clear of the viewport edge when it appears near a boundary:
+Push the tooltip further from its anchor, cap a long message's width, and keep it further from the viewport edge when it appears near a boundary:
 
 ```tsx
 const RoomyTooltip = withTooltip(Button, longExplanation, {
-  distance: "12px",
+  distance: "24px",
   maxWidth: "24rem",
-  autoFit: true,
-  gutter: "8px",
+  gutter: "32px",
 });
 ```
 
-With `autoFit` enabled, the tooltip is nudged back into view when no preferred direction fits cleanly, and `gutter` keeps a margin between the bubble and the viewport edge while it fits.
+The tooltip flips to another preferred direction when there is not enough room, and `autoFit` (on by default) nudges it back into view when no direction fits cleanly, so it never overflows the viewport. `gutter` is the collision padding kept between the bubble and the viewport edge.
 
-Delay opening so a fast pointer sweep does not flash tooltips, and hold the tooltip open briefly after the pointer leaves:
+The open and close delays can be changed, though the 400 ms defaults keep a fast pointer sweep from flashing tooltips:
 
 ```tsx
-const DeliberateTooltip = withTooltip(Button, "Delete permanently", {
-  activateDelay: 400,
-  deactivateDelay: 100,
+const QuickTooltip = withTooltip(Button, "Copy", {
+  activateDelay: 200,
+  deactivateDelay: 200,
 });
 ```
+
+### Colours
+
+The tooltip renders on the `contrasted` surface, so its colours invert against the theme: a dark tooltip on a light UI, a light tooltip on a dark UI. There is nothing to configure.
 
 ## popupProps options
 
-`popupProps` is `WithTooltipOptions` — every tooltip option except `children` and `Message`. That surface transitively includes `UseWindowFitmentProps` (positioning) and `UseDelayedToggleProps` (open/close timing), plus `open`, `icon`, and `messageElementStyle`. Defaults are those applied by the tooltip engine and the underlying `useDisclosure` hook. The members you will reach for most:
+`popupProps` is `WithTooltipOptions` — every tooltip option except `children` and `Message`. That surface transitively includes `UseWindowFitmentProps` (positioning) and `UseDelayedToggleProps` (open/close timing), plus `open`, `icon`, and `messageElementStyle`. Defaults are those applied by the tooltip engine. The members you will reach for most:
 
 <table>
   <thead>
@@ -168,8 +171,8 @@ const DeliberateTooltip = withTooltip(Button, "Delete permanently", {
     <tr>
       <td><code>distance</code></td>
       <td><code>string</code></td>
-      <td><code>"6px"</code></td>
-      <td>Gap in pixels between the trigger and the tooltip bubble. The tooltip engine defaults this to <code>"6px"</code> (the bare hook default is <code>"0px"</code>). Pixel values only.</td>
+      <td><code>"16px"</code></td>
+      <td>Gap in pixels between the trigger and the tooltip bubble. The 8px arrow sits in this gap, so the default leaves 8px between the arrow tip and the trigger. Pixel values only.</td>
     </tr>
     <tr>
       <td><code>preferredDirections</code></td>
@@ -180,31 +183,31 @@ const DeliberateTooltip = withTooltip(Button, "Delete permanently", {
     <tr>
       <td><code>autoFit</code></td>
       <td><code>boolean</code></td>
-      <td><code>false</code></td>
+      <td><code>true</code></td>
       <td>When none of the preferred directions fit, nudge the tooltip so it stays inside the viewport.</td>
     </tr>
     <tr>
       <td><code>gutter</code></td>
       <td><code>string</code></td>
-      <td><code>"0px"</code></td>
-      <td>Padding kept between the tooltip and the viewport edges, as a CSS <code>padding</code>-style string (e.g. <code>"10px"</code>, <code>"10px 20px"</code>). Values are treated as pixels.</td>
+      <td><code>"24px"</code></td>
+      <td>Collision padding kept between the tooltip and the viewport edges, as a CSS <code>padding</code>-style string (e.g. <code>"10px"</code>, <code>"10px 20px"</code>). Values are treated as pixels.</td>
     </tr>
     <tr>
       <td><code>maxWidth</code></td>
       <td><code>string</code></td>
-      <td><code>"350px"</code></td>
-      <td>Maximum width of the tooltip content, as a CSS width value (e.g. <code>"300px"</code>, <code>"50%"</code>).</td>
+      <td><code>"284px"</code></td>
+      <td>Maximum width of the tooltip; longer text wraps, as a CSS width value (e.g. <code>"300px"</code>, <code>"50%"</code>).</td>
     </tr>
     <tr>
       <td><code>activateDelay</code></td>
       <td><code>number</code></td>
-      <td><code>150</code></td>
-      <td>Milliseconds to wait after pointer-enter / focus before the tooltip opens.</td>
+      <td><code>400</code></td>
+      <td>Milliseconds to wait after pointer-enter / focus before the tooltip opens. Skipped while another tooltip is open.</td>
     </tr>
     <tr>
       <td><code>deactivateDelay</code></td>
       <td><code>number</code></td>
-      <td><code>150</code></td>
+      <td><code>400</code></td>
       <td>Milliseconds to wait after pointer-leave / blur before the tooltip closes.</td>
     </tr>
     <tr>
@@ -236,7 +239,7 @@ This primitive has a few sharp edges worth understanding before you rely on it.
 
 ### It is hover-only — you cannot make it open on click
 
-`withTooltip` hard-codes `useDisclosure({ mode: "hover" })`. That is precisely why `popupProps` is typed `Omit<TooltipEngineProps, "children" | "Message">` — and `TooltipEngineProps` itself already drops `mode` (`extends Omit<UseDisclosureProps, "mode">`), so `mode` never reaches the surface and cannot be passed at all. The overlay opens on pointer-enter and focus, and closes on pointer-leave and blur, each after its delay. There is **no way** to make `withTooltip` toggle on click. If you need a click-triggered overlay — a menu, a popover, a dropdown — that is not a tooltip; use the click-mode primitives built on the same `useDisclosure` hook instead.
+`withTooltip` only ever opens on hover and focus. `TooltipEngineProps` drops `mode` (`extends Omit<UseDisclosureProps, "mode">`), so `mode` never reaches the surface and cannot be passed at all. The overlay opens on pointer-enter and focus, and closes on pointer-leave and blur, each after its delay. There is **no way** to make `withTooltip` toggle on click. If you need a click-triggered overlay — a menu, a popover, a dropdown — that is not a tooltip; use the click-mode primitives built on the `useDisclosure` hook instead.
 
 ### Define the wrapped component outside render
 
@@ -265,7 +268,7 @@ Because `Message` and `popupProps` are captured when you call `withTooltip`, the
 
 Internally the HOC renders `<Component {...props} />` — a **plain function component**, not wrapped in `forwardRef`. So a `ref` you put on the returned component is **not forwarded** to the wrapped `Component`; React consumes it at the HOC boundary and it goes nowhere. (This is by design — the tooltip's positioning anchors on the engine's own wrapper, not the wrapped component, so nothing here needs the ref.)
 
-Crucially, **this does not break the tooltip.** Positioning does not anchor to the wrapped component at all. The engine renders its own wrapper `<span class="target">` around your component, carrying `aria-describedby` and the measuring ref, and the bubble is placed relative to _that_ span's bounding box. So a component that never sees a ref still gets a correctly-positioned tooltip.
+Crucially, **this does not break the tooltip.** Positioning does not anchor to the wrapped component at all. The engine renders its own wrapper `<span class="target">` around your component, carrying the measuring ref, and the bubble is placed relative to _that_ span's bounding box. So a component that never sees a ref still gets a correctly-positioned tooltip.
 
 The gap only bites if _your_ component needs a ref for its own reasons — imperative focus, measurement, integration with another library. `withTooltip` cannot supply that; you would need your own `forwardRef` wrapper with a component that forwards its ref.
 
@@ -275,16 +278,16 @@ The gap only bites if _your_ component needs a ref for its own reasons — imper
 
 ### How positioning actually anchors
 
-The anchor for positioning is the engine's own inner `<span class="target">`, which carries the measuring ref — **not** the component you wrapped. The bubble is placed relative to that span's bounding box, trying your `preferredDirections` in order and, when `autoFit` is enabled, nudging the bubble to stay within the viewport `gutter`. Because the span wraps your component tightly, this is usually exactly what you want; but be aware the anchor box is the wrapper span, so if your component's inline layout differs from what you expect, the tooltip anchors to the span rather than to your component's own border box.
+The anchor for positioning is the engine's own inner `<span class="target">`, which carries the measuring ref — **not** the component you wrapped. The bubble is placed relative to that span's bounding box, trying your `preferredDirections` in order and, with `autoFit`, nudging the bubble to stay within the viewport `gutter`. Because the span wraps your component tightly, this is usually exactly what you want; but be aware the anchor box is the wrapper span, so if your component's inline layout differs from what you expect, the tooltip anchors to the span rather than to your component's own border box.
 
 ## Accessibility
 
-`withTooltip` gives the tooltip message a stable id and sets `aria-describedby` on the target wrapper pointing at it, so assistive technology announces the tooltip as a _description_ of the trigger. This is correct for tooltips: the content supplements the trigger rather than labelling it.
+The tooltip message has `role="tooltip"` and a stable id. `withTooltip` adds that id to the `aria-describedby` of the wrapped element (merged with any it already has), so assistive technology announces the tooltip as a _description_ of the trigger. This is correct for tooltips: the content supplements the trigger rather than labelling it. The wrapped component must pass `aria-describedby` through to its focusable element. The tooltip itself is never focusable and holds no interactive content, and a decorative `icon` is hidden from assistive technology.
 
-Two consequences follow. First, the trigger must be reachable and focusable for keyboard and screen-reader users to ever surface the tooltip — hover alone excludes them. Wrap something focusable (a `<button>`, a link), not inert text. Second, a tooltip is a _description_, not an accessible _name_: do not rely on `withTooltip` to name an icon-only control. Give that control its own `aria-label` and use the tooltip for supplementary detail.
+Two consequences follow. First, the trigger must be reachable and focusable for keyboard and screen-reader users to ever surface the tooltip — hover alone excludes them. Wrap something focusable (a `<button>`, a link), not inert text. A disabled control does not receive focus, so wrap one that needs an explanation in a focusable element. Second, a tooltip is a _description_, not an accessible _name_: do not rely on `withTooltip` to name an icon-only control. Give that control its own `aria-label` with the same text, or point its `aria-labelledby` at the tooltip.
 
 ## Further reading
 
 - [Tooltip](?path=/docs/components-tooltip--docs) — the presentational message bubble on its own, with no anchor or positioning logic.
-- `useDisclosure` — the hover/click disclosure hook underpinning every tooltip primitive. `popupProps` is `Omit<TooltipEngineProps, "children" | "Message">`, and `TooltipEngineProps` in turn extends `Omit<UseDisclosureProps, "mode">`, so the disclosure surface flows through with `mode` removed.
+- `useWindowFitment` — the positioning hook the engine uses to place the tooltip and point its arrow.
 - [Global Tier — React](?path=/docs/documentation-introduction--docs) — package overview, installation, and the ontology behind these components.

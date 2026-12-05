@@ -7,7 +7,7 @@
  * modifier family (@canonical/design-tokens → modifiers.criticality.css), which
  * remaps the --modifier-color-* channels. The criticality tints the SURFACE —
  * background, side bar, and icon — via those channels; the text stays the
- * neutral root colour (`--color-text`) on every criticality, per Figma. The
+ * neutral root colour (`--color-text`) on every criticality. The
  * component restates no criticality token; it only reads channels. The default
  * look comes from the `criticality="information"` prop default, which applies
  * `.information` and supplies the channel values; no class ⇒ no tint, by design.
@@ -29,7 +29,7 @@
     align-items: flex-start;
     gap: var(--dimension-100);
 
-    /* Side bar (Figma part 4): leading rule carrying the criticality colour. */
+    /* Side bar: leading rule carrying the criticality colour. */
     border-inline-start-style: solid;
     border-inline-start-width: var(--dimension-stroke-thickness-large);
     border-inline-start-color: var(--modifier-color-border);
@@ -37,8 +37,8 @@
     padding: var(--dimension-100);
 
     /* Text is always the root text colour — the criticality tints the icon,
-       side bar and background, but the copy stays neutral (Figma: color/text/root
-       on every criticality). Only the icon reads the criticality colour channel. */
+       side bar and background, but the copy stays neutral on every
+       criticality. Only the icon reads the criticality colour channel. */
     color: var(--color-text);
     background-color: var(--modifier-color-foreground-secondary);
 

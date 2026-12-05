@@ -1,0 +1,15 @@
+name: Require branch
+description: Fails the job unless the workflow runs on the expected branch.
+inputs:
+  ref:
+    description: "The ref the workflow runs on, `github.ref`."
+    required: true
+  expected:
+    description: "The full ref the workflow may run on, such as `refs/heads/main`."
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Compare the ref with the expected one
+      shell: bash
+      run: ${{ github.action_path }}/require-branch.sh "${{ inputs.ref }}" "${{ inputs.expected }}"

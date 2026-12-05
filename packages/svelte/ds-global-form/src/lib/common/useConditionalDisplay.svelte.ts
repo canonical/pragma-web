@@ -1,5 +1,5 @@
 import { untrack } from "svelte";
-import { getFormOwnerContext } from "../utils/owner/formOwnerContext.js";
+import { getFormOwnerContext } from "../utils/index.js";
 import type { Condition } from "./types.js";
 
 /**
