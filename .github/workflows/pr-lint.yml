@@ -1,6 +1,6 @@
 # Applies PR linting checks
 # This should be separate from the `pr` workflow as we don't need to build/test the code every time PR metadata changes
-# Follows https://github.com/amannn/action-semantic-pull-request/blob/40166f00814508ec3201fc8595b393d451c8cd80/README.md
+# Follows https://github.com/amannn/action-semantic-pull-request/blob/66e72920af32222769c386d81f89656ebcb6d6d5/README.md
 name: "PR Lint"
 on:
   pull_request:
