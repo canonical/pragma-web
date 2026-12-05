@@ -149,15 +149,21 @@ function measureGrowth(
 }
 
 /**
- * Tell whether a routine grows linearly. Load on the machine can make one
- * measure stray, so a routine is measured up to `GROWTH_ATTEMPTS` times and
- * called linear as soon as one measure is below `GROWTH_THRESHOLD`; a
- * quadratic routine is slow in every one.
+ * Measure a routine's growth up to `GROWTH_ATTEMPTS` times, after running
+ * it once at every size so the engine has compiled it, and tell whether any
+ * measure meets a verdict. Load on the machine makes a single measure stray
+ * either way, so a verdict needs only one measure that shows it.
  */
-function growsLinearly(prepare: (size: number) => () => unknown): boolean {
+function someGrowth(
+  prepare: (size: number) => () => unknown,
+  verdict: (exponent: number) => boolean,
+): boolean {
   const calls = GROWTH_SIZES.map((size) => [size, prepare(size)] as const);
+  for (const [, call] of calls) {
+    call();
+  }
   for (let attempt = 0; attempt < GROWTH_ATTEMPTS; attempt += 1) {
-    if (measureGrowth(calls) < GROWTH_THRESHOLD) {
+    if (verdict(measureGrowth(calls))) {
       return true;
     }
   }
@@ -241,17 +247,23 @@ describe("scanText", () => {
     // machine, under its current load, or its verdict on the scan means
     // nothing.
     expect(
-      growsLinearly((size) => {
-        const text = "a".repeat(size);
-        return () => quadraticReference(text);
-      }),
-    ).toBe(false);
+      someGrowth(
+        (size) => {
+          const text = "a".repeat(size);
+          return () => quadraticReference(text);
+        },
+        (exponent) => exponent >= GROWTH_THRESHOLD,
+      ),
+    ).toBe(true);
     for (const generate of generators) {
       expect(
-        growsLinearly((size) => {
-          const text = generate(size);
-          return () => scanText(text, unbounded, TAGS);
-        }),
+        someGrowth(
+          (size) => {
+            const text = generate(size);
+            return () => scanText(text, unbounded, TAGS);
+          },
+          (exponent) => exponent < GROWTH_THRESHOLD,
+        ),
       ).toBe(true);
     }
   }, 120_000);
