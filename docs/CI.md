@@ -103,8 +103,8 @@ The workflow accepts a release type input with five options: `experimental`, `al
 The workflow has three jobs:
 
 1. **build** runs checks and tests to verify the release candidate
-2. **version** bumps version numbers, generates changelogs, commits, and creates a git tag
-3. **publish** checks out the tagged commit, builds all packages, and publishes them to npm via OIDC trusted publishing (`id-token: write`; no `NODE_AUTH_TOKEN`)
+2. **version** bumps version numbers, regenerates the implementation graph data, generates changelogs, commits, and creates a git tag. It runs in the `release` environment, the only place its `DEPLOY_KEY` secret is readable
+3. **publish** checks out the tagged commit, builds all packages, publishes them to npm via OIDC trusted publishing (`id-token: write`; no `NODE_AUTH_TOKEN`), builds the implementations dataset and attaches it to the GitHub Release
 
 The version job uses Lerna's conventional commit analysis to determine version bumps. A `feat:` commit triggers a minor bump, a `fix:` commit triggers a patch bump, and a `BREAKING CHANGE:` footer triggers a major bump.
 
