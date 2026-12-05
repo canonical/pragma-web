@@ -1183,6 +1183,6 @@ export const hostileTrees: readonly CorpusTree[] = [
         element("th", { align: "center" }),
       ),
     ),
-    html: '<table><tbody><tr><td>t</td><th style="text-align:center">t</th></tr></tbody></table>',
+    html: '<table><tbody><tr><td>t</td><th align="center">t</th></tr></tbody></table>',
   },
 ];

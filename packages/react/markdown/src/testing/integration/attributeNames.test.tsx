@@ -13,7 +13,11 @@ import type { MarkdownComponents, MarkdownTagProps } from "../../lib/types.js";
 
 const RUNS = 120;
 
-/** A tag component that spreads every prop onto an element of its own. */
+/**
+ * A tag component that spreads every prop onto an element of its own: the
+ * pattern NOT to follow, used here so nothing between the guard and the DOM
+ * filters what the guard lets through.
+ */
 function spreadOnto(tagName: string) {
   return function Spreading({ node: _node, ...props }: MarkdownTagProps) {
     return createElement(tagName, props);

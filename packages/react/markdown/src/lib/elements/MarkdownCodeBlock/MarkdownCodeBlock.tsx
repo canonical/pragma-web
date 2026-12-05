@@ -6,19 +6,20 @@ const componentCssClassName = "ds markdown-code-block";
 
 /**
  * Render a fenced Markdown code block: a scrollable, monospace `<pre>` on the
- * code surface, around the block's `<code>`.
+ * code surface, around the block's `<code>`. It takes its class and content
+ * by name and passes nothing else on.
  */
 export default function MarkdownCodeBlock({
-  node: _node,
   className,
-  ...props
+  children,
 }: MarkdownElementProps<"pre">): ReactElement {
   return (
     <pre
       className={[componentCssClassName, "p", "code", className]
         .filter(Boolean)
         .join(" ")}
-      {...props}
-    />
+    >
+      {children}
+    </pre>
   );
 }

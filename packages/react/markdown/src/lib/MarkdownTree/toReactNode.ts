@@ -1,44 +1,57 @@
-import type { Element, ElementContent, Root } from "hast";
+import {
+  ELEMENT_PROPERTIES,
+  filterDrawnChildren,
+  isTagName,
+  toAttributeName,
+} from "@canonical/markdown-core/draw";
+import type { Element, ElementContent, Properties, Root } from "hast";
 import { createElement, Fragment, type ReactNode } from "react";
 import type { MarkdownComponents } from "../types.js";
-import {
-  REACT_PROPERTY_NAMES,
-  TABLE_CELLS,
-  TABLE_SECTIONS,
-  WHITESPACE,
-} from "./constants.js";
+import { REACT_PROPERTY_NAMES } from "./constants.js";
 
 type Props = Record<string, unknown>;
 
 /** Spell a hast property name the way React expects it. */
 function toReactName(name: string): string {
-  if (/^data[A-Z]/.test(name)) {
-    return `data${name.slice(4).replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
+  const attribute = toAttributeName(name);
+  return Object.hasOwn(REACT_PROPERTY_NAMES, attribute)
+    ? (REACT_PROPERTY_NAMES[attribute] as string)
+    : attribute;
+}
+
+/** Set one prop from a property, leaving an absent value out. */
+function setProp(props: Props, name: string, value: Properties[string]): void {
+  if (value !== null && value !== undefined) {
+    props[toReactName(name)] = Array.isArray(value) ? value.join(" ") : value;
   }
-  if (/^aria[A-Z]/.test(name)) {
-    return `aria-${name.slice(4).toLowerCase()}`;
-  }
-  return Object.hasOwn(REACT_PROPERTY_NAMES, name)
-    ? (REACT_PROPERTY_NAMES[name] as string)
-    : name;
 }
 
 /**
- * Turn an element's properties into React props: names spelled for React,
- * lists joined with spaces, absent values left out, and a table cell's
- * `align` drawn as a `text-align` style.
+ * The props of an HTML element: each property `ELEMENT_PROPERTIES` lists for
+ * its tag, set one at a time, in the tree's order. No other property of the
+ * tree reaches the element, and no style is built.
  */
-function toReactProps(element: Element): Props {
+function toElementProps({ tagName, properties }: Element): Props {
   const props: Props = {};
-  for (const [name, value] of Object.entries(element.properties)) {
-    if (value === null || value === undefined || Number.isNaN(value)) {
-      continue;
+  const allowed = Object.hasOwn(ELEMENT_PROPERTIES, tagName)
+    ? (ELEMENT_PROPERTIES[tagName] as object)
+    : {};
+  for (const [name, value] of Object.entries(properties)) {
+    if (Object.hasOwn(allowed, name)) {
+      setProp(props, name, value);
     }
-    props[toReactName(name)] = Array.isArray(value) ? value.join(" ") : value;
   }
-  if (TABLE_CELLS.has(element.tagName) && typeof props.align === "string") {
-    props.style = { textAlign: props.align };
-    delete props.align;
+  return props;
+}
+
+/**
+ * The props of a tag's component: each attribute the guard kept, under its
+ * own name. The component decides what each one does.
+ */
+function toTagProps({ properties }: Element): Props {
+  const props: Props = {};
+  for (const [name, value] of Object.entries(properties)) {
+    setProp(props, name, value);
   }
   return props;
 }
@@ -49,12 +62,9 @@ function toReactChildren(
   parent: string,
   components: MarkdownComponents,
 ): ReactNode[] {
-  const drawn = TABLE_SECTIONS.has(parent)
-    ? children.filter(
-        (child) => !(child.type === "text" && WHITESPACE.test(child.value)),
-      )
-    : children;
-  return drawn.map((child, index) => toReactNode(child, components, index));
+  return filterDrawnChildren(parent, children).map((child, index) =>
+    toReactNode(child, components, index),
+  );
 }
 
 /**
@@ -62,6 +72,9 @@ function toReactChildren(
  * component the map names for its tag (receiving `node`), or as itself, and
  * a root as a fragment. Any other kind of node draws nothing; `guardTree`
  * has removed them already.
+ *
+ * An HTML element receives each property its tag may carry, one at a time;
+ * a tag's component receives each attribute the guard kept.
  *
  * It replaces a general hast-to-JSX converter with the few rules a guarded
  * Markdown tree needs, which keeps the attribute table of every HTML element
@@ -92,14 +105,13 @@ export default function toReactNode(
     ? (components as Record<string, unknown>)[node.tagName]
     : undefined;
   const type = (entry ?? node.tagName) as Parameters<typeof createElement>[0];
-  const props = toReactProps(node);
+  const props = isTagName(node.tagName)
+    ? toTagProps(node)
+    : toElementProps(node);
   if (typeof type !== "string") {
     props.node = node;
   }
+  props.key = key;
   const children = toReactChildren(node.children, node.tagName, components);
-  return createElement(
-    type,
-    { ...props, key },
-    ...(children.length > 0 ? [children] : []),
-  );
+  return createElement(type, props, ...(children.length > 0 ? [children] : []));
 }

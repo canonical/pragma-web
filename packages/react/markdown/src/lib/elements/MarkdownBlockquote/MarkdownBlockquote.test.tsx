@@ -36,7 +36,7 @@ describe("MarkdownBlockquote", () => {
     expect(announcement?.querySelector(".heading")?.textContent).toBe(label);
   });
 
-  it("renders any other quote as a blockquote with its own attributes", () => {
+  it("renders any other quote as a plain blockquote, passing nothing else on", () => {
     const { container } = render(
       <MarkdownBlockquote
         data-admonition="evil"
@@ -50,8 +50,8 @@ describe("MarkdownBlockquote", () => {
 
     const quote = container.querySelector("blockquote");
     expect(quote?.textContent).toBe("Quoted.");
-    expect(quote?.getAttribute("cite")).toBe("https://example.com");
-    expect(quote?.className).toBe("custom");
+    expect(quote?.hasAttribute("cite")).toBe(false);
+    expect(quote?.hasAttribute("class")).toBe(false);
     expect(quote?.hasAttribute("node")).toBe(false);
     expect(quote?.hasAttribute("data-admonition")).toBe(false);
   });

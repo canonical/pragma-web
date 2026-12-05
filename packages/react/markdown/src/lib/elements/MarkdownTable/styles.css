@@ -21,5 +21,18 @@
     & th {
       border-block-end-color: var(--markdown-table-header-divider-color);
     }
+
+    /* A cell's alignment, from the align attribute the reader gives it. */
+    & :is(th, td)[align="left"] {
+      text-align: left;
+    }
+
+    & :is(th, td)[align="center"] {
+      text-align: center;
+    }
+
+    & :is(th, td)[align="right"] {
+      text-align: right;
+    }
   }
 }

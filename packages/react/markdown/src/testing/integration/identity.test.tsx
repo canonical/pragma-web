@@ -54,6 +54,7 @@ function drawWithJsxRuntime(
       jsxs,
       passKeys: true,
       passNode: true,
+      tableCellAlignToStyle: false,
     }),
   );
 }

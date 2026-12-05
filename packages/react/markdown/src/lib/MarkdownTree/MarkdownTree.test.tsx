@@ -137,6 +137,8 @@ describe("MarkdownTree", () => {
     ];
     const components = {
       Callout: ({ children }: MarkdownTagProps) => <aside>{children}</aside>,
+      // Spreads every prop: the pattern NOT to follow, kept so the guard is
+      // proven against a component that trusts whatever it is given.
       Link: ({ node: _node, ...props }: MarkdownTagProps) => (
         <a {...(props as object)} />
       ),

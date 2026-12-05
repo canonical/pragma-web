@@ -76,8 +76,7 @@ function compileMdx(source: string) {
 }
 
 /**
- * Attributes that change what the page around an element does: its style
- * (a table cell's alignment aside),
+ * Attributes that change what the page around an element does: its style,
  * a frame's document, a form of the host page, custom elements, editing,
  * headers, pings and where a link opens.
  */
@@ -96,12 +95,7 @@ function findHazards(container: HTMLElement): string[] {
       hazards.push(`<${element.tagName.toLowerCase()}>`);
     }
     for (const { name, value } of element.attributes) {
-      const cellAlignment =
-        name === "style" && /^text-align: ?(left|center|right);?$/.test(value);
-      if (
-        /^on/i.test(name) ||
-        (HAZARDOUS_ATTRIBUTE.test(name) && !cellAlignment)
-      ) {
+      if (/^on/i.test(name) || HAZARDOUS_ATTRIBUTE.test(name)) {
         hazards.push(`${name} on <${element.tagName.toLowerCase()}>`);
       }
       // A browser strips C0 controls and spaces before reading a URL.
@@ -182,9 +176,10 @@ describe("server render, then hydration", () => {
 });
 
 /**
- * A link override that spreads every prop onto an `<a>`, as the README's own
- * pattern does, so nothing the guard lets through is filtered by the
- * component.
+ * A tag component that spreads every prop onto an `<a>`: the pattern NOT to
+ * follow, since it trusts the component with every attribute a text writes.
+ * The package's own components name their props; this one proves the guard
+ * holds even against a component that does not.
  */
 function SpreadingLink({ node: _node, ...props }: MarkdownTagProps) {
   return <a {...(props as object)} />;
@@ -217,7 +212,10 @@ describe("attacks after hydration", () => {
 });
 
 describe("a name every object inherits", () => {
-  /** A button that spreads every prop, as the design system's Button does. */
+  /**
+   * A button that spreads every prop, as the design system's Button does:
+   * the pattern NOT to follow, kept to prove the guard against it.
+   */
   function Button({ node: _node, ...props }: MarkdownTagProps) {
     return <button type="button" {...(props as object)} />;
   }
