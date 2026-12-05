@@ -1,10 +1,15 @@
+import type {
+  MarkdownContent,
+  MarkdownElement,
+  MarkdownProperties,
+  MarkdownRoot,
+} from "@canonical/markdown-core";
 import {
   ELEMENT_PROPERTIES,
   filterDrawnChildren,
   isTagName,
   toAttributeName,
 } from "@canonical/markdown-core/draw";
-import type { Element, ElementContent, Properties, Root } from "hast";
 import { createElement, Fragment, type ReactNode } from "react";
 import type { MarkdownComponents } from "../types.js";
 import { REACT_PROPERTY_NAMES } from "./constants.js";
@@ -20,7 +25,11 @@ function toReactName(name: string): string {
 }
 
 /** Set one prop from a property, leaving an absent value out. */
-function setProp(props: Props, name: string, value: Properties[string]): void {
+function setProp(
+  props: Props,
+  name: string,
+  value: MarkdownProperties[string],
+): void {
   if (value !== null && value !== undefined) {
     props[toReactName(name)] = Array.isArray(value) ? value.join(" ") : value;
   }
@@ -31,7 +40,7 @@ function setProp(props: Props, name: string, value: Properties[string]): void {
  * its tag, set one at a time, in the tree's order. No other property of the
  * tree reaches the element, and no style is built.
  */
-function toElementProps({ tagName, properties }: Element): Props {
+function toElementProps({ tagName, properties }: MarkdownElement): Props {
   const props: Props = {};
   const allowed = Object.hasOwn(ELEMENT_PROPERTIES, tagName)
     ? (ELEMENT_PROPERTIES[tagName] as object)
@@ -48,7 +57,7 @@ function toElementProps({ tagName, properties }: Element): Props {
  * The props of a tag's component: each attribute the guard kept, under its
  * own name. The component decides what each one does.
  */
-function toTagProps({ properties }: Element): Props {
+function toTagProps({ properties }: MarkdownElement): Props {
   const props: Props = {};
   for (const [name, value] of Object.entries(properties)) {
     setProp(props, name, value);
@@ -58,7 +67,7 @@ function toTagProps({ properties }: Element): Props {
 
 /** Draw a list of hast nodes as React children, keyed by position. */
 function toReactChildren(
-  children: readonly ElementContent[],
+  children: readonly MarkdownContent[],
   parent: string,
   components: MarkdownComponents,
 ): ReactNode[] {
@@ -81,7 +90,7 @@ function toReactChildren(
  * out of the drawing bundle.
  */
 export default function toReactNode(
-  node: Root | ElementContent,
+  node: MarkdownRoot | MarkdownContent,
   components: MarkdownComponents,
   key?: number,
 ): ReactNode {
@@ -92,15 +101,9 @@ export default function toReactNode(
     return createElement(
       Fragment,
       null,
-      ...toReactChildren(node.children as ElementContent[], "", components),
+      ...toReactChildren(node.children, "", components),
     );
   }
-  /* v8 ignore start -- `guardTree` leaves only text and elements below the
-     root */
-  if (node.type !== "element") {
-    return null;
-  }
-  /* v8 ignore stop */
   const entry = Object.hasOwn(components, node.tagName)
     ? (components as Record<string, unknown>)[node.tagName]
     : undefined;
