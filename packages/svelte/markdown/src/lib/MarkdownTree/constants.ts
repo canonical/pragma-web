@@ -14,11 +14,5 @@ export const TABLE_SECTIONS: ReadonlySet<string> = new Set([
 /** Matches text that is only whitespace. */
 export const WHITESPACE = /^[ \t\n\f\r]*$/;
 
-/** Property names a tree uses that HTML spells differently. */
-export const HTML_ATTRIBUTE_NAMES: Readonly<Record<string, string>> = {
-  className: "class",
-  htmlFor: "for",
-};
-
-/** Matches a `data…` or `aria…` property name, as hast spells it. */
-export const DASHED_PROPERTY = /^(data|aria)[A-Z]/;
+/** Matches the name of a tag: a name that starts with a capital letter. */
+export const TAG_NAME = /^[A-Z]/;

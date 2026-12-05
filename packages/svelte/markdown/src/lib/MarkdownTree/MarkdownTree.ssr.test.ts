@@ -285,7 +285,7 @@ describe("MarkdownTree", () => {
       ).toBe('<p><a href="">x</a></p>');
     });
 
-    it("keeps plain property values, spelled as HTML spells them", () => {
+    it("draws only the attributes Markdown produces, each by name", () => {
       expect(
         draw(
           paragraph(
@@ -314,7 +314,7 @@ describe("MarkdownTree", () => {
           false,
         ),
       ).toBe(
-        '<p><span aria-describedby="x-y" class="a b" data-footnote-ref="true" hidden="" tabindex="0"></span><span></span></p>',
+        '<p><span aria-describedby="x-y" class="a b" data-footnote-ref="true"></span><span></span></p>',
       );
     });
 

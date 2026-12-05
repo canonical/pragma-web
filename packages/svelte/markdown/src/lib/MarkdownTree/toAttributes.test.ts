@@ -1,53 +1,60 @@
 import type { Element } from "hast";
 import { describe, expect, it } from "vitest";
-import toAttributes from "./toAttributes.js";
+import { toElementAttributes, toTagProps } from "./toAttributes.js";
 
 /** An element with the given properties. */
 function element(properties: Element["properties"]): Element {
-  return { type: "element", tagName: "span", properties, children: [] };
+  return { type: "element", tagName: "a", properties, children: [] };
 }
 
-describe("toAttributes", () => {
-  it("spells names as Svelte expects them", () => {
+describe("toElementAttributes", () => {
+  it("picks the attributes Markdown produces by name, spelled for HTML", () => {
     expect(
-      toAttributes(
+      toElementAttributes(
         element({
+          id: "user-content-fnref-1",
           className: ["a", "b"],
-          htmlFor: "x",
+          href: "#x",
           dataFootnoteRef: true,
           ariaDescribedBy: "footnote-label",
-          iconSet: "brand",
-          "data-kind": "x",
+          start: 3,
+          checked: false,
         }),
       ),
-    ).toEqual({
+    ).toMatchObject({
+      id: "user-content-fnref-1",
       class: "a b",
-      for: "x",
+      href: "#x",
       "data-footnote-ref": true,
       "aria-describedby": "footnote-label",
-      iconSet: "brand",
-      "data-kind": "x",
+      start: 3,
+      checked: false,
     });
   });
 
-  it("writes numbers as text and leaves out absent values", () => {
-    expect(
-      toAttributes(
-        element({
-          tabIndex: 0,
-          start: 3,
-          hidden: false,
-          a: null,
-          b: Number.NaN,
-        }),
-      ),
-    ).toEqual({ tabIndex: "0", start: "3", hidden: false });
-  });
+  it("draws no other property, and leaves absent values out", () => {
+    const attributes = toElementAttributes(
+      element({
+        innerHTML: "<img>",
+        tabIndex: 0,
+        hidden: true,
+        iconSet: "x",
+        title: null,
+        alt: Number.NaN,
+      }),
+    );
 
-  it("draws a property named after an Object member as itself", () => {
-    expect(toAttributes(element({ constructor: "x", valueOf: "y" }))).toEqual({
-      constructor: "x",
-      valueOf: "y",
+    expect(
+      Object.values(attributes).filter((value) => value !== undefined),
+    ).toEqual([]);
+  });
+});
+
+describe("toTagProps", () => {
+  it("passes a tag's attributes as written, each as its own prop", () => {
+    expect(toTagProps(element({ iconSet: "brand", open: true }))).toEqual({
+      iconSet: "brand",
+      open: true,
     });
   });
 });

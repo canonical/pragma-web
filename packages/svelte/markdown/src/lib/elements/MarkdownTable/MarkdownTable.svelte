@@ -4,14 +4,10 @@
 
   const componentCssClassName = "ds markdown-table";
 
-  const {
-    children,
-    class: className,
-    ...rest
-  }: MarkdownElementProps<"table"> = $props();
+  const { children, id, class: className }: MarkdownElementProps = $props();
 </script>
 
-<table class={[componentCssClassName, className]} {...rest}>{@render children?.()}</table>
+<table class={[componentCssClassName, className]} {id}>{@render children?.()}</table>
 
 <!-- @component
 Renders a GitHub-flavoured Markdown table with the design system's cell

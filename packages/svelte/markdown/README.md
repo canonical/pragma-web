@@ -80,10 +80,12 @@ Back up your **data** first. <Icon icon="warning" />
 </Callout>
 ```
 
-A tag's component receives the tag's attributes as props, as the text wrote
-them (`heading`, `iconSet`), each a string, or `true` for a bare attribute
-(`<Icon spin />`). What the tag holds is passed as the `children` snippet,
-which is absent for an empty tag (`MarkdownTagProps`):
+A tag's component receives each of the tag's attributes as a prop of its own,
+named as the text wrote it (`heading`, `iconSet`), a string, or `true` for a
+bare attribute (`<Icon spin />`). What the tag holds is passed as the
+`children` snippet, which is absent for an empty tag (`MarkdownTagProps`).
+Name the props the component uses and set each one where it belongs; do not
+spread the props onto an element, since they are whatever the text wrote:
 
 ```svelte
 <!-- Callout.svelte -->
@@ -163,21 +165,31 @@ const components = { ...defaultComponents, a: RouterLink };
 const commentComponents = { h1: "h3", h2: "h3" } as const;
 ```
 
-An element override receives the element's attributes, spelled as HTML spells
-them (`class`, `data-footnote-ref`, `aria-describedby`), and its content as the
-`children` snippet (`MarkdownElementProps`), so it can spread them onto an
-element:
+An element override receives, each by name, the attributes Markdown produces,
+spelled as HTML spells them (`id`, `class`, `href`, `title`, `src`, `alt`,
+`align`, `type`, `checked`, `disabled`, `start`, `data-footnote-ref`,
+`data-footnote-backref`, `data-footnotes`, `data-admonition`,
+`aria-describedby`, `aria-label`), each `undefined` when the element does not
+carry it, and its content as the `children` snippet (`MarkdownElementProps`).
+Name the ones the override uses and set them one by one:
 
 ```svelte
 <!-- RouterLink.svelte -->
 <script lang="ts">
   import type { MarkdownElementProps } from "@canonical/markdown-svelte";
 
-  const { children, ...rest }: MarkdownElementProps<"a"> = $props();
+  const { href, title, id, class: className, children }: MarkdownElementProps =
+    $props();
 </script>
 
-<a {...rest} data-sveltekit-preload-data>{@render children?.()}</a>
+<a {href} {title} {id} class={className} data-sveltekit-preload-data>
+  {@render children?.()}
+</a>
 ```
+
+The package draws every element the same way: each attribute is set by name,
+and no bag of properties from a document or a stored tree is ever spread onto
+an element. A property not in that list is not drawn.
 
 Declare the map at module scope, or once per component, so it is the same
 object on every render. Use the same map on the server and in the browser.
@@ -227,18 +239,21 @@ hydration, and for any stored tree drawn by `MarkdownTree`:
 
 | Guarantee | Proved by |
 |---|---|
-| No script, frame, object, form, style element, `style` attribute or event handler reaches the DOM | Hostile corpus after hydration, with a tag that spreads every prop onto an element; tampered trees, sanitised and not |
+| No script, frame, object, form, style element, `style` attribute or event handler reaches the DOM | Hostile corpus after hydration, also with a tag component that spreads every prop onto an element (the pattern not to follow); tampered trees, sanitised and not |
 | No executable URL: every attribute that may hold one is relative or uses `http`, `https`, `irc`, `ircs`, `mailto` or `xmpp` | The same |
 | Raw HTML never becomes live; only the elements Markdown produces and the tags with a component are drawn | The same |
 | No `id` or `name` without a hyphen is drawn from a text or a stored tree | The same |
-| A property of a stored tree named after a DOM property (`innerHTML`, `textContent`) is drawn as an inert attribute | Tampered trees drawn in the browser |
+| No value from a document reaches a `style`: a table cell's alignment is the `align` attribute | The parity and tampered-tree tests |
+| A property of a stored tree outside the attributes Markdown produces (`innerHTML`, `textContent`, `tabIndex`) is not drawn | Tampered trees drawn on the server and in the browser |
 | The browser keeps the server's elements, given the same components and package version | Server render then hydration, for every mode and every feature document |
 | A deeply nested tree cannot overflow the stack | The guard's depth limit, and a tree 10,000 deep |
 
-Every one of these decisions is made by `@canonical/markdown-core`; this
-package only spells the guarded tree for Svelte. A component you put in the
-map receives the attributes that pass, and is trusted with what it does with
-them.
+Every decision about what is safe is made by `@canonical/markdown-core`; this
+package only picks and spells the guarded attributes for Svelte. Its own
+components never spread a document's attributes onto an element: each sets
+the attributes it uses by name. A component you put in the map receives the
+attributes that pass, and is trusted with what it does with them; one that
+spreads them onto an element is trusted with whatever a text writes.
 
 ## Public API
 
@@ -248,7 +263,8 @@ them.
 - `defaultComponents` — the design-system elements `Markdown` uses by default.
 - `MarkdownProps`, `MarkdownTreeProps` — their props.
 - `MarkdownComponents` — the shape of a components map.
-- `MarkdownElementProps` — the props an element override receives for its tag.
+- `MarkdownElementProps`, `MarkdownElementAttributes` — the props an element
+  override receives, and the attributes among them.
 - `MarkdownTagProps`, `MarkdownTagComponent` — the props a tag's component
   receives, and the type of a tag's entry in the map.
 
@@ -261,11 +277,10 @@ Reading (`readMarkdown`, `extractHeadings`, the limits and their types) is in
 - **Children are a snippet.** A tag or element override receives `children`
   as a Svelte snippet, absent when the element is empty, and renders it with
   `{@render children?.()}`.
-- **No `node` prop.** Overrides receive attributes and `children` only, so a
-  component can spread its props onto an element without writing
-  `node="[object Object]"`.
-- **HTML attribute names.** Element overrides receive `class` and `for`, not
-  `className` and `htmlFor`.
+- **No `node` prop.** Overrides receive attributes and `children` only.
+- **A fixed set of attributes, by name.** An element is drawn with the
+  attributes Markdown produces, each set by name with its HTML spelling
+  (`class`, not `className`); any other property of a tree is not drawn.
 - **Inline code is a plain `<code>`.** The Svelte design system has no
   inline-code element yet; the React package draws `InlineCode`.
 - **A table cell's alignment is the `align` attribute**, where the React

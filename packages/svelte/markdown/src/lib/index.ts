@@ -11,6 +11,7 @@ export * from "./Markdown/index.js";
 export * from "./MarkdownTree/index.js";
 export type {
   MarkdownComponents,
+  MarkdownElementAttributes,
   MarkdownElementProps,
   MarkdownTagComponent,
   MarkdownTagProps,

@@ -19,16 +19,18 @@ describe("toDrawnNodes", () => {
       toDrawnNodes(
         [
           element("em"),
+          element("Callout"),
           element("h1"),
           element("p"),
           { type: "text", value: "t" },
         ],
-        { em: Probe, h1: "h3" },
+        { em: Probe, Callout: Probe, h1: "h3" },
       ),
-    ).toEqual([
-      { kind: "component", component: Probe, attributes: {}, children: [] },
-      { kind: "element", tagName: "h3", attributes: {}, children: [] },
-      { kind: "element", tagName: "p", attributes: {}, children: [] },
+    ).toMatchObject([
+      { kind: "override", component: Probe, children: [] },
+      { kind: "tag", component: Probe, props: {}, children: [] },
+      { kind: "element", tagName: "h3", children: [] },
+      { kind: "element", tagName: "p", children: [] },
       { kind: "text", value: "t" },
     ]);
   });
@@ -44,8 +46,8 @@ describe("toDrawnNodes", () => {
   });
 
   it("looks up only the map's own entries", () => {
-    expect(toDrawnNodes([element("constructor")], {})).toEqual([
-      { kind: "element", tagName: "constructor", attributes: {}, children: [] },
+    expect(toDrawnNodes([element("constructor")], {})).toMatchObject([
+      { kind: "element", tagName: "constructor", children: [] },
     ]);
   });
 });

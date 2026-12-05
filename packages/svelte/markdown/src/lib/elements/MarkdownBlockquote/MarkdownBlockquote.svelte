@@ -6,19 +6,18 @@
 
   const {
     children,
+    id,
+    class: className,
     "data-admonition": admonition,
-    ...rest
-  }: MarkdownElementProps<"blockquote"> & {
-    readonly "data-admonition"?: unknown;
-  } = $props();
+  }: MarkdownElementProps = $props();
 </script>
 
-{#if isAdmonitionKind(admonition)}{@const { criticality, label } = ADMONITION_PRESENTATION[admonition]}<Announcement {criticality} heading={label}>{@render children?.()}</Announcement>{:else}<blockquote {...rest}>{@render children?.()}</blockquote>{/if}
+{#if isAdmonitionKind(admonition)}{@const { criticality, label } = ADMONITION_PRESENTATION[admonition]}<Announcement {criticality} heading={label}>{@render children?.()}</Announcement>{:else}<blockquote {id} class={className}>{@render children?.()}</blockquote>{/if}
 
 <!-- @component
 Renders a Markdown blockquote. An admonition (`> [!NOTE]`, `> [!WARNING]`, …)
 becomes a design-system announcement whose criticality and heading follow its
-kind; any other quote stays a `<blockquote>` carrying its own attributes. The
+kind; any other quote stays a `<blockquote>` with its `id` and `class`. The
 announcement is a different element, so a quote's attributes (such as `cite`)
 do not carry over to it.
 -->
