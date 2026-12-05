@@ -28,23 +28,61 @@ synchronous.
 
 | Option | Default | Effect |
 |---|---|---|
-| `sanitize` | `true` | Filter the tree against a GitHub-like allow-list. Raw HTML never becomes elements either way: sanitised, it is removed; unsanitised, it is kept as text. Links and image sources with an unsafe protocol are emptied either way. |
+| `sanitize` | `true` | What becomes of raw HTML in the text, which never becomes elements: sanitised, it is removed; unsanitised, it is kept as text. Everything else is the same either way: only the elements and properties Markdown produces (`ELEMENT_PROPERTIES`), and links and image sources with an unsafe protocol emptied. |
 | `tags` | none | The tags the text may use: names that start with a capital letter. With none, the text is plain Markdown. |
 | `limits` | `DEFAULT_LIMITS` | Any of `MarkdownLimits` to raise or lower; see "Limits". |
 
 `errors` lists `{ line, column, message }`:
 
 - **Problems in tags**: a tag not in `tags`, a lower-case HTML tag, a
-  fragment, a brace value or spread, an event-handler, `style`, `ref`, `key`,
-  `children` or `dangerouslySetInnerHTML` attribute, or a tag the parser
-  cannot read. The text is then read as plain Markdown, where it shows the
-  same words and raw HTML never becomes live, and `tree` is that reading.
+  fragment, a brace value or spread, a tag the parser cannot read, or an
+  attribute the rules below refuse. The text is then read as plain
+  Markdown, where it shows the same words and raw HTML never becomes live,
+  and `tree` is that reading. No attribute is ever emptied or dropped
+  without an error.
 - **A limit**: the tree is the text as written, in one paragraph of plain
   text, and the one error names the limit, where it was passed.
 
 Tags are read with the tag part of the MDX parser only, with raw HTML off, so
 no expression or import can be written. Attributes are quoted strings, or
 bare (`true`). A paragraph that holds only tags loses its `<p>`, as in MDX.
+
+### What a tag's attributes may hold
+
+The same rules hold when reading a text (an error, with its line and
+column) and when drawing a stored tree (the attribute is dropped):
+
+- **Spelling**: lower camel case (`href`, `iconSet`), or a lower-case
+  `data-…` or `aria-…` name.
+- **Refused names**, in any case: event handlers (`on…`), `style`,
+  `children`, `dangerouslySetInnerHTML`, `key`, `ref`, `srcDoc`, `is`,
+  `form` and a button's `form…` overrides (`formAction`, `formEncType`,
+  `formMethod`, `formNoValidate`, `formTarget`), `httpEquiv`,
+  `contentEditable`, `innerHTML`, `outerHTML`, `innerText`, `outerText`,
+  `textContent`; and, spelled exactly, every name an object inherits
+  (`hasOwnProperty`, `toString`, `constructor`, `__proto__`, …). Each one
+  changes what the page around the element does; the list is not meant to
+  name every risky attribute, which is what the value rules are for.
+- **`id` and `name`** must contain a hyphen, so they cannot shadow a
+  global.
+- **Any value**, whatever the name, must not start with `javascript:`,
+  `vbscript:`, `data:`, `blob:` or `file:`, once controls and whitespace are
+  stripped the way a browser strips a URL. A component may pass any prop on
+  as a URL (`to`, `url`, `destination`), so this does not depend on names.
+- **URL attributes**: the attributes HTML defines as URLs (`href`, `src`,
+  `cite`, `action`, `data`, `ping`, `poster`, …, without `icon`, which is a
+  URL only on `<menuitem>`), `background`, `longdesc`, and any name
+  containing `href`, `src`, `action` or `base` (`imageSrc`, `xmlBase`) must
+  hold relative URLs or `http`, `https`, `irc`, `ircs`, `mailto` or `xmpp`
+  ones; every candidate of a `srcSet` and every URL of a `ping` is checked.
+  A protocol-relative URL (`//host/a`) is kept, as a Markdown link keeps it.
+
+So `<Icon icon="mdi:home" />` and `data-time="time: 3pm"` are kept, and
+`title="Data: the basics"` or `actionLabel="Save: now"` are errors.
+
+The package checks names and values as above. A component decides what it
+does with each prop it receives; one that spreads unknown props onto an
+element is trusted with whatever passes.
 
 ## Limits
 
@@ -96,15 +134,35 @@ import { guardTree } from "@canonical/markdown-core/draw";
 const safe = guardTree(untrustedTree, { tagNames: Object.keys(components) });
 ```
 
-`guardTree` rebuilds a tree from what is safe to draw. It keeps text, the
-elements Markdown produces and the tags named in `tagNames`; it refuses any
-other element or node, event handlers, `style`, values a text could not
-write, an `id` or `name` that could shadow a page global, and anything deeper
-than `MAX_TREE_DEPTH`; it empties unsafe URLs; and, unless `sanitize` is
-`false`, it sanitises the result with the schema `readMarkdown` uses. Every
-drawer runs it, so drawers for different frameworks draw the same elements
-and attributes, and a stored tree can hold nothing a freshly read one could
-not.
+`guardTree` rebuilds a tree from what is safe to draw, and needs no
+framework to make it so: what it returns can be written into a page as it
+is. A stored tree may hold only what the reader produces:
+
+- **Elements**: text, the elements Markdown produces, and the tags named in
+  `tagNames`. Any other element (`script`, `iframe`, a tag with no
+  component) is refused with its content; raw HTML, comments and any other
+  node, and anything deeper than `MAX_TREE_DEPTH`, are refused.
+- **Properties of an HTML element**: only those `ELEMENT_PROPERTIES` lists
+  for its tag, with the values the reader gives them (a checkbox's `type`,
+  `checked` and `disabled`; a cell's `align` as `left`, `center` or
+  `right`; a code block's `language-…` class; `user-content-` ids); unsafe
+  URLs are emptied. Every other property is dropped.
+- **Attributes of a tag**: the rules of "What a tag's attributes may hold";
+  a refused attribute is dropped.
+- **Placement**: what sits inside each element follows `ELEMENT_CONTENT`,
+  the placements the reader produces, so a browser never moves the markup
+  and hydration keeps the server's HTML. A known element out of place (a
+  paragraph in a paragraph, a link in a link, a row outside a table) is
+  unwrapped and its content kept; text where only the parts of a list or
+  table may sit is dropped. A tag sits wherever text may, and its content is
+  checked as if it were not there: only its component knows what it draws,
+  so a tag used in a line of text must draw phrasing content.
+
+Every tree `readMarkdown` returns, sanitised or not, comes back unchanged.
+Every drawer runs it, so drawers for different frameworks draw the same
+elements and attributes. `./draw` also exports the drawing rules a drawer
+must share: `toAttributeName` for spelling a property as an attribute, and
+`filterDrawnChildren` for the whitespace a table section leaves undrawn.
 
 ## Headings
 
@@ -124,10 +182,14 @@ of `@canonical/markdown-react` does.
 ## Testing a drawer
 
 `@canonical/markdown-core/testing` exports the corpus every drawer's tests
-render: feature documents that use tags, ordinary prose, and hostile
-documents, each with the HTML a drawer must produce for it with the corpus
-components described in its documentation, and the number of errors
-`readMarkdown` reports. Two drawers that pass it draw alike.
+render: feature documents that use tags, plain Markdown documents, ordinary
+prose and hostile documents, each with the HTML a drawer must produce for
+it with the corpus components described in its documentation and the
+number of errors `readMarkdown` reports; and hostile stored trees, each
+with the tree `guardTree` returns and the HTML drawn from it. Two drawers
+that pass it draw alike. It also exports a seeded generator of texts and
+trees whose attribute names come from a pool of hazardous names, for
+checking that reading and drawing never throw.
 
 ## Public API
 
@@ -141,13 +203,29 @@ components described in its documentation, and the number of errors
 
 From `@canonical/markdown-core/draw`:
 
-- `guardTree`, `GuardTreeOptions` — rebuild a tree from what is safe to draw.
+- `guardTree`, `GuardTreeOptions` — rebuild a tree from what is safe to
+  draw; the one call a drawer must make.
 - `MAX_TREE_DEPTH` — how deep a tree `guardTree` draws.
+- `KNOWN_ELEMENTS`, `VOID_ELEMENTS` — the elements a tree may hold, and
+  those a drawer gives no children.
+- `ELEMENT_PROPERTIES`, `ELEMENT_CONTENT`, `ElementProperties`,
+  `PropertyRule`, `AllowedValue`, `ContentRule` — what each element may
+  carry and hold, for a drawer that sets each property by name.
+- `isTagName` — whether a name is a tag, drawn by a component.
+- `toAttributeName` — the HTML attribute a property is drawn as.
+- `filterDrawnChildren` — the children a drawer draws, without the
+  whitespace a table section cannot hold.
 - `ADMONITION_KINDS`, `isAdmonitionKind`, `AdmonitionKind` — the five
   admonition kinds a drawer's elements present.
 
 From `@canonical/markdown-core/testing`:
 
-- `featureDocuments`, `proseDocuments`, `hostileDocuments`, `CORPUS_TAGS`,
-  `CorpusDocument` — the corpus.
+- `featureDocuments`, `markdownDocuments`, `proseDocuments`,
+  `hostileDocuments`, `CORPUS_TAGS`, `CorpusDocument` — the documents, with
+  their expected HTML and error counts.
+- `hostileTrees`, `CorpusTree` — stored trees, with their guarded trees and
+  expected HTML.
+- `createRandom`, `generateText`, `generateTree`, `FUZZ_TAGS`,
+  `FUZZ_ATTRIBUTE_NAMES`, `FUZZ_ATTRIBUTE_VALUES`, `Random` — seeded random
+  inputs for checking that nothing throws.
 - The smaller fixture documents the package's own tests use.
