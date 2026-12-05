@@ -206,7 +206,7 @@ describe("PhoneInput (presentational)", () => {
   it("carries the native constraints that work without scripting", () => {
     render(<PhoneInput defaultCountry="US" name="mobile" />);
     const number = screen.getByLabelText("Phone number");
-    expect(number).toHaveAttribute("name", "mobile");
+    expect(number).toHaveAttribute("name", "mobile-national");
     expect(number).toHaveAttribute("autocomplete", "tel-national");
     expect(number).toHaveAttribute("inputmode", "tel");
     // A pattern needs a title, or the browser's validation bubble is blank.
@@ -229,6 +229,47 @@ describe("PhoneInput (presentational)", () => {
   it("leaves the country select unnamed when the input has no name", () => {
     render(<PhoneInput defaultCountry="GB" />);
     expect(screen.getByLabelText("Country code")).not.toHaveAttribute("name");
+  });
+
+  it("posts the E.164 number as its name once it runs in the browser", () => {
+    const { container } = render(
+      <form>
+        <PhoneInput defaultCountry="US" name="mobile" value="+14165550123" />
+      </form>,
+    );
+    expect(
+      Object.fromEntries(
+        new FormData(container.querySelector("form") as HTMLFormElement),
+      ),
+    ).toEqual({
+      "mobile-country": "US",
+      "mobile-national": "4165550123",
+      mobile: "+14165550123",
+    });
+  });
+
+  it("posts nothing while disabled or unnamed", () => {
+    const { container } = render(
+      <form>
+        <PhoneInput
+          defaultCountry="US"
+          name="mobile"
+          value="+15551234"
+          disabled
+        />
+        <PhoneInput defaultCountry="US" value="+15551234" />
+      </form>,
+    );
+    const form = container.querySelector("form") as HTMLFormElement;
+    expect(form.querySelectorAll('input[type="hidden"]')).toHaveLength(1);
+    expect([...new FormData(form).keys()]).toEqual([]);
+  });
+
+  it("posts an empty E.164 number while the number is empty", () => {
+    const { container } = render(
+      <PhoneInput defaultCountry="US" name="mobile" />,
+    );
+    expect(container.querySelector('input[type="hidden"]')).toHaveValue("");
   });
 
   it("puts the id on the number input, so a label targets the real control", () => {

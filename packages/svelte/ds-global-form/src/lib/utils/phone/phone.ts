@@ -54,9 +54,11 @@ export function formatPhone(value: string, pattern?: string): string {
 }
 
 /**
- * Decodes the two controls a phone field named `name` posts without
- * JavaScript: the national number as `<name>` and the country code as
- * `<name>-country`.
+ * Decodes the two controls a phone field named `name` always posts, with or
+ * without JavaScript: the national number as `<name>-national` and the
+ * country code as `<name>-country`. The hidden `<name>`, which holds the
+ * E.164 number with JavaScript and is empty without it, is not read, so a post
+ * decodes the same either way.
  */
 export function decodePhone(
   data: FormData,
@@ -64,7 +66,7 @@ export function decodePhone(
   countries: readonly PhoneCountry[] = phoneCountries,
 ): { structured: PhoneValue; e164: string } {
   const countryEntries = data.getAll(`${name}-country`);
-  const numberEntries = data.getAll(name);
+  const numberEntries = data.getAll(`${name}-national`);
   const countryCode = countryEntries.at(0);
   const numberText = numberEntries.at(0);
   if (

@@ -461,8 +461,9 @@ field stops the submit itself. `messages` replaces any text, and
 
 `PhoneInput` (and `inputType: "phone"`) binds an E.164 string, or a structured
 `{ countryCode, number }` with `valueFormat="structured"`. Countries come from
-`phoneCountries` in `@canonical/ds-utils`. With a `name`, both controls post
-without JavaScript: the number as `<name>` and the country code as
-`<name>-country`. On the server, `decodePhone(formData, name)` turns the two
-entries into both formats (pass a third `countries` argument for a custom
-dataset).
+`phoneCountries` in `@canonical/ds-utils`. With a `name`, the number posts as
+`<name>-national` and the country code as `<name>-country`, with or without
+JavaScript, and a hidden `<name>` carries the E.164 number, empty without
+JavaScript. On the server, `decodePhone(formData, name)` turns the two parts
+into both formats, so a post decodes the same either way (pass a third
+`countries` argument for a custom dataset).

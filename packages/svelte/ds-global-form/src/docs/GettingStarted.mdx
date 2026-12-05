@@ -603,7 +603,7 @@ Custom components render their own label, description and error, and bind their 
     <tr><td><code>"datetime"</code></td><td>DateTimeField</td><td>HTML5 datetime-local picker</td></tr>
     <tr><td><code>"file"</code></td><td>FileUploadField</td><td>File picker with validation (<code>accept</code>, <code>maxSize</code>, <code>maxFiles</code>)</td></tr>
     <tr><td><code>"color"</code></td><td>ColorField</td><td>Color picker with swatches and optional hex input (work in progress)</td></tr>
-    <tr><td><code>"phone"</code></td><td>PhoneField</td><td>International phone with country selector</td></tr>
+    <tr><td><code>"phone"</code></td><td>PhoneField</td><td>International phone with country selector. The number posts as <code>&lt;name&gt;-national</code> and the country code as <code>&lt;name&gt;-country</code>; a hidden <code>&lt;name&gt;</code> carries the E.164 number, empty without JavaScript</td></tr>
     <tr><td><code>"hidden"</code></td><td>HiddenField</td><td>Hidden form value (no visible UI)</td></tr>
     <tr><td><code>"custom"</code></td><td>Your component</td><td>Custom input via the <code>component</code> prop</td></tr>
   </tbody>
