@@ -9,9 +9,8 @@ import { MarkdownTable } from "./MarkdownTable/index.js";
  * admonitions as announcements, inline code as `InlineCode`, fenced code as a
  * scrollable code block, and tables with the design system's spacing.
  *
- * Headings need no entry: their ids come from `rehypePreset`, which every
- * renderer in this package runs, so an `h1`–`h6` override receives the `id`
- * among its props.
+ * Headings need no entry: `readMarkdown` and the MDX preset give each one
+ * its id, so an `h1`–`h6` override receives the `id` among its props.
  *
  * A `components` map replaces this one rather than merging with it. To keep
  * these elements and change one, spread them: `{ ...defaultComponents, a: Link }`.
