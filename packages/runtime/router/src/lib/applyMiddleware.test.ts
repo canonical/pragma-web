@@ -1,16 +1,27 @@
 import { describe, expect, it } from "vitest";
 import applyMiddleware from "./applyMiddleware.js";
 import route from "./route.js";
-import type {
-  RouteContentProps,
-  RouteMiddleware,
-  StandardSchemaV1,
-} from "./types.js";
+import type { RouteMiddleware, StandardSchemaV1 } from "./types.js";
 
-type DemoContentProps = RouteContentProps<
-  Record<string, never>,
-  Record<string, never>
->;
+const wrapContent =
+  (label: string): RouteMiddleware =>
+  (currentRoute) => {
+    const content = currentRoute.content;
+
+    if (!content) {
+      return currentRoute;
+    }
+
+    return {
+      ...currentRoute,
+      content: (props) => `${label}(${String(content(props))})`,
+    };
+  };
+
+const prefixUrl: RouteMiddleware = (currentRoute) => ({
+  ...currentRoute,
+  url: `/api${currentRoute.url}`,
+});
 
 describe("applyMiddleware", () => {
   it("composes middleware from outermost to innermost based on array order", () => {
@@ -19,25 +30,9 @@ describe("applyMiddleware", () => {
       content: () => "content",
     });
 
-    const middlewareA = ((currentRoute: typeof baseRoute) => {
-      return {
-        ...currentRoute,
-        content: (props: DemoContentProps) =>
-          `A(${currentRoute.content(props)})`,
-      };
-    }) as RouteMiddleware;
-
-    const middlewareB = ((currentRoute: typeof baseRoute) => {
-      return {
-        ...currentRoute,
-        content: (props: DemoContentProps) =>
-          `B(${currentRoute.content(props)})`,
-      };
-    }) as RouteMiddleware;
-
     const [enhancedRoute] = applyMiddleware([baseRoute] as const, [
-      middlewareA,
-      middlewareB,
+      wrapContent("A"),
+      wrapContent("B"),
     ]);
 
     expect(
@@ -60,10 +55,10 @@ describe("applyMiddleware", () => {
       meta: { auth: true },
     });
 
-    const withLogging = ((currentRoute) => ({
+    const withLogging: RouteMiddleware = (currentRoute) => ({
       ...currentRoute,
       meta: { ...currentRoute.meta, logged: true },
-    })) as RouteMiddleware;
+    });
 
     const [enhanced1, enhanced2] = applyMiddleware(
       [publicRoute, protectedRoute] as const,
@@ -80,15 +75,7 @@ describe("applyMiddleware", () => {
       content: () => "user",
     });
 
-    // Middleware that prefixes the URL
-    const prefixer = ((currentRoute: typeof baseRoute) => {
-      return {
-        ...currentRoute,
-        url: `/api${currentRoute.url}`,
-      };
-    }) as RouteMiddleware;
-
-    const [enhanced] = applyMiddleware([baseRoute] as const, [prefixer]);
+    const [enhanced] = applyMiddleware([baseRoute] as const, [prefixUrl]);
 
     // parse should use the new URL pattern
     expect(enhanced.parse("/api/users/42")).toEqual({ id: "42" });
@@ -132,14 +119,7 @@ describe("applyMiddleware", () => {
       content: ({ params }) => String(params.id),
     });
 
-    const prefixer = ((currentRoute: typeof baseRoute) => {
-      return {
-        ...currentRoute,
-        url: `/api${currentRoute.url}`,
-      };
-    }) as RouteMiddleware;
-
-    const [enhanced] = applyMiddleware([baseRoute] as const, [prefixer]);
+    const [enhanced] = applyMiddleware([baseRoute] as const, [prefixUrl]);
 
     expect(enhanced.parse("/api/users/42")).toEqual({ id: 42 });
     expect(enhanced.parse("/api/users/abc")).toBeNull();

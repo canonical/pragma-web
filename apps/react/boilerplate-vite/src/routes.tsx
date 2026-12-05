@@ -3,9 +3,7 @@ import { Head } from "@canonical/react-head";
 import {
   type AnyRoute,
   group,
-  type NavigationContext,
   type RouteMiddleware,
-  type RouteParamValues,
   redirect,
   route,
   wrapper,
@@ -49,34 +47,25 @@ export function getAuthRedirectForMatch(match: {
 }
 
 export function withAuth(loginPath: string): RouteMiddleware {
-  return <TRoute extends AnyRoute>(currentRoute: TRoute): TRoute => {
+  return (currentRoute) => {
     if (!protectedPaths.has(currentRoute.url)) {
       return currentRoute;
     }
 
     const currentWarm = currentRoute.warm;
-    const guardedWarm = (
-      params: unknown,
-      search: unknown,
-      context: NavigationContext,
-    ) => {
-      if (!hasDemoAuth(search)) {
-        const from = currentRoute.render(
-          (params ?? {}) as RouteParamValues | Record<string, never>,
-        );
 
-        redirect(`${loginPath}?from=${encodeURIComponent(from)}`, 302);
-      }
+    return {
+      ...currentRoute,
+      warm: (params, search, navigation) => {
+        if (!hasDemoAuth(search)) {
+          const from = currentRoute.render(params);
 
-      if (currentWarm) {
-        return currentWarm(params, search, context);
-      }
+          redirect(`${loginPath}?from=${encodeURIComponent(from)}`, 302);
+        }
+
+        return currentWarm?.(params, search, navigation);
+      },
     };
-
-    // Overriding `warm` widens the property's type, so the object needs a
-    // local assertion back to TRoute; the middleware's signature itself is
-    // now the real generic contract.
-    return { ...currentRoute, warm: guardedWarm } as TRoute;
   };
 }
 

@@ -18,7 +18,8 @@ import type { AnyRoute, RouteMap } from "@canonical/router-core";
  * When no registration exists the fallback is `RouteMap` (any string key),
  * which compiles but provides no autocomplete or typo detection. A declared
  * `meta` types every route's `meta` (see `RouteMeta` in
- * `@canonical/router-core`).
+ * `@canonical/router-core`), and a declared `context` types the value every
+ * `warm` receives (see `RouterContext`).
  */
 // biome-ignore lint/suspicious/noEmptyInterface: must be an interface for declaration merging
 export interface RouterRegister {}
