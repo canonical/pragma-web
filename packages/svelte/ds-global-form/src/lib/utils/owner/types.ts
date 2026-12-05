@@ -119,6 +119,16 @@ export type FormOwner<Values extends FormValues = FormValues> = {
    * `event.preventDefault()` to stop the browser posting the form.
    */
   submit?(event: SubmitEvent): void;
+  /**
+   * Called by a field array before it writes the array at `name`, to move the
+   * state kept under it, such as errors and touched fields, with its items:
+   * `toIndex` returns an item's new index, or `undefined` for an item that is
+   * gone.
+   */
+  reindex?(
+    name: Path<Values>,
+    toIndex: (index: number) => number | undefined,
+  ): void;
 };
 
 /** The owner state of one field, to spread onto a `Field` or field component. */
@@ -166,8 +176,13 @@ export type FormStateOptions<Values extends FormValues = FormValues> = {
    * `form.errors`. Validation replaces them, and `reset` clears them.
    */
   errors?: FormErrors<Values>;
-  /** Returns the messages of the invalid fields. Leave a valid field out. */
-  validate?: (values: Readonly<Values>) => FormErrors<Values>;
+  /**
+   * Returns the messages of the invalid fields, or a promise of them, as
+   * react-hook-form's asynchronous resolvers do. Leave a valid field out.
+   */
+  validate?: (
+    values: Readonly<Values>,
+  ) => FormErrors<Values> | Promise<FormErrors<Values>>;
   /** When to validate. Default: "onSubmit". */
   mode?: ValidationMode;
   /**
@@ -189,12 +204,18 @@ export type FormState<Values extends FormValues = FormValues> =
     readonly isSubmitted: boolean;
     /** Is an asynchronous `onSubmit` running. */
     readonly isSubmitting: boolean;
+    /** Is an asynchronous validation running. */
+    readonly isValidating: boolean;
     getValue<Name extends Path<Values>>(
       name: Name,
     ): PathValue<Values, Name> | undefined;
     getError(name: Path<Values>): string | undefined;
     blur(name: Path<Values>): void;
     submit(event: SubmitEvent): void;
+    reindex(
+      name: Path<Values>,
+      toIndex: (index: number) => number | undefined,
+    ): void;
   };
 
 /** A field's asynchronous check: resolves to its message, or `undefined` when valid. */
@@ -280,13 +301,16 @@ export type FieldArray<Item> = {
    * `remove`: key an `{#each}` by it.
    */
   readonly items: readonly { readonly key: string; readonly value: Item }[];
-  /** Adds an item at the end. */
+  /** Adds an item at the end, without errors or touched fields. */
   append(value: Item): void;
-  /** Removes the item at `index`. */
+  /** Removes the item at `index`, with its errors and touched fields. */
   remove(index: number): void;
-  /** Moves the item at `from` to `to`, shifting the items between. */
+  /**
+   * Moves the item at `from` to `to`, shifting the items between, with their
+   * errors and touched fields.
+   */
   move(from: number, to: number): void;
-  /** Replaces every item, with new keys. */
+  /** Replaces every item, with new keys, clearing their errors and touched fields. */
   replace(values: readonly Item[]): void;
 };
 

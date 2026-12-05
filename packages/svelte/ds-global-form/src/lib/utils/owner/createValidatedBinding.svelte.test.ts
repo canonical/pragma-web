@@ -185,4 +185,16 @@ describe("createValidatedBinding", () => {
     );
     expect(owner.getError?.("contacts.0.email")).toBe("Enter an email");
   });
+
+  it("hands a field array's reindex to the owner it wraps", () => {
+    const owner = createValidatedBinding(
+      createFormState({
+        defaultValues: { contacts: [{ email: "" }, { email: "x" }] },
+        errors: { "contacts.1.email": "Enter an email" },
+      }),
+      {},
+    );
+    owner.reindex?.("contacts", (index) => (index === 0 ? undefined : 0));
+    expect(owner.getError?.("contacts.0.email")).toBe("Enter an email");
+  });
 });
