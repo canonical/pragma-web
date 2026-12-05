@@ -1,11 +1,11 @@
 import { Button, Card } from "@canonical/react-ds-global";
 import { Field, Form } from "@canonical/react-ds-global-form";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { BucketPage, Peer, Row } from "./measure.js";
+import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
 
 const meta = {
   title: "Spacing buckets/05 Gaps",
-  parameters: { layout: "fullscreen" },
+  ...bucketStory,
 } satisfies Meta;
 
 export default meta;

@@ -1,4 +1,5 @@
 import { SwitchInput } from "@canonical/react-ds-global-form";
+import type { Meta } from "@storybook/react-vite";
 import {
   type CSSProperties,
   createContext,
@@ -43,7 +44,21 @@ const colors: Record<Kind, string> = {
   guide: "rgb(204 0 102 / 0.45)",
 };
 
-const MeasurementsContext = createContext({ bands: true, grid: false });
+const BandsContext = createContext(true);
+const BucketGridContext = createContext(false);
+
+export const bucketStory = {
+  parameters: { layout: "fullscreen", spacingBucketBaseline: true },
+  decorators: [
+    (Story, { globals }) => (
+      <BucketGridContext.Provider
+        value={globals.spacingBucketBaseline === true}
+      >
+        <Story />
+      </BucketGridContext.Provider>
+    ),
+  ],
+} satisfies Pick<Meta, "parameters" | "decorators">;
 const px = (value: string): number => Number.parseFloat(value) || 0;
 const styleOf = (element: Element): CSSStyleDeclaration =>
   (element.ownerDocument.defaultView ?? window).getComputedStyle(element);
@@ -175,9 +190,10 @@ const measureGrid = (
   });
   const metrics = reference && gridMetrics(reference);
   if (!metrics) return frameGrids;
+  const { left, top, right, bottom } = origin;
   const boxes = frames.reduce<Box[]>(
     (boxes, { clip }) => boxes.flatMap((box) => cutOut(box, clip)),
-    [origin],
+    [{ left, top, right, bottom }],
   );
   return [
     ...boxes.map((box): BaselineGrid => ({ ...box, ...metrics, scope: "row" })),
@@ -393,8 +409,8 @@ const measurePeer = (peer: HTMLElement): Shape[] => {
 };
 
 /**
- * One bucket: its rule, why the peers share it, two independent measurement
- * overlays, and one section per tier.
+ * One bucket: its rule, why the peers share it, the measurement bands switch,
+ * and one section per tier.
  */
 export function BucketPage({
   rule,
@@ -406,16 +422,9 @@ export function BucketPage({
   readonly children: (tier: Tier) => ReactNode;
 }): ReactElement {
   const [bands, setBands] = useState(true);
-  const [grid, setGrid] = useState(false);
   const switchId = useId();
-  const gridId = useId();
-  const switchStyle: CSSProperties = {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "var(--ds-spacing-mark)",
-  };
   return (
-    <MeasurementsContext.Provider value={{ bands, grid }}>
+    <BandsContext.Provider value={bands}>
       <main
         style={{
           display: "grid",
@@ -432,27 +441,17 @@ export function BucketPage({
           <p>{why}</p>
           <div
             style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "var(--ds-spacing-group)",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "var(--ds-spacing-mark)",
             }}
           >
-            <div style={switchStyle}>
-              <SwitchInput
-                id={switchId}
-                checked={bands}
-                onChange={(event) => setBands(event.currentTarget.checked)}
-              />
-              <label htmlFor={switchId}>Measurement bands</label>
-            </div>
-            <div style={switchStyle}>
-              <SwitchInput
-                id={gridId}
-                checked={grid}
-                onChange={(event) => setGrid(event.currentTarget.checked)}
-              />
-              <label htmlFor={gridId}>Baseline grid</label>
-            </div>
+            <SwitchInput
+              id={switchId}
+              checked={bands}
+              onChange={(event) => setBands(event.currentTarget.checked)}
+            />
+            <label htmlFor={switchId}>Measurement bands</label>
           </div>
         </header>
         {tiers.map(({ tier, label }) => (
@@ -462,7 +461,7 @@ export function BucketPage({
           </section>
         ))}
       </main>
-    </MeasurementsContext.Provider>
+    </BandsContext.Provider>
   );
 }
 
@@ -480,7 +479,8 @@ export function Row({
   readonly style?: CSSProperties;
 }): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
-  const { bands, grid } = useContext(MeasurementsContext);
+  const bands = useContext(BandsContext);
+  const grid = useContext(BucketGridContext);
   const [shapes, setShapes] = useState<Shape[]>([]);
   const [grids, setGrids] = useState<BaselineGrid[]>([]);
   useLayoutEffect(() => {
@@ -566,6 +566,8 @@ export function Row({
       });
       doc.addEventListener("scroll", schedule, true);
       doc.addEventListener("transitionend", schedule, true);
+      // DesktopFrame clones stylesheets that can finish loading after the portal renders.
+      doc.head.addEventListener("load", schedule, true);
       doc.fonts.addEventListener("loadingdone", schedule);
       return mutations;
     });
@@ -578,6 +580,7 @@ export function Row({
       for (const doc of docs) {
         doc.removeEventListener("scroll", schedule, true);
         doc.removeEventListener("transitionend", schedule, true);
+        doc.head.removeEventListener("load", schedule, true);
         doc.fonts.removeEventListener("loadingdone", schedule);
       }
     };

@@ -1,11 +1,11 @@
 import { SideNavigation } from "@canonical/react-ds-app";
 import { Card, Chip, Tile } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { BucketPage, DesktopFrame, Peer, Row } from "./measure.js";
+import { BucketPage, bucketStory, DesktopFrame, Peer, Row } from "./measure.js";
 
 const meta = {
   title: "Spacing buckets/06 Surfaces",
-  parameters: { layout: "fullscreen" },
+  ...bucketStory,
 } satisfies Meta;
 
 export default meta;

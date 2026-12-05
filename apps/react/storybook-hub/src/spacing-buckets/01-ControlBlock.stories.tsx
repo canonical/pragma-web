@@ -6,11 +6,11 @@ import {
   TextInput,
 } from "@canonical/react-ds-global-form";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { BucketPage, Peer, Row } from "./measure.js";
+import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
 
 const meta = {
   title: "Spacing buckets/01 Control block",
-  parameters: { layout: "fullscreen" },
+  ...bucketStory,
 } satisfies Meta;
 
 export default meta;

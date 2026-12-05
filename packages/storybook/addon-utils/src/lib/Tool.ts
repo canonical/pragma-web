@@ -25,6 +25,7 @@ import {
   KEY_GRID,
   KEY_OUTLINES,
   KEY_SCHEME,
+  KEY_SPACING_BUCKET_BASELINE,
   SCHEME_MODES,
   type SchemeMode,
 } from "../constants.js";
@@ -64,6 +65,11 @@ export const Tool: FC<{ api: API }> = memo(function UtilsToolbar({ api }) {
   const paramContext = useParameter<ContextMode>(KEY_CONTEXT);
   const paramBaseline = useParameter<boolean>(KEY_BASELINE);
   const paramOutlines = useParameter<boolean>(KEY_OUTLINES);
+  const showBucketBaseline = useParameter<boolean>(
+    KEY_SPACING_BUCKET_BASELINE,
+    false,
+  );
+  const bucketBaseline = globals[KEY_SPACING_BUCKET_BASELINE] === true;
 
   // undefined = user hasn't touched → fall back to story parameter
   // any string (including "none") = user explicitly chose
@@ -251,6 +257,21 @@ export const Tool: FC<{ api: API }> = memo(function UtilsToolbar({ api }) {
       },
       createElement(RulerIcon),
     ),
+
+    showBucketBaseline &&
+      createElement(
+        ToggleButton,
+        {
+          variant: "ghost",
+          title: "Toggle spacing bucket baseline grid",
+          "aria-label": "Toggle spacing bucket baseline grid",
+          pressed: bucketBaseline,
+          onClick: () =>
+            updateGlobals({ [KEY_SPACING_BUCKET_BASELINE]: !bucketBaseline }),
+          size: "small",
+        },
+        createElement(RulerIcon),
+      ),
 
     // Outlines toggle
     createElement(

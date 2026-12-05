@@ -1,11 +1,18 @@
 import { SideNavigation } from "@canonical/react-ds-app";
 import { Badge, Chip, Tabs } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { BucketPage, DesktopFrame, Peer, Row, type Tier } from "./measure.js";
+import {
+  BucketPage,
+  bucketStory,
+  DesktopFrame,
+  Peer,
+  Row,
+  type Tier,
+} from "./measure.js";
 
 const meta = {
   title: "Spacing buckets/08 Density",
-  parameters: { layout: "fullscreen" },
+  ...bucketStory,
 } satisfies Meta;
 
 export default meta;

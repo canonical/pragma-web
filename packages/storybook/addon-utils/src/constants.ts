@@ -5,6 +5,7 @@ export const TOOL_ID = `${ADDON_ID}/tool`;
 export const KEY_GRID = "grid";
 export const KEY_SCHEME = "scheme";
 export const KEY_BASELINE = "baseline";
+export const KEY_SPACING_BUCKET_BASELINE = "spacingBucketBaseline";
 export const KEY_OUTLINES = "outlines";
 export const KEY_DENSITY = "density";
 export const KEY_CONTEXT = "context";

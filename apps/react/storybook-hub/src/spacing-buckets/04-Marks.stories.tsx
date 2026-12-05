@@ -2,11 +2,11 @@ import { SideNavigation } from "@canonical/react-ds-app";
 import { Accordion, Button } from "@canonical/react-ds-global";
 import { Field, Form } from "@canonical/react-ds-global-form";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { BucketPage, DesktopFrame, Peer, Row } from "./measure.js";
+import { BucketPage, bucketStory, DesktopFrame, Peer, Row } from "./measure.js";
 
 const meta = {
   title: "Spacing buckets/04 Marks",
-  parameters: { layout: "fullscreen" },
+  ...bucketStory,
 } satisfies Meta;
 
 export default meta;
