@@ -9,6 +9,9 @@ type NativeInputAttrs = Omit<
  * Props for the presentational Range control (no react-hook-form). The field
  * tier binds the NUMBER input (the canonical, registered control) by spreading
  * react-hook-form's `register()` result here; the slider is a JS-only mirror.
+ * Like the native range input it always has a value: without `value` it takes
+ * `defaultValue`, else the midpoint of `min` and `max` on the nearest step, and
+ * `required` does not apply.
  */
 export type RangeControlProps = NativeInputAttrs & {
   /**

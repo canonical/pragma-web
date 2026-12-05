@@ -1,5 +1,16 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { FormProvider, useForm } from "react-hook-form";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import {
+  FormProvider,
+  type UseFormProps,
+  type UseFormReturn,
+  useForm,
+} from "react-hook-form";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithForm } from "../../../testing/renderWithForm.js";
 import { RangeField } from "./index.js";
@@ -84,5 +95,71 @@ describe("RangeField", () => {
       target: { value: "73" },
     });
     expect(screen.getByRole("slider")).toHaveValue("73");
+  });
+
+  describe("always has a value", () => {
+    let methods: UseFormReturn;
+    function Host({
+      formProps,
+      ...props
+    }: {
+      formProps?: UseFormProps;
+      step?: number;
+      defaultValue?: number;
+    }) {
+      methods = useForm(formProps);
+      return (
+        <FormProvider {...methods}>
+          <form>
+            <RangeField
+              name="volume"
+              label="Volume"
+              min={0}
+              max={10}
+              {...props}
+            />
+          </form>
+        </FormProvider>
+      );
+    }
+
+    it("registers the native default when the form has no value", () => {
+      render(<Host step={3} />);
+      expect(methods.getValues("volume")).toBe(6);
+      expect(screen.getByLabelText("Volume")).toHaveValue(6);
+      expect(screen.getByRole("slider")).toHaveValue("6");
+    });
+
+    it("registers its default value when the form has no value", () => {
+      render(<Host defaultValue={2} />);
+      expect(methods.getValues("volume")).toBe(2);
+    });
+
+    it("keeps the form's own value", () => {
+      render(<Host formProps={{ defaultValues: { volume: 9 } }} />);
+      expect(methods.getValues("volume")).toBe(9);
+      expect(screen.getByLabelText("Volume")).toHaveValue(9);
+    });
+
+    it("is never required, since it always has a value", async () => {
+      render(<Host />);
+      const number = screen.getByLabelText("Volume");
+      expect(number).not.toHaveAttribute("required");
+      expect(number).not.toHaveAttribute("aria-required");
+      fireEvent.change(number, { target: { value: "" } });
+      await act(() => methods.trigger("volume"));
+      expect(methods.formState.errors.volume).toBeUndefined();
+    });
+
+    it("restores its default on a form reset", async () => {
+      render(<Host />);
+      fireEvent.change(screen.getByLabelText("Volume"), {
+        target: { value: "8" },
+      });
+      expect(methods.getValues("volume")).toBe(8);
+      act(() => methods.reset());
+      await waitFor(() => expect(methods.getValues("volume")).toBe(5));
+      expect(screen.getByLabelText("Volume")).toHaveValue(5);
+    });
   });
 });

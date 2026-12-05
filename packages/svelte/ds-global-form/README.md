@@ -51,7 +51,9 @@ tree-shaken.
   `rich-choices`, `range`, `date`, `time`, `datetime`, `file`, `phone`,
   `hidden`, `custom`, and the work-in-progress `color`, `rating`, `combobox`).
 - `value` is bindable and its type follows `inputType`: a string for text-like
-  inputs, a number (or `null` while empty) for `number` and `range`, a boolean
+  inputs, a number (or `null` while empty) for `number`, a number for `range`,
+  which always has one (its `defaultValue`, else the midpoint of `min` and
+  `max` on the nearest step) and is never required, a boolean
   for `checkbox` and `switch`, a `string[]` for multiple `select` and
   `choices`, `File[]` for `file`. An unbound value is local state, so a plain
   HTML form works unchanged and server rendering shows the value.
