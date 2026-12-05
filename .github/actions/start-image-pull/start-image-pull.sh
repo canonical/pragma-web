@@ -2,9 +2,8 @@
 set -euo pipefail
 
 # Starts `podman pull` of the Playwright image in the background, then one
-# empty run of it, and returns at
-# once, so the pull runs while setup-env installs the toolchain and the
-# dependencies. The pull writes "<exit code> <seconds>" to a status file when
+# empty run of it, and returns at once, so both happen while setup-env installs
+# the toolchain and the dependencies. The pull writes "<exit code> <seconds>" to a status file when
 # it ends; bun run test:browser waits for that file (or for the process to
 # disappear) before it starts the container. A failed pull is not an error
 # here: the container run then pulls the image itself.
