@@ -2,10 +2,17 @@
 
 Reads text written by anyone into a plain, sanitised HTML syntax tree that any
 framework can draw, with no framework of its own. It holds what every
-renderer must agree on: the parsing presets (GitHub-flavoured Markdown and
-GitHub-style admonitions), the tags a text may use, heading ids, the
-sanitising schema, the limits, and the rules a drawer applies to a tree before
-drawing it. `@canonical/markdown-react` draws its trees in React.
+renderer must agree on: how a text is read (GitHub-flavoured Markdown and
+GitHub-style admonitions), the tags a text may use, heading ids, the limits,
+and the rules a drawer applies to a tree before drawing it.
+`@canonical/markdown-react` draws its trees in React.
+
+The reader is [markdown-it](https://github.com/markdown-it/markdown-it) for
+CommonMark, tables and strikethrough, with the rest of GitHub-flavoured
+Markdown written here: task lists, footnotes, autolink literals,
+admonitions, heading ids, URL rules and tags. It installs two dependencies
+(`markdown-it` and `github-slugger`), eight packages in all, and reads in
+time that grows about linearly with the text.
 
 ## Installation
 
@@ -28,24 +35,64 @@ synchronous.
 
 | Option | Default | Effect |
 |---|---|---|
-| `sanitize` | `true` | What becomes of raw HTML in the text, which never becomes elements: sanitised, it is removed; unsanitised, it is kept as text. Everything else is the same either way: only the elements and properties Markdown produces (`ELEMENT_PROPERTIES`), and links and image sources with an unsafe protocol emptied. |
+| `sanitize` | `true` | What becomes of raw HTML in the text, which never becomes elements: sanitised, it is removed; unsanitised, it is kept as text. Sanitised, a link or image whose protocol is not one of the six allowed spelled in lower case (`HTTPS:`) also loses its URL. Everything else is the same either way: only the elements and properties Markdown produces (`ELEMENT_PROPERTIES`), and links and image sources with an unsafe protocol emptied. |
 | `tags` | none | The tags the text may use: names that start with a capital letter. With none, the text is plain Markdown. |
-| `limits` | `DEFAULT_LIMITS` | Any of `MarkdownLimits` to raise or lower; see "Limits". |
+| `limits` | `DEFAULT_LIMITS` | Any of `MarkdownLimits` to raise or lower; see "Limits and time". |
 
 `errors` lists `{ line, column, message }`:
 
 - **Problems in tags**: a tag not in `tags`, a lower-case HTML tag, a
-  fragment, a brace value or spread, a tag the parser cannot read, or an
-  attribute the rules below refuse. The text is then read as plain
-  Markdown, where it shows the same words and raw HTML never becomes live,
-  and `tree` is that reading. No attribute is ever emptied or dropped
+  fragment, a brace value or spread, a tag left open or closed out of
+  order, or an attribute the rules below refuse. The text is then read as
+  plain Markdown, where it shows the same words and raw HTML never becomes
+  live, and `tree` is that reading. No attribute is ever emptied or dropped
   without an error.
 - **A limit**: the tree is the text as written, in one paragraph of plain
   text, and the one error names the limit, where it was passed.
 
-Tags are read with the tag part of the MDX parser only, with raw HTML off, so
-no expression or import can be written. Attributes are quoted strings, or
-bare (`true`). A paragraph that holds only tags loses its `<p>`, as in MDX.
+Tags are read as MDX writes them, with nothing else of MDX, so no expression
+or import can be written: a name that starts with a capital letter, with
+`.` or `:` members; attributes that are quoted strings, or bare (`true`);
+self-closing (`<Icon />`) or paired (`<Callout>…</Callout>`), nested, with
+Markdown inside, across lines. A line that holds only tags is read as
+blocks, so a paired tag can hold paragraphs; a tag in a line of text stays
+in it. A paragraph that holds only tags loses its `<p>`, as in MDX.
+Anything that reads as a tag is one, so `<div>` is a lower-case tag, which
+is an error; raw HTML the tag syntax cannot read (a comment, `<img src=x>`
+with an unquoted value) stays raw HTML, removed or shown as text, with no
+error. The tag syntax is the package's own, not MDX's parser: a text MDX
+refuses for a stray `<` (`a <= b`, `<3`, `<https://…>`) reads here as the
+same Markdown, with no error.
+
+### What is GitHub-flavoured Markdown here
+
+| Feature | Read by | Notes |
+|---|---|---|
+| CommonMark 0.31.2 | markdown-it | All 652 examples read to the trees the previous micromark reader gave, but one: see "Differences" |
+| Tables, `~~strikethrough~~` | markdown-it | Single-tilde strikethrough (`~a~`) is **not** supported, and stays text; a run of three or more tildes is text, as GFM says |
+| Task list items | this package | `[ ]`, `[x]` or `[X]` at the start of an item's first paragraph |
+| Footnotes | this package | GFM's syntax and markup: ids, back references, the `footnotes` section; linear in the number of notes |
+| Autolink literals | this package | `www.`, `http(s)://` and e-mail addresses, to the GFM specification, including its trail and parenthesis rules |
+| Admonitions | this package | `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]` alone on the first line |
+| Raw HTML | markdown-it finds it | Never an element: removed when sanitising, shown as text otherwise |
+
+### Differences from the previous reader
+
+The trees are those the previous reader (micromark, mdast and the GFM
+extensions) gave on all 652 CommonMark examples, the corpus, the fixtures,
+both READMEs and 1,093 of 1,098 READMEs and changelogs of installed
+packages; the identity test keeps that reader, as a development dependency
+only, to prove it. What differs:
+
+| Input | Previous reader | This reader |
+|---|---|---|
+| `<Callout title={(x = 1)}>` alone on a line, without tags | an HTML block, hidden | text, as the CommonMark reference implementation reads it (no valid HTML attribute) |
+| `~one~` | struck through | text |
+| `www.a.example/?q=a&amp;b` (a character reference in a bare URL) | link text `…&amp;b` | link text `…&b` |
+| CRLF line endings | kept in text and code | read as LF, which draws the same |
+| Ordered items inside a quote with nested bullets (two READMEs of a wider sample) | tight | loose, as the CommonMark reference implementation reads them |
+| A text with tags and a stray `<` (`<3`, `a <= b`, an HTML comment) | an error, and plain Markdown | read with its tags, no error |
+| Error messages for tags | micromark's, at its position | the package's own, at the tag or attribute; the same line and column on 88 of 112 corpus texts both refuse |
 
 ### What a tag's attributes may hold
 
@@ -84,44 +131,31 @@ The package checks names and values as above. A component decides what it
 does with each prop it receives; one that spreads unknown props onto an
 element is trusted with whatever passes.
 
-## Limits
-
-Some structures make the Markdown parser take time that grows faster than
-the text: a few kilobytes of them hold it for seconds, in plain Markdown as
-much as with tags. The time is spent in the parser's tokeniser and in two
-GFM extensions; no published version fixes it, and none of these constructs
-can be switched off without changing GitHub-flavoured Markdown. So before
-parsing, `readMarkdown` scans the text in linear time and refuses the known
-slow structures, and after parsing it refuses a text that nests too deep for
-the recursive steps that follow.
+## Limits and time
 
 | Limit | Default | Stops |
 |---|---|---|
-| `maxLength` | 65,536 characters (64 KiB) | any longer text |
-| `maxDelimiterRun` | 16 | a run of `*`, `_` or `~` longer than that inside a paragraph (nested emphasis) |
-| `maxEmphasisRuns` | 256 per paragraph | long chains of emphasis |
-| `maxBracketDepth` | 16 | links and images nested deeper |
-| `maxQuoteDepth` | 16 | quotes nested deeper on one line |
-| `maxListDepth` | 16 | lists nested deeper on one line |
-| `maxTagDepth` | 32 | tags nested deeper, when tags are allowed |
-| `maxFootnotes` | 500 | more footnote references |
-| `maxSetextHeadings` | 64 | more underlined headings (`#` headings are not limited) |
-| `maxBlockquotes` | 64 | more separate blockquotes |
-| `maxDepth` | 128 | a parsed text nesting deeper |
+| `maxLength` | 65,536 characters (64 KiB) | any longer text, before it is parsed |
+| `maxDepth` | 128 | a tree nesting deeper than that, in elements |
 
-The structural bounds leave 3 to 16 times the room 60 real READMEs and
-changelogs needed; none of them, no CommonMark example and no corpus document
-is refused. Fenced code and inline code are not counted. The scan runs in
-linear time.
+markdown-it stops nesting one level past `maxDepth` (its `maxNesting`), so
+any text it would cut short is one the reader refuses; emphasis and tags,
+which markdown-it does not count, are counted as the tree is built. Every
+step that walks the tree does so without recursion, or within these
+bounds, so no text can overflow the stack. 60 real READMEs and changelogs
+nest at most 12 levels.
 
-The scan is a best-effort first line, not a bound: it refuses the slow
-structures known so far, and slow texts it does not catch are known. The
-guarantee is a time limit: a server reads a user's text when it is saved, in
-a worker or process it stops after a time limit, and never while answering a
-request. A client-only application
-should read in a Web Worker it can stop; build that worker with the `worker`
-export condition, or the HTML entity decoder throws `document is not
-defined` (see `@canonical/markdown-react`).
+There is no scan before parsing. Every family of slow text measured reads
+64 KiB in well under a second, in time that grows about linearly: lazy
+continuation lines in quotes and lists, fences and emphasis bombs,
+emphasis and link-label runs, repeated list items and task items, hard
+breaks, table rows, footnotes, CRLF headings, unclosed tags, braces and
+quotes, and autolink bait (`readingTime.test.ts` measures each one's growth
+against a quadratic routine). That is a measurement, not a proof: read a
+user's text when it is saved, or in a worker that can be stopped, rather
+than on every request. The reader needs no DOM, so a Web Worker built with
+the plain `browser` condition reads entities, tags and footnotes as a
+server does.
 
 ## Drawing
 
@@ -158,7 +192,8 @@ is. A stored tree may hold only what the reader produces:
   checked as if it were not there: only its component knows what it draws,
   so a tag used in a line of text must draw phrasing content.
 
-Every tree `readMarkdown` returns, sanitised or not, comes back unchanged.
+Every tree `readMarkdown` returns, sanitised or not, comes back unchanged:
+over the CommonMark examples, the corpus and 8,000 seeded random texts.
 Every drawer runs it, so drawers for different frameworks draw the same
 elements and attributes. `./draw` also exports the drawing rules a drawer
 must share: `toAttributeName` for spelling a property as an attribute, and
@@ -170,14 +205,22 @@ must share: `toAttributeName` for spelling a property as an attribute, and
 `depth`, its `id` (`user-content-` and a slug of its text, the id every
 renderer gives it) and its `text`, for a table of contents.
 
-## Presets
+## Dependencies
 
-`remarkPreset` and `rehypePreset` are the unified plugin lists every renderer
-runs: GitHub-flavoured Markdown and admonitions on the Markdown side, heading
-ids on the HTML side. They read Markdown; they do not teach a Markdown
-serialiser to write GitHub-flavoured Markdown. Use them to build a unified
-pipeline that agrees with `readMarkdown` on what a text means; the MDX preset
-of `@canonical/markdown-react` does.
+| | Direct | Installed with them |
+|---|---|---|
+| This package | `markdown-it`, `github-slugger` | 8: `markdown-it` brings `entities`, `linkify-it`, `mdurl`, `punycode.js`, `uc.micro` and `argparse` (its command line only) |
+
+The tree's types (`MarkdownRoot` and the rest) are declared here, a subset
+of hast, so no `@types` package is installed. Heading slugs come from
+`github-slugger`, the package GitHub's own slugs and `rehype-slug` use,
+because its letter classes are those of Unicode 13 and no expression of
+today's Unicode reproduces them. `linkify-it` is not used, since literal
+autolinks follow GFM's rules here, but markdown-it imports it.
+
+Bundled for a browser and minified, reading costs about 134 KB, 55 KB
+gzipped; 16 KB of that gzip is markdown-it's table of HTML entities, which
+lets the reader run without a DOM.
 
 ## Testing a drawer
 
@@ -187,19 +230,24 @@ prose and hostile documents, each with the HTML a drawer must produce for
 it with the corpus components described in its documentation and the
 number of errors `readMarkdown` reports; and hostile stored trees, each
 with the tree `guardTree` returns and the HTML drawn from it. Two drawers
-that pass it draw alike. It also exports a seeded generator of texts and
-trees whose attribute names come from a pool of hazardous names, for
-checking that reading and drawing never throw.
+that pass it draw alike. It also exports seeded generators of texts and
+trees whose attribute names come from a pool of hazardous names, and of
+random Markdown, for checking that reading and drawing never throw.
 
 ## Public API
 
 - `readMarkdown` — read a text into a tree, with its errors.
 - `extractHeadings` — list a text's headings with their rendered ids.
-- `remarkPreset`, `rehypePreset` — the unified plugins every renderer runs.
 - `HEADING_ID_PREFIX` — the prefix every heading id carries.
+- `ADMONITION_MARKER` — the marker that makes a quote an admonition, for a
+  renderer of its own (the MDX preset of `@canonical/markdown-react` uses
+  it).
 - `DEFAULT_LIMITS`, `MarkdownLimits` — the default limits, and their type.
-- `MarkdownTreeData`, `MarkdownError`, `ReadMarkdownOptions`,
-  `ReadMarkdownResult`, `Heading`, `HeadingDepth` — their types.
+- `MarkdownTreeData`, `MarkdownRoot`, `MarkdownContent`, `MarkdownElement`,
+  `MarkdownText`, `MarkdownProperties`, `MarkdownPropertyValue` — the tree
+  and its nodes.
+- `MarkdownError`, `ReadMarkdownOptions`, `ReadMarkdownResult`, `Heading`,
+  `HeadingDepth` — their types.
 
 From `@canonical/markdown-core/draw`:
 
@@ -225,7 +273,7 @@ From `@canonical/markdown-core/testing`:
   their expected HTML and error counts.
 - `hostileTrees`, `CorpusTree` — stored trees, with their guarded trees and
   expected HTML.
-- `createRandom`, `generateText`, `generateTree`, `FUZZ_TAGS`,
+- `createRandom`, `generateText`, `generateTree`, `generateMarkdown`, `FUZZ_TAGS`,
   `FUZZ_ATTRIBUTE_NAMES`, `FUZZ_ATTRIBUTE_VALUES`, `Random` — seeded random
   inputs for checking that nothing throws.
 - The smaller fixture documents the package's own tests use.
