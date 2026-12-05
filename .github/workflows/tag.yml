@@ -27,6 +27,15 @@ on:
 env:
   MAIN_BRANCH: "refs/heads/main"
 
+# One release at a time, and never cancelled: a second dispatch waits for the
+# running release instead of racing it for the next version. The group is this
+# workflow's own, so no push or pull request run can cancel a release; merges
+# that land on main during a release are handled by the version job, which
+# re-bumps on the new main when its push is rejected.
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build
@@ -110,7 +119,7 @@ jobs:
       - name: Setup environment
         uses: ./.github/actions/setup-env
 
-      - name: Bump package versions, commit, tag, and push to Git
+      - name: Bump package versions, commit, tag, and push to Git (re-bump if main moved)
         id: lerna_version
         uses: ./.github/actions/lerna-version
         with:
