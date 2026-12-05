@@ -22,4 +22,12 @@ export type MarkdownTreeProps = {
    * `defaultComponents`.
    */
   readonly components?: MarkdownComponents;
+  /**
+   * Whether to sanitise the tree again before drawing it, with the schema
+   * `readMarkdown` uses. Defaults to `true`. Pass `false` only to draw a tree
+   * read with `sanitize: false` from a trusted text; the structural checks
+   * (no script, no event handler, no unsafe link, no tag without a
+   * component) apply either way.
+   */
+  readonly sanitize?: boolean;
 };

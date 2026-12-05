@@ -273,6 +273,61 @@ describe("readMarkdown", () => {
     });
   });
 
+  describe("limits", () => {
+    it("refuses a text longer than the limit, before parsing", () => {
+      expect(readMarkdown("abcdef", { maxLength: 5 })).toEqual({
+        tree: { type: "root", children: [] },
+        errors: [
+          {
+            line: 1,
+            column: 1,
+            message: "The text is 6 characters long, over the limit of 5",
+          },
+        ],
+      });
+    });
+
+    it("refuses 64 KiB and more by default", () => {
+      expect(readMarkdown("a".repeat(65_537)).errors).toHaveLength(1);
+      expect(readMarkdown("a".repeat(65_536)).errors).toEqual([]);
+    });
+
+    it.each([
+      ["plain Markdown", []],
+      ["tags", ["Callout"]],
+    ])("refuses a text that nests too deep, in %s", (_name, tags) => {
+      const { tree, errors } = readMarkdown(`${">".repeat(10)} x`, {
+        tags,
+        maxDepth: 5,
+      });
+
+      expect(tree).toEqual({ type: "root", children: [] });
+      expect(errors).toEqual([
+        { line: 1, column: 6, message: "The text nests deeper than 5 levels" },
+      ]);
+    });
+
+    it("refuses deep nesting by default, before it can overflow the stack", () => {
+      const { errors } = readMarkdown(`${">".repeat(20_000)} x`);
+
+      expect(errors[0]?.message).toBe("The text nests deeper than 128 levels");
+    });
+
+    it("refuses deeply nested tags without falling back", () => {
+      const source = `${'<Callout title="a">\n\n'.repeat(200)}x\n\n${"</Callout>\n\n".repeat(200)}`;
+      const { tree, errors } = readMarkdown(source, { tags: ["Callout"] });
+
+      expect(tree.children).toEqual([]);
+      expect(errors).toHaveLength(1);
+    });
+  });
+
+  it("drops source positions from the tree", () => {
+    visit(readMarkdown(proseDocument).tree, (node) => {
+      expect(node.position).toBeUndefined();
+    });
+  });
+
   describe("corpus", () => {
     it.each(featureDocuments.map((document) => [document.id, document]))(
       "reports the expected problems for %s",

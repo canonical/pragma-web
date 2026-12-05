@@ -22,8 +22,13 @@ import type { MarkdownTreeProps } from "./types.js";
 export default function MarkdownTree({
   tree,
   components = defaultComponents,
+  sanitize = true,
 }: MarkdownTreeProps): ReactElement {
-  return toJsxRuntime(guardTree(tree, { tagNames: Object.keys(components) }), {
+  const guarded = guardTree(tree, {
+    tagNames: Object.keys(components),
+    sanitize,
+  });
+  return toJsxRuntime(guarded, {
     Fragment,
     components: components as Components,
     ignoreInvalidStyle: true,

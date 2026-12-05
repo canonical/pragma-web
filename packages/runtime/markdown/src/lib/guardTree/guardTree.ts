@@ -1,11 +1,17 @@
 import type { ElementContent, Properties, Root } from "hast";
+import { sanitize as sanitizeTree } from "hast-util-sanitize";
+import { MAX_TREE_DEPTH } from "../limits/constants.js";
+import createTagSchema from "../schema/createTagSchema.js";
 import isAllowedTagAttribute from "../tags/isAllowedTagAttribute.js";
 import isTagName from "../tags/isTagName.js";
 import { sanitizeUrlProperties } from "../urls/index.js";
 import {
   EVENT_HANDLER_PROPERTY,
   KNOWN_ELEMENTS,
+  NAMESPACED_VALUE,
+  NAMING_PROPERTIES,
   REFUSED_PROPERTIES,
+  VOID_ELEMENTS,
 } from "./constants.js";
 import type { GuardTreeOptions } from "./types.js";
 
@@ -46,7 +52,8 @@ function isAllowedProperty(
   return (
     !EVENT_HANDLER_PROPERTY.test(name) &&
     !REFUSED_PROPERTIES.has(name) &&
-    isPropertyValue(value)
+    isPropertyValue(value) &&
+    !(NAMING_PROPERTIES.has(name) && !NAMESPACED_VALUE.test(String(value)))
   );
 }
 
@@ -66,15 +73,19 @@ function guardProperties(tagName: string, properties: unknown): Properties {
   return sanitizeUrlProperties(tagName, result);
 }
 
+/** What guarding one level of the tree needs to know. */
+type GuardState = {
+  readonly tagNames: ReadonlySet<string>;
+  readonly depthLeft: number;
+};
+
 /** Guard a list of children, dropping the ones that are refused. */
-function guardChildren(
-  children: unknown,
-  tagNames: ReadonlySet<string>,
-): ElementContent[] {
-  if (!Array.isArray(children)) {
+function guardChildren(children: unknown, state: GuardState): ElementContent[] {
+  if (!Array.isArray(children) || state.depthLeft <= 0) {
     return [];
   }
-  return children.flatMap((child) => guardNode(child, tagNames) ?? []);
+  const inner = { ...state, depthLeft: state.depthLeft - 1 };
+  return children.flatMap((child) => guardNode(child, inner) ?? []);
 }
 
 /**
@@ -83,7 +94,7 @@ function guardChildren(
  */
 function guardNode(
   node: unknown,
-  tagNames: ReadonlySet<string>,
+  state: GuardState,
 ): ElementContent | undefined {
   if (!isRecord(node)) {
     return undefined;
@@ -97,7 +108,7 @@ function guardNode(
   if (
     node.type !== "element" ||
     typeof tagName !== "string" ||
-    !(KNOWN_ELEMENTS.has(tagName) || tagNames.has(tagName))
+    !(KNOWN_ELEMENTS.has(tagName) || state.tagNames.has(tagName))
   ) {
     return undefined;
   }
@@ -105,38 +116,61 @@ function guardNode(
     type: "element",
     tagName,
     properties: guardProperties(tagName, node.properties),
-    children: guardChildren(node.children, tagNames),
-    ...(isRecord(node.position) && { position: node.position }),
-  } as ElementContent;
+    children: VOID_ELEMENTS.has(tagName)
+      ? []
+      : guardChildren(node.children, state),
+  };
 }
 
 /**
  * Rebuild an untrusted HTML syntax tree from what is safe to draw, leaving
  * the input unchanged. Every drawer applies it before drawing a tree, so
- * drawers for different frameworks agree on what is drawn.
+ * drawers for different frameworks agree on what is drawn, and a tree read
+ * back from storage can be drawn as it is.
  *
  * Kept: text, and elements that are in `KNOWN_ELEMENTS` or named in
  * `tagNames`; a tag (a name that starts with a capital letter) with no entry
- * there is refused, so a drawer never draws it as a bare element. Refused, with everything inside them: any other element, and
- * any other kind of node (raw HTML, comments, MDX nodes). Refused on the
- * elements that are kept: event-handler properties, the properties in
- * `REFUSED_PROPERTIES`, and values that are not plain strings, numbers,
- * booleans or lists of them; on a tag, anything `isAllowedTagAttribute`
- * refuses and any value but a string or `true`. URL attributes are passed through `sanitizeUrl`.
- * Anything that is not a root yields an empty root.
+ * there is refused, so a drawer never draws it as a bare element. Refused,
+ * with everything inside them: any other element, any other kind of node
+ * (raw HTML, comments, MDX nodes), and anything deeper than `maxDepth`. A
+ * void element (`img`, `br`, …) keeps no children.
+ *
+ * On an HTML element, refused: event-handler properties, the properties in
+ * `REFUSED_PROPERTIES`, values that are not plain strings, numbers, booleans
+ * or lists of them, and an `id` or `name` without a hyphen, which could
+ * shadow a global the page relies on (every id Markdown generates has one).
+ * On a tag, refused: anything `isAllowedTagAttribute` refuses, and any value
+ * but a string or `true`. URL attributes are passed through `sanitizeUrl`.
+ * Positions are dropped. Anything that is not a root yields an empty root.
+ *
+ * Then, unless `sanitize` is `false`, the tree is sanitised with the schema
+ * `readMarkdown` uses, letting each named tag through with its attributes,
+ * so a stored tree can hold nothing a freshly read one could not.
  *
  * `import { guardTree } from "@canonical/markdown-core/draw";`
  */
 export default function guardTree(
   tree: unknown,
-  { tagNames = [] }: GuardTreeOptions = {},
+  {
+    tagNames = [],
+    sanitize = true,
+    maxDepth = MAX_TREE_DEPTH,
+  }: GuardTreeOptions = {},
 ): Root {
   const drawable = new Set(tagNames);
-  return {
+  const guarded: Root = {
     type: "root",
     children:
       isRecord(tree) && tree.type === "root"
-        ? guardChildren(tree.children, drawable)
+        ? guardChildren(tree.children, {
+            tagNames: drawable,
+            depthLeft: maxDepth,
+          })
         : [],
   };
+  if (!sanitize) {
+    return guarded;
+  }
+  const tags = new Set([...drawable].filter(isTagName));
+  return sanitizeTree(guarded, createTagSchema(guarded, tags)) as Root;
 }

@@ -27,4 +27,9 @@ describe("extractHeadings", () => {
   it("returns no headings for an empty document", () => {
     expect(extractHeadings("")).toEqual([]);
   });
+
+  it("lists no headings for a text past the limits", () => {
+    expect(extractHeadings(`# A\n\n${"a".repeat(65_536)}`)).toEqual([]);
+    expect(extractHeadings(`# A\n\n${">".repeat(200)} x`)).toEqual([]);
+  });
 });

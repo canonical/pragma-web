@@ -33,4 +33,6 @@ export type ReadHastOptions = {
   readonly tags?: ReadonlySet<string>;
   /** Where the problems found in tags are reported. */
   readonly errors?: MarkdownError[];
+  /** How deep the Markdown syntax tree may nest. */
+  readonly maxDepth?: number;
 };

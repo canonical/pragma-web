@@ -1,5 +1,5 @@
 /**
- * The HTML elements `MarkdownTree` draws without an entry in its components
+ * The HTML elements a drawer draws without an entry in its components
  * map: the elements GitHub's allow-list accepts in rendered Markdown, which
  * include every element GitHub-flavoured Markdown and admonitions produce.
  *
@@ -63,16 +63,44 @@ export const KNOWN_ELEMENTS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Properties `MarkdownTree` never passes on, whatever their value: those React
- * treats as instructions rather than attributes. Event handlers (`on*`) are
- * refused by name as well.
+ * Properties a drawer never passes on, whatever their value: `style`, which
+ * Markdown never generates and the sanitiser removes, and those React treats
+ * as instructions rather than attributes. Event handlers (`on*`) are refused
+ * by name as well.
  */
 export const REFUSED_PROPERTIES: ReadonlySet<string> = new Set([
   "children",
   "dangerouslySetInnerHTML",
   "key",
   "ref",
+  "style",
+]);
+
+/**
+ * The known elements that hold no content. Their children are dropped, since
+ * a renderer may refuse to draw a void element with children at all.
+ */
+export const VOID_ELEMENTS: ReadonlySet<string> = new Set([
+  "br",
+  "hr",
+  "img",
+  "input",
+  "source",
 ]);
 
 /** Matches the name of an event-handler property, such as `onClick`. */
 export const EVENT_HANDLER_PROPERTY = /^on/i;
+
+/**
+ * Properties that name an element in the page's global namespaces: an
+ * element's `id` or `name` can shadow a global variable or a `document`
+ * property of the same name.
+ */
+export const NAMING_PROPERTIES: ReadonlySet<string> = new Set(["id", "name"]);
+
+/**
+ * Matches a name that cannot shadow a global: one with a hyphen, which is
+ * never an identifier. Every id Markdown generates has one
+ * (`user-content-…`, `footnote-label`).
+ */
+export const NAMESPACED_VALUE = /-/;

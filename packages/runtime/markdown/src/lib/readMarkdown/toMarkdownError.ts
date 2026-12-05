@@ -18,8 +18,8 @@ function isParserMessage(value: unknown): value is ParserMessage {
 
 /**
  * Turn what the parser threw on a tag it could not read into an error at its
- * position. Anything else is rethrown: it is a fault, not a problem with the
- * text.
+ * position. Anything else is rethrown: a limit the text went past, which
+ * the caller handles, or a fault.
  */
 export default function toMarkdownError(thrown: unknown): MarkdownError {
   if (!isParserMessage(thrown)) {

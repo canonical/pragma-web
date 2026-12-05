@@ -10,21 +10,27 @@ function paragraph(...children: unknown[]): Root {
   } as Root;
 }
 
-/** The children of the paragraph of a guarded tree. */
-function guardedChildren(tree: unknown, tagNames?: Iterable<string>): unknown {
-  const root = guardTree(tree, tagNames === undefined ? {} : { tagNames });
+/**
+ * The children of the paragraph of a tree after the structural checks, not
+ * sanitised.
+ */
+function guardedChildren(
+  tree: unknown,
+  tagNames: Iterable<string> = [],
+): unknown {
+  const root = guardTree(tree, { tagNames, sanitize: false });
   return (root.children[0] as { children: unknown }).children;
 }
 
 describe("guardTree", () => {
-  it("keeps an honest tree as it is, positions included", () => {
+  it("keeps an honest tree as it is, without positions", () => {
     const tree: Root = {
       type: "root",
       children: [
         {
           type: "element",
           tagName: "a",
-          properties: { href: "https://example.com", className: ["x"] },
+          properties: { href: "https://example.com" },
           children: [{ type: "text", value: "link" }],
           position: {
             start: { line: 1, column: 1 },
@@ -34,7 +40,11 @@ describe("guardTree", () => {
       ],
     };
 
-    expect(guardTree(tree)).toEqual(tree);
+    const { position: _position, ...element } = tree.children[0] as {
+      position: unknown;
+    };
+
+    expect(guardTree(tree)).toEqual({ type: "root", children: [element] });
   });
 
   it("refuses a script element and an unknown tag, with what they hold", () => {
@@ -150,6 +160,26 @@ describe("guardTree", () => {
     ).toEqual([]);
   });
 
+  it("keeps no children in a void element", () => {
+    expect(
+      guardedChildren(
+        paragraph({
+          type: "element",
+          tagName: "img",
+          properties: { src: "/a.png" },
+          children: [{ type: "text", value: "x" }],
+        }),
+      ),
+    ).toEqual([
+      {
+        type: "element",
+        tagName: "img",
+        properties: { src: "/a.png" },
+        children: [],
+      },
+    ]);
+  });
+
   it("empties an unsafe link", () => {
     expect(
       guardedChildren(
@@ -184,6 +214,102 @@ describe("guardTree", () => {
       { type: "element", tagName: "span", properties: {}, children: [] },
       { type: "text", value: "kept" },
     ]);
+  });
+
+  it("refuses an id or name that could shadow a global", () => {
+    expect(
+      guardedChildren(
+        paragraph(
+          {
+            type: "element",
+            tagName: "a",
+            properties: { id: "location", href: "/x" },
+            children: [],
+          },
+          {
+            type: "element",
+            tagName: "img",
+            properties: { name: "cookie", id: "user-content-x" },
+            children: [],
+          },
+        ),
+      ),
+    ).toEqual([
+      {
+        type: "element",
+        tagName: "a",
+        properties: { href: "/x" },
+        children: [],
+      },
+      {
+        type: "element",
+        tagName: "img",
+        properties: { id: "user-content-x" },
+        children: [],
+      },
+    ]);
+  });
+
+  it("refuses what nests deeper than the limit", () => {
+    const deep: Root = { type: "root", children: [] };
+    let parent: { children: unknown[] } = deep;
+    for (let depth = 0; depth < 5; depth += 1) {
+      const child = {
+        type: "element",
+        tagName: "div",
+        properties: {},
+        children: [],
+      };
+      parent.children.push(child);
+      parent = child;
+    }
+    let depth = 0;
+    for (
+      let node = guardTree(deep, { maxDepth: 3 }) as { children: unknown[] };
+      node.children.length > 0;
+      node = node.children[0] as { children: unknown[] }
+    ) {
+      depth += 1;
+    }
+
+    expect(depth).toBe(3);
+  });
+
+  it("sanitises with the reading schema by default", () => {
+    const tree = paragraph(
+      {
+        type: "element",
+        tagName: "div",
+        properties: { style: "position:fixed", className: ["x"] },
+        children: [{ type: "text", value: "a" }],
+      },
+      {
+        type: "element",
+        tagName: "Callout",
+        properties: { title: "t" },
+        children: [],
+      },
+    );
+
+    expect(guardTree(tree, { tagNames: ["Callout"] }).children[0]).toEqual({
+      type: "element",
+      tagName: "p",
+      properties: {},
+      children: [
+        {
+          type: "element",
+          tagName: "div",
+          properties: {},
+          children: [{ type: "text", value: "a" }],
+        },
+        {
+          type: "element",
+          tagName: "Callout",
+          properties: { title: "t" },
+          children: [],
+        },
+      ],
+    });
   });
 
   it("yields an empty root for a value that is not a tree", () => {

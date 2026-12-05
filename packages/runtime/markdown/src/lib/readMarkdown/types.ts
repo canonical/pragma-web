@@ -32,6 +32,18 @@ export type ReadMarkdownOptions = {
    * none.
    */
   readonly tags?: readonly string[];
+  /**
+   * The longest text to read, in characters (UTF-16 code units). A longer
+   * text is refused before parsing: the tree is empty and the error says
+   * why. Defaults to `DEFAULT_MAX_LENGTH`, 64 KiB.
+   */
+  readonly maxLength?: number;
+  /**
+   * How deep the text may nest: blockquotes, lists, emphasis and tags inside
+   * one another. A deeper text is refused: the tree is empty and the error
+   * says why. Defaults to `DEFAULT_MAX_DEPTH`, 128.
+   */
+  readonly maxDepth?: number;
 };
 
 /** What `readMarkdown` returns. */
@@ -39,8 +51,9 @@ export type ReadMarkdownResult = {
   /** The document's HTML syntax tree, ready for `MarkdownTree`. */
   readonly tree: MarkdownTreeData;
   /**
-   * The problems found in the text's tags. A text with problems still has a
-   * tree: the text read as plain Markdown.
+   * The problems found: in the text's tags, or a limit the text goes past.
+   * A text with problems in its tags still has a tree, the text read as
+   * plain Markdown; a text past a limit has an empty tree.
    */
   readonly errors: readonly MarkdownError[];
 };

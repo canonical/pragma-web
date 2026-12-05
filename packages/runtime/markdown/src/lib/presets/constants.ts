@@ -1,16 +1,13 @@
 /**
- * The unified plugin lists every renderer in this package runs, and the
- * sanitising schema they share. They live together because `Markdown`, the
+ * The unified plugin lists every renderer in this package runs. They live together because `Markdown`, the
  * MDX preset and `extractHeadings` must agree on all of them: a heading id
  * computed by one is only useful if every other one computes the same.
  */
-import rehypeSanitize, {
-  defaultSchema,
-  type Options as SanitizeOptions,
-} from "rehype-sanitize";
+import rehypeSanitize from "rehype-sanitize";
 import rehypeSlug from "rehype-slug";
 import type { Pluggable } from "unified";
-import { ADMONITION_KINDS, remarkAdmonitions } from "../admonitions/index.js";
+import { remarkAdmonitions } from "../admonitions/index.js";
+import { SANITIZE_SCHEMA } from "../schema/index.js";
 import remarkGfmSyntax from "./remarkGfmSyntax.js";
 
 /**
@@ -49,33 +46,6 @@ export const rehypePreset: readonly Pluggable[] = [
 ];
 
 /**
- * The sanitising schema: rehype-sanitize's default, GitHub-like schema, which
- * also lets a `<blockquote>` keep a `data-admonition` attribute naming one of
- * the five admonition kinds. Any other value of that attribute is removed.
- *
- * Unlike the default schema, it prefixes no `id` or `aria-*` reference with
- * `user-content-`. The only ids in a sanitised tree are the ones Markdown
- * generates, because raw HTML is removed: GFM footnote ids, which already
- * carry `user-content-`, and the fixed id of the footnotes label. Prefixing
- * them a second time would leave every footnote link pointing at an id that
- * no longer exists, since links are not rewritten.
- */
-export const SANITIZE_SCHEMA: SanitizeOptions = {
-  ...defaultSchema,
-  clobber: [],
-  attributes: {
-    ...defaultSchema.attributes,
-    blockquote: [
-      /* v8 ignore start -- rehype-sanitize's default schema always lists
-         blockquote attributes; the fallback guards its optional type */
-      ...(defaultSchema.attributes?.blockquote ?? []),
-      /* v8 ignore stop */
-      ["dataAdmonition", ...ADMONITION_KINDS],
-    ],
-  },
-};
-
-/**
  * `rehypePreset` preceded by the sanitiser. Slugging comes second so the ids
  * it gives headings are never subject to the sanitiser.
  */
@@ -83,3 +53,5 @@ export const sanitizedRehypePreset: readonly Pluggable[] = [
   [rehypeSanitize, SANITIZE_SCHEMA],
   ...rehypePreset,
 ];
+
+export { SANITIZE_SCHEMA };

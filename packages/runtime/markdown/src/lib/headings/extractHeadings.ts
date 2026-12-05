@@ -1,6 +1,7 @@
 import type { Element, Root } from "hast";
 import { toString as getText } from "hast-util-to-string";
 import { visit } from "unist-util-visit";
+import { DEFAULT_MAX_LENGTH, isLimitExceeded } from "../limits/index.js";
 import { readHast } from "../pipeline/index.js";
 import { HEADING_DEPTHS } from "./constants.js";
 import type { Heading } from "./types.js";
@@ -18,12 +19,27 @@ function isHeadingTag(tagName: string): tagName is keyof typeof HEADING_DEPTHS {
  * `Markdown` renders: the ids match whether the document is rendered
  * sanitised or not, and match the ids compiled MDX gives the same headings.
  * Only headings written in the source are listed; the "Footnotes" heading
- * GitHub-flavoured Markdown generates for footnotes is not.
+ * GitHub-flavoured Markdown generates for footnotes is not. A text past
+ * `readMarkdown`'s default limits, which it refuses, has no headings.
  */
 export default function extractHeadings(source: string): readonly Heading[] {
-  // Read sanitised, as `Markdown` renders by default: a heading written in raw
-  // HTML is removed by the sanitiser, so it is not listed, as it is not drawn.
-  const tree: Root = readHast(source, { sanitize: true });
+  if (source.length > DEFAULT_MAX_LENGTH) {
+    return [];
+  }
+  let tree: Root;
+  try {
+    // Read sanitised, as `Markdown` renders by default: a heading written in
+    // raw HTML is removed by the sanitiser, so it is not listed, as it is not
+    // drawn.
+    tree = readHast(source, { sanitize: true });
+  } catch (thrown) {
+    /* v8 ignore start -- only a fault in a dependency is not a limit */
+    if (isLimitExceeded(thrown)) {
+      return [];
+    }
+    throw thrown;
+    /* v8 ignore stop */
+  }
   const headings: Heading[] = [];
 
   visit(tree, "element", (element: Element) => {
