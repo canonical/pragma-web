@@ -38,6 +38,9 @@ export default function resolveRoute<
   let match: ReturnType<typeof router.match>;
 
   try {
+    // Every segment must decode, matched by a pattern or not, so a malformed
+    // path is a 400 whatever the route map holds.
+    decodeURIComponent(url.split(/[?#]/, 1)[0] ?? "");
     match = router.match(url);
   } catch (error) {
     // A path with malformed percent-encoding cannot be matched: a client

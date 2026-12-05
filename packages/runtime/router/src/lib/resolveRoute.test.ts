@@ -88,6 +88,22 @@ describe("resolveRoute", () => {
     });
   });
 
+  it("renders a malformed path no pattern decodes as a 400 too", () => {
+    expect(resolveRoute(createRouter(routes), "/%E0%A4%A")).toMatchObject({
+      kind: "render",
+      status: 400,
+    });
+  });
+
+  it("renders a path starting with // as that path, not another host", () => {
+    expect(resolveRoute(createRouter(routes), "//evil.com/list")).toMatchObject(
+      {
+        kind: "render",
+        status: 404,
+      },
+    );
+  });
+
   it("rethrows an error that is not a status", () => {
     const router = createRouter(routes);
     const failure = new Error("broken");

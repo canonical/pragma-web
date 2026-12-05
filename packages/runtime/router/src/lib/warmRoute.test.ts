@@ -162,7 +162,7 @@ describe("warmRoute", () => {
     const answer = answerFor("/items/1", {
       pageWarm: async () => {
         throw new Response(null, {
-          status: 303,
+          status: 307,
           headers: { location: "/moved" },
         });
       },
@@ -170,7 +170,7 @@ describe("warmRoute", () => {
 
     await expect(warmRoute(answer, navigation())).resolves.toEqual({
       kind: "redirect",
-      status: 303,
+      status: 307,
       location: "/moved",
     });
   });

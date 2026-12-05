@@ -25,8 +25,9 @@ export interface WarmRouteOptions extends NavigationContext {
  *
  * The first redirect, `StatusResponse` or `Response` a hook throws, in the
  * order they happen, decides the answer at once, as it does in the router: a
- * redirect, or a thrown 3xx `Response` with a `Location`, answers with that
- * redirect, and any other status becomes the document's status. Other
+ * redirect (including a thrown redirect `Response` with a `Location`, which
+ * the shared dispatch turns into one) answers with that redirect, and any
+ * other status becomes the document's status. Other
  * failures go to `onError`. When `signal` aborts first, the answer is
  * returned as it stands and the remaining hooks carry on unawaited.
  *
@@ -64,14 +65,6 @@ export default async function warmRoute<
   const decide = (thrown: unknown): RouteAnswer<TRoutes, TNotFound> | null => {
     if (thrown instanceof Redirect) {
       return { kind: "redirect", status: thrown.status, location: thrown.to };
-    }
-
-    if (thrown instanceof Response) {
-      const location = thrown.headers.get("location");
-
-      if (location && thrown.status >= 300 && thrown.status < 400) {
-        return { kind: "redirect", status: thrown.status, location };
-      }
     }
 
     if (thrown instanceof StatusResponse || thrown instanceof Response) {

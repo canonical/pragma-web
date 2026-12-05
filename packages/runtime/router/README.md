@@ -138,9 +138,27 @@ declare module "@canonical/router-core" {
 
 const entityRoute = route({
   url: "/entities/:uri",
-  warm: ({ uri }, _search, { context }) => {
-    void fetchQuery(context.environment, EntityPageQuery, { uri }).toPromise();
-  },
+  // Resolve when the data is in the store, so the server's warmRoute can
+  // wait for it; end the subscription when `signal` aborts, which cancels
+  // the request.
+  warm: ({ uri }, _search, { signal, context }) =>
+    new Promise<void>((resolve, reject) => {
+      if (signal.aborted) return resolve();
+      const subscription = fetchQuery(
+        context.environment,
+        EntityPageQuery,
+        { uri },
+        { fetchPolicy: "store-or-network" },
+      ).subscribe({ complete: () => resolve(), error: reject });
+      signal.addEventListener(
+        "abort",
+        () => {
+          subscription.unsubscribe();
+          resolve();
+        },
+        { once: true },
+      );
+    }),
   content: EntityPage,
 });
 

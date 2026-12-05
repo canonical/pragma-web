@@ -1905,6 +1905,55 @@ describe("createRouter", () => {
     expect(result.status).toBe(403);
   });
 
+  it("follows a redirect Response thrown from warm, as the server does", async () => {
+    const router = createRouter(
+      {
+        home: route({ url: "/", content: () => "home" }),
+        moved: route({
+          url: "/moved",
+          content: () => "moved",
+          warm: () => {
+            throw new Response(null, {
+              status: 302,
+              headers: { location: "/" },
+            });
+          },
+        }),
+      },
+      { adapter: createMemoryAdapter("/") },
+    );
+
+    const result = await router.load("/moved");
+
+    expect(result.location.pathname).toBe("/");
+    expect(result.status).toBe(200);
+  });
+
+  it("follows a redirect Response an async warm rejects with", async () => {
+    const adapter = createMemoryAdapter("/");
+    const router = createRouter(
+      {
+        home: route({ url: "/", content: () => "home" }),
+        moved: route({
+          url: "/moved",
+          content: () => "moved",
+          warm: async () => {
+            throw new Response(null, {
+              status: 308,
+              headers: { location: "/" },
+            });
+          },
+        }),
+      },
+      { adapter },
+    );
+
+    router.navigate("moved");
+    await vi.waitFor(() => {
+      expect(router.getState().location.pathname).toBe("/");
+    });
+  });
+
   it("defaults to 500 for unknown error types", async () => {
     const router = createRouter(
       {
