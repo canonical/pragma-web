@@ -1,0 +1,39 @@
+/* The lens list. Every link is one atom (48px: a 24px line between two
+ * 12px paddings) and keeps the same box whatever its state: the mark for the
+ * current lens is a colour change on a border every link already has, at the
+ * leading edge, so nothing moves or changes weight when it appears. */
+.prism-navigation-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prism-navigation-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-100);
+  min-block-size: var(--space-600);
+  padding-block: var(--space-150);
+  padding-inline: var(--space-200);
+  border-inline-start: var(--space-050) solid transparent;
+  line-height: var(--space-300);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.prism-navigation-link:hover {
+  text-decoration: underline;
+}
+
+.prism-navigation-link[aria-current] {
+  border-inline-start-color: var(--color-text);
+}
+
+.prism-navigation-label {
+  flex: 1 1 auto;
+}
+
+.prism-navigation-shortcut {
+  color: var(--color-text-muted);
+  font: inherit;
+}

@@ -1,0 +1,65 @@
+/* The trigger reads as one more entry of the navigation column: an atom of
+ * 48px. The dialog is a column of the same atoms: the field, then the list. */
+.prism-command-palette-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-100);
+  min-block-size: var(--space-600);
+  padding-block: var(--space-150);
+  padding-inline: var(--space-200);
+  border-inline-start: var(--space-050) solid transparent;
+  line-height: var(--space-300);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.prism-command-palette-trigger:hover {
+  text-decoration: underline;
+}
+
+.prism-command-palette-shortcut {
+  color: var(--color-text-muted);
+  font: inherit;
+}
+
+.prism-command-palette {
+  inline-size: min(calc(60 * var(--space-100)), 100% - 2 * var(--space-200));
+  margin-block-start: calc(12 * var(--space-100));
+  padding: 0;
+  border: var(--space-025) solid var(--color-border);
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.prism-command-palette-form {
+  margin: 0;
+}
+
+.prism-command-palette-input {
+  box-sizing: border-box;
+  display: block;
+  inline-size: 100%;
+  min-block-size: var(--space-600);
+  padding-block: var(--space-150);
+  padding-inline: var(--space-200);
+  border: 0;
+  border-block-end: var(--space-025) solid var(--color-border-muted);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: var(--space-300);
+}
+
+.prism-command-palette-option {
+  min-block-size: var(--space-600);
+  padding-block: var(--space-150);
+  padding-inline: var(--space-200);
+  border-inline-start: var(--space-050) solid transparent;
+  line-height: var(--space-300);
+  cursor: pointer;
+}
+
+.prism-command-palette-option[aria-selected="true"] {
+  border-inline-start-color: var(--color-text);
+}

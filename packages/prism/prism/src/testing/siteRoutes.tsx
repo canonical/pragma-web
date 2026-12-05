@@ -1,0 +1,59 @@
+import { group, route, wrapper } from "@canonical/router-core";
+import { Outlet } from "@canonical/router-react";
+import type { ReactElement, ReactNode } from "react";
+import { Navigation } from "../lib/Navigation/index.js";
+import { SiteLayout } from "../lib/SiteLayout/index.js";
+
+/** The lenses a test site lists, in order. */
+export const lenses = ["home", "components", "standards"] as const;
+
+const site = wrapper<ReactElement>({
+  id: "site",
+  component: ({ children }: { children: ReactNode }) => (
+    <SiteLayout navigation={<Navigation items={lenses} />}>
+      {children}
+    </SiteLayout>
+  ),
+});
+
+/**
+ * A small site: three lenses, an item page that names its lens in
+ * `meta.lensOf`, a static redirect and a not-found route, under one layout
+ * wrapper so the frame stays mounted across navigation.
+ */
+export const siteRoutes = {
+  ...group(site, {
+    home: route({
+      url: "/",
+      content: () => <h1>Home</h1>,
+      meta: { lens: { label: "Home", shortcut: "1" } },
+    }),
+    components: route({
+      url: "/components",
+      content: () => <h1>Components</h1>,
+      meta: { lens: { label: "Components", shortcut: "2" } },
+    }),
+    component: route({
+      url: "/components/:uri",
+      content: ({ params }) => <h1>Component {params.uri}</h1>,
+      meta: { lensOf: "components" },
+    }),
+    standards: route({
+      url: "/standards",
+      content: () => <h1>Standards</h1>,
+      meta: { lens: { label: "Code standards" } },
+    }),
+    plain: route({ url: "/plain", content: () => <h1>Plain</h1> }),
+  }),
+  legacy: route({ url: "/old", redirect: "/components", status: 301 }),
+} as const;
+
+export const notFoundRoute = route({
+  url: "/not-found",
+  content: () => <h1>Not found</h1>,
+});
+
+/** The site's outlet, as a test renders it inside a `RouterProvider`. */
+export function SiteOutlet(): ReactElement {
+  return <Outlet fallback={<p>Loading</p>} />;
+}
