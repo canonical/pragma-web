@@ -636,7 +636,7 @@
       "version": "0.49.0",
       "dependencies": {
         "@canonical/ds-utils": "^0.49.0",
-        "@canonical/react-markdown": "^0.49.0",
+        "@canonical/markdown-react": "^0.49.0",
         "@canonical/styles": "^0.49.0",
         "@js-temporal/polyfill": "^0.5.1",
         "highlight.js": "^11.11.1",
@@ -917,23 +917,14 @@
       },
     },
     "packages/react/markdown": {
-      "name": "@canonical/react-markdown",
+      "name": "@canonical/markdown-react",
       "version": "0.49.0",
       "dependencies": {
+        "@canonical/markdown-core": "^0.49.0",
         "@canonical/react-ds-global": "^0.49.0",
         "@types/hast": "^3.0.4",
-        "@types/mdast": "^4.0.4",
         "hast-util-to-jsx-runtime": "^2.3.6",
-        "hast-util-to-string": "^3.0.1",
-        "html-url-attributes": "^3.0.1",
         "react": "^19.2.4",
-        "rehype-sanitize": "^6.0.0",
-        "rehype-slug": "^6.0.0",
-        "remark-gfm": "^4.0.1",
-        "remark-parse": "^11.0.0",
-        "remark-rehype": "^11.1.2",
-        "unified": "^11.0.5",
-        "unist-util-visit": "^5.1.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
@@ -1187,6 +1178,32 @@
     "packages/runtime/i18n": {
       "name": "@canonical/i18n-core",
       "version": "0.49.0",
+      "devDependencies": {
+        "@biomejs/biome": "2.6.9",
+        "@canonical/biome-config": "0.47.0",
+        "@canonical/typescript-config": "0.46.0",
+        "@canonical/webarchitect": "0.46.0",
+        "@types/node": "^26.0.0",
+        "typescript": "^7.0.2",
+        "vitest": "^5.0.0",
+      },
+    },
+    "packages/runtime/markdown": {
+      "name": "@canonical/markdown-core",
+      "version": "0.49.0",
+      "dependencies": {
+        "@types/hast": "^3.0.4",
+        "@types/mdast": "^4.0.4",
+        "hast-util-to-string": "^3.0.1",
+        "html-url-attributes": "^3.0.1",
+        "rehype-sanitize": "^6.0.0",
+        "rehype-slug": "^6.0.0",
+        "remark-gfm": "^4.0.1",
+        "remark-parse": "^11.0.0",
+        "remark-rehype": "^11.1.2",
+        "unified": "^11.0.5",
+        "unist-util-visit": "^5.1.0",
+      },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@canonical/biome-config": "0.47.0",
@@ -1842,6 +1859,10 @@
 
     "@canonical/lit-ds-prototype": ["@canonical/lit-ds-prototype@workspace:packages/lit/ds-prototype"],
 
+    "@canonical/markdown-core": ["@canonical/markdown-core@workspace:packages/runtime/markdown"],
+
+    "@canonical/markdown-react": ["@canonical/markdown-react@workspace:packages/react/markdown"],
+
     "@canonical/motion-control": ["@canonical/motion-control@workspace:packages/runtime/motion-control"],
 
     "@canonical/pragma-docs": ["@canonical/pragma-docs@workspace:apps/react/pragma-docs"],
@@ -1873,8 +1894,6 @@
     "@canonical/react-head": ["@canonical/react-head@workspace:packages/react/head"],
 
     "@canonical/react-hooks": ["@canonical/react-hooks@workspace:packages/react/hooks"],
-
-    "@canonical/react-markdown": ["@canonical/react-markdown@workspace:packages/react/markdown"],
 
     "@canonical/react-motion-control": ["@canonical/react-motion-control@workspace:packages/react/motion-control"],
 

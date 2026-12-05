@@ -1,5 +1,5 @@
+import type { AdmonitionKind } from "@canonical/markdown-core/draw";
 import type { AnnouncementProps } from "@canonical/react-ds-global";
-import type { AdmonitionKind } from "../../admonitions/index.js";
 
 /**
  * How each admonition kind is presented: the criticality of the announcement

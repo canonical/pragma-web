@@ -1,8 +1,8 @@
+import { guardTree } from "@canonical/markdown-core/draw";
 import { toJsxRuntime } from "hast-util-to-jsx-runtime";
 import type { ReactElement } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { defaultComponents } from "../elements/index.js";
-import guardTree from "./guardTree.js";
 import type { MarkdownTreeProps } from "./types.js";
 
 /**
@@ -17,13 +17,13 @@ import type { MarkdownTreeProps } from "./types.js";
  *
  * Renders a fragment, with no root element of its own.
  *
- * `import { MarkdownTree } from "@canonical/react-markdown";`
+ * `import { MarkdownTree } from "@canonical/markdown-react";`
  */
 export default function MarkdownTree({
   tree,
   components = defaultComponents,
 }: MarkdownTreeProps): ReactElement {
-  return toJsxRuntime(guardTree(tree, components), {
+  return toJsxRuntime(guardTree(tree, { tagNames: Object.keys(components) }), {
     Fragment,
     components,
     ignoreInvalidStyle: true,

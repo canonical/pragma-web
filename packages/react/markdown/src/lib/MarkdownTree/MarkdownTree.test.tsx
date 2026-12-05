@@ -1,3 +1,5 @@
+import { readMarkdown } from "@canonical/markdown-core";
+import { guardTree } from "@canonical/markdown-core/draw";
 import type { Root } from "hast";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -14,9 +16,7 @@ import {
 } from "../../../testing/fixtures.js";
 import { defaultComponents } from "../elements/index.js";
 import { Markdown } from "../Markdown/index.js";
-import { readMarkdown } from "../readMarkdown/index.js";
 import type { MarkdownElementProps } from "../types.js";
-import guardTree from "./guardTree.js";
 import MarkdownTree from "./MarkdownTree.js";
 
 const documents: readonly (readonly [string, string])[] = [
@@ -80,9 +80,11 @@ describe("MarkdownTree", () => {
       (_name, source) => {
         const { tree } = readMarkdown(source, { sanitize });
 
-        expect(countNodes(guardTree(tree, defaultComponents))).toBe(
-          countNodes(tree),
-        );
+        expect(
+          countNodes(
+            guardTree(tree, { tagNames: Object.keys(defaultComponents) }),
+          ),
+        ).toBe(countNodes(tree));
       },
     );
   });

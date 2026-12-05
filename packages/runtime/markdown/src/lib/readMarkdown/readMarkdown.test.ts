@@ -9,7 +9,7 @@ import {
   gfmDocument,
   hostileDocument,
   proseDocument,
-} from "../../../testing/fixtures.js";
+} from "../../testing/fixtures.js";
 import readMarkdown from "./readMarkdown.js";
 
 /** The elements of a tree with a given tag, in document order. */

@@ -1,6 +1,6 @@
+import { isAdmonitionKind } from "@canonical/markdown-core/draw";
 import { Announcement } from "@canonical/react-ds-global";
 import type { ReactElement } from "react";
-import { isAdmonitionKind } from "../../admonitions/index.js";
 import type { MarkdownElementProps } from "../../types.js";
 import { ADMONITION_PRESENTATION } from "./constants.js";
 

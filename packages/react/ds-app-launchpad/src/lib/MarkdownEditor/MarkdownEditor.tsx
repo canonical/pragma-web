@@ -2,7 +2,7 @@ import {
   defaultComponents,
   Markdown,
   type MarkdownComponents,
-} from "@canonical/react-markdown";
+} from "@canonical/markdown-react";
 import hljs from "highlight.js";
 import type React from "react";
 import {

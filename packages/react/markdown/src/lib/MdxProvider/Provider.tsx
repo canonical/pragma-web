@@ -12,7 +12,7 @@ import type { MdxProviderProps } from "./types.js";
  *
  * Renders no DOM of its own.
  *
- * `import { MdxProvider } from "@canonical/react-markdown/mdx";`
+ * `import { MdxProvider } from "@canonical/markdown-react/mdx";`
  */
 export default function MdxProvider({
   children,

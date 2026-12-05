@@ -1,7 +1,7 @@
+import { readMarkdown } from "@canonical/markdown-core";
 import type { ReactElement } from "react";
 import { defaultComponents } from "../elements/index.js";
 import { MarkdownTree } from "../MarkdownTree/index.js";
-import { readMarkdown } from "../readMarkdown/index.js";
 import type { MarkdownProps } from "./types.js";
 
 /**
@@ -16,7 +16,7 @@ import type { MarkdownProps } from "./types.js";
  *
  * Renders a fragment, with no root element of its own.
  *
- * `import { Markdown } from "@canonical/react-markdown";`
+ * `import { Markdown } from "@canonical/markdown-react";`
  */
 export default function Markdown({
   source,

@@ -1,4 +1,4 @@
-import type { MarkdownElementProps } from "@canonical/react-markdown";
+import type { MarkdownElementProps } from "@canonical/markdown-react";
 
 /** The heading tags the editor's preview renders. */
 export type PreviewHeadingTag = "h3" | "h4" | "h5" | "h6";

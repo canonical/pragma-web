@@ -1,9 +1,10 @@
+import { extractHeadings } from "@canonical/markdown-core";
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { sampleMdxHeading } from "../../../testing/fixtures.js";
 import SamplePage from "../../../testing/sample.mdx";
-import { defaultComponents, extractHeadings } from "../../index.js";
+import { defaultComponents } from "../../index.js";
 import { MdxProvider } from "../../lib/MdxProvider/index.js";
 import type { MarkdownElementProps } from "../../lib/types.js";
 

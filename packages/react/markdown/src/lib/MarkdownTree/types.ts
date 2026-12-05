@@ -1,4 +1,4 @@
-import type { MarkdownTreeData } from "../readMarkdown/types.js";
+import type { MarkdownTreeData } from "@canonical/markdown-core";
 import type { MarkdownComponents } from "../types.js";
 
 /**

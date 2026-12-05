@@ -24,7 +24,7 @@ describe("createMdxVitePreset", () => {
     const result = await transformSource("/app/page.mdx");
 
     expect(result).toMatchObject({
-      code: expect.stringContaining('from "@canonical/react-markdown/mdx"'),
+      code: expect.stringContaining('from "@canonical/markdown-react/mdx"'),
     });
   });
 

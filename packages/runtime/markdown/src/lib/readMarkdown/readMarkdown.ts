@@ -17,7 +17,7 @@ import type { ReadMarkdownOptions, ReadMarkdownResult } from "./types.js";
  *
  * Reading is synchronous.
  *
- * `import { readMarkdown } from "@canonical/react-markdown";`
+ * `import { readMarkdown } from "@canonical/markdown-core";`
  */
 export default function readMarkdown(
   source: string,

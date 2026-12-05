@@ -16,7 +16,7 @@ export default defineConfig({
       // from, not the built copy, or the page and the provider would read two
       // different contexts.
       {
-        find: /^@canonical\/react-markdown\/mdx$/,
+        find: /^@canonical\/markdown-react\/mdx$/,
         replacement: fileURLToPath(
           new URL("./src/lib/MdxProvider/index.ts", import.meta.url),
         ),

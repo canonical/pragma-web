@@ -1,7 +1,8 @@
+import { extractHeadings } from "@canonical/markdown-core";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { duplicateHeadingsDocument } from "../../../testing/fixtures.js";
-import { extractHeadings, Markdown } from "../../index.js";
+import { Markdown } from "../../index.js";
 
 /**
  * The ids of the headings a document renders, in document order, leaving out

@@ -1,4 +1,4 @@
-# @canonical/react-markdown
+# @canonical/markdown-react
 
 Renders Markdown and MDX through design-system elements. A document is parsed as
 GitHub-flavoured Markdown, with GitHub-style admonitions, and each HTML
@@ -13,7 +13,7 @@ the consumer's `a` entry in the components map.
 ## Installation
 
 ```bash
-bun add @canonical/react-markdown
+bun add @canonical/markdown-react
 ```
 
 Requires React 19. The default components import their own CSS, as every
@@ -24,7 +24,7 @@ rather than leaving them external, so the CSS imports are handled.
 ## Quick start
 
 ```tsx
-import { Markdown } from "@canonical/react-markdown";
+import { Markdown } from "@canonical/markdown-react";
 
 export default function ReleaseNotes({ notes }: { notes: string }) {
   return (
@@ -40,12 +40,14 @@ its own: put it inside whatever element the page needs.
 
 ## Reading and drawing
 
-`Markdown` is two steps, each exported on its own. `readMarkdown` reads a
+`Markdown` is two steps, each exported on its own. `readMarkdown`, from
+`@canonical/markdown-core`, reads a
 document into its HTML syntax tree, as plain data and without React;
 `MarkdownTree` draws such a tree, with no Markdown parser in its bundle.
 
 ```tsx
-import { MarkdownTree, readMarkdown } from "@canonical/react-markdown";
+import { readMarkdown } from "@canonical/markdown-core";
+import { MarkdownTree } from "@canonical/markdown-react";
 
 // When the document is saved: read it once and store the tree.
 const { tree } = readMarkdown(source);
@@ -72,7 +74,7 @@ A map you pass **replaces** the defaults; it is never merged with them. To keep
 the design-system elements and change one of them, spread them:
 
 ```tsx
-import { defaultComponents, Markdown } from "@canonical/react-markdown";
+import { defaultComponents, Markdown } from "@canonical/markdown-react";
 
 const components = { ...defaultComponents, a: RouterLink };
 
@@ -92,7 +94,7 @@ attribute: take it out of the props you spread onto an element, or React writes
 `node="[object Object]"` into the markup.
 
 ```tsx
-import type { MarkdownElementProps } from "@canonical/react-markdown";
+import type { MarkdownElementProps } from "@canonical/markdown-react";
 
 function RouterLink({ node, ...props }: MarkdownElementProps<"a">) {
   return <Link {...props} />;
@@ -112,11 +114,11 @@ global names a page's scripts rely on. It is the prefix GitHub uses and the
 one GFM footnote ids carry. Headings get their ids after sanitising, so a
 heading's id, like a footnote's, is the same with or without sanitising.
 
-`extractHeadings` lists a document's headings with those ids, for a table of
+`extractHeadings`, from `@canonical/markdown-core`, lists a document's headings with those ids, for a table of
 contents:
 
 ```tsx
-import { extractHeadings } from "@canonical/react-markdown";
+import { extractHeadings } from "@canonical/markdown-core";
 
 function TableOfContents({ source }: { source: string }) {
   return (
@@ -175,7 +177,8 @@ blockquote of an admonition carries its kind as `data-admonition`.
 
 ## Presets
 
-`remarkPreset` and `rehypePreset` are the unified plugin lists `Markdown`
+`remarkPreset` and `rehypePreset`, from `@canonical/markdown-core`, are the
+unified plugin lists `Markdown`
 runs: GitHub-flavoured Markdown and admonitions on the Markdown side, heading
 ids on the HTML side. Use them to build your own unified pipeline that agrees
 with `Markdown` on what a document means.
@@ -192,7 +195,7 @@ parts.
 
    ```ts
    // vite.config.ts
-   import { createMdxVitePreset } from "@canonical/react-markdown/mdx/vite";
+   import { createMdxVitePreset } from "@canonical/markdown-react/mdx/vite";
    import react from "@vitejs/plugin-react";
    import { defineConfig } from "vite";
 
@@ -203,7 +206,7 @@ parts.
 
    The preset needs `vite` and `@mdx-js/rollup` installed (both optional peer
    dependencies: `bun add -d vite @mdx-js/rollup`) and runs only in the
-   build: never import `@canonical/react-markdown/mdx/vite` from application
+   build: never import `@canonical/markdown-react/mdx/vite` from application
    code. It compiles `.mdx` files only; `.md` imports, `?raw` ones included,
    are left alone.
 
@@ -222,8 +225,8 @@ parts.
 3. Mount `MdxProvider` above the pages, with the map you give `Markdown`:
 
    ```tsx
-   import { defaultComponents } from "@canonical/react-markdown";
-   import { MdxProvider } from "@canonical/react-markdown/mdx";
+   import { defaultComponents } from "@canonical/markdown-react";
+   import { MdxProvider } from "@canonical/markdown-react/mdx";
 
    const components = { ...defaultComponents, a: RouterLink };
 
@@ -239,29 +242,24 @@ sanitised.
 
 ## Public API
 
+Reading (`readMarkdown`, `extractHeadings`, the presets and their types) is in
+`@canonical/markdown-core`; this package only draws.
+
 - `Markdown` — render a Markdown `source` through a components map.
-- `readMarkdown` — read a Markdown `source` into an HTML syntax tree.
 - `MarkdownTree` — draw a tree from `readMarkdown` through a components map.
 - `defaultComponents` — the design-system elements `Markdown` uses by default.
-- `extractHeadings` — list a document's headings with their rendered ids.
-- `remarkPreset`, `rehypePreset` — the unified plugins every renderer runs.
 - `MarkdownProps` — the props of `Markdown`.
 - `MarkdownTreeProps` — the props of `MarkdownTree`.
-- `MarkdownTreeData` — the tree `readMarkdown` returns and `MarkdownTree` draws.
-- `ReadMarkdownOptions`, `ReadMarkdownResult` — what `readMarkdown` takes and
-  returns.
-- `MarkdownError` — a problem `readMarkdown` reports, with its position.
 - `MarkdownComponents` — the shape of a components map.
 - `MarkdownElementProps` — the props an override receives for its tag.
-- `Heading`, `HeadingDepth` — an entry of `extractHeadings`, and its level.
 
-From `@canonical/react-markdown/mdx`:
+From `@canonical/markdown-react/mdx`:
 
 - `MdxProvider` — set the components map compiled MDX pages render through.
 - `MdxProviderProps` — the props of `MdxProvider`.
 - `useMDXComponents` — the hook compiled MDX pages call to read that map;
   application code does not need it.
 
-From `@canonical/react-markdown/mdx/vite`:
+From `@canonical/markdown-react/mdx/vite`:
 
 - `createMdxVitePreset` — create the Vite plugin that compiles `.mdx` files.

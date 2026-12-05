@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { duplicateHeadingsDocument } from "../../../testing/fixtures.js";
+import { duplicateHeadingsDocument } from "../../testing/fixtures.js";
 import extractHeadings from "./extractHeadings.js";
 
 describe("extractHeadings", () => {

@@ -17,6 +17,10 @@ describe("sanitizeUrlProperties", () => {
     });
   });
 
+  it("turns an empty URL attribute into the empty string", () => {
+    expect(sanitizeUrlProperties("a", { href: null })).toEqual({ href: "" });
+  });
+
   it("leaves an attribute alone on an element it is not a URL on", () => {
     expect(sanitizeUrlProperties("span", { src: "javascript:x" })).toEqual({
       src: "javascript:x",

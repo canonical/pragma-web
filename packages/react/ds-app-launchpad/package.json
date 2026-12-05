@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "@canonical/ds-utils": "^0.49.0",
-    "@canonical/react-markdown": "^0.49.0",
+    "@canonical/markdown-react": "^0.49.0",
     "@canonical/styles": "^0.49.0",
     "@js-temporal/polyfill": "^0.5.1",
     "highlight.js": "^11.11.1",

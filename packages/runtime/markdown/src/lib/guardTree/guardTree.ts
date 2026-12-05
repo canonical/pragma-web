@@ -1,11 +1,11 @@
 import type { ElementContent, Properties, Root } from "hast";
-import type { MarkdownComponents } from "../types.js";
 import { sanitizeUrlProperties } from "../urls/index.js";
 import {
   EVENT_HANDLER_PROPERTY,
   KNOWN_ELEMENTS,
   REFUSED_PROPERTIES,
 } from "./constants.js";
+import type { GuardTreeOptions } from "./types.js";
 
 type UnknownRecord = { readonly [key: string]: unknown };
 
@@ -49,12 +49,12 @@ function guardProperties(tagName: string, properties: unknown): Properties {
 /** Guard a list of children, dropping the ones that are refused. */
 function guardChildren(
   children: unknown,
-  components: MarkdownComponents,
+  tagNames: ReadonlySet<string>,
 ): ElementContent[] {
   if (!Array.isArray(children)) {
     return [];
   }
-  return children.flatMap((child) => guardNode(child, components) ?? []);
+  return children.flatMap((child) => guardNode(child, tagNames) ?? []);
 }
 
 /**
@@ -63,7 +63,7 @@ function guardChildren(
  */
 function guardNode(
   node: unknown,
-  components: MarkdownComponents,
+  tagNames: ReadonlySet<string>,
 ): ElementContent | undefined {
   if (!isRecord(node)) {
     return undefined;
@@ -77,7 +77,7 @@ function guardNode(
   if (
     node.type !== "element" ||
     typeof tagName !== "string" ||
-    !(KNOWN_ELEMENTS.has(tagName) || Object.hasOwn(components, tagName))
+    !(KNOWN_ELEMENTS.has(tagName) || tagNames.has(tagName))
   ) {
     return undefined;
   }
@@ -85,32 +85,36 @@ function guardNode(
     type: "element",
     tagName,
     properties: guardProperties(tagName, node.properties),
-    children: guardChildren(node.children, components),
+    children: guardChildren(node.children, tagNames),
     ...(isRecord(node.position) && { position: node.position }),
   } as ElementContent;
 }
 
 /**
  * Rebuild an untrusted HTML syntax tree from what is safe to draw, leaving
- * the input unchanged.
+ * the input unchanged. Every drawer applies it before drawing a tree, so
+ * drawers for different frameworks agree on what is drawn.
  *
- * Kept: text, and elements that are in `KNOWN_ELEMENTS` or have an entry in
- * the components map. Refused, with everything inside them: any other
- * element, and any other kind of node (raw HTML, comments, MDX nodes).
- * Refused on the elements that are kept: event-handler properties, the
- * properties in `REFUSED_PROPERTIES`, and values that are not plain strings,
- * numbers, booleans or lists of them. URL attributes are passed through
- * `sanitizeUrl`. Anything that is not a root yields an empty root.
+ * Kept: text, and elements that are in `KNOWN_ELEMENTS` or named in
+ * `tagNames`. Refused, with everything inside them: any other element, and
+ * any other kind of node (raw HTML, comments, MDX nodes). Refused on the
+ * elements that are kept: event-handler properties, the properties in
+ * `REFUSED_PROPERTIES`, and values that are not plain strings, numbers,
+ * booleans or lists of them. URL attributes are passed through `sanitizeUrl`.
+ * Anything that is not a root yields an empty root.
+ *
+ * `import { guardTree } from "@canonical/markdown-core/draw";`
  */
 export default function guardTree(
   tree: unknown,
-  components: MarkdownComponents,
+  { tagNames = [] }: GuardTreeOptions = {},
 ): Root {
+  const drawable = new Set(tagNames);
   return {
     type: "root",
     children:
       isRecord(tree) && tree.type === "root"
-        ? guardChildren(tree.children, components)
+        ? guardChildren(tree.children, drawable)
         : [],
   };
 }
