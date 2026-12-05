@@ -98,5 +98,14 @@
     "@canonical/svelte-ds-global": "^0.49.0",
     "@canonical/svelte-icons": "0.1.0",
     "@floating-ui/dom": "^1.7.6"
+  },
+  "chromatic": {
+    "secret": "CHROMATIC_TOKEN_CANONICAL_SVELTE_DS_APP_WORKPLACE",
+    "externals": [
+      "configs/storybook/**",
+      "packages/ds-assets/**",
+      "packages/styles/**/!(*.test.*|*.stories.*|*.md|*.mdx)",
+      "packages/runtime/ds-utils/**/!(*.test.*|*.stories.*|*.md|*.mdx)"
+    ]
   }
 }

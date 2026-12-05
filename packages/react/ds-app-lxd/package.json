@@ -73,5 +73,15 @@
     "typescript": "^7.0.2",
     "vite": "^8.0.1",
     "vitest": "^5.0.0"
+  },
+  "chromatic": {
+    "secret": "CHROMATIC_TOKEN_CANONICAL_REACT_DS_APP_LXD",
+    "externals": [
+      "configs/storybook/**",
+      "packages/ds-assets/**",
+      "packages/styles/**/!(*.test.*|*.stories.*|*.md|*.mdx)",
+      "packages/runtime/ds-utils/**/!(*.test.*|*.stories.*|*.md|*.mdx)",
+      "packages/react/ds-global/**/!(*.test.*|*.stories.*|*.md|*.mdx)"
+    ]
   }
 }

@@ -47,7 +47,8 @@ type PathIn<Values, Seen> = Values extends readonly (infer Item)[]
  * A field name that reaches into nested values, as react-hook-form's `Path`:
  * object keys and array indices joined with `.`, as `address.city` or
  * `contacts.0.email`. The fields also accept SvelteKit's `contacts[0].email`
- * at runtime; the types follow the dotted form.
+ * at runtime; the types follow the dotted form. A name that is not a path of
+ * `Values` does not type-check.
  */
 export type Path<Values> = Values extends unknown
   ? PathIn<Values, Values>
@@ -67,7 +68,8 @@ type SegmentValue<
 
 /**
  * The value at a path in `Values`, as react-hook-form's `PathValue`:
- * `PathValue<{ address: { city: string } }, "address.city">` is `string`.
+ * `PathValue<{ address: { city: string } }, "address.city">` is `string`, so
+ * a value of another type does not type-check there.
  */
 export type PathValue<Values, P extends string> = unknown extends Values
   ? unknown
