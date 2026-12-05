@@ -89,7 +89,7 @@ describe("FileUploadField", () => {
     expect(button.getAttribute("aria-invalid")).toBe("true");
     expect(button.getAttribute("aria-errormessage")).toBe(alert.id);
     expect(document.activeElement).toBe(button);
-    // The drop area takes the error Criticality class; the button does not.
+    // The drop area takes the error Severity class; the button does not.
     expect(
       page.container.querySelector(".drop-area")?.classList.contains("error"),
     ).toBe(true);

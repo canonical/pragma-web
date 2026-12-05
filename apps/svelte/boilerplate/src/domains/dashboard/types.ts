@@ -39,6 +39,8 @@ export interface ActivityEvent {
   /** The catalog key of the event's text, and the values it interpolates. */
   readonly messageKey: MessageKey;
   readonly values: Readonly<Record<string, string>>;
-  /** Status of the event, mapped onto the timeline's criticality. */
-  readonly criticality?: "success" | "warning" | "error";
+  /** A condition the event reports, mapped onto the timeline's severity. */
+  readonly severity?: "warning" | "error";
+  /** An operation the event reports as finished, as Lifecycle's class. */
+  readonly lifecycle?: "completed";
 }

@@ -40,14 +40,14 @@ describe("Announcement SSR", () => {
       expect(root.classList).toContain("announcement");
     });
 
-    it("defaults criticality to information", () => {
+    it("defaults severity to information", () => {
       const page = render(Component, { props: { ...baseProps } });
       expect(componentLocator(page).classList).toContain("information");
     });
 
-    it("applies criticality modifier class", () => {
+    it("applies severity modifier class", () => {
       const page = render(Component, {
-        props: { ...baseProps, criticality: "warning" },
+        props: { ...baseProps, severity: "warning" },
       });
       expect(componentLocator(page).classList).toContain("warning");
     });

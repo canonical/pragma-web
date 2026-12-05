@@ -10,7 +10,7 @@
    * a bounded inline and block size and its own radius.
    *
    * Its background is --surface-color-background, supplied by the `.modal`
-   * surface class in @canonical/design-tokens' modifiers.surfaces.css. That
+   * surface class in @canonical/design-tokens' modifiers.surface.css. That
    * class is matched by this component's own `ds modal` className, so renaming
    * the component class would silently drop the surface reset and the modal
    * would inherit the page's layer depth.

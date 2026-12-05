@@ -8,14 +8,14 @@ describe("MessageLine", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("shows each message with its criticality, never as an alert", () => {
+  it("shows each message with its severity, never as an alert", () => {
     render(
       <MessageLine
         data-testid="line"
         className="extra"
         entries={[
-          { id: "a", text: "Invalid: 16 GX", criticality: "error" },
-          { id: "b", text: "Cannot both hold", criticality: "warning" },
+          { id: "a", text: "Invalid: 16 GX", severity: "error" },
+          { id: "b", text: "Cannot both hold", severity: "warning" },
         ]}
       />,
     );
@@ -26,11 +26,11 @@ describe("MessageLine", () => {
       "extra",
     );
     expect(screen.getByText("Invalid: 16 GX").parentElement).toHaveAttribute(
-      "data-criticality",
+      "data-severity",
       "error",
     );
     expect(screen.getByText("Cannot both hold").parentElement).toHaveAttribute(
-      "data-criticality",
+      "data-severity",
       "warning",
     );
     expect(screen.queryByRole("alert")).toBeNull();
@@ -45,7 +45,7 @@ describe("MessageLine", () => {
           {
             id: "a",
             text: "Cannot both hold",
-            criticality: "warning",
+            severity: "warning",
             action: { label: "Merge", onAction },
           },
         ]}
@@ -65,7 +65,7 @@ describe("MessageLine", () => {
           {
             id: "a",
             text: "Cannot both hold",
-            criticality: "warning",
+            severity: "warning",
             action: { label: "Merge", href: "?cores__gte=2" },
           },
         ]}

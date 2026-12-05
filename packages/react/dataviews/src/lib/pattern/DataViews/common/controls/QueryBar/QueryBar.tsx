@@ -1666,7 +1666,7 @@ export default function QueryBar({
   const refusedEntries = refusedIssues.map(
     ({ id, issue }): MessageLineEntry => ({
       id,
-      criticality: "error",
+      severity: "error",
       text: messages.clauseRefused({
         name: nameRefused(issue, labels, messages),
         reason: issue.reason,
@@ -1698,7 +1698,7 @@ export default function QueryBar({
       const label = labels.readFieldLabel(contradiction.field);
       return {
         id: readContradictionId(contradiction),
-        criticality: "warning",
+        severity: "warning",
         text: messages.queryContradiction({ label }),
         ...readMergeAction(contradiction, label),
       };
@@ -1714,7 +1714,7 @@ export default function QueryBar({
       : [
           {
             id: "invalid",
-            criticality: "error",
+            severity: "error",
             text: messages.filterRefused({
               reasons: [messages.clauseInvalid(session.invalid)],
               retained: draft.origin !== null,

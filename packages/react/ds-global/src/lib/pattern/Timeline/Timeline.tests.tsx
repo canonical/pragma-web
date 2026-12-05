@@ -86,11 +86,11 @@ describe("Timeline", () => {
     expect(screen.getByText("2024-01-15")).toBeInTheDocument();
   });
 
-  it("renders Event with criticality modifier", () => {
+  it("renders Event with severity modifier", () => {
     render(
       <Timeline>
         <Timeline.Content>
-          <Timeline.Event data-testid="event" criticality="warning">
+          <Timeline.Event data-testid="event" severity="warning">
             Warning event
           </Timeline.Event>
         </Timeline.Content>

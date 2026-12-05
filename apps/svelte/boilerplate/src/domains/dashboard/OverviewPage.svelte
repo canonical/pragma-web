@@ -126,7 +126,7 @@
       <div class="ds timeline">
         <div class="ds timeline-content">
           {#each ACTIVITY as event (event.key)}
-            <div class={["ds timeline-event", event.criticality]}>
+            <div class={["ds timeline-event", event.severity, event.lifecycle]}>
               <div class="marker" aria-hidden="true"></div>
               <div class="content">
                 <div class="actor">{"name" in event.actor ? event.actor.name : t(event.actor.key)}</div>

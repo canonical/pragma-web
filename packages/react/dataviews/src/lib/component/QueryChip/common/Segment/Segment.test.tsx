@@ -94,7 +94,7 @@ describe("Segment", () => {
 
   it("shows Error's glyph on a refused chip's first Segment only", () => {
     const { container } = render(
-      <QueryChip criticality="error">
+      <QueryChip severity="error">
         <Segment description="Refused: not indexed">cpu</Segment>
         <Segment condition="inclusion">is</Segment>
       </QueryChip>,
@@ -108,7 +108,7 @@ describe("Segment", () => {
 
   it("shows one glyph on a refused chip's first Segment that is also at fault", () => {
     const { container } = render(
-      <QueryChip criticality="error">
+      <QueryChip severity="error">
         <Segment invalid description="Invalid: no such field">
           cpu
         </Segment>

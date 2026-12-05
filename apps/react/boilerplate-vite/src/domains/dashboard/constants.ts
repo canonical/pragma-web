@@ -122,7 +122,7 @@ export const ACTIVITY: readonly ActivityEvent[] = [
     minutesAgo: 2,
     messageKey: "dashboard.activity.started",
     values: { instance: "web-01" },
-    criticality: "success",
+    lifecycle: "completed",
   },
   {
     key: "snapshot",
@@ -137,7 +137,7 @@ export const ACTIVITY: readonly ActivityEvent[] = [
     minutesAgo: 60,
     messageKey: "dashboard.activity.disk",
     values: { instance: "db-02", percent: "85" },
-    criticality: "warning",
+    severity: "warning",
   },
   {
     key: "profile",
@@ -152,6 +152,6 @@ export const ACTIVITY: readonly ActivityEvent[] = [
     minutesAgo: 2 * 24 * 60,
     messageKey: "dashboard.activity.failed",
     values: { instance: "cache-01" },
-    criticality: "error",
+    severity: "error",
   },
 ];

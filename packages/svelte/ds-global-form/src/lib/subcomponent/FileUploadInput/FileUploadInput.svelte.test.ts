@@ -470,7 +470,7 @@ describe("FileUploadInput (presentational)", () => {
   });
 
   describe("the error state", () => {
-    it("puts the error Criticality class on the drop area while invalid", async () => {
+    it("puts the error Severity class on the drop area while invalid", async () => {
       const page = await render(FileUploadInput, {});
       const isError = () =>
         dropArea(page.container).classList.contains("error");
@@ -485,7 +485,7 @@ describe("FileUploadInput (presentational)", () => {
       expect(isError()).toBe(true);
     });
 
-    it("keeps the Criticality class off the Choose file button", async () => {
+    it("keeps the Severity class off the Choose file button", async () => {
       const page = await render(FileUploadInput, { "aria-invalid": true });
       expect(chooseButton(page.container).classList.contains("error")).toBe(
         false,

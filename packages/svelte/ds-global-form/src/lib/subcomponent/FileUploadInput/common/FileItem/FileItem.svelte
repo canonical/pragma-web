@@ -71,6 +71,6 @@ remove) and the warning or error message under it. The message comes from the
 file's validation or its failed upload; an `accept`, `maxSize` or
 `validateFile` error wins, then an upload failure, then a warning.
 
-The tile carries the message's Criticality class (`warning` or `error`), so its
+The tile carries the message's Severity class (`warning` or `error`), so its
 surface, text, icons and action buttons read the matching colour channels.
 -->

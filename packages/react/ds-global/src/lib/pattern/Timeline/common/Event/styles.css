@@ -115,7 +115,7 @@
     flex-basis: 100%;
   }
 
-  /* Criticality styling is handled by the modifier system:
-     .success, .error, .warning, .information classes set
+  /* Severity and Lifecycle styling is handled by the modifier system:
+     .information, .warning, .error and .completed classes set
      --modifier-color-foreground-primary via design-tokens. */
 }

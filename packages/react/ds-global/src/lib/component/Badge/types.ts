@@ -12,15 +12,16 @@ type OwnProps = {
   value: number;
 
   /**
-   * Visual criticality modifier for the badge, reflecting status.
-   * - "success": Positive status
-   * - "error": Negative status
-   * - "warning": Cautionary status
-   * - "information": Informative status
+   * Severity modifier for the badge, reflecting a condition.
+   * - "information": Informative
+   * - "warning": Cautionary
+   * - "error": Negative
    *
-   * When omitted, the badge uses its default styling.
+   * When omitted, the badge uses its default styling. A count of finished
+   * operations takes the Lifecycle class instead, such as
+   * `className="completed"`.
    */
-  criticality?: ModifierFamily<"criticality">;
+  severity?: ModifierFamily<"severity">;
 
   /**
    * Options for humanizing the numeric value displayed in the badge.

@@ -59,7 +59,7 @@ export type TimelineItem = {
   showName?: boolean;
   showDescription?: boolean;
   showDateTime?: boolean;
-  criticality?: ModifierFamily<"criticality">;
+  severity?: ModifierFamily<"severity">;
 };
 
 export type TimelineFilterOption = { value: string; label: string };

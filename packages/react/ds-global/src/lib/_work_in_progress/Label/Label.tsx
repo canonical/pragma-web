@@ -16,7 +16,7 @@ const Label = ({
   children,
   anticipation,
   importance,
-  criticality,
+  severity,
   lifecycle,
   className,
   ...props
@@ -26,7 +26,7 @@ const Label = ({
       componentCssClassName,
       anticipation,
       importance,
-      criticality,
+      severity,
       lifecycle,
       className,
     ]
