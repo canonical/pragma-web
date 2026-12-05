@@ -244,16 +244,15 @@ describe("readMarkdown", () => {
       expect(tree).toEqual(readMarkdown(source).tree);
     });
 
-    it("keeps a tag's unsafe URL out, sanitised or not", () => {
+    it("reports a tag's unsafe URL and reads the text as plain Markdown", () => {
       const source = '<Link href="javascript:alert(1)">x</Link>';
 
-      expect(readMarkdown(source, { tags }).tree.children[0]).toMatchObject({
-        tagName: "Link",
-        properties: {},
-      });
-      expect(
-        readMarkdown(source, { tags, sanitize: false }).tree.children[0],
-      ).toMatchObject({ tagName: "Link", properties: { href: "" } });
+      for (const sanitize of [true, false]) {
+        const { tree, errors } = readMarkdown(source, { tags, sanitize });
+
+        expect(errors).toHaveLength(1);
+        expect(tree).toEqual(readMarkdown(source, { sanitize }).tree);
+      }
     });
 
     it("lets a tag keep other attributes, and ids and names with a hyphen", () => {
@@ -316,20 +315,108 @@ describe("readMarkdown", () => {
       ]);
     });
 
-    it("guards every URL-like attribute of a tag", () => {
-      const { tree } = readMarkdown(
-        '<Link formaction="javascript:x" imageSrc="javascript:x" profileHref="data:x" title="javascript:kept">x</Link>',
+    it.each([
+      ["srcDoc", '<Link srcDoc="<script>x</script>">x</Link>'],
+      ["is", '<Link is="x-evil">x</Link>'],
+      ["form", '<Link form="login">x</Link>'],
+      ["formAction", '<Link formAction="https://evil.example/">x</Link>'],
+      ["formMethod", '<Link formMethod="post">x</Link>'],
+      ["formTarget", '<Link formTarget="_top">x</Link>'],
+      ["formEncType", '<Link formEncType="text/plain">x</Link>'],
+      ["formNoValidate", "<Link formNoValidate>x</Link>"],
+      ["httpEquiv", '<Link httpEquiv="refresh">x</Link>'],
+      ["contentEditable", "<Link contentEditable>x</Link>"],
+    ])(
+      "refuses %s, which changes what the page around it does",
+      (name, source) => {
+        expect(readMarkdown(source, { tags }).errors).toEqual([
+          {
+            line: 1,
+            column: 7,
+            message: `Attribute \`${name}\` is not allowed`,
+          },
+        ]);
+      },
+    );
+
+    it.each([
+      ["to", "javascript:alert(1)"],
+      ["url", "data:text/html,<script>alert(1)</script>"],
+      ["link", "VBScript:msgbox"],
+      ["destination", "blob:https://example.com/id"],
+      ["target", "file:///etc/passwd"],
+      ["to", "\tjava\nscript:alert(1)"],
+      ["to", " \u0001javascript:alert(1)"],
+    ])(
+      "refuses %s=%j, a scheme that runs code or loads a document, whatever the name",
+      (name, value) => {
+        const { errors } = readMarkdown(`<Link ${name}="${value}">x</Link>`, {
+          tags,
+        });
+
+        expect(errors).toHaveLength(1);
+        expect(errors[0]).toMatchObject({ line: 1, column: 7 });
+        expect(errors[0]?.message).toContain(`Attribute \`${name}\``);
+      },
+    );
+
+    it.each([
+      ["imageSrc", "tel:+44"],
+      ["profileHref", "ssh://example.com"],
+      ["xmlBase", "ftp://example.com/"],
+      ["href", " https://example.com"],
+      ["srcSet", "a.png 1x, javascript:alert(1) 2x"],
+      ["imageSrcSet", "a.png 1x,b.png 2x, data:image/png;base64,AA 3x"],
+      ["ping", "https://ok.example x:y"],
+    ])(
+      "refuses a URL attribute %s=%j whose scheme is not allowed",
+      (name, value) => {
+        const { errors } = readMarkdown(`<Link ${name}="${value}">x</Link>`, {
+          tags,
+        });
+
+        expect(errors).toEqual([
+          {
+            line: 1,
+            column: 7,
+            message: `Attribute \`${name}\` must hold a relative URL or one using http, https, irc, ircs, mailto or xmpp`,
+          },
+        ]);
+      },
+    );
+
+    it.each([
+      ["icon", "mdi:home"],
+      ["data-time", "time: 3pm"],
+      ["title", "javascript is fun"],
+      ["label", "Data and files"],
+      ["srcSet", "a.png 1x, https://example.com/b.png 2x"],
+      ["href", "//example.com/a"],
+    ])("keeps %s=%j as written", (name, value) => {
+      const { tree, errors } = readMarkdown(
+        `<Link ${name}="${value}">x</Link>`,
         { tags, sanitize: false },
       );
 
-      expect(tree.children[0]).toMatchObject({
-        properties: {
-          formaction: "",
-          imageSrc: "",
-          profileHref: "",
-          title: "javascript:kept",
-        },
-      });
+      expect(errors).toEqual([]);
+      expect(tree.children[0]).toMatchObject({ properties: { [name]: value } });
+    });
+
+    it("keeps a tag's URL that the sanitiser keeps, sanitised or not", () => {
+      for (const sanitize of [true, false]) {
+        const { tree, errors } = readMarkdown(
+          '<Link src="mailto:a@example.com" cite="irc://irc.example.com">x</Link>',
+          { tags, sanitize },
+        );
+
+        expect(errors).toEqual([]);
+        expect(tree.children[0]).toMatchObject({
+          properties: {
+            src: "mailto:a@example.com",
+            cite: "irc://irc.example.com",
+          },
+        });
+      }
     });
   });
 

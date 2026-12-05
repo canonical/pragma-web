@@ -22,9 +22,10 @@ export type MarkdownError = {
 /** Options accepted by `readMarkdown`. */
 export type ReadMarkdownOptions = {
   /**
-   * Whether to sanitise the tree against a GitHub-like allow-list. Defaults
-   * to `true`. Raw HTML in the source never becomes elements either way:
-   * sanitised, it is removed; unsanitised, it is kept as literal text.
+   * Whether to sanitise the tree against the allow-list of what Markdown
+   * produces. Defaults to `true`. Raw HTML in the source never becomes
+   * elements either way: sanitised, it is removed; unsanitised, it is kept as
+   * literal text. Every other part of the tree is the same either way.
    */
   readonly sanitize?: boolean;
   /**

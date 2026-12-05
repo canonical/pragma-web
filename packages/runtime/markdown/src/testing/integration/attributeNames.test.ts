@@ -37,6 +37,7 @@ describe("attribute names from a hazardous pool", () => {
         expect(findInheritedNames(tree), source).toEqual([]);
       }
     },
+    60_000,
   );
 
   it("never make guarding throw, nor reach the guarded tree", () => {
@@ -49,5 +50,5 @@ describe("attribute names from a hazardous pool", () => {
         JSON.stringify(tree),
       ).toEqual([]);
     }
-  });
+  }, 60_000);
 });

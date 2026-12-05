@@ -3,7 +3,6 @@ import { findTagAttributeProblem } from "../attributes/index.js";
 import { filterElementProperties } from "../elements/index.js";
 import { MAX_TREE_DEPTH } from "../limits/constants.js";
 import isTagName from "../tags/isTagName.js";
-import { sanitizeUrlProperties } from "../urls/index.js";
 import { KNOWN_ELEMENTS, VOID_ELEMENTS } from "./constants.js";
 import type { GuardTreeOptions } from "./types.js";
 
@@ -28,7 +27,7 @@ function filterTagAttributes(properties: UnknownRecord): Properties {
       result[name] = value;
     }
   }
-  return sanitizeUrlProperties(result);
+  return result;
 }
 
 /**

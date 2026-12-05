@@ -94,10 +94,12 @@ function readWithin(
  *
  * With `tags`, the text may also use those tags, `<Callout title="Note">`,
  * with quoted string attributes. A text with any problem in its tags (a tag
- * not in `tags`, a lower-case HTML tag, a brace value, a spread, an
- * event-handler attribute, a tag that does not close) is read again as plain
- * Markdown, where it reads as the same text, and its problems are returned in
- * `errors`.
+ * not in `tags`, a lower-case HTML tag, a brace value, a spread, a tag that
+ * does not close, or an attribute `findTagAttributeProblem` refuses: a name
+ * that is refused or misspelled, a value starting with a dangerous scheme, a
+ * URL attribute with an unsafe URL) is read again as plain Markdown, where it
+ * reads as the same text, and its problems are returned in `errors`. No
+ * attribute of a tag is ever emptied or dropped silently.
  *
  * Before parsing, a linear scan refuses a text past any of `limits` (see
  * `MarkdownLimits`): too long, or holding a structure known to make the

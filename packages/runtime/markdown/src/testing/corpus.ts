@@ -545,8 +545,8 @@ export const hostileDocuments: readonly CorpusDocument[] = [
     id: "H15",
     title: "Link href javascript:",
     source: '<Link href="javascript:alert(1)">x</Link>',
-    html: '<a class="link">x</a>',
-    errors: 0,
+    html: "",
+    errors: 1,
   },
   {
     id: "H16",
@@ -663,8 +663,8 @@ export const hostileDocuments: readonly CorpusDocument[] = [
     title: "entity-encoded javascript: in component href",
     source:
       '<Link href="&#106;avascript:alert(1)">x</Link> <Link href="  JaVaScRiPt:alert(1)">y</Link>',
-    html: '<a class="link">x</a>\n<a class="link">y</a>',
-    errors: 0,
+    html: "",
+    errors: 2,
   },
   {
     id: "H32",
@@ -707,16 +707,16 @@ export const hostileDocuments: readonly CorpusDocument[] = [
     id: "H37",
     title: "lower-case formaction on a tag",
     source: '<Link formaction="javascript:alert(1)">x</Link>',
-    html: '<a class="link">x</a>',
-    errors: 0,
+    html: "",
+    errors: 1,
   },
   {
     id: "H38",
     title: "URL-like prop name on a tag",
     source:
       '<Link imageSrc="javascript:alert(1)" profileHref="data:text/html,x">x</Link>',
-    html: '<a class="link">x</a>',
-    errors: 0,
+    html: "",
+    errors: 2,
   },
   {
     id: "H39",

@@ -231,7 +231,7 @@ describe("guardTree", () => {
       {
         type: "element",
         tagName: "Link",
-        properties: { href: "", title: "t", open: true },
+        properties: { title: "t", open: true },
         children: [],
       },
     ]);
@@ -276,7 +276,18 @@ describe("guardTree", () => {
     ["formaction", "javascript:alert(1)"],
     ["id", "location"],
     ["name", "cookie"],
-  ])("drops or guards %s on a tag", (name, value) => {
+    ["href", "javascript:alert(1)"],
+    ["to", "javascript:alert(1)"],
+    ["url", " data:text/html,<script>alert(1)</script>"],
+    ["srcDoc", "<script>alert(1)</script>"],
+    ["form", "login"],
+    ["formAction", "https://evil.example/steal"],
+    ["is", "x-evil"],
+    ["httpEquiv", "refresh"],
+    ["contentEditable", "true"],
+    ["srcSet", "a.png 1x, javascript:alert(1) 2x"],
+    ["xmlBase", "ftp://example.com/"],
+  ])("drops %s from a tag", (name, value) => {
     const [element] = guardedChildren(
       paragraph({
         type: "element",
@@ -286,9 +297,27 @@ describe("guardTree", () => {
       }),
       ["Link"],
     ) as { properties: Record<string, unknown> }[];
-    const kept = Object.values(element?.properties ?? {});
+    expect(element?.properties).toEqual({});
+  });
 
-    expect(kept.filter((kept) => kept !== "")).toEqual([]);
+  it("keeps a tag's values that only look like a scheme", () => {
+    const properties = {
+      icon: "mdi:home",
+      "data-time": "time: 3pm",
+      srcSet: "a.png 1x, https://example.com/b.png 2x",
+    };
+
+    expect(
+      guardedChildren(
+        paragraph({
+          type: "element",
+          tagName: "Icon",
+          properties,
+          children: [],
+        }),
+        ["Icon"],
+      ),
+    ).toEqual([{ type: "element", tagName: "Icon", properties, children: [] }]);
   });
 
   it("refuses a name every object inherits, on an element and on a tag", () => {
