@@ -26,8 +26,8 @@ export interface FacetBearer<TName extends string, TValue> {
  * only PREPENDS a wrapper to each route rather than nesting it, so there is
  * no tree to walk. One level of `Object.entries` is the whole traversal.
  *
- * ORDER IS INCIDENTAL. It is `appRoutes`' declaration order, which is a
- * destructuring convenience and not a ruling. It must never drive anything
+ * ORDER IS INCIDENTAL. It is the order `appRoutes` spreads its domain route
+ * records in, which is a convenience and not a ruling. It must never drive anything
  * user-visible: the Rail's lens order is owner-ruled and stays declared in
  * `#lib/Rail/constants.js`.
  *

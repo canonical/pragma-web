@@ -1,6 +1,5 @@
 <script lang="ts" generics="Values extends FormValues = FormValues">
-  import { setFormOwnerContext } from "../../utils/owner/formOwnerContext.js";
-  import type { FormValues } from "../../utils/owner/types.js";
+  import { type FormValues, setFormOwnerContext } from "../../utils/index.js";
   import type { FormProps } from "./types.js";
 
   const componentCssClassName = "ds form";

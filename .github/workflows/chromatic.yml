@@ -1,0 +1,51 @@
+name: chromatic
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+  push:
+    branches:
+      - main
+
+jobs:
+  # A Storybook package declares itself with a "chromatic" key in its
+  # package.json ({ secret, externals }); Nx's project graph decides which of
+  # them a change affects. The selection is printed in this job's log.
+  select:
+    name: Select the affected Storybooks
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.select.outputs.packages }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup environment
+        uses: ./.github/actions/setup-env
+        with:
+          build-command: "echo 'No build: the selection reads the project graph only.'"
+
+      - name: Select the affected Storybooks
+        id: select
+        uses: ./.github/actions/select-chromatic
+        with:
+          base: ${{ github.event.pull_request.base.sha || github.event.before }}
+          head: HEAD
+
+  chromatic:
+    name: chromatic (${{ matrix.package.name }})
+    needs: select
+    if: needs.select.outputs.packages != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.select.outputs.packages) }}
+    uses: ./.github/workflows/chromatic._template.yml
+    with:
+      working-directory: ${{ matrix.package.root }}
+      externals: ${{ toJSON(matrix.package.externals) }}
+      base: ${{ github.event.pull_request.base.sha || github.event.before }}
+    secrets:
+      CHROMATIC_PROJECT_TOKEN: ${{ secrets[matrix.package.secret] }}

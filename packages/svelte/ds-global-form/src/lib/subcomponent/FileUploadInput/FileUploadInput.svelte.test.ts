@@ -1,8 +1,7 @@
 import { createRawSnippet, flushSync, tick } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import Bound from "../../../testing/Bound.fixtures.svelte";
-import readBound from "../../../testing/readBound.js";
+import { Bound, readBound } from "../../../testing/index.js";
 import { RESULT_DISPLAY_DURATION } from "./constants.js";
 import { FileUploadInput } from "./index.js";
 import type { UploadOptions } from "./types.js";

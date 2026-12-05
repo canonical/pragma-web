@@ -45,5 +45,15 @@
     "storybook": "^10.6.0",
     "typescript": "^7.0.2",
     "vite": "^8.0.0"
+  },
+  "chromatic": {
+    "secret": "CHROMATIC_TOKEN_CANONICAL_REACT",
+    "externals": [
+      "configs/storybook/**",
+      "packages/ds-assets/**",
+      "packages/styles/**/!(*.test.*|*.stories.*|*.md|*.mdx)",
+      "packages/runtime/ds-utils/**/!(*.test.*|*.stories.*|*.md|*.mdx)",
+      "packages/react/**/!(*.test.*|*.stories.*|*.md|*.mdx)"
+    ]
   }
 }

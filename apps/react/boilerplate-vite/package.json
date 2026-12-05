@@ -91,5 +91,17 @@
     "vite": "^8.0.1",
     "vite-plugin-relay-lite": "^0.12.0",
     "vitest": "^5.0.0"
+  },
+  "chromatic": {
+    "secret": "CHROMATIC_TOKEN_CANONICAL_REACT_BOILERPLATE_VITE",
+    "externals": [
+      "configs/storybook/**",
+      "packages/ds-assets/**",
+      "packages/styles/**/!(*.test.*|*.stories.*|*.md|*.mdx)",
+      "packages/runtime/ds-utils/**/!(*.test.*|*.stories.*|*.md|*.mdx)",
+      "packages/react/ds-global/**/!(*.test.*|*.stories.*|*.md|*.mdx)",
+      "packages/react/ds-global-form/**/!(*.test.*|*.stories.*|*.md|*.mdx)",
+      "packages/react/ds-app/**/!(*.test.*|*.stories.*|*.md|*.mdx)"
+    ]
   }
 }

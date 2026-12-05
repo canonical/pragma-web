@@ -31,8 +31,9 @@ const IS_MULTIPLE_KINDS: ReadonlySet<string> = new Set([
  * binds, including those that fire no `input` event; a single file is bound
  * as a list of one. `error` is the first issue's message.
  *
- * The `inputType` must post the field's value type: a number field takes
- * `number`, `range` or `rating`, not `text`. A kind that can hold several
+ * The `inputType` is one of `Field`'s kinds and must post the field's value
+ * type: a number field takes `number`, `range` or `rating`, not `text`, and a
+ * `checkbox` binds a boolean, never an array. A kind that can hold several
  * values takes `{ multiple: true }` when the value is an array, and the
  * binding then sets the field's `multiple` or `isMultiple`. A `custom` field
  * names its SvelteKit type: `{ type: "number" }`. A `hidden` field takes its
