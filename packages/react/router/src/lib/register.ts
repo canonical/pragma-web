@@ -10,15 +10,27 @@ import type { AnyRoute, RouteMap } from "@canonical/router-core";
  * declare module "@canonical/router-react" {
  *   interface RouterRegister {
  *     routes: typeof appRoutes;
+ *     meta: AppRouteMeta;
  *   }
  * }
  * ```
  *
  * When no registration exists the fallback is `RouteMap` (any string key),
- * which compiles but provides no autocomplete or typo detection.
+ * which compiles but provides no autocomplete or typo detection. A declared
+ * `meta` types every route's `meta` (see `RouteMeta` in
+ * `@canonical/router-core`), and a declared `context` types the value every
+ * `warm` receives (see `RouterContext`).
  */
 // biome-ignore lint/suspicious/noEmptyInterface: must be an interface for declaration merging
 export interface RouterRegister {}
+
+/** This package's register, under a name the core augmentation can extend. */
+type ReactRouterRegister = RouterRegister;
+
+declare module "@canonical/router-core" {
+  /** Merges `@canonical/router-react`'s register into the core one. */
+  interface RouterRegister extends ReactRouterRegister {}
+}
 
 /** Resolves to the registered route map, or falls back to `RouteMap`. */
 export type RegisteredRouteMap = RouterRegister extends {

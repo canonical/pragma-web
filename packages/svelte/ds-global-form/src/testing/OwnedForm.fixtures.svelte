@@ -1,7 +1,6 @@
 <script lang="ts">
-  import type { FieldProps } from "../lib/pattern/Field/types.js";
-  import { Field, Form } from "../lib/pattern/index.js";
-  import type { FormOwner } from "../lib/utils/owner/types.js";
+  import { Field, type FieldProps, Form } from "../lib/pattern/index.js";
+  import type { FormOwner } from "../lib/utils/index.js";
   import Bound from "./Bound.fixtures.svelte";
 
   // Renders fields in a Form with the given owner. The `bound` field binds its
@@ -20,6 +19,6 @@
 </script>
 
 <Form {owner} onsubmit={(event) => event.preventDefault()}>
-  {#each fields as field (field.name)}<Field {...field} />{/each}
+  {#each fields as field (field)}<Field {...field} />{/each}
   {#if bound}<Bound of={Field} {...bound} bind:value />{/if}
 </Form>

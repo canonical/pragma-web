@@ -1,8 +1,12 @@
 import { SvelteMap } from "svelte/reactivity";
+import normalizePath from "./normalizePath.js";
+import readOwnerValue from "./readOwnerValue.js";
 import runLatest from "./runLatest.js";
 import type {
   FieldValidator,
   FormValues,
+  Path,
+  PathValue,
   ResettableOwner,
   ValidatedOwner,
 } from "./types.js";
@@ -23,20 +27,21 @@ type Runner = ReturnType<typeof runLatest<unknown, string | undefined>>;
 export default function createValidatedBinding<Values extends FormValues>(
   owner: ResettableOwner<Values>,
   validators: {
-    [Name in keyof Values & string]?: FieldValidator<Values[Name]>;
+    [Name in Path<Values>]?: FieldValidator<PathValue<Values, Name>>;
   },
 ): ValidatedOwner<Values> {
   const messages = new SvelteMap<string, string>();
   const pending = new Map<string, Promise<void>>();
   const runners = new Map<string, Runner>(
     Object.entries(validators).map(([name, validator]) => [
-      name,
+      normalizePath(name),
       runLatest(validator as FieldValidator<unknown>),
     ]),
   );
 
   /** Checks the field's new value; its message changes when the check is done. */
-  function startValidation(name: string, value: unknown): void {
+  function startValidation(fieldName: string, value: unknown): void {
+    const name = normalizePath(fieldName);
     const runner = runners.get(name);
     if (!runner) return;
     const run = runner.run(value).then((outcome) => {
@@ -49,19 +54,21 @@ export default function createValidatedBinding<Values extends FormValues>(
     pending.set(name, run);
   }
 
-  const getError = (name: keyof Values & string) =>
-    messages.get(name) ?? owner.getError?.(name);
+  const getError = (name: Path<Values>) =>
+    messages.get(normalizePath(name)) ?? owner.getError?.(name);
 
   return {
     get values() {
       return owner.values;
     },
+    getValue: owner.getValue?.bind(owner),
     setValue(name, value) {
       owner.setValue(name, value);
       startValidation(name, value);
     },
     getError,
     blur: owner.blur?.bind(owner),
+    reindex: owner.reindex?.bind(owner),
     submit(event) {
       if (messages.size > 0) event.preventDefault();
       else owner.submit?.(event);
@@ -74,9 +81,11 @@ export default function createValidatedBinding<Values extends FormValues>(
     },
     async validate() {
       for (const name of runners.keys())
-        startValidation(name, owner.values[name]);
+        startValidation(name, readOwnerValue(owner, name as Path<Values>));
       while (pending.size > 0) await Promise.all(pending.values());
-      return [...runners.keys()].every((name) => getError(name) === undefined);
+      return [...runners.keys()].every(
+        (name) => getError(name as Path<Values>) === undefined,
+      );
     },
   };
 }

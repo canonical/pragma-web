@@ -111,7 +111,10 @@ Every form keeps working: contact and settings post to their page's action, the
 instance panel opens through `?create=1` and creates through an action, a
 Details button chooses through `?selected=`, and the danger-zone Modal opens
 and closes through invoker commands. With JavaScript, each of these behaves as
-the React page does, in place.
+the React page does, in place, except the contact form: its owner checks the
+values with the action's own rules, then posts them to the action through
+`enhance` and logs what the action accepted. In the SPA, which has no action,
+it logs the values instead of posting.
 
 ## Data
 
