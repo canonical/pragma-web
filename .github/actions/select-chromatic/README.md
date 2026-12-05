@@ -28,16 +28,16 @@ A Storybook package is a workspace package whose `package.json` has a top-level 
 
 `secret` is the name of the repository secret holding the package's Chromatic project token; the value stays a secret. `externals` are the paths whose change forces Chromatic to rebuild every story rather than only the changed ones.
 
-`select.sh` asks Nx which projects the change affects and where each project lives, then keeps the projects whose `<root>/package.json` has the key:
+`select.sh` first asks Nx which projects the change affects, then reads only those projects' roots and keeps the ones whose `<root>/package.json` has the key:
 
 ```sh
 bunx nx show projects --affected --base=<base> --head=<head> --json
-bunx nx show project <name> --json   # root of each project
+bunx nx show project <name> --json   # root of each affected project
 ```
 
-A project is affected when one of its own files changes or one of the projects it depends on does, as Nx's project graph records it. The log shows every Storybook package found, every affected project and the selection.
+A project is affected when one of its own files changes or one of the projects it depends on does, as Nx's project graph records it. The log shows every Storybook package declared, every affected project and the selection.
 
-It fails, rather than return an empty selection, when no workspace `package.json` has the key (the project graph could not be read) or when a key lacks `secret` or `externals`.
+Before asking Nx, it checks with `git grep -l '"chromatic"' -- '*/package.json'` that the repository declares at least one Storybook, and fails loudly when none does or when a key lacks `secret` or `externals`, so a selection is never empty because the key went missing.
 
 ## What it never does
 
