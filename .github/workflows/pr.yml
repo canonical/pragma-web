@@ -65,6 +65,7 @@ jobs:
         uses: ./.github/actions/nx-cache-save
         with:
           key: ${{ steps.setup.outputs.nx-cache-key }}
+          max-age-days: 7
 
     # The implementation graph data (data/*.ttl) is committed and must match
     # what the collector generates from the @implements annotations in-tree.

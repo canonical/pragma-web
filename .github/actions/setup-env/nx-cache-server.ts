@@ -32,9 +32,10 @@
  *   PUT /v1/cache/{hash}  — store a gzip tar (application/octet-stream)
  *   GET /v1/cache/{hash}  — retrieve a gzip tar
  *
- * Every tar served is touched, and every tar stored is new, so the files
- * modified during the job are exactly the ones it used. nx-cache-save keeps
- * only those, so a cache restored from an earlier commit does not grow forever.
+ * Every tar served is touched, and every tar stored is new, so a file's
+ * modification time is the last time a job used it. nx-cache-save drops the
+ * entries unused for too long, so a cache restored from commit to commit does
+ * not grow forever.
  *
  * ENVIRONMENT VARIABLES
  *   NX_CACHE_SERVER_DIR   — storage directory (default: /tmp/nx-remote-cache)

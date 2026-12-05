@@ -66,7 +66,7 @@ CI uses `actions/cache` in the `setup-env` composite action to persist three thi
 
 - **`node_modules/`** — keyed on `bun.lock` hash and Node version. Eliminates redundant dependency downloads.
 - **`~/.bun/install/cache/`** — Bun's global download cache. Speeds up `bun install` even when `node_modules` misses.
-- **`/tmp/nx-remote-cache/`** — the task outputs the local Nx cache server stores. It is restored from the exact commit if saved, else from the newest entry of the branch, then of `main`; Nx uses a restored result only when the task's inputs hash to it. It is saved only by `pr.yml`'s matrix jobs (the newest commit of a pull request, since a push cancels the run before it) and by `push.yml`'s build job, and only with the entries the job used.
+- **`/tmp/nx-remote-cache/`** — the task outputs the local Nx cache server stores. It is restored from the exact commit if saved, else from the newest entry of the branch, then of `main`; Nx uses a restored result only when the task's inputs hash to it. It is saved only by `pr.yml`'s matrix jobs (the newest commit of a pull request, since a push cancels the run before it) and by `push.yml`'s build job, dropping the entries no job has used for more than seven days.
 
 `prune-caches.yml` deletes every cache of a closed pull request, and every cache superseded by a newer one of the same family on the same ref, when a pull request closes and daily, so the repository's Actions cache stays under GitHub's 10 GB limit.
 

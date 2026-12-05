@@ -26,6 +26,7 @@ jobs:
         uses: ./.github/actions/nx-cache-save
         with:
           key: ${{ steps.setup.outputs.nx-cache-key }}
+          max-age-days: 7
 
   check:
     name: Code quality checks
