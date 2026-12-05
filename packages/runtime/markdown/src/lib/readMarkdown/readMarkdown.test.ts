@@ -518,14 +518,15 @@ describe("readMarkdown", () => {
   });
 
   describe("corpus", () => {
-    it.each(featureDocuments.map((document) => [document.id, document]))(
-      "reports the expected problems for %s",
-      (_id, document) => {
-        expect(
-          readMarkdown(document.source, { tags: CORPUS_TAGS }).errors,
-        ).toHaveLength(document.errors);
-      },
-    );
+    it.each(
+      [...featureDocuments, ...proseDocuments, ...hostileDocuments].map(
+        (document) => [document.id, document],
+      ),
+    )("reports the expected problems for %s", (_id, document) => {
+      expect(
+        readMarkdown(document.source, { tags: CORPUS_TAGS }).errors,
+      ).toHaveLength(document.errors);
+    });
 
     it.each(proseDocuments.map((document) => [document.id, document]))(
       "reads prose %s the same with tags as without",

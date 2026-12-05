@@ -65,7 +65,7 @@ const accepted = [
 
 describe("MDX parity", () => {
   it("covers most of the corpus", () => {
-    expect(accepted.length).toBe(31);
+    expect(accepted.length).toBe(35);
   });
 
   it.each(accepted.map((document) => [document.id, document]))(

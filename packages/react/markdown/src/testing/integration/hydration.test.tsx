@@ -2,6 +2,7 @@ import { readMarkdown } from "@canonical/markdown-core";
 import {
   featureDocuments,
   hostileDocuments,
+  hostileTrees,
 } from "@canonical/markdown-core/testing";
 import { evaluateSync } from "@mdx-js/mdx";
 import { act, type ReactElement, useState } from "react";
@@ -74,6 +75,14 @@ function compileMdx(source: string) {
   return evaluateSync(source, { ...runtime, ...MDX_PLUGINS }).default;
 }
 
+/**
+ * Attributes that change what the page around an element does: its style,
+ * a frame's document, a form of the host page, custom elements, editing,
+ * headers, pings and where a link opens.
+ */
+const HAZARDOUS_ATTRIBUTE =
+  /^(style|srcdoc|form|formaction|formmethod|formtarget|formenctype|formnovalidate|is|contenteditable|http-equiv|ping|target|popover|autofocus|xml:base|xlink:href)$/i;
+
 /** What in a live DOM could run code or leave the page. */
 function findHazards(container: HTMLElement): string[] {
   const hazards: string[] = [];
@@ -86,10 +95,13 @@ function findHazards(container: HTMLElement): string[] {
       hazards.push(`<${element.tagName.toLowerCase()}>`);
     }
     for (const { name, value } of element.attributes) {
-      if (/^on/i.test(name) || name === "style" || name === "srcdoc") {
+      if (/^on/i.test(name) || HAZARDOUS_ATTRIBUTE.test(name)) {
         hazards.push(`${name} on <${element.tagName.toLowerCase()}>`);
       }
-      if (/^\s*(javascript|vbscript|data):/i.test(value)) {
+      // A browser strips C0 controls and spaces before reading a URL.
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: those are the characters stripped
+      const stripped = value.replace(/^[\u0000-\u0020]+|[\t\n\r]/g, "");
+      if (/^(javascript|vbscript|data|blob|file):/i.test(stripped)) {
         hazards.push(`${name}="${value}"`);
       }
     }
@@ -242,4 +254,26 @@ describe("a name every object inherits", () => {
     expect(recoverable).toEqual([]);
     expect(container.textContent).toBe("kept");
   });
+});
+
+describe("stored trees after hydration", () => {
+  it.each(hostileTrees.map((tree) => [tree.id, tree]))(
+    "leaves nothing that runs in the live DOM for %s",
+    async (_id, { tree }) => {
+      for (const tags of [
+        corpusComponents,
+        { ...corpusComponents, Link: SpreadingLink, Callout: SpreadingLink },
+      ]) {
+        const { container } = await serverThenHydrate(
+          <MarkdownTree
+            tree={JSON.parse(JSON.stringify(tree))}
+            components={{ ...defaultComponents, ...tags }}
+          />,
+        );
+
+        expect(findHazards(container)).toEqual([]);
+        container.remove();
+      }
+    },
+  );
 });
