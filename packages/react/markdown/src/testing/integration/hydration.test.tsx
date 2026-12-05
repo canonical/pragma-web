@@ -76,7 +76,8 @@ function compileMdx(source: string) {
 }
 
 /**
- * Attributes that change what the page around an element does: its style,
+ * Attributes that change what the page around an element does: its style
+ * (a table cell's alignment aside),
  * a frame's document, a form of the host page, custom elements, editing,
  * headers, pings and where a link opens.
  */
@@ -95,7 +96,12 @@ function findHazards(container: HTMLElement): string[] {
       hazards.push(`<${element.tagName.toLowerCase()}>`);
     }
     for (const { name, value } of element.attributes) {
-      if (/^on/i.test(name) || HAZARDOUS_ATTRIBUTE.test(name)) {
+      const cellAlignment =
+        name === "style" && /^text-align: ?(left|center|right);?$/.test(value);
+      if (
+        /^on/i.test(name) ||
+        (HAZARDOUS_ATTRIBUTE.test(name) && !cellAlignment)
+      ) {
         hazards.push(`${name} on <${element.tagName.toLowerCase()}>`);
       }
       // A browser strips C0 controls and spaces before reading a URL.

@@ -1158,4 +1158,13 @@ export const hostileTrees: readonly CorpusTree[] = [
     ),
     html: '<a>t</a><a class="link">t</a>',
   },
+  {
+    id: "S18",
+    title: "a style smuggled through a table cell's alignment",
+    tree: root(
+      element("td", { align: "left;background:url(https://evil.example/x)" }),
+      element("th", { align: "center" }),
+    ),
+    html: '<td>t</td><th style="text-align:center">t</th>',
+  },
 ];
