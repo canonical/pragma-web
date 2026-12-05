@@ -29,6 +29,11 @@ type Shape = {
   label?: string;
 };
 type Box = { left: number; top: number; right: number; bottom: number };
+type BaselineGrid = Box & {
+  scope: "row" | "frame";
+  baseline: number;
+  step: number;
+};
 
 const colors: Record<Kind, string> = {
   inset: "rgb(0 102 204 / 0.22)",
@@ -38,7 +43,7 @@ const colors: Record<Kind, string> = {
   guide: "rgb(204 0 102 / 0.45)",
 };
 
-const BandsContext = createContext(true);
+const MeasurementsContext = createContext({ bands: true, grid: false });
 const px = (value: string): number => Number.parseFloat(value) || 0;
 const styleOf = (element: Element): CSSStyleDeclaration =>
   (element.ownerDocument.defaultView ?? window).getComputedStyle(element);
@@ -96,6 +101,89 @@ const intersect = (a: Box, b: Box): Box => ({
   right: Math.min(a.right, b.right),
   bottom: Math.min(a.bottom, b.bottom),
 });
+
+const hasArea = (box: Box): boolean =>
+  box.right > box.left && box.bottom > box.top;
+
+/** Keep the row grid outside embedded frames, which have their own origin. */
+const cutOut = (box: Box, exclusion: Box): Box[] => {
+  const cut = intersect(box, exclusion);
+  if (!hasArea(cut)) return [box];
+  return [
+    { ...box, bottom: cut.top },
+    { ...box, top: cut.bottom },
+    { ...cut, left: box.left, right: cut.left },
+    { ...cut, left: cut.right, right: box.right },
+  ].filter(hasArea);
+};
+
+const gridMetrics = (reference: Element, dy = 0) => {
+  if (!isRendered(reference)) return undefined;
+  const baseline = baselineOf(reference);
+  if (baseline === undefined) return undefined;
+  // Resolve the length inside the reference's document and product tier.
+  const unit = styleOf(reference)
+    .getPropertyValue("--ds-spacing-baseline")
+    .trim();
+  const step = unit.endsWith("rem")
+    ? Number(unit.slice(0, -3)) *
+      px(styleOf(reference.ownerDocument.documentElement).fontSize)
+    : unit.endsWith("px")
+      ? Number(unit.slice(0, -2))
+      : 0;
+  return step > 1 ? { baseline: baseline + dy, step } : undefined;
+};
+
+const visibleFrame = (
+  frame: HTMLIFrameElement,
+  row: HTMLElement,
+  origin: Box,
+) => {
+  const bounds = frame.getBoundingClientRect();
+  const left = bounds.left + frame.clientLeft;
+  const top = bounds.top + frame.clientTop;
+  const viewport = {
+    left,
+    top,
+    right: left + frame.clientWidth,
+    bottom: top + frame.clientHeight,
+  };
+  const scrollport = clipOf(frame, row.parentElement?.parentElement ?? null);
+  const clip = intersect(origin, viewport);
+  return { top, clip: scrollport ? intersect(clip, scrollport) : clip };
+};
+
+const measureGrid = (
+  row: HTMLElement,
+  origin: DOMRect,
+  reference: Element | null | undefined,
+): BaselineGrid[] => {
+  const frames = [...row.querySelectorAll("iframe")]
+    .filter(isRendered)
+    .map((frame) => ({ frame, ...visibleFrame(frame, row, origin) }))
+    .filter(({ clip }) => hasArea(clip));
+  const frameGrids = frames.flatMap(({ frame, top, clip }): BaselineGrid[] => {
+    const selector =
+      frame.closest<HTMLElement>("[data-peer]")?.dataset.gridReference;
+    if (!selector) return [];
+    for (const label of frame.contentDocument?.querySelectorAll(selector) ??
+      []) {
+      const metrics = gridMetrics(label, top);
+      if (metrics) return [{ ...clip, ...metrics, scope: "frame" }];
+    }
+    return [];
+  });
+  const metrics = reference && gridMetrics(reference);
+  if (!metrics) return frameGrids;
+  const boxes = frames.reduce<Box[]>(
+    (boxes, { clip }) => boxes.flatMap((box) => cutOut(box, clip)),
+    [origin],
+  );
+  return [
+    ...boxes.map((box): BaselineGrid => ({ ...box, ...metrics, scope: "row" })),
+    ...frameGrids,
+  ];
+};
 
 /**
  * The area where `element` can be seen, in page coordinates: its frame's
@@ -305,9 +393,8 @@ const measurePeer = (peer: HTMLElement): Shape[] => {
 };
 
 /**
- * One bucket: its rule, why the peers share it, the measurement band switch
- * (on by default) and one section per tier. Bands are an overlay: switching
- * them off leaves every measured geometry where it was.
+ * One bucket: its rule, why the peers share it, two independent measurement
+ * overlays, and one section per tier.
  */
 export function BucketPage({
   rule,
@@ -319,9 +406,16 @@ export function BucketPage({
   readonly children: (tier: Tier) => ReactNode;
 }): ReactElement {
   const [bands, setBands] = useState(true);
+  const [grid, setGrid] = useState(false);
   const switchId = useId();
+  const gridId = useId();
+  const switchStyle: CSSProperties = {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "var(--ds-spacing-mark)",
+  };
   return (
-    <BandsContext.Provider value={bands}>
+    <MeasurementsContext.Provider value={{ bands, grid }}>
       <main
         style={{
           display: "grid",
@@ -338,17 +432,27 @@ export function BucketPage({
           <p>{why}</p>
           <div
             style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "var(--ds-spacing-mark)",
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "var(--ds-spacing-group)",
             }}
           >
-            <SwitchInput
-              id={switchId}
-              checked={bands}
-              onChange={(event) => setBands(event.currentTarget.checked)}
-            />
-            <label htmlFor={switchId}>Measurement bands</label>
+            <div style={switchStyle}>
+              <SwitchInput
+                id={switchId}
+                checked={bands}
+                onChange={(event) => setBands(event.currentTarget.checked)}
+              />
+              <label htmlFor={switchId}>Measurement bands</label>
+            </div>
+            <div style={switchStyle}>
+              <SwitchInput
+                id={gridId}
+                checked={grid}
+                onChange={(event) => setGrid(event.currentTarget.checked)}
+              />
+              <label htmlFor={gridId}>Baseline grid</label>
+            </div>
           </div>
         </header>
         {tiers.map(({ tier, label }) => (
@@ -358,7 +462,7 @@ export function BucketPage({
           </section>
         ))}
       </main>
-    </BandsContext.Provider>
+    </MeasurementsContext.Provider>
   );
 }
 
@@ -376,12 +480,14 @@ export function Row({
   readonly style?: CSSProperties;
 }): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
-  const bands = useContext(BandsContext);
+  const { bands, grid } = useContext(MeasurementsContext);
   const [shapes, setShapes] = useState<Shape[]>([]);
+  const [grids, setGrids] = useState<BaselineGrid[]>([]);
   useLayoutEffect(() => {
     const row = ref.current;
-    if (!row || !bands) {
+    if (!row || (!bands && !grid)) {
       setShapes([]);
+      setGrids([]);
       return;
     }
     let watched: MutationObserver[] = [];
@@ -390,9 +496,9 @@ export function Row({
       const peers = [
         ...row.querySelectorAll<HTMLElement>(":scope > [data-peer]"),
       ];
-      const next = peers.flatMap(measurePeer);
+      const next = bands ? peers.flatMap(measurePeer) : [];
       const reference = peers[0]?.firstElementChild;
-      if (reference) {
+      if (bands && reference) {
         const r = reference.getBoundingClientRect();
         const base = baselineOf(reference);
         next.push(
@@ -417,6 +523,18 @@ export function Row({
       setShapes(
         next.map((s) => ({ ...s, x: s.x - origin.left, y: s.y - origin.top })),
       );
+      setGrids(
+        grid
+          ? measureGrid(row, origin, reference).map((box) => ({
+              ...box,
+              left: box.left - origin.left,
+              right: box.right - origin.left,
+              top: box.top - origin.top,
+              bottom: box.bottom - origin.top,
+              baseline: box.baseline - origin.top,
+            }))
+          : [],
+      );
       // Measuring inserts and removes baseline markers; those are not moves.
       for (const observer of watched) observer.takeRecords();
     };
@@ -428,6 +546,12 @@ export function Row({
     };
     const observer = new ResizeObserver(schedule);
     observer.observe(row);
+    const scrollport = row.parentElement;
+    if (grid && scrollport) {
+      observer.observe(scrollport);
+      scrollport.addEventListener("scroll", schedule);
+    }
+    row.ownerDocument.fonts.addEventListener("loadingdone", schedule);
     // Content in a frame can move, scroll or hide without resizing the row.
     const docs = [...row.querySelectorAll("iframe")].flatMap((iframe) =>
       iframe.contentDocument ? [iframe.contentDocument] : [],
@@ -442,18 +566,22 @@ export function Row({
       });
       doc.addEventListener("scroll", schedule, true);
       doc.addEventListener("transitionend", schedule, true);
+      doc.fonts.addEventListener("loadingdone", schedule);
       return mutations;
     });
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      scrollport?.removeEventListener("scroll", schedule);
+      row.ownerDocument.fonts.removeEventListener("loadingdone", schedule);
       for (const mutations of watched) mutations.disconnect();
       for (const doc of docs) {
         doc.removeEventListener("scroll", schedule, true);
         doc.removeEventListener("transitionend", schedule, true);
+        doc.fonts.removeEventListener("loadingdone", schedule);
       }
     };
-  }, [bands]);
+  }, [bands, grid]);
   return (
     <div
       style={{
@@ -473,6 +601,30 @@ export function Row({
         }}
       >
         {children}
+        {grids.map(({ left, right, top, bottom, baseline, step, scope }) => {
+          // Center the 1px stroke on the measured baseline.
+          const phase = (((baseline - top - 0.5) % step) + step) % step;
+          return (
+            <span
+              key={`${scope}-${left}-${top}`}
+              data-baseline-grid={scope}
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                left,
+                top,
+                width: right - left,
+                height: bottom - top,
+                backgroundImage:
+                  "linear-gradient(to bottom, rgb(221 75 135 / 0.24) 0 1px, transparent 1px)",
+                backgroundSize: `100% ${step}px`,
+                backgroundPosition: `0 ${phase}px`,
+                backgroundRepeat: "repeat-y",
+                pointerEvents: "none",
+              }}
+            />
+          );
+        })}
         {shapes.map((s, i) => (
           <span
             // biome-ignore lint/suspicious/noArrayIndexKey: overlay shapes have no identity beyond their order.
@@ -522,6 +674,7 @@ export function Peer({
   measure = "block",
   target,
   edge,
+  gridReference,
   children,
 }: {
   readonly name: string;
@@ -534,6 +687,8 @@ export function Peer({
     | "block inline gaps";
   readonly target?: string;
   readonly edge?: string;
+  /** Measured text in an embedded frame, which supplies the frame's grid. */
+  readonly gridReference?: string;
   readonly children: ReactNode;
 }): ReactElement {
   return (
@@ -542,6 +697,7 @@ export function Peer({
       data-measure={measure}
       data-target={target}
       data-edge={edge}
+      data-grid-reference={gridReference}
       style={{
         display: "grid",
         justifyItems: "start",

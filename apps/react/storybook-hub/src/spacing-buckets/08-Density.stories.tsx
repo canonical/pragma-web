@@ -55,7 +55,7 @@ export const Density: Story = {
   render: () => (
     <BucketPage
       rule="An allowed parent context forces dense spacing for every member of the density bucket in that placement. Outside the allowed parents, members use their product default and cannot opt into density."
-      why="Navigation rows and table cells govern their enrolled controls. The independent Chip aligns with body text when standalone and with its SideNavigation row label. The bare table illustrates the remaining row-fit work."
+      why="Navigation rows and table cells govern their enrolled controls. Chip and Badge have their own spacing rules. The examples here compare standalone and host placements. In Chip, navigation slot, the pink grid follows the Machines label inside SideNavigation. The bare table illustrates the remaining row-fit work."
     >
       {(tier) => (
         <>
@@ -66,7 +66,11 @@ export const Density: Story = {
             <Peer name="Chip, standalone" target=".chip">
               <Chip value="24.04" />
             </Peer>
-            <Peer name="Chip, navigation slot" target=".side-navigation .chip">
+            <Peer
+              name="Chip, navigation slot"
+              target=".side-navigation .chip"
+              gridReference=".side-navigation-label"
+            >
               <Navigation tier={tier} />
             </Peer>
             <Peer
