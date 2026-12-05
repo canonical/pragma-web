@@ -101,7 +101,7 @@ That is the whole setup. Writing pragma components into a page that Vanilla stil
 
 Both frameworks want a font, and neither ships one. Vanilla names a family and expects the page to declare it; pragma does the same. Declare the faces once, in your own stylesheet, and point both frameworks at those names.
 
-No stylesheet in this package fetches anything. One thing pragma's `tokens.css` brings does name a file: the criticality modifiers declare `--modifier-icon` as a `url("/icons/…")`, an absolute path. Nothing is fetched unless a component reads that token, and no component in the design system does today, but if you write a rule that does, serve those icons from your own root or override the token.
+No stylesheet in this package fetches anything, and neither does pragma's `tokens.css`: the criticality modifiers declare `--modifier-icon` as the icon itself, inline as a data URI.
 
 In your Vanilla settings, before the Vanilla import:
 

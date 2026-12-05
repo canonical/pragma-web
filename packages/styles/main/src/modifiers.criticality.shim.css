@@ -14,8 +14,8 @@
  * Nothing upstream says *which glyph* signals "information" vs "warning" etc.
  * Criticality-driven components (Announcement, and future callouts) each
  * hard-code that mapping in their own markup today. This adds a channel that
- * carries the glyph as a CSS `mask-image` reference into the Canonical icon set
- * (served at `/icons/<name>.svg`):
+ * carries the glyph of a Canonical (`@canonical/ds-assets`) icon as a CSS
+ * `mask-image`, inline as a data URI so it needs no request:
  *
  *   --modifier-icon   a `mask-image` value; a component masks a pseudo-element
  *                     with it and fills it with `--modifier-color-icon`, so the
@@ -43,7 +43,8 @@
 
 @layer ds.modifiers {
   .information {
-    --modifier-icon: url("/icons/information.svg#information");
+    /* The ds-assets `information` icon, inline: no request. */
+    --modifier-icon: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='information'%3E%3Cpath d='M8 1C9.85652 1 11.637 1.7375 12.9497 3.05025C14.2625 4.36301 15 6.14348 15 8C15 9.85652 14.2625 11.637 12.9497 12.9497C11.637 14.2625 9.85652 15 8 15C6.14348 15 4.36301 14.2625 3.05025 12.9497C1.7375 11.637 1 9.85652 1 8C1 6.14348 1.7375 4.36301 3.05025 3.05025C4.36301 1.7375 6.14348 1 8 1ZM8 2.5C6.54131 2.5 5.14236 3.07946 4.11091 4.11091C3.07946 5.14236 2.5 6.54131 2.5 8C2.5 9.45869 3.07946 10.8576 4.11091 11.8891C5.14236 12.9205 6.54131 13.5 8 13.5C9.45869 13.5 10.8576 12.9205 11.8891 11.8891C12.9205 10.8576 13.5 9.45869 13.5 8C13.5 6.54131 12.9205 5.14236 11.8891 4.11091C10.8576 3.07946 9.45869 2.5 8 2.5ZM8.75 7V12.02H7.25V7H8.75ZM8.5 3.944C8.63261 3.944 8.75979 3.99668 8.85355 4.09045C8.94732 4.18421 9 4.31139 9 4.444V5.444C9 5.57661 8.94732 5.70379 8.85355 5.79755C8.75979 5.89132 8.63261 5.944 8.5 5.944H7.5C7.36739 5.944 7.24021 5.89132 7.14645 5.79755C7.05268 5.70379 7 5.57661 7 5.444V4.444C7 4.31139 7.05268 4.18421 7.14645 4.09045C7.24021 3.99668 7.36739 3.944 7.5 3.944H8.5Z' fill='currentColor'/%3E%3C/g%3E%3C/svg%3E");
     --modifier-color-text-onForegroundSecondary: var(
       --color-text-onForegroundSecondary-information
     );
@@ -53,7 +54,8 @@
   }
 
   .success {
-    --modifier-icon: url("/icons/success.svg#success");
+    /* The ds-assets `success` icon, inline: no request. */
+    --modifier-icon: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='success'%3E%3Cpath d='M11.6914 5.65625L7.5918 11.0684L7.0752 11.752L4.18945 8.89355L5.24414 7.82812L6.91309 9.47949L10.4961 4.75L11.6914 5.65625Z' fill='currentColor'/%3E%3Cpath d='M8 1C9.8563 1 11.6366 1.73734 12.9492 3.0498C14.262 4.36256 15 6.14348 15 8C15 9.85652 14.262 11.6365 12.9492 12.9492C11.6365 14.262 9.85652 15 8 15C6.14348 15 4.36256 14.262 3.0498 12.9492C1.73734 11.6366 1 9.8563 1 8C1 6.14348 1.73705 4.36256 3.0498 3.0498C4.36256 1.73705 6.14348 1 8 1ZM8 2.5C6.54131 2.5 5.14278 3.07988 4.11133 4.11133C3.07988 5.14278 2.5 6.54131 2.5 8C2.5 9.45869 3.07988 10.8572 4.11133 11.8887C5.14278 12.9201 6.54131 13.5 8 13.5C9.45869 13.5 10.8572 12.9201 11.8887 11.8887C12.9201 10.8572 13.5 9.45869 13.5 8C13.5 6.54131 12.9201 5.14278 11.8887 4.11133C10.8572 3.07988 9.45869 2.5 8 2.5Z' fill-rule='evenodd' clip-rule='evenodd' fill='currentColor'/%3E%3C/g%3E%3C/svg%3E");
     --modifier-color-text-onForegroundSecondary: var(
       --color-text-onForegroundSecondary-success
     );
@@ -63,7 +65,8 @@
   }
 
   .warning {
-    --modifier-icon: url("/icons/warning.svg#warning");
+    /* The ds-assets `warning` icon, inline: no request. */
+    --modifier-icon: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='warning'%3E%3Cpath xmlns='http://www.w3.org/2000/svg' d='M8.734.289a1 1 0 01.429.429l6.631 12.823A1 1 0 0114.906 15H1.643a1 1 0 01-.888-1.46L7.386.719a1 1 0 011.348-.43zm-.46 1.976L2.464 13.5h11.62L8.274 2.265zm.5 8.022a.5.5 0 01.492.41l.008.09v1a.5.5 0 01-.41.492l-.09.008h-1a.5.5 0 01-.491-.41l-.009-.09v-1a.5.5 0 01.41-.492l.09-.008h1zm.5-4.68V8.98h-2V5.608h2z' fill='currentColor' fill-rule='nonzero'/%3E%3C/g%3E%3C/svg%3E");
     --modifier-color-text-onForegroundSecondary: var(
       --color-text-onForegroundSecondary-warning
     );
@@ -73,7 +76,8 @@
   }
 
   .error {
-    --modifier-icon: url("/icons/error.svg#error");
+    /* The ds-assets `error` icon, inline: no request. */
+    --modifier-icon: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='error'%3E%3Cpath d='M11.249 5.81055L9.05957 7.99902L11.249 10.1875L10.7188 10.7188L10.1875 11.249L7.99902 9.05957L5.81055 11.249L4.75 10.1875L6.9375 7.99902L4.75 5.81055L5.81055 4.75L7.99902 6.9375L10.1875 4.75L11.249 5.81055Z' fill='currentColor'/%3E%3Cpath d='M8 1C11.866 1 15 4.13401 15 8C15 11.866 11.866 15 8 15C4.13401 15 1 11.866 1 8C1 4.13401 4.13401 1 8 1ZM8 2.5C4.96243 2.5 2.5 4.96243 2.5 8C2.5 11.0376 4.96243 13.5 8 13.5C11.0376 13.5 13.5 11.0376 13.5 8C13.5 4.96243 11.0376 2.5 8 2.5Z' fill-rule='evenodd' clip-rule='evenodd' fill='currentColor'/%3E%3C/g%3E%3C/svg%3E");
     --modifier-color-text-onForegroundSecondary: var(
       --color-text-onForegroundSecondary-error
     );

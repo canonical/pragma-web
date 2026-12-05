@@ -37,9 +37,13 @@
     width: 100%;
     height: 100%;
     background-color: var(--rating-color-empty);
-    mask: url("/icons/starred-off.svg#starred-off") no-repeat center / contain;
+    /* The ds-assets `starred-off` icon, inline: no request. */
+    mask:
+      url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='starred-off' clip-path='url(%23starred-off-mask)'%3E%3Cpath d='M8.00009 0.25L10.3511 5.312L15.6081 6.123L11.8041 10.063L12.7021 15.627L8.00009 13L3.29809 15.627L4.19609 10.063L0.39209 6.123L5.64909 5.312L8.00009 0.25ZM9.32909 6.672L8.00009 3.81L6.67109 6.672L3.48109 7.164L5.79609 9.561L5.27209 12.805L8.00009 11.282L10.7271 12.805L10.2041 9.561L12.5181 7.164L9.32809 6.672H9.32909Z' fill='currentColor'/%3E%3C/g%3E%3Cdefs%3E%3CclipPath id='starred-off-mask'%3E%3Crect width='16' height='16' fill='currentColor'/%3E%3C/clipPath%3E%3C/defs%3E%3C/svg%3E")
+      no-repeat center / contain;
     -webkit-mask:
-      url("/icons/starred-off.svg#starred-off") no-repeat center / contain;
+      url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='starred-off' clip-path='url(%23starred-off-mask)'%3E%3Cpath d='M8.00009 0.25L10.3511 5.312L15.6081 6.123L11.8041 10.063L12.7021 15.627L8.00009 13L3.29809 15.627L4.19609 10.063L0.39209 6.123L5.64909 5.312L8.00009 0.25ZM9.32909 6.672L8.00009 3.81L6.67109 6.672L3.48109 7.164L5.79609 9.561L5.27209 12.805L8.00009 11.282L10.7271 12.805L10.2041 9.561L12.5181 7.164L9.32809 6.672H9.32909Z' fill='currentColor'/%3E%3C/g%3E%3Cdefs%3E%3CclipPath id='starred-off-mask'%3E%3Crect width='16' height='16' fill='currentColor'/%3E%3C/clipPath%3E%3C/defs%3E%3C/svg%3E")
+      no-repeat center / contain;
   }
 
   /* Solid star (fill overlay), clipped to a fill amount that defaults to 0. */
@@ -50,9 +54,13 @@
     width: var(--star-fill, 0%);
     overflow: hidden;
     background-color: var(--rating-color-filled);
-    mask: url("/icons/starred.svg#starred") no-repeat left center / auto 100%;
+    /* The ds-assets `starred` icon, inline: no request. */
+    mask:
+      url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='starred' clip-path='url(%23clip0_3017_95)'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M8.00009 13L3.29809 15.627L4.19609 10.063L0.39209 6.123L5.64909 5.312L8.00009 0.25L10.3511 5.312L15.6081 6.123L11.8041 10.063L12.7021 15.627L8.00009 13Z' fill='currentColor'/%3E%3C/g%3E%3Cdefs%3E%3CclipPath id='clip0_3017_95'%3E%3Crect width='16' height='16' fill='currentColor'/%3E%3C/clipPath%3E%3C/defs%3E%3C/svg%3E")
+      no-repeat left center / auto 100%;
     -webkit-mask:
-      url("/icons/starred.svg#starred") no-repeat left center / auto 100%;
+      url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='starred' clip-path='url(%23clip0_3017_95)'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M8.00009 13L3.29809 15.627L4.19609 10.063L0.39209 6.123L5.64909 5.312L8.00009 0.25L10.3511 5.312L15.6081 6.123L11.8041 10.063L12.7021 15.627L8.00009 13Z' fill='currentColor'/%3E%3C/g%3E%3Cdefs%3E%3CclipPath id='clip0_3017_95'%3E%3Crect width='16' height='16' fill='currentColor'/%3E%3C/clipPath%3E%3C/defs%3E%3C/svg%3E")
+      no-repeat left center / auto 100%;
     /* The mask must stay the full star width so clipping the box reveals a left
        slice of the star, not a squashed star. */
     mask-size: var(--rating-size) 100%;
