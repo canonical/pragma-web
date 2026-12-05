@@ -32,14 +32,6 @@
 
   /* Reads the modifier channels generically: --modifier-surface, --modifier-outline (0/1) and --modifier-color-*; interaction states read the per-state channels. */
 
-  /* TODO: move the spinner's keyframes, sizing, animation and reduced-motion
-     rule to the shared Spinner once it replaces the inline spinner. */
-  @keyframes ds-button-spinner-rotate {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
   .ds.button {
     position: relative;
     display: inline-flex;
@@ -163,12 +155,6 @@
       align-items: center;
       justify-content: center;
     }
-
-    & .spinner {
-      width: var(--icon-size, 1em);
-      height: var(--icon-size, 1em);
-      animation: ds-button-spinner-rotate 1s linear infinite;
-    }
   }
 
   /* Visually hidden, still in the accessibility tree. */
@@ -182,15 +168,6 @@
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
-  }
-
-  /* Transitions need no override: the motion durations drop to 0s under
-     reduced motion. The selector matches the one that starts the animation,
-     so it wins on order. */
-  @media (prefers-reduced-motion: reduce) {
-    .ds.button.loading .spinner {
-      animation: none;
-    }
   }
 
   /* Density seat: consumes the shared control seat from @canonical/styles
