@@ -49,7 +49,7 @@ describe("SelectField", () => {
   });
 
   it("returns a multiple select and its value to the defaults on a reset", () => {
-    let methods: UseFormReturn | undefined;
+    let methods: UseFormReturn<{ color: string[] }> | undefined;
     function Host() {
       methods = useForm({ defaultValues: { color: ["red"] } });
       return (
