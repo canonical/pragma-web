@@ -133,10 +133,10 @@ const stored = JSON.stringify(tree);
 <MarkdownTree tree={JSON.parse(stored)} components={components} />;
 ```
 
-Reading costs about 55 KB gzipped (134 KB minified, React external), of
+Reading costs about 57 KB gzipped (140 KB minified, React external), of
 which about 16 KB is the table of HTML named entities CommonMark requires;
-`Markdown` costs about 57 KB. A page that only draws stored trees with
-`MarkdownTree` loads 3.5 KB.
+`Markdown` costs about 59 KB. A page that only draws stored trees with
+`MarkdownTree` loads 4 KB.
 
 `MarkdownTree` trusts neither the tree nor where it was stored. Before
 drawing, it runs `guardTree` from `@canonical/markdown-core/draw`, so a

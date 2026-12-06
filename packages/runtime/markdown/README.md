@@ -275,7 +275,7 @@ because its letter classes are those of Unicode 13 and no expression of
 today's Unicode reproduces them. `linkify-it` is not used, since literal
 autolinks follow GFM's rules here, but markdown-it imports it.
 
-Bundled for a browser and minified, reading costs about 134 KB, 55 KB
+Bundled for a browser and minified, reading costs about 140 KB, 57 KB
 gzipped; 16 KB of that gzip is markdown-it's table of HTML entities, which
 lets the reader run without a DOM.
 
