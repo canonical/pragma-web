@@ -9,6 +9,7 @@ import {
   forwardRef,
   useCallback,
   useEffect,
+  useId,
   useImperativeHandle,
   useMemo,
   useRef,
@@ -30,12 +31,20 @@ const componentCssClassName = "ds markdown-editor";
 const borderCssClassName = "bordered";
 
 // The preview renders through the design-system elements, demotes top-level
-// headings so a comment never outranks its host page, and drops heading ids,
-// which several previews on one page would otherwise duplicate.
+// headings so a comment never outranks its host page, and drops heading ids.
+// The footnotes heading stays as the reader draws it, hidden but for screen
+// readers and named by the footnotes, its id prefixed for each preview.
 const previewComponents: MarkdownComponents = {
   ...defaultComponents,
   h1: ({ children }) => <PreviewHeading as="h3">{children}</PreviewHeading>,
-  h2: ({ children }) => <PreviewHeading as="h3">{children}</PreviewHeading>,
+  h2: ({ children, className, id }) =>
+    className === "sr-only" ? (
+      <h2 className={className} id={id}>
+        {children}
+      </h2>
+    ) : (
+      <PreviewHeading as="h3">{children}</PreviewHeading>
+    ),
   h3: ({ children }) => <PreviewHeading as="h3">{children}</PreviewHeading>,
   h4: ({ children }) => <PreviewHeading as="h4">{children}</PreviewHeading>,
   h5: ({ children }) => <PreviewHeading as="h5">{children}</PreviewHeading>,
@@ -78,6 +87,7 @@ const MarkdownEditor = forwardRef(
     ref: React.Ref<HTMLTextAreaElement>,
   ): React.ReactElement => {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const idPrefix = `${useId()}-`;
     const previewRef = useRef<HTMLDivElement>(null);
 
     const [internalEditMode, setInternalEditMode] = useState<EditMode>("write");
@@ -256,6 +266,7 @@ const MarkdownEditor = forwardRef(
                 emptyInputMessage
               }
               components={previewComponents}
+              idPrefix={idPrefix}
             />
           </div>
         )}
