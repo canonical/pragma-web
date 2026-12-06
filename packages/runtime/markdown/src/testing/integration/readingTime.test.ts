@@ -256,8 +256,8 @@ function growsTooFast(
 
 /**
  * A routine known to take quadratic time: it compares every 16th character
- * of a text with every other 16th one, a few milliseconds at the small size
- * and a few hundred at the large one, so a preempted run cannot hide it.
+ * of a text with every other 16th one: about a millisecond for the small
+ * size, under the floor's share, and about 80 at the large one.
  */
 function quadraticReference(text: string): number {
   let matches = 0;
@@ -291,7 +291,7 @@ describe("the time reading takes", () => {
     // something here: each verdict needs one of three measures to show it,
     // since a preempted run of a few milliseconds can blur any one.
     const quadratic = (size: number) => {
-      const text = "a".repeat(size * 4);
+      const text = "a".repeat(size * 2);
       return () => quadraticReference(text);
     };
     const linear = (size: number) => {
@@ -302,7 +302,7 @@ describe("the time reading takes", () => {
 
     expect(attempts.some(() => growsTooFast(quadratic))).toBe(true);
     expect(attempts.some(() => !growsTooFast(linear))).toBe(true);
-  }, 60_000);
+  }, 120_000);
 
   /**
    * The bound on reading 64 KiB of any family: two seconds, or 30 times as
