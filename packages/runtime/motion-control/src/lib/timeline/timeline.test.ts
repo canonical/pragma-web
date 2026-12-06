@@ -114,6 +114,10 @@ describe("advanceClock", () => {
   it("takes no more than a short step of a long time", () => {
     expect(advanceClock(build(), 100, 5000, 1).clock).toBe(164);
   });
+  it("does not go back when less than no time passed, as on a first tick stamped before the clock was read", () => {
+    expect(advanceClock(build(), 100, -40, 1).clock).toBe(100);
+    expect(advanceClock(build(), 0, -1300, 2).clock).toBe(0);
+  });
   it("starts a scene that loops again at its end, and says so", () => {
     const timeline = build();
     expect(advanceClock(timeline, timeline.total - 1, 16, 1)).toEqual({

@@ -1,0 +1,99 @@
+# Publishes the Storybooks a change affects to Chromatic, for visual review.
+# Called by publish-storybooks.pull-request.yml and publish-storybooks.main.yml.
+#
+# A Storybook package declares itself with a "chromatic" key in its
+# package.json ({ secret, externals }); Nx's project graph decides which of
+# them a change affects. The selection is printed in the select job's log.
+name: Storybook publishing
+
+on:
+  workflow_call:
+    inputs:
+      base:
+        description: "Commit the change is compared against: the pull request's base commit, or the commit before a push."
+        required: true
+        type: string
+      auto-accept-changes:
+        description: "true accepts every visual change as the new baseline (main); false leaves them for review (pull requests)."
+        required: true
+        type: boolean
+
+# Every job states the access it needs; none is granted by default.
+permissions: {}
+
+jobs:
+  select:
+    name: Affected Storybooks selected
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      packages: ${{ steps.select.outputs.packages }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing in this job pushes, so the checkout keeps no credentials.
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up the environment
+        uses: canonical/pragma-core/ci/actions/setup-env@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
+        with:
+          node-version: "24"
+          build-command: "echo 'No build: the selection reads the project graph only.'"
+
+      - name: Select the affected Storybooks
+        id: select
+        uses: ./.github/actions/select-storybooks
+        with:
+          base: ${{ inputs.base }}
+          head: HEAD
+
+  publish:
+    name: Storybook published (${{ matrix.package.name }})
+    needs: select
+    if: needs.select.outputs.packages != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.select.outputs.packages) }}
+    concurrency:
+      group: publish-storybooks-${{ github.ref }}-${{ matrix.package.root }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      # Chromatic reads the pull request a commit belongs to.
+      pull-requests: read
+    # The base reaches the build command as a variable, never expanded into it.
+    env:
+      BASE: ${{ inputs.base }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing in this job pushes, so the checkout keeps no credentials.
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up the environment
+        uses: canonical/pragma-core/ci/actions/setup-env@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
+        with:
+          node-version: "24"
+          build-command: bunx nx affected -t build:all --base="$BASE" --head=HEAD
+
+      - name: Publish the Storybook to Chromatic
+        uses: chromaui/action@0a7067e5ffc663a631b14db505d8a94b26e1bf2f # v18.15.3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          # Each package names its own token secret in its package.json, so
+          # the secret is looked up by that name: adding a Storybook needs no
+          # workflow change. Only this package's token reaches the step.
+          projectToken: ${{ secrets[matrix.package.secret] }} # zizmor: ignore[overprovisioned-secrets]
+          exitZeroOnChanges: true
+          workingDir: ${{ matrix.package.root }}
+          buildScriptName: "build:storybook"
+          onlyChanged: true
+          externals: ${{ toJSON(matrix.package.externals) }}
+          autoAcceptChanges: ${{ inputs.auto-accept-changes }}

@@ -1,7 +1,7 @@
 {
   "name": "@canonical/motion-control",
   "description": "Short looping clips of interactions, played over your own HTML frames, with one symbol per kind of interaction.",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "type": "module",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
@@ -95,9 +95,9 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
-    "@canonical/biome-config": "0.47.0",
-    "@canonical/typescript-config": "0.46.0",
-    "@canonical/webarchitect": "0.46.0",
+    "@canonical/biome-config": "^0.51.0",
+    "@canonical/typescript-config": "^0.51.0",
+    "@canonical/webarchitect": "^0.51.0",
     "@types/node": "^26.0.0",
     "@vitest/coverage-v8": "^5.0.0",
     "happy-dom": "^21.0.0",

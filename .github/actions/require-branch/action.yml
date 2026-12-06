@@ -1,4 +1,4 @@
-name: Require branch
+name: Require the branch
 description: Fails the job unless the workflow runs on the expected branch.
 inputs:
   ref:
@@ -12,4 +12,9 @@ runs:
   steps:
     - name: Compare the ref with the expected one
       shell: bash
-      run: ${{ github.action_path }}/require-branch.sh "${{ inputs.ref }}" "${{ inputs.expected }}"
+      # The inputs go through the environment, not the command line, so no
+      # expression is expanded into the shell script.
+      env:
+        REF: ${{ inputs.ref }}
+        EXPECTED: ${{ inputs.expected }}
+      run: '"$GITHUB_ACTION_PATH/require-branch.sh" "$REF" "$EXPECTED"'

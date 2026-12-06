@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import * as surface from "./index.js";
 
 describe("the package's surface", () => {
-  it("offers the scene, the hint, the slide and the hook, and nothing else", () => {
+  it("offers the scene, the hint, the slide, the provider and the hook, and nothing else", () => {
     expect(Object.keys(surface).sort()).toEqual([
       "MotionHint",
+      "MotionProvider",
       "MotionScene",
       "MotionSlide",
       "useMotion",

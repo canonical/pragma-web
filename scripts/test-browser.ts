@@ -51,47 +51,61 @@ const PASSED_ENV = [
 	"NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN",
 ];
 
+/**
+ * Prints the reason and exits with status 1.
+ *
+ * @note Impure — writes to stderr and ends the process.
+ */
 function fail(message: string): never {
 	console.error(`test:browser: ${message}`);
 	process.exit(1);
 }
 
-/** The one Playwright version bun.lock resolves. */
-function lockedPlaywrightVersion(): string {
+/**
+ * Reads the one Playwright version bun.lock resolves.
+ *
+ * @note Impure — reads bun.lock.
+ */
+function readLockedPlaywrightVersion(): string {
 	const lock = readFileSync(join(ROOT, "bun.lock"), "utf8");
 	const versions = new Set(
-		[...lock.matchAll(/\["playwright@([^"]+)"/g)].map((match) => match[1]),
+		[...lock.matchAll(/\["playwright@([^"]+)"/g)].map((match) => match.at(1)),
 	);
-	if (versions.size !== 1) {
+	const [version, ...others] = versions;
+	if (!version || others.length > 0) {
 		fail(
 			`bun.lock must resolve exactly one playwright version, found ${versions.size}: ${[...versions].join(", ") || "none"}`,
 		);
 	}
-	return [...versions][0] as string;
+	return version;
 }
 
-/** The image reference recorded for that version, tag and digest. */
-function imageFor(version: string): string {
+/**
+ * Reads the image reference, tag and digest, recorded for that version.
+ *
+ * @note Impure — reads scripts/playwright-image.json.
+ */
+function readImageFor(version: string): string {
 	const { image } = JSON.parse(readFileSync(IMAGE_FILE, "utf8")) as {
 		image?: string;
 	};
-	const match = image?.match(IMAGE_PATTERN);
-	if (!image || !match) {
+	const imageVersion = image?.match(IMAGE_PATTERN)?.at(1);
+	if (!image || !imageVersion) {
 		fail(
 			`${relative(ROOT, IMAGE_FILE)} must hold "image": "mcr.microsoft.com/playwright:v<version>-noble@sha256:<digest>"`,
 		);
 	}
-	if (match[1] !== version) {
+	if (imageVersion !== version) {
 		fail(
-			`bun.lock resolves playwright ${version} but ${relative(ROOT, IMAGE_FILE)} names the image for ${match[1]}; move both to the same version`,
+			`bun.lock resolves playwright ${version} but ${relative(ROOT, IMAGE_FILE)} names the image for ${imageVersion}; move both to the same version`,
 		);
 	}
 	return image;
 }
 
-/** The Nx command the container runs, from the script's own arguments. */
-function nxArguments(args: string[]): string[] {
-	if (args[0] === "affected") {
+/** Builds the Nx command the container runs from the script's own arguments. */
+function buildNxArguments(args: string[]): string[] {
+	if (args.at(0) === "affected") {
 		return [
 			"affected",
 			"-t",
@@ -112,6 +126,11 @@ function nxArguments(args: string[]): string[] {
 	];
 }
 
+/**
+ * Runs a command with the terminal attached and returns its exit code.
+ *
+ * @note Impure — starts a process.
+ */
 function run(command: string[]): number {
 	console.log(`$ ${command.join(" ")}`);
 	return Bun.spawnSync(command, { stdio: ["inherit", "inherit", "inherit"] })
@@ -121,13 +140,15 @@ function run(command: string[]): number {
 /**
  * Waits for the background pull CI starts early in the job, so the container
  * run does not start a second pull of the same image.
+ *
+ * @note Impure — polls a process and reads its status file.
  */
 function waitForBackgroundPull(): void {
 	const status = process.env.PLAYWRIGHT_IMAGE_PULL_STATUS;
 	if (!status) return;
 	const pid = Number(process.env.PLAYWRIGHT_IMAGE_PULL_PID);
 	const started = Date.now();
-	const alive = () => {
+	const isPullRunning = () => {
 		try {
 			process.kill(pid, 0);
 			return true;
@@ -135,14 +156,14 @@ function waitForBackgroundPull(): void {
 			return false;
 		}
 	};
-	while (!existsSync(status) && pid > 0 && alive()) Bun.sleepSync(500);
+	while (!existsSync(status) && pid > 0 && isPullRunning()) Bun.sleepSync(500);
 	const waited = ((Date.now() - started) / 1000).toFixed(1);
 	const result = existsSync(status)
 		? readFileSync(status, "utf8").trim().split(" ")
 		: [];
 	console.log(
 		result.length === 2
-			? `Background image pull ended with code ${result[0]} after ${result[1]} s; waited ${waited} s for it.`
+			? `Background image pull ended with code ${result.at(0)} after ${result.at(1)} s; waited ${waited} s for it.`
 			: `Background image pull left no status; waited ${waited} s. The container run pulls the image if needed.`,
 	);
 }
@@ -170,7 +191,7 @@ if (dependencies === "host" && !existsSync(join(ROOT, "node_modules"))) {
 const arch = { x64: "amd64", arm64: "arm64" }[process.arch as string];
 if (!arch) fail(`Playwright's image has no build for ${process.arch}`);
 
-const image = imageFor(lockedPlaywrightVersion());
+const image = readImageFor(readLockedPlaywrightVersion());
 const bunVersion = readFileSync(join(ROOT, ".bun-version"), "utf8").trim();
 // Outside node_modules, which the volume may hide, and on a path Podman's and
 // Docker's virtual machines share with macOS hosts.
@@ -203,7 +224,7 @@ const gid = process.getgid?.() ?? 0;
 const user =
 	engine === "podman" ? ["--userns=keep-id"] : ["--user", `${uid}:${gid}`];
 
-const containerRun = (tty: boolean, command: string[]): string[] => [
+const buildContainerRun = (tty: boolean, command: string[]): string[] => [
 	engine,
 	"run",
 	"--rm",
@@ -249,6 +270,11 @@ const containerRun = (tty: boolean, command: string[]): string[] => [
 	...command,
 ];
 
+/**
+ * Runs a command and exits with status 1, naming the step, if it fails.
+ *
+ * @note Impure — starts a process and may end this one.
+ */
 function runOrFail(command: string[], what: string): void {
 	if (run(command) !== 0) fail(`${what} failed`);
 }
@@ -259,7 +285,7 @@ waitForBackgroundPull();
 if (!existsSync(bunExecutable)) {
 	mkdirSync(bunPrefix, { recursive: true });
 	runOrFail(
-		containerRun(false, [
+		buildContainerRun(false, [
 			"npm",
 			"install",
 			"--prefix",
@@ -293,18 +319,18 @@ if (dependencies === "volume") {
 		);
 	}
 	runOrFail(
-		containerRun(false, ["bun", "install", "--ignore-scripts"]),
+		buildContainerRun(false, ["bun", "install", "--ignore-scripts"]),
 		"installing the dependencies inside the image",
 	);
 }
 
 process.exit(
 	run(
-		containerRun(Boolean(process.stdout.isTTY), [
+		buildContainerRun(Boolean(process.stdout.isTTY), [
 			"bun",
 			"x",
 			"nx",
-			...nxArguments(process.argv.slice(2)),
+			...buildNxArguments(process.argv.slice(2)),
 		]),
 	),
 );

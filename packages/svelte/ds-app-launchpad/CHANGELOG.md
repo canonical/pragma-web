@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.51.0](https://github.com/canonical/pragma-web/compare/v0.50.0...v0.51.0) (2026-12-06)
+
+### Bug Fixes
+
+* **svelte-ds-app-launchpad,styles:** repairs the dependency and the export that the severity rename left stale ([#1867](https://github.com/canonical/pragma-web/issues/1867)) ([ed90374](https://github.com/canonical/pragma-web/commit/ed903740ea7ec78cc679d304450e58f38ae9809f))
+
+
 # [0.50.0](https://github.com/canonical/pragma-web/compare/v0.49.0...v0.50.0) (2026-12-05)
 
 **Note:** Version bump only for package @canonical/svelte-ds-app-launchpad
