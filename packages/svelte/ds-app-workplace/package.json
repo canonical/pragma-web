@@ -64,7 +64,6 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@canonical/biome-config": "0.47.0",
-    "@canonical/ds-types": "^0.50.0",
     "@canonical/storybook-config": "^0.50.0",
     "@canonical/storybook-helpers": "^0.50.0",
     "@canonical/styles": "^0.50.0",
@@ -95,6 +94,7 @@
     ]
   },
   "dependencies": {
+    "@canonical/ds-types": "^0.50.0",
     "@canonical/svelte-ds-global": "^0.50.0",
     "@canonical/svelte-icons": "0.1.0",
     "@floating-ui/dom": "^1.7.6"
