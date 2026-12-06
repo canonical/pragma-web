@@ -181,8 +181,8 @@ export const Multiline: StoryFn = () => (
 
 /**
  * The tooltip's max-width defaults to 284px. This story exposes it as a
- * control so the wrapping width can be tested. The value is passed as the
- * `maxWidth` option.
+ * control so the wrapping width can be tested. The value is passed as
+ * `messageElementStyle.maxWidth`.
  */
 export const MaxWidth: StoryFn<{ maxWidth: number }> = ({ maxWidth }) => (
   <Demo
@@ -194,7 +194,7 @@ export const MaxWidth: StoryFn<{ maxWidth: number }> = ({ maxWidth }) => (
     Message="The standard tooltip explains an icon or control, or adds a short clarification that wraps at the configured maximum width."
     options={{
       preferredDirections: ["block-start"],
-      maxWidth: `${maxWidth}px`,
+      messageElementStyle: { maxWidth: `${maxWidth}px` },
     }}
   />
 );
