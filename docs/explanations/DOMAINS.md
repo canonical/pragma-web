@@ -76,6 +76,7 @@ What does not belong: anything a React consumer would also want. Shared logic go
 | `svelte/ds-app-launchpad` | `@canonical/svelte-ds-app-launchpad` | same |
 | `svelte/ds-app-workplace` | `@canonical/svelte-ds-app-workplace` | same |
 | `svelte/ssr-test` | `@canonical/svelte-ssr-test` | same |
+| `svelte/markdown` | `@canonical/markdown-svelte` | `svelte-markdown` |
 
 ## `packages/lit`: The Web Components Implementation
 

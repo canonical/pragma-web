@@ -289,6 +289,7 @@ The following tables list all workspace packages with their location and purpose
 | `@canonical/svelte-ds-app` | `packages/svelte/ds-app` | App components for Svelte 5 |
 | `@canonical/svelte-ds-app-launchpad` | `packages/svelte/ds-app-launchpad` | Launchpad-specific Svelte components |
 | `@canonical/svelte-ds-app-workplace` | `packages/svelte/ds-app-workplace` | Workplace-specific Svelte components |
+| `@canonical/markdown-svelte` | `packages/svelte/markdown` | Svelte bindings for `@canonical/markdown-core` (experimental): renders Markdown and stored trees through design-system elements |
 | `@canonical/svelte-ssr-test` | `packages/svelte/ssr-test` | Test package for Svelte SSR testing |
 
 ### Web Components
