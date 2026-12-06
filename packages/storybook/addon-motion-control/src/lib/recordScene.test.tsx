@@ -37,7 +37,7 @@ describe("recordScene", () => {
     });
     const onProgress = vi.fn();
     await act(() =>
-      recordScene(TURN_ON, findMotion(TURN_ON.id), "gif", onProgress),
+      recordScene(TURN_ON, findMotion(TURN_ON.id), "gif", { onProgress }),
     );
     const recorded = vi.mocked(recordGif).mock.calls.at(0)?.[0];
     expect(recorded?.root).toBe(container.querySelector("figure"));
@@ -49,9 +49,7 @@ describe("recordScene", () => {
   it("records a video, and leaves the scene where it was when the recording fails", async () => {
     const { findMotion } = renderScenes(TURN_ON);
     vi.mocked(recordVideo).mockResolvedValueOnce(BYTES);
-    await act(() =>
-      recordScene(TURN_ON, findMotion(TURN_ON.id), "mp4", vi.fn()),
-    );
+    await act(() => recordScene(TURN_ON, findMotion(TURN_ON.id), "mp4"));
     expect(saveFile).toHaveBeenCalledWith(BYTES, "turn-on.mp4", "video/mp4");
     vi.mocked(recordVideo).mockImplementationOnce(async (recorded) => {
       recorded.poseAt(1000);
@@ -59,7 +57,7 @@ describe("recordScene", () => {
     });
     let failure: unknown;
     await act(() =>
-      recordScene(TURN_ON, findMotion(TURN_ON.id), "mp4", vi.fn()).catch(
+      recordScene(TURN_ON, findMotion(TURN_ON.id), "mp4").catch(
         (error: unknown) => {
           failure = error;
         },
@@ -75,7 +73,42 @@ describe("recordScene", () => {
     const holder = document.createElement("div");
     holder.append(screen);
     vi.mocked(recordGif).mockResolvedValueOnce(BYTES);
-    await act(() => recordScene(TURN_ON, motion, "gif", vi.fn()));
+    await act(() => recordScene(TURN_ON, motion, "gif"));
     expect(vi.mocked(recordGif).mock.calls.at(0)?.[0]?.root).toBe(holder);
+  });
+  it("stops at the next moment once the signal is aborted, saves nothing and leaves the scene where it was", async () => {
+    const { findMotion } = renderScenes(TURN_ON);
+    const controller = new AbortController();
+    vi.mocked(recordGif).mockImplementationOnce(async (recorded) => {
+      recorded.poseAt(500);
+      controller.abort(new Error("cancelled"));
+      recorded.poseAt(1000);
+      return BYTES;
+    });
+    let failure: unknown;
+    await act(() =>
+      recordScene(TURN_ON, findMotion(TURN_ON.id), "gif", {
+        signal: controller.signal,
+      }).catch((error: unknown) => {
+        failure = error;
+      }),
+    );
+    expect(failure).toEqual(new Error("cancelled"));
+    expect(saveFile).not.toHaveBeenCalled();
+    expect(findMotion(TURN_ON.id).position).toEqual({ index: 0, progress: 0 });
+  });
+  it("saves nothing when the signal is aborted as the last moment is drawn", async () => {
+    const { findMotion } = renderScenes(TURN_ON);
+    const controller = new AbortController();
+    vi.mocked(recordGif).mockImplementationOnce(async () => {
+      controller.abort();
+      return BYTES;
+    });
+    await act(() =>
+      recordScene(TURN_ON, findMotion(TURN_ON.id), "gif", {
+        signal: controller.signal,
+      }).catch(() => {}),
+    );
+    expect(saveFile).not.toHaveBeenCalled();
   });
 });

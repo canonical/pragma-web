@@ -3,142 +3,334 @@
 /** @jsxRuntime classic */
 /** @jsx React.createElement */
 
+import type { Step } from "@canonical/motion-control/cast";
 import { formatSpeed, formatTime } from "@canonical/motion-control/dom";
+import { findKeyframe } from "@canonical/motion-control/timeline";
+import {
+  CloseIcon,
+  DownloadIcon,
+  FastForwardIcon,
+  PlayBackIcon,
+  PlayIcon,
+  PlayNextIcon,
+  RewindIcon,
+  StopAltIcon,
+  SyncIcon,
+  VideoIcon,
+} from "@storybook/icons";
 import * as React from "react";
-import { Steps } from "./common/index.js";
+import {
+  Button,
+  EmptyTabContent,
+  Select,
+  Separator,
+  ToggleButton,
+  Toolbar,
+} from "storybook/internal/components";
+import { type StorybookTheme, useTheme } from "storybook/theming";
+import nameStep from "../nameStep.js";
+import type { Command, Recording, SceneTick } from "../types.js";
+import { Scrubber, Steps } from "./common/index.js";
 import type { PanelProps } from "./types.js";
 
-const componentCssClassName = "motion-control-panel";
+const componentCssClassName = "ds motion-control-panel";
 
-/** A row of the panel. */
-const ROW = { display: "flex", alignItems: "center", gap: 8 } as const;
+/** A command, without the scene it names: the panel names the scene in view. */
+type Asked<C = Command> = C extends Command ? Omit<C, "id"> : never;
+
+/** Kept out of sight, for a screen reader only. */
+const HIDDEN = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+  clipPath: "inset(50%)",
+  whiteSpace: "nowrap",
+} as const;
+
+/** Where a scene stands before the preview has said. */
+const START: Omit<SceneTick, "id"> = {
+  position: { index: 0, progress: 0 },
+  time: 0,
+  playing: false,
+  speed: 1,
+  loop: true,
+};
+
+/** Whether a key pressed there belongs to the control itself: a field, a list or a menu. */
+const ownsKeys = (target: EventTarget): boolean =>
+  target instanceof Element &&
+  target.closest(
+    'input, select, textarea, [role="listbox"], [aria-haspopup]',
+  ) !== null;
 
 /**
- * The player of the addon: for a scene of the story, back, play or pause and forward, the speed, the time, a
- * bar to scrub to any moment, the steps to go to, and a GIF or a video to record. A story with more than one
- * scene offers a choice of them.
+ * The player of the addon: for a scene of the story, to its start, back, play or pause, forward and to its
+ * end, the speed, whether it loops, the time, a bar to scrub to any moment, the steps to go to, and a GIF or a
+ * video to record. A story with more than one scene offers a choice of them, two uses of one cast apart.
+ *
+ * With focus in the panel, Space plays or pauses, the left and right arrows go back and forward by keyframe,
+ * Home and End go to the start and the end, and L turns looping on or off. A screen reader hears when the scene
+ * plays, where it stops, and when a recording starts and ends; never the clock as it runs.
  */
 const Panel = ({
   reports,
+  ticks,
   recording,
   onCommand,
   className,
   style,
   ...rest
 }: PanelProps) => {
+  const theme = useTheme() as StorybookTheme;
   const [chosen, setChosen] = React.useState<string>();
-  const report =
-    reports.find((one) => one.scene.id === chosen) ?? reports.at(0);
+  const report = reports.find((one) => one.id === chosen) ?? reports.at(0);
+  const id = report?.id;
+  // The latest way to send a command, behind callbacks that stay the same, so the steps draw only as they change.
+  const sending = React.useRef(onCommand);
+  sending.current = onCommand;
+  const send = React.useCallback(
+    (command: Asked): void => {
+      sending.current({ ...command, id } as Command);
+    },
+    [id],
+  );
+  const seek = React.useCallback(
+    (time: number): void => send({ type: "seek", time }),
+    [send],
+  );
   const classes = [componentCssClassName, className].filter(Boolean).join(" ");
   if (report === undefined) {
     return (
-      <div className={classes} style={{ padding: 16, ...style }} {...rest}>
-        No motion scene in this story.
-      </div>
+      <section className={classes} style={style} {...rest}>
+        <EmptyTabContent
+          title="No motion scene in this story."
+          description="A story shows a scene with MotionScene, MotionHint, MotionSlide or a figure made with useMotion."
+        />
+      </section>
     );
   }
-  const { scene, timeline, position, time, playing, speed } = report;
-  const { id } = scene;
-  const busy = recording?.id === id && recording.progress < 1;
-  const failed = recording?.id === id ? recording.error : undefined;
+  const { scene, timeline } = report;
+  const { position, time, playing, speed, loop, awaiting } =
+    ticks[report.id] ?? START;
+  const { keyframes, total } = timeline;
+  const mine = recording?.id === report.id ? recording : undefined;
+  const busy = mine !== undefined && mine.outcome === undefined;
+  const ended = mine?.outcome;
+  const atFirst = position.index === keyframes.at(0);
+  const atLast = findKeyframe(timeline, position.index) === keyframes.at(-1);
+  const at = `${formatTime("elapsed", time, total)} of ${formatTime("total", time, total)}`;
+  const step = timeline.steps.at(position.index) as Step;
+  const announcement = busy
+    ? "Recording the scene."
+    : ended === "saved"
+      ? "Recording saved."
+      : ended === "cancelled"
+        ? "Recording cancelled."
+        : ended === "failed"
+          ? ""
+          : playing
+            ? "Playing."
+            : `Paused at ${at}, ${nameStep(step)}${awaiting === undefined ? "" : ", waiting for the reader"}.`;
+  // Two uses of one cast are told apart by their place among the uses.
+  const names = reports.map((one) => {
+    const same = reports.filter(
+      (other) => other.scene.title === one.scene.title,
+    );
+    return same.length > 1
+      ? `${one.scene.title} (${same.indexOf(one) + 1})`
+      : one.scene.title;
+  });
+  const shortcut = (event: React.KeyboardEvent<HTMLElement>): void => {
+    if (event.defaultPrevented || busy || ownsKeys(event.target)) return;
+    const onButton = event.target instanceof HTMLButtonElement;
+    let asked: Asked | undefined;
+    switch (event.key) {
+      case " ":
+        if (!onButton) asked = { type: playing ? "pause" : "play" };
+        break;
+      case "ArrowLeft":
+        if (!atFirst) asked = { type: "step", direction: -1 };
+        break;
+      case "ArrowRight":
+        if (!atLast) asked = { type: "step", direction: 1 };
+        break;
+      case "Home":
+        asked = { type: "seek", time: 0 };
+        break;
+      case "End":
+        asked = { type: "seek", time: total };
+        break;
+      case "l":
+      case "L":
+        asked = { type: "loop", on: !loop };
+        break;
+    }
+    if (asked === undefined) return;
+    event.preventDefault();
+    send(asked);
+  };
   return (
-    <div
+    <section
       className={classes}
-      style={{ display: "grid", gap: 12, padding: 16, ...style }}
+      aria-label="Motion player"
+      aria-keyshortcuts="Space ArrowLeft ArrowRight Home End L"
+      onKeyDown={shortcut}
+      style={{ display: "grid", gap: 8, ...style }}
       {...rest}
     >
-      <div style={ROW}>
+      <Toolbar aria-label="Motion controls">
         {reports.length > 1 && (
-          <select
-            aria-label="Scene"
-            value={id}
-            onChange={(event) => setChosen(event.target.value)}
-          >
-            {reports.map((one) => (
-              <option key={one.scene.id} value={one.scene.id}>
-                {one.scene.title}
-              </option>
-            ))}
-          </select>
+          <Select
+            key={report.id}
+            ariaLabel="Scene"
+            padding="small"
+            defaultOptions={report.id}
+            options={reports.map((one, index) => ({
+              value: one.id,
+              title: names.at(index) as string,
+            }))}
+            onSelect={(value) => setChosen(String(value))}
+          />
         )}
-        <strong>{scene.title}</strong>
-      </div>
-      <div style={ROW}>
-        <button
-          type="button"
-          aria-label="Previous keyframe"
-          title="Previous keyframe"
-          onClick={() => onCommand({ id, type: "step", direction: -1 })}
+        <strong style={{ padding: "0 8px" }}>{scene.title}</strong>
+        <Separator />
+        <Button
+          variant="ghost"
+          padding="small"
+          ariaLabel="Go to start"
+          disabled={busy || time <= 0}
+          onClick={() => seek(0)}
         >
-          ←
-        </button>
-        <button
-          type="button"
-          onClick={() => onCommand({ id, type: playing ? "pause" : "play" })}
+          <RewindIcon />
+        </Button>
+        <Button
+          variant="ghost"
+          padding="small"
+          ariaLabel="Previous keyframe"
+          disabled={busy || atFirst}
+          onClick={() => send({ type: "step", direction: -1 })}
         >
-          {playing ? "Pause" : "Play"}
-        </button>
-        <button
-          type="button"
-          aria-label="Next keyframe"
-          title="Next keyframe"
-          onClick={() => onCommand({ id, type: "step", direction: 1 })}
+          <PlayBackIcon />
+        </Button>
+        <Button
+          variant="ghost"
+          padding="small"
+          ariaLabel={playing ? "Pause" : "Play"}
+          disabled={busy}
+          onClick={() => send({ type: playing ? "pause" : "play" })}
         >
-          →
-        </button>
-        <button
-          type="button"
-          aria-label="Speed"
-          title="Speed"
-          onClick={() => onCommand({ id, type: "speed" })}
+          {playing ? <StopAltIcon /> : <PlayIcon />}
+        </Button>
+        <Button
+          variant="ghost"
+          padding="small"
+          ariaLabel="Next keyframe"
+          disabled={busy || atLast}
+          onClick={() => send({ type: "step", direction: 1 })}
+        >
+          <PlayNextIcon />
+        </Button>
+        <Button
+          variant="ghost"
+          padding="small"
+          ariaLabel="Go to end"
+          disabled={busy || time >= total}
+          onClick={() => seek(total)}
+        >
+          <FastForwardIcon />
+        </Button>
+        <Button
+          variant="ghost"
+          padding="small"
+          ariaLabel={`Speed ${formatSpeed(speed)}`}
+          disabled={busy}
+          onClick={() => send({ type: "speed" })}
         >
           {formatSpeed(speed)}
-        </button>
-        <output aria-label="Time">
-          {formatTime("elapsed", time, timeline.total)} /{" "}
-          {formatTime("total", time, timeline.total)}
-        </output>
-        <span style={{ flex: 1 }} />
-        <button
-          type="button"
+        </Button>
+        <ToggleButton
+          variant="ghost"
+          padding="small"
+          ariaLabel="Loop"
+          pressed={loop}
           disabled={busy}
-          onClick={() => onCommand({ id, type: "record", format: "gif" })}
+          onClick={() => send({ type: "loop", on: !loop })}
         >
-          Record a GIF
-        </button>
-        <button
-          type="button"
+          <SyncIcon />
+        </ToggleButton>
+        <Separator />
+        <span style={{ padding: "0 8px", color: theme.textMutedColor }}>
+          {formatTime("elapsed", time, total)} /{" "}
+          {formatTime("total", time, total)}
+        </span>
+        <Separator />
+        <Button
+          variant="ghost"
+          padding="small"
+          ariaLabel="Record a GIF"
           disabled={busy}
-          onClick={() => onCommand({ id, type: "record", format: "mp4" })}
+          onClick={() => send({ type: "record", format: "gif" })}
         >
-          Record a video
-        </button>
+          <DownloadIcon /> GIF
+        </Button>
+        <Button
+          variant="ghost"
+          padding="small"
+          ariaLabel="Record a video"
+          disabled={busy}
+          onClick={() => send({ type: "record", format: "mp4" })}
+        >
+          <VideoIcon /> Video
+        </Button>
         {busy && (
-          <output aria-label="Recording">
-            {Math.round(recording.progress * 100)}%
-          </output>
+          <React.Fragment>
+            <span style={{ padding: "0 8px" }}>
+              {Math.round((mine as Recording).progress * 100)}%
+            </span>
+            <Button
+              variant="ghost"
+              padding="small"
+              ariaLabel="Cancel recording"
+              onClick={() => send({ type: "cancel" })}
+            >
+              <CloseIcon />
+            </Button>
+          </React.Fragment>
         )}
-        {failed && <span role="alert">Could not record: {failed}</span>}
+      </Toolbar>
+      {ended === "failed" && (
+        <span
+          role="alert"
+          style={{ padding: "0 16px", color: theme.color.negative }}
+        >
+          Could not record: {mine?.error}
+        </span>
+      )}
+      <div style={{ display: "grid", gap: 8, padding: "0 16px 16px" }}>
+        <Scrubber
+          key={report.id}
+          time={time}
+          total={total}
+          disabled={busy}
+          onSeek={(to) => {
+            // Scrubbing holds the scene where the reader drags it.
+            if (playing) send({ type: "pause" });
+            seek(to);
+          }}
+        />
+        <Steps
+          timeline={timeline}
+          current={position.index}
+          awaiting={awaiting}
+          disabled={busy}
+          onSeek={seek}
+        />
       </div>
-      <input
-        type="range"
-        aria-label="Moment"
-        min={0}
-        max={timeline.total}
-        step={10}
-        value={time}
-        onChange={(event) => {
-          // Scrubbing holds the scene where the reader drags it.
-          if (playing) onCommand({ id, type: "pause" });
-          onCommand({ id, type: "seek", time: Number(event.target.value) });
-        }}
-      />
-      <Steps
-        timeline={timeline}
-        position={position}
-        onSeek={(start) => onCommand({ id, type: "seek", time: start })}
-      />
-    </div>
+      <span role="status" style={HIDDEN}>
+        {announcement}
+      </span>
+    </section>
   );
 };
 

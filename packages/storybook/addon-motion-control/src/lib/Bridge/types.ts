@@ -5,9 +5,12 @@ import type { Channel } from "storybook/internal/channels";
 export interface BridgeProps {
   /** The Storybook channel between the story and the manager. */
   channel: Channel;
-  /** Whether every scene of the story plays as cuts; left to each scene and the reader's system when left out. */
+  /**
+   * Whether every scene of the story plays as cuts, whatever its own props say; left to each scene and the
+   * reader's system when left out.
+   */
   reducedMotion?: boolean;
-  /** Whether every scene of the story works only near the viewport; left to each scene when left out. */
+  /** Whether every scene of the story works only near the viewport, whatever its own props say; left to each scene when left out. */
   lazy?: boolean;
   /** The story. */
   children: ReactNode;

@@ -1,67 +1,65 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
-import { convert, ThemeProvider, themes } from "storybook/theming";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { KEY_LAZY, KEY_REDUCED_MOTION } from "../../constants.js";
+import renderInTheme from "../../testing/renderInTheme.js";
 import Tool from "./Tool.js";
-import type { ToolProps } from "./types.js";
 
 afterEach(cleanup);
 
-/** The toolbar's controls, in the theme Storybook's own controls are drawn in. */
-const renderTool = (props: ToolProps) =>
-  render(
-    <ThemeProvider theme={convert(themes.light)}>
-      <Tool {...props} />
-    </ThemeProvider>,
-  );
+const open = async (name: RegExp) => {
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  });
+};
+const pick = async (name: string) => {
+  await act(async () => {
+    fireEvent.click(screen.getByRole("option", { name }));
+  });
+};
 
 describe("Tool", () => {
-  it("shows its settings, at the defaults", () => {
-    const { container } = renderTool({
-      reducedMotion: "default",
-      lazy: "default",
-      onChange: vi.fn(),
-      className: "mine",
-    });
-    expect(container.querySelector(".motion-control-tool.mine")).toBeTruthy();
+  it("shows its settings, at the defaults before the global is set", () => {
+    const { container } = renderInTheme(
+      <Tool globals={{}} locked={false} onChange={vi.fn()} className="mine" />,
+    );
+    expect(
+      container.querySelector(".ds.motion-control-tool.mine"),
+    ).toBeTruthy();
     expect(container.textContent).toBe("System motionAs each scene says");
   });
   it("shows a setting other than the default", () => {
-    const { container } = renderTool({
-      reducedMotion: "on",
-      lazy: "off",
-      onChange: vi.fn(),
-    });
+    const { container } = renderInTheme(
+      <Tool
+        globals={{ reducedMotion: "always", lazy: "everywhere" }}
+        locked={false}
+        onChange={vi.fn()}
+      />,
+    );
     expect(container.textContent).toBe("Reduced motionEverywhere");
   });
-  it("sets the globals the reader picks", async () => {
+  it("sets the global the reader picks, keeping the other setting", async () => {
     const onChange = vi.fn();
-    renderTool({ reducedMotion: "default", lazy: "default", onChange });
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /^Motion/ }));
-    });
-    await act(async () => {
-      fireEvent.click(screen.getByRole("option", { name: "Full motion" }));
-    });
-    await act(async () => {
-      fireEvent.click(
-        screen.getByRole("button", { name: /^Where scenes play/ }),
-      );
-    });
-    await act(async () => {
-      fireEvent.click(
-        screen.getByRole("option", { name: "Only near the viewport" }),
-      );
-    });
+    renderInTheme(
+      <Tool globals={{ lazy: "near" }} locked={false} onChange={onChange} />,
+    );
+    await open(/^Motion/);
+    await pick("Full motion");
+    await open(/^Where scenes play/);
+    await pick("Everywhere");
     expect(onChange.mock.calls).toEqual([
-      [KEY_REDUCED_MOTION, "off"],
-      [KEY_LAZY, "on"],
+      [{ lazy: "near", reducedMotion: "never" }],
+      [{ lazy: "everywhere" }],
     ]);
+  });
+  it("is locked when the story sets the global itself, and says so", () => {
+    renderInTheme(
+      <Tool globals={{ reducedMotion: "always" }} locked onChange={vi.fn()} />,
+    );
+    const motion = screen.getByRole("button", { name: /^Motion/ });
+    expect(motion.getAttribute("aria-disabled")).toBe("true");
+    expect(
+      screen
+        .getByRole("button", { name: /^Where scenes play/ })
+        .getAttribute("aria-disabled"),
+    ).toBe("true");
   });
 });

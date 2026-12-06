@@ -4,19 +4,26 @@ import type { Renderer, StoryContext } from "storybook/internal/types";
 import { addons, mockChannel } from "storybook/preview-api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  EVENT_LISTEN,
+  EVENT_READY,
   EVENT_SCENES,
-  KEY_LAZY,
-  KEY_REDUCED_MOTION,
+  GLOBAL_KEY,
+  PARAM_KEY,
   REPORT_INTERVAL,
 } from "../constants.js";
 import { frames, TURN_ON } from "../testing/fixtures.js";
-import type { SceneReport } from "./types.js";
+import type { MotionGlobals, SceneReport } from "./types.js";
 import withMotionControl from "./withMotionControl.js";
 
+let channel: ReturnType<typeof mockChannel>;
 let told: SceneReport[][];
+let ready: number;
 
-/** Renders a story of one scene through the decorator, with the toolbar's globals. */
-const renderStory = (globals: Record<string, unknown>) =>
+/** Renders a story of one scene through the decorator, in a view, with the toolbar's global and parameters. */
+const renderStory = (
+  globals?: MotionGlobals,
+  { viewMode = "story", parameters = {} } = {},
+) =>
   render(
     withMotionControl(
       () => (
@@ -24,15 +31,29 @@ const renderStory = (globals: Record<string, unknown>) =>
           {frames}
         </MotionScene>
       ),
-      { id: "story--default", globals } as unknown as StoryContext<Renderer>,
+      {
+        id: "story--default",
+        viewMode,
+        parameters,
+        globals: { [GLOBAL_KEY]: globals },
+      } as unknown as StoryContext<Renderer>,
     ),
   );
+const listen = (): void =>
+  act(() => {
+    channel.emit(EVENT_LISTEN, { listener: "panel", ticks: false });
+    vi.advanceTimersByTime(REPORT_INTERVAL);
+  });
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  const channel = mockChannel();
+  channel = mockChannel();
   told = [];
+  ready = 0;
   channel.on(EVENT_SCENES, (reports: SceneReport[]) => told.push(reports));
+  channel.on(EVENT_READY, () => {
+    ready += 1;
+  });
   addons.setChannel(channel);
   // A viewport that never says what is in it: a scene that watches it is never drawn.
   vi.stubGlobal(
@@ -51,18 +72,32 @@ afterEach(() => {
 
 describe("withMotionControl", () => {
   it("joins the story's scenes to the manager, with the toolbar's settings", () => {
-    renderStory({ [KEY_LAZY]: "off", [KEY_REDUCED_MOTION]: "on" });
-    act(() => {
-      vi.advanceTimersByTime(REPORT_INTERVAL);
-    });
+    renderStory({ lazy: "everywhere", reducedMotion: "always" });
+    listen();
     expect(told.at(-1)?.map((report) => report.scene.id)).toEqual(["turn-on"]);
   });
   it("leaves the scenes to themselves at the default settings", () => {
-    renderStory({ [KEY_LAZY]: "default", [KEY_REDUCED_MOTION]: "default" });
-    act(() => {
-      vi.advanceTimersByTime(REPORT_INTERVAL);
-    });
+    renderStory({ lazy: "scene", reducedMotion: "user" });
+    listen();
     // The scene watches the viewport, which says nothing: it is never laid out, so the manager hears of none.
     expect(told).toEqual([[]]);
+  });
+  it("leaves a docs page as it is", () => {
+    const { container } = renderStory(
+      { lazy: "everywhere" },
+      { viewMode: "docs" },
+    );
+    listen();
+    expect(ready).toBe(0);
+    expect(told).toEqual([]);
+    expect(container.querySelector("figure")).toBeTruthy();
+  });
+  it("leaves a story that switches the addon off as it is", () => {
+    renderStory(
+      { lazy: "everywhere" },
+      { parameters: { [PARAM_KEY]: { disable: true } } },
+    );
+    listen();
+    expect(ready).toBe(0);
   });
 });

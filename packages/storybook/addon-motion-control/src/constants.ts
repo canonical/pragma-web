@@ -1,26 +1,52 @@
-import type { Setting } from "./lib/types.js";
+import type { LazySetting, ReducedMotionSetting } from "./lib/types.js";
 
 export const ADDON_ID = "storybook-addon-motion-control";
 export const PANEL_ID = `${ADDON_ID}/panel`;
 export const LINT_PANEL_ID = `${ADDON_ID}/lint`;
 export const TOOL_ID = `${ADDON_ID}/tool`;
 
-/** The preview tells the manager where every scene of the story is, with a list of `SceneReport`. */
+/** The story parameter that switches the addon off for a story: `parameters.motionControl.disable`. */
+export const PARAM_KEY = "motionControl";
+/** The global the toolbar sets, a `MotionGlobals`. */
+export const GLOBAL_KEY = "motionControl";
+
+/**
+ * The preview tells the manager what scenes the story has, with a list of `SceneReport`: whenever a scene comes,
+ * goes or is laid out again, and when the manager starts listening.
+ */
 export const EVENT_SCENES = `${ADDON_ID}/scenes`;
+/** The preview tells the manager where the scenes that moved are, with a list of `SceneTick`. */
+export const EVENT_TICKS = `${ADDON_ID}/ticks`;
 /** The manager asks the preview to move a scene, with a `Command`. */
 export const EVENT_COMMAND = `${ADDON_ID}/command`;
-/** The manager asks the preview to tell it again where every scene is, as a panel that opens late needs. */
-export const EVENT_REQUEST = `${ADDON_ID}/request`;
+/**
+ * The manager says it listens, with a `Listening`, when a panel opens and again every `HEARTBEAT`; the preview
+ * tells it of the scenes only while someone listens.
+ */
+export const EVENT_LISTEN = `${ADDON_ID}/listen`;
+/** The manager says a listener has stopped, with its name. */
+export const EVENT_RELEASE = `${ADDON_ID}/release`;
+/** The preview says a story's bridge is in the page, so the manager forgets the last story and listens again. */
+export const EVENT_READY = `${ADDON_ID}/ready`;
 /** The preview tells the manager how far the recording of a scene is, with a `Recording`. */
 export const EVENT_RECORDING = `${ADDON_ID}/recording`;
 
-/** The global that sets whether the story's scenes play as cuts, for reduced motion. */
-export const KEY_REDUCED_MOTION = "motionReducedMotion";
-/** The global that sets whether the story's scenes work only near the viewport. */
-export const KEY_LAZY = "motionLazy";
-
-/** The settings of the toolbar: as the scene and the reader's system say, on for every scene, or off. */
-export const SETTINGS: Setting[] = ["default", "on", "off"];
+/** The settings of the toolbar's reduced motion: as the reader's system and the scene say, always, or never. */
+export const REDUCED_MOTION_SETTINGS: ReducedMotionSetting[] = [
+  "user",
+  "always",
+  "never",
+];
+/** The settings of the toolbar's place to play: as each scene says, only near the viewport, or everywhere. */
+export const LAZY_SETTINGS: LazySetting[] = ["scene", "near", "everywhere"];
 
 /** How long the preview gathers changes before it tells the manager, in milliseconds. */
 export const REPORT_INTERVAL = 50;
+/** How often a listening panel says it still listens, in milliseconds. */
+export const HEARTBEAT = 2000;
+/** How long the preview waits for a listener to say it still listens before it stops telling it, in milliseconds. */
+export const LAPSE = 5000;
+/** How far an arrow key moves the scrubber, in milliseconds. */
+export const SCRUB_STEP = 250;
+/** How much of the scene Page Up and Page Down move the scrubber. */
+export const SCRUB_PAGE = 0.1;

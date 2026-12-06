@@ -4,96 +4,220 @@ import {
   type UseMotionResult,
 } from "@canonical/react-motion-control";
 import { useCallback, useEffect, useRef } from "react";
-import type { Channel } from "storybook/internal/channels";
 import {
   EVENT_COMMAND,
+  EVENT_LISTEN,
+  EVENT_READY,
   EVENT_RECORDING,
-  EVENT_REQUEST,
+  EVENT_RELEASE,
   EVENT_SCENES,
+  EVENT_TICKS,
+  LAPSE,
   REPORT_INTERVAL,
 } from "../../constants.js";
 import recordScene from "../recordScene.js";
 import reportScene from "../reportScene.js";
-import type { Command } from "../types.js";
+import tickScene from "../tickScene.js";
+import type { Command, Listening, Recording } from "../types.js";
 import type { BridgeProps } from "./types.js";
 
-/** A scene of the story, as it last said it plays. */
+/** A use of a scene in the story, as it last said it plays. */
 interface Played {
   scene: Scene;
   motion: UseMotionResult;
 }
 
-/** Does what the manager asked to a scene, and tells it how a recording goes. */
-const runCommand = (
-  command: Command,
-  { scene, motion }: Played,
-  channel: Channel,
-): void => {
-  if (command.type === "play") motion.play();
-  if (command.type === "pause") motion.pause();
-  if (command.type === "speed") motion.cycleSpeed();
-  if (command.type === "step") motion.stepKeyframe(command.direction);
-  if (command.type === "seek") motion.seek(command.time);
-  if (command.type !== "record") return;
-  const { id } = scene;
-  recordScene(scene, motion, command.format, (progress) =>
-    channel.emit(EVENT_RECORDING, { id, progress }),
-  ).then(
-    () => channel.emit(EVENT_RECORDING, { id, progress: 1 }),
-    (error: unknown) =>
-      channel.emit(EVENT_RECORDING, {
-        id,
-        progress: 1,
-        error: error instanceof Error ? error.message : String(error),
-      }),
-  );
-};
+/** A listener in the manager, and the timer that forgets it if it stops saying it listens. */
+interface Listener {
+  ticks: boolean;
+  lapse: ReturnType<typeof setTimeout>;
+}
 
 /**
- * Joins the scenes of a story to the manager. It hands them the toolbar's settings, tells the manager where
- * each of them is as it plays, and moves them as the manager asks. A story holds one bridge, made afresh for
- * each story, so the manager hears of the scenes of the story in view only.
+ * Joins the scenes of a story to the manager. It forces the toolbar's settings on them, tells the manager what
+ * scenes there are and where each of them is while a panel listens, and moves them as the manager asks. A
+ * story holds one bridge, made afresh for each story, so the manager hears of the scenes of the story in view
+ * only.
+ *
+ * What scenes there are is told when one comes, goes or is laid out again; where they are, in small ticks of
+ * the scenes that moved, gathered every `REPORT_INTERVAL`. Nothing is told while nobody listens.
  */
 const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
   const played = useRef(new Map<string, Played>());
+  const listeners = useRef(new Map<string, Listener>());
+  const recordings = useRef(new Map<string, AbortController>());
+  // What the manager was last told: whether the list of scenes has changed since, and each scene's last tick.
+  const stale = useRef(true);
+  const told = useRef(new Map<string, string>());
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  // A scene playing changes many times a second: the changes are gathered and told together.
-  const report = useCallback((): void => {
-    timer.current ??= setTimeout(() => {
-      timer.current = undefined;
-      channel.emit(
+  const mounted = useRef(true);
+
+  const emit = useCallback(
+    (event: string, payload?: unknown): void => {
+      if (mounted.current) channel.emit(event, payload);
+    },
+    [channel],
+  );
+
+  const flush = useCallback((): void => {
+    timer.current = undefined;
+    if (listeners.current.size === 0) return;
+    if (stale.current) {
+      stale.current = false;
+      emit(
         EVENT_SCENES,
-        Array.from(played.current.values(), ({ scene, motion }) =>
-          reportScene(scene, motion),
+        Array.from(played.current, ([id, { scene, motion }]) =>
+          reportScene(id, scene, motion),
         ),
       );
-    }, REPORT_INTERVAL);
-  }, [channel]);
+    }
+    if (!Array.from(listeners.current.values()).some(({ ticks }) => ticks)) {
+      return;
+    }
+    const moved = Array.from(played.current, ([id, { motion }]) =>
+      tickScene(id, motion),
+    ).filter((tick) => {
+      const key = JSON.stringify(tick);
+      if (told.current.get(tick.id) === key) return false;
+      told.current.set(tick.id, key);
+      return true;
+    });
+    if (moved.length > 0) emit(EVENT_TICKS, moved);
+  }, [emit]);
+
+  const schedule = useCallback((): void => {
+    if (listeners.current.size === 0) return;
+    timer.current ??= setTimeout(flush, REPORT_INTERVAL);
+  }, [flush]);
+
   const onMotion = useCallback(
-    (scene: Scene, motion: UseMotionResult): void => {
-      played.current.set(scene.id, { scene, motion });
-      report();
+    (id: string, scene: Scene, motion: UseMotionResult | null): void => {
+      const before = played.current.get(id);
+      if (motion === null) {
+        if (before === undefined) return;
+        played.current.delete(id);
+        told.current.delete(id);
+        recordings.current.get(id)?.abort();
+        stale.current = true;
+      } else {
+        played.current.set(id, { scene, motion });
+        if (
+          before?.scene !== scene ||
+          before.motion.timeline !== motion.timeline
+        ) {
+          stale.current = true;
+        }
+      }
+      schedule();
     },
-    [report],
+    [schedule],
   );
+
+  const record = useCallback(
+    (command: Extract<Command, { type: "record" }>, found: Played): void => {
+      const { id } = command;
+      // One recording of a scene at a time: another press while it runs is refused.
+      if (recordings.current.has(id)) return;
+      const controller = new AbortController();
+      recordings.current.set(id, controller);
+      const tell = (recording: Omit<Recording, "id">): void =>
+        emit(EVENT_RECORDING, { id, ...recording });
+      tell({ progress: 0 });
+      recordScene(found.scene, found.motion, command.format, {
+        signal: controller.signal,
+        onProgress: (progress) => tell({ progress }),
+      })
+        .then(
+          () => tell({ progress: 1, outcome: "saved" }),
+          (error: unknown) =>
+            tell(
+              controller.signal.aborted
+                ? { progress: 1, outcome: "cancelled" }
+                : {
+                    progress: 1,
+                    outcome: "failed",
+                    error:
+                      error instanceof Error ? error.message : String(error),
+                  },
+            ),
+        )
+        .finally(() => recordings.current.delete(id));
+    },
+    [emit],
+  );
+
   useEffect(() => {
+    mounted.current = true;
+    const current = {
+      listeners: listeners.current,
+      recordings: recordings.current,
+    };
     const command = (asked: Command): void => {
       const found = played.current.get(asked.id);
-      if (found) runCommand(asked, found, channel);
+      if (found === undefined) return;
+      const { motion } = found;
+      switch (asked.type) {
+        case "record":
+          record(asked, found);
+          break;
+        case "cancel":
+          current.recordings.get(asked.id)?.abort();
+          break;
+        case "play":
+          motion.play();
+          break;
+        case "pause":
+          motion.pause();
+          break;
+        case "speed":
+          motion.cycleSpeed();
+          break;
+        case "loop":
+          motion.setLoop(asked.on);
+          break;
+        case "step":
+          motion.stepKeyframe(asked.direction);
+          break;
+        default:
+          motion.seek(asked.time);
+      }
+    };
+    const forget = (listener: string): void => {
+      clearTimeout(current.listeners.get(listener)?.lapse);
+      current.listeners.delete(listener);
+    };
+    // A listener that comes, or comes back, hears everything again.
+    const listen = ({ listener, ticks }: Listening): void => {
+      clearTimeout(current.listeners.get(listener)?.lapse);
+      current.listeners.set(listener, {
+        ticks,
+        lapse: setTimeout(() => forget(listener), LAPSE),
+      });
+      stale.current = true;
+      told.current.clear();
+      schedule();
     };
     channel.on(EVENT_COMMAND, command);
-    channel.on(EVENT_REQUEST, report);
-    // A story without scenes says so, so the manager forgets the last story's.
-    report();
+    channel.on(EVENT_LISTEN, listen);
+    channel.on(EVENT_RELEASE, forget);
+    // The manager forgets the last story's scenes, and says again whether it listens.
+    emit(EVENT_READY);
     return () => {
+      mounted.current = false;
       channel.off(EVENT_COMMAND, command);
-      channel.off(EVENT_REQUEST, report);
+      channel.off(EVENT_LISTEN, listen);
+      channel.off(EVENT_RELEASE, forget);
       clearTimeout(timer.current);
       timer.current = undefined;
+      for (const listener of current.listeners.keys()) forget(listener);
+      // A recording does not outlive its story.
+      for (const controller of current.recordings.values()) controller.abort();
     };
-  }, [channel, report]);
+  }, [channel, emit, record, schedule]);
+
   return (
     <MotionProvider
+      force
       reducedMotion={reducedMotion}
       lazy={lazy}
       onMotion={onMotion}

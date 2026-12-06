@@ -17,15 +17,19 @@ import type { RecordFormat } from "./types.js";
  * @param scene - The scene's cast; its id names the file.
  * @param motion - The scene as `useMotion` plays it, laid out in time.
  * @param format - `gif` for an animated GIF, `mp4` for a video, which needs a browser with a video encoder.
- * @param onProgress - Called with how much is recorded, from 0 to 1.
- * @returns Once the file is handed over.
+ * @param options - `onProgress`, called with how much is recorded, from 0 to 1, and `signal`, which stops the
+ * recording before its next moment and saves nothing.
+ * @returns Once the file is handed over. It fails with the signal's reason once the signal is aborted.
  * @note Impure: it moves the scene, draws it moment by moment and saves a file.
  */
 export default async function recordScene(
   scene: Scene,
   motion: UseMotionResult,
   format: RecordFormat,
-  onProgress: (progress: number) => void,
+  {
+    onProgress,
+    signal,
+  }: { onProgress?: (progress: number) => void; signal?: AbortSignal } = {},
 ): Promise<void> {
   const screen = assertPresent(motion.screenRef.current, "the screen");
   const timeline = assertPresent(motion.timeline, "the scene's timeline");
@@ -41,12 +45,16 @@ export default async function recordScene(
       {
         root,
         total: timeline.total,
-        // Each moment has to be on the page before it is drawn.
-        poseAt: (time) => flushSync(() => motion.seek(time)),
+        // Each moment has to be on the page before it is drawn; a cancelled recording draws no more of them.
+        poseAt: (time) => {
+          signal?.throwIfAborted();
+          flushSync(() => motion.seek(time));
+        },
         loop: motion.loop,
       },
       { onProgress },
     );
+    signal?.throwIfAborted();
     saveFile(
       bytes,
       `${scene.id}.${format}`,

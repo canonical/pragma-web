@@ -1,20 +1,39 @@
 import type { Scene } from "@canonical/motion-control/cast";
 import type { Position, Timeline } from "@canonical/motion-control/timeline";
 
-/** A setting of the toolbar: left to the scene and the reader's system, on for every scene, or off. */
-export type Setting = "default" | "on" | "off";
+/** The toolbar's reduced motion: as the reader's system and the scene say, always as cuts, or never. */
+export type ReducedMotionSetting = "user" | "always" | "never";
+
+/** The toolbar's place to play: as each scene says, only near the viewport, or everywhere. */
+export type LazySetting = "scene" | "near" | "everywhere";
+
+/** The global the toolbar sets, under `motionControl`. A setting left out is at its default. */
+export interface MotionGlobals {
+  /** Whether every scene plays as cuts, for reduced motion. */
+  reducedMotion?: ReducedMotionSetting;
+  /** Whether every scene works only near the viewport. */
+  lazy?: LazySetting;
+}
 
 /** The two files a scene records to. */
 export type RecordFormat = "gif" | "mp4";
 
-/** Where a scene of the story is and how it plays, as the preview tells the manager. */
+/** A scene of the story, as the preview tells the manager when it comes or is laid out again. */
 export interface SceneReport {
+  /** The name of this use of the scene, so two uses of one cast are two reports. */
+  id: string;
   /** The scene's cast. */
   scene: Scene;
   /** The names the frames on the page answer to, by `data-frame` and `data-code`. */
   frames: string[];
   /** The scene laid out in time. */
   timeline: Timeline;
+}
+
+/** Where a scene is and how it plays, as the preview tells the manager whenever it changes. */
+export interface SceneTick {
+  /** The name of this use of the scene. */
+  id: string;
   /** The step in view, and how far into it. */
   position: Position;
   /** The time from the start of the scene, in milliseconds. */
@@ -25,21 +44,34 @@ export interface SceneReport {
   speed: number;
   /** Whether it starts again at its end. */
   loop: boolean;
+  /** The step that waits for the reader to do it on the frame, when one does. */
+  awaiting?: number;
 }
 
 /** What the manager asks the preview to do to a scene, named by its id. */
 export type Command =
-  | { id: string; type: "play" | "pause" | "speed" }
+  | { id: string; type: "play" | "pause" | "speed" | "cancel" }
   | { id: string; type: "step"; direction: 1 | -1 }
   | { id: string; type: "seek"; time: number }
+  | { id: string; type: "loop"; on: boolean }
   | { id: string; type: "record"; format: RecordFormat };
 
 /** How far the recording of a scene is, as the preview tells the manager. */
 export interface Recording {
   /** The id of the scene. */
   id: string;
-  /** How much of it is recorded, from 0 to 1; 1 once the file is handed over or the recording failed. */
+  /** How much of it is recorded, from 0 to 1. */
   progress: number;
+  /** How it ended, once it has: the file was saved, the reader cancelled it, or it failed. */
+  outcome?: "saved" | "cancelled" | "failed";
   /** Why the recording failed, when it did. */
   error?: string;
+}
+
+/** Who listens to the preview, as the manager says it. */
+export interface Listening {
+  /** The listener's name, so one listener stopping leaves the others. */
+  listener: string;
+  /** Whether the listener wants to hear where the scenes are as they play, or only what scenes there are. */
+  ticks: boolean;
 }

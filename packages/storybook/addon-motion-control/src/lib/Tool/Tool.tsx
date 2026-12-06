@@ -7,62 +7,82 @@ import { AccessibilityIcon, EyeIcon } from "@storybook/icons";
 // biome-ignore lint/correctness/noUnusedImports: the JSX below compiles to `React.createElement`, by the pragma above.
 import * as React from "react";
 import { Select } from "storybook/internal/components";
-import { KEY_LAZY, KEY_REDUCED_MOTION, SETTINGS } from "../../constants.js";
-import type { Setting } from "../types.js";
+import { LAZY_SETTINGS, REDUCED_MOTION_SETTINGS } from "../../constants.js";
+import type { LazySetting, ReducedMotionSetting } from "../types.js";
 import type { ToolProps } from "./types.js";
 
-const componentCssClassName = "motion-control-tool";
+const componentCssClassName = "ds motion-control-tool";
 
-const REDUCED_MOTION_TITLES: Record<Setting, string> = {
-  default: "System motion",
-  on: "Reduced motion",
-  off: "Full motion",
+const REDUCED_MOTION_TITLES: Record<ReducedMotionSetting, string> = {
+  user: "System motion",
+  always: "Reduced motion",
+  never: "Full motion",
 };
 
-const LAZY_TITLES: Record<Setting, string> = {
-  default: "As each scene says",
-  on: "Only near the viewport",
-  off: "Everywhere",
+const LAZY_TITLES: Record<LazySetting, string> = {
+  scene: "As each scene says",
+  near: "Only near the viewport",
+  everywhere: "Everywhere",
 };
 
 /**
- * The toolbar's controls of the addon: whether every scene of the story plays as cuts, as a reader who asked
- * for reduced motion sees it, and whether every scene works only near the viewport. Each shows its setting;
- * left at their defaults, each scene and the reader's system decide.
+ * The toolbar's controls of the addon: whether every motion-control scene of the story plays as cuts, as a
+ * reader who asked for reduced motion sees it, and whether every scene works only near the viewport, whatever
+ * the scene's own props say. Left at their defaults, each scene and the reader's system decide. A story that
+ * sets the global itself locks both.
  */
 const Tool = ({
-  reducedMotion,
-  lazy,
+  globals,
+  locked,
   onChange,
   className,
   style,
   ...rest
-}: ToolProps) => (
-  <div
-    className={[componentCssClassName, className].filter(Boolean).join(" ")}
-    style={{ display: "flex", alignItems: "center", gap: 2, ...style }}
-    {...rest}
-  >
-    <Select
-      ariaLabel="Motion"
-      tooltip="Reduced motion"
-      icon={<AccessibilityIcon />}
-      defaultOptions={reducedMotion}
-      options={SETTINGS.map((value) => ({
-        value,
-        title: REDUCED_MOTION_TITLES[value],
-      }))}
-      onSelect={(value) => onChange(KEY_REDUCED_MOTION, value as Setting)}
-    />
-    <Select
-      ariaLabel="Where scenes play"
-      tooltip="Where scenes play"
-      icon={<EyeIcon />}
-      defaultOptions={lazy}
-      options={SETTINGS.map((value) => ({ value, title: LAZY_TITLES[value] }))}
-      onSelect={(value) => onChange(KEY_LAZY, value as Setting)}
-    />
-  </div>
-);
+}: ToolProps) => {
+  const reducedMotion = globals.reducedMotion ?? "user";
+  const lazy = globals.lazy ?? "scene";
+  const pinned = locked ? " (set by the story)" : "";
+  return (
+    <div
+      className={[componentCssClassName, className].filter(Boolean).join(" ")}
+      style={{ display: "flex", alignItems: "center", gap: 2, ...style }}
+      {...rest}
+    >
+      <Select
+        key={`${reducedMotion}${pinned}`}
+        ariaLabel="Motion"
+        tooltip={`Reduced motion for motion-control scenes only, not the CSS prefers-reduced-motion${pinned}`}
+        icon={<AccessibilityIcon />}
+        disabled={locked}
+        defaultOptions={reducedMotion}
+        options={REDUCED_MOTION_SETTINGS.map((value) => ({
+          value,
+          title: REDUCED_MOTION_TITLES[value],
+        }))}
+        onSelect={(value) =>
+          onChange({
+            ...globals,
+            reducedMotion: value as ReducedMotionSetting,
+          })
+        }
+      />
+      <Select
+        key={`${lazy}${pinned}`}
+        ariaLabel="Where scenes play"
+        tooltip={`Where motion-control scenes play${pinned}`}
+        icon={<EyeIcon />}
+        disabled={locked}
+        defaultOptions={lazy}
+        options={LAZY_SETTINGS.map((value) => ({
+          value,
+          title: LAZY_TITLES[value],
+        }))}
+        onSelect={(value) =>
+          onChange({ ...globals, lazy: value as LazySetting })
+        }
+      />
+    </div>
+  );
+};
 
 export default Tool;

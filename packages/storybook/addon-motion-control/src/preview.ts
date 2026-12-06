@@ -1,6 +1,7 @@
 import type { ProjectAnnotations, Renderer } from "storybook/internal/types";
-import { KEY_LAZY, KEY_REDUCED_MOTION } from "./constants.js";
+import { GLOBAL_KEY } from "./constants.js";
 import { withMotionControl } from "./lib/index.js";
+import type { MotionGlobals } from "./lib/types.js";
 
 /**
  * Storybook preview annotations: every story is wrapped in `withMotionControl`, and the toolbar's settings
@@ -9,8 +10,10 @@ import { withMotionControl } from "./lib/index.js";
 const preview: ProjectAnnotations<Renderer> = {
   decorators: [withMotionControl],
   initialGlobals: {
-    [KEY_REDUCED_MOTION]: "default",
-    [KEY_LAZY]: "default",
+    [GLOBAL_KEY]: {
+      reducedMotion: "user",
+      lazy: "scene",
+    } satisfies MotionGlobals,
   },
 };
 

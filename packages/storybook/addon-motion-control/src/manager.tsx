@@ -2,76 +2,61 @@
 // compiles to `createElement` of the React the manager provides.
 /** @jsxRuntime classic */
 /** @jsx React.createElement */
+// biome-ignore lint/correctness/noUnusedImports: the JSX below compiles to `React.createElement`, by the pragma above.
 import * as React from "react";
 import { AddonPanel } from "storybook/internal/components";
-import { addons, types, useChannel, useGlobals } from "storybook/manager-api";
+import { addons, types, useGlobals } from "storybook/manager-api";
 import {
   ADDON_ID,
-  EVENT_COMMAND,
-  EVENT_RECORDING,
-  EVENT_REQUEST,
-  EVENT_SCENES,
-  KEY_LAZY,
-  KEY_REDUCED_MOTION,
+  GLOBAL_KEY,
   LINT_PANEL_ID,
   PANEL_ID,
+  PARAM_KEY,
   TOOL_ID,
 } from "./constants.js";
-import {
-  type Command,
-  LintPanel,
-  Panel,
-  type Recording,
-  type SceneReport,
-  type Setting,
-  Tool,
-} from "./lib/index.js";
+// Each from its own folder, never through `lib/index.js`, so the manager's bundle holds no preview code.
+import { useScenes } from "./lib/hooks/index.js";
+import { LintPanel } from "./lib/LintPanel/index.js";
+import { LintTitle } from "./lib/LintTitle/index.js";
+import { Panel } from "./lib/Panel/index.js";
+import { Tool } from "./lib/Tool/index.js";
+import type { MotionGlobals } from "./lib/types.js";
 
-/** The panel, told by the preview where the story's scenes are, and telling it what the reader asks. */
-const PlayerPanel = ({ active }: { active: boolean }) => {
-  const [reports, setReports] = React.useState<SceneReport[]>([]);
-  const [recording, setRecording] = React.useState<Recording>();
-  const emit = useChannel({
-    [EVENT_SCENES]: setReports,
-    [EVENT_RECORDING]: setRecording,
+/** The panel, while it is shown: told by the preview where the story's scenes are, and telling it what the reader asks. */
+const PlayerPanel = () => {
+  const { reports, ticks, recording, command } = useScenes("panel", {
+    ticks: true,
   });
-  // The preview may have told of its scenes before the panel was there to hear it.
-  React.useEffect(() => {
-    emit(EVENT_REQUEST);
-  }, [emit]);
   return (
-    <AddonPanel active={active}>
-      <Panel
-        reports={reports}
-        recording={recording}
-        onCommand={(command: Command) => emit(EVENT_COMMAND, command)}
-      />
-    </AddonPanel>
+    <Panel
+      reports={reports}
+      ticks={ticks}
+      recording={recording}
+      onCommand={command}
+    />
   );
 };
 
-/** The lint panel, told by the preview what the story's casts are. */
-const CastsPanel = ({ active }: { active: boolean }) => {
-  const [reports, setReports] = React.useState<SceneReport[]>([]);
-  const emit = useChannel({ [EVENT_SCENES]: setReports });
-  React.useEffect(() => {
-    emit(EVENT_REQUEST);
-  }, [emit]);
-  return (
-    <AddonPanel active={active}>
-      <LintPanel reports={reports} />
-    </AddonPanel>
-  );
+/** The lint panel, while it is shown: told by the preview what the story's casts are. */
+const CastsPanel = () => {
+  const { reports } = useScenes("lint");
+  return <LintPanel reports={reports} />;
 };
 
-/** The toolbar's controls, held in Storybook's globals so the preview reads them. */
+/** The lint panel's title, which counts what the check found whether the panel is shown or not. */
+const CastsTitle = () => {
+  const { reports } = useScenes("lint-title");
+  return <LintTitle reports={reports} />;
+};
+
+/** The toolbar's controls, held in Storybook's global, which a story may set itself. */
 const Toolbar = () => {
-  const [globals, updateGlobals] = useGlobals();
+  const [globals, updateGlobals, storyGlobals] = useGlobals();
   return (
     <Tool
-      reducedMotion={(globals[KEY_REDUCED_MOTION] as Setting) ?? "default"}
-      lazy={(globals[KEY_LAZY] as Setting) ?? "default"}
-      onChange={(key, setting) => updateGlobals({ [key]: setting })}
+      globals={(globals[GLOBAL_KEY] as MotionGlobals | undefined) ?? {}}
+      locked={storyGlobals?.[GLOBAL_KEY] !== undefined}
+      onChange={(next) => updateGlobals({ [GLOBAL_KEY]: next })}
     />
   );
 };
@@ -90,12 +75,23 @@ addons.register(ADDON_ID, () => {
     type: types.PANEL,
     title: "Motion",
     match: isStory,
-    render: ({ active }) => <PlayerPanel active={Boolean(active)} />,
+    paramKey: PARAM_KEY,
+    // A panel that is not shown neither listens nor draws.
+    render: ({ active }) => (
+      <AddonPanel active={Boolean(active)}>
+        {active ? <PlayerPanel /> : <span />}
+      </AddonPanel>
+    ),
   });
   addons.add(LINT_PANEL_ID, {
     type: types.PANEL,
-    title: "Motion lint",
+    title: CastsTitle,
     match: isStory,
-    render: ({ active }) => <CastsPanel active={Boolean(active)} />,
+    paramKey: PARAM_KEY,
+    render: ({ active }) => (
+      <AddonPanel active={Boolean(active)}>
+        {active ? <CastsPanel /> : <span />}
+      </AddonPanel>
+    ),
   });
 });

@@ -1,131 +1,347 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { formatTime } from "@canonical/motion-control/dom";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TURN_OFF, TURN_ON } from "../../testing/fixtures.js";
-import makeReport from "../../testing/makeReport.js";
+import makeReport, { makeTick } from "../../testing/makeReport.js";
+import renderInTheme from "../../testing/renderInTheme.js";
+import nameStep from "../nameStep.js";
+import type { Recording, SceneTick } from "../types.js";
 import Panel from "./Panel.js";
+import type { PanelProps } from "./types.js";
 
-afterEach(cleanup);
+// Counted, to see that the steps draw again only when the step in view changes.
+vi.mock("../nameStep.js", async (load) => {
+  const actual = await load<typeof import("../nameStep.js")>();
+  return { default: vi.fn(actual.default) };
+});
 
+afterEach(() => {
+  cleanup();
+  vi.mocked(nameStep).mockClear();
+});
+
+const REPORT = makeReport(TURN_ON);
+const { total } = REPORT.timeline;
+const ID = "turn-on";
+
+const props = (
+  tick: Partial<SceneTick> = {},
+  more: Partial<PanelProps> = {},
+): PanelProps => ({
+  reports: [REPORT],
+  ticks: { [ID]: makeTick(ID, tick) },
+  onCommand: vi.fn(),
+  ...more,
+});
 const findButton = (name: string | RegExp): HTMLElement =>
   screen.getByRole("button", { name });
+const isDisabled = (name: string | RegExp): boolean =>
+  screen
+    .getByRole(name === "Loop" ? "switch" : "button", { name })
+    .getAttribute("aria-disabled") === "true";
+const readStatus = (): string | null => screen.getByRole("status").textContent;
+const readCommands = (onCommand: PanelProps["onCommand"]) =>
+  vi.mocked(onCommand).mock.calls.map(([command]) => command);
 
 describe("Panel", () => {
   it("says so when the story has no scene", () => {
-    render(<Panel reports={[]} onCommand={vi.fn()} className="mine" />);
-    expect(screen.getByText("No motion scene in this story.").className).toBe(
-      "motion-control-panel mine",
+    const { container } = renderInTheme(
+      <Panel reports={[]} ticks={{}} onCommand={vi.fn()} className="mine" />,
     );
+    expect(screen.getByText("No motion scene in this story.")).toBeTruthy();
+    expect(
+      container.querySelector(".ds.motion-control-panel.mine"),
+    ).toBeTruthy();
   });
-  it("shows the scene's title, speed, time and steps", () => {
-    const report = makeReport(TURN_ON, { time: 1200, speed: 0.5 });
-    render(<Panel reports={[report]} onCommand={vi.fn()} />);
+
+  it("shows the scene's title, speed, time and steps, with the time out of any live region", () => {
+    renderInTheme(<Panel {...props({ time: 1200, speed: 0.5 })} />);
     expect(screen.getByText("Turning notifications on")).toBeTruthy();
-    expect(findButton("Speed").textContent).toBe("½×");
-    expect(screen.getByRole("status", { name: "Time" }).textContent).toBe(
-      `1.2 s / ${(report.timeline.total / 1000).toFixed(1)} s`,
-    );
+    expect(findButton(/^Speed/).textContent).toBe("½×");
+    const time = `1.2 s / ${formatTime("total", 0, total)}`;
+    const readout = screen.getByText(time);
+    expect(readout.closest('[role="status"], [aria-live], output')).toBeNull();
     expect(screen.getAllByRole("listitem")).toHaveLength(4);
-    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Scene/ })).toBeNull();
   });
-  it("asks the preview to play, pause, step, change the speed and seek the scene", () => {
+
+  it("stands at the start before the preview says where the scene is", () => {
+    renderInTheme(<Panel {...props()} ticks={{}} />);
+    expect(
+      screen.getByText(`0.0 s / ${formatTime("total", 0, total)}`),
+    ).toBeTruthy();
+  });
+
+  it("asks the preview to move the scene: start, back, play, forward, end, speed, loop, a step and the bar", () => {
     const onCommand = vi.fn();
-    const { rerender } = render(
-      <Panel reports={[makeReport(TURN_ON)]} onCommand={onCommand} />,
+    renderInTheme(
+      <Panel
+        {...props({ position: { index: 1, progress: 0.5 }, time: 1000 })}
+        onCommand={onCommand}
+      />,
     );
-    fireEvent.click(findButton("Play"));
+    fireEvent.click(findButton("Go to start"));
     fireEvent.click(findButton("Previous keyframe"));
+    fireEvent.click(findButton("Play"));
     fireEvent.click(findButton("Next keyframe"));
-    fireEvent.click(findButton("Speed"));
+    fireEvent.click(findButton("Go to end"));
+    fireEvent.click(findButton(/^Speed/));
+    fireEvent.click(screen.getByRole("switch", { name: "Loop" }));
     fireEvent.click(findButton(/settings\.on/));
     fireEvent.change(screen.getByRole("slider", { name: "Moment" }), {
       target: { value: "500" },
     });
-    rerender(
+    expect(readCommands(onCommand)).toEqual([
+      { id: ID, type: "seek", time: 0 },
+      { id: ID, type: "step", direction: -1 },
+      { id: ID, type: "play" },
+      { id: ID, type: "step", direction: 1 },
+      { id: ID, type: "seek", time: total },
+      { id: ID, type: "speed" },
+      { id: ID, type: "loop", on: false },
+      { id: ID, type: "seek", time: REPORT.timeline.starts.at(2) },
+      { id: ID, type: "seek", time: 500 },
+    ]);
+  });
+
+  it("pauses a playing scene the reader scrubs, and offers to pause it", () => {
+    const onCommand = vi.fn();
+    renderInTheme(
       <Panel
-        reports={[makeReport(TURN_ON, { playing: true })]}
+        {...props({ playing: true, loop: false })}
         onCommand={onCommand}
       />,
     );
     fireEvent.click(findButton("Pause"));
+    fireEvent.click(screen.getByRole("switch", { name: "Loop" }));
     fireEvent.change(screen.getByRole("slider", { name: "Moment" }), {
       target: { value: "700" },
     });
-    const id = "turn-on";
-    expect(onCommand.mock.calls.map(([command]) => command)).toEqual([
-      { id, type: "play" },
-      { id, type: "step", direction: -1 },
-      { id, type: "step", direction: 1 },
-      { id, type: "speed" },
-      { id, type: "seek", time: makeReport(TURN_ON).timeline.starts.at(2) },
-      { id, type: "seek", time: 500 },
-      { id, type: "pause" },
-      { id, type: "pause" },
-      { id, type: "seek", time: 700 },
+    expect(readCommands(onCommand)).toEqual([
+      { id: ID, type: "pause" },
+      { id: ID, type: "loop", on: true },
+      { id: ID, type: "pause" },
+      { id: ID, type: "seek", time: 700 },
     ]);
   });
-  it("asks the preview to record the scene, and says how far a recording is or why it failed", () => {
-    const onCommand = vi.fn();
-    const reports = [makeReport(TURN_ON)];
-    const { rerender } = render(
-      <Panel reports={reports} onCommand={onCommand} />,
-    );
-    fireEvent.click(findButton("Record a GIF"));
-    fireEvent.click(findButton("Record a video"));
-    expect(onCommand.mock.calls.map(([command]) => command)).toEqual([
-      { id: "turn-on", type: "record", format: "gif" },
-      { id: "turn-on", type: "record", format: "mp4" },
-    ]);
+
+  it("offers only what can act: not back or to the start at the start, not forward or to the end at the end", () => {
+    const { rerender } = renderInTheme(<Panel {...props()} />);
+    expect(isDisabled("Go to start")).toBe(true);
+    expect(isDisabled("Previous keyframe")).toBe(true);
+    expect(isDisabled("Next keyframe")).toBe(false);
+    expect(isDisabled("Go to end")).toBe(false);
     rerender(
       <Panel
-        reports={reports}
-        recording={{ id: "turn-on", progress: 0.42 }}
-        onCommand={onCommand}
+        {...props({ position: { index: 3, progress: 1 }, time: total })}
       />,
     );
-    expect(screen.getByRole("status", { name: "Recording" }).textContent).toBe(
-      "42%",
-    );
-    expect((findButton("Record a GIF") as HTMLButtonElement).disabled).toBe(
-      true,
-    );
-    rerender(
-      <Panel
-        reports={reports}
-        recording={{ id: "turn-on", progress: 1, error: "no encoder" }}
-        onCommand={onCommand}
-      />,
-    );
-    expect(screen.getByRole("alert").textContent).toBe(
-      "Could not record: no encoder",
-    );
-    expect((findButton("Record a GIF") as HTMLButtonElement).disabled).toBe(
-      false,
-    );
-    rerender(
-      <Panel
-        reports={reports}
-        recording={{ id: "turn-off", progress: 0.5, error: "elsewhere" }}
-        onCommand={onCommand}
-      />,
-    );
-    expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.queryByRole("status", { name: "Recording" })).toBeNull();
+    expect(isDisabled("Go to start")).toBe(false);
+    expect(isDisabled("Previous keyframe")).toBe(false);
+    expect(isDisabled("Next keyframe")).toBe(true);
+    expect(isDisabled("Go to end")).toBe(true);
   });
-  it("offers a choice of the story's scenes, and moves the one chosen", () => {
-    const onCommand = vi.fn();
-    render(
+
+  it("tells a screen reader when the scene plays and where it stops, with the step that waits", () => {
+    const { rerender } = renderInTheme(<Panel {...props({ playing: true })} />);
+    expect(readStatus()).toBe("Playing.");
+    rerender(
       <Panel
-        reports={[makeReport(TURN_ON), makeReport(TURN_OFF)]}
+        {...props({
+          position: { index: 1, progress: 0.5 },
+          time: 1200,
+          awaiting: 1,
+        })}
+      />,
+    );
+    expect(readStatus()).toBe(
+      `Paused at 1.2 s of ${formatTime("total", 0, total)}, Tap, waiting for the reader.`,
+    );
+    expect(screen.getByText("waiting for the reader")).toBeTruthy();
+    rerender(<Panel {...props()} />);
+    expect(readStatus()).toBe(
+      `Paused at 0.0 s of ${formatTime("total", 0, total)}, settings.off.`,
+    );
+  });
+
+  it("draws the steps again only when the step in view changes", () => {
+    const { rerender } = renderInTheme(<Panel {...props()} />);
+    vi.mocked(nameStep).mockClear();
+    rerender(
+      <Panel
+        {...props({ position: { index: 0, progress: 0.5 }, time: 400 })}
+      />,
+    );
+    // The announcement names the step in view; the steps themselves are not drawn again.
+    expect(nameStep).toHaveBeenCalledTimes(1);
+    rerender(
+      <Panel
+        {...props({ position: { index: 1, progress: 0.5 }, time: 1000 })}
+      />,
+    );
+    expect(nameStep).toHaveBeenCalledTimes(
+      1 + 1 + REPORT.timeline.steps.length,
+    );
+  });
+
+  describe("recording", () => {
+    const at = (recording: Recording, onCommand = vi.fn()) =>
+      renderInTheme(<Panel {...props({}, { recording, onCommand })} />);
+
+    it("asks the preview to record the scene as a GIF or a video", () => {
+      const onCommand = vi.fn();
+      renderInTheme(<Panel {...props({}, { onCommand })} />);
+      fireEvent.click(findButton("Record a GIF"));
+      fireEvent.click(findButton("Record a video"));
+      expect(readCommands(onCommand)).toEqual([
+        { id: ID, type: "record", format: "gif" },
+        { id: ID, type: "record", format: "mp4" },
+      ]);
+    });
+    it("says how far a recording is, holds everything else still, and offers to cancel it", () => {
+      const onCommand = vi.fn();
+      at({ id: ID, progress: 0.42 }, onCommand);
+      expect(screen.getByText("42%")).toBeTruthy();
+      expect(readStatus()).toBe("Recording the scene.");
+      for (const name of [
+        "Play",
+        "Next keyframe",
+        "Go to end",
+        "Loop",
+        "Record a GIF",
+        "Record a video",
+      ]) {
+        expect(isDisabled(name)).toBe(true);
+      }
+      expect(
+        (screen.getByRole("slider", { name: "Moment" }) as HTMLInputElement)
+          .disabled,
+      ).toBe(true);
+      fireEvent.click(findButton("Cancel recording"));
+      expect(readCommands(onCommand)).toEqual([{ id: ID, type: "cancel" }]);
+    });
+    it("says once that a recording is saved or cancelled", () => {
+      at({ id: ID, progress: 1, outcome: "saved" });
+      expect(readStatus()).toBe("Recording saved.");
+      expect(isDisabled("Record a GIF")).toBe(false);
+      cleanup();
+      at({ id: ID, progress: 1, outcome: "cancelled" });
+      expect(readStatus()).toBe("Recording cancelled.");
+    });
+    it("says why a recording failed", () => {
+      at({ id: ID, progress: 1, outcome: "failed", error: "no encoder" });
+      expect(screen.getByRole("alert").textContent).toBe(
+        "Could not record: no encoder",
+      );
+      expect(readStatus()).toBe("");
+    });
+    it("leaves alone the recording of another scene", () => {
+      at({
+        id: "turn-off",
+        progress: 1,
+        outcome: "failed",
+        error: "elsewhere",
+      });
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(isDisabled("Record a GIF")).toBe(false);
+    });
+  });
+
+  it("offers a choice of the story's scenes, telling two uses of one cast apart, and moves the one chosen", async () => {
+    const onCommand = vi.fn();
+    renderInTheme(
+      <Panel
+        reports={[
+          makeReport(TURN_ON, { id: "a" }),
+          makeReport(TURN_ON, { id: "b" }),
+          makeReport(TURN_OFF, { id: "c" }),
+        ]}
+        ticks={{}}
         onCommand={onCommand}
       />,
     );
-    const scenes = screen.getByRole("combobox", { name: "Scene" });
-    expect((scenes as HTMLSelectElement).value).toBe("turn-on");
-    fireEvent.change(scenes, { target: { value: "turn-off" } });
-    expect(
-      screen.getByText("Turning notifications off", { selector: "strong" }),
-    ).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /^Scene/ }));
+    });
+    expect(screen.getAllByRole("option").map((one) => one.textContent)).toEqual(
+      [
+        "Turning notifications on (1)",
+        "Turning notifications on (2)",
+        "Turning notifications off",
+      ],
+    );
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("option", { name: "Turning notifications on (2)" }),
+      );
+    });
     fireEvent.click(findButton("Play"));
-    expect(onCommand).toHaveBeenCalledWith({ id: "turn-off", type: "play" });
+    expect(onCommand).toHaveBeenCalledWith({ id: "b", type: "play" });
+  });
+
+  describe("keyboard", () => {
+    const press = (key: string, target?: Element) => {
+      fireEvent.keyDown(
+        target ?? screen.getByRole("region", { name: "Motion player" }),
+        { key },
+      );
+    };
+
+    it("plays and pauses with Space, steps with the arrows, goes to the ends with Home and End, loops with L", () => {
+      const onCommand = vi.fn();
+      const { rerender } = renderInTheme(
+        <Panel
+          {...props({ position: { index: 1, progress: 0.5 }, time: 1000 })}
+          onCommand={onCommand}
+        />,
+      );
+      for (const key of [" ", "ArrowLeft", "ArrowRight", "Home", "End", "l"]) {
+        press(key);
+      }
+      rerender(
+        <Panel
+          {...props({ playing: true, loop: false })}
+          onCommand={onCommand}
+        />,
+      );
+      press(" ");
+      press("L");
+      expect(readCommands(onCommand)).toEqual([
+        { id: ID, type: "play" },
+        { id: ID, type: "step", direction: -1 },
+        { id: ID, type: "step", direction: 1 },
+        { id: ID, type: "seek", time: 0 },
+        { id: ID, type: "seek", time: total },
+        { id: ID, type: "loop", on: false },
+        { id: ID, type: "pause" },
+        { id: ID, type: "loop", on: true },
+      ]);
+    });
+    it("leaves alone a key that cannot act, belongs to a control, or comes while the scene records", () => {
+      const onCommand = vi.fn();
+      const { rerender } = renderInTheme(
+        <Panel {...props({}, { onCommand })} />,
+      );
+      press("ArrowLeft");
+      press("x");
+      press(" ", findButton("Record a GIF"));
+      press("Home", screen.getByRole("slider", { name: "Moment" }));
+      rerender(
+        <Panel
+          {...props({ position: { index: 3, progress: 1 } }, { onCommand })}
+        />,
+      );
+      press("ArrowRight");
+      rerender(
+        <Panel
+          {...props({}, { onCommand, recording: { id: ID, progress: 0.5 } })}
+        />,
+      );
+      press(" ");
+      expect(readCommands(onCommand)).toEqual([
+        // The bar's own Home goes to the start.
+        { id: ID, type: "seek", time: 0 },
+      ]);
+    });
   });
 });
