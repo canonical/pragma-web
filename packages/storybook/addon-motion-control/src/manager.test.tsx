@@ -23,8 +23,7 @@ import {
   EVENT_RECORDING,
   EVENT_SCENES,
   EVENT_TICKS,
-  KEY_LAZY,
-  KEY_REDUCED_MOTION,
+  GLOBAL_KEY,
   LINT_PANEL_ID,
   PANEL_ID,
   PARAM_KEY,
@@ -80,7 +79,7 @@ beforeAll(async () => {
 beforeEach(() => {
   listeners = {};
   vi.mocked(useGlobals).mockReturnValue([
-    { [KEY_LAZY]: "everywhere" },
+    { [GLOBAL_KEY]: { reducedMotion: "user" } },
     updateGlobals,
     {},
     {},
@@ -96,15 +95,13 @@ afterEach(() => {
 /** Renders what the addon registered under a key as Storybook does, told it is active, in Storybook's theme. */
 const renderAdded = (key: string) =>
   renderInTheme(added[key]?.render({ active: true }) as ReactElement);
-const isLocked = (name: RegExp): boolean =>
-  screen.getByRole("button", { name }).getAttribute("aria-disabled") === "true";
-const isSwitchLocked = (): boolean =>
+const isLocked = (): boolean =>
   screen
-    .getByRole("switch", { name: "Player in the frame" })
+    .getByRole("button", { name: /^Motion/ })
     .getAttribute("aria-disabled") === "true";
 
 describe("manager", () => {
-  it("registers a toolbar and two panels, shown for a story only, that a story can switch off", () => {
+  it("registers a toolbar control and two panels, shown for a story only, that a story can switch off", () => {
     expect(Object.keys(added)).toEqual([TOOL_ID, PANEL_ID, LINT_PANEL_ID]);
     expect(added[PANEL_ID]?.title).toBe("Motion");
     expect(added[PANEL_ID]?.paramKey).toBe(PARAM_KEY);
@@ -117,33 +114,37 @@ describe("manager", () => {
   });
 
   describe("the toolbar", () => {
-    it("shows the globals and sets the one the reader changes", async () => {
+    it("shows the addon's global and sets what the reader picks in it", async () => {
       const { container } = renderAdded(TOOL_ID);
-      expect(container.textContent).toBe("System motionEverywhere");
+      expect(container.textContent).toBe("System");
       await act(async () => {
         fireEvent.click(screen.getByRole("button", { name: /^Motion/ }));
       });
       await act(async () => {
-        fireEvent.click(screen.getByRole("option", { name: "Reduced motion" }));
+        fireEvent.click(screen.getByRole("option", { name: "Reduced" }));
       });
       expect(updateGlobals).toHaveBeenCalledWith({
-        [KEY_REDUCED_MOTION]: "always",
+        [GLOBAL_KEY]: { reducedMotion: "always" },
       });
     });
-    it("locks only the global the story sets", () => {
+    it("stands at the default before the global is set", () => {
+      vi.mocked(useGlobals).mockReturnValue([{}, updateGlobals, {}, {}]);
+      const { container } = renderAdded(TOOL_ID);
+      expect(container.textContent).toBe("System");
+      expect(isLocked()).toBe(false);
+    });
+    it("is locked while the story sets the global", () => {
       vi.mocked(useGlobals).mockReturnValue([
-        { [KEY_REDUCED_MOTION]: "always" },
+        { [GLOBAL_KEY]: { reducedMotion: "always" } },
         updateGlobals,
-        { [KEY_REDUCED_MOTION]: "always" },
+        { [GLOBAL_KEY]: { reducedMotion: "always" } },
         {},
       ]);
       const { container } = renderAdded(TOOL_ID);
-      expect(container.textContent).toBe("Reduced motionAs each scene says");
-      expect(isLocked(/^Motion/)).toBe(true);
-      expect(isLocked(/^Where scenes play/)).toBe(false);
-      expect(isSwitchLocked()).toBe(false);
+      expect(container.textContent).toBe("Reduced");
+      expect(isLocked()).toBe(true);
     });
-    it("locks both while a scene records, and again not once it is over", () => {
+    it("is locked while a scene records, and again not once it is over", () => {
       vi.mocked(useGlobals).mockReturnValue([
         {},
         updateGlobals,
@@ -151,13 +152,11 @@ describe("manager", () => {
         {},
       ]);
       renderAdded(TOOL_ID);
-      expect(isLocked(/^Motion/)).toBe(false);
+      expect(isLocked()).toBe(false);
       hear(EVENT_RECORDING, { id: "a", progress: 0.2 });
-      expect(isLocked(/^Motion/)).toBe(true);
-      expect(isLocked(/^Where scenes play/)).toBe(true);
-      expect(isSwitchLocked()).toBe(true);
+      expect(isLocked()).toBe(true);
       hear(EVENT_RECORDING, { id: "a", progress: 1, outcome: "saved" });
-      expect(isLocked(/^Motion/)).toBe(false);
+      expect(isLocked()).toBe(false);
     });
     it("is gone for a story that switches the addon off", () => {
       vi.mocked(useParameter).mockReturnValue({ disable: true });

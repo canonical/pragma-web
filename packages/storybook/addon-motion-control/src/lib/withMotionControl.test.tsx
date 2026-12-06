@@ -11,16 +11,16 @@ import {
   REPORT_INTERVAL,
 } from "../constants.js";
 import { frames, TURN_ON } from "../testing/fixtures.js";
-import type { MotionGlobals, SceneReport } from "./types.js";
+import type { MotionControlGlobals, SceneReport } from "./types.js";
 import withMotionControl from "./withMotionControl.js";
 
 let channel: ReturnType<typeof mockChannel>;
 let told: SceneReport[][];
 let ready: number;
 
-/** Renders a story of one scene through the decorator, in a view, with the toolbar's global and parameters. */
+/** Renders a story of one scene through the decorator, in a view, with the addon's global and parameters. */
 const renderStory = (
-  globals: MotionGlobals = {},
+  globals: MotionControlGlobals = {},
   { viewMode = "story", parameters = {} } = {},
 ) =>
   render(
@@ -70,33 +70,42 @@ afterEach(() => {
 });
 
 describe("withMotionControl", () => {
-  it("joins the story's scenes to the manager, with the toolbar's settings", () => {
-    renderStory({ motionLazy: "everywhere", motionReducedMotion: "always" });
+  it("joins the story's scenes to the manager, each laid out wherever it stands and with its screen alone", () => {
+    const { container } = renderStory();
     listen();
+    // The viewport says nothing, yet the scene is laid out: the manager hears of it at once.
     expect(told.at(-1)?.map((report) => report.scene.id)).toEqual(["turn-on"]);
+    expect(container.querySelector("figure")?.className).toContain(
+      "mo-no-caption",
+    );
   });
-  it("leaves the scenes to themselves at the default settings", () => {
-    renderStory({ motionLazy: "scene", motionReducedMotion: "user" });
-    listen();
-    // The scene watches the viewport, which says nothing: it is never laid out, so the manager hears of none.
-    expect(told).toEqual([[]]);
+  it("plays the scenes as the addon's global says", () => {
+    const { container } = renderStory({
+      motionControl: { reducedMotion: "always" },
+    });
+    // Under reduced motion a frame comes in at full strength from its first moment.
+    expect(
+      container.querySelector<HTMLElement>("[data-frame]")?.style.opacity,
+    ).toBe("1");
   });
   it("leaves a docs page as it is", () => {
-    const { container } = renderStory(
-      { motionLazy: "everywhere" },
-      { viewMode: "docs" },
-    );
+    const { container } = renderStory({}, { viewMode: "docs" });
     listen();
     expect(ready).toBe(0);
     expect(told).toEqual([]);
-    expect(container.querySelector("figure")).toBeTruthy();
+    expect(container.querySelector("figure")?.className).not.toContain(
+      "mo-no-",
+    );
   });
   it("leaves a story that switches the addon off as it is", () => {
-    renderStory(
-      { motionLazy: "everywhere" },
+    const { container } = renderStory(
+      {},
       { parameters: { [PARAM_KEY]: { disable: true } } },
     );
     listen();
     expect(ready).toBe(0);
+    expect(container.querySelector("figure")?.className).not.toContain(
+      "mo-no-",
+    );
   });
 });

@@ -22,7 +22,7 @@ import {
 /**
  * What a scene is made of beside its interactions: frames that cut, chapters and captions, steps that wait for
  * the reader, how it ends, how keys and presses are shown, and the other figures that play a scene, a hint
- * and a slide.
+ * and a slide. The frame shows each scene's screen; its title and its caption are read in the Motion panel.
  */
 const meta = {
   title: "utils/Motion control/Scenes",
@@ -41,12 +41,15 @@ export const Cuts: Story = {};
 export const NoCut: Story = { args: { scene: NO_CUT } };
 
 /**
- * A clip: a longer journey in chapters, each step with a caption, and what it is about beside its title. The
- * caption counts the chapter in view; the panel's steps group under each chapter.
+ * A clip: a longer journey in chapters, each step with a caption, and what it is about. The panel's caption
+ * says what the clip is about and names the chapter in view; its steps group under each chapter.
  */
 export const Clip: Story = { args: { scene: CLIP } };
 
-/** `practice`: the scene stops at a step marked for practice until the reader taps Sam's message on the frame. */
+/**
+ * `practice`: the scene stops at a step marked for practice until the reader taps Sam's message on the frame.
+ * The panel says it is the reader's turn, and marks the step that waits.
+ */
 export const Practice: Story = { args: { scene: PRACTICE, practice: true } };
 
 /** `loop: false`: the scene plays once and stops on its last moment. */
@@ -62,10 +65,7 @@ export const OutlinedPresses: Story = {
   args: { scene: CLICK, children: WIDE, outline: { click: true } },
 };
 
-/** `TitlePlace: "below"`: the title as the first row of the caption, under the screen. */
-export const TitleBelow: Story = { args: { scene: TAP, titlePlace: "below" } };
-
-/** `MotionHint`: a small scene beside the thing it explains, with the words of its caption and nothing else. */
+/** `MotionHint`: a small scene that plays by itself beside the thing it explains. */
 export const Hint: Story = {
   render: () => (
     <div className="demo-hinted">
@@ -80,7 +80,10 @@ export const Hint: Story = {
   ),
 };
 
-/** `MotionSlide`: a scene on a slide of a deck, at the slide's full size, shown here at a quarter of it. */
+/**
+ * `MotionSlide`: a scene on a slide of a deck, between the slide's own title and caption, at the slide's full
+ * size, shown here at a quarter of it.
+ */
 export const OnASlide: Story = {
   render: () => (
     <div className="demo-slide-holder">

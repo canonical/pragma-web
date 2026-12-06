@@ -1,5 +1,6 @@
 import { MotionScene } from "@canonical/react-motion-control";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { MotionControlGlobals } from "../index.js";
 import { PROFILE } from "../testing/demo.js";
 import {
   CLICK,
@@ -18,17 +19,13 @@ import {
 } from "../testing/scenes.js";
 
 /**
- * One scene of every kind, side by side, to see how the toolbar's settings change each of them at once:
+ * One scene of every kind, side by side, to see how the toolbar's one setting, **Motion**, changes each of
+ * them at once. Every scene plays wherever it stands on the page, and the Motion panel lists them all.
  *
- * - **Motion**: Reduced motion makes every step a cut to its end, with the symbol of each interaction standing
- *   still where it acts, words arriving whole and frames coming in at full strength; the scenes still play.
- *   Full motion plays every movement, whatever the reader's system says.
- * - **Where scenes play**: Only near the viewport pauses a scene that leaves the canvas and goes on when it
- *   comes back; Everywhere plays every scene wherever it stands. A scene that works near the viewport is laid
- *   out once it comes within a canvas's height of it, and joins the Motion panel's list then; Everywhere lists
- *   them all at once.
- * - **Player in the frame**: shows each scene's own controls and menu under its caption, beside the Motion
- *   panel, which chooses among the scenes.
+ * - **System**: each scene plays as the reader's system asks, and as its own props say.
+ * - **Reduced**: every step is a cut to its end, with the symbol of each interaction standing still where it
+ *   acts, words arriving whole and frames coming in at full strength; the scenes still play.
+ * - **Full**: every movement plays, whatever the reader's system says.
  */
 const meta = {
   title: "utils/Motion control/Settings",
@@ -52,20 +49,15 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Every kind at the toolbar's settings: change them to see each scene change. */
+/** Every kind at the toolbar's setting: change it to see each scene change. */
 export const EveryKind: Story = {};
 
-/** Every kind as a reader who asked for reduced motion sees it: each step is a cut to its end. */
+/**
+ * Every kind as a reader who asked for reduced motion sees it: each step is a cut to its end. The story sets
+ * the addon's global itself, so the toolbar's control is locked.
+ */
 export const AsReducedMotionSeesIt: Story = {
-  globals: { motionReducedMotion: "always" },
-};
-
-/** Every kind only near the viewport: a scene scrolled out of the canvas pauses, and goes on when it is back. */
-export const OnlyNearTheViewport: Story = {
-  globals: { motionLazy: "near" },
-};
-
-/** Every kind with its own player in the frame as well as in the panel. */
-export const WithThePlayerInTheFrame: Story = {
-  globals: { motionFramePlayer: "shown" },
+  globals: {
+    motionControl: { reducedMotion: "always" },
+  } satisfies MotionControlGlobals,
 };

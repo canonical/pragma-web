@@ -1,29 +1,19 @@
 /**
- * A Storybook addon for `@canonical/motion-control` scenes. Its panel plays, pauses, steps and scrubs the
- * scene shown in a story, changes its speed and whether it loops, and records it as a GIF or a video; its
- * lint panel checks the story's casts; its toolbar sets reduced motion, whether scenes work only near the
- * viewport and whether each scene shows its own player in the frame, for every scene of the story. The panel is
- * a scene's player, so a scene's own controls and menu are hidden in the frame unless the toolbar shows them. Stories need nothing of their own: the addon's preview wraps each
- * of them in `withMotionControl`, which reaches the scenes through `MotionProvider` from
- * `@canonical/react-motion-control`.
+ * A Storybook addon for `@canonical/motion-control` scenes. Its panel is the player of the scenes a story
+ * shows: it names each scene and reads the caption of the step in view, plays, pauses, steps and scrubs it,
+ * changes its speed and whether it loops, and records it as a GIF or a video. Its lint panel checks the story's
+ * casts, and its toolbar sets reduced motion for every scene of the story. In the frame, a scene shows its
+ * screen alone. Stories need nothing of their own: the addon's preview reaches the scenes through
+ * `MotionProvider` from `@canonical/react-motion-control`.
  *
- * What a story may set is public: the three globals of the toolbar, by `KEY_REDUCED_MOTION`, `KEY_LAZY` and
- * `KEY_FRAME_PLAYER`, and `parameters.motionControl.disable`, by `PARAM_KEY`. The messages between the preview
- * and the manager are the addon's own.
+ * Registering the addon is its setup, so this entry holds types only: what a story may set, the
+ * `motionControl` global and the `motionControl` parameter. The `./preview` entry holds the preview
+ * annotations, for where they are not loaded for you, and `./manager` the panels and the toolbar.
  *
  * @module
  */
 
-export {
-  KEY_FRAME_PLAYER,
-  KEY_LAZY,
-  KEY_REDUCED_MOTION,
-  PARAM_KEY,
-} from "./constants.js";
 export type {
-  FramePlayerSetting,
-  LazySetting,
-  MotionGlobals,
-  ReducedMotionSetting,
+  MotionControlGlobals,
+  MotionControlParameters,
 } from "./lib/index.js";
-export { withMotionControl } from "./lib/index.js";

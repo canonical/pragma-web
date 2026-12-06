@@ -1,7 +1,7 @@
-import { recordGif, saveFile } from "@canonical/motion-control/dom";
+import { recordGif, type Shown, saveFile } from "@canonical/motion-control/dom";
 import { MotionScene } from "@canonical/react-motion-control";
 import { act, cleanup, render } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { type ReactNode, StrictMode } from "react";
 import { mockChannel } from "storybook/preview-api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -12,7 +12,6 @@ import {
   EVENT_RELEASE,
   EVENT_SCENES,
   EVENT_TICKS,
-  FRAME_PLAYER,
   LAPSE,
   REPORT_INTERVAL,
 } from "../../constants.js";
@@ -60,9 +59,7 @@ const readTick = (id: string): SceneTick | undefined =>
 const settle = () => act(async () => {});
 
 const Story = ({ children }: { children?: ReactNode }) => (
-  <Bridge channel={channel} lazy={false}>
-    {children}
-  </Bridge>
+  <Bridge channel={channel}>{children}</Bridge>
 );
 const Scene = ({
   scene = TURN_ON,
@@ -71,6 +68,7 @@ const Scene = ({
   scene?: typeof TURN_ON;
   lazy?: boolean;
   reducedMotion?: boolean;
+  show?: Shown;
 }) => (
   <MotionScene scene={scene} autoPlay={false} {...props}>
     {frames}
@@ -277,11 +275,11 @@ describe("Bridge", () => {
     });
   });
 
-  describe("the toolbar's settings", () => {
-    it("wins over a scene's own props", () => {
+  describe("what it forces on every scene", () => {
+    it("has the toolbar's reduced motion win over a scene's own props", () => {
       render(
-        <Bridge channel={channel} lazy={false} reducedMotion>
-          <Scene lazy reducedMotion={false} />
+        <Bridge channel={channel} reducedMotion>
+          <Scene reducedMotion={false} />
         </Bridge>,
       );
       // Under reduced motion a frame comes in at full strength from its first moment.
@@ -289,22 +287,48 @@ describe("Bridge", () => {
         document.querySelector<HTMLElement>("[data-frame]")?.style.opacity,
       ).toBe("1");
     });
-    it("hides each scene's own player in the frame when told to, and leaves the scene's own choice otherwise", () => {
-      const { rerender } = render(
-        <Bridge channel={channel} lazy={false} show={FRAME_PLAYER}>
-          <Scene />
-        </Bridge>,
+    it("lays out and tells of a scene wherever it stands, though the scene asks to work only near the viewport", () => {
+      // A viewport that never says what is in it: a scene that watches it is never laid out.
+      vi.stubGlobal(
+        "IntersectionObserver",
+        class {
+          observe(): void {}
+          disconnect(): void {}
+        },
       );
-      const figure = (): string =>
-        document.querySelector(".motion-figure")?.className ?? "";
-      expect(figure()).toContain("mo-no-menu");
-      expect(figure()).toContain("mo-no-timeline");
-      rerender(
-        <Bridge channel={channel} lazy={false}>
-          <Scene />
-        </Bridge>,
+      render(
+        <Story>
+          <Scene lazy />
+        </Story>,
       );
-      expect(figure()).not.toContain("mo-no-");
+      listen();
+      wait();
+      expect(readScenes().map(({ scene }) => scene.id)).toEqual(["turn-on"]);
+      vi.unstubAllGlobals();
+    });
+    it("tells of a scene once under React's strict mode, which takes a scene away before it is laid out", () => {
+      render(
+        <StrictMode>
+          <Story>
+            <Scene />
+          </Story>
+        </StrictMode>,
+      );
+      listen();
+      wait();
+      expect(scenes).toHaveLength(1);
+      expect(readScenes().map(({ scene }) => scene.id)).toEqual(["turn-on"]);
+    });
+    it("leaves each scene its screen alone in the frame, whatever the scene asks to show", () => {
+      render(
+        <Story>
+          <Scene show={{ title: true, caption: true, timeline: true }} />
+        </Story>,
+      );
+      const figure = document.querySelector(".motion-figure")?.className ?? "";
+      expect(figure).toContain("mo-no-title");
+      expect(figure).toContain("mo-no-caption");
+      expect(figure).toContain("mo-no-timeline");
     });
   });
 

@@ -7,14 +7,13 @@ import type {
 import { addons } from "storybook/preview-api";
 import { PARAM_KEY } from "../constants.js";
 import { Bridge } from "./Bridge/index.js";
-import readGlobals from "./readGlobals.js";
-import type { MotionGlobals } from "./types.js";
+import readReducedMotion from "./readReducedMotion.js";
+import type { MotionControlGlobals } from "./types.js";
 
 /**
- * Wraps a story so its motion scenes take the toolbar's settings and answer the addon's panels. The addon's
- * preview adds it to every story; a Storybook that loads the preview annotations some other way adds it to
- * its own `decorators`. A docs page, and a story whose `parameters.motionControl.disable` is set, are left as
- * they are.
+ * Wraps a story so its motion scenes take the toolbar's setting and answer the addon's panels. The addon's
+ * preview adds it to every story. A docs page, and a story whose `parameters.motionControl.disable` is set,
+ * are left as they are.
  */
 const withMotionControl = (
   StoryFn: StoryFunction<Renderer>,
@@ -28,7 +27,7 @@ const withMotionControl = (
     <Bridge
       key={context.id}
       channel={addons.getChannel()}
-      {...readGlobals(context.globals as MotionGlobals)}
+      reducedMotion={readReducedMotion(context.globals as MotionControlGlobals)}
     >
       {story}
     </Bridge>

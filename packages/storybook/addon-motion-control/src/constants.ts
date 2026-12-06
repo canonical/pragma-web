@@ -1,19 +1,15 @@
 import type { Shown } from "@canonical/motion-control/dom";
-import type { LazySetting, ReducedMotionSetting } from "./lib/types.js";
+import type { ReducedMotionSetting } from "./lib/types.js";
 
 export const ADDON_ID = "storybook-addon-motion-control";
 export const PANEL_ID = `${ADDON_ID}/panel`;
 export const LINT_PANEL_ID = `${ADDON_ID}/lint`;
 export const TOOL_ID = `${ADDON_ID}/tool`;
 
-/** The story parameter that switches the addon off for a story: `parameters.motionControl.disable`. */
+/** The story parameter that holds what a story asks of the addon: `parameters.motionControl.disable`. */
 export const PARAM_KEY = "motionControl";
-/** The global for whether every scene plays as cuts: a `ReducedMotionSetting`. */
-export const KEY_REDUCED_MOTION = "motionReducedMotion";
-/** The global for whether every scene works only near the viewport: a `LazySetting`. */
-export const KEY_LAZY = "motionLazy";
-/** The global for whether every scene shows its own player in the frame: a `FramePlayerSetting`. */
-export const KEY_FRAME_PLAYER = "motionFramePlayer";
+/** The global that holds the addon's setting: `globals.motionControl.reducedMotion`. */
+export const GLOBAL_KEY = "motionControl";
 
 /**
  * The preview tells the manager what scenes the story has, with a list of `SceneReport`: whenever a scene comes,
@@ -50,14 +46,16 @@ export const REDUCED_MOTION_SETTINGS: ReducedMotionSetting[] = [
   "always",
   "never",
 ];
-/** The settings of the toolbar's place to play: as each scene says, only near the viewport, or everywhere. */
-export const LAZY_SETTINGS: LazySetting[] = ["scene", "near", "everywhere"];
 
 /**
- * What a scene's own player is, hidden while the panel is its player: the controls' row and the menu, as a
- * slide or a recording leaves them out. The title and the caption are what the scene shows, and stay.
+ * What a scene shows in the frame while the addon is on: its screen alone. The Motion panel is its player, and
+ * names it and reads its caption, so the title's row, the caption's rows and the controls' row are all hidden.
  */
-export const FRAME_PLAYER: Shown = { title: { menu: false }, timeline: false };
+export const SCREEN_ONLY: Shown = {
+  title: false,
+  caption: false,
+  timeline: false,
+};
 
 /**
  * The width from which Storybook lays the manager out for a desktop, as its own layout does; below it, the

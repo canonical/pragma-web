@@ -8,9 +8,7 @@ import { AddonPanel } from "storybook/internal/components";
 import { addons, types, useGlobals, useParameter } from "storybook/manager-api";
 import {
   ADDON_ID,
-  KEY_FRAME_PLAYER,
-  KEY_LAZY,
-  KEY_REDUCED_MOTION,
+  GLOBAL_KEY,
   LINT_PANEL_ID,
   PANEL_ID,
   PARAM_KEY,
@@ -22,7 +20,10 @@ import { LintPanel } from "./lib/LintPanel/index.js";
 import { LintTitle } from "./lib/LintTitle/index.js";
 import { Panel } from "./lib/Panel/index.js";
 import { Tool } from "./lib/Tool/index.js";
-import type { MotionGlobals } from "./lib/types.js";
+import type {
+  MotionControlGlobals,
+  MotionControlParameters,
+} from "./lib/types.js";
 
 /** The player, while it is in view: told by the preview where the story's scenes are, and telling it what the reader asks. */
 const PlayerPanel = () => {
@@ -71,30 +72,31 @@ const Slot = ({
 };
 
 /**
- * The toolbar's controls, held in three Storybook globals. Each is locked while the story sets it itself, and
- * all while a scene records; the controls are gone for a story that switches the addon off.
+ * The toolbar's control, held in the addon's Storybook global. It is locked while the story sets the global
+ * itself, and while a scene records; it is gone for a story that switches the addon off.
  */
 const Toolbar = () => {
   const [globals, updateGlobals, storyGlobals = {}] = useGlobals();
-  const { disable } = useParameter<{ disable?: boolean }>(PARAM_KEY, {});
+  const { disable } = useParameter<
+    NonNullable<MotionControlParameters[typeof PARAM_KEY]>
+  >(PARAM_KEY, {});
   const { recording } = useScenes("tool", { active: false });
   if (disable) return null;
+  const setting = (globals as MotionControlGlobals)[GLOBAL_KEY];
   const busy = recording !== undefined && recording.outcome === undefined;
-  const reason = (key: string): string | undefined =>
-    storyGlobals[key] !== undefined
-      ? "set by the story"
-      : busy
-        ? "held while a scene records"
-        : undefined;
   return (
     <Tool
-      globals={globals as MotionGlobals}
-      locked={{
-        [KEY_REDUCED_MOTION]: reason(KEY_REDUCED_MOTION),
-        [KEY_LAZY]: reason(KEY_LAZY),
-        [KEY_FRAME_PLAYER]: reason(KEY_FRAME_PLAYER),
-      }}
-      onChange={updateGlobals}
+      reducedMotion={setting?.reducedMotion}
+      locked={
+        storyGlobals[GLOBAL_KEY] !== undefined
+          ? "set by the story"
+          : busy
+            ? "held while a scene records"
+            : undefined
+      }
+      onChange={(reducedMotion) =>
+        updateGlobals({ [GLOBAL_KEY]: { ...setting, reducedMotion } })
+      }
     />
   );
 };

@@ -4,20 +4,29 @@ import type { Position, Timeline } from "@canonical/motion-control/timeline";
 /** The toolbar's reduced motion: as the reader's system and the scene say, always as cuts, or never. */
 export type ReducedMotionSetting = "user" | "always" | "never";
 
-/** The toolbar's place to play: as each scene says, only near the viewport, or everywhere. */
-export type LazySetting = "scene" | "near" | "everywhere";
+/**
+ * The addon's global, as a story's `globals`, a Chromatic mode or a preview's `initialGlobals` sets it:
+ * `globals: { motionControl: { reducedMotion: "always" } }`.
+ */
+export interface MotionControlGlobals {
+  /** The addon's setting. A story that sets it shows its scenes that way, and locks the toolbar's control. */
+  motionControl?: {
+    /**
+     * Whether every motion-control scene of the story plays as cuts, as a reader who asked for reduced motion
+     * sees it: `"always"`, `"never"`, or `"user"`, as the reader's system and each scene say. `"user"` when left
+     * out.
+     */
+    reducedMotion?: ReducedMotionSetting;
+  };
+}
 
-/** The toolbar's player in the frame: hidden, so the Motion panel is the scene's one player, or shown as well. */
-export type FramePlayerSetting = "hidden" | "shown";
-
-/** The globals the toolbar sets, each on its own so a story can set one and leave the other to the toolbar. */
-export interface MotionGlobals {
-  /** Whether every scene plays as cuts, for reduced motion. As the reader's system and the scene say when left out. */
-  motionReducedMotion?: ReducedMotionSetting;
-  /** Whether every scene works only near the viewport. As each scene says when left out. */
-  motionLazy?: LazySetting;
-  /** Whether every scene shows its own player in the frame. Hidden when left out: the Motion panel is its player. */
-  motionFramePlayer?: FramePlayerSetting;
+/** The addon's story parameter: `parameters: { motionControl: { disable: true } }`. */
+export interface MotionControlParameters {
+  /** What a story, a component or a preview asks of the addon. */
+  motionControl?: {
+    /** Whether the addon is off: its panels and its toolbar control are gone, and the scenes are left alone. */
+    disable?: boolean;
+  };
 }
 
 /** The two files a scene records to. */

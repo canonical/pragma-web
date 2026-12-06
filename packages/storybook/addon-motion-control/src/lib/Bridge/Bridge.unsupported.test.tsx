@@ -34,7 +34,7 @@ describe("Bridge, with a @canonical/react-motion-control that has no MotionProvi
       channel.on(event, () => heard.push(event));
     }
     const { container } = render(
-      <Bridge channel={channel} lazy={false}>
+      <Bridge channel={channel}>
         <MotionScene scene={TURN_ON} autoPlay={false}>
           {frames}
         </MotionScene>

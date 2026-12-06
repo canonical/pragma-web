@@ -1,12 +1,14 @@
 import { MotionScene } from "@canonical/react-motion-control";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { MotionControlParameters } from "../index.js";
 import { PROFILE } from "../testing/demo.js";
 import { HOLD, PHONE, TAP } from "../testing/scenes.js";
 
 /**
- * What the addon does for a story, with no props of the story's own: the Motion panel plays, pauses, steps,
- * scrubs, loops, changes the speed of and records the scene; the Motion lint panel checks its cast; the toolbar
- * plays it as cuts, only near the viewport, or with its own player in the frame as well as in the panel.
+ * What the addon does for a story, with no props of the story's own. The frame shows each scene's screen alone:
+ * the Motion panel is its player. It names the scene, reads the caption of the step in view, plays, pauses,
+ * steps, scrubs, loops, changes the speed of and records it. The Motion lint panel checks its cast, and the
+ * toolbar plays it as cuts, for reduced motion.
  */
 const meta = {
   title: "utils/Motion control/Addon",
@@ -18,7 +20,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** One scene: the panel is its player, the lint panel checks it, and the frame shows its screen and caption. */
+/** One scene: the frame shows its screen, the panel names it, reads its caption and plays it, and the lint panel checks it. */
 export const Default: Story = {};
 
 /** Two scenes in one story: the panel offers a choice of them, and the lint panel checks both casts. */
@@ -41,17 +43,17 @@ export const TwoUsesOfOneCast: Story = {
   ),
 };
 
-/** A scene that pins its own props: the toolbar's settings still win over them. */
+/**
+ * A scene that pins its own props: it asks to work only near the viewport and to play in full motion. The
+ * panel still lists it at once, and the toolbar's reduced motion still wins over its own.
+ */
 export const PinnedProps: Story = {
   args: { lazy: true, reducedMotion: false },
 };
 
-/** A story that sets one of the toolbar's globals itself: its scenes play as cuts, and that control is locked. */
-export const ReducedMotion: Story = {
-  globals: { motionReducedMotion: "always" },
-};
-
-/** A story that switches the addon off: its panels are hidden, and its scene is left alone, with its own player. */
+/** A story that switches the addon off: its panels and the toolbar's control are gone, and its scene is left alone. */
 export const Off: Story = {
-  parameters: { motionControl: { disable: true } },
+  parameters: {
+    motionControl: { disable: true },
+  } satisfies MotionControlParameters,
 };

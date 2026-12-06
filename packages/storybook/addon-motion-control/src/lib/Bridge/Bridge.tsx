@@ -13,6 +13,7 @@ import {
   EVENT_UNSUPPORTED,
   LAPSE,
   REPORT_INTERVAL,
+  SCREEN_ONLY,
 } from "../../constants.js";
 import recordScene from "../recordScene.js";
 import reportScene from "../reportScene.js";
@@ -38,23 +39,19 @@ interface Listener {
 }
 
 /**
- * Joins the scenes of a story to the manager. It forces the toolbar's settings on them, among them whether each
- * shows its own player in the frame, tells the manager what
- * scenes there are and where each of them is while a panel listens, and moves them as the manager asks. A
- * story holds one bridge, made afresh for each story, so the manager hears of the scenes of the story in view
- * only; a bridge inside another does nothing of its own. With a `@canonical/react-motion-control` that has no
- * `MotionProvider`, the story is left as it is and the panel is told why.
+ * Joins the scenes of a story to the manager. Whatever each scene's own props say, it forces the toolbar's
+ * reduced motion on them, has every one of them work wherever it stands on the page, so all are laid out and
+ * told of at once, and leaves each its screen alone in the frame: the Motion panel is its player, names it and
+ * reads its caption. It tells the manager what scenes there are and where each of them is while a panel
+ * listens, and moves them as the manager asks. A story holds one bridge, made afresh for each story, so the
+ * manager hears of the scenes of the story in view only; a bridge inside another does nothing of its own. With
+ * a `@canonical/react-motion-control` that has no `MotionProvider`, the story is left as it is and the panel is
+ * told why.
  *
  * What scenes there are is told when one comes, goes or is laid out again; where they are, in small ticks of
  * the scenes that moved, gathered every `REPORT_INTERVAL`. Nothing is told while nobody listens.
  */
-const Bridge = ({
-  channel,
-  reducedMotion,
-  lazy,
-  show,
-  children,
-}: BridgeProps) => {
+const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
   // A story wrapped twice, as by the preview and by its own decorators, is joined to the manager once.
   const nested = useContext(Context);
   const played = useRef(new Map<string, Played>());
@@ -258,8 +255,8 @@ const Bridge = ({
       <MotionProvider
         force
         reducedMotion={reducedMotion}
-        lazy={lazy}
-        show={show}
+        lazy={false}
+        show={SCREEN_ONLY}
         onMotion={onMotion}
       >
         {children}
