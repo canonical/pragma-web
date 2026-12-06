@@ -1,6 +1,7 @@
 import {
   createMemoryAdapter,
   createRouter,
+  type RouteMap,
   route,
 } from "@canonical/router-core";
 import { RouterProvider } from "@canonical/router-react";
@@ -36,6 +37,8 @@ export interface GraphSiteProps {
   readonly Text?: ComponentType<TextProps>;
   /** Where the router starts. */
   readonly url?: string;
+  /** The site's routes; the test site's by default. */
+  readonly routes?: RouteMap;
   /** The environment to read from; a fresh one by default. */
   readonly environment?: Environment;
 }
@@ -50,6 +53,7 @@ export function GraphSite({
   overrides,
   Text,
   url = "/plain",
+  routes = graphSiteRoutes,
   environment,
 }: GraphSiteProps): ReactElement {
   const relay = useMemo(
@@ -58,11 +62,11 @@ export function GraphSite({
   );
   const router = useMemo(
     () =>
-      createRouter(graphSiteRoutes, {
+      createRouter(routes, {
         adapter: createMemoryAdapter(url),
         context: { environment: relay },
       }),
-    [url, relay],
+    [url, relay, routes],
   );
   const page = <Suspense fallback={<p>Loading</p>}>{children}</Suspense>;
 

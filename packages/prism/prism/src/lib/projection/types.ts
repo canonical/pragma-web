@@ -1,4 +1,4 @@
-import type { ComponentProps, ComponentType } from "react";
+import type { ComponentType } from "react";
 
 /** A class as a chain names it: its IRI and its compact name. */
 export interface ClassName {
@@ -15,13 +15,3 @@ export interface Projection<TProps> {
   /** The name of the route that shows the thing, from the nearest class. */
   readonly home: string | undefined;
 }
-
-type ThingLinkOwnProps = {
-  /** The name of the thing's home route. */
-  readonly home: string;
-  /** The thing's IRI. */
-  readonly uri: string;
-};
-
-export type ThingLinkProps = ThingLinkOwnProps &
-  Omit<ComponentProps<"a">, keyof ThingLinkOwnProps | "href">;

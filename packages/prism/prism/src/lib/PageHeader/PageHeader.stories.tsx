@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   arabicNote,
   bareNote,
+  blankNote,
   button,
   buttonIcon,
   longNote,
@@ -33,6 +34,9 @@ export const ParentCycle: Story = { args: { id: noteA.uri } };
 
 /** Label and category alone. */
 export const WithoutOptionalSlots: Story = { args: { id: bareNote.uri } };
+
+/** A label with no text: the heading names the thing by its compact name. */
+export const BlankLabel: Story = { args: { id: blankNote.uri } };
 
 /** A long label and description wrap. */
 export const LongLabel: Story = { args: { id: longNote.uri } };

@@ -2,7 +2,7 @@ import { Card as DsCard } from "@canonical/react-ds-global";
 import type { ReactElement } from "react";
 import { FactValue } from "../Fact/index.js";
 import { Prose } from "../Prose/index.js";
-import { ThingLink } from "../projection/index.js";
+import { ThingLink } from "../ThingLink/index.js";
 import type { CardViewProps } from "./types.js";
 import "./styles.css";
 
@@ -64,13 +64,17 @@ export default function CardView({
               {version ? (
                 <div>
                   <dt>Version</dt>
-                  <dd>{version.value}</dd>
+                  <dd>
+                    <FactValue fact={version} />
+                  </dd>
                 </div>
               ) : null}
               {status ? (
                 <div>
                   <dt>Status</dt>
-                  <dd>{status.value}</dd>
+                  <dd>
+                    <FactValue fact={status} />
+                  </dd>
                 </div>
               ) : null}
               {facts.map((fact, index) => (

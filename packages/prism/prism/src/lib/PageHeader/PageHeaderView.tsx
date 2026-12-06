@@ -63,13 +63,17 @@ export default function PageHeaderView({
           {version ? (
             <div>
               <dt>Version</dt>
-              <dd>{version.value}</dd>
+              <dd>
+                <FactValue fact={version} />
+              </dd>
             </div>
           ) : null}
           {status ? (
             <div>
               <dt>Status</dt>
-              <dd>{status.value}</dd>
+              <dd>
+                <FactValue fact={status} />
+              </dd>
             </div>
           ) : null}
         </dl>

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   bareNote,
   button,
+  buttonIcon,
   longNote,
   renderThing,
 } from "../../testing/graph/index.js";
@@ -22,6 +23,17 @@ describe("Row", () => {
     expect(
       screen.getByRole("link", { name: "Button" }).getAttribute("href"),
     ).toBe(`/components/${encodeURIComponent(button.uri)}`);
+  });
+
+  it("draws a status that names a thing as that thing's label, as text", async () => {
+    await renderThing(buttonIcon.uri, (node) => (
+      <Row data-testid="row" node={node} />
+    ));
+
+    expect(screen.getByTestId("row").textContent).toBe(
+      "Button icon Subcomponent Draft",
+    );
+    expect(screen.getAllByRole("link")).toHaveLength(1);
   });
 
   it("leaves out a status the thing does not have, and links nowhere without a home", async () => {

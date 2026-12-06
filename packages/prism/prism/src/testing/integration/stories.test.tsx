@@ -18,13 +18,29 @@ import * as searchPageStories from "../../lib/SearchPage/SearchPage.stories.js";
 
 setProjectAnnotations([preview]);
 
-/** The WCAG 2 A and AA rules that markup alone can prove. */
+/**
+ * The WCAG 2 A and AA rules that markup alone can prove, and axe's best
+ * practices, such as a heading that has text, without those about a whole
+ * page: a story is a fragment, with no landmarks of its own.
+ */
 const RULES: axe.RunOptions = {
   runOnly: {
     type: "tag",
-    values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+    values: [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21a",
+      "wcag21aa",
+      "wcag22aa",
+      "best-practice",
+    ],
   },
-  rules: { "color-contrast": { enabled: false } },
+  rules: {
+    "color-contrast": { enabled: false },
+    region: { enabled: false },
+    "landmark-one-main": { enabled: false },
+    "page-has-heading-one": { enabled: false },
+  },
 };
 
 const parts = {

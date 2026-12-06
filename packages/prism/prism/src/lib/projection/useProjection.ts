@@ -1,6 +1,6 @@
 import type { AnyRoute, RouteMap } from "@canonical/router-core";
 import { useRouter } from "@canonical/router-react";
-import { type ComponentType, useContext, useMemo } from "react";
+import { type ComponentType, useContext } from "react";
 import { useFragment } from "react-relay";
 import {
   type PrismClasses_node$key,
@@ -28,8 +28,21 @@ export default function useProjection<TKey extends keyof ProjectionOverride>(
   const { uri, _meta } = useFragment(prismClassesFragment, node);
   const { overrides } = useContext(PrismContext);
   const router = useRouter<RouteMap, AnyRoute | undefined>();
-  const homes = useMemo(() => readHomes(router.routes), [router]);
+  const homes = readHomes(router.routes);
   const chain = orderClasses(_meta.type);
+
+  // The route table names each class once; the graph is what knows that an
+  // IRI and a compact name are the same class.
+  for (const { uri: classUri, curie } of chain) {
+    const byIri = homes.get(classUri);
+    const byName = homes.get(curie);
+
+    if (byIri !== undefined && byName !== undefined && byIri !== byName) {
+      throw new Error(
+        `class "${curie}" is claimed by both "${byName}" and "${byIri}", once by its IRI`,
+      );
+    }
+  }
 
   return {
     uri,

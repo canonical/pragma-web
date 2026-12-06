@@ -15,6 +15,7 @@ void (() => graphql`
     uri
     ...PrismClasses_node
     _meta {
+      curie
       slots {
         label
       }

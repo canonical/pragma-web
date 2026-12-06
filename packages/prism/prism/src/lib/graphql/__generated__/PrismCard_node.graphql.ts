@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b9b5c4b99e718bfb561da8521d0adf85>>
+ * @generated SignedSource<<65c9e3c2563d8e6b98cf203766dd9d2e>>
  * @lightSyntaxTransform
  */
 
@@ -11,6 +11,7 @@ import type { ReaderFragment } from 'relay-runtime';
 import type { FragmentRefs } from "relay-runtime";
 export type PrismCard_node$data = {
   readonly _meta: {
+    readonly curie: string;
     readonly slots: {
       readonly category: string;
       readonly description: string | null | undefined;
@@ -23,10 +24,10 @@ export type PrismCard_node$data = {
         readonly " $fragmentSpreads": FragmentRefs<"PrismFact_fact">;
       } | null | undefined;
       readonly status: {
-        readonly value: string;
+        readonly " $fragmentSpreads": FragmentRefs<"PrismFact_fact">;
       } | null | undefined;
       readonly version: {
-        readonly value: string;
+        readonly " $fragmentSpreads": FragmentRefs<"PrismFact_fact">;
       } | null | undefined;
     };
   };
@@ -46,13 +47,7 @@ var v0 = {
   "name": "PrismFact_fact"
 },
 v1 = [
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "value",
-    "storageKey": null
-  }
+  (v0/*:: as any*/)
 ];
 return {
   "argumentDefinitions": [],
@@ -80,6 +75,13 @@ return {
       "name": "_meta",
       "plural": false,
       "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "curie",
+          "storageKey": null
+        },
         {
           "alias": null,
           "args": null,
@@ -116,9 +118,7 @@ return {
               "kind": "LinkedField",
               "name": "location",
               "plural": false,
-              "selections": [
-                (v0/*:: as any*/)
-              ],
+              "selections": (v1/*:: as any*/),
               "storageKey": null
             },
             {
@@ -172,6 +172,6 @@ return {
 };
 })();
 
-(node as any).hash = "76b712f95b23b22df842a0723f33945f";
+(node as any).hash = "f68f89b7373b44026910e649c27f78d7";
 
 export default node;

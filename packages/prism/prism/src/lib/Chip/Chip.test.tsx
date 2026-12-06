@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   bareNote,
+  blankNote,
   button,
   buttonIcon,
   renderThing,
@@ -40,6 +41,12 @@ describe("Chip", () => {
     expect(screen.getByText(/^See/).textContent).toBe(
       "See Bare note and Bare note",
     );
+  });
+
+  it("names a thing with an empty label by its compact name", async () => {
+    await renderThing(blankNote.uri, (node) => <Chip node={node} />);
+
+    expect(screen.getByText("ex:blank")).toBeTruthy();
   });
 
   it("passes native props to its root", async () => {

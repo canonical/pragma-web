@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<994091e34ff87a4f15c5f9ce0e6ce99c>>
+ * @generated SignedSource<<2c053e50927532c24f39f8b857780a96>>
  * @lightSyntaxTransform
  */
 
@@ -11,6 +11,7 @@ import type { ReaderFragment } from 'relay-runtime';
 import type { FragmentRefs } from "relay-runtime";
 export type PrismPageHeader_node$data = {
   readonly _meta: {
+    readonly curie: string;
     readonly slots: {
       readonly category: string;
       readonly description: string | null | undefined;
@@ -45,10 +46,10 @@ export type PrismPageHeader_node$data = {
         } | null | undefined;
       } | null | undefined;
       readonly status: {
-        readonly value: string;
+        readonly " $fragmentSpreads": FragmentRefs<"PrismFact_fact">;
       } | null | undefined;
       readonly version: {
-        readonly value: string;
+        readonly " $fragmentSpreads": FragmentRefs<"PrismFact_fact">;
       } | null | undefined;
     };
   };
@@ -71,11 +72,9 @@ var v0 = {
 },
 v1 = [
   {
-    "alias": null,
     "args": null,
-    "kind": "ScalarField",
-    "name": "value",
-    "storageKey": null
+    "kind": "FragmentSpread",
+    "name": "PrismFact_fact"
   }
 ],
 v2 = {
@@ -103,6 +102,13 @@ return {
       "name": "_meta",
       "plural": false,
       "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "curie",
+          "storageKey": null
+        },
         {
           "alias": null,
           "args": null,
@@ -139,13 +145,7 @@ return {
               "kind": "LinkedField",
               "name": "location",
               "plural": false,
-              "selections": [
-                {
-                  "args": null,
-                  "kind": "FragmentSpread",
-                  "name": "PrismFact_fact"
-                }
-              ],
+              "selections": (v1/*:: as any*/),
               "storageKey": null
             },
             {
@@ -296,6 +296,6 @@ return {
 };
 })();
 
-(node as any).hash = "e43b792aace700158a745981853c18a5";
+(node as any).hash = "a651299c578de99a96a5f38a8d7f2313";
 
 export default node;

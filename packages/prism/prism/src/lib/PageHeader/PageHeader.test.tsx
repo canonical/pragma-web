@@ -2,10 +2,12 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   bareNote,
+  blankNote,
   button,
   buttonIcon,
   noteA,
   renderThing,
+  selfNote,
 } from "../../testing/graph/index.js";
 import PageHeader from "./PageHeader.js";
 import PageHeaderView from "./PageHeaderView.js";
@@ -39,6 +41,23 @@ describe("PageHeader", () => {
         .getAllByRole("listitem")
         .map((item) => item.textContent),
     ).toEqual(["Note B"]);
+  });
+
+  it("draws no parents for a thing that names itself as its parent", async () => {
+    await renderThing(selfNote.uri, (node) => <PageHeader node={node} />);
+
+    expect(screen.queryByRole("navigation")).toBeNull();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Self note" }),
+    ).toBeTruthy();
+  });
+
+  it("heads a thing with an empty label by its compact name", async () => {
+    await renderThing(blankNote.uri, (node) => <PageHeader node={node} />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "ex:blank" }),
+    ).toBeTruthy();
   });
 
   it("draws only the heading and the category for a thing with no other slot", async () => {

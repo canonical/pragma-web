@@ -6,7 +6,10 @@ export type {
   PrismRow_node$key,
 } from "./__generated__/PrismRow_node.graphql.js";
 
-/** What a row reads: the thing's label, category and status. */
+/**
+ * What a row reads: the thing's label, category and status, with the label
+ * of the thing a status names, since a row draws its status as text.
+ */
 export const prismRowFragment = node;
 
 // Read by relay-compiler only; see PrismClasses.ts.
@@ -15,11 +18,19 @@ void (() => graphql`
     uri
     ...PrismClasses_node
     _meta {
+      curie
       slots {
         label
         category
         status {
           value
+          node {
+            _meta {
+              slots {
+                label
+              }
+            }
+          }
         }
       }
     }

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   arabicNote,
   bareNote,
+  blankNote,
   button,
   buttonIcon,
   longNote,
@@ -51,6 +52,9 @@ export const Unlinked: Story = {
     ),
   },
 };
+
+/** A label with no text: the chip names the thing by its compact name. */
+export const BlankLabel: Story = { args: { id: blankNote.uri } };
 
 /** A label longer than the line. */
 export const LongLabel: Story = { args: { id: longNote.uri } };

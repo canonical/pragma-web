@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e2e0a46ecf3342264f8c977f46bf0df3>>
+ * @generated SignedSource<<0a05cc508b4759306d0ef1276f9f1e13>>
  * @lightSyntaxTransform
  */
 
@@ -11,6 +11,7 @@ import type { ReaderFragment } from 'relay-runtime';
 import type { FragmentRefs } from "relay-runtime";
 export type PrismChip_node$data = {
   readonly _meta: {
+    readonly curie: string;
     readonly slots: {
       readonly label: string;
     };
@@ -53,6 +54,13 @@ const node: ReaderFragment = {
         {
           "alias": null,
           "args": null,
+          "kind": "ScalarField",
+          "name": "curie",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
           "concreteType": "EntitySlots",
           "kind": "LinkedField",
           "name": "slots",
@@ -76,6 +84,6 @@ const node: ReaderFragment = {
   "abstractKey": "__isNode"
 };
 
-(node as any).hash = "e24e85d04f8c503fcf8bd77f2b98301e";
+(node as any).hash = "ded439099d856625d612ec293c761e28";
 
 export default node;

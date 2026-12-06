@@ -42,6 +42,16 @@ describe("Card", () => {
     ]);
   });
 
+  it("draws a status that names a thing as that thing's chip", async () => {
+    await renderThing(buttonIcon.uri, (node) => (
+      <Card data-testid="card" node={node} />
+    ));
+
+    const status = screen.getByRole("definition");
+    expect(status.textContent).toBe("Draft");
+    expect(status.textContent).not.toContain("https://");
+  });
+
   it("gives a slot the thing does not have no room", async () => {
     await renderThing(bareNote.uri, (node) => (
       <Card data-testid="card" node={node} />

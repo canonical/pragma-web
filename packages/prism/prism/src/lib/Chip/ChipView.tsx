@@ -1,6 +1,6 @@
 import { Chip as DsChip } from "@canonical/react-ds-global";
 import type { ReactElement } from "react";
-import { ThingLink } from "../projection/index.js";
+import { ThingLink } from "../ThingLink/index.js";
 import type { ChipViewProps } from "./types.js";
 import "./styles.css";
 

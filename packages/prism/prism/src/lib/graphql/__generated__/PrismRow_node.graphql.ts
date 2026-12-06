@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5ad1e728b48027bcde796a625e05af97>>
+ * @generated SignedSource<<935590f55818a3390c0ac9093b7f790a>>
  * @lightSyntaxTransform
  */
 
@@ -11,10 +11,18 @@ import type { ReaderFragment } from 'relay-runtime';
 import type { FragmentRefs } from "relay-runtime";
 export type PrismRow_node$data = {
   readonly _meta: {
+    readonly curie: string;
     readonly slots: {
       readonly category: string;
       readonly label: string;
       readonly status: {
+        readonly node: {
+          readonly _meta: {
+            readonly slots: {
+              readonly label: string;
+            };
+          };
+        } | null | undefined;
         readonly value: string;
       } | null | undefined;
     };
@@ -28,7 +36,15 @@ export type PrismRow_node$key = {
   readonly " $fragmentSpreads": FragmentRefs<"PrismRow_node">;
 };
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "label",
+  "storageKey": null
+};
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
@@ -57,18 +73,19 @@ const node: ReaderFragment = {
         {
           "alias": null,
           "args": null,
+          "kind": "ScalarField",
+          "name": "curie",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
           "concreteType": "EntitySlots",
           "kind": "LinkedField",
           "name": "slots",
           "plural": false,
           "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "label",
-              "storageKey": null
-            },
+            (v0/*:: as any*/),
             {
               "alias": null,
               "args": null,
@@ -90,6 +107,40 @@ const node: ReaderFragment = {
                   "kind": "ScalarField",
                   "name": "value",
                   "storageKey": null
+                },
+                {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": null,
+                  "kind": "LinkedField",
+                  "name": "node",
+                  "plural": false,
+                  "selections": [
+                    {
+                      "alias": null,
+                      "args": null,
+                      "concreteType": "EntityMeta",
+                      "kind": "LinkedField",
+                      "name": "_meta",
+                      "plural": false,
+                      "selections": [
+                        {
+                          "alias": null,
+                          "args": null,
+                          "concreteType": "EntitySlots",
+                          "kind": "LinkedField",
+                          "name": "slots",
+                          "plural": false,
+                          "selections": [
+                            (v0/*:: as any*/)
+                          ],
+                          "storageKey": null
+                        }
+                      ],
+                      "storageKey": null
+                    }
+                  ],
+                  "storageKey": null
                 }
               ],
               "storageKey": null
@@ -104,7 +155,8 @@ const node: ReaderFragment = {
   "type": "Node",
   "abstractKey": "__isNode"
 };
+})();
 
-(node as any).hash = "a8bca36835170864ed93be84d8d073a1";
+(node as any).hash = "6f32008db5d062a7ec28199967d9e945";
 
 export default node;

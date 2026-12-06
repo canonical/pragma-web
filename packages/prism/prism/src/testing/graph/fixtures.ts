@@ -60,6 +60,7 @@ export const classes = {
   tier: defineClass(`${DS}Tier`, "ds:Tier"),
   token: defineClass(`${DS}Token`, "ds:Token"),
   note: defineClass(`${EX}Note`, "ex:Note"),
+  stage: defineClass(`${DS}DocumentationStage`, "ds:DocumentationStage"),
 } as const;
 
 const component = defineClass(`${DS}Component`, "ds:Component", [
@@ -80,7 +81,7 @@ interface ThingInput {
   readonly facts?: readonly TestFact[];
   readonly location?: TestFact;
   readonly parent?: () => TestFact;
-  readonly status?: string;
+  readonly status?: string | TestThing;
   readonly version?: string;
 }
 
@@ -116,9 +117,12 @@ function defineThing({
         get parent() {
           return parent?.() ?? null;
         },
-        status: status
-          ? { name: "documentationStage", value: status, node: null }
-          : null,
+        status:
+          typeof status === "object"
+            ? { name: "documentationStage", value: status.uri, node: status }
+            : status
+              ? { name: "documentationStage", value: status, node: null }
+              : null,
         version: version
           ? { name: "version", value: version, node: null }
           : null,
@@ -168,6 +172,13 @@ export const button = defineThing({
   ],
 });
 
+/** A documentation stage: a thing a status can name. */
+export const draftStage = defineThing({
+  local: "draft",
+  type: classes.stage,
+  label: "Draft",
+});
+
 export const buttonIcon = defineThing({
   local: "ButtonIcon",
   type: subcomponent,
@@ -175,7 +186,7 @@ export const buttonIcon = defineThing({
   description: "The icon drawn before a button's label.",
   location: pointer("tier", globalTier),
   parent: () => pointer("parentComponent", button),
-  status: "Draft",
+  status: draftStage,
 });
 
 export const textColour = defineThing({
@@ -229,7 +240,22 @@ export const arabicNote = defineThing({
   facts: [literal("الطبقة", "عامة")],
 });
 
-/** A thing whose IRI Markdown must percent-encode. */
+/** A thing that names itself as its parent, which no walk may loop on. */
+export const selfNote: TestThing = defineThing({
+  local: "self",
+  type: classes.note,
+  label: "Self note",
+  parent: () => pointer("broader", selfNote),
+});
+
+/** A thing whose label has no text, named by its compact name instead. */
+export const blankNote = defineThing({
+  local: "blank",
+  type: classes.note,
+  label: "   ",
+});
+
+/** A thing whose IRI a link may carry percent-encoded. */
 export const accentedNote = defineThing({
   local: "libellé",
   type: classes.note,
@@ -250,5 +276,8 @@ export const things: ReadonlyMap<string, TestThing> = new Map(
     longNote,
     arabicNote,
     accentedNote,
+    draftStage,
+    selfNote,
+    blankNote,
   ].map((thing) => [thing.uri, thing]),
 );

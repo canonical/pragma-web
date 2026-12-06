@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { useFragment } from "react-relay";
 import { prismCardFragment } from "../graphql/index.js";
-import { useProjection } from "../projection/index.js";
+import { useProjection, withLabel } from "../projection/index.js";
 import CardView from "./CardView.js";
 import type { CardProps } from "./types.js";
 
@@ -23,7 +23,7 @@ export default function Card({
     <View
       {...props}
       home={linked ? home : undefined}
-      slots={data._meta.slots}
+      slots={withLabel(data._meta.slots, data._meta.curie, uri)}
       uri={uri}
     />
   );

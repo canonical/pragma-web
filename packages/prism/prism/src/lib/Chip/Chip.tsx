@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { useFragment } from "react-relay";
 import { prismChipFragment } from "../graphql/index.js";
-import { useProjection } from "../projection/index.js";
+import { useProjection, withLabel } from "../projection/index.js";
 import ChipView from "./ChipView.js";
 import type { ChipProps } from "./types.js";
 
@@ -23,7 +23,7 @@ export default function Chip({
     <View
       {...props}
       home={linked ? home : undefined}
-      slots={data._meta.slots}
+      slots={withLabel(data._meta.slots, data._meta.curie, uri)}
       uri={uri}
     />
   );

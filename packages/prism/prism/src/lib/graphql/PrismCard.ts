@@ -18,6 +18,7 @@ void (() => graphql`
     uri
     ...PrismClasses_node
     _meta {
+      curie
       slots {
         label
         category
@@ -26,10 +27,10 @@ void (() => graphql`
           ...PrismFact_fact
         }
         version {
-          value
+          ...PrismFact_fact
         }
         status {
-          value
+          ...PrismFact_fact
         }
         facts {
           name

@@ -26,6 +26,32 @@ describe("readHomes", () => {
     ]);
   });
 
+  it("refuses a home route with another param beside :uri", () => {
+    const routes = {
+      component: route({
+        url: "/:tier/components/:uri",
+        content: page,
+        meta: { home: "ds:Component" },
+      }),
+    };
+
+    expect(() => readHomes(routes)).toThrow(
+      'route "component" is home to "ds:Component" but must take exactly one param, :uri (/:tier/components/:uri)',
+    );
+  });
+
+  it("reads each route table once", () => {
+    const routes = {
+      component: route({
+        url: "/components/:uri",
+        content: page,
+        meta: { home: "ds:Component" },
+      }),
+    };
+
+    expect(readHomes(routes)).toBe(readHomes(routes));
+  });
+
   it("refuses a home route without a :uri param", () => {
     const routes = {
       component: route({
@@ -36,7 +62,7 @@ describe("readHomes", () => {
     };
 
     expect(() => readHomes(routes)).toThrow(
-      'route "component" is home to "ds:Component" but takes no :uri param (/components/:id)',
+      'route "component" is home to "ds:Component" but must take exactly one param, :uri (/components/:id)',
     );
   });
 

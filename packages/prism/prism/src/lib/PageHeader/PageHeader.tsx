@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { useFragment } from "react-relay";
 import { prismPageHeaderFragment } from "../graphql/index.js";
-import { useProjection } from "../projection/index.js";
+import { useProjection, withLabel } from "../projection/index.js";
 import PageHeaderView from "./PageHeaderView.js";
 import type { PageHeaderProps } from "./types.js";
 
@@ -18,5 +18,12 @@ export default function PageHeader({
   const { uri, Override, home } = useProjection(data, "header");
   const View = Override ?? PageHeaderView;
 
-  return <View {...props} home={home} slots={data._meta.slots} uri={uri} />;
+  return (
+    <View
+      {...props}
+      home={home}
+      slots={withLabel(data._meta.slots, data._meta.curie, uri)}
+      uri={uri}
+    />
+  );
 }
