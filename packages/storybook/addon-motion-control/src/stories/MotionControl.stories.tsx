@@ -1,42 +1,43 @@
 import { MotionScene } from "@canonical/react-motion-control";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { frames, TURN_OFF, TURN_ON } from "../testing/fixtures.js";
+import { PROFILE } from "../testing/demo.js";
+import { HOLD, PHONE, TAP } from "../testing/scenes.js";
 
 /**
- * A scene the addon reaches with no props of its own: the Motion panel plays, pauses, steps, scrubs, loops,
- * changes the speed of and records the scene; the Motion lint panel checks its cast; the toolbar plays it as
- * cuts or only near the viewport.
+ * What the addon does for a story, with no props of the story's own: the Motion panel plays, pauses, steps,
+ * scrubs, loops, changes the speed of and records the scene; the Motion lint panel checks its cast; the toolbar
+ * plays it as cuts, only near the viewport, or with its own player in the frame as well as in the panel.
  */
 const meta = {
-  title: "utils/Motion control",
+  title: "utils/Motion control/Addon",
   component: MotionScene,
-  args: { scene: TURN_ON, children: frames },
+  args: { scene: TAP, profile: PROFILE, children: PHONE },
 } satisfies Meta<typeof MotionScene>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** One scene: the panel moves it, the lint panel checks it. */
+/** One scene: the panel is its player, the lint panel checks it, and the frame shows its screen and caption. */
 export const Default: Story = {};
 
 /** Two scenes in one story: the panel offers a choice of them, and the lint panel checks both casts. */
 export const TwoScenes: Story = {
   render: (args) => (
-    <>
+    <div className="demo-grid">
       <MotionScene {...args} />
-      <MotionScene {...args} scene={TURN_OFF} />
-    </>
+      <MotionScene {...args} scene={HOLD} />
+    </div>
   ),
 };
 
 /** Two uses of one cast: the panel lists them apart and moves each on its own; the lint panel counts one cast. */
 export const TwoUsesOfOneCast: Story = {
   render: (args) => (
-    <>
+    <div className="demo-grid">
       <MotionScene {...args} />
       <MotionScene {...args} />
-    </>
+    </div>
   ),
 };
 
@@ -50,7 +51,7 @@ export const ReducedMotion: Story = {
   globals: { motionReducedMotion: "always" },
 };
 
-/** A story that switches the addon off: its panels are hidden and its scene is left alone. */
+/** A story that switches the addon off: its panels are hidden, and its scene is left alone, with its own player. */
 export const Off: Story = {
   parameters: { motionControl: { disable: true } },
 };

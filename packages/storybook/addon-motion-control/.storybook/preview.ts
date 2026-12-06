@@ -1,6 +1,8 @@
 import previewConfig from "@canonical/storybook-config/preview";
 import "@canonical/motion-control/style.css";
 import "@canonical/react-motion-control/style.css";
+// The application the stories play their scenes over.
+import "../src/testing/demo.css";
 
 // The root declaration: one context (`app` | `site` | `docs`) and one density
 // (`comfortable` | `dense`), which together choose the spacing and
