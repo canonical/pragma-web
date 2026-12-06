@@ -1,4 +1,5 @@
 import type { Scene } from "@canonical/motion-control/cast";
+import { assertPresent, IN_VIEW } from "@canonical/motion-control/dom";
 import type { UseMotionResult } from "@canonical/react-motion-control";
 import * as motionReact from "@canonical/react-motion-control";
 import { useCallback, useContext, useEffect, useRef } from "react";
@@ -26,11 +27,20 @@ import type { BridgeProps } from "./types.js";
 // is then missing rather than an import that breaks the story.
 const { MotionProvider } = motionReact as Partial<typeof motionReact>;
 
-/** A use of a scene in the story, as it last said it plays. */
+/** A use of a scene in the story, as it last said it plays, and the screen it plays on. */
 interface Played {
   scene: Scene;
   motion: UseMotionResult;
+  screen: Element;
 }
+
+/** What the reader asks of a scene that makes its playing theirs: the viewport no longer starts it again. */
+const TAKES_OVER: ReadonlySet<Command["type"]> = new Set([
+  "play",
+  "pause",
+  "step",
+  "record",
+]);
 
 /** A listener in the manager, and the timer that forgets it if it stops saying it listens. */
 interface Listener {
@@ -40,12 +50,15 @@ interface Listener {
 
 /**
  * Joins the scenes of a story to the manager. Whatever each scene's own props say, it forces the toolbar's
- * reduced motion on them, has every one of them work wherever it stands on the page, so all are laid out and
+ * reduced motion on them, has every one of them laid out at once wherever it stands on the page, so all are
  * told of at once, and leaves each its screen alone in the frame: the Motion panel is its player, names it and
- * reads its caption. It tells the manager what scenes there are and where each of them is while a panel
- * listens, and moves them as the manager asks. A story holds one bridge, made afresh for each story, so the
- * manager hears of the scenes of the story in view only; a bridge inside another does nothing of its own. With
- * a `@canonical/react-motion-control` that has no `MotionProvider`, the story is left as it is and the panel is
+ * reads its caption. A scene still plays only while it can be seen: one that leaves the viewport is paused, and
+ * goes on when it comes back, unless the reader has played, paused, stepped or recorded it meanwhile.
+ *
+ * It tells the manager what scenes there are and where each of them is while a panel listens, and moves them as
+ * the manager asks. A story holds one bridge, made afresh for each story, so the manager hears of the scenes of
+ * the story in view only; a bridge inside another does nothing of its own. With a
+ * `@canonical/react-motion-control` that has no `MotionProvider`, the story is left as it is and the panel is
  * told why.
  *
  * What scenes there are is told when one comes, goes or is laid out again; where they are, in small ticks of
@@ -57,6 +70,10 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
   const played = useRef(new Map<string, Played>());
   const listeners = useRef(new Map<string, Listener>());
   const recordings = useRef(new Map<string, AbortController>());
+  // The scenes the bridge paused because they left the viewport, to go on when they come back, and what
+  // watches the viewport for them, where the browser can.
+  const suspended = useRef(new Set<string>());
+  const watcher = useRef<IntersectionObserver>(undefined);
   // How far the recording that runs is, told again to a panel that comes while it runs.
   const running = useRef<Recording>(undefined);
   // What the manager was last told: whether the list of scenes has changed since, and each scene's last tick.
@@ -103,6 +120,31 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
     timer.current ??= setTimeout(flush, REPORT_INTERVAL);
   }, [flush]);
 
+  // Every scene is laid out wherever it stands, but its clock runs only while its screen can be seen.
+  const watch = useCallback((screen: Element): void => {
+    if (typeof IntersectionObserver === "undefined") return;
+    watcher.current ??= new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const found = Array.from(played.current).find(
+            ([, one]) => one.screen === entry.target,
+          );
+          // A scene that went just before the viewport said where it was.
+          if (found === undefined) continue;
+          const [id, { motion }] = found;
+          if (entry.isIntersecting) {
+            if (suspended.current.delete(id)) motion.play();
+          } else if (motion.playing) {
+            suspended.current.add(id);
+            motion.pause();
+          }
+        }
+      },
+      { threshold: IN_VIEW },
+    );
+    watcher.current.observe(screen);
+  }, []);
+
   const onMotion = useCallback(
     (id: string, scene: Scene, motion: UseMotionResult | null): void => {
       const before = played.current.get(id);
@@ -110,10 +152,17 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
         if (before === undefined) return;
         played.current.delete(id);
         told.current.delete(id);
+        suspended.current.delete(id);
+        watcher.current?.unobserve(before.screen);
         recordings.current.get(id)?.abort("gone" satisfies RecordStop);
         stale.current = true;
       } else {
-        played.current.set(id, { scene, motion });
+        // A scene laid out in time has its screen on the page.
+        const screen =
+          before?.screen ??
+          assertPresent(motion.screenRef.current, "the scene's screen");
+        played.current.set(id, { scene, motion, screen });
+        if (before === undefined) watch(screen);
         if (
           before?.scene !== scene ||
           before.motion.timeline !== motion.timeline
@@ -128,7 +177,7 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
       }
       schedule();
     },
-    [schedule],
+    [schedule, watch],
   );
 
   const record = useCallback(
@@ -178,6 +227,7 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
       const found = played.current.get(asked.id);
       if (found === undefined) return;
       const { motion } = found;
+      if (TAKES_OVER.has(asked.type)) suspended.current.delete(asked.id);
       switch (asked.type) {
         case "record":
           record(asked, found);
@@ -245,6 +295,8 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
       clearTimeout(timer.current);
       timer.current = undefined;
       for (const listener of current.listeners.keys()) forget(listener);
+      watcher.current?.disconnect();
+      watcher.current = undefined;
       // A recording does not outlive its story.
       for (const controller of current.recordings.values()) {
         controller.abort("gone" satisfies RecordStop);

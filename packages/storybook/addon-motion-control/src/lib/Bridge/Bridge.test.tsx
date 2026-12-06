@@ -1,4 +1,9 @@
-import { recordGif, type Shown, saveFile } from "@canonical/motion-control/dom";
+import {
+  IN_VIEW,
+  recordGif,
+  type Shown,
+  saveFile,
+} from "@canonical/motion-control/dom";
 import { MotionScene } from "@canonical/react-motion-control";
 import { act, cleanup, render } from "@testing-library/react";
 import { type ReactNode, StrictMode } from "react";
@@ -66,6 +71,7 @@ const Scene = ({
   ...props
 }: {
   scene?: typeof TURN_ON;
+  autoPlay?: boolean;
   lazy?: boolean;
   reducedMotion?: boolean;
   show?: Shown;
@@ -347,6 +353,141 @@ describe("Bridge", () => {
       expect(figure).toContain("mo-no-title");
       expect(figure).toContain("mo-no-caption");
       expect(figure).toContain("mo-no-timeline");
+    });
+  });
+
+  describe("playing only what can be seen", () => {
+    /** What watches the viewport for the bridge: what it watches, and a way to say what is in view. */
+    let watched: Element[];
+    let stopped: number;
+    let say: (entries: { target: Element; isIntersecting: boolean }[]) => void;
+    const findScreen = (index = 0): Element =>
+      document.querySelectorAll(".mo-screen").item(index);
+    const view = (inView: boolean, target = findScreen()): void =>
+      act(() => say([{ target, isIntersecting: inView }]));
+    const isPlaying = (id: string): boolean | undefined => {
+      wait();
+      return readTick(id)?.playing;
+    };
+    const mountOne = (autoPlay = false) => {
+      const rendered = render(
+        <Story>
+          <Scene autoPlay={autoPlay} />
+        </Story>,
+      );
+      listen();
+      wait();
+      return { ...rendered, id: readIds().at(0) as string };
+    };
+    beforeEach(() => {
+      watched = [];
+      stopped = 0;
+      vi.stubGlobal(
+        "IntersectionObserver",
+        class {
+          constructor(callback: typeof say, options: IntersectionObserverInit) {
+            expect(options).toEqual({ threshold: IN_VIEW });
+            say = callback;
+          }
+          observe(element: Element): void {
+            watched.push(element);
+          }
+          unobserve(element: Element): void {
+            watched = watched.filter((one) => one !== element);
+          }
+          disconnect(): void {
+            stopped += 1;
+          }
+        },
+      );
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("pauses a scene that starts by itself out of view, and starts it when it comes into view", () => {
+      const { id } = mountOne(true);
+      expect(isPlaying(id)).toBe(true);
+      view(false);
+      expect(isPlaying(id)).toBe(false);
+      view(true);
+      expect(isPlaying(id)).toBe(true);
+    });
+    it("pauses a scene that leaves the viewport and goes on with it when it comes back, with one watcher for every scene", () => {
+      mount();
+      listen();
+      wait();
+      const [on, off] = readIds() as [string, string];
+      expect(watched).toEqual([findScreen(0), findScreen(1)]);
+      ask({ id: off, type: "play" });
+      view(false, findScreen(1));
+      expect(isPlaying(off)).toBe(false);
+      view(true, findScreen(1));
+      expect(isPlaying(off)).toBe(true);
+      expect(isPlaying(on)).toBe(false);
+    });
+    it("leaves a scene that was still when it left as it is when it comes back", () => {
+      const { id } = mountOne();
+      view(false);
+      view(true);
+      expect(isPlaying(id)).toBe(false);
+    });
+    it("leaves a scene the reader paused, stepped or recorded while it was out of view as they left it", async () => {
+      const { id } = mountOne();
+      for (const taken of [
+        { id, type: "pause" },
+        { id, type: "step", direction: 1 },
+        { id, type: "record", format: "gif" },
+      ] satisfies Command[]) {
+        ask({ id, type: "play" });
+        view(false);
+        ask(taken);
+        await settle();
+        view(true);
+        expect(isPlaying(id)).toBe(false);
+      }
+    });
+    it("goes on playing a scene the reader played while it was out of view, and still pauses it when it leaves again", () => {
+      const { id } = mountOne(true);
+      view(false);
+      ask({ id, type: "play" });
+      expect(isPlaying(id)).toBe(true);
+      view(true);
+      expect(isPlaying(id)).toBe(true);
+      view(false);
+      expect(isPlaying(id)).toBe(false);
+    });
+    it("goes on with a scene whose speed or place the reader changed while it was out of view", () => {
+      const { id } = mountOne(true);
+      view(false);
+      ask({ id, type: "speed" });
+      ask({ id, type: "seek", time: 100 });
+      view(true);
+      expect(isPlaying(id)).toBe(true);
+    });
+    it("stops watching a scene that goes, and leaves alone what the viewport says of it after", () => {
+      const { rerender, id } = mountOne(true);
+      const gone = findScreen();
+      rerender(<Story />);
+      expect(watched).toEqual([]);
+      view(false, gone);
+      wait();
+      expect(readIds()).toEqual([]);
+      expect(readTick(id)?.playing).toBe(true);
+    });
+    it("stops watching the viewport once the story is gone", () => {
+      const { unmount } = mountOne();
+      unmount();
+      expect(stopped).toBe(1);
+    });
+    it("plays every scene wherever it stands where the browser cannot watch the viewport", () => {
+      vi.stubGlobal("IntersectionObserver", undefined);
+      const { rerender, id } = mountOne(true);
+      expect(isPlaying(id)).toBe(true);
+      expect(watched).toEqual([]);
+      rerender(<Story />);
+      wait();
+      expect(readIds()).toEqual([]);
     });
   });
 
