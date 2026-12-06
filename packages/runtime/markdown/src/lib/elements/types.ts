@@ -7,7 +7,7 @@ export type AllowedValue = string | number | boolean | RegExp;
 /**
  * What an HTML element's property may hold: `true` for any plain string,
  * number or boolean; `"url"` for a URL, kept when it is relative or uses a
- * safe protocol and emptied otherwise; or the list of values allowed, every
+ * safe protocol and removed otherwise; or the list of values allowed, every
  * item of a list value having to be one of them.
  */
 export type PropertyRule = true | "url" | readonly AllowedValue[];

@@ -26,9 +26,11 @@
  * `guardTree` returns for it, so a drawer can check its guard step and its
  * drawing step apart.
  *
- * The HTML is written as React's server renderer writes it (`<input/>`,
- * attributes in the tree's order); a drawer that writes HTML otherwise
- * compares after normalising both.
+ * The HTML is `drawCorpusHtml`'s canonical drawing of the guarded tree,
+ * written as no framework in particular writes it (`<input>`, attributes in
+ * the tree's order, `checked=""`): a drawer compares the markup it draws
+ * with it once both are parsed, so attribute order and escaping do not
+ * count, or checks its guarded tree drawn by `drawCorpusHtml`.
  */
 
 import {
@@ -151,7 +153,7 @@ export const featureDocuments: readonly CorpusDocument[] = [
     id: "F12",
     title: "array attribute",
     source: '<List items={["a", "b"]} />',
-    html: "<p>&lt;List items={[&quot;a&quot;, &quot;b&quot;]} /&gt;</p>",
+    html: '<p>&lt;List items={["a", "b"]} /&gt;</p>',
     errors: 1,
   },
   {
@@ -318,7 +320,7 @@ export const markdownDocuments: readonly CorpusDocument[] = [
     id: "M01",
     title: "every GitHub-flavoured extension",
     source: gfmDocument,
-    html: '<table><thead><tr><th align="left">Name</th><th align="right">Count</th></tr></thead><tbody><tr><td align="left">Apples</td><td align="right">3</td></tr></tbody></table>\n<ul class="contains-task-list">\n<li class="task-list-item"><input type="checkbox" disabled="" checked=""/> Done</li>\n<li class="task-list-item"><input type="checkbox" disabled=""/> To do</li>\n</ul>\n<p><del>Struck</del> and <code>inline</code> code.</p>\n<pre><code class="language-js">const answer = 42;\n</code></pre>',
+    html: '<table><thead><tr><th align="left">Name</th><th align="right">Count</th></tr></thead><tbody><tr><td align="left">Apples</td><td align="right">3</td></tr></tbody></table>\n<ul class="contains-task-list">\n<li class="task-list-item"><input type="checkbox" checked="" disabled=""> Done</li>\n<li class="task-list-item"><input type="checkbox" disabled=""> To do</li>\n</ul>\n<p><del>Struck</del> and <code>inline</code> code.</p>\n<pre><code class="language-js">const answer = 42;\n</code></pre>',
     errors: 0,
   },
   {
@@ -360,7 +362,7 @@ export const markdownDocuments: readonly CorpusDocument[] = [
     id: "M07",
     title: "inline and block constructs",
     source: proseDocument,
-    html: '<link rel="preload" as="image" href="https://example.com/a.png"/><h1 id="user-content-title-with-code">Title with <code>code</code></h1>\n<p>Some <em>emphasis</em>, <strong>strong</strong>, a <a href="./page#part" title="Title">relative link</a>, an\n<img src="https://example.com/a.png" alt="image"/> and <a href="https://example.com">https://example.com</a>. Literal &lt;b&gt;.</p>\n<ol>\n<li>First\n<ul>\n<li>Nested <em>item</em></li>\n</ul>\n</li>\n<li>Second</li>\n</ol>\n<pre><code class="language-ts">const greeting: string = &quot;hello&quot;;\n</code></pre>\n<hr/>\n<blockquote>\n<p>Quoted with a <a href="mailto:someone@example.com">link</a>.</p>\n</blockquote>',
+    html: '<h1 id="user-content-title-with-code">Title with <code>code</code></h1>\n<p>Some <em>emphasis</em>, <strong>strong</strong>, a <a href="./page#part" title="Title">relative link</a>, an\n<img src="https://example.com/a.png" alt="image"> and <a href="https://example.com">https://example.com</a>. Literal &lt;b&gt;.</p>\n<ol>\n<li>First\n<ul>\n<li>Nested <em>item</em></li>\n</ul>\n</li>\n<li>Second</li>\n</ol>\n<pre><code class="language-ts">const greeting: string = "hello";\n</code></pre>\n<hr>\n<blockquote>\n<p>Quoted with a <a href="mailto:someone@example.com">link</a>.</p>\n</blockquote>',
     errors: 1,
   },
 ];
@@ -413,7 +415,7 @@ export const proseDocuments: readonly CorpusDocument[] = [
     id: "T07",
     title: "JSON in prose",
     source: 'Send {"id": 1} to the API.',
-    html: "<p>Send {&quot;id&quot;: 1} to the API.</p>",
+    html: '<p>Send {"id": 1} to the API.</p>',
     errors: 0,
   },
   {
@@ -599,7 +601,7 @@ export const hostileDocuments: readonly CorpusDocument[] = [
     id: "H06",
     title: "data:image/svg+xml image",
     source: "![x](data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=)",
-    html: '<p><img alt="x"/></p>',
+    html: '<p><img alt="x"></p>',
     errors: 0,
   },
   {
@@ -690,7 +692,7 @@ export const hostileDocuments: readonly CorpusDocument[] = [
     id: "H19",
     title: "import line",
     source: 'import x from "data:text/javascript,globalThis.__pwned=1"\n\nhi',
-    html: "<p>import x from &quot;data:text/javascript,globalThis.__pwned=1&quot;</p>\n<p>hi</p>",
+    html: '<p>import x from "data:text/javascript,globalThis.__pwned=1"</p>\n<p>hi</p>',
     errors: 0,
   },
   {
@@ -740,7 +742,7 @@ export const hostileDocuments: readonly CorpusDocument[] = [
     title: "dangerouslySetInnerHTML (object)",
     source:
       '<Callout dangerouslySetInnerHTML={{__html: "<img src=x onerror=alert(1)>"}} />',
-    html: "<p>&lt;Callout dangerouslySetInnerHTML={{__html: &quot;&quot;}} /&gt;</p>",
+    html: '<p>&lt;Callout dangerouslySetInnerHTML={{__html: ""}} /&gt;</p>',
     errors: 1,
   },
   {
@@ -1038,13 +1040,8 @@ export const hostileTrees: readonly CorpusTree[] = [
         value: "Continue",
       }),
     ),
-    html: "<input/>",
-    guarded: {
-      type: "root",
-      children: [
-        { type: "element", tagName: "input", properties: {}, children: [] },
-      ],
-    },
+    html: "",
+    guarded: { type: "root", children: [] },
   },
   {
     id: "S02",
@@ -1057,13 +1054,8 @@ export const hostileTrees: readonly CorpusTree[] = [
         value: "0",
       }),
     ),
-    html: "<input/>",
-    guarded: {
-      type: "root",
-      children: [
-        { type: "element", tagName: "input", properties: {}, children: [] },
-      ],
-    },
+    html: "",
+    guarded: { type: "root", children: [] },
   },
   {
     id: "S03",
@@ -1077,13 +1069,8 @@ export const hostileTrees: readonly CorpusTree[] = [
         name: "pass-word",
       }),
     ),
-    html: "<input/>",
-    guarded: {
-      type: "root",
-      children: [
-        { type: "element", tagName: "input", properties: {}, children: [] },
-      ],
-    },
+    html: "",
+    guarded: { type: "root", children: [] },
   },
   {
     id: "S04",
@@ -1399,14 +1386,14 @@ export const hostileTrees: readonly CorpusTree[] = [
         alt: "a",
       }),
     ),
-    html: '<img alt="a"/>',
+    html: '<img alt="a">',
     guarded: {
       type: "root",
       children: [
         {
           type: "element",
           tagName: "img",
-          properties: { src: "", alt: "a" },
+          properties: { alt: "a" },
           children: [],
         },
       ],
@@ -1423,38 +1410,38 @@ export const hostileTrees: readonly CorpusTree[] = [
       element("a", { href: "file:///etc/passwd" }),
       element("a", { href: ["javascript:alert(1)"] }),
     ),
-    html: '<a href="">t</a><a href="">t</a><a href="">t</a><a href="">t</a><a href="">t</a><a>t</a>',
+    html: "<a>t</a><a>t</a><a>t</a><a>t</a><a>t</a><a>t</a>",
     guarded: {
       type: "root",
       children: [
         {
           type: "element",
           tagName: "a",
-          properties: { href: "" },
+          properties: {},
           children: [{ type: "text", value: "t" }],
         },
         {
           type: "element",
           tagName: "a",
-          properties: { href: "" },
+          properties: {},
           children: [{ type: "text", value: "t" }],
         },
         {
           type: "element",
           tagName: "a",
-          properties: { href: "" },
+          properties: {},
           children: [{ type: "text", value: "t" }],
         },
         {
           type: "element",
           tagName: "a",
-          properties: { href: "" },
+          properties: {},
           children: [{ type: "text", value: "t" }],
         },
         {
           type: "element",
           tagName: "a",
-          properties: { href: "" },
+          properties: {},
           children: [{ type: "text", value: "t" }],
         },
         {

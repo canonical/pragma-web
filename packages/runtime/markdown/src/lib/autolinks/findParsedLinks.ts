@@ -6,6 +6,7 @@ import {
   isSpaceAt,
 } from "./characters.js";
 import {
+  BRACKETS,
   PATH_PUNCTUATION,
   TRAIL_CHARACTERS,
   WWW_PREVIOUS,
@@ -90,6 +91,8 @@ function findDomainEnd({ text, isTrail, domainEnds }: Readers, from: number) {
     scanned.push(at);
     at += 1;
   }
+  // Indexed reads: these arrays are read once a character, where `.at()`
+  // is ten times slower or more (measured on typed arrays).
   const end = domainEnds[at] as number;
   for (const offset of scanned) {
     domainEnds[offset] = end;
@@ -250,7 +253,12 @@ export default function findParsedLinks(text: string): ParsedLink[] {
       end = readWww(readers, at);
       scheme = "http://";
     }
-    if (end === -1 && (code === 72 || code === 104) && !isAlpha(previous)) {
+    if (
+      end === -1 &&
+      (code === 72 || code === 104) &&
+      !isAlpha(previous) &&
+      !BRACKETS.has(previous)
+    ) {
       end = readProtocol(readers, at);
       scheme = "";
     }

@@ -1,5 +1,6 @@
 import type { Root } from "hast";
 import { describe, expect, it } from "vitest";
+import readMarkdown from "../readMarkdown/readMarkdown.js";
 import guardTree from "./guardTree.js";
 
 /** A tree holding one paragraph with the given children. */
@@ -109,6 +110,27 @@ describe("guardTree", () => {
     ]);
   });
 
+  it("takes the tags from a components map, without the entries that have no component", () => {
+    const tree = paragraph(
+      { type: "element", tagName: "Callout", properties: {}, children: [] },
+      { type: "element", tagName: "Badge", properties: {}, children: [] },
+    );
+
+    expect(
+      guardTree(tree, { tagNames: { Callout: () => null, Badge: undefined } })
+        .children,
+    ).toEqual([
+      {
+        type: "element",
+        tagName: "p",
+        properties: {},
+        children: [
+          { type: "element", tagName: "Callout", properties: {}, children: [] },
+        ],
+      },
+    ]);
+  });
+
   it("refuses event handlers, instructions and values that are not plain", () => {
     expect(
       guardedChildren(
@@ -141,28 +163,6 @@ describe("guardTree", () => {
   });
 
   it.each([
-    [
-      "a submit button aimed at the host page's form",
-      "input",
-      {
-        type: "submit",
-        form: "login",
-        formAction: "https://evil.example/steal",
-        formMethod: "post",
-        formTarget: "_blank",
-        value: "Continue",
-      },
-    ],
-    [
-      "a hidden field for the host page's form",
-      "input",
-      { type: "hidden", form: "checkout", name: "amount-x", value: "0" },
-    ],
-    [
-      "a password field that takes the focus",
-      "input",
-      { type: "password", autoFocus: true, placeholder: "Password" },
-    ],
     [
       "an editable overlay",
       "p",
@@ -205,6 +205,40 @@ describe("guardTree", () => {
     expect(
       guardPlaced({ type: "element", tagName, properties, children: [] }),
     ).toEqual({ type: "element", tagName, properties: {}, children: [] });
+  });
+
+  it.each([
+    [
+      "a submit button aimed at the host page's form",
+      {
+        type: "submit",
+        form: "login",
+        formAction: "https://evil.example/steal",
+        formMethod: "post",
+        formTarget: "_blank",
+        value: "Continue",
+      },
+    ],
+    [
+      "a hidden field for the host page's form",
+      { type: "hidden", form: "checkout", name: "amount-x", value: "0" },
+    ],
+    [
+      "a password field that takes the focus",
+      { type: "password", autoFocus: true, placeholder: "Password" },
+    ],
+    ["an input with no properties, a live text box", {}],
+    ["a checkbox a reader can tick", { type: "checkbox", checked: true }],
+    ["a disabled input of no type", { disabled: true }],
+  ])("drops %s", (_name, properties) => {
+    expect(
+      guardedChildren(
+        paragraph(
+          { type: "element", tagName: "input", properties, children: [] },
+          { type: "text", value: "x" },
+        ),
+      ),
+    ).toEqual([{ type: "text", value: "x" }]);
   });
 
   it("keeps on an element every value the reader gives it", () => {
@@ -306,6 +340,9 @@ describe("guardTree", () => {
     ["innerText", "x"],
     ["outerText", "x"],
     ["textContent", "x"],
+    ["autoFocus", true],
+    ["suppressHydrationWarning", true],
+    ["suppressContentEditableWarning", true],
     ["srcSet", "a.png 1x, javascript:alert(1) 2x"],
     ["xmlBase", "ftp://example.com/"],
   ])("drops %s from a tag", (name, value) => {
@@ -430,7 +467,7 @@ describe("guardTree", () => {
     ]);
   });
 
-  it("empties an unsafe link", () => {
+  it("removes an unsafe link's URL and an unsafe image source", () => {
     expect(
       guardedChildren(
         paragraph({
@@ -441,7 +478,24 @@ describe("guardTree", () => {
         }),
       ),
     ).toEqual([
-      { type: "element", tagName: "a", properties: { href: "" }, children: [] },
+      { type: "element", tagName: "a", properties: {}, children: [] },
+    ]);
+    expect(
+      guardedChildren(
+        paragraph({
+          type: "element",
+          tagName: "img",
+          properties: { src: "data:image/png;base64,AA==", alt: "i" },
+          children: [],
+        }),
+      ),
+    ).toEqual([
+      {
+        type: "element",
+        tagName: "img",
+        properties: { alt: "i" },
+        children: [],
+      },
     ]);
   });
 
@@ -589,6 +643,154 @@ describe("guardTree", () => {
         node("p", text("a")),
       ]);
     });
+
+    it.each([
+      ["emphasis", "em"],
+      ["a superscript", "sup"],
+      ["strong emphasis", "strong"],
+      ["a tag", "Callout"],
+    ])("unwraps a link below a link, through %s", (_name, between) => {
+      expect(
+        guard(
+          ["Callout"],
+          node("p", node("a", node(between, node("a", text("in"))))),
+        ),
+      ).toEqual([node("p", node("a", node(between, text("in"))))]);
+    });
+
+    it("drops a checkbox below a link, at any depth", () => {
+      const checkbox = {
+        type: "element",
+        tagName: "input",
+        properties: { type: "checkbox", disabled: true },
+        children: [],
+      };
+
+      expect(
+        guard([], node("p", node("a", node("em", checkbox, text("x"))))),
+      ).toEqual([node("p", node("a", node("em", text("x"))))]);
+    });
+  });
+
+  describe("shared nodes and size", () => {
+    /** A tree whose nodes are nested `levels` deep, each holding one node twice. */
+    function doubling(levels: number): unknown {
+      let shared: unknown = { type: "text", value: "x" };
+      for (let level = 0; level < levels; level += 1) {
+        shared = {
+          type: "element",
+          tagName: "blockquote",
+          properties: {},
+          children: [shared, shared],
+        };
+      }
+      return structuredClone({ type: "root", children: [shared] });
+    }
+    /** How many nodes a guarded tree holds, its root left out. */
+    function countNodes(node: { children?: unknown[] }): number {
+      return (node.children ?? []).reduce<number>(
+        (total, child) => total + 1 + countNodes(child as typeof node),
+        0,
+      );
+    }
+
+    it("draws a node object it meets twice only the first time", () => {
+      const start = performance.now();
+      const guarded = guardTree(doubling(24));
+
+      expect(performance.now() - start).toBeLessThan(250);
+      expect(countNodes(guarded)).toBe(25);
+    });
+
+    it("refuses a node that holds itself", () => {
+      const cycle = {
+        type: "element",
+        tagName: "blockquote",
+        properties: {},
+        children: [] as unknown[],
+      };
+      cycle.children.push(cycle, { type: "text", value: "x" });
+
+      expect(guardTree({ type: "root", children: [cycle] })).toEqual({
+        type: "root",
+        children: [
+          {
+            type: "element",
+            tagName: "blockquote",
+            properties: {},
+            children: [{ type: "text", value: "x" }],
+          },
+        ],
+      });
+    });
+
+    it("draws no more nodes than the budget", () => {
+      const wide = {
+        type: "root",
+        children: Array.from({ length: 10 }, () => ({
+          type: "element",
+          tagName: "p",
+          properties: {},
+          children: [{ type: "text", value: "x" }],
+        })),
+      };
+
+      expect(countNodes(guardTree(wide, { maxNodes: 5 }))).toBe(5);
+      expect(countNodes(guardTree(wide))).toBe(20);
+    });
+  });
+
+  it("keeps the ids of its id prefix only", () => {
+    const tree = readMarkdown("# A\n\nx[^1]\n\n[^1]: n", {
+      idPrefix: "doc-",
+    }).tree;
+    const ids = (guarded: unknown) =>
+      JSON.stringify(guarded).match(/"(?:id|ariaDescribedBy)":[^,}]+/g);
+
+    expect(guardTree(tree, { idPrefix: "doc-" })).toEqual(tree);
+    expect(ids(guardTree(tree))).toBeNull();
+    expect(
+      ids(guardTree(readMarkdown("# A").tree, { idPrefix: "doc-" })),
+    ).toBeNull();
+  });
+
+  it("keeps a link to a scheme only when linkSchemes lists it, and never an image's", () => {
+    const tree = paragraph(
+      {
+        type: "element",
+        tagName: "a",
+        properties: { href: "ds:Button" },
+        children: [{ type: "text", value: "b" }],
+      },
+      {
+        type: "element",
+        tagName: "img",
+        properties: { src: "ds:Icon", alt: "i" },
+        children: [],
+      },
+      {
+        type: "element",
+        tagName: "Link",
+        properties: { href: "ds:Button" },
+        children: [],
+      },
+    );
+    const properties = (guarded: Root) =>
+      (
+        guarded.children[0] as { children: { properties: unknown }[] }
+      ).children.map((child) => child.properties);
+
+    expect(
+      properties(guardTree(tree, { linkSchemes: ["ds"], tagNames: ["Link"] })),
+    ).toEqual([{ href: "ds:Button" }, { alt: "i" }, {}]);
+    expect(properties(guardTree(tree, { tagNames: ["Link"] }))).toEqual([
+      {},
+      { alt: "i" },
+      {},
+    ]);
+    expect(() => guardTree(tree, { linkSchemes: ["javascript"] })).toThrow(
+      TypeError,
+    );
   });
 
   it("yields an empty root for a value that is not a tree", () => {

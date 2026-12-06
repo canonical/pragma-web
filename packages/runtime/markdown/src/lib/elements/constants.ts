@@ -132,11 +132,7 @@ export const ELEMENT_CONTENT: { readonly [context: string]: ContentRule } = {
   sup: PHRASING_CONTENT,
   td: PHRASING_CONTENT,
   th: PHRASING_CONTENT,
-  a: {
-    elements: PHRASING.filter((name) => name !== "a" && name !== "input"),
-    text: true,
-    whitespace: true,
-  },
+  a: PHRASING_CONTENT,
   code: { elements: [], text: true, whitespace: true },
   pre: { elements: ["code"], text: false, whitespace: false },
   ol: { elements: ["li"], text: false, whitespace: true },
@@ -145,4 +141,21 @@ export const ELEMENT_CONTENT: { readonly [context: string]: ContentRule } = {
   thead: { elements: ["tr"], text: false, whitespace: true },
   tbody: { elements: ["tr"], text: false, whitespace: true },
   tr: { elements: ["td", "th"], text: false, whitespace: true },
+};
+
+/**
+ * The elements that may not sit anywhere inside an element, at any depth,
+ * through any other element or tag: no link and no control inside a link.
+ * A browser ends a link where another starts, so a link below a link,
+ * even through emphasis, is drawn beside it and a framework throws away
+ * the server's HTML. Every other placement HTML restricts through an
+ * ancestor (a block inside a paragraph, a heading inside a heading, a list
+ * item outside a list, a table part outside its table) is already one
+ * `ELEMENT_CONTENT` refuses directly, since only phrasing elements may
+ * hold phrasing elements.
+ */
+export const ELEMENT_EXCLUSIONS: {
+  readonly [tagName: string]: readonly string[];
+} = {
+  a: ["a", "input"],
 };

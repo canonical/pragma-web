@@ -1,6 +1,7 @@
 import { tests as specExamples } from "commonmark-spec";
 import { describe, expect, it } from "vitest";
 import { guardTree } from "../../lib/guardTree/index.js";
+import { DEFAULT_LIMITS, MAX_TREE_NODES } from "../../lib/limits/constants.js";
 import { readMarkdown } from "../../lib/readMarkdown/index.js";
 import {
   CORPUS_TAGS,
@@ -36,4 +37,42 @@ describe("trees the reader produces", () => {
       }
     }
   });
+});
+
+/** A text of the longest length read by default, repeating a unit. */
+function fill(unit: string, head = ""): string {
+  return (head + unit.repeat(DEFAULT_LIMITS.maxLength)).slice(
+    0,
+    DEFAULT_LIMITS.maxLength,
+  );
+}
+
+/** How many nodes a tree holds, its root left out. */
+function countNodes(node: { children?: unknown[] }): number {
+  return (node.children ?? []).reduce<number>(
+    (total, child) => total + 1 + countNodes(child as typeof node),
+    0,
+  );
+}
+
+describe("the densest texts the reader reads", () => {
+  it.each([
+    ["nested quotes", fill(`${">".repeat(120)}a\n\n`)],
+    ["nested lists", fill(`${"- ".repeat(60)}a\n\n`)],
+    ["references to one note", fill("[^a]", "[^a]:\n\n")],
+    [
+      "table cells filled in",
+      `|${"a|".repeat(256)}\n${"|-".repeat(256)}|\n${"a\n".repeat(30_000)}`,
+    ],
+  ])(
+    "stay inside the guard's node budget: %s",
+    (_name, source) => {
+      const { tree, errors } = readMarkdown(source);
+
+      expect(errors).toEqual([]);
+      expect(countNodes(tree)).toBeLessThan(MAX_TREE_NODES * 0.9);
+      expect(guardTree(tree)).toEqual(tree);
+    },
+    60_000,
+  );
 });

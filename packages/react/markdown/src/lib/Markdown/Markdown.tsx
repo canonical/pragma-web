@@ -11,7 +11,7 @@ import type { MarkdownProps } from "./types.js";
  * The document is parsed as GitHub-flavoured Markdown with admonitions and
  * its headings get `user-content-` ids. Raw HTML is removed, or shown as
  * text when `sanitize` is `false`; links and image sources with an unsafe
- * protocol are emptied either way. The capitalised keys of `components` are the tags the text may use;
+ * protocol lose it either way. The capitalised keys of `components` are the tags the text may use;
  * a text with a problem in its tags renders as plain Markdown, silently
  * (`readMarkdown` returns the problems). Rendering is synchronous, so the same markup comes out of a server
  * render as out of the client.
@@ -24,10 +24,21 @@ export default function Markdown({
   source,
   components = defaultComponents,
   sanitize = true,
+  idPrefix,
+  linkSchemes,
 }: MarkdownProps): ReactElement {
   const { tree } = readMarkdown(source, {
     sanitize,
-    tags: Object.keys(components),
+    tags: components,
+    idPrefix,
+    linkSchemes,
   });
-  return <MarkdownTree tree={tree} components={components} />;
+  return (
+    <MarkdownTree
+      tree={tree}
+      components={components}
+      idPrefix={idPrefix}
+      linkSchemes={linkSchemes}
+    />
+  );
 }

@@ -73,3 +73,15 @@ export const VOID_ELEMENTS: ReadonlySet<string> = new Set([
   "input",
   "source",
 ]);
+
+/**
+ * The properties an element must keep to be drawn at all, with their
+ * values: the reader draws an `input` only as a task item's checkbox, which
+ * no reader can tick. Any other input (a text box, a button, a checkbox a
+ * reader can tick, which React warns about on every render) is dropped.
+ */
+export const REQUIRED_PROPERTIES: {
+  readonly [tagName: string]: { readonly [property: string]: unknown };
+} = {
+  input: { type: "checkbox", disabled: true },
+};

@@ -147,6 +147,32 @@ describe("MarkdownEditor", () => {
     ).toHaveLength(0);
   });
 
+  it("keeps the footnotes heading for screen readers, with ids no other preview shares", () => {
+    const text = "Claim.[^1]\n\n[^1]: Source.";
+    const { container } = render(
+      <>
+        <MarkdownEditor editMode="preview" defaultValue={text} />
+        <MarkdownEditor editMode="preview" defaultValue={text} />
+      </>,
+    );
+    const ids = Array.from(
+      container.querySelectorAll("[id]"),
+      (element) => element.id,
+    );
+    const labels = container.querySelectorAll("h2.sr-only");
+
+    expect(labels).toHaveLength(2);
+    expect(container.querySelectorAll("h3")).toHaveLength(0);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const reference of container.querySelectorAll("[aria-describedby]")) {
+      expect(
+        document.getElementById(
+          String(reference.getAttribute("aria-describedby")),
+        ),
+      ).toBeInstanceOf(HTMLHeadingElement);
+    }
+  });
+
   it("shows a checkbox to switch between write and preview modes", () => {
     render(<MarkdownEditor previewSwitchMode="checkbox" />);
 

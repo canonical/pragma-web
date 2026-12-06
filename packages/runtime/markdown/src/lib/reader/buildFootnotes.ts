@@ -8,7 +8,7 @@ import type { BuildContext, BuildElement, BuildNode } from "./types.js";
 
 /** The links from a note back to each of its references. */
 function buildBackReferences(
-  safe: string,
+  target: string,
   number: number,
   count: number,
 ): BuildNode[] {
@@ -22,7 +22,7 @@ function buildBackReferences(
       createElement(
         "a",
         {
-          href: `#user-content-fnref-${safe}${suffix}`,
+          href: `#${target}${suffix}`,
           dataFootnoteBackref: "",
           ariaLabel: `Back to reference ${number}${suffix}`,
           className: ["data-footnote-backref"],
@@ -51,8 +51,12 @@ export default function buildFootnotes(
 ): BuildElement | undefined {
   const { order, counts, definitions } = context.footnotes;
   const items: BuildElement[] = [];
-  for (let index = 0; index < order.length; index += 1) {
-    const label = order[index] as string;
+  // `order` grows while notes are built, as notes reference others.
+  for (
+    let index = 0, label = order.at(0);
+    label !== undefined;
+    index += 1, label = order.at(index)
+  ) {
     // A label is referenced only when the text defines it.
     const definition = definitions.get(label) as { open: number };
     const [blocks] = buildBlocks(definition.open + 1, FOOTNOTE_CLOSE, context);
@@ -62,7 +66,7 @@ export default function buildFootnotes(
         : foldTags(blocks, "the footnote", context);
     const safe = normalizeUri(label.toLowerCase());
     const back = buildBackReferences(
-      safe,
+      `${context.idPrefix}user-content-fnref-${safe}`,
       index + 1,
       counts.get(label) as number,
     );
@@ -81,7 +85,7 @@ export default function buildFootnotes(
     items.push(
       createElement(
         "li",
-        { id: `user-content-fn-${safe}` },
+        { id: `${context.idPrefix}user-content-fn-${safe}` },
         joinNodes(content, true),
       ),
     );
@@ -93,9 +97,11 @@ export default function buildFootnotes(
     "section",
     { dataFootnotes: true, className: ["footnotes"] },
     [
-      createElement("h2", { className: ["sr-only"], id: "footnote-label" }, [
-        createText("Footnotes"),
-      ]),
+      createElement(
+        "h2",
+        { className: ["sr-only"], id: `${context.idPrefix}footnote-label` },
+        [createText("Footnotes")],
+      ),
       createText("\n"),
       createElement("ol", {}, joinNodes(items, true)),
       createText("\n"),

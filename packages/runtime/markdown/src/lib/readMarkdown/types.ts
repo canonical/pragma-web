@@ -1,4 +1,5 @@
 import type { MarkdownLimits } from "../limits/types.js";
+import type { TagList } from "../tags/types.js";
 import type { MarkdownRoot } from "../tree/types.js";
 
 /**
@@ -29,18 +30,38 @@ export type ReadMarkdownOptions = {
    */
   readonly sanitize?: boolean;
   /**
-   * The tags the text may use, such as `["Callout", "Icon"]`: names that
-   * start with a capital letter. Other names are ignored. With none, the
-   * text is plain Markdown, and `<` before a letter is raw HTML. Defaults to
-   * none.
+   * The tags the text may use, such as `["Callout", "Icon"]`, or a drawer's
+   * components map, whose keys with a component are the tags: names that
+   * start with a capital letter. Other names, and entries with no
+   * component, are ignored. With none, the text is plain Markdown, and `<`
+   * before a letter is raw HTML. Defaults to none.
    */
-  readonly tags?: readonly string[];
+  readonly tags?: TagList;
   /**
    * Limits to apply in place of the defaults (`DEFAULT_LIMITS`): any of
    * `MarkdownLimits`, such as `{ maxLength: 1_000_000 }`. A text past one is
    * refused; see `readMarkdown`.
    */
   readonly limits?: Partial<MarkdownLimits>;
+  /**
+   * What every id the tree holds starts with, and every reference to one:
+   * `"intro-"` gives `intro-user-content-hello` for `# Hello`, footnotes
+   * `intro-user-content-fn-1`, and the footnotes heading
+   * `intro-footnote-label`. Give each text drawn on one page its own, so
+   * their ids never collide; a drawer's guard takes the same prefix.
+   * Defaults to none: `user-content-hello` and `footnote-label`.
+   */
+  readonly idPrefix?: string;
+  /**
+   * Extra schemes a Markdown link may use, besides the safe ones, such as
+   * `["ds"]` for `[Button](ds:Button)`: compared in any case, kept on the
+   * link's `href` exactly as written, so an `a` override can draw it as it
+   * likes. Only links (`[text](ds:x)`, reference links and `<ds:x>`) take
+   * them; images, tags and literal autolinks do not. A name that is not a
+   * scheme's, or `javascript`, `vbscript`, `data`, `blob` or `file`, throws.
+   * Defaults to none.
+   */
+  readonly linkSchemes?: readonly string[];
 };
 
 /** What `readMarkdown` returns. */

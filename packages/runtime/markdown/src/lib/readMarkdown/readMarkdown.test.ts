@@ -82,6 +82,118 @@ describe("readMarkdown", () => {
     }
   });
 
+  it("reads a footnote definition that follows a quote's paragraph", () => {
+    const { tree } = readMarkdown("> a\n[^n]: x\n\nb[^n]");
+
+    expect(getText(elements(tree, "blockquote")[0] as Element)).toBe("\na\n");
+    expect(elements(tree, "li").map((item) => item.properties.id)).toEqual([
+      "user-content-fn-n",
+    ]);
+  });
+
+  it("moves a footnote reference in a link's text to just after the link", () => {
+    const { tree } = readMarkdown("[a [^1] b](https://x) c\n\n[^1]: n");
+    const [paragraph] = tree.children as Element[];
+
+    expect(
+      elements(paragraph, "a").map((link) => link.properties.href),
+    ).toEqual(["https://x", "#user-content-fn-1"]);
+    expect(getText(paragraph as Element)).toBe("a  b1 c");
+    expect(elements(tree, "li")).toHaveLength(1);
+  });
+
+  it("draws an autolink in a link's text as its text", () => {
+    const { tree } = readMarkdown("[<https://a.example>](c) [x <a@b.co> y](d)");
+
+    expect(elements(tree, "a").map((link) => link.properties.href)).toEqual([
+      "c",
+      "d",
+    ]);
+    expect(getText(tree)).toBe("https://a.example x a@b.co y");
+  });
+
+  it("puts the id prefix before every id it writes and every reference to one", () => {
+    const source = "# A\n\nx[^1]\n\n[^1]: n";
+    const ids = (tree: unknown) =>
+      ["h1", "h2", "li", "a"].flatMap((tagName) =>
+        elements(tree, tagName).map((element) => [
+          element.properties.id,
+          element.properties.href,
+          element.properties.ariaDescribedBy,
+        ]),
+      );
+
+    expect(ids(readMarkdown(source, { idPrefix: "doc-" }).tree)).toEqual([
+      ["doc-user-content-a", undefined, undefined],
+      ["doc-footnote-label", undefined, undefined],
+      ["doc-user-content-fn-1", undefined, undefined],
+      [
+        "doc-user-content-fnref-1",
+        "#doc-user-content-fn-1",
+        ["doc-footnote-label"],
+      ],
+      [undefined, "#doc-user-content-fnref-1", undefined],
+    ]);
+    expect(ids(readMarkdown(source).tree)).toEqual([
+      ["user-content-a", undefined, undefined],
+      ["footnote-label", undefined, undefined],
+      ["user-content-fn-1", undefined, undefined],
+      ["user-content-fnref-1", "#user-content-fn-1", ["footnote-label"]],
+      [undefined, "#user-content-fnref-1", undefined],
+    ]);
+  });
+
+  describe("link schemes of the caller's", () => {
+    const hrefs = (source: string, options = {}) =>
+      elements(readMarkdown(source, options).tree, "a").map(
+        (link) => link.properties.href,
+      );
+
+    it.each([true, false])(
+      "keeps a link to a listed scheme as written (sanitize: %s)",
+      (sanitize) => {
+        const source =
+          "Use a [Button](ds:Button) or [the tab][r] or <ds:Tab>.\n\n[r]: DS:Tab";
+
+        expect(hrefs(source, { sanitize, linkSchemes: ["ds"] })).toEqual([
+          "ds:Button",
+          "DS:Tab",
+          "ds:Tab",
+        ]);
+        expect(hrefs(source, { sanitize })).toEqual([
+          undefined,
+          undefined,
+          undefined,
+        ]);
+      },
+    );
+
+    it("keeps no listed scheme in an image, nor in a tag's attribute", () => {
+      const { tree, errors } = readMarkdown(
+        '![i](ds:Icon) <Link href="ds:Button">b</Link>',
+        { linkSchemes: ["ds"], tags: ["Link"] },
+      );
+
+      expect(elements(tree, "img")[0]?.properties).toEqual({ alt: "i" });
+      expect(errors).toHaveLength(1);
+    });
+
+    it.each([
+      ["javascript"],
+      ["VBScript"],
+      ["data"],
+      ["blob"],
+      ["file"],
+      ["1ds"],
+      ["ds:"],
+      [""],
+    ])("throws for a scheme that may not be listed: %j", (scheme) => {
+      expect(() => readMarkdown("x", { linkSchemes: [scheme] })).toThrow(
+        TypeError,
+      );
+    });
+  });
+
   it("removes raw HTML and unsafe links when sanitising", () => {
     const { tree } = readMarkdown(hostileDocument);
 
@@ -91,13 +203,25 @@ describe("readMarkdown", () => {
     expect(elements(tree, "a")[0]?.properties.href).toBeUndefined();
   });
 
-  it("keeps raw HTML as text and empties unsafe links when not sanitising", () => {
+  it("keeps raw HTML as text and removes unsafe URLs when not sanitising", () => {
     const { tree } = readMarkdown(hostileDocument, { sanitize: false });
 
     expect(elements(tree, "script")).toEqual([]);
     expect(getText(tree)).toContain("<script>alert(1)</script>");
-    expect(elements(tree, "a")[0]?.properties.href).toBe("");
+    expect(elements(tree, "a")[0]?.properties).toEqual({});
   });
+
+  it.each([true, false])(
+    "removes an unsafe image source and link URL (sanitize: %s)",
+    (sanitize) => {
+      const { tree } = readMarkdown("![i](javascript:x) [a](data:x)", {
+        sanitize,
+      });
+
+      expect(elements(tree, "img")[0]?.properties).toEqual({ alt: "i" });
+      expect(elements(tree, "a")[0]?.properties).toEqual({});
+    },
+  );
 
   it("keeps safe links and code meta", () => {
     const { tree } = readMarkdown(proseDocument);
@@ -194,6 +318,16 @@ describe("readMarkdown", () => {
       });
 
       expect(elements(tree, "p")).toHaveLength(1);
+    });
+
+    it("takes the tags from a components map, without the entries that have no component", () => {
+      const read = readMarkdown("<Callout>a</Callout> <Badge />", {
+        tags: { Callout: () => null, Badge: undefined, a: () => null },
+      });
+
+      expect(read.errors.map((error) => error.message)).toEqual([
+        "`<Badge>` is not an allowed tag",
+      ]);
     });
 
     it("ignores names that are not tag names", () => {
@@ -331,6 +465,12 @@ describe("readMarkdown", () => {
       ["innerText", '<Link innerText="x">x</Link>'],
       ["outerText", '<Link outerText="x">x</Link>'],
       ["textContent", '<Link textContent="x">x</Link>'],
+      ["autoFocus", "<Link autoFocus>x</Link>"],
+      ["suppressHydrationWarning", "<Link suppressHydrationWarning>x</Link>"],
+      [
+        "suppressContentEditableWarning",
+        "<Link suppressContentEditableWarning>x</Link>",
+      ],
     ])(
       "refuses %s, which changes what the page around it does",
       (name, source) => {

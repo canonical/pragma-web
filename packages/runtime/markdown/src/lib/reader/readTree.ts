@@ -44,18 +44,28 @@ export default function readTree(
   {
     tags,
     maxDepth,
+    idPrefix,
   }: {
     readonly tags: ReadonlySet<string> | undefined;
     readonly maxDepth: number;
+    readonly idPrefix: string;
   },
 ): { children: BuildNode[]; errors: MarkdownError[] } {
   const parser = getParser(tags !== undefined, maxDepth);
-  const tokens = parser.parse(source, {});
+  // markdown-it drops a last line that holds only spaces or tabs, with no
+  // line ending after it, which an unclosed fence or HTML block holds.
   const normalized = source.replace(/\r\n?/g, "\n").replace(/\0/g, "�");
+  const addedLineEnding = /(?:^|\n)[ \t]+$/.test(normalized);
+  const tokens = parser.parse(
+    addedLineEnding ? `${normalized}\n` : normalized,
+    {},
+  );
   return buildTree(tokens, {
     locator: createLocator(normalized),
     tags,
     maxDepth,
     unescape: parser.utils.unescapeAll,
+    idPrefix,
+    addedLineEnding,
   });
 }

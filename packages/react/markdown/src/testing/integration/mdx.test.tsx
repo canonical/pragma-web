@@ -1,4 +1,4 @@
-import { extractHeadings } from "@canonical/markdown-core";
+import { extractHeadings, readMarkdown } from "@canonical/markdown-core";
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
@@ -53,7 +53,7 @@ describe("MDX pages", () => {
     const { container } = render(<SamplePage />);
 
     expect(container.querySelector("h1")?.id).toBe(
-      extractHeadings(sampleMdxHeading).at(0)?.id,
+      extractHeadings(readMarkdown(sampleMdxHeading).tree).at(0)?.id,
     );
     expect(container.querySelector("h1")?.id).toBe(
       "user-content-getting-started",

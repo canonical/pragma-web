@@ -253,3 +253,65 @@ export function generateMarkdown(random: Random, maxPieces = 200): string {
   }
   return text;
 }
+
+/**
+ * The elements `generateNesting` nests: every element the reader produces,
+ * with the properties a guard keeps on it.
+ */
+const NESTING_ELEMENTS: readonly (readonly [string, object])[] = [
+  ["a", { href: "/a" }],
+  ["blockquote", {}],
+  ["br", {}],
+  ["code", {}],
+  ["del", {}],
+  ["em", {}],
+  ["h1", {}],
+  ["h2", {}],
+  ["hr", {}],
+  ["img", { src: "/i.png", alt: "i" }],
+  ["input", { type: "checkbox", checked: true, disabled: true }],
+  ["li", {}],
+  ["ol", {}],
+  ["p", {}],
+  ["pre", {}],
+  ["section", {}],
+  ["strong", {}],
+  ["sup", {}],
+  ["table", {}],
+  ["tbody", {}],
+  ["td", {}],
+  ["th", {}],
+  ["thead", {}],
+  ["tr", {}],
+  ["ul", {}],
+];
+
+/**
+ * Generate a stored tree whose elements, every one the reader produces and
+ * the tags of `FUZZ_TAGS`, nest at random up to `maxDepth` levels, in and
+ * out of place, with text and line endings between them: what a drawer
+ * draws of it after `guardTree` must come out of a browser's parser as it
+ * went in.
+ */
+export function generateNesting(random: Random, maxDepth = 6): unknown {
+  const build = (depth: number): unknown[] => {
+    const count = depth >= maxDepth ? 0 : Math.floor(random() * 4);
+    return Array.from({ length: count }, () => {
+      const choice = random();
+      if (choice < 0.2) {
+        return { type: "text", value: pick(random, ["x", "\n", " "]) };
+      }
+      const [tagName, properties] =
+        choice < 0.3
+          ? [pick(random, FUZZ_TAGS), {}]
+          : pick(random, NESTING_ELEMENTS);
+      return {
+        type: "element",
+        tagName,
+        properties: { ...properties },
+        children: build(depth + 1),
+      };
+    });
+  };
+  return { type: "root", children: build(0) };
+}

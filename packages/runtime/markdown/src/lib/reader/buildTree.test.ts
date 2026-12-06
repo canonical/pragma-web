@@ -23,6 +23,99 @@ function read(source: string, tags: string[] = []): string {
 }
 
 describe("the tree the reader builds", () => {
+  describe("where markdown-it reads otherwise than the specifications", () => {
+    it.each([
+      [
+        "a quote line indented as code after an empty quote",
+        ">\n\t>",
+        "<blockquote>\n</blockquote>\n<pre><code>>\n</code></pre>",
+      ],
+      [
+        "a quote line indented as code after a paragraph",
+        "> a\n\t> b",
+        "<blockquote>\n<p>a\n> b</p>\n</blockquote>",
+      ],
+      [
+        "a table header that opens a quote",
+        "> a|b\n-|-",
+        "<blockquote>\n<p>a|b\n-|-</p>\n</blockquote>",
+      ],
+      [
+        "a table header that opens a list item",
+        "- a|b\n-|-",
+        "<ul>\n<li>a|b\n-|-</li>\n</ul>",
+      ],
+      [
+        "a delimiter row with no pipe",
+        "|-\n--",
+        '<h2 id="user-content--">|-</h2>',
+      ],
+      [
+        "a definition over an empty list item",
+        "[r]:\n*\n\n[r]",
+        '<p><a href="*">r</a></p>',
+      ],
+      [
+        "a definition over a heading's underline",
+        "[r]:\n-",
+        '<h2 id="user-content-r">[r]:</h2>',
+      ],
+      [
+        "a destination with an escaped tab, which is no escape",
+        "[p]:\\\t>",
+        "<p>[p]:\\\t></p>",
+      ],
+      [
+        "a destination that ends in a backslash",
+        "[r]:\\\n[r]",
+        '<p><a href="%5C">r</a></p>',
+      ],
+      [
+        "an unclosed fence's last line of spaces",
+        "```\na\n  ",
+        "<pre><code>a\n  \n</code></pre>",
+      ],
+    ])("reads %s as the specifications say", (_name, source, html) => {
+      expect(read(source)).toBe(html);
+    });
+  });
+
+  describe("raw HTML shown as text", () => {
+    /** Read a text unsanitised and write it as compact HTML. */
+    const show = (source: string) =>
+      toHtml(readMarkdown(source, { sanitize: false }).tree.children);
+
+    it.each([
+      ["an indented comment left open", " <!--\n", " <!--\n"],
+      [
+        "a comment left open in a quote",
+        "><!--\n",
+        "<blockquote>\n<!--\n</blockquote>",
+      ],
+      [
+        "a comment left open in a list item",
+        "- <!--\n",
+        "<ul>\n<li>\n<!--\n</li>\n</ul>",
+      ],
+      ["a comment over a last line of spaces", "<!--\n ", "<!--\n "],
+    ])("shows %s as written", (_name, source, html) => {
+      expect(show(source)).toBe(html);
+    });
+  });
+
+  it("keeps a no-break space in a fence's info string, as GitHub does", () => {
+    expect(read("~~~ \u00a0\nx\n~~~")).toBe(
+      '<pre><code className="language-\u00a0">x\n</code></pre>',
+    );
+  });
+
+  it.each(["[www.example.com", "[https://example.com", "]www.example.com"])(
+    "links no URL right after a bracket: %s",
+    (source) => {
+      expect(read(source)).toBe(`<p>${source}</p>`);
+    },
+  );
+
   describe("footnotes", () => {
     it("reads a label up to 999 characters, with escapes", () => {
       const long = "a".repeat(999);
@@ -66,8 +159,10 @@ describe("the tree the reader builds", () => {
       );
     });
 
-    it("reads a reference inside a link's text", () => {
-      expect(read("[a [^1] b](c)\n\n[^1]: d")).toContain('<a href="c">a <sup>');
+    it("moves a reference inside a link's text to just after the link", () => {
+      expect(read("[a [^1] b](c)\n\n[^1]: d")).toContain(
+        '<a href="c">a  b</a><sup><a href="#user-content-fn-1"',
+      );
     });
 
     it("leaves a reference to an undefined label as text", () => {

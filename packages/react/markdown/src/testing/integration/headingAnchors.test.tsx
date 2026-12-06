@@ -1,4 +1,4 @@
-import { extractHeadings } from "@canonical/markdown-core";
+import { extractHeadings, readMarkdown } from "@canonical/markdown-core";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { duplicateHeadingsDocument } from "../../../testing/fixtures.js";
@@ -21,9 +21,9 @@ describe("heading anchors", () => {
   it.each([true, false])(
     "links a table of contents to the rendered headings (sanitize: %s)",
     (sanitize) => {
-      const listed = extractHeadings(duplicateHeadingsDocument).map(
-        (heading) => heading.id,
-      );
+      const listed = extractHeadings(
+        readMarkdown(duplicateHeadingsDocument, { sanitize }).tree,
+      ).map((heading) => heading.id);
 
       expect(renderHeadingIds(sanitize)).toEqual(listed);
     },

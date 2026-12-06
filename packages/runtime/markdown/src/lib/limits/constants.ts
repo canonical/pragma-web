@@ -17,3 +17,14 @@ export const DEFAULT_LIMITS: Readonly<MarkdownLimits> = {
  * refused, so drawing cannot overflow the stack either.
  */
 export const MAX_TREE_DEPTH = DEFAULT_LIMITS.maxDepth * 2;
+
+/**
+ * How many nodes `guardTree` draws: four for each character of the longest
+ * text read by default. The densest text measured makes three nodes a
+ * character (each `>` of a quote opens one, with its two line endings), and
+ * markdown-it fills in at most 65,536 missing table cells, so no tree the
+ * reader returns within the default limits comes near it. A stored tree
+ * that holds more, as one whose nodes are shared and so repeat, is cut
+ * short there, so drawing it takes time linear in what is drawn.
+ */
+export const MAX_TREE_NODES = DEFAULT_LIMITS.maxLength * 4;

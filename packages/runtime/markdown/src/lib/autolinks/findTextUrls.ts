@@ -1,5 +1,6 @@
 import addPiece from "./addPiece.js";
 import { isBoundaryAt, isPunctuationAt, isWordOrDash } from "./characters.js";
+import { BRACKETS } from "./constants.js";
 import createTextIndex from "./createTextIndex.js";
 import findRunEnds from "./findRunEnds.js";
 import splitTrail from "./splitTrail.js";
@@ -50,7 +51,8 @@ export default function findTextUrls(text: string): AutolinkPiece[] {
     const protocol =
       (code === 72 || code === 104 || code === 87 || code === 119) &&
       at >= start &&
-      isBoundaryAt(text, at)
+      isBoundaryAt(text, at) &&
+      !BRACKETS.has(text.charCodeAt(at - 1))
         ? /^(?:https?:\/\/|www(?=\.))/i.exec(text.slice(at, at + 8))
         : null;
     if (protocol === null) {
@@ -58,6 +60,8 @@ export default function findTextUrls(text: string): AutolinkPiece[] {
     }
     const isWww = protocol[0].length === 3;
     const domainStart = at + protocol[0].length;
+    // Indexed reads: these arrays are read once a character, where `.at()`
+    // is ten times slower or more (measured on typed arrays).
     const dot = wordEnds[domainStart] as number;
     const urlStart = isWww ? at : domainStart;
     const domainEnd = domainEnds[dot + 1] as number;

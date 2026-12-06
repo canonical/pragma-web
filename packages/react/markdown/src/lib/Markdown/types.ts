@@ -27,7 +27,21 @@ export type MarkdownProps = {
    * either way: removed when `true`, the default, or shown as literal text
    * when `false`. Everything else is drawn the same either way: only the
    * elements and properties Markdown produces, with links and image sources
-   * that use an unsafe protocol emptied.
+   * that use an unsafe protocol losing it.
    */
   readonly sanitize?: boolean;
+  /**
+   * What every id the document draws starts with, and every reference to
+   * one: its headings', its footnotes' and its footnotes heading's. Give
+   * each document on a page its own (`useId()` is one), so their ids never
+   * collide. Defaults to none: `user-content-hello`, `footnote-label`.
+   */
+  readonly idPrefix?: string;
+  /**
+   * Extra schemes a link may use, such as `["ds"]` for `[Button](ds:Button)`,
+   * kept on the `href` as written for the `a` override to draw: links only,
+   * never images or tags. `javascript`, `vbscript`, `data`, `blob` and
+   * `file` throw. Defaults to none.
+   */
+  readonly linkSchemes?: readonly string[];
 };

@@ -16,12 +16,20 @@ export const PATH_PUNCTUATION: ReadonlySet<number> = new Set([
 ]);
 
 /**
- * Characters a `www.` autolink may follow, by character code: `(`, `*`, `_`,
- * `[`, `]` and `~`, besides spaces, tabs and line endings.
+ * Characters a `www.` autolink may follow, by character code: `(`, `*`, `_`
+ * and `~`, besides spaces, tabs and line endings, as the GFM specification
+ * says.
  */
 export const WWW_PREVIOUS: ReadonlySet<number> = new Set([
-  9, 10, 13, 32, 40, 42, 91, 93, 95, 126,
+  9, 10, 13, 32, 40, 42, 95, 126,
 ]);
+
+/**
+ * Characters no URL autolink may follow, by character code: `[` and `]`.
+ * The GFM specification lets an autolink follow none of them, and GitHub
+ * links none there.
+ */
+export const BRACKETS: ReadonlySet<number> = new Set([91, 93]);
 
 /** Unicode whitespace. */
 export const UNICODE_WHITESPACE = /\s/;

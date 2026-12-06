@@ -12,7 +12,7 @@ import type { MarkdownTreeProps } from "./types.js";
  * drawn as it is: `guardTree` rebuilds it first. Only text, the elements
  * `readMarkdown` produces with the properties it gives them, and the tags
  * that have an entry in `components`, with the attributes a text may write,
- * are drawn; links and image sources with an unsafe protocol are emptied.
+ * are drawn; links and image sources with an unsafe protocol lose it.
  * Drawing is synchronous.
  *
  * Renders a fragment, with no root element of its own.
@@ -22,7 +22,13 @@ import type { MarkdownTreeProps } from "./types.js";
 export default function MarkdownTree({
   tree,
   components = defaultComponents,
+  idPrefix,
+  linkSchemes,
 }: MarkdownTreeProps): ReactElement {
-  const guarded = guardTree(tree, { tagNames: Object.keys(components) });
+  const guarded = guardTree(tree, {
+    tagNames: components,
+    idPrefix,
+    linkSchemes,
+  });
   return toReactNode(guarded, components) as ReactElement;
 }

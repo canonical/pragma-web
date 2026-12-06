@@ -1,7 +1,7 @@
 import { isUrlAttribute } from "../attributes/index.js";
 import isTagName from "../tags/isTagName.js";
 import type { MarkdownContent, MarkdownRoot } from "../tree/types.js";
-import { sanitizeUrlProperties } from "../urls/index.js";
+import { hasLinkScheme, sanitizeUrlProperties } from "../urls/index.js";
 import isSanitizedUrl from "../urls/isSanitizedUrl.js";
 import type { BuildElement, BuildNode } from "./types.js";
 
@@ -9,8 +9,8 @@ import type { BuildElement, BuildNode } from "./types.js";
  * Finish a built tree, without recursion: remove raw HTML when sanitising
  * and show it as text otherwise; when sanitising, remove a link's or an
  * image's URL whose protocol the sanitiser refuses (`isSanitizedUrl`);
- * empty every unsafe URL either way (`sanitizeUrlProperties`). Returns the tree, or `undefined`
- * when an element nests deeper than `maxDepth`.
+ * remove every unsafe URL either way (`sanitizeUrlProperties`). Returns the
+ * tree, or `undefined` when an element nests deeper than `maxDepth`.
  *
  * @note Finishes the nodes it is given in place, which the reader has just
  * built.
@@ -20,7 +20,12 @@ export default function finishTree(
   {
     sanitize,
     maxDepth,
-  }: { readonly sanitize: boolean; readonly maxDepth: number },
+    linkSchemes,
+  }: {
+    readonly sanitize: boolean;
+    readonly maxDepth: number;
+    readonly linkSchemes: ReadonlySet<string>;
+  },
 ): MarkdownRoot | undefined {
   const pending: [BuildNode[], number][] = [[children, 0]];
   for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
@@ -38,7 +43,7 @@ export default function finishTree(
         if (depth + 1 > maxDepth) {
           return undefined;
         }
-        finishProperties(node, sanitize);
+        finishProperties(node, sanitize, linkSchemes);
         pending.push([node.children, depth + 1]);
       }
       nodes[kept] = node;
@@ -53,14 +58,27 @@ export default function finishTree(
  * Finish the URL properties of one element, in place. A tag's attributes
  * are checked when the text is read, and a refused one is an error, so the
  * sanitiser's protocol rule applies to the elements Markdown produces only.
+ * A link whose URL uses one of `linkSchemes` keeps it as written.
  */
-function finishProperties(element: BuildElement, sanitize: boolean): void {
+function finishProperties(
+  element: BuildElement,
+  sanitize: boolean,
+  linkSchemes: ReadonlySet<string>,
+): void {
+  const { href, ...others } = element.properties;
+  const listed =
+    element.tagName === "a" &&
+    typeof href === "string" &&
+    hasLinkScheme(href, linkSchemes);
+  const properties = listed ? others : element.properties;
   if (sanitize && !isTagName(element.tagName)) {
-    for (const [name, value] of Object.entries(element.properties)) {
+    for (const [name, value] of Object.entries(properties)) {
       if (isUrlAttribute(name) && !isSanitizedUrl(name, String(value))) {
-        delete element.properties[name];
+        delete properties[name];
       }
     }
   }
-  element.properties = sanitizeUrlProperties(element.properties);
+  element.properties = listed
+    ? { href, ...sanitizeUrlProperties(properties) }
+    : sanitizeUrlProperties(properties);
 }

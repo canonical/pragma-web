@@ -80,8 +80,9 @@ Back up your **data** first. <Icon icon="warning" />
   refused, in any case: event handlers (`on…`), `style`, `ref`, `key`,
   `children`, `dangerouslySetInnerHTML`, `srcDoc`, `is`, `form` and
   `formAction`-style overrides, `httpEquiv`, `contentEditable`,
-  `innerHTML`, `outerHTML`, `innerText`, `outerText`, `textContent`, and
-  every name an object inherits (`hasOwnProperty`, `constructor`, …). An
+  `innerHTML`, `outerHTML`, `innerText`, `outerText`, `textContent`,
+  `autoFocus`, `suppressHydrationWarning`,
+  `suppressContentEditableWarning`, and every name an object inherits (`hasOwnProperty`, `constructor`, …). An
   `id` or `name` must contain a hyphen (`id="intro-note"`), so it cannot
   shadow a page global; an icon name goes in another attribute
   (`<Icon icon="check" />`).
@@ -96,7 +97,9 @@ Back up your **data** first. <Icon icon="warning" />
 - The package checks names and values. A component decides what it does
   with each prop: name the props it uses and pass each one on by name, as
   this package's own components do. A component that spreads unknown props
-  onto an element is trusted with whatever passes.
+  onto an element is trusted with whatever passes: `srcSet`, `value`,
+  `defaultValue` and `defaultChecked` all pass, and on an `<img>` or an
+  `<input>` each one changes what the element loads or holds.
 - Only capitalised names are tags. A lower-case tag (`<kbd>`,
   `<img src="x">`), a tag that is not on the list, a brace value
   (`size={2}`), a spread, or a tag left open is an error. Raw HTML the tag
@@ -123,19 +126,17 @@ import { readMarkdown } from "@canonical/markdown-core";
 import { MarkdownTree } from "@canonical/markdown-react";
 
 // When the text is saved: read it once, show the errors, store the tree.
-const { tree, errors } = readMarkdown(source, {
-  tags: Object.keys(components),
-});
+const { tree, errors } = readMarkdown(source, { tags: components });
 const stored = JSON.stringify(tree);
 
 // When the page renders: draw the stored tree.
 <MarkdownTree tree={JSON.parse(stored)} components={components} />;
 ```
 
-Reading costs about 55 KB gzipped (134 KB minified, React external), of
+Reading costs about 57 KB gzipped (140 KB minified, React external), of
 which about 16 KB is the table of HTML named entities CommonMark requires;
-`Markdown` costs about 57 KB. A page that only draws stored trees with
-`MarkdownTree` loads 3.5 KB.
+`Markdown` costs about 59 KB. A page that only draws stored trees with
+`MarkdownTree` loads 4 KB.
 
 `MarkdownTree` trusts neither the tree nor where it was stored. Before
 drawing, it runs `guardTree` from `@canonical/markdown-core/draw`, so a
@@ -144,8 +145,10 @@ Markdown produces, each with only the properties and values the reader
 gives it (`ELEMENT_PROPERTIES`), placed only where the reader places them
 (`ELEMENT_CONTENT`); and the tags `components` has a component for, with
 the attributes a text may write. Anything else is dropped, an element out
-of place is unwrapped, and unsafe URLs are emptied. A tag with no component
-is dropped, not drawn as a bare element. It sets each property on an
+of place is unwrapped, and an unsafe URL is removed (a link keeps its
+text, as an anchor with no `href`). A tag with no component, an entry
+whose value is `undefined` included, is dropped, not drawn as a bare
+element, and a text that uses it reads it as an unknown tag. It sets each property on an
 element by name, never spreads the tree's properties and never builds a
 style; a cell's alignment is its `align` attribute. The rules are the same
 for every tree, however it was read, so `MarkdownTree` takes no `sanitize`
@@ -205,20 +208,27 @@ Every heading gets an `id` slugged from its text and prefixed with
 and a second heading with the same text gets `user-content-hello-world-1`.
 
 The prefix keeps the document's ids apart from the page's own, and from
-global names a page's scripts rely on. It is the prefix GitHub uses and the
+global names a page's scripts rely on. Two documents on one page would
+still share ids (`footnote-label`, `user-content-fn-1`, a heading's): give
+each `Markdown` its own `idPrefix` (`useId()` gives one), which every id it
+draws and every reference to one starts with, and give a `MarkdownTree` the
+prefix its tree was read with. It is the prefix GitHub uses and the
 one GFM footnote ids carry. Headings get their ids after sanitising, so a
 heading's id, like a footnote's, is the same with or without sanitising.
 
-`extractHeadings`, from `@canonical/markdown-core`, lists a document's headings with those ids, for a table of
-contents:
+`extractHeadings`, from `@canonical/markdown-core`, lists the headings of
+a tree with those ids, for a table of contents. It reads the tree rather
+than the text, so it lists the headings of the text as it was read, with
+whatever options, and of a stored tree, with no parser:
 
 ```tsx
-import { extractHeadings } from "@canonical/markdown-core";
+import type { MarkdownTreeData } from "@canonical/markdown-core";
+import { extractHeadings } from "@canonical/markdown-core/draw";
 
-function TableOfContents({ source }: { source: string }) {
+function TableOfContents({ tree }: { tree: MarkdownTreeData }) {
   return (
     <ul>
-      {extractHeadings(source).map(({ id, depth, text }) => (
+      {extractHeadings(tree).map(({ id, depth, text }) => (
         <li key={id} data-depth={depth}>
           <a href={`#${id}`}>{text}</a>
         </li>
@@ -232,6 +242,34 @@ Each entry has the heading's `depth` (1 to 6), its `id`, and its `text` with
 inline markup flattened. The "Footnotes" heading GitHub-flavoured Markdown
 generates is not listed.
 
+## Links to things of your own
+
+A link's URL keeps only the six safe schemes. To let a text link to
+things of your own with a scheme of yours, list it in `linkSchemes`: a
+Markdown link (`[Button](ds:Button)`, a reference link, or `<ds:Button>`)
+keeps such an `href` exactly as written, and the `a` override receives it
+by name. Images, tags and literal autolinks never take these schemes, and
+listing `javascript`, `vbscript`, `data`, `blob` or `file` throws. Give a
+`MarkdownTree` the same list as the reading its tree came from.
+
+```tsx
+function Mention({ href, title, children }: MarkdownElementProps<"a">) {
+  return href?.startsWith("ds:") ? (
+    <Chip title={title}>{children}</Chip>
+  ) : (
+    <a href={href} title={title}>
+      {children}
+    </a>
+  );
+}
+
+<Markdown
+  source="Use a [Button](ds:Button) for the main action."
+  components={{ ...defaultComponents, a: Mention }}
+  linkSchemes={["ds"]}
+/>;
+```
+
 ## Sanitising
 
 `Markdown`'s `sanitize` defaults to `true`. It decides one thing: what
@@ -243,7 +281,7 @@ drawing".
 
 Links and image sources are guarded whatever `sanitize` says: a URL is kept
 when it is relative or uses `http`, `https`, `irc`, `ircs`, `mailto` or
-`xmpp`, the protocols the allow-list accepts, and is emptied otherwise, so a
+`xmpp`, the protocols the allow-list accepts, and is removed otherwise, so a
 `javascript:`, `vbscript:` or `data:` URL never reaches the page. A
 protocol-relative URL (`//host/a`) is kept, as Markdown keeps it in a link:
 it uses the page's own protocol.
@@ -332,16 +370,22 @@ sanitised.
 
 A text valid in every mode draws the same as an MDX page as through
 `Markdown`: every corpus document both accept does. MDX is not Markdown,
-though, and the parity test counts where the two differ over the 652
-CommonMark examples and the corpus (775 texts): 540 draw the same, MDX
-refuses 109, and the other 126 differ for one of four reasons.
+though. The parity test draws each of the 652 CommonMark examples and the
+corpus documents (775 texts) three ways, through `Markdown`, compiled as
+plain Markdown (MDX's `md` format, on micromark) and compiled as MDX, and
+names the cause of each difference where the drawings differ: between the
+first two, it is how the text is read; between the last two, the MDX
+language. 540 draw the same, MDX refuses 109, and the other 126 differ:
 
-| Difference | Texts | Example |
-|---|---|---|
-| Indentation of four columns: MDX has no indented code, so indented lines, indented code inside a tag included, are a paragraph to it | 52 | `<Callout>` + blank line + `    code` draws code through `Markdown`, a paragraph in MDX |
-| Raw HTML: `Markdown` removes it (or shows it as text); MDX reads a lower-case tag as JSX and draws it | 56 | `<kbd>x</kbd>` |
-| Braces, `import` and `export`: MDX runs them as JavaScript; `Markdown` shows them as text | 10 | `{1, 2, 3}` draws `3` in MDX |
-| Unsafe URLs and attributes: `Markdown` empties them or refuses the tag; MDX, trusted, keeps them | 8 | `[x](javascript:alert(1))` |
+| Cause | Where it shows | Texts | Example |
+|---|---|---|---|
+| Indentation: MDX has no indented code, and four columns mean nothing to it | MDX language | 49 | `    code` after a blank line draws code through `Markdown`, a paragraph in MDX |
+| Raw HTML: `Markdown` removes it (or shows it as text); MDX reads a lower-case tag as JSX and draws it | MDX language | 34 | `<kbd>x</kbd>` |
+| A tag `Markdown` refuses (a refused attribute, a brace value), so it reads the text as plain Markdown; MDX draws the component with it | reading | 31 | `<Link href="javascript:alert(1)">x</Link>` |
+| Unsafe URLs: `Markdown` removes them; MDX, trusted, keeps them | reading | 8 | `[x](javascript:alert(1))` |
+| Braces, `import` and `export`: MDX runs them as JavaScript; `Markdown` shows them as text | MDX language | 4 | `{1, 2, 3}` draws `3` in MDX |
+| Single tildes: MDX's remark-gfm strikes `~one~` through; `Markdown` leaves it as text | reading | none in the corpus | `~one~` |
+| The parsers: every class of the core README's "Differences from the previous reader" also separates MDX, which reads with micromark, from `Markdown` | reading | none in the corpus | `-`, two blank lines, `-` |
 
 MDX also refuses what is not valid MDX, which `Markdown` reads: a `<`
 before a digit or a space, autolinks in angle brackets, HTML comments.

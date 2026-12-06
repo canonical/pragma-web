@@ -124,12 +124,29 @@ export default function buildInline(
     current().push(element);
     open.push(element);
   };
+  // A link never holds another: an autolink in a link's text is drawn as
+  // its text, and a footnote reference, a link of its own, is moved to just
+  // after the outermost link, so a browser never splits the markup.
+  let inLink = false;
+  let unopened = 0;
+  const moved: BuildElement[] = [];
   for (const child of token.children as Token[]) {
     const markup = MARKUP[child.type];
     if (markup !== undefined) {
       openElement(createElement(markup));
     } else if (child.type === "link_open") {
-      openElement(createElement("a", toLinkProperties(child)));
+      if (inLink) {
+        unopened += 1;
+      } else {
+        openElement(createElement("a", toLinkProperties(child)));
+        inLink = true;
+      }
+    } else if (child.type === "link_close" && unopened > 0) {
+      unopened -= 1;
+    } else if (child.type === "link_close") {
+      open.pop();
+      inLink = false;
+      current().push(...moved.splice(0));
     } else if (child.nesting === -1) {
       open.pop();
     } else if (child.type === "softbreak") {
@@ -145,12 +162,11 @@ export default function buildInline(
     } else if (child.type === "html_inline") {
       current().push({ type: "raw", value: child.content });
     } else if (child.type === FOOTNOTE_REFERENCE) {
-      current().push(
-        referenceFootnote(
-          (child.meta as { label: string }).label,
-          context.footnotes,
-        ),
+      const reference = referenceFootnote(
+        (child.meta as { label: string }).label,
+        context,
       );
+      (inLink ? moved : current()).push(reference);
     } else if (child.type === TEXT_TAG) {
       current().push(
         toTagMarker(

@@ -35,9 +35,11 @@ synchronous.
 
 | Option | Default | Effect |
 |---|---|---|
-| `sanitize` | `true` | What becomes of raw HTML in the text, which never becomes elements: sanitised, it is removed; unsanitised, it is kept as text. Sanitised, a link or image whose protocol is not one of the six allowed spelled in lower case (`HTTPS:`) also loses its URL. Everything else is the same either way: only the elements and properties Markdown produces (`ELEMENT_PROPERTIES`), and links and image sources with an unsafe protocol emptied. |
-| `tags` | none | The tags the text may use: names that start with a capital letter. With none, the text is plain Markdown. |
+| `sanitize` | `true` | What becomes of raw HTML in the text, which never becomes elements: sanitised, it is removed; unsanitised, it is kept as text. Sanitised, a link or image whose protocol is not one of the six allowed spelled in lower case (`HTTPS:`) also loses its URL. Everything else is the same either way: only the elements and properties Markdown produces (`ELEMENT_PROPERTIES`), and links and image sources with an unsafe protocol lose their URL: the property is removed, never left empty, and a link stays an anchor with its text. |
+| `tags` | none | The tags the text may use: names that start with a capital letter, as a list or as a drawer's components map, whose entries with no component (`undefined` or `null`) are unknown tags, as a drawer refuses them. With none, the text is plain Markdown. |
 | `limits` | `DEFAULT_LIMITS` | Any of `MarkdownLimits` to raise or lower; see "Limits and time". |
+| `linkSchemes` | none | Extra schemes a Markdown link may use (`["ds"]` for `[Button](ds:Button)`), in any case, kept on its `href` as written: links, reference links and `<ds:Button>` only, never images, tags or literal autolinks. A name that is not a scheme's, or `javascript`, `vbscript`, `data`, `blob` or `file`, throws a `TypeError`. Pass the same list to `guardTree`. |
+| `idPrefix` | none | What every id in the tree starts with, and every reference to one (a footnote's link and `aria-describedby`): with `"intro-"`, `# Hello` gets `intro-user-content-hello` and the footnotes heading `intro-footnote-label`. Give each text drawn on one page its own, so their ids never collide, and pass the same prefix to `guardTree`. |
 
 `errors` lists `{ line, column, message }`:
 
@@ -68,7 +70,7 @@ same Markdown, with no error.
 
 | Feature | Read by | Notes |
 |---|---|---|
-| CommonMark 0.31.2 | markdown-it | All 652 examples read to the trees the previous micromark reader gave, but one: see "Differences" |
+| CommonMark 0.31.2 | markdown-it | All 652 examples read to the trees the previous micromark reader gave; see "Differences" for what else differs |
 | Tables, `~~strikethrough~~` | markdown-it | Single-tilde strikethrough (`~a~`) is **not** supported, and stays text; a run of three or more tildes is text, as GFM says |
 | Task list items | this package | `[ ]`, `[x]` or `[X]` at the start of an item's first paragraph |
 | Footnotes | this package | GFM's syntax and markup: ids, back references, the `footnotes` section; linear in the number of notes |
@@ -79,20 +81,52 @@ same Markdown, with no error.
 ### Differences from the previous reader
 
 The trees are those the previous reader (micromark, mdast and the GFM
-extensions) gave on all 652 CommonMark examples, the corpus, the fixtures,
-both READMEs and 1,093 of 1,098 READMEs and changelogs of installed
-packages; the identity test keeps that reader, as a development dependency
-only, to prove it. What differs:
+extensions) gave on all 652 CommonMark examples (none differs), the corpus,
+the fixtures and both READMEs; the identity test keeps that reader, as a
+development dependency only, to prove it. Beyond them, a differential test
+nests every block and inline construct in every container, with tabs, CRLF
+and Unicode, shortens each text read differently to its smallest form, and
+fails on any that no class below names. Each class says which reading
+follows CommonMark 0.31.2 or GFM, or, where they are silent, GitHub's
+cmark-gfm; "markdown-it" means a difference this package leaves to its
+parser, since correcting it would mean rewriting a rule.
 
-| Input | Previous reader | This reader |
-|---|---|---|
-| `<Callout title={(x = 1)}>` alone on a line, without tags | an HTML block, hidden | text, as the CommonMark reference implementation reads it (no valid HTML attribute) |
-| `~one~` | struck through | text |
-| `www.a.example/?q=a&amp;b` (a character reference in a bare URL) | link text `…&amp;b` | link text `…&b` |
-| CRLF line endings | kept in text and code | read as LF, which draws the same |
-| Ordered items inside a quote with nested bullets (two READMEs of a wider sample) | tight | loose, as the CommonMark reference implementation reads them |
-| A text with tags and a stray `<` (`<3`, `a <= b`, an HTML comment) | an error, and plain Markdown | read with its tags, no error |
-| Error messages for tags | micromark's, at its position | the package's own, at the tag or attribute; the same line and column on 88 of 112 corpus texts both refuse |
+| Class (a smallest text) | Previous reader | This reader | Follows the specification |
+|---|---|---|---|
+| Single tilde (`~one~`) | struck through | text | this reader (GitHub) |
+| No-break space as a fence's info | no language | `language-` and the no-break space | this reader (CommonMark 4.5 trims spaces and tabs only; GitHub) |
+| Carriage return line endings | kept in text and code | read as line feeds | this reader (CommonMark 2.1) |
+| Empty list item opening a container (`z` then `>-`; code then `0.`; `-\t2)`) | text | an empty item | this reader (CommonMark 5.2: only an item that would interrupt a paragraph is refused; GitHub) |
+| Blank lines after indented code (`\tx` then `\t `) | kept in the code | left out | this reader (CommonMark 4.4) |
+| Lines indented as code after an empty quote or a container (`>` then `\t[` and `\tf`) | two code blocks | one | this reader (CommonMark 4.4; GitHub) |
+| Unclosed fence over blank lines (`>~~~` then `>` and `>`) | empty | the blank lines | this reader (CommonMark 4.5; GitHub) |
+| Hard line break after a tab (`a\t  ` then a line) | none | a break | this reader (CommonMark 6.7) |
+| Task item check holding a tab (`- [\t] a`), or on the item's second line | text | a task item | this reader (GFM 5.3's text; GitHub reads text) |
+| HTML line after a container's paragraph (`> a` then `<b>`) | ends the quote, an HTML block | a lazy line of the paragraph | this reader (CommonMark 4.6: a lone tag cannot interrupt a paragraph; GitHub ends the quote) |
+| Autolink literal after a bracket (`[www.example.com`) | linked | text | this reader (GFM 6.9: only after whitespace, `*`, `_`, `~` or `(`; GitHub) |
+| A footnote reference in a link's text (`[a [^1]](x)`) | a link inside the link, which a browser splits | moved just after the link | this reader (HTML allows no link in a link) |
+| An autolink in a link's text (`[<https://a.b>](c)`) | a link inside the link | its text | this reader (HTML allows no link in a link) |
+| `<Callout title={(x = 1)}>` alone on a line, without tags | an HTML block, hidden | text | this reader (no valid HTML attribute; cmark) |
+| Ordered items in a quote with nested bullets (two READMEs of a wider sample) | tight | loose | this reader (cmark) |
+| Table header with no pipe (`C` then `-\|`), in a quote too | a one-column table | a paragraph | previous reader (GFM 4.10: a row is cells separated by pipes; GitHub) — markdown-it |
+| Table in a quote with lazy lines | as GitHub, mostly | otherwise | previous reader — markdown-it |
+| No-break space line after a table | a row | a paragraph | previous reader (CommonMark 2.1: not whitespace) — markdown-it trims it |
+| HTML line after a table (`a\|b`, `-\|-`, `<b>`) | ends the table | a row | previous reader (GFM 4.10; GitHub) — markdown-it |
+| Empty list item before two blank lines (`-`, two blank lines, `-`) | one list | two lists | previous reader (CommonMark 5.3; GitHub) — markdown-it |
+| Partial tab in a container (`>>\t\tf`, `>\t<b>`, `- \t \|` in a quote) | the columns left | the tab kept, or counted whole | previous reader (CommonMark 2.2; GitHub) — markdown-it |
+| Line indented as code, lazy after a container's paragraph (`>>[` then `    <script`) | a lazy line | a code block | previous reader (CommonMark 5.1; GitHub) — markdown-it |
+| Lines after a link reference definition (`>[r]:x` then `f`; `[r]:u` then `\tz`) | stay in the paragraph | a new block, out of the quote | previous reader (CommonMark 4.7; GitHub) — markdown-it |
+| Indentation in raw HTML over lines (`]<!--` then ` -->`) | dropped | kept | previous reader (CommonMark 4.8; GitHub) — markdown-it |
+| Processing instruction after an unclosed comment (`\|<!--<??>`) | raw HTML | text | previous reader (CommonMark 6.6; GitHub) — markdown-it |
+| Unpaired surrogate before `_` (`\ude00_)_`) | text | emphasis | previous reader (CommonMark 6.2) — markdown-it |
+| Code span over a lazy line (`- [```` then ` -```) | keeps the lazy line's indentation | drops it | previous reader (GitHub) — markdown-it |
+| Inline markup in an autolink literal's path (`www.*b*`, `http://c[^n]`) | in the URL | read first, ending the URL | previous reader (GFM 6.9: the path runs to whitespace; GitHub) — markdown-it reads inline markup before literals are found |
+| HTML block left open in a container (`- <!--`, `><!--` then `>`) | one line ending more | one line ending less | neither in every case: this reader matches GitHub in list items, the previous reader in quotes |
+| Escape or character reference in an autolink literal (`www.\[`, `www.a/?q=a&amp;b`) | kept as written | decoded first | neither: GFM is silent; GitHub keeps the source, this reader applies CommonMark 2.4 and 2.5 first |
+| Autolink literal inside an open bracket (`[a@.c`, `[ http://a`) | none linked | linked after a space | neither: GitHub links e-mail addresses there and no URL |
+| Autolink literal after raw HTML or code (`<t>www._`, `` `<!-->www.> ``) | as micromark finds it | as this reader finds it | neither: GFM 6.9 allows none there; GitHub links none |
+| A text with tags and a stray `<` (`<3`, `a <= b`) | an error, and plain Markdown | read with its tags, no error | not a specification matter |
+| Error messages for tags | micromark's, at its position | the package's own, at the tag or attribute | not a specification matter |
 
 ### What a tag's attributes may hold
 
@@ -106,7 +140,8 @@ column) and when drawing a stored tree (the attribute is dropped):
   `form` and a button's `form…` overrides (`formAction`, `formEncType`,
   `formMethod`, `formNoValidate`, `formTarget`), `httpEquiv`,
   `contentEditable`, `innerHTML`, `outerHTML`, `innerText`, `outerText`,
-  `textContent`; and, spelled exactly, every name an object inherits
+  `textContent`, `autoFocus`, `suppressHydrationWarning`,
+  `suppressContentEditableWarning`; and, spelled exactly, every name an object inherits
   (`hasOwnProperty`, `toString`, `constructor`, `__proto__`, …). Each one
   changes what the page around the element does; the list is not meant to
   name every risky attribute, which is what the value rules are for.
@@ -129,7 +164,9 @@ So `<Icon icon="mdi:home" />` and `data-time="time: 3pm"` are kept, and
 
 The package checks names and values as above. A component decides what it
 does with each prop it receives; one that spreads unknown props onto an
-element is trusted with whatever passes.
+element is trusted with whatever passes: `srcSet`, `value`, `defaultValue`
+and `defaultChecked` all pass, and on an `<img>` or an `<input>` each one
+changes what the element loads or holds.
 
 ## Limits and time
 
@@ -165,7 +202,7 @@ parser in its module graph.
 ```ts
 import { guardTree } from "@canonical/markdown-core/draw";
 
-const safe = guardTree(untrustedTree, { tagNames: Object.keys(components) });
+const safe = guardTree(untrustedTree, { tagNames: components });
 ```
 
 `guardTree` rebuilds a tree from what is safe to draw, and needs no
@@ -173,24 +210,41 @@ framework to make it so: what it returns can be written into a page as it
 is. A stored tree may hold only what the reader produces:
 
 - **Elements**: text, the elements Markdown produces, and the tags named in
-  `tagNames`. Any other element (`script`, `iframe`, a tag with no
-  component) is refused with its content; raw HTML, comments and any other
+  `tagNames`, a list of names or the components map itself, whose entries
+  with no component (`undefined` or `null`) name no tag. Any other element
+  (`script`, `iframe`, a tag with no component) is refused with its content; raw HTML, comments and any other
   node, and anything deeper than `MAX_TREE_DEPTH`, are refused.
+- **Link schemes**: a link's `href` that uses one of the `linkSchemes`
+  the guard is given, those the tree was read with, is kept as written;
+  any other property with such a URL is removed.
+- **Ids**: an id, or a reference to one, must start with the `idPrefix`
+  the guard is given, the one the tree was read with (none by default),
+  and is checked without it.
 - **Properties of an HTML element**: only those `ELEMENT_PROPERTIES` lists
   for its tag, with the values the reader gives them (a checkbox's `type`,
   `checked` and `disabled`; a cell's `align` as `left`, `center` or
   `right`; a code block's `language-…` class; `user-content-` ids); unsafe
-  URLs are emptied. Every other property is dropped.
+  URLs are removed. Every other property is dropped. An `input` is drawn
+  only as a disabled checkbox, as the reader draws a task item's; any other
+  (a text box, a checkbox a reader can tick) is dropped.
 - **Attributes of a tag**: the rules of "What a tag's attributes may hold";
   a refused attribute is dropped.
 - **Placement**: what sits inside each element follows `ELEMENT_CONTENT`,
-  the placements the reader produces, so a browser never moves the markup
-  and hydration keeps the server's HTML. A known element out of place (a
+  the placements the reader produces, and `ELEMENT_EXCLUSIONS`, what may
+  not sit anywhere below an element (a link or a checkbox below a link,
+  through emphasis or a tag), so a browser never moves the markup and
+  hydration keeps the server's HTML. A known element out of place (a
   paragraph in a paragraph, a link in a link, a row outside a table) is
   unwrapped and its content kept; text where only the parts of a list or
   table may sit is dropped. A tag sits wherever text may, and its content is
   checked as if it were not there: only its component knows what it draws,
-  so a tag used in a line of text must draw phrasing content.
+  so a tag used in a line of text must draw phrasing content, and one used
+  in a link's text no link or control.
+- **Size**: a node object met twice (a tree whose nodes are shared, as
+  `structuredClone` keeps them) is refused the second time, and so is every
+  node past `MAX_TREE_NODES` (262,144, four for each character of the
+  longest text read by default; the densest text measured makes three), so
+  guarding takes time linear in the tree.
 
 Every tree `readMarkdown` returns, sanitised or not, comes back unchanged:
 over the CommonMark examples, the corpus and 8,000 seeded random texts.
@@ -201,9 +255,12 @@ must share: `toAttributeName` for spelling a property as an attribute, and
 
 ## Headings
 
-`extractHeadings(source)` lists a text's headings in order, each with its
-`depth`, its `id` (`user-content-` and a slug of its text, the id every
-renderer gives it) and its `text`, for a table of contents.
+`extractHeadings(tree)` lists the headings of a tree `readMarkdown`
+returned, in order, each with its `depth`, its `id` (`user-content-` and a
+slug of its text, the id every renderer gives it) and its `text`, for a
+table of contents. It reads the tree, not the text, so it follows the
+options the text was read with, and it needs no parser: `./draw` exports it
+too, for the headings of a stored tree.
 
 ## Dependencies
 
@@ -218,7 +275,7 @@ because its letter classes are those of Unicode 13 and no expression of
 today's Unicode reproduces them. `linkify-it` is not used, since literal
 autolinks follow GFM's rules here, but markdown-it imports it.
 
-Bundled for a browser and minified, reading costs about 134 KB, 55 KB
+Bundled for a browser and minified, reading costs about 140 KB, 57 KB
 gzipped; 16 KB of that gzip is markdown-it's table of HTML entities, which
 lets the reader run without a DOM.
 
@@ -229,15 +286,20 @@ render: feature documents that use tags, plain Markdown documents, ordinary
 prose and hostile documents, each with the HTML a drawer must produce for
 it with the corpus components described in its documentation and the
 number of errors `readMarkdown` reports; and hostile stored trees, each
-with the tree `guardTree` returns and the HTML drawn from it. Two drawers
+with the tree `guardTree` returns and the HTML drawn from it. The HTML is
+`drawCorpusHtml`'s canonical drawing of the guarded tree (`<input>`,
+attributes in the tree's order, `checked=""`), so a drawer compares the
+markup it draws with it once both are parsed. Two drawers
 that pass it draw alike. It also exports seeded generators of texts and
 trees whose attribute names come from a pool of hazardous names, and of
-random Markdown, for checking that reading and drawing never throw.
+random Markdown, for checking that reading and drawing never throw, and
+of trees whose elements nest at random, for checking that a guarded tree
+comes out of a browser's parser as it went in.
 
 ## Public API
 
 - `readMarkdown` — read a text into a tree, with its errors.
-- `extractHeadings` — list a text's headings with their rendered ids.
+- `extractHeadings` — list a tree's headings with their rendered ids.
 - `HEADING_ID_PREFIX` — the prefix every heading id carries.
 - `ADMONITION_MARKER` — the marker that makes a quote an admonition, for a
   renderer of its own (the MDX preset of `@canonical/markdown-react` uses
@@ -246,20 +308,25 @@ random Markdown, for checking that reading and drawing never throw.
 - `MarkdownTreeData`, `MarkdownRoot`, `MarkdownContent`, `MarkdownElement`,
   `MarkdownText`, `MarkdownProperties`, `MarkdownPropertyValue` — the tree
   and its nodes.
-- `MarkdownError`, `ReadMarkdownOptions`, `ReadMarkdownResult`, `Heading`,
-  `HeadingDepth` — their types.
+- `MarkdownError`, `ReadMarkdownOptions`, `ReadMarkdownResult`, `TagList`,
+  `Heading`, `HeadingDepth` — their types.
 
 From `@canonical/markdown-core/draw`:
 
 - `guardTree`, `GuardTreeOptions` — rebuild a tree from what is safe to
   draw; the one call a drawer must make.
-- `MAX_TREE_DEPTH` — how deep a tree `guardTree` draws.
+- `MAX_TREE_DEPTH`, `MAX_TREE_NODES` — how deep a tree `guardTree` draws,
+  and how many nodes.
 - `KNOWN_ELEMENTS`, `VOID_ELEMENTS` — the elements a tree may hold, and
   those a drawer gives no children.
-- `ELEMENT_PROPERTIES`, `ELEMENT_CONTENT`, `ElementProperties`,
+- `ELEMENT_PROPERTIES`, `ELEMENT_CONTENT`, `ELEMENT_EXCLUSIONS`,
+  `ElementProperties`,
   `PropertyRule`, `AllowedValue`, `ContentRule` — what each element may
   carry and hold, for a drawer that sets each property by name.
-- `isTagName` — whether a name is a tag, drawn by a component.
+- `extractHeadings`, `Heading`, `HeadingDepth` — a tree's headings, for a
+  table of contents drawn from a stored tree.
+- `isTagName`, `TagList` — whether a name is a tag, drawn by a component,
+  and the list of tags `guardTree` takes.
 - `toAttributeName` — the HTML attribute a property is drawn as.
 - `filterDrawnChildren` — the children a drawer draws, without the
   whitespace a table section cannot hold.
@@ -273,7 +340,11 @@ From `@canonical/markdown-core/testing`:
   their expected HTML and error counts.
 - `hostileTrees`, `CorpusTree` — stored trees, with their guarded trees and
   expected HTML.
-- `createRandom`, `generateText`, `generateTree`, `generateMarkdown`, `FUZZ_TAGS`,
-  `FUZZ_ATTRIBUTE_NAMES`, `FUZZ_ATTRIBUTE_VALUES`, `Random` — seeded random
-  inputs for checking that nothing throws.
+- `drawCorpusHtml` — the canonical HTML the corpus expects of a guarded
+  tree, written as no framework in particular writes it, so a drawer
+  compares parsed markup and needs no normaliser of its own.
+- `createRandom`, `generateText`, `generateTree`, `generateMarkdown`,
+  `generateNesting`, `FUZZ_TAGS`, `FUZZ_ATTRIBUTE_NAMES`,
+  `FUZZ_ATTRIBUTE_VALUES`, `Random` — seeded random inputs for checking
+  that nothing throws, and that a guarded tree of random nesting hydrates.
 - The smaller fixture documents the package's own tests use.

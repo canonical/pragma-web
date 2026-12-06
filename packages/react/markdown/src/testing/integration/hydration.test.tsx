@@ -1,6 +1,9 @@
 import { readMarkdown } from "@canonical/markdown-core";
 import {
+  createRandom,
+  FUZZ_TAGS,
   featureDocuments,
+  generateNesting,
   hostileDocuments,
   hostileTrees,
 } from "@canonical/markdown-core/testing";
@@ -9,7 +12,7 @@ import { act, type ReactElement, useState } from "react";
 import * as runtime from "react/jsx-runtime";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { corpusComponents } from "../../../testing/corpusComponents.js";
 import { defaultComponents, Markdown, MarkdownTree } from "../../index.js";
 import { MDX_PLUGINS } from "../../lib/createMdxVitePreset/constants.js";
@@ -151,6 +154,17 @@ describe("server render, then hydration", () => {
     } else {
       expect(container.querySelector("h1")?.id).toBe("user-content-counting");
     }
+  });
+
+  it("keeps the server's HTML for a link to a listed scheme", async () => {
+    const { container, recoverable } = await serverThenHydrate(
+      <Markdown source="Use a [Button](ds:Button)." linkSchemes={["ds"]} />,
+    );
+
+    expect(recoverable).toEqual([]);
+    expect(container.querySelector("a")?.getAttribute("href")).toBe(
+      "ds:Button",
+    );
   });
 
   it("notices when the browser's components differ from the server's", async () => {
@@ -316,10 +330,66 @@ describe("tampered nesting", () => {
     ],
     ["a list in a paragraph", node("p", node("ul", node("li", text("b"))))],
     ["a paragraph in code", node("pre", node("code", node("p", text("b"))))],
+    [
+      "a link below a link, through emphasis",
+      node("p", node("a", node("em", node("a", text("b"))))),
+    ],
+    [
+      "a link below a link, through a superscript",
+      node("p", node("a", text("a"), node("sup", node("a", text("1"))))),
+    ],
+    [
+      "a link below a link, through a tag",
+      node("p", node("a", node("Icon", node("a", text("b"))))),
+    ],
+    [
+      "a checkbox below a link",
+      node(
+        "p",
+        node(
+          "a",
+          node("strong", {
+            type: "element",
+            tagName: "input",
+            properties: { type: "checkbox", disabled: true },
+            children: [],
+          }),
+          text("b"),
+        ),
+      ),
+    ],
+    [
+      "a list below a paragraph, through a tag",
+      node("p", node("Icon", node("ul", node("li", text("b"))))),
+    ],
+    [
+      "a heading below a heading, through emphasis",
+      node("h1", node("em", node("h2", text("b")))),
+    ],
+    [
+      "a list item below a list, through emphasis",
+      node("ul", node("li", node("em", node("li", text("b"))))),
+    ],
+    [
+      "a table below a cell",
+      node(
+        "table",
+        node(
+          "tbody",
+          node(
+            "tr",
+            node(
+              "td",
+              node("table", node("tbody", node("tr", node("td", text("b"))))),
+            ),
+          ),
+        ),
+      ),
+    ],
   ];
 
   it.each(trees)("hydrates %s", async (_name, element) => {
-    const { container, recoverable } = await serverThenHydrate(
+    const { container, recoverable, reported } = await hydrateReporting(
       <MarkdownTree
         tree={{ type: "root", children: [element] } as never}
         components={{ ...defaultComponents, ...corpusComponents }}
@@ -327,6 +397,50 @@ describe("tampered nesting", () => {
     );
 
     expect(recoverable).toEqual([]);
+    expect(reported).toEqual([]);
     expect(container.textContent).not.toBe("");
   });
+
+  /** A tag drawn as what it holds, as the guard assumes of every tag. */
+  function Transparent({ children }: MarkdownTagProps) {
+    return <>{children}</>;
+  }
+
+  it("hydrates every random nesting the guard lets through, as the server drew it", async () => {
+    const random = createRandom(11);
+    const tags = Object.fromEntries(
+      FUZZ_TAGS.map((name) => [name, Transparent]),
+    );
+    for (let run = 0; run < 300; run += 1) {
+      const tree = generateNesting(random);
+      const { container, recoverable, reported } = await hydrateReporting(
+        <MarkdownTree
+          tree={tree as never}
+          components={{ ...defaultComponents, ...tags }}
+        />,
+      );
+
+      expect(recoverable, JSON.stringify(tree)).toEqual([]);
+      expect(reported, JSON.stringify(tree)).toEqual([]);
+      container.remove();
+    }
+  }, 120_000);
 });
+
+/**
+ * Hydrate as `serverThenHydrate` does, also collecting what React reports
+ * on the console while it hydrates: a nesting a browser would change.
+ */
+async function hydrateReporting(element: ReactElement) {
+  const reported: string[] = [];
+  const spy = vi
+    .spyOn(console, "error")
+    .mockImplementation((...args: unknown[]) => {
+      reported.push(args.map(String).join(" ").slice(0, 200));
+    });
+  try {
+    return { ...(await serverThenHydrate(element)), reported };
+  } finally {
+    spy.mockRestore();
+  }
+}

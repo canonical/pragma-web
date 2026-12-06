@@ -1,6 +1,5 @@
-import readMarkdown from "../readMarkdown/readMarkdown.js";
-import type { MarkdownContent } from "../tree/types.js";
-import { HEADING_DEPTHS, HEADING_ID_PREFIX } from "./constants.js";
+import type { MarkdownContent, MarkdownRoot } from "../tree/types.js";
+import { HEADING_DEPTHS } from "./constants.js";
 import getText from "./getText.js";
 import type { Heading } from "./types.js";
 
@@ -10,18 +9,27 @@ function isHeadingTag(tagName: string): tagName is keyof typeof HEADING_DEPTHS {
 }
 
 /**
- * List a Markdown document's headings, in document order, with the ids they
- * are rendered with.
- *
- * Use it to build a table of contents whose links point at the headings
- * `Markdown` renders: the ids match whether the document is rendered
- * sanitised or not, and match the ids compiled MDX gives the same headings.
- * Only headings written in the source are listed; the "Footnotes" heading
- * GitHub-flavoured Markdown generates for footnotes is not. A text past
- * `readMarkdown`'s default limits, which it refuses, has no headings.
+ * Tell whether a node is the footnotes section, whose own heading, the one
+ * GitHub-flavoured Markdown generates, is not one of the text's.
  */
-export default function extractHeadings(source: string): readonly Heading[] {
-  const { tree } = readMarkdown(source);
+function isFootnotes(node: MarkdownContent): boolean {
+  return node.type === "element" && node.properties.dataFootnotes === true;
+}
+
+/**
+ * List the headings of a tree `readMarkdown` returned, in document order,
+ * with the ids they are drawn with: each heading that carries an id.
+ *
+ * Use it to build a table of contents whose links point at the headings a
+ * drawer draws from the same tree. It reads the tree, not the text, so it
+ * follows whatever options the text was read with (its tags, its limits,
+ * its id prefix), and it needs no parser, so it can list the headings of a
+ * stored tree. The "Footnotes" heading generated for footnotes is not
+ * listed.
+ */
+export default function extractHeadings(
+  tree: MarkdownRoot,
+): readonly Heading[] {
   const headings: Heading[] = [];
   const pending: MarkdownContent[] = [...tree.children].reverse();
   for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
@@ -29,19 +37,20 @@ export default function extractHeadings(source: string): readonly Heading[] {
       continue;
     }
     const { id } = node.properties;
-    if (
-      isHeadingTag(node.tagName) &&
-      typeof id === "string" &&
-      id.startsWith(HEADING_ID_PREFIX)
-    ) {
+    if (isHeadingTag(node.tagName) && typeof id === "string") {
       headings.push({
         depth: HEADING_DEPTHS[node.tagName],
         id,
         text: getText(node),
       });
     }
-    for (let index = node.children.length - 1; index >= 0; index -= 1) {
-      pending.push(node.children[index] as MarkdownContent);
+    const children = isFootnotes(node)
+      ? node.children.filter(
+          (child) => !(child.type === "element" && child.tagName === "h2"),
+        )
+      : node.children;
+    for (const child of [...children].reverse()) {
+      pending.push(child);
     }
   }
   return headings;

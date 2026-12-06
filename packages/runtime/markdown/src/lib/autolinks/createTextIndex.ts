@@ -15,6 +15,8 @@ export default function createTextIndex(text: string): TextIndex {
   lastDot[0] = -1;
   for (let at = 0; at < text.length; at += 1) {
     const code = text.charCodeAt(at);
+    // Indexed reads: these arrays are read once a character, where `.at()`
+    // is ten times slower or more (measured on typed arrays).
     lastDot[at + 1] = code === 46 ? at : (lastDot[at] as number);
     underscores[at + 1] = (underscores[at] as number) + (code === 95 ? 1 : 0);
     alphanumerics[at + 1] =

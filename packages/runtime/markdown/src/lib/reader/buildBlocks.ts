@@ -12,6 +12,7 @@ import foldTags from "./foldTags.js";
 import joinNodes from "./joinNodes.js";
 import markAdmonition from "./markAdmonition.js";
 import markTaskItem from "./markTaskItem.js";
+import readToken from "./readToken.js";
 import toTagMarker from "./toTagMarker.js";
 import type {
   BuildContext,
@@ -66,10 +67,14 @@ function buildParagraph(token: Token, context: BuildContext): BuildNode[] {
 
 /** Build a fenced or indented code block: `pre` holding `code`. */
 function buildCode(token: Token, context: BuildContext): BuildElement {
+  // An info string is trimmed of spaces and tabs only, and its first word
+  // ends at ASCII whitespace, so a no-break space is part of it.
   const info =
-    token.type === "fence" ? context.unescape(token.info).trimStart() : "";
-  const [language = ""] = info.split(/\s/, 1);
-  const meta = info.slice(language.length).trimStart();
+    token.type === "fence"
+      ? context.unescape(token.info).replace(/^[ \t]+/, "")
+      : "";
+  const [language = ""] = info.split(/[\t\n\f\r ]/, 1);
+  const meta = info.slice(language.length).replace(/^[\t\n\f\r ]+/, "");
   const value = token.content.endsWith("\n")
     ? token.content.slice(0, -1)
     : token.content;
@@ -86,25 +91,30 @@ function buildCode(token: Token, context: BuildContext): BuildElement {
 
 /**
  * The raw HTML of an HTML block, without its last line ending, unless the
- * block opens with a start condition that only an end marker closes
- * (`<script`, `<pre`, `<style`, `<textarea`, a comment, a processing
- * instruction, a declaration or CDATA) and no end marker closes it: it
- * then runs to the end of the text, final line ending included.
+ * block, at the top of the text, opens with a start condition that only an
+ * end marker closes (`<script`, `<pre`, `<style`, `<textarea`, a comment, a
+ * processing instruction, a declaration or CDATA) and no end marker closes
+ * it: it then runs to the end of the text, final line ending included, if
+ * the text has one. In a container, a block ends with its container.
  */
-function toRawValue(token: Token): string {
+function toRawValue(token: Token, context: BuildContext): string {
   const lines = token.content.split("\n");
   const last = lines.at(-2) ?? "";
-  const unclosed = UNCLOSED_HTML.some(
-    ([start, end]) => start.test(token.content) && !end.test(last),
-  );
+  const opening = token.content.trimStart();
+  const unclosed =
+    token.level === 0 &&
+    !context.addedLineEnding &&
+    UNCLOSED_HTML.some(
+      ([start, end]) => start.test(opening) && !end.test(last),
+    );
   return unclosed ? token.content : token.content.replace(/\n$/, "");
 }
 
 /** Tell whether a list holds a paragraph it draws as one: a loose list. */
 function isLooseList(tokens: readonly Token[], open: number, close: number) {
-  const level = (tokens[open] as Token).level + 2;
+  const level = readToken(tokens, open).level + 2;
   for (let index = open + 1; index < close; index += 1) {
-    const token = tokens[index] as Token;
+    const token = readToken(tokens, index);
     if (
       token.type === "paragraph_open" &&
       token.level === level &&
@@ -163,16 +173,16 @@ export default function buildBlocks(
   const blocks: BuildNode[] = [];
   let index = start;
   while (index < tokens.length) {
-    const token = tokens[index] as Token;
+    const token = readToken(tokens, index);
     if (token.type === close) {
       return [blocks, index + 1];
     }
     checkDepth(token, context);
     if (token.type === "paragraph_open") {
-      blocks.push(...buildParagraph(tokens[index + 1] as Token, context));
+      blocks.push(...buildParagraph(readToken(tokens, index + 1), context));
       index += 3;
     } else if (token.type === "heading_open") {
-      const inline = tokens[index + 1] as Token;
+      const inline = readToken(tokens, index + 1);
       blocks.push(createElement(token.tag, {}, buildInline(inline, context)));
       index += 3;
     } else if (token.type === "blockquote_open") {
@@ -206,7 +216,7 @@ export default function buildBlocks(
       blocks.push(createElement("hr"));
       index += 1;
     } else if (token.type === "html_block") {
-      blocks.push({ type: "raw", value: toRawValue(token) });
+      blocks.push({ type: "raw", value: toRawValue(token, context) });
       index += 1;
     } else if (token.type === "table_open") {
       const [table, next] = buildTable(index, context);
@@ -232,14 +242,14 @@ function buildList(
   context: BuildContext,
 ): [BuildElement, number] {
   const { tokens } = context;
-  const open = tokens[start] as Token;
+  const open = readToken(tokens, start);
   const ordered = open.type === "ordered_list_open";
   const close = ordered ? "ordered_list_close" : "bullet_list_close";
   const items: BuildElement[] = [];
   const pending: { blocks: BuildNode[]; checked: boolean | undefined }[] = [];
   let index = start + 1;
-  while ((tokens[index] as Token).type !== close) {
-    const item = tokens[index] as Token;
+  while (readToken(tokens, index).type !== close) {
+    const item = readToken(tokens, index);
     checkDepth(item, context);
     const [blocks, next] = buildBlocks(index + 1, "list_item_close", context);
     pending.push({

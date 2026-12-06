@@ -2,16 +2,23 @@ import { findTagAttributeProblem } from "../attributes/index.js";
 import {
   type ContentRule,
   ELEMENT_CONTENT,
+  ELEMENT_EXCLUSIONS,
   filterElementProperties,
 } from "../elements/index.js";
-import { MAX_TREE_DEPTH } from "../limits/constants.js";
+import { MAX_TREE_DEPTH, MAX_TREE_NODES } from "../limits/constants.js";
 import isTagName from "../tags/isTagName.js";
+import listTagNames from "../tags/listTagNames.js";
 import type {
   MarkdownContent,
   MarkdownProperties,
   MarkdownRoot,
 } from "../tree/types.js";
-import { KNOWN_ELEMENTS, VOID_ELEMENTS } from "./constants.js";
+import { toLinkSchemes } from "../urls/index.js";
+import {
+  KNOWN_ELEMENTS,
+  REQUIRED_PROPERTIES,
+  VOID_ELEMENTS,
+} from "./constants.js";
 import type { GuardTreeOptions } from "./types.js";
 
 type UnknownRecord = { readonly [key: string]: unknown };
@@ -45,13 +52,14 @@ function filterTagAttributes(properties: UnknownRecord): MarkdownProperties {
 function guardProperties(
   tagName: string,
   properties: unknown,
+  state: GuardState,
 ): MarkdownProperties {
   if (!isRecord(properties)) {
     return {};
   }
   return isTagName(tagName)
     ? filterTagAttributes(properties)
-    : filterElementProperties(tagName, properties);
+    : filterElementProperties(tagName, properties, state);
 }
 
 /**
@@ -68,6 +76,41 @@ function guardData(
     : {};
 }
 
+/** Tell whether an element keeps the properties it must have to be drawn. */
+function hasRequiredProperties(
+  tagName: string,
+  properties: MarkdownProperties,
+): boolean {
+  const required = Object.hasOwn(REQUIRED_PROPERTIES, tagName)
+    ? REQUIRED_PROPERTIES[tagName]
+    : undefined;
+  return (
+    required === undefined ||
+    Object.entries(required).every(
+      ([name, value]) => properties[name] === value,
+    )
+  );
+}
+
+/** The elements excluded below an element: its ancestors' and its own. */
+function addExclusions(
+  excluded: readonly string[],
+  tagName: string,
+): readonly string[] {
+  const own = Object.hasOwn(ELEMENT_EXCLUSIONS, tagName)
+    ? ELEMENT_EXCLUSIONS[tagName]
+    : undefined;
+  return own === undefined ? excluded : [...excluded, ...own];
+}
+
+/** What guarding the whole tree tracks. */
+type GuardWalk = {
+  /** The node objects met so far: one met again is refused. */
+  readonly seen: WeakSet<object>;
+  /** How many more nodes may be met. */
+  nodesLeft: number;
+};
+
 /** What guarding one level of the tree needs to know. */
 type GuardState = {
   readonly tagNames: ReadonlySet<string>;
@@ -77,6 +120,13 @@ type GuardState = {
    * here is `ELEMENT_CONTENT[context]`.
    */
   readonly context: string;
+  /** The elements no ancestor lets sit here, by `ELEMENT_EXCLUSIONS`. */
+  readonly excluded: readonly string[];
+  /** What every id of an HTML element must start with. */
+  readonly idPrefix: string;
+  /** The extra schemes a link's `href` may use. */
+  readonly linkSchemes: ReadonlySet<string>;
+  readonly walk: GuardWalk;
 };
 
 /** Tell whether text is only whitespace. */
@@ -105,9 +155,12 @@ function guardChildren(
  * sit here, in its place; or nothing when it is refused.
  */
 function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
-  if (!isRecord(node)) {
+  const { walk } = state;
+  if (!isRecord(node) || walk.nodesLeft <= 0 || walk.seen.has(node)) {
     return [];
   }
+  walk.seen.add(node);
+  walk.nodesLeft -= 1;
   // The context is `root` or an element some entry lets hold content, and
   // every such element has an entry of its own.
   const content = ELEMENT_CONTENT[state.context] as ContentRule;
@@ -131,8 +184,9 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
   const drawnByComponent = !KNOWN_ELEMENTS.has(tagName) || isTagName(tagName);
   const allowed = drawnByComponent
     ? content.text
-    : content.elements.includes(tagName);
-  if (!allowed) {
+    : content.elements.includes(tagName) && !state.excluded.includes(tagName);
+  const properties = guardProperties(tagName, node.properties, state);
+  if (!allowed || !hasRequiredProperties(tagName, properties)) {
     return VOID_ELEMENTS.has(tagName)
       ? []
       : guardChildren(node.children, state);
@@ -141,12 +195,13 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
     {
       type: "element",
       tagName,
-      properties: guardProperties(tagName, node.properties),
+      properties,
       children: VOID_ELEMENTS.has(tagName)
         ? []
         : guardChildren(node.children, {
             ...state,
             context: drawnByComponent ? state.context : tagName,
+            excluded: addExclusions(state.excluded, tagName),
           }),
       ...guardData(tagName, node.data),
     },
@@ -168,15 +223,26 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
  * void element (`img`, `br`, …) keeps no children.
  *
  * What sits inside each element follows `ELEMENT_CONTENT`, the placements
- * the reader produces, so a browser keeps the markup where it is drawn: a
- * known element out of place (a paragraph in a paragraph, a link in a link,
- * a row outside a table) is unwrapped, its content guarded in its place;
- * text where only parts of a list or table may sit is dropped. A tag sits
- * wherever text may, and its content is checked as if it were not there.
+ * the reader produces, and `ELEMENT_EXCLUSIONS`, what may not sit anywhere
+ * below an element (a link or a checkbox below a link), so a browser keeps
+ * the markup where it is drawn: a known element out of place (a paragraph
+ * in a paragraph, a link in a link, a row outside a table) is unwrapped,
+ * its content guarded in its place; text where only parts of a list or
+ * table may sit is dropped. A tag sits wherever text may, and its content
+ * is checked as if it were not there.
+ *
+ * A node object met a second time, as in a tree whose nodes are shared
+ * (`structuredClone` keeps sharing, JSON cannot hold it), is refused, and
+ * so is every node past `maxNodes`, so guarding takes time linear in the
+ * tree's distinct nodes and draws no more than a text could produce.
+ *
+ * An `input` is drawn only as the reader draws it, a disabled checkbox
+ * (`REQUIRED_PROPERTIES`); any other is dropped.
  *
  * On an HTML element, kept: only the properties `ELEMENT_PROPERTIES` lists
- * for its tag, with the values the reader gives them, a URL emptied when its
- * protocol is not safe; an element it does not list keeps none. On a tag,
+ * for its tag, with the values the reader gives them, a URL removed when its
+ * protocol is not safe, and an id only when it starts with `idPrefix`; an
+ * element it does not list keeps none. On a tag,
  * kept: only attributes `findTagAttributeProblem` accepts, with a string or
  * `true` value; the others are dropped. A `code` element keeps its meta
  * string, and any other data and positions are dropped. Anything that is not
@@ -188,16 +254,27 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
  */
 export default function guardTree(
   tree: unknown,
-  { tagNames = [], maxDepth = MAX_TREE_DEPTH }: GuardTreeOptions = {},
+  {
+    tagNames = [],
+    maxDepth = MAX_TREE_DEPTH,
+    maxNodes = MAX_TREE_NODES,
+    idPrefix = "",
+    linkSchemes,
+  }: GuardTreeOptions = {},
 ): MarkdownRoot {
+  const schemes = toLinkSchemes(linkSchemes);
   return {
     type: "root",
     children:
       isRecord(tree) && tree.type === "root"
         ? guardChildren(tree.children, {
-            tagNames: new Set(tagNames),
+            tagNames: new Set(listTagNames(tagNames)),
             depthLeft: maxDepth,
             context: "root",
+            excluded: [],
+            idPrefix,
+            linkSchemes: schemes,
+            walk: { seen: new WeakSet(), nodesLeft: maxNodes },
           })
         : [],
   };

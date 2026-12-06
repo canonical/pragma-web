@@ -194,6 +194,39 @@ describe("MarkdownTree", () => {
       ).toBe("<p></p>");
     });
 
+    it("keeps the ids of the id prefix it is given only", () => {
+      const { tree } = readMarkdown("# A", { idPrefix: "doc-" });
+
+      expect(
+        renderToStaticMarkup(<MarkdownTree tree={tree} idPrefix="doc-" />),
+      ).toBe('<h1 id="doc-user-content-a">A</h1>');
+      expect(renderToStaticMarkup(<MarkdownTree tree={tree} />)).toBe(
+        "<h1>A</h1>",
+      );
+    });
+
+    it("refuses a tag whose entry in the map has no component", () => {
+      expect(
+        draw(
+          paragraph({
+            type: "element",
+            tagName: "Callout",
+            properties: {},
+            children: [{ type: "text", value: "x" }],
+          }),
+          { Callout: undefined, mark: undefined } as MarkdownComponents,
+        ),
+      ).toBe("<p></p>");
+      expect(
+        renderToStaticMarkup(
+          <Markdown
+            source="<Callout>x</Callout> y"
+            components={{ Callout: undefined }}
+          />,
+        ),
+      ).toBe("<p>x y</p>");
+    });
+
     it("draws a tag that is not an HTML element when the map has it", () => {
       expect(
         draw(
@@ -225,7 +258,7 @@ describe("MarkdownTree", () => {
       ).toBe('<p><a title="t"></a></p>');
     });
 
-    it("empties a javascript: href", () => {
+    it("removes a javascript: href, keeping the link's text", () => {
       expect(
         draw(
           paragraph({
@@ -235,7 +268,7 @@ describe("MarkdownTree", () => {
             children: [{ type: "text", value: "x" }],
           }),
         ),
-      ).toBe('<p><a href="">x</a></p>');
+      ).toBe("<p><a>x</a></p>");
     });
 
     it("refuses properties React would treat as instructions", () => {
