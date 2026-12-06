@@ -1,4 +1,6 @@
+import guardTree from "../guardTree/guardTree.js";
 import addHeadingIds from "../headings/addHeadingIds.js";
+import toIdPrefix from "../headings/toIdPrefix.js";
 import { DEFAULT_LIMITS } from "../limits/index.js";
 import { finishTree, isTooDeep, readTree } from "../reader/index.js";
 import type { BuildNode } from "../reader/types.js";
@@ -95,10 +97,12 @@ export default function readMarkdown(
     sanitize = true,
     tags = [],
     limits = {},
-    idPrefix = "",
+    idPrefix: givenPrefix,
     linkSchemes,
+    tagKinds,
   }: ReadMarkdownOptions = {},
 ): ReadMarkdownResult {
+  const idPrefix = toIdPrefix(givenPrefix);
   const schemes = toLinkSchemes(linkSchemes);
   const { maxLength, maxDepth } = { ...DEFAULT_LIMITS, ...limits };
   const source = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
@@ -135,5 +139,23 @@ export default function readMarkdown(
     maxDepth,
     linkSchemes: schemes,
   });
-  return tree === undefined ? tooDeep(1, 1) : { tree, errors: read.errors };
+  if (tree === undefined) {
+    return tooDeep(1, 1);
+  }
+  // Declared kinds place tags as the guard does, so the tree read is the
+  // tree drawn; with none, the tree is already what the guard keeps.
+  return {
+    tree:
+      tagKinds === undefined
+        ? tree
+        : guardTree(tree, {
+            tagNames: tags,
+            tagKinds,
+            idPrefix,
+            linkSchemes,
+            maxDepth: Number.POSITIVE_INFINITY,
+            maxNodes: Number.POSITIVE_INFINITY,
+          }),
+    errors: read.errors,
+  };
 }

@@ -4,10 +4,13 @@ import {
   ELEMENT_CONTENT,
   ELEMENT_EXCLUSIONS,
   filterElementProperties,
+  TAG_KIND_ELEMENTS,
 } from "../elements/index.js";
-import { MAX_TREE_DEPTH, MAX_TREE_NODES } from "../limits/constants.js";
+import toIdPrefix from "../headings/toIdPrefix.js";
+import { DEFAULT_LIMITS } from "../limits/constants.js";
 import isTagName from "../tags/isTagName.js";
 import listTagNames from "../tags/listTagNames.js";
+import type { TagKinds } from "../tags/types.js";
 import type {
   MarkdownContent,
   MarkdownProperties,
@@ -103,12 +106,29 @@ function addExclusions(
   return own === undefined ? excluded : [...excluded, ...own];
 }
 
+/** The element whose rules each declared tag follows, by tag name. */
+function toStandIns(tagKinds: TagKinds): ReadonlyMap<string, string> {
+  const standIns = new Map<string, string>();
+  for (const [tag, kind] of Object.entries(tagKinds)) {
+    const element =
+      kind !== undefined && Object.hasOwn(TAG_KIND_ELEMENTS, kind)
+        ? TAG_KIND_ELEMENTS[kind]
+        : undefined;
+    if (isTagName(tag) && element !== undefined) {
+      standIns.set(tag, element);
+    }
+  }
+  return standIns;
+}
+
 /** What guarding the whole tree tracks. */
 type GuardWalk = {
   /** The node objects met so far: one met again is refused. */
   readonly seen: WeakSet<object>;
   /** How many more nodes may be met. */
   nodesLeft: number;
+  /** The first limit met, if any: what was refused past it. */
+  met?: "maxDepth" | "maxNodes";
 };
 
 /** What guarding one level of the tree needs to know. */
@@ -126,6 +146,8 @@ type GuardState = {
   readonly idPrefix: string;
   /** The extra schemes a link's `href` may use. */
   readonly linkSchemes: ReadonlySet<string>;
+  /** The element whose rules each declared tag follows, by tag name. */
+  readonly standIns: ReadonlyMap<string, string>;
   readonly walk: GuardWalk;
 };
 
@@ -142,7 +164,13 @@ function guardChildren(
   children: unknown,
   state: GuardState,
 ): MarkdownContent[] {
-  if (!Array.isArray(children) || state.depthLeft <= 0) {
+  if (!Array.isArray(children)) {
+    return [];
+  }
+  if (state.depthLeft <= 0) {
+    if (children.length > 0) {
+      state.walk.met ??= "maxDepth";
+    }
     return [];
   }
   const inner = { ...state, depthLeft: state.depthLeft - 1 };
@@ -156,7 +184,11 @@ function guardChildren(
  */
 function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
   const { walk } = state;
-  if (!isRecord(node) || walk.nodesLeft <= 0 || walk.seen.has(node)) {
+  if (walk.nodesLeft <= 0) {
+    walk.met ??= "maxNodes";
+    return [];
+  }
+  if (!isRecord(node) || walk.seen.has(node)) {
     return [];
   }
   walk.seen.add(node);
@@ -181,10 +213,13 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
   // A tag, or an element only the components map knows, is drawn by a
   // component: it may sit wherever text may, and what it holds is checked
   // as if it were not there.
+  // A tag of a declared kind follows the rules of the element of its kind.
   const drawnByComponent = !KNOWN_ELEMENTS.has(tagName) || isTagName(tagName);
-  const allowed = drawnByComponent
-    ? content.text
-    : content.elements.includes(tagName) && !state.excluded.includes(tagName);
+  const rules = drawnByComponent ? state.standIns.get(tagName) : tagName;
+  const allowed =
+    rules === undefined
+      ? content.text
+      : content.elements.includes(rules) && !state.excluded.includes(rules);
   const properties = guardProperties(tagName, node.properties, state);
   if (!allowed || !hasRequiredProperties(tagName, properties)) {
     return VOID_ELEMENTS.has(tagName)
@@ -200,8 +235,11 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
         ? []
         : guardChildren(node.children, {
             ...state,
-            context: drawnByComponent ? state.context : tagName,
-            excluded: addExclusions(state.excluded, tagName),
+            context: rules ?? state.context,
+            excluded:
+              rules === undefined
+                ? state.excluded
+                : addExclusions(state.excluded, rules),
           }),
       ...guardData(tagName, node.data),
     },
@@ -256,14 +294,19 @@ export default function guardTree(
   tree: unknown,
   {
     tagNames = [],
-    maxDepth = MAX_TREE_DEPTH,
-    maxNodes = MAX_TREE_NODES,
-    idPrefix = "",
+    limits = {},
+    maxDepth = (limits.maxDepth ?? DEFAULT_LIMITS.maxDepth) * 2,
+    maxNodes = (limits.maxLength ?? DEFAULT_LIMITS.maxLength) * 4,
+    idPrefix,
     linkSchemes,
+    tagKinds = {},
+    onLimit,
   }: GuardTreeOptions = {},
 ): MarkdownRoot {
+  const walk: GuardWalk = { seen: new WeakSet(), nodesLeft: maxNodes };
+  const prefix = toIdPrefix(idPrefix);
   const schemes = toLinkSchemes(linkSchemes);
-  return {
+  const root: MarkdownRoot = {
     type: "root",
     children:
       isRecord(tree) && tree.type === "root"
@@ -272,10 +315,15 @@ export default function guardTree(
             depthLeft: maxDepth,
             context: "root",
             excluded: [],
-            idPrefix,
+            idPrefix: prefix,
             linkSchemes: schemes,
-            walk: { seen: new WeakSet(), nodesLeft: maxNodes },
+            standIns: toStandIns(tagKinds),
+            walk,
           })
         : [],
   };
+  if (walk.met !== undefined) {
+    onLimit?.(walk.met);
+  }
+  return root;
 }

@@ -56,6 +56,21 @@ describe("the tree the reader builds", () => {
         '<p><a href="*">r</a></p>',
       ],
       [
+        "a heading over a delimiter row",
+        "# ||\n-|-",
+        '<h1 id="user-content-">||</h1>\n<p>-|-</p>',
+      ],
+      [
+        "a fence over a delimiter row",
+        "```|\n-|-",
+        '<pre><code className="language-|">-|-\n</code></pre>',
+      ],
+      [
+        "a lone tag after a table",
+        "a|b\n-|-\n<b>",
+        "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n</table>\n",
+      ],
+      [
         "a definition over a heading's underline",
         "[r]:\n-",
         '<h2 id="user-content-r">[r]:</h2>',
@@ -78,6 +93,31 @@ describe("the tree the reader builds", () => {
     ])("reads %s as the specifications say", (_name, source, html) => {
       expect(read(source)).toBe(html);
     });
+  });
+
+  it.each([
+    [
+      "~~Hi~~ Hello, ~there~ world!",
+      "<p><del>Hi</del> Hello, <del>there</del> world!</p>",
+    ],
+    [
+      "This ~~has a\n\nnew paragraph~~.",
+      "<p>This ~~has a</p>\n<p>new paragraph~~.</p>",
+    ],
+    ["This will ~~~not~~~ strike.", "<p>This will ~~~not~~~ strike.</p>"],
+    ["~a~~", "<p>~a~~</p>"],
+    ["a ~ b ~ c", "<p>a ~ b ~ c</p>"],
+  ])(
+    "strikes through with one or two tildes, as GFM 6.5 says: %j",
+    (source, html) => {
+      expect(read(source)).toBe(html);
+    },
+  );
+
+  it("links no e-mail address whose domain starts with a dot (GFM 6.9)", () => {
+    expect(read("a@.c and a@b.c")).toBe(
+      '<p>a@.c and <a href="mailto:a@b.c">a@b.c</a></p>',
+    );
   });
 
   describe("raw HTML shown as text", () => {

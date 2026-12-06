@@ -658,6 +658,46 @@ describe("guardTree", () => {
       ).toEqual([node("p", node("a", node(between, text("in"))))]);
     });
 
+    it("places a tag of a declared kind as the element of its kind", () => {
+      const kinds = {
+        tagKinds: { A: "interactive", Box: "block", Icon: "inline" },
+      } as const;
+      const tagNames = ["A", "Box", "Icon"];
+      const guardKinds = (...children: unknown[]) =>
+        guardTree({ type: "root", children }, { tagNames, ...kinds }).children;
+
+      expect(guardKinds(node("p", node("a", node("A", text("in")))))).toEqual([
+        node("p", node("a", text("in"))),
+      ]);
+      expect(guardKinds(node("p", node("A", node("A", text("in")))))).toEqual([
+        node("p", node("A", text("in"))),
+      ]);
+      expect(guardKinds(node("p", node("A", node("a", text("in")))))).toEqual([
+        node("p", node("A", text("in"))),
+      ]);
+      expect(guardKinds(node("p", text("a"), node("Box", text("b"))))).toEqual([
+        node("p", text("a"), text("b")),
+      ]);
+      expect(guardKinds(node("Box", node("p", text("b"))))).toEqual([
+        node("Box", node("p", text("b"))),
+      ]);
+      expect(guardKinds(node("Icon", node("p", text("b"))))).toEqual([
+        node("Icon", text("b")),
+      ]);
+      expect(
+        guardTree(
+          {
+            type: "root",
+            children: [node("p", node("a", node("A", text("x"))))],
+          },
+          {
+            tagNames,
+            tagKinds: { A: undefined, Box: "other", p: "inline" } as never,
+          },
+        ).children,
+      ).toEqual([node("p", node("a", node("A", text("x"))))]);
+    });
+
     it("drops a checkbox below a link, at any depth", () => {
       const checkbox = {
         type: "element",
@@ -722,6 +762,33 @@ describe("guardTree", () => {
           },
         ],
       });
+    });
+
+    it("says which limit it met, so nothing is cut short silently", () => {
+      const met: string[] = [];
+      const wide = {
+        type: "root",
+        children: Array.from({ length: 3 }, () => ({
+          type: "text",
+          value: "x",
+        })),
+      };
+      const onLimit = (limit: string) => met.push(limit);
+
+      guardTree(wide, { maxNodes: 2, onLimit });
+      guardTree(doubling(3), { maxDepth: 2, onLimit });
+      guardTree(wide, { onLimit });
+      guardTree(
+        {
+          type: "root",
+          children: [
+            { type: "element", tagName: "p", properties: {}, children: [] },
+          ],
+        },
+        { maxDepth: 1, onLimit },
+      );
+
+      expect(met).toEqual(["maxNodes", "maxDepth"]);
     });
 
     it("draws no more nodes than the budget", () => {

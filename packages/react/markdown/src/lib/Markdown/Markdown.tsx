@@ -26,12 +26,16 @@ export default function Markdown({
   sanitize = true,
   idPrefix,
   linkSchemes,
+  tagKinds,
+  limits,
 }: MarkdownProps): ReactElement {
   const { tree } = readMarkdown(source, {
     sanitize,
     tags: components,
     idPrefix,
     linkSchemes,
+    tagKinds,
+    limits,
   });
   return (
     <MarkdownTree
@@ -39,6 +43,8 @@ export default function Markdown({
       components={components}
       idPrefix={idPrefix}
       linkSchemes={linkSchemes}
+      tagKinds={tagKinds}
+      limits={limits}
     />
   );
 }

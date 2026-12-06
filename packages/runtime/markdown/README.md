@@ -39,7 +39,8 @@ synchronous.
 | `tags` | none | The tags the text may use: names that start with a capital letter, as a list or as a drawer's components map, whose entries with no component (`undefined` or `null`) are unknown tags, as a drawer refuses them. With none, the text is plain Markdown. |
 | `limits` | `DEFAULT_LIMITS` | Any of `MarkdownLimits` to raise or lower; see "Limits and time". |
 | `linkSchemes` | none | Extra schemes a Markdown link may use (`["ds"]` for `[Button](ds:Button)`), in any case, kept on its `href` as written: links, reference links and `<ds:Button>` only, never images, tags or literal autolinks. A name that is not a scheme's, or `javascript`, `vbscript`, `data`, `blob` or `file`, throws a `TypeError`. Pass the same list to `guardTree`. |
-| `idPrefix` | none | What every id in the tree starts with, and every reference to one (a footnote's link and `aria-describedby`): with `"intro-"`, `# Hello` gets `intro-user-content-hello` and the footnotes heading `intro-footnote-label`. Give each text drawn on one page its own, so their ids never collide, and pass the same prefix to `guardTree`. |
+| `tagKinds` | none | What each tag's component draws: `block`, `inline` or `interactive`, as `{ Callout: "block", Link: "interactive" }`. A tag of a declared kind is placed as the HTML element of its kind; one out of place is unwrapped, its content kept, as `guardTree` unwraps it. Pass the same kinds to the drawer. |
+| `idPrefix` | none | What every id in the tree starts with, and every reference to one (a footnote's link and `aria-describedby`): with `"intro-"`, `# Hello` gets `intro-user-content-hello` and the footnotes heading `intro-footnote-label`. Give each text drawn on one page its own, so their ids never collide, and pass the same prefix to `guardTree`. A prefix must start with a letter and hold only letters, digits, `_` and `-`; any other throws a `TypeError`. |
 
 `errors` lists `{ line, column, message }`:
 
@@ -71,7 +72,7 @@ same Markdown, with no error.
 | Feature | Read by | Notes |
 |---|---|---|
 | CommonMark 0.31.2 | markdown-it | All 652 examples read to the trees the previous micromark reader gave; see "Differences" for what else differs |
-| Tables, `~~strikethrough~~` | markdown-it | Single-tilde strikethrough (`~a~`) is **not** supported, and stays text; a run of three or more tildes is text, as GFM says |
+| Tables, strikethrough | markdown-it, single tildes this package | `~a~` and `~~a~~` strike through, a single tilde pairing only with a single one; a run of three or more tildes is text, as GFM 6.5 says |
 | Task list items | this package | `[ ]`, `[x]` or `[X]` at the start of an item's first paragraph |
 | Footnotes | this package | GFM's syntax and markup: ids, back references, the `footnotes` section; linear in the number of notes |
 | Autolink literals | this package | `www.`, `http(s)://` and e-mail addresses, to the GFM specification, including its trail and parenthesis rules |
@@ -91,42 +92,58 @@ follows CommonMark 0.31.2 or GFM, or, where they are silent, GitHub's
 cmark-gfm; "markdown-it" means a difference this package leaves to its
 parser, since correcting it would mean rewriting a rule.
 
+#### Differences an author may meet
+
 | Class (a smallest text) | Previous reader | This reader | Follows the specification |
 |---|---|---|---|
-| Single tilde (`~one~`) | struck through | text | this reader (GitHub) |
-| No-break space as a fence's info | no language | `language-` and the no-break space | this reader (CommonMark 4.5 trims spaces and tabs only; GitHub) |
+| Table header with no pipe (`C` then `-\|`), in a quote too | a one-column table | a paragraph | previous reader (GFM 4.10: a row is cells separated by pipes; GitHub) — markdown-it requires a pipe in the header |
+| Table in a quote with lazy lines | as GitHub, mostly | otherwise | previous reader (GFM 4.10; GitHub) — markdown-it |
+
+#### Every other difference
+
+| Class (a smallest text) | Previous reader | This reader | Follows the specification |
+|---|---|---|---|
 | Carriage return line endings | kept in text and code | read as line feeds | this reader (CommonMark 2.1) |
-| Empty list item opening a container (`z` then `>-`; code then `0.`; `-\t2)`) | text | an empty item | this reader (CommonMark 5.2: only an item that would interrupt a paragraph is refused; GitHub) |
+| No-break space as a fence's info | no language | `language-` and the no-break space | this reader (CommonMark 4.5 trims spaces and tabs only; GitHub) |
+| Empty list item opening a container (`z` then `>-`; code then `0.`; `-\t2)`) | text | an empty item | this reader (CommonMark 5.3: only an item that would interrupt a paragraph must not be empty; GitHub) |
+| Paragraph after a nested empty item (`>- -`, `>`, `>   =`) | lazy text | a paragraph | this reader (CommonMark 5.2; GitHub) |
+| List item before a quote's blank lines (`>- [`, `>`, `>`) | loose | tight | this reader (CommonMark 5.3; GitHub) |
 | Blank lines after indented code (`\tx` then `\t `) | kept in the code | left out | this reader (CommonMark 4.4) |
-| Lines indented as code after an empty quote or a container (`>` then `\t[` and `\tf`) | two code blocks | one | this reader (CommonMark 4.4; GitHub) |
-| Unclosed fence over blank lines (`>~~~` then `>` and `>`) | empty | the blank lines | this reader (CommonMark 4.5; GitHub) |
+| Lines indented as code after an empty quote or a container | two code blocks | one | this reader (CommonMark 4.4; GitHub) |
+| Unclosed fence over blank lines, outside a list item (`>~~~`, `>`, `>`) | empty | the blank lines | this reader (CommonMark 4.5; GitHub) |
 | Hard line break after a tab (`a\t  ` then a line) | none | a break | this reader (CommonMark 6.7) |
-| Task item check holding a tab (`- [\t] a`), or on the item's second line | text | a task item | this reader (GFM 5.3's text; GitHub reads text) |
+| Emphasis delimiter runs (`*a***a*`, `\**a**`, `*_*a`) | otherwise | as GitHub | this reader (CommonMark 6.2) |
+| Code span holding only a line ending (`b  `, ` `` `, ` `` `) | empty | a space | this reader (CommonMark 6.1) |
+| Code span over a lazy line (`- [```` then ` -```) | keeps the lazy line's indentation | drops it | this reader (CommonMark 4.8: a paragraph's lines lose their indentation; GitHub keeps it) |
+| Task item check holding a tab (`- [\t] a`), or on the item's second line | text | a task item | this reader (GFM 5.3: any whitespace in the check; GitHub reads text) |
 | HTML line after a container's paragraph (`> a` then `<b>`) | ends the quote, an HTML block | a lazy line of the paragraph | this reader (CommonMark 4.6: a lone tag cannot interrupt a paragraph; GitHub ends the quote) |
 | Autolink literal after a bracket (`[www.example.com`) | linked | text | this reader (GFM 6.9: only after whitespace, `*`, `_`, `~` or `(`; GitHub) |
 | A footnote reference in a link's text (`[a [^1]](x)`) | a link inside the link, which a browser splits | moved just after the link | this reader (HTML allows no link in a link) |
 | An autolink in a link's text (`[<https://a.b>](c)`) | a link inside the link | its text | this reader (HTML allows no link in a link) |
-| `<Callout title={(x = 1)}>` alone on a line, without tags | an HTML block, hidden | text | this reader (no valid HTML attribute; cmark) |
-| Ordered items in a quote with nested bullets (two READMEs of a wider sample) | tight | loose | this reader (cmark) |
-| Table header with no pipe (`C` then `-\|`), in a quote too | a one-column table | a paragraph | previous reader (GFM 4.10: a row is cells separated by pipes; GitHub) — markdown-it |
-| Table in a quote with lazy lines | as GitHub, mostly | otherwise | previous reader — markdown-it |
-| No-break space line after a table | a row | a paragraph | previous reader (CommonMark 2.1: not whitespace) — markdown-it trims it |
-| HTML line after a table (`a\|b`, `-\|-`, `<b>`) | ends the table | a row | previous reader (GFM 4.10; GitHub) — markdown-it |
-| Empty list item before two blank lines (`-`, two blank lines, `-`) | one list | two lists | previous reader (CommonMark 5.3; GitHub) — markdown-it |
-| Partial tab in a container (`>>\t\tf`, `>\t<b>`, `- \t \|` in a quote) | the columns left | the tab kept, or counted whole | previous reader (CommonMark 2.2; GitHub) — markdown-it |
+| `<Callout title={(x = 1)}>` alone on a line, without tags | an HTML block, hidden | text | this reader (CommonMark 6.6: no valid attribute value, so no tag) |
+| Ordered items in a quote with nested bullets (two READMEs of a wider sample) | tight | loose | this reader (CommonMark 5.3) |
+| No-break space after a lone tag (`<t>` and a no-break space) | a paragraph | an HTML block | previous reader (CommonMark 4.6: only spaces or tabs may follow; GitHub) — markdown-it |
+| No-break space line after a table | a row | a paragraph | previous reader (CommonMark 2.1: not whitespace; GitHub) — markdown-it trims it |
+| Empty list item before two blank lines (`-`, two blank lines, `-`) | one list | two lists | previous reader (CommonMark 5.2 and 5.3; GitHub) — markdown-it |
+| Partial tab in a container (`>>\t\tf`, `>\t<b>`, `   -\té`) | the columns left | the tab kept, or counted whole | previous reader (CommonMark 2.2; GitHub) — markdown-it |
 | Line indented as code, lazy after a container's paragraph (`>>[` then `    <script`) | a lazy line | a code block | previous reader (CommonMark 5.1; GitHub) — markdown-it |
-| Lines after a link reference definition (`>[r]:x` then `f`; `[r]:u` then `\tz`) | stay in the paragraph | a new block, out of the quote | previous reader (CommonMark 4.7; GitHub) — markdown-it |
+| Lines after a link reference definition (`>[r]:x` then `f`) | stay in the paragraph | a new block, out of the quote | previous reader (CommonMark 4.7; GitHub) — markdown-it |
 | Indentation in raw HTML over lines (`]<!--` then ` -->`) | dropped | kept | previous reader (CommonMark 4.8; GitHub) — markdown-it |
 | Processing instruction after an unclosed comment (`\|<!--<??>`) | raw HTML | text | previous reader (CommonMark 6.6; GitHub) — markdown-it |
-| Unpaired surrogate before `_` (`\ude00_)_`) | text | emphasis | previous reader (CommonMark 6.2) — markdown-it |
-| Code span over a lazy line (`- [```` then ` -```) | keeps the lazy line's indentation | drops it | previous reader (GitHub) — markdown-it |
-| Inline markup in an autolink literal's path (`www.*b*`, `http://c[^n]`) | in the URL | read first, ending the URL | previous reader (GFM 6.9: the path runs to whitespace; GitHub) — markdown-it reads inline markup before literals are found |
-| HTML block left open in a container (`- <!--`, `><!--` then `>`) | one line ending more | one line ending less | neither in every case: this reader matches GitHub in list items, the previous reader in quotes |
-| Escape or character reference in an autolink literal (`www.\[`, `www.a/?q=a&amp;b`) | kept as written | decoded first | neither: GFM is silent; GitHub keeps the source, this reader applies CommonMark 2.4 and 2.5 first |
-| Autolink literal inside an open bracket (`[a@.c`, `[ http://a`) | none linked | linked after a space | neither: GitHub links e-mail addresses there and no URL |
-| Autolink literal after raw HTML or code (`<t>www._`, `` `<!-->www.> ``) | as micromark finds it | as this reader finds it | neither: GFM 6.9 allows none there; GitHub links none |
+| Unpaired surrogate before `_` (`\ude00_)_`) | text | emphasis | previous reader (CommonMark 2.1 and 6.2: neither punctuation nor whitespace) — markdown-it |
+| Inline markup in an autolink literal's path (`www.*b*`, `www.~~a~~`, `http://c[^n]`) | in the URL | read first, ending the URL | previous reader (GFM 6.9: the path runs to whitespace or `<`; GitHub) — markdown-it reads inline markup before literals are found |
+| HTML block left open in a container (`- <!--`, `><!--` then `>`) | one line ending more | one line ending less | neither: this reader matches GitHub in list items, the previous reader in quotes |
+| Unclosed fence in a list item over blank lines | empty | the line endings | neither: GitHub keeps the item's indentation |
+| Task item check before a line ending (`- [ ] ` then `f`) | the next line after a space | after a line ending | neither: GFM 5.3 is silent; GitHub reads no task there |
+| Escape or character reference in an autolink literal (`www.\[`, `www.a/?q=a&amp;b`) | kept as written | decoded first | neither: GFM 6.9 is silent; GitHub keeps the source, this reader applies CommonMark 2.4 and 2.5 first |
+| Autolink literal inside an open bracket (`[ http://a`) | none linked | linked after a space | neither: GitHub links e-mail addresses there and no URL |
+| Autolink literal after raw HTML or code (`<t>www._`) | as micromark finds it | as this reader finds it | neither: GFM 6.9 allows none there; GitHub links none |
 | A text with tags and a stray `<` (`<3`, `a <= b`) | an error, and plain Markdown | read with its tags, no error | not a specification matter |
 | Error messages for tags | micromark's, at its position | the package's own, at the tag or attribute | not a specification matter |
+
+Single-tilde strikethrough (`~one~`, GFM 6.5), a heading or a fence over a
+delimiter row, a lone tag after a table, and e-mail domains with an empty
+part (`a@.c`, GFM 6.9) now read as the specifications and GitHub do.
 
 ### What a tag's attributes may hold
 
@@ -236,15 +253,22 @@ is. A stored tree may hold only what the reader produces:
   hydration keeps the server's HTML. A known element out of place (a
   paragraph in a paragraph, a link in a link, a row outside a table) is
   unwrapped and its content kept; text where only the parts of a list or
-  table may sit is dropped. A tag sits wherever text may, and its content is
-  checked as if it were not there: only its component knows what it draws,
-  so a tag used in a line of text must draw phrasing content, and one used
-  in a link's text no link or control.
+  table may sit is dropped. A tag whose kind `tagKinds` declares is placed,
+  and its content checked, as the element of its kind (`TAG_KIND_ELEMENTS`:
+  a block tag as a quote, an inline tag as emphasis, an interactive tag as
+  a link, so never below a link or another interactive tag). An undeclared
+  tag sits wherever text may, and its content is checked as if it were not
+  there: only its component knows what it draws, so one used in a line of
+  text must draw phrasing content, and one in a link's text no link or
+  control.
 - **Size**: a node object met twice (a tree whose nodes are shared, as
   `structuredClone` keeps them) is refused the second time, and so is every
   node past `MAX_TREE_NODES` (262,144, four for each character of the
   longest text read by default; the densest text measured makes three), so
-  guarding takes time linear in the tree.
+  guarding takes time linear in the tree. A tree read with raised `limits`
+  is guarded with the same `limits`, from which both bounds follow, and
+  `onLimit` is called with the limit met whenever anything is refused for
+  one, so a drawer never draws a tree cut short without knowing.
 
 Every tree `readMarkdown` returns, sanitised or not, comes back unchanged:
 over the CommonMark examples, the corpus and 8,000 seeded random texts.
@@ -325,6 +349,8 @@ From `@canonical/markdown-core/draw`:
   carry and hold, for a drawer that sets each property by name.
 - `extractHeadings`, `Heading`, `HeadingDepth` — a tree's headings, for a
   table of contents drawn from a stored tree.
+- `TAG_KIND_ELEMENTS`, `TagKind`, `TagKinds` — the kinds a tag may be
+  declared as, and the element whose rules each kind follows.
 - `isTagName`, `TagList` — whether a name is a tag, drawn by a component,
   and the list of tags `guardTree` takes.
 - `toAttributeName` — the HTML attribute a property is drawn as.

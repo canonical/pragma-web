@@ -1,4 +1,6 @@
-import type { MarkdownContent, MarkdownRoot } from "../tree/types.js";
+import guardTree from "../guardTree/guardTree.js";
+import type { GuardTreeOptions } from "../guardTree/types.js";
+import type { MarkdownContent } from "../tree/types.js";
 import { HEADING_DEPTHS } from "./constants.js";
 import getText from "./getText.js";
 import type { Heading } from "./types.js";
@@ -24,14 +26,20 @@ function isFootnotes(node: MarkdownContent): boolean {
  * drawer draws from the same tree. It reads the tree, not the text, so it
  * follows whatever options the text was read with (its tags, its limits,
  * its id prefix), and it needs no parser, so it can list the headings of a
- * stored tree. The "Footnotes" heading generated for footnotes is not
+ * stored tree. The tree is guarded first (`guardTree`, with the same
+ * options a drawer gives it), so it lists only headings a drawer draws, with
+ * ids it keeps, and a tree that is not one, or whose nodes repeat, cannot
+ * hang or break it. The "Footnotes" heading generated for footnotes is not
  * listed.
  */
 export default function extractHeadings(
-  tree: MarkdownRoot,
+  tree: unknown,
+  options: GuardTreeOptions = {},
 ): readonly Heading[] {
   const headings: Heading[] = [];
-  const pending: MarkdownContent[] = [...tree.children].reverse();
+  const pending: MarkdownContent[] = [
+    ...guardTree(tree, options).children,
+  ].reverse();
   for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
     if (node.type !== "element") {
       continue;

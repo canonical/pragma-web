@@ -31,13 +31,6 @@ const CLASSES: readonly DifferenceClass[] = [
     follows: "this reader",
     matches: /\r/,
   },
-  // GFM's strikethrough takes two tildes only on GitHub; the previous
-  // reader struck single tildes through.
-  {
-    name: "single tilde",
-    follows: "this reader",
-    matches: /(?:^|[^~])~[^~\n]+~(?:[^~]|$)/,
-  },
   // CommonMark 4.5 trims an info string of spaces and tabs only; GitHub
   // keeps a no-break space as the language.
   {
@@ -103,7 +96,7 @@ const CLASSES: readonly DifferenceClass[] = [
   {
     name: "partial tab in a container",
     follows: "the previous reader",
-    matches: /(?:^|\n)(?:>[ \t]?)*(?:>|[-*+]|\d{1,9}[.)])[ ]?\t/,
+    matches: /(?:^|\n)[ ]{0,3}(?:>[ \t]?)*(?:>|[-*+]|\d{1,9}[.)])[ ]?\t/,
   },
   // A no-break space is not whitespace (CommonMark 2.1), so a line holding
   // one is a table row; markdown-it trims it away.
@@ -124,7 +117,7 @@ const CLASSES: readonly DifferenceClass[] = [
   {
     name: "unclosed fence over blank lines",
     follows: "this reader",
-    matches: /(?:```|~~~)[^\n]*\n(?:[> \t]*\n)*[> \t]*$/,
+    matches: /^(?:>[ \t]?)*[ \t]*(?:```|~~~)[^\n]*\n(?:[> \t]*\n)*[> \t]*$/,
   },
   // CommonMark 4.4: consecutive indented lines after a container are one
   // code block, as GitHub reads them.
@@ -132,7 +125,7 @@ const CLASSES: readonly DifferenceClass[] = [
     name: "indented code lines after a container",
     follows: "this reader",
     matches:
-      /(?:>|```|~~~|[-*+]|\d{1,9}[.)])[ \t]*\n(?:>[ \t]?)*(?: {4}|\t)[^\n]*\n(?:>[ \t]?)*(?: {4}|\t)/,
+      /(?:>|```|~~~|[-*+]|\d{1,9}[.)])[ \t]*\n(?:[ \t]*\n)*(?:>[ \t]?)*(?: {4}|\t)[^\n]*\n(?:>[ \t]?)*(?: {4}|\t)/,
   },
   // CommonMark 5.1 and 5.2: a line indented as code after a container's
   // paragraph is a lazy continuation line; markdown-it ends the container.
@@ -148,13 +141,6 @@ const CLASSES: readonly DifferenceClass[] = [
     follows: "the previous reader",
     matches: /[\ud800-\udfff]/,
   },
-  // GFM 4.10: a table ends where another block begins; markdown-it reads an
-  // HTML line there as a row.
-  {
-    name: "HTML line after a table",
-    follows: "the previous reader",
-    matches: /-\|[^\n]*\n<\/?[A-Za-z][A-Za-z0-9-]*>$/,
-  },
   // CommonMark 4.6: a lone tag (type 7) cannot interrupt a paragraph, so it
   // is a lazy line; GitHub and the previous reader end the container.
   {
@@ -167,7 +153,7 @@ const CLASSES: readonly DifferenceClass[] = [
   {
     name: "HTML block left open in a container",
     follows: "neither",
-    matches: new RegExp(String.raw`^${C}(?:>|[-*+]|\d{1,9}[.)])[ \t]*<`),
+    matches: new RegExp(String.raw`(?:^|\n)${C}(?:>|[-*+]|\d{1,9}[.)])[ \t]*<`),
   },
   // CommonMark 4.8: a paragraph's lines lose their indentation, inside raw
   // HTML too; markdown-it keeps it.
@@ -203,7 +189,7 @@ const CLASSES: readonly DifferenceClass[] = [
   {
     name: "inline markup in an autolink literal's path",
     follows: "the previous reader",
-    matches: /(?:www\.|:\/\/)[^\s]*[[*_`]/,
+    matches: /(?:www\.|:\/\/)[^\s]*[[*_`~]/,
   },
   // GFM 6.9: a literal follows only whitespace, `*`, `_`, `~` or `(`.
   {
@@ -225,12 +211,63 @@ const CLASSES: readonly DifferenceClass[] = [
     follows: "neither",
     matches: /[>`]www\./,
   },
-  // CommonMark 6.1 and 4.8: a lazy line's indentation in a code span;
-  // GitHub and the previous reader keep it, markdown-it drops it.
+  // CommonMark 4.8: a paragraph's lines lose their indentation before its
+  // inlines are read, a lazy line's too, so a code span over it holds none;
+  // GitHub and the previous reader keep it.
   {
     name: "code span over a lazy line",
-    follows: "the previous reader",
+    follows: "this reader",
     matches: /`[^`\n]*\n[ \t]+[^\n]*`/,
+  },
+  // CommonMark 6.2's rules for runs of `*` and `_` (the rule of three,
+  // an escaped first delimiter): markdown-it and GitHub read them alike.
+  {
+    name: "emphasis delimiter runs",
+    follows: "this reader",
+    matches: /^[^\n]*(?:\*\*|\*_|_\*)[^\n]*$/,
+  },
+  // CommonMark 6.1: a code span holding only a line ending holds a space.
+  {
+    name: "code span holding only a line ending",
+    follows: "this reader",
+    matches: /``?\n``?|`` ?\n? ?``/,
+  },
+  // GFM 5.3 is silent on a check alone on its line: GitHub reads no task
+  // there; both readers do, with different whitespace after it.
+  {
+    name: "task item check before a line ending",
+    follows: "neither",
+    matches: /\[[ xX]\][ \t]*\n/,
+  },
+  // CommonMark 5.3: a list whose items no blank line separates is tight,
+  // blank quote lines after it included; GitHub reads it so.
+  {
+    name: "list item before a quote's blank lines",
+    follows: "this reader",
+    matches:
+      /(?:^|\n)(?:>[ \t]*)+(?:[-*+]|\d{1,9}[.)])[^\n]*(?:\n(?:>[ \t]*)+)+$/,
+  },
+  // CommonMark 5.2: a paragraph after a nested empty item, in a loose item;
+  // GitHub reads it so.
+  {
+    name: "paragraph after a nested empty item",
+    follows: "this reader",
+    matches: /(?:[-*+]|\d{1,9}[.)])[ \t]+(?:[-*+]|\d{1,9}[.)])[ \t]*\n/,
+  },
+  // An unclosed fence in a list item over blank lines: GitHub keeps the
+  // item's indentation, this reader the line endings, the previous reader
+  // neither.
+  {
+    name: "unclosed fence in a list item over blank lines",
+    follows: "neither",
+    matches: /(?:[-*+]|\d{1,9}[.)])[ \t]+(?:```|~~~)[^\n]*\n(?:[ \t]*\n)+/,
+  },
+  // CommonMark 4.6: a lone tag starts an HTML block only when nothing but
+  // spaces or tabs follows it; markdown-it takes a no-break space for one.
+  {
+    name: "no-break space after a lone tag",
+    follows: "the previous reader",
+    matches: /<\/?[A-Za-z][^>\n]*>[ \t]*\u00a0/,
   },
 ];
 
@@ -251,6 +288,11 @@ const CONTAINERS: readonly string[] = [
   "  ",
   "\t",
   "[^n]: ",
+  "1. > ",
+  "> 1. ",
+  "- - ",
+  "[^n]: > ",
+  "\t> ",
 ];
 
 /** Inline constructs, with Unicode, entities, escapes and raw HTML. */
@@ -362,6 +404,78 @@ function generateDocuments(seed: number, count: number): string[] {
   return documents;
 }
 
+/**
+ * Random documents of nested blocks: up to three levels of quotes, list
+ * items (bullets, ordered, tasks, tabs) and footnote definitions around the
+ * block constructs, each holding runs of inline constructs, with CRLF and
+ * tabs now and then, as a reviewer's generator built them.
+ */
+function generateNested(seed: number, count: number): string[] {
+  const random = createRandom(seed);
+  const inline = () =>
+    Array.from(
+      { length: 1 + Math.floor(random() * 6) },
+      () => pick(random, INLINES) + (random() < 0.4 ? " " : ""),
+    ).join("");
+  const paragraph = () =>
+    Array.from({ length: 1 + Math.floor(random() * 3) }, inline).join(
+      pick(random, ["\n", "\n", "  \n", "\\\n"]),
+    );
+  const blocks = (depth: number): string =>
+    Array.from({ length: 1 + Math.floor(random() * 3) }, () =>
+      block(depth),
+    ).join(pick(random, ["\n\n", "\n", "\n\n\n"]));
+  const block = (depth: number): string => {
+    const choice = random();
+    if (depth < 3 && choice < 0.12) {
+      return blocks(depth + 1)
+        .split("\n")
+        .map((line) => (random() < 0.1 ? "" : "> ") + line)
+        .join("\n");
+    }
+    if (depth < 3 && choice < 0.24) {
+      const marker = pick(random, [
+        "- ",
+        "* ",
+        "1. ",
+        "2) ",
+        "- [ ] ",
+        "- [x] ",
+        "-\t",
+        "10. ",
+      ]);
+      const indent = " ".repeat(marker.replace("\t", "  ").length);
+      return Array.from(
+        { length: 1 + Math.floor(random() * 3) },
+        () =>
+          marker +
+          blocks(depth + 1)
+            .split("\n")
+            .join(`\n${indent}`),
+      ).join(pick(random, ["\n", "\n\n"]));
+    }
+    if (depth < 3 && choice < 0.28) {
+      return `[^n]: ${blocks(depth + 1)
+        .split("\n")
+        .join("\n    ")}`;
+    }
+    return pick(random, BLOCKS)(paragraph());
+  };
+  return Array.from({ length: count }, () => {
+    let text = blocks(0);
+    if (random() < 0.3) {
+      text += "\n\n[^n]: nn\n[r]: /ref";
+    }
+    if (random() < 0.1) {
+      text = text.replace(/\n/g, "\r\n");
+    }
+    if (random() < 0.1) {
+      text = text.replace(/ /g, "\t");
+    }
+    return text;
+  });
+}
+
 /** Tell whether this reader and the previous one read a text differently. */
 function differs(source: string): boolean {
   return [true, false].some(
@@ -416,7 +530,10 @@ describe("differences from the previous reader", () => {
   it("names every class of difference over every construct in every container", () => {
     const unnamed = new Set<string>();
     const counts: Record<string, number> = {};
-    for (const source of [1, 2].flatMap((seed) => generateDocuments(seed, 4))) {
+    for (const source of [
+      ...[1, 2].flatMap((seed) => generateDocuments(seed, 4)),
+      ...generateNested(3, 3_000),
+    ]) {
       if (differs(source)) {
         const smallest = minimize(source);
         const name = classify(smallest);

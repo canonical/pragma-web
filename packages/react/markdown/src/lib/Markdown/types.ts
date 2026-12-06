@@ -1,3 +1,4 @@
+import type { MarkdownLimits, TagKinds } from "@canonical/markdown-core";
 import type { MarkdownComponents } from "../types.js";
 
 /**
@@ -44,4 +45,18 @@ export type MarkdownProps = {
    * `file` throw. Defaults to none.
    */
   readonly linkSchemes?: readonly string[];
+  /**
+   * What each tag's component draws: `block`, `inline` or `interactive`. A
+   * tag of a declared kind is placed as the HTML element of its kind, so an
+   * interactive tag never sits in a link and a block tag never in a line,
+   * and the browser keeps the server's HTML. Defaults to none: an
+   * undeclared tag sits wherever text may, and what it draws is its
+   * component's responsibility.
+   */
+  readonly tagKinds?: TagKinds;
+  /**
+   * Limits to read and draw the text with, in place of `DEFAULT_LIMITS`. A
+   * text past one is drawn as written, in one paragraph of plain text.
+   */
+  readonly limits?: Partial<MarkdownLimits>;
 };

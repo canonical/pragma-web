@@ -73,13 +73,12 @@ const accepted = [
  * the same text compiled as plain Markdown (MDX's `md` format: micromark,
  * the previous reader's parser, with the preset's plugins); and the text
  * compiled as MDX. Where `Markdown` and plain Markdown differ, the cause is
- * the reading (the parsers, sanitising, single tildes); where plain
+ * the reading (the parsers, sanitising); where plain
  * Markdown and MDX differ, it is the MDX language.
  */
 type Cause =
   | "tags Markdown refuses, which MDX draws"
   | "unsafe URLs, which Markdown removes"
-  | "single tildes, which micromark strikes through"
   | "the parsers, which read the text otherwise"
   | "indentation, which MDX does not read as code"
   | "raw HTML, which MDX draws as JSX"
@@ -137,18 +136,15 @@ function findReadingCause(
   ours: Node | undefined,
   theirs: Node | undefined,
 ): Cause {
-  if (
+  const removedUrl =
     ours instanceof Element &&
     theirs instanceof Element &&
-    ours.localName === theirs.localName
-  ) {
-    return "unsafe URLs, which Markdown removes";
-  }
-  const struck =
-    theirs instanceof Element &&
-    (theirs.localName === "del" || theirs.querySelector("del") !== null);
-  return struck && /~/.test(ours?.textContent ?? "")
-    ? "single tildes, which micromark strikes through"
+    ours.localName === theirs.localName &&
+    ["href", "src"].some(
+      (name) => !ours.hasAttribute(name) && theirs.hasAttribute(name),
+    );
+  return removedUrl
+    ? "unsafe URLs, which Markdown removes"
     : "the parsers, which read the text otherwise";
 }
 
@@ -265,9 +261,9 @@ describe("MDX parity", () => {
   }, 120_000);
 
   it.each([
-    ["~one~", "single tildes, which micromark strikes through"],
     ["C\n-|", "the parsers, which read the text otherwise"],
     ["-\n\n\n-", "the parsers, which read the text otherwise"],
+    ["~~~ \u00a0\nx\n~~~", "the parsers, which read the text otherwise"],
     ["[x](javascript:alert(1))", "unsafe URLs, which Markdown removes"],
     ["Press <kbd>K</kbd>.", "raw HTML, which MDX draws as JSX"],
     ["a\n\n    code", "indentation, which MDX does not read as code"],

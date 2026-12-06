@@ -206,7 +206,8 @@ function readEmail(text: string, at: number): number {
   let data = false;
   for (;;) {
     const code = text.charCodeAt(end);
-    if (code === 46 && isAlphanumeric(text.charCodeAt(end + 1))) {
+    // A domain's first part may not be empty (GFM 6.9): `a@.c` is no address.
+    if (code === 46 && data && isAlphanumeric(text.charCodeAt(end + 1))) {
       dot = true;
     } else if (code === 45 || code === 95 || isAlphanumeric(code)) {
       data = true;

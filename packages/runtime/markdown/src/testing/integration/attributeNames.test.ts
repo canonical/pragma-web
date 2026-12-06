@@ -40,7 +40,7 @@ describe("attribute names from a hazardous pool", () => {
     60_000,
   );
 
-  it("never make guarding throw, nor reach the guarded tree", () => {
+  it("never make guarding a JSON tree throw, nor reach the guarded tree", () => {
     const random = createRandom(3);
     for (let run = 0; run < RUNS; run += 1) {
       const tree = generateTree(random);

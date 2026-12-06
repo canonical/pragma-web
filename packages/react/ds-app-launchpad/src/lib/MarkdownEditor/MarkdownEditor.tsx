@@ -87,7 +87,8 @@ const MarkdownEditor = forwardRef(
     ref: React.Ref<HTMLTextAreaElement>,
   ): React.ReactElement => {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const idPrefix = `${useId()}-`;
+    // useId may hold characters an id prefix may not, such as `«` or `:`.
+    const idPrefix = `preview${useId().replace(/[^\w-]/g, "")}-`;
     const previewRef = useRef<HTMLDivElement>(null);
 
     const [internalEditMode, setInternalEditMode] = useState<EditMode>("write");

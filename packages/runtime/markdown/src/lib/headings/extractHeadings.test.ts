@@ -8,7 +8,9 @@ function headingsOf(
   source: string,
   options?: Parameters<typeof readMarkdown>[1],
 ) {
-  return extractHeadings(readMarkdown(source, options).tree);
+  return extractHeadings(readMarkdown(source, options).tree, {
+    tagNames: options?.tags ?? [],
+  });
 }
 
 describe("extractHeadings", () => {
@@ -81,5 +83,39 @@ describe("extractHeadings", () => {
         ],
       }),
     ).toEqual([{ depth: 3, id: "user-content-x", text: "X" }]);
+  });
+
+  it("guards the tree first, so it lists only what a drawer draws", () => {
+    const cycle = {
+      type: "element",
+      tagName: "p",
+      properties: {},
+      children: [] as unknown[],
+    };
+    cycle.children.push(cycle);
+
+    expect(
+      extractHeadings(structuredClone({ type: "root", children: [cycle] })),
+    ).toEqual([]);
+    expect(extractHeadings(null)).toEqual([]);
+    expect(extractHeadings("x")).toEqual([]);
+    expect(
+      extractHeadings({
+        type: "root",
+        children: [
+          {
+            type: "element",
+            tagName: "h1",
+            properties: { id: "location" },
+            children: [{ type: "text", value: "L" }],
+          },
+        ],
+      }),
+    ).toEqual([]);
+    expect(
+      extractHeadings(readMarkdown("# A", { idPrefix: "doc-" }).tree, {
+        idPrefix: "doc-",
+      }),
+    ).toEqual([{ depth: 1, id: "doc-user-content-a", text: "A" }]);
   });
 });

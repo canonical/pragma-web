@@ -1,4 +1,8 @@
-import type { MarkdownTreeData } from "@canonical/markdown-core";
+import type {
+  MarkdownLimits,
+  MarkdownTreeData,
+  TagKinds,
+} from "@canonical/markdown-core";
 import type { MarkdownComponents } from "../types.js";
 
 /**
@@ -34,4 +38,21 @@ export type MarkdownTreeProps = {
    * Defaults to none.
    */
   readonly linkSchemes?: readonly string[];
+  /**
+   * What each tag's component draws (`block`, `inline`, `interactive`), as
+   * the tree was read with: a tag of a declared kind is placed as the HTML
+   * element of its kind. Defaults to none.
+   */
+  readonly tagKinds?: TagKinds;
+  /**
+   * The limits the tree was read with (`readMarkdown`'s `limits`): a tree
+   * deeper or larger than a text within them could make is not drawn.
+   * Defaults to `DEFAULT_LIMITS`.
+   */
+  readonly limits?: Partial<MarkdownLimits>;
+  /**
+   * Called when the tree goes past its limits, with the limit met; the tree
+   * is then not drawn at all, never drawn cut short.
+   */
+  readonly onLimit?: (limit: "maxDepth" | "maxNodes") => void;
 };

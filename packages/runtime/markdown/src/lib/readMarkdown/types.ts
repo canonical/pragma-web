@@ -1,5 +1,5 @@
 import type { MarkdownLimits } from "../limits/types.js";
-import type { TagList } from "../tags/types.js";
+import type { TagKinds, TagList } from "../tags/types.js";
 import type { MarkdownRoot } from "../tree/types.js";
 
 /**
@@ -62,6 +62,14 @@ export type ReadMarkdownOptions = {
    * Defaults to none.
    */
   readonly linkSchemes?: readonly string[];
+  /**
+   * What each tag's component draws (`TagKinds`): `block`, `inline` or
+   * `interactive`. A tag of a declared kind is placed as the HTML element of
+   * its kind is, and one out of place is unwrapped, its content kept, as
+   * `guardTree` unwraps it (an interactive tag inside a link, a block tag in
+   * a line of text). Pass the same kinds to the drawer. Defaults to none.
+   */
+  readonly tagKinds?: TagKinds;
 };
 
 /** What `readMarkdown` returns. */

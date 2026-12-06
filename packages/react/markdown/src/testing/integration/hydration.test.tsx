@@ -167,6 +167,32 @@ describe("server render, then hydration", () => {
     );
   });
 
+  it.each([
+    '[<A href="/x">in</A>](https://ok)',
+    '<A href="/x"><A href="/y">nested</A></A>',
+    "A line with <Box>a block</Box> in it.",
+  ])(
+    "keeps the server's HTML for tags of a declared kind: %s",
+    async (source) => {
+      /** A tag that draws a link. */
+      const A = ({ href, children }: MarkdownTagProps) => (
+        <a href={String(href)}>{children}</a>
+      );
+      /** A tag that draws a block. */
+      const Box = ({ children }: MarkdownTagProps) => <div>{children}</div>;
+      const { recoverable, reported } = await hydrateReporting(
+        <Markdown
+          source={source}
+          components={{ ...defaultComponents, A, Box }}
+          tagKinds={{ A: "interactive", Box: "block" }}
+        />,
+      );
+
+      expect(recoverable).toEqual([]);
+      expect(reported).toEqual([]);
+    },
+  );
+
   it("notices when the browser's components differ from the server's", async () => {
     const { recoverable } = await serverThenHydrate(
       <Markdown source={TEXT} components={components} />,

@@ -17,6 +17,7 @@ export {
   ELEMENT_CONTENT,
   ELEMENT_EXCLUSIONS,
   ELEMENT_PROPERTIES,
+  TAG_KIND_ELEMENTS,
 } from "./lib/elements/constants.js";
 export type * from "./lib/elements/types.js";
 export {
@@ -28,4 +29,4 @@ export { default as extractHeadings } from "./lib/headings/extractHeadings.js";
 export type { Heading, HeadingDepth } from "./lib/headings/types.js";
 export { MAX_TREE_DEPTH, MAX_TREE_NODES } from "./lib/limits/constants.js";
 export { default as isTagName } from "./lib/tags/isTagName.js";
-export type { TagList } from "./lib/tags/types.js";
+export type { TagKind, TagKinds, TagList } from "./lib/tags/types.js";
