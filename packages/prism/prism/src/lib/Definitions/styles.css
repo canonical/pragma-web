@@ -1,0 +1,108 @@
+/* The Definitions lens on the page's intrinsic grid: the tree of terms in
+ * a narrow rail beside the page, which takes the rest, and above it when
+ * the page would be too narrow; the overview takes the whole row, its canvas most of the
+ * viewport's height. Parts stack on the 8px rhythm. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-definitions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--space-300);
+    grid-column: 1 / -1;
+    padding: var(--space-300) var(--grid-margin);
+  }
+
+  /* The rail takes a narrow share and the page the rest, until the page
+   * would fall under its own width: then each takes a whole line. */
+  .prism-definitions-rail {
+    flex: 1 1 16rem;
+    min-inline-size: 0;
+  }
+
+  .prism-definitions-page {
+    flex: 999 1 30rem;
+    min-inline-size: 0;
+  }
+
+  .prism-definitions-tree ul {
+    margin: 0;
+    padding-inline-start: var(--space-200);
+    list-style: none;
+  }
+
+  .prism-definitions-tree > section > ul {
+    padding-inline-start: 0;
+  }
+
+  .prism-definitions-tree [aria-current="page"] {
+    font-weight: 600;
+  }
+
+  .prism-definitions-tree-heading {
+    margin-block: var(--space-200) var(--space-100);
+  }
+
+  .prism-term,
+  .prism-neighbourhood {
+    display: grid;
+    row-gap: var(--space-200);
+  }
+
+  .prism-term > *,
+  .prism-neighbourhood > * {
+    margin: 0;
+  }
+
+  .prism-term-kind {
+    color: var(--color-text-muted);
+  }
+
+  .prism-term-facts,
+  .prism-neighbourhood dl {
+    display: grid;
+    row-gap: var(--space-100);
+    margin: 0;
+  }
+
+  .prism-term-facts > div,
+  .prism-neighbourhood dl > div {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) 3fr;
+    column-gap: var(--space-200);
+  }
+
+  .prism-term-facts dt,
+  .prism-neighbourhood dt {
+    color: var(--color-text-muted);
+  }
+
+  .prism-term-facts dd,
+  .prism-neighbourhood dd {
+    grid-column: 2;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .prism-term-properties {
+    inline-size: 100%;
+  }
+
+  .prism-definitions-overview {
+    display: grid;
+    grid-column: 1 / -1;
+    row-gap: var(--space-200);
+    padding: var(--space-300) var(--grid-margin);
+  }
+
+  .prism-definitions-overview > * {
+    margin: 0;
+  }
+
+  .prism-definitions-overview-canvas {
+    block-size: 75vh;
+    min-block-size: 24rem;
+  }
+}

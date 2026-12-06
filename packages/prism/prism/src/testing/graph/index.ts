@@ -6,3 +6,4 @@ export { default as renderThing } from "./renderThing.js";
 export { testSchema } from "./schema.js";
 export * from "./ThingStory.js";
 export * from "./ThingTestQuery.js";
+export * from "./ontology.js";

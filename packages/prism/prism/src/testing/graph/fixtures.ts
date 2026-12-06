@@ -85,7 +85,7 @@ interface ThingInput {
   readonly version?: string;
 }
 
-function defineThing({
+export function defineThing({
   local,
   type,
   label,

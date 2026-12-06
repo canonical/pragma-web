@@ -1,26 +1,13 @@
-import { type ReactElement, Suspense, useSyncExternalStore } from "react";
+import { type ReactElement, Suspense } from "react";
 import { useRelayEnvironment } from "react-relay";
 import { createOperationDescriptor, getRequest } from "relay-runtime";
+import { useIsHydrating } from "../Answer/index.js";
 import { SearchBoundary } from "../SearchBoundary/index.js";
 import { prismSearchQuery } from "../searchQuery/index.js";
 import ThingList from "./ThingList.js";
 import type { ThingResultsProps } from "./types.js";
 
 const componentCssClassName = "prism-search-page";
-
-const subscribeToNothing = () => () => {};
-
-/**
- * `true` on the server and during the browser's hydration pass, `false`
- * once the page has hydrated; React renders again when it flips.
- */
-function useIsHydrating(): boolean {
-  return useSyncExternalStore(
-    subscribeToNothing,
-    () => false,
-    () => true,
-  );
-}
 
 /**
  * The things the graph's search finds, on the search page.
