@@ -5,24 +5,26 @@ import {
   getRequest,
   type OperationType,
 } from "relay-runtime";
-import AnswerBoundary from "./AnswerBoundary.js";
+import { useIsHydrating } from "../hydration/index.js";
+import { AnswerBoundary, AnswerRead } from "./common/index.js";
+import { LOADING, UNAVAILABLE } from "./constants.js";
 import type { AnswerProps } from "./types.js";
-import useIsHydrating from "./useIsHydrating.js";
 
 /**
- * Draws a query's answer the way every page of the engine does. On the server
- * and while the browser hydrates it reads only what the store holds, so the
- * server never fetches and both draw the same markup; when the store does not
- * hold the answer, both draw `unavailable`. After hydration the query reads
- * the store or the network, so a page the server could not answer fetches
- * once in the browser. A failed query draws `unavailable`, never its error.
+ * Draws a query's answer the way every lens page does. On the server and
+ * while the browser hydrates it reads only what the store holds, so the
+ * server never fetches and both draw the same markup; when the store does
+ * not hold the answer, both draw `unavailable`. After hydration the query
+ * reads the store or the network, so a page the server could not answer
+ * fetches once in the browser. A failed query draws `unavailable`, never its
+ * error. It renders no element of its own, only what it is given.
  */
 export default function Answer<TQuery extends OperationType>({
   query,
   variables,
-  unavailable,
-  loading,
   children,
+  unavailable = <p role="status">{UNAVAILABLE}</p>,
+  loading = <p>{LOADING}</p>,
 }: AnswerProps<TQuery>): ReactElement {
   const environment = useRelayEnvironment();
   const hydrating = useIsHydrating();
@@ -33,11 +35,17 @@ export default function Answer<TQuery extends OperationType>({
   return (
     <AnswerBoundary fallback={unavailable} key={JSON.stringify(variables)}>
       <Suspense fallback={loading}>
-        {!hydrating
-          ? children("store-or-network")
-          : answered
-            ? children("store-only")
-            : unavailable}
+        {hydrating && !answered ? (
+          unavailable
+        ) : (
+          <AnswerRead<TQuery>
+            fetchPolicy={hydrating ? "store-only" : "store-or-network"}
+            query={query}
+            variables={variables}
+          >
+            {children}
+          </AnswerRead>
+        )}
       </Suspense>
     </AnswerBoundary>
   );

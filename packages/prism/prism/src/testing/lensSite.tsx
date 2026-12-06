@@ -132,6 +132,7 @@ export async function serveLens(
     ),
     records: environment.getStore().getSource().toJSON() as RecordMap,
     state,
+    status: answer.status,
   };
 }
 

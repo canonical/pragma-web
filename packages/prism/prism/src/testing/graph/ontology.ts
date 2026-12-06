@@ -55,8 +55,10 @@ export interface TestOntologyClass {
     readonly inherited: boolean;
   }[];
   readonly instances: (args: {
-    readonly first?: number;
+    readonly first?: number | null;
     readonly after?: string | null;
+    readonly last?: number | null;
+    readonly before?: string | null;
   }) => unknown;
 }
 
@@ -106,10 +108,17 @@ function defineOntologyClass(
     get properties() {
       return propertiesOf.get(klass.uri) ?? [];
     },
-    instances: ({ first = 100, after = null }) => {
+    // A cursor is the place of a thing in the class, from 1; a page forward
+    // starts after one, a page back ends before one.
+    instances: ({ first, after, last, before }) => {
       const all = thingsOf.get(klass.uri) ?? [];
-      const start = after ? Number(after) : 0;
-      const page = all.slice(start, start + first);
+      const end = before ? Number(before) - 1 : all.length;
+      const start =
+        last != null ? Math.max(0, end - last) : after ? Number(after) : 0;
+      const page = all.slice(
+        start,
+        last != null ? end : start + (first ?? 100),
+      );
 
       return {
         edges: page.map((node, index) => ({
@@ -117,7 +126,7 @@ function defineOntologyClass(
           cursor: String(start + index + 1),
         })),
         pageInfo: {
-          hasNextPage: start + first < all.length,
+          hasNextPage: start + page.length < all.length,
           hasPreviousPage: start > 0,
           startCursor: page.length > 0 ? String(start + 1) : null,
           endCursor: page.length > 0 ? String(start + page.length) : null,

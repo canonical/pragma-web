@@ -1,7 +1,7 @@
 import { type ReactElement, Suspense } from "react";
 import { useRelayEnvironment } from "react-relay";
 import { createOperationDescriptor, getRequest } from "relay-runtime";
-import { useIsHydrating } from "../Answer/index.js";
+import { useIsHydrating } from "../hydration/index.js";
 import { SearchBoundary } from "../SearchBoundary/index.js";
 import { prismSearchQuery } from "../searchQuery/index.js";
 import ThingList from "./ThingList.js";
