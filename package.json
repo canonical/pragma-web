@@ -49,7 +49,7 @@
     "special:clean": "bun run nx reset && lerna clean --yes && rm -rf node_modules **/dist **/node_modules"
   },
   "devDependencies": {
-    "@canonical/design-system": "0.49.0",
+    "@canonical/design-system": "0.50.0",
     "@nx/devkit": "24.0.6",
     "@vitest/coverage-v8": "^5.0.0",
     "lerna": "10.1.3",

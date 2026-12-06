@@ -56,7 +56,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@canonical/biome-config": "0.47.0",
-    "@canonical/design-tokens": "0.49.0",
+    "@canonical/design-tokens": "0.50.0",
     "@canonical/storybook-config": "^0.50.0",
     "@canonical/storybook-helpers": "^0.50.0",
     "@canonical/typescript-config-react": "^0.50.0",
