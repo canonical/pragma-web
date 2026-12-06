@@ -64,6 +64,12 @@
           margin-right: 0.313em;
         }
       }
+      /* The code block already draws the surface; keep highlight.js's colours
+         but drop its own padding and background, so there is one box. */
+      .ds.markdown-code-block > code.hljs {
+        padding: 0;
+        background: transparent;
+      }
     }
 
     &.bordered {

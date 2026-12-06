@@ -5,13 +5,13 @@ One rule decides how a label is named and who owns it:
 > **A bare lowercase label is derived from the PR title. A `Namespace: value` label is a human judgement.**
 
 Everything below follows from that. The type of a change is already stated in the
-title — `pr-lint.yml` validates it against a closed vocabulary — so restating it as a
+title — `lint-title.pull-request.yml` validates it against a closed vocabulary — so restating it as a
 label by hand is a step that can only be forgotten, and was: **a third of merged PRs
-carried no type label at all**. The `pr-lint` workflow now derives it instead.
+carried no type label at all**. The pull request title workflow now derives it instead.
 
 ## Derived from the title
 
-Applied and removed automatically by `.github/workflows/pr-lint.yml`. Never add these
+Applied and removed automatically by `.github/workflows/lint-title.pull-request.yml`. Never add these
 by hand on a PR; fix the title instead. All share one colour (`#b3c5d7`) because they
 are an index for filtering, not a signal that needs attention.
 
@@ -66,7 +66,7 @@ rules the forms follow are in [ISSUE_FORMS.md](./ISSUE_FORMS.md).
 
 | Label | Colour | Meaning |
 | --- | --- | --- |
-| `Chromatic: skip` | `#bfdadc` | CI directive: this PR cannot change rendered UI, so `chromatic._template.yml` skips the build. Renamed from `no visual change`. |
+| `Chromatic: skip` | `#bfdadc` | CI directive: this PR cannot change rendered UI, so `publish-storybooks.pull-request.yml` skips the build. Renamed from `no visual change`. |
 | `Review: code needed` … | `#cdcdcd` | A named discipline still owes this PR a look: `code`, `QA`, `design`, `a11y`, `UX`, `Chromatic`. |
 | `Review: code +1` … | `#0e8a16` | That discipline has signed off. Same six disciplines. |
 | `Status: blocked` | `#b60205` | Waiting on something outside this PR. |

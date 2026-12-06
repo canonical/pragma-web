@@ -12,4 +12,9 @@ runs:
   steps:
     - name: Concatenate the Turtle files
       shell: bash
-      run: ${{ github.action_path }}/build-implementations-dataset.sh "${{ inputs.source }}" "${{ inputs.file }}"
+      # The inputs go through the environment, not the command line, so no
+      # expression is expanded into the shell script.
+      env:
+        SOURCE: ${{ inputs.source }}
+        FILE: ${{ inputs.file }}
+      run: '"$GITHUB_ACTION_PATH/build-implementations-dataset.sh" "$SOURCE" "$FILE"'

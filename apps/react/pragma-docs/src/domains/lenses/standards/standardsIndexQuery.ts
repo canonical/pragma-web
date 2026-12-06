@@ -1,16 +1,19 @@
 /**
  * The Standards index route's query contract (the components lens's
  * `catalogQuery.ts` sibling): the compiled `StandardsIndexQuery` operation
- * plus the one variables builder, shared by the server prepare step
- * (`routes.ts` meta), the client prefetch seam (`warmRouteQuery`), and the
+ * plus the one variables builder, shared by the route's `warm` and the
  * page's hook — byte-identical variables everywhere. Artifact-only
- * imports: this module rides the server bricks' native import chain; the
+ * imports: this module rides the server's import chain; the
  * tag lives in `StandardsPage.tsx`.
  */
 
+import { warmQuery } from "@canonical/prism";
+import type { NavigationContext } from "@canonical/router-core";
 import { GRAPH_BINDINGS } from "#lib/graphBindings";
-import type { RouteQueryEntry } from "#relay";
-import type { StandardsIndexQuery$variables } from "#relay/__generated__/StandardsIndexQuery.graphql.js";
+import type {
+  StandardsIndexQuery,
+  StandardsIndexQuery$variables,
+} from "#relay/__generated__/StandardsIndexQuery.graphql.js";
 import standardsIndexQueryNode from "#relay/__generated__/StandardsIndexQuery.graphql.js";
 
 /**
@@ -45,10 +48,19 @@ export const standardsIndexVariables = (): StandardsIndexQuery$variables => ({
 });
 
 /**
- * The route's one query entry — parked under BOTH `meta` (the P-2 server
- * prepare contract) and `prefetch` (the P-5 warm-up seam) by `routes.ts`.
+ * The route's `warm`: fetches the query into the page's Relay environment
+ * ahead of the page, and does nothing when the store already holds it.
  */
-export const standardsIndexRouteEntry: RouteQueryEntry = {
-  query: standardsIndexQueryNode,
-  variables: standardsIndexVariables,
-};
+export const warmStandardsIndex = (
+  _params: Readonly<Record<string, unknown>>,
+  _search: unknown,
+  { context, signal }: NavigationContext,
+): Promise<void> =>
+  warmQuery<StandardsIndexQuery>(
+    context.environment,
+    standardsIndexQueryNode,
+    standardsIndexVariables(),
+    {
+      signal,
+    },
+  );

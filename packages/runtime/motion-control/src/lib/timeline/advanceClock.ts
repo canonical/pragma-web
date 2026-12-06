@@ -6,10 +6,12 @@ import type { Ticked, Timeline } from "./types.js";
  *
  * A tab that was in the background reports a long time at once; no more than a short step is taken of it, so a
  * scene carries on from where it was seen and does not jump.
+ * A first tick can report a time before the clock was read, since a browser stamps a painted frame with the
+ * time the frame began; the clock never goes back for it.
  *
  * @param timeline - The scene laid out in time.
  * @param clock - The time before, in milliseconds from the start.
- * @param passed - The time that passed, in milliseconds.
+ * @param passed - The time that passed, in milliseconds. Less than none counts as none.
  * @param speed - How many times faster than written the scene plays.
  * @returns The time after. At the end a scene that loops is at its start again; one that does not has ended,
  * and stays just before its end.
@@ -20,7 +22,7 @@ export default function advanceClock(
   passed: number,
   speed: number,
 ): Ticked {
-  const next = clock + Math.min(MAX_TICK, passed) * speed;
+  const next = clock + Math.max(0, Math.min(MAX_TICK, passed)) * speed;
   if (next < timeline.total) {
     return { clock: next, ended: false, looped: false };
   }

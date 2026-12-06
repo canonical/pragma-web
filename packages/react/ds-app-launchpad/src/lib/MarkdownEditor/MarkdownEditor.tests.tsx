@@ -100,6 +100,79 @@ describe("MarkdownEditor", () => {
     });
   });
 
+  it("previews GitHub-flavoured Markdown through design-system elements", () => {
+    const { container } = render(
+      <MarkdownEditor
+        editMode="preview"
+        defaultValue={"# Title\n\n| A | B |\n| - | - |\n| 1 | 2 |"}
+      />,
+    );
+
+    expect(container.querySelector("h1")).not.toBeInTheDocument();
+    expect(container.querySelector("h3")).toHaveTextContent("Title");
+    expect(
+      container.querySelector("table.ds.markdown-table"),
+    ).toBeInTheDocument();
+  });
+
+  it("previews an admonition as an announcement", () => {
+    const { container } = render(
+      <MarkdownEditor editMode="preview" defaultValue={"> [!NOTE]\n> hi"} />,
+    );
+
+    const announcement = container.querySelector(".ds.announcement");
+    expect(announcement).toHaveTextContent("Note");
+    expect(announcement).toHaveTextContent("hi");
+    expect(container.querySelector("blockquote")).not.toBeInTheDocument();
+  });
+
+  it("gives preview headings no ids, so two previews of one heading never collide", () => {
+    const { container } = render(
+      <>
+        <MarkdownEditor
+          editMode="preview"
+          defaultValue={"# Title\n\n#### Sub"}
+        />
+        <MarkdownEditor
+          editMode="preview"
+          defaultValue={"# Title\n\n#### Sub"}
+        />
+      </>,
+    );
+
+    expect(container.querySelectorAll("h3")).toHaveLength(2);
+    expect(container.querySelectorAll("h4")).toHaveLength(2);
+    expect(
+      container.querySelectorAll(":is(h1, h2, h3, h4, h5, h6)[id]"),
+    ).toHaveLength(0);
+  });
+
+  it("keeps the footnotes heading for screen readers, with ids no other preview shares", () => {
+    const text = "Claim.[^1]\n\n[^1]: Source.";
+    const { container } = render(
+      <>
+        <MarkdownEditor editMode="preview" defaultValue={text} />
+        <MarkdownEditor editMode="preview" defaultValue={text} />
+      </>,
+    );
+    const ids = Array.from(
+      container.querySelectorAll("[id]"),
+      (element) => element.id,
+    );
+    const labels = container.querySelectorAll("h2.sr-only");
+
+    expect(labels).toHaveLength(2);
+    expect(container.querySelectorAll("h3")).toHaveLength(0);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const reference of container.querySelectorAll("[aria-describedby]")) {
+      expect(
+        document.getElementById(
+          String(reference.getAttribute("aria-describedby")),
+        ),
+      ).toBeInstanceOf(HTMLHeadingElement);
+    }
+  });
+
   it("shows a checkbox to switch between write and preview modes", () => {
     render(<MarkdownEditor previewSwitchMode="checkbox" />);
 

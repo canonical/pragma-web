@@ -1,20 +1,24 @@
+import {
+  defaultComponents,
+  Markdown,
+  type MarkdownComponents,
+} from "@canonical/markdown-react";
 import hljs from "highlight.js";
 import type React from "react";
 import {
   forwardRef,
   useCallback,
   useEffect,
+  useId,
   useImperativeHandle,
   useMemo,
   useRef,
   useState,
 } from "react";
-import ReactMarkdown from "react-markdown";
-import rehypeSanitize from "rehype-sanitize";
-import remarkGfm from "remark-gfm";
 import "../GitDiffViewer/common/CodeDiffViewer/HighlighTheme.css";
 import {
   icons,
+  PreviewHeading,
   Toolbar,
   ViewModeTabs,
   type ViewModeTabsProps,
@@ -23,10 +27,29 @@ import { useEditor } from "./hooks/index.js";
 import "./styles.css";
 import type { EditMode, MarkdownEditorProps } from "./types.js";
 
-("react-markdown");
-
 const componentCssClassName = "ds markdown-editor";
 const borderCssClassName = "bordered";
+
+// The preview renders through the design-system elements, demotes top-level
+// headings so a comment never outranks its host page, and drops heading ids.
+// The footnotes heading stays as the reader draws it, hidden but for screen
+// readers and named by the footnotes, its id prefixed for each preview.
+const previewComponents: MarkdownComponents = {
+  ...defaultComponents,
+  h1: ({ children }) => <PreviewHeading as="h3">{children}</PreviewHeading>,
+  h2: ({ children, className, id }) =>
+    className === "sr-only" ? (
+      <h2 className={className} id={id}>
+        {children}
+      </h2>
+    ) : (
+      <PreviewHeading as="h3">{children}</PreviewHeading>
+    ),
+  h3: ({ children }) => <PreviewHeading as="h3">{children}</PreviewHeading>,
+  h4: ({ children }) => <PreviewHeading as="h4">{children}</PreviewHeading>,
+  h5: ({ children }) => <PreviewHeading as="h5">{children}</PreviewHeading>,
+  h6: ({ children }) => <PreviewHeading as="h6">{children}</PreviewHeading>,
+};
 
 /**
  * A dual-mode Markdown editor for writing and previewing Markdown content.
@@ -64,6 +87,8 @@ const MarkdownEditor = forwardRef(
     ref: React.Ref<HTMLTextAreaElement>,
   ): React.ReactElement => {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    // useId may hold characters an id prefix may not, such as `«` or `:`.
+    const idPrefix = `preview${useId().replace(/[^\w-]/g, "")}-`;
     const previewRef = useRef<HTMLDivElement>(null);
 
     const [internalEditMode, setInternalEditMode] = useState<EditMode>("write");
@@ -235,18 +260,15 @@ const MarkdownEditor = forwardRef(
         />
         {editMode === "preview" && (
           <div className="editor-content" style={previewStyle} ref={previewRef}>
-            <ReactMarkdown
-              rehypePlugins={[rehypeSanitize]}
-              remarkPlugins={[remarkGfm]}
-              components={{
-                h1: ({ children }) => <h3>{children}</h3>,
-                h2: ({ children }) => <h3>{children}</h3>,
-              }}
-            >
-              {textareaRef.current?.value ||
+            <Markdown
+              source={
+                textareaRef.current?.value ||
                 String(defaultValue ?? "") ||
-                emptyInputMessage}
-            </ReactMarkdown>
+                emptyInputMessage
+              }
+              components={previewComponents}
+              idPrefix={idPrefix}
+            />
           </div>
         )}
       </div>

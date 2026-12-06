@@ -1,12 +1,11 @@
 import { Head } from "@canonical/react-head";
 import type React from "react";
-import { Suspense } from "react";
 import { graphql, useLazyLoadQuery } from "react-relay";
-import ErrorBoundary from "#lib/ErrorBoundary";
+import { QueryBoundary } from "#lib/QueryBoundary";
 import type { ComponentsCatalogQuery } from "#relay/__generated__/ComponentsCatalogQuery.graphql.js";
 import componentsCatalogQueryNode from "#relay/__generated__/ComponentsCatalogQuery.graphql.js";
 import { CatalogList } from "../CatalogList/index.js";
-import { CATALOG_PAGE_SIZE } from "../catalogQuery.js";
+import { componentsCatalogVariables } from "../catalogQuery.js";
 import type { ComponentsCatalogPageProps } from "./types.js";
 import "./styles.css";
 
@@ -31,7 +30,7 @@ const componentCssClassName = "ds components-catalog";
 const CatalogContent = (): React.ReactElement => {
   const data = useLazyLoadQuery<ComponentsCatalogQuery>(
     componentsCatalogQueryNode,
-    { count: CATALOG_PAGE_SIZE, cursor: null },
+    componentsCatalogVariables(),
   );
 
   return <CatalogList query={data} />;
@@ -55,17 +54,18 @@ const ComponentsCatalogPage = ({
     >
       <Head title="Components" />
       <h1 id="lens-components-title">Components</h1>
-      <ErrorBoundary
-        fallback={
+      <QueryBoundary
+        error={
           <p role="alert">
             The graph query failed. Is the dev backend up? Reload to retry.
           </p>
         }
+        loading={<p>Loading the catalog…</p>}
+        query={componentsCatalogQueryNode}
+        variables={componentsCatalogVariables()}
       >
-        <Suspense fallback={<p>Loading the catalog…</p>}>
-          <CatalogContent />
-        </Suspense>
-      </ErrorBoundary>
+        <CatalogContent />
+      </QueryBoundary>
     </section>
   );
 };

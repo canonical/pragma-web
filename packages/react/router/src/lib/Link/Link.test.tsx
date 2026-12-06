@@ -142,6 +142,42 @@ describe("Link", () => {
     expect(link.getAttribute("aria-label")).toBe("Users page");
   });
 
+  it("marks the link to the current path, unless the caller sets aria-current", () => {
+    const unset: "page" | undefined = undefined;
+    const router = createRouter(routes, {
+      adapter: createMemoryAdapter("/"),
+    });
+
+    render(
+      <RouterProvider router={router}>
+        <Link<typeof routes> to="home">Home</Link>
+        <Link<typeof routes> aria-current="true" to="users">
+          Users
+        </Link>
+        <Link<typeof routes> aria-current="false" to="home">
+          Start
+        </Link>
+        <Link<typeof routes> aria-current={unset} to="home">
+          Again
+        </Link>
+      </RouterProvider>,
+    );
+
+    expect(
+      screen.getByRole("link", { name: "Home" }).getAttribute("aria-current"),
+    ).toBe("page");
+    expect(
+      screen.getByRole("link", { name: "Users" }).getAttribute("aria-current"),
+    ).toBe("true");
+    expect(
+      screen.getByRole("link", { name: "Start" }).getAttribute("aria-current"),
+    ).toBe("false");
+    // `undefined` is no value: the mark stays. Only "false" turns it off.
+    expect(
+      screen.getByRole("link", { name: "Again" }).getAttribute("aria-current"),
+    ).toBe("page");
+  });
+
   it("passes params, search, and hash to navigation helpers and skips prevented hovers", async () => {
     const optionPreloadSpy = vi.fn(async () => ({ default: "UserPage" }));
     const optionWarmSpy = vi.fn(async () => {});

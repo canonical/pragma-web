@@ -1,7 +1,7 @@
 # Configuration for the lychee link checker (https://lychee.cli.rs/),
-# shared by both jobs in .github/workflows/links.yml:
-#   - the PR job runs with `--offline` (internal/relative links and anchors only)
-#   - the weekly job runs a full check that also includes external URLs
+# shared by every caller of .github/workflows/_check-links.yml:
+#   - the pull request run with `--offline` (internal/relative links and anchors only)
+#   - the weekly and manual runs run a full check that also includes external URLs
 
 # Fragment (anchor) checking is enabled via the --include-fragments CLI flag in
 # the workflow, so it applies uniformly to both jobs.

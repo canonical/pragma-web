@@ -16,6 +16,7 @@
     "src/**/*.tests.ts",
     "src/**/*.tests.tsx",
     "src/storybook/**/*",
+    "src/testing/**/*",
     "vite.config.ts",
     "vitest.setup.ts",
     ".storybook"

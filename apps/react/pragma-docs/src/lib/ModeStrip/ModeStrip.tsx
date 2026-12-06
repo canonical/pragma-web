@@ -15,7 +15,7 @@ const componentCssClassName = "ds mode-strip";
  * P-4.1 renders the slot SOCKETS only: three stable mounts (`context` ·
  * `controls` · `status`, each carrying its `data-slot` identity) with
  * sensible empties. A composed layout claims them through its route's
- * `SHELL_STRIP_META_KEY` meta entry, which the Shell reads and passes down
+ * `meta.strip`, which the site frame reads and passes down
  * as these props (the P-5 handshake) — this component stays a pure
  * projection of its props.
  *

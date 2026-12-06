@@ -5,11 +5,11 @@ import { useJourneyView } from "./journeyViewContext.js";
 
 /**
  * The Journeys lens's mode-strip tenant — the component the routes park on
- * their `meta` under `SHELL_STRIP_META_KEY`, which the Shell mounts into the
+ * their `meta.strip`, which the site frame mounts into the
  * strip's `controls` socket (the P-5 handshake). RULING 1 moved the Table ⇄
  * Graph switch here from the canvas, mirroring the Definitions lens.
  *
- * It takes NO props: `StripSlotsEntry` carries component types, not elements,
+ * It takes NO props: `StripSlots` carries component types, not elements,
  * so the frame constructs it with nothing. The ephemeral VIEW reaches it
  * through `journeyViewContext` (see that module for why a context is the
  * smallest mechanism that crosses the frame boundary).

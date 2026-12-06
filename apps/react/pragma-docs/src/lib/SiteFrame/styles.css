@@ -1,0 +1,44 @@
+/* The site's frame tokens, defined once on the frame and consumed by the
+ * regions inside it: the mode strip's height, the stacking order of the
+ * page's layers, and the underground surface the graph wells sink into. */
+@layer app {
+  .site-frame {
+    --strip-h: 53px;
+
+    --z-underground: 0;
+    --z-plate: 1;
+    --z-chrome: 2;
+    --z-overlay: 3;
+
+    --underground-depth: 5%;
+    --surface-underground-background: color-mix(
+      in oklab,
+      var(--color-background, #fff),
+      #000 var(--underground-depth)
+    );
+    --surface-underground-shadow:
+      inset 0 2px 8px
+      color-mix(in oklab, var(--color-text, #000) 12%, transparent),
+      inset 0 0 0 1px
+      color-mix(in oklab, var(--color-text, #000) 5%, transparent);
+    --surface-underground-border: 1px solid var(--color-border-muted, #ddd);
+  }
+
+  :root.dark .site-frame {
+    --underground-depth: 30%;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .site-frame {
+      --underground-depth: 30%;
+    }
+  }
+
+  .site-frame .underground {
+    background: var(--surface-underground-background);
+    box-shadow: var(--surface-underground-shadow);
+    border: var(--surface-underground-border);
+    border-radius: 0.75rem;
+    z-index: var(--z-underground);
+  }
+}

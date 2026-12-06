@@ -6,9 +6,10 @@ import {
   recordVideo,
   saveFile,
 } from "@canonical/motion-control/dom";
-import { useMemo, useRef, useState } from "react";
+import { useContext, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useMotion } from "../hooks/index.js";
+import ProviderContext from "../MotionProvider/Context.js";
 import Context from "./Context.js";
 import {
   Controls,
@@ -50,6 +51,12 @@ const MotionScene = ({
   ...rest
 }: MotionSceneProps) => {
   const figureRef = useRef<HTMLElement | null>(null);
+  // What a provider round the scene shows when the scene leaves it out, and what one that forces it hides.
+  const { show: shownByDefault, forced } = useContext(ProviderContext);
+  const hidden = new Set([
+    ...listHidden(show ?? shownByDefault),
+    ...listHidden(forced.show),
+  ]);
   const motion = useMotion(scene, {
     profile,
     speeds,
@@ -127,7 +134,7 @@ const MotionScene = ({
         `mo-${scene.device ?? "phone"}`,
         scene.clip && "mo-clip",
         above && "mo-title-above",
-        ...listHidden(show),
+        ...hidden,
         motion.awaiting !== undefined && "mo-awaiting",
         className,
       ]

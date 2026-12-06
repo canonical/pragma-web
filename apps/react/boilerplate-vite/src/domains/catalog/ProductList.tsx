@@ -32,8 +32,9 @@ export const productListQuery = graphql`
  * renders a `ProductCard` (a `useFragment` child) per edge.
  *
  * The hook suspends while the query is in flight, so render this component
- * inside a `Suspense` boundary — and, until the SSR data-serialization PR
- * lands, only on the client (see `CatalogPage`).
+ * inside a `Suspense` boundary. On the server it renders from the records the
+ * route's `warm` fetched, and only when they are in the store (see
+ * `CatalogPage`); those records reach the browser with the page.
  */
 export default function ProductList(): ReactElement {
   const { t } = useTranslation();

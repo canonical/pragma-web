@@ -12,7 +12,7 @@ import { RelayEnvironmentProvider } from "react-relay";
 import type { FetchFunction } from "relay-runtime";
 import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
 import { describe, expect, it, vi } from "vitest";
-import { createEnvironment } from "#relay";
+import { createTestEnvironment } from "#testing";
 import componentEntityRecordsButton from "../__fixtures__/componentEntityRecordsButton.js";
 import componentEntityRecordsCard from "../__fixtures__/componentEntityRecordsCard.js";
 import {
@@ -126,7 +126,9 @@ describe("ComponentEntityPage against a warm store", () => {
   it("keeps the data-view marker outside the suspending interior", () => {
     const fetchFn = createFetchSpy();
     const { container } = render(
-      <RelayEnvironmentProvider environment={createEnvironment({ fetchFn })}>
+      <RelayEnvironmentProvider
+        environment={createTestEnvironment({ fetchFn })}
+      >
         <ComponentEntityPage params={{ uri: BUTTON_URI }} />
       </RelayEnvironmentProvider>,
     );
