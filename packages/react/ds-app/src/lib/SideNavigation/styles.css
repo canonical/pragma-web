@@ -9,15 +9,6 @@
     /* 240px on all breakpoints ≥ small. */
     --sidenav-rail-inline-size: 15rem;
 
-    /* Derived: logo width + one spacing unit
-      (--dimension-200, 1rem) on each side, with the logo horizontally
-      centred. */
-    --sidenav-rail-inline-size-collapsed: calc(
-      var(--sidenav-logo-inline-size) +
-      2 *
-      var(--dimension-200)
-    );
-
     /* ── Logo ───────────────────────────────────────────────────────── */
     /* Deliberate deviation from the upstream 24.04 design's 2.25rem: this
       ships 2.5rem (the design's own 1:2 aspect ratio kept, both sides
@@ -64,6 +55,15 @@
     --sidenav-inset-inline: var(--ds-spacing-inset-surface-compact-inline);
     --sidenav-icon-gap: var(--ds-spacing-mark);
     --sidenav-icon-column-inline-size: var(--ds-typography-body-font-size);
+    /* Resolve the icon and action insets in the rail's product context. */
+    --_sidenav-rail-inline-size-collapsed: var(
+      --sidenav-rail-inline-size-collapsed,
+      calc(
+        var(--sidenav-icon-column-inline-size) +
+        2 *
+        var(--ds-spacing-action)
+      )
+    );
     /* Row labels follow the reserved mark column, independent of outer padding. */
     --sidenav-label-continuation: calc(
       var(--sidenav-icon-column-inline-size) +
@@ -163,7 +163,7 @@
     }
 
     &[data-expanded="false"] {
-      inline-size: var(--sidenav-rail-inline-size-collapsed);
+      inline-size: var(--_sidenav-rail-inline-size-collapsed);
       justify-content: space-between;
 
       /* Content holds the context switcher too: label-driven rows,

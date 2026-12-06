@@ -141,7 +141,7 @@
   }
 
   .spacing-bucket-keyline-rail[data-expanded="false"] {
-    inline-size: var(--sidenav-rail-inline-size-collapsed);
+    inline-size: var(--_sidenav-rail-inline-size-collapsed);
   }
 }
 
