@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9fbd987318c39cb584e8257a4bb41499>>
+ * @generated SignedSource<<3a387e69f5a22c68be46210ee2bdc0e3>>
  * @lightSyntaxTransform
  */
 
@@ -58,22 +58,23 @@ v4 = {
 v5 = {
   "alias": null,
   "args": null,
+  "kind": "ScalarField",
+  "name": "curie",
+  "storageKey": null
+},
+v6 = {
+  "alias": null,
+  "args": null,
   "concreteType": "EntityMeta",
   "kind": "LinkedField",
   "name": "_meta",
   "plural": false,
   "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "curie",
-      "storageKey": null
-    }
+    (v5/*:: as any*/)
   ],
   "storageKey": null
 },
-v6 = {
+v7 = {
   "alias": null,
   "args": null,
   "concreteType": "OntologyClass",
@@ -82,7 +83,7 @@ v6 = {
   "plural": false,
   "selections": [
     (v4/*:: as any*/),
-    (v5/*:: as any*/),
+    (v6/*:: as any*/),
     {
       "alias": null,
       "args": null,
@@ -92,7 +93,7 @@ v6 = {
       "plural": true,
       "selections": [
         (v4/*:: as any*/),
-        (v5/*:: as any*/),
+        (v6/*:: as any*/),
         {
           "alias": null,
           "args": null,
@@ -111,24 +112,40 @@ v6 = {
   ],
   "storageKey": null
 },
-v7 = {
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "label",
   "storageKey": null
 },
-v8 = {
+v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "value",
   "storageKey": null
 },
-v9 = [
-  (v8/*:: as any*/)
-],
 v10 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "EntitySlots",
+  "kind": "LinkedField",
+  "name": "slots",
+  "plural": false,
+  "selections": [
+    (v8/*:: as any*/)
+  ],
+  "storageKey": null
+},
+v11 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v12 = {
   "alias": null,
   "args": null,
   "concreteType": "EntityMeta",
@@ -136,31 +153,15 @@ v10 = {
   "name": "_meta",
   "plural": false,
   "selections": [
-    (v6/*:: as any*/),
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "EntitySlots",
-      "kind": "LinkedField",
-      "name": "slots",
-      "plural": false,
-      "selections": [
-        (v7/*:: as any*/)
-      ],
-      "storageKey": null
-    }
+    (v7/*:: as any*/),
+    (v5/*:: as any*/),
+    (v10/*:: as any*/)
   ],
   "storageKey": null
 },
-v11 = [
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "name",
-    "storageKey": null
-  },
-  (v8/*:: as any*/),
+v13 = [
+  (v11/*:: as any*/),
+  (v9/*:: as any*/),
   {
     "alias": null,
     "args": null,
@@ -172,7 +173,7 @@ v11 = [
       (v2/*:: as any*/),
       (v3/*:: as any*/),
       (v4/*:: as any*/),
-      (v10/*:: as any*/)
+      (v12/*:: as any*/)
     ],
     "storageKey": null
   }
@@ -244,7 +245,8 @@ return {
             "name": "_meta",
             "plural": false,
             "selections": [
-              (v6/*:: as any*/),
+              (v7/*:: as any*/),
+              (v5/*:: as any*/),
               {
                 "alias": null,
                 "args": null,
@@ -253,7 +255,7 @@ return {
                 "name": "slots",
                 "plural": false,
                 "selections": [
-                  (v7/*:: as any*/),
+                  (v8/*:: as any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -268,7 +270,38 @@ return {
                     "kind": "LinkedField",
                     "name": "status",
                     "plural": false,
-                    "selections": (v9/*:: as any*/),
+                    "selections": [
+                      (v9/*:: as any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": null,
+                        "kind": "LinkedField",
+                        "name": "node",
+                        "plural": false,
+                        "selections": [
+                          (v2/*:: as any*/),
+                          {
+                            "alias": null,
+                            "args": null,
+                            "concreteType": "EntityMeta",
+                            "kind": "LinkedField",
+                            "name": "_meta",
+                            "plural": false,
+                            "selections": [
+                              (v10/*:: as any*/),
+                              (v7/*:: as any*/),
+                              (v5/*:: as any*/)
+                            ],
+                            "storageKey": null
+                          },
+                          (v4/*:: as any*/),
+                          (v3/*:: as any*/)
+                        ],
+                        "storageKey": null
+                      },
+                      (v11/*:: as any*/)
+                    ],
                     "storageKey": null
                   },
                   {
@@ -285,7 +318,7 @@ return {
                     "kind": "LinkedField",
                     "name": "location",
                     "plural": false,
-                    "selections": (v11/*:: as any*/),
+                    "selections": (v13/*:: as any*/),
                     "storageKey": null
                   },
                   {
@@ -295,7 +328,7 @@ return {
                     "kind": "LinkedField",
                     "name": "version",
                     "plural": false,
-                    "selections": (v9/*:: as any*/),
+                    "selections": (v13/*:: as any*/),
                     "storageKey": null
                   },
                   {
@@ -305,7 +338,7 @@ return {
                     "kind": "LinkedField",
                     "name": "facts",
                     "plural": true,
-                    "selections": (v11/*:: as any*/),
+                    "selections": (v13/*:: as any*/),
                     "storageKey": null
                   },
                   {
@@ -335,7 +368,8 @@ return {
                             "name": "_meta",
                             "plural": false,
                             "selections": [
-                              (v6/*:: as any*/),
+                              (v7/*:: as any*/),
+                              (v5/*:: as any*/),
                               {
                                 "alias": null,
                                 "args": null,
@@ -344,7 +378,7 @@ return {
                                 "name": "slots",
                                 "plural": false,
                                 "selections": [
-                                  (v7/*:: as any*/),
+                                  (v8/*:: as any*/),
                                   {
                                     "alias": null,
                                     "args": null,
@@ -372,7 +406,8 @@ return {
                                             "name": "_meta",
                                             "plural": false,
                                             "selections": [
-                                              (v6/*:: as any*/),
+                                              (v7/*:: as any*/),
+                                              (v5/*:: as any*/),
                                               {
                                                 "alias": null,
                                                 "args": null,
@@ -381,7 +416,7 @@ return {
                                                 "name": "slots",
                                                 "plural": false,
                                                 "selections": [
-                                                  (v7/*:: as any*/),
+                                                  (v8/*:: as any*/),
                                                   {
                                                     "alias": null,
                                                     "args": null,
@@ -401,7 +436,7 @@ return {
                                                           (v2/*:: as any*/),
                                                           (v4/*:: as any*/),
                                                           (v3/*:: as any*/),
-                                                          (v10/*:: as any*/)
+                                                          (v12/*:: as any*/)
                                                         ],
                                                         "storageKey": null
                                                       }
@@ -444,12 +479,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "d6fa9cecd3df8e94005a2e19f878343a",
+    "cacheID": "1cf99fc2f4a4a7201e8111477d17e268",
     "id": null,
     "metadata": {},
     "name": "ThingTestQuery",
     "operationKind": "query",
-    "text": "query ThingTestQuery(\n  $id: ID!\n) {\n  node(id: $id) {\n    __typename\n    ...PrismChip_node\n    ...PrismRow_node\n    ...PrismCard_node\n    ...PrismPageHeader_node\n    uri\n  }\n}\n\nfragment PrismCard_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    slots {\n      label\n      category\n      description\n      location {\n        ...PrismFact_fact\n      }\n      version {\n        value\n      }\n      status {\n        value\n      }\n      facts {\n        name\n        ...PrismFact_fact\n      }\n    }\n  }\n}\n\nfragment PrismChip_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    slots {\n      label\n    }\n  }\n}\n\nfragment PrismClasses_node on Node {\n  __isNode: __typename\n  uri\n  _meta {\n    type {\n      uri\n      _meta {\n        curie\n      }\n      superclasses {\n        uri\n        _meta {\n          curie\n        }\n        superclasses {\n          uri\n        }\n      }\n    }\n  }\n}\n\nfragment PrismFact_fact on EntityFact {\n  name\n  value\n  node {\n    __typename\n    ...PrismChip_node\n    uri\n  }\n}\n\nfragment PrismPageHeader_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    slots {\n      label\n      category\n      description\n      location {\n        ...PrismFact_fact\n      }\n      version {\n        value\n      }\n      status {\n        value\n      }\n      parent {\n        node {\n          __typename\n          uri\n          ...PrismChip_node\n          _meta {\n            slots {\n              parent {\n                node {\n                  __typename\n                  uri\n                  ...PrismChip_node\n                  _meta {\n                    slots {\n                      parent {\n                        node {\n                          __typename\n                          uri\n                          ...PrismChip_node\n                        }\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n\nfragment PrismRow_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    slots {\n      label\n      category\n      status {\n        value\n      }\n    }\n  }\n}\n"
+    "text": "query ThingTestQuery(\n  $id: ID!\n) {\n  node(id: $id) {\n    __typename\n    ...PrismChip_node\n    ...PrismRow_node\n    ...PrismCard_node\n    ...PrismPageHeader_node\n    uri\n  }\n}\n\nfragment PrismCard_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    curie\n    slots {\n      label\n      category\n      description\n      location {\n        ...PrismFact_fact\n      }\n      version {\n        ...PrismFact_fact\n      }\n      status {\n        ...PrismFact_fact\n      }\n      facts {\n        name\n        ...PrismFact_fact\n      }\n    }\n  }\n}\n\nfragment PrismChip_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    curie\n    slots {\n      label\n    }\n  }\n}\n\nfragment PrismClasses_node on Node {\n  __isNode: __typename\n  uri\n  _meta {\n    type {\n      uri\n      _meta {\n        curie\n      }\n      superclasses {\n        uri\n        _meta {\n          curie\n        }\n        superclasses {\n          uri\n        }\n      }\n    }\n  }\n}\n\nfragment PrismFact_fact on EntityFact {\n  name\n  value\n  node {\n    __typename\n    ...PrismChip_node\n    uri\n  }\n}\n\nfragment PrismPageHeader_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    curie\n    slots {\n      label\n      category\n      description\n      location {\n        ...PrismFact_fact\n      }\n      version {\n        ...PrismFact_fact\n      }\n      status {\n        ...PrismFact_fact\n      }\n      parent {\n        node {\n          __typename\n          uri\n          ...PrismChip_node\n          _meta {\n            slots {\n              parent {\n                node {\n                  __typename\n                  uri\n                  ...PrismChip_node\n                  _meta {\n                    slots {\n                      parent {\n                        node {\n                          __typename\n                          uri\n                          ...PrismChip_node\n                        }\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n\nfragment PrismRow_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    curie\n    slots {\n      label\n      category\n      status {\n        value\n        node {\n          __typename\n          _meta {\n            slots {\n              label\n            }\n          }\n          uri\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();

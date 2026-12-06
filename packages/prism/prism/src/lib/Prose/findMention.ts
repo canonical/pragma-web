@@ -1,9 +1,12 @@
 import type { Mention } from "../Prism/index.js";
 
-/** A target with its percent-escapes read, or as it is when they are broken. */
+/**
+ * A target with every percent-escape read, reserved characters such as `#`,
+ * `/` and `?` included, or as it is when an escape is broken.
+ */
 function decode(target: string): string {
   try {
-    return decodeURI(target);
+    return decodeURIComponent(target);
   } catch {
     return target;
   }

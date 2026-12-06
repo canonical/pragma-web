@@ -106,8 +106,12 @@ none knows about a specific kind of thing:
 A slot a thing does not have takes no room. Each reads its own fragment,
 which a page spreads in its query (`...PrismChip_node`, `...PrismRow_node`,
 `...PrismCard_node`, `...PrismPageHeader_node`), and links the thing to its
-page when its class has a home route: a route with a `:uri` param whose
-`meta.home` names the class.
+page when its class has a home route: a route whose only param is `:uri`
+and whose `meta.home` names the class. A label with no text is replaced by
+the thing's compact name, then its IRI, so no link or heading is unnamed.
+The projections and their plain views read Relay fragments (a fact or a
+location that names a thing is drawn as that thing's chip), so they render
+inside the site's `RelayEnvironmentProvider` and its `RouterProvider`.
 
 ```tsx
 const routes = group(siteLayout, {
@@ -129,7 +133,9 @@ function ComponentPage({ params }: { params: { uri: string } }) {
 The home route of a thing is the one for its nearest class that has one, so a
 route home to `ds:UIBlock` shows components and subcomponents alike. A class
 is named by its IRI or by its compact name as the graph gives it
-(`_meta.curie`). The thing's IRI is the route's `uri`.
+(`_meta.curie`), one way across the route table: a home route with another
+param, two routes for one class, or one class named both ways on two routes
+is refused with an error. The thing's IRI is the route's `uri`.
 
 ### Replacing a projection for a class
 
@@ -170,19 +176,19 @@ only the direct ones.
 
 The engine reads no markup. `Prose` draws a text from the graph, such as a
 description, and on its own draws it as plain paragraphs, parted on blank
-lines, exactly as written: no markup is interpreted and no link is followed.
-A site that wants more passes its own component as `Text` to `Prism`, beside
-`overrides`. It receives exactly `{ text, mentions }`: the text untouched, and
-the things the page said it mentions (spread from `PrismProse_mentions` and
-given to `Prose` as `mentions`), each a `Mention` with its `uri`, its compact
-name `curie` and the `node` a `Chip` draws.
+lines, each trimmed and otherwise as written: no markup is interpreted and
+no link is followed. It needs neither Relay nor a router. A site that wants
+more passes its own component as `Text` to `Prism`, beside `overrides`. It
+receives exactly `{ text, mentions }`: the text untouched, and the things it
+mentions, each a `Mention` with its `uri`, its compact name `curie` and the
+`node` a `Chip` draws. The contract cannot yet say which things a text
+mentions, so `mentions` is empty for now; it fills when the contract can
+serve them.
 
 ```tsx
 <Prism overrides={overrides} Text={SiteText}>
   {/* the site */}
-</Prism>;
-
-<Prose mentions={node.mentions}>{node._meta.slots.description}</Prose>;
+</Prism>
 ```
 
 A docs site's `SiteText` is about ten lines: it hands `text` to the site's
@@ -191,17 +197,20 @@ link replacement calls `findMention(mentions, href)`; when it finds a thing,
 it draws `<Chip node={mention.node} />`, which shows the thing's own label
 rather than the words of the link, and otherwise it draws an ordinary link.
 `findMention` matches a target by IRI or compact name, as written or
-percent-encoded the way a Markdown parser hands targets over. Only links are
-read this way, so a bare `ds:Button` in a sentence stays text. Because `Text`
-is a component, it can use hooks and be memoised.
+percent-encoded, reserved characters included. Only links are read this way,
+so a bare `ds:Button` in a sentence stays text. Because `Text` is a
+component, it can use hooks and be memoised.
 
 ### Finding things
 
 `graph` is off by default, and then neither the palette nor the search page
-sends any query. With `graph`, the command palette lists the things the graph's `search` field
+sends any query. The contract has no `search` field yet, so leave it off
+until it does. With `graph`, the command palette lists the things the graph's `search` field
 finds after the lenses, and the search page lists them below the lenses, each
 drawn as a `Row`. The search route's `warm` fetches them with `warmSearch`,
-given the route's `q`, so the server renders them:
+given the route's `q`, so the server renders them. A failed search shows no
+things in the palette, whose lenses still work, and says "Search is
+unavailable." on the search page; the rest of the page stays.
 
 ```tsx
 const searchRoute = route({
@@ -212,6 +221,43 @@ const searchRoute = route({
     warmSearch(context.environment, q, { signal }),
 });
 ```
+
+### Compiling the fragments in a site
+
+A site's own queries spread the projections' fragments, so its
+relay-compiler must read them. They are in the built package's
+`dist/esm/lib/graphql` folder, with their tags kept; the search query is
+apart, in `dist/esm/lib/searchQuery`, and is added only by a site whose
+schema has the `search` field, since it does not compile without it. A
+single-project relay config takes one source folder, so the site uses a
+multi-project config, and its `excludes` must not exclude `node_modules`
+(relay-compiler's default does):
+
+```json
+{
+  "sources": {
+    "src": "site",
+    "node_modules/@canonical/prism/dist/esm/lib/graphql": "site"
+  },
+  "excludes": ["**/__generated__/**"],
+  "projects": {
+    "site": {
+      "schema": "schema.graphql",
+      "language": "typescript",
+      "eagerEsModules": true,
+      "output": "src/__generated__",
+      "schemaConfig": {
+        "nodeInterfaceIdField": "uri",
+        "nodeInterfaceIdVariableName": "id"
+      }
+    }
+  }
+}
+```
+
+With `graph` on, add `"node_modules/@canonical/prism/dist/esm/lib/searchQuery":
+"site"` to `sources`. The site's schema needs the contract's slots; a test
+compiles exactly this project against the built package.
 
 ### The schema the projections are written against
 
@@ -258,7 +304,7 @@ passes `router` to `createRouter` as `hydratedState`.
 | `Navigation` | `@canonical/prism` | The list of lenses |
 | `Chip`, `Row`, `Card`, `PageHeader` | `@canonical/prism` | The four projections of a thing |
 | `ChipView`, `RowView`, `CardView`, `PageHeaderView` | `@canonical/prism` | Their plain views, for a replacement to reuse |
-| `Prism`, `ProjectionOverrides`, `ProjectionOverride` | `@canonical/prism` | The provider of a site's replacements and text component, and the map |
+| `Prism`, `ProjectionOverrides` | `@canonical/prism` | The provider of a site's replacements and text component, and the map |
 | `Prose`, `TextProps`, `Mention`, `findMention` | `@canonical/prism` | Text from the graph, the site's text component's props, and the lookup of a link's mentioned thing |
 | `warmSearch` | `@canonical/prism` | Fetches a search ahead of the search page |
 | `SiteLayout` | `@canonical/prism` | The frame: navigation column, header band, page |
@@ -269,9 +315,8 @@ passes `router` to `createRouter` as `hydratedState`.
 | `ShellProps`, `PageData` | `@canonical/prism` | What the site's Shell and browser entry receive |
 | `renderPage`, `RenderPageOptions` | `@canonical/prism/server` | The server step |
 
-Each projection, the provider and `Prose` export their props types, and each
-projection the type of the slots it shows (`ChipSlots`, `RowSlots`,
-`CardSlots`, `PageHeaderSlots`).
+Each projection and its plain view, the provider and `Prose` export their
+props types.
 
 CSS classes start with `prism-`. Every colour, size and space comes from the
 design system's tokens, and the chip and the card are the design system's

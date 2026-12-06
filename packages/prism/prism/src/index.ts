@@ -12,14 +12,12 @@
 export {
   Card,
   type CardProps,
-  type CardSlots,
   CardView,
   type CardViewProps,
 } from "./lib/Card/index.js";
 export {
   Chip,
   type ChipProps,
-  type ChipSlots,
   ChipView,
   type ChipViewProps,
 } from "./lib/Chip/index.js";
@@ -32,7 +30,6 @@ export { Navigation, type NavigationProps } from "./lib/Navigation/index.js";
 export {
   PageHeader,
   type PageHeaderProps,
-  type PageHeaderSlots,
   PageHeaderView,
   type PageHeaderViewProps,
 } from "./lib/PageHeader/index.js";
@@ -40,7 +37,6 @@ export {
   type Mention,
   Prism,
   type PrismProps,
-  type ProjectionOverride,
   type ProjectionOverrides,
   type TextProps,
 } from "./lib/Prism/index.js";
@@ -48,7 +44,6 @@ export { findMention, Prose, type ProseProps } from "./lib/Prose/index.js";
 export {
   Row,
   type RowProps,
-  type RowSlots,
   RowView,
   type RowViewProps,
 } from "./lib/Row/index.js";

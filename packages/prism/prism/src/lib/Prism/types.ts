@@ -47,12 +47,15 @@ export interface Mention {
 export interface TextProps {
   /** The text, exactly as the graph holds it. */
   readonly text: string;
-  /** The things the text mentions, for `findMention`. */
+  /**
+   * The things the text mentions, for `findMention`. Empty until the
+   * contract can say which things a text mentions.
+   */
   readonly mentions: readonly Mention[];
 }
 
 export interface PrismProps {
-  /** The site's replacements, by class. */
+  /** The site's replacements, by class: each key's components, by projection. */
   readonly overrides?: ProjectionOverrides;
   /**
    * The component that draws text from the graph, such as a description,

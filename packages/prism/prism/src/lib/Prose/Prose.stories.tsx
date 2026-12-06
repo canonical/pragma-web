@@ -1,53 +1,50 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement } from "react";
-import { useLazyLoadQuery } from "react-relay";
 import {
   button,
   GraphSite,
   LinkedText,
   link,
-  type MentionsTestQuery,
-  mentionsTestQuery,
+  Thing,
 } from "../../testing/graph/index.js";
 import Prose from "./Prose.js";
 
-function MentioningText({
+function ProseStory({
   text,
   lang,
-  siteText = false,
+  mention = false,
 }: {
   readonly text: string;
   readonly lang?: string;
-  readonly siteText?: boolean;
+  readonly mention?: boolean;
 }): ReactElement {
   return (
     <div dir={lang === "ar" ? "rtl" : undefined} lang={lang}>
-      <GraphSite Text={siteText ? LinkedText : undefined}>
-        <Mentions text={text} />
+      <GraphSite>
+        {mention ? (
+          <Thing id={button.uri}>
+            {(node) => (
+              <LinkedText
+                mentions={[{ uri: button.uri, curie: "ds:Button", node }]}
+                text={text}
+              />
+            )}
+          </Thing>
+        ) : (
+          <Prose>{text}</Prose>
+        )}
       </GraphSite>
     </div>
   );
 }
 
-function Mentions({ text }: { readonly text: string }): ReactElement {
-  const { first, second } = useLazyLoadQuery<MentionsTestQuery>(
-    mentionsTestQuery,
-    { first: link.uri, second: button.uri },
-  );
-  const mentions = [first, second].filter(
-    (thing): thing is NonNullable<typeof thing> => thing != null,
-  );
-
-  return <Prose mentions={mentions}>{text}</Prose>;
-}
-
 const meta = {
   title: "Projections/Prose",
-  component: MentioningText,
+  component: ProseStory,
   args: {
     text: "Start the action with a [button](ds:Button). To go elsewhere, use a [link](ds:Link) instead.\n\nA second paragraph, with *markup* left as written.",
   },
-} satisfies Meta<typeof MentioningText>;
+} satisfies Meta<typeof ProseStory>;
 
 export default meta;
 
@@ -56,14 +53,22 @@ type Story = StoryObj<typeof meta>;
 /** Without a site's text component: plain paragraphs, no markup read. */
 export const PlainText: Story = {};
 
-/** With a site's text component that draws mentions as chips. */
-export const SiteText: Story = { args: { siteText: true } };
+/**
+ * A site's text component given a mention: the link to the button is its
+ * chip, the other link keeps its words.
+ */
+export const SiteTextWithMention: Story = {
+  args: {
+    mention: true,
+    text: `Start the action with a [button](ds:Button). To go elsewhere, use a [link](${link._meta.curie}).`,
+  },
+};
 
 /** In a right-to-left language. */
 export const RightToLeft: Story = {
   args: {
     lang: "ar",
-    siteText: true,
+    mention: true,
     text: "ابدأ الإجراء باستخدام [زر](ds:Button)، وللانتقال استخدم [رابطًا](ds:Link).",
   },
 };
