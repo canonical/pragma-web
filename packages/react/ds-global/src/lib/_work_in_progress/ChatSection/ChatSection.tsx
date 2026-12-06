@@ -24,7 +24,10 @@ const ChatSection = ({
       title={title}
     >
       <div className="form">
-        <textarea placeholder="Type your message here..." />
+        <textarea
+          className="ds spacing-control-seat stroke-paint stroke-block-end"
+          placeholder="Type your message here..."
+        />
       </div>
     </TSection>
   );

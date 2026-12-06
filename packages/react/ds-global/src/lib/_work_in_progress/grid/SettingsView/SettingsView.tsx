@@ -28,11 +28,19 @@ export const SettingsView = ({
         {children}
         <div className="setting">
           <label htmlFor="setting1">Setting 1.0</label>
-          <input type="text" name="setting1" />
+          <input
+            className="ds spacing-control-seat stroke-paint stroke-block-end"
+            type="text"
+            name="setting1"
+          />
         </div>
         <div className="setting">
           <label htmlFor="setting1">Setting 1.0</label>
-          <input type="text" name="setting1" />
+          <input
+            className="ds spacing-control-seat stroke-paint stroke-block-end"
+            type="text"
+            name="setting1"
+          />
         </div>
       </div>
     </div>

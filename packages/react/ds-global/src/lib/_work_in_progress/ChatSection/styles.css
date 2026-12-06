@@ -1,3 +1,6 @@
+@import url("@canonical/styles/spacing-seat.css");
+@import url("@canonical/styles/stroke-paint.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -15,10 +18,23 @@
     .form {
       grid-column: 3 / span 4;
     }
-    textarea {
-      width: 100%;
+    .form > textarea {
+      --ds-stroke-width: var(--dimension-stroke-thickness-medium);
+      --ds-stroke-color: var(--color-border);
+      box-sizing: border-box;
+      inline-size: 100%;
+      padding-inline: var(--ds-spacing-field);
+      font-family: inherit;
+      color: inherit;
+      background: var(--color-foreground-input);
       resize: vertical;
-      border: 0;
+
+      @media (forced-colors: active) {
+        &:not(:focus-visible) {
+          outline: var(--ds-stroke-width) solid CanvasText;
+          outline-offset: calc(-1 * var(--ds-stroke-width));
+        }
+      }
     }
     /* Component styles */
   }
