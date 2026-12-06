@@ -111,7 +111,7 @@ describe("MotionProvider", () => {
       );
       expect(readDrawn()).toBe("drawn at 1, still");
     });
-    it("reaches through a provider inside it that does not force, and gives way to one that does", () => {
+    it("reaches through a provider inside it, whether or not that one forces", () => {
       render(
         <Provider force lazy={false} reducedMotion>
           <Provider reducedMotion={false}>
@@ -124,7 +124,7 @@ describe("MotionProvider", () => {
       );
       expect(readAllDrawn()).toEqual([
         "drawn at 1, still",
-        "drawn at 0.55, still",
+        "drawn at 1, still",
       ]);
     });
   });

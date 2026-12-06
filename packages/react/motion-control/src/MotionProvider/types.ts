@@ -37,7 +37,7 @@ export interface MotionProviderProps extends MotionSettings {
   /**
    * Whether `reducedMotion` and `lazy`, where set here, win over a scene's own props, as a tool beside the page
    * needs to show every scene one way. Off when left out: a scene's own props win. Under several providers
-   * that force a setting, the closest one's wins.
+   * that force a setting, the outermost one's wins, so a tool round the page beats a provider inside it.
    */
   force?: boolean;
   /**

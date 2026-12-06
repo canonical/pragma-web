@@ -13,14 +13,14 @@ describe("useProviderState", () => {
     result.current.dispatch("one", REMOVE, null);
     expect(onMotion).toHaveBeenCalledWith("one", REMOVE, null);
   });
-  it("forces its own settings, and those of a forcing provider round it that it leaves out", () => {
+  it("forces its own settings under those a forcing provider round it sets", () => {
     const wrapper = ({ children }: { children: ReactNode }) => (
       <Provider force lazy={false}>
         {children}
       </Provider>
     );
     const { result } = renderHook(
-      () => useProviderState({ force: true, reducedMotion: true }),
+      () => useProviderState({ force: true, reducedMotion: true, lazy: true }),
       { wrapper },
     );
     expect(result.current.forced).toEqual({ reducedMotion: true, lazy: false });

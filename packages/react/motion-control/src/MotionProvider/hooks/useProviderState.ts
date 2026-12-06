@@ -5,7 +5,7 @@ import type { UseProviderStateProps, UseProviderStateResult } from "./types.js";
 
 /**
  * Works out what a `MotionProvider` hands to the scenes below it: its own settings over those of a provider
- * round it, the settings it forces, and one way to tell it and every provider round it how a scene plays.
+ * round it, the settings it forces under those an outer provider forces, and one way to tell it and every provider round it how a scene plays.
  *
  * That way stays the same for as long as the provider is in the page, whatever `onMotion` it is given on each
  * render, so a listener written inline, or one that sets state, does not make the scenes below draw again.
@@ -32,10 +32,11 @@ const useProviderState = (
     () => ({
       reducedMotion: reducedMotion ?? outer.reducedMotion,
       lazy: lazy ?? outer.lazy,
+      // A provider round this one that forces a setting wins: a tool round the page has the last word.
       forced: force
         ? {
-            reducedMotion: reducedMotion ?? outer.forced.reducedMotion,
-            lazy: lazy ?? outer.forced.lazy,
+            reducedMotion: outer.forced.reducedMotion ?? reducedMotion,
+            lazy: outer.forced.lazy ?? lazy,
           }
         : outer.forced,
       dispatch,
