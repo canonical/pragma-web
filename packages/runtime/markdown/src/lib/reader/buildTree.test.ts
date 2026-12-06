@@ -56,6 +56,21 @@ describe("the tree the reader builds", () => {
         '<p><a href="*">r</a></p>',
       ],
       [
+        "a heading over a delimiter row",
+        "# ||\n-|-",
+        '<h1 id="user-content-">||</h1>\n<p>-|-</p>',
+      ],
+      [
+        "a fence over a delimiter row",
+        "```|\n-|-",
+        '<pre><code className="language-|">-|-\n</code></pre>',
+      ],
+      [
+        "a lone tag after a table",
+        "a|b\n-|-\n<b>",
+        "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n</table>\n",
+      ],
+      [
         "a definition over a heading's underline",
         "[r]:\n-",
         '<h2 id="user-content-r">[r]:</h2>',

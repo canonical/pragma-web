@@ -8,8 +8,19 @@ type BlockRule = (
   silent: boolean,
 ) => boolean;
 
-/** Matches a line that opens a block quote or a list item, after its indentation. */
-const CONTAINER_START = /^(?:>|[-+*](?:[ \t]|$)|\d{1,9}[.)](?:[ \t]|$))/;
+/**
+ * Matches a line that opens another block, after its indentation: a quote,
+ * a list item, a heading or a fence. A table's header line may not.
+ */
+const BLOCK_START =
+  /^(?:>|[-+*](?:[ \t]|$)|\d{1,9}[.)](?:[ \t]|$)|#{1,6}(?:[ \t]|$)|`{3}|~{3})/;
+
+/**
+ * Matches a line holding only an HTML tag, opening or closing (CommonMark
+ * 4.6, start condition 7), which ends a table though it cannot end a
+ * paragraph.
+ */
+const LONE_TAG = /^<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?\/?>[ \t]*$/;
 
 /** Replace one of a parser's block rules, keeping the rules it may end. */
 function wrapBlockRule(
@@ -69,9 +80,9 @@ function isEmptyAfterMarker(state: StateBlock, line: number): boolean {
  *
  * - a table's header line may not open a block quote or a list item, which
  *   a table rule run first would read as a cell (`> a|b` over `-|-` is a
- *   quote, as GFM reads it, not a table with the cell `> a`), and its
- *   delimiter row holds a pipe (`|-` over `--` is a heading, as GitHub
- *   reads it);
+ *   quote, as GFM reads it, not a table with the cell `> a`), nor a
+ *   heading or a fence; its delimiter row holds a pipe (`|-` over `--` is a
+ *   heading, as GitHub reads it); and a line holding only a tag ends it;
  * - a line indented four columns or more past its container is not a block
  *   quote's continuation, even when it starts with `>` (`> a` then
  *   `\t> b` is one paragraph, `a` and `> b`, CommonMark 5.1);
@@ -90,9 +101,22 @@ export default function correctBlockRules(parser: MarkdownIt): void {
     "table",
     (table) => (state, startLine, endLine, silent) =>
       startLine + 1 < endLine &&
-      !CONTAINER_START.test(lineText(state, startLine)) &&
+      !BLOCK_START.test(lineText(state, startLine)) &&
       lineText(state, startLine + 1).includes("|") &&
       table(state, startLine, endLine, silent),
+  );
+
+  // A rule that only ends a table: at a line holding only a tag (GFM 4.10:
+  // another block begins), where markdown-it would read a row.
+  parser.block.ruler.before(
+    "table",
+    "table_end",
+    (state, startLine, _endLine, silent) =>
+      silent &&
+      state.parentType === ("table" as typeof state.parentType) &&
+      LONE_TAG.test(lineText(state, startLine)),
+    // markdown-it ends a table's body with the rules that end a quote's.
+    { alt: ["blockquote"] },
   );
 
   // The lines being read as lazy lines, though they start with `>`: no

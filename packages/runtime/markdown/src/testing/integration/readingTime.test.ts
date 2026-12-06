@@ -166,6 +166,12 @@ const families: readonly (readonly [string, (size: number) => string])[] = [
     (size) => repeat(">>>> a\n    > b\n", size),
   ],
   ["lines of spaces", (size) => repeat("  \n", size)],
+  ["headings over delimiter rows", (size) => repeat("# a|b\n-|-\n", size)],
+  [
+    "table rows then lone tags",
+    (size) => `|a|\n|-|\n${repeat("|b|\n<b>\n", size)}`,
+  ],
+  ["tables ended by lone tags", (size) => repeat("|a|\n|-|\n<b>\n\n", size)],
   ["single tildes", (size) => repeat("~a", size)],
   ["unclosed single tildes", (size) => repeat("~a ", size)],
   ["single and double tildes", (size) => repeat("~a~~", size)],
