@@ -12,13 +12,14 @@ import type {
 } from "../Prism/index.js";
 import { PrismContext } from "../Prism/index.js";
 import findNearest from "./findNearest.js";
+import orderClasses from "./orderClasses.js";
 import readHomes from "./readHomes.js";
 import type { Projection } from "./types.js";
 
 /**
  * Find, along a thing's classes, the site's replacement for one projection
  * and the route that shows the thing. Both come from the nearest class that
- * has one; the provider serves the chain, so nothing is reasoned here.
+ * has one, among the classes the graph serves with the thing.
  */
 export default function useProjection<TKey extends keyof ProjectionOverride>(
   node: PrismClasses_node$key,
@@ -28,10 +29,7 @@ export default function useProjection<TKey extends keyof ProjectionOverride>(
   const overrides = useContext(PrismContext);
   const router = useRouter<RouteMap, AnyRoute | undefined>();
   const homes = useMemo(() => readHomes(router.routes), [router]);
-  const chain = [_meta.type, ..._meta.type.superclasses].map((type) => ({
-    uri: type.uri,
-    curie: type._meta.curie,
-  }));
+  const chain = orderClasses(_meta.type);
 
   return {
     uri,

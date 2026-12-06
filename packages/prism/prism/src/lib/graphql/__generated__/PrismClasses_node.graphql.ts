@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3914ced8c512ff23a9a987f8a80d82ff>>
+ * @generated SignedSource<<5022d3e987340c13bf81963b874b19bf>>
  * @lightSyntaxTransform
  */
 
@@ -19,6 +19,9 @@ export type PrismClasses_node$data = {
         readonly _meta: {
           readonly curie: string;
         };
+        readonly superclasses: ReadonlyArray<{
+          readonly uri: string;
+        }>;
         readonly uri: string;
       }>;
       readonly uri: string;
@@ -92,7 +95,19 @@ return {
               "plural": true,
               "selections": [
                 (v0/*:: as any*/),
-                (v1/*:: as any*/)
+                (v1/*:: as any*/),
+                {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": "OntologyClass",
+                  "kind": "LinkedField",
+                  "name": "superclasses",
+                  "plural": true,
+                  "selections": [
+                    (v0/*:: as any*/)
+                  ],
+                  "storageKey": null
+                }
               ],
               "storageKey": null
             }
@@ -108,6 +123,6 @@ return {
 };
 })();
 
-(node as any).hash = "7e7b3a30b36580f637ebd4be27315f5b";
+(node as any).hash = "5cb0b64b3b52e43f9f9aafef3211aa80";
 
 export default node;

@@ -4,9 +4,10 @@ import node from "./__generated__/PrismClasses_node.graphql.js";
 export type { PrismClasses_node$key } from "./__generated__/PrismClasses_node.graphql.js";
 
 /**
- * A thing's identity and the chain of its classes, nearest first: its own
- * class, then every ancestor the provider lists in `superclasses`, nearest
- * first. An override and a home route are each looked up along this chain.
+ * A thing's identity, its class and every ancestor of that class, each with
+ * how many ancestors it has in turn, from which the engine orders them
+ * nearest first. An override and a home route are each looked up along that
+ * order.
  */
 export const prismClassesFragment = node;
 
@@ -25,6 +26,9 @@ void (() => graphql`
           uri
           _meta {
             curie
+          }
+          superclasses {
+            uri
           }
         }
       }

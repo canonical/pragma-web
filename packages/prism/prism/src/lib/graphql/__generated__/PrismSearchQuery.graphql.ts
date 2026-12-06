@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ca60f3f87dadb7b3d210b8e528198349>>
+ * @generated SignedSource<<c28c285ac62fa010993d1a59a2d12226>>
  * @lightSyntaxTransform
  */
 
@@ -206,7 +206,19 @@ return {
                             "plural": true,
                             "selections": [
                               (v3/*:: as any*/),
-                              (v4/*:: as any*/)
+                              (v4/*:: as any*/),
+                              {
+                                "alias": null,
+                                "args": null,
+                                "concreteType": "OntologyClass",
+                                "kind": "LinkedField",
+                                "name": "superclasses",
+                                "plural": true,
+                                "selections": [
+                                  (v3/*:: as any*/)
+                                ],
+                                "storageKey": null
+                              }
                             ],
                             "storageKey": null
                           }
@@ -271,12 +283,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "00c2820f96db500f4dd2fcbd18c4dacb",
+    "cacheID": "d934bb553ba1083fe29c19658c817579",
     "id": null,
     "metadata": {},
     "name": "PrismSearchQuery",
     "operationKind": "query",
-    "text": "query PrismSearchQuery(\n  $text: String!\n  $first: Int!\n) {\n  search(text: $text, first: $first) {\n    edges {\n      node {\n        __typename\n        uri\n        ...PrismClasses_node\n        ...PrismRow_node\n      }\n    }\n  }\n}\n\nfragment PrismClasses_node on Node {\n  __isNode: __typename\n  uri\n  _meta {\n    type {\n      uri\n      _meta {\n        curie\n      }\n      superclasses {\n        uri\n        _meta {\n          curie\n        }\n      }\n    }\n  }\n}\n\nfragment PrismRow_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    slots {\n      label\n      category\n      status {\n        value\n      }\n    }\n  }\n}\n"
+    "text": "query PrismSearchQuery(\n  $text: String!\n  $first: Int!\n) {\n  search(text: $text, first: $first) {\n    edges {\n      node {\n        __typename\n        uri\n        ...PrismClasses_node\n        ...PrismRow_node\n      }\n    }\n  }\n}\n\nfragment PrismClasses_node on Node {\n  __isNode: __typename\n  uri\n  _meta {\n    type {\n      uri\n      _meta {\n        curie\n      }\n      superclasses {\n        uri\n        _meta {\n          curie\n        }\n        superclasses {\n          uri\n        }\n      }\n    }\n  }\n}\n\nfragment PrismRow_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    slots {\n      label\n      category\n      status {\n        value\n      }\n    }\n  }\n}\n"
   }
 };
 })();

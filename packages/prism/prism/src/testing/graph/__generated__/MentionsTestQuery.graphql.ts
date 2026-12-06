@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ca7324daf81d30a149c517141abfa3da>>
+ * @generated SignedSource<<6cfa64391669d04d2f6356c379cf8a50>>
  * @lightSyntaxTransform
  */
 
@@ -127,7 +127,19 @@ v7 = [
             "plural": true,
             "selections": [
               (v4/*:: as any*/),
-              (v6/*:: as any*/)
+              (v6/*:: as any*/),
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "OntologyClass",
+                "kind": "LinkedField",
+                "name": "superclasses",
+                "plural": true,
+                "selections": [
+                  (v4/*:: as any*/)
+                ],
+                "storageKey": null
+              }
             ],
             "storageKey": null
           }
@@ -216,12 +228,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "9dd67b7b7c4aa5a25aa3f4246bf3e0b7",
+    "cacheID": "9464d1d7e544d213d2bc1032cd812f69",
     "id": null,
     "metadata": {},
     "name": "MentionsTestQuery",
     "operationKind": "query",
-    "text": "query MentionsTestQuery(\n  $first: ID!\n  $second: ID!\n) {\n  first: node(id: $first) {\n    __typename\n    ...PrismProse_mentions\n    uri\n  }\n  second: node(id: $second) {\n    __typename\n    ...PrismProse_mentions\n    uri\n  }\n}\n\nfragment PrismChip_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    slots {\n      label\n    }\n  }\n}\n\nfragment PrismClasses_node on Node {\n  __isNode: __typename\n  uri\n  _meta {\n    type {\n      uri\n      _meta {\n        curie\n      }\n      superclasses {\n        uri\n        _meta {\n          curie\n        }\n      }\n    }\n  }\n}\n\nfragment PrismProse_mentions on Node {\n  __isNode: __typename\n  uri\n  _meta {\n    curie\n  }\n  ...PrismChip_node\n}\n"
+    "text": "query MentionsTestQuery(\n  $first: ID!\n  $second: ID!\n) {\n  first: node(id: $first) {\n    __typename\n    ...PrismProse_mentions\n    uri\n  }\n  second: node(id: $second) {\n    __typename\n    ...PrismProse_mentions\n    uri\n  }\n}\n\nfragment PrismChip_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    slots {\n      label\n    }\n  }\n}\n\nfragment PrismClasses_node on Node {\n  __isNode: __typename\n  uri\n  _meta {\n    type {\n      uri\n      _meta {\n        curie\n      }\n      superclasses {\n        uri\n        _meta {\n          curie\n        }\n        superclasses {\n          uri\n        }\n      }\n    }\n  }\n}\n\nfragment PrismProse_mentions on Node {\n  __isNode: __typename\n  uri\n  _meta {\n    curie\n  }\n  ...PrismChip_node\n}\n"
   }
 };
 })();
