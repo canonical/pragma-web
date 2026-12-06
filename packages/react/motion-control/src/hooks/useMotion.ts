@@ -124,6 +124,8 @@ const useMotion = (
   const clock = useRef(0);
   const pace = useRef(1);
   const practised = useRef(-1);
+  // Whether the scene, playing once, has reached its end and still stands there.
+  const ended = useRef(false);
   const callbacks = useRef(options);
   callbacks.current = options;
   // Near the viewport only, where the browser can say what is near it; everywhere at once otherwise. Until the
@@ -178,6 +180,7 @@ const useMotion = (
     );
     clock.current = 0;
     practised.current = -1;
+    ended.current = false;
     setPosition({ index: 0, progress: 0 });
   }, [scene, profile, ready]);
 
@@ -239,6 +242,7 @@ const useMotion = (
     (time: number): void => {
       const laid = assertPresent(timeline, "the scene's timeline");
       const next = locateTime(laid, time);
+      ended.current = false;
       clock.current =
         (laid.starts[next.index] as number) +
         next.progress * (laid.durations[next.index] as number);
@@ -283,6 +287,7 @@ const useMotion = (
       }
       if (ticked.ended) {
         show(ticked.clock);
+        ended.current = true;
         setPlaying(false);
         return;
       }
@@ -316,16 +321,25 @@ const useMotion = (
   // paused. Without watching the viewport, it starts at once.
   // Whether the scene has taken its chance to start by itself. Only a scene that may start by itself takes it,
   // so one told to later, as a slide of a deck is when it comes up, starts then; and one told not to gets the
-  // chance back. A change of whether it watches the viewport does not give it again.
+  // chance back, so the slide plays again when the deck comes back to it. A change of whether it watches the
+  // viewport does not give it again.
   const autoPlay = options.autoPlay !== false;
   const started = useRef(false);
   useEffect(() => {
     if (!autoPlay) started.current = false;
-    if (!lazy) {
-      if ((autoPlay && !started.current) || suspended.current) {
-        suspended.current = false;
-        setPlaying(true);
+    // A scene that played once and still stands at its end starts from its beginning, so it plays again and
+    // says it ended once, at its end.
+    const start = (): void => {
+      if (ended.current) {
+        ended.current = false;
+        clock.current = 0;
+        setPosition({ index: 0, progress: 0 });
       }
+      suspended.current = false;
+      setPlaying(true);
+    };
+    if (!lazy) {
+      if ((autoPlay && !started.current) || suspended.current) start();
       if (autoPlay) started.current = true;
       return;
     }
@@ -340,10 +354,7 @@ const useMotion = (
           }
           return;
         }
-        if ((autoPlay && !started.current) || suspended.current) {
-          suspended.current = false;
-          setPlaying(true);
-        }
+        if ((autoPlay && !started.current) || suspended.current) start();
         if (autoPlay) started.current = true;
       },
       { threshold: IN_VIEW },
@@ -361,6 +372,7 @@ const useMotion = (
       const index = findStep(laid, position.index, direction);
       setPlaying(false);
       setAwaiting(undefined);
+      ended.current = false;
       clock.current =
         (laid.starts[index] as number) +
         (laid.durations[index] as number) * 0.999;

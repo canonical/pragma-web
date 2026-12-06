@@ -317,6 +317,46 @@ describe("useMotion", () => {
         ],
       });
     });
+    it("plays a scene that played once from its start again once it is told it may start by itself after it was told not to, and says it ended once each time, at its end", () => {
+      const onEnd = vi.fn();
+      const { rerender } = render(
+        <Harness scene={ONCE} options={{ autoPlay: undefined, onEnd }} />,
+      );
+      act(() => {
+        vi.advanceTimersByTime(9000);
+      });
+      expect(onEnd).toHaveBeenCalledTimes(1);
+      expect(state()).toMatch(/^[1-9]\d* still 1$/);
+      rerender(<Harness scene={ONCE} options={{ onEnd }} />);
+      rerender(
+        <Harness scene={ONCE} options={{ autoPlay: undefined, onEnd }} />,
+      );
+      expect(state()).toBe("0 playing 1");
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+      expect(onEnd).toHaveBeenCalledTimes(1);
+      act(() => {
+        vi.advanceTimersByTime(9000);
+      });
+      expect(onEnd).toHaveBeenCalledTimes(2);
+    });
+    it("goes on from where the reader put a scene that had ended, when it is told again it may start by itself", () => {
+      const onEnd = vi.fn();
+      const { rerender } = render(
+        <Harness scene={ONCE} options={{ autoPlay: undefined, onEnd }} />,
+      );
+      act(() => {
+        vi.advanceTimersByTime(9000);
+      });
+      fireEvent.click(screen.getByRole("button", { name: "next" }));
+      const put = state();
+      rerender(<Harness scene={ONCE} options={{ onEnd }} />);
+      rerender(
+        <Harness scene={ONCE} options={{ autoPlay: undefined, onEnd }} />,
+      );
+      expect(state()).toBe(put?.replace("still", "playing"));
+    });
     it("starts a scene again at its end, and says it ended", () => {
       const onEnd = vi.fn();
       render(<Harness scene={REMOVE} options={{ onEnd }} />);
