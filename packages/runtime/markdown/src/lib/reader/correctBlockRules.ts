@@ -34,25 +34,21 @@ function lineText(state: StateBlock, line: number): string {
 }
 
 /**
- * Where a link destination starting at `start` must end, whatever escapes
- * it holds: at a line ending, and, unless it is in angle brackets, at a
- * space, tab or control character (CommonMark 6.3). The scan stops where
- * markdown-it's own would, so it adds no more than its time.
+ * Where a destination markdown-it read from `start` to `end` must end
+ * instead, or `-1` when it may stand: at a line ending, and, unless it is
+ * in angle brackets, at a space, tab or control character a backslash let
+ * markdown-it carry it over (CommonMark 6.3). It looks only at what
+ * markdown-it read.
  */
-function findDestinationEnd(text: string, start: number, max: number): number {
+function findEndInside(text: string, start: number, end: number): number {
   const angled = text.charCodeAt(start) === 60;
-  for (let at = start; at < max; at += 1) {
+  for (let at = start; at < end; at += 1) {
     const code = text.charCodeAt(at);
-    if (angled && code === 92 && text.charCodeAt(at + 1) !== 10) {
-      at += 1;
-    } else if (
-      code === 10 ||
-      (angled ? code === 62 && at > start : code <= 32 || code === 127)
-    ) {
-      return angled && code === 62 ? at + 1 : at;
+    if (code === 10 || (!angled && (code <= 32 || code === 127))) {
+      return at;
     }
   }
-  return max;
+  return -1;
 }
 
 /** Tell whether a quote's line holds nothing after its `>`. */
@@ -85,7 +81,8 @@ function isEmptyAfterMarker(state: StateBlock, line: number): boolean {
  *   interrupt a paragraph, CommonMark 5.2 and 4.7);
  * - a link destination ends at its line's end, and one not in angle
  *   brackets at a space, tab or control character, even after a
- *   backslash (CommonMark 6.3).
+ *   backslash (CommonMark 6.3): markdown-it's reading is checked, and read
+ *   again shorter when it went too far.
  */
 export default function correctBlockRules(parser: MarkdownIt): void {
   wrapBlockRule(
@@ -105,10 +102,11 @@ export default function correctBlockRules(parser: MarkdownIt): void {
     parser,
     "blockquote",
     (blockquote) => (state, startLine, endLine, silent) => {
+      if (lazy.has(startLine) || !blockquote(state, startLine, endLine, true)) {
+        return false;
+      }
       if (silent) {
-        return (
-          !lazy.has(startLine) && blockquote(state, startLine, endLine, silent)
-        );
+        return true;
       }
       // A line markdown-it would take as a continuation, though it is
       // indented as code, is marked as markdown-it marks a lazy line. The
@@ -167,7 +165,12 @@ export default function correctBlockRules(parser: MarkdownIt): void {
     },
   );
 
+  // markdown-it reads the destination first, so the scan stops where its
+  // own does; only a destination it carried too far is read again, shorter.
   const { parseLinkDestination } = parser.helpers;
-  parser.helpers.parseLinkDestination = (text, start, max) =>
-    parseLinkDestination(text, start, findDestinationEnd(text, start, max));
+  parser.helpers.parseLinkDestination = (text, start, max) => {
+    const read = parseLinkDestination(text, start, max);
+    const end = read.ok ? findEndInside(text, start, read.pos) : -1;
+    return end === -1 ? read : parseLinkDestination(text, start, end);
+  };
 }
