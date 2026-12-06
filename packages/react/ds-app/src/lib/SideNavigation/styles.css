@@ -81,7 +81,6 @@
     gap: var(--ds-spacing-group);
 
     inline-size: var(--sidenav-rail-inline-size);
-    /* Region padding keeps the inherited gutter inside each scroll/paint window. */
     padding-inline: 0;
     /* The panel owns its block-end inset; no region carries its own. Its
       block-start stays flush. */
@@ -116,6 +115,13 @@
         .side-navigation-footer
       ) {
       padding-inline: var(--sidenav-surface-inset-inline);
+    }
+
+    /* Expanded rows paint to the rail edges while their contents keep the inset. */
+    &:not([data-expanded="false"])
+      > :is(.side-navigation-content, .side-navigation-footer) {
+      --sidenav-expanded-content-inset: var(--sidenav-surface-inset-inline);
+      padding-inline: 0;
     }
 
     & .skip-link {

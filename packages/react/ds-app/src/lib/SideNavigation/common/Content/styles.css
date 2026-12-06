@@ -66,6 +66,10 @@
       }
     }
 
+    & > .side-navigation-context-switcher {
+      margin-inline: var(--sidenav-expanded-content-inset, 0px);
+    }
+
     /* The navigation landmark inside the region (anatomy:
        SideNavigation.Content > Nav). The context switcher sits before it,
        outside the landmark; the groups keep the region's group gap. */
@@ -73,6 +77,14 @@
       display: flex;
       flex-direction: column;
       gap: var(--sidenav-content-gap);
+
+      & .side-navigation-group-header {
+        padding-inline: calc(
+            var(--sidenav-expanded-content-inset, 0px) +
+            var(--sidenav-label-continuation)
+          )
+          var(--sidenav-expanded-content-inset, 0px);
+      }
     }
   }
 }

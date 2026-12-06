@@ -19,7 +19,7 @@
       gap: var(--sidenav-icon-gap); /* 0.5rem */
       width: 100%;
 
-      padding-inline: 0;
+      padding-inline: var(--sidenav-expanded-content-inset, 0px);
       box-sizing: border-box;
       text-decoration: none;
       color: var(--color-text);
@@ -47,7 +47,6 @@
 
     &[data-active] > .row {
       background: var(--sidenav-row-background-active);
-      /* The region's padded scroll window contains logical-start paint. */
       &::before {
         content: "";
         position: absolute;
@@ -96,6 +95,20 @@
       display: flex;
       align-items: baseline;
       justify-content: center;
+    }
+  }
+
+  .ds.side-navigation:not([data-expanded="false"])
+    > :is(.side-navigation-content, .side-navigation-footer)
+    .side-navigation-item[data-active]
+    > .row::before {
+    inset-inline-start: 0;
+
+    @media (forced-colors: active) {
+      inline-size: 0;
+      background: transparent;
+      border-inline-start: var(--dimension-stroke-thickness-large) solid
+        CanvasText;
     }
   }
 }

@@ -26,7 +26,7 @@
       gap: var(--sidenav-icon-gap); /* 0.5rem */
       width: 100%;
 
-      padding-inline: 0;
+      padding-inline: var(--sidenav-expanded-content-inset, 0px);
       box-sizing: border-box;
       color: var(--color-text);
       background: var(--sidenav-row-background);
