@@ -286,7 +286,10 @@ render: feature documents that use tags, plain Markdown documents, ordinary
 prose and hostile documents, each with the HTML a drawer must produce for
 it with the corpus components described in its documentation and the
 number of errors `readMarkdown` reports; and hostile stored trees, each
-with the tree `guardTree` returns and the HTML drawn from it. Two drawers
+with the tree `guardTree` returns and the HTML drawn from it. The HTML is
+`drawCorpusHtml`'s canonical drawing of the guarded tree (`<input>`,
+attributes in the tree's order, `checked=""`), so a drawer compares the
+markup it draws with it once both are parsed. Two drawers
 that pass it draw alike. It also exports seeded generators of texts and
 trees whose attribute names come from a pool of hazardous names, and of
 random Markdown, for checking that reading and drawing never throw, and
@@ -337,6 +340,9 @@ From `@canonical/markdown-core/testing`:
   their expected HTML and error counts.
 - `hostileTrees`, `CorpusTree` — stored trees, with their guarded trees and
   expected HTML.
+- `drawCorpusHtml` — the canonical HTML the corpus expects of a guarded
+  tree, written as no framework in particular writes it, so a drawer
+  compares parsed markup and needs no normaliser of its own.
 - `createRandom`, `generateText`, `generateTree`, `generateMarkdown`,
   `generateNesting`, `FUZZ_TAGS`, `FUZZ_ATTRIBUTE_NAMES`,
   `FUZZ_ATTRIBUTE_VALUES`, `Random` — seeded random inputs for checking
