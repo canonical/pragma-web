@@ -15,7 +15,7 @@
     --spacing-inset-continuation-inline: var(--dimension-400);
     --spacing-inset-control-block: var(--dimension-000);
     --spacing-inset-field-inline: var(--dimension-100);
-    --spacing-inset-input-inline: var(--dimension-100);
+    --spacing-inset-input-inline: var(--dimension-200);
     --spacing-inset-strip-block: var(--dimension-800);
     --spacing-inset-surface-block: var(--dimension-200);
     --spacing-inset-surface-compact-block: var(--spacing-inset-control-block);
@@ -42,7 +42,7 @@
     --spacing-inset-continuation-inline: var(--dimension-400);
     --spacing-inset-control-block: var(--dimension-000);
     --spacing-inset-field-inline: var(--dimension-100);
-    --spacing-inset-input-inline: var(--dimension-100);
+    --spacing-inset-input-inline: var(--dimension-200);
     --spacing-inset-strip-block: var(--dimension-800);
     --spacing-inset-surface-block: var(--dimension-200);
     --spacing-inset-surface-compact-block: var(--spacing-inset-control-block);
@@ -69,7 +69,7 @@
     --spacing-inset-continuation-inline: var(--dimension-300);
     --spacing-inset-control-block: var(--dimension-050);
     --spacing-inset-field-inline: var(--dimension-050);
-    --spacing-inset-input-inline: var(--dimension-100);
+    --spacing-inset-input-inline: var(--dimension-150);
     --spacing-inset-strip-block: var(--dimension-600);
     --spacing-inset-surface-block: var(--dimension-150);
     --spacing-inset-surface-compact-block: var(--spacing-inset-control-block);
@@ -96,7 +96,7 @@
     --spacing-inset-continuation-inline: var(--dimension-300);
     --spacing-inset-control-block: var(--dimension-050);
     --spacing-inset-field-inline: var(--dimension-100);
-    --spacing-inset-input-inline: var(--dimension-100);
+    --spacing-inset-input-inline: var(--dimension-150);
     --spacing-inset-strip-block: var(--dimension-600);
     --spacing-inset-surface-block: var(--dimension-200);
     --spacing-inset-surface-compact-block: var(--spacing-inset-control-block);
@@ -123,7 +123,7 @@
     --spacing-inset-continuation-inline: var(--dimension-400);
     --spacing-inset-control-block: var(--dimension-000);
     --spacing-inset-field-inline: var(--dimension-100);
-    --spacing-inset-input-inline: var(--dimension-100);
+    --spacing-inset-input-inline: var(--dimension-200);
     --spacing-inset-strip-block: var(--dimension-800);
     --spacing-inset-surface-block: var(--dimension-200);
     --spacing-inset-surface-compact-block: var(--spacing-inset-control-block);

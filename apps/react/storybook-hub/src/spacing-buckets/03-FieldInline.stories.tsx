@@ -27,12 +27,12 @@ export const FieldInline: Story = {
   name: "03 Field inline",
   render: () => (
     <BucketPage
-      rule="Fields, inline code and keys use the 8px field inset."
+      rule="Fields, inline code and keys use the field inset."
       why="Compare where entered text and inline data start. The Select, Password and Combobox reserve room for their trailing controls. The Button shows the action inset."
     >
       {(tier) => (
         <>
-          <h3 className="h5">Field inset · 8px</h3>
+          <h3 className="h5">Field inset · {tier === "site" ? 16 : 12}px</h3>
           <Row layout="stack" useBodyBaseline>
             <Peer
               aside

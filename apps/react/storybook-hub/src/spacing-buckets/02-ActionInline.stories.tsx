@@ -17,11 +17,11 @@ export const ActionInline: Story = {
   render: () => (
     <BucketPage
       rule="Buttons and tabs use the action inset on both inline edges. Chip uses the field inset."
-      why="The pink lines continue each group’s box and content starts. Blue bands show padding. The Edit icon and its mark gap sit inside the action inset."
+      why="The field and action insets have equal values in each tier. Blue bands show padding. The Edit icon and its mark gap sit inside the action inset."
     >
       {(tier) => (
         <>
-          <h3 className="h5">Field inset · 8px</h3>
+          <h3 className="h5">Field inset · {tier === "site" ? 16 : 12}px</h3>
           <Row layout="stack">
             <Peer
               aside

@@ -368,15 +368,19 @@ const useWindowFitment = <
           left: targetRect.left + relativePosition.left,
         };
 
-        // Whether this side fits WITHOUT auto-fit clamping. This must be tested
-        // on the natural position — testing a clamped position would always
-        // report `fits: true`, so the loop would return the first placement and
-        // never flip to a side that actually has room.
-        const naturallyFits = fitsInWindow(naturalPosition, popupRect);
+        // Bottom and right placements get their distance from a CSS start
+        // margin. Fit the painted bounds before choosing a side or clamping.
+        const marginTop = direction === "bottom" ? distanceAsPixelsNumber : 0;
+        const marginLeft = direction === "right" ? distanceAsPixelsNumber : 0;
+        const paintedPosition = {
+          top: naturalPosition.top + marginTop,
+          left: naturalPosition.left + marginLeft,
+        };
+        const naturallyFits = fitsInWindow(paintedPosition, popupRect);
 
         // Auto-fit produces a clamped variant (nudged back into bounds) used
         // only as the fallback when no side fits naturally.
-        const absolutePosition = { ...naturalPosition };
+        const absolutePosition = { ...paintedPosition };
         const autoFitOffset = { top: 0, left: 0 };
         if (autoFit && bounds) {
           if (absolutePosition.top < bounds.top) {
@@ -419,7 +423,10 @@ const useWindowFitment = <
         const candidate: BestPosition = {
           positionName: direction,
           align,
-          position: absolutePosition,
+          position: {
+            top: absolutePosition.top - marginTop,
+            left: absolutePosition.left - marginLeft,
+          },
           fits: false,
           autoFitOffset,
         };
@@ -434,7 +441,14 @@ const useWindowFitment = <
 
       return fallbackPosition as BestPosition;
     },
-    [calculateRelativePosition, fitsInWindow, isServer, autoFit, bounds],
+    [
+      calculateRelativePosition,
+      distanceAsPixelsNumber,
+      fitsInWindow,
+      isServer,
+      autoFit,
+      bounds,
+    ],
   );
 
   /** Normalise the mixed side/placement list once (bare side → centred). */
