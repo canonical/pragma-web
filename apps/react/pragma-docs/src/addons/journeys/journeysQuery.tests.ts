@@ -18,7 +18,7 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
-import { createEnvironment } from "#relay";
+import { createTestEnvironment } from "#testing";
 import {
   JOB_PAGE_SIZE,
   journeysExplorerQueryNode,
@@ -94,7 +94,7 @@ describe("warmJourneys", () => {
   it("fetches with the variables the page reads with", async () => {
     // The two must agree or the warmed store will not fulfil the page's read.
     const fetchFn = vi.fn(() => Promise.resolve({ data: {} }));
-    const environment = createEnvironment({ fetchFn });
+    const environment = createTestEnvironment({ fetchFn });
     const navigation = {
       context: { environment },
       signal: new AbortController().signal,

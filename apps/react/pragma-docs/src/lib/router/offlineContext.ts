@@ -1,4 +1,4 @@
-import { createEnvironment } from "#relay";
+import { createTestEnvironment } from "#testing";
 
 /**
  * The router context for tests and stories: its environment answers
@@ -6,7 +6,7 @@ import { createEnvironment } from "#relay";
  * test reads its own environment, from its `RelayEnvironmentProvider`.
  */
 const offlineContext = {
-  environment: createEnvironment({
+  environment: createTestEnvironment({
     fetchFn: () => Promise.reject(new Error("this router has no network")),
   }),
 } as const;

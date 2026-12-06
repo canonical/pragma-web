@@ -9,15 +9,15 @@ import type { AppRoutes, notFoundRoute } from "./routes.js";
 /**
  * The application inside `#root`: its providers and the matched route. The
  * server renders it and the browser hydrates it with the same router and
- * environment, which is what keeps the two renders the same.
+ * context, which is what keeps the two renders the same.
  */
 export default function Shell({
   router,
-  environment,
+  context,
 }: ShellProps<AppRoutes, typeof notFoundRoute>): ReactElement {
   return (
     <HeadProvider titleTemplate={formatDocumentTitle}>
-      <RelayEnvironmentProvider environment={environment}>
+      <RelayEnvironmentProvider environment={context.environment}>
         <RouterProvider router={router}>
           <Outlet fallback={<p>Loading…</p>} />
         </RouterProvider>

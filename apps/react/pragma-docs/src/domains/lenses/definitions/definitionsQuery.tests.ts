@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
-import { createEnvironment } from "#relay";
+import { createTestEnvironment } from "#testing";
 import {
   definitionsExplorerQueryNode,
   definitionsExplorerVariables,
@@ -55,7 +55,7 @@ describe("warmDefinitions", () => {
 
   it("derives variables from route params through the one builder", async () => {
     const fetchFn = vi.fn(() => Promise.resolve({ data: {} }));
-    const environment = createEnvironment({ fetchFn });
+    const environment = createTestEnvironment({ fetchFn });
     const navigation = {
       context: { environment },
       signal: new AbortController().signal,

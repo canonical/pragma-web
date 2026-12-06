@@ -1,4 +1,5 @@
 import { route } from "@canonical/router-core";
+import { createElement } from "react";
 import { makeLensContext } from "#lib/LensBreadcrumbs";
 import { StandardsIcon } from "#lib/LensIcons";
 import { StandardReadingPage } from "./StandardReadingPage/index.js";
@@ -23,7 +24,12 @@ const routes = {
     content: StandardsPage,
     warm: warmStandardsIndex,
     meta: {
-      lens: { label: "Standards", icon: StandardsIcon, shortcut: "4" },
+      lens: {
+        label: "Standards",
+        order: 4,
+        icon: createElement(StandardsIcon),
+        shortcut: "4",
+      },
       strip: { Context: StandardsContext },
     },
   }),

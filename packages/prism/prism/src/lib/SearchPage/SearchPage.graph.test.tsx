@@ -5,7 +5,6 @@ import {
   createTestEnvironment,
   GraphSite,
 } from "../../testing/graph/index.js";
-import { lenses } from "../../testing/siteRoutes.js";
 import { warmSearch } from "../search/index.js";
 import SearchPage from "./SearchPage.js";
 
@@ -17,7 +16,7 @@ async function renderAt(url: string, { warm = true } = {}) {
 
   render(
     <GraphSite environment={environment} url={url}>
-      <SearchPage graph items={lenses} />
+      <SearchPage graph />
     </GraphSite>,
   );
 }

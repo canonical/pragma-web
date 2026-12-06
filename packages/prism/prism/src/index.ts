@@ -51,4 +51,4 @@ export type { PageData, ShellProps } from "./lib/renderPage/index.js";
 export { SearchPage, type SearchPageProps } from "./lib/SearchPage/index.js";
 export { SiteLayout, type SiteLayoutProps } from "./lib/SiteLayout/index.js";
 export { warmSearch } from "./lib/search/index.js";
-export { type WarmQueryOptions, warmQuery } from "./lib/warmQuery/index.js";
+export { warmQuery } from "./lib/warmQuery/index.js";

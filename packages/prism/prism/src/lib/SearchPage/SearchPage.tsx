@@ -1,7 +1,7 @@
 import { Button } from "@canonical/react-ds-global";
 import type { AnyRoute, RouteMap } from "@canonical/router-core";
 import { Link, useRoute, useRouter } from "@canonical/router-react";
-import { type ReactElement, Suspense, useId, useMemo } from "react";
+import { type ReactElement, Suspense } from "react";
 import { readLenses } from "../lens/index.js";
 import { SearchBoundary } from "../SearchBoundary/index.js";
 import { filterLenses, searchVariables } from "../search/index.js";
@@ -12,6 +12,13 @@ import "./styles.css";
 const componentCssClassName = "prism-search-page";
 
 /**
+ * The field's id. A page has one search page, and the server renders the
+ * whole document while the browser hydrates only its root, so an id from
+ * `useId` would differ between the two: this one is fixed.
+ */
+const id = `${componentCssClassName}-query`;
+
+/**
  * The search page: what the command palette does, at its own address, for a
  * reader without scripts. It reads the query from the address's `q`, and its
  * form sends a new one there with a plain GET, so it works the same rendered
@@ -19,27 +26,24 @@ const componentCssClassName = "prism-search-page";
  *
  * With `graph`, it also lists the things the graph's `search` field finds,
  * each drawn as a `Row`; the search route's `warm` fetches them with
- * `warmSearch`, so the server renders them.
+ * `warmSearch`, so the server renders them. A failed search says so and
+ * leaves the rest of the page.
  */
 export default function SearchPage({
-  items,
-  graph = false,
   className,
-  ...props
+  graph = false,
 }: SearchPageProps): ReactElement {
   const router = useRouter<RouteMap, AnyRoute | undefined>();
   const location = useRoute();
-  const lenses = useMemo(() => readLenses(router, items), [router, items]);
+  const lenses = readLenses(router.routes, (name) => router.buildPath(name));
   const query = location.searchParams.get("q") ?? "";
   const results = filterLenses(lenses, query);
   const variables = graph ? searchVariables(query) : undefined;
-  const id = useId();
 
   return (
     <section
       aria-labelledby={`${id}-heading`}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
-      {...props}
     >
       <h1 className={`${componentCssClassName}-heading`} id={`${id}-heading`}>
         Search

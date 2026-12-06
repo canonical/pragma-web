@@ -1,12 +1,20 @@
-import type { ComponentType } from "react";
+import type { ReactElement } from "react";
 
 /** What the navigation shows for a lens: the `meta.lens` of its list route. */
 export interface Lens {
   /** The lens's name, as the navigation and the search show it. */
   readonly label: string;
-  /** A decorative icon drawn before the label; the label stays the name. */
-  readonly icon?: ComponentType;
-  /** One key that opens the lens from anywhere, such as `"2"`. */
+  /**
+   * Where the lens sits in the navigation, ascending. Two lenses may not
+   * share a place.
+   */
+  readonly order: number;
+  /**
+   * A decorative icon drawn before the label, such as `<ComponentsIcon />`;
+   * the label stays the name.
+   */
+  readonly icon?: ReactElement;
+  /** One key that opens the lens from anywhere, such as `"2"`; never `/`. */
   readonly shortcut?: string;
 }
 
@@ -16,7 +24,7 @@ export interface Lens {
  * extends it.
  */
 export interface PrismRouteMeta {
-  /** On a lens's list route: the lens's label, icon and shortcut. */
+  /** On a lens's list route: the lens's label, place, icon and shortcut. */
   readonly lens?: Lens;
   /**
    * On any other route of a lens, such as an item page: the name of the

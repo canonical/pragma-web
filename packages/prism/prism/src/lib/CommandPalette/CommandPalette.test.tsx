@@ -6,8 +6,8 @@ import {
 import { RouterProvider } from "@canonical/router-react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import setCookie from "../../testing/setCookie.js";
 import {
-  lenses,
   notFoundRoute,
   SiteOutlet,
   siteRoutes,
@@ -27,7 +27,7 @@ function renderPalette() {
 
   render(
     <RouterProvider router={router}>
-      <CommandPalette items={lenses as never} search={"search" as never} />
+      <CommandPalette search="search" />
       <SiteOutlet />
     </RouterProvider>,
   );
@@ -138,6 +138,46 @@ describe("CommandPalette", () => {
 
     fireEvent.click(screen.getByRole("link", { name: "Search" }));
     expect((screen.getByRole("combobox") as HTMLInputElement).value).toBe("");
+  });
+
+  it("closes on Escape and gives focus back to the link", async () => {
+    renderPalette();
+    await screen.findByRole("heading", { name: "Plain" });
+    const trigger = screen.getByRole("link", { name: "Search" });
+    fireEvent.click(trigger);
+    expect(document.activeElement).toBe(screen.getByRole("combobox"));
+
+    // A browser closes a modal dialog on Escape through its cancel event.
+    fireEvent(dialog(), new Event("cancel"));
+    dialog().close();
+
+    expect(dialog().open).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("gives focus back to the element that had it when / opened the palette", async () => {
+    renderPalette();
+    await screen.findByRole("heading", { name: "Plain" });
+    const elsewhere = document.createElement("button");
+    document.body.append(elsewhere);
+    elsewhere.focus();
+
+    fireEvent.keyDown(elsewhere, { key: "/" });
+    expect(dialog().open).toBe(true);
+    dialog().close();
+
+    expect(document.activeElement).toBe(elsewhere);
+    elsewhere.remove();
+  });
+
+  it("does not open on / when the reader turned shortcuts off", async () => {
+    setCookie("shortcuts", "off");
+    renderPalette();
+    await screen.findByRole("heading", { name: "Plain" });
+
+    fireEvent.keyDown(document, { key: "/" });
+    expect(dialog().open).toBe(false);
+    setCookie("shortcuts", undefined);
   });
 
   it("leaves a modified click to the browser", async () => {

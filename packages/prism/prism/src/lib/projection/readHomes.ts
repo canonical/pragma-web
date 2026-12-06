@@ -1,5 +1,4 @@
 import type { RouteMap } from "@canonical/router-core";
-import { readMeta } from "../lens/index.js";
 
 /** The home routes of each route table read so far, read once each. */
 const read = new WeakMap<RouteMap, ReadonlyMap<string, string>>();
@@ -30,9 +29,19 @@ export default function readHomes(
   const homes = new Map<string, string>();
 
   for (const [name, route] of Object.entries(routes)) {
-    const home = readMeta(route).home;
+    const meta: unknown = route.meta;
+    const home =
+      typeof meta === "object" && meta !== null && "home" in meta
+        ? meta.home
+        : undefined;
 
     if (home === undefined) continue;
+
+    if (typeof home !== "string") {
+      throw new Error(
+        `route "${name}" has a meta.home that is not a class name`,
+      );
+    }
 
     const params = paramsOf(route.url);
 

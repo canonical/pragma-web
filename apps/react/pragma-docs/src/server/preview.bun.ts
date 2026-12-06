@@ -1,63 +1,62 @@
 /**
- * The production preview server: the built client is served as files, and
- * every page is rendered by the built page step. Each step in `fetch`
- * answers the request or passes it on.
+ * The preview server: serves the production build as a deployment would,
+ * after `build:client` and `build:server`, with React in production mode
+ * (the `preview:bun` script sets NODE_ENV). Each step in `fetch` answers the
+ * request or passes it on; they are the development server's steps over the
+ * build.
  */
-import * as process from "node:process";
 import {
   parseStaticPair,
+  resolvePort,
   resolveStaticFile,
 } from "@canonical/react-ssr/server";
 // @ts-expect-error — importing a build artifact with no declarations
-import page from "../../dist/server/page.js";
+import builtPage from "../../dist/server/page.js";
 // @ts-expect-error — importing a build artifact with no declarations
-import createSitemapRenderer from "../../dist/server/sitemap.js";
+import builtSitemap from "../../dist/server/sitemap.js";
+import readOrigin from "./readOrigin.js";
+import {
+  answerFailure,
+  answerSitemap,
+  rejectMalformedPath,
+  rejectUnreadableUrl,
+} from "./steps.js";
 
-type Page = typeof import("./page.js").default;
-type CreateSitemapRenderer = typeof import("../sitemap/renderer.js").default;
-
-const PORT = Number(process.env.PORT) || 5174;
-const staticMount = parseStaticPair(":dist/client");
+const page: typeof import("./page.js").default = builtPage;
+const createSitemapRenderer: typeof import("../sitemap/renderer.js").default =
+  builtSitemap;
 const html = await Bun.file("dist/client/index.html").text();
+const staticMount = parseStaticPair(":dist/client");
 
-async function serveFile(request: Request): Promise<Response | null> {
+/** Serve a file from `dist/client`, or pass the request on. */
+async function handleStaticFile(request: Request): Promise<Response | null> {
   const filePath = resolveStaticFile(
     new URL(request.url).pathname,
     staticMount,
   );
-  if (!filePath) return null;
+  const file = filePath ? Bun.file(filePath) : null;
 
-  const file = Bun.file(filePath);
-
-  return (await file.exists()) ? new Response(file) : null;
+  return file && (await file.exists()) ? new Response(file) : null;
 }
 
-async function renderSitemap(request: Request): Promise<Response | null> {
-  if (new URL(request.url).pathname !== "/sitemap.xml") return null;
-
-  const renderer = (createSitemapRenderer as CreateSitemapRenderer)();
-
-  return new Response(await renderer.renderToReadableStream(request.signal), {
-    status: renderer.statusCode,
-    headers: { "content-type": renderer.contentType },
-  });
-}
+const port = resolvePort(undefined, process.env.PORT);
+const origin = readOrigin(process.env.ORIGIN, port);
 
 Bun.serve({
-  port: PORT,
+  port,
   async fetch(request) {
     try {
       return (
-        (await serveFile(request)) ??
-        (await renderSitemap(request)) ??
-        (await (page as Page)(request, html))
+        rejectUnreadableUrl(request) ??
+        rejectMalformedPath(request) ??
+        (await handleStaticFile(request)) ??
+        (await answerSitemap(request, origin, createSitemapRenderer)) ??
+        (await page(request, html))
       );
     } catch (error) {
-      console.error(error);
-
-      return new Response("Internal server error", { status: 500 });
+      return answerFailure(request, error, console.error);
     }
   },
 });
 
-console.log(`Bun preview server on http://localhost:${PORT}/`);
+console.log(`Bun preview server on http://localhost:${port}/`);

@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { createTestEnvironment, GraphSite } from "../../testing/graph/index.js";
-import { lenses } from "../../testing/siteRoutes.js";
 import { CommandPalette } from "../CommandPalette/index.js";
 import SearchPage from "./SearchPage.js";
 
@@ -16,7 +15,7 @@ describe("a search that fails", () => {
 
     render(
       <GraphSite environment={failing()} url="/search?q=button">
-        <SearchPage graph items={lenses} />
+        <SearchPage graph />
       </GraphSite>,
     );
 
@@ -31,11 +30,7 @@ describe("a search that fails", () => {
 
     render(
       <GraphSite environment={failing()}>
-        <CommandPalette
-          graph
-          items={lenses as never}
-          search={"search" as never}
-        />
+        <CommandPalette graph search={"search" as never} />
       </GraphSite>,
     );
     fireEvent.click(screen.getByRole("link", { name: "Search" }));
@@ -63,8 +58,8 @@ describe("without graph", () => {
         environment={createTestEnvironment({ hold })}
         url="/search?q=button"
       >
-        <CommandPalette items={lenses as never} search={"search" as never} />
-        <SearchPage items={lenses} />
+        <CommandPalette search={"search" as never} />
+        <SearchPage />
       </GraphSite>,
     );
     fireEvent.click(screen.getByRole("link", { name: "Search" }));

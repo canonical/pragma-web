@@ -1,4 +1,5 @@
 import { route } from "@canonical/router-core";
+import { createElement } from "react";
 import { makeLensContext } from "#lib/LensBreadcrumbs";
 import { ComponentsIcon } from "#lib/LensIcons";
 import { ComponentEntityPage } from "./ComponentEntityPage/index.js";
@@ -26,7 +27,12 @@ const routes = {
     content: ComponentsCatalogPage,
     warm: warmComponentsCatalog,
     meta: {
-      lens: { label: "Components", icon: ComponentsIcon, shortcut: "2" },
+      lens: {
+        label: "Components",
+        order: 2,
+        icon: createElement(ComponentsIcon),
+        shortcut: "2",
+      },
       strip: { Context: ComponentsContext },
     },
   }),

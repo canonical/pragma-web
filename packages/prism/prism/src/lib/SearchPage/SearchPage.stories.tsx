@@ -1,14 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement } from "react";
 import { GraphSite } from "../../testing/graph/index.js";
-import { lenses } from "../../testing/siteRoutes.js";
 import SearchPage from "./SearchPage.js";
 
 function SearchAt({ url }: { readonly url: string }): ReactElement {
   return (
     <GraphSite url={url}>
       <div className="grid intrinsic">
-        <SearchPage graph items={lenses} />
+        <SearchPage graph />
       </div>
     </GraphSite>
   );

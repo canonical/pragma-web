@@ -143,6 +143,7 @@ describe("Link", () => {
   });
 
   it("marks the link to the current path, unless the caller sets aria-current", () => {
+    const unset: "page" | undefined = undefined;
     const router = createRouter(routes, {
       adapter: createMemoryAdapter("/"),
     });
@@ -156,6 +157,9 @@ describe("Link", () => {
         <Link<typeof routes> aria-current="false" to="home">
           Start
         </Link>
+        <Link<typeof routes> aria-current={unset} to="home">
+          Again
+        </Link>
       </RouterProvider>,
     );
 
@@ -168,6 +172,10 @@ describe("Link", () => {
     expect(
       screen.getByRole("link", { name: "Start" }).getAttribute("aria-current"),
     ).toBe("false");
+    // `undefined` is no value: the mark stays. Only "false" turns it off.
+    expect(
+      screen.getByRole("link", { name: "Again" }).getAttribute("aria-current"),
+    ).toBe("page");
   });
 
   it("passes params, search, and hash to navigation helpers and skips prevented hovers", async () => {

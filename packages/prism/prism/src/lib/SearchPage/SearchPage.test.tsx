@@ -2,7 +2,7 @@ import { createMemoryAdapter, createRouter } from "@canonical/router-core";
 import { RouterProvider } from "@canonical/router-react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { lenses, siteRoutes } from "../../testing/siteRoutes.js";
+import { siteRoutes } from "../../testing/siteRoutes.js";
 import SearchPage from "./SearchPage.js";
 
 function renderAt(url: string) {
@@ -12,7 +12,7 @@ function renderAt(url: string) {
 
   render(
     <RouterProvider router={router}>
-      <SearchPage items={lenses} />
+      <SearchPage />
     </RouterProvider>,
   );
 }

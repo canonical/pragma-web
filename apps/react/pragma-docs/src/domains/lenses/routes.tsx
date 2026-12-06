@@ -23,7 +23,9 @@ import LensPlaceholder from "./LensPlaceholder.js";
 const routes = {
   guides: route({
     url: "/guides",
-    meta: { lens: { label: "Guides", icon: GuidesIcon, shortcut: "6" } },
+    meta: {
+      lens: { label: "Guides", order: 6, icon: <GuidesIcon />, shortcut: "6" },
+    },
     content: () => (
       <LensPlaceholder
         builtBy="P-5 (reading views)"

@@ -1,6 +1,7 @@
 import type { PrismRouteMeta } from "@canonical/prism";
 import { Head } from "@canonical/react-head";
 import { group, route, wrapper } from "@canonical/router-core";
+import { useRouterState } from "@canonical/router-react";
 import type { ReactElement, ReactNode } from "react";
 import type { Environment } from "relay-runtime";
 import { JourneyViewProvider, journeysRoutes } from "#addons/journeys";
@@ -15,7 +16,6 @@ import { standardsRoutes } from "#domains/lenses/standards";
 import { marketingRoutes } from "#domains/marketing";
 import { playgroundRoutes } from "#domains/playground";
 import { searchRoutes } from "#domains/search";
-import { withAuth } from "#lib/authGuard";
 import type { StripSlots } from "#lib/ModeStrip";
 import { SiteFrame } from "#lib/SiteFrame";
 
@@ -35,16 +35,29 @@ const siteLayout = wrapper<ReactElement>({
   ),
 });
 
-const notFoundRoute = route({
-  url: "/not-found",
-  content: () => (
+/**
+ * The page for an address no route answers: one that matches nothing (404),
+ * or one that does not decode or whose search its route rejects (400).
+ */
+function NotFoundPage(): ReactElement {
+  const status = useRouterState(({ location }) => location.status);
+
+  return status === 400 ? (
+    <section>
+      <Head title="Bad request" />
+      <h1>Bad request</h1>
+      <p>The address could not be read.</p>
+    </section>
+  ) : (
     <section>
       <Head title="Page not found" />
       <h1>Page not found</h1>
       <p>The page you are looking for does not exist.</p>
     </section>
-  ),
-});
+  );
+}
+
+const notFoundRoute = route({ url: "/not-found", content: NotFoundPage });
 
 /**
  * The route table. A lens is its routes: its list route carries
@@ -79,8 +92,5 @@ declare module "@canonical/router-react" {
     context: { readonly environment: Environment };
   }
 }
-
-/** The demo auth guard: a protected page's `warm` redirects to the login. */
-export const middleware = [withAuth("/login")] as const;
 
 export { appRoutes, notFoundRoute };

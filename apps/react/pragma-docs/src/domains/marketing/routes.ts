@@ -1,4 +1,5 @@
 import { route } from "@canonical/router-core";
+import { createElement } from "react";
 import { makeLensContext } from "#lib/LensBreadcrumbs";
 import { HomeIcon } from "#lib/LensIcons";
 import GuidePage from "./GuidePage.js";
@@ -21,7 +22,12 @@ const routes = {
     content: HomePage,
     warm: warmLobby,
     meta: {
-      lens: { label: "Home", icon: HomeIcon, shortcut: "1" },
+      lens: {
+        label: "Home",
+        order: 1,
+        icon: createElement(HomeIcon),
+        shortcut: "1",
+      },
       strip: { Context: HomeContext },
     },
   }),

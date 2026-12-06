@@ -14,7 +14,6 @@ import {
   createTestEnvironment,
   GraphSite,
 } from "../../testing/graph/index.js";
-import { lenses } from "../../testing/siteRoutes.js";
 import CommandPalette from "./CommandPalette.js";
 
 let currentPath = "";
@@ -28,11 +27,7 @@ function Location() {
 function renderPalette(environment?: Environment) {
   render(
     <GraphSite environment={environment}>
-      <CommandPalette
-        graph
-        items={lenses as never}
-        search={"search" as never}
-      />
+      <CommandPalette graph search={"search" as never} />
       <Location />
     </GraphSite>,
   );

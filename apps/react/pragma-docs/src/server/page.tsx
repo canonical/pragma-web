@@ -4,20 +4,16 @@
 import "../styles/app.css";
 import { renderPage } from "@canonical/prism/server";
 import { resolveGraphqlUrl } from "#graphql-endpoint";
-import { createEnvironment } from "#relay";
-import { appRoutes, middleware, notFoundRoute } from "../routes.js";
+import { createServerEnvironment } from "#relay";
+import { appRoutes, notFoundRoute } from "../routes.js";
 import Shell from "../Shell.js";
-
-/**
- * Marks the server's own requests to the graph, which logs `ssr` or `client`
- * from it: that is how the end-to-end suite proves a server-rendered page
- * made no request from the browser.
- */
-const SSR_HEADERS = { "x-pragma-ssr": "1" } as const;
+import type { SitePageData } from "../types.js";
 
 /**
  * The page step of the site's servers: one Relay environment per request,
- * posting to the graph server, and Prism's `renderPage` for the rest.
+ * posting to the graph server and capturing its clean answers, and Prism's
+ * `renderPage` for the rest. What crosses to the browser is the answers the
+ * environment captured, never its store.
  *
  * @param request - The page request.
  * @param html - The HTML page whose script and link tags the response
@@ -28,15 +24,18 @@ export default function page(
   request: Request,
   html: string,
 ): Promise<Response> {
+  const { environment, readRecords } = createServerEnvironment({
+    graphqlUrl: resolveGraphqlUrl(),
+  });
+
   return renderPage(request, {
     routes: appRoutes,
     notFound: notFoundRoute,
-    middleware,
     Shell,
-    environment: createEnvironment({
-      graphqlUrl: resolveGraphqlUrl(),
-      headers: SSR_HEADERS,
-    }),
+    context: { environment },
+    // The server's endpoint may be an internal address: it stays here. The
+    // browser posts to the endpoint its build names.
+    data: (): SitePageData => ({ records: readRecords() }),
     html,
   });
 }

@@ -3,7 +3,6 @@ import { Link } from "@canonical/router-react";
 import type { ReactElement } from "react";
 import { PlaygroundIcon, SignInIcon } from "#lib/LensIcons";
 import ThemeSelector from "#lib/ThemeSelector";
-import { LENSES } from "./constants.js";
 import type { SiteNavigationProps } from "./types.js";
 import "./styles.css";
 
@@ -16,19 +15,17 @@ const componentCssClassName = "site-navigation";
  */
 export default function SiteNavigation({
   className,
-  ...props
 }: SiteNavigationProps): ReactElement {
   return (
     <div
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
-      {...props}
     >
       <Link className={`${componentCssClassName}-brand`} to="home">
         Pragma
         <small>design system docs</small>
       </Link>
-      <CommandPalette items={LENSES} search="search" />
-      <Navigation items={LENSES} />
+      <CommandPalette search="search" />
+      <Navigation />
       <nav
         aria-label="Utilities"
         className={`${componentCssClassName}-utilities`}

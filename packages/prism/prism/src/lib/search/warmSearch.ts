@@ -3,7 +3,6 @@ import {
   type PrismSearchQuery,
   prismSearchQuery,
 } from "../searchQuery/index.js";
-import type { WarmQueryOptions } from "../warmQuery/index.js";
 import { warmQuery } from "../warmQuery/index.js";
 import searchVariables from "./searchVariables.js";
 
@@ -15,7 +14,7 @@ import searchVariables from "./searchVariables.js";
 export default function warmSearch(
   environment: Environment,
   query: string,
-  options?: WarmQueryOptions,
+  options?: { readonly signal?: AbortSignal },
 ): Promise<void> {
   const variables = searchVariables(query);
 

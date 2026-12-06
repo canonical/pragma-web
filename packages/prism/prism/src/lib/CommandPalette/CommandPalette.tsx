@@ -10,12 +10,15 @@ import {
   useCallback,
   useDeferredValue,
   useEffect,
-  useId,
-  useMemo,
   useRef,
   useState,
 } from "react";
-import { isShortcutKey, type LensEntry, readLenses } from "../lens/index.js";
+import {
+  isShortcutKey,
+  type LensEntry,
+  PALETTE_KEY,
+  readLenses,
+} from "../lens/index.js";
 import { SearchBoundary } from "../SearchBoundary/index.js";
 import { filterLenses, searchVariables } from "../search/index.js";
 import ThingOptions from "./ThingOptions.js";
@@ -24,8 +27,14 @@ import "./styles.css";
 
 const componentCssClassName = "prism-command-palette";
 
-/** The key that opens the palette from anywhere on the page. */
-const OPEN_KEY = "/";
+const OPEN_KEY = PALETTE_KEY;
+
+/**
+ * The ids the combobox points at. A page has one palette, and the server
+ * renders the whole document while the browser hydrates only its root, so
+ * an id from `useId` would differ between the two: these are fixed.
+ */
+const id = componentCssClassName;
 
 /**
  * A link to the search page that, with scripts, opens a native modal
@@ -36,22 +45,21 @@ const OPEN_KEY = "/";
  * the reader has turned shortcuts off.
  *
  * With `graph`, the list also holds the things the graph's `search` field
- * finds, after the lenses, each drawn as a `Row`; choosing one opens its
- * page.
+ * finds, as a second group after the lenses, each drawn as a `Row`;
+ * choosing one opens its page. A failed search lists no things.
  */
 export default function CommandPalette({
-  items,
   search,
-  graph = false,
   className,
-  onClick,
-  ...props
+  graph = false,
 }: CommandPaletteProps): ReactElement {
   const router = useRouter<RouteMap, AnyRoute | undefined>();
-  const lenses = useMemo(() => readLenses(router, items), [router, items]);
+  const lenses = readLenses(router.routes, (name) => router.buildPath(name));
   const searchHref = router.buildPath(search);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLAnchorElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
   const [thingCount, setThingCount] = useState(0);
@@ -67,13 +75,19 @@ export default function CommandPalette({
   // The list can shrink under the arrow keys when a slower answer arrives,
   // so the active option is read within it.
   const current = active < optionCount ? active : -1;
-  const id = useId();
   const listId = `${id}-list`;
   const optionId = (index: number): string => `${id}-option-${index}`;
   const { value: shortcuts } = usePreferredShortcuts();
   const shortcutsOn = shortcuts !== "off";
 
   const open = useCallback((): void => {
+    // The element to give focus back to: the one that had it, unless
+    // nothing did; a click on the link leaves the focus on the link.
+    returnFocusRef.current =
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement !== document.body
+        ? document.activeElement
+        : null;
     setQuery("");
     setActive(-1);
     dialogRef.current?.showModal();
@@ -101,6 +115,16 @@ export default function CommandPalette({
     )(home, { params: { uri } });
   };
 
+  // Focus stays in the field, so the option the arrow keys reach is brought
+  // into view by hand.
+  useEffect(() => {
+    if (current >= 0) {
+      document
+        .getElementById(optionId(current))
+        ?.scrollIntoView?.({ block: "nearest" });
+    }
+  });
+
   useEffect(() => {
     if (!shortcutsOn) return;
 
@@ -117,25 +141,15 @@ export default function CommandPalette({
   }, [shortcutsOn, open]);
 
   const onTriggerClick = (event: MouseEvent<HTMLAnchorElement>): void => {
-    onClick?.(event);
-    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.button !== 0) return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
       return;
     }
 
     event.preventDefault();
+    event.currentTarget.focus();
     open();
   };
-
-  // Focus stays in the field, so the option the arrow keys reach is brought
-  // into view by hand.
-  useEffect(() => {
-    if (current >= 0) {
-      document
-        .getElementById(optionId(current))
-        ?.scrollIntoView?.({ block: "nearest" });
-    }
-  });
 
   const onInputKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === "ArrowDown") {
@@ -165,14 +179,7 @@ export default function CommandPalette({
     }
 
     close();
-    // A search route reads its query from the address, so it declares no
-    // search schema the router's types could check `q` against.
-    (
-      router.navigate as (
-        name: string,
-        options: { readonly search: Readonly<Record<string, string>> },
-      ) => unknown
-    )(search, { search: query ? { q: query } : {} });
+    router.navigate(search, { search: query ? { q: query } : {} });
   };
 
   return (
@@ -185,7 +192,7 @@ export default function CommandPalette({
           .join(" ")}
         href={searchHref}
         onClick={onTriggerClick}
-        {...props}
+        ref={triggerRef}
       >
         Search
         <kbd className={`${componentCssClassName}-shortcut`}>{OPEN_KEY}</kbd>
@@ -201,6 +208,11 @@ export default function CommandPalette({
         onClose={() => {
           setQuery("");
           setActive(-1);
+          // Browsers return focus to where it was on their own; this keeps
+          // it so where one does not: the element that had it when the
+          // palette opened, or the link.
+          (returnFocusRef.current ?? triggerRef.current)?.focus();
+          returnFocusRef.current = null;
         }}
         ref={dialogRef}
       >
