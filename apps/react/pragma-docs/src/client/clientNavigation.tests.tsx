@@ -16,12 +16,12 @@
  * Outlet hook-attribution bug (a route wired `content: PageComponent` ran
  * the page's hooks in OUTLET's hook list, throwing "Rendered fewer hooks
  * than expected" on the first navigation between pages of differing hook
- * counts). Since AV-340 / PR #880 the router renders routes as real
+ * counts). The router now renders routes as real
  * fibers, and BOTH wiring styles are now safe — rewiring a route back to
  * the old crashing form leaves this file GREEN. The hook-ownership
  * regression is therefore pinned where it can still fail, upstream:
  * `packages/react/router/src/lib/Outlet/Outlet.test.tsx`, "Outlet hook
- * ownership (AV-340)". Do not read this file as that guard.
+ * ownership". Do not read this file as that guard.
  */
 
 import { createBrowserAdapter, createRouter } from "@canonical/router-core";

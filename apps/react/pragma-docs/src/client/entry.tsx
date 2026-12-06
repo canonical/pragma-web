@@ -18,7 +18,6 @@ const page = readPageData(window);
 //    on the first navigation.
 const replay = new AbortController();
 const environment = createEnvironment({
-  graphqlUrl: page?.data?.graphqlUrl,
   records: page?.data?.records,
   replayUntil: replay.signal,
 });

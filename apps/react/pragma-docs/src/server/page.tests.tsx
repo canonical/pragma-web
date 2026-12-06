@@ -33,14 +33,14 @@ describe("the page step", () => {
     expect(await malformed.text()).toContain("Bad request");
   });
 
-  it("embeds the endpoint and no answers when no route fetched anything", async () => {
-    vi.stubEnv("VITE_GRAPHQL_URL", "http://graph.test/graphql");
+  it("never puts the server's endpoint in the page, and embeds no answers when nothing was fetched", async () => {
+    vi.stubEnv("VITE_GRAPHQL_URL", "http://10.0.0.7:5175/internal-graphql");
     const body = await (await answer("/login")).text();
     vi.unstubAllEnvs();
 
-    expect(body).toContain(
-      '"data":{"graphqlUrl":"http://graph.test/graphql","records":[]}',
-    );
+    expect(body).not.toContain("10.0.0.7");
+    expect(body).not.toContain("internal-graphql");
+    expect(body).toContain('"data":{"records":[]}');
   });
 
   it("answers 405 to a method a page does not take", async () => {

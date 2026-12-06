@@ -24,15 +24,18 @@ export default function page(
   request: Request,
   html: string,
 ): Promise<Response> {
-  const graphqlUrl = resolveGraphqlUrl();
-  const { environment, readRecords } = createServerEnvironment({ graphqlUrl });
+  const { environment, readRecords } = createServerEnvironment({
+    graphqlUrl: resolveGraphqlUrl(),
+  });
 
   return renderPage(request, {
     routes: appRoutes,
     notFound: notFoundRoute,
     Shell,
     context: { environment },
-    data: (): SitePageData => ({ graphqlUrl, records: readRecords() }),
+    // The server's endpoint may be an internal address: it stays here. The
+    // browser posts to the endpoint its build names.
+    data: (): SitePageData => ({ records: readRecords() }),
     html,
   });
 }
