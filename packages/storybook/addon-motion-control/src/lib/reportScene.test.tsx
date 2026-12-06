@@ -13,6 +13,7 @@ describe("reportScene", () => {
     expect(report.id).toBe("one");
     expect(report.scene).toBe(TURN_ON);
     expect(report.frames).toEqual(["settings.off", "S1", "settings.on", "S2"]);
+    expect(report.codes).toEqual({ "settings.off": "S1", "settings.on": "S2" });
     expect(report.timeline.steps).toEqual(TURN_ON.steps);
   });
   it("can be carried by a channel: it holds data, not elements or functions", () => {
@@ -20,10 +21,23 @@ describe("reportScene", () => {
     const report = reportScene("one", TURN_ON, findMotion(TURN_ON.id));
     expect(JSON.parse(JSON.stringify(report))).toEqual(report);
   });
+  it("tells of a code only for a frame that has one", () => {
+    const { findMotion } = renderScenes(TURN_ON);
+    const motion = findMotion(TURN_ON.id);
+    delete motion.screenRef.current?.querySelector<HTMLElement>(
+      '[data-frame="settings.on"]',
+    )?.dataset.code;
+    motion.screenRef.current?.append(document.createElement("div"));
+    expect(reportScene("one", TURN_ON, motion).codes).toEqual({
+      "settings.off": "S1",
+    });
+  });
   it("tells of no frames once the screen is gone", () => {
     const { findMotion, unmount } = renderScenes(TURN_ON);
     const motion = findMotion(TURN_ON.id);
     unmount();
-    expect(reportScene("one", TURN_ON, motion).frames).toEqual([]);
+    const report = reportScene("one", TURN_ON, motion);
+    expect(report.frames).toEqual([]);
+    expect(report.codes).toEqual({});
   });
 });

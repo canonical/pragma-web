@@ -30,8 +30,9 @@ import {
 import { type StorybookTheme, useTheme } from "storybook/theming";
 import { NEEDS_PROVIDER } from "../../constants.js";
 import nameStep from "../nameStep.js";
+import readCaption from "../readCaption.js";
 import type { Command, Recording, SceneTick } from "../types.js";
-import { Scrubber, Steps } from "./common/index.js";
+import { Caption, Scrubber, Steps } from "./common/index.js";
 import type { PanelProps } from "./types.js";
 
 const componentCssClassName = "ds motion-control-panel";
@@ -66,9 +67,11 @@ const ownsKeys = (target: EventTarget): boolean =>
   ) !== null;
 
 /**
- * The player of the addon: for a scene of the story, to its start, back, play or pause, forward and to its
- * end, the speed, whether it loops, the time, a bar to scrub to any moment, the steps to go to, and a GIF or a
- * video to record. A story with more than one scene offers a choice of them, two uses of one cast apart.
+ * The player of the addon, and the only one a scene has while the addon is on: for a scene of the story, its
+ * title, to its start, back, play or pause, forward and to its end, the speed, whether it loops, the time, a
+ * GIF or a video to record, the caption of the moment in view as the scene's own figure words it, a bar to
+ * scrub to any moment, and the steps to go to. A story with more than one scene offers a choice of them, two
+ * uses of one cast apart.
  *
  * With focus in the panel, on its body, the bar or a step, Space plays or pauses, the left and right arrows go
  * back and forward by keyframe, Home and End go to the start and the end, and L turns looping on or off; in the
@@ -368,6 +371,11 @@ const Panel = ({
         </span>
       )}
       <div style={{ display: "grid", gap: 8, padding: "0 16px 16px" }}>
+        <Caption
+          scene={scene}
+          caption={readCaption(report, position)}
+          waiting={awaiting === position.index}
+        />
         <Scrubber
           key={report.id}
           time={time}

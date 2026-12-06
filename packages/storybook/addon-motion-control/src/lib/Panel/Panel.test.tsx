@@ -74,6 +74,25 @@ describe("Panel", () => {
     expect(screen.queryByRole("button", { name: /^Scene/ })).toBeNull();
   });
 
+  it("reads the caption of the step in view, which the frame leaves out: the frame, the interaction, the count and the words", () => {
+    const { container, rerender } = renderInTheme(<Panel {...props()} />);
+    const readCaption = (): string | null | undefined =>
+      container.querySelector(".motion-control-caption")?.textContent;
+    expect(readCaption()).toBe("S1settings.off01 / 04Notifications are off.");
+    rerender(
+      <Panel
+        {...props({ position: { index: 1, progress: 0.5 }, time: 1000 })}
+      />,
+    );
+    expect(readCaption()).toBe("S1settings.offTap02 / 04A tap on the switch.");
+    rerender(
+      <Panel
+        {...props({ position: { index: 1, progress: 0 }, awaiting: 1 })}
+      />,
+    );
+    expect(readCaption()).toContain("Your turn · Tap");
+  });
+
   it("stands at the start before the preview says where the scene is", () => {
     renderInTheme(<Panel {...props()} ticks={{}} />);
     expect(
@@ -354,7 +373,7 @@ describe("Panel", () => {
       "Turning notifications off",
     );
     // The choice names the scene in view: its title is not said twice.
-    expect(document.querySelector("strong")).toBeNull();
+    expect(screen.getByRole("toolbar").querySelector("strong")).toBeNull();
   });
 
   describe("focus when a recording ends", () => {

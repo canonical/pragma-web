@@ -17,6 +17,7 @@ export default function makeReport(
     id: scene.id,
     scene,
     frames: ["settings.off", "S1", "settings.on", "S2"],
+    codes: { "settings.off": "S1", "settings.on": "S2" },
     timeline: buildTimeline(scene, () => ""),
     ...report,
   };

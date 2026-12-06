@@ -31,6 +31,8 @@ export interface SceneReport {
   scene: Scene;
   /** The names the frames on the page answer to, by `data-frame` and `data-code`. */
   frames: string[];
+  /** The short code of each frame on the page that has one, by the frame's name. */
+  codes: Record<string, string>;
   /** The scene laid out in time. */
   timeline: Timeline;
 }

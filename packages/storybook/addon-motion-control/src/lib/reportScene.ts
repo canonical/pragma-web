@@ -10,7 +10,8 @@ import type { SceneReport } from "./types.js";
  * @param id - The name of this use of the scene.
  * @param scene - The scene's cast.
  * @param motion - The scene as `useMotion` plays it. Its timeline is laid out.
- * @returns The id, the cast, the names of the frames on the page and the timeline.
+ * @returns The id, the cast, the names of the frames on the page, the short code of each frame that has one
+ * and the timeline.
  */
 export default function reportScene(
   id: string,
@@ -27,6 +28,11 @@ export default function reportScene(
     id,
     scene,
     frames: listFrameNames(frames),
+    codes: Object.fromEntries(
+      frames.flatMap((frame) =>
+        frame.id && frame.code ? [[frame.id, frame.code]] : [],
+      ),
+    ),
     timeline: assertPresent(motion.timeline, "the scene's timeline"),
   };
 }
