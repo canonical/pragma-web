@@ -71,6 +71,35 @@ describe("CommandPalette, finding things in the graph", () => {
     expect(document.querySelector("dialog")?.open).toBe(false);
   });
 
+  it("forgets an option the list no longer holds", async () => {
+    const combobox = renderPalette();
+    fireEvent.change(combobox, { target: { value: "button" } });
+    await screen.findByRole("option", {
+      name: "Button icon Subcomponent Draft",
+      hidden: true,
+    });
+    fireEvent.keyDown(combobox, { key: "ArrowDown" });
+    fireEvent.keyDown(combobox, { key: "ArrowDown" });
+
+    fireEvent.change(combobox, { target: { value: "button icon" } });
+    await waitFor(() => {
+      expect(screen.getAllByRole("option", { hidden: true })).toHaveLength(1);
+    });
+    expect(combobox.hasAttribute("aria-activedescendant")).toBe(false);
+  });
+
+  it("sends Enter on a thing with no page to the search page", async () => {
+    const combobox = renderPalette();
+    fireEvent.change(combobox, { target: { value: "bare" } });
+    await screen.findByRole("option", { name: "Bare note Note", hidden: true });
+    fireEvent.keyDown(combobox, { key: "ArrowDown" });
+
+    fireEvent.submit(combobox);
+    await waitFor(() => {
+      expect(currentPath).toBe("/search");
+    });
+  });
+
   it("lists a thing with no page but does not open it", async () => {
     const combobox = renderPalette();
     fireEvent.change(combobox, { target: { value: "bare" } });

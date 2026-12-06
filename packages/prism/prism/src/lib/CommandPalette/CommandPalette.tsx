@@ -60,6 +60,9 @@ export default function CommandPalette({
   const deferredQuery = useDeferredValue(query);
   const variables = graph ? searchVariables(deferredQuery) : undefined;
   const optionCount = results.length + (variables ? thingCount : 0);
+  // The list can shrink under the arrow keys when a slower answer arrives,
+  // so the active option is read within it.
+  const current = active < optionCount ? active : -1;
   const id = useId();
   const listId = `${id}-list`;
   const optionId = (index: number): string => `${id}-option-${index}`;
@@ -120,28 +123,42 @@ export default function CommandPalette({
     open();
   };
 
+  // Focus stays in the field, so the option the arrow keys reach is brought
+  // into view by hand.
+  useEffect(() => {
+    if (current >= 0) {
+      document
+        .getElementById(optionId(current))
+        ?.scrollIntoView?.({ block: "nearest" });
+    }
+  });
+
   const onInputKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActive((index) => Math.min(index + 1, optionCount - 1));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setActive((index) => Math.max(index - 1, -1));
+      setActive((index) => Math.max(Math.min(index, optionCount) - 1, -1));
     }
   };
 
   const onSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    const lens = results[active];
+    const lens = results[current];
 
     if (lens) {
       choose(lens);
       return;
     }
 
-    if (active >= results.length) {
-      // A thing's option knows its own page: choosing it is its click.
-      document.getElementById(optionId(active))?.click();
+    // A thing's option knows its own page: choosing it is its click. One
+    // that has no page sends the query to the search page instead.
+    const thing =
+      current >= 0 ? document.getElementById(optionId(current)) : null;
+
+    if (thing && thing.getAttribute("aria-disabled") !== "true") {
+      thing.click();
       return;
     }
 
@@ -193,7 +210,9 @@ export default function CommandPalette({
             onSubmit={onSubmit}
           >
             <input
-              aria-activedescendant={active >= 0 ? optionId(active) : undefined}
+              aria-activedescendant={
+                current >= 0 ? optionId(current) : undefined
+              }
               aria-autocomplete="list"
               aria-controls={listId}
               aria-expanded={optionCount > 0}
@@ -220,7 +239,7 @@ export default function CommandPalette({
               {results.map((lens, index) => (
                 // biome-ignore lint/a11y/useKeyWithClickEvents: the combobox owns the keyboard; an option is chosen with the arrow keys and Enter
                 <div
-                  aria-selected={index === active}
+                  aria-selected={index === current}
                   className={`${componentCssClassName}-option`}
                   id={optionId(index)}
                   key={lens.name}
@@ -234,7 +253,7 @@ export default function CommandPalette({
               {variables ? (
                 <Suspense fallback={null}>
                   <ThingOptions
-                    active={active}
+                    active={current}
                     onChoose={chooseThing}
                     onCount={setThingCount}
                     optionId={optionId}

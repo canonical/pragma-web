@@ -23,7 +23,7 @@ export default function ThingResults({
 
   return (
     <>
-      <p className={`${componentCssClassName}-count`}>
+      <p className={`${componentCssClassName}-count`} role="status">
         {count === 1 ? "1 thing matches" : `${count} things match`} “{query}”
       </p>
       <ul className={`${componentCssClassName}-results`}>

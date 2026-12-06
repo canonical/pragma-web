@@ -63,3 +63,10 @@
 .prism-command-palette-option[aria-selected="true"] {
   border-inline-start-color: var(--color-text);
 }
+
+/* A thing's option holds a row, which brings its own rhythm: the option's
+ * padding already gives the row its 48px, so the row adds none. */
+.prism-command-palette-option > .prism-row {
+  min-block-size: 0;
+  padding-block: 0;
+}
