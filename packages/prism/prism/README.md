@@ -1,8 +1,8 @@
 # @canonical/prism
 
 The site engine of Prism: the navigation, the layout, the command palette, the
-search page and the server render of a site that documents a knowledge graph,
-and the four projections that draw any thing of that graph. It reads the
+search page, the lenses and the server render of a site that documents a
+knowledge graph, and the four projections that draw any thing of that graph. It reads the
 site's own route table; it creates no route table and no Relay environment of
 its own, a provider only when the site replaces a projection or its text,
 and it does not know Relay's store.
@@ -249,7 +249,8 @@ const searchRoute = route({
 
 A site's own queries spread the projections' fragments, so its
 relay-compiler must read them. They are in the built package's
-`dist/esm/lib/graphql` folder, with their tags kept; the search query is
+`dist/esm/lib/graphql` folder, with their tags kept, beside the lenses'
+queries; the search query is
 apart, in `dist/esm/lib/searchQuery`, and is added only by a site whose
 schema has the `search` field, since it does not compile without it. A
 single-project relay config takes one source folder, so the site uses a
@@ -293,6 +294,92 @@ published contract exactly, and `search.graphql` holds the search field.
 and the tests and stories answer the queries from fixtures through the same
 files. The compiled artifacts are committed, so the package builds with
 `tsc` alone and a site needs no bundler transform.
+
+## Lenses over the graph
+
+The engine declares two kinds of lens itself. Each is a function that returns
+ordinary routes, which the site spreads into its route table beside its own,
+under its own site wrapper.
+
+### A lens over a class of things
+
+`entityLens` lists the things of one class and gives each thing its views.
+
+```tsx
+import { articleView, entityLens, factsView } from "@canonical/prism";
+
+const standardsRoutes = entityLens({
+  name: "standards",
+  url: "/standards",
+  class: "cs:CodeStandard",
+  lens: { label: "Standards", order: 4, shortcut: "4" },
+  views: { article: articleView, facts: factsView },
+});
+```
+
+- The list route, `standards` at `/standards`, carries `meta.lens`. It lists
+  the things of the class in DataViews: searched, sorted and paged in the
+  page, as a table or as cards. Table or cards is the reader's preference,
+  kept in DataViews' presentation, not another address; the switch appears
+  once scripts run. The graph is asked for a hundred things at a time, and
+  "Load more" asks for the next hundred.
+- Each view is a route of its own, `standards:article` and `standards:facts`:
+  the first at `/standards/:uri`, the others at `/standards/:uri/facts`. They
+  share one router wrapper that draws the thing's `PageHeader` and the list
+  of its views, so the header stays mounted while the reader moves between
+  them. The first view is the class's home (`meta.home`), so every chip,
+  row and card of a thing of the class links to it.
+- Without `views`, a thing has one view, `factsView`. A view is either
+  `{ label, content, warm? }`, where `content` receives the thing's `uri`, or
+  `{ label, sections }`, each section `{ id, heading, content, warm? }` drawn
+  under its heading. `warm` fetches what the view reads, as
+  `warm(uri, { environment, signal })`, so the server renders it.
+- `factsView` lists the thing's facts by name; `articleView` draws its
+  definition through the site's `Text`, when it says more than the
+  description the header shows.
+
+The list and the header read the slots, so the site's graph must serve them.
+Its list route's page uses DataViews' pagination bar, whose selects need
+`@canonical/react-ds-global-form/dist/esm/index.css` on the page.
+
+### Definitions
+
+`definitionsLens` draws the ontologies the graph has loaded, from the
+contract alone.
+
+```tsx
+import { definitionsLens } from "@canonical/prism";
+
+const definitionsRoutes = definitionsLens({
+  name: "definitions",
+  url: "/definitions",
+  lens: { label: "Definitions", order: 3, shortcut: "3" },
+});
+```
+
+- `definitions`, at `/definitions`, and `definitions:term`, at
+  `/definitions/:term`, share a wrapper that draws the tree of every class
+  by superclass and every property, so it stays mounted while the reader
+  moves. A term is a class or a property, by compact name or IRI; its page
+  is the term's inspector (its text, facts and properties) and, for a class,
+  its neighbourhood: the class it specialises, the classes that specialise
+  it, the classes its properties point to and those whose properties point
+  to it.
+- `definitions:overview`, at `/definitions/overview`, draws every class on
+  one canvas joined to its superclass, with React Flow. The site installs
+  `@xyflow/react`, an optional peer dependency. Only the overview imports
+  it, lazily and in the browser, so it is in no other page's bundle; the
+  server sends a pointer to the tree in its place, which is also what a
+  reader without scripts gets.
+
+### What every lens page guarantees
+
+On the server a lens page renders only what its routes' `warm` put in the
+store and never fetches; the page embeds those records and no others. When an
+answer is missing it says "The graph did not answer.", never the upstream
+error. The browser hydrates the same markup from the same records, then
+fetches what the server could not answer. The routes' `warm` read the Relay
+environment from the router's context, `context.environment`.
 
 ## The server step
 
@@ -346,6 +433,9 @@ passes `router` to `createRouter` as `hydratedState`.
 | `CommandPalette` | `@canonical/prism` | The search link and dialog |
 | `SearchPage` | `@canonical/prism` | The search page |
 | `warmQuery` | `@canonical/prism` | Fetches a query ahead of the page, in a route's `warm` |
+| `entityLens`, `factsView`, `articleView` | `@canonical/prism` | The routes of a lens over a class of things, and two views of a thing |
+| `EntityLensOptions`, `EntityLensRoutes`, `EntityView`, `EntityViews`, `EntityViewProps`, `EntitySection`, `EntityWarm` | `@canonical/prism` | Its options, its routes, and what a view or a section is and receives |
+| `definitionsLens`, `DefinitionsLensOptions`, `DefinitionsLensRoutes` | `@canonical/prism` | The routes of the Definitions lens, its options and its routes |
 | `PrismRouteMeta`, `Lens` | `@canonical/prism` | The route meta Prism reads: `lens`, `lensOf` and `home` |
 | `ShellProps`, `PageData` | `@canonical/prism` | What the site's Shell and browser entry receive |
 | `renderPage`, `RenderPageOptions` | `@canonical/prism/server` | The server step |
