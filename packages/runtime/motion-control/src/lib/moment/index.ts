@@ -15,6 +15,7 @@ export {
   KEYS_IN_RUN,
   PATTERN_FADE,
   PRESS_RELEASE,
+  SETTLED,
   TAP_PRESS,
 } from "./constants.js";
 export { default as describeAction } from "./describeAction.js";

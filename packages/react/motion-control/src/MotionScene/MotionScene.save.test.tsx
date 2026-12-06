@@ -33,7 +33,7 @@ afterEach(() => {
 
 const mount = () =>
   render(
-    <MotionScene scene={REMOVE} profile={PROFILE} autoPlay={false}>
+    <MotionScene scene={REMOVE} profile={PROFILE} autoPlay={false} lazy={false}>
       {frames}
     </MotionScene>,
   );

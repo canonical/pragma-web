@@ -29,6 +29,12 @@ export interface FrameStep extends StepNotes {
   type?: boolean;
   /** Typing speed in characters per second. */
   cps?: number;
+  /**
+   * How the frame comes in. Left out, the screen dips and comes back to full strength in a moment, so a reader
+   * sees that the frame changed. `none`: the frame comes in at full strength, for a movement drawn as a run of
+   * in-between frames, where a dip at every frame would flicker.
+   */
+  cut?: "none";
 }
 
 /** One interaction on the frame in view. */
