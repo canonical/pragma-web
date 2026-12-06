@@ -1,5 +1,8 @@
 # @canonical/prism-contract
 
+> This package is now published from [canonical/pragma-core](https://github.com/canonical/pragma-core).
+> This copy is private and kept only until the workspace installs the published one.
+
 The **data contract** between a Prism docsite and whatever GraphQL backend
 serves it: the minimal schema surface a provider must offer, plus a check that
 answers one question — *does this provider satisfy the contract?*
