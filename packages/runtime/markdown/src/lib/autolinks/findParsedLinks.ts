@@ -6,6 +6,7 @@ import {
   isSpaceAt,
 } from "./characters.js";
 import {
+  BRACKETS,
   PATH_PUNCTUATION,
   TRAIL_CHARACTERS,
   WWW_PREVIOUS,
@@ -250,7 +251,12 @@ export default function findParsedLinks(text: string): ParsedLink[] {
       end = readWww(readers, at);
       scheme = "http://";
     }
-    if (end === -1 && (code === 72 || code === 104) && !isAlpha(previous)) {
+    if (
+      end === -1 &&
+      (code === 72 || code === 104) &&
+      !isAlpha(previous) &&
+      !BRACKETS.has(previous)
+    ) {
       end = readProtocol(readers, at);
       scheme = "";
     }

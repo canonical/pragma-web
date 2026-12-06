@@ -66,10 +66,14 @@ function buildParagraph(token: Token, context: BuildContext): BuildNode[] {
 
 /** Build a fenced or indented code block: `pre` holding `code`. */
 function buildCode(token: Token, context: BuildContext): BuildElement {
+  // An info string is trimmed of spaces and tabs only, and its first word
+  // ends at ASCII whitespace, so a no-break space is part of it.
   const info =
-    token.type === "fence" ? context.unescape(token.info).trimStart() : "";
-  const [language = ""] = info.split(/\s/, 1);
-  const meta = info.slice(language.length).trimStart();
+    token.type === "fence"
+      ? context.unescape(token.info).replace(/^[ \t]+/, "")
+      : "";
+  const [language = ""] = info.split(/[\t\n\f\r ]/, 1);
+  const meta = info.slice(language.length).replace(/^[\t\n\f\r ]+/, "");
   const value = token.content.endsWith("\n")
     ? token.content.slice(0, -1)
     : token.content;
@@ -86,17 +90,22 @@ function buildCode(token: Token, context: BuildContext): BuildElement {
 
 /**
  * The raw HTML of an HTML block, without its last line ending, unless the
- * block opens with a start condition that only an end marker closes
- * (`<script`, `<pre`, `<style`, `<textarea`, a comment, a processing
- * instruction, a declaration or CDATA) and no end marker closes it: it
- * then runs to the end of the text, final line ending included.
+ * block, at the top of the text, opens with a start condition that only an
+ * end marker closes (`<script`, `<pre`, `<style`, `<textarea`, a comment, a
+ * processing instruction, a declaration or CDATA) and no end marker closes
+ * it: it then runs to the end of the text, final line ending included, if
+ * the text has one. In a container, a block ends with its container.
  */
-function toRawValue(token: Token): string {
+function toRawValue(token: Token, context: BuildContext): string {
   const lines = token.content.split("\n");
   const last = lines.at(-2) ?? "";
-  const unclosed = UNCLOSED_HTML.some(
-    ([start, end]) => start.test(token.content) && !end.test(last),
-  );
+  const opening = token.content.trimStart();
+  const unclosed =
+    token.level === 0 &&
+    !context.addedLineEnding &&
+    UNCLOSED_HTML.some(
+      ([start, end]) => start.test(opening) && !end.test(last),
+    );
   return unclosed ? token.content : token.content.replace(/\n$/, "");
 }
 
@@ -206,7 +215,7 @@ export default function buildBlocks(
       blocks.push(createElement("hr"));
       index += 1;
     } else if (token.type === "html_block") {
-      blocks.push({ type: "raw", value: toRawValue(token) });
+      blocks.push({ type: "raw", value: toRawValue(token, context) });
       index += 1;
     } else if (token.type === "table_open") {
       const [table, next] = buildTable(index, context);

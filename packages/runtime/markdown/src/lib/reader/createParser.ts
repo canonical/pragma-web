@@ -3,6 +3,7 @@ import addFootnoteSyntax from "./addFootnoteSyntax.js";
 import addTagSyntax from "./addTagSyntax.js";
 import addTaskSyntax from "./addTaskSyntax.js";
 import addTildeRuns from "./addTildeRuns.js";
+import correctBlockRules from "./correctBlockRules.js";
 
 /**
  * Create the parser the reader runs: markdown-it for CommonMark, with its
@@ -14,7 +15,9 @@ import addTildeRuns from "./addTildeRuns.js";
  * reader as written: markdown-it's own URL check would show a refused link
  * as Markdown source, and its normaliser would rewrite host names, so the
  * reader's URL rules decide instead. Literal autolinks are found by the
- * reader, so markdown-it's own are left off.
+ * reader, so markdown-it's own are left off. Four block rules are
+ * corrected where markdown-it reads otherwise than the specifications
+ * (`correctBlockRules`).
  */
 export default function createParser({
   tags,
@@ -32,6 +35,7 @@ export default function createParser({
   parser.validateLink = () => true;
   parser.normalizeLink = (url) => url;
   parser.normalizeLinkText = (text) => text;
+  parser.use(correctBlockRules);
   parser.use(addFootnoteSyntax);
   parser.use(addTaskSyntax);
   parser.use(addTildeRuns);
