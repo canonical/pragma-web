@@ -101,7 +101,10 @@ const useMotion = (
     (defaults.forced.lazy ?? options.lazy ?? defaults.lazy) !== false &&
     typeof IntersectionObserver !== "undefined";
   const [near, setNear] = useState(false);
-  const ready = near || !lazy;
+  // Once drawn, a scene stays drawn: watching the viewport again later does not lay it out afresh.
+  const drawnOnce = useRef(false);
+  const ready = drawnOnce.current || near || !lazy;
+  drawnOnce.current = ready;
   // Whether the clock was stopped by the screen leaving the viewport, rather than by the reader.
   const suspended = useRef(false);
   const running = useRef(playing);
@@ -280,14 +283,20 @@ const useMotion = (
   // The clock runs while the screen is in view: it starts by itself the first time, unless the application said
   // not to, and after that goes on only if leaving the viewport stopped it, so a scene the reader paused stays
   // paused. Without watching the viewport, it starts at once.
+  // Whether the scene has had its chance to start by itself, which a change of whether it watches the viewport
+  // does not give it again.
   const autoPlay = options.autoPlay !== false;
+  const started = useRef(false);
   useEffect(() => {
     if (!lazy) {
-      if (autoPlay) setPlaying(true);
+      if ((autoPlay && !started.current) || suspended.current) {
+        suspended.current = false;
+        setPlaying(true);
+      }
+      started.current = true;
       return;
     }
     const screen = assertPresent(screenRef.current, "the screen");
-    let started = false;
     const nearing = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -305,11 +314,11 @@ const useMotion = (
           }
           return;
         }
-        if ((autoPlay && !started) || suspended.current) {
+        if ((autoPlay && !started.current) || suspended.current) {
           suspended.current = false;
           setPlaying(true);
         }
-        started = true;
+        started.current = true;
       },
       { threshold: IN_VIEW },
     );

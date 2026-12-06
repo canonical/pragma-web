@@ -41,6 +41,9 @@ const Harness = ({
       <button type="button" onClick={motion.pause}>
         pause
       </button>
+      <button type="button" onClick={() => motion.stepKeyframe(1)}>
+        next
+      </button>
       <button type="button" onClick={motion.cycleSpeed}>
         speed
       </button>
@@ -65,13 +68,13 @@ let still: boolean;
 const near = (inView = true): void =>
   act(() =>
     watchers
-      .find((one) => one.options.rootMargin !== undefined)
+      .findLast((one) => one.options.rootMargin !== undefined)
       ?.callback([{ isIntersecting: inView }]),
   );
 const view = (inView = true): void =>
   act(() =>
     watchers
-      .find((one) => one.options.threshold !== undefined)
+      .findLast((one) => one.options.threshold !== undefined)
       ?.callback([{ isIntersecting: inView }]),
   );
 
@@ -158,6 +161,45 @@ describe("useMotion", () => {
       render(<Harness scene={REMOVE} options={{ autoPlay: undefined }} />);
       expect(watchers).toEqual([]);
       expect(drawn()).toBe("drawn at 0.55");
+      expect(state()).toBe("0 playing 1");
+    });
+    it("leaves a paused scene where it is when it starts or stops watching the viewport, either way", () => {
+      const { rerender } = render(
+        <Harness scene={REMOVE} options={LEFT_OUT} />,
+      );
+      near();
+      view();
+      fireEvent.click(screen.getByRole("button", { name: "next" }));
+      const paused = state();
+      expect(paused).toMatch(/^[1-9]\d* still 1$/);
+      rerender(<Harness scene={REMOVE} options={{ autoPlay: undefined }} />);
+      expect(state()).toBe(paused);
+      rerender(<Harness scene={REMOVE} options={LEFT_OUT} />);
+      view();
+      expect(state()).toBe(paused);
+      expect(drawn()).not.toBe("waiting");
+    });
+    it("does not lay a scene drawn at once out afresh, nor start it again, when it starts watching the viewport", () => {
+      const { rerender } = render(
+        <Harness scene={REMOVE} options={{ autoPlay: undefined }} />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "next" }));
+      const paused = state();
+      rerender(<Harness scene={REMOVE} options={LEFT_OUT} />);
+      expect(drawn()).not.toBe("waiting");
+      near();
+      view();
+      expect(state()).toBe(paused);
+    });
+    it("goes on with a scene the viewport stopped once it stops watching the viewport", () => {
+      const { rerender } = render(
+        <Harness scene={REMOVE} options={LEFT_OUT} />,
+      );
+      near();
+      view();
+      view(false);
+      expect(state()).toBe("0 still 1");
+      rerender(<Harness scene={REMOVE} options={{ autoPlay: undefined }} />);
       expect(state()).toBe("0 playing 1");
     });
     it("draws at once when told to stop watching the viewport before the screen came near", () => {
