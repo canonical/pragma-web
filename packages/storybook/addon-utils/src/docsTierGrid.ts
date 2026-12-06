@@ -8,8 +8,10 @@ import type {
 } from "storybook/internal/types";
 import { KEY_CONTEXT, KEY_SPACING_BUCKET_BASELINE } from "./constants.js";
 
-const DOCS_STORY_FRAME =
-  '#storybook-docs:not([hidden]) .sb-story[data-story-block] > div > iframe[id^="iframe--"]';
+const DOCS_STORY_BLOCK = ".sb-story[data-story-block]";
+// Inline Story blocks mount inside a div with an ID. The iframe block uses
+// an anonymous wrapper directly inside its own Story block.
+const DOCS_STORY_FRAME = `#storybook-docs:not([hidden]) ${DOCS_STORY_BLOCK} > div:not([id]) > iframe[id^="iframe--"]`;
 const TIER_GRID_REQUEST = "storybook-addon-utils:tier-grid-request";
 const TIER_GRID_UPDATED = "storybook-addon-utils:tier-grid-updated";
 type PreviewEvent = ChannelEvent & { source?: string };
@@ -18,10 +20,15 @@ type GridRequest = CustomEvent<{ globals?: Globals }>;
 function isDocsStoryFrame(frame: Element | null, preview: Location): boolean {
   if (!frame?.matches(DOCS_STORY_FRAME)) return false;
   const params = new URLSearchParams(preview.search);
+  const storyId = params.get("id");
+  const blockId = frame.closest(DOCS_STORY_BLOCK)?.id;
   return (
+    !!storyId &&
     frame.ownerDocument.location.pathname === preview.pathname &&
     params.get("viewMode") === "story" &&
-    frame.id === `iframe--${params.get("id")}`
+    frame.id === `iframe--${storyId}` &&
+    (blockId === `story--${storyId}` ||
+      blockId === `story--${storyId}--primary`)
   );
 }
 
