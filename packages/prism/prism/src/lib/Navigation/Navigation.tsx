@@ -1,7 +1,7 @@
 import { usePreferredShortcuts } from "@canonical/react-hooks";
 import type { AnyRoute, RouteMap } from "@canonical/router-core";
 import { Link, useRouter, useRouterState } from "@canonical/router-react";
-import { type ReactElement, useEffect, useMemo } from "react";
+import { type ReactElement, useEffect } from "react";
 import { isShortcutKey, readCurrentLens, readLenses } from "../lens/index.js";
 import type { NavigationProps } from "./types.js";
 import "./styles.css";
@@ -9,26 +9,26 @@ import "./styles.css";
 const componentCssClassName = "prism-navigation";
 
 /**
- * The list of a site's lenses. The lens the current page belongs to carries
- * the mark at the leading edge: `aria-current="page"` on its list page, and
- * `"true"` on its other pages, which name it in `meta.lensOf`.
+ * The list of a site's lenses, read from its route table: every route with
+ * `meta.lens`, in the order the lenses state. The lens the current page
+ * belongs to carries the mark at the leading edge: `aria-current="page"` on
+ * its list page, and `"true"` on its other pages, which name it in
+ * `meta.lensOf`.
  *
  * A lens's shortcut opens it on a single key press, unless the reader has
  * turned shortcuts off in their preferences. The key is shown either way:
  * the preference lives in the browser, so the server cannot draw it.
  */
 export default function Navigation({
-  items,
   className,
   "aria-label": ariaLabel = "Lenses",
-  ...props
 }: NavigationProps): ReactElement {
   const router = useRouter<RouteMap, AnyRoute | undefined>();
   const matchedName = useRouterState<RouteMap, AnyRoute | undefined, string>(
     ({ match }) => (match?.kind === "route" ? match.name : ""),
   );
-  const lenses = useMemo(() => readLenses(router, items), [router, items]);
-  const current = readCurrentLens(router, matchedName || undefined);
+  const lenses = readLenses(router.routes);
+  const current = readCurrentLens(router.routes, matchedName || undefined);
   const { value: shortcuts } = usePreferredShortcuts();
   const shortcutsOn = shortcuts !== "off";
 
@@ -53,10 +53,9 @@ export default function Navigation({
     <nav
       aria-label={ariaLabel}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
-      {...props}
     >
       <ul className={`${componentCssClassName}-list`}>
-        {lenses.map(({ name, label, icon: Icon, shortcut }) => (
+        {lenses.map(({ name, label, icon, shortcut }) => (
           <li key={name}>
             <Link
               aria-current={
@@ -73,7 +72,7 @@ export default function Navigation({
               className={`${componentCssClassName}-link`}
               to={name}
             >
-              {Icon ? <Icon /> : null}
+              {icon}
               <span className={`${componentCssClassName}-label`}>{label}</span>
               {shortcut === undefined ? null : (
                 <kbd className={`${componentCssClassName}-shortcut`}>

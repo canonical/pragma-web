@@ -13,6 +13,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import setCookie from "../../testing/setCookie.js";
 import {
   notFoundRoute,
   SiteOutlet,
@@ -38,7 +39,7 @@ function renderSite(url: string) {
 const link = (name: string) => screen.getByRole("link", { name });
 
 describe("Navigation", () => {
-  it("lists the named lenses in order, with their labels and shortcuts", async () => {
+  it("lists the lenses of the route table in their order, with their labels and shortcuts", async () => {
     renderSite("/plain");
     await screen.findByRole("heading", { name: "Plain" });
 
@@ -115,39 +116,130 @@ describe("Navigation", () => {
     });
   });
 
-  it("rejects a name that is not a lens, and a shortcut claimed twice", () => {
-    const routes: RouteMap = {
-      a: route({
-        url: "/a",
-        content: () => null,
-        meta: { lens: { label: "A", shortcut: "1" } },
-      }),
-      b: route({
-        url: "/b",
-        content: () => null,
-        meta: { lens: { label: "B", shortcut: "1" } },
-      }),
-      c: route({ url: "/c", content: () => null }),
-      d: route({
-        url: "/d/:id",
-        content: () => null,
-        meta: { lens: { label: "D" } },
-      }),
-    };
+  it("draws a lens's icon before its label", async () => {
+    renderSite("/plain");
+    await screen.findByRole("heading", { name: "Plain" });
+
+    expect(
+      link("Components").querySelector('[data-icon="components"]'),
+    ).not.toBeNull();
+  });
+
+  it("leaves the keys alone when the reader turned shortcuts off", async () => {
+    setCookie("shortcuts", "off");
+    renderSite("/plain");
+    await screen.findByRole("heading", { name: "Plain" });
+
+    fireEvent.keyDown(document, { key: "2" });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.queryByRole("heading", { name: "Components" })).toBeNull();
+    setCookie("shortcuts", undefined);
+  });
+
+  it.each([
+    [
+      "a malformed meta.lens",
+      {
+        a: route({
+          url: "/a",
+          content: () => null,
+          meta: { lens: { label: "A" } },
+        }),
+      },
+      'route "a" has a meta.lens without a label and an order',
+    ],
+    [
+      "a lens with params",
+      {
+        d: route({
+          url: "/d/:id",
+          content: () => null,
+          meta: { lens: { label: "D", order: 1 } },
+        }),
+      },
+      'lens "d" takes params',
+    ],
+    [
+      "a lens behind a wildcard",
+      {
+        w: route({
+          url: "/w/*",
+          content: () => null,
+          meta: { lens: { label: "W", order: 1 } },
+        }),
+      },
+      'lens "w" takes params',
+    ],
+    [
+      "two lenses in one place",
+      {
+        a: route({
+          url: "/a",
+          content: () => null,
+          meta: { lens: { label: "A", order: 1 } },
+        }),
+        b: route({
+          url: "/b",
+          content: () => null,
+          meta: { lens: { label: "B", order: 1 } },
+        }),
+      },
+      'lenses "a" and "b" share the order 1',
+    ],
+    [
+      "a shortcut claimed twice",
+      {
+        a: route({
+          url: "/a",
+          content: () => null,
+          meta: { lens: { label: "A", order: 1, shortcut: "1" } },
+        }),
+        b: route({
+          url: "/b",
+          content: () => null,
+          meta: { lens: { label: "B", order: 2, shortcut: "1" } },
+        }),
+      },
+      'shortcut "1" is claimed by both "a" and "b"',
+    ],
+    [
+      "the palette's key",
+      {
+        a: route({
+          url: "/a",
+          content: () => null,
+          meta: { lens: { label: "A", order: 1, shortcut: "/" } },
+        }),
+      },
+      'lens "a" claims "/"',
+    ],
+    [
+      "a lensOf that names no lens",
+      {
+        a: route({
+          url: "/a",
+          content: () => null,
+          meta: { lens: { label: "A", order: 1 } },
+        }),
+        b: route({
+          url: "/b",
+          content: () => null,
+          meta: { lensOf: "nowhere" },
+        }),
+      },
+      'route "b" names "nowhere" in meta.lensOf, which is not a lens',
+    ],
+  ] as [string, RouteMap, string][])("rejects %s", (_case, routes, message) => {
     const router = createRouter(routes, {
-      adapter: createMemoryAdapter("/a"),
+      adapter: createMemoryAdapter("/plain"),
     });
-    const renderItems = (items: readonly string[]) =>
+
+    expect(() =>
       render(
         <RouterProvider router={router}>
-          <Navigation items={items as never} />
+          <Navigation />
         </RouterProvider>,
-      );
-
-    expect(() => renderItems(["c"])).toThrow('route "c" is not a lens');
-    expect(() => renderItems(["d"])).toThrow('lens "d" takes params');
-    expect(() => renderItems(["a", "b"])).toThrow(
-      'shortcut "1" is claimed by both "a" and "b"',
-    );
+      ),
+    ).toThrow(message);
   });
 });

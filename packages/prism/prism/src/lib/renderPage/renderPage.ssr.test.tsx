@@ -58,25 +58,43 @@ const query = {
   },
 } as unknown as ConcreteRequest;
 
+interface TestContext {
+  readonly environment: Environment;
+}
+
+/** The environment the site put in the router's context. */
+const environmentOf = (context: unknown): Environment =>
+  (context as TestContext).environment;
+
+let releaseGuard: () => void = () => {};
+
 const routes = {
   ...siteRoutes,
   greeting: route({
     url: "/greeting",
     content: () => <h1>Greeting</h1>,
     warm: (_params, _search, { context, signal }) =>
-      warmQuery(
-        (context as { environment: Environment }).environment,
-        query,
-        {},
-        {
-          signal,
-        },
-      ),
+      warmQuery(environmentOf(context), query, {}, { signal }),
   }),
   failing: route({
     url: "/failing",
     content: () => <h1>Failing</h1>,
     warm: () => Promise.reject(new Error("graph down")),
+  }),
+  guarded: route({
+    url: "/guarded",
+    content: () => <h1>Secret</h1>,
+    // A guard that answers only after the deadline, with a redirect.
+    warm: () =>
+      new Promise<void>((_resolve, reject) => {
+        releaseGuard = () =>
+          reject(
+            new Response(null, {
+              status: 302,
+              headers: { location: "/login" },
+            }),
+          );
+      }),
   }),
 } as const;
 
@@ -85,10 +103,10 @@ const html =
 
 function Shell({
   router,
-  environment,
+  context,
 }: ShellProps<typeof routes, typeof notFoundRoute>): ReactElement {
   return (
-    <RelayEnvironmentProvider environment={environment}>
+    <RelayEnvironmentProvider environment={environmentOf(context)}>
       <RouterProvider router={router}>
         <SiteOutlet />
       </RouterProvider>
@@ -113,11 +131,22 @@ function createEnvironment() {
   };
 }
 
-async function render(path: string, headers: Record<string, string> = {}) {
+async function render(
+  path: string,
+  init: RequestInit = {},
+  data: () => unknown = () => ({ answers: ["from the site"] }),
+) {
   const { environment, fetch } = createEnvironment();
   const response = await renderPage(
-    new Request(`http://localhost${path}`, { headers }),
-    { routes, notFound: notFoundRoute, Shell, environment, html },
+    new Request(`http://localhost${path}`, init),
+    {
+      routes,
+      notFound: notFoundRoute,
+      Shell,
+      context: { environment },
+      data,
+      html,
+    },
   );
 
   return { response, body: await response.text(), fetch };
@@ -130,24 +159,35 @@ function readPageData(body: string): Record<string, unknown> {
 }
 
 describe("renderPage", () => {
-  it("waits for the route's warm and embeds the router state and the records", async () => {
-    const { response, body, fetch } = await render("/greeting");
+  it("waits for the route's warm and embeds the router state and the site's data", async () => {
+    const data = vi.fn(() => ({ answers: ["from the site"] }));
+    const { response, body, fetch } = await render("/greeting", {}, data);
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("text/html");
+    expect(response.headers.get("cache-control")).toBe("private, no-cache");
     expect(fetch).toHaveBeenCalledTimes(1);
+    expect(data).toHaveBeenCalledTimes(1);
     expect(body).toContain("<h1>Greeting</h1>");
     expect(body).toContain('<script type="module" src="/entry.js">');
-
-    const data = readPageData(body);
-    expect(data.router).toEqual(
-      expect.objectContaining({ href: "/greeting", routeId: "greeting" }),
-    );
-    expect(data.records).toEqual(
-      expect.objectContaining({
-        "client:root": expect.objectContaining({ greeting: "hello" }),
+    expect(readPageData(body)).toEqual({
+      router: expect.objectContaining({
+        href: "/greeting",
+        routeId: "greeting",
       }),
-    );
+      data: { answers: ["from the site"] },
+    });
+  });
+
+  it("escapes the embedded data so it cannot close its script", async () => {
+    const { body } = await render("/plain", {}, () => ({
+      text: "</script><script>alert(1)</script>",
+    }));
+
+    expect(body).not.toContain("</script><script>alert(1)");
+    expect(readPageData(body).data).toEqual({
+      text: "</script><script>alert(1)</script>",
+    });
   });
 
   it("renders the site frame with the current lens marked", async () => {
@@ -173,7 +213,7 @@ describe("renderPage", () => {
     expect(body).toContain("<h1>Not found</h1>");
   });
 
-  it("answers 400 to a path that does not decode", async () => {
+  it("answers 400 to a path that does not decode, with the not-found route", async () => {
     const { response, body } = await render("/components/%E0%A4%A");
 
     expect(response.status).toBe(400);
@@ -193,12 +233,62 @@ describe("renderPage", () => {
     warn.mockRestore();
   });
 
-  it("paints the stored theme on the document, and nothing else", async () => {
-    expect((await render("/plain", { cookie: "theme=dark" })).body).toContain(
-      '<html class="dark"',
+  it("fails closed with a 503 when a warm outlasts the deadline, even a guard about to redirect", async () => {
+    const { environment } = createEnvironment();
+    const answering = renderPage(new Request("http://localhost/guarded"), {
+      routes,
+      notFound: notFoundRoute,
+      Shell,
+      context: { environment },
+      data: () => null,
+      html,
+    });
+
+    // The deadline is real time: AbortSignal.timeout ignores fake timers.
+    const response = await answering;
+    releaseGuard();
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("retry-after")).toBe("5");
+    expect(await response.text()).not.toContain("Secret");
+  }, 10_000);
+
+  it("throws the abort when the client goes away while the data loads", async () => {
+    const controller = new AbortController();
+    const { environment } = createEnvironment();
+    const answering = renderPage(
+      new Request("http://localhost/guarded", { signal: controller.signal }),
+      {
+        routes,
+        notFound: notFoundRoute,
+        Shell,
+        context: { environment },
+        data: () => null,
+        html,
+      },
     );
+
+    controller.abort(new Error("client gone"));
+
+    await expect(answering).rejects.toThrow("client gone");
+  });
+
+  it("answers HEAD with the headers alone, and 405 to other methods", async () => {
+    const head = await render("/plain", { method: "HEAD" });
+    expect(head.response.status).toBe(200);
+    expect(head.body).toBe("");
+
+    const post = await render("/plain", { method: "POST", body: "x" });
+    expect(post.response.status).toBe(405);
+    expect(post.response.headers.get("allow")).toBe("GET, HEAD");
+  });
+
+  it("paints the stored theme on the document, and nothing else", async () => {
     expect(
-      (await render("/plain", { cookie: "theme=<script>" })).body,
+      (await render("/plain", { headers: { cookie: "theme=dark" } })).body,
+    ).toContain('<html class="dark"');
+    expect(
+      (await render("/plain", { headers: { cookie: "theme=<script>" } })).body,
     ).not.toContain("<html class=");
   });
 });

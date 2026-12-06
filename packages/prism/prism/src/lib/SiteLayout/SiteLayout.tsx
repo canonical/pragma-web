@@ -23,12 +23,10 @@ export default function SiteLayout({
   header,
   children,
   className,
-  ...props
 }: SiteLayoutProps): ReactElement {
   return (
     <div
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
-      {...props}
     >
       <a className={`${componentCssClassName}-skip`} href={`#${canvasId}`}>
         Skip to content

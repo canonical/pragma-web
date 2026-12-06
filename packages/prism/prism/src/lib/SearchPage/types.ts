@@ -1,9 +1,4 @@
-import type { RouteName } from "@canonical/router-core";
-import type { RegisteredRouteMap } from "@canonical/router-react";
-import type { HTMLAttributes } from "react";
-
-export interface SearchPageProps
-  extends Omit<HTMLAttributes<HTMLElement>, "children"> {
-  /** The lenses the page searches, by the name of each lens's list route. */
-  readonly items: readonly RouteName<RegisteredRouteMap>[];
+export interface SearchPageProps {
+  /** Extra classes for the page's `<section>`. */
+  readonly className?: string;
 }

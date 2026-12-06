@@ -8,20 +8,29 @@ import {
   type ReactElement,
   useCallback,
   useEffect,
-  useId,
-  useMemo,
   useRef,
   useState,
 } from "react";
-import { isShortcutKey, type LensEntry, readLenses } from "../lens/index.js";
+import {
+  isShortcutKey,
+  type LensEntry,
+  PALETTE_KEY,
+  readLenses,
+} from "../lens/index.js";
 import { filterLenses } from "../search/index.js";
 import type { CommandPaletteProps } from "./types.js";
 import "./styles.css";
 
 const componentCssClassName = "prism-command-palette";
 
-/** The key that opens the palette from anywhere on the page. */
-const OPEN_KEY = "/";
+const OPEN_KEY = PALETTE_KEY;
+
+/**
+ * The ids the combobox points at. A page has one palette, and the server
+ * renders the whole document while the browser hydrates only its root, so
+ * an id from `useId` would differ between the two: these are fixed.
+ */
+const id = componentCssClassName;
 
 /**
  * A link to the search page that, with scripts, opens a native modal
@@ -32,21 +41,18 @@ const OPEN_KEY = "/";
  * the reader has turned shortcuts off.
  */
 export default function CommandPalette({
-  items,
   search,
   className,
-  onClick,
-  ...props
 }: CommandPaletteProps): ReactElement {
   const router = useRouter<RouteMap, AnyRoute | undefined>();
-  const lenses = useMemo(() => readLenses(router, items), [router, items]);
+  const lenses = readLenses(router.routes);
   const searchHref = router.buildPath(search);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLAnchorElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
   const results = filterLenses(lenses, query);
-  const id = useId();
   const listId = `${id}-list`;
   const optionId = (index: number): string => `${id}-option-${index}`;
   const { value: shortcuts } = usePreferredShortcuts();
@@ -84,8 +90,7 @@ export default function CommandPalette({
   }, [shortcutsOn, open]);
 
   const onTriggerClick = (event: MouseEvent<HTMLAnchorElement>): void => {
-    onClick?.(event);
-    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.button !== 0) return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
       return;
     }
@@ -114,14 +119,7 @@ export default function CommandPalette({
     }
 
     close();
-    // A search route reads its query from the address, so it declares no
-    // search schema the router's types could check `q` against.
-    (
-      router.navigate as (
-        name: string,
-        options: { readonly search: Readonly<Record<string, string>> },
-      ) => unknown
-    )(search, { search: query ? { q: query } : {} });
+    router.navigate(search, { search: query ? { q: query } : {} });
   };
 
   return (
@@ -134,7 +132,7 @@ export default function CommandPalette({
           .join(" ")}
         href={searchHref}
         onClick={onTriggerClick}
-        {...props}
+        ref={triggerRef}
       >
         Search
         <kbd className={`${componentCssClassName}-shortcut`}>{OPEN_KEY}</kbd>
@@ -150,6 +148,9 @@ export default function CommandPalette({
         onClose={() => {
           setQuery("");
           setActive(-1);
+          // Browsers return focus to where it was on their own; this keeps
+          // it so where one does not.
+          triggerRef.current?.focus();
         }}
         ref={dialogRef}
       >

@@ -16,4 +16,4 @@ export { Navigation, type NavigationProps } from "./lib/Navigation/index.js";
 export type { PageData, ShellProps } from "./lib/renderPage/index.js";
 export { SearchPage, type SearchPageProps } from "./lib/SearchPage/index.js";
 export { SiteLayout, type SiteLayoutProps } from "./lib/SiteLayout/index.js";
-export { type WarmQueryOptions, warmQuery } from "./lib/warmQuery/index.js";
+export { warmQuery } from "./lib/warmQuery/index.js";
