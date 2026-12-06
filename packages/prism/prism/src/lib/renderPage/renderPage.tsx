@@ -90,6 +90,7 @@ export default async function renderPage<
   {
     routes,
     notFound,
+    middleware,
     Shell,
     context,
     data,
@@ -108,9 +109,9 @@ export default async function renderPage<
   const signal = AbortSignal.any([request.signal, deadline]);
   // No adapter: one would start loading the address, and running every
   // `warm`, as soon as the router exists.
-  const router = createRouter(routes, { notFound, context });
+  const router = createRouter(routes, { notFound, middleware, context });
   // A mistake in the lenses' meta fails the first request, not a render.
-  readLenses(routes);
+  readLenses(routes, (name) => routes[name]?.render({}) ?? "");
 
   const answer = await warmRoute(resolveRoute(router, url), {
     signal,
@@ -152,6 +153,17 @@ export default async function renderPage<
 
   if (state) router.hydrate(state);
 
+  const headers = {
+    "content-type": "text/html; charset=utf-8",
+    "cache-control": CACHE_CONTROL,
+  };
+
+  // HEAD gets GET's status and headers, decided by the same `warm`, without
+  // rendering a body nobody will read.
+  if (request.method === "HEAD") {
+    return new Response(null, { status: answer.status, headers });
+  }
+
   const { theme } = extractPreferences(request.headers.get("cookie"));
   const page: PageData<TData> = {
     router: state ? { ...state } : undefined,
@@ -179,16 +191,20 @@ export default async function renderPage<
     { htmlString: html, statusCode: answer.status },
   );
   const stream = await renderer.renderToReadableStream(signal);
-  const headers = {
-    "content-type": renderer.contentType,
-    "cache-control": CACHE_CONTROL,
-  };
 
-  if (request.method === "HEAD") {
+  // The deadline passed while the shell rendered: the renderer answered its
+  // error page, but the page is late, not broken.
+  if (deadline.aborted && renderer.statusCode === 500) {
     await stream.cancel();
 
-    return new Response(null, { status: renderer.statusCode, headers });
+    return new Response("Service unavailable", {
+      status: 503,
+      headers: { "retry-after": "5" },
+    });
   }
 
-  return new Response(stream, { status: renderer.statusCode, headers });
+  return new Response(stream, {
+    status: renderer.statusCode,
+    headers: { ...headers, "content-type": renderer.contentType },
+  });
 }

@@ -155,6 +155,21 @@ describe("CommandPalette", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it("gives focus back to the element that had it when / opened the palette", async () => {
+    renderPalette();
+    await screen.findByRole("heading", { name: "Plain" });
+    const elsewhere = document.createElement("button");
+    document.body.append(elsewhere);
+    elsewhere.focus();
+
+    fireEvent.keyDown(elsewhere, { key: "/" });
+    expect(dialog().open).toBe(true);
+    dialog().close();
+
+    expect(document.activeElement).toBe(elsewhere);
+    elsewhere.remove();
+  });
+
   it("does not open on / when the reader turned shortcuts off", async () => {
     setCookie("shortcuts", "off");
     renderPalette();

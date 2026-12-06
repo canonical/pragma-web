@@ -21,6 +21,7 @@ function parseLens(name: string, route: AnyRoute): Lens | undefined {
     !isRecord(lens) ||
     typeof lens.label !== "string" ||
     typeof lens.order !== "number" ||
+    !Number.isFinite(lens.order) ||
     (lens.icon !== undefined && !isValidElement(lens.icon)) ||
     (lens.shortcut !== undefined && typeof lens.shortcut !== "string")
   ) {
@@ -44,9 +45,12 @@ export function readLensOf(route: AnyRoute | undefined): string | undefined {
   return typeof lensOf === "string" ? lensOf : undefined;
 }
 
-/** Whether a route's address takes parameters or a wildcard. */
+/**
+ * Whether a route's address takes parameters (a segment starting with `:`)
+ * or a wildcard; a colon inside a segment is a literal.
+ */
 function takesParams(url: string): boolean {
-  return /[:*]/.test(url);
+  return /(^|\/):|\*/.test(url);
 }
 
 const cache = new WeakMap<RouteMap, readonly LensEntry[]>();
@@ -61,7 +65,10 @@ const cache = new WeakMap<RouteMap, readonly LensEntry[]>();
  *   place or on one shortcut; a shortcut on the palette's key; a `lensOf`
  *   that names no lens.
  */
-export function readLenses(routes: RouteMap): readonly LensEntry[] {
+export function readLenses(
+  routes: RouteMap,
+  buildPath: (name: string) => string,
+): readonly LensEntry[] {
   const cached = cache.get(routes);
   if (cached) return cached;
 
@@ -96,7 +103,7 @@ export function readLenses(routes: RouteMap): readonly LensEntry[] {
       }
     }
 
-    lenses.push({ ...lens, name, href: route.render({}) });
+    lenses.push({ ...lens, name, href: buildPath(name) });
   }
 
   for (const [name, route] of Object.entries(routes)) {

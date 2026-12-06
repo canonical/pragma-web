@@ -27,7 +27,7 @@ export default function SearchPage({
 }: SearchPageProps): ReactElement {
   const router = useRouter<RouteMap, AnyRoute | undefined>();
   const location = useRoute();
-  const lenses = readLenses(router.routes);
+  const lenses = readLenses(router.routes, (name) => router.buildPath(name));
   const query = location.searchParams.get("q") ?? "";
   const results = filterLenses(lenses, query);
 

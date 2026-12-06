@@ -1,6 +1,7 @@
 import type {
   AnyRoute,
   RouteMap,
+  RouteMiddleware,
   Router,
   RouterContext,
   RouterDehydratedState,
@@ -38,6 +39,11 @@ export interface RenderPageOptions<
   readonly routes: TRoutes;
   /** The route rendered for an address no route matches, or that is malformed. */
   readonly notFound?: TNotFound;
+  /**
+   * The site's route middleware, the same the browser's router gets, so the
+   * server answers as navigation does.
+   */
+  readonly middleware?: readonly RouteMiddleware[];
   /** The site's root component: its providers around the router's outlet. */
   readonly Shell: ComponentType<ShellProps<TRoutes, TNotFound>>;
   /**

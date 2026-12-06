@@ -116,6 +116,27 @@ describe("Navigation", () => {
     });
   });
 
+  it("takes a colon inside a segment as a literal", () => {
+    const router = createRouter(
+      {
+        a: route({
+          url: "/a:b",
+          content: () => null,
+          meta: { lens: { label: "A", order: 1 } },
+        }),
+      },
+      { adapter: createMemoryAdapter("/a:b") },
+    );
+
+    render(
+      <RouterProvider router={router}>
+        <Navigation />
+      </RouterProvider>,
+    );
+
+    expect(link("A").getAttribute("href")).toBe("/a:b");
+  });
+
   it("draws a lens's icon before its label", async () => {
     renderSite("/plain");
     await screen.findByRole("heading", { name: "Plain" });
@@ -144,6 +165,17 @@ describe("Navigation", () => {
           url: "/a",
           content: () => null,
           meta: { lens: { label: "A" } },
+        }),
+      },
+      'route "a" has a meta.lens without a label and an order',
+    ],
+    [
+      "a lens without a finite order",
+      {
+        a: route({
+          url: "/a",
+          content: () => null,
+          meta: { lens: { label: "A", order: Number.NaN } },
         }),
       },
       'route "a" has a meta.lens without a label and an order',

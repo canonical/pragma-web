@@ -273,6 +273,35 @@ describe("renderPage", () => {
     await expect(answering).rejects.toThrow("client gone");
   });
 
+  it("applies the site's middleware, as the browser's router does", async () => {
+    const { environment } = createEnvironment();
+    const response = await renderPage(new Request("http://localhost/plain"), {
+      routes,
+      notFound: notFoundRoute,
+      middleware: [
+        (current) =>
+          current.url === "/plain"
+            ? {
+                ...current,
+                warm: () => {
+                  throw new Response(null, {
+                    status: 302,
+                    headers: { location: "/elsewhere" },
+                  });
+                },
+              }
+            : current,
+      ],
+      Shell,
+      context: { environment },
+      data: () => null,
+      html,
+    });
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe("/elsewhere");
+  });
+
   it("answers HEAD with the headers alone, and 405 to other methods", async () => {
     const head = await render("/plain", { method: "HEAD" });
     expect(head.response.status).toBe(200);

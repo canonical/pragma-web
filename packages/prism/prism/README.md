@@ -18,14 +18,9 @@ preferences' contexts split.
 
 ## Styles
 
-Each component imports its own stylesheet from its module, as the design
-system's component packages do. Link the whole set from the site's entry
-stylesheet so the frame is styled from the first paint:
-
-```css
-@import url("@canonical/styles");
-@import url("@canonical/prism/index.css");
-```
+Each component imports its own stylesheet from its module; a site's bundler
+puts it in the site's stylesheet, which the server's page links. There is no
+separate sheet to link.
 
 ## A lens is its routes
 
@@ -120,6 +115,7 @@ export default function page(request: Request, html: string) {
   return renderPage(request, {
     routes,
     notFound,
+    middleware,
     Shell,
     context: { environment },
     data: () => ({ records: readRecords() }),
@@ -128,12 +124,15 @@ export default function page(request: Request, html: string) {
 }
 ```
 
-It answers GET and HEAD (405 otherwise), resolves the redirect or the status,
+It answers GET and HEAD (405 otherwise; HEAD gets GET's status and headers
+without a body), applies the site's `middleware` as the browser's router does,
+resolves the redirect or the status,
 waits for the matched routes' `warm`, then streams the document with the
 router state and what `data` returned embedded as `PageData`. One five-second
 deadline bounds the whole answer: when `warm` has not settled by then, the page
 fails closed with a 503, because a `warm` still running may be a guard about to
-redirect; a stream still running at the deadline is cut. Pages carry
+redirect; a deadline passing while the shell renders also answers 503, and a
+stream still running at the deadline is cut. Pages carry
 `Cache-Control: private, no-cache`.
 
 The site writes its own `Shell` (its providers around the router's outlet,
@@ -153,7 +152,6 @@ passes `router` to `createRouter` as `hydratedState`.
 | `PrismRouteMeta`, `Lens` | `@canonical/prism` | The route meta Prism reads |
 | `ShellProps`, `PageData` | `@canonical/prism` | What the site's Shell and browser entry receive |
 | `renderPage`, `RenderPageOptions` | `@canonical/prism/server` | The server step |
-| `index.css` | `@canonical/prism/index.css` | Every stylesheet the engine ships |
 
 CSS classes start with `prism-`. Every colour, size and space comes from the
 design system's tokens.

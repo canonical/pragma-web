@@ -27,7 +27,7 @@ export default function Navigation({
   const matchedName = useRouterState<RouteMap, AnyRoute | undefined, string>(
     ({ match }) => (match?.kind === "route" ? match.name : ""),
   );
-  const lenses = readLenses(router.routes);
+  const lenses = readLenses(router.routes, (name) => router.buildPath(name));
   const current = readCurrentLens(router.routes, matchedName || undefined);
   const { value: shortcuts } = usePreferredShortcuts();
   const shortcutsOn = shortcuts !== "off";

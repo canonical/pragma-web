@@ -45,11 +45,12 @@ export default function CommandPalette({
   className,
 }: CommandPaletteProps): ReactElement {
   const router = useRouter<RouteMap, AnyRoute | undefined>();
-  const lenses = readLenses(router.routes);
+  const lenses = readLenses(router.routes, (name) => router.buildPath(name));
   const searchHref = router.buildPath(search);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLAnchorElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
   const results = filterLenses(lenses, query);
@@ -59,6 +60,13 @@ export default function CommandPalette({
   const shortcutsOn = shortcuts !== "off";
 
   const open = useCallback((): void => {
+    // The element to give focus back to: the one that had it, unless
+    // nothing did; a click on the link leaves the focus on the link.
+    returnFocusRef.current =
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement !== document.body
+        ? document.activeElement
+        : null;
     setQuery("");
     setActive(-1);
     dialogRef.current?.showModal();
@@ -96,6 +104,7 @@ export default function CommandPalette({
     }
 
     event.preventDefault();
+    event.currentTarget.focus();
     open();
   };
 
@@ -149,8 +158,10 @@ export default function CommandPalette({
           setQuery("");
           setActive(-1);
           // Browsers return focus to where it was on their own; this keeps
-          // it so where one does not.
-          triggerRef.current?.focus();
+          // it so where one does not: the element that had it when the
+          // palette opened, or the link.
+          (returnFocusRef.current ?? triggerRef.current)?.focus();
+          returnFocusRef.current = null;
         }}
         ref={dialogRef}
       >
