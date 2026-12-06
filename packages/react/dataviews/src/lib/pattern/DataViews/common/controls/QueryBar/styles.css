@@ -2,24 +2,20 @@
 
 @layer ds.components.global {
   /* The query bar lays out its field; the field draws itself. Its width
-     is the container the narrow form is queried against. The field takes
-     the first column; the summary button, shown only while narrow, the
-     second; every row below the field spans both. */
+     is the container the narrow form is queried against. Rows span both
+     columns until the narrow form puts the summary beside the field. */
   .ds.data-views-query-bar {
     container: data-views-query-bar / inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    /* Each row below the field sits one block item gap from the row above,
-       as a container gap, not a margin. */
     row-gap: var(--ds-spacing-item-block);
+    column-gap: var(--ds-spacing-item-inline);
     align-items: start;
     inline-size: 100%;
     min-inline-size: 0;
 
-    & > .search,
-    & > .ds.query-input,
-    & > .line {
-      grid-column: 1;
+    & > :is(.search, .ds.query-input, .line) {
+      grid-column: 1 / -1;
       grid-row: 1;
     }
 
@@ -28,15 +24,10 @@
       grid-column: 1 / -1;
     }
 
-    /* The summary button shows only while narrow. Its inline gap is a margin
-       on the button: the query container cannot restyle itself, so a column
-       gap on the bar would also narrow the field while the button is
-       hidden. */
     & > .summary {
       display: none;
       grid-column: 2;
       grid-row: 1;
-      margin-inline-start: var(--ds-spacing-item-inline);
     }
   }
 
@@ -104,6 +95,11 @@
 
     .ds.data-views-query-bar > .summary {
       display: inline-flex;
+    }
+
+    .ds.data-views-query-bar:has(> .summary)
+      > :is(.search, .ds.query-input, .line) {
+      grid-column: 1;
     }
 
     /* The entry shrinks to leave the summary button its room. */
