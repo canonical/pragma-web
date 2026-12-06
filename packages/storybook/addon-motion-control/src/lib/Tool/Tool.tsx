@@ -4,7 +4,6 @@
 /** @jsx React.createElement */
 
 import { AccessibilityIcon } from "@storybook/icons";
-// biome-ignore lint/correctness/noUnusedImports: the JSX below compiles to `React.createElement`, by the pragma above.
 import * as React from "react";
 import { Select } from "storybook/internal/components";
 import { REDUCED_MOTION_SETTINGS } from "../../constants.js";
@@ -28,8 +27,9 @@ const OPTIONS = REDUCED_MOTION_SETTINGS.map((value) => ({
 /**
  * The toolbar's control of the addon: whether every motion-control scene of the story plays as cuts, as a
  * reader who asked for reduced motion sees it, whatever the scene's own props say; left at System, each scene
- * and the reader's system decide. It is locked, with the reason in its tooltip, when the story sets the global
- * or while a scene records.
+ * and the reader's system decide. It reads "Motion:" before its setting, so its System is not taken for
+ * another control's. It is locked, with the reason in its tooltip, when the story sets the global or while a
+ * scene records.
  */
 const Tool = ({
   reducedMotion = "user",
@@ -45,9 +45,14 @@ const Tool = ({
     {...rest}
   >
     <Select
-      ariaLabel="Motion"
+      ariaLabel="Reduced motion"
       tooltip={`Reduced motion for motion-control scenes only, not the CSS prefers-reduced-motion${locked ? ` (${locked})` : ""}`}
-      icon={<AccessibilityIcon />}
+      icon={
+        <React.Fragment>
+          <AccessibilityIcon />
+          <span>Motion:</span>
+        </React.Fragment>
+      }
       disabled={locked !== undefined}
       defaultOptions={reducedMotion}
       options={OPTIONS}

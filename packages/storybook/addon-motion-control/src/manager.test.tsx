@@ -97,7 +97,7 @@ const renderAdded = (key: string) =>
   renderInTheme(added[key]?.render({ active: true }) as ReactElement);
 const isLocked = (): boolean =>
   screen
-    .getByRole("button", { name: /^Motion/ })
+    .getByRole("button", { name: /^Reduced motion/ })
     .getAttribute("aria-disabled") === "true";
 
 describe("manager", () => {
@@ -116,9 +116,11 @@ describe("manager", () => {
   describe("the toolbar", () => {
     it("shows the addon's global and sets what the reader picks in it", async () => {
       const { container } = renderAdded(TOOL_ID);
-      expect(container.textContent).toBe("System");
+      expect(container.textContent).toBe("Motion:System");
       await act(async () => {
-        fireEvent.click(screen.getByRole("button", { name: /^Motion/ }));
+        fireEvent.click(
+          screen.getByRole("button", { name: /^Reduced motion/ }),
+        );
       });
       await act(async () => {
         fireEvent.click(screen.getByRole("option", { name: "Reduced" }));
@@ -130,7 +132,7 @@ describe("manager", () => {
     it("stands at the default before the global is set", () => {
       vi.mocked(useGlobals).mockReturnValue([{}, updateGlobals, {}, {}]);
       const { container } = renderAdded(TOOL_ID);
-      expect(container.textContent).toBe("System");
+      expect(container.textContent).toBe("Motion:System");
       expect(isLocked()).toBe(false);
     });
     it("is locked while the story sets the global", () => {
@@ -141,7 +143,7 @@ describe("manager", () => {
         {},
       ]);
       const { container } = renderAdded(TOOL_ID);
-      expect(container.textContent).toBe("Reduced");
+      expect(container.textContent).toBe("Motion:Reduced");
       expect(isLocked()).toBe(true);
     });
     it("is locked while a scene records, and again not once it is over", () => {

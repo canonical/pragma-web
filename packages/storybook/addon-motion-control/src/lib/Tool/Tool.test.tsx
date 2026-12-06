@@ -22,7 +22,7 @@ vi.mock("storybook/internal/components", async (load) => {
 afterEach(cleanup);
 
 const findControl = (): HTMLElement =>
-  screen.getByRole("button", { name: /^Motion/ });
+  screen.getByRole("button", { name: /^Reduced motion/ });
 const open = async () => {
   await act(async () => {
     fireEvent.click(findControl());
@@ -44,14 +44,14 @@ describe("Tool", () => {
     expect(
       container.querySelector(".ds.motion-control-tool.mine"),
     ).toBeTruthy();
-    expect(container.textContent).toBe("System");
+    expect(container.textContent).toBe("Motion:System");
     expect(isLocked()).toBe(false);
   });
   it("shows a setting other than the default", () => {
     const { container } = renderInTheme(
       <Tool reducedMotion="always" onChange={vi.fn()} />,
     );
-    expect(container.textContent).toBe("Reduced");
+    expect(container.textContent).toBe("Motion:Reduced");
   });
   it("offers System, Reduced and Full, and tells of the one the reader picks", async () => {
     const onChange = vi.fn();
@@ -63,9 +63,12 @@ describe("Tool", () => {
     await pick("Full");
     expect(onChange.mock.calls).toEqual([["never"]]);
   });
-  it("says it sets motion-control scenes only, not the CSS media query", () => {
+  it("names itself apart from other controls with a System, and says it sets motion-control scenes only, not the CSS media query", () => {
     renderInTheme(<Tool onChange={vi.fn()} />);
-    expect(findControl().getAttribute("aria-label")).toBe("Motion System");
+    expect(findControl().getAttribute("aria-label")).toBe(
+      "Reduced motion System",
+    );
+    expect(findControl().textContent).toBe("Motion:System");
     expect(tooltip).toBe(
       "Reduced motion for motion-control scenes only, not the CSS prefers-reduced-motion",
     );
@@ -98,11 +101,11 @@ describe("Tool", () => {
       expect(document.activeElement).toBe(screen.getByRole("option", { name }));
     }
     expect(screen.getByRole("listbox")).toBeTruthy();
-    expect(findControl().textContent).toBe("Full");
+    expect(findControl().textContent).toBe("Motion:Full");
   });
   it("shows a setting that changes from outside", () => {
     const { container, rerender } = renderInTheme(<Tool onChange={vi.fn()} />);
     rerender(<Tool reducedMotion="never" onChange={vi.fn()} />);
-    expect(container.textContent).toBe("Full");
+    expect(container.textContent).toBe("Motion:Full");
   });
 });
