@@ -8,7 +8,7 @@ import {
 } from "@canonical/router-core";
 import { Outlet, RouterProvider } from "@canonical/router-react";
 import { act } from "@testing-library/react";
-import { type ReactElement, Suspense } from "react";
+import { type ReactElement, Suspense, useState } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { RelayEnvironmentProvider } from "react-relay";
@@ -187,4 +187,26 @@ export async function serveThenHydrateLens(
   });
 
   return { html, records, browserFetches, onRecoverableError, router };
+}
+
+/**
+ * A page of the lens test site at `url`, as a browser draws it after
+ * navigating there: the routes' `warm` and the page's queries fetch from the
+ * test graph. For stories.
+ */
+export function LensSite({ url }: { readonly url: string }): ReactElement {
+  const [{ environment, router }] = useState(() => {
+    const environment = createTestEnvironment();
+
+    return {
+      environment,
+      router: createRouter(lensRoutes, {
+        adapter: createMemoryAdapter(url),
+        notFound: lensNotFound,
+        context: { environment },
+      }),
+    };
+  });
+
+  return <LensShell environment={environment} router={router} />;
 }
