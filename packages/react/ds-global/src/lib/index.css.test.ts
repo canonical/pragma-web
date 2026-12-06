@@ -53,4 +53,3 @@ describe("index.css lists every component stylesheet", () => {
     expect(imported).toEqual([...imported].sort());
   });
 });
-// Measurement marker: run 12
