@@ -35,6 +35,8 @@ const MotionSlide = ({
   practice,
   loop,
   autoPlay,
+  lazy,
+  reducedMotion,
   onStep,
   onEnd,
   className,
@@ -85,6 +87,8 @@ const MotionSlide = ({
             practice={practice}
             loop={loop}
             autoPlay={autoPlay}
+            lazy={lazy}
+            reducedMotion={reducedMotion}
             onStep={onStep}
             onEnd={onEnd}
           >

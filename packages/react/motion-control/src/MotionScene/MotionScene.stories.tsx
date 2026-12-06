@@ -5,7 +5,9 @@ import MotionScene from "./MotionScene.js";
 const meta = {
   title: "components/MotionScene",
   component: MotionScene,
-  args: { scene: REMOVE, profile: PROFILE, children: frames },
+  // A story is drawn and plays wherever it stands on the page, so a snapshot or a docs page never shows a
+  // scene waiting to come near the viewport.
+  args: { scene: REMOVE, profile: PROFILE, children: frames, lazy: false },
 } satisfies Meta<typeof MotionScene>;
 
 export default meta;
@@ -46,3 +48,11 @@ export const OtherSpeeds: Story = { args: { speeds: [0.25, 4] } };
 
 /** Plays once and stops on its last moment; Loop in the menu turns playing again back on. */
 export const PlaysOnce: Story = { args: { scene: ADD, loop: false } };
+
+/**
+ * As a reader who asked for reduced motion sees it: the clip still plays, and every step is a cut to its end,
+ * with the symbol of each interaction standing still where it acts.
+ */
+export const ReducedMotion: Story = {
+  args: { scene: ADD, reducedMotion: true },
+};
