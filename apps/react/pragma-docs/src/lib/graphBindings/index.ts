@@ -18,7 +18,8 @@
  *
  * PREFIXED FORM, ALWAYS. `ontologyClass(uri:)` takes `String!` and accepts
  * the prefixed convenience form on both known providers (ke-graphql
- * `wireRelay.ts`; graph-example `createExampleProvider.ts`, `expandUri`).
+ * `wireRelay.ts`; canonical/pragma-core's graph-example
+ * `createExampleProvider.ts`, `expandUri`).
  * But it ECHOES BACK THE ABSOLUTE IRI, so nothing may compare a value from
  * this module against a `uri` the graph returned. Compare
  * server-normalised IRIs against each other, or run the string through
@@ -34,9 +35,9 @@
  * diverge. If a deployment ever needs an override it is added HERE, behind
  * the same export.
  *
- * THE ACCEPTANCE GATE MUST NEVER READ IT. `packages/prism/graph-example`
- * supplies its own binding (`metro:Station`) through
- * `LENS_OPERATION_VARIABLES`. The two never meet, and that is the point:
+ * THE ACCEPTANCE GATE MUST NEVER READ IT. The hand-written provider in
+ * canonical/pragma-core (`packages/engine/prism-graph-example`) supplies its
+ * own binding (`metro:Station`) to the lens operations it runs. The two never meet, and that is the point:
  * the gate proves the OPERATION is neutral, this module proves the
  * DEPLOYMENT is pointed somewhere. Coupling them would make the gate go
  * green because the app agreed with itself.
