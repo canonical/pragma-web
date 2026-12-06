@@ -91,6 +91,11 @@
       --icon-size: var(--dimension-200);
 
       flex: none;
+      /* The row also spaces the hidden count. Adjust only the mark's gap. */
+      margin-inline-end: calc(
+        var(--ds-spacing-mark, var(--dimension-100)) -
+        var(--dimension-100)
+      );
       color: var(--color-icon-muted);
     }
 

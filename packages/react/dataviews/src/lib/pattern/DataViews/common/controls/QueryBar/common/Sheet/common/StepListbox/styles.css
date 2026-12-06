@@ -77,6 +77,11 @@
       flex: none;
       align-items: center;
       justify-content: center;
+      /* The row also spaces the option hint. Adjust only the mark's gap. */
+      margin-inline-end: calc(
+        var(--ds-spacing-mark, var(--dimension-100)) -
+        var(--dimension-100)
+      );
       box-sizing: border-box;
       inline-size: var(--ds-typography-body-font-size);
       block-size: var(--ds-typography-body-font-size);
