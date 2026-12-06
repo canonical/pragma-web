@@ -1,0 +1,102 @@
+{
+  "name": "@canonical/storybook-addon-motion-control",
+  "version": "0.50.0",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "module": "dist/esm/index.js",
+  "types": "dist/types/index.d.ts",
+  "author": {
+    "email": "webteam@canonical.com",
+    "name": "Canonical Webteam"
+  },
+  "description": "Storybook addon that plays, pauses, steps, scrubs, lints and exports the motion-control scenes shown in a story",
+  "keywords": [
+    "storybook-addons",
+    "motion-control",
+    "animation"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/canonical/pragma-web"
+  },
+  "bugs": {
+    "url": "https://github.com/canonical/pragma-web/issues"
+  },
+  "license": "LGPL-3.0",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/esm/index.js"
+    },
+    "./preview": {
+      "types": "./dist/types/preview.d.ts",
+      "default": "./dist/esm/preview.js"
+    },
+    "./manager": {
+      "types": "./dist/types/manager.d.ts",
+      "default": "./dist/esm/manager.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun run build:package",
+    "build:all": "bun run build:package && bun run build:storybook",
+    "build:package": "bun run build:package:tsc",
+    "build:package:tsc": "tsc -p tsconfig.build.json",
+    "build:storybook": "storybook build",
+    "storybook": "storybook dev -p 6011 --no-open --host 0.0.0.0",
+    "check": "bun run check:biome && bun run check:ts && bun run check:webarchitect",
+    "check:fix": "bun run check:biome:fix && bun run check:ts",
+    "check:biome": "biome check",
+    "check:biome:fix": "biome check --write",
+    "check:ts": "tsc --noEmit",
+    "check:webarchitect": "webarchitect library",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@canonical/motion-control": "^0.50.0",
+    "@storybook/icons": "^2.0.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@canonical/biome-config": "0.47.0",
+    "@canonical/react-motion-control": "^0.50.0",
+    "@canonical/storybook-config": "^0.50.0",
+    "@canonical/styles": "^0.50.0",
+    "@canonical/typescript-config-react": "^0.50.0",
+    "@canonical/webarchitect": "0.46.0",
+    "@chromatic-com/storybook": "^5.0.1",
+    "@storybook/addon-docs": "^10.6.0",
+    "@storybook/react-vite": "^10.6.0",
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "^26.0.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitest/coverage-v8": "^5.0.0",
+    "happy-dom": "^21.0.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "storybook": "^10.6.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.0"
+  },
+  "peerDependencies": {
+    "@canonical/react-motion-control": ">=0.50.0 <1.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "storybook": "^10.6.0"
+  },
+  "storybook": {
+    "displayName": "Motion Control",
+    "supportedFrameworks": [
+      "react"
+    ]
+  }
+}
