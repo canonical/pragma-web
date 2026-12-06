@@ -39,6 +39,7 @@ synchronous.
 | `tags` | none | The tags the text may use: names that start with a capital letter, as a list or as a drawer's components map, whose entries with no component (`undefined` or `null`) are unknown tags, as a drawer refuses them. With none, the text is plain Markdown. |
 | `limits` | `DEFAULT_LIMITS` | Any of `MarkdownLimits` to raise or lower; see "Limits and time". |
 | `linkSchemes` | none | Extra schemes a Markdown link may use (`["ds"]` for `[Button](ds:Button)`), in any case, kept on its `href` as written: links, reference links and `<ds:Button>` only, never images, tags or literal autolinks. A name that is not a scheme's, or `javascript`, `vbscript`, `data`, `blob` or `file`, throws a `TypeError`. Pass the same list to `guardTree`. |
+| `tagKinds` | none | What each tag's component draws: `block`, `inline` or `interactive`, as `{ Callout: "block", Link: "interactive" }`. A tag of a declared kind is placed as the HTML element of its kind; one out of place is unwrapped, its content kept, as `guardTree` unwraps it. Pass the same kinds to the drawer. |
 | `idPrefix` | none | What every id in the tree starts with, and every reference to one (a footnote's link and `aria-describedby`): with `"intro-"`, `# Hello` gets `intro-user-content-hello` and the footnotes heading `intro-footnote-label`. Give each text drawn on one page its own, so their ids never collide, and pass the same prefix to `guardTree`. |
 
 `errors` lists `{ line, column, message }`:
@@ -236,10 +237,14 @@ is. A stored tree may hold only what the reader produces:
   hydration keeps the server's HTML. A known element out of place (a
   paragraph in a paragraph, a link in a link, a row outside a table) is
   unwrapped and its content kept; text where only the parts of a list or
-  table may sit is dropped. A tag sits wherever text may, and its content is
-  checked as if it were not there: only its component knows what it draws,
-  so a tag used in a line of text must draw phrasing content, and one used
-  in a link's text no link or control.
+  table may sit is dropped. A tag whose kind `tagKinds` declares is placed,
+  and its content checked, as the element of its kind (`TAG_KIND_ELEMENTS`:
+  a block tag as a quote, an inline tag as emphasis, an interactive tag as
+  a link, so never below a link or another interactive tag). An undeclared
+  tag sits wherever text may, and its content is checked as if it were not
+  there: only its component knows what it draws, so one used in a line of
+  text must draw phrasing content, and one in a link's text no link or
+  control.
 - **Size**: a node object met twice (a tree whose nodes are shared, as
   `structuredClone` keeps them) is refused the second time, and so is every
   node past `MAX_TREE_NODES` (262,144, four for each character of the
@@ -325,6 +330,8 @@ From `@canonical/markdown-core/draw`:
   carry and hold, for a drawer that sets each property by name.
 - `extractHeadings`, `Heading`, `HeadingDepth` — a tree's headings, for a
   table of contents drawn from a stored tree.
+- `TAG_KIND_ELEMENTS`, `TagKind`, `TagKinds` — the kinds a tag may be
+  declared as, and the element whose rules each kind follows.
 - `isTagName`, `TagList` — whether a name is a tag, drawn by a component,
   and the list of tags `guardTree` takes.
 - `toAttributeName` — the HTML attribute a property is drawn as.

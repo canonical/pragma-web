@@ -330,6 +330,17 @@ describe("readMarkdown", () => {
       ]);
     });
 
+    it("places a tag of a declared kind as the element of its kind", () => {
+      const { tree } = readMarkdown(
+        '[<A href="/x">in</A>](https://ok) <A><A>nested</A></A>',
+        { tags: ["A"], tagKinds: { A: "interactive" } },
+      );
+
+      expect(elements(tree, "A")).toHaveLength(1);
+      expect(elements(elements(tree, "a")[0], "A")).toEqual([]);
+      expect(getText(tree)).toBe("in nested");
+    });
+
     it("ignores names that are not tag names", () => {
       expect(readMarkdown("<em>x</em>", { tags: ["em"] })).toEqual(
         readMarkdown("<em>x</em>"),

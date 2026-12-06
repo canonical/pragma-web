@@ -1,4 +1,4 @@
-import type { TagList } from "../tags/types.js";
+import type { TagKinds, TagList } from "../tags/types.js";
 
 /** Options accepted by `guardTree`. */
 export type GuardTreeOptions = {
@@ -32,4 +32,10 @@ export type GuardTreeOptions = {
    * A dangerous scheme throws, as when reading. Defaults to none.
    */
   readonly linkSchemes?: readonly string[];
+  /**
+   * What each tag draws (`TagKinds`): a tag of a declared kind is placed,
+   * and its content checked, as the HTML element of that kind is. A tag
+   * with no kind sits wherever text may. Defaults to none.
+   */
+  readonly tagKinds?: TagKinds;
 };

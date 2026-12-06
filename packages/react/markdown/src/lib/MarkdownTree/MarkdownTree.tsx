@@ -24,11 +24,13 @@ export default function MarkdownTree({
   components = defaultComponents,
   idPrefix,
   linkSchemes,
+  tagKinds,
 }: MarkdownTreeProps): ReactElement {
   const guarded = guardTree(tree, {
     tagNames: components,
     idPrefix,
     linkSchemes,
+    tagKinds,
   });
   return toReactNode(guarded, components) as ReactElement;
 }

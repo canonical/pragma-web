@@ -111,9 +111,24 @@ Back up your **data** first. <Icon icon="warning" />
   line and column each, for showing to the author when the text is saved.
 - A paragraph that holds only tags loses its `<p>`, as in MDX, so a block
   component is not drawn inside a paragraph. A tag in a line of text stays in
-  its paragraph, so its component must render phrasing content (a `<span>`,
-  a link, an icon), never a block such as a `<div>`, or the browser repairs
-  the HTML and React discards the server's markup.
+  its paragraph. Declare what each tag draws in `tagKinds`, beside
+  `components`: `block` (a callout: placed and filled as a quote is, never
+  in a line of text), `inline` (an icon or a badge: placed and filled as
+  emphasis is) or `interactive` (a link or a button: placed as a link is,
+  never inside a link or another interactive tag). A tag out of place for
+  its kind is unwrapped, its content kept, when reading and when drawing a
+  stored tree. An undeclared tag sits wherever text may, and its component
+  must then draw what may sit there: phrasing content with no link or
+  control in a line, or the browser repairs the HTML and React discards the
+  server's markup.
+
+  ```tsx
+  <Markdown
+    source={source}
+    components={{ ...defaultComponents, Callout, Link }}
+    tagKinds={{ Callout: "block", Link: "interactive" }}
+  />
+  ```
 
 ## Reading and drawing
 
@@ -448,8 +463,8 @@ hydration, and for any stored tree drawn by `MarkdownTree`:
 | Raw HTML never becomes live; only the elements Markdown produces and the tags with a component are drawn | Hostile corpus after hydration |
 | A stored tree may hold only what the reader produces: those elements, each with the properties and values the reader gives it (`ELEMENT_PROPERTIES`), placed where the reader places them (`ELEMENT_CONTENT`), and tags with the attributes a text may write | Every reader tree passes the guard unchanged over the CommonMark examples and the corpus (`readerTrees.test.ts`); each hostile tree guards to its corpus result (`hostileTrees.test.ts`) |
 | No `id` or `name` without a hyphen, which could shadow a page global, is drawn from a text or a stored tree | Hostile corpus `H28`, `H39`; tree `S13` |
-| No text or tree can make reading or drawing throw, whatever its attribute names (every name an object inherits, React's own props) | Seeded random texts and trees, read and guarded in the core and drawn in a server render, a client render and hydration (`attributeNames.test.tsx`) |
-| The browser keeps the server's HTML, given the same components and package version, even for a tree with tampered nesting | Server render then hydration, for every mode and for tampered placements (`hydration.test.tsx`) |
+| No text or JSON tree can make reading or drawing throw (a getter or a proxy in a tree built in code can), whatever its attribute names (every name an object inherits, React's own props) | Seeded random texts and trees, read and guarded in the core and drawn in a server render, a client render and hydration (`attributeNames.test.tsx`) |
+| The browser keeps the server's HTML, given the same components and package version, even for a tree with tampered nesting, for every element the package draws and every tag whose kind `tagKinds` declares; what an undeclared tag draws is its component's responsibility | Server render then hydration, for every mode and for tampered placements (`hydration.test.tsx`) |
 | No text makes reading or drawing throw, and every tree read passes the guard unchanged, whatever its Markdown | 8,000 seeded random texts of Markdown pieces, read with and without tags, sanitised or not (`markdownFuzz.test.ts` in the core) |
 | A deeply nested text or tree cannot overflow the stack | `maxDepth` on reading (markdown-it's nesting limit, then the tree's depth) and `MAX_TREE_DEPTH` on drawing; walks without recursion (`readMarkdown.test.ts`, `guardTree.test.ts`) |
 | Reading takes time about linear in the text, on every slow family measured: lazy lines, fences, emphasis and link bombs, list and task items, hard breaks, table rows, footnotes, CRLF, tags | Each family read at 64 KiB in bounded time, and its growth from 16 to 128 KiB measured against a quadratic routine (`readingTime.test.ts` in the core) |

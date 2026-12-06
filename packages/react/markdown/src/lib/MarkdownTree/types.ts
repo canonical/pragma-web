@@ -1,4 +1,4 @@
-import type { MarkdownTreeData } from "@canonical/markdown-core";
+import type { MarkdownTreeData, TagKinds } from "@canonical/markdown-core";
 import type { MarkdownComponents } from "../types.js";
 
 /**
@@ -34,4 +34,10 @@ export type MarkdownTreeProps = {
    * Defaults to none.
    */
   readonly linkSchemes?: readonly string[];
+  /**
+   * What each tag's component draws (`block`, `inline`, `interactive`), as
+   * the tree was read with: a tag of a declared kind is placed as the HTML
+   * element of its kind. Defaults to none.
+   */
+  readonly tagKinds?: TagKinds;
 };

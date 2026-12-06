@@ -144,6 +144,17 @@ export const ELEMENT_CONTENT: { readonly [context: string]: ContentRule } = {
 };
 
 /**
+ * The HTML element whose placement and content rules a tag of each kind
+ * follows (`TagKinds`): a block tag a quote's, an inline tag emphasis's, an
+ * interactive tag a link's.
+ */
+export const TAG_KIND_ELEMENTS: { readonly [kind: string]: string } = {
+  block: "blockquote",
+  inline: "em",
+  interactive: "a",
+};
+
+/**
  * The elements that may not sit anywhere inside an element, at any depth,
  * through any other element or tag: no link and no control inside a link.
  * A browser ends a link where another starts, so a link below a link,
