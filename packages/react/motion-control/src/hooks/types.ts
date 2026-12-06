@@ -38,8 +38,9 @@ export interface UseMotionOptions {
   loop?: boolean;
   /**
    * Whether the scene starts playing by itself: when it first comes into view, or at once when `lazy` is off.
-   * It does when left out, for a reader who asked for reduced motion too, who sees each step as a cut to its
-   * end. An application that would rather such a reader start it themselves passes
+   * As a `MotionProvider` round the scene says when left out, and it does without one, for a reader who asked
+   * for reduced motion too, who sees each step as a cut to its end; a provider that forces it wins over this.
+   * An application that would rather such a reader start it themselves passes
    * `autoPlay={!matchMedia("(prefers-reduced-motion: reduce)").matches}`.
    */
   autoPlay?: boolean;
