@@ -96,7 +96,7 @@ const CLASSES: readonly DifferenceClass[] = [
   {
     name: "partial tab in a container",
     follows: "the previous reader",
-    matches: /(?:^|\n)[ ]{0,3}(?:>[ \t]?)*(?:>|[-*+]|\d{1,9}[.)])[ ]?\t/,
+    matches: /(?:^|\n)[ ]{0,3}(?:>[ \t]*)*(?:>|[-*+]|\d{1,9}[.)])[ ]?\t/,
   },
   // A no-break space is not whitespace (CommonMark 2.1), so a line holding
   // one is a table row; markdown-it trims it away.
@@ -167,7 +167,7 @@ const CLASSES: readonly DifferenceClass[] = [
   {
     name: "processing instruction after an unclosed comment",
     follows: "the previous reader",
-    matches: /<!--[^>]*<[?!]/,
+    matches: /<!--[^>]*<[?!]|<\?\?>/,
   },
   // CommonMark 4.7: the lines after a definition that continue its
   // paragraph stay in it; markdown-it ends the paragraph at the definition.
@@ -268,6 +268,20 @@ const CLASSES: readonly DifferenceClass[] = [
     name: "no-break space after a lone tag",
     follows: "the previous reader",
     matches: /<\/?[A-Za-z][^>\n]*>[ \t]*\u00a0/,
+  },
+  // GFM 6.9: every part of an address's domain holds a character, so
+  // `a@.f` is no address; the previous reader linked it.
+  {
+    name: "e-mail domain with an empty part",
+    follows: "this reader",
+    matches: /@\./,
+  },
+  // GFM 4.10: a table after a list item that holds one, outside the item,
+  // is a table of its own; GitHub reads it so.
+  {
+    name: "table after a table in a list item",
+    follows: "this reader",
+    matches: /(?:[-*+]|\d{1,9}[.)])[ \t][^\n]*\|[\s\S]*\n\|[^\n]*\n:?-+:?\|/,
   },
 ];
 
@@ -483,10 +497,9 @@ function differs(source: string): boolean {
       !isDeepStrictEqual(
         JSON.parse(JSON.stringify(readMarkdown(source, { sanitize }).tree)),
         JSON.parse(
-          JSON.stringify(readWithUnified(source, sanitize)).replace(
-            /\\r\\n?/g,
-            "\\n",
-          ),
+          JSON.stringify(readWithUnified(source, sanitize)),
+          (_key, value: unknown) =>
+            typeof value === "string" ? value.replace(/\r\n?/g, "\n") : value,
         ),
       ),
   );
