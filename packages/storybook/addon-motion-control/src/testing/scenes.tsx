@@ -71,6 +71,20 @@ export const WIDE = [
   ),
 ];
 
+/**
+ * The frames of the stories held at a pose: a message, its reply written and its reply sent. Each goes by a
+ * name of letters alone, which a link and a Chromatic mode can carry as they are.
+ */
+export const REPLY = [
+  makeFrame("open", "R1", <Message />),
+  makeFrame(
+    "reply",
+    "R2",
+    <Message reply="Friday works. See you there at half past twelve!" />,
+  ),
+  makeFrame("sent", "R3", <Message sent />),
+];
+
 const selectRow = (place: number): string =>
   `.demo-row-wrap:nth-child(${place}) .demo-row`;
 
@@ -177,6 +191,35 @@ export const TYPED_FRAME: Scene = {
     },
     { do: "tap", on: ".demo-send", say: "A tap on Send." },
     { frame: "message.sent", hold: 1400, say: "The reply is sent." },
+  ],
+};
+
+/**
+ * Answering a message, for the stories held at a pose: the message, a tap that takes the keys to its reply,
+ * the message again with the reply ready, the answer typed, and sent. It shows the message's frame twice.
+ */
+export const REPLYING: Scene = {
+  id: "replying",
+  title: "Answering Sam",
+  steps: [
+    { frame: "open", hold: 900, say: "Sam asks about Friday." },
+    { do: "tap", on: "textarea", say: "A tap in the reply." },
+    {
+      frame: "open",
+      hold: 700,
+      cut: "none",
+      say: "The reply is ready for the keys.",
+    },
+    {
+      frame: "reply",
+      type: true,
+      cps: 20,
+      hold: 700,
+      cut: "none",
+      say: "The answer arrives, letter by letter.",
+    },
+    { do: "tap", on: ".demo-send", say: "A tap on Send." },
+    { frame: "sent", hold: 1400, say: "The reply is sent." },
   ],
 };
 
