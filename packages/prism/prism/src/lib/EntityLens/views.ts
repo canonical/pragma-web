@@ -1,10 +1,10 @@
-import { warmQuery } from "../warmQuery/index.js";
 import {
   type PrismArticleQuery,
   type PrismFactsQuery,
   prismArticleQuery,
   prismFactsQuery,
 } from "../graphql/index.js";
+import { warmQuery } from "../warmQuery/index.js";
 import { FACT_LIMIT } from "./constants.js";
 import EntityArticle from "./EntityArticle.js";
 import EntityFacts from "./EntityFacts.js";

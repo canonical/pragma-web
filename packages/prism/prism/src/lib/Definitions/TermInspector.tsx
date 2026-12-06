@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
-import { Prose } from "../Prose/index.js";
 import type { PrismTermQuery$data } from "../graphql/index.js";
+import { Prose } from "../Prose/index.js";
 import TermLink from "./TermLink.js";
 
 const componentCssClassName = "prism-term";

@@ -1,7 +1,4 @@
-import type {
-  AnyWrapper,
-  DataRouteDefinition,
-} from "@canonical/router-core";
+import type { AnyWrapper, DataRouteDefinition } from "@canonical/router-core";
 import type { ReactElement, ReactNode } from "react";
 import type { PrismDefinitionsQuery$data } from "../graphql/index.js";
 import type { Lens } from "../lens/index.js";

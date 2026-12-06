@@ -59,6 +59,8 @@ export default function entityLens<
   TViews
 > {
   const entries = Object.entries(views ?? DEFAULT_VIEWS);
+  // The routes are built over plain strings; their types are restated below.
+  const base: string = url;
 
   if (entries.length === 0) {
     throw new Error(`The entity lens "${name}" has no views.`);
@@ -87,12 +89,15 @@ export default function entityLens<
       return [
         `${name}:${key}`,
         route({
-          url: index === 0 ? `${url}/:uri` : `${url}/:uri/${key}`,
-          content: ({ params }: { readonly params: { readonly uri: string } }) =>
+          url: index === 0 ? `${base}/:uri` : `${base}/:uri/${key}`,
+          content: ({ params }) =>
             "sections" in view ? (
-              <EntitySections sections={view.sections} uri={params.uri} />
+              <EntitySections
+                sections={view.sections}
+                uri={String(params.uri)}
+              />
             ) : (
-              <view.content uri={params.uri} />
+              <view.content uri={String(params.uri)} />
             ),
           warm: (params, _search, { context, signal }) =>
             Promise.all(
@@ -112,7 +117,7 @@ export default function entityLens<
 
   const routes = {
     [name]: route({
-      url,
+      url: base,
       content: () => <EntityList classId={classId} label={lens.label} />,
       warm: (_params, _search, { context, signal }) =>
         warmQuery<PrismEntityListQuery>(

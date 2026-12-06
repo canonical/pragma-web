@@ -23,7 +23,11 @@ export default function DefinitionsTree({
         for (const entry of classes) {
           const parent = entry.superclass?.uri;
 
-          if (parent !== undefined && parent !== entry.uri && known.has(parent)) {
+          if (
+            parent !== undefined &&
+            parent !== entry.uri &&
+            known.has(parent)
+          ) {
             childrenOf.set(parent, [...(childrenOf.get(parent) ?? []), entry]);
           } else {
             roots.push(entry);
@@ -32,7 +36,9 @@ export default function DefinitionsTree({
 
         // A class is drawn once: a cycle of superclasses ends where it began.
         const drawn = new Set<string>();
-        const branch = (entries: readonly OntologyClassEntry[]): ReactElement => (
+        const branch = (
+          entries: readonly OntologyClassEntry[],
+        ): ReactElement => (
           <ul>
             {entries
               .filter(({ uri }) => !drawn.has(uri) && drawn.add(uri))

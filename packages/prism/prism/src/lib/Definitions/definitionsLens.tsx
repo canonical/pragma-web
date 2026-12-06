@@ -32,31 +32,35 @@ export default function definitionsLens<
   url,
   lens,
 }: DefinitionsLensOptions<TName, TUrl>): DefinitionsLensRoutes<TName, TUrl> {
+  // The routes are built over plain strings; their types are restated below.
+  const base: string = url;
+  const warmDefinitions = (context: unknown, signal: AbortSignal) =>
+    warmQuery<PrismDefinitionsQuery>(
+      readEnvironment(context),
+      prismDefinitionsQuery,
+      {},
+      { signal },
+    );
+
   const frame = wrapper<ReactElement>({
     id: `prism-definitions:${name}`,
     component: ({ children }: { readonly children: ReactNode }) => (
       <DefinitionsFrame name={name}>{children}</DefinitionsFrame>
     ),
-    warm: (_params, { context, signal }) =>
-      warmQuery<PrismDefinitionsQuery>(
-        readEnvironment(context),
-        prismDefinitionsQuery,
-        {},
-        { signal },
-      ),
+    warm: (_params, { context, signal }) => warmDefinitions(context, signal),
   });
 
   const routes = {
     ...group(frame, {
       [name]: route({
-        url,
+        url: base,
         content: () => <DefinitionsHome label={lens.label} name={name} />,
         meta: { lens },
       }),
       [`${name}:term`]: route({
-        url: `${url}/:term`,
-        content: ({ params }: { readonly params: { readonly term: string } }) => (
-          <TermPage name={name} term={params.term} />
+        url: `${base}/:term`,
+        content: ({ params }) => (
+          <TermPage name={name} term={String(params.term)} />
         ),
         warm: (params, _search, { context, signal }) =>
           warmQuery<PrismTermQuery>(
@@ -69,8 +73,11 @@ export default function definitionsLens<
       }),
     }),
     [`${name}:overview`]: route({
-      url: `${url}/overview`,
+      url: `${base}/overview`,
       content: () => <DefinitionsOverview label={lens.label} name={name} />,
+      // The canvas is drawn in the browser, from what the server sends.
+      warm: (_params, _search, { context, signal }) =>
+        warmDefinitions(context, signal),
       meta: { lensOf: name },
     }),
   };

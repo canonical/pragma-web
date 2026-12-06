@@ -94,14 +94,18 @@ export default function EntityCollection({
             <legend>Show as</legend>
             <button
               aria-pressed={!cards}
-              onClick={() => provider.presentation.arrange({ [LAYOUT_KEY]: "table" })}
+              onClick={() =>
+                provider.presentation.arrange({ [LAYOUT_KEY]: "table" })
+              }
               type="button"
             >
               Table
             </button>
             <button
               aria-pressed={cards}
-              onClick={() => provider.presentation.arrange({ [LAYOUT_KEY]: "cards" })}
+              onClick={() =>
+                provider.presentation.arrange({ [LAYOUT_KEY]: "cards" })
+              }
               type="button"
             >
               Cards

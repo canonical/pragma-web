@@ -16,8 +16,10 @@ export default function TermLink({
   return (
     <Link
       aria-current={current ? "page" : undefined}
-      params={{ term }}
-      to={`${name}:term`}
+      // The route is the site's, named at run time: the router's types
+      // cannot check it.
+      params={{ term } as never}
+      to={`${name}:term` as never}
     >
       {children}
     </Link>

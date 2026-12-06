@@ -74,8 +74,10 @@ export default function EntityItem({
                 <li key={key}>
                   <Link
                     aria-current={to === route ? "page" : undefined}
-                    params={{ uri }}
-                    to={to}
+                    // The route is the site's, named at run time: the
+                    // router's types cannot check it.
+                    params={{ uri } as never}
+                    to={to as never}
                   >
                     {view.label}
                   </Link>

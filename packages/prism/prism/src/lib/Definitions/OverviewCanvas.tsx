@@ -44,9 +44,14 @@ export default function OverviewCanvas({
       nodesConnectable={false}
       nodesDraggable={false}
       onNodeClick={(_event, node) =>
-        router.navigate(`${name}:term`, {
-          params: { term: termKeys.get(node.id) ?? node.id },
-        })
+        // The route is the site's, named at run time: the router's types
+        // cannot check it.
+        router.navigate(
+          `${name}:term` as never,
+          {
+            params: { term: termKeys.get(node.id) ?? node.id },
+          } as never,
+        )
       }
     />
   );

@@ -41,10 +41,19 @@ export default function layoutOverview(ontologies: Ontologies): {
   const edges = ontologies.flatMap(({ classes }) =>
     classes.flatMap(({ uri, superclass }) =>
       superclass && placed.has(superclass.uri)
-        ? [{ id: `${superclass.uri} ${uri}`, source: superclass.uri, target: uri }]
+        ? [
+            {
+              id: `${superclass.uri} ${uri}`,
+              source: superclass.uri,
+              target: uri,
+            },
+          ]
         : [],
     ),
   );
 
-  return { nodes, edges: [...new Map(edges.map((edge) => [edge.id, edge])).values()] };
+  return {
+    nodes,
+    edges: [...new Map(edges.map((edge) => [edge.id, edge])).values()],
+  };
 }

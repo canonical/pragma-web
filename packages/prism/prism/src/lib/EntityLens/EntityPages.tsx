@@ -55,7 +55,14 @@ export default function EntityPages({
       {hasNext ? (
         <Button
           disabled={isLoadingNext}
-          onClick={() => loadNext(PAGE_SIZE)}
+          onClick={() =>
+            loadNext(PAGE_SIZE, {
+              // relay-compiler names the next page's query variable after
+              // the id field, `uri`, while Relay passes the class's IRI as
+              // `id`: the class is passed again under the compiled name.
+              UNSTABLE_extraVariables: { uri: data.uri },
+            })
+          }
           type="button"
         >
           {isLoadingNext ? "Loading more…" : "Load more"}

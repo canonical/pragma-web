@@ -1,10 +1,10 @@
-import type {
-  AnyWrapper,
-  DataRouteDefinition,
-} from "@canonical/router-core";
+import type { AnyWrapper, DataRouteDefinition } from "@canonical/router-core";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 import type { Environment } from "relay-runtime";
-import type { PrismCard_node$key, PrismChip_node$key } from "../graphql/index.js";
+import type {
+  PrismCard_node$key,
+  PrismChip_node$key,
+} from "../graphql/index.js";
 import type { Lens } from "../lens/index.js";
 
 /** What a view of a thing, or a section of one, receives: the thing's IRI. */
@@ -80,11 +80,7 @@ export type EntityLensRoutes<
   TUrl extends string,
   TViews extends EntityViews,
 > = {
-  readonly [TKey in TName]: DataRouteDefinition<
-    TUrl,
-    undefined,
-    ReactElement
-  >;
+  readonly [TKey in TName]: DataRouteDefinition<TUrl, undefined, ReactElement>;
 } & {
   readonly [TKey in Extract<
     keyof TViews,

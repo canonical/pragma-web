@@ -1,4 +1,7 @@
-import { useDataViewsCell, useDataViewsValue } from "@canonical/dataviews-react";
+import {
+  useDataViewsCell,
+  useDataViewsValue,
+} from "@canonical/dataviews-react";
 import type { ReactElement } from "react";
 import { Chip } from "../Chip/index.js";
 import entities from "./entities.js";

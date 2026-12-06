@@ -7,8 +7,8 @@
 
 import {
   allClasses,
-  button,
   bareNote,
+  button,
   defineThing,
   link,
   noteA,
