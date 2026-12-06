@@ -13,6 +13,13 @@ import type {
   ReadMarkdownResult,
 } from "./types.js";
 
+/** How each tag kind is named in an error. */
+const KIND_NAMES: Readonly<Record<string, string>> = {
+  block: "a block",
+  inline: "an inline",
+  interactive: "an interactive",
+};
+
 /**
  * The result for a text refused for going past a limit: the text as it was
  * written, in one paragraph of plain text.
@@ -162,7 +169,7 @@ export default function readMarkdown(
       const tagName = (node as { tagName: string }).tagName;
       misplaced.push({
         ...(read.tagPoints.get(node) as { line: number; column: number }),
-        message: `\`<${tagName}>\` is ${kind === "inline" ? "an inline" : kind === "block" ? "a block" : "an interactive"} tag, which may not sit here`,
+        message: `\`<${tagName}>\` is ${KIND_NAMES[kind]} tag, which may not sit here`,
       });
     },
   );
