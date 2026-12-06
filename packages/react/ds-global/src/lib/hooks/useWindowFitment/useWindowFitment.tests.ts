@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WindowFitmentSide } from "./types.js";
 import useWindowFitment, { computeArrowOffset } from "./useWindowFitment.js";
 
@@ -110,6 +110,72 @@ describe("computeArrowOffset", () => {
 });
 
 describe("useWindowFitment", () => {
+  describe.each([
+    {
+      edge: "bottom",
+      alternate: "top",
+      direction: "ltr",
+      sides: ["block-end", "block-start"],
+      targetRect: makeRect(200, 345, 20, 20),
+      popupRect: makeRect(0, 0, 80, 30),
+      clampedStyle: { top: 354, marginTop: "16px" },
+    },
+    {
+      edge: "right",
+      alternate: "left",
+      direction: "rtl",
+      sides: ["inline-start", "inline-end"],
+      targetRect: makeRect(445, 180, 20, 20),
+      popupRect: makeRect(0, 0, 30, 50),
+      clampedStyle: { left: 454, marginLeft: "16px" },
+    },
+  ] as const)("$edge placement with a 16px gap", (placement) => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    const fitPopup = (preferredDirections: readonly WindowFitmentSide[]) => {
+      vi.stubGlobal("innerWidth", 500);
+      vi.stubGlobal("innerHeight", 400);
+      const target = document.createElement("button");
+      const popup = document.createElement("div");
+      vi.spyOn(target, "getBoundingClientRect").mockReturnValue(
+        placement.targetRect,
+      );
+      vi.spyOn(popup, "getBoundingClientRect").mockReturnValue(
+        placement.popupRect,
+      );
+
+      const { result, rerender } = renderHook(() =>
+        useWindowFitment({
+          preferredDirections,
+          direction: placement.direction,
+          distance: "16px",
+          autoFit: true,
+        }),
+      );
+      result.current.targetRef.current = target;
+      result.current.popupRef.current = popup;
+      rerender();
+      return result.current;
+    };
+
+    it("flips when the gap puts the popup past the viewport edge", () => {
+      const result = fitPopup(placement.sides);
+      expect(result.bestPosition).toMatchObject({
+        positionName: placement.alternate,
+        fits: true,
+      });
+    });
+
+    it("clamps the painted box when only the overflowing side is available", () => {
+      const result = fitPopup([placement.sides[0]]);
+      expect(result.bestPosition).toMatchObject({
+        positionName: placement.edge,
+        fits: false,
+      });
+      expect(result.popupPositionStyle).toMatchObject(placement.clampedStyle);
+    });
+  });
+
   it("recomputes bestPosition when isOpen becomes true with a stable preferredDirections array and 0x0 rects", () => {
     const preferredDirections: readonly WindowFitmentSide[] = ["block-end"];
     const { result, rerender } = renderHook(
