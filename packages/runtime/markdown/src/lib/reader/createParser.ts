@@ -1,5 +1,6 @@
 import MarkdownItConstructor, { type MarkdownIt } from "markdown-it";
 import addFootnoteSyntax from "./addFootnoteSyntax.js";
+import addSingleTildes from "./addSingleTildes.js";
 import addTagSyntax from "./addTagSyntax.js";
 import addTaskSyntax from "./addTaskSyntax.js";
 import addTildeRuns from "./addTildeRuns.js";
@@ -7,7 +8,7 @@ import correctBlockRules from "./correctBlockRules.js";
 
 /**
  * Create the parser the reader runs: markdown-it for CommonMark, with its
- * tables and `~~` strikethrough, and GFM footnotes and task list items of
+ * tables and strikethrough, with single tildes, GFM footnotes and task list items of
  * the reader's own; with tags when `tags` is `true`.
  *
  * Raw HTML is recognised, so it is read where CommonMark says it is, and
@@ -39,6 +40,7 @@ export default function createParser({
   parser.use(addFootnoteSyntax);
   parser.use(addTaskSyntax);
   parser.use(addTildeRuns);
+  parser.use(addSingleTildes);
   if (tags) {
     parser.use(addTagSyntax);
   }
