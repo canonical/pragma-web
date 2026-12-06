@@ -1,5 +1,5 @@
-import { Link } from "@canonical/router-react";
 import type { ReactElement, ReactNode } from "react";
+import { LinkByName } from "../byName/index.js";
 
 /** A link to a term's page in the Definitions lens. */
 export default function TermLink({
@@ -14,14 +14,12 @@ export default function TermLink({
   readonly children: ReactNode;
 }): ReactElement {
   return (
-    <Link
+    <LinkByName
       aria-current={current ? "page" : undefined}
-      // The route is the site's, named at run time: the router's types
-      // cannot check it.
-      params={{ term } as never}
-      to={`${name}:term` as never}
+      params={{ term }}
+      to={`${name}:term`}
     >
       {children}
-    </Link>
+    </LinkByName>
   );
 }

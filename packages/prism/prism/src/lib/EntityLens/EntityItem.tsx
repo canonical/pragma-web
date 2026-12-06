@@ -1,9 +1,10 @@
 import type { AnyRoute, RouteMap } from "@canonical/router-core";
-import { Link, useRouterState } from "@canonical/router-react";
+import { useRouterState } from "@canonical/router-react";
 import type { ReactElement } from "react";
 import { useLazyLoadQuery } from "react-relay";
 import type { FetchPolicy } from "relay-runtime";
 import { Answer } from "../Answer/index.js";
+import { LinkByName } from "../byName/index.js";
 import { type PrismEntityQuery, prismEntityQuery } from "../graphql/index.js";
 import { PageHeader } from "../PageHeader/index.js";
 import { LOADING, UNAVAILABLE } from "./constants.js";
@@ -72,15 +73,13 @@ export default function EntityItem({
 
               return (
                 <li key={key}>
-                  <Link
+                  <LinkByName
                     aria-current={to === route ? "page" : undefined}
-                    // The route is the site's, named at run time: the
-                    // router's types cannot check it.
-                    params={{ uri } as never}
-                    to={to as never}
+                    params={{ uri }}
+                    to={to}
                   >
                     {view.label}
-                  </Link>
+                  </LinkByName>
                 </li>
               );
             })}

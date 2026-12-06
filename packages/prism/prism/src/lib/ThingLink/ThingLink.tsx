@@ -1,16 +1,15 @@
-import { Link } from "@canonical/router-react";
 import type { ReactElement } from "react";
+import { LinkByName } from "../byName/index.js";
 import type { ThingLinkProps } from "./types.js";
 
 /**
- * A link to a thing's page: its home route, with its IRI as `uri`. A home
- * route's name is read from the route table at run time, so the router's
- * types cannot check it or its params.
+ * A link to a thing's page: its home route, read from the route table, with
+ * its IRI as `uri`.
  */
 export default function ThingLink({
   home,
   uri,
   ...props
 }: ThingLinkProps): ReactElement {
-  return <Link {...props} params={{ uri } as never} to={home as never} />;
+  return <LinkByName {...props} params={{ uri }} to={home} />;
 }

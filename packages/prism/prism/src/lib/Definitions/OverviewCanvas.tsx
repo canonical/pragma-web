@@ -1,6 +1,7 @@
 import { useRouter } from "@canonical/router-react";
 import { type Edge, type Node, ReactFlow } from "@xyflow/react";
 import { type ReactElement, useMemo } from "react";
+import { navigateByName } from "../byName/index.js";
 import layoutOverview from "./layoutOverview.js";
 import readTermKey from "./readTermKey.js";
 import type { OverviewCanvasProps } from "./types.js";
@@ -44,14 +45,9 @@ export default function OverviewCanvas({
       nodesConnectable={false}
       nodesDraggable={false}
       onNodeClick={(_event, node) =>
-        // The route is the site's, named at run time: the router's types
-        // cannot check it.
-        router.navigate(
-          `${name}:term` as never,
-          {
-            params: { term: termKeys.get(node.id) ?? node.id },
-          } as never,
-        )
+        navigateByName(router, `${name}:term`, {
+          term: termKeys.get(node.id) ?? node.id,
+        })
       }
     />
   );
