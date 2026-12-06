@@ -466,6 +466,42 @@ describe("Bridge", () => {
       view(true);
       expect(isPlaying(id)).toBe(true);
     });
+    it("pauses a scene that is told to start by itself while it is out of view, and starts it when it comes into view", () => {
+      const { rerender, id } = mountOne();
+      view(false);
+      rerender(
+        <Story>
+          <Scene autoPlay />
+        </Story>,
+      );
+      expect(isPlaying(id)).toBe(false);
+      view(true);
+      expect(isPlaying(id)).toBe(true);
+    });
+    it("leaves a scene that is told to start by itself while it is in view to play", () => {
+      const { rerender, id } = mountOne();
+      view(true);
+      rerender(
+        <Story>
+          <Scene autoPlay />
+        </Story>,
+      );
+      expect(isPlaying(id)).toBe(true);
+    });
+    it("takes a play the reader asked for while the scene was in view as spent, so a later start out of view still waits", () => {
+      const { rerender, id } = mountOne();
+      view(true);
+      ask({ id, type: "play" });
+      ask({ id, type: "play" });
+      ask({ id, type: "pause" });
+      view(false);
+      rerender(
+        <Story>
+          <Scene autoPlay />
+        </Story>,
+      );
+      expect(isPlaying(id)).toBe(false);
+    });
     it("stops watching a scene that goes, and leaves alone what the viewport says of it after", () => {
       const { rerender, id } = mountOne(true);
       const gone = findScreen();

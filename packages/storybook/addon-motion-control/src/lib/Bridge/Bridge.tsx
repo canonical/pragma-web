@@ -53,9 +53,9 @@ interface Listener {
  * Joins the scenes of a story to the manager. Whatever each scene's own props say, it forces the toolbar's
  * reduced motion on them, has every one of them laid out at once wherever it stands on the page, so all are
  * told of at once, and leaves each its screen alone in the frame: the Motion panel is its player, names it and
- * reads its caption. A scene still plays only while it can be seen: one that leaves the viewport is paused, and
- * goes on when it comes back, unless the reader has played, paused, stepped, scrubbed or recorded it from the
- * panel meanwhile.
+ * reads its caption. A scene still plays only while it can be seen: one that leaves the viewport, or starts by
+ * itself out of it, is paused, and goes on when it comes back, unless the reader has played, paused, stepped,
+ * scrubbed or recorded it from the panel meanwhile.
  *
  * It tells the manager what scenes there are and where each of them is while a panel listens, and moves them as
  * the manager asks. A story holds one bridge, made afresh for each story, so the manager hears of the scenes of
@@ -75,6 +75,10 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
   // The scenes the bridge paused because they left the viewport, to go on when they come back, and what
   // watches the viewport for them, where the browser can.
   const suspended = useRef(new Set<string>());
+  // Whether each scene's screen can be seen, as the viewport last said, and the scenes the reader has just
+  // asked to play, which then play wherever they stand.
+  const inView = useRef(new Map<string, boolean>());
+  const byReader = useRef(new Set<string>());
   const watcher = useRef<IntersectionObserver>(undefined);
   // How far the recording that runs is, told again to a panel that comes while it runs.
   const running = useRef<Recording>(undefined);
@@ -134,6 +138,7 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
           // A scene that went just before the viewport said where it was.
           if (found === undefined) continue;
           const [id, { motion }] = found;
+          inView.current.set(id, entry.isIntersecting);
           if (entry.isIntersecting) {
             if (suspended.current.delete(id)) motion.play();
           } else if (motion.playing) {
@@ -155,6 +160,8 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
         played.current.delete(id);
         told.current.delete(id);
         suspended.current.delete(id);
+        inView.current.delete(id);
+        byReader.current.delete(id);
         watcher.current?.unobserve(before.screen);
         recordings.current.get(id)?.abort("gone" satisfies RecordStop);
         stale.current = true;
@@ -175,6 +182,16 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
         } else if (before.motion.reducedMotion !== motion.reducedMotion) {
           // The panel words the caption as the figure does, which differs for a scene that plays as cuts.
           stale.current = true;
+        }
+        // A scene that starts while it cannot be seen, and not because the reader asked, waits until it can:
+        // one told to start by itself after it was laid out, or one that started before the viewport said where
+        // it was.
+        if (motion.playing && !before?.motion.playing) {
+          const asked = byReader.current.delete(id);
+          if (!asked && inView.current.get(id) === false) {
+            suspended.current.add(id);
+            motion.pause();
+          }
         }
       }
       schedule();
@@ -240,6 +257,7 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
             ?.abort("cancel" satisfies RecordStop);
           break;
         case "play":
+          if (!motion.playing) byReader.current.add(asked.id);
           motion.play();
           break;
         case "pause":
