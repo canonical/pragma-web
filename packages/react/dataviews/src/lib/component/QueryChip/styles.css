@@ -190,6 +190,19 @@
     }
   }
 
+  /* Body text and the QueryInput field already align the chip's text. */
+  :where(
+      p,
+      .p,
+      .ds.spacing-text-seat:not(.query-chip),
+      .ds.query-input > .field > .content
+    )
+    .ds.query-chip {
+    --_query-chip-paint-start: 0px;
+    padding-block-start: 0;
+    margin-block-end: 0;
+  }
+
   /* Joined: the parts abut with the painted divider between them, and the
      chip is one target for hover, selection and fault. Its edge is painted
      over the whole chip, the remove action included (SP-5), so it takes no

@@ -118,14 +118,6 @@
       }
     }
 
-    /* The field supplies the first-line correction and the wrapping list
-       supplies the gap to each following chip line. */
-    & > .field > .content > .ds.query-chips > li > .ds.query-chip {
-      --_query-chip-paint-start: 0px;
-      padding-block-start: 0;
-      margin-block-end: 0;
-    }
-
     /* Unfocused, a clipped chip leaves a press to the field, which focuses
        the entry and wraps with the chip in reach. */
     &
