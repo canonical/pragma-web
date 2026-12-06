@@ -124,7 +124,7 @@ describe("mountScenes", () => {
     const mounted = mount();
     const [touch, mouse] = mounted.players;
     expect(near()?.watched).toEqual([touch?.root, mouse?.root]);
-    expect(near()?.options.rootMargin).toBe("100%");
+    expect(near()?.options).toEqual({ root: document, rootMargin: "100%" });
     expect(touch?.prepared).toBe(false);
     expect(touch?.screen.querySelector(".line")).not.toBeNull();
     expect(touch?.screen.style.height).toBe("");

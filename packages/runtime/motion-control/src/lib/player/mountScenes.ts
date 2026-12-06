@@ -90,7 +90,9 @@ export default function mountScenes(options: MountOptions): Mounted {
   if (lazy) {
     const playerOf = (entry: IntersectionObserverEntry): Player | undefined =>
       players.find((one) => one.root === entry.target);
-    // A figure draws its frames once it comes near the viewport, and is not watched for that again.
+    // A figure draws its frames once it comes near the viewport, and is not watched for that again. Near is
+    // measured against the figure's own document: against the browser's viewport, a page in a frame of another
+    // is cut off at that frame's edge, and a figure comes near only once it is in view.
     const near = new IntersectionObserver(
       (entries) => {
         for (const entry of entries.filter((one) => one.isIntersecting)) {
@@ -98,7 +100,7 @@ export default function mountScenes(options: MountOptions): Mounted {
           near.unobserve(entry.target);
         }
       },
-      { rootMargin: NEAR },
+      { root: options.into.ownerDocument, rootMargin: NEAR },
     );
     // Its clock runs while it is in view: it starts by itself the first time, and after that goes on only if
     // leaving the viewport stopped it, so a scene the reader paused stays paused.
