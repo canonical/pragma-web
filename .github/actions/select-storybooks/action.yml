@@ -20,4 +20,4 @@ runs:
       env:
         BASE: ${{ inputs.base }}
         HEAD: ${{ inputs.head }}
-      run: ${{ github.action_path }}/select.sh "$BASE" "$HEAD"
+      run: '"$GITHUB_ACTION_PATH/select.sh" "$BASE" "$HEAD"'

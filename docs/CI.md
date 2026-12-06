@@ -20,7 +20,7 @@ npm publishing requires **no token secret**. It uses [OIDC trusted publishing](h
 
 ### Repository Settings
 
-- Branch protection requiring `build-gate` as status check
+- The `build-gate` job, shown as "Pull request checks pass", is the check to require; the rulesets require no status check today
 - Actions permissions for creating tags and pushing version commits
 - Trusted publisher configured per package on npmjs.com (enables OIDC publishing)
 
@@ -58,7 +58,7 @@ The pipeline uses several tools, each chosen for specific reasons.
 
 The supported range is `^24.0.0 || ^26.0.0`, declared in the root `package.json` and in every package that states `engines.node`. **The matrix tests every major in that range**, so no package claims support for a Node line the CI does not run. Node 22 left the range and the matrix together.
 
-**Chromatic** provides visual regression testing. It captures screenshots of Storybook stories, stores baselines, and highlights visual differences between builds. Chromatic runs as a separate workflow with path filtering, so changes to `react-ds-global` only trigger visual tests for that package. This conserves snapshot credits while ensuring visual changes are reviewed. Chromatic workflows are focused solely on visual baselines — they do not run code quality checks or tests. Correctness is owned by `pr.yml` (on PRs) and `push.yml` (on main).
+**Chromatic** provides visual regression testing. It captures screenshots of Storybook stories, stores baselines, and highlights visual differences between builds. The Storybook publishing workflows publish only the Storybooks a change affects, as Nx's project graph decides, so changes to `react-ds-global` only trigger visual tests for that package and its dependents. This conserves snapshot credits while ensuring visual changes are reviewed. They are focused solely on visual baselines — they do not run code quality checks or tests. Correctness is owned by `verify.pull-request.yml` (on pull requests) and `verify.main.yml` (on main).
 
 ## Caching
 
@@ -66,17 +66,31 @@ CI uses `actions/cache` in the `setup-env` composite action to persist three thi
 
 - **`node_modules/`** — keyed on `bun.lock` hash and Node version. Eliminates redundant dependency downloads.
 - **`~/.bun/install/cache/`** — Bun's global download cache. Speeds up `bun install` even when `node_modules` misses.
-- **`/tmp/nx-remote-cache/`** — the task outputs the local Nx cache server stores. It is restored from the exact commit if saved, else from the newest entry of the branch, then of `main`; Nx uses a restored result only when the task's inputs hash to it. It is saved only by `pr.yml`'s unit-test and browser-suite jobs (the newest commit of a pull request, since a push cancels the run before it; the browser-suite job under its own `-browser-` key family) and by `push.yml`'s build job, dropping the entries no job has used for more than seven days.
+- **`/tmp/nx-remote-cache/`** — the task outputs the local Nx cache server stores. It is restored from the exact commit if saved, else from the newest entry of the branch, then of `main`; Nx uses a restored result only when the task's inputs hash to it. It is saved only by `verify.pull-request.yml`'s unit-test and browser-suite jobs (the newest commit of a pull request, since a push cancels the run before it; the browser-suite job under its own `-browser-` key family) and by `verify.main.yml`'s build job, dropping the entries no job has used for more than seven days.
 
-`prune-caches.yml` deletes every cache of a closed pull request, and every cache superseded by a newer one of the same family on the same ref, when a pull request closes and daily, so the repository's Actions cache stays under GitHub's 10 GB limit.
+The cache pruning workflows (`prune-caches.pull-request.yml`, `prune-caches.daily.yml` and `prune-caches.manual.yml`, calling `_prune-caches.yml`) delete every cache of a closed pull request, and every cache superseded by a newer one of the same family on the same ref, when a pull request closes and daily, so the repository's Actions cache stays under GitHub's 10 GB limit.
 
-The `setup-env` action is responsible only for toolchain setup (Node, Bun), cache restoration, and dependency installation. It does not build, check, or test. In CI, `bun install` runs with `--ignore-scripts` to prevent the `prepare` lifecycle hook from triggering a full monorepo build. Workflows that need a build invoke it explicitly (e.g. `lerna run build:all` in `pr.yml`) or rely on Nx's transitive `dependsOn` configuration (e.g. `test` depends on `^build`).
+The `setup-env` action is responsible only for toolchain setup (Node, Bun), cache restoration, and dependency installation. It does not build, check, or test. In CI, `bun install` runs with `--ignore-scripts` to prevent the `prepare` lifecycle hook from triggering a full monorepo build. Workflows that need a build invoke it explicitly (e.g. `nx affected -t build:all` in `verify.pull-request.yml`) or rely on Nx's transitive `dependsOn` configuration (e.g. `test` depends on `^build`).
 
 Locally, `bun install` still triggers the `prepare` hook and builds the workspace automatically. This divergence is intentional: local development prioritises convenience, while CI prioritises explicit, cacheable steps.
 
+## Shared actions
+
+The steps every Pragma monorepo runs the same way are composite actions shared from canonical/pragma-core's `ci/actions/` folder: `setup-env`, `save-nx-cache`, `prune-caches`, `setup-git`, `bump-versions`, `publish-packages`, `create-release`, `apply-type-label` and `compute-title-scopes`. Each has a README there stating its inputs, outputs, what it changes and what it never does; every input is required and written in the workflow that calls it. This repository's workflows pin each one to a full pragma-core commit SHA, with the core release of that commit in a comment:
+
+```yaml
+uses: canonical/pragma-core/ci/actions/setup-env@<full sha> # <core tag>
+```
+
+Renovate's shared preset groups the bumps of these pins into one pull request when pragma-core tags a release, so the whole pipeline runs against the new commit before it merges.
+
+`.github/actions/` keeps only this repository's own steps: `build-implementations-dataset`, `detect-browser-suites`, `detect-os-release`, `start-image-pull`, `select-storybooks`, `apply-issue-form-labels`, `check-patch-applies` and `require-branch`.
+
+Workflow files are named `<purpose>.<trigger>.yml`; a purpose with several triggers has one thin file per trigger calling a local `_<purpose>.yml` that holds the jobs. `tag.yml` keeps its name, as npm's trusted publishers name that file. `.github/zizmor.yml` configures zizmor, the workflow security audit.
+
 ## Workflows
 
-### Pull Request Workflow (pr.yml)
+### Pull request checks (verify.pull-request.yml)
 
 The pull request workflow runs on every PR. Its test jobs are written out in the workflow, so a reader sees which suites run where:
 
@@ -93,11 +107,11 @@ Bun is not a matrix axis. It is pinned once in `.bun-version` at the repository 
 
 Build outputs are shared between jobs and commits through the Nx cache (see [Caching](#caching)), so a job reuses what an earlier run already built.
 
-A separate `build-gate` job waits for the unit-test and browser-suite jobs. This gate job is the required status check for branch protection; PRs cannot merge until all of them pass.
+A separate `build-gate` job, shown as "Pull request checks pass", waits for the unit-test and browser-suite jobs. This gate job is the required status check for branch protection; PRs cannot merge until all of them pass.
 
-`push.yml` and `tag.yml` split their tests the same way: a `Unit tests` job (`nx run-many -t test --exclude=tag:playwright`) and a `Browser suites` job (`bun run test:browser`, every project tagged `playwright`, in the same image), both after the build job.
+`verify.main.yml` and `tag.yml` split their tests the same way: a "Unit tests pass" job (`nx run-many -t test --exclude=tag:playwright`) and a "Browser suites pass" job (`bun run test:browser`, every project tagged `playwright`, in the same image), both after the build job.
 
-### Tag Workflow (tag.yml)
+### Release (tag.yml)
 
 The tag workflow creates releases. It runs manually from GitHub Actions and only works from the main branch.
 
@@ -111,22 +125,11 @@ The workflow has three jobs:
 
 The version job uses Lerna's conventional commit analysis to determine version bumps. A `feat:` commit triggers a minor bump, a `fix:` commit triggers a patch bump, and a `BREAKING CHANGE:` footer triggers a major bump.
 
-### Chromatic Workflows
+### Storybook publishing (publish-storybooks.pull-request.yml, publish-storybooks.main.yml)
 
-Each Storybook package has a dedicated Chromatic workflow. These workflows use path filtering to run only when relevant files change.
+Each Storybook package declares a top-level `chromatic` key in its `package.json`, naming its token secret and its externals, the paths outside the package whose change rebuilds every story. Both workflows call `_publish-storybooks.yml`, whose first job asks Nx which projects the change affects and keeps those with the key (`.github/actions/select-storybooks`); a matrix job then publishes each selected Storybook. A draft pull request, or one labelled `Chromatic: skip`, publishes nothing.
 
-```yaml
-on:
-  pull_request:
-    paths:
-      - configs/storybook/**
-      - packages/styles/**
-      - packages/react/ds-global/**
-```
-
-The path list includes both the package itself and its dependencies. Changes to `styles` packages trigger Chromatic for all component packages because style changes affect visual output.
-
-Chromatic workflows use a shared template (`.github/workflows/chromatic._template.yml`) that defines the publish step. Each package workflow passes its working directory and external dependencies to the template. The template does not run `check` or `test` — correctness is enforced by `pr.yml`'s `build-gate` status check, which is required by branch protection.
+The publishing workflows do not run `check` or `test` — correctness is enforced by the pull request checks.
 
 On pull requests, Chromatic requires manual approval for visual changes. On pushes to main, changes are automatically accepted as new baselines. This allows reviewing visual changes during PR review while keeping baselines current after merge.
 
@@ -142,7 +145,7 @@ Before starting a release, verify that:
 To create a release:
 
 1. Navigate to Actions in the GitHub repository
-2. Select "Update package versions" from the workflow list
+2. Select "Release" from the workflow list
 3. Click "Run workflow"
 4. Select the release type from the dropdown
 5. Click "Run workflow" to start
