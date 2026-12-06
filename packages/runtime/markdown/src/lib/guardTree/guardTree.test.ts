@@ -142,28 +142,6 @@ describe("guardTree", () => {
 
   it.each([
     [
-      "a submit button aimed at the host page's form",
-      "input",
-      {
-        type: "submit",
-        form: "login",
-        formAction: "https://evil.example/steal",
-        formMethod: "post",
-        formTarget: "_blank",
-        value: "Continue",
-      },
-    ],
-    [
-      "a hidden field for the host page's form",
-      "input",
-      { type: "hidden", form: "checkout", name: "amount-x", value: "0" },
-    ],
-    [
-      "a password field that takes the focus",
-      "input",
-      { type: "password", autoFocus: true, placeholder: "Password" },
-    ],
-    [
       "an editable overlay",
       "p",
       {
@@ -205,6 +183,40 @@ describe("guardTree", () => {
     expect(
       guardPlaced({ type: "element", tagName, properties, children: [] }),
     ).toEqual({ type: "element", tagName, properties: {}, children: [] });
+  });
+
+  it.each([
+    [
+      "a submit button aimed at the host page's form",
+      {
+        type: "submit",
+        form: "login",
+        formAction: "https://evil.example/steal",
+        formMethod: "post",
+        formTarget: "_blank",
+        value: "Continue",
+      },
+    ],
+    [
+      "a hidden field for the host page's form",
+      { type: "hidden", form: "checkout", name: "amount-x", value: "0" },
+    ],
+    [
+      "a password field that takes the focus",
+      { type: "password", autoFocus: true, placeholder: "Password" },
+    ],
+    ["an input with no properties, a live text box", {}],
+    ["a checkbox a reader can tick", { type: "checkbox", checked: true }],
+    ["a disabled input of no type", { disabled: true }],
+  ])("drops %s", (_name, properties) => {
+    expect(
+      guardedChildren(
+        paragraph(
+          { type: "element", tagName: "input", properties, children: [] },
+          { type: "text", value: "x" },
+        ),
+      ),
+    ).toEqual([{ type: "text", value: "x" }]);
   });
 
   it("keeps on an element every value the reader gives it", () => {

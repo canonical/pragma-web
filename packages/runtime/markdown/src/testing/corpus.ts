@@ -1038,13 +1038,8 @@ export const hostileTrees: readonly CorpusTree[] = [
         value: "Continue",
       }),
     ),
-    html: "<input/>",
-    guarded: {
-      type: "root",
-      children: [
-        { type: "element", tagName: "input", properties: {}, children: [] },
-      ],
-    },
+    html: "",
+    guarded: { type: "root", children: [] },
   },
   {
     id: "S02",
@@ -1057,13 +1052,8 @@ export const hostileTrees: readonly CorpusTree[] = [
         value: "0",
       }),
     ),
-    html: "<input/>",
-    guarded: {
-      type: "root",
-      children: [
-        { type: "element", tagName: "input", properties: {}, children: [] },
-      ],
-    },
+    html: "",
+    guarded: { type: "root", children: [] },
   },
   {
     id: "S03",
@@ -1077,13 +1067,8 @@ export const hostileTrees: readonly CorpusTree[] = [
         name: "pass-word",
       }),
     ),
-    html: "<input/>",
-    guarded: {
-      type: "root",
-      children: [
-        { type: "element", tagName: "input", properties: {}, children: [] },
-      ],
-    },
+    html: "",
+    guarded: { type: "root", children: [] },
   },
   {
     id: "S04",

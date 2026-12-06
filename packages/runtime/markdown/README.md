@@ -180,7 +180,9 @@ is. A stored tree may hold only what the reader produces:
   for its tag, with the values the reader gives them (a checkbox's `type`,
   `checked` and `disabled`; a cell's `align` as `left`, `center` or
   `right`; a code block's `language-…` class; `user-content-` ids); unsafe
-  URLs are emptied. Every other property is dropped.
+  URLs are emptied. Every other property is dropped. An `input` is drawn
+  only as a disabled checkbox, as the reader draws a task item's; any other
+  (a text box, a checkbox a reader can tick) is dropped.
 - **Attributes of a tag**: the rules of "What a tag's attributes may hold";
   a refused attribute is dropped.
 - **Placement**: what sits inside each element follows `ELEMENT_CONTENT`,

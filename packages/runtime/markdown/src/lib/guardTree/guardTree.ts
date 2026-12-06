@@ -12,7 +12,11 @@ import type {
   MarkdownProperties,
   MarkdownRoot,
 } from "../tree/types.js";
-import { KNOWN_ELEMENTS, VOID_ELEMENTS } from "./constants.js";
+import {
+  KNOWN_ELEMENTS,
+  REQUIRED_PROPERTIES,
+  VOID_ELEMENTS,
+} from "./constants.js";
 import type { GuardTreeOptions } from "./types.js";
 
 type UnknownRecord = { readonly [key: string]: unknown };
@@ -67,6 +71,22 @@ function guardData(
   return tagName === "code" && isRecord(data) && typeof data.meta === "string"
     ? { data: { meta: data.meta } }
     : {};
+}
+
+/** Tell whether an element keeps the properties it must have to be drawn. */
+function hasRequiredProperties(
+  tagName: string,
+  properties: MarkdownProperties,
+): boolean {
+  const required = Object.hasOwn(REQUIRED_PROPERTIES, tagName)
+    ? REQUIRED_PROPERTIES[tagName]
+    : undefined;
+  return (
+    required === undefined ||
+    Object.entries(required).every(
+      ([name, value]) => properties[name] === value,
+    )
+  );
 }
 
 /** What guarding the whole tree tracks. */
@@ -147,7 +167,8 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
   const allowed = drawnByComponent
     ? content.text
     : content.elements.includes(tagName) && !state.excluded.includes(tagName);
-  if (!allowed) {
+  const properties = guardProperties(tagName, node.properties);
+  if (!allowed || !hasRequiredProperties(tagName, properties)) {
     return VOID_ELEMENTS.has(tagName)
       ? []
       : guardChildren(node.children, state);
@@ -156,7 +177,7 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
     {
       type: "element",
       tagName,
-      properties: guardProperties(tagName, node.properties),
+      properties,
       children: VOID_ELEMENTS.has(tagName)
         ? []
         : guardChildren(node.children, {
@@ -198,6 +219,9 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
  * (`structuredClone` keeps sharing, JSON cannot hold it), is refused, and
  * so is every node past `maxNodes`, so guarding takes time linear in the
  * tree's distinct nodes and draws no more than a text could produce.
+ *
+ * An `input` is drawn only as the reader draws it, a disabled checkbox
+ * (`REQUIRED_PROPERTIES`); any other is dropped.
  *
  * On an HTML element, kept: only the properties `ELEMENT_PROPERTIES` lists
  * for its tag, with the values the reader gives them, a URL emptied when its
