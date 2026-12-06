@@ -189,13 +189,27 @@ describe("Bridge", () => {
       expect(scenes).toHaveLength(1);
       expect(ticks).toEqual([]);
     });
-    it("tells everything again to a listener that says it listens again", () => {
+    it("tells nothing again to a listener that only says it still listens", () => {
       mount();
       listen();
       wait();
       listen();
       wait();
+      expect(scenes).toHaveLength(1);
+      expect(ticks).toHaveLength(1);
+    });
+    it("tells everything again to a listener that comes back, or now wants ticks", () => {
+      mount();
+      listen({ ticks: false });
+      wait();
+      listen();
+      wait();
       expect(scenes).toHaveLength(2);
+      expect(ticks).toHaveLength(1);
+      send(EVENT_RELEASE, "panel");
+      listen();
+      wait();
+      expect(scenes).toHaveLength(3);
       expect(ticks).toHaveLength(2);
     });
     it("stops telling a listener that stops, or that stops saying it listens", () => {

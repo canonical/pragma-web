@@ -186,13 +186,16 @@ const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
       clearTimeout(current.listeners.get(listener)?.lapse);
       current.listeners.delete(listener);
     };
-    // A listener that comes, or comes back, hears everything again.
+    // A listener that comes, or comes back after it stopped, hears everything again; one that only says it
+    // still listens keeps hearing what changes.
     const listen = ({ listener, ticks }: Listening): void => {
-      clearTimeout(current.listeners.get(listener)?.lapse);
+      const known = current.listeners.get(listener);
+      clearTimeout(known?.lapse);
       current.listeners.set(listener, {
         ticks,
         lapse: setTimeout(() => forget(listener), LAPSE),
       });
+      if (known?.ticks === ticks) return;
       stale.current = true;
       told.current.clear();
       schedule();
