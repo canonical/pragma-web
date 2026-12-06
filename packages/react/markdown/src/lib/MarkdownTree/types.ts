@@ -23,4 +23,9 @@ export type MarkdownTreeProps = {
    * `defaultComponents`.
    */
   readonly components?: MarkdownComponents;
+  /**
+   * The id prefix the tree was read with (`readMarkdown`'s `idPrefix`):
+   * an id that does not start with it is not drawn. Defaults to none.
+   */
+  readonly idPrefix?: string;
 };

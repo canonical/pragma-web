@@ -208,7 +208,11 @@ Every heading gets an `id` slugged from its text and prefixed with
 and a second heading with the same text gets `user-content-hello-world-1`.
 
 The prefix keeps the document's ids apart from the page's own, and from
-global names a page's scripts rely on. It is the prefix GitHub uses and the
+global names a page's scripts rely on. Two documents on one page would
+still share ids (`footnote-label`, `user-content-fn-1`, a heading's): give
+each `Markdown` its own `idPrefix` (`useId()` gives one), which every id it
+draws and every reference to one starts with, and give a `MarkdownTree` the
+prefix its tree was read with. It is the prefix GitHub uses and the
 one GFM footnote ids carry. Headings get their ids after sanitising, so a
 heading's id, like a footnote's, is the same with or without sanitising.
 

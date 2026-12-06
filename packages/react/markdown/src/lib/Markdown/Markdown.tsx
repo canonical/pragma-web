@@ -24,10 +24,14 @@ export default function Markdown({
   source,
   components = defaultComponents,
   sanitize = true,
+  idPrefix,
 }: MarkdownProps): ReactElement {
   const { tree } = readMarkdown(source, {
     sanitize,
     tags: components,
+    idPrefix,
   });
-  return <MarkdownTree tree={tree} components={components} />;
+  return (
+    <MarkdownTree tree={tree} components={components} idPrefix={idPrefix} />
+  );
 }

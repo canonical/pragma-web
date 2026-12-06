@@ -30,4 +30,11 @@ export type MarkdownProps = {
    * that use an unsafe protocol losing it.
    */
   readonly sanitize?: boolean;
+  /**
+   * What every id the document draws starts with, and every reference to
+   * one: its headings', its footnotes' and its footnotes heading's. Give
+   * each document on a page its own (`useId()` is one), so their ids never
+   * collide. Defaults to none: `user-content-hello`, `footnote-label`.
+   */
+  readonly idPrefix?: string;
 };

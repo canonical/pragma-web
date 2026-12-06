@@ -22,7 +22,8 @@ import type { MarkdownTreeProps } from "./types.js";
 export default function MarkdownTree({
   tree,
   components = defaultComponents,
+  idPrefix,
 }: MarkdownTreeProps): ReactElement {
-  const guarded = guardTree(tree, { tagNames: components });
+  const guarded = guardTree(tree, { tagNames: components, idPrefix });
   return toReactNode(guarded, components) as ReactElement;
 }

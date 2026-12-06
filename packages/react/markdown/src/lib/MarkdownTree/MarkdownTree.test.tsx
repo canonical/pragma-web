@@ -194,6 +194,17 @@ describe("MarkdownTree", () => {
       ).toBe("<p></p>");
     });
 
+    it("keeps the ids of the id prefix it is given only", () => {
+      const { tree } = readMarkdown("# A", { idPrefix: "doc-" });
+
+      expect(
+        renderToStaticMarkup(<MarkdownTree tree={tree} idPrefix="doc-" />),
+      ).toBe('<h1 id="doc-user-content-a">A</h1>');
+      expect(renderToStaticMarkup(<MarkdownTree tree={tree} />)).toBe(
+        "<h1>A</h1>",
+      );
+    });
+
     it("refuses a tag whose entry in the map has no component", () => {
       expect(
         draw(

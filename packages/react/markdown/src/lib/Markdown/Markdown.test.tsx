@@ -202,6 +202,38 @@ describe("Markdown", () => {
   });
 
   describe("props", () => {
+    it("gives two documents on one page ids that never collide", () => {
+      const { container } = render(
+        <>
+          <Markdown source={footnoteDocument} idPrefix="one-" />
+          <Markdown source={footnoteDocument} idPrefix="two-" />
+        </>,
+      );
+      const ids = Array.from(
+        container.querySelectorAll("[id]"),
+        (element) => element.id,
+      );
+
+      expect(ids.length).toBeGreaterThan(4);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const reference of container.querySelectorAll(
+        "[aria-describedby]",
+      )) {
+        expect(
+          container.querySelector(
+            `#${reference.getAttribute("aria-describedby")}`,
+          ),
+        ).not.toBeNull();
+      }
+      for (const link of container.querySelectorAll('a[href^="#"]')) {
+        expect(
+          container.querySelector(
+            `[id="${link.getAttribute("href")?.slice(1)}"]`,
+          ),
+        ).not.toBeNull();
+      }
+    });
+
     it("refuses unified plugins", () => {
       function renderWithPlugins(): ReactElement {
         // @ts-expect-error -- plugins are fixed so rendering stays synchronous
