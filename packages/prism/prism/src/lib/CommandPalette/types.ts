@@ -4,8 +4,8 @@ import type { AnchorHTMLAttributes } from "react";
 import type {
   PrismClasses_node$key,
   PrismRow_node$key,
-  PrismSearchQuery,
 } from "../graphql/index.js";
+import type { PrismSearchQuery } from "../searchQuery/index.js";
 
 export interface CommandPaletteProps
   extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "children"> {
@@ -34,14 +34,19 @@ export interface ThingOptionsProps {
   readonly active: number;
   /** The id of the option at a position in the whole list. */
   readonly optionId: (index: number) => string;
+  /** How each listed thing is opened, by its position, filled by the options. */
+  readonly choices: Map<number, () => void>;
   /** Told how many things are listed, so the arrow keys can reach them. */
   readonly onCount: (count: number) => void;
   /** Opens a thing's page: the home route's name and the thing's IRI. */
   readonly onChoose: (home: string, uri: string) => void;
 }
 
-export interface ThingOptionProps extends Pick<ThingOptionsProps, "onChoose"> {
+export interface ThingOptionProps
+  extends Pick<ThingOptionsProps, "choices" | "onChoose"> {
   readonly node: PrismClasses_node$key & PrismRow_node$key;
+  /** The option's position in the whole list. */
+  readonly index: number;
   readonly id: string;
   readonly selected: boolean;
 }

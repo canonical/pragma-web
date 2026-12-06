@@ -16,6 +16,7 @@ import {
   useState,
 } from "react";
 import { isShortcutKey, type LensEntry, readLenses } from "../lens/index.js";
+import { SearchBoundary } from "../SearchBoundary/index.js";
 import { filterLenses, searchVariables } from "../search/index.js";
 import ThingOptions from "./ThingOptions.js";
 import type { CommandPaletteProps } from "./types.js";
@@ -54,6 +55,9 @@ export default function CommandPalette({
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
   const [thingCount, setThingCount] = useState(0);
+  // How each listed thing is opened, by its position in the list: a thing's
+  // option registers it, and one with no page registers none.
+  const thingChoices = useRef(new Map<number, () => void>());
   const results = filterLenses(lenses, query);
   // The things are looked for a beat behind the typing: while an answer is
   // on its way, the list keeps the last one and the field stays responsive.
@@ -85,7 +89,7 @@ export default function CommandPalette({
     router.navigate(lens.name);
   };
 
-  const chooseThing = (home: string, uri: string): void => {
+  const openThing = (home: string, uri: string): void => {
     close();
     // A home route's name is read from the route table at run time, so the
     // router's types cannot check it.
@@ -152,13 +156,11 @@ export default function CommandPalette({
       return;
     }
 
-    // A thing's option knows its own page: choosing it is its click. One
-    // that has no page sends the query to the search page instead.
-    const thing =
-      current >= 0 ? document.getElementById(optionId(current)) : null;
+    // A thing with no page sends the query to the search page instead.
+    const chooseThing = thingChoices.current.get(current);
 
-    if (thing && thing.getAttribute("aria-disabled") !== "true") {
-      thing.click();
+    if (chooseThing) {
+      chooseThing();
       return;
     }
 
@@ -236,33 +238,45 @@ export default function CommandPalette({
               id={listId}
               role="listbox"
             >
-              {results.map((lens, index) => (
-                // biome-ignore lint/a11y/useKeyWithClickEvents: the combobox owns the keyboard; an option is chosen with the arrow keys and Enter
-                <div
-                  aria-selected={index === current}
-                  className={`${componentCssClassName}-option`}
-                  id={optionId(index)}
-                  key={lens.name}
-                  onClick={() => choose(lens)}
-                  role="option"
-                  tabIndex={-1}
-                >
-                  {lens.label}
+              {results.length > 0 ? (
+                // biome-ignore lint/a11y/useSemanticElements: a group of options inside a listbox is a div with the group role; a fieldset groups form controls
+                <div aria-label="Lenses" role="group">
+                  {results.map((lens, index) => (
+                    // biome-ignore lint/a11y/useKeyWithClickEvents: the combobox owns the keyboard; an option is chosen with the arrow keys and Enter
+                    <div
+                      aria-selected={index === current}
+                      className={`${componentCssClassName}-option`}
+                      id={optionId(index)}
+                      key={lens.name}
+                      onClick={() => choose(lens)}
+                      role="option"
+                      tabIndex={-1}
+                    >
+                      {lens.label}
+                    </div>
+                  ))}
                 </div>
-              ))}
+              ) : null}
               {variables ? (
-                <Suspense fallback={null}>
-                  <ThingOptions
-                    active={current}
-                    onChoose={chooseThing}
-                    onCount={setThingCount}
-                    optionId={optionId}
-                    start={results.length}
-                    variables={variables}
-                  />
-                </Suspense>
+                // A failed search lists no things; the lenses still work.
+                <SearchBoundary fallback={null} text={variables.text}>
+                  <Suspense fallback={null}>
+                    <ThingOptions
+                      active={current}
+                      choices={thingChoices.current}
+                      onChoose={openThing}
+                      onCount={setThingCount}
+                      optionId={optionId}
+                      start={results.length}
+                      variables={variables}
+                    />
+                  </Suspense>
+                </SearchBoundary>
               ) : null}
             </div>
+            <p aria-live="polite" className={`${componentCssClassName}-count`}>
+              {optionCount === 1 ? "1 result" : `${optionCount} results`}
+            </p>
           </form>
         </search>
       </dialog>

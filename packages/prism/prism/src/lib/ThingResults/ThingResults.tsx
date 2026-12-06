@@ -1,7 +1,10 @@
 import type { ReactElement } from "react";
 import { useLazyLoadQuery } from "react-relay";
-import { type PrismSearchQuery, prismSearchQuery } from "../graphql/index.js";
 import { Row } from "../Row/index.js";
+import {
+  type PrismSearchQuery,
+  prismSearchQuery,
+} from "../searchQuery/index.js";
 import type { ThingResultsProps } from "./types.js";
 
 const componentCssClassName = "prism-search-page";

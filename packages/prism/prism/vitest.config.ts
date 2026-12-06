@@ -11,9 +11,15 @@ export default defineConfig({
     glob: "test",
     ssr: true,
     coverage: {
-      // The graphql folder holds the queries and fragments: each module is a
-      // tag relay-compiler reads, never run, and the compiled artifact.
-      exclude: ["src/testing/**", "src/lib/graphql/**", "**/*.stories.tsx"],
+      // The graphql and searchQuery folders hold the fragments and the query:
+      // each module is a tag relay-compiler reads, never run, and its
+      // compiled artifact.
+      exclude: [
+        "src/testing/**",
+        "src/lib/graphql/**",
+        "src/lib/searchQuery/**",
+        "**/*.stories.tsx",
+      ],
       // The measured floor; raise it as tests are added, never lower it.
       thresholds: { statements: 95, branches: 85 },
     },

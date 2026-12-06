@@ -3,11 +3,9 @@ import type { AnyRoute, RouteMap } from "@canonical/router-core";
 import { Link, useRoute, useRouter } from "@canonical/router-react";
 import { type ReactElement, Suspense, useId, useMemo } from "react";
 import { readLenses } from "../lens/index.js";
-import {
-  filterLenses,
-  searchVariables,
-  ThingResults,
-} from "../search/index.js";
+import { SearchBoundary } from "../SearchBoundary/index.js";
+import { filterLenses, searchVariables } from "../search/index.js";
+import { ThingResults } from "../ThingResults/index.js";
 import type { SearchPageProps } from "./types.js";
 import "./styles.css";
 
@@ -78,13 +76,22 @@ export default function SearchPage({
         ))}
       </ul>
       {variables ? (
-        <Suspense
+        <SearchBoundary
           fallback={
-            <p className={`${componentCssClassName}-count`}>Searching…</p>
+            <p className={`${componentCssClassName}-count`} role="status">
+              Search is unavailable.
+            </p>
           }
+          text={variables.text}
         >
-          <ThingResults query={query.trim()} variables={variables} />
-        </Suspense>
+          <Suspense
+            fallback={
+              <p className={`${componentCssClassName}-count`}>Searching…</p>
+            }
+          >
+            <ThingResults query={query.trim()} variables={variables} />
+          </Suspense>
+        </SearchBoundary>
       ) : null}
     </section>
   );

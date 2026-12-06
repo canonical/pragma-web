@@ -1,4 +1,4 @@
-import type { PrismSearchQuery } from "../graphql/index.js";
+import type { PrismSearchQuery } from "../searchQuery/index.js";
 
 /** How many things one search shows, in the palette and on the search page. */
 export const SEARCH_LIMIT = 20;

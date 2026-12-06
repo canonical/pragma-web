@@ -1,5 +1,8 @@
 import type { Environment } from "relay-runtime";
-import { type PrismSearchQuery, prismSearchQuery } from "../graphql/index.js";
+import {
+  type PrismSearchQuery,
+  prismSearchQuery,
+} from "../searchQuery/index.js";
 import type { WarmQueryOptions } from "../warmQuery/index.js";
 import { warmQuery } from "../warmQuery/index.js";
 import searchVariables from "./searchVariables.js";

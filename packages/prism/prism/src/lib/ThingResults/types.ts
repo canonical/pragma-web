@@ -1,4 +1,4 @@
-import type { PrismSearchQuery } from "../graphql/index.js";
+import type { PrismSearchQuery } from "../searchQuery/index.js";
 
 export interface ThingResultsProps {
   /** The search query's variables, from `searchVariables`. */
