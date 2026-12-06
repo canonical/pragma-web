@@ -27,7 +27,7 @@ export default function Markdown({
 }: MarkdownProps): ReactElement {
   const { tree } = readMarkdown(source, {
     sanitize,
-    tags: Object.keys(components),
+    tags: components,
   });
   return <MarkdownTree tree={tree} components={components} />;
 }

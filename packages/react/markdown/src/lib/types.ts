@@ -74,8 +74,9 @@ export type MarkdownTagComponent = (props: never) => ReactNode;
  * tag with no entry renders as itself.
  *
  * A key that starts with a capital letter is a tag a text may use,
- * `<Callout title="Note">`, drawn by the component it names. With no such
- * key, a text is plain Markdown.
+ * `<Callout title="Note">`, drawn by the component it names. An entry whose
+ * value is `undefined` names no tag. With no such key, a text is plain
+ * Markdown.
  */
 export type MarkdownComponents = {
   readonly [Tag in keyof JSX.IntrinsicElements]?:

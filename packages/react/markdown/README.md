@@ -126,9 +126,7 @@ import { readMarkdown } from "@canonical/markdown-core";
 import { MarkdownTree } from "@canonical/markdown-react";
 
 // When the text is saved: read it once, show the errors, store the tree.
-const { tree, errors } = readMarkdown(source, {
-  tags: Object.keys(components),
-});
+const { tree, errors } = readMarkdown(source, { tags: components });
 const stored = JSON.stringify(tree);
 
 // When the page renders: draw the stored tree.
@@ -148,8 +146,9 @@ gives it (`ELEMENT_PROPERTIES`), placed only where the reader places them
 (`ELEMENT_CONTENT`); and the tags `components` has a component for, with
 the attributes a text may write. Anything else is dropped, an element out
 of place is unwrapped, and an unsafe URL is removed (a link keeps its
-text, as an anchor with no `href`). A tag with no component
-is dropped, not drawn as a bare element. It sets each property on an
+text, as an anchor with no `href`). A tag with no component, an entry
+whose value is `undefined` included, is dropped, not drawn as a bare
+element, and a text that uses it reads it as an unknown tag. It sets each property on an
 element by name, never spreads the tree's properties and never builds a
 style; a cell's alignment is its `align` attribute. The rules are the same
 for every tree, however it was read, so `MarkdownTree` takes no `sanitize`

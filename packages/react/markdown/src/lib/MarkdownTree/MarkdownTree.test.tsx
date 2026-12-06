@@ -194,6 +194,28 @@ describe("MarkdownTree", () => {
       ).toBe("<p></p>");
     });
 
+    it("refuses a tag whose entry in the map has no component", () => {
+      expect(
+        draw(
+          paragraph({
+            type: "element",
+            tagName: "Callout",
+            properties: {},
+            children: [{ type: "text", value: "x" }],
+          }),
+          { Callout: undefined, mark: undefined } as MarkdownComponents,
+        ),
+      ).toBe("<p></p>");
+      expect(
+        renderToStaticMarkup(
+          <Markdown
+            source="<Callout>x</Callout> y"
+            components={{ Callout: undefined }}
+          />,
+        ),
+      ).toBe("<p>x y</p>");
+    });
+
     it("draws a tag that is not an HTML element when the map has it", () => {
       expect(
         draw(
