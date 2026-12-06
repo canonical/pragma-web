@@ -145,11 +145,23 @@
         cursor: not-allowed;
       }
 
-      /* Forced colours keep the stroke helper's CanvasText outline as the
-         only frame. */
+      /* Disabled selection thickens the inset frame in the disabled
+         foreground colour. */
+      & > input:disabled:checked + label {
+        --ds-stroke-width: calc(var(--form-input-border-width) + 1px);
+        --ds-stroke-color: var(--form-input-color-disabled);
+        --ds-selection-slot: 0 0 0 0 transparent;
+      }
+
+      /* In forced colours, the stroke helper's inset outline is the frame. */
       @media (forced-colors: active) {
         & > label::after {
           border-width: 0;
+        }
+
+        & > input:disabled + label {
+          color: GrayText;
+          outline-color: GrayText;
         }
       }
     }
