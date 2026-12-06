@@ -39,7 +39,7 @@ synchronous.
 | `tags` | none | The tags the text may use: names that start with a capital letter, as a list or as a drawer's components map, whose entries with no component (`undefined` or `null`) are unknown tags, as a drawer refuses them. With none, the text is plain Markdown. |
 | `limits` | `DEFAULT_LIMITS` | Any of `MarkdownLimits` to raise or lower; see "Limits and time". |
 | `linkSchemes` | none | Extra schemes a Markdown link may use (`["ds"]` for `[Button](ds:Button)`), in any case, kept on its `href` as written: links, reference links and `<ds:Button>` only, never images, tags or literal autolinks. A name that is not a scheme's, or `javascript`, `vbscript`, `data`, `blob` or `file`, throws a `TypeError`. Pass the same list to `guardTree`. |
-| `tagKinds` | none | What each tag's component draws: `block`, `inline` or `interactive`, as `{ Callout: "block", Link: "interactive" }`. A tag of a declared kind is placed as the HTML element of its kind; one out of place is unwrapped, its content kept, as `guardTree` unwraps it. Pass the same kinds to the drawer. |
+| `tagKinds` | none | What each tag's component draws: `block`, `inline` or `interactive`, as `{ Callout: "block", Link: "interactive" }`. A tag of a declared kind is placed as the HTML element of its kind; one out of place (a block tag in a line of text, an interactive tag in a link) is an error, with its line and column, and the text is read as plain Markdown, while `guardTree` unwraps one in a stored tree. A kind that does not exist throws a `TypeError`. Pass the same kinds to the drawer. |
 | `idPrefix` | none | What every id in the tree starts with, and every reference to one (a footnote's link and `aria-describedby`): with `"intro-"`, `# Hello` gets `intro-user-content-hello` and the footnotes heading `intro-footnote-label`. Give each text drawn on one page its own, so their ids never collide, and pass the same prefix to `guardTree`. A prefix must start with a letter and hold only letters, digits, `_` and `-`; any other throws a `TypeError`. |
 
 `errors` lists `{ line, column, message }`:
@@ -267,8 +267,11 @@ is. A stored tree may hold only what the reader produces:
   longest text read by default; the densest text measured makes three), so
   guarding takes time linear in the tree. A tree read with raised `limits`
   is guarded with the same `limits`, from which both bounds follow, and
-  `onLimit` is called with the limit met whenever anything is refused for
-  one, so a drawer never draws a tree cut short without knowing.
+  `onLimit` is called with the limit met (`maxDepth`, `maxNodes`, or
+  `sharedNode` for a node object met twice) whenever anything is refused
+  for one, so a drawer never draws a tree cut short without knowing. A
+  drawer calls it while rendering: record or log what it reports, do not
+  set state.
 
 Every tree `readMarkdown` returns, sanitised or not, comes back unchanged:
 over the CommonMark examples, the corpus and 8,000 seeded random texts.

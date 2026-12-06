@@ -95,6 +95,8 @@ export type BuildContext = {
   readonly idPrefix: string;
   /** Whether the parser read the text with a line ending added at its end. */
   readonly addedLineEnding: boolean;
+  /** Where each element folded from a tag opens in the text. */
+  readonly tagPoints: WeakMap<object, Point>;
 };
 
 /** Thrown when the text nests deeper than the limit. */

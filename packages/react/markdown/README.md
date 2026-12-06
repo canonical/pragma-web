@@ -116,8 +116,9 @@ Back up your **data** first. <Icon icon="warning" />
   in a line of text), `inline` (an icon or a badge: placed and filled as
   emphasis is) or `interactive` (a link or a button: placed as a link is,
   never inside a link or another interactive tag). A tag out of place for
-  its kind is unwrapped, its content kept, when reading and when drawing a
-  stored tree. An undeclared tag sits wherever text may, and its component
+  its kind is an error when reading, so the text renders as plain
+  Markdown, and is unwrapped, its content kept, when drawing a stored
+  tree. A kind that does not exist throws. An undeclared tag sits wherever text may, and its component
   must then draw what may sit there: phrasing content with no link or
   control in a line, or the browser repairs the HTML and React discards the
   server's markup.
@@ -155,8 +156,10 @@ which about 16 KB is the table of HTML named entities CommonMark requires;
 
 `MarkdownTree` trusts neither the tree nor where it was stored. Give it
 the `limits` the tree was read with: a tree deeper or larger than a text
-within them could make is not drawn at all, never drawn cut short, and
-`onLimit` is called with the limit met. `Markdown` takes the same
+within them could make, or one that holds a node object twice, is not
+drawn at all, never drawn cut short, and `onLimit` is called with the
+limit met. It is called while rendering, on the server too: record or log
+what it reports, do not set state. `Markdown` takes the same
 `limits`, and draws a text past one as written, in one paragraph of plain
 text. Before
 drawing, it runs `guardTree` from `@canonical/markdown-core/draw`, so a

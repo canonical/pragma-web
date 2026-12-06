@@ -64,10 +64,11 @@ export type ReadMarkdownOptions = {
   readonly linkSchemes?: readonly string[];
   /**
    * What each tag's component draws (`TagKinds`): `block`, `inline` or
-   * `interactive`. A tag of a declared kind is placed as the HTML element of
-   * its kind is, and one out of place is unwrapped, its content kept, as
-   * `guardTree` unwraps it (an interactive tag inside a link, a block tag in
-   * a line of text). Pass the same kinds to the drawer. Defaults to none.
+   * `interactive`. A tag of a declared kind may sit only where the HTML
+   * element of its kind may: one out of place (an interactive tag inside a
+   * link, a block tag in a line of text) is an error, and the text is read
+   * as plain Markdown. A kind that does not exist throws a `TypeError`.
+   * Pass the same kinds to the drawer. Defaults to none.
    */
   readonly tagKinds?: TagKinds;
 };

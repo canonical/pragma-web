@@ -1,6 +1,12 @@
 import type { MarkdownLimits } from "../limits/types.js";
 import type { TagKinds, TagList } from "../tags/types.js";
 
+/**
+ * Why `guardTree` refused part of a tree: it nested past `maxDepth`, held
+ * more than `maxNodes` nodes, or held one node object twice.
+ */
+export type GuardLimit = "maxDepth" | "maxNodes" | "sharedNode";
+
 /** Options accepted by `guardTree`. */
 export type GuardTreeOptions = {
   /**
@@ -40,9 +46,11 @@ export type GuardTreeOptions = {
    */
   readonly tagKinds?: TagKinds;
   /**
-   * Called once when the tree goes past `maxDepth` or `maxNodes`, with the
-   * limit met, so a drawer never cuts a tree short silently: the nodes past
-   * it are refused. Defaults to none.
+   * Called once when the tree goes past `maxDepth` or `maxNodes`, or holds
+   * a node object twice (`sharedNode`), with the first such limit met, so a
+   * drawer never cuts a tree short silently: what is past it is refused.
+   * A drawer calls it while rendering: record or log it, do not set state.
+   * Defaults to none.
    */
   /**
    * The limits the tree was read with (`readMarkdown`'s `limits`), from
@@ -51,5 +59,5 @@ export type GuardTreeOptions = {
    * unless given. Defaults to `DEFAULT_LIMITS`.
    */
   readonly limits?: Partial<MarkdownLimits>;
-  readonly onLimit?: (limit: "maxDepth" | "maxNodes") => void;
+  readonly onLimit?: (limit: GuardLimit) => void;
 };

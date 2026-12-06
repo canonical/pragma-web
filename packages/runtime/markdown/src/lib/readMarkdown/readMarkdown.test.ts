@@ -341,15 +341,37 @@ describe("readMarkdown", () => {
       ]);
     });
 
-    it("places a tag of a declared kind as the element of its kind", () => {
-      const { tree } = readMarkdown(
-        '[<A href="/x">in</A>](https://ok) <A><A>nested</A></A>',
-        { tags: ["A"], tagKinds: { A: "interactive" } },
+    it("reports a tag out of place for its kind, and reads the text as plain Markdown", () => {
+      const { tree, errors } = readMarkdown(
+        "text <Callout>block</Callout> more\n\n[<A>in</A>](https://ok)",
+        {
+          tags: ["A", "Callout"],
+          tagKinds: { A: "interactive", Callout: "block" },
+        },
       );
 
-      expect(elements(tree, "A")).toHaveLength(1);
-      expect(elements(elements(tree, "a")[0], "A")).toEqual([]);
-      expect(getText(tree)).toBe("in nested");
+      expect(errors).toEqual([
+        {
+          line: 1,
+          column: 6,
+          message: "`<Callout>` is a block tag, which may not sit here",
+        },
+        {
+          line: 3,
+          column: 2,
+          message: "`<A>` is an interactive tag, which may not sit here",
+        },
+      ]);
+      expect(elements(tree, "Callout")).toEqual([]);
+      expect(
+        readMarkdown("<Callout>\n\nblock\n\n</Callout>\n\nSee <A>x</A>.", {
+          tags: ["A", "Callout"],
+          tagKinds: { A: "interactive", Callout: "block" },
+        }).errors,
+      ).toEqual([]);
+      expect(() =>
+        readMarkdown("x", { tagKinds: { A: "evil" } as never }),
+      ).toThrow(TypeError);
     });
 
     it("ignores names that are not tag names", () => {

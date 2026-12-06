@@ -658,6 +658,15 @@ describe("guardTree", () => {
       ).toEqual([node("p", node("a", node(between, text("in"))))]);
     });
 
+    it("throws for a tag kind that does not exist", () => {
+      expect(() =>
+        guardTree(
+          { type: "root", children: [] },
+          { tagKinds: { A: "evil" } as never },
+        ),
+      ).toThrow(TypeError);
+    });
+
     it("places a tag of a declared kind as the element of its kind", () => {
       const kinds = {
         tagKinds: { A: "interactive", Box: "block", Icon: "inline" },
@@ -692,7 +701,7 @@ describe("guardTree", () => {
           },
           {
             tagNames,
-            tagKinds: { A: undefined, Box: "other", p: "inline" } as never,
+            tagKinds: { A: undefined, p: "inline" } as never,
           },
         ).children,
       ).toEqual([node("p", node("a", node("A", text("x"))))]);
@@ -788,7 +797,23 @@ describe("guardTree", () => {
         { maxDepth: 1, onLimit },
       );
 
-      expect(met).toEqual(["maxNodes", "maxDepth"]);
+      const shared = { type: "text", value: "t" };
+      guardTree(
+        {
+          type: "root",
+          children: [
+            {
+              type: "element",
+              tagName: "p",
+              properties: {},
+              children: [shared, shared],
+            },
+          ],
+        },
+        { onLimit },
+      );
+
+      expect(met).toEqual(["maxNodes", "maxDepth", "sharedNode"]);
     });
 
     it("draws no more nodes than the budget", () => {

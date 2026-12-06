@@ -50,7 +50,7 @@ export default function readTree(
     readonly maxDepth: number;
     readonly idPrefix: string;
   },
-): { children: BuildNode[]; errors: MarkdownError[] } {
+): ReturnType<typeof buildTree> {
   const parser = getParser(tags !== undefined, maxDepth);
   // markdown-it drops a last line that holds only spaces or tabs, with no
   // line ending after it, which an unclosed fence or HTML block holds.

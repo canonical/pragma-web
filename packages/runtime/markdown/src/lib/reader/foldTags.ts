@@ -10,7 +10,7 @@ import type { BuildContext, BuildNode, TagMarker, TooDeep } from "./types.js";
 export default function foldTags(
   nodes: readonly BuildNode[],
   where: string,
-  { errors, maxDepth }: BuildContext,
+  { errors, maxDepth, tagPoints }: BuildContext,
 ): BuildNode[] {
   const root: BuildNode[] = [];
   const open: { marker: TagMarker; children: BuildNode[] }[] = [];
@@ -39,6 +39,7 @@ export default function foldTags(
       }
     } else {
       const element = createElement(node.name, { ...node.properties });
+      tagPoints.set(element, node.at);
       children.push(element);
       if (!node.selfClosing) {
         if (open.length >= maxDepth) {

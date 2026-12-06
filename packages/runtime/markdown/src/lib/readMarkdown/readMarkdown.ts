@@ -1,10 +1,11 @@
-import guardTree from "../guardTree/guardTree.js";
+import { guardTreeWith } from "../guardTree/guardTree.js";
 import addHeadingIds from "../headings/addHeadingIds.js";
 import toIdPrefix from "../headings/toIdPrefix.js";
 import { DEFAULT_LIMITS } from "../limits/index.js";
 import { finishTree, isTooDeep, readTree } from "../reader/index.js";
 import type { BuildNode } from "../reader/types.js";
 import { isTagName, listTagNames } from "../tags/index.js";
+import type { MarkdownRoot } from "../tree/types.js";
 import { toLinkSchemes } from "../urls/index.js";
 import type {
   MarkdownError,
@@ -41,7 +42,7 @@ function readWithTags(
   source: string,
   allowed: ReadonlySet<string>,
   options: { readonly maxDepth: number; readonly idPrefix: string },
-): { children: BuildNode[]; errors: MarkdownError[] } {
+): ReturnType<typeof readTree> {
   if (allowed.size === 0) {
     return readTree(source, { ...options, tags: undefined });
   }
@@ -50,7 +51,7 @@ function readWithTags(
     return read;
   }
   return {
-    children: readTree(source, { ...options, tags: undefined }).children,
+    ...readTree(source, { ...options, tags: undefined }),
     errors: read.errors,
   };
 }
@@ -119,7 +120,7 @@ export default function readMarkdown(
       column,
       message: `The text nests too deep (the limit is ${maxDepth} levels)`,
     });
-  let read: { children: BuildNode[]; errors: MarkdownError[] };
+  let read: ReturnType<typeof readTree>;
   try {
     read = readWithTags(source, new Set(listTagNames(tags).filter(isTagName)), {
       maxDepth,
@@ -133,29 +134,44 @@ export default function readMarkdown(
     /* v8 ignore stop */
     return tooDeep(thrown.at.line, thrown.at.column);
   }
-  addHeadingIds(read.children, idPrefix);
-  const tree = finishTree(read.children, {
-    sanitize,
-    maxDepth,
-    linkSchemes: schemes,
-  });
+  const finish = (children: BuildNode[]) => {
+    addHeadingIds(children, idPrefix);
+    return finishTree(children, { sanitize, maxDepth, linkSchemes: schemes });
+  };
+  const tree = finish(read.children);
   if (tree === undefined) {
     return tooDeep(1, 1);
   }
-  // Declared kinds place tags as the guard does, so the tree read is the
-  // tree drawn; with none, the tree is already what the guard keeps.
-  return {
-    tree:
-      tagKinds === undefined
-        ? tree
-        : guardTree(tree, {
-            tagNames: tags,
-            tagKinds,
-            idPrefix,
-            linkSchemes,
-            maxDepth: Number.POSITIVE_INFINITY,
-            maxNodes: Number.POSITIVE_INFINITY,
-          }),
-    errors: read.errors,
-  };
+  if (tagKinds === undefined || read.errors.length > 0) {
+    return { tree, errors: read.errors };
+  }
+  // A tag out of place for its declared kind is an error, as any problem
+  // in a tag is: the text is then read as plain Markdown.
+  const misplaced: MarkdownError[] = [];
+  guardTreeWith(
+    tree,
+    {
+      tagNames: tags,
+      tagKinds,
+      idPrefix,
+      linkSchemes,
+      maxDepth: Number.POSITIVE_INFINITY,
+      maxNodes: Number.POSITIVE_INFINITY,
+    },
+    (node, kind) => {
+      const tagName = (node as { tagName: string }).tagName;
+      misplaced.push({
+        ...(read.tagPoints.get(node) as { line: number; column: number }),
+        message: `\`<${tagName}>\` is ${kind === "inline" ? "an inline" : kind === "block" ? "a block" : "an interactive"} tag, which may not sit here`,
+      });
+    },
+  );
+  if (misplaced.length === 0) {
+    return { tree, errors: read.errors };
+  }
+  const plain = finish(
+    readTree(source, { maxDepth, idPrefix, tags: undefined }).children,
+  );
+  // The plain reading nests no deeper than the reading with tags did.
+  return { tree: plain as MarkdownRoot, errors: misplaced };
 }

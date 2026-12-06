@@ -193,6 +193,32 @@ describe("server render, then hydration", () => {
     },
   );
 
+  it("keeps the server's HTML when onLimit records what it reports, as documented", async () => {
+    const reported: string[] = [];
+    const shared = { type: "text", value: "t" };
+    const tree = {
+      type: "root",
+      children: [
+        {
+          type: "element",
+          tagName: "p",
+          properties: {},
+          children: [shared, shared],
+        },
+      ],
+    };
+    const { recoverable, reported: logged } = await hydrateReporting(
+      <MarkdownTree
+        tree={tree as never}
+        onLimit={(limit) => reported.push(limit)}
+      />,
+    );
+
+    expect(recoverable).toEqual([]);
+    expect(logged).toEqual([]);
+    expect(reported).toEqual(["sharedNode", "sharedNode"]);
+  });
+
   it("notices when the browser's components differ from the server's", async () => {
     const { recoverable } = await serverThenHydrate(
       <Markdown source={TEXT} components={components} />,
