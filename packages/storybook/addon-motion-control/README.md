@@ -2,9 +2,11 @@
 
 A Storybook addon for the scenes of [`@canonical/motion-control`](../../runtime/motion-control) played with [`@canonical/react-motion-control`](../../react/motion-control). Stories need nothing of their own: every scene a story shows is reached by the addon.
 
-- **Motion panel**: to the start, back by keyframe, play or pause, forward by keyframe and to the end, the speed, looping, the time, a bar to scrub to any moment, and the steps of the scene, each frame by its name and each interaction by what it is, to go to; a step that waits for the reader is marked. A story with several scenes offers a choice of them, two uses of one cast apart. **GIF** and **Video** record the scene as its figure shows it, with a **Cancel** while they run; a video needs a browser with a video encoder, as Chrome and Edge have. With focus in the panel (click its body, or on the bar or a step), Space plays or pauses, the left and right arrows step by keyframe, Home and End go to the ends, and L turns looping on or off; in its toolbar the arrows move between the controls, and a key with Alt, Ctrl or Cmd is left to Storybook. One recording runs in a story at a time; a panel opened while it runs is told how far it is, and when it ends, focus on its Cancel goes back to the button that started it.
+With the addon on, the Motion panel is a scene's only player. In the canvas a scene shows its screen alone: its title, its caption, its controls and its menu are all left out of the frame, and the panel names the scene and reads its caption instead.
+
+- **Motion panel**: the scene's title, to the start, back by keyframe, play or pause, forward by keyframe and to the end, the speed, looping, the time, the caption of the step in view (the frame by its code and its name, the interaction while it happens, the chapter or the count of steps, and the caption's words, as the scene's own figure words them; a clip says what it is about), a bar to scrub to any moment, and the steps of the scene, each frame by its name and each interaction by what it is, to go to; a step that waits for the reader is marked, and the caption says it is their turn. A story with several scenes offers a choice of them, two uses of one cast apart; every scene of the story is listed at once, wherever it stands on the page. **GIF** and **Video** record the scene as the frame shows it, its screen with the symbols of its interactions, with a **Cancel** while they run; a video needs a browser with a video encoder, as Chrome and Edge have. With focus in the panel (click its body, or on the bar or a step), Space plays or pauses, the left and right arrows step by keyframe, Home and End go to the ends, and L turns looping on or off; in its toolbar the arrows move between the controls, and a key with Alt, Ctrl or Cmd is left to Storybook. One recording runs in a story at a time; a panel opened while it runs is told how far it is, and when it ends, focus on its Cancel goes back to the button that started it.
 - **Motion lint panel**: the check the `motion-control check` command runs, each cast against the frames its own figure puts on the page. Its title counts the errors and warnings.
-- **Toolbar**: whether every motion-control scene plays as cuts, as a reader who asked for reduced motion sees it, and whether every scene works only near the viewport. It affects the scenes only, not the CSS `prefers-reduced-motion` of the rest of the story. At their defaults, each scene and the reader's system decide; set, the toolbar wins over a scene's own `reducedMotion` or `lazy` prop. **Player in the frame** shows each scene's own controls and menu in the frame as well: off by default, so the Motion panel is a scene's one player and the frame shows what a slide or a recording shows, the screen with its title and caption.
+- **Toolbar**: one setting, **Motion**: whether every motion-control scene of the story plays as cuts, as a reader who asked for reduced motion sees it. **System** leaves it to the reader's system and each scene, **Reduced** plays every scene as cuts and **Full** plays every movement; set, it wins over a scene's own `reducedMotion` prop. It affects the scenes only, not the CSS `prefers-reduced-motion` of the rest of the story.
 
 ## Installation
 
@@ -39,56 +41,58 @@ export default createConfig("react", {
 });
 ```
 
-Its preview wraps every story in `withMotionControl` and starts the toolbar's three globals at their defaults. A Storybook that does not load the addon's preview annotations adds them itself, since Storybook refuses to set a global it was not given at the start:
+Registering the addon is all a Storybook needs: its preview annotations wrap every story and start the addon's global at its default.
+
+Where addon annotations are not loaded for you, as in portable stories and in a Vitest setup file, import the `/preview` entry and hand it to `setProjectAnnotations` beside the project's own:
 
 ```typescript
-import {
-  KEY_FRAME_PLAYER,
-  KEY_LAZY,
-  KEY_REDUCED_MOTION,
-  withMotionControl,
-} from "@canonical/storybook-addon-motion-control";
+import * as motionControl from "@canonical/storybook-addon-motion-control/preview";
+import { setProjectAnnotations } from "@storybook/react-vite";
+import * as projectAnnotations from "./preview";
 
-export default {
-  decorators: [withMotionControl],
-  initialGlobals: {
-    [KEY_REDUCED_MOTION]: "user",
-    [KEY_LAZY]: "scene",
-    [KEY_FRAME_PLAYER]: "hidden",
-  },
-};
+setProjectAnnotations([motionControl, projectAnnotations]);
 ```
-
-A story wrapped twice, by the addon's preview and by its own decorators, is joined to the manager once: a `withMotionControl` inside another does nothing of its own.
 
 ## Per story
 
-The toolbar's settings are three globals: `motionReducedMotion` (`"user"`, `"always"` or `"never"`), `motionLazy` (`"scene"`, `"near"` or `"everywhere"`) and `motionFramePlayer` (`"hidden"` or `"shown"`), named by `KEY_REDUCED_MOTION`, `KEY_LAZY` and `KEY_FRAME_PLAYER`. A story that sets one shows its scenes that way, and that control of the toolbar is locked; the others stay the reader's:
+The package's root exports types only: `MotionControlGlobals` and `MotionControlParameters`, for what a story sets.
+
+The toolbar's setting is one global, `motionControl`, an object with `reducedMotion`: `"user"` (System, the default), `"always"` (Reduced) or `"never"` (Full). A story that sets it shows its scenes that way, and the toolbar's control is locked:
 
 ```typescript
 export const ReducedMotion: Story = {
-  globals: { motionReducedMotion: "always" },
+  globals: { motionControl: { reducedMotion: "always" } },
 };
 ```
 
-Chromatic takes the same globals in its modes, to snapshot a story both ways:
+Chromatic takes the same global in its modes, to snapshot a story both ways:
 
 ```typescript
 parameters: {
   chromatic: {
     modes: {
-      full: { motionReducedMotion: "never", motionLazy: "everywhere" },
-      reduced: { motionReducedMotion: "always", motionLazy: "everywhere" },
+      full: { motionControl: { reducedMotion: "never" } },
+      reduced: { motionControl: { reducedMotion: "always" } },
     },
   },
 },
 ```
 
-`parameters: { motionControl: { disable: true } }` (`PARAM_KEY`) switches the addon off for a story: its panels and its toolbar controls are gone and its scenes are left alone. Docs pages are always left alone. While a scene records, every toolbar control is locked, so the recording shows one way throughout.
+The parameter is under the same key. `disable` switches the addon off for a story, a component or a whole Storybook: its panels and its toolbar control are gone, and its scenes are left alone.
+
+```typescript
+export const Off: Story = {
+  parameters: { motionControl: { disable: true } },
+};
+```
+
+Docs pages are always left alone. While a scene records, the toolbar's control is locked, so the recording shows one way throughout.
 
 ## How it reaches a scene
 
-`withMotionControl` wraps the story in `MotionProvider` from `@canonical/react-motion-control`, with `force` on so the toolbar's settings win over each scene's own props (its player in the frame is hidden with `show`, as `MotionSlide` hides it, on top of what the scene hides itself), and over a `MotionProvider force` the story puts inside it: the outermost forcing provider wins. The provider calls its `onMotion` with an id for each use of a scene, the scene and what `useMotion` gives for it, again as the scene moves, and with `null` once the scene is gone; the addon keeps the scenes by id and moves them as the panel asks with `play`, `pause`, `seek`, `stepKeyframe`, `cycleSpeed` and `setLoop`.
+The addon's preview decorator wraps the story in `MotionProvider` from `@canonical/react-motion-control`, with `force` on, so what it sets wins over each scene's own props, and over a `MotionProvider force` the story puts inside it: the outermost forcing provider wins. It forces three things: `reducedMotion`, when the toolbar sets it; `lazy` off, so every scene of the story works wherever it stands and is laid out, listed in the panel and checked by the lint panel at once, also below the fold of the canvas; and `show` with the title, the caption and the controls all hidden, so the frame holds the screen alone. The provider calls its `onMotion` with an id for each use of a scene, the scene and what `useMotion` gives for it, again as the scene moves, and with `null` once the scene is gone; the addon keeps the scenes by id and moves them as the panel asks with `play`, `pause`, `seek`, `stepKeyframe`, `cycleSpeed` and `setLoop`. A story wrapped twice is joined to the manager once.
+
+The panel reads a scene's caption from the same description of the moment the scene's figure draws (`describeMoment` of `@canonical/motion-control`), worked out in the manager from the scene's timeline and its position, so the preview sends no more for it than each frame's short code.
 
 The preview tells the manager only while a panel listens. Storybook draws every panel at once and tells each it is active, so a panel listens only while it is the one picked and the panel area is open, as `getIsPanelShown()` measures it (closing it by its button, Alt+A or full screen leaves it no size; on a narrow screen the panels are in a drawer that is drawn only while open): it says so then and every two seconds, and that it stops when it is no longer in view; the preview stops on its own after five seconds without word. It tells what scenes there are when one comes, goes or is laid out again, and in between only small ticks of the scenes that moved, gathered every 50 ms. The React package knows nothing of Storybook: the addon depends on it, never the reverse.
 
