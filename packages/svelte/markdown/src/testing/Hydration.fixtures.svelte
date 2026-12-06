@@ -11,7 +11,13 @@
     stored = false,
     sanitize = true,
     tagKinds,
+    generatedIdPrefix = false,
   }: HydrationFixtureProps = $props();
+
+  // An id prefix from `$props.id()`, the same on the server and in the
+  // browser, ending with the hyphen an id prefix needs.
+  const uid = $props.id();
+  const idPrefix = $derived(generatedIdPrefix ? `${uid}-` : undefined);
 
   const components = $derived(fixtureComponents[tags]);
   // A tree read when the text was saved, stored as JSON and read back, or a
@@ -22,12 +28,16 @@
       : stored
         ? (JSON.parse(
             JSON.stringify(
-              readMarkdown(source, { sanitize, tags: components, tagKinds })
-                .tree,
+              readMarkdown(source, {
+                sanitize,
+                tags: components,
+                tagKinds,
+                idPrefix,
+              }).tree,
             ),
           ) as MarkdownRoot)
         : undefined,
   );
 </script>
 
-<article>{#if drawnTree}<MarkdownTree tree={drawnTree} {components} {tagKinds} />{:else}<Markdown {source} {components} {sanitize} {tagKinds} />{/if}</article>
+<article>{#if drawnTree}<MarkdownTree tree={drawnTree} {components} {tagKinds} {idPrefix} />{:else}<Markdown {source} {components} {sanitize} {tagKinds} {idPrefix} />{/if}</article>

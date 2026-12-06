@@ -1,5 +1,14 @@
 # @canonical/markdown-svelte
 
+> **Stability: experimental.** This package's API is under review and may
+> change in any release, without a breaking-change notice, until that review
+> is done. One open question is how natural the SvelteKit integration should
+> be without making Kit a dependency, including whether an optional `./kit`
+> entry is wanted later; for now there is none, only the recipe under "With
+> SvelteKit". Reading and guarding come from `@canonical/markdown-core`, which
+> is not experimental: what a text or a stored tree may draw does not depend
+> on this package.
+
 Renders text written by anyone through design-system elements, in Svelte 5,
 on the server and in the browser. A text is GitHub-flavoured Markdown with
 GitHub-style admonitions; the components map decides how each element is
@@ -302,6 +311,77 @@ a `MarkdownTree` the same list as the reading its tree came from.
   linkSchemes={["ds"]}
 />
 ```
+
+## With SvelteKit
+
+Nothing in the package depends on SvelteKit: it imports only Svelte and
+`@canonical/markdown-core`, never `$app/*` or `@sveltejs/kit`, and Kit is not
+a peer dependency. A Kit application needs no adapter. Read the text on the
+server in a `load` function and return the tree as page data; Kit serialises
+it with devalue, and it comes back as the same plain data.
+
+```ts
+// +page.server.ts
+import { readMarkdown } from "@canonical/markdown-core";
+import { components } from "$lib/markdown.js";
+
+export async function load() {
+  const source = await getReleaseNotes();
+  const { tree } = readMarkdown(source, { tags: components });
+  return { tree };
+}
+```
+
+```svelte
+<!-- +page.svelte -->
+<script lang="ts">
+  import { MarkdownTree } from "@canonical/markdown-svelte";
+  import { components } from "$lib/markdown.js";
+
+  const { data } = $props();
+</script>
+
+<article>
+  <MarkdownTree tree={data.tree} {components} />
+</article>
+```
+
+The page draws the tree with no parser in its bundle, in the server render
+and again on hydration. A link is a plain `<a href>`, which Kit's router
+handles like any other. To set Kit's link options, override `a` and add the
+attribute, naming the props you pass on, or set it on an element around the
+document: Kit reads `data-sveltekit-*` attributes from a link's ancestors.
+
+```svelte
+<!-- $lib/KitLink.svelte -->
+<script lang="ts">
+  import type { MarkdownElementProps } from "@canonical/markdown-svelte";
+
+  const { href, title, id, class: className, children }: MarkdownElementProps =
+    $props();
+</script>
+
+<a {href} {title} {id} class={className} data-sveltekit-preload-data="hover">
+  {@render children?.()}
+</a>
+```
+
+```svelte
+<article data-sveltekit-preload-data="hover">
+  <MarkdownTree tree={data.tree} {components} />
+</article>
+```
+
+Give each document on a page its own `idPrefix`, and give `MarkdownTree` the
+prefix the tree was read with. A tree read in `load` needs a prefix known
+there, such as one built from the document's slug, returned with the tree.
+`$props.id()`, the same on the server and in the browser, serves when the
+page reads the text itself with `Markdown`:
+`` idPrefix={`${$props.id()}-`} ``.
+
+The package's tests check a tree's round trip through devalue and the markup
+drawn from it, and a server render hydrated with an `idPrefix` from
+`$props.id()`; they do not run a Kit application.
 
 ## On the server
 

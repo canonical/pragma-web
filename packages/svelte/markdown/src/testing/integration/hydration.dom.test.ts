@@ -5,6 +5,7 @@ import Fixture from "../Hydration.fixtures.svelte";
 import {
   featureCases,
   fuzzCases,
+  generatedIdCase,
   hostileCases,
   hostileTreeCases,
   hydrationCases,
@@ -88,6 +89,28 @@ describe("server render, then hydration", () => {
     button.click();
     flushSync();
     expect(button.textContent).toBe("Clicks: 1");
+  });
+
+  it("keeps the server's elements and ids with an id prefix from $props.id()", () => {
+    const name = "an id prefix from $props.id()";
+    const container = document.body.appendChild(document.createElement("div"));
+    container.innerHTML = serverMarkup[name] as string;
+    const before = elementsOf(container);
+    const ids = before.map((element) => element.id);
+    apps.push(
+      hydrate(Fixture, {
+        target: container,
+        props: generatedIdCase,
+        recover: false,
+      }),
+    );
+    flushSync();
+
+    expect(elementsOf(container)).toEqual(before);
+    expect(elementsOf(container).map((element) => element.id)).toEqual(ids);
+    expect(container.querySelector("h1")?.id).toMatch(
+      /^[A-Za-z][\w-]*-user-content-counting$/,
+    );
   });
 
   it("notices when the browser's components differ from the server's", () => {

@@ -36,6 +36,16 @@ export const modeCases: Readonly<Record<string, HydrationFixtureProps>> = {
   "a stored tree": { source: COUNTER_TEXT, tags: "counter", stored: true },
 };
 
+/**
+ * A text drawn with an id prefix from `$props.id()`, which a browser-only
+ * render would number differently from the server.
+ */
+export const generatedIdCase: HydrationFixtureProps = {
+  source: PLAIN_TEXT,
+  tags: "none",
+  generatedIdPrefix: true,
+};
+
 /** Every feature document that reads without errors, with its tags. */
 export const featureCases: Readonly<Record<string, HydrationFixtureProps>> =
   Object.fromEntries(
@@ -272,6 +282,7 @@ export const fuzzCases: Readonly<Record<string, HydrationFixtureProps>> =
 /** Every case the server renders ahead of the hydration tests. */
 export const hydrationCases: Readonly<Record<string, HydrationFixtureProps>> = {
   ...modeCases,
+  "an id prefix from $props.id()": generatedIdCase,
   ...featureCases,
   ...hostileCases,
   ...hostileTreeCases,

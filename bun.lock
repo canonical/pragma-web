@@ -1836,6 +1836,7 @@
         "@types/node": "^26.0.0",
         "@vitest/browser": "^5.0.0",
         "@vitest/browser-playwright": "^5.0.0",
+        "devalue": "^5.9.4",
         "jsdom": "^31.0.0",
         "playwright": "^1.61.1",
         "storybook": "^10.6.0",

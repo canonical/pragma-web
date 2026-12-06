@@ -21,6 +21,8 @@ export type HydrationFixtureProps = {
   readonly tagKinds?: Readonly<
     Record<string, "block" | "inline" | "interactive" | undefined>
   >;
+  /** Whether to give the drawer an `idPrefix` built from `$props.id()`. */
+  readonly generatedIdPrefix?: boolean;
   /** Whether raw HTML in the text is removed rather than shown as text. */
   readonly sanitize?: boolean;
 };
