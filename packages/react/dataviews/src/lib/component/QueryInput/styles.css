@@ -88,7 +88,7 @@
     }
 
     & .search-icon {
-      --icon-size: var(--dimension-200);
+      --icon-size: var(--ds-typography-body-font-size, var(--dimension-200));
 
       flex: none;
       /* The row also spaces the hidden count. Adjust only the mark's gap. */
