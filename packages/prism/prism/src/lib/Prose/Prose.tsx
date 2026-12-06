@@ -1,3 +1,4 @@
+import { normalizeUri } from "micromark-util-sanitize-uri";
 import { type ReactElement, useMemo } from "react";
 import Markdown, { type Components, defaultUrlTransform } from "react-markdown";
 import { useFragment } from "react-relay";
@@ -25,13 +26,17 @@ export default function Prose({
   ...props
 }: ProseProps): ReactElement {
   const things = useFragment(prismProseFragment, mentions ?? null);
+  // Markdown percent-encodes a link's target before anyone reads it, so
+  // each name is kept as written and as Markdown will hand it over.
   const byName = useMemo(
     () =>
       new Map(
-        (things ?? []).flatMap((thing) => [
-          [thing.uri, thing],
-          [thing._meta.curie, thing],
-        ]),
+        (things ?? []).flatMap((thing) =>
+          [thing.uri, thing._meta.curie].flatMap((name) => [
+            [name, thing] as const,
+            [normalizeUri(name), thing] as const,
+          ]),
+        ),
       ),
     [things],
   );

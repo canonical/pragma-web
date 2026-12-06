@@ -33,7 +33,7 @@ export default function CardView({
       {...props}
     >
       <DsCard.Header>
-        <p className={`${componentCssClassName}-label`}>
+        <p className={`${componentCssClassName}-label`} dir="auto">
           {home === undefined ? (
             label
           ) : (

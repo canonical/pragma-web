@@ -23,7 +23,7 @@ export default function RowView({
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       {...props}
     >
-      <span className={`${componentCssClassName}-label`}>
+      <span className={`${componentCssClassName}-label`} dir="auto">
         {home === undefined ? (
           slots.label
         ) : (

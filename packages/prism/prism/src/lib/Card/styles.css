@@ -1,11 +1,12 @@
 /* The design system's card, four columns wide on the intrinsic grid (two
- * side by side from eight columns, with no breakpoint). Inside it, one size
+ * side by side from eight columns, with no breakpoint), unless a `Cards`
+ * group gives it another span. Inside it, one size
  * of text on the 8px rhythm: the label in ink, the category in the muted
  * colour and the location in ink after it (a location is where a thing
  * lives, worth reading; a category is what it is, already implied), and the
  * terms as tight rows parted by hairlines. */
 .prism-card {
-  --card-span: 4;
+  grid-column: span var(--card-span, 4);
 }
 
 .prism-card-label,

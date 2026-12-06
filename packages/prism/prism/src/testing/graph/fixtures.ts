@@ -229,6 +229,13 @@ export const arabicNote = defineThing({
   facts: [literal("الطبقة", "عامة")],
 });
 
+/** A thing whose IRI Markdown must percent-encode. */
+export const accentedNote = defineThing({
+  local: "libellé",
+  type: classes.note,
+  label: "Libellé",
+});
+
 /** Every thing of the graph, by IRI. */
 export const things: ReadonlyMap<string, TestThing> = new Map(
   [
@@ -242,5 +249,6 @@ export const things: ReadonlyMap<string, TestThing> = new Map(
     noteB,
     longNote,
     arabicNote,
+    accentedNote,
   ].map((thing) => [thing.uri, thing]),
 );

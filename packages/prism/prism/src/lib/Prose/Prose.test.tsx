@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { useLazyLoadQuery } from "react-relay";
 import { describe, expect, it } from "vitest";
 import {
+  accentedNote,
   button,
   createTestEnvironment,
   GraphSite,
@@ -13,9 +14,15 @@ import {
 import { warmQuery } from "../warmQuery/index.js";
 import Prose from "./Prose.js";
 
-const variables = { first: link.uri, second: button.uri };
+const mentioned = { first: link.uri, second: button.uri };
 
-function MentioningText({ text }: { readonly text: string }) {
+function MentioningText({
+  text,
+  variables,
+}: {
+  readonly text: string;
+  readonly variables: typeof mentioned;
+}) {
   const { first, second } = useLazyLoadQuery<MentionsTestQuery>(
     mentionsTestQuery,
     variables,
@@ -27,7 +34,7 @@ function MentioningText({ text }: { readonly text: string }) {
   return <Prose mentions={mentions}>{text}</Prose>;
 }
 
-async function renderText(text: string) {
+async function renderText(text: string, variables = mentioned) {
   const environment = createTestEnvironment();
 
   await warmQuery(environment, mentionsTestQuery, variables);
@@ -35,7 +42,7 @@ async function renderText(text: string) {
   return render(
     <GraphSite environment={environment}>
       <Suspense>
-        <MentioningText text={text} />
+        <MentioningText text={text} variables={variables} />
       </Suspense>
     </GraphSite>,
   );
@@ -82,6 +89,26 @@ describe("Prose", () => {
       screen.getByRole("link", { name: "the guide" }).getAttribute("href"),
     ).toBe("https://example.com/guide");
     expect(document.querySelector("script")).toBeNull();
+  });
+
+  it("finds a mentioned thing whose IRI Markdown percent-encodes", async () => {
+    await renderText(`See [it](${accentedNote.uri}).`, {
+      first: link.uri,
+      second: accentedNote.uri,
+    });
+
+    expect(screen.getByRole("paragraph").textContent).toBe("See Libellé.");
+  });
+
+  it("drops a script or data address, keeping the words", async () => {
+    await renderText(
+      "[one](javascript:alert(1)) and [two](data:text/html,x) stay words.",
+    );
+
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByRole("paragraph").textContent).toBe(
+      "one and two stay words.",
+    );
   });
 
   it("renders plain Markdown with no mentions given", () => {

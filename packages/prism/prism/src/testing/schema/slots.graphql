@@ -1,12 +1,12 @@
-# The slots of canonical/pragma-core#313, which this repository's contract
-# (packages/prism/contract) does not have yet. Every name and description
-# below is copied from that pull request's contract.graphql, so that when the
-# published contract is installed this file is deleted, the engine's schema is
-# regenerated, and its compiled artifacts do not change.
+# The slots of the published Prism contract, which this repository's contract
+# (packages/prism/contract) does not have yet: a test-only extension of it.
+# Every name, argument and description is the published contract's, word for
+# word, so that installing that contract means deleting this file and
+# regenerating the engine's schema, with no change to its compiled artifacts.
 #
-# It is read twice: by scripts/writeSchema.ts, which merges it into the schema
-# the engine's Relay fragments compile against, and by the tests and stories,
-# which answer the engine's queries from fixtures through it.
+# scripts/writeSchema.ts merges it into the schema the engine's fragments
+# compile against; the tests and stories answer the engine's queries from
+# fixtures through it.
 
 extend type EntityMeta {
   "The same eight questions answered for every node."
@@ -24,11 +24,12 @@ stated.
 """
 type EntitySlots {
   """
-  What it is called: exactly `_meta.title(lang)`. The first of the class's
-  `titleFrom` property, its `labelFrom` property, rdfs:label, skos:prefLabel,
-  then the class's own String property named `name`, then one named `title`,
-  that has a literal: its literal in the requested language, else untagged,
-  else the least tag's; else the local name, else the IRI. TOTAL.
+  What it is called: exactly `_meta.title(lang)`. Required: the first of the
+  class's `titleFrom` property, its `labelFrom` property, rdfs:label and
+  skos:prefLabel that has a literal, read in the requested language (exact
+  tag, else untagged, else the least tag's); else the local name, else the
+  IRI. A provider may add tiers of its own before the local name (a provider
+  convenience, not a rule). TOTAL.
   """
   label(lang: String = "en"): String!
   """
@@ -38,11 +39,11 @@ type EntitySlots {
   """
   category(lang: String = "en"): String!
   """
-  A sentence or two: the first of the class's `commentFrom` property,
-  rdfs:comment, its own String property named `summary`, its
-  `definitionFrom` property, skos:definition, its own String property named
-  `description`, and dcterms:description, that has a literal; read in the
-  language like `label`. Null when none has one.
+  A sentence or two. Required: the first of the class's `commentFrom`
+  property, rdfs:comment, its `definitionFrom` property, skos:definition and
+  dcterms:description that has a literal, read in the language like `label`.
+  A provider may add tiers of its own (a provider convenience, not a rule).
+  Null when none has one.
   """
   description(lang: String = "en"): String
   """
@@ -67,12 +68,13 @@ type EntitySlots {
 
 """
 One property value a node shows. A pointer slot walks its chain in order: a
-property with a literal answers with its least literal (by lexical form, so
-"10" comes before "9"); otherwise its IRIs, never the node's own, are tried in
-code-point order, at most sixteen of them, and the first that names a node
-answers. An IRI that names no node is skipped, so a slot never points at
-nothing and is null when no property answers. A single- and a multi-valued
-property read the same way.
+property with a literal answers with it (among several string literals, the
+least by code-point order of the lexical form, so "10" comes before "9"; among
+literals of other datatypes, the provider's choice); otherwise the first of its
+IRIs, in code-point order and never the node's own, that names a node answers.
+An IRI that names no node is skipped, so a slot never points at nothing and is
+null when no property answers. A single- and a multi-valued property read the
+same way.
 """
 type EntityFact {
   """

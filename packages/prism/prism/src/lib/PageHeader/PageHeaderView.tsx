@@ -44,7 +44,9 @@ export default function PageHeaderView({
           </ol>
         </nav>
       ) : null}
-      <h1 className={`${componentCssClassName}-label`}>{label}</h1>
+      <h1 className={`${componentCssClassName}-label`} dir="auto">
+        {label}
+      </h1>
       <p className={`${componentCssClassName}-kind`}>
         <span className={`${componentCssClassName}-category`}>{category}</span>
         {location ? (
