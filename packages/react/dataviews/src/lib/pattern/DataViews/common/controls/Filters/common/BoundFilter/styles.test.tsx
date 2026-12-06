@@ -57,11 +57,13 @@ describe("BoundFilter stylesheet", () => {
 
   it("renders the structure the stylesheet's combinators assume", () => {
     const bound = mounted();
-    expect(bound.querySelector(":scope > input.input")).toHaveClass(
+    const input = bound.querySelector(":scope > input.bound-input");
+    expect(input).toHaveClass(
       "spacing-control-seat",
       "stroke-paint",
       "stroke-block-end",
     );
+    expect(input).not.toHaveClass("input");
     expect(bound.querySelector(":scope > .clear")).not.toBeNull();
   });
 

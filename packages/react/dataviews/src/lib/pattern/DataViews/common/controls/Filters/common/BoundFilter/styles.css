@@ -13,7 +13,7 @@
    * submitting.
    */
   .ds.data-views-filters-bound {
-    & > .input {
+    & > .bound-input {
       --ds-stroke-width: var(--dimension-stroke-thickness-medium);
       --ds-stroke-color: var(--form-input-border-color, var(--color-border));
       box-sizing: border-box;
@@ -22,6 +22,21 @@
       font-family: inherit;
       color: inherit;
       background: var(--color-foreground-input);
+
+      /* The date editor must fit the same seat as the other native entries. */
+      &[type="date"] {
+        &::-webkit-datetime-edit,
+        &::-webkit-datetime-edit-fields-wrapper {
+          padding-block: 0;
+        }
+      }
+
+      &[aria-invalid="true"] {
+        --ds-stroke-color: var(
+          --form-input-border-color-error,
+          var(--color-border-error)
+        );
+      }
 
       @media (forced-colors: active) {
         &:not(:focus-visible) {

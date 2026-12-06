@@ -31,13 +31,14 @@
        the block-end stroke is paint (SP-5), so it takes no layout. */
     & > .operator,
     & > .input {
+      --_text-filter-stroke-color: var(--color-border);
       box-sizing: border-box;
       margin-block: 0 var(--ds-control-grid-compensation);
       padding-block: var(--ds-control-padding-block);
       padding-inline: var(--ds-spacing-field);
       border: 0;
       box-shadow: inset 0 calc(-1 * var(--dimension-stroke-thickness-medium)) 0
-        var(--color-border);
+        var(--_text-filter-stroke-color);
       font: inherit;
       line-height: var(--ds-typography-body-line-height);
 
@@ -47,6 +48,13 @@
           outline-offset: calc(-1 * var(--dimension-stroke-thickness-medium));
         }
       }
+    }
+
+    & > .input[aria-invalid="true"] {
+      --_text-filter-stroke-color: var(
+        --form-input-border-color-error,
+        var(--color-border-error)
+      );
     }
 
     /* A drop-down select lays its text on line-height normal whatever the
