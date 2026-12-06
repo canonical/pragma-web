@@ -74,6 +74,10 @@ export default class Player {
   timeMode: TimeMode = "elapsed";
   /** The step that waits for the reader to do it themselves, when one does. */
   awaiting: number | undefined;
+  /** Whether the frames have been drawn: at once, or for a deferred figure, once `prepare` has run. */
+  prepared = false;
+  /** Whether the clock was stopped by `suspend` rather than by the reader, so `resume` starts it again. */
+  suspended = false;
 
   private readonly frames: Frames;
   private readonly profile: Profile;
@@ -176,6 +180,22 @@ export default class Player {
       this.bar.appendChild(segment);
     });
     this.listen();
+    if (context.deferred) {
+      // Until it is prepared, the figure shows its first frame as it is: it takes its place on the page, and
+      // nothing is measured, fitted or described.
+      this.render((this.timeline.steps[0] as FrameStep).frame);
+    } else {
+      this.prepare();
+    }
+  }
+
+  /**
+   * Draws the scene's frames, once: fits the screen to the tallest and shows the first moment. A figure that is
+   * not deferred is prepared as it is made; every method that shows a moment prepares it first.
+   */
+  prepare(): void {
+    if (this.prepared) return;
+    this.prepared = true;
     this.fit();
     this.pose(0, 0);
   }
@@ -205,6 +225,7 @@ export default class Player {
    */
   pose(index: number, progress: number): void {
     assertPresent(this.timeline.steps.at(index), `step ${index + 1}`);
+    this.prepare();
     const key = this.timeline.steps[
       findKeyframe(this.timeline, index)
     ] as FrameStep;
@@ -262,7 +283,9 @@ export default class Player {
 
   /** Starts the clock. At the end the scene starts again, unless it is set not to loop. */
   play(): void {
+    this.suspended = false;
     if (this.playing) return;
+    this.prepare();
     this.playing = true;
     this.showPlaying();
     this.run += 1;
@@ -305,9 +328,25 @@ export default class Player {
 
   /** Stops the clock where it is. */
   pause(): void {
+    this.suspended = false;
     this.playing = false;
     this.run += 1;
     this.showPlaying();
+  }
+
+  /**
+   * Stops the clock where it is, as `pause` does, but only while the scene plays, and remembers that it was
+   * playing: for a figure that leaves the viewport. A scene the reader paused is left as it is.
+   */
+  suspend(): void {
+    if (!this.playing) return;
+    this.pause();
+    this.suspended = true;
+  }
+
+  /** Starts the clock again from where `suspend` stopped it; a scene stopped any other way stays as it is. */
+  resume(): void {
+    if (this.suspended) this.play();
   }
 
   /**
@@ -409,6 +448,7 @@ export default class Player {
       measure,
       rightToLeft: getComputedStyle(this.screen).direction === "rtl",
       scroll: this.profile.scroll,
+      reduced: this.context.reducedMotion === true,
       label: (name) => {
         const frame = this.frames[name] ?? { id: name, state: "" };
         const later = "later" in frame && frame.later;

@@ -12,7 +12,13 @@ import type { MotionSceneProps } from "./types.js";
 
 const mount = (props: Partial<MotionSceneProps> = {}) =>
   render(
-    <MotionScene scene={REMOVE} profile={PROFILE} autoPlay={false} {...props}>
+    <MotionScene
+      scene={REMOVE}
+      profile={PROFILE}
+      autoPlay={false}
+      lazy={false}
+      {...props}
+    >
       {frames}
     </MotionScene>,
   );

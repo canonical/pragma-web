@@ -11,7 +11,13 @@ afterEach(() => {
 
 const mount = (props: Partial<MotionSlideProps> = {}) =>
   render(
-    <MotionSlide scene={REMOVE} profile={PROFILE} autoPlay={false} {...props}>
+    <MotionSlide
+      scene={REMOVE}
+      profile={PROFILE}
+      autoPlay={false}
+      lazy={false}
+      {...props}
+    >
       {frames}
     </MotionSlide>,
   );
