@@ -370,16 +370,22 @@ sanitised.
 
 A text valid in every mode draws the same as an MDX page as through
 `Markdown`: every corpus document both accept does. MDX is not Markdown,
-though, and the parity test counts where the two differ over the 652
-CommonMark examples and the corpus (775 texts): 540 draw the same, MDX
-refuses 109, and the other 126 differ for one of four reasons.
+though. The parity test draws each of the 652 CommonMark examples and the
+corpus documents (775 texts) three ways, through `Markdown`, compiled as
+plain Markdown (MDX's `md` format, on micromark) and compiled as MDX, and
+names the cause of each difference where the drawings differ: between the
+first two, it is how the text is read; between the last two, the MDX
+language. 540 draw the same, MDX refuses 109, and the other 126 differ:
 
-| Difference | Texts | Example |
-|---|---|---|
-| Indentation of four columns: MDX has no indented code, so indented lines, indented code inside a tag included, are a paragraph to it | 52 | `<Callout>` + blank line + `    code` draws code through `Markdown`, a paragraph in MDX |
-| Raw HTML: `Markdown` removes it (or shows it as text); MDX reads a lower-case tag as JSX and draws it | 56 | `<kbd>x</kbd>` |
-| Braces, `import` and `export`: MDX runs them as JavaScript; `Markdown` shows them as text | 10 | `{1, 2, 3}` draws `3` in MDX |
-| Unsafe URLs and attributes: `Markdown` empties them or refuses the tag; MDX, trusted, keeps them | 8 | `[x](javascript:alert(1))` |
+| Cause | Where it shows | Texts | Example |
+|---|---|---|---|
+| Indentation: MDX has no indented code, and four columns mean nothing to it | MDX language | 49 | `    code` after a blank line draws code through `Markdown`, a paragraph in MDX |
+| Raw HTML: `Markdown` removes it (or shows it as text); MDX reads a lower-case tag as JSX and draws it | MDX language | 34 | `<kbd>x</kbd>` |
+| A tag `Markdown` refuses (a refused attribute, a brace value), so it reads the text as plain Markdown; MDX draws the component with it | reading | 31 | `<Link href="javascript:alert(1)">x</Link>` |
+| Unsafe URLs: `Markdown` removes them; MDX, trusted, keeps them | reading | 8 | `[x](javascript:alert(1))` |
+| Braces, `import` and `export`: MDX runs them as JavaScript; `Markdown` shows them as text | MDX language | 4 | `{1, 2, 3}` draws `3` in MDX |
+| Single tildes: MDX's remark-gfm strikes `~one~` through; `Markdown` leaves it as text | reading | none in the corpus | `~one~` |
+| The parsers: every class of the core README's "Differences from the previous reader" also separates MDX, which reads with micromark, from `Markdown` | reading | none in the corpus | `-`, two blank lines, `-` |
 
 MDX also refuses what is not valid MDX, which `Markdown` reads: a `<`
 before a digit or a space, autolinks in angle brackets, HTML comments.

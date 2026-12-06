@@ -22,10 +22,11 @@ import { Markdown } from "../../index.js";
 import { MDX_PLUGINS } from "../../lib/createMdxVitePreset/constants.js";
 
 /** Compile a text as an MDX page with the Vite preset's plugins and draw it. */
-function drawMdx(source: string): string {
+function drawMdx(source: string, format: "mdx" | "md" = "mdx"): string {
   const { default: Page } = evaluateSync(source, {
     ...runtime,
     ...MDX_PLUGINS,
+    format,
   });
   // The corpus components take the props MDX passes; its map type is narrower.
   return renderToStaticMarkup(<Page components={corpusComponents as never} />);
@@ -67,49 +68,170 @@ const accepted = [
 );
 
 /**
- * Why compiled MDX draws a text otherwise than `Markdown` does, tested in
- * order; the first that applies names the difference. MDX is a language of
- * its own: it has no indented code, so indentation means nothing to it; no
- * raw HTML (a lower-case tag is a JSX element); it runs braces and
- * `import`/`export` as JavaScript; and it is trusted, so nothing is
- * sanitised. The texts MDX refuses (raw HTML it cannot read as JSX,
- * autolinks in angle brackets, a `<` before a digit) are counted apart.
+ * The causes a difference between compiled MDX and `Markdown` has. Each is
+ * found where the drawings differ, by comparing three of them: `Markdown`'s;
+ * the same text compiled as plain Markdown (MDX's `md` format: micromark,
+ * the previous reader's parser, with the preset's plugins); and the text
+ * compiled as MDX. Where `Markdown` and plain Markdown differ, the cause is
+ * the reading (the parsers, sanitising, single tildes); where plain
+ * Markdown and MDX differ, it is the MDX language.
  */
-const CAUSES: readonly (readonly [
-  string,
-  (source: string, markdown: string, mdx: string) => boolean,
-])[] = [
-  [
-    "expressions and imports, which MDX runs",
-    (source) => /[{}]|^(?:import|export)\s/m.test(source),
-  ],
-  [
-    "indentation of four columns, which MDX does not read as code",
-    (source, markdown, mdx) =>
-      /^(?: {4}|\t)/m.test(source) ||
-      markdown.split("<pre>").length > mdx.split("<pre>").length,
-  ],
-  [
-    "raw HTML, which Markdown removes and MDX reads as JSX",
-    (source) => /<[a-z!?/]/.test(source),
-  ],
-  [
-    "unsafe URLs and attributes, which Markdown empties or refuses",
-    (_source, markdown) => /<a>|<img [^>]*alt|<p>See \.<\/p>/.test(markdown),
-  ],
-];
+type Cause =
+  | "tags Markdown refuses, which MDX draws"
+  | "unsafe URLs, which Markdown removes"
+  | "single tildes, which micromark strikes through"
+  | "the parsers, which read the text otherwise"
+  | "indentation, which MDX does not read as code"
+  | "raw HTML, which MDX draws as JSX"
+  | "braces and statements, which MDX runs"
+  | "other rules of the MDX language";
 
-/** Name why MDX draws a text otherwise, or say it does not. */
-function findCause(source: string, markdown: string, mdx: string): string {
-  if (markdown === mdx) {
-    return "identical";
+/** Parse drawn HTML into nodes, ignoring the whitespace between blocks. */
+function parse(html: string): Node[] {
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  return significant(template.content);
+}
+
+/** The children of a node that draw something. */
+function significant(node: Node): Node[] {
+  return Array.from(node.childNodes).filter(
+    (child) => child.nodeType !== 3 || (child.textContent ?? "").trim() !== "",
+  );
+}
+
+/**
+ * Find the first place where two drawings differ: a pair of nodes, either
+ * missing, descending into the same element whose content differs.
+ */
+function findDifference(
+  first: readonly Node[],
+  second: readonly Node[],
+): [Node | undefined, Node | undefined] | undefined {
+  for (
+    let index = 0;
+    index < Math.max(first.length, second.length);
+    index += 1
+  ) {
+    const a = first[index];
+    const b = second[index];
+    if (a !== undefined && b !== undefined && a.isEqualNode(b)) {
+      continue;
+    }
+    if (
+      a instanceof Element &&
+      b instanceof Element &&
+      a.localName === b.localName &&
+      a.getAttribute("href") === b.getAttribute("href") &&
+      a.getAttribute("src") === b.getAttribute("src")
+    ) {
+      return findDifference(significant(a), significant(b)) ?? [a, b];
+    }
+    return [a, b];
   }
-  const cause = CAUSES.find(([, applies]) => applies(source, markdown, mdx));
-  return cause?.[0] ?? "other";
+  return undefined;
+}
+
+/** Name the cause of a place where `Markdown` and plain Markdown differ. */
+function findReadingCause(
+  ours: Node | undefined,
+  theirs: Node | undefined,
+): Cause {
+  if (
+    ours instanceof Element &&
+    theirs instanceof Element &&
+    ours.localName === theirs.localName
+  ) {
+    return "unsafe URLs, which Markdown removes";
+  }
+  const struck =
+    theirs instanceof Element &&
+    (theirs.localName === "del" || theirs.querySelector("del") !== null);
+  return struck && /~/.test(ours?.textContent ?? "")
+    ? "single tildes, which micromark strikes through"
+    : "the parsers, which read the text otherwise";
+}
+
+/** Count the elements of each name a drawing holds. */
+function countElements(html: string): Map<string, number> {
+  const counts = new Map<string, number>();
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  for (const element of template.content.querySelectorAll("*")) {
+    counts.set(element.localName, (counts.get(element.localName) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/**
+ * Name the cause of a place where plain Markdown and MDX differ: a code
+ * block one has and the other not, or a line indented four columns, which
+ * MDX ignores; text with braces or a statement, which MDX runs; an element
+ * MDX draws more of, written as a lower-case tag in the text, which MDX
+ * reads as JSX.
+ */
+function findLanguageCause(
+  source: string,
+  [markdownNode, mdxNode]: [Node | undefined, Node | undefined],
+  markdown: string,
+  mdx: string,
+): Cause {
+  const isPre = (node: Node | undefined) =>
+    node instanceof Element &&
+    (node.localName === "pre" || node.querySelector("pre") !== null);
+  const text = markdownNode?.textContent ?? "";
+  if (/[{}]/.test(text) || /^(?:import|export)\s/m.test(text)) {
+    return "braces and statements, which MDX runs";
+  }
+  const markdownCounts = countElements(markdown);
+  const jsx = [...countElements(mdx)].some(
+    ([name, count]) =>
+      count > (markdownCounts.get(name) ?? 0) &&
+      new RegExp(`<${name}[\\s/>]`).test(source),
+  );
+  if (jsx) {
+    return "raw HTML, which MDX draws as JSX";
+  }
+  if (isPre(markdownNode) !== isPre(mdxNode) || /^(?: {4}|\t)/m.test(source)) {
+    return "indentation, which MDX does not read as code";
+  }
+  return "other rules of the MDX language";
+}
+
+/** Name every cause of the differences between `Markdown` and MDX for a text. */
+function findCauses(source: string): Set<Cause> {
+  const ours = renderToStaticMarkup(
+    <Markdown source={source} components={corpusComponents} />,
+  );
+  const mdx = drawMdx(source);
+  const causes = new Set<Cause>();
+  if (
+    parse(ours).length === parse(mdx).length &&
+    findDifference(parse(ours), parse(mdx)) === undefined
+  ) {
+    return causes;
+  }
+  if (
+    /<[A-Z]/.test(source) &&
+    readMarkdown(source, { tags: CORPUS_TAGS }).errors.length > 0
+  ) {
+    causes.add("tags Markdown refuses, which MDX draws");
+    return causes;
+  }
+  const markdown = drawMdx(source, "md");
+  const reading = findDifference(parse(ours), parse(markdown));
+  if (reading !== undefined) {
+    causes.add(findReadingCause(...reading));
+  }
+  const language = findDifference(parse(markdown), parse(mdx));
+  if (language !== undefined) {
+    causes.add(findLanguageCause(source, language, markdown, mdx));
+  }
+  return causes;
 }
 
 describe("MDX parity", () => {
-  it("differs on the CommonMark examples and the corpus only where MDX is not Markdown", () => {
+  it("differs on the CommonMark examples and the corpus only for named causes, found in the drawings", () => {
     const counts: Record<string, number> = {};
     const documents = [
       ...specExamples.map((example) => example.markdown.replace(/→/g, "\t")),
@@ -121,27 +243,37 @@ describe("MDX parity", () => {
       ].map((document: CorpusDocument) => document.source),
     ];
     for (const source of documents) {
-      const cause = mdxAccepts(source)
-        ? findCause(
-            source,
-            renderToStaticMarkup(
-              <Markdown source={source} components={corpusComponents} />,
-            ),
-            drawMdx(source),
-          )
-        : "refused by MDX";
-      counts[cause] = (counts[cause] ?? 0) + 1;
+      if (!mdxAccepts(source)) {
+        counts["refused by MDX"] = (counts["refused by MDX"] ?? 0) + 1;
+        continue;
+      }
+      const causes = findCauses(source);
+      for (const cause of causes.size === 0 ? ["identical"] : causes) {
+        counts[cause] = (counts[cause] ?? 0) + 1;
+      }
     }
 
     expect(counts).toEqual({
       identical: 540,
-      "expressions and imports, which MDX runs": 10,
-      "indentation of four columns, which MDX does not read as code": 52,
-      "raw HTML, which Markdown removes and MDX reads as JSX": 56,
-      "unsafe URLs and attributes, which Markdown empties or refuses": 8,
       "refused by MDX": 109,
+      "indentation, which MDX does not read as code": 49,
+      "raw HTML, which MDX draws as JSX": 34,
+      "tags Markdown refuses, which MDX draws": 31,
+      "unsafe URLs, which Markdown removes": 8,
+      "braces and statements, which MDX runs": 4,
     });
   }, 120_000);
+
+  it.each([
+    ["~one~", "single tildes, which micromark strikes through"],
+    ["C\n-|", "the parsers, which read the text otherwise"],
+    ["-\n\n\n-", "the parsers, which read the text otherwise"],
+    ["[x](javascript:alert(1))", "unsafe URLs, which Markdown removes"],
+    ["Press <kbd>K</kbd>.", "raw HTML, which MDX draws as JSX"],
+    ["a\n\n    code", "indentation, which MDX does not read as code"],
+  ])("finds what makes %j differ", (source, cause) => {
+    expect([...findCauses(source)]).toEqual([cause]);
+  });
 
   it("covers most of the corpus", () => {
     expect(accepted.length).toBe(35);
