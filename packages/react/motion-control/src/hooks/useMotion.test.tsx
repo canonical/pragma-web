@@ -1,4 +1,5 @@
 import type { Scene } from "@canonical/motion-control/cast";
+import { NEAR } from "@canonical/motion-control/dom";
 import {
   act,
   cleanup,
@@ -127,6 +128,17 @@ describe("useMotion", () => {
       near();
       expect(drawn()).toBe("drawn at 0.55");
       expect(stopped).toBe(1);
+    });
+    it("measures how near the screen is against its own document, so a scene in a frame of the page comes near before it is in view", () => {
+      render(<Harness scene={REMOVE} options={LEFT_OUT} />);
+      const nearing = watchers.find(
+        (one) => one.options.rootMargin !== undefined,
+      );
+      expect(nearing?.options).toEqual({ root: document, rootMargin: NEAR });
+      const inView = watchers.find(
+        (one) => one.options.threshold !== undefined,
+      );
+      expect(inView?.options.root).toBeUndefined();
     });
     it("plays when the screen comes into view, stops when it leaves, goes on when it comes back, and stops watching when gone", () => {
       const { unmount } = render(<Harness scene={REMOVE} options={LEFT_OUT} />);

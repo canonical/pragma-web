@@ -297,13 +297,15 @@ const useMotion = (
       return;
     }
     const screen = assertPresent(screenRef.current, "the screen");
+    // Near is measured against the screen's own document: against the browser's viewport, a scene in a frame of
+    // the page, as a story in Storybook's canvas, is cut off at that frame's edge and comes near only once in view.
     const nearing = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         setNear(true);
         nearing.disconnect();
       },
-      { rootMargin: NEAR },
+      { root: screen.ownerDocument, rootMargin: NEAR },
     );
     const watcher = new IntersectionObserver(
       (entries) => {
