@@ -321,9 +321,9 @@ The documentation-site layer. The dependency arrow points one way — see "The d
 
 | Package | Path | Description |
 |---------|------|-------------|
-| `@canonical/prism-contract` | `packages/prism/contract` | **internal**, now published from canonical/pragma-core — the minimal GraphQL surface a documentation-site provider must offer, plus a subsumption check that a provider satisfies it |
 | `@canonical/prism-pragma-provider` | `packages/prism/pragma-provider` | **internal** — pragma's own provider: the repository's TTL corpus compiled into a conformant GraphQL schema |
-| `@canonical/prism-graph-example` | `packages/prism/graph-example` | **internal** — a hand-written provider that satisfies the same contract without the compiler, so the site's neutrality is measured rather than asserted |
+
+The contract a provider must satisfy, `@canonical/prism-contract`, and its hand-written example provider, `@canonical/prism-graph-example`, live in [canonical/pragma-core](https://github.com/canonical/pragma-core/tree/main/packages/engine); this repository installs the contract from npm.
 
 ### Core Infrastructure
 

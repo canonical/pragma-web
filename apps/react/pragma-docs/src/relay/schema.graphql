@@ -3,7 +3,7 @@
 # provider: @canonical/prism-pragma-provider
 # mode: annotated
 # validated-store: false
-# revision: design-system@0.49.0 code-standards@0.46.0 anatomy-dsl@0.46.0
+# revision: design-system@0.51.0 code-standards@0.51.0 anatomy-dsl@0.51.0
 # prefixing: none
 
 """
@@ -41,7 +41,7 @@ type TokenBinding {
   """
   The tree the binding was reached through: the record's own block for an own-tree binding, the referenced block for an inherited one. Equal to the subject in the own-tree case, so an inherited binding is FILTER(?viaBlock != ?block) with no special case.
   """
-  viaBlocks(first: Int, after: String, last: Int, before: String): UIBlockConnection!
+  viaBlock: UIBlock
 
   """
   The dt:TokenSymbol this record consumes: the rank-th member of the style tuple's anatomy:consumes list. Exactly one per record, and determined by the record's six-tuple identity.
@@ -62,23 +62,6 @@ type TokenBinding {
   The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
   """
   sort: Float
-}
-
-type UIBlockConnection {
-  edges: [UIBlockEdge!]!
-  pageInfo: PageInfo!
-}
-
-type UIBlockEdge {
-  node: UIBlock!
-  cursor: String!
-}
-
-type PageInfo {
-  hasNextPage: Boolean!
-  hasPreviousPage: Boolean!
-  startCursor: String
-  endCursor: String
 }
 
 """
@@ -109,6 +92,8 @@ type ConceptType implements Node & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -161,6 +146,8 @@ type Concept implements Node & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -173,6 +160,13 @@ type ConceptTypeConnection {
 type ConceptTypeEdge {
   node: ConceptType!
   cursor: String!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
 }
 
 """
@@ -247,6 +241,8 @@ type TagCategory implements Node & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -263,6 +259,8 @@ type Tag implements Node & Entity {
 
   """
   The category (facet) a Tag belongs to, e.g. documentation stage, review status, channel, implementation status
+  
+  At least 1 value.
   """
   categories(first: Int, after: String, last: Int, before: String): TagCategoryConnection!
 
@@ -294,6 +292,8 @@ type Tag implements Node & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -456,6 +456,8 @@ type Tier implements Node & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -536,6 +538,8 @@ type SemanticModifier implements Node & Modifier & UIElement & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -571,6 +575,8 @@ type SurfaceModifier implements Node & Modifier & UIElement & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -606,6 +612,8 @@ type ModeModifier implements Node & Modifier & UIElement & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -641,6 +649,8 @@ type ThemeModifier implements Node & Modifier & UIElement & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -673,6 +683,8 @@ type State implements Node & UIElement & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -689,6 +701,8 @@ type ModifierFamily implements Node & UIElement & Entity {
 
   """
   The type every value of this family belongs to: ds:ThemeModifier, ds:ModeModifier, ds:SurfaceModifier or ds:SemanticModifier, each a subclass of ds:Modifier. Each value of the family is typed with it.
+  
+  One of: https://ds.canonical.com/ThemeModifier, https://ds.canonical.com/ModeModifier, https://ds.canonical.com/SurfaceModifier, https://ds.canonical.com/SemanticModifier.
   """
   modifierType: String
 
@@ -713,6 +727,8 @@ type ModifierFamily implements Node & UIElement & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -724,6 +740,139 @@ type ModifierConnection {
 
 type ModifierEdge {
   node: Modifier!
+  cursor: String!
+}
+
+"""
+A UI block that is a variant of a base block, by the '+' naming convention (e.g. Tooltip+Dense is a variant of Tooltip): a modifier-style derivative rather than a prefixed specialisation. See ds:variantOf.
+"""
+type Variant implements Node & UIBlock & UIElement & Entity {
+  """The entity's absolute IRI — the primary key."""
+  uri: ID!
+
+  """Self-describing TBox access for this entity."""
+  _meta: EntityMeta!
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
+
+  """
+  A token binding of this block: one record per consumed symbol per rank, over the block's own anatomy tree and the trees of every block its anatomy references.
+  """
+  tokenBindings: [TokenBinding!]!
+
+  """
+  The variants of this UI Block (inverse of ds:variantOf). E.g. Tooltip has variant Tooltip+Dense.
+  """
+  variants(first: Int, after: String, last: Int, before: String): UIBlockConnection!
+
+  """
+  The base UI Block this block is a variant of, by the '+' naming convention (e.g. Tooltip+Dense is a variant of Tooltip). Distinct from ds:inheritsFrom: a variant is a modifier-style derivative rather than a prefixed specialisation.
+  """
+  variantOfs(first: Int, after: String, last: Int, before: String): UIBlockConnection!
+
+  """
+  The UI Blocks that inherit from / specialise this block (inverse of ds:inheritsFrom). E.g. Tooltip is specialised by DataTooltip.
+  """
+  specializedBies(first: Int, after: String, last: Int, before: String): UIBlockConnection!
+
+  """
+  The UI Block this block inherits from / specialises (e.g. a Data tooltip inherits from Tooltip). Distinct from subcomponent containment: inheritance is an is-a-specialisation relationship.
+  """
+  inheritsFroms(first: Int, after: String, last: Int, before: String): UIBlockConnection!
+
+  """Links a UI Block to its dated change log entries."""
+  changeLogs: [ChangeLogEntry!]!
+
+  """
+  Links a UI Block to the documentation-stage Tag(s) applied to it (e.g. needs:documentation). One facet of the wider Tag vocabulary; the other tag facets are tracked as future work.
+  """
+  documentationStages(first: Int, after: String, last: Int, before: String): TagConnection!
+
+  """Links a UI Block to its configurable properties"""
+  properties: [Property!]!
+
+  """Links a UI Block to applicable modifier families"""
+  modifierFamilies(first: Int, after: String, last: Int, before: String): ModifierFamilyConnection!
+
+  """The tier to which the UI block belongs to"""
+  tier: Tier
+
+  """
+  Detailed specification for correctly using and implementing the UI block.
+  """
+  guidelines: String
+
+  """
+  Free-text (Markdown) usage documentation for the UI block. Subsumes the former whenToUse/whenNotToUse: a usage entry describes the contexts where the component is most appropriate ('When to use'), the contexts where it is NOT appropriate and what to use instead ('When not to use'), and a general description, typically as Markdown sub-sections.
+  """
+  usage: String
+
+  """
+  YAML specification of component structure using the Anatomy DSL. Describes nodes (named/anonymous), edges with cardinality, slots, and CTI-inspired styles.
+  """
+  anatomyDsl: String
+
+  """
+  DEPRECATED. Legacy anatomy field (free-form text). Superseded by ds:anatomyDsl.
+  """
+  anatomyClassic: String
+
+  """Link to the Figma design file for this UI block"""
+  figmaLink: String
+
+  """Log of decisions with [date][author][content]"""
+  decisionLog: String
+
+  """
+  Semantic version of the entity following semver specification
+  
+  Pattern: ^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$.
+  """
+  version: String
+
+  """
+  A comprehensive paragraph of text that states the singular purpose of the entity.
+  """
+  summary: String
+
+  """
+  A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
+  """
+  name: String
+}
+
+type UIBlockConnection {
+  edges: [UIBlockEdge!]!
+  pageInfo: PageInfo!
+}
+
+type UIBlockEdge {
+  node: UIBlock!
+  cursor: String!
+}
+
+type TagConnection {
+  edges: [TagEdge!]!
+  pageInfo: PageInfo!
+}
+
+type TagEdge {
+  node: Tag!
+  cursor: String!
+}
+
+type ModifierFamilyConnection {
+  edges: [ModifierFamilyEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ModifierFamilyEdge {
+  node: ModifierFamily!
   cursor: String!
 }
 
@@ -810,7 +959,11 @@ type Group implements Node & UIBlock & UIElement & Entity {
   """Log of decisions with [date][author][content]"""
   decisionLog: String
 
-  """Semantic version of the entity following semver specification"""
+  """
+  Semantic version of the entity following semver specification
+  
+  Pattern: ^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$.
+  """
   version: String
 
   """
@@ -820,28 +973,10 @@ type Group implements Node & UIBlock & UIElement & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
-}
-
-type TagConnection {
-  edges: [TagEdge!]!
-  pageInfo: PageInfo!
-}
-
-type TagEdge {
-  node: Tag!
-  cursor: String!
-}
-
-type ModifierFamilyConnection {
-  edges: [ModifierFamilyEdge!]!
-  pageInfo: PageInfo!
-}
-
-type ModifierFamilyEdge {
-  node: ModifierFamily!
-  cursor: String!
 }
 
 """
@@ -935,7 +1070,11 @@ type Subcomponent implements Node & UIBlock & UIElement & Entity {
   """Log of decisions with [date][author][content]"""
   decisionLog: String
 
-  """Semantic version of the entity following semver specification"""
+  """
+  Semantic version of the entity following semver specification
+  
+  Pattern: ^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$.
+  """
   version: String
 
   """
@@ -945,6 +1084,8 @@ type Subcomponent implements Node & UIBlock & UIElement & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -1054,7 +1195,11 @@ type Layout implements Node & UIBlock & UIElement & Entity {
   """Log of decisions with [date][author][content]"""
   decisionLog: String
 
-  """Semantic version of the entity following semver specification"""
+  """
+  Semantic version of the entity following semver specification
+  
+  Pattern: ^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$.
+  """
   version: String
 
   """
@@ -1064,6 +1209,8 @@ type Layout implements Node & UIBlock & UIElement & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -1149,7 +1296,11 @@ type Pattern implements Node & UIBlock & UIElement & Entity {
   """Log of decisions with [date][author][content]"""
   decisionLog: String
 
-  """Semantic version of the entity following semver specification"""
+  """
+  Semantic version of the entity following semver specification
+  
+  Pattern: ^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$.
+  """
   version: String
 
   """
@@ -1159,6 +1310,8 @@ type Pattern implements Node & UIBlock & UIElement & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -1249,7 +1402,11 @@ type Component implements Node & UIBlock & UIElement & Entity {
   """Log of decisions with [date][author][content]"""
   decisionLog: String
 
-  """Semantic version of the entity following semver specification"""
+  """
+  Semantic version of the entity following semver specification
+  
+  Pattern: ^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$.
+  """
   version: String
 
   """
@@ -1259,6 +1416,8 @@ type Component implements Node & UIBlock & UIElement & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -1283,7 +1442,7 @@ type Example implements Node {
   """Self-describing TBox access for this entity."""
   _meta: EntityMeta!
 
-  """The code content of the example"""
+  """General typescript coding standards and best practices"""
   code: String
 
   """
@@ -1480,7 +1639,11 @@ type Switch implements Node {
   """Attaches a graph-data projection to a node or relation."""
   projection: Projection
 
-  """An alternative within this switch."""
+  """
+  An alternative within this switch.
+  
+  At least 2 values.
+  """
   cases(first: Int, after: String, last: Int, before: String): SwitchCaseConnection!
 
   """
@@ -1501,7 +1664,11 @@ type Switch implements Node {
   """Platform-agnostic style property identifier."""
   styleKey: String
 
-  """What determines which case applies."""
+  """
+  What determines which case applies.
+  
+  One of: props, internal, override.
+  """
   discriminator: String
 }
 
@@ -1539,6 +1706,8 @@ type Prop implements Node {
 
   """
   Name of the pinned prop, as defined on the referenced component in the design system ontology.
+  
+  Pattern: ^[a-z][a-zA-Z0-9]*$.
   """
   propName: String
 
@@ -1579,11 +1748,15 @@ type Projection implements Node {
 
   """
   Dot-delimited GraphQL field path relative to the enclosing data context. On a node: the field the node renders. On a relation: the traversal populating the slot. Names the field only, never an unwrapping path like edges/node — whether a plural field is a connection or a plain list is a provider mechanism discovered from the schema. The relation's cardinality maps onto the field's shape: upper bound to multiplicity, lower bound to nullability.
+  
+  Pattern: ^[_A-Za-z][_A-Za-z0-9]*(\.[_A-Za-z][_A-Za-z0-9]*)*$.
   """
   projectionField: String
 
   """
   GraphQL type condition, like a Relay fragment's 'on'. On a root node it establishes the data context for the tree; on a child it narrows the traversed entity's type, like an inline fragment.
+  
+  Pattern: ^[A-Z][A-Za-z0-9_]*$.
   """
   projectionType: String
 
@@ -1652,6 +1825,8 @@ type Style implements Node {
       add structure (that is the Switch construct) and never define transitions
       or interaction logic (state machines stay out of scope). Authored as an
       @state suffix on the style key.
+  
+  One of: hover, active, focus, disabled, selected, expanded, indeterminate, invalid.
   """
   styleState: String
 
@@ -1669,7 +1844,11 @@ type Style implements Node {
   """
   styleValue: String
 
-  """Platform-agnostic style property identifier."""
+  """
+  Platform-agnostic style property identifier.
+  
+  One of: appearance.background, appearance.background.image, appearance.background.position, appearance.background.repeat, appearance.background.size, appearance.border.block.start.color, appearance.border.bottom.color, appearance.border.color, appearance.border.inline.end.color, appearance.border.style, appearance.border.top.width, appearance.border.width, appearance.native, appearance.opacity, appearance.outline.color, appearance.outline.offset, appearance.outline.style, appearance.outline.width, appearance.radius, appearance.visibility, interaction.cursor, interaction.pointerEvents, interaction.resize, interaction.select, layout.align, layout.alignContent, layout.alignSelf, layout.boxSizing, layout.container, layout.direction, layout.flex.basis, layout.flex.grow, layout.flex.shrink, layout.grid.area, layout.grid.autoFlow, layout.grid.autoRows, layout.grid.column, layout.grid.columns, layout.grid.row, layout.grid.rows, layout.justify, layout.listStyle, layout.objectFit, layout.offset.block.end, layout.offset.block.start, layout.offset.bottom, layout.offset.inline.start, layout.offset.left, layout.offset.right, layout.offset.top, layout.order, layout.overflow, layout.overflow.block, layout.overflow.inline, layout.overscroll, layout.position, layout.stack, layout.table.collapse, layout.table.layout, layout.table.spacing, layout.type, layout.verticalAlign, layout.wrap, motion.duration, motion.easing, motion.property, size.block, size.height, size.inline, size.max.block, size.max.height, size.max.width, size.min.block, size.min.height, size.min.width, size.width, spacing.external.block.end, spacing.external.block.start, spacing.external.bottom, spacing.external.inline.end, spacing.external.inline.start, spacing.external.left, spacing.external.right, spacing.external.top, spacing.gap, spacing.gap.block, spacing.gap.inline, spacing.internal.block.end, spacing.internal.block.start, spacing.internal.bottom, spacing.internal.inline.end, spacing.internal.inline.start, spacing.internal.left, spacing.internal.top, typography.align, typography.color, typography.decoration, typography.decoration.offset, typography.decoration.thickness, typography.direction, typography.font, typography.fontFamily, typography.letterSpacing, typography.lineHeight, typography.overflow, typography.size, typography.variant.caps, typography.variant.numeric, typography.weight, typography.whiteSpace, typography.wrap. Pattern: ^[a-z]+(\.[A-Za-z0-9]+)+$.
+  """
   styleKey: String
 }
 
@@ -1705,7 +1884,11 @@ type Relation implements Node {
   """Named slot in the parent that this child maps to."""
   slotName: String
 
-  """Instance count constraint on the child."""
+  """
+  Instance count constraint on the child.
+  
+  Pattern: ^\d+(\.\.(\d+|\*))?$.
+  """
   cardinality: String
 }
 
@@ -1777,7 +1960,11 @@ type AnonymousNode implements Node & AnatomyNode {
   """Platform-agnostic style property identifier."""
   styleKey: String
 
-  """Human-readable purpose of an anonymous node."""
+  """
+  Human-readable purpose of an anonymous node.
+  
+  At least 1 character.
+  """
   role: String
 
   """Attaches a style declaration to a node."""
@@ -1841,7 +2028,11 @@ type NamedNode implements Node & AnatomyNode {
   """Platform-agnostic style property identifier."""
   styleKey: String
 
-  """Unique identifier for a named node within the design system."""
+  """
+  Unique identifier for a named node within the design system.
+  
+  Pattern: ^(\$custom|[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*)$. At least 1 character.
+  """
   anatomyUri: String
 
   """Attaches a style declaration to a node."""
@@ -1925,6 +2116,8 @@ interface Modifier implements Node & UIElement & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -2012,7 +2205,11 @@ interface UIBlock implements Node & UIElement & Entity {
   """Log of decisions with [date][author][content]"""
   decisionLog: String
 
-  """Semantic version of the entity following semver specification"""
+  """
+  Semantic version of the entity following semver specification
+  
+  Pattern: ^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$.
+  """
   version: String
 
   """
@@ -2022,6 +2219,8 @@ interface UIBlock implements Node & UIElement & Entity {
 
   """
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  
+  At least 1 character.
   """
   name: String
 }
@@ -2155,6 +2354,16 @@ type EntityMeta {
   type: OntologyClass!
   field(name: String!): ClassProperty
   fields: [ClassProperty!]!
+
+  """
+  The same eight questions answered for every node: label, category, description, facts, location, parent, status, version.
+  """
+  slots: EntitySlots!
+
+  """
+  The validation results whose focus is this entity, in report order. Empty on an embedded value; null when the store does not validate itself.
+  """
+  violations(severity: Severity): [ValidationResult!]
 }
 
 type OntologyClass implements Node {
@@ -2162,6 +2371,10 @@ type OntologyClass implements Node {
 
   """Self-describing TBox access for this class."""
   _meta: EntityMeta!
+
+  """
+  The class's rdfs:label in English, else untagged, else any language; else its local name.
+  """
   label: String
   definition: String
   superclass: OntologyClass
@@ -2189,8 +2402,53 @@ type ClassProperty {
   """
   name: String!
   property: OntologyProperty!
+
+  """
+  Whether validation enforces a value: sh:minCount 1 or more at sh:Violation severity, on an active, unconditional shape of this class or an ancestor.
+  """
   required: Boolean!
   singular: Boolean!
+
+  """
+  What to call this field: the shape's sh:name — exact language tag, else untagged — else the property's own label.
+  """
+  label(lang: String = "en"): String!
+
+  """
+  The shape's sh:description — exact language tag, else untagged — else the property's definition.
+  """
+  description(lang: String = "en"): String
+
+  """
+  The shape's sh:order. `_meta.fields` and `OntologyClass.properties` list grouped fields first, by the group's order then IRI, then by this, then by the property's local name.
+  """
+  order: Float
+
+  """The shape's sh:group."""
+  group: PropertyGroup
+
+  """
+  The shape's sh:defaultValue, as its lexical form or IRI. A hint: the field does not serve it.
+  """
+  defaultValue: String
+
+  """The largest sh:minCount the shapes enforce."""
+  minCount: Int
+
+  """The smallest sh:maxCount the shapes enforce."""
+  maxCount: Int
+
+  """The sh:pattern a value must match."""
+  pattern: String
+
+  """The sh:minLength of a value."""
+  minLength: Int
+
+  """The sh:maxLength of a value."""
+  maxLength: Int
+
+  """The sh:in values a value must be one of, as lexical forms or IRIs."""
+  oneOf: [String!]
   inherited: Boolean!
 }
 
@@ -2214,6 +2472,19 @@ enum PropertyKind {
   ANNOTATION
 }
 
+"""A sh:PropertyGroup: a set of fields a form or a card shows together."""
+type PropertyGroup {
+  uri: ID!
+
+  """
+  The group's rdfs:label — exact language tag, else untagged — else the IRI local name.
+  """
+  label(lang: String = "en"): String!
+
+  """The group's sh:order."""
+  order: Float
+}
+
 type NodeConnection {
   edges: [NodeEdge!]!
   pageInfo: PageInfo!
@@ -2224,7 +2495,136 @@ type NodeEdge {
   cursor: String!
 }
 
+"""
+The same eight questions answered for every node, from rules in the graph: `graphql:titleFrom`, `commentFrom` and `definitionFrom` for label and description, `graphql:locationFrom`, `parentFrom`, `statusFrom` and `versionFrom` for the pointer slots, each with a standard-vocabulary default.
+"""
+type EntitySlots {
+  """What it is called: exactly `_meta.title(lang)`. TOTAL."""
+  label(lang: String = "en"): String!
+
+  """
+  What kind of thing it is: the rdfs:label of its most specific class in the requested language (exact tag, else untagged, else any tag), else the class's local name. TOTAL.
+  """
+  category(lang: String = "en"): String!
+
+  """
+  A sentence or two: the first predicate with a literal in the comment chain (`graphql:commentFrom`, rdfs:comment), then the definition chain (`graphql:definitionFrom`, skos:definition), then dcterms:description; its best literal for the language. Null when none has one.
+  """
+  description(lang: String = "en"): String
+
+  """
+  The few properties worth showing: the node's single-valued literal fields, in `_meta.fields` order, without the ones that answered label and description, cut to `first`.
+  """
+  facts(first: Int = 3): [EntityFact!]!
+
+  """
+  Where it lives: the value of the class's `graphql:locationFrom` property. Null with no rule.
+  """
+  location: EntityFact
+
+  """
+  What it belongs to: the class's `graphql:parentFrom` property, else skos:broader, else dcterms:isPartOf.
+  """
+  parent: EntityFact
+
+  """
+  Its state: the value of the class's `graphql:statusFrom` property. Null with no rule.
+  """
+  status: EntityFact
+
+  """
+  Its version: the class's `graphql:versionFrom` property, else owl:versionInfo.
+  """
+  version: EntityFact
+}
+
+"""
+One property value a node shows: the name it answers to, its display value, and the node it names when the value is an IRI.
+"""
+type EntityFact {
+  """
+  The field name of the property on this node's class, exactly as `ClassProperty.name` gives it.
+  """
+  name: String!
+
+  """
+  TOTAL display value: the best literal for the language (exact tag, else untagged, else any tag), else the IRI of the node it names.
+  """
+  value(lang: String = "en"): String!
+
+  """
+  The node the value names. Null for a literal: a slot whose IRIs name no node answers null instead.
+  """
+  node: Node
+}
+
+"""
+One SHACL validation result: a constraint a focus node fails. The same result is a sh:ValidationResult in the store's validation graph, under the IRI `id`.
+"""
+type ValidationResult {
+  """
+  The result's IRI in the store's validation graph: stable across reloads, and the cursor that pages it.
+  """
+  id: ID!
+
+  """
+  The entity the result is about. Null for a blank node or a node this schema does not serve.
+  """
+  focus: Node
+
+  """The focus node's IRI; null for a blank node."""
+  focusUri: String
+
+  """
+  The result path in SPARQL syntax with prefixed names; null for a constraint on the node itself.
+  """
+  path: String
+
+  """
+  The field the result is about, when the path is one property of the focus's class.
+  """
+  property: ClassProperty
+
+  """
+  The value that caused the result, as its lexical form or IRI; null when the constraint names none or it is a blank node.
+  """
+  value: String
+
+  """IRI of the constraint component."""
+  component: String!
+  severity: Severity!
+
+  """
+  The stable identity of the shape that declares the constraint: its IRI, or `urn:ke:shape:<digest>` for a blank-node shape.
+  """
+  sourceShape: String!
+
+  """
+  The shape's sh:message (its placeholders filled), else a sentence that names the thing and the property.
+  """
+  message(lang: String = "en"): String!
+}
+
+"""The severity of a validation result."""
+enum Severity {
+  """sh:Violation"""
+  VIOLATION
+
+  """sh:Warning"""
+  WARNING
+
+  """sh:Info"""
+  INFO
+
+  """A severity SHACL does not define."""
+  OTHER
+}
+
 type Query {
+  """
+  The SHACL validation report of the store. Null when the store does not validate itself (ke's `validation` option is "off").
+  """
+  validation: ValidationReport
   ontologies: [Ontology!]!
   ontology(prefix: String!): Ontology
   ontologyClass(uri: String!): OntologyClass
@@ -2258,6 +2658,8 @@ type Query {
   states(first: Int, after: String, last: Int, before: String): StateConnection!
   modifierFamily(uri: String!): ModifierFamily
   modifierFamilies(first: Int, after: String, last: Int, before: String): ModifierFamilyConnection!
+  variant(uri: String!): Variant
+  variants(first: Int, after: String, last: Int, before: String): VariantConnection!
   group(uri: String!): Group
   groups(first: Int, after: String, last: Int, before: String): GroupConnection!
   subcomponent(uri: String!): Subcomponent
@@ -2417,6 +2819,105 @@ type Query {
   jobs(first: Int, after: String, last: Int, before: String): JobConnection!
 }
 
+"""
+The SHACL validation report of the store this schema serves: the store's latest validation run, which its validation graph also holds.
+"""
+type ValidationReport {
+  """
+  Why the run could not complete; null when it completed. It is non-null when the shapes could be read but the run failed (a SPARQL constraint reporting ?failure, a query the store refuses), or when this schema serves a store other than the one it was compiled from. A shape that cannot be read at all refuses the compile instead, so no schema compiled from that store serves its failure. A failed run has no results, is not violation-free and does not conform. Under mode "explicit" the reason is withheld, since it names shapes.
+  """
+  error: String
+
+  """
+  True when the run completed and no result is at sh:Violation. Warnings and infos never make a store broken; this, not `conforms`, is what decides whether the data is valid. Null only under mode "explicit", when a result is hidden: the schema does not claim a store is free of what it does not show. Never null in any other mode.
+  """
+  violationFree: Boolean
+
+  """
+  SHACL's own verdict: under SHACL 1.2 it is false as soon as there is any result, a warning or an info included. See `violationFree`. Null only under mode "explicit", when a result is hidden; never null in any other mode.
+  """
+  conforms: Boolean
+
+  """The SHACL version the shapes were read under."""
+  profile: String!
+  resultCount(severity: Severity): Int!
+
+  """
+  The results in report order: by focus node, path, component, value and shape. Cursors are the results' IRIs.
+  """
+  results(
+    first: Int
+    after: String
+    last: Int
+    before: String
+    severity: Severity
+
+    """A shape's stable identity, as `sourceShape` spells it."""
+    shape: String
+
+    """A focus node's IRI."""
+    focus: String
+  ): ValidationResultConnection!
+
+  """
+  The shapes the store breaks: most results first, then the most severe, then by identity; with `severity`, those whose most severe result has it.
+  """
+  shapes(severity: Severity): [ValidationShape!]!
+
+  """
+  One broken shape, by its stable identity; null when no result names it.
+  """
+  shape(id: String!): ValidationShape
+}
+
+type ValidationResultConnection {
+  edges: [ValidationResultEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ValidationResultEdge {
+  node: ValidationResult!
+  cursor: String!
+}
+
+"""A shape the store breaks: at least one result names it."""
+type ValidationShape {
+  """
+  The shape's stable identity: its IRI, or `urn:ke:shape:<digest>` for a blank-node shape. The same on every load.
+  """
+  shape: String!
+
+  """
+  The identity of the node shape it belongs to through sh:property, for a property shape.
+  """
+  nodeShape: String
+
+  """
+  What the shape targets; for a property shape, what its node shape targets. Under mode "explicit", no unexposed class and no node.
+  """
+  targets: [ShapeTarget!]!
+
+  """The most severe severity among its results."""
+  severity: Severity!
+  resultCount: Int!
+
+  """The results that name this shape: which things break it."""
+  results(first: Int, after: String, last: Int, before: String): ValidationResultConnection!
+}
+
+"""How a shape selects its focus nodes."""
+type ShapeTarget {
+  """
+  class, node, subjectsOf, objectsOf, where or explicit, as SHACL names them.
+  """
+  kind: String!
+
+  """
+  The class, node or predicate IRI; for where and explicit, the shape's stable identity.
+  """
+  value: String!
+}
+
 type Ontology {
   prefix: String!
   namespace: String!
@@ -2502,6 +3003,16 @@ type StateConnection {
 
 type StateEdge {
   node: State!
+  cursor: String!
+}
+
+type VariantConnection {
+  edges: [VariantEdge!]!
+  pageInfo: PageInfo!
+}
+
+type VariantEdge {
+  node: Variant!
   cursor: String!
 }
 

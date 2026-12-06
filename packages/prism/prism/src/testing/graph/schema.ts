@@ -1,7 +1,6 @@
 import contract from "@canonical/prism-contract/schema/contract.graphql?raw";
 import { buildSchema, extendSchema, type GraphQLSchema, parse } from "graphql";
 import search from "../schema/search.graphql?raw";
-import slots from "../schema/slots.graphql?raw";
 
 /**
  * The type the fixtures' things have. The contract names no concrete type
@@ -15,10 +14,10 @@ const fixtureTypes = /* GraphQL */ `
 `;
 
 /**
- * The contract with slots and the search field: the schema the engine's
- * queries are written against, made executable over the fixtures.
+ * The contract, which has the slots, with the search field: the schema the
+ * engine's queries are written against, made executable over the fixtures.
  */
 export const testSchema: GraphQLSchema = extendSchema(
   buildSchema(contract),
-  parse([slots, search, fixtureTypes].join("\n")),
+  parse([search, fixtureTypes].join("\n")),
 );

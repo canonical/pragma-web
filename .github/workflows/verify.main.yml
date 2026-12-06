@@ -24,7 +24,7 @@ jobs:
 
       - name: Set up the environment
         id: setup
-        uses: canonical/pragma-core/ci/actions/setup-env@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
+        uses: canonical/pragma-core/ci/actions/setup-env@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
         with:
           node-version: "24"
           build-command: bunx lerna run build:all
@@ -33,7 +33,7 @@ jobs:
         # and test jobs restore this exact key, so only this job saves it.
       - name: Save the task cache
         if: ${{ steps.setup.outputs.nx-cache-hit != 'true' }}
-        uses: canonical/pragma-core/ci/actions/save-nx-cache@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
+        uses: canonical/pragma-core/ci/actions/save-nx-cache@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
         with:
           key: ${{ steps.setup.outputs.nx-cache-key }}
           max-age-days: 7
@@ -53,7 +53,7 @@ jobs:
           fetch-depth: 1
 
       - name: Set up the environment
-        uses: canonical/pragma-core/ci/actions/setup-env@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
+        uses: canonical/pragma-core/ci/actions/setup-env@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
         with:
           node-version: "24"
           build-command: bunx lerna run build:all
@@ -78,7 +78,7 @@ jobs:
           fetch-depth: 1
 
       - name: Set up the environment
-        uses: canonical/pragma-core/ci/actions/setup-env@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
+        uses: canonical/pragma-core/ci/actions/setup-env@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
         with:
           node-version: "24"
           build-command: bunx lerna run build:all
@@ -110,7 +110,7 @@ jobs:
           image-file: scripts/playwright-image.json
 
       - name: Set up the environment
-        uses: canonical/pragma-core/ci/actions/setup-env@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
+        uses: canonical/pragma-core/ci/actions/setup-env@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
         with:
           node-version: "24"
           build-command: bunx lerna run build:all

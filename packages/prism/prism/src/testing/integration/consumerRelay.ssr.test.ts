@@ -18,21 +18,18 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { readContractSdl } from "@canonical/prism-contract";
 import { buildSchema, extendSchema, parse, printSchema } from "graphql";
 import { afterEach, describe, expect, it } from "vitest";
 
 // Vitest runs each package's tests from the package's own folder.
 const packageRoot = process.cwd();
-const require = createRequire(join(packageRoot, "package.json"));
 const built = join(packageRoot, "dist/esm/lib");
 const compiler = join(packageRoot, "node_modules/.bin/relay-compiler");
 const read = (path: string): string => readFileSync(path, "utf8");
-const contract = read(
-  require.resolve("@canonical/prism-contract/schema/contract.graphql"),
-);
+const contract = readContractSdl();
 const extension = (name: string): string =>
   read(join(packageRoot, "src/testing/schema", name));
 
@@ -114,12 +111,14 @@ function compileSite({
   }
   writeFileSync(
     join(root, "schema.graphql"),
-    printSchema(
-      extendSchema(
-        buildSchema(contract),
-        parse(extensions.map(extension).join("\n")),
-      ),
-    ),
+    extensions.length === 0
+      ? contract
+      : printSchema(
+          extendSchema(
+            buildSchema(contract),
+            parse(extensions.map(extension).join("\n")),
+          ),
+        ),
   );
   writeFileSync(
     join(root, "relay.config.json"),
@@ -164,7 +163,7 @@ describe("a site compiling the engine's fragments from the built package", () =>
   it("compiles them against the contract with slots, and no search field", () => {
     const { ok, output, root } = compileSite({
       engineFolders: ["graphql"],
-      extensions: ["slots.graphql"],
+      extensions: [],
     });
 
     expect(output).not.toMatch(/error/i);
@@ -177,7 +176,7 @@ describe("a site compiling the engine's fragments from the built package", () =>
   it("compiles the search query too, once the schema has the search field", () => {
     const { ok, root } = compileSite({
       engineFolders: ["graphql", "searchQuery"],
-      extensions: ["slots.graphql", "search.graphql"],
+      extensions: ["search.graphql"],
     });
 
     expect(ok).toBe(true);
@@ -189,7 +188,7 @@ describe("a site compiling the engine's fragments from the built package", () =>
   it("cannot compile the search query without the search field, which is why it sits apart", () => {
     const { ok, output } = compileSite({
       engineFolders: ["graphql", "searchQuery"],
-      extensions: ["slots.graphql"],
+      extensions: [],
     });
 
     expect(ok).toBe(false);

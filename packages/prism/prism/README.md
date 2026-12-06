@@ -284,13 +284,11 @@ compiles exactly this project against the built package.
 
 ### The schema the projections are written against
 
-The slots are not yet in this repository's contract
-(`@canonical/prism-contract`), and neither is the `search` field. The
-engine's queries are written against the contract with both, which exist
-only in `src/testing/schema/`: `slots.graphql` copies the slots of the
-published contract exactly, and `search.graphql` holds the search field.
-`scripts/writeSchema.ts` merges them into the contract for relay-compiler,
-and the tests and stories answer the queries from fixtures through the same
+The contract (`@canonical/prism-contract`) has the slots but not the
+`search` field. The engine's queries are written against the contract with
+the search field, which exists only in `src/testing/schema/search.graphql`.
+`scripts/writeSchema.ts` merges it into the contract for relay-compiler, and
+the tests and stories answer the queries from fixtures through the same
 files. The compiled artifacts are committed, so the package builds with
 `tsc` alone and a site needs no bundler transform.
 

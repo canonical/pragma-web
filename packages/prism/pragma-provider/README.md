@@ -14,14 +14,15 @@ imports one factory and depends on **no knowledge engine at all**: no `@canonica
 no `@canonical/ke-graphql`.
 
 > **Deliberately not published.** `"private": true`, matching
-> `prism-graph-example`. Its only consumer is this repository.
+> `prism-graph-example` in canonical/pragma-core. Its only consumer is this repository.
 
 ---
 
 ## Why it *does* use ke-graphql
 
-This is the exact inverse of `prism-graph-example`, and the
-inversion is the point.
+This is the exact inverse of
+[`prism-graph-example`](https://github.com/canonical/pragma-core/tree/main/packages/engine/prism-graph-example),
+and the inversion is the point.
 
 graph-example is hand-written **because** it must not use ke-graphql: one compiler
 satisfying the contract twice measures the compiler, not the contract. That package is
@@ -147,7 +148,7 @@ hermetic corpus.
 bun run serve   # GraphiQL at http://127.0.0.1:5177/graphql
 ```
 
-Port 5177: the docsite's own graph holds 5175 and graph-example holds 5176, so all three
+Port 5177: the docsite's own graph holds 5175 and graph-example (in canonical/pragma-core) holds 5176, so all three
 run at once and the docsite can be pointed at any of them with `VITE_GRAPHQL_URL`.
 
 **It boots from the installed ref packages.** `@canonical/design-system`,

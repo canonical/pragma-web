@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
-    "@canonical/biome-config": "0.47.0",
+    "@canonical/biome-config": "^0.51.0",
     "@canonical/typescript-config-lit": "^0.50.0",
     "@types/express": "^5.0.6",
     "@types/node": "^26.0.0",
