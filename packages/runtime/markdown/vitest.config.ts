@@ -5,6 +5,13 @@ export default defineConfig({
     globals: true,
     include: ["src/**/*.test.ts"],
     environment: "node",
+    // Whether coverage instruments the code, which slows it unevenly: the
+    // reading-time test skips its growth measure then.
+    provide: {
+      coverage: process.argv.some((argument) =>
+        argument.startsWith("--coverage"),
+      ),
+    },
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
