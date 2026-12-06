@@ -6,7 +6,9 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactElement,
+  Suspense,
   useCallback,
+  useDeferredValue,
   useEffect,
   useId,
   useMemo,
@@ -14,7 +16,8 @@ import {
   useState,
 } from "react";
 import { isShortcutKey, type LensEntry, readLenses } from "../lens/index.js";
-import { filterLenses } from "../search/index.js";
+import { filterLenses, searchVariables } from "../search/index.js";
+import ThingOptions from "./ThingOptions.js";
 import type { CommandPaletteProps } from "./types.js";
 import "./styles.css";
 
@@ -30,10 +33,15 @@ const OPEN_KEY = "/";
  * lens, or the search page when none is chosen, and Escape closes the
  * dialog, returning focus to the link. `/` opens it from anywhere, unless
  * the reader has turned shortcuts off.
+ *
+ * With `graph`, the list also holds the things the graph's `search` field
+ * finds, after the lenses, each drawn as a `Row`; choosing one opens its
+ * page.
  */
 export default function CommandPalette({
   items,
   search,
+  graph = false,
   className,
   onClick,
   ...props
@@ -45,7 +53,13 @@ export default function CommandPalette({
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
+  const [thingCount, setThingCount] = useState(0);
   const results = filterLenses(lenses, query);
+  // The things are looked for a beat behind the typing: while an answer is
+  // on its way, the list keeps the last one and the field stays responsive.
+  const deferredQuery = useDeferredValue(query);
+  const variables = graph ? searchVariables(deferredQuery) : undefined;
+  const optionCount = results.length + (variables ? thingCount : 0);
   const id = useId();
   const listId = `${id}-list`;
   const optionId = (index: number): string => `${id}-option-${index}`;
@@ -66,6 +80,18 @@ export default function CommandPalette({
   const choose = (lens: LensEntry): void => {
     close();
     router.navigate(lens.name);
+  };
+
+  const chooseThing = (home: string, uri: string): void => {
+    close();
+    // A home route's name is read from the route table at run time, so the
+    // router's types cannot check it.
+    (
+      router.navigate as (
+        name: string,
+        options: { readonly params: Readonly<Record<string, string>> },
+      ) => unknown
+    )(home, { params: { uri } });
   };
 
   useEffect(() => {
@@ -97,7 +123,7 @@ export default function CommandPalette({
   const onInputKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActive((index) => Math.min(index + 1, results.length - 1));
+      setActive((index) => Math.min(index + 1, optionCount - 1));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       setActive((index) => Math.max(index - 1, -1));
@@ -110,6 +136,12 @@ export default function CommandPalette({
 
     if (lens) {
       choose(lens);
+      return;
+    }
+
+    if (active >= results.length) {
+      // A thing's option knows its own page: choosing it is its click.
+      document.getElementById(optionId(active))?.click();
       return;
     }
 
@@ -164,7 +196,7 @@ export default function CommandPalette({
               aria-activedescendant={active >= 0 ? optionId(active) : undefined}
               aria-autocomplete="list"
               aria-controls={listId}
-              aria-expanded={results.length > 0}
+              aria-expanded={optionCount > 0}
               aria-label="Search"
               autoComplete="off"
               className={`${componentCssClassName}-input`}
@@ -180,7 +212,7 @@ export default function CommandPalette({
               value={query}
             />
             <div
-              aria-label="Lenses"
+              aria-label={graph ? "Results" : "Lenses"}
               className={`${componentCssClassName}-list`}
               id={listId}
               role="listbox"
@@ -199,6 +231,18 @@ export default function CommandPalette({
                   {lens.label}
                 </div>
               ))}
+              {variables ? (
+                <Suspense fallback={null}>
+                  <ThingOptions
+                    active={active}
+                    onChoose={chooseThing}
+                    onCount={setThingCount}
+                    optionId={optionId}
+                    start={results.length}
+                    variables={variables}
+                  />
+                </Suspense>
+              ) : null}
             </div>
           </form>
         </search>

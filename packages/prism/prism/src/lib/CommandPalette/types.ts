@@ -1,6 +1,11 @@
 import type { RouteName } from "@canonical/router-core";
 import type { RegisteredRouteMap } from "@canonical/router-react";
 import type { AnchorHTMLAttributes } from "react";
+import type {
+  PrismClasses_node$key,
+  PrismRow_node$key,
+  PrismSearchQuery,
+} from "../graphql/index.js";
 
 export interface CommandPaletteProps
   extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "children"> {
@@ -12,4 +17,31 @@ export interface CommandPaletteProps
    * that matches no lens is sent to it.
    */
   readonly search: RouteName<RegisteredRouteMap>;
+  /**
+   * Whether the palette also finds things in the graph, through its
+   * `search` field, drawn as rows after the lenses. Leave it off for a graph
+   * that does not serve that field.
+   */
+  readonly graph?: boolean;
+}
+
+export interface ThingOptionsProps {
+  /** The search query's variables, from `searchVariables`. */
+  readonly variables: PrismSearchQuery["variables"];
+  /** The position, in the whole list, of the first thing. */
+  readonly start: number;
+  /** The position of the option the arrow keys have reached, or -1. */
+  readonly active: number;
+  /** The id of the option at a position in the whole list. */
+  readonly optionId: (index: number) => string;
+  /** Told how many things are listed, so the arrow keys can reach them. */
+  readonly onCount: (count: number) => void;
+  /** Opens a thing's page: the home route's name and the thing's IRI. */
+  readonly onChoose: (home: string, uri: string) => void;
+}
+
+export interface ThingOptionProps extends Pick<ThingOptionsProps, "onChoose"> {
+  readonly node: PrismClasses_node$key & PrismRow_node$key;
+  readonly id: string;
+  readonly selected: boolean;
 }
