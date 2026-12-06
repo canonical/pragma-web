@@ -91,6 +91,27 @@ describe("readMarkdown", () => {
     ]);
   });
 
+  it("moves a footnote reference in a link's text to just after the link", () => {
+    const { tree } = readMarkdown("[a [^1] b](https://x) c\n\n[^1]: n");
+    const [paragraph] = tree.children as Element[];
+
+    expect(
+      elements(paragraph, "a").map((link) => link.properties.href),
+    ).toEqual(["https://x", "#user-content-fn-1"]);
+    expect(getText(paragraph as Element)).toBe("a  b1 c");
+    expect(elements(tree, "li")).toHaveLength(1);
+  });
+
+  it("draws an autolink in a link's text as its text", () => {
+    const { tree } = readMarkdown("[<https://a.example>](c) [x <a@b.co> y](d)");
+
+    expect(elements(tree, "a").map((link) => link.properties.href)).toEqual([
+      "c",
+      "d",
+    ]);
+    expect(getText(tree)).toBe("https://a.example x a@b.co y");
+  });
+
   it("removes raw HTML and unsafe links when sanitising", () => {
     const { tree } = readMarkdown(hostileDocument);
 

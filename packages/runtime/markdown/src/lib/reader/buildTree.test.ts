@@ -66,8 +66,10 @@ describe("the tree the reader builds", () => {
       );
     });
 
-    it("reads a reference inside a link's text", () => {
-      expect(read("[a [^1] b](c)\n\n[^1]: d")).toContain('<a href="c">a <sup>');
+    it("moves a reference inside a link's text to just after the link", () => {
+      expect(read("[a [^1] b](c)\n\n[^1]: d")).toContain(
+        '<a href="c">a  b</a><sup><a href="#user-content-fn-1"',
+      );
     });
 
     it("leaves a reference to an undefined label as text", () => {
