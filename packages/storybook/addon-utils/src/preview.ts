@@ -14,9 +14,11 @@ import {
   KEY_SPACING_BUCKET_BANDS,
   KEY_SPACING_BUCKET_BASELINE,
 } from "./constants.js";
+import { shareDocsTierGridGlobals } from "./docsTierGrid.js";
 import { withUtilStyles } from "./withUtilStyles.js";
 
 const preview: ProjectAnnotations<Renderer> = {
+  beforeAll: shareDocsTierGridGlobals,
   decorators: [withUtilStyles],
   initialGlobals: {
     // Style globals start undefined so `withUtilStyles` falls back to story parameters

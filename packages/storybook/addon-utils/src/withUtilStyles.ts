@@ -23,6 +23,7 @@ import {
   SCHEME_CLASSES,
   type SchemeMode,
 } from "./constants.js";
+import { useDocsTierGridGlobals } from "./docsTierGrid.js";
 
 /**
  * Apply a modifier's class from its class-name map: remove every class the map
@@ -180,7 +181,20 @@ export const withUtilStyles = (
   StoryFn: StoryFunction<Renderer>,
   context: StoryContext<Renderer>,
 ) => {
-  const [globals] = useGlobals();
+  const [storyGlobals] = useGlobals();
+  const docsGlobals = useDocsTierGridGlobals();
+  const globals = docsGlobals
+    ? {
+        ...storyGlobals,
+        [KEY_SPACING_BUCKET_BASELINE]:
+          context.storyGlobals[KEY_SPACING_BUCKET_BASELINE] ??
+          docsGlobals[KEY_SPACING_BUCKET_BASELINE],
+        [KEY_CONTEXT]:
+          context.storyGlobals[KEY_CONTEXT] ??
+          docsGlobals[KEY_CONTEXT] ??
+          storyGlobals[KEY_CONTEXT],
+      }
+    : storyGlobals;
 
   // undefined = user hasn't touched the dropdown → fall back to story parameters
   // any string (including "none") = user explicitly chose → use it
@@ -291,5 +305,5 @@ export const withUtilStyles = (
     if (tierBaseline) return showTopLayerGuides(document);
   }, [tierBaseline]);
 
-  return StoryFn();
+  return docsGlobals ? StoryFn({ globals }) : StoryFn();
 };
