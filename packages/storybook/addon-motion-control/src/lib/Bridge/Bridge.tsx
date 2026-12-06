@@ -38,7 +38,8 @@ interface Listener {
 }
 
 /**
- * Joins the scenes of a story to the manager. It forces the toolbar's settings on them, tells the manager what
+ * Joins the scenes of a story to the manager. It forces the toolbar's settings on them, among them whether each
+ * shows its own player in the frame, tells the manager what
  * scenes there are and where each of them is while a panel listens, and moves them as the manager asks. A
  * story holds one bridge, made afresh for each story, so the manager hears of the scenes of the story in view
  * only; a bridge inside another does nothing of its own. With a `@canonical/react-motion-control` that has no
@@ -47,7 +48,13 @@ interface Listener {
  * What scenes there are is told when one comes, goes or is laid out again; where they are, in small ticks of
  * the scenes that moved, gathered every `REPORT_INTERVAL`. Nothing is told while nobody listens.
  */
-const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
+const Bridge = ({
+  channel,
+  reducedMotion,
+  lazy,
+  show,
+  children,
+}: BridgeProps) => {
   // A story wrapped twice, as by the preview and by its own decorators, is joined to the manager once.
   const nested = useContext(Context);
   const played = useRef(new Map<string, Played>());
@@ -252,6 +259,7 @@ const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
         force
         reducedMotion={reducedMotion}
         lazy={lazy}
+        show={show}
         onMotion={onMotion}
       >
         {children}

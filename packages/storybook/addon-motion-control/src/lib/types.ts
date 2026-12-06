@@ -7,12 +7,17 @@ export type ReducedMotionSetting = "user" | "always" | "never";
 /** The toolbar's place to play: as each scene says, only near the viewport, or everywhere. */
 export type LazySetting = "scene" | "near" | "everywhere";
 
+/** The toolbar's player in the frame: hidden, so the Motion panel is the scene's one player, or shown as well. */
+export type FramePlayerSetting = "hidden" | "shown";
+
 /** The globals the toolbar sets, each on its own so a story can set one and leave the other to the toolbar. */
 export interface MotionGlobals {
   /** Whether every scene plays as cuts, for reduced motion. As the reader's system and the scene say when left out. */
   motionReducedMotion?: ReducedMotionSetting;
   /** Whether every scene works only near the viewport. As each scene says when left out. */
   motionLazy?: LazySetting;
+  /** Whether every scene shows its own player in the frame. Hidden when left out: the Motion panel is its player. */
+  motionFramePlayer?: FramePlayerSetting;
 }
 
 /** The two files a scene records to. */

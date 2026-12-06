@@ -12,6 +12,7 @@ import {
   EVENT_RELEASE,
   EVENT_SCENES,
   EVENT_TICKS,
+  FRAME_PLAYER,
   LAPSE,
   REPORT_INTERVAL,
 } from "../../constants.js";
@@ -287,6 +288,23 @@ describe("Bridge", () => {
       expect(
         document.querySelector<HTMLElement>("[data-frame]")?.style.opacity,
       ).toBe("1");
+    });
+    it("hides each scene's own player in the frame when told to, and leaves the scene's own choice otherwise", () => {
+      const { rerender } = render(
+        <Bridge channel={channel} lazy={false} show={FRAME_PLAYER}>
+          <Scene />
+        </Bridge>,
+      );
+      const figure = (): string =>
+        document.querySelector(".motion-figure")?.className ?? "";
+      expect(figure()).toContain("mo-no-menu");
+      expect(figure()).toContain("mo-no-timeline");
+      rerender(
+        <Bridge channel={channel} lazy={false}>
+          <Scene />
+        </Bridge>,
+      );
+      expect(figure()).not.toContain("mo-no-");
     });
   });
 

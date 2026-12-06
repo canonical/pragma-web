@@ -1,7 +1,11 @@
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { KEY_LAZY, KEY_REDUCED_MOTION } from "../../constants.js";
+import {
+  KEY_FRAME_PLAYER,
+  KEY_LAZY,
+  KEY_REDUCED_MOTION,
+} from "../../constants.js";
 import renderInTheme from "../../testing/renderInTheme.js";
 import type { MotionGlobals } from "../types.js";
 import Tool from "./Tool.js";
@@ -20,6 +24,10 @@ const pick = async (name: string) => {
 };
 const isLocked = (name: RegExp): boolean =>
   screen.getByRole("button", { name }).getAttribute("aria-disabled") === "true";
+const isSwitchLocked = (): boolean =>
+  screen
+    .getByRole("switch", { name: "Player in the frame" })
+    .getAttribute("aria-disabled") === "true";
 
 describe("Tool", () => {
   it("shows its settings, at the defaults before the globals are set", () => {
@@ -65,6 +73,35 @@ describe("Tool", () => {
     );
     expect(isLocked(/^Motion/)).toBe(true);
     expect(isLocked(/^Where scenes play/)).toBe(false);
+    expect(isSwitchLocked()).toBe(false);
+  });
+  it("shows each scene's own player in the frame when pressed, hides it again when pressed again, and is locked on its own", () => {
+    const onChange = vi.fn();
+    const { rerender } = renderInTheme(
+      <Tool globals={{}} onChange={onChange} />,
+    );
+    const toggle = (): HTMLElement =>
+      screen.getByRole("switch", { name: "Player in the frame" });
+    expect(toggle().getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(toggle());
+    rerender(
+      <Tool globals={{ motionFramePlayer: "shown" }} onChange={onChange} />,
+    );
+    expect(toggle().getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(toggle());
+    expect(onChange.mock.calls).toEqual([
+      [{ [KEY_FRAME_PLAYER]: "shown" }],
+      [{ [KEY_FRAME_PLAYER]: "hidden" }],
+    ]);
+    rerender(
+      <Tool
+        globals={{ motionFramePlayer: "shown" }}
+        locked={{ motionFramePlayer: "set by the story" }}
+        onChange={onChange}
+      />,
+    );
+    expect(isSwitchLocked()).toBe(true);
+    expect(isLocked(/^Motion/)).toBe(false);
   });
   it("stays open with focus on the options as the reader browses them by key, each one taken as it is reached", async () => {
     // As in Storybook, the global the reader picks comes back as the control's setting.

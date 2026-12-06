@@ -3,11 +3,12 @@
 /** @jsxRuntime classic */
 /** @jsx React.createElement */
 
-import { AccessibilityIcon, EyeIcon } from "@storybook/icons";
+import { AccessibilityIcon, EyeIcon, PlayHollowIcon } from "@storybook/icons";
 // biome-ignore lint/correctness/noUnusedImports: the JSX below compiles to `React.createElement`, by the pragma above.
 import * as React from "react";
-import { Select } from "storybook/internal/components";
+import { Select, ToggleButton } from "storybook/internal/components";
 import {
+  KEY_FRAME_PLAYER,
   KEY_LAZY,
   KEY_REDUCED_MOTION,
   LAZY_SETTINGS,
@@ -47,9 +48,10 @@ const because = (reason: string | undefined): string =>
 /**
  * The toolbar's controls of the addon: whether every motion-control scene of the story plays as cuts, as a
  * reader who asked for reduced motion sees it, and whether every scene works only near the viewport, whatever
- * the scene's own props say. Left at their defaults, each scene and the reader's system decide. Each control
- * is locked on its own, with the reason in its tooltip: when the story sets its global, or while a scene
- * records.
+ * the scene's own props say; left at their defaults, each scene and the reader's system decide. And whether
+ * each scene shows its own player in the frame as well as in the Motion panel: off at its default, so the
+ * panel is the one player. Each control is locked on its own, with the reason in its tooltip: when the story
+ * sets its global, or while a scene records.
  */
 const Tool = ({
   globals,
@@ -61,6 +63,7 @@ const Tool = ({
 }: ToolProps) => {
   const reducedMotion = globals.motionReducedMotion ?? "user";
   const lazy = globals.motionLazy ?? "scene";
+  const framePlayer = globals.motionFramePlayer === "shown";
   return (
     <div
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
@@ -87,6 +90,19 @@ const Tool = ({
         options={LAZY_OPTIONS}
         onSelect={(value) => onChange({ [KEY_LAZY]: value as LazySetting })}
       />
+      <ToggleButton
+        variant="ghost"
+        padding="small"
+        ariaLabel="Player in the frame"
+        tooltip={`Each scene's own controls and menu in the frame, beside the Motion panel${because(locked.motionFramePlayer)}`}
+        pressed={framePlayer}
+        disabled={locked.motionFramePlayer !== undefined}
+        onClick={() =>
+          onChange({ [KEY_FRAME_PLAYER]: framePlayer ? "hidden" : "shown" })
+        }
+      >
+        <PlayHollowIcon />
+      </ToggleButton>
     </div>
   );
 };

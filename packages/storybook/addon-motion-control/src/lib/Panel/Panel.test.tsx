@@ -350,9 +350,11 @@ describe("Panel", () => {
       expect(document.activeElement).toBe(screen.getByRole("option", { name }));
     }
     expect(screen.getByRole("listbox")).toBeTruthy();
-    expect(
-      screen.getByText("Turning notifications off", { selector: "strong" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Scene/ }).textContent).toBe(
+      "Turning notifications off",
+    );
+    // The choice names the scene in view: its title is not said twice.
+    expect(document.querySelector("strong")).toBeNull();
   });
 
   describe("focus when a recording ends", () => {

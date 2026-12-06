@@ -98,6 +98,10 @@ const renderAdded = (key: string) =>
   renderInTheme(added[key]?.render({ active: true }) as ReactElement);
 const isLocked = (name: RegExp): boolean =>
   screen.getByRole("button", { name }).getAttribute("aria-disabled") === "true";
+const isSwitchLocked = (): boolean =>
+  screen
+    .getByRole("switch", { name: "Player in the frame" })
+    .getAttribute("aria-disabled") === "true";
 
 describe("manager", () => {
   it("registers a toolbar and two panels, shown for a story only, that a story can switch off", () => {
@@ -137,6 +141,7 @@ describe("manager", () => {
       expect(container.textContent).toBe("Reduced motionAs each scene says");
       expect(isLocked(/^Motion/)).toBe(true);
       expect(isLocked(/^Where scenes play/)).toBe(false);
+      expect(isSwitchLocked()).toBe(false);
     });
     it("locks both while a scene records, and again not once it is over", () => {
       vi.mocked(useGlobals).mockReturnValue([
@@ -150,6 +155,7 @@ describe("manager", () => {
       hear(EVENT_RECORDING, { id: "a", progress: 0.2 });
       expect(isLocked(/^Motion/)).toBe(true);
       expect(isLocked(/^Where scenes play/)).toBe(true);
+      expect(isSwitchLocked()).toBe(true);
       hear(EVENT_RECORDING, { id: "a", progress: 1, outcome: "saved" });
       expect(isLocked(/^Motion/)).toBe(false);
     });

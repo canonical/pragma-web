@@ -230,7 +230,8 @@ const Panel = ({
       {...rest}
     >
       <Toolbar aria-label="Motion controls">
-        {reports.length > 1 && (
+        {/* With several scenes, the choice names the one in view; with one, its title does. */}
+        {reports.length > 1 ? (
           <Select
             ariaLabel="Scene"
             padding="small"
@@ -239,8 +240,9 @@ const Panel = ({
             options={options}
             onSelect={(value) => setChosen(String(value))}
           />
+        ) : (
+          <strong style={{ padding: "0 8px" }}>{scene.title}</strong>
         )}
-        <strong style={{ padding: "0 8px" }}>{scene.title}</strong>
         <Separator />
         <Button
           variant="ghost"

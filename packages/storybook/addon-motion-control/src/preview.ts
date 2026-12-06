@@ -1,5 +1,5 @@
 import type { ProjectAnnotations, Renderer } from "storybook/internal/types";
-import { KEY_LAZY, KEY_REDUCED_MOTION } from "./constants.js";
+import { KEY_FRAME_PLAYER, KEY_LAZY, KEY_REDUCED_MOTION } from "./constants.js";
 import { withMotionControl } from "./lib/index.js";
 
 /**
@@ -11,6 +11,7 @@ const preview: ProjectAnnotations<Renderer> = {
   initialGlobals: {
     [KEY_REDUCED_MOTION]: "user",
     [KEY_LAZY]: "scene",
+    [KEY_FRAME_PLAYER]: "hidden",
   },
 };
 

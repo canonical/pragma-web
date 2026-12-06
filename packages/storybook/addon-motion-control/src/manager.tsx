@@ -8,6 +8,7 @@ import { AddonPanel } from "storybook/internal/components";
 import { addons, types, useGlobals, useParameter } from "storybook/manager-api";
 import {
   ADDON_ID,
+  KEY_FRAME_PLAYER,
   KEY_LAZY,
   KEY_REDUCED_MOTION,
   LINT_PANEL_ID,
@@ -70,8 +71,8 @@ const Slot = ({
 };
 
 /**
- * The toolbar's controls, held in two Storybook globals. Each is locked while the story sets it itself, and
- * both while a scene records; the controls are gone for a story that switches the addon off.
+ * The toolbar's controls, held in three Storybook globals. Each is locked while the story sets it itself, and
+ * all while a scene records; the controls are gone for a story that switches the addon off.
  */
 const Toolbar = () => {
   const [globals, updateGlobals, storyGlobals = {}] = useGlobals();
@@ -91,6 +92,7 @@ const Toolbar = () => {
       locked={{
         [KEY_REDUCED_MOTION]: reason(KEY_REDUCED_MOTION),
         [KEY_LAZY]: reason(KEY_LAZY),
+        [KEY_FRAME_PLAYER]: reason(KEY_FRAME_PLAYER),
       }}
       onChange={updateGlobals}
     />

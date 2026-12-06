@@ -1,3 +1,4 @@
+import type { Shown } from "@canonical/motion-control/dom";
 import type { LazySetting, ReducedMotionSetting } from "./lib/types.js";
 
 export const ADDON_ID = "storybook-addon-motion-control";
@@ -11,6 +12,8 @@ export const PARAM_KEY = "motionControl";
 export const KEY_REDUCED_MOTION = "motionReducedMotion";
 /** The global for whether every scene works only near the viewport: a `LazySetting`. */
 export const KEY_LAZY = "motionLazy";
+/** The global for whether every scene shows its own player in the frame: a `FramePlayerSetting`. */
+export const KEY_FRAME_PLAYER = "motionFramePlayer";
 
 /**
  * The preview tells the manager what scenes the story has, with a list of `SceneReport`: whenever a scene comes,
@@ -49,6 +52,12 @@ export const REDUCED_MOTION_SETTINGS: ReducedMotionSetting[] = [
 ];
 /** The settings of the toolbar's place to play: as each scene says, only near the viewport, or everywhere. */
 export const LAZY_SETTINGS: LazySetting[] = ["scene", "near", "everywhere"];
+
+/**
+ * What a scene's own player is, hidden while the panel is its player: the controls' row and the menu, as a
+ * slide or a recording leaves them out. The title and the caption are what the scene shows, and stay.
+ */
+export const FRAME_PLAYER: Shown = { title: { menu: false }, timeline: false };
 
 /**
  * The width from which Storybook lays the manager out for a desktop, as its own layout does; below it, the
