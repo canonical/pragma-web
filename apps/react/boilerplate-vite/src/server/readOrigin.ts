@@ -6,7 +6,8 @@
  *
  * @param configured - The `ORIGIN` environment variable, if set.
  * @param port - The port the server listens on, for the local default.
- * @returns The origin, e.g. `https://example.com`.
+ * @returns The origin, e.g. `https://example.com`. A path, query or fragment
+ *   in `ORIGIN` is dropped, with a warning.
  * @throws When `ORIGIN` is not an absolute `http:` or `https:` URL, so a
  *   misconfigured server stops at start instead of failing each request.
  */
@@ -20,6 +21,12 @@ export default function readOrigin(
   if (url?.protocol !== "http:" && url?.protocol !== "https:") {
     throw new Error(
       `ORIGIN must be an absolute http or https URL, such as https://example.com; got "${value}".`,
+    );
+  }
+
+  if (url.href !== `${url.origin}/`) {
+    console.warn(
+      `ORIGIN "${value}" names more than an origin; using ${url.origin}.`,
     );
   }
 
