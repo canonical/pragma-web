@@ -97,6 +97,21 @@ mountScenes({ scenes, into, solo: "remove", embedded: true });
 
 On the page that holds the iframe, `fitEmbeds()` gives each iframe the height its page announces, so nothing scrolls inside a frame. The two pages find each other whichever loads first. A clip plays only while it is in view, inside an iframe as well, and not at all for a reader who asks for reduced motion.
 
+### Draw a movement as in-between frames
+
+The screen dips and comes back each time a frame comes in, so a reader sees that it changed. A movement drawn as a run of frames, each a little further on, would flicker with a dip at every one. Give those frames `"cut": "none"`, and each comes in at full strength:
+
+```json
+[
+  { "frame": "sheet.closed", "hold": 800 },
+  { "frame": "sheet.opening.1", "hold": 40, "cut": "none" },
+  { "frame": "sheet.opening.2", "hold": 40, "cut": "none" },
+  { "frame": "sheet.open", "hold": 1200, "cut": "none" }
+]
+```
+
+The first frame of the run keeps its cut, so the reader still sees where the movement starts.
+
 ### Put a clip in one self-contained file
 
 A page that cannot import modules loads `@canonical/motion-control/global`, one classic script that puts the same exports on `globalThis.Motion`. `examples/04-single-file/build.mjs` inlines that script, the stylesheet, the frames and the casts into a single HTML file that makes no requests.

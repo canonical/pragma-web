@@ -372,7 +372,11 @@ export default function describeMoment(
       const lasting = measureTyping(step, timeline.chars[index]);
       typing.push({ shown: takeSpan(elapsed, 0, lasting) });
     }
-    fade = 0.55 + 0.45 * takeSpan(elapsed, 0, CUT_FADE);
+    // The cut: the screen dips and comes back, so a reader sees the frame change. A frame of a movement drawn
+    // as in-between frames comes in without it.
+    if (step.cut !== "none") {
+      fade = 0.55 + 0.45 * takeSpan(elapsed, 0, CUT_FADE);
+    }
   } else if (step.do === "type") {
     typing.push({
       shown: progress,

@@ -156,7 +156,10 @@ export interface Moment {
   time: number;
   /** The name of the frame in view. */
   frame: string;
-  /** How strongly the frame shows, from 0 to 1: a frame comes to full strength just after a cut. */
+  /**
+   * How strongly the frame shows, from 0 to 1: a frame comes to full strength just after a cut, unless its step
+   * says `cut: "none"`.
+   */
   fade: number;
   /** Words arriving in the frame's line, in the order they are written: the frame's own, then the step's. */
   typing: Typing[];

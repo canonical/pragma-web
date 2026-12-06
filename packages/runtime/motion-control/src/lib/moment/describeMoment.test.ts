@@ -50,6 +50,11 @@ describe("describeMoment", () => {
     expect(at([FRAME], 0, 0.08).fade).toBeCloseTo(0.775);
     expect(at([FRAME], 0, 0.5).fade).toBe(1);
   });
+  it("brings in at full strength a frame that comes without the cut, and leaves the others as they were", () => {
+    const steps: Step[] = [FRAME, { frame: "b", hold: 1000, cut: "none" }];
+    expect(at(steps, 1, 0).fade).toBe(1);
+    expect(at(steps, 0, 0).fade).toBe(0.55);
+  });
 
   describe("by touch", () => {
     it("draws a tap as a finger that arrives, goes down, and rings", () => {
