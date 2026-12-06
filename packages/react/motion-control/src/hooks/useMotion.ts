@@ -28,12 +28,14 @@ import {
 } from "@canonical/motion-control/timeline";
 import {
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
+import Context from "../MotionProvider/Context.js";
 import type { UseMotionProps, UseMotionResult } from "./types.js";
 
 /** Finds a frame among the children of the screen by its name. */
@@ -61,6 +63,8 @@ const useMotion = (
 ): UseMotionResult => {
   const screenRef = useRef<HTMLDivElement | null>(null);
   const layerRef = useRef<HTMLDivElement | null>(null);
+  // What a provider round the scene says, for what the scene itself leaves out.
+  const defaults = useContext(Context);
   const profile = useMemo(
     () => mergeProfile(options.profile),
     [options.profile],
@@ -93,7 +97,8 @@ const useMotion = (
   // Near the viewport only, where the browser can say what is near it; everywhere at once otherwise. Until the
   // screen comes near, the frames show as they are and nothing is measured or described.
   const lazy =
-    options.lazy !== false && typeof IntersectionObserver !== "undefined";
+    (options.lazy ?? defaults.lazy) !== false &&
+    typeof IntersectionObserver !== "undefined";
   const [near, setNear] = useState(false);
   const ready = near || !lazy;
   // Whether the clock was stopped by the screen leaving the viewport, rather than by the reader.
@@ -105,7 +110,8 @@ const useMotion = (
     () =>
       typeof matchMedia === "function" && matchMedia(REDUCED_MOTION).matches,
   );
-  const reduced = options.reducedMotion ?? prefersReduced;
+  const reduced =
+    options.reducedMotion ?? defaults.reducedMotion ?? prefersReduced;
 
   // The frame in view is known from the scene alone, so the first paint already shows the right one.
   // A scene starts with a frame, so every step has one before it.
@@ -346,27 +352,55 @@ const useMotion = (
     [awaiting, timeline],
   );
 
-  return {
-    screenRef,
-    layerRef,
-    frame,
-    timeline,
-    position,
-    moment,
-    profile,
-    playing,
-    speed,
-    speeds,
-    loop,
-    awaiting,
-    play,
-    pause,
-    seek,
-    stepKeyframe,
-    cycleSpeed,
-    setLoop,
-    press,
-  };
+  const motion = useMemo(
+    () => ({
+      screenRef,
+      layerRef,
+      frame,
+      timeline,
+      position,
+      moment,
+      profile,
+      playing,
+      speed,
+      speeds,
+      loop,
+      awaiting,
+      play,
+      pause,
+      seek,
+      stepKeyframe,
+      cycleSpeed,
+      setLoop,
+      press,
+    }),
+    [
+      frame,
+      timeline,
+      position,
+      moment,
+      profile,
+      playing,
+      speed,
+      speeds,
+      loop,
+      awaiting,
+      play,
+      pause,
+      seek,
+      stepKeyframe,
+      cycleSpeed,
+      press,
+    ],
+  );
+
+  // A provider round the scene is told of it once it is laid out, and again whenever it changes.
+  const { onMotion } = defaults;
+  useEffect(() => {
+    if (motion.timeline !== undefined) onMotion?.(scene, motion);
+  }, [onMotion, scene, motion]);
+
+  return motion;
 };
 
 export default useMotion;

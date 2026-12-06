@@ -47,6 +47,7 @@ const scene = {
 | `MotionScene` | A scene or a clip in the page, with its panel and controls. `show` hides the title's row, the caption's rows or the controls' row, whole or part by part; `titlePlace="below"` puts the title in the panel. |
 | `MotionHint` | A small scene that shows the screen and the words of its caption, and nothing else. |
 | `MotionSlide` | A scene on a slide of a deck, at the slide's full size: the whole figure or the screen alone, centred and scaled to fill it, with a title over it and a caption under it. |
+| `MotionProvider` | What every scene below it takes when it leaves it out, and a way for a tool beside the page to watch each scene and move it. |
 | `useMotion` | What they are made of: the scene's position, what it shows there, and the ways to move it, for a figure of another shape. |
 
 Every frame of a scene is on the page at once, laid on top of the others, so each has its data and its size from the start; only the frame in view shows and can be reached.
@@ -94,6 +95,16 @@ This package's own stories turn it off.
 ### Reduced motion
 
 For a reader who asks for reduced motion, a scene still plays, and every movement becomes a cut to where it ends: a frame comes in at full strength, words arrive whole, and each interaction shows its end at once, its symbol standing still where it acts. `reducedMotion` sets it whatever the reader's system says, `true` to see what such a reader sees and `false` for full motion. To let such a reader start each scene themselves instead, pass `autoPlay={!matchMedia("(prefers-reduced-motion: reduce)").matches}`.
+
+### Defaults for every scene, and a tool beside the page
+
+`MotionProvider` sets `reducedMotion` and `lazy` for every scene below it, so a whole page, or a Storybook toolbar, sets them once; a scene's own prop wins over it. Its `onMotion` is called with each scene below and what `useMotion` gives for it, once the scene is laid out in time and again whenever it moves on, so a tool beside the page can show where the scene is and move it with `play`, `pause`, `seek`, `stepKeyframe` and `cycleSpeed`. `@canonical/storybook-addon-motion-control` is such a tool.
+
+```tsx
+<MotionProvider reducedMotion lazy={false} onMotion={(scene, motion) => watch(scene.id, motion)}>
+  <MotionScene scene={scene}>…</MotionScene>
+</MotionProvider>
+```
 
 ### Practice
 
