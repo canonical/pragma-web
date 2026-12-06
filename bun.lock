@@ -1380,6 +1380,45 @@
         "storybook": "^10.6.0",
       },
     },
+    "packages/storybook/addon-motion-control": {
+      "name": "@canonical/storybook-addon-motion-control",
+      "version": "0.50.0",
+      "dependencies": {
+        "@storybook/icons": "^2.0.1",
+      },
+      "devDependencies": {
+        "@biomejs/biome": "2.6.9",
+        "@canonical/biome-config": "0.47.0",
+        "@canonical/motion-control": "^0.50.0",
+        "@canonical/react-motion-control": "^0.50.0",
+        "@canonical/storybook-config": "^0.50.0",
+        "@canonical/styles": "^0.50.0",
+        "@canonical/typescript-config-react": "^0.50.0",
+        "@canonical/webarchitect": "0.46.0",
+        "@chromatic-com/storybook": "^5.0.1",
+        "@storybook/addon-docs": "^10.6.0",
+        "@storybook/react-vite": "^10.6.0",
+        "@testing-library/react": "^16.3.2",
+        "@types/node": "^26.0.0",
+        "@types/react": "^19.2.14",
+        "@types/react-dom": "^19.2.3",
+        "@vitest/coverage-v8": "^5.0.0",
+        "esbuild": "^0.28.0",
+        "happy-dom": "^21.0.0",
+        "react": "^19.2.4",
+        "react-dom": "^19.2.4",
+        "storybook": "^10.6.0",
+        "typescript": "^7.0.2",
+        "vitest": "^5.0.0",
+      },
+      "peerDependencies": {
+        "@canonical/motion-control": ">=0.50.0 <1.0.0",
+        "@canonical/react-motion-control": ">=0.50.0 <1.0.0",
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0",
+        "storybook": "^10.6.0",
+      },
+    },
     "packages/storybook/addon-msw": {
       "name": "@canonical/storybook-addon-msw",
       "version": "0.50.0",
@@ -2041,6 +2080,8 @@
     "@canonical/ssr-adapter-vercel": ["@canonical/ssr-adapter-vercel@workspace:packages/react/ssr-adapter-vercel"],
 
     "@canonical/storybook-addon-form-state": ["@canonical/storybook-addon-form-state@workspace:packages/storybook/addon-form-state"],
+
+    "@canonical/storybook-addon-motion-control": ["@canonical/storybook-addon-motion-control@workspace:packages/storybook/addon-motion-control"],
 
     "@canonical/storybook-addon-msw": ["@canonical/storybook-addon-msw@workspace:packages/storybook/addon-msw"],
 
