@@ -1,0 +1,40 @@
+# Keeps the repository's Actions cache under its limit: every cache of a closed
+# pull request, and every cache superseded on its ref, is deleted. It runs when
+# a pull request closes, and daily for the ones the closing run could not
+# reach (a fork's pull request gets a read-only token).
+name: Prune caches
+on:
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: prune-caches-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    name: Prune caches
+    runs-on: ubuntu-latest
+    permissions:
+      # Listing and deleting caches.
+      actions: write
+      # Listing the open pull requests.
+      pull-requests: read
+      # The checkout of the local action.
+      contents: read
+    steps:
+      - name: Check out the prune action
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+          sparse-checkout: .github/actions
+
+      - name: Delete the caches nothing will restore
+        uses: ./.github/actions/prune-caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          dry-run: "false"

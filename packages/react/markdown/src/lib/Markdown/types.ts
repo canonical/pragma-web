@@ -23,14 +23,11 @@ export type MarkdownProps = {
    */
   readonly components?: MarkdownComponents;
   /**
-   * Whether to sanitise the rendered HTML against a GitHub-like allow-list.
-   * Defaults to `true`.
-   *
-   * Raw HTML in the source never becomes live markup either way: sanitised,
-   * it is removed; unsanitised, it is shown as literal text. Turn sanitising
-   * off only for trusted documents whose other attributes (`class`, `style`
-   * on generated elements) must survive. Links and image sources with an
-   * unsafe protocol are emptied either way.
+   * What becomes of raw HTML in the source, which never becomes live markup
+   * either way: removed when `true`, the default, or shown as literal text
+   * when `false`. Everything else is drawn the same either way: only the
+   * elements and properties Markdown produces, with links and image sources
+   * that use an unsafe protocol emptied.
    */
   readonly sanitize?: boolean;
 };

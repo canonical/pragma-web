@@ -1,8 +1,8 @@
 <script lang="ts" module>
+  import { MODIFIER_FAMILIES } from "@canonical/ds-types";
   import { ArchiveIcon } from "@canonical/svelte-icons";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { fn } from "storybook/test";
-  import { MODIFIER_FAMILIES } from "../../modifier-families/index.js";
   import Button from "./Button.svelte";
   import type { ButtonProps } from "./types.js";
 
@@ -99,7 +99,7 @@
 <Story name="Density" argTypes={{ density: { control: false } }}>
   {#snippet template(args)}
     <div class="row">
-      {#each MODIFIER_FAMILIES.density as density (density)}
+      {#each [...MODIFIER_FAMILIES.density, "compact"] as const as density (density)}
         <Button {...args} {density} onclick={fn()}>
           {density}
         </Button>

@@ -27,7 +27,7 @@
     color: var(
       --query-chip-segment-state-text,
       var(
-        --modifier-color-text-onForegroundSecondary,
+        --modifier-color-text-on-foreground-secondary,
         var(--query-chip-segment-text, var(--color-text-onForegroundSecondary))
       )
     );
@@ -59,8 +59,8 @@
       mask: var(--modifier-icon) center / contain no-repeat;
     }
 
-    /* Criticality Error's own glyph: the glyph's own `error` class takes
-       the shape from the criticality shim, whatever mark the Segment
+    /* Severity Error's own glyph: the glyph's own `error` class takes
+       the shape from Severity's icon channel, whatever mark the Segment
        carries. */
     & > .glyph[data-fault] {
       background-color: var(--color-icon-onForegroundSecondary-error);
@@ -110,7 +110,7 @@
      fill, text and icon channels and its mark, so a theme can re-point any
      value alone. The mark of the values aliased to Information is pinned to
      the plain icon colour, as no channel routes it per value yet, so no
-     Criticality colour around the chip reaches it. The value is
+     Severity colour around the chip reaches it. The value is
      a data attribute, not a class, because a
      bare value class such as `range` would match another component's root.
      A stand-in until @canonical/design-tokens has Condition
@@ -121,7 +121,7 @@
     --modifier-color-foreground-secondary: var(
       --color-foreground-secondary-information
     );
-    --modifier-color-text-onForegroundSecondary: var(
+    --modifier-color-text-on-foreground-secondary: var(
       --color-text-onForegroundSecondary-information
     );
     --modifier-color-icon: var(--color-icon-onForegroundSecondary);
@@ -130,7 +130,7 @@
   }
 
   /* Exclusion's negation tone, a named stand-in built from the teal
-     primitives, the hue furthest from Information and from every Criticality
+     primitives, the hue furthest from Information and from every Severity
      value, until @canonical/design-tokens declares the Exclusion position.
      teal.70 arrives with the next design-tokens release; until it is pinned,
      the fill falls back to teal.100. */
@@ -139,7 +139,7 @@
       var(--color-palette-teal-70, var(--color-palette-teal-100)),
       var(--color-palette-teal-820)
     );
-    --modifier-color-text-onForegroundSecondary: light-dark(
+    --modifier-color-text-on-foreground-secondary: light-dark(
       var(--color-palette-teal-700),
       var(--color-palette-teal-180)
     );
@@ -155,7 +155,7 @@
     --modifier-color-foreground-secondary: var(
       --color-foreground-secondary-information
     );
-    --modifier-color-text-onForegroundSecondary: var(
+    --modifier-color-text-on-foreground-secondary: var(
       --color-text-onForegroundSecondary-information
     );
     --modifier-color-icon: var(--color-icon-onForegroundSecondary);
@@ -166,7 +166,7 @@
     --modifier-color-foreground-secondary: var(
       --color-foreground-secondary-information
     );
-    --modifier-color-text-onForegroundSecondary: var(
+    --modifier-color-text-on-foreground-secondary: var(
       --color-text-onForegroundSecondary-information
     );
     --modifier-color-icon: var(--color-icon-onForegroundSecondary);
@@ -178,7 +178,7 @@
     --modifier-color-foreground-secondary: var(
       --color-foreground-secondary-information
     );
-    --modifier-color-text-onForegroundSecondary: var(
+    --modifier-color-text-on-foreground-secondary: var(
       --color-text-onForegroundSecondary-information
     );
     --modifier-color-icon: var(--color-icon-onForegroundSecondary);

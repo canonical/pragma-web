@@ -40,7 +40,9 @@ describe("MDX pages", () => {
   it("render admonitions as announcements", () => {
     const { container } = render(<SamplePage />);
 
-    const announcement = container.querySelector(".ds.announcement.success");
+    const announcement = container.querySelector(
+      ".ds.announcement.information",
+    );
     expect(announcement?.querySelector(".heading")?.textContent).toBe("Tip");
     expect(announcement?.querySelector(".content")?.textContent?.trim()).toBe(
       "Install the package first.",

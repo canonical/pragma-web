@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import Combobox from "../../../../testing/Combobox.fixtures.svelte";
+import { Combobox } from "../../../../testing/index.js";
 
 const fruits = [
   { value: "apple", label: "Apple" },

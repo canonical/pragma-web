@@ -1,9 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import FileUploadForm from "../../../testing/FileUploadForm.fixtures.svelte";
-import OwnedForm from "../../../testing/OwnedForm.fixtures.svelte";
+import { FileUploadForm, OwnedForm } from "../../../testing/index.js";
 import type { UploadOptions } from "../../subcomponent/FileUploadInput/index.js";
-import createFormState from "../../utils/owner/createFormState.svelte.js";
+import { createFormState } from "../../utils/index.js";
 import { FileUploadField } from "./index.js";
 
 const file = (name: string, size = 1): File => {
@@ -90,7 +89,7 @@ describe("FileUploadField", () => {
     expect(button.getAttribute("aria-invalid")).toBe("true");
     expect(button.getAttribute("aria-errormessage")).toBe(alert.id);
     expect(document.activeElement).toBe(button);
-    // The drop area takes the error Criticality class; the button does not.
+    // The drop area takes the error Severity class; the button does not.
     expect(
       page.container.querySelector(".drop-area")?.classList.contains("error"),
     ).toBe(true);

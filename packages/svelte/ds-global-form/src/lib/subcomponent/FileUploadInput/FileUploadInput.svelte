@@ -172,7 +172,7 @@ lists the files.
 
 `showDropArea` and `showFileList` turn the two halves off. The field-level
 `error` shows whether or not the drop area does. While `error` is set or
-`aria-invalid` is true, the drop area carries the `error` Criticality class, so
+`aria-invalid` is true, the drop area carries the `error` Severity class, so
 its border and fill read the error colours. Without the drop area, the file
 actions carry the field's `aria-describedby`.
 

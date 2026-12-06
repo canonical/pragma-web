@@ -28,7 +28,7 @@ See [Storybook](#storybook) below for how to run a package's Storybook server an
 
 - **React 19 or later** for component packages (Svelte 5 for Svelte packages).
 
-- **Node.js 22.13+, 24 or 26** using nvm for Storybook and Lerna.
+- **Node.js 24 or 26** using nvm for Storybook and Lerna.
 
   ```bash
   curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.4/install.sh | bash
@@ -70,7 +70,7 @@ See [Storybook](#storybook) below for how to run a package's Storybook server an
 
 **Notes:**
 
-- Node 22.x earlier than 22.13 is not supported by Lerna, and versions before 22.12 also have module resolution issues.
+- Node 22 and earlier are not supported: the CI does not test them.
 - Node 23 has a [known compatibility issue](https://github.com/canonical/pragma-web/issues/226) and should be avoided; Lerna does not support it, nor Node 25.
 - Installing Node via the snap package is not recommended as it may cause build issues.
 - Installing Bun via the snap package is not recommended as it may cause permission issues. This is a known [issue](https://github.com/shakeelansari63/snap-packages/issues/79). Use the official installation script instead.
@@ -203,9 +203,29 @@ For focused development on a single package, navigate to that package and use it
 
 > **Hint:** Use `bunx` instead of `npx` to run package binaries. This ensures the locally installed versions are used rather than potentially stale global npm caches.
 
+## Running the browser suites
+
+The browser suites are the `test` tasks of the projects tagged `playwright` (the Svelte libraries, the vanilla adapter and the Svelte boilerplate). They launch Chromium, Firefox and WebKit. `bun run test:browser` runs them inside Playwright's official container image, the same way CI does, so no browser or system library needs installing on your machine:
+
+```bash
+bun run test:browser                                        # every project tagged playwright
+bun run test:browser --projects=@canonical/svelte-ds-global  # one project (any nx --projects value)
+bun run test:browser affected --base=origin/main --head=HEAD  # only the affected ones, as CI does
+```
+
+Any other argument is passed to Nx unchanged.
+
+- **Install Podman** (the default engine): `sudo apt install podman` on Ubuntu; on macOS `brew install podman`, then `podman machine init` and `podman machine start` once; otherwise see [podman.io](https://podman.io/docs/installation). Rootless Podman works as is. To use Docker instead, set `CONTAINER_ENGINE=docker`.
+- **The first run pulls the image**, about 1.5 GB, once per Playwright version, and installs the Bun version from `.bun-version` inside it, into `~/.cache/pragma-web/test-browser`. Later runs start in seconds.
+- **The image is chosen from the lockfile.** Its version is the one Playwright version in `bun.lock`, and its digest is recorded in `scripts/playwright-image.json`. Renovate moves both in one pull request; if they disagree, the script fails and names both versions.
+- **The workspace is mounted** at its own path. On Linux the container uses the `node_modules` you installed with `bun install`. On macOS (or any other system) those are builds for your system, so the script installs the dependencies again inside the image, into a named volume (`pragma-web-node-modules-arm64` or `-amd64`) mounted over `node_modules`; your own `node_modules` is untouched. The first run on macOS takes a few minutes for that install, later ones a few seconds. `TEST_BROWSER_DEPENDENCIES=volume` or `=host` overrides the choice; `podman volume rm pragma-web-node-modules-arm64` starts the volume afresh.
+- **Files stay yours.** Podman runs as your user inside the container (`--userns=keep-id`), and Docker runs with your user and group ids, so build outputs, caches and reports written by the suites belong to you, not root.
+
+`bun run test` still runs every suite on your machine directly, once the browsers are installed through a suite's own Playwright: `bun packages/svelte/ds-global/node_modules/playwright/cli.js install --with-deps chromium firefox webkit`.
+
 ## CI/CD
 
-Pull requests trigger a build matrix that tests against Node 22 and Node 24. The workflow builds all packages, runs checks, and executes tests. All matrix jobs must pass before merge.
+Pull requests trigger a build matrix that tests against Node 24 and Node 26: it builds the affected packages, runs their checks, and runs their tests except the browser suites. The browser suites (the projects tagged `playwright`) run once, in a separate job on Node 24, in parallel with the matrix. All jobs must pass before merge.
 
 Chromatic workflows run visual regression tests for component packages. Each Storybook package has a dedicated Chromatic workflow filtered by path, so changes to `react-ds-global` only trigger visual tests for that package. This conserves Chromatic snapshots while ensuring visual changes are reviewed.
 

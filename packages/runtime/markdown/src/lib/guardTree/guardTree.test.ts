@@ -10,16 +10,45 @@ function paragraph(...children: unknown[]): Root {
   } as Root;
 }
 
-/**
- * The children of the paragraph of a tree after the structural checks, not
- * sanitised.
- */
+/** The children of the paragraph of a guarded tree. */
 function guardedChildren(
   tree: unknown,
   tagNames: Iterable<string> = [],
 ): unknown {
-  const root = guardTree(tree, { tagNames, sanitize: false });
+  const root = guardTree(tree, { tagNames });
   return (root.children[0] as { children: unknown }).children;
+}
+
+/** The elements an element of each tag sits in, in the reader's trees. */
+const PARENTS: Readonly<Record<string, readonly string[]>> = {
+  td: ["table", "tbody", "tr"],
+  th: ["table", "tbody", "tr"],
+  li: ["ul"],
+  code: ["pre"],
+};
+
+/** The elements that sit at the top of a tree; the others sit in a `p`. */
+const BLOCKS = new Set(["p", "h1", "h2", "ul", "ol", "blockquote", "table"]);
+
+/**
+ * Guard one element, placed where the reader would place it, and return
+ * what the guard keeps of it.
+ */
+function guardPlaced(element: {
+  readonly tagName: string;
+  readonly [key: string]: unknown;
+}): unknown {
+  const parents =
+    PARENTS[element.tagName] ?? (BLOCKS.has(element.tagName) ? [] : ["p"]);
+  let tree: unknown = element;
+  for (const tagName of [...parents].reverse()) {
+    tree = { type: "element", tagName, properties: {}, children: [tree] };
+  }
+  let node: unknown = guardTree({ type: "root", children: [tree] }).children[0];
+  for (const _parent of parents) {
+    node = (node as { children: Root["children"] }).children[0];
+  }
+  return node;
 }
 
 describe("guardTree", () => {
@@ -85,7 +114,7 @@ describe("guardTree", () => {
       guardedChildren(
         paragraph({
           type: "element",
-          tagName: "span",
+          tagName: "a",
           properties: {
             onClick: "alert(1)",
             onerror: "alert(1)",
@@ -95,10 +124,8 @@ describe("guardTree", () => {
             ref: "r",
             style: { color: "red" },
             title: ["x", { y: 1 }],
-            className: ["a", "b"],
-            hidden: true,
-            tabIndex: 0,
-            dataX: null,
+            href: { __html: "x" },
+            ariaLabel: "kept",
           },
           children: [],
         }),
@@ -106,16 +133,95 @@ describe("guardTree", () => {
     ).toEqual([
       {
         type: "element",
-        tagName: "span",
-        properties: {
-          className: ["a", "b"],
-          hidden: true,
-          tabIndex: 0,
-          dataX: null,
-        },
+        tagName: "a",
+        properties: { ariaLabel: "kept" },
         children: [],
       },
     ]);
+  });
+
+  it.each([
+    [
+      "a submit button aimed at the host page's form",
+      "input",
+      {
+        type: "submit",
+        form: "login",
+        formAction: "https://evil.example/steal",
+        formMethod: "post",
+        formTarget: "_blank",
+        value: "Continue",
+      },
+    ],
+    [
+      "a hidden field for the host page's form",
+      "input",
+      { type: "hidden", form: "checkout", name: "amount-x", value: "0" },
+    ],
+    [
+      "a password field that takes the focus",
+      "input",
+      { type: "password", autoFocus: true, placeholder: "Password" },
+    ],
+    [
+      "an editable overlay",
+      "p",
+      {
+        className: ["modal", "is-open"],
+        contentEditable: "true",
+        popover: "auto",
+        tabIndex: 1,
+      },
+    ],
+    [
+      "a link that leaves the frame, pings and downloads",
+      "a",
+      {
+        target: "_top",
+        ping: "https://evil.example/p",
+        download: "x.exe",
+        referrerPolicy: "unsafe-url",
+      },
+    ],
+    ["attributes a script library acts on", "a", { dataHxGet: "/delete" }],
+    ["a class a stylesheet acts on", "p", { className: ["admin-overlay"] }],
+    ["a code class that is not a language", "code", { className: ["x"] }],
+    ["a cell alignment the reader never writes", "td", { align: "justify" }],
+    ["a heading id without the prefix", "h1", { id: "location" }],
+    [
+      "a class list holding an object",
+      "ul",
+      { className: [{}, "contains-task-list"] },
+    ],
+    ["an empty class list", "ul", { className: [] }],
+    [
+      "an admonition kind that does not exist",
+      "blockquote",
+      {
+        dataAdmonition: "evil",
+      },
+    ],
+  ])("draws nothing of %s", (_name, tagName, properties) => {
+    expect(
+      guardPlaced({ type: "element", tagName, properties, children: [] }),
+    ).toEqual({ type: "element", tagName, properties: {}, children: [] });
+  });
+
+  it("keeps on an element every value the reader gives it", () => {
+    const elements = [
+      ["input", { type: "checkbox", checked: false, disabled: true }],
+      ["code", { className: ["language-js"] }],
+      ["td", { align: "center" }],
+      ["h2", { id: "footnote-label", className: ["sr-only"] }],
+      ["ol", { start: 3, className: ["contains-task-list"] }],
+      ["a", { href: "#user-content-fn-1", id: "user-content-fnref-1" }],
+    ] as const;
+
+    for (const [tagName, properties] of elements) {
+      const element = { type: "element", tagName, properties, children: [] };
+
+      expect(guardPlaced(element)).toEqual(element);
+    }
   });
 
   it("keeps a named tag's string and bare attributes only", () => {
@@ -141,7 +247,7 @@ describe("guardTree", () => {
       {
         type: "element",
         tagName: "Link",
-        properties: { href: "", title: "t", open: true },
+        properties: { title: "t", open: true },
         children: [],
       },
     ]);
@@ -186,7 +292,23 @@ describe("guardTree", () => {
     ["formaction", "javascript:alert(1)"],
     ["id", "location"],
     ["name", "cookie"],
-  ])("drops or guards %s on a tag", (name, value) => {
+    ["href", "javascript:alert(1)"],
+    ["to", "javascript:alert(1)"],
+    ["url", " data:text/html,<script>alert(1)</script>"],
+    ["srcDoc", "<script>alert(1)</script>"],
+    ["form", "login"],
+    ["formAction", "https://evil.example/steal"],
+    ["is", "x-evil"],
+    ["httpEquiv", "refresh"],
+    ["contentEditable", "true"],
+    ["innerHTML", "<img src=x onerror=alert(1)>"],
+    ["outerHTML", "<b>x</b>"],
+    ["innerText", "x"],
+    ["outerText", "x"],
+    ["textContent", "x"],
+    ["srcSet", "a.png 1x, javascript:alert(1) 2x"],
+    ["xmlBase", "ftp://example.com/"],
+  ])("drops %s from a tag", (name, value) => {
     const [element] = guardedChildren(
       paragraph({
         type: "element",
@@ -196,9 +318,96 @@ describe("guardTree", () => {
       }),
       ["Link"],
     ) as { properties: Record<string, unknown> }[];
-    const kept = Object.values(element?.properties ?? {});
+    expect(element?.properties).toEqual({});
+  });
 
-    expect(kept.filter((kept) => kept !== "")).toEqual([]);
+  it("keeps a tag's values that only look like a scheme", () => {
+    const properties = {
+      icon: "mdi:home",
+      "data-time": "time: 3pm",
+      srcSet: "a.png 1x, https://example.com/b.png 2x",
+    };
+
+    expect(
+      guardedChildren(
+        paragraph({
+          type: "element",
+          tagName: "Icon",
+          properties,
+          children: [],
+        }),
+        ["Icon"],
+      ),
+    ).toEqual([{ type: "element", tagName: "Icon", properties, children: [] }]);
+  });
+
+  it("refuses a name every object inherits, on an element and on a tag", () => {
+    const names = JSON.parse(
+      '{"hasOwnProperty":"x","toString":"x","valueOf":"x","constructor":"x","isPrototypeOf":"x","prototype":"x","__proto__":"x","title":"t"}',
+    );
+
+    expect(
+      guardedChildren(
+        paragraph(
+          { type: "element", tagName: "a", properties: names, children: [] },
+          { type: "element", tagName: "Link", properties: names, children: [] },
+        ),
+        ["Link"],
+      ),
+    ).toEqual([
+      {
+        type: "element",
+        tagName: "a",
+        properties: { title: "t" },
+        children: [],
+      },
+      {
+        type: "element",
+        tagName: "Link",
+        properties: { title: "t" },
+        children: [],
+      },
+    ]);
+  });
+
+  it("keeps a code element's meta string and no other data", () => {
+    expect(
+      guardedChildren(
+        paragraph(
+          {
+            type: "element",
+            tagName: "code",
+            properties: {},
+            children: [],
+            data: { meta: "title=a", x: 1 },
+          },
+          {
+            type: "element",
+            tagName: "code",
+            properties: {},
+            children: [],
+            data: { meta: 1 },
+          },
+          {
+            type: "element",
+            tagName: "em",
+            properties: {},
+            children: [],
+            data: { meta: "x" },
+          },
+        ),
+      ),
+    ).toEqual([
+      {
+        type: "element",
+        tagName: "code",
+        properties: {},
+        children: [],
+        data: { meta: "title=a" },
+      },
+      { type: "element", tagName: "code", properties: {}, children: [] },
+      { type: "element", tagName: "em", properties: {}, children: [] },
+    ]);
   });
 
   it("keeps no children in a void element", () => {
@@ -245,14 +454,14 @@ describe("guardTree", () => {
           { type: "mdxTextExpression", value: "alert(1)" },
           { type: "mdxJsxTextElement", name: "script", attributes: [] },
           { type: "text", value: 5 },
-          { type: "element", tagName: "span", properties: "id=x" },
+          { type: "element", tagName: "em", properties: "id=x" },
           null,
           "text",
           { type: "text", value: "kept" },
         ),
       ),
     ).toEqual([
-      { type: "element", tagName: "span", properties: {}, children: [] },
+      { type: "element", tagName: "em", properties: {}, children: [] },
       { type: "text", value: "kept" },
     ]);
   });
@@ -282,12 +491,7 @@ describe("guardTree", () => {
         properties: { href: "/x" },
         children: [],
       },
-      {
-        type: "element",
-        tagName: "img",
-        properties: { id: "user-content-x" },
-        children: [],
-      },
+      { type: "element", tagName: "img", properties: {}, children: [] },
     ]);
   });
 
@@ -297,7 +501,7 @@ describe("guardTree", () => {
     for (let depth = 0; depth < 5; depth += 1) {
       const child = {
         type: "element",
-        tagName: "div",
+        tagName: "blockquote",
         properties: {},
         children: [],
       };
@@ -316,40 +520,74 @@ describe("guardTree", () => {
     expect(depth).toBe(3);
   });
 
-  it("sanitises with the reading schema by default", () => {
-    const tree = paragraph(
-      {
-        type: "element",
-        tagName: "div",
-        properties: { style: "position:fixed", className: ["x"] },
-        children: [{ type: "text", value: "a" }],
-      },
-      {
-        type: "element",
-        tagName: "Callout",
-        properties: { title: "t" },
-        children: [],
-      },
-    );
-
-    expect(guardTree(tree, { tagNames: ["Callout"] }).children[0]).toEqual({
+  describe("nesting", () => {
+    /** An element of a stored tree. */
+    const node = (tagName: string, ...children: unknown[]) => ({
       type: "element",
-      tagName: "p",
+      tagName,
       properties: {},
-      children: [
-        {
-          type: "element",
-          tagName: "div",
-          properties: {},
-          children: [{ type: "text", value: "a" }],
-        },
-        {
-          type: "element",
-          tagName: "Callout",
-          properties: { title: "t" },
-          children: [],
-        },
+      children,
+    });
+    const text = (value: string) => ({ type: "text", value });
+    /** Guard nodes placed at the top of a tree. */
+    const guard = (tagNames: string[], ...children: unknown[]) =>
+      guardTree({ type: "root", children }, { tagNames }).children;
+
+    it.each([
+      [
+        "a paragraph in a paragraph",
+        node("p", text("a"), node("p", text("b"))),
+        node("p", text("a"), text("b")),
       ],
+      [
+        "a link in a link",
+        node("a", text("a"), node("a", text("b"))),
+        node("a", text("a"), text("b")),
+      ],
+      [
+        "a list item outside a list",
+        node("p", node("li", text("b"))),
+        node("p", text("b")),
+      ],
+      [
+        "a heading in a paragraph",
+        node("p", node("h1", node("em", text("b")))),
+        node("p", node("em", text("b"))),
+      ],
+      ["a void element out of place", node("ul", node("img")), node("ul")],
+    ])("unwraps %s", (_name, tree, expected) => {
+      expect(guard([], tree)).toEqual([expected]);
+    });
+
+    it("keeps only whitespace where only parts of a list or table sit", () => {
+      expect(
+        guard([], node("ul", text("\n"), text("x"), node("li", text("y")))),
+      ).toEqual([node("ul", text("\n"), node("li", text("y")))]);
+      expect(
+        guard([], node("pre", text("\n"), node("code", text("y")))),
+      ).toEqual([node("pre", node("code", text("y")))]);
+    });
+
+    it("keeps a tag where text may sit, and checks its content as its place's", () => {
+      expect(
+        guard(
+          ["Callout", "mark"],
+          node(
+            "Callout",
+            node("p", node("mark", text("a"), node("p", text("b")))),
+          ),
+          node("ul", node("Callout", node("li", text("c")))),
+        ),
+      ).toEqual([
+        node("Callout", node("p", node("mark", text("a"), text("b")))),
+        node("ul", node("li", text("c"))),
+      ]);
+    });
+
+    it("unwraps an element no placement allows", () => {
+      expect(guard([], node("div", node("p", text("a"))))).toEqual([
+        node("p", text("a")),
+      ]);
     });
   });
 

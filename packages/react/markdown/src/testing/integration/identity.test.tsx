@@ -44,10 +44,7 @@ function drawWithJsxRuntime(
     sanitize,
     tags: Object.keys(components),
   });
-  const guarded = guardTree(tree, {
-    tagNames: Object.keys(components),
-    sanitize,
-  });
+  const guarded = guardTree(tree, { tagNames: Object.keys(components) });
   return renderToStaticMarkup(
     toJsxRuntime(guarded, {
       Fragment,
@@ -57,6 +54,7 @@ function drawWithJsxRuntime(
       jsxs,
       passKeys: true,
       passNode: true,
+      tableCellAlignToStyle: false,
     }),
   );
 }
@@ -72,11 +70,7 @@ describe("MarkdownTree against hast-util-to-jsx-runtime", () => {
 
         expect(
           renderToStaticMarkup(
-            <MarkdownTree
-              tree={tree}
-              components={components}
-              sanitize={sanitize}
-            />,
+            <MarkdownTree tree={tree} components={components} />,
           ),
         ).toBe(drawWithJsxRuntime(source, components, sanitize));
       }

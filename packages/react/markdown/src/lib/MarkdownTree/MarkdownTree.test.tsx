@@ -1,9 +1,8 @@
-import { readMarkdown } from "@canonical/markdown-core";
+import { type MarkdownTreeData, readMarkdown } from "@canonical/markdown-core";
 import { guardTree } from "@canonical/markdown-core/draw";
 import type { Root } from "hast";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { visit } from "unist-util-visit";
 import { describe, expect, it, vi } from "vitest";
 import {
   admonitionDocument,
@@ -41,27 +40,11 @@ function paragraph(...children: unknown[]): Root {
   } as Root;
 }
 
-/** The number of elements and text nodes in a tree. */
-function countNodes(tree: Root): number {
-  let count = 0;
-  visit(tree, (node) => {
-    if (node.type === "element" || node.type === "text") {
-      count += 1;
-    }
-  });
-  return count;
-}
-
 /** Draw a tree to static markup with the default components. */
-function draw(
-  tree: unknown,
-  components?: MarkdownComponents,
-  sanitize = true,
-): string {
+function draw(tree: unknown, components?: MarkdownComponents): string {
   return renderToStaticMarkup(
     <MarkdownTree
-      tree={tree as Root}
-      sanitize={sanitize}
+      tree={tree as MarkdownTreeData}
       {...(components && { components })}
     />,
   );
@@ -73,12 +56,10 @@ describe("MarkdownTree", () => {
       "draws %s the same after a JSON round trip",
       (_name, source) => {
         const { tree } = readMarkdown(source, { sanitize });
-        const markup = draw(tree, undefined, sanitize);
+        const markup = draw(tree);
 
         expect(markup).not.toBe("");
-        expect(
-          draw(JSON.parse(JSON.stringify(tree)), undefined, sanitize),
-        ).toBe(markup);
+        expect(draw(JSON.parse(JSON.stringify(tree)))).toBe(markup);
         expect(
           renderToStaticMarkup(
             <Markdown source={source} sanitize={sanitize} />,
@@ -95,10 +76,8 @@ describe("MarkdownTree", () => {
         const { tree } = readMarkdown(source, { sanitize });
 
         expect(
-          countNodes(
-            guardTree(tree, { tagNames: Object.keys(defaultComponents) }),
-          ),
-        ).toBe(countNodes(tree));
+          guardTree(tree, { tagNames: Object.keys(defaultComponents) }),
+        ).toEqual(tree);
       },
     );
   });
@@ -161,19 +140,19 @@ describe("MarkdownTree", () => {
     ];
     const components = {
       Callout: ({ children }: MarkdownTagProps) => <aside>{children}</aside>,
+      // Spreads every prop: the pattern NOT to follow, kept so the guard is
+      // proven against a component that trusts whatever it is given.
       Link: ({ node: _node, ...props }: MarkdownTagProps) => (
         <a {...(props as object)} />
       ),
     };
 
     it.each(tampered)("draws nothing that runs from %s", (_name, node) => {
-      for (const sanitize of [true, false]) {
-        const markup = draw(paragraph(node), components, sanitize);
+      const markup = draw(paragraph(node), components);
 
-        expect(markup).not.toMatch(
-          /<(script|iframe|button|marquee|Marquee|style)\b|\son[a-z]+=|javascript:|position:fixed|onerror|id="(location|config)"|name="x"/i,
-        );
-      }
+      expect(markup).not.toMatch(
+        /<(script|iframe|button|marquee|Marquee|style)\b|\son[a-z]+=|javascript:|position:fixed|onerror|id="(location|config)"|name="x"/i,
+      );
     });
 
     it("refuses a script element", () => {
@@ -225,23 +204,8 @@ describe("MarkdownTree", () => {
             children: [{ type: "text", value: "x" }],
           }),
           { mark: "mark" },
-          false,
         ),
       ).toBe("<p><mark>x</mark></p>");
-    });
-
-    it("unwraps an element the reading schema does not allow, when sanitising", () => {
-      expect(
-        draw(
-          paragraph({
-            type: "element",
-            tagName: "mark",
-            properties: {},
-            children: [{ type: "text", value: "x" }],
-          }),
-          { mark: "mark" },
-        ),
-      ).toBe("<p>x</p>");
     });
 
     it("refuses event-handler attributes", () => {
@@ -249,7 +213,7 @@ describe("MarkdownTree", () => {
         draw(
           paragraph({
             type: "element",
-            tagName: "span",
+            tagName: "a",
             properties: {
               onClick: "alert(1)",
               onerror: "alert(1)",
@@ -258,7 +222,7 @@ describe("MarkdownTree", () => {
             children: [],
           }),
         ),
-      ).toBe('<p><span title="t"></span></p>');
+      ).toBe('<p><a title="t"></a></p>');
     });
 
     it("empties a javascript: href", () => {
@@ -279,7 +243,7 @@ describe("MarkdownTree", () => {
         draw(
           paragraph({
             type: "element",
-            tagName: "span",
+            tagName: "em",
             properties: {
               dangerouslySetInnerHTML: {
                 __html: "<img src=x onerror=alert(1)>",
@@ -290,68 +254,70 @@ describe("MarkdownTree", () => {
             children: [],
           }),
         ),
-      ).toBe("<p><span></span></p>");
+      ).toBe("<p><em></em></p>");
     });
 
-    it("keeps plain property values and refuses the rest", () => {
+    it("draws on an element only what the reader produces", () => {
       expect(
         draw(
           paragraph(
             {
               type: "element",
-              tagName: "span",
+              tagName: "input",
               properties: {
-                hidden: true,
-                tabIndex: 0,
-                className: ["a", "b"],
-                title: ["x", { y: 1 }],
-                disabled: null,
+                type: "checkbox",
+                checked: true,
+                disabled: true,
+                form: "login",
+                formAction: "https://evil.example/steal",
               },
               children: [],
             },
             {
               type: "element",
-              tagName: "span",
-              properties: "id=x",
+              tagName: "em",
+              properties: {
+                hidden: true,
+                tabIndex: 0,
+                className: ["a", "b"],
+                contentEditable: "true",
+              },
               children: [{ type: "text", value: 5 }],
             },
           ),
-          undefined,
-          false,
         ),
-      ).toBe(
-        '<p><span hidden="" tabindex="0" class="a b"></span><span></span></p>',
-      );
+      ).toBe('<p><input type="checkbox" disabled="" checked=""/><em></em></p>');
     });
 
-    it("spells class and for the way React expects", () => {
+    it("passes a tag's class and for the way React spells them", () => {
       expect(
         draw(
           paragraph({
             type: "element",
-            tagName: "span",
+            tagName: "Note",
             properties: { class: "c", for: "f" },
             children: [],
           }),
-          undefined,
-          false,
+          {
+            Note: ({ className, htmlFor }: MarkdownTagProps) => (
+              <span className={String(className)} title={String(htmlFor)} />
+            ),
+          },
         ),
-      ).toBe('<p><span class="c" for="f"></span></p>');
+      ).toBe('<p><span class="c" title="f"></span></p>');
     });
 
-    it("draws a property named after an Object member as itself", () => {
+    it("refuses a property named after an Object member", () => {
       expect(
         draw(
           paragraph({
             type: "element",
-            tagName: "span",
+            tagName: "em",
             properties: { constructor: "x", valueOf: "y" },
             children: [],
           }),
-          undefined,
-          false,
         ),
-      ).toBe('<p><span constructor="x" valueOf="y"></span></p>');
+      ).toBe("<p><em></em></p>");
     });
 
     it("refuses raw HTML, comments and MDX nodes", () => {

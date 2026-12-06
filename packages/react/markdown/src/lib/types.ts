@@ -5,9 +5,9 @@ import type { ComponentProps, JSX, ReactNode } from "react";
  * own native props, plus `node`.
  *
  * `Markdown` passes `node`, the HTML syntax-tree element being rendered;
- * compiled MDX passes nothing in its place. It is not a DOM attribute, so an
- * override must take it out of the props it spreads onto an element, or React
- * writes `node="[object Object]"` into the markup.
+ * compiled MDX passes nothing in its place. An override takes the props it
+ * uses by name and passes each one on by name, as the default elements do:
+ * `({ href, children }) => <Link href={href}>{children}</Link>`.
  */
 export type MarkdownElementProps<Tag extends keyof JSX.IntrinsicElements> =
   ComponentProps<Tag> & {

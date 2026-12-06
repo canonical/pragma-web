@@ -1,7 +1,7 @@
 /**
  * Design tokens for the Storybook shell theme.
  *
- * Source: @canonical/design-tokens — dist/modifiers.theme.css for the semantic
+ * Source: @canonical/design-tokens — dist/modifiers.color.css for the semantic
  * light/dark pairs, dist/sets.primitive.css for the palette entries they
  * resolve to.
  *
@@ -60,7 +60,7 @@ export const tokens = {
   semanticColorDarkTextBranded: "#e95420",
 
   // Surface depth scale (see @canonical/design-tokens
-  // dist/modifiers.surfaces.css). Layer 1 is the unsuffixed
+  // dist/modifiers.surface.css). Layer 1 is the unsuffixed
   // `--color-background`; nesting a `.surface` inside a `.surface` steps to
   // layer 2, and layer 3 caps the scale by returning to the layer-1 values.
 

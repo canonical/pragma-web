@@ -56,7 +56,7 @@ export default function useQueryChip(
       disabled = false,
       id,
       label,
-      criticality,
+      severity,
       onRemove,
       removeHref,
       removeLabel,
@@ -115,7 +115,7 @@ export default function useQueryChip(
     removeLabel !== undefined &&
     !disabled &&
     (removeHref !== undefined || isMounted);
-  const isRefused = criticality === "error";
+  const isRefused = severity === "error";
   // From the part's place, not its key, which may hold whitespace an id
   // reference would split on.
   const findDescriptionId = (part: Part) => `${baseId}-${parts.indexOf(part)}`;

@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 /**
- * End-to-end test of the build: boot each of the 2×3 server scripts and assert
+ * End-to-end test of the build: boot each of the six server scripts and assert
  * it serves correctly over HTTP. The defects this guards against live at the
  * HTTP/content-type layer (assets served as text/html; a 500 page), so
  * fetch-level assertions catch them — no browser needed.
@@ -20,7 +20,8 @@ const CWD = process.cwd();
 
 // Readiness budgets: dev* boots straight away; preview* builds the client +
 // renderer before serving, so it needs a larger budget.
-const DEV_READY_MS = 20_000;
+// A cold dev start pre-bundles dependencies, which takes longer on a busy machine.
+const DEV_READY_MS = 40_000;
 const PREVIEW_READY_MS = 90_000;
 const TEST_TIMEOUT_MS = PREVIEW_READY_MS + 30_000;
 
@@ -32,7 +33,7 @@ interface Cell {
   /**
    * Whether this cell server-renders. The plain `dev`/`preview` cells are the
    * Vite SPA path (no SSR), so they have no `/sitemap.xml` route; the four
-   * `*:bun`/`*:express` cells render it from the sitemap renderer.
+   * `*:bun` and `*:express` cells render it from the sitemap step.
    */
   ssr: boolean;
 }
@@ -49,7 +50,7 @@ const MATRIX: Cell[] = [
 /** A JS/TS module or CSS-as-JS asset must never come back as the HTML page. */
 const JS_CONTENT_TYPE = /javascript/;
 
-describe("server matrix (2×3) serves correctly", () => {
+describe("server matrix serves correctly", () => {
   for (const cell of MATRIX) {
     it(
       `${cell.script} serves an HTML page and JS assets (not HTML)`,
@@ -146,9 +147,7 @@ describe("server matrix (2×3) serves correctly", () => {
               body: "theme=dark",
             });
             expect(themeForm.status).toBe(303);
-            expect(themeForm.headers.get("location")).toBe(
-              `${server.base}/catalog`,
-            );
+            expect(themeForm.headers.get("location")).toBe("/catalog");
             const themeCookie = themeForm.headers.get("set-cookie") ?? "";
             expect(themeCookie).toMatch(
               /^theme=dark; Path=\/; Max-Age=31536000; SameSite=Lax/,
@@ -232,21 +231,71 @@ describe("server matrix (2×3) serves correctly", () => {
 
             const authorized = await fetch(`${server.base}/account?auth=1`);
             expect(authorized.status).toBe(200);
+
+            // A path starting with // is a path on this site, never another
+            // host: the same 404 on every stack, and a preference form
+            // posted there from elsewhere sends the reader home.
+            const doubled = await fetch(`${server.base}//evil.com/catalog`);
+            expect(doubled.status).toBe(404);
+            const phished = await fetch(
+              `${server.base}//evil.com/preferences`,
+              {
+                method: "POST",
+                redirect: "manual",
+                headers: {
+                  "content-type": "application/x-www-form-urlencoded",
+                  referer: "http://evil.com/phish",
+                },
+                body: "theme=dark",
+              },
+            );
+            expect(phished.status).toBe(404);
+            expect(phished.headers.get("location")).toBeNull();
+            const offsite = await fetch(`${server.base}/preferences`, {
+              method: "POST",
+              redirect: "manual",
+              headers: {
+                "content-type": "application/x-www-form-urlencoded",
+                referer: "http://evil.com/phish",
+              },
+              body: "theme=dark",
+            });
+            expect(offsite.headers.get("location")).toBe("/");
+
+            // A path with malformed percent-encoding is a client error,
+            // answered without a stack trace.
+            const malformed = await fetch(`${server.base}/guides/%E0%A4%A`);
+            expect(malformed.status).toBe(400);
+            expect((await fetch(`${server.base}/%E0%A4%A`)).status).toBe(400);
+            expect(await malformed.text()).not.toMatch(
+              /node_modules|at \w+ \(/,
+            );
           }
 
-          // SSR cells serialize Relay data across the boundary: the catalog
-          // page arrives with server-rendered product markup (a name only
-          // real data produces) and carries the captured operation payloads
-          // for the client to replay — while data-less pages carry none.
+          // SSR cells fetch a route's data by running its warm before
+          // rendering: the catalog page arrives with server-rendered product
+          // markup (a name only real data produces) and embeds the Relay
+          // records and router state the client hydrates from — while a page
+          // whose route fetches nothing embeds no catalog records.
           if (cell.ssr) {
             const catalog = await fetch(`${server.base}/catalog`);
             expect(catalog.status).toBe(200);
             const catalogHtml = await catalog.text();
+            const catalogData = catalogHtml.slice(
+              catalogHtml.indexOf("__INITIAL_DATA__"),
+            );
             expect(catalogHtml).toContain("Vanguard Workstation");
-            expect(catalogHtml).toContain("relayPayloads");
+            expect(catalogData).toContain('"relay":{"records":[{');
+            expect(catalogData).toContain('"Product:1"');
+            expect(catalogData).toContain(
+              '"router":{"href":"/catalog","kind":"route","routeId":"catalog"',
+            );
 
             const home = await fetch(`${server.base}/`);
-            expect(await home.text()).not.toContain("relayPayloads");
+            const homeHtml = await home.text();
+            expect(
+              homeHtml.slice(homeHtml.indexOf("__INITIAL_DATA__")),
+            ).not.toContain('"Product:1"');
           }
 
           // SSR cells render the dashboard under the top bar, inside the

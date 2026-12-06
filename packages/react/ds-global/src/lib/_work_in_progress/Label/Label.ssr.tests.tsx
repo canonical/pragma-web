@@ -9,8 +9,8 @@ describe("Label SSR", () => {
     expect(html).toContain('class="ds label"');
   });
 
-  it("renders with criticality modifier on server", () => {
-    const html = renderToString(<Label criticality="error">Error</Label>);
+  it("renders with severity modifier on server", () => {
+    const html = renderToString(<Label severity="error">Error</Label>);
     expect(html).toContain("error");
   });
 });

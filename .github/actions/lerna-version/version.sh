@@ -12,6 +12,12 @@
 # OUTPUTS:
 # $GITHUB_OUTPUT: The highest version number among all packages after the update is completed is written to "VERSION" in the $GITHUB_OUTPUT environment.
 #
+# Before 1.0.0 a breaking change bumps the minor version, for a stable release
+# and a pre-release alike: lerna lowers a major bump to a minor one only for
+# stable releases, so a pre-release whose bump would leave 0.x is versioned
+# again with the minor pre-release (0.49.0 -> 0.50.0-experimental.0). The
+# changelog still lists the breaking changes.
+#
 # Before the new version is accepted, the following release guards must pass:
 # - Pre-releases must not bump the major version (temporary guard until 1.0.0).
 # - The new version must be strictly greater than the current version in lerna.json.
@@ -30,7 +36,66 @@ list_public_packages() {
   bun run --silent lerna list --no-private --json | jq -r '.[].name'
 }
 
-# Protect against unexpected major version bumps during project initialization
+# Runs lerna version with conventional commits, without committing, tagging or
+# pushing. An optional first argument is the exact version to release instead
+# of the recommended one; the changelogs are generated from the commits either way.
+run_lerna_version() {
+  local exact_version="${1:-}"
+  # shellcheck disable=SC2086 # VERSION_ARGS is intentionally word-split into multiple flags
+  bun run lerna version $exact_version --conventional-commits $VERSION_ARGS --no-git-tag-version --no-push --yes
+}
+
+# Prints a commit holding the tracked files as they are in the working tree,
+# without changing it: HEAD when nothing tracked has changed.
+snapshot_tracked_files() {
+  local stash
+  stash=$(git stash create) || return 1
+  if [ -n "$stash" ]; then
+    echo "$stash"
+  else
+    git rev-parse HEAD
+  fi
+}
+
+# Writes the untracked files of the working tree to file $1, NUL-separated.
+list_untracked_files() {
+  git ls-files -z --others --exclude-standard > "$1"
+}
+
+# Undoes what lerna version wrote since snapshot $1 was taken: restores the
+# tracked files it changed and deletes the files it created, which are those
+# untracked now but absent from file $2, the list list_untracked_files wrote
+# before. Paths travel NUL-separated and are compared as bytes, so no name and
+# no locale can break the undo. Run from the repository root.
+discard_bump() {
+  local snapshot="$1" untracked_before="$2"
+  local path
+  local -a changed=()
+  local -A existed=()
+  git rev-parse -q --verify "$snapshot^{commit}" > /dev/null || return 1
+  mapfile -t -d '' changed < <(git diff -z --name-only "$snapshot")
+  if [ "${#changed[@]}" -gt 0 ]; then
+    git checkout -q "$snapshot" -- "${changed[@]}" || return 1
+  fi
+  while IFS= read -r -d '' path; do
+    existed["$path"]=1
+  done < "$untracked_before"
+  while IFS= read -r -d '' path; do
+    if [ -z "${existed["$path"]+set}" ]; then
+      rm -f -- "$path" || return 1
+    fi
+  done < <(git ls-files -z --others --exclude-standard)
+}
+
+# Prints the pre-release version to release instead of lerna's proposal: the
+# minor pre-release when the proposal would leave 0.x, the proposal otherwise.
+cap_zero_major() {
+  node "$SCRIPT_DIR/semver.cjs" zero-major "$1" "$2" "$3"
+}
+
+# Protect against unexpected major version bumps during project initialization.
+# After cap_zero_major a 0.x pre-release never reaches 1.0.0, so this is the
+# safety net for anything else that would change the major.
 # TODO this should be removed after 1.0.0 is released, so that we can release pre-releases of major versions like 2.0.0-rc-0.
 guard_no_unexpected_major_bump() {
   local release_type="$1" old_version="$2" new_version="$3"
@@ -123,7 +188,7 @@ main() {
   local tag_prefix="${2:-v}"
   local force_publish="${3:-false}"
 
-  local OLD_VERSION NEW_VERSION VERSION_ARGS
+  local OLD_VERSION NEW_VERSION VERSION_ARGS CAPPED_VERSION SNAPSHOT UNTRACKED_BEFORE TREE_STATUS
 
   OLD_VERSION=$(jq -r '.version' lerna.json)
   if [ -z "$OLD_VERSION" ] || [ "$OLD_VERSION" == "null" ]; then
@@ -151,10 +216,17 @@ main() {
     fi
   fi
 
+  # Recorded so that a bump can be discarded and redone (see cap_zero_major below).
+  UNTRACKED_BEFORE=$(mktemp) || exit 1
+  trap 'rm -f "$UNTRACKED_BEFORE"' EXIT
+  if ! SNAPSHOT=$(snapshot_tracked_files) || ! list_untracked_files "$UNTRACKED_BEFORE" || ! TREE_STATUS=$(git status --porcelain); then
+    echo "Error: could not record the working tree before the bump. Aborting release."
+    exit 1
+  fi
+
   # Run lerna version with the specified arguments
   # Do not commit or tag as we need to re-format the package files before committing
-  # shellcheck disable=SC2086 # VERSION_ARGS is intentionally word-split into multiple flags
-  bun run lerna version --conventional-commits $VERSION_ARGS --no-git-tag-version --no-push --yes
+  run_lerna_version
   local lerna_status=$?
   if [ "$lerna_status" -ne 0 ]; then
     echo "Error: lerna version failed with exit status $lerna_status. Aborting release."
@@ -165,6 +237,39 @@ main() {
   if [ -z "$NEW_VERSION" ] || [ "$NEW_VERSION" == "null" ]; then
     echo "Error: could not read the new version from lerna.json after the bump. Aborting release."
     exit 1
+  fi
+
+  # Before 1.0.0 a breaking change bumps the minor, also for a pre-release.
+  if [ "$release_type" != "stable" ]; then
+    if ! CAPPED_VERSION=$(cap_zero_major "$OLD_VERSION" "$NEW_VERSION" "$release_type"); then
+      echo "Error: could not check $OLD_VERSION -> $NEW_VERSION against the 0.x minor-bump rule. Aborting release."
+      exit 1
+    fi
+    if [ "$CAPPED_VERSION" != "$NEW_VERSION" ]; then
+      echo "A breaking change before 1.0.0 bumps the minor: versioning $CAPPED_VERSION instead of $NEW_VERSION."
+      # Redoing the bump resets the index of the files lerna changed. In CI the
+      # checkout is the release's own; on a contributor's machine with local
+      # changes, stop rather than touch them.
+      if [ -n "$TREE_STATUS" ] && [ "${CI:-}" != "true" ]; then
+        echo "Error: the working tree had local changes before the bump, so it cannot be redone safely. Commit or stash them, discard the bump to $NEW_VERSION and run again."
+        exit 1
+      fi
+      if ! discard_bump "$SNAPSHOT" "$UNTRACKED_BEFORE"; then
+        echo "Error: could not discard the bump to $NEW_VERSION. Aborting release."
+        exit 1
+      fi
+      run_lerna_version "$CAPPED_VERSION"
+      lerna_status=$?
+      if [ "$lerna_status" -ne 0 ]; then
+        echo "Error: lerna version $CAPPED_VERSION failed with exit status $lerna_status. Aborting release."
+        exit 1
+      fi
+      NEW_VERSION=$(jq -r '.version' lerna.json)
+      if [ "$NEW_VERSION" != "$CAPPED_VERSION" ]; then
+        echo "Error: lerna versioned $NEW_VERSION, not the requested $CAPPED_VERSION. Aborting release."
+        exit 1
+      fi
+    fi
   fi
 
   if [ "$OLD_VERSION" == "$NEW_VERSION" ]; then

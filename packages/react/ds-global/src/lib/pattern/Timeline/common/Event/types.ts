@@ -18,10 +18,10 @@ type OwnProps = {
    */
   children: ReactNode;
   /**
-   * Visual criticality modifier for the event
-   * Maps to DSL hasModifierFamily: criticality
+   * Visual severity modifier for the event
+   * Maps to DSL hasModifierFamily: severity
    */
-  criticality?: ModifierFamily<"criticality">;
+  severity?: ModifierFamily<"severity">;
 };
 
 /**

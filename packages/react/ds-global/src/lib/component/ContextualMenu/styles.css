@@ -1,16 +1,15 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
-  /* Component tokens — sourced from @canonical/design-tokens.
-     Mapped strictly to the Figma "Contextual Menu" frame: white background
-     (color-background), a drop shadow (no border), and a
-     muted 1px divider between sections. */
+  /* Component tokens — sourced from @canonical/design-tokens: a white
+     background (color-background), a drop shadow (no border), and a muted 1px
+     divider between sections. */
   :root {
     --contextual-menu-color-divider: var(--color-border-muted);
     --contextual-menu-divider-width: var(--dimension-stroke-thickness-medium);
     --contextual-menu-min-width: 12rem;
     --contextual-menu-max-width: 20rem;
-    /* Three-layer drop shadow from the Figma effect. */
+    /* A three-layer drop shadow. */
     --contextual-menu-shadow:
       0 1px 1px 0 rgba(0, 0, 0, 0.15), 0 2px 2px -1px rgba(0, 0, 0, 0.15),
       0 0 3px 0 rgba(0, 0, 0, 0.2);
@@ -68,8 +67,8 @@
       transition: none;
     }
 
-    /* A separator entry draws the muted divider between sections (Figma:
-       color-border-muted, stroke-thickness-medium). Reset the UA's <hr> box —
+    /* A separator entry draws the muted divider between sections
+       (color-border-muted, stroke-thickness-medium). Reset the UA's <hr> box —
        the divider is a coloured border, not a margin-bearing rule. */
     .separator {
       margin: 0;

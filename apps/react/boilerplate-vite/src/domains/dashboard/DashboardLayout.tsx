@@ -1,6 +1,6 @@
 import { useTranslation } from "@canonical/i18n-react";
 import type { ReactElement, ReactNode } from "react";
-import { ApplicationShell } from "#lib/index.js";
+import { ApplicationShell } from "#lib";
 import { LEGAL_URL } from "./constants.js";
 import { useDashboardNavigation } from "./hooks/index.js";
 

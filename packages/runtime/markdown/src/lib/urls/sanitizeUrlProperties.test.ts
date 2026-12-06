@@ -38,7 +38,19 @@ describe("sanitizeUrlProperties", () => {
     });
   });
 
-  it("leaves other attributes alone", () => {
+  it("checks every candidate of a srcSet", () => {
+    expect(
+      sanitizeUrlProperties({ srcSet: "a.png 1x, javascript:alert(1) 2x" }),
+    ).toEqual({ srcSet: "" });
+    expect(sanitizeUrlProperties({ srcSet: "a.png 1x, b.png 2x" })).toEqual({
+      srcSet: "a.png 1x, b.png 2x",
+    });
+  });
+
+  it("leaves other attributes alone, an icon name among them", () => {
+    expect(sanitizeUrlProperties({ icon: "mdi:home" })).toEqual({
+      icon: "mdi:home",
+    });
     expect(sanitizeUrlProperties({ title: "javascript:kept" })).toEqual({
       title: "javascript:kept",
     });

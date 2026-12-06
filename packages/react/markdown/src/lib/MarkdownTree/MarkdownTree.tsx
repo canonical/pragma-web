@@ -9,9 +9,10 @@ import type { MarkdownTreeProps } from "./types.js";
  * elements, with no Markdown parser in the bundle.
  *
  * The tree is not trusted, so a tree that comes back from storage can be
- * drawn as it is. Only text and the elements `readMarkdown` produces, or that
- * have an entry in `components`, are drawn; event-handler attributes are
- * dropped, and links and image sources with an unsafe protocol are emptied.
+ * drawn as it is: `guardTree` rebuilds it first. Only text, the elements
+ * `readMarkdown` produces with the properties it gives them, and the tags
+ * that have an entry in `components`, with the attributes a text may write,
+ * are drawn; links and image sources with an unsafe protocol are emptied.
  * Drawing is synchronous.
  *
  * Renders a fragment, with no root element of its own.
@@ -21,11 +22,7 @@ import type { MarkdownTreeProps } from "./types.js";
 export default function MarkdownTree({
   tree,
   components = defaultComponents,
-  sanitize = true,
 }: MarkdownTreeProps): ReactElement {
-  const guarded = guardTree(tree, {
-    tagNames: Object.keys(components),
-    sanitize,
-  });
+  const guarded = guardTree(tree, { tagNames: Object.keys(components) });
   return toReactNode(guarded, components) as ReactElement;
 }

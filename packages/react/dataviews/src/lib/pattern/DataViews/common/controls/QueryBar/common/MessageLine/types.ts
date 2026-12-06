@@ -7,7 +7,7 @@ export type MessageLineEntry = {
   /** What is wrong, in the root's words. */
   readonly text: string;
   /** How serious it is: an error, or a warning that changes nothing. */
-  readonly criticality: "error" | "warning";
+  readonly severity: "error" | "warning";
   /**
    * The one action that resolves it, where there is one: a button once
    * scripts run, or, before they do, a link to the address it leads to.

@@ -47,7 +47,8 @@ type PathIn<Values, Seen> = Values extends readonly (infer Item)[]
  * A field name that reaches into nested values, as react-hook-form's `Path`:
  * object keys and array indices joined with `.`, as `address.city` or
  * `contacts.0.email`. The fields also accept SvelteKit's `contacts[0].email`
- * at runtime; the types follow the dotted form.
+ * at runtime; the types follow the dotted form. A name that is not a path of
+ * `Values` does not type-check.
  */
 export type Path<Values> = Values extends unknown
   ? PathIn<Values, Values>
@@ -67,7 +68,8 @@ type SegmentValue<
 
 /**
  * The value at a path in `Values`, as react-hook-form's `PathValue`:
- * `PathValue<{ address: { city: string } }, "address.city">` is `string`.
+ * `PathValue<{ address: { city: string } }, "address.city">` is `string`, so
+ * a value of another type does not type-check there.
  */
 export type PathValue<Values, P extends string> = unknown extends Values
   ? unknown
@@ -119,6 +121,16 @@ export type FormOwner<Values extends FormValues = FormValues> = {
    * `event.preventDefault()` to stop the browser posting the form.
    */
   submit?(event: SubmitEvent): void;
+  /**
+   * Called by a field array before it writes the array at `name`, to move the
+   * state kept under it, such as errors and touched fields, with its items:
+   * `toIndex` returns an item's new index, or `undefined` for an item that is
+   * gone.
+   */
+  reindex?(
+    name: Path<Values>,
+    toIndex: (index: number) => number | undefined,
+  ): void;
 };
 
 /** The owner state of one field, to spread onto a `Field` or field component. */
@@ -166,8 +178,13 @@ export type FormStateOptions<Values extends FormValues = FormValues> = {
    * `form.errors`. Validation replaces them, and `reset` clears them.
    */
   errors?: FormErrors<Values>;
-  /** Returns the messages of the invalid fields. Leave a valid field out. */
-  validate?: (values: Readonly<Values>) => FormErrors<Values>;
+  /**
+   * Returns the messages of the invalid fields, or a promise of them, as
+   * react-hook-form's asynchronous resolvers do. Leave a valid field out.
+   */
+  validate?: (
+    values: Readonly<Values>,
+  ) => FormErrors<Values> | Promise<FormErrors<Values>>;
   /** When to validate. Default: "onSubmit". */
   mode?: ValidationMode;
   /**
@@ -189,12 +206,18 @@ export type FormState<Values extends FormValues = FormValues> =
     readonly isSubmitted: boolean;
     /** Is an asynchronous `onSubmit` running. */
     readonly isSubmitting: boolean;
+    /** Is an asynchronous validation running. */
+    readonly isValidating: boolean;
     getValue<Name extends Path<Values>>(
       name: Name,
     ): PathValue<Values, Name> | undefined;
     getError(name: Path<Values>): string | undefined;
     blur(name: Path<Values>): void;
     submit(event: SubmitEvent): void;
+    reindex(
+      name: Path<Values>,
+      toIndex: (index: number) => number | undefined,
+    ): void;
   };
 
 /** A field's asynchronous check: resolves to its message, or `undefined` when valid. */
@@ -280,13 +303,19 @@ export type FieldArray<Item> = {
    * `remove`: key an `{#each}` by it.
    */
   readonly items: readonly { readonly key: string; readonly value: Item }[];
-  /** Adds an item at the end. */
+  /** Adds an item at the end, without errors or touched fields. */
   append(value: Item): void;
-  /** Removes the item at `index`. */
+  /** Removes the item at `index`, with its errors and touched fields. */
   remove(index: number): void;
-  /** Moves the item at `from` to `to`, shifting the items between. */
+  /**
+   * Moves the item at `from` to `to`, shifting the items between, with their
+   * errors and touched fields.
+   */
   move(from: number, to: number): void;
-  /** Replaces every item, with new keys. */
+  /**
+   * Replaces every item, with new keys. The errors and touched fields at the
+   * indices within the new length stay; those beyond it are dropped.
+   */
   replace(values: readonly Item[]): void;
 };
 

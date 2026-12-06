@@ -8,8 +8,7 @@
    * The Card is NOT a surface: it establishes no `.surface` context and sets no
    * background of its own, so on a surface it takes the same background as its
    * container (no step) and reads as flush. It stays delimited by its border,
-   * radius, and the dividers between its sections. Colour tokens follow the Figma
-   * spec.
+   * radius, and the dividers between its sections.
    *
    * ── A Card is a grid participant ────────────────────────────────────────────
    * A Card always lives inside a grid (standalone: wrap it in a `.grid`; in bulk:

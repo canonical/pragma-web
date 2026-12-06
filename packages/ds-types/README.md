@@ -12,20 +12,14 @@ bun add @canonical/ds-types
 
 A modifier family is a set of related visual variants that components can support. Instead of accepting arbitrary strings for appearance props, components use modifier family types to ensure type safety and enable IDE autocomplete.
 
-The package currently defines two modifier families:
+`MODIFIER_FAMILIES` lists every modifier family of the global tier in the design-system graph, keyed by the family's name, each with its modifiers in the graph's `ds:sort` order. Names and values are the snake-case segment of their IRI: `ds:global.modifier.in_progress` is `in_progress`. A modifier with no `ds:sort` follows the sorted ones, in the order the family lists it. The families include:
 
-**severity** controls intent-based colouring for communicating status or importance:
-- `neutral` - Default state with no specific intent
-- `positive` - Success, confirmation, or approval
-- `negative` - Error, danger, or destructive actions
-- `caution` - Warning or attention required
-- `information` - Informational content
+- **severity**: `information`, `warning`, `error`
+- **lifecycle**: `planned`, `in_progress`, `completed`, `failed`
+- **emphasis**: `muted`, `highlighted`, `branded`
+- **importance**: `primary`, `secondary`, `tertiary`
 
-**emphasis** controls visual prominence:
-- `neutral` - Standard presentation
-- `highlighted` - Increased visual weight
-- `muted` - Reduced visual weight
-- `accented` - Brand or accent colouring
+Families of an application or pattern tier, such as the DataViews Condition family, are not listed: the package that implements them declares them.
 
 ## Usage
 
@@ -34,12 +28,12 @@ Import the `ModifierFamily` type helper and use it to constrain props:
 ```typescript
 import type { ModifierFamily } from "@canonical/ds-types";
 
-interface ButtonProps {
-  appearance?: ModifierFamily<"severity">;
+interface BadgeProps {
+  severity?: ModifierFamily<"severity">;
 }
 ```
 
-The `ModifierFamily<"severity">` type resolves to the union `"neutral" | "positive" | "negative" | "caution" | "information"`. TypeScript will reject invalid values at compile time.
+The `ModifierFamily<"severity">` type resolves to the union `"information" | "warning" | "error"`. TypeScript will reject invalid values at compile time.
 
 ## Runtime Constants
 
@@ -48,13 +42,20 @@ The same values are available as runtime constants for cases where you need to i
 ```typescript
 import { MODIFIER_FAMILIES } from "@canonical/ds-types";
 
-// MODIFIER_FAMILIES.severity = ["neutral", "positive", "negative", "caution", "information"]
-// MODIFIER_FAMILIES.emphasis = ["neutral", "highlighted", "muted", "accented"]
-
-const isValidSeverity = (value: string): value is ModifierFamily<"severity"> =>
+const isSeverity = (value: string): value is ModifierFamily<"severity"> =>
   MODIFIER_FAMILIES.severity.includes(value as ModifierFamily<"severity">);
 ```
 
+## Generating the constants
+
+`src/modifierFamilies/constants.ts` is generated from the published `@canonical/design-system` data, which this package pins as a development dependency. After bumping that pin, regenerate it:
+
+```bash
+bun run generate:modifier-families
+```
+
+`bun run check` fails while the checked-in file differs from the data.
+
 ## Design System Ontology
 
-The modifier families defined in this package derive from the [Design System Ontology](https://github.com/canonical/pragma-core/tree/main/packages/semantics/design-system). The ontology provides the authoritative specification for which modifiers exist and their semantic meaning. Changes to modifier families should originate in the ontology and propagate to this package to maintain consistency between design specifications and implementation.
+The modifier families defined in this package derive from the [Design System Ontology](https://github.com/canonical/pragma-core/tree/main/packages/semantics/design-system). The ontology provides the authoritative specification for which modifiers exist and their semantic meaning. Changes to modifier families originate in the graph and reach this package through the generator.

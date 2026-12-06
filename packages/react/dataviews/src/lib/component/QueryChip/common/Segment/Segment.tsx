@@ -64,11 +64,11 @@ export default function Segment({
   });
   const classes = [componentCssClassName, className].filter(Boolean).join(" ");
   const isFlagged = invalid || part.isRefusedReason;
-  // One glyph slot, shaped by the --modifier-icon channel: Criticality
+  // One glyph slot, shaped by the --modifier-icon channel: Severity
   // Error's on a Segment at fault or a refused chip's first Segment, else
   // the operator's Condition mark.
   const glyph = (isFlagged || condition) && (
-    // The `error` class only feeds the glyph's shape from the criticality
+    // The `error` class only feeds the glyph's shape from the severity
     // channel; `data-fault` marks the purpose.
     <span
       className={isFlagged ? "glyph error" : "glyph"}

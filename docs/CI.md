@@ -54,9 +54,9 @@ The pipeline uses several tools, each chosen for specific reasons.
 
 **Bun** handles package management. It resolves workspace dependencies, installs packages, and runs scripts. Bun is significantly faster than npm or yarn for these operations. However, Bun does not yet fully support all Node.js APIs that Storybook and Lerna require.
 
-**Node.js** runs Storybook and Lerna. The pipeline installs both Bun and Node, using Bun for package management and Node for tools that require fuller Node.js compatibility. The build matrix tests against Node 22 (LTS) and Node 24 (current) to catch compatibility issues.
+**Node.js** runs Storybook and Lerna. The pipeline installs both Bun and Node, using Bun for package management and Node for tools that require fuller Node.js compatibility. The build matrix tests against Node 24 (LTS) and Node 26 (current) to catch compatibility issues.
 
-The supported range is `^22.13.0 || ^24.0.0 || ^26.0.0`, declared in the root `package.json` and set by Lerna, which supports no others. **The matrix tests two of the three majors in that range: Node 26 is supported but never exercised in CI.** That is a deliberate trade — a third matrix leg runs on every PR in the repository, including outside contributors', and the cost of one job is not one job. If a Node 26 regression is ever reported, this is the gap it came through.
+The supported range is `^24.0.0 || ^26.0.0`, declared in the root `package.json` and in every package that states `engines.node`. **The matrix tests every major in that range**, so no package claims support for a Node line the CI does not run. Node 22 left the range and the matrix together.
 
 **Chromatic** provides visual regression testing. It captures screenshots of Storybook stories, stores baselines, and highlights visual differences between builds. Chromatic runs as a separate workflow with path filtering, so changes to `react-ds-global` only trigger visual tests for that package. This conserves snapshot credits while ensuring visual changes are reviewed. Chromatic workflows are focused solely on visual baselines — they do not run code quality checks or tests. Correctness is owned by `pr.yml` (on PRs) and `push.yml` (on main).
 
@@ -66,7 +66,9 @@ CI uses `actions/cache` in the `setup-env` composite action to persist three thi
 
 - **`node_modules/`** — keyed on `bun.lock` hash and Node version. Eliminates redundant dependency downloads.
 - **`~/.bun/install/cache/`** — Bun's global download cache. Speeds up `bun install` even when `node_modules` misses.
-- **`.nx/cache/`** — Nx's local computation cache. Allows Nx to skip rebuilding or re-checking packages whose inputs haven't changed, even on fresh CI runners.
+- **`/tmp/nx-remote-cache/`** — the task outputs the local Nx cache server stores. It is restored from the exact commit if saved, else from the newest entry of the branch, then of `main`; Nx uses a restored result only when the task's inputs hash to it. It is saved only by `pr.yml`'s unit-test and browser-suite jobs (the newest commit of a pull request, since a push cancels the run before it; the browser-suite job under its own `-browser-` key family) and by `push.yml`'s build job, dropping the entries no job has used for more than seven days.
+
+`prune-caches.yml` deletes every cache of a closed pull request, and every cache superseded by a newer one of the same family on the same ref, when a pull request closes and daily, so the repository's Actions cache stays under GitHub's 10 GB limit.
 
 The `setup-env` action is responsible only for toolchain setup (Node, Bun), cache restoration, and dependency installation. It does not build, check, or test. In CI, `bun install` runs with `--ignore-scripts` to prevent the `prepare` lifecycle hook from triggering a full monorepo build. Workflows that need a build invoke it explicitly (e.g. `lerna run build:all` in `pr.yml`) or rely on Nx's transitive `dependsOn` configuration (e.g. `test` depends on `^build`).
 
@@ -76,23 +78,24 @@ Locally, `bun install` still triggers the `prepare` hook and builds the workspac
 
 ### Pull Request Workflow (pr.yml)
 
-The pull request workflow runs on every PR. It uses a build matrix to test against multiple Node versions.
+The pull request workflow runs on every PR. Its test jobs are written out in the workflow, so a reader sees which suites run where:
+
+- **Build, check and unit tests**, one job per Node version in the matrix below. Each builds the affected packages, runs their `check`, and runs their `test` except for the projects tagged `playwright`.
+- **Browser suites**, one job on the newest LTS (Node 24), in parallel with the unit tests. It runs the `test` task of every affected project tagged `playwright` (the Svelte libraries, the vanilla adapter and the Svelte boilerplate), whose suites launch real browsers. Browsers do not vary with Node, so these suites run once instead of once per Node version. The job runs `bun run test:browser affected`, the same root script a contributor runs locally: it starts Playwright's container image (`mcr.microsoft.com/playwright:v<version>-noble`, the version read from `bun.lock` and the digest from `scripts/playwright-image.json`) with Podman, which the runner image ships, and runs those `test` tasks through Nx inside it. The image carries the browsers, their system libraries and Node 24, so the job installs no browsers. A first step starts pulling the image in the background, so the pull overlaps the job's setup, and the script waits for it. After setup, a step asks Nx whether any project tagged `playwright` is affected; when none is, the browser step is skipped. That step fails open: if its query fails or finds no tagged project at all, the browser suites run. The README's "Running the browser suites" section explains the script.
 
 ```yaml
 strategy:
   matrix:
-    node-version: ['22', '24']
+    node-version: ['24', '26']
 ```
 
 Bun is not a matrix axis. It is pinned once in `.bun-version` at the repository root, which every `setup-bun` step reads through `bun-version-file`, so a bump moves every job at once.
 
-Each matrix job performs three steps:
+Build outputs are shared between jobs and commits through the Nx cache (see [Caching](#caching)), so a job reuses what an earlier run already built.
 
-1. `lerna run build:all` builds all packages and their Storybook configurations
-2. `bun run check` runs Biome, TypeScript, and webarchitect checks
-3. `bun run test` runs Vitest for all packages
+A separate `build-gate` job waits for the unit-test and browser-suite jobs. This gate job is the required status check for branch protection; PRs cannot merge until all of them pass.
 
-A separate `build-gate` job waits for all matrix jobs to complete. This gate job is the required status check for branch protection; PRs cannot merge until all matrix combinations pass.
+`push.yml` and `tag.yml` split their tests the same way: a `Unit tests` job (`nx run-many -t test --exclude=tag:playwright`) and a `Browser suites` job (`bun run test:browser`, every project tagged `playwright`, in the same image), both after the build job.
 
 ### Tag Workflow (tag.yml)
 
@@ -103,8 +106,8 @@ The workflow accepts a release type input with five options: `experimental`, `al
 The workflow has three jobs:
 
 1. **build** runs checks and tests to verify the release candidate
-2. **version** bumps version numbers, generates changelogs, commits, and creates a git tag
-3. **publish** checks out the tagged commit, builds all packages, and publishes them to npm via OIDC trusted publishing (`id-token: write`; no `NODE_AUTH_TOKEN`)
+2. **version** bumps version numbers, regenerates the implementation graph data, generates changelogs, commits, and creates a git tag. It runs in the `release` environment, the only place its `DEPLOY_KEY` secret is readable
+3. **publish** checks out the tagged commit, builds all packages, publishes them to npm via OIDC trusted publishing (`id-token: write`; no `NODE_AUTH_TOKEN`), builds the implementations dataset and attaches it to the GitHub Release
 
 The version job uses Lerna's conventional commit analysis to determine version bumps. A `feat:` commit triggers a minor bump, a `fix:` commit triggers a patch bump, and a `BREAKING CHANGE:` footer triggers a major bump.
 

@@ -6,17 +6,19 @@ const componentCssClassName = "ds markdown-table";
 
 /**
  * Render a GitHub-flavoured Markdown table with the design system's cell
- * spacing and row dividers.
+ * spacing and row dividers. A cell's alignment comes from its own `align`
+ * attribute, which the stylesheet reads. It takes its class and content by
+ * name and passes nothing else on.
  */
 export default function MarkdownTable({
-  node: _node,
   className,
-  ...props
+  children,
 }: MarkdownElementProps<"table">): ReactElement {
   return (
     <table
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
-      {...props}
-    />
+    >
+      {children}
+    </table>
   );
 }

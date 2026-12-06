@@ -6,27 +6,25 @@ import { ADMONITION_PRESENTATION } from "./constants.js";
 
 /**
  * Render a Markdown blockquote. An admonition (`> [!NOTE]`, `> [!WARNING]`, …)
- * becomes a design-system announcement whose criticality and heading follow
- * its kind; any other quote stays a `<blockquote>` carrying its own attributes.
- * The announcement is a different element, so a quote's attributes (such as
- * `cite`) do not carry over to it.
+ * becomes a design-system announcement whose severity and heading follow
+ * its kind; any other quote stays a `<blockquote>`. It takes its content and
+ * admonition kind by name and passes nothing else on: the reader gives a
+ * quote no other attribute.
  */
 export default function MarkdownBlockquote({
-  node: _node,
   children,
   "data-admonition": admonition,
-  ...props
 }: MarkdownElementProps<"blockquote"> & {
   readonly "data-admonition"?: unknown;
 }): ReactElement {
   if (!isAdmonitionKind(admonition)) {
-    return <blockquote {...props}>{children}</blockquote>;
+    return <blockquote>{children}</blockquote>;
   }
 
-  const { criticality, label } = ADMONITION_PRESENTATION[admonition];
+  const { severity, label } = ADMONITION_PRESENTATION[admonition];
 
   return (
-    <Announcement criticality={criticality} heading={label}>
+    <Announcement severity={severity} heading={label}>
       {children}
     </Announcement>
   );

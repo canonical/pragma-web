@@ -59,76 +59,35 @@ const notFoundRoute = route({
   ),
 });
 
-const [guide, home] = group(publicLayout, [
-  marketingRoutes.guide,
-  marketingRoutes.home,
-] as const);
+const appRoutes = group(publicLayout, {
+  ...marketingRoutes,
+  ...accountRoutes,
+  ...playgroundRoutes,
 
-const [account, login] = group(publicLayout, [
-  accountRoutes.account,
-  accountRoutes.login,
-] as const);
-
-const [playground] = group(publicLayout, [
-  playgroundRoutes.playground,
-] as const);
-
-// The v1 lens set (owner-ruled order): Home · Components · Definitions ·
-// Standards · Guides. Home is marketingRoutes.home above; the Components
-// lens is live (catalog + entity, P-5) from `#domains/components`; the
-// Definitions lens is live (the explorer triptych + term view, P-5) from
-// `#domains/lenses/definitions`; the Standards lens is live (the
-// category-grouped index + reading pages, P-5) from
-// `#domains/lenses/standards`; Guides stays a stub until P-5 builds its
-// views.
-//
-// Journeys is in this table but is NOT one of them. It is a pragma-specific
-// ADD-ON (`#addons/journeys`, not `#domains/lenses/…`) — an owner
-// reclassification, because it reads pragma's own ontology through generic
-// instance-level relation traversal, which the provider-neutral contract
-// cannot express. It is wired in BY HAND here, alongside the core lenses,
-// only because the docsite has no plugin mechanism yet; when one exists the
-// add-on registers its own routes and these two lines go away. Until then it
-// stays live and addressable — the ruling was "keep it on side", not "hide
-// it". See `src/addons/journeys/index.ts`.
-const [
-  components,
-  definitions,
-  standards,
-  journeys,
-  guides,
-  componentEntity,
-  definitionsTerm,
-  standardEntity,
-  journeysJob,
-] = group(publicLayout, [
-  componentsRoutes.components,
-  definitionsRoutes.definitions,
-  standardsRoutes.standards,
-  journeysRoutes.journeys,
-  lensRoutes.guides,
-  componentsRoutes.componentEntity,
-  definitionsRoutes.definitionsTerm,
-  standardsRoutes.standardEntity,
-  journeysRoutes.journeysJob,
-] as const);
-
-const appRoutes = {
-  guide,
-  home,
-  account,
-  login,
-  playground,
-  components,
-  definitions,
-  standards,
-  journeys,
-  guides,
-  componentEntity,
-  definitionsTerm,
-  standardEntity,
-  journeysJob,
-} as const;
+  // The v1 lens set (owner-ruled order): Home · Components · Definitions ·
+  // Standards · Guides. Home is marketingRoutes.home; the Components
+  // lens is live (catalog + entity, P-5) from `#domains/components`; the
+  // Definitions lens is live (the explorer triptych + term view, P-5) from
+  // `#domains/lenses/definitions`; the Standards lens is live (the
+  // category-grouped index + reading pages, P-5) from
+  // `#domains/lenses/standards`; Guides stays a stub until P-5 builds its
+  // views.
+  //
+  // Journeys is in this table but is NOT one of them. It is a pragma-specific
+  // ADD-ON (`#addons/journeys`, not `#domains/lenses/…`) — an owner
+  // reclassification, because it reads pragma's own ontology through generic
+  // instance-level relation traversal, which the provider-neutral contract
+  // cannot express. It is wired in BY HAND here, alongside the core lenses,
+  // only because the docsite has no plugin mechanism yet; when one exists the
+  // add-on registers its own routes and this line goes away. Until then it
+  // stays live and addressable — the ruling was "keep it on side", not "hide
+  // it". See `src/addons/journeys/index.ts`.
+  ...componentsRoutes,
+  ...definitionsRoutes,
+  ...standardsRoutes,
+  ...journeysRoutes,
+  ...lensRoutes,
+});
 
 export type AppRoutes = typeof appRoutes;
 

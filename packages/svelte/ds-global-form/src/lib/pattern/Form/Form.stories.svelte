@@ -4,8 +4,7 @@
   import * as decorators from "../../../storybook/decorators.js";
   import * as fieldMaps from "../../../storybook/fixtures.fields.js";
   import SubmittedValues from "../../../storybook/SubmittedValues.svelte";
-  import bindField from "../../utils/owner/bindField.js";
-  import createFormState from "../../utils/owner/createFormState.svelte.js";
+  import { bindField, createFormState } from "../../utils/index.js";
   import { Field } from "../Field/index.js";
   import type { FieldProps } from "../Field/types.js";
   import Component from "./Form.svelte";

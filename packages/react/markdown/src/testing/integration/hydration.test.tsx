@@ -2,11 +2,12 @@ import { readMarkdown } from "@canonical/markdown-core";
 import {
   featureDocuments,
   hostileDocuments,
+  hostileTrees,
 } from "@canonical/markdown-core/testing";
 import { evaluateSync } from "@mdx-js/mdx";
 import { act, type ReactElement, useState } from "react";
 import * as runtime from "react/jsx-runtime";
-import { hydrateRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { corpusComponents } from "../../../testing/corpusComponents.js";
@@ -74,6 +75,14 @@ function compileMdx(source: string) {
   return evaluateSync(source, { ...runtime, ...MDX_PLUGINS }).default;
 }
 
+/**
+ * Attributes that change what the page around an element does: its style,
+ * a frame's document, a form of the host page, custom elements, editing,
+ * headers, pings and where a link opens.
+ */
+const HAZARDOUS_ATTRIBUTE =
+  /^(style|srcdoc|form|formaction|formmethod|formtarget|formenctype|formnovalidate|is|contenteditable|http-equiv|ping|target|popover|autofocus|xml:base|xlink:href)$/i;
+
 /** What in a live DOM could run code or leave the page. */
 function findHazards(container: HTMLElement): string[] {
   const hazards: string[] = [];
@@ -86,10 +95,13 @@ function findHazards(container: HTMLElement): string[] {
       hazards.push(`<${element.tagName.toLowerCase()}>`);
     }
     for (const { name, value } of element.attributes) {
-      if (/^on/i.test(name) || name === "style" || name === "srcdoc") {
+      if (/^on/i.test(name) || HAZARDOUS_ATTRIBUTE.test(name)) {
         hazards.push(`${name} on <${element.tagName.toLowerCase()}>`);
       }
-      if (/^\s*(javascript|vbscript|data):/i.test(value)) {
+      // A browser strips C0 controls and spaces before reading a URL.
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: those are the characters stripped
+      const stripped = value.replace(/^[\u0000-\u0020]+|[\t\n\r]/g, "");
+      if (/^(javascript|vbscript|data|blob|file):/i.test(stripped)) {
         hazards.push(`${name}="${value}"`);
       }
     }
@@ -164,9 +176,10 @@ describe("server render, then hydration", () => {
 });
 
 /**
- * A link override that spreads every prop onto an `<a>`, as the README's own
- * pattern does, so nothing the guard lets through is filtered by the
- * component.
+ * A tag component that spreads every prop onto an `<a>`: the pattern NOT to
+ * follow, since it trusts the component with every attribute a text writes.
+ * The package's own components name their props; this one proves the guard
+ * holds even against a component that does not.
  */
 function SpreadingLink({ node: _node, ...props }: MarkdownTagProps) {
   return <a {...(props as object)} />;
@@ -196,4 +209,124 @@ describe("attacks after hydration", () => {
       }
     },
   );
+});
+
+describe("a name every object inherits", () => {
+  /**
+   * A button that spreads every prop, as the design system's Button does:
+   * the pattern NOT to follow, kept to prove the guard against it.
+   */
+  function Button({ node: _node, ...props }: MarkdownTagProps) {
+    return <button type="button" {...(props as object)} />;
+  }
+  const tree = JSON.parse(
+    '{"type":"root","children":[{"type":"element","tagName":"p","properties":{"hasOwnProperty":"x"},"children":[{"type":"text","value":"kept"}]}]}',
+  );
+  const cases: readonly (readonly [string, () => ReactElement])[] = [
+    [
+      "a tag's attribute",
+      () => (
+        <Markdown
+          source={'<Button hasOwnProperty="x">kept</Button>'}
+          components={{ ...defaultComponents, Button }}
+        />
+      ),
+    ],
+    ["a stored tree's property", () => <MarkdownTree tree={tree} />],
+  ];
+
+  it.each(cases)(
+    "cannot blank a client render with %s",
+    async (_name, build) => {
+      const container = document.createElement("div");
+      document.body.append(container);
+      const uncaught: unknown[] = [];
+      await act(async () => {
+        createRoot(container, {
+          onUncaughtError: (error) => uncaught.push(error),
+        }).render(build());
+      });
+
+      expect(uncaught).toEqual([]);
+      expect(container.textContent).toBe("kept");
+    },
+  );
+
+  it.each(cases)("cannot break hydration with %s", async (_name, build) => {
+    const { container, recoverable } = await serverThenHydrate(build());
+
+    expect(recoverable).toEqual([]);
+    expect(container.textContent).toBe("kept");
+  });
+});
+
+describe("stored trees after hydration", () => {
+  it.each(hostileTrees.map((tree) => [tree.id, tree]))(
+    "leaves nothing that runs in the live DOM for %s",
+    async (_id, { tree }) => {
+      for (const tags of [
+        corpusComponents,
+        { ...corpusComponents, Link: SpreadingLink, Callout: SpreadingLink },
+      ]) {
+        const { container } = await serverThenHydrate(
+          <MarkdownTree
+            tree={JSON.parse(JSON.stringify(tree))}
+            components={{ ...defaultComponents, ...tags }}
+          />,
+        );
+
+        expect(findHazards(container)).toEqual([]);
+        container.remove();
+      }
+    },
+  );
+});
+
+describe("tampered nesting", () => {
+  /** An element of a stored tree. */
+  const node = (tagName: string, ...children: unknown[]) => ({
+    type: "element",
+    tagName,
+    properties: {},
+    children,
+  });
+  const text = (value: string) => ({ type: "text", value });
+  const trees: readonly (readonly [string, unknown])[] = [
+    ["a paragraph in a paragraph", node("p", text("a"), node("p", text("b")))],
+    ["a div in a paragraph", node("p", text("a"), node("div", text("b")))],
+    ["a heading in a paragraph", node("p", node("h1", text("b")))],
+    ["a link in a link", node("a", text("a"), node("a", text("b")))],
+    ["a list item outside a list", node("p", node("li", text("b")))],
+    ["a row outside a table", node("tr", node("td", text("b")))],
+    [
+      "text directly in a table",
+      node(
+        "table",
+        text("x"),
+        node("tbody", node("tr", node("td", text("c")))),
+      ),
+    ],
+    [
+      "a cell in a list",
+      node("ul", node("li", text("a")), node("td", text("b"))),
+    ],
+    [
+      "a block tag in a list",
+      node("ul", node("Callout", node("li", text("b")))),
+    ],
+    ["a list in a paragraph", node("p", node("ul", node("li", text("b"))))],
+    ["a paragraph in code", node("pre", node("code", node("p", text("b"))))],
+  ];
+
+  it.each(trees)("hydrates %s", async (_name, element) => {
+    const { container, recoverable } = await serverThenHydrate(
+      <MarkdownTree
+        tree={{ type: "root", children: [element] } as never}
+        components={{ ...defaultComponents, ...corpusComponents }}
+      />,
+    );
+
+    expect(recoverable).toEqual([]);
+    expect(container.textContent).not.toBe("");
+  });
 });

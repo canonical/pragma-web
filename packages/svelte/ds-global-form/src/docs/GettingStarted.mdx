@@ -132,7 +132,8 @@ and reads them reactively. Its options follow react-hook-form's `useForm`:
 - `defaultValues`: the initial values, restored by `reset()`.
 - `errors`: messages to show from the start, such as a SvelteKit action's
   `form.errors`; validation replaces them, and `reset()` clears them.
-- `validate(values)`: returns the messages of the invalid fields.
+- `validate(values)`: returns the messages of the invalid fields, or a promise
+  of them (see [Asynchronous validation](#asynchronous-validation)).
 - `mode`: when to validate. `"onSubmit"` (default) validates on submit only;
   `"onChange"` on every change; `"onBlur"` when a field is left; `"onTouched"`
   when a field is first left, then on its every change. After the first submit,
@@ -143,13 +144,51 @@ and reads them reactively. Its options follow react-hook-form's `useForm`:
 An invalid submit does not post, and its first invalid control is focused. The
 browser's own validation runs before the owner's, so a missing required value
 shows the browser's message; add `novalidate` to the `Form` to show the owner's
-message instead. The owner also exposes `isSubmitted` and `isSubmitting`.
+message instead. The owner also exposes `isSubmitted`, `isSubmitting` and
+`isValidating`.
 
 The owner sees each submit before the form's other submit listeners, and a
 submit it stops reaches `onsubmit` but none of them. So with SvelteKit's
 `enhance`, leave `onSubmit` unset: an invalid form is stopped before `enhance`
 posts it, and a valid one is posted by `enhance`. [Progressive Enhancement](?path=/docs/global-form-guides-progressive-enhancement--docs)
 walks through the whole pattern, from a plain action to an owner.
+
+### Asynchronous validation
+
+`validate` may return a promise, as react-hook-form's asynchronous resolvers
+do, for a rule that needs to wait, such as a server lookup. `isValidating` is
+`true` while a validation runs, and only the latest validation counts: one that
+settles after a newer one started is discarded, and the newer one also updates
+the fields the older one would have. `reset()` cancels the running validation.
+
+A submit waits for its validation. The browser decides whether to post when the
+submit event is dispatched, so the owner stops the event first. When the
+validation settles, an invalid form focuses its first invalid control; a valid
+form calls `onSubmit`, or, without `onSubmit`, is submitted again with
+`requestSubmit` and the same submitter. The owner lets that second submit
+through without validating again, so it posts natively, or SvelteKit's
+`enhance` posts it in place. A change made while a submit waits starts a newer
+validation, and the submit waits for that one instead. A validation that throws
+keeps the messages as they are and drops the waiting submit.
+
+```svelte
+<script lang="ts">
+  const owner = createFormState({
+    defaultValues: { username: "" },
+    validate: async ({ username }) => ({
+      username: (await isTaken(username)) ? "That username is taken" : undefined,
+    }),
+  });
+</script>
+
+<Form method="POST" {owner} {@attach fromAction(enhance)}>
+  <Field name="username" inputType="text" label="Username" />
+  <Button type="submit" disabled={owner.isValidating}>Send</Button>
+</Form>
+```
+
+A form's `onsubmit` handler sees both submits: the one the owner stops, and
+the one it lets through.
 
 ### Schema validation (optional)
 
@@ -182,10 +221,20 @@ const owner = createFormState({
 
 The owner's values are typed from the schema. Each message is keyed by its
 field's path joined with `.` (`address.city`, `contacts.0.email`), and the first
-message for a field wins. `createFormState` validates synchronously, so a schema
-that validates asynchronously, such as a Zod `refine(async …)`, throws a
-`TypeError` rather than being skipped: check that rule with
-`createValidatedBinding` instead.
+message for a field wins. A schema that validates asynchronously, such as one
+with a Zod `refine(async …)`, makes the validator return a promise, which
+`createFormState` waits for as [Asynchronous validation](#asynchronous-validation)
+describes; a synchronous schema stays synchronous.
+
+```ts
+const schema = z.object({
+  username: z
+    .string()
+    .refine(async (name) => !(await isTaken(name)), "That username is taken"),
+});
+```
+
+<Canvas of={Stories.AsyncSchemaValidation} />
 
 You can use the same schema in two other places:
 
@@ -272,9 +321,16 @@ with `bindFieldArray(owner, name)`, as React uses react-hook-form's
 
 Each item's `key` stays with it across `move` and `remove`, so key the
 `{#each}` by it. `append`, `remove`, `move` and `replace` write the whole array
-through the owner's `setValue`, so its validation mode applies, and
-`createFormState` moves the messages showing inside the array with their
-items. Without an owner, a plain `{#each}` over your own `$state` array, with
+through the owner's `setValue`, so its validation mode applies.
+
+The errors and touched fields under the array move with their items, as with
+react-hook-form's `useFieldArray`, without validating: `remove(1)` drops
+`contacts.1.*` and shifts `contacts.2.email` to `contacts.1.email`, `move`
+carries an item's messages to its new index, `append` adds an item with none,
+and `replace` keeps the messages at the indices within the new length and drops
+those beyond it, as `useFieldArray`'s `replace` does. A message on the array
+itself, such as `contacts`, stays. The field array tells the owner through its
+optional `reindex(name, toIndex)` method, which `createFormState` implements. Without an owner, a plain `{#each}` over your own `$state` array, with
 `bind:value` on each field, works too.
 
 ### Checkbox groups
@@ -371,8 +427,11 @@ methods, and it subscribes the reading effects to the store.
 
 ### Asynchronous checks
 
-`createValidatedBinding(owner, checks)` adds asynchronous checks to an owner that
-can `reset`, such as a server lookup. Every write to a checked field starts its
+An asynchronous `validate` checks the whole form each time
+([Asynchronous validation](#asynchronous-validation)). To check one field on its
+own instead, such as a server lookup that should run on each write to that field
+only and be aborted when superseded, `createValidatedBinding(owner, checks)` adds
+asynchronous checks to an owner that can `reset`. Every write to a checked field starts its
 check, and the field keeps its previous message until the check settles; a
 check that fails (for example offline) keeps it too, as in React. Only the
 latest check counts, `reset` cancels them, a submit is stopped while a check's

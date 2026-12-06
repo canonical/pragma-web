@@ -1,5 +1,5 @@
-import type { Root } from "hast";
 import type { MarkdownLimits } from "../limits/types.js";
+import type { MarkdownRoot } from "../tree/types.js";
 
 /**
  * A Markdown document read into its HTML syntax tree (hast): plain data that
@@ -7,7 +7,7 @@ import type { MarkdownLimits } from "../limits/types.js";
  * once, stored or sent over the network, and drawn later by a drawer such as
  * `MarkdownTree` in `@canonical/markdown-react`.
  */
-export type MarkdownTreeData = Root;
+export type MarkdownTreeData = MarkdownRoot;
 
 /** A problem found while reading a document, at a position in its source. */
 export type MarkdownError = {
@@ -22,9 +22,10 @@ export type MarkdownError = {
 /** Options accepted by `readMarkdown`. */
 export type ReadMarkdownOptions = {
   /**
-   * Whether to sanitise the tree against a GitHub-like allow-list. Defaults
-   * to `true`. Raw HTML in the source never becomes elements either way:
-   * sanitised, it is removed; unsanitised, it is kept as literal text.
+   * Whether to sanitise the tree against the allow-list of what Markdown
+   * produces. Defaults to `true`. Raw HTML in the source never becomes
+   * elements either way: sanitised, it is removed; unsanitised, it is kept as
+   * literal text. Every other part of the tree is the same either way.
    */
   readonly sanitize?: boolean;
   /**
@@ -49,7 +50,8 @@ export type ReadMarkdownResult = {
   /**
    * The problems found: in the text's tags, or a limit the text goes past.
    * A text with problems in its tags still has a tree, the text read as
-   * plain Markdown; a text past a limit has an empty tree.
+   * plain Markdown; a text past a limit has the text as written, in one
+   * paragraph.
    */
   readonly errors: readonly MarkdownError[];
 };

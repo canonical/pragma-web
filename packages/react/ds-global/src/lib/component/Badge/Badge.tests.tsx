@@ -8,8 +8,8 @@ describe("Badge component", () => {
     expect(screen.getByText("15")).toHaveClass("ds badge");
   });
 
-  it("can set its criticality", () => {
-    render(<Component value={15} criticality="error" />);
+  it("can set its severity", () => {
+    render(<Component value={15} severity="error" />);
     expect(screen.getByText("15")).toHaveClass("ds badge error");
   });
 
