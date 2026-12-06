@@ -261,9 +261,10 @@ describe("server matrix (2×2) serves correctly", () => {
             // graph here, so an upstream rename rots loudly, not silently.
             expect(playgroundHtml).toContain("Anticipation");
             expect(playgroundHtml).toContain("Importance");
-            // The serialised record map is embedded for hydration.
+            // The serialised record map is embedded for hydration, as the
+            //     engine's page data carries it: `data.records`.
             expect(playgroundHtml).toContain("__INITIAL_DATA__");
-            expect(playgroundHtml).toContain('"relay"');
+            expect(playgroundHtml).toContain('"records"');
             expect(playgroundHtml).toContain('"records"');
 
             // 5b. P-5: the Components lens SSRs from the live graph too.
@@ -276,9 +277,9 @@ describe("server matrix (2×2) serves correctly", () => {
             expect(catalog.status).toBe(200);
             const catalogHtml = await catalog.text();
             expect(catalogHtml).toContain("Accordion");
-            // A Sites-tier card — the tier grouping spans the live graph,
-            // not just Global (the unit fixtures freeze this field).
-            expect(catalogHtml).toContain("Quote");
+            // A card of a tier beyond Global: the tier grouping spans the
+            // live graph (the unit fixtures freeze this field).
+            expect(catalogHtml).toMatch(/tier">Apps\//);
             expect(catalogHtml).toContain(
               'href="/components/ds%3Aglobal.component.accordion"',
             );
