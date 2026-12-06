@@ -1126,6 +1126,14 @@
         "typescript": "^7.0.2",
         "vitest": "^5.0.0",
       },
+      "peerDependencies": {
+        "relay-runtime": "^21.0.1",
+        "vitest": "^5.0.0",
+      },
+      "optionalPeers": [
+        "relay-runtime",
+        "vitest",
+      ],
     },
     "packages/runtime/ds-utils": {
       "name": "@canonical/ds-utils",
