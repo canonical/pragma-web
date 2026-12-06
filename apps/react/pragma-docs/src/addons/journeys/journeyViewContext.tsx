@@ -19,7 +19,7 @@ import {
  * rendered by `Shell`, which reads the active route's static `meta` and
  * mounts the claimed `Controls` component ITSELF — so the toolbar lives
  * OUTSIDE the page's React subtree, a sibling of the canvas rather than a
- * descendant. `StripSlotsEntry` is plain route data (component TYPES, never
+ * descendant. `StripSlots` is plain route data (component TYPES, never
  * elements), so there is no prop path from `JourneysExplorer` up to the
  * switch: the toolbar is mounted by the frame, above the state it needs to
  * read and write.

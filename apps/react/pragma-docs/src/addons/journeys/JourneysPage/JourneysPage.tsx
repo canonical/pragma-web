@@ -1,9 +1,12 @@
 import { Head } from "@canonical/react-head";
 import type React from "react";
-import { Suspense } from "react";
-import ErrorBoundary from "#lib/ErrorBoundary";
+import { QueryBoundary } from "#lib/QueryBoundary";
 import { JourneysExplorer } from "../JourneysExplorer/index.js";
-import { readJobParam } from "../journeysQuery.js";
+import {
+  journeysExplorerQueryNode,
+  journeysExplorerVariables,
+  readJobParam,
+} from "../journeysQuery.js";
 import type { JourneysPageProps } from "./types.js";
 import "./styles.css";
 
@@ -36,17 +39,18 @@ const JourneysPage = ({
     >
       <Head title={job ? `${job} — Journeys` : "Journeys"} />
       <h1 id="lens-journeys-title">Journeys</h1>
-      <ErrorBoundary
-        fallback={
+      <QueryBoundary
+        error={
           <p role="alert">
             The graph query failed. Is the dev backend up? Reload to retry.
           </p>
         }
+        loading={<p>Loading the demand model…</p>}
+        query={journeysExplorerQueryNode}
+        variables={journeysExplorerVariables(job)}
       >
-        <Suspense fallback={<p>Loading the demand model…</p>}>
-          <JourneysExplorer job={job} />
-        </Suspense>
-      </ErrorBoundary>
+        <JourneysExplorer job={job} />
+      </QueryBoundary>
     </section>
   );
 };

@@ -1,9 +1,8 @@
 import { Head } from "@canonical/react-head";
 import { Link } from "@canonical/router-react";
 import type React from "react";
-import { Suspense } from "react";
 import { graphql, useLazyLoadQuery } from "react-relay";
-import ErrorBoundary from "#lib/ErrorBoundary";
+import { QueryBoundary } from "#lib/QueryBoundary";
 import type { LobbyQuery } from "#relay/__generated__/LobbyQuery.graphql.js";
 import lobbyQueryNode from "#relay/__generated__/LobbyQuery.graphql.js";
 import {
@@ -11,6 +10,7 @@ import {
   LOBBY_EXEMPLAR_COUNT,
   LOBBY_PATTERN_CLASS,
   LOBBY_STANDARD_CLASS,
+  lobbyVariables,
 } from "./lobbyQuery.js";
 import "./homeStyles.css";
 
@@ -223,17 +223,18 @@ const HomePage = (): React.ReactElement => {
         </p>
       </div>
 
-      <ErrorBoundary
-        fallback={
+      <QueryBoundary
+        error={
           <p role="alert">
             The graph query failed. Is the dev backend up? Reload to retry.
           </p>
         }
+        loading={<p>Loading the graph&rsquo;s shape…</p>}
+        query={lobbyQueryNode}
+        variables={lobbyVariables()}
       >
-        <Suspense fallback={<p>Loading the graph&rsquo;s shape…</p>}>
-          <LobbyBands />
-        </Suspense>
-      </ErrorBoundary>
+        <LobbyBands />
+      </QueryBoundary>
     </section>
   );
 };

@@ -1,10 +1,9 @@
 /**
  * The Journeys lens's query contract (the `definitionsQuery.ts` sibling):
  * the compiled `JourneysExplorerQuery` operation plus the one variables
- * builder, shared by the server prepare step (`routes.ts` meta), the
- * client prefetch seam (`warmRouteQuery`), and the page's hook —
+ * builder, shared by the route's `warm` and the page's hook —
  * byte-identical variables everywhere. Artifact-only imports: this module
- * rides the server bricks' native import chain; the tag lives in
+ * rides the server's import chain; the tag lives in
  * `JourneysExplorer.tsx`.
  *
  * ONE entry serves BOTH routes (`/journeys` and `/journeys/:job`): the
@@ -19,8 +18,12 @@
  * coordinate roots the DIAGRAM (ruling R1); the job addresses the VIEW.
  */
 
-import type { RouteQueryEntry } from "#relay";
-import type { JourneysExplorerQuery$variables } from "#relay/__generated__/JourneysExplorerQuery.graphql.js";
+import { warmQuery } from "@canonical/prism";
+import type { NavigationContext } from "@canonical/router-core";
+import type {
+  JourneysExplorerQuery,
+  JourneysExplorerQuery$variables,
+} from "#relay/__generated__/JourneysExplorerQuery.graphql.js";
 import journeysExplorerQueryNode from "#relay/__generated__/JourneysExplorerQuery.graphql.js";
 
 /** The compiled operation (full text under `params.text`, `id: null`). */
@@ -93,11 +96,19 @@ export const journeysExplorerVariables = (
 });
 
 /**
- * The one query entry — parked under BOTH `meta` (the P-2 server prepare
- * contract) and `prefetch` (the P-5 warm-up seam) by `routes.ts`, on both
- * journeys routes.
+ * The route's `warm`: fetches the query into the page's Relay environment
+ * ahead of the page, and does nothing when the store already holds it.
  */
-export const journeysRouteEntry: RouteQueryEntry = {
-  query: journeysExplorerQueryNode,
-  variables: (params) => journeysExplorerVariables(readJobParam(params)),
-};
+export const warmJourneys = (
+  params: Readonly<Record<string, unknown>>,
+  _search: unknown,
+  { context, signal }: NavigationContext,
+): Promise<void> =>
+  warmQuery<JourneysExplorerQuery>(
+    context.environment,
+    journeysExplorerQueryNode,
+    journeysExplorerVariables(readJobParam(params)),
+    {
+      signal,
+    },
+  );
