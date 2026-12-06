@@ -122,7 +122,7 @@ describe("client entry", () => {
         );
       }),
     );
-    const container = await loadServerPage("/catalog");
+    await loadServerPage("/catalog");
     const browserFetch = vi.fn();
     vi.stubGlobal("fetch", browserFetch);
     const reported = collectReportedErrors();
