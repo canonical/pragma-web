@@ -36,6 +36,12 @@ function stableJson(value: unknown): string {
  * is in the store; in the browser, the server sent its answer with the page.
  * A page reads it while rendering on the server and while hydrating, so both
  * passes choose the same markup.
+ *
+ * The two tests can disagree only if another query fills the same records
+ * in the server's store first, so `check` finds them without this query's
+ * answer being sent; with one query per page that cannot happen. A page
+ * with several queries over the same records renders all of them under one
+ * decision: every query has its answer, or the page renders them all loading.
  */
 export function hasServerAnswer(
   environment: Environment,

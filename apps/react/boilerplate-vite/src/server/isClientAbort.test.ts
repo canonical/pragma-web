@@ -30,6 +30,30 @@ describe("isClientAbort", () => {
     expect(isClientAbort(request, thrown)).toBe(true);
   });
 
+  it("recognises a request body that failed because the client left (Node)", () => {
+    const reset = Object.assign(new Error("aborted"), { code: "ECONNRESET" });
+
+    expect(isClientAbort(abortedRequest(), reset)).toBe(true);
+    expect(
+      isClientAbort(abortedRequest(), new TypeError("body", { cause: reset })),
+    ).toBe(true);
+  });
+
+  it("recognises a request body that failed because the client left (Bun)", () => {
+    expect(
+      isClientAbort(
+        abortedRequest(),
+        new DOMException("The connection was closed.", "AbortError"),
+      ),
+    ).toBe(true);
+  });
+
+  it("does not hide a connection reset while the client is still there", () => {
+    const reset = Object.assign(new Error("aborted"), { code: "ECONNRESET" });
+
+    expect(isClientAbort(new Request("http://localhost/"), reset)).toBe(false);
+  });
+
   it("does not hide a real error thrown after the client has gone", () => {
     expect(isClientAbort(abortedRequest(), new TypeError("a bug"))).toBe(false);
   });

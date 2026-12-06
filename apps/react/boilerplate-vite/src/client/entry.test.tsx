@@ -14,9 +14,10 @@ const htmlShell = readFileSync("index.html", "utf-8");
  * and the embedded initial data on `window`.
  */
 async function loadServerPage(path: string): Promise<Element> {
-  // Components tell the server from the browser by `document`; hide it while
-  // the server renders, so the HTML is the server's.
+  // Components tell the server from the browser by `document` and `window`;
+  // hide both while the server renders, so the HTML is the server's.
   vi.stubGlobal("document", undefined);
+  vi.stubGlobal("window", undefined);
   const html = await renderPage(
     new Request(`http://localhost${path}`),
     htmlShell,
