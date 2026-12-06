@@ -33,6 +33,28 @@ function lineText(state: StateBlock, line: number): string {
   );
 }
 
+/**
+ * Where a link destination starting at `start` must end, whatever escapes
+ * it holds: at a line ending, and, unless it is in angle brackets, at a
+ * space, tab or control character (CommonMark 6.3). The scan stops where
+ * markdown-it's own would, so it adds no more than its time.
+ */
+function findDestinationEnd(text: string, start: number, max: number): number {
+  const angled = text.charCodeAt(start) === 60;
+  for (let at = start; at < max; at += 1) {
+    const code = text.charCodeAt(at);
+    if (angled && code === 92 && text.charCodeAt(at + 1) !== 10) {
+      at += 1;
+    } else if (
+      code === 10 ||
+      (angled ? code === 62 && at > start : code <= 32 || code === 127)
+    ) {
+      return angled && code === 62 ? at + 1 : at;
+    }
+  }
+  return max;
+}
+
 /** Tell whether a quote's line holds nothing after its `>`. */
 function isEmptyAfterMarker(state: StateBlock, line: number): boolean {
   let at = state.bMarks[line] + state.tShift[line] + 1;
@@ -61,8 +83,9 @@ function isEmptyAfterMarker(state: StateBlock, line: number): boolean {
  *   only where it could end a paragraph, so `[r]:` over `*` defines `r`
  *   (an empty item, or an ordered one that does not start at 1, cannot
  *   interrupt a paragraph, CommonMark 5.2 and 4.7);
- * - a link destination ends at its line's end, even after a backslash
- *   (CommonMark 6.3: a destination holds no line ending).
+ * - a link destination ends at its line's end, and one not in angle
+ *   brackets at a space, tab or control character, even after a
+ *   backslash (CommonMark 6.3).
  */
 export default function correctBlockRules(parser: MarkdownIt): void {
   wrapBlockRule(
@@ -145,12 +168,6 @@ export default function correctBlockRules(parser: MarkdownIt): void {
   );
 
   const { parseLinkDestination } = parser.helpers;
-  parser.helpers.parseLinkDestination = (text, start, max) => {
-    const lineEnd = text.indexOf("\n", start);
-    return parseLinkDestination(
-      text,
-      start,
-      lineEnd === -1 ? max : Math.min(max, lineEnd),
-    );
-  };
+  parser.helpers.parseLinkDestination = (text, start, max) =>
+    parseLinkDestination(text, start, findDestinationEnd(text, start, max));
 }

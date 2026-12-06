@@ -61,6 +61,11 @@ describe("the tree the reader builds", () => {
         '<h2 id="user-content-r">[r]:</h2>',
       ],
       [
+        "a destination with an escaped tab, which is no escape",
+        "[p]:\\\t>",
+        "<p>[p]:\\\t></p>",
+      ],
+      [
         "a destination that ends in a backslash",
         "[r]:\\\n[r]",
         '<p><a href="%5C">r</a></p>',
