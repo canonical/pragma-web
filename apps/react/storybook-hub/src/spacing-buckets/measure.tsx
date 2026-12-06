@@ -30,7 +30,7 @@ type Shape = {
 };
 type Box = { left: number; top: number; right: number; bottom: number };
 type BaselineGrid = Box & {
-  scope: "row" | "frame";
+  scope: "row" | "frame" | "frame-guide";
   baseline: number;
   step: number;
 };
@@ -197,20 +197,24 @@ const cutOut = (box: Box, exclusion: Box): Box[] => {
   ].filter(hasArea);
 };
 
-const gridMetrics = (reference: Element, dy = 0) => {
-  if (!isRendered(reference)) return undefined;
-  const baseline = baselineOf(reference);
-  if (baseline === undefined) return undefined;
+const gridStep = (reference: Element): number => {
   // Resolve the length inside the reference's document and product tier.
   const unit = styleOf(reference)
     .getPropertyValue("--ds-spacing-baseline")
     .trim();
-  const step = unit.endsWith("rem")
+  return unit.endsWith("rem")
     ? Number(unit.slice(0, -3)) *
-      px(styleOf(reference.ownerDocument.documentElement).fontSize)
+        px(styleOf(reference.ownerDocument.documentElement).fontSize)
     : unit.endsWith("px")
       ? Number(unit.slice(0, -2))
       : 0;
+};
+
+const gridMetrics = (reference: Element, dy = 0) => {
+  if (!isRendered(reference)) return undefined;
+  const baseline = baselineOf(reference);
+  if (baseline === undefined) return undefined;
+  const step = gridStep(reference);
   return step > 1 ? { baseline: baseline + dy, step } : undefined;
 };
 
@@ -245,13 +249,20 @@ const measureGrid = (
   const frameGrids = frames.flatMap(({ frame, top, clip }): BaselineGrid[] => {
     const selector =
       frame.closest<HTMLElement>("[data-peer]")?.dataset.gridReference;
-    if (!selector) return [];
-    for (const label of frame.contentDocument?.querySelectorAll(selector) ??
-      []) {
-      const metrics = gridMetrics(label, top);
-      if (metrics) return [{ ...clip, ...metrics, scope: "frame" }];
+    if (selector) {
+      for (const label of frame.contentDocument?.querySelectorAll(selector) ??
+        []) {
+        const metrics = gridMetrics(label, top);
+        if (metrics) return [{ ...clip, ...metrics, scope: "frame" }];
+      }
     }
-    return [];
+    // A frame with no measured baseline uses its own viewport origin.
+    const step = gridStep(
+      frame.contentDocument?.body?.firstElementChild ?? row,
+    );
+    return step > 1
+      ? [{ ...clip, step, baseline: top, scope: "frame-guide" }]
+      : [];
   });
   const metrics = reference && gridMetrics(reference);
   if (!metrics) return frameGrids;
@@ -599,11 +610,13 @@ export function Row({
   style,
   layout = "scroll",
   dir,
+  useBodyBaseline = false,
 }: {
   readonly children: ReactNode;
   readonly style?: CSSProperties;
   readonly layout?: "scroll" | "stack" | "control";
   readonly dir?: "ltr" | "rtl";
+  readonly useBodyBaseline?: boolean;
 }): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   const bands = useContext(BandsContext);
@@ -707,7 +720,11 @@ export function Row({
           ? gridOutsideCaptions(
               row,
               origin,
-              measureGrid(row, origin, reference),
+              measureGrid(
+                row,
+                origin,
+                row.querySelector("[data-grid-body-reference]") ?? reference,
+              ),
               rowTops,
             )
           : [],
@@ -765,7 +782,7 @@ export function Row({
         doc.fonts.removeEventListener("loadingdone", schedule);
       }
     };
-  }, [bands, grid, layout, dir]);
+  }, [bands, grid, layout, dir, useBodyBaseline]);
   return (
     <div
       dir={dir}
@@ -780,6 +797,15 @@ export function Row({
         data-layout={layout}
         style={style}
       >
+        {grid && useBodyBaseline && (
+          <p
+            data-grid-body-reference=""
+            aria-hidden="true"
+            className="bucket-grid-body-reference"
+          >
+            Body text
+          </p>
+        )}
         {layout === "control" && (
           <p className="bucket-body-reference" data-body-reference="">
             Body text

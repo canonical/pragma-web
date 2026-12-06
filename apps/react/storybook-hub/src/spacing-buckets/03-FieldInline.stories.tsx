@@ -33,7 +33,7 @@ export const FieldInline: Story = {
       {(tier) => (
         <>
           <h3 className="h5">Field inset · 8px</h3>
-          <Row layout="stack">
+          <Row layout="stack" useBodyBaseline>
             <Peer
               aside
               axis="inline"

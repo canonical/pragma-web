@@ -19,6 +19,7 @@ import {
   KEY_GRID,
   KEY_OUTLINES,
   KEY_SCHEME,
+  KEY_SPACING_BUCKET_BASELINE,
   SCHEME_CLASSES,
   type SchemeMode,
 } from "./constants.js";
@@ -49,6 +50,7 @@ const CONTAINER_CLASSES: readonly string[] = [
   ...Object.values(CONTEXT_CLASSES),
   "grid",
   "with-baseline-grid",
+  "with-tier-baseline-grid",
   "with-debug-outlines",
 ].filter((cls): cls is string => cls !== null);
 
@@ -86,6 +88,57 @@ function storyContainers(context: StoryContext<Renderer>): HTMLElement[] {
   }
   const root = document.getElementById("storybook-root");
   return root ? [root] : [];
+}
+
+const topLayerGuides = new WeakMap<Document, { users: number; stop(): void }>();
+
+/** A document overlay cannot paint over a native top-layer element. */
+function showTopLayerGuides(doc: Document): () => void {
+  let state = topLayerGuides.get(doc);
+  if (!state) {
+    const guides = new Map<Element, HTMLElement>();
+    const update = (): void => {
+      const open = new Set(doc.querySelectorAll(":is(:modal, :popover-open)"));
+      for (const [layer, guide] of guides) {
+        if (open.has(layer) && guide.parentElement === layer) continue;
+        guide.remove();
+        guides.delete(layer);
+      }
+      for (const layer of open) {
+        if (guides.has(layer)) continue;
+        const guide = doc.createElement("span");
+        guide.dataset.storybookTierGridOverlay = "";
+        guide.setAttribute("aria-hidden", "true");
+        guide.inert = true;
+        layer.append(guide);
+        guides.set(layer, guide);
+      }
+    };
+    const observer = new MutationObserver(update);
+    observer.observe(doc.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["open"],
+    });
+    doc.addEventListener("toggle", update, true);
+    update();
+    state = {
+      users: 0,
+      stop() {
+        observer.disconnect();
+        doc.removeEventListener("toggle", update, true);
+        for (const guide of guides.values()) guide.remove();
+        topLayerGuides.delete(doc);
+      },
+    };
+    topLayerGuides.set(doc, state);
+  }
+  const active = state;
+  active.users++;
+  return () => {
+    if (--active.users === 0) active.stop();
+  };
 }
 
 /**
@@ -139,6 +192,11 @@ export const withUtilStyles = (
       ? rawBaseline
       : ((context.parameters?.baseline as boolean) ?? false);
 
+  // Bucket stories draw their own lines from measured references.
+  const tierBaseline =
+    globals[KEY_SPACING_BUCKET_BASELINE] === true &&
+    context.parameters?.[KEY_SPACING_BUCKET_BASELINE] !== true;
+
   const rawOutlines = globals[KEY_OUTLINES] as boolean | undefined;
   const outlines: boolean =
     rawOutlines !== undefined
@@ -166,6 +224,7 @@ export const withUtilStyles = (
     DENSITY_CLASSES[density],
     CONTEXT_CLASSES[surface],
     baseline ? "with-baseline-grid" : null,
+    tierBaseline ? "with-tier-baseline-grid" : null,
     outlines ? "with-debug-outlines" : null,
   ].filter((cls): cls is string => cls !== null);
 
@@ -213,6 +272,10 @@ export const withUtilStyles = (
   useEffect(() => {
     applyModifierClass(document.documentElement, SCHEME_CLASSES, scheme);
   }, [scheme]);
+
+  useEffect(() => {
+    if (tierBaseline) return showTopLayerGuides(document);
+  }, [tierBaseline]);
 
   return StoryFn();
 };

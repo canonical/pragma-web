@@ -100,3 +100,52 @@
     background-repeat: repeat;
   }
 }
+
+/* A tier guide starts at the preview viewport edge. One document-level
+ * overlay also covers Docs pages that mount the same story more than once. */
+[data-storybook-tier-grid-overlay] {
+  display: none;
+}
+
+:root:has(
+  #storybook-root.with-tier-baseline-grid:not([hidden]),
+  #storybook-docs:not([hidden]) .with-tier-baseline-grid
+) {
+  --tier-baseline-step: var(--dimension-050, 0.25rem);
+  --tier-baseline-color: rgb(221 75 135 / 0.24);
+
+  &::before,
+  & :is(:modal, :popover-open) > [data-storybook-tier-grid-overlay] {
+    content: "";
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2147483647;
+    background-image: linear-gradient(
+      to bottom,
+      var(--tier-baseline-color) 0 1px,
+      transparent 1px
+    );
+    background-size: 100% var(--tier-baseline-step);
+    background-repeat: repeat-y;
+    background-attachment: fixed;
+
+    @media (forced-colors: active) {
+      --tier-baseline-color: GrayText;
+
+      forced-color-adjust: none;
+    }
+  }
+
+  &::before {
+    position: fixed;
+  }
+}
+
+:root:has(
+  #storybook-root.site.with-tier-baseline-grid:not([hidden]),
+  #storybook-docs:not([hidden]) .site.with-tier-baseline-grid
+) {
+  --tier-baseline-step: var(--dimension-100, 0.5rem);
+}

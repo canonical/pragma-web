@@ -86,6 +86,15 @@
   white-space: nowrap;
 }
 
+.bucket-grid-body-reference {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .bucket-peer {
   display: grid;
   justify-items: start;
