@@ -97,6 +97,17 @@ function showTopLayerGuides(doc: Document): () => void {
   let state = topLayerGuides.get(doc);
   if (!state) {
     const guides = new Map<Element, HTMLElement>();
+    const positionGuide = (layer: Element, guide: HTMLElement): void => {
+      // Move the absolute box with the scrollport. Using a transform here
+      // would also move the fixed background away from the viewport grid.
+      const { scrollLeft: x, scrollTop: y } = layer;
+      guide.style.inset = `${y}px ${-x}px ${-y}px ${x}px`;
+    };
+    const onScroll = ({ target }: Event): void => {
+      if (!(target instanceof Element)) return;
+      const guide = guides.get(target);
+      if (guide) positionGuide(target, guide);
+    };
     const update = (): void => {
       const open = new Set(doc.querySelectorAll(":is(:modal, :popover-open)"));
       for (const [layer, guide] of guides) {
@@ -110,6 +121,7 @@ function showTopLayerGuides(doc: Document): () => void {
         guide.dataset.storybookTierGridOverlay = "";
         guide.setAttribute("aria-hidden", "true");
         guide.inert = true;
+        positionGuide(layer, guide);
         layer.append(guide);
         guides.set(layer, guide);
       }
@@ -122,12 +134,14 @@ function showTopLayerGuides(doc: Document): () => void {
       attributeFilter: ["open"],
     });
     doc.addEventListener("toggle", update, true);
+    doc.addEventListener("scroll", onScroll, true);
     update();
     state = {
       users: 0,
       stop() {
         observer.disconnect();
         doc.removeEventListener("toggle", update, true);
+        doc.removeEventListener("scroll", onScroll, true);
         for (const guide of guides.values()) guide.remove();
         topLayerGuides.delete(doc);
       },
