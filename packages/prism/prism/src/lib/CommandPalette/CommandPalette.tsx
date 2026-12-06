@@ -79,6 +79,12 @@ export default function CommandPalette({
   // The list can shrink under the arrow keys when a slower answer arrives,
   // so the active option is read within it.
   const current = active < optionCount ? active : -1;
+
+  // Once the option the arrow keys reached is gone, nothing is active: the
+  // next ArrowDown starts from the top of the list as it is now.
+  useEffect(() => {
+    if (active !== current) setActive(current);
+  }, [active, current]);
   const listId = `${id}-list`;
   const optionId = (index: number): string => `${id}-option-${index}`;
   const { value: shortcuts } = usePreferredShortcuts();
@@ -276,17 +282,20 @@ export default function CommandPalette({
               {variables ? (
                 // A failed search lists no things; the lenses still work.
                 <SearchBoundary fallback={null} text={variables.text}>
-                  <Suspense fallback={null}>
-                    <ThingOptions
-                      active={current}
-                      choices={thingChoices.current}
-                      onChoose={openThing}
-                      onCount={setThingCount}
-                      optionId={optionId}
-                      start={results.length}
-                      variables={variables}
-                    />
-                  </Suspense>
+                  {(attempt) => (
+                    <Suspense fallback={null}>
+                      <ThingOptions
+                        active={current}
+                        choices={thingChoices.current}
+                        fetchKey={attempt}
+                        onChoose={openThing}
+                        onCount={setThingCount}
+                        optionId={optionId}
+                        start={results.length}
+                        variables={variables}
+                      />
+                    </Suspense>
+                  )}
                 </SearchBoundary>
               ) : null}
             </div>

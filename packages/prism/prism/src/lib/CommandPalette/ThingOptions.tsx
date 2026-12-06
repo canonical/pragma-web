@@ -58,12 +58,14 @@ export default function ThingOptions({
   active,
   optionId,
   choices,
+  fetchKey,
   onCount,
   onChoose,
 }: ThingOptionsProps): ReactElement | null {
   const { search } = useLazyLoadQuery<PrismSearchQuery>(
     prismSearchQuery,
     variables,
+    { fetchKey },
   );
   const count = search.edges.length;
 

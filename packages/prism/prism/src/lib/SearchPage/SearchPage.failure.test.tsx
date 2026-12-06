@@ -49,6 +49,46 @@ describe("a search that fails", () => {
   });
 });
 
+describe("a search that failed", () => {
+  it("is tried again once the reader has typed other words and comes back", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const asked: unknown[] = [];
+    const environment = createTestEnvironment({
+      hold: (variables) => {
+        asked.push(variables.text);
+        return variables.text === "co" && asked.length === 1
+          ? Promise.reject(new Error("the graph is down"))
+          : Promise.resolve();
+      },
+    });
+
+    render(
+      <GraphSite environment={environment}>
+        <CommandPalette graph search={"search" as never} />
+      </GraphSite>,
+    );
+    fireEvent.click(screen.getByRole("link", { name: "Search" }));
+    const combobox = screen.getByRole("combobox");
+
+    fireEvent.change(combobox, { target: { value: "co" } });
+    await waitFor(() => expect(error).toHaveBeenCalled());
+    fireEvent.change(combobox, { target: { value: "cod" } });
+    await waitFor(() => expect(asked).toContain("cod"));
+    fireEvent.change(combobox, { target: { value: "co" } });
+
+    await waitFor(() => {
+      expect(asked.filter((text) => text === "co")).toHaveLength(2);
+    });
+    expect(
+      await screen.findByRole("option", {
+        name: "Text colour Token",
+        hidden: true,
+      }),
+    ).toBeTruthy();
+    error.mockRestore();
+  });
+});
+
 describe("without graph", () => {
   it("sends no query from the palette or the search page", async () => {
     const hold = vi.fn(() => Promise.resolve());

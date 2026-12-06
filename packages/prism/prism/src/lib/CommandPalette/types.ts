@@ -26,6 +26,8 @@ export interface CommandPaletteProps {
 export interface ThingOptionsProps {
   /** The search query's variables, from `searchVariables`. */
   readonly variables: PrismSearchQuery["variables"];
+  /** Changes when a failed search is tried again, so Relay asks again. */
+  readonly fetchKey: number;
   /** The position, in the whole list, of the first thing. */
   readonly start: number;
   /** The position of the option the arrow keys have reached, or -1. */
