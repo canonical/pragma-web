@@ -9,6 +9,12 @@
  *   node semver.cjs max          Read whitespace-separated versions from stdin
  *                                and print the highest one. Exit 1 when no
  *                                valid versions were provided.
+ *   node semver.cjs zero-major <current> <proposed> <preid>
+ *                                Print the pre-release version to release
+ *                                instead of <proposed>: while <current> is
+ *                                below 1.0.0 and <proposed> raises the major,
+ *                                the version a minor bump gives; otherwise
+ *                                <proposed> unchanged. Exit 2 on invalid input.
  */
 
 const SEMVER_RE =
@@ -78,6 +84,47 @@ function compare(a, b) {
   return 0;
 }
 
+/**
+ * The next pre-release under `preid` for a minor bump of `current`, as lerna's
+ * `--conventional-prerelease` computes it: a new minor pre-release unless
+ * `current` already is the pre-release of a minor, which then gets its next
+ * pre-release number.
+ */
+function bumpMinorPrerelease(current, preid) {
+  const [major, minor, patch] = current.main;
+  if (current.prerelease.length === 0 || patch !== 0) {
+    return `${major}.${minor + 1}.0-${preid}.0`;
+  }
+  const base = `${major}.${minor}.${patch}`;
+  const prerelease = [...current.prerelease];
+  if (prerelease[0] !== preid) {
+    return `${base}-${preid}.0`;
+  }
+  let last = prerelease.length - 1;
+  while (last >= 0 && !/^\d+$/.test(prerelease[last])) {
+    last--;
+  }
+  if (last < 0) {
+    prerelease.push("0");
+  } else {
+    prerelease[last] = String(Number(prerelease[last]) + 1);
+  }
+  return `${base}-${prerelease.join(".")}`;
+}
+
+/**
+ * Before 1.0.0 a breaking change bumps the minor. Lerna lowers a major bump to
+ * a minor one for stable releases only; under a pre-release identifier it
+ * raises the major (0.49.0 -> 1.0.0-experimental.0). Returns the version to
+ * release instead of `proposed`.
+ */
+function capZeroMajor(current, proposed, preid) {
+  if (current.main[0] === 0 && proposed.main[0] > 0) {
+    return bumpMinorPrerelease(current, preid);
+  }
+  return null;
+}
+
 function main() {
   const [mode, ...args] = process.argv.slice(2);
 
@@ -117,7 +164,23 @@ function main() {
     process.exit(0);
   }
 
-  console.error("Usage: semver.cjs gt <a> <b> | semver.cjs max");
+  if (mode === "zero-major") {
+    const [currentRaw, proposedRaw, preid] = args;
+    const current = currentRaw === undefined ? null : parse(currentRaw);
+    const proposed = proposedRaw === undefined ? null : parse(proposedRaw);
+    if (!current || !proposed || !preid || !/^[0-9A-Za-z-]+$/.test(preid)) {
+      console.error(
+        `semver.cjs zero-major: invalid input: "${currentRaw}" "${proposedRaw}" "${preid}"`,
+      );
+      process.exit(2);
+    }
+    console.log(capZeroMajor(current, proposed, preid) ?? proposedRaw);
+    process.exit(0);
+  }
+
+  console.error(
+    "Usage: semver.cjs gt <a> <b> | semver.cjs max | semver.cjs zero-major <current> <proposed> <preid>",
+  );
   process.exit(2);
 }
 
