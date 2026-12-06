@@ -1,7 +1,7 @@
 {
   "name": "@canonical/svelte-ds-global",
   "description": "Global components for the Pragma design system.",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "type": "module",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -57,20 +57,20 @@
     "storybook": "storybook dev -p 6006 --no-open --host 0.0.0.0"
   },
   "dependencies": {
-    "@canonical/ds-assets": "^0.50.0",
-    "@canonical/ds-types": "^0.50.0",
-    "@canonical/ds-utils": "^0.50.0",
-    "@canonical/styles": "^0.50.0"
+    "@canonical/ds-assets": "^0.51.0",
+    "@canonical/ds-types": "^0.51.0",
+    "@canonical/ds-utils": "^0.51.0",
+    "@canonical/styles": "^0.51.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@canonical/biome-config": "^0.51.0",
     "@canonical/design-tokens": "^0.51.0",
-    "@canonical/storybook-config": "^0.50.0",
-    "@canonical/storybook-helpers": "^0.50.0",
+    "@canonical/storybook-config": "^0.51.0",
+    "@canonical/storybook-helpers": "^0.51.0",
     "@canonical/svelte-icons": "^0.2.0",
-    "@canonical/svelte-ssr-test": "^0.50.0",
-    "@canonical/typescript-config-svelte": "^0.50.0",
+    "@canonical/svelte-ssr-test": "^0.51.0",
+    "@canonical/typescript-config-svelte": "^0.51.0",
     "@canonical/webarchitect": "^0.51.0",
     "@storybook/addon-docs": "^10.6.0",
     "@storybook/addon-svelte-csf": "^5.1.3",

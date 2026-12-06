@@ -9,4 +9,4 @@ ds:implementation.library.react-ds-app a ds:ImplementationLibrary;
     ds:link "https://github.com/canonical/pragma-web/tree/main/packages/react/ds-app";
     ds:documentation "https://pragma.canonical.com/react";
     ds:libraryTier ds:apps;
-    ds:version "0.50.0".
+    ds:version "0.51.0".

@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.51.0](https://github.com/canonical/pragma-web/compare/v0.50.0...v0.51.0) (2026-12-06)
+
+**Note:** Version bump only for package @canonical/svelte-ds-global-form
+
+
+
+
+
 # [0.50.0](https://github.com/canonical/pragma-web/compare/v0.49.0...v0.50.0) (2026-12-05)
 
 * feat(svelte-ds-global-form)!: validates asynchronously in createFormState and moves field array errors with their items (#1843) ([698be52](https://github.com/canonical/pragma-web/commit/698be528ca79cc302a56c0a8372a3dd9179dc921)), closes [#1843](https://github.com/canonical/pragma-web/issues/1843)

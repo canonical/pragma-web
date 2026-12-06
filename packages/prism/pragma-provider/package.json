@@ -1,7 +1,7 @@
 {
   "name": "@canonical/prism-pragma-provider",
   "description": "The pragma provider for the Prism docsite contract: ke-graphql compiling pragma's TTL corpus into a conformant executable schema",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "private": true,
   "type": "module",
   "module": "dist/esm/index.js",

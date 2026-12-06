@@ -1,7 +1,7 @@
 {
   "name": "@canonical/markdown-core",
   "description": "Reads Markdown into a plain, sanitised HTML syntax tree that any framework can draw, with the heading ids and drawing rules every renderer shares",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "type": "module",
   "sideEffects": false,
   "module": "dist/esm/index.js",

@@ -1,7 +1,7 @@
 {
   "name": "@canonical/markdown-react",
   "description": "Renders Markdown and MDX through design-system elements, with one components map for both",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -55,8 +55,8 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@canonical/markdown-core": "^0.50.0",
-    "@canonical/react-ds-global": "^0.50.0",
+    "@canonical/markdown-core": "^0.51.0",
+    "@canonical/react-ds-global": "^0.51.0",
     "react": "^19.2.4"
   },
   "peerDependencies": {
@@ -82,8 +82,8 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@canonical/biome-config": "^0.51.0",
-    "@canonical/typescript-config-react": "^0.50.0",
-    "@canonical/vitest-config-react": "^0.50.0",
+    "@canonical/typescript-config-react": "^0.51.0",
+    "@canonical/vitest-config-react": "^0.51.0",
     "@canonical/webarchitect": "^0.51.0",
     "@mdx-js/mdx": "^3.1.1",
     "@mdx-js/rollup": "^3.1.1",

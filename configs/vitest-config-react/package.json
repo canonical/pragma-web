@@ -1,6 +1,6 @@
 {
   "name": "@canonical/vitest-config-react",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "type": "module",
   "description": "Canonical's standard Vitest configuration factory for React packages",
   "main": "dist/esm/index.js",

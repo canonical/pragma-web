@@ -1,7 +1,7 @@
 {
   "name": "@canonical/i18n-core",
   "description": "Framework-agnostic internationalization core (native Intl): locale negotiation, typed message records, memoized formatters, and a reactive locale source.",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "type": "module",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",

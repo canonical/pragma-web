@@ -1,7 +1,7 @@
 {
   "name": "@canonical/motion-control",
   "description": "Short looping clips of interactions, played over your own HTML frames, with one symbol per kind of interaction.",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "type": "module",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",

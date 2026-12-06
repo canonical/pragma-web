@@ -1,7 +1,7 @@
 {
   "name": "@canonical/styles-vanilla-adapter",
   "description": "Cascade layer order, boundary and confined element styles for running pragma alongside Vanilla Framework.",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "type": "module",
   "exports": {
     "./layers.css": "./src/layers.css",
@@ -39,13 +39,13 @@
     "test:fixtures": "vitest run --project=fixtures"
   },
   "dependencies": {
-    "@canonical/styles": "^0.50.0"
+    "@canonical/styles": "^0.51.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@canonical/biome-config": "^0.51.0",
-    "@canonical/react-ds-global": "^0.50.0",
-    "@canonical/react-ds-global-form": "^0.50.0",
+    "@canonical/react-ds-global": "^0.51.0",
+    "@canonical/react-ds-global-form": "^0.51.0",
     "@canonical/typescript-config": "^0.51.0",
     "@canonical/webarchitect": "^0.51.0",
     "@types/node": "^26.0.0",

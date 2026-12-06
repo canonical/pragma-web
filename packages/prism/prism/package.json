@@ -1,7 +1,7 @@
 {
   "name": "@canonical/prism",
   "description": "The site engine of Prism: a site's navigation, layout, command palette, search page and server render, built on its own route table",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "type": "module",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
@@ -58,13 +58,13 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@canonical/react-ds-global": "^0.50.0",
-    "@canonical/react-ssr": "^0.50.0"
+    "@canonical/react-ds-global": "^0.51.0",
+    "@canonical/react-ssr": "^0.51.0"
   },
   "peerDependencies": {
-    "@canonical/react-hooks": "^0.50.0",
-    "@canonical/router-core": "^0.50.0",
-    "@canonical/router-react": "^0.50.0",
+    "@canonical/react-hooks": "^0.51.0",
+    "@canonical/router-core": "^0.51.0",
+    "@canonical/router-react": "^0.51.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-relay": "^21.0.1",
@@ -74,13 +74,13 @@
     "@biomejs/biome": "2.6.9",
     "@canonical/biome-config": "^0.51.0",
     "@canonical/prism-contract": "^0.51.0",
-    "@canonical/react-hooks": "^0.50.0",
-    "@canonical/router-core": "^0.50.0",
-    "@canonical/router-react": "^0.50.0",
-    "@canonical/storybook-config": "^0.50.0",
-    "@canonical/styles": "^0.50.0",
-    "@canonical/typescript-config-react": "^0.50.0",
-    "@canonical/vitest-config-react": "^0.50.0",
+    "@canonical/react-hooks": "^0.51.0",
+    "@canonical/router-core": "^0.51.0",
+    "@canonical/router-react": "^0.51.0",
+    "@canonical/storybook-config": "^0.51.0",
+    "@canonical/styles": "^0.51.0",
+    "@canonical/typescript-config-react": "^0.51.0",
+    "@canonical/vitest-config-react": "^0.51.0",
     "@canonical/webarchitect": "^0.51.0",
     "@storybook/react-vite": "^10.6.0",
     "@testing-library/jest-dom": "^7.0.0",

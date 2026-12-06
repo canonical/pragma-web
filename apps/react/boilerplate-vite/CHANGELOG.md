@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.51.0](https://github.com/canonical/pragma-web/compare/v0.50.0...v0.51.0) (2026-12-06)
+
+### Bug Fixes
+
+* **react-boilerplate-vite:** keeps upstream errors out of the page and drops aborted renders ([#1868](https://github.com/canonical/pragma-web/issues/1868)) ([fefb2a8](https://github.com/canonical/pragma-web/commit/fefb2a81d74cc374e459f3a784a7ca695cf60b5d))
+
+
 # [0.50.0](https://github.com/canonical/pragma-web/compare/v0.49.0...v0.50.0) (2026-12-05)
 
 * feat(router-core)!: groups a record of routes (#1494), closes [#1494](https://github.com/canonical/pragma-web/issues/1494)
