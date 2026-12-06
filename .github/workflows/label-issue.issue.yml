@@ -26,7 +26,7 @@ jobs:
       # runs is always the reviewed one on `main`. The issue body is only read
       # and compared against fixed strings, never evaluated.
       - name: Check out the label action
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Nothing in this job pushes, so the checkout keeps no credentials.
           persist-credentials: false

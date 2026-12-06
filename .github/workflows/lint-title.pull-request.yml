@@ -31,7 +31,7 @@ jobs:
       # workflow already is; the next step only reads `package.json` files with
       # `jq` and executes nothing from the tree.
       - name: Check out the workspace manifests
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Nothing in this job pushes, so the checkout keeps no credentials.
           persist-credentials: false
@@ -45,7 +45,7 @@ jobs:
         uses: canonical/pragma-core/ci/actions/compute-title-scopes@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
 
       - name: Check the title against the conventions
-        uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6
+        uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
