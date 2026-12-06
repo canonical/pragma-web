@@ -105,7 +105,7 @@ Bun is not a matrix axis. It is pinned once in `.bun-version` at the repository 
 
 Build outputs are shared between jobs and commits through the Nx cache (see [Caching](#caching)), so a job reuses what an earlier run already built.
 
-A separate `build-gate` job, shown as "Pull request checks pass", waits for the unit-test and browser-suite jobs. It is the check to require in branch protection; the rulesets require no status check today (see [Repository Settings](#repository-settings)).
+A separate `build-gate` job, shown as "Pull request checks pass", waits for the unit-test, browser-suite, implementation graph and workspace range jobs, and fails unless every one of them succeeded: a failed, cancelled or skipped job fails it. It is the check to require in branch protection; the rulesets require no status check today (see [Repository Settings](#repository-settings)).
 
 `verify.main.yml` and `tag.yml` split their tests the same way: a "Unit tests pass" job (`nx run-many -t test --exclude=tag:playwright`) and a "Browser suites pass" job (`bun run test:browser`, every project tagged `playwright`, in the same image), both after the build job.
 

@@ -207,12 +207,21 @@ jobs:
       - name: Check workspace sibling version ranges
         run: bun run check:ranges
 
+  # The check to require in branch protection. It runs whatever happened above and
+  # passes only when every job it needs succeeded: a failed, cancelled or
+  # skipped need fails it, as GitHub would otherwise count a gate skipped
+  # after a failure as passing. No job above is skipped by design, so no
+  # result is exempt.
   build-gate:
     name: Pull request checks pass
     runs-on: ubuntu-latest
-    needs: [unit-tests, browser-suites]
-    if: ${{ success() }}
+    needs: [unit-tests, browser-suites, implementation-data, workspace-ranges]
+    if: ${{ always() }}
     permissions: {}
     steps:
-      - name: Confirm every unit-test and browser-suite job passed
-        run: echo "All unit-test and browser-suite jobs completed successfully"
+      - name: Fail unless every job the gate needs succeeded
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+        run: exit 1
+
+      - name: Confirm every job the gate needs passed
+        run: echo "All pull request checks completed successfully"
