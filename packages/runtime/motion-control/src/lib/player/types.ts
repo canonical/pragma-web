@@ -155,8 +155,17 @@ export interface MountOptions {
   profile?: ProfileOptions;
   /** The id of the one scene to show; otherwise the page's `#hash` chooses. */
   solo?: string;
-  /** Play while in view. Off when the reader asks for reduced motion. On when left out. */
+  /**
+   * Play while in view. On when left out, for a reader who asks for reduced motion too, who sees each step as a
+   * cut to its end. A page that would rather such a reader start each scene themselves passes
+   * `autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches`.
+   */
   autoplay?: boolean;
+  /**
+   * Whether to play for a reader who asked for reduced motion: every step is then shown as a cut to its end
+   * state, and the scenes still play. As the reader's `prefers-reduced-motion` says when left out.
+   */
+  reducedMotion?: boolean;
   /** Set when the page is shown in an iframe: it then tells the embedding page how tall it is. See `fitEmbeds`. */
   embedded?: boolean;
   /**
@@ -220,6 +229,8 @@ export interface PlayerContext {
   practice?: boolean;
   /** Whether the scene starts again at its end. What the scene says when left out. */
   loop?: boolean;
+  /** Whether each step is shown as a cut to its end state, for a reader who asked for reduced motion. */
+  reducedMotion?: boolean;
   /** Called when the step in view changes, with its index. */
   onStep?: (index: number) => void;
   /** Called when the scene reaches its end. */

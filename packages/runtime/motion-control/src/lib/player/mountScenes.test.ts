@@ -117,12 +117,24 @@ describe("mountScenes", () => {
     ]);
     expect(touch?.playing).toBe(false);
   });
-  it("does not play by itself when told not to, or when the reader asks for less motion", () => {
+  it("does not play by itself when told not to", () => {
     mount({ autoplay: false });
     expect(watch).toBeUndefined();
+  });
+  it("plays for a reader who asks for reduced motion, each step a cut to its end", () => {
     still = true;
-    mount();
-    expect(watch).toBeUndefined();
+    const mounted = mount();
+    const touch = mounted.players.at(0);
+    watch?.([{ target: touch?.root as Element, isIntersecting: true }]);
+    expect(touch?.playing).toBe(true);
+    mounted.destroy();
+    const asked = mount({ reducedMotion: false });
+    asked.pose("touch", 0, 0);
+    expect(asked.players.at(0)?.screen.style.opacity).toBe("0.55");
+    still = false;
+    const forced = mount({ reducedMotion: true });
+    forced.pose("touch", 0, 0);
+    expect(forced.players.at(0)?.screen.style.opacity).toBe("1");
   });
   it("fits again when fonts arrive and when the window settles on a new size", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });

@@ -409,6 +409,7 @@ export default class Player {
       measure,
       rightToLeft: getComputedStyle(this.screen).direction === "rtl",
       scroll: this.profile.scroll,
+      reduced: this.context.reducedMotion === true,
       label: (name) => {
         const frame = this.frames[name] ?? { id: name, state: "" };
         const later = "later" in frame && frame.later;

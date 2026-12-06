@@ -1,6 +1,6 @@
 import announceHeight from "./announceHeight.js";
 import collectFrames from "./collectFrames.js";
-import { IN_VIEW, REFIT_DELAY } from "./constants.js";
+import { IN_VIEW, REDUCED_MOTION, REFIT_DELAY } from "./constants.js";
 import installStateRules from "./installStateRules.js";
 import mergeProfile from "./mergeProfile.js";
 import Player from "./Player.js";
@@ -35,6 +35,9 @@ export default function mountScenes(options: MountOptions): Mounted {
   if (options.legend) renderLegend(options.legend);
   installStateRules(document);
   options.into.classList.add("mo-out");
+  const reducedMotion =
+    options.reducedMotion ??
+    (typeof matchMedia === "function" && matchMedia(REDUCED_MOTION).matches);
   const players = options.scenes.map(
     (scene) =>
       new Player(scene, options.into, {
@@ -47,6 +50,7 @@ export default function mountScenes(options: MountOptions): Mounted {
         outline: options.outline,
         practice: options.practice,
         loop: options.loop,
+        reducedMotion,
         onStep: (index) => options.onStep?.(scene.id, index),
         onEnd: () => options.onEnd?.(scene.id),
       }),
@@ -76,9 +80,8 @@ export default function mountScenes(options: MountOptions): Mounted {
   };
   addEventListener("resize", resized);
   if (options.embedded) announceHeight(document.documentElement);
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let watcher: IntersectionObserver | undefined;
-  if (options.autoplay !== false && !still) {
+  if (options.autoplay !== false) {
     watcher = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {

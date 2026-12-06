@@ -95,7 +95,21 @@ Make a page that mounts with `solo` and `embedded`, and point an iframe at it:
 mountScenes({ scenes, into, solo: "remove", embedded: true });
 ```
 
-On the page that holds the iframe, `fitEmbeds()` gives each iframe the height its page announces, so nothing scrolls inside a frame. The two pages find each other whichever loads first. A clip plays only while it is in view, inside an iframe as well, and not at all for a reader who asks for reduced motion.
+On the page that holds the iframe, `fitEmbeds()` gives each iframe the height its page announces, so nothing scrolls inside a frame. The two pages find each other whichever loads first. A clip plays only while it is in view, inside an iframe as well.
+
+### Play for a reader who asks for reduced motion
+
+For a reader whose system asks for reduced motion (`prefers-reduced-motion: reduce`), the scenes still play, and every movement becomes a cut to where it ends. A frame comes in at full strength, without the dip of the cut; words typed arrive whole; and an interaction shows from its first moment what it does to the frame, with its symbol standing still where it acts: a finger down with its ring, a pointer at its target with its ring, a keycap down, a hold's ring full, a slide's or a scroll's trail drawn to its end. The steps keep their lengths, so captions are read for as long as they are written.
+
+`reducedMotion` sets it for every scene on the page, whatever the reader's system says: `true` to show it, for a review of what such a reader sees, or `false` to play with full motion. A page that would rather such a reader start each scene themselves, as earlier versions did by not starting at all, mounts with `autoplay` off for them:
+
+```typescript
+mountScenes({
+  scenes,
+  into,
+  autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+});
+```
 
 ### Draw a movement as in-between frames
 
