@@ -31,6 +31,15 @@ export interface PrismRouteMeta {
    * lens's list route, so the navigation marks that lens as current.
    */
   readonly lensOf?: string;
+  /**
+   * On a route that shows one thing, with a `:uri` param: the class whose
+   * things it shows, by its IRI or its compact name, such as `"ds:Component"`.
+   * Chips, rows and cards link a thing to the home route of its nearest class
+   * that has one, with the thing's IRI as `uri`. Name each class one way
+   * across the route table: a class named once by IRI and once by compact
+   * name would have two home routes.
+   */
+  readonly home?: string;
 }
 
 /** One lens as the navigation, the palette and the search page draw it. */

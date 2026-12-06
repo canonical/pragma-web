@@ -12,9 +12,11 @@ const site = wrapper<ReactElement>({
 });
 
 /**
- * A small site: three lenses, declared out of their order, an item page that names its lens in
- * `meta.lensOf`, a static redirect and a not-found route, under one layout
- * wrapper so the frame stays mounted across navigation.
+ * A small site: three lenses, declared out of their order, an item page
+ * that names its lens in `meta.lensOf` and is home to the design system's
+ * blocks, a token page home to tokens by the class's IRI, a static redirect
+ * and a not-found route, under one layout wrapper so the frame stays
+ * mounted across navigation.
  */
 export const siteRoutes = {
   ...group(site, {
@@ -43,7 +45,12 @@ export const siteRoutes = {
     component: route({
       url: "/components/:uri",
       content: ({ params }) => <h1>Component {params.uri}</h1>,
-      meta: { lensOf: "components" },
+      meta: { lensOf: "components", home: "ds:UIBlock" },
+    }),
+    token: route({
+      url: "/tokens/:uri",
+      content: ({ params }) => <h1>Token {params.uri}</h1>,
+      meta: { home: "https://ds.canonical.com/Token" },
     }),
     plain: route({ url: "/plain", content: () => <h1>Plain</h1> }),
   }),

@@ -14,6 +14,7 @@
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
     "src/**/*.ssr.test.tsx",
+    "src/**/*.stories.tsx",
     "src/testing/**"
   ]
 }

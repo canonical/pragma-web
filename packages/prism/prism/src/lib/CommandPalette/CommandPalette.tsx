@@ -6,7 +6,9 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactElement,
+  Suspense,
   useCallback,
+  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
@@ -18,7 +20,9 @@ import {
   PALETTE_KEY,
   readLenses,
 } from "../lens/index.js";
-import { filterLenses } from "../search/index.js";
+import { SearchBoundary } from "../SearchBoundary/index.js";
+import { filterLenses, searchVariables } from "../search/index.js";
+import ThingOptions from "./ThingOptions.js";
 import type { CommandPaletteProps } from "./types.js";
 import "./styles.css";
 
@@ -40,10 +44,15 @@ const id = componentCssClassName;
  * lens, or the search page when none is chosen, and Escape closes the
  * dialog, returning focus to the link. `/` opens it from anywhere, unless
  * the reader has turned shortcuts off.
+ *
+ * With `graph`, the list also holds the things the graph's `search` field
+ * finds, as a second group after the lenses, each drawn as a `Row`;
+ * choosing one opens its page. A failed search lists no things.
  */
 export default function CommandPalette({
   search,
   className,
+  graph = false,
 }: CommandPaletteProps): ReactElement {
   const router = useRouter<RouteMap, AnyRoute | undefined>();
   const lenses = useMemo(
@@ -57,7 +66,25 @@ export default function CommandPalette({
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
+  const [thingCount, setThingCount] = useState(0);
+  // How each listed thing is opened, by its position in the list: a thing's
+  // option registers it, and one with no page registers none.
+  const thingChoices = useRef(new Map<number, () => void>());
   const results = filterLenses(lenses, query);
+  // The things are looked for a beat behind the typing: while an answer is
+  // on its way, the list keeps the last one and the field stays responsive.
+  const deferredQuery = useDeferredValue(query);
+  const variables = graph ? searchVariables(deferredQuery) : undefined;
+  const optionCount = results.length + (variables ? thingCount : 0);
+  // The list can shrink under the arrow keys when a slower answer arrives,
+  // so the active option is read within it.
+  const current = active < optionCount ? active : -1;
+
+  // Once the option the arrow keys reached is gone, nothing is active: the
+  // next ArrowDown starts from the top of the list as it is now.
+  useEffect(() => {
+    if (active !== current) setActive(current);
+  }, [active, current]);
   const listId = `${id}-list`;
   const optionId = (index: number): string => `${id}-option-${index}`;
   const { value: shortcuts } = usePreferredShortcuts();
@@ -85,6 +112,28 @@ export default function CommandPalette({
     close();
     router.navigate(lens.name);
   };
+
+  const openThing = (home: string, uri: string): void => {
+    close();
+    // A home route's name is read from the route table at run time, so the
+    // router's types cannot check it.
+    (
+      router.navigate as (
+        name: string,
+        options: { readonly params: Readonly<Record<string, string>> },
+      ) => unknown
+    )(home, { params: { uri } });
+  };
+
+  // Focus stays in the field, so the option the arrow keys reach is brought
+  // into view by hand.
+  useEffect(() => {
+    if (current >= 0) {
+      document
+        .getElementById(optionId(current))
+        ?.scrollIntoView?.({ block: "nearest" });
+    }
+  });
 
   useEffect(() => {
     if (!shortcutsOn) return;
@@ -115,19 +164,27 @@ export default function CommandPalette({
   const onInputKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActive((index) => Math.min(index + 1, results.length - 1));
+      setActive((index) => Math.min(index + 1, optionCount - 1));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setActive((index) => Math.max(index - 1, -1));
+      setActive((index) => Math.max(Math.min(index, optionCount) - 1, -1));
     }
   };
 
   const onSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    const lens = results[active];
+    const lens = results[current];
 
     if (lens) {
       choose(lens);
+      return;
+    }
+
+    // A thing with no page sends the query to the search page instead.
+    const chooseThing = thingChoices.current.get(current);
+
+    if (chooseThing) {
+      chooseThing();
       return;
     }
 
@@ -177,10 +234,12 @@ export default function CommandPalette({
             onSubmit={onSubmit}
           >
             <input
-              aria-activedescendant={active >= 0 ? optionId(active) : undefined}
+              aria-activedescendant={
+                current >= 0 ? optionId(current) : undefined
+              }
               aria-autocomplete="list"
               aria-controls={listId}
-              aria-expanded={results.length > 0}
+              aria-expanded={optionCount > 0}
               aria-label="Search"
               autoComplete="off"
               className={`${componentCssClassName}-input`}
@@ -196,26 +255,53 @@ export default function CommandPalette({
               value={query}
             />
             <div
-              aria-label="Lenses"
+              aria-label={graph ? "Results" : "Lenses"}
               className={`${componentCssClassName}-list`}
               id={listId}
               role="listbox"
             >
-              {results.map((lens, index) => (
-                // biome-ignore lint/a11y/useKeyWithClickEvents: the combobox owns the keyboard; an option is chosen with the arrow keys and Enter
-                <div
-                  aria-selected={index === active}
-                  className={`${componentCssClassName}-option`}
-                  id={optionId(index)}
-                  key={lens.name}
-                  onClick={() => choose(lens)}
-                  role="option"
-                  tabIndex={-1}
-                >
-                  {lens.label}
+              {results.length > 0 ? (
+                // biome-ignore lint/a11y/useSemanticElements: a group of options inside a listbox is a div with the group role; a fieldset groups form controls
+                <div aria-label="Lenses" role="group">
+                  {results.map((lens, index) => (
+                    // biome-ignore lint/a11y/useKeyWithClickEvents: the combobox owns the keyboard; an option is chosen with the arrow keys and Enter
+                    <div
+                      aria-selected={index === current}
+                      className={`${componentCssClassName}-option`}
+                      id={optionId(index)}
+                      key={lens.name}
+                      onClick={() => choose(lens)}
+                      role="option"
+                      tabIndex={-1}
+                    >
+                      {lens.label}
+                    </div>
+                  ))}
                 </div>
-              ))}
+              ) : null}
+              {variables ? (
+                // A failed search lists no things; the lenses still work.
+                <SearchBoundary fallback={null} text={variables.text}>
+                  {(attempt) => (
+                    <Suspense fallback={null}>
+                      <ThingOptions
+                        active={current}
+                        choices={thingChoices.current}
+                        fetchKey={attempt}
+                        onChoose={openThing}
+                        onCount={setThingCount}
+                        optionId={optionId}
+                        start={results.length}
+                        variables={variables}
+                      />
+                    </Suspense>
+                  )}
+                </SearchBoundary>
+              ) : null}
             </div>
+            <p aria-live="polite" className={`${componentCssClassName}-count`}>
+              {optionCount === 1 ? "1 result" : `${optionCount} results`}
+            </p>
           </form>
         </search>
       </dialog>

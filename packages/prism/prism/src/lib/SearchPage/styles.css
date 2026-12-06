@@ -53,4 +53,10 @@
     grid-column: span 4;
     line-height: var(--space-300);
   }
+
+  /* A thing found in the graph takes a whole row of the page: its label, its
+   * category and its status read as one line. */
+  .prism-search-page-thing {
+    grid-column: 1 / -1;
+  }
 }
