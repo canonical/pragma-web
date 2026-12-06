@@ -74,6 +74,13 @@ function createConfig<T extends keyof typeof frameworks>(
     core: {
       disableTelemetry: true,
     },
+    // Storybook's backgrounds toolbar only repaints the canvas; it does not
+    // change the colour scheme the tokens resolve against, so "light" on a dark
+    // OS paints dark-scheme content on a light canvas. Light and dark are
+    // switched with the scheme control of @canonical/storybook-addon-utils.
+    features: {
+      backgrounds: false,
+    },
     typescript: {
       check: true,
     },
