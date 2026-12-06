@@ -4,4 +4,5 @@ export { extractHeadings, HEADING_ID_PREFIX } from "./headings/index.js";
 export { DEFAULT_LIMITS } from "./limits/index.js";
 export type { MarkdownLimits } from "./limits/types.js";
 export * from "./readMarkdown/index.js";
+export type { TagList } from "./tags/types.js";
 export type * from "./tree/types.js";

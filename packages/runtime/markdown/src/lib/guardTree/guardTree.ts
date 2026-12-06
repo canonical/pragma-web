@@ -7,6 +7,7 @@ import {
 } from "../elements/index.js";
 import { MAX_TREE_DEPTH, MAX_TREE_NODES } from "../limits/constants.js";
 import isTagName from "../tags/isTagName.js";
+import listTagNames from "../tags/listTagNames.js";
 import type {
   MarkdownContent,
   MarkdownProperties,
@@ -248,7 +249,7 @@ export default function guardTree(
     children:
       isRecord(tree) && tree.type === "root"
         ? guardChildren(tree.children, {
-            tagNames: new Set(tagNames),
+            tagNames: new Set(listTagNames(tagNames)),
             depthLeft: maxDepth,
             context: "root",
             excluded: [],

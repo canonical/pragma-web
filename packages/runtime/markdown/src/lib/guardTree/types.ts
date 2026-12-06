@@ -1,11 +1,14 @@
+import type { TagList } from "../tags/types.js";
+
 /** Options accepted by `guardTree`. */
 export type GuardTreeOptions = {
   /**
-   * Tag names to draw besides the HTML elements Markdown produces: the keys
-   * of the drawer's components map. An element whose tag is in neither is
-   * refused.
+   * Tag names to draw besides the HTML elements Markdown produces, or the
+   * drawer's components map itself, whose keys with a component are drawn:
+   * an entry with no component (`undefined` or `null`) is refused, as is an
+   * element whose tag is in neither.
    */
-  readonly tagNames?: Iterable<string>;
+  readonly tagNames?: TagList;
   /**
    * How deep the tree may nest; deeper elements are refused. Defaults to
    * `MAX_TREE_DEPTH`.

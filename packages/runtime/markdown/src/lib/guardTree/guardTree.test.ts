@@ -109,6 +109,27 @@ describe("guardTree", () => {
     ]);
   });
 
+  it("takes the tags from a components map, without the entries that have no component", () => {
+    const tree = paragraph(
+      { type: "element", tagName: "Callout", properties: {}, children: [] },
+      { type: "element", tagName: "Badge", properties: {}, children: [] },
+    );
+
+    expect(
+      guardTree(tree, { tagNames: { Callout: () => null, Badge: undefined } })
+        .children,
+    ).toEqual([
+      {
+        type: "element",
+        tagName: "p",
+        properties: {},
+        children: [
+          { type: "element", tagName: "Callout", properties: {}, children: [] },
+        ],
+      },
+    ]);
+  });
+
   it("refuses event handlers, instructions and values that are not plain", () => {
     expect(
       guardedChildren(

@@ -1,4 +1,5 @@
 import type { MarkdownLimits } from "../limits/types.js";
+import type { TagList } from "../tags/types.js";
 import type { MarkdownRoot } from "../tree/types.js";
 
 /**
@@ -29,12 +30,13 @@ export type ReadMarkdownOptions = {
    */
   readonly sanitize?: boolean;
   /**
-   * The tags the text may use, such as `["Callout", "Icon"]`: names that
-   * start with a capital letter. Other names are ignored. With none, the
-   * text is plain Markdown, and `<` before a letter is raw HTML. Defaults to
-   * none.
+   * The tags the text may use, such as `["Callout", "Icon"]`, or a drawer's
+   * components map, whose keys with a component are the tags: names that
+   * start with a capital letter. Other names, and entries with no
+   * component, are ignored. With none, the text is plain Markdown, and `<`
+   * before a letter is raw HTML. Defaults to none.
    */
-  readonly tags?: readonly string[];
+  readonly tags?: TagList;
   /**
    * Limits to apply in place of the defaults (`DEFAULT_LIMITS`): any of
    * `MarkdownLimits`, such as `{ maxLength: 1_000_000 }`. A text past one is

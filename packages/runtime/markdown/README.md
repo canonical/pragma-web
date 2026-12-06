@@ -36,7 +36,7 @@ synchronous.
 | Option | Default | Effect |
 |---|---|---|
 | `sanitize` | `true` | What becomes of raw HTML in the text, which never becomes elements: sanitised, it is removed; unsanitised, it is kept as text. Sanitised, a link or image whose protocol is not one of the six allowed spelled in lower case (`HTTPS:`) also loses its URL. Everything else is the same either way: only the elements and properties Markdown produces (`ELEMENT_PROPERTIES`), and links and image sources with an unsafe protocol lose their URL: the property is removed, never left empty, and a link stays an anchor with its text. |
-| `tags` | none | The tags the text may use: names that start with a capital letter. With none, the text is plain Markdown. |
+| `tags` | none | The tags the text may use: names that start with a capital letter, as a list or as a drawer's components map, whose entries with no component (`undefined` or `null`) are unknown tags, as a drawer refuses them. With none, the text is plain Markdown. |
 | `limits` | `DEFAULT_LIMITS` | Any of `MarkdownLimits` to raise or lower; see "Limits and time". |
 
 `errors` lists `{ line, column, message }`:
@@ -168,7 +168,7 @@ parser in its module graph.
 ```ts
 import { guardTree } from "@canonical/markdown-core/draw";
 
-const safe = guardTree(untrustedTree, { tagNames: Object.keys(components) });
+const safe = guardTree(untrustedTree, { tagNames: components });
 ```
 
 `guardTree` rebuilds a tree from what is safe to draw, and needs no
@@ -176,8 +176,9 @@ framework to make it so: what it returns can be written into a page as it
 is. A stored tree may hold only what the reader produces:
 
 - **Elements**: text, the elements Markdown produces, and the tags named in
-  `tagNames`. Any other element (`script`, `iframe`, a tag with no
-  component) is refused with its content; raw HTML, comments and any other
+  `tagNames`, a list of names or the components map itself, whose entries
+  with no component (`undefined` or `null`) name no tag. Any other element
+  (`script`, `iframe`, a tag with no component) is refused with its content; raw HTML, comments and any other
   node, and anything deeper than `MAX_TREE_DEPTH`, are refused.
 - **Properties of an HTML element**: only those `ELEMENT_PROPERTIES` lists
   for its tag, with the values the reader gives them (a checkbox's `type`,
@@ -261,8 +262,8 @@ comes out of a browser's parser as it went in.
 - `MarkdownTreeData`, `MarkdownRoot`, `MarkdownContent`, `MarkdownElement`,
   `MarkdownText`, `MarkdownProperties`, `MarkdownPropertyValue` — the tree
   and its nodes.
-- `MarkdownError`, `ReadMarkdownOptions`, `ReadMarkdownResult`, `Heading`,
-  `HeadingDepth` — their types.
+- `MarkdownError`, `ReadMarkdownOptions`, `ReadMarkdownResult`, `TagList`,
+  `Heading`, `HeadingDepth` — their types.
 
 From `@canonical/markdown-core/draw`:
 
@@ -276,7 +277,8 @@ From `@canonical/markdown-core/draw`:
   `ElementProperties`,
   `PropertyRule`, `AllowedValue`, `ContentRule` — what each element may
   carry and hold, for a drawer that sets each property by name.
-- `isTagName` — whether a name is a tag, drawn by a component.
+- `isTagName`, `TagList` — whether a name is a tag, drawn by a component,
+  and the list of tags `guardTree` takes.
 - `toAttributeName` — the HTML attribute a property is drawn as.
 - `filterDrawnChildren` — the children a drawer draws, without the
   whitespace a table section cannot hold.

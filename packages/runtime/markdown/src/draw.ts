@@ -26,3 +26,4 @@ export {
 export * from "./lib/guardTree/index.js";
 export { MAX_TREE_DEPTH, MAX_TREE_NODES } from "./lib/limits/constants.js";
 export { default as isTagName } from "./lib/tags/isTagName.js";
+export type { TagList } from "./lib/tags/types.js";

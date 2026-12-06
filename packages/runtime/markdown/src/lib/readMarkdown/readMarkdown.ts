@@ -2,7 +2,7 @@ import addHeadingIds from "../headings/addHeadingIds.js";
 import { DEFAULT_LIMITS } from "../limits/index.js";
 import { finishTree, isTooDeep, readTree } from "../reader/index.js";
 import type { BuildNode } from "../reader/types.js";
-import { isTagName } from "../tags/index.js";
+import { isTagName, listTagNames } from "../tags/index.js";
 import type {
   MarkdownError,
   ReadMarkdownOptions,
@@ -105,7 +105,11 @@ export default function readMarkdown(
     });
   let read: { children: BuildNode[]; errors: MarkdownError[] };
   try {
-    read = readWithTags(source, new Set(tags.filter(isTagName)), maxDepth);
+    read = readWithTags(
+      source,
+      new Set(listTagNames(tags).filter(isTagName)),
+      maxDepth,
+    );
   } catch (thrown) {
     /* v8 ignore start -- only a fault in a dependency is not a limit */
     if (!isTooDeep(thrown)) {

@@ -238,6 +238,16 @@ describe("readMarkdown", () => {
       expect(elements(tree, "p")).toHaveLength(1);
     });
 
+    it("takes the tags from a components map, without the entries that have no component", () => {
+      const read = readMarkdown("<Callout>a</Callout> <Badge />", {
+        tags: { Callout: () => null, Badge: undefined, a: () => null },
+      });
+
+      expect(read.errors.map((error) => error.message)).toEqual([
+        "`<Badge>` is not an allowed tag",
+      ]);
+    });
+
     it("ignores names that are not tag names", () => {
       expect(readMarkdown("<em>x</em>", { tags: ["em"] })).toEqual(
         readMarkdown("<em>x</em>"),
