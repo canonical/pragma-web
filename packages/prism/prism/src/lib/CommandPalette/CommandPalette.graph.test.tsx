@@ -1,7 +1,19 @@
 import { useRoute } from "@canonical/router-react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import type { Environment } from "relay-runtime";
 import { describe, expect, it } from "vitest";
-import { bareNote, button, GraphSite } from "../../testing/graph/index.js";
+import {
+  bareNote,
+  button,
+  createTestEnvironment,
+  GraphSite,
+} from "../../testing/graph/index.js";
 import { lenses } from "../../testing/siteRoutes.js";
 import CommandPalette from "./CommandPalette.js";
 
@@ -13,9 +25,9 @@ function Location() {
   return null;
 }
 
-function renderPalette() {
+function renderPalette(environment?: Environment) {
   render(
-    <GraphSite>
+    <GraphSite environment={environment}>
       <CommandPalette
         graph
         items={lenses as never}
@@ -71,21 +83,42 @@ describe("CommandPalette, finding things in the graph", () => {
     expect(document.querySelector("dialog")?.open).toBe(false);
   });
 
-  it("forgets an option the list no longer holds", async () => {
-    const combobox = renderPalette();
+  it("forgets the active option when a later answer no longer holds it", async () => {
+    let release = (): void => {};
+    const environment = createTestEnvironment({
+      hold: (variables) =>
+        variables.text === "button icon"
+          ? new Promise<void>((resolve) => {
+              release = () => resolve();
+            })
+          : Promise.resolve(),
+    });
+    const combobox = renderPalette(environment);
     fireEvent.change(combobox, { target: { value: "button" } });
-    await screen.findByRole("option", {
+    const second = await screen.findByRole("option", {
       name: "Button icon Subcomponent Draft",
       hidden: true,
     });
-    fireEvent.keyDown(combobox, { key: "ArrowDown" });
-    fireEvent.keyDown(combobox, { key: "ArrowDown" });
 
+    // The next answer is held, so the list still shows the last one, and
+    // the arrow keys reach its second thing.
     fireEvent.change(combobox, { target: { value: "button icon" } });
+    fireEvent.keyDown(combobox, { key: "ArrowDown" });
+    fireEvent.keyDown(combobox, { key: "ArrowDown" });
+    expect(combobox.getAttribute("aria-activedescendant")).toBe(second.id);
+
+    // The answer arrives with one thing: the second option is gone, and
+    // Enter sends the query to the search page.
+    await act(async () => release());
     await waitFor(() => {
       expect(screen.getAllByRole("option", { hidden: true })).toHaveLength(1);
     });
     expect(combobox.hasAttribute("aria-activedescendant")).toBe(false);
+
+    fireEvent.submit(combobox);
+    await waitFor(() => {
+      expect(currentPath).toBe("/search");
+    });
   });
 
   it("sends Enter on a thing with no page to the search page", async () => {

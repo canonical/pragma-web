@@ -39,21 +39,29 @@ const rootValue = {
 /**
  * A Relay environment whose network runs each operation, by its text,
  * against the test schema and the fixtures, in the same process. Records
- * are keyed by `uri`, as a site's environment keys them.
+ * are keyed by `uri`, as a site's environment keys them. `hold`, when given,
+ * is awaited before each answer, so a test can decide when one arrives.
  */
-export default function createTestEnvironment(): Environment {
+export default function createTestEnvironment({
+  hold,
+}: {
+  readonly hold?: (
+    variables: Readonly<Record<string, unknown>>,
+  ) => Promise<void>;
+} = {}): Environment {
   return new Environment({
     getDataID: (value: { readonly [key: string]: unknown }) =>
       typeof value.uri === "string" ? value.uri : undefined,
-    network: Network.create(
-      async (operation, variables) =>
-        (await graphql({
-          schema: testSchema,
-          source: operation.text ?? "",
-          variableValues: variables,
-          rootValue,
-        })) as GraphQLResponse,
-    ),
+    network: Network.create(async (operation, variables) => {
+      await hold?.(variables);
+
+      return (await graphql({
+        schema: testSchema,
+        source: operation.text ?? "",
+        variableValues: variables,
+        rootValue,
+      })) as GraphQLResponse;
+    }),
     store: new Store(new RecordSource()),
   });
 }
