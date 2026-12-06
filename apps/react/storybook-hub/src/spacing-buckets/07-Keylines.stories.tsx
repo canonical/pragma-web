@@ -106,7 +106,7 @@ function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
     <div dir="ltr">
       <BucketPage
         rule="Label continuation aligns nested text to its parent’s text start."
-        why="Add the parent’s start inset, mark column and mark gap. The vertical magenta line shows that shared text start. Horizontal pink guides show the baseline grid when enabled."
+        why="The parent’s start inset, mark column and mark gap set the shared label start. The text baseline is a separate vertical reference."
         controls={
           <label>
             Direction{" "}
@@ -124,7 +124,8 @@ function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
       >
         {(tier) => (
           <>
-            <h3 className="h5">Disclosure title and nested text</h3>
+            <h3 className="h4">Horizontal label continuation</h3>
+            <h4 className="h5">Disclosure title and nested text</h4>
             <p>
               16px header inset + {tier === "site" ? 16 : 14}px chevron + 8px
               mark gap = {tier === "site" ? 40 : 38}px from the disclosure edge.
@@ -138,7 +139,7 @@ function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
                 </Accordion>
               </Peer>
             </Row>
-            <h3 className="h5">Navigation labels</h3>
+            <h4 className="h5">Navigation labels</h4>
             <p>
               24px panel inset + {tier === "site" ? 16 : 14}px mark column + 8px
               mark gap = {tier === "site" ? 48 : 46}px from the rail edge. The
@@ -153,7 +154,7 @@ function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
                 <Navigation />
               </Peer>
             </Row>
-            <h3 className="h5">ContextSwitcher box</h3>
+            <h4 className="h5">ContextSwitcher box</h4>
             <p>
               The box starts at the Workspace heading’s keyline. The value adds
               its own {tier === "site" ? 16 : 12}px field inset inside that
@@ -166,6 +167,31 @@ function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
                 edge=".side-navigation-context-switcher button"
               >
                 <Navigation showContext />
+              </Peer>
+            </Row>
+            <h3 className="h4">Vertical baseline reference</h3>
+            <p>
+              The magenta ticks mark the same text baseline at two different
+              inline starts. The optional pink grid repeats every{" "}
+              {tier === "site" ? 8 : 4}px.
+            </p>
+            <Row layout="stack" dir={dir} useBodyBaseline>
+              <Peer target="p > span">
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "baseline",
+                    gap: "var(--ds-spacing-group)",
+                    paddingInlineStart: "var(--ds-spacing-item-inline)",
+                  }}
+                >
+                  <p>
+                    <span>Project</span>
+                  </p>
+                  <p>
+                    <span>Overview</span>
+                  </p>
+                </div>
               </Peer>
             </Row>
           </>
