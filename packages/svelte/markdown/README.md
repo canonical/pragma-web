@@ -138,6 +138,22 @@ React package:
   stays in its paragraph, so its component must render phrasing content (a
   `<span>`, a link, an icon), never a block such as a `<div>`, or the browser
   repairs the HTML and hydration no longer matches the server's markup.
+- Declare what each tag's component draws in `tagKinds`, on both components:
+  `block`, `inline` or `interactive`. A declared tag follows the placement
+  rules of one element (a block tag those of a `blockquote`, an inline one
+  those of an `em`, an interactive one those of an `a`): a block tag is
+  taken out of a line of text, and an interactive tag never sits in a link
+  or in another interactive tag, so the browser keeps the server's HTML. An
+  undeclared tag sits wherever text may, and what it draws is its
+  component's responsibility.
+
+  ```svelte
+  <Markdown
+    source={text}
+    {components}
+    tagKinds={{ Callout: "block", Icon: "inline", Button: "interactive" }}
+  />
+  ```
 
 ## Reading and drawing
 
@@ -174,7 +190,16 @@ checkbox. A node object met twice is refused, and a tree past the node
 budget (`MAX_TREE_NODES`) or the depth limit is cut there. A tag with no
 component, or whose entry is `undefined` or `null`, is dropped.
 
-Give `MarkdownTree` the `idPrefix` and `linkSchemes` the tree was read with.
+Give `MarkdownTree` the `idPrefix`, `linkSchemes`, `tagKinds` and `limits`
+the tree was read with. A stored tree deeper or larger than a text within
+those limits could make is not drawn at all, never drawn cut short:
+`MarkdownTree` draws nothing and calls `onLimit("maxDepth")` or
+`onLimit("maxNodes")`. It is called while drawing, on the server as in the
+browser, so report or log from it rather than change state. `Markdown`
+takes `limits` too, and draws a text past them as written, in one paragraph
+of plain text. An `idPrefix` must match `^[A-Za-z][\w-]*$`, or reading and
+drawing throw a `TypeError`: remove other characters from a generated id
+before using it as one.
 
 On `Markdown` and `readMarkdown`, `sanitize` only decides whether raw HTML in
 the text is removed (the default) or shown as literal text; it never becomes
@@ -319,10 +344,10 @@ hydration, and for any stored tree drawn by `MarkdownTree`:
 | Raw HTML never becomes live; only the elements Markdown produces and the tags with a component are drawn | The same |
 | An element is drawn only with the properties and values the reader gives it (`ELEMENT_PROPERTIES`), each set by name; no value from a document reaches a `style` | The hostile trees drawn as the corpus expects; a test that the drawer sets exactly the attributes the core lists |
 | No `id` or `name` without a hyphen is drawn from a text or a stored tree | The hostile corpus and trees |
-| No text or tree makes reading, a server render or hydration throw | 480 seeded random texts, Markdown and stored trees from the core's generators, each drawn twice |
-| The browser keeps the server's elements, given the same components and package version, even for a tree with an element where HTML does not allow it | Server render then hydration, for every mode, every feature document, the seeded cases and tampered placements |
+| No text or JSON tree can make reading or drawing throw (a getter or a proxy in a tree built in code can), whatever its attribute names, in a server render or in hydration | 480 seeded random texts, Markdown and stored trees from the core's generators, each drawn twice |
+| The browser keeps the server's elements, given the same components and package version, even for a tree with tampered nesting, for every element the package draws and every tag whose kind `tagKinds` declares; what an undeclared tag draws is its component's responsibility | Server render then hydration, for every mode, every feature document, the seeded cases, tampered placements and declared tags out of place |
 | A tree with a link or checkbox inside a link, or a node object met twice, hydrates without the browser moving anything | Server render then hydration of those tampered trees |
-| A deeply nested or very large tree cannot overflow the stack | The guard's depth limit and node budget, and a tree 10,000 deep |
+| A deeply nested or very large tree cannot overflow the stack: past its limits it is not drawn, and `onLimit` says which | The guard's depth limit and node budget, and a tree 10,000 deep |
 
 Every decision about what is safe is made by `@canonical/markdown-core`; this
 package only draws the guarded tree, with the core's drawing helpers. Its own
@@ -341,8 +366,8 @@ other element.
   map, guarding it first.
 - `defaultComponents` — the design-system elements `Markdown` uses by default.
 - `MarkdownProps`, `MarkdownTreeProps` — their props: `components`,
-  `idPrefix`, `linkSchemes` on both; `source` and `sanitize` on `Markdown`,
-  `tree` on `MarkdownTree`.
+  `idPrefix`, `linkSchemes`, `tagKinds` and `limits` on both; `source` and
+  `sanitize` on `Markdown`; `tree` and `onLimit` on `MarkdownTree`.
 - `MarkdownComponents` — the shape of a components map.
 - `MarkdownElementProps`, `MarkdownElementAttributes` — the props an element
   override receives, and the attributes among them.
