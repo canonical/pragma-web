@@ -1,4 +1,5 @@
 import type { Scene } from "@canonical/motion-control/cast";
+import type { Shown } from "@canonical/motion-control/dom";
 import type { ReactNode } from "react";
 import type { UseMotionResult } from "../hooks/index.js";
 
@@ -8,6 +9,11 @@ interface MotionSettings {
   reducedMotion?: boolean;
   /** Whether a scene works only near the viewport. */
   lazy?: boolean;
+  /**
+   * What a `MotionScene` shows beside its screen, as its `show` prop says: for a scene that leaves `show` out.
+   * Forced, every part it hides is hidden whatever the scene says, and the rest shows as the scene says.
+   */
+  show?: Shown;
 }
 
 /** Called with a scene below a provider and how it plays, or with `null` once the scene is gone. */
@@ -35,8 +41,8 @@ export interface MotionProviderProps extends MotionSettings {
   /** The part of the page whose scenes take the defaults. */
   children: ReactNode;
   /**
-   * Whether `reducedMotion` and `lazy`, where set here, win over a scene's own props, as a tool beside the page
-   * needs to show every scene one way. Off when left out: a scene's own props win. Under several providers
+   * Whether `reducedMotion`, `lazy` and `show`, where set here, win over a scene's own props, as a tool beside
+   * the page needs to show every scene one way. Off when left out: a scene's own props win. Under several providers
    * that force a setting, the outermost one's wins, so a tool round the page beats a provider inside it.
    */
   force?: boolean;

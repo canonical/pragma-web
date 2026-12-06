@@ -16,7 +16,7 @@ import type { UseProviderStateProps, UseProviderStateResult } from "./types.js";
 const useProviderState = (
   ...[options = {}]: UseProviderStateProps
 ): UseProviderStateResult => {
-  const { reducedMotion, lazy, force = false, onMotion } = options;
+  const { reducedMotion, lazy, show, force = false, onMotion } = options;
   const outer = useContext(Context);
   const listener = useRef(onMotion);
   listener.current = onMotion;
@@ -32,16 +32,18 @@ const useProviderState = (
     () => ({
       reducedMotion: reducedMotion ?? outer.reducedMotion,
       lazy: lazy ?? outer.lazy,
+      show: show ?? outer.show,
       // A provider round this one that forces a setting wins: a tool round the page has the last word.
       forced: force
         ? {
             reducedMotion: outer.forced.reducedMotion ?? reducedMotion,
             lazy: outer.forced.lazy ?? lazy,
+            show: outer.forced.show ?? show,
           }
         : outer.forced,
       dispatch,
     }),
-    [reducedMotion, lazy, force, outer, dispatch],
+    [reducedMotion, lazy, show, force, outer, dispatch],
   );
 };
 

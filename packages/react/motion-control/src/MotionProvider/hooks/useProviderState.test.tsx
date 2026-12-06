@@ -25,6 +25,23 @@ describe("useProviderState", () => {
     );
     expect(result.current.forced).toEqual({ reducedMotion: true, lazy: false });
   });
+  it("hands down what a figure shows, its own over the outer one's, and forces the outer one's when that forces it", () => {
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <Provider force show={{ timeline: false }}>
+        {children}
+      </Provider>
+    );
+    const { result } = renderHook(
+      () => useProviderState({ force: true, show: { caption: false } }),
+      { wrapper },
+    );
+    expect(result.current.show).toEqual({ caption: false });
+    expect(result.current.forced.show).toEqual({ timeline: false });
+    const { result: unforced } = renderHook(() => useProviderState(), {
+      wrapper,
+    });
+    expect(unforced.current.show).toEqual({ timeline: false });
+  });
   it("keeps one way to tell it for as long as it is in the page", () => {
     const { result, rerender } = renderHook(
       ({ onMotion }) => useProviderState({ onMotion }),

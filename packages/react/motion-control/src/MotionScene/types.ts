@@ -13,7 +13,8 @@ interface OwnProps extends UseMotionOptions {
   titlePlace?: TitlePlace;
   /**
    * What the figure shows beside its screen: the title's row, the caption's rows and the controls' row, whole
-   * or part by part. Everything, when left out.
+   * or part by part. As a `MotionProvider` round the scene says when left out, and everything without one; a
+   * part that a provider which forces it hides is hidden whatever this says.
    */
   show?: Shown;
   /** The frames, each a `MotionScene.Frame` holding the application's components in one state. */
