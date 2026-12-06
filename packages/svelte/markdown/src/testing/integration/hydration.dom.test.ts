@@ -4,14 +4,19 @@ import findHazards from "../findHazards.js";
 import Fixture from "../Hydration.fixtures.svelte";
 import {
   featureCases,
+  fuzzCases,
   hostileCases,
+  hostileTreeCases,
   hydrationCases,
+  inheritedNameCases,
   modeCases,
+  nestingCases,
 } from "../hydrationCases.js";
 import normalizeMarkup from "../normalizeMarkup.js";
 import type { HydrationFixtureProps } from "../types.js";
 
 const serverMarkup = inject("serverMarkup");
+const serverErrors = inject("serverErrors");
 
 /** Every element under a container, in document order. */
 function elementsOf(container: Element): Element[] {
@@ -25,6 +30,12 @@ function drawInBrowser(props: HydrationFixtureProps): string {
   const container = document.createElement("div");
   apps.push(mount(Fixture, { target: container, props }));
   flushSync();
+  // In the browser Svelte sets a checkbox's `checked` as the DOM property,
+  // where the server writes the attribute: write the state back as the
+  // attribute so the two pages compare.
+  for (const input of container.querySelectorAll("input")) {
+    input.toggleAttribute("checked", input.checked);
+  }
   return normalizeMarkup(container.innerHTML);
 }
 
@@ -113,4 +124,102 @@ describe("attacks after hydration", () => {
       expect(findHazards(container)).toEqual([]);
     },
   );
+});
+
+describe("stored trees after hydration", () => {
+  it.each(Object.keys(hostileTreeCases))(
+    "leaves nothing that runs in the live DOM for %s",
+    (name) => {
+      const { container, kept } = serverThenHydrate(name);
+
+      expect(kept).toBe(true);
+      expect(findHazards(container)).toEqual([]);
+    },
+  );
+});
+
+describe("an element where HTML does not allow it", () => {
+  it.each(Object.keys(nestingCases))("hydrates %s", (name) => {
+    const { container, kept } = serverThenHydrate(name);
+
+    expect(kept).toBe(true);
+    expect(container.textContent).not.toBe("");
+  });
+});
+
+describe("a name every object inherits", () => {
+  it.each(Object.keys(inheritedNameCases))(
+    "cannot break hydration with %s",
+    (name) => {
+      const { container, kept } = serverThenHydrate(name);
+
+      expect(kept).toBe(true);
+      expect(container.textContent).toBe("kept");
+    },
+  );
+});
+
+/**
+ * Hydrate one case, unmounting it afterwards, and say how it went: thrown,
+ * kept, or lost (the server's elements replaced or the page different from a
+ * browser-only one).
+ */
+function tryHydrating(name: string): "thrown" | "kept" | "lost" {
+  try {
+    return serverThenHydrate(name).kept ? "kept" : "lost";
+  } catch {
+    return "thrown";
+  } finally {
+    for (const app of apps.splice(0)) {
+      unmount(app);
+    }
+    document.body.innerHTML = "";
+  }
+}
+
+/** Whether a case's text or tree names a `srcSet` attribute. */
+function namesSrcSet(name: string): boolean {
+  return /srcSet/.test(JSON.stringify(hydrationCases[name]));
+}
+
+describe("seeded texts and trees", () => {
+  const named = Object.keys(fuzzCases).filter((name) => name.endsWith(" fuzz"));
+  const spreading = Object.keys(fuzzCases).filter((name) =>
+    name.endsWith(" fuzz-spreading"),
+  );
+
+  it("make no server render throw", () => {
+    expect(serverErrors).toEqual({});
+  });
+
+  it("hydrate cleanly with tag components that name their props", () => {
+    expect(named.filter((name) => tryHydrating(name) !== "kept")).toEqual([]);
+  }, 120_000);
+
+  it("leave nothing that runs with tag components that spread every prop", () => {
+    const hazardous = spreading.filter((name) => {
+      try {
+        const { container } = serverThenHydrate(name);
+        return findHazards(container).length > 0;
+      } catch {
+        return false;
+      } finally {
+        for (const app of apps.splice(0)) {
+          unmount(app);
+        }
+        document.body.innerHTML = "";
+      }
+    });
+
+    expect(hazardous).toEqual([]);
+  }, 120_000);
+
+  // Svelte's hydration reads `element.srcset`, which only images have, for a
+  // `srcset` attribute spread onto any element, and throws on the others:
+  // another reason not to spread a text's attributes onto an element.
+  it("throw in hydration with spreading components only on a srcSet", () => {
+    const thrown = spreading.filter((name) => tryHydrating(name) === "thrown");
+
+    expect(thrown.filter((name) => !namesSrcSet(name))).toEqual([]);
+  }, 120_000);
 });

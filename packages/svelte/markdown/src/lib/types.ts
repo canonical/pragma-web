@@ -3,8 +3,9 @@ import type { SvelteHTMLElements } from "svelte/elements";
 
 /**
  * The attributes an HTML element of a document is drawn with, each by name:
- * the ones Markdown produces. An attribute the element does not carry is
- * `undefined`.
+ * every property `ELEMENT_PROPERTIES` in `@canonical/markdown-core/draw`
+ * lists, spelled as HTML spells it. An attribute the element does not carry
+ * is `undefined`.
  */
 export type MarkdownElementAttributes = {
   readonly id?: string;
@@ -13,8 +14,8 @@ export type MarkdownElementAttributes = {
   readonly title?: string;
   readonly src?: string;
   readonly alt?: string;
-  /** A table cell's alignment: `left`, `center` or `right`. */
-  readonly align?: string;
+  /** A table cell's alignment. */
+  readonly align?: "left" | "center" | "right";
   readonly type?: string;
   readonly checked?: boolean;
   readonly disabled?: boolean;

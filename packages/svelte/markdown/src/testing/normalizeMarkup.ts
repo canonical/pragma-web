@@ -14,7 +14,11 @@ const { document, NodeFilter } = new JSDOM("").window;
  * - text and attribute values are escaped the standard way: React writes `"`
  *   in text as `&quot;`, Svelte leaves it;
  * - void elements have no closing slash, and boolean attributes are written
- *   `=""`: React writes `<img/>`.
+ *   `=""`: React writes `<img/>`;
+ * - React's own additions are dropped: the corpus's HTML is written as
+ *   React's server renderer writes it, which adds a `<link rel="preload">`
+ *   for each image and leaves out an empty `src`, where Svelte writes the
+ *   `src=""` the guard left.
  *
  * Whitespace is kept exactly, since it is part of the document.
  * @note Pure: parses into a detached template.
@@ -45,6 +49,12 @@ export default function normalizeMarkup(markup: string): string {
   }
   for (const comment of comments) {
     comment.parentNode?.removeChild(comment);
+  }
+  for (const link of template.content.querySelectorAll('link[rel="preload"]')) {
+    link.remove();
+  }
+  for (const image of template.content.querySelectorAll('img[src=""]')) {
+    image.removeAttribute("src");
   }
   template.content.normalize();
   return template.innerHTML;

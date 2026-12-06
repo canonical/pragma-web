@@ -12,8 +12,6 @@ import normalizeMarkup from "../normalizeMarkup.js";
  * - inline code: React draws the design system's `InlineCode`
  *   (`class="ds inline-code code"`), which the Svelte design system lacks, so
  *   Svelte draws a plain `<code>`;
- * - a table cell's alignment: React draws it as a `text-align` style, Svelte
- *   as the `align` attribute, so no value from a tree reaches a style;
  * - announcements: the Svelte design system's `Announcement` writes a space
  *   between its icon, heading and content;
  * - images: React 19 adds a `<link rel="preload">` for each image it renders,
@@ -25,7 +23,6 @@ function toSvelteDrawing(react: string): string {
       /<code class="ds inline-code code( ([^"]*))?"/g,
       (_match, _rest, own) => (own ? `<code class="${own}"` : "<code"),
     )
-    .replace(/ style="text-align:(\w+)"/g, ' align="$1"')
     .replace(
       /<\/span><span class="(text|content)">/g,
       '</span> <span class="$1">',

@@ -1,6 +1,11 @@
 import {
+  createRandom,
   featureDocuments,
+  generateMarkdown,
+  generateText,
+  generateTree,
   hostileDocuments,
+  hostileTrees,
 } from "@canonical/markdown-core/testing";
 import type { FixtureTags, HydrationFixtureProps } from "./types.js";
 
@@ -62,9 +67,141 @@ export const hostileCases: Readonly<Record<string, HydrationFixtureProps>> =
     ),
   );
 
+/**
+ * Every hostile stored tree, drawn with the corpus tags and with tags that
+ * spread every prop onto an element.
+ */
+export const hostileTreeCases: Readonly<Record<string, HydrationFixtureProps>> =
+  Object.fromEntries(
+    hostileTrees.flatMap(({ id, tree }) =>
+      (["corpus", "spreading"] as const).map((tags) => [
+        `${id} ${tags}`,
+        { tree: JSON.parse(JSON.stringify(tree)), tags },
+      ]),
+    ),
+  );
+
+/** An element of a stored tree. */
+function node(tagName: string, ...children: unknown[]): unknown {
+  return { type: "element", tagName, properties: {}, children };
+}
+
+/** A text node of a stored tree. */
+function text(value: string): unknown {
+  return { type: "text", value };
+}
+
+/**
+ * Stored trees with an element where HTML does not allow it, which a browser
+ * would move; the guard unwraps it, so the page hydrates.
+ */
+export const nestingCases: Readonly<Record<string, HydrationFixtureProps>> =
+  Object.fromEntries(
+    (
+      [
+        [
+          "a paragraph in a paragraph",
+          node("p", text("a"), node("p", text("b"))),
+        ],
+        ["a div in a paragraph", node("p", text("a"), node("div", text("b")))],
+        ["a heading in a paragraph", node("p", node("h1", text("b")))],
+        ["a link in a link", node("a", text("a"), node("a", text("b")))],
+        ["a list item outside a list", node("p", node("li", text("b")))],
+        ["a row outside a table", node("tr", node("td", text("b")))],
+        [
+          "text directly in a table",
+          node(
+            "table",
+            text("x"),
+            node("tbody", node("tr", node("td", text("c")))),
+          ),
+        ],
+        [
+          "a cell in a list",
+          node("ul", node("li", text("a")), node("td", text("b"))),
+        ],
+        [
+          "a block tag in a list",
+          node("ul", node("Callout", node("li", text("b")))),
+        ],
+        ["a list in a paragraph", node("p", node("ul", node("li", text("b"))))],
+        [
+          "a paragraph in code",
+          node("pre", node("code", node("p", text("b")))),
+        ],
+      ] as const
+    ).map(([name, element]) => [
+      name,
+      { tree: { type: "root", children: [element] }, tags: "corpus" as const },
+    ]),
+  );
+
+/** A text and a stored tree using a name every object inherits. */
+export const inheritedNameCases: Readonly<
+  Record<string, HydrationFixtureProps>
+> = {
+  "a tag's attribute": {
+    source: '<Button hasOwnProperty="x">kept</Button>',
+    tags: "fuzz-spreading",
+  },
+  "a stored tree's property": {
+    tree: JSON.parse(
+      '{"type":"root","children":[{"type":"element","tagName":"p","properties":{"hasOwnProperty":"x"},"children":[{"type":"text","value":"kept"}]}]}',
+    ),
+    tags: "fuzz-spreading",
+  },
+};
+
+/** How many seeded cases each fuzz run draws. */
+const RUNS = 120;
+
+/** Seeded cases from one of the core's generators. */
+function fuzz(
+  name: string,
+  seed: number,
+  build: (random: () => number) => Omit<HydrationFixtureProps, "tags">,
+): [string, HydrationFixtureProps][] {
+  const random = createRandom(seed);
+  return Array.from({ length: RUNS }, (_, run) => build(random)).flatMap(
+    (props, run) =>
+      (["fuzz", "fuzz-spreading"] as const).map(
+        (tags): [string, HydrationFixtureProps] => [
+          `${name} #${run} ${tags}`,
+          { ...props, tags },
+        ],
+      ),
+  );
+}
+
+/**
+ * Texts and stored trees from the core's seeded generators, each drawn with
+ * tag components that name their props and with ones that spread every prop
+ * onto an element.
+ */
+export const fuzzCases: Readonly<Record<string, HydrationFixtureProps>> =
+  Object.fromEntries([
+    ...fuzz("text, sanitised", 11, (random) => ({
+      source: generateText(random),
+    })),
+    ...fuzz("text, unsanitised", 12, (random) => ({
+      source: generateText(random),
+      sanitize: false,
+    })),
+    ...fuzz("stored tree", 13, (random) => ({
+      tree: generateTree(random),
+    })),
+    ...fuzz("Markdown", 14, (random) => ({
+      source: generateMarkdown(random),
+    })),
+  ]);
+
 /** Every case the server renders ahead of the hydration tests. */
 export const hydrationCases: Readonly<Record<string, HydrationFixtureProps>> = {
   ...modeCases,
   ...featureCases,
   ...hostileCases,
+  ...hostileTreeCases,
+  ...nestingCases,
+  ...inheritedNameCases,
+  ...fuzzCases,
 };

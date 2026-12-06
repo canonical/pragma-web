@@ -8,6 +8,8 @@ declare module "vitest" {
   interface ProvidedContext {
     /** The server rendering of each hydration case, by name. */
     serverMarkup: Record<string, string>;
+    /** What the server render of a case threw, by name, if anything. */
+    serverErrors: Record<string, string>;
   }
 }
 
@@ -32,15 +34,17 @@ export default async function setup(project: TestProject): Promise<void> {
       "/src/testing/Hydration.fixtures.svelte",
     );
     const { render } = await server.ssrLoadModule("svelte/server");
-    project.provide(
-      "serverMarkup",
-      Object.fromEntries(
-        Object.entries(hydrationCases).map(([name, props]) => [
-          name,
-          render(Fixture, { props }).body as string,
-        ]),
-      ),
-    );
+    const markup: Record<string, string> = {};
+    const errors: Record<string, string> = {};
+    for (const [name, props] of Object.entries(hydrationCases)) {
+      try {
+        markup[name] = render(Fixture, { props }).body as string;
+      } catch (error) {
+        errors[name] = String(error);
+      }
+    }
+    project.provide("serverMarkup", markup);
+    project.provide("serverErrors", errors);
   } finally {
     await server.close();
   }

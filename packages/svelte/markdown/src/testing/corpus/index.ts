@@ -3,9 +3,12 @@ import Aside from "./Aside.svelte";
 import Badge from "./Badge.svelte";
 import Callout from "./Callout.svelte";
 import Counter from "./Counter.svelte";
+import Emphasis from "./Emphasis.svelte";
 import Icon from "./Icon.svelte";
 import Link from "./Link.svelte";
 import Probe from "./Probe.svelte";
+import SpreadingButton from "./SpreadingButton.svelte";
+import SpreadingInput from "./SpreadingInput.svelte";
 import SpreadingLink from "./SpreadingLink.svelte";
 import Tab from "./Tab.svelte";
 import Tabs from "./Tabs.svelte";
@@ -23,4 +26,12 @@ export const corpusComponents: MarkdownComponents = {
   Tabs,
 };
 
-export { Aside, Counter, Probe, SpreadingLink };
+export {
+  Aside,
+  Counter,
+  Emphasis,
+  Probe,
+  SpreadingButton,
+  SpreadingInput,
+  SpreadingLink,
+};

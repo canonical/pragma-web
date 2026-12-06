@@ -1,63 +1,61 @@
-import type { Element, Properties } from "hast";
+import type {
+  MarkdownElement,
+  MarkdownPropertyValue,
+} from "@canonical/markdown-core";
+import {
+  ELEMENT_PROPERTIES,
+  toAttributeName,
+} from "@canonical/markdown-core/draw";
 import type { MarkdownElementAttributes } from "../types.js";
 
-/** A property as text, or `undefined` when absent; lists joined with spaces. */
-function text(value: Properties[string]): string | undefined {
-  if (value === null || value === undefined || Number.isNaN(value)) {
+/** A property's value as drawn: lists joined with spaces. */
+function toValue(
+  value: MarkdownPropertyValue,
+): string | number | boolean | undefined {
+  if (value === null || value === undefined) {
     return undefined;
   }
-  return Array.isArray(value) ? value.join(" ") : String(value);
-}
-
-/** A property as text, keeping `true` and `false` for a boolean attribute. */
-function flag(value: Properties[string]): string | boolean | undefined {
-  return typeof value === "boolean" ? value : text(value);
+  return Array.isArray(value) ? value.join(" ") : value;
 }
 
 /**
- * The attributes an HTML element of a guarded tree is drawn with, each picked
- * by name: the attributes Markdown produces (ids, classes, links, images,
- * table-cell alignment, task-list checkboxes, list starts, footnote and
- * admonition markers). Any other property is not drawn. Which values may be
- * drawn is decided before, by `guardTree`; this only picks and spells them.
+ * The attributes an HTML element of a guarded tree is drawn with: each
+ * property `ELEMENT_PROPERTIES` lists for its tag, under the attribute name
+ * `toAttributeName` gives it. No other property of the tree is drawn; the
+ * drawer then sets each of these attributes by name.
  */
-export function toElementAttributes(
-  element: Element,
-): MarkdownElementAttributes {
-  const { properties: p } = element;
-  return {
-    id: text(p.id),
-    class: text(p.className),
-    href: text(p.href),
-    title: text(p.title),
-    src: text(p.src),
-    alt: text(p.alt),
-    align: text(p.align),
-    type: text(p.type),
-    checked: flag(p.checked) as boolean | undefined,
-    disabled: flag(p.disabled) as boolean | undefined,
-    start: typeof p.start === "number" ? p.start : undefined,
-    "data-footnote-ref": flag(p.dataFootnoteRef),
-    "data-footnote-backref": flag(p.dataFootnoteBackref),
-    "data-footnotes": flag(p.dataFootnotes),
-    "data-admonition": text(p.dataAdmonition),
-    "aria-describedby": text(p.ariaDescribedBy),
-    "aria-label": text(p.ariaLabel),
-  };
+export function toElementAttributes({
+  tagName,
+  properties,
+}: MarkdownElement): MarkdownElementAttributes {
+  const attributes: Record<string, string | number | boolean | undefined> = {};
+  const allowed = Object.hasOwn(ELEMENT_PROPERTIES, tagName)
+    ? (ELEMENT_PROPERTIES[tagName] as object)
+    : {};
+  for (const name of Object.keys(allowed)) {
+    if (Object.hasOwn(properties, name)) {
+      attributes[toAttributeName(name)] = toValue(
+        properties[name] as MarkdownPropertyValue,
+      );
+    }
+  }
+  return attributes as MarkdownElementAttributes;
 }
 
 /**
- * The props a tag's component receives: the tag's attributes exactly as the
- * text wrote them, each a string or `true`, as `guardTree` keeps them. They
- * reach the component as individual props.
+ * The props a tag's component receives: each attribute the guard kept, under
+ * the name `toAttributeName` gives it (the name the text wrote, or its HTML
+ * spelling for `class`, `data-…` and `aria-…`). They reach the component as
+ * individual props.
  */
-export function toTagProps(
-  element: Element,
-): Readonly<Record<string, string | boolean>> {
-  const props: Record<string, string | boolean> = {};
-  for (const [name, value] of Object.entries(element.properties)) {
-    if (typeof value === "string" || typeof value === "boolean") {
-      props[name] = value;
+export function toTagProps({
+  properties,
+}: MarkdownElement): Readonly<Record<string, string | number | boolean>> {
+  const props: Record<string, string | number | boolean> = {};
+  for (const [name, value] of Object.entries(properties)) {
+    const drawn = toValue(value);
+    if (drawn !== undefined) {
+      props[toAttributeName(name)] = drawn;
     }
   }
   return props;

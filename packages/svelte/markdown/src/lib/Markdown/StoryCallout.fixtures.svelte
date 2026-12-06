@@ -7,6 +7,6 @@
 </script>
 
 <Announcement
-  criticality="information"
+  severity="information"
   heading={typeof heading === "string" ? heading : undefined}
 >{@render children?.()}</Announcement>

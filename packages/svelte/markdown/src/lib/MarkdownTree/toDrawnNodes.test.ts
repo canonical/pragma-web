@@ -1,4 +1,4 @@
-import type { ElementContent } from "hast";
+import type { MarkdownContent } from "@canonical/markdown-core";
 import type { Component } from "svelte";
 import { describe, expect, it } from "vitest";
 import toDrawnNodes from "./toDrawnNodes.js";
@@ -8,8 +8,8 @@ const Probe = (() => ({})) as unknown as Component;
 /** An element holding the given children. */
 function element(
   tagName: string,
-  children: ElementContent[] = [],
-): ElementContent {
+  children: MarkdownContent[] = [],
+): MarkdownContent {
   return { type: "element", tagName, properties: {}, children };
 }
 

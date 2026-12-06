@@ -1,4 +1,4 @@
-import type { Root } from "hast";
+import type { MarkdownRoot } from "@canonical/markdown-core";
 import { flushSync, mount, unmount } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import MarkdownTree from "./MarkdownTree.svelte";
@@ -19,13 +19,13 @@ function drawInBrowser(properties: Record<string, unknown>): HTMLElement {
     children: [
       {
         type: "element",
-        tagName: "span",
+        tagName: "p",
         properties,
         children: [{ type: "text", value: "kept" }],
       },
     ],
-  } as Root;
-  apps.push(mount(MarkdownTree, { target, props: { tree, sanitize: false } }));
+  } as MarkdownRoot;
+  apps.push(mount(MarkdownTree, { target, props: { tree } }));
   flushSync();
   return target;
 }
@@ -37,13 +37,10 @@ describe("MarkdownTree in the browser", () => {
     ["innerText", "replaced"],
     ["textContent", "replaced"],
     ["outerText", 5],
-  ])(
-    "sets a %s property of a stored tree as an attribute, never as the DOM property",
-    (name, value) => {
-      const target = drawInBrowser({ [name]: value });
+  ])("draws no %s property of a stored tree", (name, value) => {
+    const target = drawInBrowser({ [name]: value });
 
-      expect(target.querySelector("img")).toBeNull();
-      expect(target.querySelector("span")?.textContent).toBe("kept");
-    },
-  );
+    expect(target.querySelector("img")).toBeNull();
+    expect(target.querySelector("p")?.textContent).toBe("kept");
+  });
 });

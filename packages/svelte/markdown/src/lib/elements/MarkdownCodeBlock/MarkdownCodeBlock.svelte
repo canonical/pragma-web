@@ -4,10 +4,10 @@
 
   const componentCssClassName = "ds markdown-code-block";
 
-  const { children, id, class: className }: MarkdownElementProps = $props();
+  const { children }: MarkdownElementProps = $props();
 </script>
 
-<pre class={[componentCssClassName, "p", "code", className]} {id}>{@render children?.()}</pre>
+<pre class={[componentCssClassName, "p", "code"]}>{@render children?.()}</pre>
 
 <!-- @component
 Renders a fenced Markdown code block: a scrollable, monospace `<pre>` on the

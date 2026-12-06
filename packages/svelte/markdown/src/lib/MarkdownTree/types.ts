@@ -1,5 +1,7 @@
-import type { MarkdownTreeData } from "@canonical/markdown-core";
-import type { ElementContent } from "hast";
+import type {
+  MarkdownContent,
+  MarkdownTreeData,
+} from "@canonical/markdown-core";
 import type { MarkdownComponents } from "../types.js";
 
 /**
@@ -22,20 +24,12 @@ export type MarkdownTreeProps = {
    * keep them. Defaults to `defaultComponents`.
    */
   readonly components?: MarkdownComponents;
-  /**
-   * Whether to sanitise the tree again before drawing it, with the schema
-   * `readMarkdown` uses. Defaults to `true`. Pass `false` only to draw a tree
-   * read with `sanitize: false` from a trusted text; the structural checks
-   * (no script, no event handler, no unsafe link, no tag without a
-   * component) apply either way.
-   */
-  readonly sanitize?: boolean;
 };
 
 /** Props of the internal component that draws a list of guarded nodes. */
 export type MarkdownNodesProps = {
   /** The nodes to draw, from a tree `guardTree` returned. */
-  readonly nodes: readonly ElementContent[];
+  readonly nodes: readonly MarkdownContent[];
   /** The components map the tree is drawn through. */
   readonly components: MarkdownComponents;
 };
