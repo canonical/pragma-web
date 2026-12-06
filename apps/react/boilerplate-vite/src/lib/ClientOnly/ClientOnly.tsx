@@ -13,9 +13,7 @@ export interface ClientOnlyProps {
  * The server (and React's first client pass, so hydration stays
  * mismatch-free) renders `fallback`; the mount effect then flips to
  * `children`. Use this for content that must not run during server
- * rendering — e.g. components that fetch on render, like the Relay example
- * on the catalog page, until server-side data serialization/hydration lands
- * in a follow-up PR.
+ * rendering, such as a component that reads browser-only APIs.
  */
 export default function ClientOnly({
   children,

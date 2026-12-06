@@ -228,9 +228,11 @@ network is built with [`relay-runtime-network`](https://www.npmjs.com/package/re
 following its README's "SSR request-scoped recipe" and "Replay capture": on
 the server, `createServerEnvironment` adds the library's replay collector, and
 the page embeds the responses it captured. Only an answer that succeeded,
-with data and no `errors`, is captured: a failed or partial answer is left
-out, so no upstream error text reaches the page, and the browser fetches that
-operation itself; in the browser, `createEnvironment`
+with data and no `errors`, reaches the server's store and is captured, and
+only its `data` is embedded, never its `extensions`. A failed or partial
+answer fails on the server like a failed status: the page renders that
+query's loading state, no upstream error text reaches it, and the browser
+fetches the query itself; in the browser, `createEnvironment`
 answers the first operations from them through the library's hydrated replay
 executor, once each, so the first render fetches nothing, and sends anything
 else to the endpoint.

@@ -1,55 +1,70 @@
 import { Environment, RecordSource, Store } from "relay-runtime";
 import {
-  type CreateReplayCollectorOptions,
   createReplayCollector,
+  type RelayFetchMiddleware,
+  RelayNetworkError,
 } from "relay-runtime-network";
 import createNetwork from "./createNetwork.js";
 import type { ReplayRecords } from "./types.js";
 
 /**
- * Whether a response is worth replaying: a successful one that carries data
- * and no `errors`. A failed status, or an answer with `errors` (with data or
- * without), is left out, so its error text never reaches the page and the
- * browser asks the network itself; the server rendered its loading state for
- * it, which the browser's first render also shows while it fetches, so the
- * two still match.
+ * Fails an answer that carries `errors` or no data, as a failed status
+ * already fails: Relay writes nothing from it into the store, the route's
+ * `warm` reports it, and the page renders its loading state. The browser,
+ * with no record for it, then fetches it itself. The upstream error text
+ * stays out of the message, so it never reaches the page.
  */
-const isReplayable: NonNullable<
-  CreateReplayCollectorOptions["shouldCapture"]
-> = (_context, output) => {
+const failOnPartialAnswer: RelayFetchMiddleware = (next) => async (context) => {
+  const output = await next(context);
   const { data, errors } = output.payload as {
     readonly data?: unknown;
     readonly errors?: unknown;
   };
 
-  return (
-    (output.status === null || output.status < 400) &&
-    data !== undefined &&
-    data !== null &&
-    (errors === undefined ||
-      errors === null ||
-      (Array.isArray(errors) && errors.length === 0))
-  );
+  if (
+    data === undefined ||
+    data === null ||
+    (Array.isArray(errors) ? errors.length > 0 : errors != null)
+  ) {
+    throw new RelayNetworkError(
+      `The GraphQL endpoint answered ${context.operation.name} with errors`,
+      { category: "graphql" },
+    );
+  }
+
+  return output;
 };
 
 /**
- * The Relay environment of one server request, with the library's replay
- * collector capturing each successful response it receives. `readRecords`
- * returns them, which is all that crosses to the browser: only what the
- * page's operations fetched, never the whole store.
+ * The Relay environment of one server request. Only a complete answer, with
+ * data and no `errors`, reaches the store, and the library's replay collector
+ * captures each one. `readRecords` returns them, which is all that crosses to
+ * the browser: only what the page's operations fetched, never the whole
+ * store, and of each answer only its `data`, never its `extensions`.
  */
 export default function createServerEnvironment({
   graphqlUrl,
 }: {
   readonly graphqlUrl?: string;
 }): { readonly environment: Environment; readRecords(): ReplayRecords } {
-  const collector = createReplayCollector({ shouldCapture: isReplayable });
+  const collector = createReplayCollector();
 
   return {
     environment: new Environment({
-      network: createNetwork({ graphqlUrl, middleware: collector.middleware }),
+      network: createNetwork({
+        graphqlUrl,
+        middleware: (next) => collector.middleware(failOnPartialAnswer(next)),
+      }),
       store: new Store(new RecordSource()),
     }),
-    readRecords: () => collector.getRecords(),
+    readRecords: () =>
+      collector.getRecords().map((record) => ({
+        // What the browser's replay matches an operation on, and its data.
+        operation: record.operation,
+        variables: record.variables,
+        cacheConfig: record.cacheConfig,
+        status: record.status,
+        payload: { data: record.payload.data },
+      })),
   };
 }

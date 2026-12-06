@@ -13,6 +13,7 @@ import {
 import express from "express";
 import { createServer as createViteServer } from "vite";
 import { respondToPreferenceForm } from "./handlePreferenceForm.js";
+import isClientAbort from "./isClientAbort.js";
 import readOrigin from "./readOrigin.js";
 
 const vite = await createViteServer({
@@ -63,7 +64,7 @@ app.use(async (req, res, next) => {
     );
   } catch (error) {
     // The client went away mid-render: nobody is left to answer or to tell.
-    if (request?.signal.aborted) return;
+    if (isClientAbort(request, error)) return;
 
     vite.ssrFixStacktrace(error as Error);
     next(error);

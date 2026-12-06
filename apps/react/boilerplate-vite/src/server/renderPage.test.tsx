@@ -12,10 +12,11 @@ function render(path: string, headers?: HeadersInit): Promise<Response> {
 }
 
 describe("renderPage", () => {
-  // The tests run in jsdom; components tell the server from the browser by
-  // `document`, so hide it to render as the server does.
+  // The tests run in jsdom; hide `document` and `window`, which components
+  // tell the server from the browser by, to render as the server does.
   beforeEach(() => {
     vi.stubGlobal("document", undefined);
+    vi.stubGlobal("window", undefined);
   });
 
   afterEach(() => {
@@ -29,6 +30,7 @@ describe("renderPage", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toMatch(/text\/html/);
     expect(html).toContain("Vanguard Workstation");
+    expect(html).not.toContain("<!--$!-->");
     expect(html).toMatch(/"router":\{"href":"\/catalog","kind":"route"/);
     expect(html).toContain('"relay":{"records":[{');
   });
@@ -102,7 +104,7 @@ describe("renderPage", () => {
     vi.unstubAllEnvs();
   });
 
-  it("embeds no record and no error text for an answer with data and errors", async () => {
+  it("renders the loading state, with no record and no error text, for an answer with data and errors", async () => {
     vi.stubEnv("VITE_GRAPHQL_URL", "https://api.example.test/graphql");
     vi.stubGlobal(
       "fetch",
@@ -113,16 +115,47 @@ describe("renderPage", () => {
         }),
       ),
     );
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     const html = await (await render("/catalog")).text();
 
     expect(html).not.toContain("SECRET_UPSTREAM_ERROR");
+    expect(html).toContain("<p>Loading catalog…</p>");
+    expect(html).not.toContain("<!--$!-->");
     expect(html.slice(html.indexOf("__INITIAL_DATA__"))).toContain(
       '"relay":{"records":[]}',
     );
+    expect(error).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(
+      "Data for /catalog failed; rendering without it.",
+      expect.objectContaining({
+        message: "The GraphQL endpoint answered ProductListQuery with errors",
+      }),
+    );
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  it("embeds an answer's data but not its extensions", async () => {
+    const { executeLocalOperation } = await import("../relay/schema.js");
+    vi.stubEnv("VITE_GRAPHQL_URL", "https://api.example.test/graphql");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: RequestInit) => {
+        const { query, variables } = JSON.parse(String(init.body));
+        return Response.json({
+          ...(await executeLocalOperation({ text: query, variables })),
+          extensions: { tracing: { host: "SECRET_INTERNAL_HOST" } },
+        });
+      }),
+    );
+
+    const html = await (await render("/catalog")).text();
+
+    expect(html).toContain("Vanguard Workstation");
+    expect(html).not.toContain("SECRET_INTERNAL_HOST");
+    expect(html).not.toContain('"extensions"');
     vi.unstubAllEnvs();
   });
 

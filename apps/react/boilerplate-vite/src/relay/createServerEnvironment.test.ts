@@ -128,7 +128,7 @@ describe("createServerEnvironment", () => {
     expect(readRecords()).toEqual([]);
   });
 
-  it("leaves out an answer with data and errors, so its error text never reaches the page", async () => {
+  it("fails an answer with data and errors, so neither the store nor the page gets it", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
@@ -142,17 +142,24 @@ describe("createServerEnvironment", () => {
       graphqlUrl: "https://x.test/gql",
     });
 
-    await fetchQuery(environment, nameQuery, {})
-      .toPromise()
-      .catch(() => undefined);
-
+    await expect(
+      fetchQuery(environment, nameQuery, {}).toPromise(),
+    ).rejects.toThrow("The GraphQL endpoint answered NameQuery with errors");
     expect(readRecords()).toEqual([]);
+    expect(environment.getStore().getSource().getRecordIDs()).not.toContain(
+      "client:root:viewer",
+    );
   });
 
-  it("records a successful answer from the endpoint", async () => {
+  it("records a successful answer's data, without its extensions", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => Response.json({ data: { viewer: { name: "Grace" } } })),
+      vi.fn(async () =>
+        Response.json({
+          data: { viewer: { name: "Grace" } },
+          extensions: { cost: 3, host: "db.internal" },
+        }),
+      ),
     );
     const { environment, readRecords } = createServerEnvironment({
       graphqlUrl: "https://x.test/gql",

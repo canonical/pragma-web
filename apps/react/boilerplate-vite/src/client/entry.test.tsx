@@ -136,6 +136,73 @@ describe("client entry", () => {
     vi.unstubAllEnvs();
   });
 
+  it("fetches in the browser what the server could not answer completely", async () => {
+    const { executeLocalOperation } = await import("../relay/schema.js");
+    vi.stubEnv("VITE_GRAPHQL_URL", "https://api.example.test/graphql");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          data: { viewer: null },
+          errors: [{ message: "SECRET_UPSTREAM_ERROR" }],
+        }),
+      ),
+    );
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const container = await loadServerPage("/catalog");
+    const browserFetch = vi.fn(async (_url: string, init: RequestInit) => {
+      const { query, variables } = JSON.parse(String(init.body));
+      return Response.json(
+        await executeLocalOperation({ text: query, variables }),
+      );
+    });
+    vi.stubGlobal("fetch", browserFetch);
+    const reported = collectReportedErrors();
+
+    expect(container.textContent).toContain("Loading catalog…");
+
+    await runEntry();
+
+    expect(reported).toEqual([]);
+    expect(browserFetch).toHaveBeenCalledTimes(1);
+    expect(
+      await screen.findByRole("article", { name: "Vanguard Workstation" }),
+    ).toBeInTheDocument();
+    vi.unstubAllEnvs();
+  });
+
+  it("replays an answer that carried extensions, without fetching", async () => {
+    const { executeLocalOperation } = await import("../relay/schema.js");
+    vi.stubEnv("VITE_GRAPHQL_URL", "https://api.example.test/graphql");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: RequestInit) => {
+        const { query, variables } = JSON.parse(String(init.body));
+        return Response.json({
+          ...(await executeLocalOperation({ text: query, variables })),
+          extensions: { tracing: { host: "SECRET_INTERNAL_HOST" } },
+        });
+      }),
+    );
+    await loadServerPage("/catalog");
+    const browserFetch = vi.fn();
+    vi.stubGlobal("fetch", browserFetch);
+
+    expect(
+      JSON.stringify(
+        (window as unknown as Record<string, unknown>)[INITIAL_DATA_KEY],
+      ),
+    ).not.toContain("SECRET_INTERNAL_HOST");
+
+    await runEntry();
+
+    expect(
+      screen.getByRole("article", { name: "Vanguard Workstation" }),
+    ).toBeInTheDocument();
+    expect(browserFetch).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
+  });
+
   it("reports a mismatch when the server's HTML differs from the client render", async () => {
     const container = await loadServerPage("/catalog");
     const reported = collectReportedErrors();

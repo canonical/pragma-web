@@ -6,6 +6,7 @@
 import { resolvePort, viteFetchMiddleware } from "@canonical/react-ssr/server";
 import { createServer as createViteServer } from "vite";
 import { respondToPreferenceForm } from "./handlePreferenceForm.js";
+import isClientAbort from "./isClientAbort.js";
 import readOrigin from "./readOrigin.js";
 
 const vite = await createViteServer({
@@ -62,7 +63,7 @@ Bun.serve({
     } catch (error) {
       // The client went away mid-render: nobody is left to answer or to
       // tell. The response is discarded with the connection.
-      if (request.signal.aborted) return new Response(null);
+      if (isClientAbort(request, error)) return new Response(null);
 
       // Vite decodes asset paths first: malformed percent-encoding is the
       // client's error.

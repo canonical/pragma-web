@@ -15,6 +15,7 @@ import renderBuiltPage from "../../dist/server/renderPage.js";
 // @ts-expect-error — a build artifact with no declarations
 import renderBuiltSitemap from "../../dist/server/renderSitemap.js";
 import { respondToPreferenceForm } from "./handlePreferenceForm.js";
+import isClientAbort from "./isClientAbort.js";
 import readOrigin from "./readOrigin.js";
 
 const render = renderBuiltPage as typeof import("./renderPage.js").default;
@@ -61,7 +62,7 @@ Bun.serve({
     } catch (error) {
       // The client went away mid-render: nobody is left to answer or to
       // tell. The response is discarded with the connection.
-      if (request.signal.aborted) return new Response(null);
+      if (isClientAbort(request, error)) return new Response(null);
 
       console.error(error);
 
