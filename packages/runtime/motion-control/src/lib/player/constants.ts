@@ -132,5 +132,14 @@ export const SPEEDS = [0.5, 1, 2];
 /** How much of a figure must be in view for it to play, as a fraction. */
 export const IN_VIEW = 0.3;
 
+/**
+ * How near the viewport a figure must come for its frames to be drawn, as a margin round the viewport: one
+ * viewport's height and width, so a figure is ready before a reader scrolls to it.
+ */
+export const NEAR = "100%";
+
+/** The media query a reader's wish for reduced motion answers. */
+export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
 /** How long to wait after the window stops changing size before fitting again, in milliseconds. */
 export const REFIT_DELAY = 150;

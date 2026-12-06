@@ -12,6 +12,7 @@ import type {
   BuildNode,
   FootnoteState,
   Locator,
+  Point,
 } from "./types.js";
 
 /**
@@ -60,9 +61,14 @@ export default function buildTree(
     readonly idPrefix: string;
     readonly addedLineEnding: boolean;
   },
-): { children: BuildNode[]; errors: MarkdownError[] } {
+): {
+  children: BuildNode[];
+  errors: MarkdownError[];
+  tagPoints: WeakMap<object, Point>;
+} {
   const context: BuildContext = {
     ...options,
+    tagPoints: new WeakMap(),
     tokens,
     errors: [],
     footnotes: findFootnotes(tokens),
@@ -78,5 +84,9 @@ export default function buildTree(
   if (footnotes !== undefined) {
     body.push(createText("\n"), footnotes);
   }
-  return { children: body, errors: context.errors };
+  return {
+    children: body,
+    errors: context.errors,
+    tagPoints: context.tagPoints,
+  };
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, inject, it } from "vitest";
 import { DEFAULT_LIMITS } from "../../lib/limits/index.js";
 import { readMarkdown } from "../../lib/readMarkdown/index.js";
 
@@ -182,6 +182,13 @@ const families: readonly (readonly [string, (size: number) => string])[] = [
   ],
 ];
 
+declare module "vitest" {
+  interface ProvidedContext {
+    /** Whether coverage instruments the code under test. */
+    coverage: boolean;
+  }
+}
+
 const TAGS = ["Callout", "Icon", "Link"];
 
 /** How long a call takes, in milliseconds: the median of three runs. */
@@ -304,29 +311,35 @@ describe("the time reading takes", () => {
     60_000,
   );
 
-  it("grows linearly with the text in every family", () => {
-    const limits = { maxLength: Number.POSITIVE_INFINITY };
-    // The measure must tell a quadratic routine from a linear one on this
-    // machine, under its current load, or its verdict means nothing.
-    expect(
-      someGrowth(
-        (size) => {
-          const text = "a".repeat(size);
-          return () => quadraticReference(text);
-        },
-        (exponent) => exponent >= GROWTH_THRESHOLD,
-      ),
-    ).toBe(true);
-    const superlinear = families.filter(
-      ([, generate]) =>
-        !someGrowth(
+  // Coverage instruments every branch, which slows some families more than
+  // others under load, so growth is measured only on runs without it.
+  it.skipIf(inject("coverage"))(
+    "grows linearly with the text in every family",
+    () => {
+      const limits = { maxLength: Number.POSITIVE_INFINITY };
+      // The measure must tell a quadratic routine from a linear one on this
+      // machine, under its current load, or its verdict means nothing.
+      expect(
+        someGrowth(
           (size) => {
-            const text = generate(size).slice(0, size);
-            return () => readMarkdown(text, { tags: TAGS, limits });
+            const text = "a".repeat(size);
+            return () => quadraticReference(text);
           },
-          (exponent) => exponent < GROWTH_THRESHOLD,
+          (exponent) => exponent >= GROWTH_THRESHOLD,
         ),
-    );
-    expect(superlinear.map(([name]) => name)).toEqual([]);
-  }, 300_000);
+      ).toBe(true);
+      const superlinear = families.filter(
+        ([, generate]) =>
+          !someGrowth(
+            (size) => {
+              const text = generate(size).slice(0, size);
+              return () => readMarkdown(text, { tags: TAGS, limits });
+            },
+            (exponent) => exponent < GROWTH_THRESHOLD,
+          ),
+      );
+      expect(superlinear.map(([name]) => name)).toEqual([]);
+    },
+    300_000,
+  );
 });

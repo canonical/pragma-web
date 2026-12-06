@@ -22,7 +22,7 @@ import {
   REQUIRED_PROPERTIES,
   VOID_ELEMENTS,
 } from "./constants.js";
-import type { GuardTreeOptions } from "./types.js";
+import type { GuardLimit, GuardTreeOptions } from "./types.js";
 
 type UnknownRecord = { readonly [key: string]: unknown };
 
@@ -106,19 +106,24 @@ function addExclusions(
   return own === undefined ? excluded : [...excluded, ...own];
 }
 
-/** The element whose rules each declared tag follows, by tag name. */
-function toStandIns(tagKinds: TagKinds): ReadonlyMap<string, string> {
-  const standIns = new Map<string, string>();
+/**
+ * The kind each declared tag is, by tag name: an entry with no kind, or for
+ * a name that is not a tag's, declares nothing; a kind that does not exist
+ * throws a `TypeError`.
+ */
+function toKinds(tagKinds: TagKinds): ReadonlyMap<string, string> {
+  const kinds = new Map<string, string>();
   for (const [tag, kind] of Object.entries(tagKinds)) {
-    const element =
-      kind !== undefined && Object.hasOwn(TAG_KIND_ELEMENTS, kind)
-        ? TAG_KIND_ELEMENTS[kind]
-        : undefined;
-    if (isTagName(tag) && element !== undefined) {
-      standIns.set(tag, element);
+    if (kind !== undefined && !Object.hasOwn(TAG_KIND_ELEMENTS, kind)) {
+      throw new TypeError(
+        `\`${String(kind)}\` is not a tag kind: use block, inline or interactive`,
+      );
+    }
+    if (kind !== undefined && isTagName(tag)) {
+      kinds.set(tag, kind);
     }
   }
-  return standIns;
+  return kinds;
 }
 
 /** What guarding the whole tree tracks. */
@@ -128,7 +133,9 @@ type GuardWalk = {
   /** How many more nodes may be met. */
   nodesLeft: number;
   /** The first limit met, if any: what was refused past it. */
-  met?: "maxDepth" | "maxNodes";
+  met?: GuardLimit;
+  /** Called with each declared tag unwrapped for its kind, if any. */
+  readonly onMisplaced?: (node: object, kind: string) => void;
 };
 
 /** What guarding one level of the tree needs to know. */
@@ -148,6 +155,8 @@ type GuardState = {
   readonly linkSchemes: ReadonlySet<string>;
   /** The element whose rules each declared tag follows, by tag name. */
   readonly standIns: ReadonlyMap<string, string>;
+  /** The kind each declared tag is, by tag name. */
+  readonly kinds: ReadonlyMap<string, string>;
   readonly walk: GuardWalk;
 };
 
@@ -188,7 +197,11 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
     walk.met ??= "maxNodes";
     return [];
   }
-  if (!isRecord(node) || walk.seen.has(node)) {
+  if (!isRecord(node)) {
+    return [];
+  }
+  if (walk.seen.has(node)) {
+    walk.met ??= "sharedNode";
     return [];
   }
   walk.seen.add(node);
@@ -221,6 +234,9 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
       ? content.text
       : content.elements.includes(rules) && !state.excluded.includes(rules);
   const properties = guardProperties(tagName, node.properties, state);
+  if (!allowed && drawnByComponent && rules !== undefined) {
+    walk.onMisplaced?.(node, state.kinds.get(tagName) as string);
+  }
   if (!allowed || !hasRequiredProperties(tagName, properties)) {
     return VOID_ELEMENTS.has(tagName)
       ? []
@@ -292,6 +308,17 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
  */
 export default function guardTree(
   tree: unknown,
+  options: GuardTreeOptions = {},
+): MarkdownRoot {
+  return guardTreeWith(tree, options);
+}
+
+/**
+ * Guard a tree as `guardTree` does, calling `onMisplaced` with each declared
+ * tag it unwraps for its kind: the reader reports those as errors.
+ */
+export function guardTreeWith(
+  tree: unknown,
   {
     tagNames = [],
     limits = {},
@@ -302,8 +329,17 @@ export default function guardTree(
     tagKinds = {},
     onLimit,
   }: GuardTreeOptions = {},
+  onMisplaced?: (node: object, kind: string) => void,
 ): MarkdownRoot {
-  const walk: GuardWalk = { seen: new WeakSet(), nodesLeft: maxNodes };
+  const walk: GuardWalk = {
+    seen: new WeakSet(),
+    nodesLeft: maxNodes,
+    onMisplaced,
+  };
+  const kinds = toKinds(tagKinds);
+  const standIns = new Map(
+    [...kinds].map(([tag, kind]) => [tag, TAG_KIND_ELEMENTS[kind] as string]),
+  );
   const prefix = toIdPrefix(idPrefix);
   const schemes = toLinkSchemes(linkSchemes);
   const root: MarkdownRoot = {
@@ -317,7 +353,8 @@ export default function guardTree(
             excluded: [],
             idPrefix: prefix,
             linkSchemes: schemes,
-            standIns: toStandIns(tagKinds),
+            standIns,
+            kinds,
             walk,
           })
         : [],

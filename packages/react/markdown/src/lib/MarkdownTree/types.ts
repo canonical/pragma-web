@@ -3,6 +3,7 @@ import type {
   MarkdownTreeData,
   TagKinds,
 } from "@canonical/markdown-core";
+import type { GuardLimit } from "@canonical/markdown-core/draw";
 import type { MarkdownComponents } from "../types.js";
 
 /**
@@ -51,8 +52,10 @@ export type MarkdownTreeProps = {
    */
   readonly limits?: Partial<MarkdownLimits>;
   /**
-   * Called when the tree goes past its limits, with the limit met; the tree
-   * is then not drawn at all, never drawn cut short.
+   * Called when the tree goes past its limits or holds a node twice, with
+   * the limit met (`GuardLimit`); the tree is then not drawn at all, never
+   * drawn cut short. It is called while rendering, on the server too: record
+   * or log what it reports, do not set state.
    */
-  readonly onLimit?: (limit: "maxDepth" | "maxNodes") => void;
+  readonly onLimit?: (limit: GuardLimit) => void;
 };
