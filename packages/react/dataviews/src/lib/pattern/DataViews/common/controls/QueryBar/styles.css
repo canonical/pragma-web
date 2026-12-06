@@ -14,7 +14,9 @@
     inline-size: 100%;
     min-inline-size: 0;
 
-    & > :is(.search, .ds.query-input, .line) {
+    & > .search,
+    & > .ds.query-input,
+    & > .line {
       grid-column: 1 / -1;
       grid-row: 1;
     }
@@ -97,9 +99,12 @@
       display: inline-flex;
     }
 
-    .ds.data-views-query-bar:has(> .summary)
-      > :is(.search, .ds.query-input, .line) {
-      grid-column: 1;
+    .ds.data-views-query-bar:where(:has(> .summary)) {
+      & > .search,
+      & > .ds.query-input,
+      & > .line {
+        grid-column: 1;
+      }
     }
 
     /* The entry shrinks to leave the summary button its room. */
