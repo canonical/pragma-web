@@ -3,7 +3,7 @@
 # provider: @canonical/prism-pragma-provider
 # mode: annotated
 # validated-store: false
-# revision: design-system@0.49.0 code-standards@0.46.0 anatomy-dsl@0.46.0
+# revision: design-system@0.50.0 code-standards@0.46.0 anatomy-dsl@0.46.0
 # prefixing: none
 
 """
@@ -41,7 +41,7 @@ type TokenBinding {
   """
   The tree the binding was reached through: the record's own block for an own-tree binding, the referenced block for an inherited one. Equal to the subject in the own-tree case, so an inherited binding is FILTER(?viaBlock != ?block) with no special case.
   """
-  viaBlocks(first: Int, after: String, last: Int, before: String): UIBlockConnection!
+  viaBlock: UIBlock
 
   """
   The dt:TokenSymbol this record consumes: the rank-th member of the style tuple's anatomy:consumes list. Exactly one per record, and determined by the record's six-tuple identity.
@@ -62,23 +62,6 @@ type TokenBinding {
   The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
   """
   sort: Float
-}
-
-type UIBlockConnection {
-  edges: [UIBlockEdge!]!
-  pageInfo: PageInfo!
-}
-
-type UIBlockEdge {
-  node: UIBlock!
-  cursor: String!
-}
-
-type PageInfo {
-  hasNextPage: Boolean!
-  hasPreviousPage: Boolean!
-  startCursor: String
-  endCursor: String
 }
 
 """
@@ -173,6 +156,13 @@ type ConceptTypeConnection {
 type ConceptTypeEdge {
   node: ConceptType!
   cursor: String!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
 }
 
 """
@@ -728,6 +718,133 @@ type ModifierEdge {
 }
 
 """
+A UI block that is a variant of a base block, by the '+' naming convention (e.g. Tooltip+Dense is a variant of Tooltip): a modifier-style derivative rather than a prefixed specialisation. See ds:variantOf.
+"""
+type Variant implements Node & UIBlock & UIElement & Entity {
+  """The entity's absolute IRI — the primary key."""
+  uri: ID!
+
+  """Self-describing TBox access for this entity."""
+  _meta: EntityMeta!
+
+  """
+  The position of an entity among the members of its set, such as a tier among tiers or a modifier among the values of its family, or of a type class among its sibling classes, such as ds:ModeModifier among the modifier types. Lower values come first; equal values have no order between them. It has no rdfs:domain, because it describes classes as well as entities.
+  """
+  sort: Float
+
+  """
+  A token binding of this block: one record per consumed symbol per rank, over the block's own anatomy tree and the trees of every block its anatomy references.
+  """
+  tokenBindings: [TokenBinding!]!
+
+  """
+  The variants of this UI Block (inverse of ds:variantOf). E.g. Tooltip has variant Tooltip+Dense.
+  """
+  variants(first: Int, after: String, last: Int, before: String): UIBlockConnection!
+
+  """
+  The base UI Block this block is a variant of, by the '+' naming convention (e.g. Tooltip+Dense is a variant of Tooltip). Distinct from ds:inheritsFrom: a variant is a modifier-style derivative rather than a prefixed specialisation.
+  """
+  variantOfs(first: Int, after: String, last: Int, before: String): UIBlockConnection!
+
+  """
+  The UI Blocks that inherit from / specialise this block (inverse of ds:inheritsFrom). E.g. Tooltip is specialised by DataTooltip.
+  """
+  specializedBies(first: Int, after: String, last: Int, before: String): UIBlockConnection!
+
+  """
+  The UI Block this block inherits from / specialises (e.g. a Data tooltip inherits from Tooltip). Distinct from subcomponent containment: inheritance is an is-a-specialisation relationship.
+  """
+  inheritsFroms(first: Int, after: String, last: Int, before: String): UIBlockConnection!
+
+  """Links a UI Block to its dated change log entries."""
+  changeLogs: [ChangeLogEntry!]!
+
+  """
+  Links a UI Block to the documentation-stage Tag(s) applied to it (e.g. needs:documentation). One facet of the wider Tag vocabulary; the other tag facets are tracked as future work.
+  """
+  documentationStages(first: Int, after: String, last: Int, before: String): TagConnection!
+
+  """Links a UI Block to its configurable properties"""
+  properties: [Property!]!
+
+  """Links a UI Block to applicable modifier families"""
+  modifierFamilies(first: Int, after: String, last: Int, before: String): ModifierFamilyConnection!
+
+  """The tier to which the UI block belongs to"""
+  tier: Tier
+
+  """
+  Detailed specification for correctly using and implementing the UI block.
+  """
+  guidelines: String
+
+  """
+  Free-text (Markdown) usage documentation for the UI block. Subsumes the former whenToUse/whenNotToUse: a usage entry describes the contexts where the component is most appropriate ('When to use'), the contexts where it is NOT appropriate and what to use instead ('When not to use'), and a general description, typically as Markdown sub-sections.
+  """
+  usage: String
+
+  """
+  YAML specification of component structure using the Anatomy DSL. Describes nodes (named/anonymous), edges with cardinality, slots, and CTI-inspired styles.
+  """
+  anatomyDsl: String
+
+  """
+  DEPRECATED. Legacy anatomy field (free-form text). Superseded by ds:anatomyDsl.
+  """
+  anatomyClassic: String
+
+  """Link to the Figma design file for this UI block"""
+  figmaLink: String
+
+  """Log of decisions with [date][author][content]"""
+  decisionLog: String
+
+  """Semantic version of the entity following semver specification"""
+  version: String
+
+  """
+  A comprehensive paragraph of text that states the singular purpose of the entity.
+  """
+  summary: String
+
+  """
+  A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
+  """
+  name: String
+}
+
+type UIBlockConnection {
+  edges: [UIBlockEdge!]!
+  pageInfo: PageInfo!
+}
+
+type UIBlockEdge {
+  node: UIBlock!
+  cursor: String!
+}
+
+type TagConnection {
+  edges: [TagEdge!]!
+  pageInfo: PageInfo!
+}
+
+type TagEdge {
+  node: Tag!
+  cursor: String!
+}
+
+type ModifierFamilyConnection {
+  edges: [ModifierFamilyEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ModifierFamilyEdge {
+  node: ModifierFamily!
+  cursor: String!
+}
+
+"""
 A set of sibling UIBlocks documented and used together as a collective unit, where the collection itself carries design-system identity distinct from its members (e.g. a coherent icon set, a family of related chips). Distinct from a Layout (which arranges space) and a Pattern (a single situated solution): a Group's identity is the collection.
 """
 type Group implements Node & UIBlock & UIElement & Entity {
@@ -822,26 +939,6 @@ type Group implements Node & UIBlock & UIElement & Entity {
   A human-readable text for the entity. The primary identifier, used for referencing and display purposes.
   """
   name: String
-}
-
-type TagConnection {
-  edges: [TagEdge!]!
-  pageInfo: PageInfo!
-}
-
-type TagEdge {
-  node: Tag!
-  cursor: String!
-}
-
-type ModifierFamilyConnection {
-  edges: [ModifierFamilyEdge!]!
-  pageInfo: PageInfo!
-}
-
-type ModifierFamilyEdge {
-  node: ModifierFamily!
-  cursor: String!
 }
 
 """
@@ -2258,6 +2355,8 @@ type Query {
   states(first: Int, after: String, last: Int, before: String): StateConnection!
   modifierFamily(uri: String!): ModifierFamily
   modifierFamilies(first: Int, after: String, last: Int, before: String): ModifierFamilyConnection!
+  variant(uri: String!): Variant
+  variants(first: Int, after: String, last: Int, before: String): VariantConnection!
   group(uri: String!): Group
   groups(first: Int, after: String, last: Int, before: String): GroupConnection!
   subcomponent(uri: String!): Subcomponent
@@ -2502,6 +2601,16 @@ type StateConnection {
 
 type StateEdge {
   node: State!
+  cursor: String!
+}
+
+type VariantConnection {
+  edges: [VariantEdge!]!
+  pageInfo: PageInfo!
+}
+
+type VariantEdge {
+  node: Variant!
   cursor: String!
 }
 
