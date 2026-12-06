@@ -9,4 +9,8 @@ runs:
   steps:
     - name: Start the pull in the background
       shell: bash
-      run: ${{ github.action_path }}/start-image-pull.sh "${{ inputs.image-file }}"
+      # The input goes through the environment, not the command line, so no
+      # expression is expanded into the shell script.
+      env:
+        IMAGE_FILE: ${{ inputs.image-file }}
+      run: '"$GITHUB_ACTION_PATH/start-image-pull.sh" "$IMAGE_FILE"'

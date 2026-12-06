@@ -1,0 +1,15 @@
+name: Cache pruning (daily)
+
+on:
+  schedule:
+    - cron: "30 5 * * *"
+
+permissions: {}
+
+jobs:
+  prune:
+    name: Repository cache
+    permissions:
+      actions: write
+      pull-requests: read
+    uses: ./.github/workflows/_prune-caches.yml

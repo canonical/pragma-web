@@ -5,7 +5,7 @@
  *   PRAGMA_REFS_DIR=… bun run serve     # against a cache somewhere else
  *
  * Port 5177 by default: the docsite's own graph holds 5175 and
- * prism-graph-example holds 5176, so all three run at once and the same lenses
+ * prism-graph-example (canonical/pragma-core) holds 5176, so all three run at once and the same lenses
  * can be pointed at any of them via the docsite's `VITE_GRAPHQL_URL`.
  *
  * ⚠ THIS WILL NOT BOOT WITHOUT A POPULATED PRAGMA REFS CACHE, and that is

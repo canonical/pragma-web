@@ -1,20 +1,3 @@
-/**
- * Applies the labels an issue form's answers imply to a newly opened issue.
- *
- * Loaded by the sibling `action.yml` through `actions/github-script`, which
- * is why this file is CommonJS and exports the github-script contract: a
- * single async function taking the `{ github, context, core }` toolkit that
- * action injects. Nothing imports it and it belongs to no workspace — it runs
- * only on the runner, so it stays dependency-free and plain ES2022.
- *
- * A form can only apply fixed labels. This fills the gap: it reads the
- * answers GitHub writes into the issue body, one `### Field label` heading per
- * field, and adds the labels mapped to each answer below. It only adds; it
- * never removes, so a label triage has set is left alone.
- *
- * @note Impure — reads an issue and writes its labels through the GitHub API.
- */
-
 // Field label → answer → labels. The field labels and answers must match the
 // forms in `.github/ISSUE_TEMPLATE/` exactly, since they are read back from
 // the issue body. The two "kind" dropdowns use different field labels so the
@@ -70,6 +53,22 @@ function parseAnswers(body) {
   return answers;
 }
 
+/**
+ * Applies the labels an issue form's answers imply to a newly opened issue.
+ *
+ * Loaded by the sibling `action.yml` through `actions/github-script`, which
+ * is why this file is CommonJS and exports the github-script contract: a
+ * single async function taking the `{ github, context, core }` toolkit that
+ * action injects. Nothing imports it and it belongs to no workspace — it runs
+ * only on the runner, so it stays dependency-free and plain ES2022.
+ *
+ * A form can only apply fixed labels. This fills the gap: it reads the
+ * answers GitHub writes into the issue body, one `### Field label` heading per
+ * field, and adds the labels mapped to each answer below. It only adds; it
+ * never removes, so a label triage has set is left alone.
+ *
+ * @note Impure — reads an issue and writes its labels through the GitHub API.
+ */
 async function applyIssueFormLabels({ github, context, core }) {
   const { owner, repo } = context.repo;
   const issue = context.payload.issue;

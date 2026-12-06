@@ -9,4 +9,8 @@ runs:
   steps:
     - name: Find the patch in bun.lock
       shell: bash
-      run: ${{ github.action_path }}/check-patch-applies.sh "${{ inputs.dependency }}"
+      # The input goes through the environment, not the command line, so no
+      # expression is expanded into the shell script.
+      env:
+        DEPENDENCY: ${{ inputs.dependency }}
+      run: '"$GITHUB_ACTION_PATH/check-patch-applies.sh" "$DEPENDENCY"'

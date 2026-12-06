@@ -2,19 +2,22 @@
  * The component entity route's query contract, lifted to the route level
  * (the P-2 D3 pattern `probeQuery.ts` established): the compiled
  * `ComponentEntityQuery` operation plus the one variables builder, exported
- * from one module so the server prepare step (`routes.ts` meta), the client
- * prefetch seam (`warmRouteQuery`), and the page's hook all execute the
+ * from one module so the route's `warm` and the page's hook all execute the
  * same operation with byte-identical variables.
  *
  * This module imports the GENERATED artifact rather than declaring a tag:
- * it sits on the server bricks' native import chain (via `appRoutes`),
+ * it sits on the server's import chain (via `appRoutes`),
  * where no Vite transform rewrites tags. The tag lives next to the page
  * component (`ComponentEntityPage.tsx`) as relay-compiler's source of
  * truth.
  */
 
-import type { RouteQueryEntry } from "#relay";
-import type { ComponentEntityQuery$variables } from "#relay/__generated__/ComponentEntityQuery.graphql.js";
+import { warmQuery } from "@canonical/prism";
+import type { NavigationContext } from "@canonical/router-core";
+import type {
+  ComponentEntityQuery,
+  ComponentEntityQuery$variables,
+} from "#relay/__generated__/ComponentEntityQuery.graphql.js";
 import componentEntityQueryNode from "#relay/__generated__/ComponentEntityQuery.graphql.js";
 
 /** How many related entities each relation list shows (v1: no paging UI). */
@@ -36,10 +39,19 @@ export const componentEntityVariables = (
 });
 
 /**
- * The route's one query entry — parked under BOTH `meta` (the P-2 server
- * prepare contract) and `prefetch` (the P-5 warm-up seam) by `routes.ts`.
+ * The route's `warm`: fetches the query into the page's Relay environment
+ * ahead of the page, and does nothing when the store already holds it.
  */
-export const componentEntityRouteEntry: RouteQueryEntry = {
-  query: componentEntityQueryNode,
-  variables: componentEntityVariables,
-};
+export const warmComponentEntity = (
+  params: Readonly<Record<string, unknown>>,
+  _search: unknown,
+  { context, signal }: NavigationContext,
+): Promise<void> =>
+  warmQuery<ComponentEntityQuery>(
+    context.environment,
+    componentEntityQueryNode,
+    componentEntityVariables(params),
+    {
+      signal,
+    },
+  );

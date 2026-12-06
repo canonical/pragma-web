@@ -1,0 +1,109 @@
+{
+  "name": "@canonical/prism",
+  "description": "The site engine of Prism: a site's navigation, layout, command palette, search page and server render, built on its own route table",
+  "version": "0.50.0",
+  "type": "module",
+  "module": "dist/esm/index.js",
+  "types": "dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js"
+    },
+    "./server": {
+      "types": "./dist/types/server.d.ts",
+      "import": "./dist/esm/server.js"
+    }
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "author": {
+    "email": "webteam@canonical.com",
+    "name": "Canonical Webteam"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/canonical/pragma-web"
+  },
+  "license": "LGPL-3.0",
+  "bugs": {
+    "url": "https://github.com/canonical/pragma-web/issues"
+  },
+  "homepage": "https://github.com/canonical/pragma-web#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun run build:package",
+    "build:all": "bun run build:package && bun run build:storybook",
+    "build:package": "bun run build:package:tsc && bun run build:package:copycss",
+    "build:package:tsc": "tsc -p tsconfig.build.json",
+    "build:package:copycss": "copyfiles -u 1 'src/lib/{,**/}*.css' dist/esm",
+    "build:storybook": "storybook build",
+    "check": "bun run check:biome && bun run check:ts && bun run check:relay && bun run check:webarchitect",
+    "check:webarchitect": "webarchitect library",
+    "check:fix": "bun run check:biome:fix && bun run check:ts",
+    "check:biome": "biome check",
+    "check:biome:fix": "biome check --write",
+    "check:relay": "bun run relay && git diff --exit-code -- src/lib/graphql/__generated__/ src/lib/searchQuery/__generated__/ src/testing/graph/__generated__/ && test -z \"$(git ls-files --others --exclude-standard -- src/lib/graphql/__generated__/ src/lib/searchQuery/__generated__/ src/testing/graph/__generated__/)\"",
+    "check:ts": "tsc --noEmit",
+    "relay": "bun scripts/writeSchema.ts && relay-compiler",
+    "storybook": "storybook dev -p 6016 --no-open --host 0.0.0.0",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@canonical/react-ds-global": "^0.50.0",
+    "@canonical/react-ssr": "^0.50.0"
+  },
+  "peerDependencies": {
+    "@canonical/react-hooks": "^0.50.0",
+    "@canonical/router-core": "^0.50.0",
+    "@canonical/router-react": "^0.50.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-relay": "^21.0.1",
+    "relay-runtime": "^21.0.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@canonical/biome-config": "^0.51.0",
+    "@canonical/prism-contract": "^0.51.0",
+    "@canonical/react-hooks": "^0.50.0",
+    "@canonical/router-core": "^0.50.0",
+    "@canonical/router-react": "^0.50.0",
+    "@canonical/storybook-config": "^0.50.0",
+    "@canonical/styles": "^0.50.0",
+    "@canonical/typescript-config-react": "^0.50.0",
+    "@canonical/vitest-config-react": "^0.50.0",
+    "@canonical/webarchitect": "^0.51.0",
+    "@storybook/react-vite": "^10.6.0",
+    "@testing-library/jest-dom": "^7.0.0",
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "^26.0.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@types/react-relay": "^18.2.1",
+    "@types/relay-runtime": "^20.1.1",
+    "@vitejs/plugin-react": "^6.0.0",
+    "@vitest/coverage-v8": "^5.0.0",
+    "axe-core": "^4.11.1",
+    "copyfiles": "^2.4.1",
+    "graphql": "^17.0.0",
+    "jsdom": "^31.0.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-relay": "^21.0.1",
+    "relay-compiler": "^21.0.1",
+    "relay-runtime": "^21.0.1",
+    "storybook": "^10.6.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.0.1",
+    "vitest": "^5.0.0"
+  }
+}

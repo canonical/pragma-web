@@ -1,23 +1,33 @@
 import { useTranslation } from "@canonical/i18n-react";
 import { Head } from "@canonical/react-head";
-import { type ReactElement, Suspense } from "react";
+import { type ReactElement, Suspense, useSyncExternalStore } from "react";
 import { useRelayEnvironment } from "react-relay";
-import { createOperationDescriptor, getRequest } from "relay-runtime";
 import { CodeMessage } from "#lib";
+import { hasServerAnswer } from "#relay";
 import ErrorBoundary from "./ErrorBoundary.js";
 import ProductList, { PAGE_SIZE, productListQuery } from "./ProductList.js";
+
+const subscribeToNothing = () => () => {};
+
+/**
+ * `true` on the server and during the browser's hydration pass, `false`
+ * once the page has hydrated (React re-renders when it flips).
+ */
+function useIsHydrating(): boolean {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    () => false,
+    () => true,
+  );
+}
 
 export default function CatalogPage(): ReactElement {
   const { t } = useTranslation();
 
   const environment = useRelayEnvironment();
   const canRenderQuery =
-    typeof document !== "undefined" ||
-    environment.check(
-      createOperationDescriptor(getRequest(productListQuery), {
-        count: PAGE_SIZE,
-      }),
-    ).status === "available";
+    !useIsHydrating() ||
+    hasServerAnswer(environment, productListQuery, { count: PAGE_SIZE });
 
   return (
     <section aria-labelledby="catalog-title">
@@ -39,11 +49,12 @@ export default function CatalogPage(): ReactElement {
       */}
       {/*
         On the server, the query renders only when the route's warm already
-        filled the store — after a failed or timed-out fetch, querying here
-        would re-issue the same doomed request mid-stream. The loading
-        fallback is rendered instead and the client fetches after hydration;
-        markup matches, since a client without payloads paints the same
-        fallback via Suspense first.
+        filled the store — after a failed, partial or timed-out answer,
+        querying here would re-issue the same doomed request mid-stream. The
+        loading text is rendered instead. The browser's hydration pass makes
+        the same choice, rendering the query only when the server sent its
+        answer, so the markup matches. Once hydrated, the browser renders the
+        query, which fetches what the server did not send.
       */}
       {canRenderQuery ? (
         <ErrorBoundary fallback={<p role="alert">{t("catalog.error")}</p>}>

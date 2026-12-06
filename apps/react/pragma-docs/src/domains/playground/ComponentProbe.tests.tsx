@@ -10,7 +10,7 @@ import { Suspense } from "react";
 import { RelayEnvironmentProvider } from "react-relay";
 import type { FetchFunction } from "relay-runtime";
 import { describe, expect, it, vi } from "vitest";
-import { createEnvironment } from "#relay";
+import { createTestEnvironment } from "#testing";
 import componentProbeRecords from "./__fixtures__/componentProbeRecords.js";
 import ComponentProbe from "./ComponentProbe.js";
 import { PROBE_URI } from "./probeQuery.js";
@@ -26,7 +26,7 @@ const renderProbe = (
 ) =>
   render(
     <RelayEnvironmentProvider
-      environment={createEnvironment({ records, fetchFn })}
+      environment={createTestEnvironment({ records, fetchFn })}
     >
       <Suspense fallback={<p>suspended</p>}>
         <ComponentProbe uri={PROBE_URI} />

@@ -1,9 +1,9 @@
 // This file is generated: run `bun run generate:modifier-families` to change it.
 export const MODIFIER_FAMILIES = {
   /** @implements ds:global.modifier_family.anticipation */
-  anticipation: ["constructive", "destructive", "caution"],
+  anticipation: ["constructive", "caution", "destructive"],
   /** @implements ds:global.modifier_family.color */
-  color: ["dark", "light"],
+  color: ["light", "dark"],
   /** @implements ds:global.modifier_family.color_vision */
   color_vision: ["typical", "protan", "deutan", "tritan", "achromat"],
   /** @implements ds:global.modifier_family.contrast */
@@ -13,15 +13,15 @@ export const MODIFIER_FAMILIES = {
   /** @implements ds:global.modifier_family.emphasis */
   emphasis: ["muted", "highlighted", "branded"],
   /** @implements ds:global.modifier_family.importance */
-  importance: ["tertiary", "secondary", "primary"],
+  importance: ["primary", "secondary", "tertiary"],
   /** @implements ds:global.modifier_family.lifecycle */
-  lifecycle: ["failed", "completed", "in_progress", "planned"],
+  lifecycle: ["planned", "in_progress", "completed", "failed"],
   /** @implements ds:global.modifier_family.release */
-  release: ["stable", "beta", "alpha", "experimental"],
+  release: ["experimental", "alpha", "beta", "stable"],
   /** @implements ds:global.modifier_family.severity */
   severity: ["information", "warning", "error"],
   /** @implements ds:global.modifier_family.support */
-  support: ["deprecated", "end_of_life", "lts"],
+  support: ["lts", "deprecated", "end_of_life"],
   /** @implements ds:global.modifier_family.surface */
-  surface: ["layer3", "layer2", "layer1", "contrasted"],
+  surface: ["layer1", "layer2", "layer3", "contrasted"],
 } as const;

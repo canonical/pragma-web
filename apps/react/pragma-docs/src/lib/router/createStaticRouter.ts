@@ -1,16 +1,7 @@
 // =============================================================================
-// A static (server-positioned) router for this app's SSR paths and tests.
-//
-// `@canonical/router-core` ships this behaviour as `createStaticRouter` but
-// does NOT export it — main's public surface is `createRouter` plus adapters.
-// Rather than re-implement the synchronous hydrate at 20-odd call sites (and
-// silently lose it at the ones that forget), the shape lives here once, built
-// entirely from the router's PUBLIC api: `createRouter` + `createServerAdapter`
-// + `hydrate`.
-//
-// It is app-local on purpose. The despecialization keeps this repository's
-// shared packages as main defines them; where the app needs a convenience main
-// does not publish, the app owns the convenience.
+// A router positioned on one address, for the tests and stories that render a
+// page outside the site's own entries. Built from the router's public api:
+// `createRouter` + `createServerAdapter` + `hydrate`.
 // =============================================================================
 
 import type {
@@ -21,6 +12,7 @@ import type {
   RouterOptions,
 } from "@canonical/router-core";
 import { createRouter, createServerAdapter } from "@canonical/router-core";
+import offlineContext from "./offlineContext.js";
 
 /**
  * Create a static router for server-side rendering.
@@ -46,13 +38,17 @@ export default function createStaticRouter<
 >(
   routes: TRoutes,
   url: string | URL,
-  options?: Omit<RouterOptions<TNotFound>, "adapter" | "initialUrl">,
+  options?: Omit<
+    RouterOptions<TNotFound>,
+    "adapter" | "initialUrl" | "context"
+  >,
 ): Router<TRoutes, TNotFound> & {
   readonly match: RouterMatch<TRoutes, TNotFound> | null;
 } {
   const router = createRouter(routes, {
     ...options,
     adapter: createServerAdapter(url),
+    context: offlineContext,
   });
 
   const matchResult = router.match(url);

@@ -15,6 +15,9 @@
       "default": "./dist/esm/previewConfig.js"
     }
   },
+  "files": [
+    "dist"
+  ],
   "author": {
     "email": "webteam@canonical.com",
     "name": "Canonical Webteam"
@@ -61,7 +64,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
-    "@canonical/biome-config": "0.47.0",
+    "@canonical/biome-config": "^0.51.0",
     "@canonical/typescript-config-react": "^0.50.0",
     "@testing-library/jest-dom": "^7.0.0",
     "@testing-library/react": "^16.3.2",
@@ -76,6 +79,7 @@
     "vitest": "^5.0.0"
   },
   "peerDependencies": {
+    "storybook": "^10.6.0",
     "typescript": "^5.9.3 || ^6.0.0 || ^7.0.0"
   }
 }

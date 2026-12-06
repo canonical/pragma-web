@@ -227,7 +227,16 @@ from the filled store.
 network is built with [`relay-runtime-network`](https://www.npmjs.com/package/relay-runtime-network),
 following its README's "SSR request-scoped recipe" and "Replay capture": on
 the server, `createServerEnvironment` adds the library's replay collector, and
-the page embeds the responses it captured; in the browser, `createEnvironment`
+the page embeds the responses it captured. Only an answer that succeeded,
+with data and no `errors`, reaches the server's store and is captured, and
+only its `data` is embedded, never its `extensions`. A failed or partial
+answer fails on the server like a failed status: the page renders that
+query's loading state, no upstream error text reaches it, and the browser
+fetches the query itself; failing the whole operation on any field error is
+this application's policy, a conservative default, not the library's. To
+relax it, accept the data in `failOnPartialAnswer`
+(`src/relay/createServerEnvironment.ts`) when every errored path is
+nullable, and still embed only the `data`, never the `errors`; in the browser, `createEnvironment`
 answers the first operations from them through the library's hydrated replay
 executor, once each, so the first render fetches nothing, and sends anything
 else to the endpoint.

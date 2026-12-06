@@ -19,17 +19,16 @@ locally, run `bun run preview:bun` instead.
 
 ## Running the app
 
-The server scripts form a **2×3 matrix** — two modes (development and preview)
-across three targets (a client-only SPA, SSR on Bun, SSR on Node/Express):
+The server scripts form a **2×2 matrix** — two modes (development and preview)
+across two targets (a client-only SPA, and SSR on Bun):
 
 |                  | `dev` — transform, HMR | `preview` — compiled, production-faithful |
 | ---------------- | ---------------------- | ----------------------------------------- |
 | **SPA** (no SSR) | `bun run dev`          | `bun run preview`                         |
 | **SSR · Bun**    | `bun run dev:bun`      | `bun run preview:bun`                     |
-| **SSR · Node**   | `bun run dev:express`  | `bun run preview:express`                 |
 
-The naming is systematic: the bare name is the **SPA**, the `:bun` / `:express`
-suffix selects the **SSR runtime**, and the `dev` / `preview` prefix selects the
+The naming is systematic: the bare name is the **SPA**, the `:bun`
+suffix selects **server rendering**, and the `dev` / `preview` prefix selects the
 **mode**. Reach for `dev:*` while building — it is the fast inner loop, with HMR
 and no build step — and for `preview:*` when testing optimized assets locally.
 The preview commands compile the client in `preview` mode, which allows the
@@ -78,10 +77,10 @@ summon wrapper sidebar           # a layout wrapper
 ```bash
 bun run test          # unit + component tests (Vitest, jsdom)
 bun run test:coverage # the same, with a coverage report
-bun run test:e2e      # boots all six matrix servers and asserts each serves
+bun run test:e2e      # boots all four matrix servers and asserts each serves
 ```
 
-`test:e2e` is an end-to-end test *of the build*: it runs each of the six server
+`test:e2e` is an end-to-end test *of the build*: it runs each of the four server
 scripts — including the compiled builds that `preview:*` performs — and asserts
 that every server returns a rendered document and serves its client assets with
 the correct content type.
@@ -90,8 +89,10 @@ the correct content type.
 
 ```
 src/
-├── client/         Client entry (hydration)
-├── server/         Server entry, compiled renderer, dev servers, sitemap, and
+├── client/         The browser entry, written out: it reads the page data,
+│                   creates the Relay environment and router, and hydrates
+├── server/         The page step (Prism's renderPage with this site's
+│                   routes, Shell and environment), the Bun servers, and
 │                   `graph.ts` — TRANSPORT ONLY. The graph is not assembled
 │                   here; it comes from @canonical/prism-pragma-provider.
 ├── domains/        Feature domains (each owns its routes and pages).
@@ -110,9 +111,11 @@ src/
 │                   and generated artifacts (__generated__/)
 ├── styles/         Application CSS
 ├── assets/         Assets imported in code (bundled and hashed by Vite)
-└── routes.tsx      Root route map
+├── Shell.tsx       The providers around the router's outlet
+└── routes.tsx      Root route map: a lens is its routes (`meta.lens` on the
+                    list route, `meta.lensOf` on the others)
 public/             Files served verbatim at a fixed URL (favicon, robots.txt)
-test/e2e/           The 2×3 server-matrix end-to-end suite
+test/e2e/           The 2×2 server-matrix end-to-end suite
 ```
 
 Domains are the unit of feature organisation: each owns its routes and pages, so
@@ -166,8 +169,8 @@ cache instead, for unpublished ontology work). See
 [the provider's README](../../../packages/prism/pragma-provider/README.md)
 for the source layout it expects. This is a prerequisite of *that provider*,
 not of this app: any provider implementing `@canonical/prism-contract` can take
-its place — `@canonical/prism-graph-example` is a second one, written by
-hand without the compiler — and set `VITE_GRAPHQL_URL`.
+its place — `@canonical/prism-graph-example`, in canonical/pragma-core, is a
+second one, written by hand without the compiler — and set `VITE_GRAPHQL_URL`.
 
 **The schema is generated, and gated.** `src/relay/schema.graphql` is what
 relay-compiler validates every operation against. `bun run schema`

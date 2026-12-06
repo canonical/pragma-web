@@ -1,8 +1,7 @@
 import { Head } from "@canonical/react-head";
 import type React from "react";
-import { Suspense } from "react";
 import { graphql, useLazyLoadQuery } from "react-relay";
-import ErrorBoundary from "#lib/ErrorBoundary";
+import { QueryBoundary } from "#lib/QueryBoundary";
 import type { StandardsIndexQuery } from "#relay/__generated__/StandardsIndexQuery.graphql.js";
 import standardsIndexQueryNode from "#relay/__generated__/StandardsIndexQuery.graphql.js";
 import { StandardsIndex } from "../StandardsIndex/index.js";
@@ -61,17 +60,18 @@ const StandardsPage = ({
     >
       <Head title="Standards" />
       <h1 id="lens-standards-title">Standards</h1>
-      <ErrorBoundary
-        fallback={
+      <QueryBoundary
+        error={
           <p role="alert">
             The graph query failed. Is the dev backend up? Reload to retry.
           </p>
         }
+        loading={<p>Loading the standards…</p>}
+        query={standardsIndexQueryNode}
+        variables={standardsIndexVariables()}
       >
-        <Suspense fallback={<p>Loading the standards…</p>}>
-          <IndexContent />
-        </Suspense>
-      </ErrorBoundary>
+        <IndexContent />
+      </QueryBoundary>
     </section>
   );
 };

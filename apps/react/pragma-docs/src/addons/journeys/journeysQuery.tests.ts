@@ -17,13 +17,15 @@
  * exact failure this lens exists to expose — so both are pinned here.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { createTestEnvironment } from "#testing";
 import {
   JOB_PAGE_SIZE,
+  journeysExplorerQueryNode,
   journeysExplorerVariables,
-  journeysRouteEntry,
   PAIRING_PAGE_SIZE,
   readJobParam,
+  warmJourneys,
 } from "./journeysQuery.js";
 
 const JOB = "sem://design-system-docs#job.l3";
@@ -73,31 +75,37 @@ describe("readJobParam", () => {
   });
 });
 
-describe("journeysRouteEntry", () => {
-  it("carries a compiled operation with real text (the P-2 contract)", () => {
-    expect(typeof journeysRouteEntry.query.params.text).toBe("string");
-    expect(journeysRouteEntry.query.params.text?.length).toBeGreaterThan(0);
-    expect(journeysRouteEntry.query.params.name).toBe("JourneysExplorerQuery");
+describe("warmJourneys", () => {
+  it("carries a compiled operation with real text", () => {
+    expect(journeysExplorerQueryNode.params.text?.length).toBeGreaterThan(0);
+    expect(journeysExplorerQueryNode.params.name).toBe("JourneysExplorerQuery");
   });
 
   it("roots at pairings and reads composes through the Surface interface", () => {
-    // The R2 finding, pinned in the shipped operation text: a `views` root
-    // structurally cannot see the composes edges that hang off lenses.
-    const text = journeysRouteEntry.query.params.text ?? "";
+    // A `views` root structurally cannot see the composes edges that hang
+    // off lenses.
+    const text = journeysExplorerQueryNode.params.text ?? "";
     expect(text).toContain("head: pairings(first:");
     expect(text).toContain("tail: pairings(last:");
     expect(text).toContain("pairsSurface");
     expect(text).toContain("composes");
   });
 
-  it("builds identical variables to the direct builder", () => {
-    // The seams must agree byte for byte or the SSR-warmed store will not
-    // fulfil the component's read.
-    expect(journeysRouteEntry.variables({ job: JOB }, {})).toEqual(
+  it("fetches with the variables the page reads with", async () => {
+    // The two must agree or the warmed store will not fulfil the page's read.
+    const fetchFn = vi.fn(() => Promise.resolve({ data: {} }));
+    const environment = createTestEnvironment({ fetchFn });
+    const navigation = {
+      context: { environment },
+      signal: new AbortController().signal,
+    };
+
+    await warmJourneys({ job: JOB }, {}, navigation).catch(() => {});
+    await warmJourneys({}, {}, navigation).catch(() => {});
+
+    expect(fetchFn.mock.calls.map((call) => (call as unknown[])[1])).toEqual([
       journeysExplorerVariables(JOB),
-    );
-    expect(journeysRouteEntry.variables({}, {})).toEqual(
       journeysExplorerVariables(undefined),
-    );
+    ]);
   });
 });

@@ -8,6 +8,7 @@ import { RouterProvider } from "@canonical/router-react";
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { offlineContext } from "#lib/router";
 import LensBreadcrumbs from "./LensBreadcrumbs.js";
 
 const bareRoutes: RouteMap = {
@@ -21,7 +22,10 @@ const bareRoutes: RouteMap = {
 const renderAt = (url: string, node: ReactElement): string =>
   renderToString(
     <RouterProvider
-      router={createRouter(bareRoutes, { adapter: createMemoryAdapter(url) })}
+      router={createRouter(bareRoutes, {
+        adapter: createMemoryAdapter(url),
+        context: offlineContext,
+      })}
     >
       {node}
     </RouterProvider>,
