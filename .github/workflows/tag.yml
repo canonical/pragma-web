@@ -63,7 +63,7 @@ jobs:
           expected: ${{ env.MAIN_BRANCH }}
 
       - name: Set up the environment
-        uses: canonical/pragma-core/ci/actions/setup-env@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/setup-env@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           node-version: "24"
           build-command: bunx lerna run build:all
@@ -83,7 +83,7 @@ jobs:
           fetch-depth: 1
 
       - name: Set up the environment
-        uses: canonical/pragma-core/ci/actions/setup-env@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/setup-env@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           node-version: "24"
           build-command: bunx lerna run build:all
@@ -108,7 +108,7 @@ jobs:
           fetch-depth: 1
 
       - name: Set up the environment
-        uses: canonical/pragma-core/ci/actions/setup-env@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/setup-env@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           node-version: "24"
           build-command: bunx lerna run build:all
@@ -140,7 +140,7 @@ jobs:
           image-file: scripts/playwright-image.json
 
       - name: Set up the environment
-        uses: canonical/pragma-core/ci/actions/setup-env@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/setup-env@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           node-version: "24"
           build-command: bunx lerna run build:all
@@ -171,13 +171,13 @@ jobs:
           fetch-depth: 0
 
       - name: Set up the environment
-        uses: canonical/pragma-core/ci/actions/setup-env@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/setup-env@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           node-version: "24"
           build-command: bunx lerna run build:all
 
       - name: Set the committer identity
-        uses: canonical/pragma-core/ci/actions/setup-git@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/setup-git@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           # The committer is the person who dispatched the release.
           name: ${{ github.actor }}
@@ -185,7 +185,7 @@ jobs:
 
       - name: Bump, commit, tag and push the release, re-bumping if main moved
         id: bump
-        uses: canonical/pragma-core/ci/actions/bump-versions@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/bump-versions@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           release-type: ${{ github.event.inputs.release_type }}
           tag-prefix: v
@@ -222,7 +222,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up the environment
-        uses: canonical/pragma-core/ci/actions/setup-env@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/setup-env@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           node-version: "24"
           build-command: bunx lerna run build:all
@@ -234,7 +234,7 @@ jobs:
           registry-url: https://registry.npmjs.org
 
       - name: Publish the packages
-        uses: canonical/pragma-core/ci/actions/publish-packages@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/publish-packages@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           version: ${{ env.VERSION }}
 
@@ -245,7 +245,7 @@ jobs:
           file: pragma-implementations.v${{ env.VERSION }}.ttl
 
       - name: Create the release with the dataset attached
-        uses: canonical/pragma-core/ci/actions/create-release@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/create-release@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:

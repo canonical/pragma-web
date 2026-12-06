@@ -24,7 +24,7 @@ jobs:
       pull-requests: read
     steps:
       - name: Delete the caches nothing will restore
-        uses: canonical/pragma-core/ci/actions/prune-caches@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/prune-caches@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:

@@ -38,7 +38,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up the environment
-        uses: canonical/pragma-core/ci/actions/setup-env@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/setup-env@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           node-version: "24"
           build-command: "echo 'No build: the selection reads the project graph only.'"
@@ -78,7 +78,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up the environment
-        uses: canonical/pragma-core/ci/actions/setup-env@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/setup-env@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           node-version: "24"
           build-command: bunx nx affected -t build:all --base="$BASE" --head=HEAD

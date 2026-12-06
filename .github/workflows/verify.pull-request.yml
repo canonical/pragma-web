@@ -41,7 +41,7 @@ jobs:
 
       - name: Set up the environment
         id: setup
-        uses: canonical/pragma-core/ci/actions/setup-env@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/setup-env@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           node-version: ${{ matrix.node-version }}
           build-command: bunx nx affected -t build:all --base="origin/$BASE_REF" --head=HEAD
@@ -60,7 +60,7 @@ jobs:
         # cancels the run of the commit before it (see concurrency above).
       - name: Save the task cache
         if: ${{ steps.setup.outputs.nx-cache-hit != 'true' }}
-        uses: canonical/pragma-core/ci/actions/save-nx-cache@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/save-nx-cache@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           key: ${{ steps.setup.outputs.nx-cache-key }}
           max-age-days: 7
@@ -96,7 +96,7 @@ jobs:
 
       - name: Set up the environment
         id: setup
-        uses: canonical/pragma-core/ci/actions/setup-env@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/setup-env@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           node-version: '24'
           # The test tasks build what they need inside the container.
@@ -129,7 +129,7 @@ jobs:
         # restore prefix matches both families, and restores the newer one.
       - name: Save the task cache
         if: ${{ steps.pw.outputs.required == 'true' }}
-        uses: canonical/pragma-core/ci/actions/save-nx-cache@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/save-nx-cache@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           key: nx-remote-cache-${{ runner.os }}-${{ steps.os.outputs.version }}-24-browser-${{ github.sha }}
           max-age-days: 7
@@ -150,7 +150,7 @@ jobs:
           fetch-depth: 1
 
       - name: Set up the environment
-        uses: canonical/pragma-core/ci/actions/setup-env@17c504921353c8f407de40dd692d5e409bc601e0 # main after v0.49.0
+        uses: canonical/pragma-core/ci/actions/setup-env@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
         with:
           node-version: '24'
           # The collector scans sources only; no package build is needed.
