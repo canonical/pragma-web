@@ -225,6 +225,27 @@ describe("useMotion", () => {
       view();
       expect(state()).toBe("0 playing 1");
     });
+    it("measures against the browser's viewport where the browser cannot measure against a document", () => {
+      vi.stubGlobal(
+        "IntersectionObserver",
+        class {
+          constructor(callback: Watch, options: IntersectionObserverInit) {
+            if (options.root !== undefined) {
+              throw new TypeError("root is not an Element");
+            }
+            watchers.push({ callback, options });
+          }
+          observe(): void {}
+          disconnect(): void {}
+        },
+      );
+      render(<Harness scene={REMOVE} options={LEFT_OUT} />);
+      expect(
+        watchers.find((one) => one.options.rootMargin !== undefined)?.options,
+      ).toEqual({ rootMargin: NEAR });
+      near();
+      expect(drawn()).toBe("drawn at 0.55");
+    });
     it("draws at once when told to stop watching the viewport before the screen came near", () => {
       const { rerender } = render(
         <Harness scene={REMOVE} options={LEFT_OUT} />,

@@ -47,6 +47,37 @@ const findFrame = (screen: HTMLElement, name: string): HTMLElement | null =>
   ) ?? null;
 
 /**
+ * Watches for a screen to come near the viewport, once. Near is measured against the screen's own document:
+ * against the browser's viewport, a scene in a frame of the page, as a story in Storybook's canvas, is cut off
+ * at that frame's edge and comes near only once in view. A browser that cannot measure against a document
+ * measures against its viewport.
+ */
+const watchNear = (
+  screen: HTMLElement,
+  onNear: () => void,
+): IntersectionObserver => {
+  const watch = (within: IntersectionObserverInit): IntersectionObserver => {
+    const nearing = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        onNear();
+        nearing.disconnect();
+      },
+      { ...within, rootMargin: NEAR },
+    );
+    return nearing;
+  };
+  let nearing: IntersectionObserver;
+  try {
+    nearing = watch({ root: screen.ownerDocument });
+  } catch {
+    nearing = watch({});
+  }
+  nearing.observe(screen);
+  return nearing;
+};
+
+/**
  * Plays a scene over frames that are living parts of the page.
  *
  * The hook holds where the scene is and runs its clock. After every change of position it works out what the
@@ -299,16 +330,7 @@ const useMotion = (
       return;
     }
     const screen = assertPresent(screenRef.current, "the screen");
-    // Near is measured against the screen's own document: against the browser's viewport, a scene in a frame of
-    // the page, as a story in Storybook's canvas, is cut off at that frame's edge and comes near only once in view.
-    const nearing = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        setNear(true);
-        nearing.disconnect();
-      },
-      { root: screen.ownerDocument, rootMargin: NEAR },
-    );
+    const nearing = watchNear(screen, () => setNear(true));
     const watcher = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) {
@@ -326,7 +348,6 @@ const useMotion = (
       },
       { threshold: IN_VIEW },
     );
-    nearing.observe(screen);
     watcher.observe(screen);
     return () => {
       nearing.disconnect();
