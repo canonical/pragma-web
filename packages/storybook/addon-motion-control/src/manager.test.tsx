@@ -156,6 +156,16 @@ describe("manager", () => {
         [GLOBAL_KEY]: { reducedMotion: "never" },
       });
     });
+    it("reads System for a reduced motion the addon does not have, as a link written by hand may hold", () => {
+      vi.mocked(useGlobals).mockReturnValue([
+        { [GLOBAL_KEY]: { reducedMotion: "bogus" } },
+        updateGlobals,
+        {},
+        {},
+      ]);
+      const { container } = renderAdded(TOOL_ID);
+      expect(container.textContent).toBe("Motion:System");
+    });
     it("is locked while the story sets the global", () => {
       vi.mocked(useGlobals).mockReturnValue([
         { [GLOBAL_KEY]: { reducedMotion: "always" } },
