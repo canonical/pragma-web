@@ -1,6 +1,7 @@
 import { formatTime } from "@canonical/motion-control/dom";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { NEEDS_PROVIDER } from "../../constants.js";
 import { TURN_OFF, TURN_ON } from "../../testing/fixtures.js";
 import makeReport, { makeTick } from "../../testing/makeReport.js";
 import renderInTheme from "../../testing/renderInTheme.js";
@@ -52,6 +53,14 @@ describe("Panel", () => {
     expect(
       container.querySelector(".ds.motion-control-panel.mine"),
     ).toBeTruthy();
+  });
+
+  it("says why when the preview cannot reach the story's scenes", () => {
+    renderInTheme(
+      <Panel reports={[]} ticks={{}} unsupported onCommand={vi.fn()} />,
+    );
+    expect(screen.getByText(NEEDS_PROVIDER)).toBeTruthy();
+    expect(screen.queryByText("No motion scene in this story.")).toBeNull();
   });
 
   it("shows the scene's title, speed, time and steps, with the time out of any live region", () => {

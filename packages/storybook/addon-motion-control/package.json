@@ -89,8 +89,8 @@
     "vitest": "^5.0.0"
   },
   "peerDependencies": {
-    "@canonical/motion-control": ">=0.51.0 <1.0.0",
-    "@canonical/react-motion-control": ">=0.51.0 <1.0.0",
+    "@canonical/motion-control": ">=0.50.0 <1.0.0",
+    "@canonical/react-motion-control": ">=0.50.0 <1.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "storybook": "^10.6.0"

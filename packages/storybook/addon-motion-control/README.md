@@ -12,7 +12,7 @@ A Storybook addon for the scenes of [`@canonical/motion-control`](../../runtime/
 bun add -D @canonical/storybook-addon-motion-control
 ```
 
-`@canonical/react-motion-control` and `@canonical/motion-control` (0.51.0 or later: the first release with `MotionProvider`, so both come from one release and share one copy of the core), `react` and `react-dom` (19) and `storybook` are peer dependencies.
+`@canonical/react-motion-control` and `@canonical/motion-control` (from one release, so they share one copy of the core), `react` and `react-dom` (19) and `storybook` are peer dependencies. The addon reaches scenes through `MotionProvider`, which `@canonical/react-motion-control` has from 0.51.0: with an older one, stories are left as they are and the Motion panel says that it needs 0.51.0 or later.
 
 ## Setup
 

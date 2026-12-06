@@ -30,6 +30,14 @@ export const EVENT_LISTEN = `${ADDON_ID}/listen`;
 export const EVENT_RELEASE = `${ADDON_ID}/release`;
 /** The preview says a story's bridge is in the page, so the manager forgets the last story and listens again. */
 export const EVENT_READY = `${ADDON_ID}/ready`;
+/**
+ * The preview says it cannot reach the story's scenes: the `@canonical/react-motion-control` it has is older
+ * than 0.51.0 and has no `MotionProvider`.
+ */
+export const EVENT_UNSUPPORTED = `${ADDON_ID}/unsupported`;
+/** What the panel says when the preview cannot reach the story's scenes. */
+export const NEEDS_PROVIDER =
+  "The Motion panel needs @canonical/react-motion-control 0.51.0 or later, the first with MotionProvider.";
 /** The preview tells the manager how far the recording of a scene is, with a `Recording`. */
 export const EVENT_RECORDING = `${ADDON_ID}/recording`;
 

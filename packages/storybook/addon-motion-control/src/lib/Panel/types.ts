@@ -8,6 +8,8 @@ interface OwnProps {
   ticks: Record<string, SceneTick>;
   /** How far the last recording is, while one runs, or how it ended. */
   recording?: Recording;
+  /** Whether the preview cannot reach the story's scenes, its `@canonical/react-motion-control` being too old. */
+  unsupported?: boolean;
   /** Called with what the reader asks of a scene. */
   onCommand: (command: Command) => void;
 }

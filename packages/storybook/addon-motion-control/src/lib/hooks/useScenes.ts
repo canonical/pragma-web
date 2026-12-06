@@ -12,6 +12,7 @@ import {
   EVENT_RELEASE,
   EVENT_SCENES,
   EVENT_TICKS,
+  EVENT_UNSUPPORTED,
   HEARTBEAT,
 } from "../../constants.js";
 import type {
@@ -42,6 +43,7 @@ const useScenes = (
   const [reports, setReports] = useState<SceneReport[]>([]);
   const [ticks, setTicks] = useState<Record<string, SceneTick>>({});
   const [recording, setRecording] = useState<Recording>();
+  const [unsupported, setUnsupported] = useState(false);
   const listen = useRef<() => void>(undefined);
   // A listener that does not want ticks keeps none, so it does not draw again as the scenes move.
   const wants = useRef(wantsTicks);
@@ -51,6 +53,7 @@ const useScenes = (
     setReports([]);
     setTicks({});
     setRecording(undefined);
+    setUnsupported(false);
   };
   const emit = useChannel({
     [STORY_CHANGED]: forget,
@@ -64,6 +67,7 @@ const useScenes = (
       }));
     },
     [EVENT_RECORDING]: (told: Recording) => setRecording(told),
+    [EVENT_UNSUPPORTED]: () => setUnsupported(true),
     [EVENT_READY]: () => {
       forget();
       listen.current?.();
@@ -90,7 +94,7 @@ const useScenes = (
     },
     [emit],
   );
-  return { reports, ticks, recording, command };
+  return { reports, ticks, recording, unsupported, command };
 };
 
 export default useScenes;

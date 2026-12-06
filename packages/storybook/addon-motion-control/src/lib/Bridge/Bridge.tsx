@@ -1,8 +1,6 @@
 import type { Scene } from "@canonical/motion-control/cast";
-import {
-  MotionProvider,
-  type UseMotionResult,
-} from "@canonical/react-motion-control";
+import type { UseMotionResult } from "@canonical/react-motion-control";
+import * as motionReact from "@canonical/react-motion-control";
 import { useCallback, useContext, useEffect, useRef } from "react";
 import {
   EVENT_COMMAND,
@@ -12,6 +10,7 @@ import {
   EVENT_RELEASE,
   EVENT_SCENES,
   EVENT_TICKS,
+  EVENT_UNSUPPORTED,
   LAPSE,
   REPORT_INTERVAL,
 } from "../../constants.js";
@@ -21,6 +20,10 @@ import tickScene from "../tickScene.js";
 import type { Command, Listening, Recording, RecordStop } from "../types.js";
 import Context from "./Context.js";
 import type { BridgeProps } from "./types.js";
+
+// A `@canonical/react-motion-control` older than 0.51.0 has no `MotionProvider`; read through the namespace, it
+// is then missing rather than an import that breaks the story.
+const { MotionProvider } = motionReact as Partial<typeof motionReact>;
 
 /** A use of a scene in the story, as it last said it plays. */
 interface Played {
@@ -38,7 +41,8 @@ interface Listener {
  * Joins the scenes of a story to the manager. It forces the toolbar's settings on them, tells the manager what
  * scenes there are and where each of them is while a panel listens, and moves them as the manager asks. A
  * story holds one bridge, made afresh for each story, so the manager hears of the scenes of the story in view
- * only; a bridge inside another does nothing of its own.
+ * only; a bridge inside another does nothing of its own. With a `@canonical/react-motion-control` that has no
+ * `MotionProvider`, the story is left as it is and the panel is told why.
  *
  * What scenes there are is told when one comes, goes or is laid out again; where they are, in small ticks of
  * the scenes that moved, gathered every `REPORT_INTERVAL`. Nothing is told while nobody listens.
@@ -208,6 +212,11 @@ const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
         ticks,
         lapse: setTimeout(() => forget(listener), LAPSE),
       });
+      // Without a provider to reach them, the story's scenes cannot be told of: the panel says why.
+      if (MotionProvider === undefined) {
+        emit(EVENT_UNSUPPORTED);
+        return;
+      }
       if (known === undefined && running.current !== undefined) {
         emit(EVENT_RECORDING, running.current);
       }
@@ -236,7 +245,7 @@ const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
     };
   }, [channel, emit, record, schedule, nested]);
 
-  if (nested) return children;
+  if (nested || MotionProvider === undefined) return children;
   return (
     <Context value>
       <MotionProvider

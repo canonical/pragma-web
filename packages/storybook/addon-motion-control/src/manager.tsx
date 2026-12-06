@@ -25,14 +25,16 @@ import type { MotionGlobals } from "./lib/types.js";
 
 /** The player, while it is in view: told by the preview where the story's scenes are, and telling it what the reader asks. */
 const PlayerPanel = () => {
-  const { reports, ticks, recording, command } = useScenes("panel", {
-    ticks: true,
-  });
+  const { reports, ticks, recording, unsupported, command } = useScenes(
+    "panel",
+    { ticks: true },
+  );
   return (
     <Panel
       reports={reports}
       ticks={ticks}
       recording={recording}
+      unsupported={unsupported}
       onCommand={command}
     />
   );

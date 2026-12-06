@@ -25,6 +25,8 @@ export interface UseScenesResult {
   ticks: Record<string, SceneTick>;
   /** How far the last recording is, while one runs, or how it ended until the next command. */
   recording: Recording | undefined;
+  /** Whether the preview cannot reach the story's scenes, its `@canonical/react-motion-control` being too old. */
+  unsupported: boolean;
   /** Asks the preview to do something to a scene. */
   command: (command: Command) => void;
 }

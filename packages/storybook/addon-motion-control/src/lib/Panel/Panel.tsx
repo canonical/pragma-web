@@ -28,6 +28,7 @@ import {
   Toolbar,
 } from "storybook/internal/components";
 import { type StorybookTheme, useTheme } from "storybook/theming";
+import { NEEDS_PROVIDER } from "../../constants.js";
 import nameStep from "../nameStep.js";
 import type { Command, Recording, SceneTick } from "../types.js";
 import { Scrubber, Steps } from "./common/index.js";
@@ -79,6 +80,7 @@ const Panel = ({
   reports,
   ticks,
   recording,
+  unsupported = false,
   onCommand,
   className,
   style,
@@ -139,10 +141,17 @@ const Panel = ({
   if (report === undefined) {
     return (
       <section className={classes} style={style} {...rest}>
-        <EmptyTabContent
-          title="No motion scene in this story."
-          description="A story shows a scene with MotionScene, MotionHint, MotionSlide or a figure made with useMotion."
-        />
+        {unsupported ? (
+          <EmptyTabContent
+            title="Motion control cannot reach this story's scenes."
+            description={NEEDS_PROVIDER}
+          />
+        ) : (
+          <EmptyTabContent
+            title="No motion scene in this story."
+            description="A story shows a scene with MotionScene, MotionHint, MotionSlide or a figure made with useMotion."
+          />
+        )}
       </section>
     );
   }

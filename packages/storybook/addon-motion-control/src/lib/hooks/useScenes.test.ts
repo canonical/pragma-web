@@ -13,6 +13,7 @@ import {
   EVENT_RELEASE,
   EVENT_SCENES,
   EVENT_TICKS,
+  EVENT_UNSUPPORTED,
   HEARTBEAT,
 } from "../../constants.js";
 import { TURN_ON } from "../../testing/fixtures.js";
@@ -138,5 +139,13 @@ describe("useScenes", () => {
     hear(EVENT_TICKS, [makeTick("a", { playing: true })]);
     expect(result.current.ticks).toEqual({});
     expect(draws).toBe(before);
+  });
+  it("says when the preview cannot reach the scenes, until another story is chosen", () => {
+    const { result } = renderHook(() => useScenes("panel"));
+    expect(result.current.unsupported).toBe(false);
+    hear(EVENT_UNSUPPORTED);
+    expect(result.current.unsupported).toBe(true);
+    hear(STORY_CHANGED);
+    expect(result.current.unsupported).toBe(false);
   });
 });
