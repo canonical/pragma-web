@@ -91,6 +91,11 @@ export interface UseMotionResult {
   speeds: number[];
   /** Whether the scene starts again at its end. */
   loop: boolean;
+  /**
+   * Whether the scene plays as cuts, for reduced motion: as a provider that forces it says, else the scene's own
+   * option, else a provider's default, else the reader's system.
+   */
+  reducedMotion: boolean;
   /** The step that waits for the reader to do it themselves, when one does. */
   awaiting: number | undefined;
   /** Starts the clock. */

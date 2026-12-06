@@ -36,6 +36,9 @@ const Harness = ({
       <output data-testid="drawn">
         {motion.moment ? `drawn at ${motion.moment.fade}` : "waiting"}
       </output>
+      <output data-testid="motion">
+        {motion.reducedMotion ? "cuts" : "full"}
+      </output>
       <button type="button" onClick={motion.play}>
         play
       </button>
@@ -294,6 +297,14 @@ describe("useMotion", () => {
     still = false;
     render(<Harness scene={REMOVE} options={{ reducedMotion: true }} />);
     expect(drawn()).toBe("drawn at 1");
+  });
+  it("says whether it plays as cuts, whoever decided it", () => {
+    still = true;
+    render(<Harness scene={REMOVE} />);
+    expect(screen.getByTestId("motion").textContent).toBe("cuts");
+    cleanup();
+    render(<Harness scene={REMOVE} options={{ reducedMotion: false }} />);
+    expect(screen.getByTestId("motion").textContent).toBe("full");
   });
 
   describe("the end of a scene", () => {
