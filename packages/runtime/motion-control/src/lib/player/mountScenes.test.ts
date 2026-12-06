@@ -136,6 +136,41 @@ describe("mountScenes", () => {
     expect(mouse?.prepared).toBe(false);
     expect(near()?.watched).toEqual([mouse?.root]);
   });
+  it("measures how near a figure is against the browser's viewport on an embedded page, which is all in its own frame at once", () => {
+    vi.spyOn(window.parent, "postMessage").mockImplementation(() => {});
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
+    const mounted = mount({ embedded: true });
+    expect(near()?.options).toEqual({ rootMargin: "100%" });
+    expect(mounted.players.at(0)?.prepared).toBe(false);
+  });
+  it("measures against the browser's viewport where the browser cannot measure against a document", () => {
+    const Watching = IntersectionObserver;
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class extends Watching {
+        constructor(
+          callback: IntersectionObserverCallback,
+          options: IntersectionObserverInit = {},
+        ) {
+          if (options.root !== undefined) {
+            throw new TypeError("root is not an Element");
+          }
+          super(callback, options);
+        }
+      },
+    );
+    const mounted = mount();
+    const [touch] = mounted.players;
+    expect(near()?.options).toEqual({ rootMargin: "100%" });
+    enter(near(), touch?.root as Element);
+    expect(touch?.prepared).toBe(true);
+  });
   it("plays a scene while it is in view, and goes on from where it was when it comes back", () => {
     const mounted = mount();
     const [touch, mouse] = mounted.players;

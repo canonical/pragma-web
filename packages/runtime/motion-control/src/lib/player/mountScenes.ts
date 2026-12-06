@@ -90,18 +90,33 @@ export default function mountScenes(options: MountOptions): Mounted {
   if (lazy) {
     const playerOf = (entry: IntersectionObserverEntry): Player | undefined =>
       players.find((one) => one.root === entry.target);
-    // A figure draws its frames once it comes near the viewport, and is not watched for that again. Near is
-    // measured against the figure's own document: against the browser's viewport, a page in a frame of another
-    // is cut off at that frame's edge, and a figure comes near only once it is in view.
-    const near = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries.filter((one) => one.isIntersecting)) {
-          playerOf(entry)?.prepare();
-          near.unobserve(entry.target);
-        }
-      },
-      { root: options.into.ownerDocument, rootMargin: NEAR },
-    );
+    // A figure draws its frames once it comes near the viewport, and is not watched for that again.
+    const watchNear = (
+      within: IntersectionObserverInit,
+    ): IntersectionObserver => {
+      const watching = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries.filter((one) => one.isIntersecting)) {
+            playerOf(entry)?.prepare();
+            watching.unobserve(entry.target);
+          }
+        },
+        { ...within, rootMargin: NEAR },
+      );
+      return watching;
+    };
+    // Near is measured against the figure's own document: against the browser's viewport, a page in a frame of
+    // another is cut off at that frame's edge, and a figure comes near only once it is in view. An embedded
+    // page is as tall as its content, so all of it is in its own frame at once: there, and where the browser
+    // cannot measure against a document, near is measured against the browser's viewport.
+    let near: IntersectionObserver;
+    try {
+      near = watchNear(
+        options.embedded ? {} : { root: options.into.ownerDocument },
+      );
+    } catch {
+      near = watchNear({});
+    }
     // Its clock runs while it is in view: it starts by itself the first time, and after that goes on only if
     // leaving the viewport stopped it, so a scene the reader paused stays paused.
     const started = new Set<Player>();
