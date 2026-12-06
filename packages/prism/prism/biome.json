@@ -4,6 +4,7 @@
     "includes": [
       "src",
       "scripts",
+      ".storybook",
       "*.json",
       "vitest.config.ts",
       "vitest.setup.ts",
