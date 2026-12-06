@@ -82,6 +82,15 @@ describe("readMarkdown", () => {
     }
   });
 
+  it("reads a footnote definition that follows a quote's paragraph", () => {
+    const { tree } = readMarkdown("> a\n[^n]: x\n\nb[^n]");
+
+    expect(getText(elements(tree, "blockquote")[0] as Element)).toBe("\na\n");
+    expect(elements(tree, "li").map((item) => item.properties.id)).toEqual([
+      "user-content-fn-n",
+    ]);
+  });
+
   it("removes raw HTML and unsafe links when sanitising", () => {
     const { tree } = readMarkdown(hostileDocument);
 

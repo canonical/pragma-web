@@ -43,7 +43,7 @@ function findLabelEnd(text: string, start: number, end: number): number {
  * Read a footnote definition, `[^label]: content`, as a container like a
  * list item: its first line after the colon, then lines indented by four
  * columns, blank lines, and the lazy lines of a paragraph. It may interrupt
- * a paragraph. Its label is added to the labels the text defines.
+ * a paragraph, in a quote too. Its label is added to the labels the text defines.
  */
 function readDefinition(
   state: StateBlock,
@@ -158,7 +158,9 @@ export default function addFootnoteSyntax(parser: MarkdownIt): void {
     "footnote_definition",
     readDefinition,
     {
-      alt: ["paragraph", "reference"],
+      // A definition ends a paragraph, a quote's lazy continuation line
+      // included, as it does in GFM; a list item ends at it already.
+      alt: ["paragraph", "reference", "blockquote"],
     },
   );
   parser.inline.ruler.before("link", FOOTNOTE_REFERENCE, readReference);

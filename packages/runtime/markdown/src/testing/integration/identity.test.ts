@@ -184,6 +184,7 @@ const GFM_DOCUMENTS: readonly (readonly [string, string])[] = [
     "footnote labels",
     "[^a\\]b] [^ a] [^a b] [^]\n\n[^a\\]b]: escaped\n[^a b]: spaced",
   ],
+  ["footnote after a quote", "> a\n[^n]: x\n\nb[^n]\n\n- c\n[^m]: y[^m]"],
   ["footnote with code", "x[^c]\n\n[^c]:\n    code\n\n        indented"],
   ["footnote then link", "[^d](https://example.com) ![^d]\n\n[^d]: dee"],
   [
