@@ -39,7 +39,9 @@ jobs:
         run: bunx nx affected -t check --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
 
         # How many test tasks Nx runs at once on the 4-core runner, written
-        # out rather than left to Nx's default.
+        # out rather than left to Nx's default. 2 and 4 were measured against
+        # it and neither was faster by more than run-to-run noise; capping
+        # Vitest's workers as well made the step slower.
       - name: Unit tests
         run: bunx nx affected -t test --exclude=tag:playwright --parallel=3 --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
 
@@ -92,7 +94,8 @@ jobs:
           base: origin/${{ github.event.pull_request.base.ref }}
 
         # How many browser suites Nx runs at once inside the container,
-        # written out rather than left to Nx's default.
+        # written out rather than left to Nx's default. 1 and 2 were measured
+        # against it and neither was faster by more than run-to-run noise.
       - name: Browser suites
         if: ${{ steps.pw.outputs.required == 'true' }}
         run: bun run test:browser affected --parallel=3 --base=origin/${{ github.event.pull_request.base.ref }} --head=HEAD
