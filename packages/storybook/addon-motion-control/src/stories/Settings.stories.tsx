@@ -30,6 +30,8 @@ import {
 const meta = {
   title: "utils/Motion control/Settings",
   component: MotionScene,
+  // A docs page is left alone by the addon, so it would show what these stories say the frame leaves out.
+  tags: ["!autodocs"],
   args: { scene: TAP, profile: PROFILE, children: PHONE },
   render: (args) => (
     <div className="demo-grid">

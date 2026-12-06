@@ -27,6 +27,8 @@ import {
 const meta = {
   title: "utils/Motion control/Scenes",
   component: MotionScene,
+  // A docs page is left alone by the addon, so it would show what these stories say the frame leaves out.
+  tags: ["!autodocs"],
   args: { scene: CUTS, profile: PROFILE, children: PHONE },
 } satisfies Meta<typeof MotionScene>;
 
