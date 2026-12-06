@@ -283,17 +283,19 @@ const useMotion = (
   // The clock runs while the screen is in view: it starts by itself the first time, unless the application said
   // not to, and after that goes on only if leaving the viewport stopped it, so a scene the reader paused stays
   // paused. Without watching the viewport, it starts at once.
-  // Whether the scene has had its chance to start by itself, which a change of whether it watches the viewport
-  // does not give it again.
+  // Whether the scene has taken its chance to start by itself. Only a scene that may start by itself takes it,
+  // so one told to later, as a slide of a deck is when it comes up, starts then; and one told not to gets the
+  // chance back. A change of whether it watches the viewport does not give it again.
   const autoPlay = options.autoPlay !== false;
   const started = useRef(false);
   useEffect(() => {
+    if (!autoPlay) started.current = false;
     if (!lazy) {
       if ((autoPlay && !started.current) || suspended.current) {
         suspended.current = false;
         setPlaying(true);
       }
-      started.current = true;
+      if (autoPlay) started.current = true;
       return;
     }
     const screen = assertPresent(screenRef.current, "the screen");
@@ -320,7 +322,7 @@ const useMotion = (
           suspended.current = false;
           setPlaying(true);
         }
-        started.current = true;
+        if (autoPlay) started.current = true;
       },
       { threshold: IN_VIEW },
     );

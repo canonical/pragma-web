@@ -214,6 +214,17 @@ describe("useMotion", () => {
       rerender(<Harness scene={REMOVE} options={{ autoPlay: undefined }} />);
       expect(state()).toBe("0 playing 1");
     });
+    it("starts a scene in view once it is told it may start by itself, as a slide of a deck is when it comes up", () => {
+      const { rerender } = render(
+        <Harness scene={REMOVE} options={{ lazy: undefined }} />,
+      );
+      near();
+      view();
+      expect(state()).toBe("0 still 1");
+      rerender(<Harness scene={REMOVE} options={LEFT_OUT} />);
+      view();
+      expect(state()).toBe("0 playing 1");
+    });
     it("draws at once when told to stop watching the viewport before the screen came near", () => {
       const { rerender } = render(
         <Harness scene={REMOVE} options={LEFT_OUT} />,
@@ -221,6 +232,27 @@ describe("useMotion", () => {
       expect(drawn()).toBe("waiting");
       rerender(<Harness scene={REMOVE} options={{ autoPlay: undefined }} />);
       expect(drawn()).toBe("drawn at 0.55");
+    });
+  });
+  describe("starting by itself, without watching the viewport", () => {
+    it("starts once it is told it may, though it was first told not to", () => {
+      const { rerender } = render(<Harness scene={REMOVE} />);
+      expect(state()).toBe("0 still 1");
+      rerender(<Harness scene={REMOVE} options={{ autoPlay: undefined }} />);
+      expect(state()).toBe("0 playing 1");
+    });
+    it("starts again each time it is told it may after it was told not to, and not while it stays so", () => {
+      const options: UseMotionOptions = { autoPlay: undefined };
+      const { rerender } = render(<Harness scene={REMOVE} options={options} />);
+      fireEvent.click(screen.getByRole("button", { name: "pause" }));
+      rerender(
+        <Harness scene={REMOVE} options={{ ...options, speeds: [3] }} />,
+      );
+      expect(state()).toBe("0 still 1");
+      rerender(<Harness scene={REMOVE} />);
+      expect(state()).toBe("0 still 1");
+      rerender(<Harness scene={REMOVE} options={options} />);
+      expect(state()).toBe("0 playing 1");
     });
   });
   it("draws and plays at once where the browser cannot watch the viewport", () => {
