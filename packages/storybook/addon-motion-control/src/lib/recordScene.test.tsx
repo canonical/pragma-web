@@ -76,12 +76,12 @@ describe("recordScene", () => {
     await act(() => recordScene(TURN_ON, motion, "gif"));
     expect(vi.mocked(recordGif).mock.calls.at(0)?.[0]?.root).toBe(holder);
   });
-  it("stops at the next moment once the signal is aborted, saves nothing and leaves the scene where it was", async () => {
+  it("stops at the next moment once the reader cancels, saves nothing and leaves the scene where it was", async () => {
     const { findMotion } = renderScenes(TURN_ON);
     const controller = new AbortController();
     vi.mocked(recordGif).mockImplementationOnce(async (recorded) => {
       recorded.poseAt(500);
-      controller.abort(new Error("cancelled"));
+      controller.abort("cancel");
       recorded.poseAt(1000);
       return BYTES;
     });
@@ -93,9 +93,30 @@ describe("recordScene", () => {
         failure = error;
       }),
     );
-    expect(failure).toEqual(new Error("cancelled"));
+    expect(failure).toBe("cancel");
     expect(saveFile).not.toHaveBeenCalled();
     expect(findMotion(TURN_ON.id).position).toEqual({ index: 0, progress: 0 });
+  });
+  it("leaves alone a scene laid out again or gone, rather than put it back with what it was", async () => {
+    for (const reason of ["relayout", "gone"]) {
+      const { findMotion, unmount } = renderScenes(TURN_ON);
+      const motion = { ...findMotion(TURN_ON.id), seek: vi.fn() };
+      const controller = new AbortController();
+      vi.mocked(recordGif).mockImplementationOnce(async (recorded) => {
+        recorded.poseAt(500);
+        controller.abort(reason);
+        recorded.poseAt(1000);
+        return BYTES;
+      });
+      await act(() =>
+        recordScene(TURN_ON, motion, "gif", {
+          signal: controller.signal,
+        }).catch(() => {}),
+      );
+      // The one moment drawn before the stop, and nothing after it.
+      expect(motion.seek.mock.calls).toEqual([[500]]);
+      unmount();
+    }
   });
   it("saves nothing when the signal is aborted as the last moment is drawn", async () => {
     const { findMotion } = renderScenes(TURN_ON);

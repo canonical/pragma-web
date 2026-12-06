@@ -1,7 +1,9 @@
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { KEY_LAZY, KEY_REDUCED_MOTION } from "../../constants.js";
 import renderInTheme from "../../testing/renderInTheme.js";
+import type { MotionGlobals } from "../types.js";
 import Tool from "./Tool.js";
 
 afterEach(cleanup);
@@ -63,5 +65,38 @@ describe("Tool", () => {
     );
     expect(isLocked(/^Motion/)).toBe(true);
     expect(isLocked(/^Where scenes play/)).toBe(false);
+  });
+  it("stays open with focus on the options as the reader browses them by key, each one taken as it is reached", async () => {
+    // As in Storybook, the global the reader picks comes back as the control's setting.
+    const Harness = () => {
+      const [globals, setGlobals] = useState<MotionGlobals>({});
+      return (
+        <Tool
+          globals={globals}
+          onChange={(next) => setGlobals((last) => ({ ...last, ...next }))}
+        />
+      );
+    };
+    renderInTheme(<Harness />);
+    await open(/^Motion/);
+    for (const name of ["System motion", "Reduced motion", "Full motion"]) {
+      await act(async () => {
+        fireEvent.keyDown(document.activeElement as Element, {
+          key: "ArrowDown",
+        });
+      });
+      expect(document.activeElement).toBe(screen.getByRole("option", { name }));
+    }
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Motion/ }).textContent).toBe(
+      "Full motion",
+    );
+  });
+  it("shows a setting that changes from outside", () => {
+    const { container, rerender } = renderInTheme(
+      <Tool globals={{}} onChange={vi.fn()} />,
+    );
+    rerender(<Tool globals={{ motionLazy: "near" }} onChange={vi.fn()} />);
+    expect(container.textContent).toBe("System motionOnly near the viewport");
   });
 });

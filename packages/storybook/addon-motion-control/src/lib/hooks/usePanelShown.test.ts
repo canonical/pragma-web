@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
-import { useStorybookApi, useStorybookState } from "storybook/manager-api";
 import { describe, expect, it, vi } from "vitest";
+import standInLayout, { type Layout } from "../../testing/standInLayout.js";
 import usePanelShown from "./usePanelShown.js";
 
 // The manager's state belongs to a running Storybook; here it is stood in for.
@@ -10,24 +10,32 @@ vi.mock("storybook/manager-api", () => ({
   useStorybookState: vi.fn(),
 }));
 
-const PANELS = { first: {}, motion: {} };
-
-/** Says whether the motion panel is in view, with the panel picked and whether the panel area is shown. */
-const readShown = (selectedPanel: string | undefined, showPanel = true) => {
-  vi.mocked(useStorybookApi).mockReturnValue({
-    getElements: () => PANELS,
-  } as never);
-  vi.mocked(useStorybookState).mockReturnValue({
-    selectedPanel,
-    layout: { showPanel },
-  } as never);
+/** Says whether the motion panel is in view, with the panel picked, the panels there are and the layout. */
+const readShown = (
+  selectedPanel: string | undefined,
+  layout?: Layout,
+  panels = ["first", "motion"],
+) => {
+  standInLayout(selectedPanel, panels, layout);
   return renderHook(() => usePanelShown("motion")).result.current;
 };
 
 describe("usePanelShown", () => {
-  it("is true for the panel picked, while the panel area is shown", () => {
+  it("is true for the panel picked, while the panel area has a size, at the bottom or the right", () => {
     expect(readShown("motion")).toBe(true);
-    expect(readShown("motion", false)).toBe(false);
+    expect(
+      readShown("motion", { panelPosition: "right", rightPanelWidth: 400 }),
+    ).toBe(true);
+  });
+  it("is false once the panel area is closed, by its button, its key or full screen, which leave it no size", () => {
+    expect(readShown("motion", { bottomPanelHeight: 0 })).toBe(false);
+    expect(
+      readShown("motion", {
+        panelPosition: "right",
+        rightPanelWidth: 0,
+        bottomPanelHeight: 300,
+      }),
+    ).toBe(false);
   });
   it("is false while another panel is picked", () => {
     expect(readShown("first")).toBe(false);
@@ -35,13 +43,6 @@ describe("usePanelShown", () => {
   it("takes the first panel while none, or one that is not there, is picked", () => {
     expect(readShown(undefined)).toBe(false);
     expect(readShown("gone")).toBe(false);
-    vi.mocked(useStorybookApi).mockReturnValue({
-      getElements: () => ({ motion: {} }),
-    } as never);
-    vi.mocked(useStorybookState).mockReturnValue({
-      selectedPanel: undefined,
-      layout: { showPanel: true },
-    } as never);
-    expect(renderHook(() => usePanelShown("motion")).result.current).toBe(true);
+    expect(readShown(undefined, {}, ["motion"])).toBe(true);
   });
 });

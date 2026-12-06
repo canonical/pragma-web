@@ -30,6 +30,16 @@ const LAZY_TITLES: Record<LazySetting, string> = {
   everywhere: "Everywhere",
 };
 
+// The options of each control, made once, so a menu stays open as the reader browses it.
+const REDUCED_MOTION_OPTIONS = REDUCED_MOTION_SETTINGS.map((value) => ({
+  value,
+  title: REDUCED_MOTION_TITLES[value],
+}));
+const LAZY_OPTIONS = LAZY_SETTINGS.map((value) => ({
+  value,
+  title: LAZY_TITLES[value],
+}));
+
 /** Says, after a tooltip, why its control is locked, when it is. */
 const because = (reason: string | undefined): string =>
   reason ? ` (${reason})` : "";
@@ -58,31 +68,23 @@ const Tool = ({
       {...rest}
     >
       <Select
-        key={`${reducedMotion}${because(locked.motionReducedMotion)}`}
         ariaLabel="Motion"
         tooltip={`Reduced motion for motion-control scenes only, not the CSS prefers-reduced-motion${because(locked.motionReducedMotion)}`}
         icon={<AccessibilityIcon />}
         disabled={locked.motionReducedMotion !== undefined}
         defaultOptions={reducedMotion}
-        options={REDUCED_MOTION_SETTINGS.map((value) => ({
-          value,
-          title: REDUCED_MOTION_TITLES[value],
-        }))}
+        options={REDUCED_MOTION_OPTIONS}
         onSelect={(value) =>
           onChange({ [KEY_REDUCED_MOTION]: value as ReducedMotionSetting })
         }
       />
       <Select
-        key={`${lazy}${because(locked.motionLazy)}`}
         ariaLabel="Where scenes play"
         tooltip={`Where motion-control scenes play${because(locked.motionLazy)}`}
         icon={<EyeIcon />}
         disabled={locked.motionLazy !== undefined}
         defaultOptions={lazy}
-        options={LAZY_SETTINGS.map((value) => ({
-          value,
-          title: LAZY_TITLES[value],
-        }))}
+        options={LAZY_OPTIONS}
         onSelect={(value) => onChange({ [KEY_LAZY]: value as LazySetting })}
       />
     </div>

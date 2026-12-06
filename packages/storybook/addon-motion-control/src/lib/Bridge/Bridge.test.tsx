@@ -361,6 +361,20 @@ describe("Bridge", () => {
       expect(recordings.at(-1)?.outcome).toBe("cancelled");
       expect(saveFile).not.toHaveBeenCalled();
     });
+    it("tells a panel that comes while a recording runs how far it is, and not once it is over", async () => {
+      const release = holdRecording();
+      mount();
+      const id = start();
+      recordings = [];
+      listen({ listener: "panel" });
+      expect(recordings).toEqual([]);
+      listen({ listener: "again" });
+      expect(recordings).toEqual([{ id, progress: 0.5 }]);
+      await release();
+      recordings = [];
+      listen({ listener: "late" });
+      expect(recordings).toEqual([]);
+    });
     it("cancels a recording the manager cancels, and saves nothing", async () => {
       const release = holdRecording();
       mount();

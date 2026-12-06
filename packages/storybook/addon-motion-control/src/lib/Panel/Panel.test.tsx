@@ -306,6 +306,84 @@ describe("Panel", () => {
     expect(onCommand).toHaveBeenCalledWith({ id: "b", type: "play" });
   });
 
+  it("stands at the start on a tick that names a step the scene, laid out again, no longer has", () => {
+    renderInTheme(
+      <Panel
+        {...props({ position: { index: 9, progress: 0.5 }, time: 9000 })}
+      />,
+    );
+    expect(readStatus()).toBe("Paused, step 1 of 4: settings.off.");
+  });
+
+  it("keeps the choice of scenes open as the reader browses it by key, each scene taken as it is reached", async () => {
+    renderInTheme(
+      <Panel
+        reports={[
+          makeReport(TURN_ON, { id: "a" }),
+          makeReport(TURN_OFF, { id: "b" }),
+        ]}
+        ticks={{}}
+        onCommand={vi.fn()}
+      />,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /^Scene/ }));
+    });
+    for (const name of [
+      "Turning notifications on",
+      "Turning notifications off",
+    ]) {
+      await act(async () => {
+        fireEvent.keyDown(document.activeElement as Element, {
+          key: "ArrowDown",
+        });
+      });
+      expect(document.activeElement).toBe(screen.getByRole("option", { name }));
+    }
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    expect(
+      screen.getByText("Turning notifications off", { selector: "strong" }),
+    ).toBeTruthy();
+  });
+
+  describe("focus when a recording ends", () => {
+    const recordingAt = (
+      recording: Recording | undefined,
+      reports = [REPORT],
+    ) => <Panel {...props({}, { recording, reports })} />;
+
+    it("goes back to the button that started the recording, when it was on Cancel", () => {
+      const { rerender } = renderInTheme(recordingAt(undefined));
+      fireEvent.click(findButton("Record a video"));
+      rerender(recordingAt({ id: ID, progress: 0.5 }));
+      findButton("Cancel recording").focus();
+      rerender(recordingAt({ id: ID, progress: 1, outcome: "cancelled" }));
+      expect(document.activeElement).toBe(findButton("Record a video"));
+    });
+    it("goes to the panel when the recording was started elsewhere", () => {
+      const { rerender } = renderInTheme(
+        recordingAt({ id: ID, progress: 0.5 }),
+      );
+      findButton("Cancel recording").focus();
+      rerender(recordingAt({ id: ID, progress: 1, outcome: "saved" }));
+      expect(document.activeElement).toBe(
+        screen.getByRole("region", { name: "Motion player" }),
+      );
+    });
+    it("stays where the reader put it elsewhere, and is not lost when the story has no scene left", () => {
+      const { rerender } = renderInTheme(
+        recordingAt({ id: ID, progress: 0.5 }),
+      );
+      findButton(/^Speed/).focus();
+      rerender(recordingAt({ id: ID, progress: 1, outcome: "saved" }));
+      expect(document.activeElement).toBe(findButton(/^Speed/));
+      rerender(recordingAt({ id: ID, progress: 0.5 }, []));
+      (document.activeElement as HTMLElement).blur();
+      rerender(recordingAt(undefined, []));
+      expect(document.activeElement).toBe(document.body);
+    });
+  });
+
   describe("keyboard", () => {
     const readRegion = (): HTMLElement =>
       screen.getByRole("region", { name: "Motion player" });

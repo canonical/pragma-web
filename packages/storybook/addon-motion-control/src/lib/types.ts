@@ -56,6 +56,12 @@ export type Command =
   | { id: string; type: "loop"; on: boolean }
   | { id: string; type: "record"; format: RecordFormat };
 
+/**
+ * Why a recording stops before its end: the reader cancelled it, which leaves the scene where it was before, or
+ * the scene was laid out again or went, which leaves the scene alone, since the moment it was at is no more.
+ */
+export type RecordStop = "cancel" | "relayout" | "gone";
+
 /** How far the recording of a scene is, as the preview tells the manager. */
 export interface Recording {
   /** The id of the scene. */

@@ -101,6 +101,40 @@ const Panel = ({
     (time: number): void => send({ type: "seek", time }),
     [send],
   );
+  // The choice of scenes, the same list while the scenes are, so the menu stays open as the reader browses it.
+  // Two uses of one cast are told apart by their place among the uses.
+  const options = React.useMemo(
+    () =>
+      reports.map((one) => {
+        const same = reports.filter(
+          (other) => other.scene.title === one.scene.title,
+        );
+        return {
+          value: one.id,
+          title:
+            same.length > 1
+              ? `${one.scene.title} (${same.indexOf(one) + 1})`
+              : one.scene.title,
+        };
+      }),
+    [reports],
+  );
+  // One recording runs in the story at a time, of whichever scene: while it does, every scene is held.
+  const running =
+    recording !== undefined && recording.outcome === undefined
+      ? recording
+      : undefined;
+  const busy = running !== undefined;
+  // When a recording ends, its Cancel goes; focus that was on it goes back to what started the recording.
+  const region = React.useRef<HTMLElement>(null);
+  const starter = React.useRef<HTMLElement>(null);
+  const wasBusy = React.useRef(busy);
+  React.useEffect(() => {
+    if (wasBusy.current && !busy && document.activeElement === document.body) {
+      (starter.current ?? region.current)?.focus();
+    }
+    wasBusy.current = busy;
+  }, [busy]);
   const classes = [componentCssClassName, className].filter(Boolean).join(" ");
   if (report === undefined) {
     return (
@@ -113,15 +147,14 @@ const Panel = ({
     );
   }
   const { scene, timeline } = report;
+  // A tick from before the scene was laid out again may name a step it no longer has: the scene stands at its
+  // start until the next tick.
+  const told = ticks[report.id];
   const { position, time, playing, speed, loop, awaiting } =
-    ticks[report.id] ?? START;
+    told !== undefined && told.position.index < timeline.steps.length
+      ? told
+      : START;
   const { keyframes, total } = timeline;
-  // One recording runs in the story at a time, of whichever scene: while it does, every scene is held.
-  const running =
-    recording !== undefined && recording.outcome === undefined
-      ? recording
-      : undefined;
-  const busy = running !== undefined;
   const mine = recording?.id === report.id ? recording : undefined;
   const ended = mine?.outcome;
   const atFirst = position.index === keyframes.at(0);
@@ -138,15 +171,6 @@ const Panel = ({
           : playing
             ? "Playing."
             : `Paused, step ${position.index + 1} of ${timeline.steps.length}: ${nameStep(step)}${awaiting === undefined ? "" : ", waiting for the reader"}.`;
-  // Two uses of one cast are told apart by their place among the uses.
-  const names = reports.map((one) => {
-    const same = reports.filter(
-      (other) => other.scene.title === one.scene.title,
-    );
-    return same.length > 1
-      ? `${one.scene.title} (${same.indexOf(one) + 1})`
-      : one.scene.title;
-  });
   const shortcut = (event: React.KeyboardEvent<HTMLElement>): void => {
     if (
       event.defaultPrevented ||
@@ -191,6 +215,7 @@ const Panel = ({
       aria-label="Motion player"
       aria-keyshortcuts="Space ArrowLeft ArrowRight Home End L"
       tabIndex={-1}
+      ref={region}
       onKeyDown={shortcut}
       style={{ display: "grid", gap: 8, ...style }}
       {...rest}
@@ -198,15 +223,11 @@ const Panel = ({
       <Toolbar aria-label="Motion controls">
         {reports.length > 1 && (
           <Select
-            key={report.id}
             ariaLabel="Scene"
             padding="small"
             disabled={busy}
             defaultOptions={report.id}
-            options={reports.map((one, index) => ({
-              value: one.id,
-              title: names.at(index) as string,
-            }))}
+            options={options}
             onSelect={(value) => setChosen(String(value))}
           />
         )}
@@ -287,7 +308,10 @@ const Panel = ({
           padding="small"
           ariaLabel="Record a GIF"
           disabled={busy}
-          onClick={() => send({ type: "record", format: "gif" })}
+          onClick={(event) => {
+            starter.current = event.currentTarget;
+            send({ type: "record", format: "gif" });
+          }}
         >
           <DownloadIcon /> GIF
         </Button>
@@ -296,7 +320,10 @@ const Panel = ({
           padding="small"
           ariaLabel="Record a video"
           disabled={busy}
-          onClick={() => send({ type: "record", format: "mp4" })}
+          onClick={(event) => {
+            starter.current = event.currentTarget;
+            send({ type: "record", format: "mp4" });
+          }}
         >
           <VideoIcon /> Video
         </Button>

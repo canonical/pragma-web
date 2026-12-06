@@ -6,8 +6,6 @@ import {
   useChannel,
   useGlobals,
   useParameter,
-  useStorybookApi,
-  useStorybookState,
 } from "storybook/manager-api";
 import {
   afterEach,
@@ -35,6 +33,7 @@ import {
 import { BROKEN, TURN_ON } from "./testing/fixtures.js";
 import makeReport, { makeTick } from "./testing/makeReport.js";
 import renderInTheme from "./testing/renderInTheme.js";
+import standInLayout from "./testing/standInLayout.js";
 
 // The manager's registry, channel, state and globals belong to a running Storybook; here they are stood in for,
 // to see what the addon registers and what it says and hears.
@@ -57,13 +56,11 @@ const hear = (event: string, payload: unknown): void =>
   act(() => {
     for (const listener of listeners[event] ?? []) listener(payload as never);
   });
-/** Picks a panel in Storybook's panel area. */
-const pickPanel = (selectedPanel: string, showPanel = true): void => {
-  vi.mocked(useStorybookState).mockReturnValue({
-    selectedPanel,
-    layout: { showPanel },
-  } as never);
-};
+/** Picks a panel in Storybook's panel area, open unless told it is closed. */
+const pickPanel = (selectedPanel: string, open = true): void =>
+  standInLayout(selectedPanel, [PANEL_ID, LINT_PANEL_ID], {
+    bottomPanelHeight: open ? 300 : 0,
+  });
 
 beforeAll(async () => {
   vi.mocked(useChannel).mockImplementation((map) => {
@@ -72,9 +69,6 @@ beforeAll(async () => {
     }
     return emit;
   });
-  vi.mocked(useStorybookApi).mockReturnValue({
-    getElements: () => ({ [PANEL_ID]: {}, [LINT_PANEL_ID]: {} }),
-  } as never);
   await import("./manager.js");
   const [id, register] = vi.mocked(addons.register).mock.calls.at(0) ?? [];
   expect(id).toBe(ADDON_ID);
@@ -189,7 +183,7 @@ describe("manager", () => {
       expect(container.querySelector(".motion-control-panel")).toBeNull();
       expect(emit).not.toHaveBeenCalled();
     });
-    it("neither listens nor draws while the panel area is hidden", () => {
+    it("neither listens nor draws once the panel area is closed, though Storybook still says it is shown", () => {
       pickPanel(PANEL_ID, false);
       renderAdded(PANEL_ID);
       expect(emit).not.toHaveBeenCalled();

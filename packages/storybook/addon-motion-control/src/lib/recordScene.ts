@@ -8,7 +8,7 @@ import {
 import type { UseMotionResult } from "@canonical/react-motion-control";
 import { flushSync } from "react-dom";
 import readTime from "./readTime.js";
-import type { RecordFormat } from "./types.js";
+import type { RecordFormat, RecordStop } from "./types.js";
 
 /**
  * Records a scene of the story, as its figure shows it, to a GIF or a video, and hands the file to the reader.
@@ -18,7 +18,8 @@ import type { RecordFormat } from "./types.js";
  * @param motion - The scene as `useMotion` plays it, laid out in time.
  * @param format - `gif` for an animated GIF, `mp4` for a video, which needs a browser with a video encoder.
  * @param options - `onProgress`, called with how much is recorded, from 0 to 1, and `signal`, which stops the
- * recording before its next moment and saves nothing.
+ * recording before its next moment and saves nothing. Aborted with the reason `cancel`, the scene is left where
+ * it was; with any other `RecordStop`, it is left alone, since the scene it was is no more.
  * @returns Once the file is handed over. It fails with the signal's reason once the signal is aborted.
  * @note Impure: it moves the scene, draws it moment by moment and saves a file.
  */
@@ -61,6 +62,8 @@ export default async function recordScene(
       format === "mp4" ? "video/mp4" : "image/gif",
     );
   } finally {
-    motion.seek(before);
+    if (!signal?.aborted || signal.reason === ("cancel" satisfies RecordStop)) {
+      motion.seek(before);
+    }
   }
 }

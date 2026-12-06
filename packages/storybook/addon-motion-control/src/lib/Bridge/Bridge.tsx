@@ -18,7 +18,7 @@ import {
 import recordScene from "../recordScene.js";
 import reportScene from "../reportScene.js";
 import tickScene from "../tickScene.js";
-import type { Command, Listening, Recording } from "../types.js";
+import type { Command, Listening, Recording, RecordStop } from "../types.js";
 import type { BridgeProps } from "./types.js";
 
 /** A use of a scene in the story, as it last said it plays. */
@@ -46,6 +46,8 @@ const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
   const played = useRef(new Map<string, Played>());
   const listeners = useRef(new Map<string, Listener>());
   const recordings = useRef(new Map<string, AbortController>());
+  // How far the recording that runs is, told again to a panel that comes while it runs.
+  const running = useRef<Recording>(undefined);
   // What the manager was last told: whether the list of scenes has changed since, and each scene's last tick.
   const stale = useRef(true);
   const told = useRef(new Map<string, string>());
@@ -97,7 +99,7 @@ const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
         if (before === undefined) return;
         played.current.delete(id);
         told.current.delete(id);
-        recordings.current.get(id)?.abort();
+        recordings.current.get(id)?.abort("gone" satisfies RecordStop);
         stale.current = true;
       } else {
         played.current.set(id, { scene, motion });
@@ -107,7 +109,7 @@ const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
         ) {
           stale.current = true;
           // A recording of a scene laid out again would mix two scenes in one file: it stops.
-          recordings.current.get(id)?.abort();
+          recordings.current.get(id)?.abort("relayout" satisfies RecordStop);
         }
       }
       schedule();
@@ -122,8 +124,11 @@ const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
       if (recordings.current.size > 0) return;
       const controller = new AbortController();
       recordings.current.set(id, controller);
-      const tell = (recording: Omit<Recording, "id">): void =>
+      const tell = (recording: Omit<Recording, "id">): void => {
+        running.current =
+          recording.outcome === undefined ? { id, ...recording } : undefined;
         emit(EVENT_RECORDING, { id, ...recording });
+      };
       tell({ progress: 0 });
       recordScene(found.scene, found.motion, command.format, {
         signal: controller.signal,
@@ -163,7 +168,9 @@ const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
           record(asked, found);
           break;
         case "cancel":
-          current.recordings.get(asked.id)?.abort();
+          current.recordings
+            .get(asked.id)
+            ?.abort("cancel" satisfies RecordStop);
           break;
         case "play":
           motion.play();
@@ -197,6 +204,9 @@ const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
         ticks,
         lapse: setTimeout(() => forget(listener), LAPSE),
       });
+      if (known === undefined && running.current !== undefined) {
+        emit(EVENT_RECORDING, running.current);
+      }
       if (known?.ticks === ticks) return;
       stale.current = true;
       told.current.clear();
@@ -216,7 +226,9 @@ const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
       timer.current = undefined;
       for (const listener of current.listeners.keys()) forget(listener);
       // A recording does not outlive its story.
-      for (const controller of current.recordings.values()) controller.abort();
+      for (const controller of current.recordings.values()) {
+        controller.abort("gone" satisfies RecordStop);
+      }
     };
   }, [channel, emit, record, schedule]);
 
