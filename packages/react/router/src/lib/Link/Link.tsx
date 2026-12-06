@@ -58,6 +58,8 @@ const Link = forwardRef(function Link<
   return (
     <a
       {...props}
+      // A caller's value wins; `undefined` is no value, so the mark stays,
+      // and only "false" turns it off.
       aria-current={ariaCurrent ?? (isCurrent ? "page" : undefined)}
       download={download}
       href={href}
