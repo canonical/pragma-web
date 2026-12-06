@@ -1,7 +1,7 @@
 import { Button } from "@canonical/react-ds-global";
 import type { AnyRoute, RouteMap } from "@canonical/router-core";
 import { Link, useRoute, useRouter } from "@canonical/router-react";
-import type { ReactElement } from "react";
+import { type ReactElement, useMemo } from "react";
 import { readLenses } from "../lens/index.js";
 import { filterLenses } from "../search/index.js";
 import type { SearchPageProps } from "./types.js";
@@ -27,7 +27,10 @@ export default function SearchPage({
 }: SearchPageProps): ReactElement {
   const router = useRouter<RouteMap, AnyRoute | undefined>();
   const location = useRoute();
-  const lenses = readLenses(router.routes, (name) => router.buildPath(name));
+  const lenses = useMemo(
+    () => readLenses(router.routes, (name) => router.buildPath(name)),
+    [router],
+  );
   const query = location.searchParams.get("q") ?? "";
   const results = filterLenses(lenses, query);
 

@@ -8,6 +8,7 @@ import {
   type ReactElement,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -45,7 +46,10 @@ export default function CommandPalette({
   className,
 }: CommandPaletteProps): ReactElement {
   const router = useRouter<RouteMap, AnyRoute | undefined>();
-  const lenses = readLenses(router.routes, (name) => router.buildPath(name));
+  const lenses = useMemo(
+    () => readLenses(router.routes, (name) => router.buildPath(name)),
+    [router],
+  );
   const searchHref = router.buildPath(search);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);

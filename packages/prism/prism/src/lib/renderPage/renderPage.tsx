@@ -11,7 +11,7 @@ import type {
 } from "@canonical/router-core";
 import { createRouter, resolveRoute, warmRoute } from "@canonical/router-core";
 import type { ReactElement, ReactNode } from "react";
-import { readLenses } from "../lens/index.js";
+import { checkLenses } from "../lens/index.js";
 import type { PageData, RenderPageOptions } from "./types.js";
 
 /**
@@ -111,7 +111,7 @@ export default async function renderPage<
   // `warm`, as soon as the router exists.
   const router = createRouter(routes, { notFound, middleware, context });
   // A mistake in the lenses' meta fails the first request, not a render.
-  readLenses(routes, (name) => routes[name]?.render({}) ?? "");
+  checkLenses(routes);
 
   const answer = await warmRoute(resolveRoute(router, url), {
     signal,

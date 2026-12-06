@@ -53,11 +53,11 @@ function takesParams(url: string): boolean {
   return /(^|\/):|\*/.test(url);
 }
 
-const cache = new WeakMap<RouteMap, readonly LensEntry[]>();
+const cache = new WeakMap<RouteMap, readonly (Lens & { name: string })[]>();
 
 /**
- * The site's lenses, read once from its route table: every route carrying
- * `meta.lens`, in the order the lenses state.
+ * The site's lenses, read and checked once per route table: every route
+ * carrying `meta.lens`, in the order the lenses state.
  *
  * @throws On a mistake in the route table, so the site fails on its first
  *   render or request rather than drawing a wrong navigation: a malformed
@@ -65,14 +65,13 @@ const cache = new WeakMap<RouteMap, readonly LensEntry[]>();
  *   place or on one shortcut; a shortcut on the palette's key; a `lensOf`
  *   that names no lens.
  */
-export function readLenses(
+export function checkLenses(
   routes: RouteMap,
-  buildPath: (name: string) => string,
-): readonly LensEntry[] {
+): readonly (Lens & { readonly name: string })[] {
   const cached = cache.get(routes);
   if (cached) return cached;
 
-  const lenses: LensEntry[] = [];
+  const lenses: (Lens & { name: string })[] = [];
 
   for (const [name, route] of Object.entries(routes)) {
     const lens = parseLens(name, route);
@@ -103,7 +102,7 @@ export function readLenses(
       }
     }
 
-    lenses.push({ ...lens, name, href: buildPath(name) });
+    lenses.push({ ...lens, name });
   }
 
   for (const [name, route] of Object.entries(routes)) {
@@ -120,6 +119,20 @@ export function readLenses(
   cache.set(routes, lenses);
 
   return lenses;
+}
+
+/**
+ * The site's lenses with their addresses, built by the caller's router: the
+ * checked list is cached by route table, the addresses are not.
+ */
+export function readLenses(
+  routes: RouteMap,
+  buildPath: (name: string) => string,
+): readonly LensEntry[] {
+  return checkLenses(routes).map((lens) => ({
+    ...lens,
+    href: buildPath(lens.name),
+  }));
 }
 
 /**

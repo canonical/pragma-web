@@ -1,104 +1,112 @@
 /* The frame: the navigation off the grid at a fixed width (30 lines of the
  * 8px rhythm), the header band and the page beside it. Each region scrolls on
  * its own; the frame never does. */
-.prism-site-layout {
-  --prism-navigation-width: calc(30 * var(--space-100));
 
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--prism-navigation-width) minmax(0, 1fr);
-  grid-template-rows: min-content minmax(0, 1fr);
-  grid-template-areas:
-    "navigation header"
-    "navigation page";
-  block-size: 100dvh;
-  overflow: clip;
-  background: var(--color-background);
-  color: var(--color-text);
-}
-
-.prism-site-layout-skip {
-  position: absolute;
-  inset-block-start: var(--space-100);
-  inset-inline-start: var(--space-100);
-  z-index: 1;
-  padding: var(--space-100) var(--space-200);
-  background: var(--color-background);
-  color: var(--color-text);
-  transform: translateY(-200%);
-}
-
-.prism-site-layout-skip:focus {
-  transform: none;
-}
-
-.prism-site-layout-navigation {
-  grid-area: navigation;
-  min-block-size: 0;
-  overflow: auto;
-  border-inline-end: var(--space-025) solid var(--color-border-muted);
-}
-
-.prism-site-layout-header {
-  grid-area: header;
-  min-inline-size: 0;
-}
-
-/* The page is `.grid.intrinsic` with one correction: each column's minimum
- * is the smaller of --grid-col-min and a quarter of the width (less three
- * gaps), so below four columns' width the columns shrink instead of falling
- * to fewer than four. A phone keeps four columns and never scrolls sideways. */
-.prism-site-layout-page {
-  --prism-grid-gap: var(--grid-column-gap, var(--grid-gap, var(--grid-gutter)));
-  --prism-grid-column: minmax(
-    min(var(--grid-col-min), calc((100% - 3 * var(--prism-grid-gap)) / 4)),
-    1fr
-  );
-  --grid-intrinsic: repeat(
-    auto-fill,
-    var(--prism-grid-column) var(--prism-grid-column) var(--prism-grid-column)
-      var(--prism-grid-column)
-  );
-  --grid-row-gap: 0;
-
-  grid-area: page;
-  min-inline-size: 0;
-  min-block-size: 0;
-  overflow: auto;
-}
-
-.prism-site-layout-page:focus {
-  outline: none;
-}
-
-.prism-site-layout-page > * {
-  grid-column: 1 / -1;
-  min-inline-size: 0;
-}
-
-/* The one layout that changes with the screen: below the width of the
- * navigation and four columns, the frame becomes a plain document, with the
- * navigation above the page and the whole page scrolling. */
-@media (width < 45rem) {
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
   .prism-site-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: min-content min-content min-content;
+    --prism-navigation-width: calc(30 * var(--space-100));
+
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--prism-navigation-width) minmax(0, 1fr);
+    grid-template-rows: min-content minmax(0, 1fr);
     grid-template-areas:
-      "navigation"
-      "header"
-      "page";
-    block-size: auto;
-    min-block-size: 100dvh;
-    overflow: visible;
+      "navigation header"
+      "navigation page";
+    block-size: 100dvh;
+    overflow: clip;
+    background: var(--color-background);
+    color: var(--color-text);
+  }
+
+  .prism-site-layout-skip {
+    position: absolute;
+    inset-block-start: var(--space-100);
+    inset-inline-start: var(--space-100);
+    z-index: 1;
+    padding: var(--space-100) var(--space-200);
+    background: var(--color-background);
+    color: var(--color-text);
+    transform: translateY(-200%);
+  }
+
+  .prism-site-layout-skip:focus {
+    transform: none;
   }
 
   .prism-site-layout-navigation {
-    overflow: visible;
-    border-inline-end: 0;
-    border-block-end: var(--space-025) solid var(--color-border-muted);
+    grid-area: navigation;
+    min-block-size: 0;
+    overflow: auto;
+    border-inline-end: var(--space-025) solid var(--color-border-muted);
   }
 
+  .prism-site-layout-header {
+    grid-area: header;
+    min-inline-size: 0;
+  }
+
+  /* The page is `.grid.intrinsic` with one correction: each column's minimum
+   * is the smaller of --grid-col-min and a quarter of the width (less three
+   * gaps), so below four columns' width the columns shrink instead of falling
+   * to fewer than four. A phone keeps four columns and never scrolls sideways. */
   .prism-site-layout-page {
-    overflow: visible;
+    --prism-grid-gap: var(
+      --grid-column-gap,
+      var(--grid-gap, var(--grid-gutter))
+    );
+    --prism-grid-column: minmax(
+      min(var(--grid-col-min), calc((100% - 3 * var(--prism-grid-gap)) / 4)),
+      1fr
+    );
+    --grid-intrinsic: repeat(
+      auto-fill,
+      var(--prism-grid-column) var(--prism-grid-column) var(--prism-grid-column)
+        var(--prism-grid-column)
+    );
+    --grid-row-gap: 0;
+
+    grid-area: page;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: auto;
+  }
+
+  .prism-site-layout-page:focus {
+    outline: none;
+  }
+
+  .prism-site-layout-page > * {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  /* The one layout that changes with the screen: below the width of the
+   * navigation and four columns, the frame becomes a plain document, with the
+   * navigation above the page and the whole page scrolling. */
+  @media (width < 45rem) {
+    .prism-site-layout {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: min-content min-content min-content;
+      grid-template-areas:
+        "navigation"
+        "header"
+        "page";
+      block-size: auto;
+      min-block-size: 100dvh;
+      overflow: visible;
+    }
+
+    .prism-site-layout-navigation {
+      overflow: visible;
+      border-inline-end: 0;
+      border-block-end: var(--space-025) solid var(--color-border-muted);
+    }
+
+    .prism-site-layout-page {
+      overflow: visible;
+    }
   }
 }
