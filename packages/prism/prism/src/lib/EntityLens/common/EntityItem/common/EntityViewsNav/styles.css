@@ -1,0 +1,19 @@
+/* The views of a thing as a row of links, the one on show marked by its
+ * weight. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-entity-views-nav > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-200);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .prism-entity-views-nav [aria-current="page"] {
+    font-weight: 600;
+  }
+}

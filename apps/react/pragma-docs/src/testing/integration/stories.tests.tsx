@@ -105,6 +105,10 @@ const DOCS_ONLY = new Set([
 
 describe("the story corpus", () => {
   it("is discovered from the tree, and has not shrunk", () => {
+    // 29 until the site's own Definitions explorer gave way to the engine's
+    // lens, whose stories live with the engine: its five story modules
+    // (the explorer, its page, the hierarchy well, the inspector and the
+    // rail), nine stories between them, left the tree.
     expect(modulePaths.length).toBeGreaterThanOrEqual(24);
   });
 

@@ -8,6 +8,8 @@ type LinkByNameOwnProps = {
   readonly to: string;
   /** Its params. */
   readonly params: ParamsByName;
+  /** Its search params, if any. */
+  readonly search?: Readonly<Record<string, string>>;
 };
 
 export type LinkByNameProps = LinkByNameOwnProps &

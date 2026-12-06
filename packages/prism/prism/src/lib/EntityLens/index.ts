@@ -1,11 +1,9 @@
+export { default as articleView } from "./articleView.js";
 export { default as entityLens } from "./entityLens.js";
+export { default as factsView } from "./factsView.js";
 export type {
-  EntityLensOptions,
-  EntityLensRoutes,
   EntitySection,
   EntityView,
   EntityViewProps,
-  EntityViews,
   EntityWarm,
 } from "./types.js";
-export { articleView, factsView } from "./views.js";

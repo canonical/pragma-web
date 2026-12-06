@@ -1,0 +1,26 @@
+/* A thing's page on the page's intrinsic grid: a whole row, its header, the
+ * list of its views and the view on show stacked on the 8px rhythm. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-entity-item {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    row-gap: var(--space-300);
+    align-content: start;
+    padding-block: var(--space-300);
+  }
+
+  .prism-entity-item > * {
+    grid-column: 1 / -1;
+    margin: 0;
+    min-inline-size: 0;
+  }
+
+  .prism-entity-item > .prism-entity-views-nav,
+  .prism-entity-item > .view {
+    padding-inline: var(--grid-margin);
+  }
+}

@@ -13,6 +13,10 @@
     "./server": {
       "types": "./dist/types/server.d.ts",
       "import": "./dist/esm/server.js"
+    },
+    "./definitions": {
+      "types": "./dist/types/definitions.d.ts",
+      "import": "./dist/esm/definitions.js"
     }
   },
   "sideEffects": [

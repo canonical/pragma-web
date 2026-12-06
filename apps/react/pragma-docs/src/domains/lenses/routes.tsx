@@ -7,7 +7,7 @@
  * still a lens in the navigation, with its label, icon and shortcut.
  */
 
-import { definitionsLens } from "@canonical/prism";
+import { definitionsLens } from "@canonical/prism/definitions";
 import { route } from "@canonical/router-core";
 import { DefinitionsIcon, GuidesIcon } from "#lib/LensIcons";
 import LensPlaceholder from "./LensPlaceholder.js";

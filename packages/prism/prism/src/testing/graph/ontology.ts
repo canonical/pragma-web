@@ -8,6 +8,7 @@
 import {
   allClasses,
   bareNote,
+  blankNote,
   button,
   defineThing,
   link,
@@ -15,6 +16,7 @@ import {
   noteB,
   type TestClass,
   type TestThing,
+  textColour,
 } from "./fixtures.js";
 
 const XSD_STRING = "http://www.w3.org/2001/XMLSchema#string";
@@ -153,6 +155,8 @@ export const ontologyClasses = {
   note: defineOntologyClass(allClasses.note),
   /** A class with no things. */
   stage: defineOntologyClass(allClasses.stage),
+  /** A class with one thing, in no ontology's list. */
+  token: defineOntologyClass(allClasses.token),
 } as const;
 
 parentOf.set(allClasses.component.uri, allClasses.block.uri);
@@ -170,7 +174,15 @@ export const manyNotes: readonly TestThing[] = Array.from(
 );
 
 thingsOf.set(allClasses.component.uri, [link, button]);
-thingsOf.set(allClasses.note.uri, [noteA, noteB, bareNote, ...manyNotes]);
+thingsOf.set(allClasses.token.uri, [textColour]);
+// The last note has a blank label, so a list falls back to its compact name.
+thingsOf.set(allClasses.note.uri, [
+  noteA,
+  noteB,
+  bareNote,
+  ...manyNotes,
+  blankNote,
+]);
 
 const property = (
   local: string,

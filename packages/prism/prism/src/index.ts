@@ -3,10 +3,11 @@
  * command palette and search page, read from the site's own route table; the
  * four projections that draw any thing of the graph from its slots, and the
  * provider through which a site replaces them, or the component that draws
- * text from the graph; the lenses a site declares in its route table, over a
- * class of things or over the ontologies; and the helpers its routes fetch
- * their data with.
- * The server step is at `@canonical/prism/server`.
+ * text from the graph; the lens a site declares in its route table over a
+ * class of things; and the helpers its routes fetch their data with.
+ * The server step is at `@canonical/prism/server`, and the Definitions lens,
+ * which draws with the optional peer `@xyflow/react`, at
+ * `@canonical/prism/definitions`.
  *
  * @packageDocumentation
  */
@@ -28,18 +29,10 @@ export {
   type CommandPaletteProps,
 } from "./lib/CommandPalette/index.js";
 export {
-  type DefinitionsLensOptions,
-  type DefinitionsLensRoutes,
-  definitionsLens,
-} from "./lib/Definitions/index.js";
-export {
   articleView,
-  type EntityLensOptions,
-  type EntityLensRoutes,
   type EntitySection,
   type EntityView,
   type EntityViewProps,
-  type EntityViews,
   type EntityWarm,
   entityLens,
   factsView,

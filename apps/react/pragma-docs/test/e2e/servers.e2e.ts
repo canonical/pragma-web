@@ -195,12 +195,13 @@ describe("server matrix (2×2) serves correctly", () => {
             expect(xml).toContain("<urlset");
             expect(xml).toContain("<loc>");
 
-            // 4b. The shell frame SSRs through the real pipeline (P-4.1):
-            //     the page fetched in step 1 already carries the rail and
-            //     the canvas plate's structural identity. SPA cells serve
-            //     the empty HTML shell, so they are exempt.
-            expect(html).toContain('data-region="primary-nav"');
-            expect(html).toContain('data-region="canvas"');
+            // 4b. The site frame renders on the server through the real
+            //     pipeline: the page fetched in step 1 already carries the
+            //     engine's layout, its lens navigation and the main canvas.
+            //     SPA cells serve the empty HTML shell, so they are exempt.
+            expect(html).toContain('class="prism-site-layout site-frame"');
+            expect(html).toContain('aria-label="Lenses"');
+            expect(html).toContain('id="prism-canvas"');
           }
 
           // 5. /playground carries the probe's REAL graph data in the raw

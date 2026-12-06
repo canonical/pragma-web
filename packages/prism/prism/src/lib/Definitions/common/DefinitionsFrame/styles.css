@@ -1,0 +1,28 @@
+/* The Definitions lens on the page's intrinsic grid: the tree of terms in a
+ * narrow rail beside the page, which takes the rest, and above it when the
+ * page would be too narrow. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-definitions-frame {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--space-300);
+    grid-column: 1 / -1;
+    padding: var(--space-300) var(--grid-margin);
+  }
+
+  /* The rail takes a narrow share and the page the rest, until the page
+   * would fall under its own width: then each takes a whole line. */
+  .prism-definitions-frame > .rail {
+    flex: 1 1 16rem;
+    min-inline-size: 0;
+  }
+
+  .prism-definitions-frame > .page {
+    flex: 999 1 30rem;
+    min-inline-size: 0;
+  }
+}

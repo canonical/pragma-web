@@ -31,4 +31,21 @@ describe("LinkByName", () => {
     expect(link).toHaveAttribute("href", "/terms/ds%3ATier");
     expect(link).toHaveAttribute("aria-current", "page");
   });
+
+  it("carries the search params it is given", () => {
+    const router = createRouter(routes, { adapter: createMemoryAdapter("/") });
+
+    render(
+      <RouterProvider router={router}>
+        <LinkByName params={{}} search={{ after: "100" }} to="home">
+          Next
+        </LinkByName>
+      </RouterProvider>,
+    );
+
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
+      "href",
+      "/?after=100",
+    );
+  });
 });

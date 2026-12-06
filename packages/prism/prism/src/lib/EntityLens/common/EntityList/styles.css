@@ -1,0 +1,30 @@
+/* An entity lens's list on the page's intrinsic grid: a whole row, its
+ * heading, count, things and page links stacked on the 8px rhythm. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-entity-list {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    row-gap: var(--space-300);
+    align-content: start;
+    padding-block: var(--space-300);
+  }
+
+  .prism-entity-list > * {
+    grid-column: 1 / -1;
+    margin: 0;
+    min-inline-size: 0;
+  }
+
+  .prism-entity-list > :not(.prism-entity-collection) {
+    padding-inline: var(--grid-margin);
+  }
+
+  .prism-entity-list > .empty,
+  .prism-entity-list > .count {
+    color: var(--color-text-muted);
+  }
+}

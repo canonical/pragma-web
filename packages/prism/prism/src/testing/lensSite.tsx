@@ -15,7 +15,7 @@ import { RelayEnvironmentProvider } from "react-relay";
 import type { Environment } from "relay-runtime";
 import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
 import { vi } from "vitest";
-import { definitionsLens } from "../lib/Definitions/index.js";
+import { definitionsLens } from "../definitions.js";
 import { articleView, entityLens, factsView } from "../lib/EntityLens/index.js";
 import { createTestEnvironment } from "./graph/index.js";
 

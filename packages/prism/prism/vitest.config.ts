@@ -5,6 +5,23 @@ import { defineConfig } from "vitest/config";
 // biome-ignore lint/suspicious/noExplicitAny: Vite 8 plugin types are incompatible with vitest's Vite 7 re-exports
 const plugins: any[] = [react()];
 
+// The lenses and the helpers they share meet the standard's 100%, per glob,
+// which Vitest's thresholds accept beside the totals. The rest of the package
+// is held at its measured floor, to be raised as tests are added and never
+// lowered.
+const thresholds = {
+  statements: 99.5,
+  branches: 97.5,
+  functions: 100,
+  lines: 100,
+  "src/lib/{Answer,byName,Definitions,EntityLens,hydration,warmQuery}/**": {
+    statements: 100,
+    branches: 100,
+    functions: 100,
+    lines: 100,
+  },
+};
+
 export default defineConfig({
   plugins,
   test: reactTestConfig({
@@ -20,8 +37,7 @@ export default defineConfig({
         "src/lib/searchQuery/**",
         "**/*.stories.tsx",
       ],
-      // The measured floor; raise it as tests are added, never lower it.
-      thresholds: { statements: 95, branches: 85 },
+      thresholds,
     },
     setupFiles: ["./vitest.setup.ts"],
     plugins,

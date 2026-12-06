@@ -1,0 +1,39 @@
+/* A property's inspector: its parts stacked on the 8px rhythm and its
+ * facts as rows of a name and a value. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-property-inspector {
+    display: grid;
+    row-gap: var(--space-200);
+  }
+
+  .prism-property-inspector > * {
+    margin: 0;
+  }
+
+  .prism-property-inspector > header > .kind {
+    color: var(--color-text-muted);
+  }
+
+  .prism-property-inspector > .facts {
+    display: grid;
+    row-gap: var(--space-100);
+  }
+
+  .prism-property-inspector > .facts > div {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) 3fr;
+    column-gap: var(--space-200);
+  }
+
+  .prism-property-inspector > .facts dt {
+    color: var(--color-text-muted);
+  }
+
+  .prism-property-inspector > .facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}

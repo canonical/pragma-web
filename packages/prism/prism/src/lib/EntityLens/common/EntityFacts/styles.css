@@ -1,0 +1,26 @@
+/* A thing's facts as a list of terms, each name beside its value. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-entity-facts > .list {
+    display: grid;
+    row-gap: var(--space-100);
+    margin: 0;
+  }
+
+  .prism-entity-facts > .list > div {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) 3fr;
+    column-gap: var(--space-200);
+  }
+
+  .prism-entity-facts > .list dt {
+    color: var(--color-text-muted);
+  }
+
+  .prism-entity-facts > .list dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}

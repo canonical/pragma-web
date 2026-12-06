@@ -1,51 +1,56 @@
 import { graphql } from "react-relay";
-import listFragment from "./__generated__/PrismEntityList_class.graphql.js";
 import listQuery from "./__generated__/PrismEntityListQuery.graphql.js";
 
-export type { PrismEntityList_class$key } from "./__generated__/PrismEntityList_class.graphql.js";
-export type { PrismEntityListPaginationQuery } from "./__generated__/PrismEntityListPaginationQuery.graphql.js";
-export type { PrismEntityListQuery } from "./__generated__/PrismEntityListQuery.graphql.js";
+export type {
+  PrismEntityListQuery,
+  PrismEntityListQuery$data,
+} from "./__generated__/PrismEntityListQuery.graphql.js";
 
-/** The things of one class, a page at a time, for the list of an entity lens. */
+/**
+ * One page of the things of a class, for the list of an entity lens: forward
+ * with `first` and `after`, or back with `last` and `before`, with what the
+ * page's links and its count need.
+ */
 export const prismEntityListQuery = listQuery;
-
-/** The class's things, paged: each one's row, its card and its plain slots. */
-export const prismEntityListFragment = listFragment;
 
 // Read by relay-compiler only; see PrismClasses.ts.
 void (() => graphql`
-  query PrismEntityListQuery($class: String!) {
+  query PrismEntityListQuery(
+    $class: String!
+    $first: Int
+    $after: String
+    $last: Int
+    $before: String
+  ) {
     ontologyClass(uri: $class) {
       uri
-      ...PrismEntityList_class
-    }
-  }
-`);
-
-void (() => graphql`
-  fragment PrismEntityList_class on OntologyClass
-  @refetchable(queryName: "PrismEntityListPaginationQuery")
-  @argumentDefinitions(
-    count: { type: "Int", defaultValue: 100 }
-    cursor: { type: "String" }
-  ) {
-    instances(first: $count, after: $cursor)
-      @connection(key: "PrismEntityList_instances") {
-      edges {
-        node {
-          uri
-          _meta {
-            curie
-            slots {
-              label
-              category
-              status {
-                value
+      _meta {
+        curie
+      }
+      instanceCount
+      instances(first: $first, after: $after, last: $last, before: $before) {
+        edges {
+          node {
+            uri
+            _meta {
+              curie
+              slots {
+                label
+                category
+                status {
+                  value
+                }
               }
             }
+            ...PrismCard_node
+            ...PrismChip_node
           }
-          ...PrismCard_node
-          ...PrismChip_node
+        }
+        pageInfo {
+          hasNextPage
+          hasPreviousPage
+          startCursor
+          endCursor
         }
       }
     }

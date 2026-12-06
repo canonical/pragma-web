@@ -1,12 +1,19 @@
+import buildClassTree from "./buildClassTree.js";
 import { COLUMN_WIDTH, ONTOLOGY_GAP, ROW_HEIGHT } from "./constants.js";
-import readDepths from "./readDepths.js";
-import type { Ontologies, OverviewEdge, OverviewNode } from "./types.js";
+import type {
+  Ontologies,
+  OntologyClassEntry,
+  OverviewEdge,
+  OverviewNode,
+} from "./types.js";
 
 /**
  * Places every class of every ontology on a grid, as simply as it can: each
  * ontology takes columns of its own, left to right, and within it a class's
- * row is how many superclasses it has there. Each class has an edge to its
- * superclass, wherever that is.
+ * row is how many superclasses it has there, read from its tree by
+ * superclass, so a cycle counts from where the tree breaks it. A class two
+ * ontologies list is placed once. Each class has an edge to its superclass,
+ * wherever that is.
  */
 export default function layoutOverview(ontologies: Ontologies): {
   readonly nodes: readonly OverviewNode[];
@@ -17,24 +24,31 @@ export default function layoutOverview(ontologies: Ontologies): {
   let offset = 0;
 
   for (const { classes } of ontologies) {
-    const depths = readDepths(classes);
+    const { roots, childrenOf } = buildClassTree(classes);
     const rows = new Map<number, number>();
+    const place = (
+      entries: readonly OntologyClassEntry[],
+      depth: number,
+    ): void => {
+      for (const { uri, _meta } of entries) {
+        if (!placed.has(uri)) {
+          const column = rows.get(depth) ?? 0;
 
-    for (const { uri, _meta } of classes) {
-      if (placed.has(uri)) continue;
-      const depth = depths.get(uri) ?? 0;
-      const column = rows.get(depth) ?? 0;
+          rows.set(depth, column + 1);
+          placed.add(uri);
+          nodes.push({
+            id: uri,
+            label: _meta.title,
+            term: _meta.curie,
+            x: (offset + column) * COLUMN_WIDTH,
+            y: depth * ROW_HEIGHT,
+          });
+        }
+        place(childrenOf.get(uri) ?? [], depth + 1);
+      }
+    };
 
-      rows.set(depth, column + 1);
-      placed.add(uri);
-      nodes.push({
-        id: uri,
-        label: _meta.title,
-        x: (offset + column) * COLUMN_WIDTH,
-        y: depth * ROW_HEIGHT,
-      });
-    }
-
+    place(roots, 0);
     offset += Math.max(0, ...rows.values()) + ONTOLOGY_GAP;
   }
 

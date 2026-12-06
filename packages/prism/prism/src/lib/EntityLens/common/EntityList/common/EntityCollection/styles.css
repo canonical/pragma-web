@@ -1,0 +1,29 @@
+/* A page of things on the page's intrinsic grid: the table and the layout
+ * switch within the page's margins, the cards across its columns. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-entity-collection {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    row-gap: var(--space-300);
+  }
+
+  .prism-entity-collection > * {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  .prism-entity-collection > :not(.prism-entity-cards) {
+    margin-inline: var(--grid-margin);
+  }
+
+  .prism-entity-collection > .layout {
+    display: flex;
+    gap: var(--space-100);
+    padding: 0;
+    border: 0;
+  }
+}

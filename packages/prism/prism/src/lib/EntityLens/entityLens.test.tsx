@@ -1,12 +1,12 @@
-import { createRouter, resolveRoute, warmRoute } from "@canonical/router-core";
 import { describe, expect, it } from "vitest";
-import { lensRoutes } from "../../testing/lensSite.js";
+import { lensRoutes, serveLens } from "../../testing/lensSite.js";
 import { checkLenses } from "../lens/index.js";
+import articleView from "./articleView.js";
 import entityLens from "./entityLens.js";
-import { articleView, factsView } from "./views.js";
+import factsView from "./factsView.js";
 
 describe("entityLens", () => {
-  it("declares a list route and one route per view, the first the class's home", () => {
+  it("declares a list route and one route per view, in their order, the first the class's home", () => {
     const routes = entityLens({
       name: "notes",
       url: "/notes",
@@ -46,23 +46,49 @@ describe("entityLens", () => {
     expect(Object.keys(routes)).toEqual(["things", "things:facts"]);
   });
 
-  it("refuses a lens with no views", () => {
+  it("refuses a lens with no views, or a view key that would reorder or break its route", () => {
+    const lens = { label: "Things", order: 1 } as const;
+
     expect(() =>
       entityLens({
         name: "things",
         url: "/things",
         class: "ex:Thing",
-        lens: { label: "Things", order: 1 },
+        lens,
         views: {},
       }),
     ).toThrow('The entity lens "things" has no views.');
+    expect(() =>
+      entityLens({
+        name: "things",
+        url: "/things",
+        class: "ex:Thing",
+        lens,
+        views: { facts: factsView, 2: articleView },
+      }),
+    ).toThrow('has a view "2"');
   });
 
   it("makes a route table the engine accepts", () => {
     expect(() => checkLenses(lensRoutes)).not.toThrow();
   });
 
+  it("answers 404 for a thing the graph does not have, and 200 for one it has", async () => {
+    const missing = await serveLens(
+      `/notes/${encodeURIComponent("https://example.com/none")}`,
+    );
+    const found = await serveLens(
+      `/notes/${encodeURIComponent("https://example.com/a")}`,
+    );
+
+    expect(missing.status).toBe(404);
+    expect(found.status).toBe(200);
+  });
+
   it("refuses to warm without a Relay environment", async () => {
+    const { warmRoute, resolveRoute, createRouter } = await import(
+      "@canonical/router-core"
+    );
     const router = createRouter(lensRoutes, { context: undefined as never });
     const errors: unknown[] = [];
 

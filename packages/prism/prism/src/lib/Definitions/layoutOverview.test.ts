@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COLUMN_WIDTH, ROW_HEIGHT } from "./constants.js";
 import layoutOverview from "./layoutOverview.js";
-import readDepths from "./readDepths.js";
 import type { Ontologies } from "./types.js";
 
 const entry = (uri: string, superclass?: string) => ({
@@ -33,10 +32,10 @@ describe("layoutOverview", () => {
     const { nodes } = layoutOverview(ontologies);
 
     expect(nodes).toEqual([
-      { id: "a", label: "A", x: 0, y: 0 },
-      { id: "b", label: "B", x: 0, y: ROW_HEIGHT },
-      { id: "c", label: "C", x: COLUMN_WIDTH, y: ROW_HEIGHT },
-      { id: "z", label: "Z", x: 3 * COLUMN_WIDTH, y: 0 },
+      { id: "a", label: "A", term: "a", x: 0, y: 0 },
+      { id: "b", label: "B", term: "b", x: 0, y: ROW_HEIGHT },
+      { id: "c", label: "C", term: "c", x: COLUMN_WIDTH, y: ROW_HEIGHT },
+      { id: "z", label: "Z", term: "z", x: 3 * COLUMN_WIDTH, y: 0 },
     ]);
   });
 
@@ -49,12 +48,21 @@ describe("layoutOverview", () => {
       { id: "b z", source: "b", target: "z" },
     ]);
   });
-});
 
-describe("readDepths", () => {
-  it("stops a cycle of superclasses", () => {
-    const depths = readDepths([entry("x", "y"), entry("y", "x")]);
+  it("places every class of a cycle of superclasses, the least IRI on top", () => {
+    const { nodes } = layoutOverview([
+      {
+        prefix: "x",
+        namespace: "x:",
+        label: null,
+        classes: [entry("y", "x"), entry("x", "y")],
+        properties: [],
+      },
+    ] as unknown as Ontologies);
 
-    expect(depths.get("x")).toBe(2);
+    expect(nodes.map(({ id, y }) => [id, y])).toEqual([
+      ["x", 0],
+      ["y", ROW_HEIGHT],
+    ]);
   });
 });
