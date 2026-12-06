@@ -1,7 +1,7 @@
 import { usePreferredShortcuts } from "@canonical/react-hooks";
 import type { AnyRoute, RouteMap } from "@canonical/router-core";
 import { Link, useRouter, useRouterState } from "@canonical/router-react";
-import { type ReactElement, useEffect } from "react";
+import { type ReactElement, useEffect, useMemo } from "react";
 import { isShortcutKey, readCurrentLens, readLenses } from "../lens/index.js";
 import type { NavigationProps } from "./types.js";
 import "./styles.css";
@@ -27,7 +27,10 @@ export default function Navigation({
   const matchedName = useRouterState<RouteMap, AnyRoute | undefined, string>(
     ({ match }) => (match?.kind === "route" ? match.name : ""),
   );
-  const lenses = readLenses(router.routes, (name) => router.buildPath(name));
+  const lenses = useMemo(
+    () => readLenses(router.routes, (name) => router.buildPath(name)),
+    [router],
+  );
   const current = readCurrentLens(router.routes, matchedName || undefined);
   const { value: shortcuts } = usePreferredShortcuts();
   const shortcutsOn = shortcuts !== "off";

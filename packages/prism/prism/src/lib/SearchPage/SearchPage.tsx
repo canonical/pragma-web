@@ -1,9 +1,8 @@
 import { Button } from "@canonical/react-ds-global";
 import type { AnyRoute, RouteMap } from "@canonical/router-core";
 import { Link, useRoute, useRouter } from "@canonical/router-react";
-import { type ReactElement, Suspense } from "react";
+import { type ReactElement, useMemo } from "react";
 import { readLenses } from "../lens/index.js";
-import { SearchBoundary } from "../SearchBoundary/index.js";
 import { filterLenses, searchVariables } from "../search/index.js";
 import { ThingResults } from "../ThingResults/index.js";
 import type { SearchPageProps } from "./types.js";
@@ -35,7 +34,10 @@ export default function SearchPage({
 }: SearchPageProps): ReactElement {
   const router = useRouter<RouteMap, AnyRoute | undefined>();
   const location = useRoute();
-  const lenses = readLenses(router.routes, (name) => router.buildPath(name));
+  const lenses = useMemo(
+    () => readLenses(router.routes, (name) => router.buildPath(name)),
+    [router],
+  );
   const query = location.searchParams.get("q") ?? "";
   const results = filterLenses(lenses, query);
   const variables = graph ? searchVariables(query) : undefined;
@@ -80,22 +82,7 @@ export default function SearchPage({
         ))}
       </ul>
       {variables ? (
-        <SearchBoundary
-          fallback={
-            <p className={`${componentCssClassName}-count`} role="status">
-              Search is unavailable.
-            </p>
-          }
-          text={variables.text}
-        >
-          <Suspense
-            fallback={
-              <p className={`${componentCssClassName}-count`}>Searching…</p>
-            }
-          >
-            <ThingResults query={query.trim()} variables={variables} />
-          </Suspense>
-        </SearchBoundary>
+        <ThingResults query={query.trim()} variables={variables} />
       ) : null}
     </section>
   );

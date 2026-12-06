@@ -24,6 +24,10 @@ Each component imports its own stylesheet from its module; a site's bundler
 puts it in the site's stylesheet, which the server's page links. There is no
 separate sheet to link.
 
+Every rule sits in the `lib` cascade layer, which `@canonical/styles` declares
+for a library outside the design system: above every design-system layer and
+below `app`, so a site overrides the engine from its own `@layer app`.
+
 ## A lens is its routes
 
 A lens is a section of the site with an entry in the navigation. It is a set
