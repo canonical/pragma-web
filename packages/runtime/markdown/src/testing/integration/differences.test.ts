@@ -262,6 +262,13 @@ const CLASSES: readonly DifferenceClass[] = [
     follows: "neither",
     matches: /(?:[-*+]|\d{1,9}[.)])[ \t]+(?:```|~~~)[^\n]*\n(?:[ \t]*\n)+/,
   },
+  // CommonMark 4.6: a lone tag starts an HTML block only when nothing but
+  // spaces or tabs follows it; markdown-it takes a no-break space for one.
+  {
+    name: "no-break space after a lone tag",
+    follows: "the previous reader",
+    matches: /<\/?[A-Za-z][^>\n]*>[ \t]*\u00a0/,
+  },
 ];
 
 /** The containers the generator nests each construct in. */

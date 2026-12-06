@@ -122,6 +122,7 @@ parser, since correcting it would mean rewriting a rule.
 | An autolink in a link's text (`[<https://a.b>](c)`) | a link inside the link | its text | this reader (HTML allows no link in a link) |
 | `<Callout title={(x = 1)}>` alone on a line, without tags | an HTML block, hidden | text | this reader (CommonMark 6.6: no valid attribute value, so no tag) |
 | Ordered items in a quote with nested bullets (two READMEs of a wider sample) | tight | loose | this reader (CommonMark 5.3) |
+| No-break space after a lone tag (`<t>` and a no-break space) | a paragraph | an HTML block | previous reader (CommonMark 4.6: only spaces or tabs may follow; GitHub) — markdown-it |
 | No-break space line after a table | a row | a paragraph | previous reader (CommonMark 2.1: not whitespace; GitHub) — markdown-it trims it |
 | Empty list item before two blank lines (`-`, two blank lines, `-`) | one list | two lists | previous reader (CommonMark 5.2 and 5.3; GitHub) — markdown-it |
 | Partial tab in a container (`>>\t\tf`, `>\t<b>`, `   -\té`) | the columns left | the tab kept, or counted whole | previous reader (CommonMark 2.2; GitHub) — markdown-it |
