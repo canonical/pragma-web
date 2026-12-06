@@ -31,7 +31,7 @@ jobs:
       packages: ${{ steps.select.outputs.packages }}
     steps:
       - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Nothing in this job pushes, so the checkout keeps no credentials.
           persist-credentials: false
@@ -71,7 +71,7 @@ jobs:
       BASE: ${{ inputs.base }}
     steps:
       - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Nothing in this job pushes, so the checkout keeps no credentials.
           persist-credentials: false
@@ -84,7 +84,7 @@ jobs:
           build-command: bunx nx affected -t build:all --base="$BASE" --head=HEAD
 
       - name: Publish the Storybook to Chromatic
-        uses: chromaui/action@0a7067e5ffc663a631b14db505d8a94b26e1bf2f # v18
+        uses: chromaui/action@0a7067e5ffc663a631b14db505d8a94b26e1bf2f # v18.15.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           # Each package names its own token secret in its package.json, so
