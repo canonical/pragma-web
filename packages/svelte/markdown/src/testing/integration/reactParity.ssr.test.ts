@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Markdown } from "../../lib/index.js";
 import { goldenCases } from "../fixtures.goldenCases.js";
 import { reactGolden } from "../fixtures.reactGolden.js";
-import normalizeMarkup from "../normalizeMarkup.js";
+import normalizeMarkup, { isSameMarkup } from "../normalizeMarkup.js";
 
 /**
  * The React markup, with the places the drawers differ rewritten to the
@@ -36,8 +36,10 @@ describe("parity with the React drawer", () => {
       props: goldenCases[name] as { source: string; sanitize: boolean },
     }).body;
 
-    expect(normalizeMarkup(svelte)).toBe(
-      normalizeMarkup(toSvelteDrawing(reactGolden[name] as string)),
+    const react = toSvelteDrawing(reactGolden[name] as string);
+
+    expect(isSameMarkup(svelte, react) ? react : normalizeMarkup(svelte)).toBe(
+      react,
     );
   });
 });

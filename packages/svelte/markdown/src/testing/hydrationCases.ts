@@ -91,9 +91,17 @@ function text(value: string): unknown {
   return { type: "text", value };
 }
 
+/** A paragraph holding the same node object twice. */
+function sharedNodeParagraph(): unknown {
+  const shared = node("em", text("b"));
+  return node("p", shared, text(" "), shared);
+}
+
 /**
  * Stored trees with an element where HTML does not allow it, which a browser
- * would move; the guard unwraps it, so the page hydrates.
+ * would move, or below an ancestor it may not have (a link or a checkbox in a
+ * link), or a node object met twice; the guard unwraps or refuses it, so the
+ * page hydrates.
  */
 export const nestingCases: Readonly<Record<string, HydrationFixtureProps>> =
   Object.fromEntries(
@@ -129,6 +137,15 @@ export const nestingCases: Readonly<Record<string, HydrationFixtureProps>> =
           "a paragraph in code",
           node("pre", node("code", node("p", text("b")))),
         ],
+        [
+          "a link below a link, deeper",
+          node("p", node("a", node("em", node("a", text("b"))))),
+        ],
+        [
+          "an input below a link",
+          node("p", node("a", node("strong", node("input")), text("b"))),
+        ],
+        ["a node met twice", sharedNodeParagraph()],
       ] as const
     ).map(([name, element]) => [
       name,

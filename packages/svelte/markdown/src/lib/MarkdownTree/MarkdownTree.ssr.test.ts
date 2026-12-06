@@ -145,6 +145,33 @@ describe("MarkdownTree", () => {
     );
   });
 
+  it("passes idPrefix and linkSchemes to the reader and the guard", () => {
+    const source = "# Hi\n\nUse a [Button](ds:Button).";
+    const options = { idPrefix: "doc-", linkSchemes: ["ds"] } as const;
+    const markup = normalizeMarkup(
+      render(Markdown, { props: { source, ...options } }).body,
+    );
+
+    expect(markup).toContain('<h1 id="doc-user-content-hi">Hi</h1>');
+    expect(markup).toContain('<a href="ds:Button">Button</a>');
+    const { tree } = readMarkdown(source, options);
+    expect(
+      normalizeMarkup(
+        render(MarkdownTree, { props: { tree, ...options } }).body,
+      ),
+    ).toBe(markup);
+    expect(draw(tree)).toContain("<a>Button</a>");
+  });
+
+  it("refuses a dangerous link scheme", () => {
+    expect(
+      () =>
+        render(Markdown, {
+          props: { source: "x", linkSchemes: ["javascript"] },
+        }).body,
+    ).toThrow(TypeError);
+  });
+
   it("does not draw a tag whose entry is undefined", () => {
     expect(
       draw(

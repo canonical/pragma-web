@@ -13,7 +13,14 @@ import {
   MarkdownTree,
 } from "../../lib/index.js";
 import { corpusComponents } from "../corpus/index.js";
-import normalizeMarkup from "../normalizeMarkup.js";
+import normalizeMarkup, { isSameMarkup } from "../normalizeMarkup.js";
+
+/** Expect Svelte's markup to draw what the corpus's canonical HTML draws. */
+function expectSameMarkup(drawn: string, expected: string): void {
+  expect(
+    isSameMarkup(drawn, expected) ? expected : normalizeMarkup(drawn),
+  ).toBe(expected);
+}
 
 /** Render a text on the server with a components map. */
 function draw(source: string, components = corpusComponents): string {
@@ -29,9 +36,7 @@ describe("corpus", () => {
       ...hostileDocuments,
     ].map((document) => [document.id, document]),
   )("draws %s as the corpus expects", (_id, document) => {
-    expect(normalizeMarkup(draw(document.source))).toBe(
-      normalizeMarkup(document.html),
-    );
+    expectSameMarkup(draw(document.source), document.html);
   });
 
   it.each(proseDocuments.map((document) => [document.id, document]))(
@@ -46,16 +51,15 @@ describe("corpus", () => {
   it.each(hostileTrees.map((entry) => [entry.id, entry]))(
     "draws stored tree %s as the corpus expects",
     (_id, { tree, html }) => {
-      expect(
-        normalizeMarkup(
-          render(MarkdownTree, {
-            props: {
-              tree: JSON.parse(JSON.stringify(tree)),
-              components: corpusComponents,
-            },
-          }).body,
-        ),
-      ).toBe(normalizeMarkup(html));
+      expectSameMarkup(
+        render(MarkdownTree, {
+          props: {
+            tree: JSON.parse(JSON.stringify(tree)),
+            components: corpusComponents,
+          },
+        }).body,
+        html,
+      );
     },
   );
 });

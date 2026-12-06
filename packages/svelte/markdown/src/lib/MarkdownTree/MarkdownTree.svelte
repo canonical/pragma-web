@@ -4,16 +4,15 @@
   import MarkdownNodes from "./MarkdownNodes.svelte";
   import type { MarkdownTreeProps } from "./types.js";
 
-  const { tree, components = defaultComponents }: MarkdownTreeProps = $props();
+  const {
+    tree,
+    components = defaultComponents,
+    idPrefix,
+    linkSchemes,
+  }: MarkdownTreeProps = $props();
 
-  // A key whose entry is `undefined` names no component, so its tag is not
-  // drawn.
   const guarded = $derived(
-    guardTree(tree, {
-      tagNames: Object.keys(components).filter(
-        (key) => (components as Record<string, unknown>)[key] !== undefined,
-      ),
-    }),
+    guardTree(tree, { tagNames: components, idPrefix, linkSchemes }),
   );
 </script>
 

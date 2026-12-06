@@ -14,7 +14,8 @@ export type MarkdownTreeProps = {
   /**
    * The HTML syntax tree to draw, as `readMarkdown` returns it, or as it
    * comes back from storage. It is not trusted: anything `readMarkdown`
-   * could not have produced is refused while drawing.
+   * could not have produced is refused while drawing. Give it the
+   * `idPrefix` and `linkSchemes` the text was read with.
    */
   readonly tree: MarkdownTreeData;
   /**
@@ -24,6 +25,20 @@ export type MarkdownTreeProps = {
    * keep them. Defaults to `defaultComponents`.
    */
   readonly components?: MarkdownComponents;
+  /**
+   * What every id the document draws starts with, and every reference to
+   * one: its headings', its footnotes' and its footnotes heading's. Give
+   * each document on a page its own (`$props.id()` is one), so their ids
+   * never collide. Defaults to none: `user-content-hello`, `footnote-label`.
+   */
+  readonly idPrefix?: string;
+  /**
+   * Extra schemes a link may use, such as `["ds"]` for `[Button](ds:Button)`,
+   * kept on the `href` as written for the `a` override to draw: links only,
+   * never images or tags. `javascript`, `vbscript`, `data`, `blob` and
+   * `file` throw. Defaults to none.
+   */
+  readonly linkSchemes?: readonly string[];
 };
 
 /** Props of the internal component that draws a list of guarded nodes. */

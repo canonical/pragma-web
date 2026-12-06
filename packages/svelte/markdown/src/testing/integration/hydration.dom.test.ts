@@ -12,7 +12,7 @@ import {
   modeCases,
   nestingCases,
 } from "../hydrationCases.js";
-import normalizeMarkup from "../normalizeMarkup.js";
+import { isSameMarkup } from "../normalizeMarkup.js";
 import type { HydrationFixtureProps } from "../types.js";
 
 const serverMarkup = inject("serverMarkup");
@@ -36,7 +36,7 @@ function drawInBrowser(props: HydrationFixtureProps): string {
   for (const input of container.querySelectorAll("input")) {
     input.toggleAttribute("checked", input.checked);
   }
-  return normalizeMarkup(container.innerHTML);
+  return container.innerHTML;
 }
 
 /**
@@ -62,7 +62,7 @@ function serverThenHydrate(
     kept:
       after.length === before.length &&
       after.every((element, index) => element === before[index]) &&
-      normalizeMarkup(container.innerHTML) === drawInBrowser(props),
+      isSameMarkup(container.innerHTML, drawInBrowser(props)),
   };
 }
 

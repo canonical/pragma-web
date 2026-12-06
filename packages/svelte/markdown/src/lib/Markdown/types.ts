@@ -23,4 +23,18 @@ export type MarkdownProps = {
    * everything drawn is guarded the same way.
    */
   readonly sanitize?: boolean;
+  /**
+   * What every id the document draws starts with, and every reference to
+   * one: its headings', its footnotes' and its footnotes heading's. Give
+   * each document on a page its own (`$props.id()` is one), so their ids
+   * never collide. Defaults to none: `user-content-hello`, `footnote-label`.
+   */
+  readonly idPrefix?: string;
+  /**
+   * Extra schemes a link may use, such as `["ds"]` for `[Button](ds:Button)`,
+   * kept on the `href` as written for the `a` override to draw: links only,
+   * never images or tags. `javascript`, `vbscript`, `data`, `blob` and
+   * `file` throw. Defaults to none.
+   */
+  readonly linkSchemes?: readonly string[];
 };
