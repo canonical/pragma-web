@@ -1,7 +1,12 @@
-import type { Lint } from "../lintScenes.js";
-import type { Command, Recording, SceneReport, SceneTick } from "../types.js";
+import type {
+  Command,
+  Lint,
+  Recording,
+  SceneReport,
+  SceneTick,
+} from "../types.js";
 
-/** The arguments of `useScenes`: the listener's name, then whether it listens now and whether to ticks. */
+/** The arguments of `useScenes`: the listener's name, then whether it listens now and whether it wants ticks. */
 export type UseScenesProps = [
   listener: string,
   options?: {

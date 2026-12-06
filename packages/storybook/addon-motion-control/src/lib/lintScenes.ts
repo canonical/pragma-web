@@ -3,17 +3,7 @@ import {
   formatReport,
   type Scene,
 } from "@canonical/motion-control/cast";
-import type { SceneReport } from "./types.js";
-
-/** What the check of a story's casts found. */
-export interface Lint {
-  /** The lines the command-line checker prints: each warning, each error, then one line that counts. */
-  lines: string[];
-  /** How many errors. */
-  errors: number;
-  /** How many warnings. */
-  warnings: number;
-}
+import type { Lint, SceneReport } from "./types.js";
 
 /**
  * Checks the casts of a story's scenes, each against the frames its own figure puts on the page.

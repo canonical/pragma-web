@@ -75,3 +75,13 @@ export interface Listening {
   /** Whether the listener wants to hear where the scenes are as they play, or only what scenes there are. */
   ticks: boolean;
 }
+
+/** What the check of a story's casts found. */
+export interface Lint {
+  /** The lines the command-line checker prints: each warning, each error, then one line that counts. */
+  lines: string[];
+  /** How many errors. */
+  errors: number;
+  /** How many warnings. */
+  warnings: number;
+}
