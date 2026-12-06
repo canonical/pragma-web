@@ -30,11 +30,15 @@ export const CANONICAL_TAG_ATTRIBUTE =
  * - `innerHTML`, `outerHTML`, `innerText`, `outerText` and `textContent`,
  *   which a drawer that sets DOM properties rather than attributes would
  *   write as the element's content, markup included.
+ * - `autoFocus`, which takes the page's focus from wherever the reader is;
+ *   `suppressHydrationWarning` and `suppressContentEditableWarning`, which
+ *   tell React to hide a difference it would report.
  *
  * It is not a list of every risky attribute: names that hold URLs are
  * checked by value (`isUrlAttribute`), and every tag value by its scheme.
  */
 export const REFUSED_NAMES: ReadonlySet<string> = new Set([
+  "autofocus",
   "children",
   "contenteditable",
   "dangerouslysetinnerhtml",
@@ -54,6 +58,8 @@ export const REFUSED_NAMES: ReadonlySet<string> = new Set([
   "ref",
   "srcdoc",
   "style",
+  "suppresscontenteditablewarning",
+  "suppresshydrationwarning",
   "textcontent",
 ]);
 

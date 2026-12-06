@@ -80,8 +80,9 @@ Back up your **data** first. <Icon icon="warning" />
   refused, in any case: event handlers (`on…`), `style`, `ref`, `key`,
   `children`, `dangerouslySetInnerHTML`, `srcDoc`, `is`, `form` and
   `formAction`-style overrides, `httpEquiv`, `contentEditable`,
-  `innerHTML`, `outerHTML`, `innerText`, `outerText`, `textContent`, and
-  every name an object inherits (`hasOwnProperty`, `constructor`, …). An
+  `innerHTML`, `outerHTML`, `innerText`, `outerText`, `textContent`,
+  `autoFocus`, `suppressHydrationWarning`,
+  `suppressContentEditableWarning`, and every name an object inherits (`hasOwnProperty`, `constructor`, …). An
   `id` or `name` must contain a hyphen (`id="intro-note"`), so it cannot
   shadow a page global; an icon name goes in another attribute
   (`<Icon icon="check" />`).
@@ -96,7 +97,9 @@ Back up your **data** first. <Icon icon="warning" />
 - The package checks names and values. A component decides what it does
   with each prop: name the props it uses and pass each one on by name, as
   this package's own components do. A component that spreads unknown props
-  onto an element is trusted with whatever passes.
+  onto an element is trusted with whatever passes: `srcSet`, `value`,
+  `defaultValue` and `defaultChecked` all pass, and on an `<img>` or an
+  `<input>` each one changes what the element loads or holds.
 - Only capitalised names are tags. A lower-case tag (`<kbd>`,
   `<img src="x">`), a tag that is not on the list, a brace value
   (`size={2}`), a spread, or a tag left open is an error. Raw HTML the tag

@@ -373,6 +373,12 @@ describe("readMarkdown", () => {
       ["innerText", '<Link innerText="x">x</Link>'],
       ["outerText", '<Link outerText="x">x</Link>'],
       ["textContent", '<Link textContent="x">x</Link>'],
+      ["autoFocus", "<Link autoFocus>x</Link>"],
+      ["suppressHydrationWarning", "<Link suppressHydrationWarning>x</Link>"],
+      [
+        "suppressContentEditableWarning",
+        "<Link suppressContentEditableWarning>x</Link>",
+      ],
     ])(
       "refuses %s, which changes what the page around it does",
       (name, source) => {

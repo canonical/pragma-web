@@ -106,7 +106,8 @@ column) and when drawing a stored tree (the attribute is dropped):
   `form` and a button's `form…` overrides (`formAction`, `formEncType`,
   `formMethod`, `formNoValidate`, `formTarget`), `httpEquiv`,
   `contentEditable`, `innerHTML`, `outerHTML`, `innerText`, `outerText`,
-  `textContent`; and, spelled exactly, every name an object inherits
+  `textContent`, `autoFocus`, `suppressHydrationWarning`,
+  `suppressContentEditableWarning`; and, spelled exactly, every name an object inherits
   (`hasOwnProperty`, `toString`, `constructor`, `__proto__`, …). Each one
   changes what the page around the element does; the list is not meant to
   name every risky attribute, which is what the value rules are for.
@@ -129,7 +130,9 @@ So `<Icon icon="mdi:home" />` and `data-time="time: 3pm"` are kept, and
 
 The package checks names and values as above. A component decides what it
 does with each prop it receives; one that spreads unknown props onto an
-element is trusted with whatever passes.
+element is trusted with whatever passes: `srcSet`, `value`, `defaultValue`
+and `defaultChecked` all pass, and on an `<img>` or an `<input>` each one
+changes what the element loads or holds.
 
 ## Limits and time
 

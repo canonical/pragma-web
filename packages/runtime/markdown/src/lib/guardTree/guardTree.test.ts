@@ -318,6 +318,9 @@ describe("guardTree", () => {
     ["innerText", "x"],
     ["outerText", "x"],
     ["textContent", "x"],
+    ["autoFocus", true],
+    ["suppressHydrationWarning", true],
+    ["suppressContentEditableWarning", true],
     ["srcSet", "a.png 1x, javascript:alert(1) 2x"],
     ["xmlBase", "ftp://example.com/"],
   ])("drops %s from a tag", (name, value) => {
