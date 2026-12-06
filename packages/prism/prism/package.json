@@ -49,7 +49,7 @@
     "check:fix": "bun run check:biome:fix && bun run check:ts",
     "check:biome": "biome check",
     "check:biome:fix": "biome check --write",
-    "check:relay": "bun run relay && git diff --exit-code -- src/lib/graphql/__generated__/ src/testing/graph/__generated__/ && test -z \"$(git ls-files --others --exclude-standard -- src/lib/graphql/__generated__/ src/testing/graph/__generated__/)\"",
+    "check:relay": "bun run relay && git diff --exit-code -- src/lib/graphql/__generated__/ src/lib/searchQuery/__generated__/ src/testing/graph/__generated__/ && test -z \"$(git ls-files --others --exclude-standard -- src/lib/graphql/__generated__/ src/lib/searchQuery/__generated__/ src/testing/graph/__generated__/)\"",
     "check:ts": "tsc --noEmit",
     "relay": "bun scripts/writeSchema.ts && relay-compiler",
     "storybook": "storybook dev -p 6016 --no-open --host 0.0.0.0",
