@@ -105,17 +105,25 @@ What a text may write is decided by `readMarkdown`, and is the same as for the
 React package:
 
 - Attributes are quoted strings, or bare. A name is spelled in lower camel
-  case (`href`, `iconSet`) or as a lower-case `data-…` or `aria-…` name. A tag
-  may not carry an event handler, `style`, `ref`, `key`, `children` or
-  `dangerouslySetInnerHTML`, in any case; an `id` or `name` must contain a
-  hyphen.
-- Every attribute that may hold a URL is guarded like a link's, whatever its
-  case and whatever the tag.
-- Only capitalised names are tags. Raw HTML (`<kbd>`), a tag not in the map,
-  a brace value (`size={2}`), a spread, or a tag left open is an error, and a
-  text with any error renders as plain Markdown, silently. `readMarkdown`
-  returns the errors, with a line and column each, for showing to the author
-  when the text is saved.
+  case (`href`, `iconSet`) or as a lower-case `data-…` or `aria-…` name;
+  `HREF` or `Href` is an error.
+- Names that change what the page around the element does are refused, in
+  any case: event handlers (`on…`), `style`, `ref`, `key`, `children`,
+  `dangerouslySetInnerHTML`, `srcDoc`, `is`, `form` and `formAction`-style
+  overrides, `httpEquiv`, `contentEditable`, `innerHTML`, `outerHTML`,
+  `innerText`, `outerText`, `textContent`, and every name an object inherits
+  (`hasOwnProperty`, `constructor`, …). An `id` or `name` must contain a
+  hyphen (`id="intro-note"`), so it cannot shadow a page global.
+- No value may start with `javascript:`, `vbscript:`, `data:`, `blob:` or
+  `file:`, whatever the attribute's name. An attribute that may hold a URL
+  (the HTML URL attributes, and any name containing `href`, `src`, `action`
+  or `base`) must hold a relative URL or an `http`, `https`, `irc`, `ircs`,
+  `mailto` or `xmpp` one. The full rules are in `@canonical/markdown-core`.
+- Only capitalised names are tags. A lower-case tag (`<kbd>`), a tag not in
+  the map, a brace value (`size={2}`), a spread, or a tag left open is an
+  error, and a text with any error renders as plain Markdown, silently.
+  `readMarkdown` returns the errors, with a line and column each, for
+  showing to the author when the text is saved.
 - A paragraph that holds only tags loses its `<p>`. A tag in a line of text
   stays in its paragraph, so its component must render phrasing content (a
   `<span>`, a link, an icon), never a block such as a `<div>`, or the browser
@@ -141,14 +149,19 @@ such a tree, with no Markdown parser in its module graph.
 <MarkdownTree tree={JSON.parse(stored)} {components} />
 ```
 
-`MarkdownTree` trusts neither the tree nor where it was stored. Before
-drawing, it runs `guardTree` from `@canonical/markdown-core/draw`: only text,
-the elements Markdown produces and the tags `components` has a component for
-are drawn; event handlers, `style` and other non-attribute properties are
-dropped, unsafe URLs are emptied, and the tree is sanitised again with the
-schema `readMarkdown` uses. A tag with no component, or whose entry is
-`undefined`, is dropped. Pass `sanitize={false}` only for a tree read with
-`sanitize: false` from a trusted text.
+`MarkdownTree` trusts neither the tree nor where it was stored, and guards
+every tree the same way: it has no `sanitize` prop. Before drawing, it runs
+`guardTree` from `@canonical/markdown-core/draw`, which keeps only text, the
+elements Markdown produces, each with the properties and values the reader
+gives it (`ELEMENT_PROPERTIES`) and placed where the reader places them
+(`ELEMENT_CONTENT`), and the tags `components` has a component for, with the
+attributes a text may write. Unsafe URLs are emptied; an element in a place
+the reader never puts it is unwrapped, so the browser has nothing to move. A
+tag with no component, or whose entry is `undefined`, is dropped.
+
+On `Markdown` and `readMarkdown`, `sanitize` only decides whether raw HTML in
+the text is removed (the default) or shown as literal text; it never becomes
+live either way.
 
 ## Components
 
@@ -165,13 +178,14 @@ const components = { ...defaultComponents, a: RouterLink };
 const commentComponents = { h1: "h3", h2: "h3" } as const;
 ```
 
-An element override receives, each by name, the attributes Markdown produces,
-spelled as HTML spells them (`id`, `class`, `href`, `title`, `src`, `alt`,
-`align`, `type`, `checked`, `disabled`, `start`, `data-footnote-ref`,
-`data-footnote-backref`, `data-footnotes`, `data-admonition`,
-`aria-describedby`, `aria-label`), each `undefined` when the element does not
-carry it, and its content as the `children` snippet (`MarkdownElementProps`).
-Name the ones the override uses and set them one by one:
+An element override receives, each by name, the properties
+`ELEMENT_PROPERTIES` lists for the element it replaces, spelled as HTML spells
+them: `id`, `class`, `href`, `title`, `src`, `alt`, `align` (`left`, `center`
+or `right`, on table cells), `type`, `checked`, `disabled`, `start`,
+`data-footnote-ref`, `data-footnote-backref`, `data-footnotes`,
+`data-admonition`, `aria-describedby`, `aria-label` (`MarkdownElementProps`).
+An attribute the element does not carry is absent. Its content is the
+`children` snippet. Name the ones the override uses and set them one by one:
 
 ```svelte
 <!-- RouterLink.svelte -->
@@ -189,7 +203,9 @@ Name the ones the override uses and set them one by one:
 
 The package draws every element the same way: each attribute is set by name,
 and no bag of properties from a document or a stored tree is ever spread onto
-an element. A property not in that list is not drawn.
+an element. A property `ELEMENT_PROPERTIES` does not list for the element is
+not drawn. A table cell's alignment is the `align` attribute, which the
+table's stylesheet reads; no value from a document reaches a `style`.
 
 Declare the map at module scope, or once per component, so it is the same
 object on every render. Use the same map on the server and in the browser.
@@ -200,7 +216,7 @@ Every heading gets an `id` slugged from its text and prefixed with
 `user-content-`; `extractHeadings`, from `@canonical/markdown-core`, lists them
 for a table of contents. An admonition (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`,
 `[!WARNING]`, `[!CAUTION]`) renders as the design system's `Announcement`,
-with the criticality and English heading the React package uses; override
+with the severity and English heading the React package uses; override
 `blockquote` to translate them: an admonition's blockquote carries its kind as
 `data-admonition`.
 
@@ -218,15 +234,19 @@ with the criticality and English heading the React package uses; override
   use `{@html}`.
 - **Read when the text is saved, not on every request.** Reading is most of
   the work; drawing a stored tree is cheap.
-- **Slow texts: read under a time limit.** Some texts of a few kilobytes
-  hold the Markdown parser for seconds. Read a user's text when it is saved,
-  in a worker or process the server stops after a time limit, and never while
-  answering a request; in a client-only application, read in a Web Worker you
-  can terminate, post the tree back and draw it with `MarkdownTree`. Before
-  parsing, `readMarkdown` refuses any text over 64 KiB and scans for the slow
-  structures known so far; the scan is a first line, not a bound, so the time
-  limit is the guarantee. A refused text is drawn as written, in one
-  paragraph of plain text.
+- **Long or slow texts: read when saved, or in a worker you can stop.**
+  Reading takes time about linear in the text on every slow family measured,
+  and `readMarkdown` refuses a text over 64 KiB or nesting deeper than 128
+  levels; that is a measurement, not a proof. Read a user's text when it is
+  saved, or in a worker or process that can be stopped after a time limit,
+  rather than while answering every request. In a client-only application,
+  read in a Web Worker you can terminate, post the tree back and draw it
+  with `MarkdownTree`. A refused text is drawn as written, in one paragraph
+  of plain text.
+- **What the browser loads.** The reader is about 55 KB gzipped in the
+  browser, of which about 16 KB is the table of HTML entities. A page that
+  only draws stored trees imports `MarkdownTree`, whose module graph holds no
+  parser, and loads only the drawer.
 
 Svelte writes hydration markers (HTML comments) into server markup, which
 makes the markup of a document three to four times its size before
@@ -234,26 +254,30 @@ compression.
 
 ## Guarantees
 
-For any text, with tags or without, sanitised or not, on the server and after
+For any text, with tags or without, with raw HTML removed or shown, on the server and after
 hydration, and for any stored tree drawn by `MarkdownTree`:
 
 | Guarantee | Proved by |
 |---|---|
-| No script, frame, object, form, style element, `style` attribute or event handler reaches the DOM | Hostile corpus after hydration, also with a tag component that spreads every prop onto an element (the pattern not to follow); tampered trees, sanitised and not |
-| No executable URL: every attribute that may hold one is relative or uses `http`, `https`, `irc`, `ircs`, `mailto` or `xmpp` | The same |
+| No script, frame, object, form, style element, `style` attribute or event handler reaches the DOM | The core's hostile corpus and hostile stored trees after hydration, read and stored, also with tag components that spread every prop onto an element (the pattern not to follow) |
+| No executable URL: every attribute that may hold one is relative or uses `http`, `https`, `irc`, `ircs`, `mailto` or `xmpp`; no tag value starts with `javascript:`, `vbscript:`, `data:`, `blob:` or `file:` | The same |
+| No attribute that changes what the page around it does (`srcDoc`, `is`, `form` overrides, `httpEquiv`, `contentEditable`, `innerHTML` and the other content properties) is passed to a tag | The same |
 | Raw HTML never becomes live; only the elements Markdown produces and the tags with a component are drawn | The same |
-| No `id` or `name` without a hyphen is drawn from a text or a stored tree | The same |
-| No value from a document reaches a `style`: a table cell's alignment is the `align` attribute | The parity and tampered-tree tests |
-| A property of a stored tree outside the attributes Markdown produces (`innerHTML`, `textContent`, `tabIndex`) is not drawn | Tampered trees drawn on the server and in the browser |
-| The browser keeps the server's elements, given the same components and package version | Server render then hydration, for every mode and every feature document |
+| An element is drawn only with the properties and values the reader gives it (`ELEMENT_PROPERTIES`), each set by name; no value from a document reaches a `style` | The hostile trees drawn as the corpus expects; a test that the drawer sets exactly the attributes the core lists |
+| No `id` or `name` without a hyphen is drawn from a text or a stored tree | The hostile corpus and trees |
+| No text or tree makes reading, a server render or hydration throw | 480 seeded random texts, Markdown and stored trees from the core's generators, each drawn twice |
+| The browser keeps the server's elements, given the same components and package version, even for a tree with an element where HTML does not allow it | Server render then hydration, for every mode, every feature document, the seeded cases and tampered placements |
 | A deeply nested tree cannot overflow the stack | The guard's depth limit, and a tree 10,000 deep |
 
 Every decision about what is safe is made by `@canonical/markdown-core`; this
-package only picks and spells the guarded attributes for Svelte. Its own
+package only draws the guarded tree, with the core's drawing helpers. Its own
 components never spread a document's attributes onto an element: each sets
 the attributes it uses by name. A component you put in the map receives the
 attributes that pass, and is trusted with what it does with them; one that
-spreads them onto an element is trusted with whatever a text writes.
+spreads them onto an element is trusted with whatever a text writes. In
+Svelte, such a component can also make hydration throw: Svelte reads
+`element.srcset`, which only images have, for a `srcSet` spread onto any
+other element.
 
 ## Public API
 
@@ -261,7 +285,8 @@ spreads them onto an element is trusted with whatever a text writes.
 - `MarkdownTree` — draw a tree read by `readMarkdown` through a components
   map, guarding it first.
 - `defaultComponents` — the design-system elements `Markdown` uses by default.
-- `MarkdownProps`, `MarkdownTreeProps` — their props.
+- `MarkdownProps`, `MarkdownTreeProps` — their props (`MarkdownTree` has
+  no `sanitize`).
 - `MarkdownComponents` — the shape of a components map.
 - `MarkdownElementProps`, `MarkdownElementAttributes` — the props an element
   override receives, and the attributes among them.
@@ -278,12 +303,12 @@ Reading (`readMarkdown`, `extractHeadings`, the limits and their types) is in
   as a Svelte snippet, absent when the element is empty, and renders it with
   `{@render children?.()}`.
 - **No `node` prop.** Overrides receive attributes and `children` only.
-- **A fixed set of attributes, by name.** An element is drawn with the
-  attributes Markdown produces, each set by name with its HTML spelling
-  (`class`, not `className`); any other property of a tree is not drawn.
+- **Admonition headings and severities are the same**, drawn through the
+  Svelte design system's `Announcement`, which writes a space between its
+  icon, heading and content.
+- **HTML attribute names.** An element override receives `class`, not
+  `className`.
 - **Inline code is a plain `<code>`.** The Svelte design system has no
   inline-code element yet; the React package draws `InlineCode`.
-- **A table cell's alignment is the `align` attribute**, where the React
-  package draws a `text-align` style, so no value from a tree reaches a style.
 - **A tag whose entry is `undefined` is not drawn**, rather than drawn as a
   bare element.
