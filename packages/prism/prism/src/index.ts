@@ -2,9 +2,8 @@
  * @canonical/prism — the site engine of Prism: a site's navigation, layout,
  * command palette and search page, read from the site's own route table; the
  * four projections that draw any thing of the graph from its slots, and the
- * provider through which a site replaces them for a class; text from the
- * graph with its mentions drawn as chips; and the helpers its routes fetch
- * their data with. The server step is at `@canonical/prism/server`.
+ * provider through which a site replaces them, or the component that draws
+ * text from the graph; and the helpers its routes fetch their data with. The server step is at `@canonical/prism/server`.
  *
  * @packageDocumentation
  */

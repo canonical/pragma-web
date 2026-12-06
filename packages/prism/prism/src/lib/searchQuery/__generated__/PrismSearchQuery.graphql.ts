@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<10aac6e5fb4094d17aff230fa31d7c45>>
+ * @generated SignedSource<<dd76cf01ae66340bd32b6e085e5dfd47>>
  * @lightSyntaxTransform
  */
 
@@ -283,6 +283,7 @@ return {
                                     "name": "_meta",
                                     "plural": false,
                                     "selections": [
+                                      (v5/*:: as any*/),
                                       {
                                         "alias": null,
                                         "args": null,
@@ -323,12 +324,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "75a71706a162799a9d43c4daa9fa09fa",
+    "cacheID": "f93866c23332dd6707cdcda28a5e2161",
     "id": null,
     "metadata": {},
     "name": "PrismSearchQuery",
     "operationKind": "query",
-    "text": "query PrismSearchQuery(\n  $text: String!\n  $first: Int!\n) {\n  search(text: $text, first: $first) {\n    edges {\n      node {\n        __typename\n        uri\n        ...PrismClasses_node\n        ...PrismRow_node\n      }\n    }\n  }\n}\n\nfragment PrismClasses_node on Node {\n  __isNode: __typename\n  uri\n  _meta {\n    type {\n      uri\n      _meta {\n        curie\n      }\n      superclasses {\n        uri\n        _meta {\n          curie\n        }\n        superclasses {\n          uri\n        }\n      }\n    }\n  }\n}\n\nfragment PrismRow_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    curie\n    slots {\n      label\n      category\n      status {\n        value\n        node {\n          __typename\n          _meta {\n            slots {\n              label\n            }\n          }\n          uri\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query PrismSearchQuery(\n  $text: String!\n  $first: Int!\n) {\n  search(text: $text, first: $first) {\n    edges {\n      node {\n        __typename\n        uri\n        ...PrismClasses_node\n        ...PrismRow_node\n      }\n    }\n  }\n}\n\nfragment PrismClasses_node on Node {\n  __isNode: __typename\n  uri\n  _meta {\n    type {\n      uri\n      _meta {\n        curie\n      }\n      superclasses {\n        uri\n        _meta {\n          curie\n        }\n        superclasses {\n          uri\n        }\n      }\n    }\n  }\n}\n\nfragment PrismRow_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    curie\n    slots {\n      label\n      category\n      status {\n        value\n        node {\n          __typename\n          _meta {\n            curie\n            slots {\n              label\n            }\n          }\n          uri\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();

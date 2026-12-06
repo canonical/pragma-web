@@ -48,8 +48,9 @@ export interface TextProps {
   /** The text, exactly as the graph holds it. */
   readonly text: string;
   /**
-   * The things the text mentions, for `findMention`. Empty until the
-   * contract can say which things a text mentions.
+   * The things the text mentions, for `findMention`: a seam nothing fills
+   * yet. It is always empty until the contract can say which things a text
+   * mentions.
    */
   readonly mentions: readonly Mention[];
 }

@@ -26,6 +26,7 @@ void (() => graphql`
           value
           node {
             _meta {
+              curie
               slots {
                 label
               }

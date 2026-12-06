@@ -12,8 +12,10 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
@@ -49,6 +51,35 @@ void (() => graphql\`
 \`);
 `;
 
+/**
+ * The built folders must exist and be newer than every source they come
+ * from, or this test would pass against a stale build.
+ */
+function assertBuilt(): void {
+  for (const folder of ["graphql", "searchQuery"]) {
+    const sources = join(packageRoot, "src/lib", folder);
+    const newestSource = Math.max(
+      ...readdirSync(sources)
+        .filter((name) => name.endsWith(".ts"))
+        .map((name) => statSync(join(sources, name)).mtimeMs),
+    );
+    const builtFolder = join(built, folder);
+    const oldestBuilt = existsSync(builtFolder)
+      ? Math.min(
+          ...readdirSync(builtFolder)
+            .filter((name) => name.endsWith(".js"))
+            .map((name) => statSync(join(builtFolder, name)).mtimeMs),
+        )
+      : Number.NEGATIVE_INFINITY;
+
+    if (!(oldestBuilt >= newestSource)) {
+      throw new Error(
+        `dist/esm/lib/${folder} is missing or older than its sources: run bun run build first`,
+      );
+    }
+  }
+}
+
 const folders: string[] = [];
 
 afterEach(() => {
@@ -68,9 +99,7 @@ function compileSite({
   readonly engineFolders: readonly string[];
   readonly extensions: readonly string[];
 }): { readonly ok: boolean; readonly output: string; readonly root: string } {
-  if (!existsSync(join(built, "graphql"))) {
-    throw new Error("build the package first: bun run build");
-  }
+  assertBuilt();
 
   const root = mkdtempSync(join(tmpdir(), "prism-site-"));
   folders.push(root);

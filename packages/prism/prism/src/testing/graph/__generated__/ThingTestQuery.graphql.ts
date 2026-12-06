@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3a387e69f5a22c68be46210ee2bdc0e3>>
+ * @generated SignedSource<<2902bbc8b3c4d25c95416e4ac4011c91>>
  * @lightSyntaxTransform
  */
 
@@ -289,9 +289,9 @@ return {
                             "name": "_meta",
                             "plural": false,
                             "selections": [
+                              (v5/*:: as any*/),
                               (v10/*:: as any*/),
-                              (v7/*:: as any*/),
-                              (v5/*:: as any*/)
+                              (v7/*:: as any*/)
                             ],
                             "storageKey": null
                           },
@@ -479,12 +479,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1cf99fc2f4a4a7201e8111477d17e268",
+    "cacheID": "3d743c36c18743f3b5d0c75d775382c0",
     "id": null,
     "metadata": {},
     "name": "ThingTestQuery",
     "operationKind": "query",
-    "text": "query ThingTestQuery(\n  $id: ID!\n) {\n  node(id: $id) {\n    __typename\n    ...PrismChip_node\n    ...PrismRow_node\n    ...PrismCard_node\n    ...PrismPageHeader_node\n    uri\n  }\n}\n\nfragment PrismCard_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    curie\n    slots {\n      label\n      category\n      description\n      location {\n        ...PrismFact_fact\n      }\n      version {\n        ...PrismFact_fact\n      }\n      status {\n        ...PrismFact_fact\n      }\n      facts {\n        name\n        ...PrismFact_fact\n      }\n    }\n  }\n}\n\nfragment PrismChip_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    curie\n    slots {\n      label\n    }\n  }\n}\n\nfragment PrismClasses_node on Node {\n  __isNode: __typename\n  uri\n  _meta {\n    type {\n      uri\n      _meta {\n        curie\n      }\n      superclasses {\n        uri\n        _meta {\n          curie\n        }\n        superclasses {\n          uri\n        }\n      }\n    }\n  }\n}\n\nfragment PrismFact_fact on EntityFact {\n  name\n  value\n  node {\n    __typename\n    ...PrismChip_node\n    uri\n  }\n}\n\nfragment PrismPageHeader_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    curie\n    slots {\n      label\n      category\n      description\n      location {\n        ...PrismFact_fact\n      }\n      version {\n        ...PrismFact_fact\n      }\n      status {\n        ...PrismFact_fact\n      }\n      parent {\n        node {\n          __typename\n          uri\n          ...PrismChip_node\n          _meta {\n            slots {\n              parent {\n                node {\n                  __typename\n                  uri\n                  ...PrismChip_node\n                  _meta {\n                    slots {\n                      parent {\n                        node {\n                          __typename\n                          uri\n                          ...PrismChip_node\n                        }\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n\nfragment PrismRow_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    curie\n    slots {\n      label\n      category\n      status {\n        value\n        node {\n          __typename\n          _meta {\n            slots {\n              label\n            }\n          }\n          uri\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query ThingTestQuery(\n  $id: ID!\n) {\n  node(id: $id) {\n    __typename\n    ...PrismChip_node\n    ...PrismRow_node\n    ...PrismCard_node\n    ...PrismPageHeader_node\n    uri\n  }\n}\n\nfragment PrismCard_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    curie\n    slots {\n      label\n      category\n      description\n      location {\n        ...PrismFact_fact\n      }\n      version {\n        ...PrismFact_fact\n      }\n      status {\n        ...PrismFact_fact\n      }\n      facts {\n        name\n        ...PrismFact_fact\n      }\n    }\n  }\n}\n\nfragment PrismChip_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    curie\n    slots {\n      label\n    }\n  }\n}\n\nfragment PrismClasses_node on Node {\n  __isNode: __typename\n  uri\n  _meta {\n    type {\n      uri\n      _meta {\n        curie\n      }\n      superclasses {\n        uri\n        _meta {\n          curie\n        }\n        superclasses {\n          uri\n        }\n      }\n    }\n  }\n}\n\nfragment PrismFact_fact on EntityFact {\n  name\n  value\n  node {\n    __typename\n    ...PrismChip_node\n    uri\n  }\n}\n\nfragment PrismPageHeader_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    curie\n    slots {\n      label\n      category\n      description\n      location {\n        ...PrismFact_fact\n      }\n      version {\n        ...PrismFact_fact\n      }\n      status {\n        ...PrismFact_fact\n      }\n      parent {\n        node {\n          __typename\n          uri\n          ...PrismChip_node\n          _meta {\n            slots {\n              parent {\n                node {\n                  __typename\n                  uri\n                  ...PrismChip_node\n                  _meta {\n                    slots {\n                      parent {\n                        node {\n                          __typename\n                          uri\n                          ...PrismChip_node\n                        }\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n\nfragment PrismRow_node on Node {\n  __isNode: __typename\n  uri\n  ...PrismClasses_node\n  _meta {\n    curie\n    slots {\n      label\n      category\n      status {\n        value\n        node {\n          __typename\n          _meta {\n            curie\n            slots {\n              label\n            }\n          }\n          uri\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();

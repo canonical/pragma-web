@@ -66,6 +66,20 @@ describe("readHomes", () => {
     );
   });
 
+  it("refuses a meta.home that is not a class name", () => {
+    const routes = {
+      component: route({
+        url: "/components/:uri",
+        content: page,
+        meta: { home: 42 },
+      }),
+    };
+
+    expect(() => readHomes(routes)).toThrow(
+      'route "component" has a meta.home that is not a class name',
+    );
+  });
+
   it("refuses two routes home to one class", () => {
     const routes = {
       one: route({

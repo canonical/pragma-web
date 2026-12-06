@@ -1,23 +1,28 @@
 /* One line of a list, on the 8px rhythm: a 24px line in a 48px row. The
  * label is in ink, the category and the status in the muted text colour, all
  * at one size; a long label wraps rather than pushing the rest out. */
-.prism-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: var(--space-200);
-  min-block-size: var(--space-600);
-  padding-block: var(--space-150);
-  line-height: var(--space-300);
-}
 
-.prism-row-label {
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-  color: var(--color-text);
-}
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-200);
+    min-block-size: var(--space-600);
+    padding-block: var(--space-150);
+    line-height: var(--space-300);
+  }
 
-.prism-row-category,
-.prism-row-status {
-  color: var(--color-text-muted);
+  .prism-row-label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    color: var(--color-text);
+  }
+
+  .prism-row-category,
+  .prism-row-status {
+    color: var(--color-text-muted);
+  }
 }

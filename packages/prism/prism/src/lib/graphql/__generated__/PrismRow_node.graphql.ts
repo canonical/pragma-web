@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<935590f55818a3390c0ac9093b7f790a>>
+ * @generated SignedSource<<cf76fbf26467e2b6af5c7d2212890e21>>
  * @lightSyntaxTransform
  */
 
@@ -18,6 +18,7 @@ export type PrismRow_node$data = {
       readonly status: {
         readonly node: {
           readonly _meta: {
+            readonly curie: string;
             readonly slots: {
               readonly label: string;
             };
@@ -38,6 +39,13 @@ export type PrismRow_node$key = {
 
 const node: ReaderFragment = (function(){
 var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "curie",
+  "storageKey": null
+},
+v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -70,13 +78,7 @@ return {
       "name": "_meta",
       "plural": false,
       "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "curie",
-          "storageKey": null
-        },
+        (v0/*:: as any*/),
         {
           "alias": null,
           "args": null,
@@ -85,7 +87,7 @@ return {
           "name": "slots",
           "plural": false,
           "selections": [
-            (v0/*:: as any*/),
+            (v1/*:: as any*/),
             {
               "alias": null,
               "args": null,
@@ -124,6 +126,7 @@ return {
                       "name": "_meta",
                       "plural": false,
                       "selections": [
+                        (v0/*:: as any*/),
                         {
                           "alias": null,
                           "args": null,
@@ -132,7 +135,7 @@ return {
                           "name": "slots",
                           "plural": false,
                           "selections": [
-                            (v0/*:: as any*/)
+                            (v1/*:: as any*/)
                           ],
                           "storageKey": null
                         }
@@ -157,6 +160,6 @@ return {
 };
 })();
 
-(node as any).hash = "6f32008db5d062a7ec28199967d9e945";
+(node as any).hash = "b77bb8e84d9b7dcc2bc364073fb6cf29";
 
 export default node;

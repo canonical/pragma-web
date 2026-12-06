@@ -23,8 +23,8 @@ export default function ChipView({
   return (
     <span
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
-      dir="auto"
       {...props}
+      dir="auto"
     >
       {home === undefined ? (
         chip

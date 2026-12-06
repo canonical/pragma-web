@@ -200,9 +200,9 @@ no link is followed. It needs neither Relay nor a router. A site that wants
 more passes its own component as `Text` to `Prism`, beside `overrides`. It
 receives exactly `{ text, mentions }`: the text untouched, and the things it
 mentions, each a `Mention` with its `uri`, its compact name `curie` and the
-`node` a `Chip` draws. The contract cannot yet say which things a text
-mentions, so `mentions` is empty for now; it fills when the contract can
-serve them.
+`node` a `Chip` draws. **`mentions` is a seam that nothing fills yet:** the
+contract cannot say which things a text mentions, so the list is always
+empty today, and it fills when the contract can serve them.
 
 ```tsx
 <Prism overrides={overrides} Text={SiteText}>
@@ -210,9 +210,10 @@ serve them.
 </Prism>
 ```
 
-A docs site's `SiteText` is about ten lines: it hands `text` to the site's
-Markdown renderer, and gives that renderer one replacement for links. The
-link replacement calls `findMention(mentions, href)`; when it finds a thing,
+A docs site's `SiteText` is about ten lines, written for the day mentions
+arrive: it hands `text` to the site's Markdown renderer, and gives that
+renderer one replacement for links. The link replacement calls
+`findMention(mentions, href)`, which today finds nothing; when it finds a thing,
 it draws `<Chip node={mention.node} />`, which shows the thing's own label
 rather than the words of the link, and otherwise it draws an ordinary link.
 `findMention` matches a target by IRI or compact name, as written or
@@ -227,9 +228,12 @@ sends any query. The contract has no `search` field yet, so leave it off
 until it does. With `graph`, the command palette lists the things the graph's `search` field
 finds after the lenses, and the search page lists them below the lenses, each
 drawn as a `Row`. The search route's `warm` fetches them with `warmSearch`,
-given the route's `q`, so the server renders them. A failed search shows no
-things in the palette, whose lenses still work, and says "Search is
-unavailable." on the search page; the rest of the page stays.
+given the route's `q`, so the server renders them. On the server the search
+page reads only what `warm` put in the store and never fetches: when the
+answer is not there, because `warm` failed or the route has none, it says
+"Search is unavailable." In the browser, a failed search shows no things in
+the palette, whose lenses still work, and the same sentence on the search
+page; the rest of the page stays.
 
 ```tsx
 const searchRoute = route({

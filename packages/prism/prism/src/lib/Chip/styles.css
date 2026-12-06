@@ -1,6 +1,11 @@
 /* A chip sits in a line of text: the link adds nothing to the design
  * system's chip, whose own hover state marks it, but the focus ring. */
-.prism-chip-link {
-  color: inherit;
-  text-decoration: none;
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-chip-link {
+    color: inherit;
+    text-decoration: none;
+  }
 }
