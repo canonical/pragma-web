@@ -116,7 +116,7 @@ describe("attribute names from a hazardous pool", () => {
     60_000,
   );
 
-  it("never make drawing a stored tree throw", async () => {
+  it("never make drawing a stored JSON tree throw", async () => {
     const throwing = await findThrowing(13, (random) => {
       const tree = generateTree(random);
       const label = JSON.stringify(tree);
