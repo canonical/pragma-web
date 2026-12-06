@@ -130,7 +130,11 @@ export default function correctBlockRules(parser: MarkdownIt): void {
     parser,
     "list",
     (list) => (state, startLine, endLine, silent) => {
-      if (!(silent && state.parentType === "reference")) {
+      // A lone `-` is also a heading's underline, which ends the lines.
+      if (
+        !(silent && state.parentType === "reference") ||
+        /^-[ \t]*$/.test(lineText(state, startLine))
+      ) {
         return list(state, startLine, endLine, silent);
       }
       state.parentType = "paragraph";

@@ -56,6 +56,11 @@ describe("the tree the reader builds", () => {
         '<p><a href="*">r</a></p>',
       ],
       [
+        "a definition over a heading's underline",
+        "[r]:\n-",
+        '<h2 id="user-content-r">[r]:</h2>',
+      ],
+      [
         "a destination that ends in a backslash",
         "[r]:\\\n[r]",
         '<p><a href="%5C">r</a></p>',
