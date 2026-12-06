@@ -1,6 +1,6 @@
 import { route } from "@canonical/router-core";
 import { RouterProvider } from "@canonical/router-react";
-import type { ReactElement } from "react";
+import { type ReactElement, use } from "react";
 import { RelayEnvironmentProvider } from "react-relay";
 import {
   type ConcreteRequest,
@@ -251,6 +251,29 @@ describe("renderPage", () => {
     expect(response.status).toBe(503);
     expect(response.headers.get("retry-after")).toBe("5");
     expect(await response.text()).not.toContain("Secret");
+  }, 10_000);
+
+  it("answers 503 when the deadline passes while the shell renders", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { environment } = createEnvironment();
+    const never = new Promise<never>(() => {});
+    // A shell that waits outside any Suspense boundary never completes.
+    function WaitingShell(): ReactElement {
+      return use(never);
+    }
+
+    const response = await renderPage(new Request("http://localhost/plain"), {
+      routes,
+      notFound: notFoundRoute,
+      Shell: WaitingShell,
+      context: { environment },
+      data: () => null,
+      html,
+    });
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("retry-after")).toBe("5");
+    vi.restoreAllMocks();
   }, 10_000);
 
   it("throws the abort when the client goes away while the data loads", async () => {
