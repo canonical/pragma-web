@@ -432,11 +432,12 @@ describe("Bridge", () => {
       view(true);
       expect(isPlaying(id)).toBe(false);
     });
-    it("leaves a scene the reader paused, stepped or recorded while it was out of view as they left it", async () => {
+    it("leaves a scene the reader paused, stepped, scrubbed or recorded while it was out of view as they left it", async () => {
       const { id } = mountOne();
       for (const taken of [
         { id, type: "pause" },
         { id, type: "step", direction: 1 },
+        { id, type: "seek", time: 100 },
         { id, type: "record", format: "gif" },
       ] satisfies Command[]) {
         ask({ id, type: "play" });
@@ -457,11 +458,11 @@ describe("Bridge", () => {
       view(false);
       expect(isPlaying(id)).toBe(false);
     });
-    it("goes on with a scene whose speed or place the reader changed while it was out of view", () => {
+    it("goes on with a scene whose speed or looping the reader changed while it was out of view", () => {
       const { id } = mountOne(true);
       view(false);
       ask({ id, type: "speed" });
-      ask({ id, type: "seek", time: 100 });
+      ask({ id, type: "loop", on: false });
       view(true);
       expect(isPlaying(id)).toBe(true);
     });

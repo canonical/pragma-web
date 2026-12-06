@@ -39,6 +39,7 @@ const TAKES_OVER: ReadonlySet<Command["type"]> = new Set([
   "play",
   "pause",
   "step",
+  "seek",
   "record",
 ]);
 
@@ -53,7 +54,8 @@ interface Listener {
  * reduced motion on them, has every one of them laid out at once wherever it stands on the page, so all are
  * told of at once, and leaves each its screen alone in the frame: the Motion panel is its player, names it and
  * reads its caption. A scene still plays only while it can be seen: one that leaves the viewport is paused, and
- * goes on when it comes back, unless the reader has played, paused, stepped or recorded it meanwhile.
+ * goes on when it comes back, unless the reader has played, paused, stepped, scrubbed or recorded it from the
+ * panel meanwhile.
  *
  * It tells the manager what scenes there are and where each of them is while a panel listens, and moves them as
  * the manager asks. A story holds one bridge, made afresh for each story, so the manager hears of the scenes of
