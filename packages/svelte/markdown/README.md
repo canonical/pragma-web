@@ -111,14 +111,24 @@ React package:
   any case: event handlers (`on…`), `style`, `ref`, `key`, `children`,
   `dangerouslySetInnerHTML`, `srcDoc`, `is`, `form` and `formAction`-style
   overrides, `httpEquiv`, `contentEditable`, `innerHTML`, `outerHTML`,
-  `innerText`, `outerText`, `textContent`, and every name an object inherits
-  (`hasOwnProperty`, `constructor`, …). An `id` or `name` must contain a
-  hyphen (`id="intro-note"`), so it cannot shadow a page global.
+  `innerText`, `outerText`, `textContent`, `autoFocus`,
+  `suppressHydrationWarning`, `suppressContentEditableWarning`, and every
+  name an object inherits (`hasOwnProperty`, `constructor`, …). An `id` or
+  `name` must contain a hyphen (`id="intro-note"`), so it cannot shadow a
+  page global.
 - No value may start with `javascript:`, `vbscript:`, `data:`, `blob:` or
   `file:`, whatever the attribute's name. An attribute that may hold a URL
   (the HTML URL attributes, and any name containing `href`, `src`, `action`
   or `base`) must hold a relative URL or an `http`, `https`, `irc`, `ircs`,
   `mailto` or `xmpp` one. The full rules are in `@canonical/markdown-core`.
+- The package checks names and values. A component decides what it does
+  with each prop: name the props it uses and pass each one on by name, as
+  this package's own components do. A component that spreads unknown props
+  onto an element is trusted with whatever passes: `srcSet`, `value`,
+  `defaultValue` and `defaultChecked` all pass, and on an `<img>` or an
+  `<input>` each one changes what the element loads or holds. In Svelte, a
+  `srcSet` spread onto any element but an image also makes hydration throw,
+  since Svelte reads `element.srcset`, which only images have.
 - Only capitalised names are tags. A lower-case tag (`<kbd>`), a tag not in
   the map, a brace value (`size={2}`), a spread, or a tag left open is an
   error, and a text with any error renders as plain Markdown, silently.
@@ -155,9 +165,16 @@ every tree the same way: it has no `sanitize` prop. Before drawing, it runs
 elements Markdown produces, each with the properties and values the reader
 gives it (`ELEMENT_PROPERTIES`) and placed where the reader places them
 (`ELEMENT_CONTENT`), and the tags `components` has a component for, with the
-attributes a text may write. Unsafe URLs are emptied; an element in a place
-the reader never puts it is unwrapped, so the browser has nothing to move. A
-tag with no component, or whose entry is `undefined`, is dropped.
+attributes a text may write. An unsafe URL is removed: a link without one
+stays an anchor showing its text, and an image may have no `src`. An element
+in a place the reader never puts it, or below an ancestor it may not have (a
+link or a checkbox inside a link, `ELEMENT_EXCLUSIONS`), is unwrapped, so the
+browser has nothing to move; a stored `input` is drawn only as a disabled
+checkbox. A node object met twice is refused, and a tree past the node
+budget (`MAX_TREE_NODES`) or the depth limit is cut there. A tag with no
+component, or whose entry is `undefined` or `null`, is dropped.
+
+Give `MarkdownTree` the `idPrefix` and `linkSchemes` the tree was read with.
 
 On `Markdown` and `readMarkdown`, `sanitize` only decides whether raw HTML in
 the text is removed (the default) or shown as literal text; it never becomes
@@ -213,12 +230,49 @@ object on every render. Use the same map on the server and in the browser.
 ## Headings and admonitions
 
 Every heading gets an `id` slugged from its text and prefixed with
-`user-content-`; `extractHeadings`, from `@canonical/markdown-core`, lists them
-for a table of contents. An admonition (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`,
+`user-content-`, and with `idPrefix` before it when one is given: every id the
+document draws, and every reference to one, starts with it. Give each
+document on a page its own (`$props.id()` is one), so their ids never collide.
+`extractHeadings(tree)`, from `@canonical/markdown-core/draw`, lists a tree's
+headings with those ids, for a table of contents. An admonition (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`,
 `[!WARNING]`, `[!CAUTION]`) renders as the design system's `Announcement`,
 with the severity and English heading the React package uses; override
 `blockquote` to translate them: an admonition's blockquote carries its kind as
 `data-admonition`.
+
+## Links to things of your own
+
+A link's URL keeps only the six safe schemes. To let a text link to things
+of your own with a scheme of yours, list it in `linkSchemes`: a Markdown link
+(`[Button](ds:Button)`, a reference link, or `<ds:Button>`) keeps such an
+`href` exactly as written, and the `a` override receives it by name. Images,
+tags and literal autolinks never take these schemes, and listing
+`javascript`, `vbscript`, `data`, `blob` or `file` throws a `TypeError`. Give
+a `MarkdownTree` the same list as the reading its tree came from.
+
+```svelte
+<!-- Mention.svelte -->
+<script lang="ts">
+  import type { MarkdownElementProps } from "@canonical/markdown-svelte";
+  import Chip from "./Chip.svelte";
+
+  const { href, title, children }: MarkdownElementProps = $props();
+</script>
+
+{#if href?.startsWith("ds:")}
+  <Chip {title}>{@render children?.()}</Chip>
+{:else}
+  <a {href} {title}>{@render children?.()}</a>
+{/if}
+```
+
+```svelte
+<Markdown
+  source="Use a [Button](ds:Button) for the main action."
+  components={{ ...defaultComponents, a: Mention }}
+  linkSchemes={["ds"]}
+/>
+```
 
 ## On the server
 
@@ -267,7 +321,8 @@ hydration, and for any stored tree drawn by `MarkdownTree`:
 | No `id` or `name` without a hyphen is drawn from a text or a stored tree | The hostile corpus and trees |
 | No text or tree makes reading, a server render or hydration throw | 480 seeded random texts, Markdown and stored trees from the core's generators, each drawn twice |
 | The browser keeps the server's elements, given the same components and package version, even for a tree with an element where HTML does not allow it | Server render then hydration, for every mode, every feature document, the seeded cases and tampered placements |
-| A deeply nested tree cannot overflow the stack | The guard's depth limit, and a tree 10,000 deep |
+| A tree with a link or checkbox inside a link, or a node object met twice, hydrates without the browser moving anything | Server render then hydration of those tampered trees |
+| A deeply nested or very large tree cannot overflow the stack | The guard's depth limit and node budget, and a tree 10,000 deep |
 
 Every decision about what is safe is made by `@canonical/markdown-core`; this
 package only draws the guarded tree, with the core's drawing helpers. Its own
@@ -285,16 +340,18 @@ other element.
 - `MarkdownTree` — draw a tree read by `readMarkdown` through a components
   map, guarding it first.
 - `defaultComponents` — the design-system elements `Markdown` uses by default.
-- `MarkdownProps`, `MarkdownTreeProps` — their props (`MarkdownTree` has
-  no `sanitize`).
+- `MarkdownProps`, `MarkdownTreeProps` — their props: `components`,
+  `idPrefix`, `linkSchemes` on both; `source` and `sanitize` on `Markdown`,
+  `tree` on `MarkdownTree`.
 - `MarkdownComponents` — the shape of a components map.
 - `MarkdownElementProps`, `MarkdownElementAttributes` — the props an element
   override receives, and the attributes among them.
 - `MarkdownTagProps`, `MarkdownTagComponent` — the props a tag's component
   receives, and the type of a tag's entry in the map.
 
-Reading (`readMarkdown`, `extractHeadings`, the limits and their types) is in
-`@canonical/markdown-core`, and is not re-exported here.
+Reading (`readMarkdown`, the limits and their types) is in
+`@canonical/markdown-core`, and `extractHeadings` in its `./draw` entry; they
+are not re-exported here.
 
 ## How it differs from the React package
 
