@@ -157,26 +157,48 @@ const overrides = {
 ```
 
 A replacement for a class applies to its subclasses, unless a nearer class
-has its own for the same projection. The graph serves each thing's classes,
-nearest first (`_meta.type` and its `superclasses`); the engine takes the
-first that has a replacement, and does no reasoning of its own.
+has its own for the same projection. The graph serves each thing's class
+(`_meta.type`) and every ancestor of it (`superclasses`), each with its own
+ancestors. The engine orders them nearest first by how many ancestors each
+has: an ancestor of a class always has fewer, so every class comes before its
+superclasses whatever order the graph lists them in, and ancestors on
+separate branches keep the graph's order. It then takes the first class with
+a replacement. A provider must list every ancestor in `superclasses`, not
+only the direct ones.
 
-### Text that mentions things
+### Text from the graph
 
-Text in the graph is plain Markdown. `Prose` renders it, and a link whose
-target names a thing, such as `[Button](ds:Button)`, becomes that thing's
-chip, with the thing's own label rather than the words of the link. The page
-gives the mentioned things, spread from `PrismProse_mentions`; a link to a
-thing it did not give stays its words, and a bare `ds:Button` in a sentence
-stays text. Raw HTML is not rendered.
+The engine reads no markup. `Prose` draws a text from the graph, such as a
+description, and on its own draws it as plain paragraphs, parted on blank
+lines, exactly as written: no markup is interpreted and no link is followed.
+A site that wants more passes its own component as `Text` to `Prism`, beside
+`overrides`. It receives exactly `{ text, mentions }`: the text untouched, and
+the things the page said it mentions (spread from `PrismProse_mentions` and
+given to `Prose` as `mentions`), each a `Mention` with its `uri`, its compact
+name `curie` and the `node` a `Chip` draws.
 
 ```tsx
-<Prose mentions={node.mentions}>{node._meta.slots.description}</Prose>
+<Prism overrides={overrides} Text={SiteText}>
+  {/* the site */}
+</Prism>;
+
+<Prose mentions={node.mentions}>{node._meta.slots.description}</Prose>;
 ```
+
+A docs site's `SiteText` is about ten lines: it hands `text` to the site's
+Markdown renderer, and gives that renderer one replacement for links. The
+link replacement calls `findMention(mentions, href)`; when it finds a thing,
+it draws `<Chip node={mention.node} />`, which shows the thing's own label
+rather than the words of the link, and otherwise it draws an ordinary link.
+`findMention` matches a target by IRI or compact name, as written or
+percent-encoded the way a Markdown parser hands targets over. Only links are
+read this way, so a bare `ds:Button` in a sentence stays text. Because `Text`
+is a component, it can use hooks and be memoised.
 
 ### Finding things
 
-With `graph`, the command palette lists the things the graph's `search` field
+`graph` is off by default, and then neither the palette nor the search page
+sends any query. With `graph`, the command palette lists the things the graph's `search` field
 finds after the lenses, and the search page lists them below the lenses, each
 drawn as a `Row`. The search route's `warm` fetches them with `warmSearch`,
 given the route's `q`, so the server renders them:
@@ -236,8 +258,8 @@ passes `router` to `createRouter` as `hydratedState`.
 | `Navigation` | `@canonical/prism` | The list of lenses |
 | `Chip`, `Row`, `Card`, `PageHeader` | `@canonical/prism` | The four projections of a thing |
 | `ChipView`, `RowView`, `CardView`, `PageHeaderView` | `@canonical/prism` | Their plain views, for a replacement to reuse |
-| `Prism`, `ProjectionOverrides`, `ProjectionOverride` | `@canonical/prism` | The provider of a site's replacements, and their map |
-| `Prose` | `@canonical/prism` | Text from the graph, with its mentions as chips |
+| `Prism`, `ProjectionOverrides`, `ProjectionOverride` | `@canonical/prism` | The provider of a site's replacements and text component, and the map |
+| `Prose`, `TextProps`, `Mention`, `findMention` | `@canonical/prism` | Text from the graph, the site's text component's props, and the lookup of a link's mentioned thing |
 | `warmSearch` | `@canonical/prism` | Fetches a search ahead of the search page |
 | `SiteLayout` | `@canonical/prism` | The frame: navigation column, header band, page |
 | `CommandPalette` | `@canonical/prism` | The search link and dialog |

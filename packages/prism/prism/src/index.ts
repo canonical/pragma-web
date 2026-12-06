@@ -37,12 +37,14 @@ export {
   type PageHeaderViewProps,
 } from "./lib/PageHeader/index.js";
 export {
+  type Mention,
   Prism,
   type PrismProps,
   type ProjectionOverride,
   type ProjectionOverrides,
+  type TextProps,
 } from "./lib/Prism/index.js";
-export { Prose, type ProseProps } from "./lib/Prose/index.js";
+export { findMention, Prose, type ProseProps } from "./lib/Prose/index.js";
 export {
   Row,
   type RowProps,

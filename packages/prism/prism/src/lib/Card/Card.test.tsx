@@ -23,8 +23,7 @@ describe("Card", () => {
     ));
 
     const card = screen.getByTestId("card");
-    // The description's mention was given no thing to draw, so it stays
-    // its words.
+    // Without a site's text component, the description is plain text.
     expect(
       within(card)
         .getAllByRole("link")
@@ -32,7 +31,7 @@ describe("Card", () => {
     ).toEqual(["Button"]);
     expect(card.textContent).toContain("Component Global");
     expect(card.textContent).toContain(
-      "To go to another page, use a link; ds:Link in a sentence stays text.",
+      "To go to another page, use a [link](ds:Link); ds:Link in a sentence stays text.",
     );
     expect(terms(card)).toEqual([
       ["Version", "1.4.0"],

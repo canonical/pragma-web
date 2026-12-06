@@ -4,10 +4,20 @@ import {
   route,
 } from "@canonical/router-core";
 import { RouterProvider } from "@canonical/router-react";
-import { type ReactElement, type ReactNode, Suspense, useMemo } from "react";
+import {
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+  Suspense,
+  useMemo,
+} from "react";
 import { RelayEnvironmentProvider, useLazyLoadQuery } from "react-relay";
 import type { Environment } from "relay-runtime";
-import { Prism, type ProjectionOverrides } from "../../lib/Prism/index.js";
+import {
+  Prism,
+  type ProjectionOverrides,
+  type TextProps,
+} from "../../lib/Prism/index.js";
 import { siteRoutes } from "../siteRoutes.js";
 import createTestEnvironment from "./createTestEnvironment.js";
 import { type ThingTestQuery, thingTestQuery } from "./ThingTestQuery.js";
@@ -20,8 +30,10 @@ export const graphSiteRoutes = {
 
 export interface GraphSiteProps {
   readonly children: ReactNode;
-  /** The site's replacements; without them, no `Prism` provider. */
+  /** The site's replacements; without them or `Text`, no `Prism` provider. */
   readonly overrides?: ProjectionOverrides;
+  /** The site's component for text from the graph. */
+  readonly Text?: ComponentType<TextProps>;
   /** Where the router starts. */
   readonly url?: string;
   /** The environment to read from; a fresh one by default. */
@@ -36,6 +48,7 @@ export interface GraphSiteProps {
 export function GraphSite({
   children,
   overrides,
+  Text,
   url = "/plain",
   environment,
 }: GraphSiteProps): ReactElement {
@@ -56,7 +69,13 @@ export function GraphSite({
   return (
     <RelayEnvironmentProvider environment={relay}>
       <RouterProvider router={router}>
-        {overrides ? <Prism overrides={overrides}>{page}</Prism> : page}
+        {overrides || Text ? (
+          <Prism overrides={overrides} Text={Text}>
+            {page}
+          </Prism>
+        ) : (
+          page
+        )}
       </RouterProvider>
     </RelayEnvironmentProvider>
   );

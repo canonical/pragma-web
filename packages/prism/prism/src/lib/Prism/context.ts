@@ -1,7 +1,13 @@
 import { createContext } from "react";
-import type { ProjectionOverrides } from "./types.js";
+import type { PrismContextValue } from "./types.js";
 
-/** The overrides in force: none, unless a `Prism` provider passes some. */
-const PrismContext = createContext<ProjectionOverrides>({});
+/**
+ * What is in force: no replacement and the plain text, unless a `Prism`
+ * provider passes its own.
+ */
+const PrismContext = createContext<PrismContextValue>({
+  overrides: {},
+  Text: undefined,
+});
 
 export default PrismContext;

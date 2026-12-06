@@ -1,23 +1,18 @@
-import { normalizeUri } from "micromark-util-sanitize-uri";
-import { type ReactElement, useMemo } from "react";
-import Markdown, { type Components, defaultUrlTransform } from "react-markdown";
+import { type ReactElement, useContext, useMemo } from "react";
 import { useFragment } from "react-relay";
-import { Chip } from "../Chip/index.js";
 import { prismProseFragment } from "../graphql/index.js";
+import { PrismContext } from "../Prism/index.js";
 import type { ProseProps } from "./types.js";
 import "./styles.css";
 
 const componentCssClassName = "prism-prose";
 
 /**
- * Text from the graph: plain Markdown, where a link whose target names a
- * thing, such as `[Button](ds:Button)`, is drawn as that thing's chip, with
- * the thing's own label rather than the words of the link. Only links are
- * read this way; a bare `ds:Button` in a sentence stays text.
- *
- * A link to a thing the text was not given among its `mentions` is left as
- * its words, without a link, since a compact name is not an address. Raw
- * HTML in the text is not rendered.
+ * Text from the graph, such as a description. The site's `Text` component,
+ * passed to `Prism`, draws it with the things it mentions; the engine reads
+ * no markup of its own. Without one, the text is drawn as plain paragraphs,
+ * parted on blank lines, exactly as written: no markup is interpreted and
+ * no link is followed.
  */
 export default function Prose({
   children,
@@ -25,35 +20,16 @@ export default function Prose({
   className,
   ...props
 }: ProseProps): ReactElement {
+  const { Text } = useContext(PrismContext);
   const things = useFragment(prismProseFragment, mentions ?? null);
-  // Markdown percent-encodes a link's target before anyone reads it, so
-  // each name is kept as written and as Markdown will hand it over.
-  const byName = useMemo(
+  const mentioned = useMemo(
     () =>
-      new Map(
-        (things ?? []).flatMap((thing) =>
-          [thing.uri, thing._meta.curie].flatMap((name) => [
-            [name, thing] as const,
-            [normalizeUri(name), thing] as const,
-          ]),
-        ),
-      ),
+      (things ?? []).map((thing) => ({
+        uri: thing.uri,
+        curie: thing._meta.curie,
+        node: thing,
+      })),
     [things],
-  );
-  const components = useMemo<Components>(
-    () => ({
-      a: ({ href, children: words }) => {
-        const thing = href === undefined ? undefined : byName.get(href);
-
-        if (thing) return <Chip node={thing} />;
-        // An address Markdown judged unsafe, such as a compact name nothing
-        // was given for, arrives empty.
-        if (!href) return <>{words}</>;
-
-        return <a href={href}>{words}</a>;
-      },
-    }),
-    [byName],
   );
 
   return (
@@ -61,14 +37,16 @@ export default function Prose({
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       {...props}
     >
-      <Markdown
-        components={components}
-        urlTransform={(url) =>
-          byName.has(url) ? url : defaultUrlTransform(url)
-        }
-      >
-        {children}
-      </Markdown>
+      {Text ? (
+        <Text mentions={mentioned} text={children} />
+      ) : (
+        children
+          .split(/\n\s*\n/)
+          .map((paragraph) => paragraph.trim())
+          .filter(Boolean)
+          // biome-ignore lint/suspicious/noArrayIndexKey: paragraphs have no identity beyond their place in the text
+          .map((paragraph, index) => <p key={index}>{paragraph}</p>)
+      )}
     </div>
   );
 }

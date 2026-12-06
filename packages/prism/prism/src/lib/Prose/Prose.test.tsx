@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { Suspense } from "react";
+import { type ComponentType, Suspense } from "react";
 import { useLazyLoadQuery } from "react-relay";
 import { describe, expect, it } from "vitest";
 import {
@@ -7,10 +7,12 @@ import {
   button,
   createTestEnvironment,
   GraphSite,
+  LinkedText,
   link,
   type MentionsTestQuery,
   mentionsTestQuery,
 } from "../../testing/graph/index.js";
+import type { TextProps } from "../Prism/index.js";
 import { warmQuery } from "../warmQuery/index.js";
 import Prose from "./Prose.js";
 
@@ -34,13 +36,22 @@ function MentioningText({
   return <Prose mentions={mentions}>{text}</Prose>;
 }
 
-async function renderText(text: string, variables = mentioned) {
+async function renderText(
+  text: string,
+  options: {
+    readonly variables?: typeof mentioned;
+    readonly Text?: ComponentType<TextProps>;
+  } = {},
+) {
+  const variables = options.variables ?? mentioned;
+  // An explicit `Text: undefined` means no site component at all.
+  const Text = "Text" in options ? options.Text : LinkedText;
   const environment = createTestEnvironment();
 
   await warmQuery(environment, mentionsTestQuery, variables);
 
   return render(
-    <GraphSite environment={environment}>
+    <GraphSite environment={environment} Text={Text}>
       <Suspense>
         <MentioningText text={text} variables={variables} />
       </Suspense>
@@ -49,9 +60,44 @@ async function renderText(text: string, variables = mentioned) {
 }
 
 describe("Prose", () => {
-  it("draws a link to a mentioned thing as its chip, with the thing's own label", async () => {
+  it("draws plain paragraphs without a site's text component, reading no markup", async () => {
     await renderText(
-      "Use a [link](ds:Link) or a [main action](https://ds.canonical.com/Button).",
+      "Use a [link](ds:Link) and *not* <b>this</b>.\n\nThen go on.",
+      {
+        Text: undefined,
+      },
+    );
+
+    expect(
+      screen
+        .getAllByRole("paragraph")
+        .map((paragraph) => paragraph.textContent),
+    ).toEqual(["Use a [link](ds:Link) and *not* <b>this</b>.", "Then go on."]);
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(document.querySelector("b")).toBeNull();
+  });
+
+  it("hands the site's text component the text, untouched, and the things it mentions", async () => {
+    const received: TextProps[] = [];
+    const Spy = (props: TextProps) => {
+      received.push(props);
+      return null;
+    };
+
+    await renderText("See [it](ds:Link).", { Text: Spy });
+
+    expect(received.at(-1)?.text).toBe("See [it](ds:Link).");
+    expect(
+      received.at(-1)?.mentions.map(({ uri, curie }) => [uri, curie]),
+    ).toEqual([
+      [link.uri, "ds:Link"],
+      [button.uri, "ds:Button"],
+    ]);
+  });
+
+  it("lets the site's component draw a mentioned thing as its chip, with its own label", async () => {
+    await renderText(
+      "Use a [link](ds:Link) or a [main action](https://ds.canonical.com/Button), not [these](ds:Tokens).",
     );
 
     const chips = screen.getAllByRole("link");
@@ -60,67 +106,15 @@ describe("Prose", () => {
       `/components/${encodeURIComponent(link.uri)}`,
     );
     expect(screen.getByRole("paragraph").textContent).toBe(
-      "Use a Link or a Button.",
+      "Use a Link or a Button, not these.",
     );
   });
 
-  it("leaves a bare compact name in a sentence as text", async () => {
-    await renderText("Prefer ds:Link to a plain anchor.");
-
-    expect(screen.queryByRole("link")).toBeNull();
-    expect(screen.getByRole("paragraph").textContent).toBe(
-      "Prefer ds:Link to a plain anchor.",
-    );
-  });
-
-  it("keeps the words of a link to a thing it was not given, without a link", async () => {
-    await renderText("See [the tokens](ds:Tokens).");
-
-    expect(screen.queryByRole("link")).toBeNull();
-    expect(screen.getByRole("paragraph").textContent).toBe("See the tokens.");
-  });
-
-  it("keeps an ordinary web link, and renders no raw HTML", async () => {
-    await renderText(
-      'Read [the guide](https://example.com/guide). <script>alert("x")</script>',
-    );
-
-    expect(
-      screen.getByRole("link", { name: "the guide" }).getAttribute("href"),
-    ).toBe("https://example.com/guide");
-    expect(document.querySelector("script")).toBeNull();
-  });
-
-  it("finds a mentioned thing whose IRI Markdown percent-encodes", async () => {
-    await renderText(`See [it](${accentedNote.uri}).`, {
-      first: link.uri,
-      second: accentedNote.uri,
+  it("finds a mention whose IRI arrives percent-encoded", async () => {
+    await renderText(`See [it](${encodeURI(accentedNote.uri)}).`, {
+      variables: { first: link.uri, second: accentedNote.uri },
     });
 
     expect(screen.getByRole("paragraph").textContent).toBe("See Libellé.");
-  });
-
-  it("drops a script or data address, keeping the words", async () => {
-    await renderText(
-      "[one](javascript:alert(1)) and [two](data:text/html,x) stay words.",
-    );
-
-    expect(screen.queryByRole("link")).toBeNull();
-    expect(screen.getByRole("paragraph").textContent).toBe(
-      "one and two stay words.",
-    );
-  });
-
-  it("renders plain Markdown with no mentions given", () => {
-    render(
-      <GraphSite>
-        <Prose>{"Some *emphasis* and [a link](ds:Link)."}</Prose>
-      </GraphSite>,
-    );
-
-    expect(screen.getByRole("paragraph").textContent).toBe(
-      "Some emphasis and a link.",
-    );
-    expect(screen.getByText("emphasis").tagName).toBe("EM");
   });
 });

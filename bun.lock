@@ -474,8 +474,6 @@
         "@canonical/react-ssr": "^0.50.0",
         "@canonical/router-core": "^0.50.0",
         "@canonical/router-react": "^0.50.0",
-        "micromark-util-sanitize-uri": "^2.0.1",
-        "react-markdown": "^10.1.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",

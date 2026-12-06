@@ -26,7 +26,7 @@ export default function useProjection<TKey extends keyof ProjectionOverride>(
   key: TKey,
 ): Projection<ProjectionViewProps[TKey]> {
   const { uri, _meta } = useFragment(prismClassesFragment, node);
-  const overrides = useContext(PrismContext);
+  const { overrides } = useContext(PrismContext);
   const router = useRouter<RouteMap, AnyRoute | undefined>();
   const homes = useMemo(() => readHomes(router.routes), [router]);
   const chain = orderClasses(_meta.type);
