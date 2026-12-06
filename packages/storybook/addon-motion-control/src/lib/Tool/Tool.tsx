@@ -7,7 +7,12 @@ import { AccessibilityIcon, EyeIcon } from "@storybook/icons";
 // biome-ignore lint/correctness/noUnusedImports: the JSX below compiles to `React.createElement`, by the pragma above.
 import * as React from "react";
 import { Select } from "storybook/internal/components";
-import { LAZY_SETTINGS, REDUCED_MOTION_SETTINGS } from "../../constants.js";
+import {
+  KEY_LAZY,
+  KEY_REDUCED_MOTION,
+  LAZY_SETTINGS,
+  REDUCED_MOTION_SETTINGS,
+} from "../../constants.js";
 import type { LazySetting, ReducedMotionSetting } from "../types.js";
 import type { ToolProps } from "./types.js";
 
@@ -25,23 +30,27 @@ const LAZY_TITLES: Record<LazySetting, string> = {
   everywhere: "Everywhere",
 };
 
+/** Says, after a tooltip, why its control is locked, when it is. */
+const because = (reason: string | undefined): string =>
+  reason ? ` (${reason})` : "";
+
 /**
  * The toolbar's controls of the addon: whether every motion-control scene of the story plays as cuts, as a
  * reader who asked for reduced motion sees it, and whether every scene works only near the viewport, whatever
- * the scene's own props say. Left at their defaults, each scene and the reader's system decide. A story that
- * sets the global itself locks both.
+ * the scene's own props say. Left at their defaults, each scene and the reader's system decide. Each control
+ * is locked on its own, with the reason in its tooltip: when the story sets its global, or while a scene
+ * records.
  */
 const Tool = ({
   globals,
-  locked,
+  locked = {},
   onChange,
   className,
   style,
   ...rest
 }: ToolProps) => {
-  const reducedMotion = globals.reducedMotion ?? "user";
-  const lazy = globals.lazy ?? "scene";
-  const pinned = locked ? " (set by the story)" : "";
+  const reducedMotion = globals.motionReducedMotion ?? "user";
+  const lazy = globals.motionLazy ?? "scene";
   return (
     <div
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
@@ -49,37 +58,32 @@ const Tool = ({
       {...rest}
     >
       <Select
-        key={`${reducedMotion}${pinned}`}
+        key={`${reducedMotion}${because(locked.motionReducedMotion)}`}
         ariaLabel="Motion"
-        tooltip={`Reduced motion for motion-control scenes only, not the CSS prefers-reduced-motion${pinned}`}
+        tooltip={`Reduced motion for motion-control scenes only, not the CSS prefers-reduced-motion${because(locked.motionReducedMotion)}`}
         icon={<AccessibilityIcon />}
-        disabled={locked}
+        disabled={locked.motionReducedMotion !== undefined}
         defaultOptions={reducedMotion}
         options={REDUCED_MOTION_SETTINGS.map((value) => ({
           value,
           title: REDUCED_MOTION_TITLES[value],
         }))}
         onSelect={(value) =>
-          onChange({
-            ...globals,
-            reducedMotion: value as ReducedMotionSetting,
-          })
+          onChange({ [KEY_REDUCED_MOTION]: value as ReducedMotionSetting })
         }
       />
       <Select
-        key={`${lazy}${pinned}`}
+        key={`${lazy}${because(locked.motionLazy)}`}
         ariaLabel="Where scenes play"
-        tooltip={`Where motion-control scenes play${pinned}`}
+        tooltip={`Where motion-control scenes play${because(locked.motionLazy)}`}
         icon={<EyeIcon />}
-        disabled={locked}
+        disabled={locked.motionLazy !== undefined}
         defaultOptions={lazy}
         options={LAZY_SETTINGS.map((value) => ({
           value,
           title: LAZY_TITLES[value],
         }))}
-        onSelect={(value) =>
-          onChange({ ...globals, lazy: value as LazySetting })
-        }
+        onSelect={(value) => onChange({ [KEY_LAZY]: value as LazySetting })}
       />
     </div>
   );

@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  CURRENT_STORY_WAS_SET,
+  STORY_CHANGED,
+} from "storybook/internal/core-events";
 import { useChannel } from "storybook/manager-api";
 import {
   EVENT_COMMAND,
@@ -21,8 +25,9 @@ import type { UseScenesProps, UseScenesResult } from "./types.js";
 
 /**
  * Listens, from the manager, to what the preview tells of the story's scenes. While `active`, it says it listens,
- * again every `HEARTBEAT`, and that it stops once it is no longer active; when a new story's bridge is ready, it
- * forgets the last story and says again that it listens.
+ * again every `HEARTBEAT`, and that it stops once it is no longer active. When another story is chosen it
+ * forgets the last one, and when a new story's bridge is ready it says again that it listens. A recording is
+ * heard whether or not it listens.
  *
  * @param listener - A name of its own, so one listener stopping leaves the others.
  * @param options - Whether it listens now, and whether it wants where the scenes are as they play.
@@ -38,7 +43,15 @@ const useScenes = (
   const [ticks, setTicks] = useState<Record<string, SceneTick>>({});
   const [recording, setRecording] = useState<Recording>();
   const listen = useRef<() => void>(undefined);
+  // Another story forgets this one's scenes and recording, whether or not it has a bridge to say it is ready.
+  const forget = (): void => {
+    setReports([]);
+    setTicks({});
+    setRecording(undefined);
+  };
   const emit = useChannel({
+    [STORY_CHANGED]: forget,
+    [CURRENT_STORY_WAS_SET]: forget,
     [EVENT_SCENES]: (told: SceneReport[]) => setReports(told),
     [EVENT_TICKS]: (moved: SceneTick[]) =>
       setTicks((all) => ({
@@ -47,9 +60,7 @@ const useScenes = (
       })),
     [EVENT_RECORDING]: (told: Recording) => setRecording(told),
     [EVENT_READY]: () => {
-      setReports([]);
-      setTicks({});
-      setRecording(undefined);
+      forget();
       listen.current?.();
     },
   });

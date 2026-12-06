@@ -34,3 +34,9 @@ export type UseLintProps = [reports: Pick<SceneReport, "scene" | "frames">[]];
 
 /** What `useLint` gives back: what the check of the casts found. */
 export type UseLintResult = Lint;
+
+/** The arguments of `usePanelShown`: the id of the panel. */
+export type UsePanelShownProps = [panel: string];
+
+/** What `usePanelShown` gives back: whether the panel is the one in view. */
+export type UsePanelShownResult = boolean;

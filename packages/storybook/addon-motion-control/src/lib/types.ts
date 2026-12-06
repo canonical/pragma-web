@@ -7,12 +7,12 @@ export type ReducedMotionSetting = "user" | "always" | "never";
 /** The toolbar's place to play: as each scene says, only near the viewport, or everywhere. */
 export type LazySetting = "scene" | "near" | "everywhere";
 
-/** The global the toolbar sets, under `motionControl`. A setting left out is at its default. */
+/** The globals the toolbar sets, each on its own so a story can set one and leave the other to the toolbar. */
 export interface MotionGlobals {
-  /** Whether every scene plays as cuts, for reduced motion. */
-  reducedMotion?: ReducedMotionSetting;
-  /** Whether every scene works only near the viewport. */
-  lazy?: LazySetting;
+  /** Whether every scene plays as cuts, for reduced motion. As the reader's system and the scene say when left out. */
+  motionReducedMotion?: ReducedMotionSetting;
+  /** Whether every scene works only near the viewport. As each scene says when left out. */
+  motionLazy?: LazySetting;
 }
 
 /** The two files a scene records to. */

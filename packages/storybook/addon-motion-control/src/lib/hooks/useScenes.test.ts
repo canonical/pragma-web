@@ -1,4 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
+import {
+  CURRENT_STORY_WAS_SET,
+  STORY_CHANGED,
+} from "storybook/internal/core-events";
 import { useChannel } from "storybook/manager-api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -111,5 +115,17 @@ describe("useScenes", () => {
       id: "a",
       type: "pause",
     });
+  });
+  it("forgets the last story when another is chosen, even one without a bridge", () => {
+    const { result } = renderHook(() => useScenes("panel"));
+    for (const event of [STORY_CHANGED, CURRENT_STORY_WAS_SET]) {
+      hear(EVENT_SCENES, [makeReport(TURN_ON)]);
+      hear(EVENT_RECORDING, { id: "a", progress: 0.5 });
+      hear(event);
+      expect(result.current).toMatchObject({
+        reports: [],
+        recording: undefined,
+      });
+    }
   });
 });

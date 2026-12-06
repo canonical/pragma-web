@@ -1,24 +1,29 @@
 import type { MotionGlobals } from "./types.js";
 
 /**
- * Reads the toolbar's global as the settings a `MotionProvider` forces.
+ * Reads the toolbar's globals as the settings a `MotionProvider` forces.
  *
- * @param globals - The global as Storybook holds it: a `MotionGlobals`, or nothing yet.
+ * @param globals - Storybook's globals, among which the toolbar's two, or nothing yet.
  * @returns `reducedMotion` true for `always` and false for `never`, `lazy` true for `near` and false for
  * `everywhere`, and nothing for a default, so each scene and the reader's system decide.
  */
-export default function readGlobals(globals: unknown): {
+export default function readGlobals(globals: MotionGlobals = {}): {
   reducedMotion?: boolean;
   lazy?: boolean;
 } {
-  const { reducedMotion, lazy } = (globals ?? {}) as MotionGlobals;
+  const { motionReducedMotion, motionLazy } = globals;
   return {
     reducedMotion:
-      reducedMotion === "always"
+      motionReducedMotion === "always"
         ? true
-        : reducedMotion === "never"
+        : motionReducedMotion === "never"
           ? false
           : undefined,
-    lazy: lazy === "near" ? true : lazy === "everywhere" ? false : undefined,
+    lazy:
+      motionLazy === "near"
+        ? true
+        : motionLazy === "everywhere"
+          ? false
+          : undefined,
   };
 }

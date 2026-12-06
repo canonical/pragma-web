@@ -45,9 +45,9 @@ export const PinnedProps: Story = {
   args: { lazy: true, reducedMotion: false },
 };
 
-/** A story that sets the toolbar's global itself: its scenes play as cuts, and the toolbar is locked. */
+/** A story that sets one of the toolbar's globals itself: its scenes play as cuts, and that control is locked. */
 export const ReducedMotion: Story = {
-  globals: { motionControl: { reducedMotion: "always", lazy: "everywhere" } },
+  globals: { motionReducedMotion: "always" },
 };
 
 /** A story that switches the addon off: its panels are hidden and its scene is left alone. */

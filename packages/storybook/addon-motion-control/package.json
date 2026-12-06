@@ -61,12 +61,12 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@canonical/motion-control": "^0.50.0",
     "@storybook/icons": "^2.0.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@canonical/biome-config": "0.47.0",
+    "@canonical/motion-control": "^0.50.0",
     "@canonical/react-motion-control": "^0.50.0",
     "@canonical/storybook-config": "^0.50.0",
     "@canonical/styles": "^0.50.0",
@@ -89,6 +89,7 @@
     "vitest": "^5.0.0"
   },
   "peerDependencies": {
+    "@canonical/motion-control": ">=0.51.0 <1.0.0",
     "@canonical/react-motion-control": ">=0.51.0 <1.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

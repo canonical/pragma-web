@@ -7,7 +7,6 @@ import {
   EVENT_LISTEN,
   EVENT_READY,
   EVENT_SCENES,
-  GLOBAL_KEY,
   PARAM_KEY,
   REPORT_INTERVAL,
 } from "../constants.js";
@@ -21,7 +20,7 @@ let ready: number;
 
 /** Renders a story of one scene through the decorator, in a view, with the toolbar's global and parameters. */
 const renderStory = (
-  globals?: MotionGlobals,
+  globals: MotionGlobals = {},
   { viewMode = "story", parameters = {} } = {},
 ) =>
   render(
@@ -35,7 +34,7 @@ const renderStory = (
         id: "story--default",
         viewMode,
         parameters,
-        globals: { [GLOBAL_KEY]: globals },
+        globals,
       } as unknown as StoryContext<Renderer>,
     ),
   );
@@ -72,19 +71,19 @@ afterEach(() => {
 
 describe("withMotionControl", () => {
   it("joins the story's scenes to the manager, with the toolbar's settings", () => {
-    renderStory({ lazy: "everywhere", reducedMotion: "always" });
+    renderStory({ motionLazy: "everywhere", motionReducedMotion: "always" });
     listen();
     expect(told.at(-1)?.map((report) => report.scene.id)).toEqual(["turn-on"]);
   });
   it("leaves the scenes to themselves at the default settings", () => {
-    renderStory({ lazy: "scene", reducedMotion: "user" });
+    renderStory({ motionLazy: "scene", motionReducedMotion: "user" });
     listen();
     // The scene watches the viewport, which says nothing: it is never laid out, so the manager hears of none.
     expect(told).toEqual([[]]);
   });
   it("leaves a docs page as it is", () => {
     const { container } = renderStory(
-      { lazy: "everywhere" },
+      { motionLazy: "everywhere" },
       { viewMode: "docs" },
     );
     listen();
@@ -94,7 +93,7 @@ describe("withMotionControl", () => {
   });
   it("leaves a story that switches the addon off as it is", () => {
     renderStory(
-      { lazy: "everywhere" },
+      { motionLazy: "everywhere" },
       { parameters: { [PARAM_KEY]: { disable: true } } },
     );
     listen();

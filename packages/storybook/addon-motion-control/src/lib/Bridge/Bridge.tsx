@@ -106,6 +106,8 @@ const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
           before.motion.timeline !== motion.timeline
         ) {
           stale.current = true;
+          // A recording of a scene laid out again would mix two scenes in one file: it stops.
+          recordings.current.get(id)?.abort();
         }
       }
       schedule();
@@ -116,8 +118,8 @@ const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
   const record = useCallback(
     (command: Extract<Command, { type: "record" }>, found: Played): void => {
       const { id } = command;
-      // One recording of a scene at a time: another press while it runs is refused.
-      if (recordings.current.has(id)) return;
+      // One recording in the story at a time: another press while it runs is refused.
+      if (recordings.current.size > 0) return;
       const controller = new AbortController();
       recordings.current.set(id, controller);
       const tell = (recording: Omit<Recording, "id">): void =>

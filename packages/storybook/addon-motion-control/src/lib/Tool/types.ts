@@ -2,11 +2,11 @@ import type { ComponentProps } from "react";
 import type { MotionGlobals } from "../types.js";
 
 interface OwnProps {
-  /** The toolbar's global, as Storybook holds it. */
+  /** The toolbar's globals, as Storybook holds them. */
   globals: MotionGlobals;
-  /** Whether the story sets the global itself, so the toolbar cannot change it. */
-  locked: boolean;
-  /** Called with the global as the reader changes it. */
+  /** Why each global cannot be changed now, by its key, when it cannot. Nothing is locked when left out. */
+  locked?: Partial<Record<keyof MotionGlobals, string>>;
+  /** Called with the global the reader changes and its new setting. */
   onChange: (globals: MotionGlobals) => void;
 }
 

@@ -57,11 +57,11 @@ const START: Omit<SceneTick, "id"> = {
   loop: true,
 };
 
-/** Whether a key pressed there belongs to the control itself: a field, a list or a menu. */
+/** Whether a key pressed there belongs to the control itself: a field other than the bar, a list or a menu. */
 const ownsKeys = (target: EventTarget): boolean =>
   target instanceof Element &&
   target.closest(
-    'input, select, textarea, [role="listbox"], [aria-haspopup]',
+    'input:not([type="range"]), select, textarea, [role="listbox"], [aria-haspopup]',
   ) !== null;
 
 /**
@@ -69,9 +69,11 @@ const ownsKeys = (target: EventTarget): boolean =>
  * end, the speed, whether it loops, the time, a bar to scrub to any moment, the steps to go to, and a GIF or a
  * video to record. A story with more than one scene offers a choice of them, two uses of one cast apart.
  *
- * With focus in the panel, Space plays or pauses, the left and right arrows go back and forward by keyframe,
- * Home and End go to the start and the end, and L turns looping on or off. A screen reader hears when the scene
- * plays, where it stops, and when a recording starts and ends; never the clock as it runs.
+ * With focus in the panel, on its body, the bar or a step, Space plays or pauses, the left and right arrows go
+ * back and forward by keyframe, Home and End go to the start and the end, and L turns looping on or off; in the
+ * toolbar the arrows move between its controls, and a key with Alt, Ctrl or Cmd is left to Storybook. A screen
+ * reader hears when the scene plays or pauses, the step it pauses at, and when a recording starts and ends;
+ * the time is the bar's to say, never a live region.
  */
 const Panel = ({
   reports,
@@ -114,12 +116,16 @@ const Panel = ({
   const { position, time, playing, speed, loop, awaiting } =
     ticks[report.id] ?? START;
   const { keyframes, total } = timeline;
+  // One recording runs in the story at a time, of whichever scene: while it does, every scene is held.
+  const running =
+    recording !== undefined && recording.outcome === undefined
+      ? recording
+      : undefined;
+  const busy = running !== undefined;
   const mine = recording?.id === report.id ? recording : undefined;
-  const busy = mine !== undefined && mine.outcome === undefined;
   const ended = mine?.outcome;
   const atFirst = position.index === keyframes.at(0);
   const atLast = findKeyframe(timeline, position.index) === keyframes.at(-1);
-  const at = `${formatTime("elapsed", time, total)} of ${formatTime("total", time, total)}`;
   const step = timeline.steps.at(position.index) as Step;
   const announcement = busy
     ? "Recording the scene."
@@ -131,7 +137,7 @@ const Panel = ({
           ? ""
           : playing
             ? "Playing."
-            : `Paused at ${at}, ${nameStep(step)}${awaiting === undefined ? "" : ", waiting for the reader"}.`;
+            : `Paused, step ${position.index + 1} of ${timeline.steps.length}: ${nameStep(step)}${awaiting === undefined ? "" : ", waiting for the reader"}.`;
   // Two uses of one cast are told apart by their place among the uses.
   const names = reports.map((one) => {
     const same = reports.filter(
@@ -142,7 +148,16 @@ const Panel = ({
       : one.scene.title;
   });
   const shortcut = (event: React.KeyboardEvent<HTMLElement>): void => {
-    if (event.defaultPrevented || busy || ownsKeys(event.target)) return;
+    if (
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      busy ||
+      ownsKeys(event.target)
+    ) {
+      return;
+    }
     const onButton = event.target instanceof HTMLButtonElement;
     let asked: Asked | undefined;
     switch (event.key) {
@@ -175,6 +190,7 @@ const Panel = ({
       className={classes}
       aria-label="Motion player"
       aria-keyshortcuts="Space ArrowLeft ArrowRight Home End L"
+      tabIndex={-1}
       onKeyDown={shortcut}
       style={{ display: "grid", gap: 8, ...style }}
       {...rest}
@@ -185,6 +201,7 @@ const Panel = ({
             key={report.id}
             ariaLabel="Scene"
             padding="small"
+            disabled={busy}
             defaultOptions={report.id}
             options={reports.map((one, index) => ({
               value: one.id,
@@ -286,13 +303,18 @@ const Panel = ({
         {busy && (
           <React.Fragment>
             <span style={{ padding: "0 8px" }}>
-              {Math.round((mine as Recording).progress * 100)}%
+              {Math.round((running as Recording).progress * 100)}%
             </span>
             <Button
               variant="ghost"
               padding="small"
               ariaLabel="Cancel recording"
-              onClick={() => send({ type: "cancel" })}
+              onClick={() =>
+                sending.current({
+                  id: (running as Recording).id,
+                  type: "cancel",
+                })
+              }
             >
               <CloseIcon />
             </Button>

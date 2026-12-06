@@ -155,13 +155,21 @@ describe("Panel", () => {
       />,
     );
     expect(readStatus()).toBe(
-      `Paused at 1.2 s of ${formatTime("total", 0, total)}, Tap, waiting for the reader.`,
+      "Paused, step 2 of 4: Tap, waiting for the reader.",
     );
     expect(screen.getByText("waiting for the reader")).toBeTruthy();
     rerender(<Panel {...props()} />);
-    expect(readStatus()).toBe(
-      `Paused at 0.0 s of ${formatTime("total", 0, total)}, settings.off.`,
+    expect(readStatus()).toBe("Paused, step 1 of 4: settings.off.");
+  });
+  it("says nothing new when a paused scene is sought within its step: the time is the bar's to say", () => {
+    const { rerender } = renderInTheme(<Panel {...props({ time: 100 })} />);
+    const before = readStatus();
+    rerender(
+      <Panel
+        {...props({ position: { index: 0, progress: 0.5 }, time: 400 })}
+      />,
     );
+    expect(readStatus()).toBe(before);
   });
 
   it("draws the steps again only when the step in view changes", () => {
@@ -219,6 +227,25 @@ describe("Panel", () => {
       ).toBe(true);
       fireEvent.click(findButton("Cancel recording"));
       expect(readCommands(onCommand)).toEqual([{ id: ID, type: "cancel" }]);
+    });
+    it("holds every scene, and the choice of them, while any scene records, and cancels the one that records", () => {
+      const onCommand = vi.fn();
+      renderInTheme(
+        <Panel
+          reports={[
+            makeReport(TURN_ON, { id: "a" }),
+            makeReport(TURN_OFF, { id: "b" }),
+          ]}
+          ticks={{}}
+          recording={{ id: "b", progress: 0.3 }}
+          onCommand={onCommand}
+        />,
+      );
+      expect(isDisabled("Play")).toBe(true);
+      expect(isDisabled(/^Scene/)).toBe(true);
+      expect(screen.getByText("30%")).toBeTruthy();
+      fireEvent.click(findButton("Cancel recording"));
+      expect(readCommands(onCommand)).toEqual([{ id: "b", type: "cancel" }]);
     });
     it("says once that a recording is saved or cancelled", () => {
       at({ id: ID, progress: 1, outcome: "saved" });
@@ -280,13 +307,22 @@ describe("Panel", () => {
   });
 
   describe("keyboard", () => {
-    const press = (key: string, target?: Element) => {
-      fireEvent.keyDown(
-        target ?? screen.getByRole("region", { name: "Motion player" }),
-        { key },
-      );
+    const readRegion = (): HTMLElement =>
+      screen.getByRole("region", { name: "Motion player" });
+    const press = (
+      key: string,
+      target: Element = readRegion(),
+      modifiers: Partial<KeyboardEventInit> = {},
+    ) => {
+      fireEvent.keyDown(target, { key, ...modifiers });
     };
+    const readStep = (name: RegExp): HTMLElement =>
+      screen.getByRole("button", { name });
 
+    it("takes focus on its body, so its keys work there", () => {
+      renderInTheme(<Panel {...props()} />);
+      expect(readRegion().tabIndex).toBe(-1);
+    });
     it("plays and pauses with Space, steps with the arrows, goes to the ends with Home and End, loops with L", () => {
       const onCommand = vi.fn();
       const { rerender } = renderInTheme(
@@ -295,17 +331,20 @@ describe("Panel", () => {
           onCommand={onCommand}
         />,
       );
-      for (const key of [" ", "ArrowLeft", "ArrowRight", "Home", "End", "l"]) {
-        press(key);
-      }
+      press(" ");
+      press("ArrowLeft", readStep(/settings\.off/));
+      press("ArrowRight", readStep(/settings\.on/));
+      press("Home", readStep(/Wait/));
+      press("End");
+      press("l");
       rerender(
         <Panel
           {...props({ playing: true, loop: false })}
           onCommand={onCommand}
         />,
       );
-      press(" ");
-      press("L");
+      press(" ", screen.getByRole("slider", { name: "Moment" }));
+      press("L", readStep(/Tap/));
       expect(readCommands(onCommand)).toEqual([
         { id: ID, type: "play" },
         { id: ID, type: "step", direction: -1 },
@@ -317,6 +356,25 @@ describe("Panel", () => {
         { id: ID, type: "loop", on: true },
       ]);
     });
+    it("leaves to the toolbar its arrows, to a button its Space and to Storybook a key with a modifier", () => {
+      const onCommand = vi.fn();
+      renderInTheme(
+        <Panel
+          {...props({ position: { index: 1, progress: 0.5 }, time: 1000 })}
+          onCommand={onCommand}
+        />,
+      );
+      // The toolbar moves focus between its controls with the arrows, and keeps them.
+      press("ArrowRight", findButton("Play"));
+      press("ArrowLeft", findButton("Play"));
+      // Space on a button presses the button, which the browser does itself.
+      press(" ", findButton("Next keyframe"));
+      press(" ", readStep(/Tap/));
+      press("ArrowRight", readStep(/Tap/), { altKey: true });
+      press("ArrowLeft", readStep(/Tap/), { metaKey: true });
+      press("l", readRegion(), { ctrlKey: true });
+      expect(readCommands(onCommand)).toEqual([]);
+    });
     it("leaves alone a key that cannot act, belongs to a control, or comes while the scene records", () => {
       const onCommand = vi.fn();
       const { rerender } = renderInTheme(
@@ -324,7 +382,6 @@ describe("Panel", () => {
       );
       press("ArrowLeft");
       press("x");
-      press(" ", findButton("Record a GIF"));
       press("Home", screen.getByRole("slider", { name: "Moment" }));
       rerender(
         <Panel

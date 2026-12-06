@@ -7,8 +7,10 @@ export const TOOL_ID = `${ADDON_ID}/tool`;
 
 /** The story parameter that switches the addon off for a story: `parameters.motionControl.disable`. */
 export const PARAM_KEY = "motionControl";
-/** The global the toolbar sets, a `MotionGlobals`. */
-export const GLOBAL_KEY = "motionControl";
+/** The global for whether every scene plays as cuts: a `ReducedMotionSetting`. */
+export const KEY_REDUCED_MOTION = "motionReducedMotion";
+/** The global for whether every scene works only near the viewport: a `LazySetting`. */
+export const KEY_LAZY = "motionLazy";
 
 /**
  * The preview tells the manager what scenes the story has, with a list of `SceneReport`: whenever a scene comes,

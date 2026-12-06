@@ -6,30 +6,17 @@
  * of them in `withMotionControl`, which reaches the scenes through `MotionProvider` from
  * `@canonical/react-motion-control`.
  *
+ * What a story may set is public: the two globals of the toolbar, by `KEY_REDUCED_MOTION` and `KEY_LAZY`,
+ * and `parameters.motionControl.disable`, by `PARAM_KEY`. The messages between the preview and the manager
+ * are the addon's own.
+ *
  * @module
  */
 
-export {
-  ADDON_ID,
-  EVENT_COMMAND,
-  EVENT_LISTEN,
-  EVENT_READY,
-  EVENT_RECORDING,
-  EVENT_RELEASE,
-  EVENT_SCENES,
-  EVENT_TICKS,
-  GLOBAL_KEY,
-  PARAM_KEY,
-} from "./constants.js";
+export { KEY_LAZY, KEY_REDUCED_MOTION, PARAM_KEY } from "./constants.js";
 export type {
-  Command,
   LazySetting,
-  Listening,
   MotionGlobals,
-  RecordFormat,
-  Recording,
   ReducedMotionSetting,
-  SceneReport,
-  SceneTick,
 } from "./lib/index.js";
 export { withMotionControl } from "./lib/index.js";

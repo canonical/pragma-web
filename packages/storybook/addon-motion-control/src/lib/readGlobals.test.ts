@@ -3,16 +3,17 @@ import readGlobals from "./readGlobals.js";
 
 describe("readGlobals", () => {
   it("forces what the toolbar sets", () => {
-    expect(readGlobals({ reducedMotion: "always", lazy: "near" })).toEqual({
-      reducedMotion: true,
-      lazy: true,
-    });
-    expect(readGlobals({ reducedMotion: "never", lazy: "everywhere" })).toEqual(
-      { reducedMotion: false, lazy: false },
-    );
+    expect(
+      readGlobals({ motionReducedMotion: "always", motionLazy: "near" }),
+    ).toEqual({ reducedMotion: true, lazy: true });
+    expect(
+      readGlobals({ motionReducedMotion: "never", motionLazy: "everywhere" }),
+    ).toEqual({ reducedMotion: false, lazy: false });
   });
-  it("forces nothing at the defaults, or before the global is set", () => {
-    expect(readGlobals({ reducedMotion: "user", lazy: "scene" })).toEqual({});
-    expect(readGlobals(undefined)).toEqual({});
+  it("forces nothing at the defaults, or before the globals are set", () => {
+    expect(
+      readGlobals({ motionReducedMotion: "user", motionLazy: "scene" }),
+    ).toEqual({});
+    expect(readGlobals()).toEqual({});
   });
 });

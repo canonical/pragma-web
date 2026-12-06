@@ -335,15 +335,31 @@ describe("Bridge", () => {
       expect(recordings.at(-1)).toEqual({ id, progress: 1, outcome: "saved" });
       expect(saveFile).toHaveBeenCalled();
     });
-    it("refuses a second recording of a scene while one runs, and takes one once it is over", async () => {
+    it("refuses a second recording in the story while one runs, of any scene, and takes one once it is over", async () => {
       const release = holdRecording();
       mount();
       const id = start();
+      const [, other] = readIds() as [string, string];
       ask({ id, type: "record", format: "gif" });
+      ask({ id: other, type: "record", format: "gif" });
       expect(recordGif).toHaveBeenCalledTimes(1);
       await release();
-      ask({ id, type: "record", format: "gif" });
+      ask({ id: other, type: "record", format: "gif" });
       expect(recordGif).toHaveBeenCalledTimes(2);
+    });
+    it("cancels a recording whose scene is laid out again, so no file mixes two scenes", async () => {
+      const release = holdRecording();
+      const { rerender } = mount();
+      start();
+      rerender(
+        <Story>
+          <Scene key="on" scene={{ ...TURN_ON, title: "Again" }} />
+          <Scene key="off" scene={TURN_OFF} />
+        </Story>,
+      );
+      await release();
+      expect(recordings.at(-1)?.outcome).toBe("cancelled");
+      expect(saveFile).not.toHaveBeenCalled();
     });
     it("cancels a recording the manager cancels, and saves nothing", async () => {
       const release = holdRecording();

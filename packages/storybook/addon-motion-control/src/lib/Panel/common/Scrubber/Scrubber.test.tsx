@@ -52,7 +52,7 @@ describe("Scrubber", () => {
     fireEvent.keyDown(readBar(), { key: "PageDown" });
     expect(onSeek).toHaveBeenLastCalledWith(0);
   });
-  it("stands where the reader drags it, not where the scene last was, until the scene catches up", () => {
+  it("stands where the reader drags it, not where the scene last was, until the scene moves after the drag", () => {
     const onSeek = vi.fn();
     const { rerender } = render(
       <Scrubber time={0} total={TOTAL} onSeek={onSeek} />,
@@ -63,14 +63,15 @@ describe("Scrubber", () => {
     // The scene says where it was before the seek landed: the bar stays where the reader holds it.
     rerender(<Scrubber time={400} total={TOTAL} onSeek={onSeek} />);
     expect(readBar().value).toBe("900");
-    fireEvent.change(readBar(), { target: { value: "1500" } });
-    fireEvent.pointerUp(readBar());
-    // Let go, it shows the scene's time once that has moved on from where the drag began.
-    expect(readBar().value).toBe("400");
-    rerender(<Scrubber time={1500} total={TOTAL} onSeek={onSeek} />);
-    expect(readBar().value).toBe("1500");
+    fireEvent.change(readBar(), { target: { value: "2000" } });
+    fireEvent.pointerUp(window);
+    rerender(<Scrubber time={2000} total={TOTAL} onSeek={onSeek} />);
+    expect(readBar().value).toBe("2000");
+    // Back at the start, as Go to start puts it, the bar follows the scene, not the old drag.
+    rerender(<Scrubber time={0} total={TOTAL} onSeek={onSeek} />);
+    expect(readBar().value).toBe("0");
   });
-  it("shows a key's move until the scene catches up", () => {
+  it("shows a key's move until the scene moves", () => {
     const onSeek = vi.fn();
     const { rerender } = render(
       <Scrubber time={1000} total={TOTAL} onSeek={onSeek} />,
@@ -78,21 +79,23 @@ describe("Scrubber", () => {
     fireEvent.keyDown(readBar(), { key: "ArrowRight" });
     expect(readBar().value).toBe("1250");
     rerender(<Scrubber time={1250} total={TOTAL} onSeek={onSeek} />);
-    expect(readBar().value).toBe("1250");
+    rerender(<Scrubber time={1000} total={TOTAL} onSeek={onSeek} />);
+    expect(readBar().value).toBe("1000");
   });
-  it("lets go when a drag is cancelled or the bar loses focus", () => {
+  it("lets go of a drag that ends or is cancelled off the bar", () => {
     const { rerender } = render(
       <Scrubber time={0} total={TOTAL} onSeek={vi.fn()} />,
     );
-    fireEvent.blur(readBar());
     fireEvent.pointerDown(readBar());
     fireEvent.change(readBar(), { target: { value: "900" } });
-    fireEvent.pointerCancel(readBar());
+    fireEvent.pointerCancel(window);
     rerender(<Scrubber time={300} total={TOTAL} onSeek={vi.fn()} />);
     expect(readBar().value).toBe("300");
     fireEvent.pointerDown(readBar());
-    fireEvent.blur(readBar());
     rerender(<Scrubber time={600} total={TOTAL} onSeek={vi.fn()} />);
-    expect(readBar().value).toBe("600");
+    expect(readBar().value).toBe("300");
+    fireEvent.pointerUp(document.body);
+    rerender(<Scrubber time={700} total={TOTAL} onSeek={vi.fn()} />);
+    expect(readBar().value).toBe("700");
   });
 });

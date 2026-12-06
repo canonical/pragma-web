@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { KEY_LAZY, KEY_REDUCED_MOTION } from "../../constants.js";
 import renderInTheme from "../../testing/renderInTheme.js";
 import Tool from "./Tool.js";
 
@@ -15,51 +16,52 @@ const pick = async (name: string) => {
     fireEvent.click(screen.getByRole("option", { name }));
   });
 };
+const isLocked = (name: RegExp): boolean =>
+  screen.getByRole("button", { name }).getAttribute("aria-disabled") === "true";
 
 describe("Tool", () => {
-  it("shows its settings, at the defaults before the global is set", () => {
+  it("shows its settings, at the defaults before the globals are set", () => {
     const { container } = renderInTheme(
-      <Tool globals={{}} locked={false} onChange={vi.fn()} className="mine" />,
+      <Tool globals={{}} onChange={vi.fn()} className="mine" />,
     );
     expect(
       container.querySelector(".ds.motion-control-tool.mine"),
     ).toBeTruthy();
     expect(container.textContent).toBe("System motionAs each scene says");
+    expect(isLocked(/^Motion/)).toBe(false);
   });
   it("shows a setting other than the default", () => {
     const { container } = renderInTheme(
       <Tool
-        globals={{ reducedMotion: "always", lazy: "everywhere" }}
-        locked={false}
+        globals={{ motionReducedMotion: "always", motionLazy: "everywhere" }}
         onChange={vi.fn()}
       />,
     );
     expect(container.textContent).toBe("Reduced motionEverywhere");
   });
-  it("sets the global the reader picks, keeping the other setting", async () => {
+  it("sets the global the reader picks, and that one only", async () => {
     const onChange = vi.fn();
     renderInTheme(
-      <Tool globals={{ lazy: "near" }} locked={false} onChange={onChange} />,
+      <Tool globals={{ motionLazy: "near" }} onChange={onChange} />,
     );
     await open(/^Motion/);
     await pick("Full motion");
     await open(/^Where scenes play/);
     await pick("Everywhere");
     expect(onChange.mock.calls).toEqual([
-      [{ lazy: "near", reducedMotion: "never" }],
-      [{ lazy: "everywhere" }],
+      [{ [KEY_REDUCED_MOTION]: "never" }],
+      [{ [KEY_LAZY]: "everywhere" }],
     ]);
   });
-  it("is locked when the story sets the global itself, and says so", () => {
+  it("locks each control on its own", () => {
     renderInTheme(
-      <Tool globals={{ reducedMotion: "always" }} locked onChange={vi.fn()} />,
+      <Tool
+        globals={{ motionReducedMotion: "always" }}
+        locked={{ motionReducedMotion: "set by the story" }}
+        onChange={vi.fn()}
+      />,
     );
-    const motion = screen.getByRole("button", { name: /^Motion/ });
-    expect(motion.getAttribute("aria-disabled")).toBe("true");
-    expect(
-      screen
-        .getByRole("button", { name: /^Where scenes play/ })
-        .getAttribute("aria-disabled"),
-    ).toBe("true");
+    expect(isLocked(/^Motion/)).toBe(true);
+    expect(isLocked(/^Where scenes play/)).toBe(false);
   });
 });

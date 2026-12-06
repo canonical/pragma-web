@@ -5,9 +5,10 @@ import type {
   PartialStoryFn as StoryFunction,
 } from "storybook/internal/types";
 import { addons } from "storybook/preview-api";
-import { GLOBAL_KEY, PARAM_KEY } from "../constants.js";
+import { PARAM_KEY } from "../constants.js";
 import { Bridge } from "./Bridge/index.js";
 import readGlobals from "./readGlobals.js";
+import type { MotionGlobals } from "./types.js";
 
 /**
  * Wraps a story so its motion scenes take the toolbar's settings and answer the addon's panels. The addon's
@@ -27,7 +28,7 @@ const withMotionControl = (
     <Bridge
       key={context.id}
       channel={addons.getChannel()}
-      {...readGlobals(context.globals[GLOBAL_KEY])}
+      {...readGlobals(context.globals as MotionGlobals)}
     >
       {story}
     </Bridge>
