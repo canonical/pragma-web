@@ -11,4 +11,9 @@ export type GuardTreeOptions = {
    * `MAX_TREE_DEPTH`.
    */
   readonly maxDepth?: number;
+  /**
+   * How many nodes the tree may hold, in document order; the nodes past
+   * it are refused. Defaults to `MAX_TREE_NODES`.
+   */
+  readonly maxNodes?: number;
 };

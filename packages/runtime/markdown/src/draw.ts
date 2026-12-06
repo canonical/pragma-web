@@ -15,6 +15,7 @@ export { default as filterDrawnChildren } from "./lib/drawing/filterDrawnChildre
 export { default as toAttributeName } from "./lib/drawing/toAttributeName.js";
 export {
   ELEMENT_CONTENT,
+  ELEMENT_EXCLUSIONS,
   ELEMENT_PROPERTIES,
 } from "./lib/elements/constants.js";
 export type * from "./lib/elements/types.js";
@@ -23,5 +24,5 @@ export {
   VOID_ELEMENTS,
 } from "./lib/guardTree/constants.js";
 export * from "./lib/guardTree/index.js";
-export { MAX_TREE_DEPTH } from "./lib/limits/constants.js";
+export { MAX_TREE_DEPTH, MAX_TREE_NODES } from "./lib/limits/constants.js";
 export { default as isTagName } from "./lib/tags/isTagName.js";

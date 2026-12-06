@@ -2,9 +2,10 @@ import { findTagAttributeProblem } from "../attributes/index.js";
 import {
   type ContentRule,
   ELEMENT_CONTENT,
+  ELEMENT_EXCLUSIONS,
   filterElementProperties,
 } from "../elements/index.js";
-import { MAX_TREE_DEPTH } from "../limits/constants.js";
+import { MAX_TREE_DEPTH, MAX_TREE_NODES } from "../limits/constants.js";
 import isTagName from "../tags/isTagName.js";
 import type {
   MarkdownContent,
@@ -68,6 +69,14 @@ function guardData(
     : {};
 }
 
+/** What guarding the whole tree tracks. */
+type GuardWalk = {
+  /** The node objects met so far: one met again is refused. */
+  readonly seen: WeakSet<object>;
+  /** How many more nodes may be met. */
+  nodesLeft: number;
+};
+
 /** What guarding one level of the tree needs to know. */
 type GuardState = {
   readonly tagNames: ReadonlySet<string>;
@@ -77,6 +86,9 @@ type GuardState = {
    * here is `ELEMENT_CONTENT[context]`.
    */
   readonly context: string;
+  /** The elements no ancestor lets sit here, by `ELEMENT_EXCLUSIONS`. */
+  readonly excluded: readonly string[];
+  readonly walk: GuardWalk;
 };
 
 /** Tell whether text is only whitespace. */
@@ -105,9 +117,12 @@ function guardChildren(
  * sit here, in its place; or nothing when it is refused.
  */
 function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
-  if (!isRecord(node)) {
+  const { walk } = state;
+  if (!isRecord(node) || walk.nodesLeft <= 0 || walk.seen.has(node)) {
     return [];
   }
+  walk.seen.add(node);
+  walk.nodesLeft -= 1;
   // The context is `root` or an element some entry lets hold content, and
   // every such element has an entry of its own.
   const content = ELEMENT_CONTENT[state.context] as ContentRule;
@@ -131,7 +146,7 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
   const drawnByComponent = !KNOWN_ELEMENTS.has(tagName) || isTagName(tagName);
   const allowed = drawnByComponent
     ? content.text
-    : content.elements.includes(tagName);
+    : content.elements.includes(tagName) && !state.excluded.includes(tagName);
   if (!allowed) {
     return VOID_ELEMENTS.has(tagName)
       ? []
@@ -147,6 +162,9 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
         : guardChildren(node.children, {
             ...state,
             context: drawnByComponent ? state.context : tagName,
+            excluded: Object.hasOwn(ELEMENT_EXCLUSIONS, tagName)
+              ? [...state.excluded, ...(ELEMENT_EXCLUSIONS[tagName] ?? [])]
+              : state.excluded,
           }),
       ...guardData(tagName, node.data),
     },
@@ -168,11 +186,18 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
  * void element (`img`, `br`, …) keeps no children.
  *
  * What sits inside each element follows `ELEMENT_CONTENT`, the placements
- * the reader produces, so a browser keeps the markup where it is drawn: a
- * known element out of place (a paragraph in a paragraph, a link in a link,
- * a row outside a table) is unwrapped, its content guarded in its place;
- * text where only parts of a list or table may sit is dropped. A tag sits
- * wherever text may, and its content is checked as if it were not there.
+ * the reader produces, and `ELEMENT_EXCLUSIONS`, what may not sit anywhere
+ * below an element (a link or a checkbox below a link), so a browser keeps
+ * the markup where it is drawn: a known element out of place (a paragraph
+ * in a paragraph, a link in a link, a row outside a table) is unwrapped,
+ * its content guarded in its place; text where only parts of a list or
+ * table may sit is dropped. A tag sits wherever text may, and its content
+ * is checked as if it were not there.
+ *
+ * A node object met a second time, as in a tree whose nodes are shared
+ * (`structuredClone` keeps sharing, JSON cannot hold it), is refused, and
+ * so is every node past `maxNodes`, so guarding takes time linear in the
+ * tree's distinct nodes and draws no more than a text could produce.
  *
  * On an HTML element, kept: only the properties `ELEMENT_PROPERTIES` lists
  * for its tag, with the values the reader gives them, a URL emptied when its
@@ -188,7 +213,11 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
  */
 export default function guardTree(
   tree: unknown,
-  { tagNames = [], maxDepth = MAX_TREE_DEPTH }: GuardTreeOptions = {},
+  {
+    tagNames = [],
+    maxDepth = MAX_TREE_DEPTH,
+    maxNodes = MAX_TREE_NODES,
+  }: GuardTreeOptions = {},
 ): MarkdownRoot {
   return {
     type: "root",
@@ -198,6 +227,8 @@ export default function guardTree(
             tagNames: new Set(tagNames),
             depthLeft: maxDepth,
             context: "root",
+            excluded: [],
+            walk: { seen: new WeakSet(), nodesLeft: maxNodes },
           })
         : [],
   };

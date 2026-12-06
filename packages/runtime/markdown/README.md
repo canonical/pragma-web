@@ -184,13 +184,21 @@ is. A stored tree may hold only what the reader produces:
 - **Attributes of a tag**: the rules of "What a tag's attributes may hold";
   a refused attribute is dropped.
 - **Placement**: what sits inside each element follows `ELEMENT_CONTENT`,
-  the placements the reader produces, so a browser never moves the markup
-  and hydration keeps the server's HTML. A known element out of place (a
+  the placements the reader produces, and `ELEMENT_EXCLUSIONS`, what may
+  not sit anywhere below an element (a link or a checkbox below a link,
+  through emphasis or a tag), so a browser never moves the markup and
+  hydration keeps the server's HTML. A known element out of place (a
   paragraph in a paragraph, a link in a link, a row outside a table) is
   unwrapped and its content kept; text where only the parts of a list or
   table may sit is dropped. A tag sits wherever text may, and its content is
   checked as if it were not there: only its component knows what it draws,
-  so a tag used in a line of text must draw phrasing content.
+  so a tag used in a line of text must draw phrasing content, and one used
+  in a link's text no link or control.
+- **Size**: a node object met twice (a tree whose nodes are shared, as
+  `structuredClone` keeps them) is refused the second time, and so is every
+  node past `MAX_TREE_NODES` (262,144, four for each character of the
+  longest text read by default; the densest text measured makes three), so
+  guarding takes time linear in the tree.
 
 Every tree `readMarkdown` returns, sanitised or not, comes back unchanged:
 over the CommonMark examples, the corpus and 8,000 seeded random texts.
@@ -232,7 +240,9 @@ number of errors `readMarkdown` reports; and hostile stored trees, each
 with the tree `guardTree` returns and the HTML drawn from it. Two drawers
 that pass it draw alike. It also exports seeded generators of texts and
 trees whose attribute names come from a pool of hazardous names, and of
-random Markdown, for checking that reading and drawing never throw.
+random Markdown, for checking that reading and drawing never throw, and
+of trees whose elements nest at random, for checking that a guarded tree
+comes out of a browser's parser as it went in.
 
 ## Public API
 
@@ -253,10 +263,12 @@ From `@canonical/markdown-core/draw`:
 
 - `guardTree`, `GuardTreeOptions` — rebuild a tree from what is safe to
   draw; the one call a drawer must make.
-- `MAX_TREE_DEPTH` — how deep a tree `guardTree` draws.
+- `MAX_TREE_DEPTH`, `MAX_TREE_NODES` — how deep a tree `guardTree` draws,
+  and how many nodes.
 - `KNOWN_ELEMENTS`, `VOID_ELEMENTS` — the elements a tree may hold, and
   those a drawer gives no children.
-- `ELEMENT_PROPERTIES`, `ELEMENT_CONTENT`, `ElementProperties`,
+- `ELEMENT_PROPERTIES`, `ELEMENT_CONTENT`, `ELEMENT_EXCLUSIONS`,
+  `ElementProperties`,
   `PropertyRule`, `AllowedValue`, `ContentRule` — what each element may
   carry and hold, for a drawer that sets each property by name.
 - `isTagName` — whether a name is a tag, drawn by a component.
@@ -273,7 +285,8 @@ From `@canonical/markdown-core/testing`:
   their expected HTML and error counts.
 - `hostileTrees`, `CorpusTree` — stored trees, with their guarded trees and
   expected HTML.
-- `createRandom`, `generateText`, `generateTree`, `generateMarkdown`, `FUZZ_TAGS`,
-  `FUZZ_ATTRIBUTE_NAMES`, `FUZZ_ATTRIBUTE_VALUES`, `Random` — seeded random
-  inputs for checking that nothing throws.
+- `createRandom`, `generateText`, `generateTree`, `generateMarkdown`,
+  `generateNesting`, `FUZZ_TAGS`, `FUZZ_ATTRIBUTE_NAMES`,
+  `FUZZ_ATTRIBUTE_VALUES`, `Random` — seeded random inputs for checking
+  that nothing throws, and that a guarded tree of random nesting hydrates.
 - The smaller fixture documents the package's own tests use.

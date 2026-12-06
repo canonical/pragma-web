@@ -589,6 +589,101 @@ describe("guardTree", () => {
         node("p", text("a")),
       ]);
     });
+
+    it.each([
+      ["emphasis", "em"],
+      ["a superscript", "sup"],
+      ["strong emphasis", "strong"],
+      ["a tag", "Callout"],
+    ])("unwraps a link below a link, through %s", (_name, between) => {
+      expect(
+        guard(
+          ["Callout"],
+          node("p", node("a", node(between, node("a", text("in"))))),
+        ),
+      ).toEqual([node("p", node("a", node(between, text("in"))))]);
+    });
+
+    it("drops a checkbox below a link, at any depth", () => {
+      const checkbox = {
+        type: "element",
+        tagName: "input",
+        properties: { type: "checkbox", disabled: true },
+        children: [],
+      };
+
+      expect(
+        guard([], node("p", node("a", node("em", checkbox, text("x"))))),
+      ).toEqual([node("p", node("a", node("em", text("x"))))]);
+    });
+  });
+
+  describe("shared nodes and size", () => {
+    /** A tree whose nodes are nested `levels` deep, each holding one node twice. */
+    function doubling(levels: number): unknown {
+      let shared: unknown = { type: "text", value: "x" };
+      for (let level = 0; level < levels; level += 1) {
+        shared = {
+          type: "element",
+          tagName: "blockquote",
+          properties: {},
+          children: [shared, shared],
+        };
+      }
+      return structuredClone({ type: "root", children: [shared] });
+    }
+    /** How many nodes a guarded tree holds, its root left out. */
+    function countNodes(node: { children?: unknown[] }): number {
+      return (node.children ?? []).reduce<number>(
+        (total, child) => total + 1 + countNodes(child as typeof node),
+        0,
+      );
+    }
+
+    it("draws a node object it meets twice only the first time", () => {
+      const start = performance.now();
+      const guarded = guardTree(doubling(24));
+
+      expect(performance.now() - start).toBeLessThan(250);
+      expect(countNodes(guarded)).toBe(25);
+    });
+
+    it("refuses a node that holds itself", () => {
+      const cycle = {
+        type: "element",
+        tagName: "blockquote",
+        properties: {},
+        children: [] as unknown[],
+      };
+      cycle.children.push(cycle, { type: "text", value: "x" });
+
+      expect(guardTree({ type: "root", children: [cycle] })).toEqual({
+        type: "root",
+        children: [
+          {
+            type: "element",
+            tagName: "blockquote",
+            properties: {},
+            children: [{ type: "text", value: "x" }],
+          },
+        ],
+      });
+    });
+
+    it("draws no more nodes than the budget", () => {
+      const wide = {
+        type: "root",
+        children: Array.from({ length: 10 }, () => ({
+          type: "element",
+          tagName: "p",
+          properties: {},
+          children: [{ type: "text", value: "x" }],
+        })),
+      };
+
+      expect(countNodes(guardTree(wide, { maxNodes: 5 }))).toBe(5);
+      expect(countNodes(guardTree(wide))).toBe(20);
+    });
   });
 
   it("yields an empty root for a value that is not a tree", () => {
