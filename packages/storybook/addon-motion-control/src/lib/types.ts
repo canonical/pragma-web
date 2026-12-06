@@ -4,29 +4,39 @@ import type { Position, Timeline } from "@canonical/motion-control/timeline";
 /** The toolbar's reduced motion: as the reader's system and the scene say, always as cuts, or never. */
 export type ReducedMotionSetting = "user" | "always" | "never";
 
+/** The addon's setting, as its global holds it. */
+export interface MotionControlSetting {
+  /**
+   * Whether every motion-control scene of the story plays as cuts, as a reader who asked for reduced motion
+   * sees it: `"always"`, `"never"`, or `"user"`, as the reader's system and each scene say. `"user"` when left
+   * out.
+   */
+  reducedMotion?: ReducedMotionSetting;
+}
+
 /**
- * The addon's global, as a story's `globals`, a Chromatic mode or a preview's `initialGlobals` sets it:
- * `globals: { motionControl: { reducedMotion: "always" } }`.
+ * The addon's global, as a story's `globals` or a preview's `initialGlobals` sets it:
+ * `globals: { motionControl: { reducedMotion: "always" } }`. Other addons' globals go beside it.
  */
 export interface MotionControlGlobals {
   /** The addon's setting. A story that sets it shows its scenes that way, and locks the toolbar's control. */
-  motionControl?: {
-    /**
-     * Whether every motion-control scene of the story plays as cuts, as a reader who asked for reduced motion
-     * sees it: `"always"`, `"never"`, or `"user"`, as the reader's system and each scene say. `"user"` when left
-     * out.
-     */
-    reducedMotion?: ReducedMotionSetting;
-  };
+  motionControl?: MotionControlSetting;
+  /** What other addons hold, as in Storybook's own `Globals`. */
+  [name: string]: unknown;
 }
 
-/** The addon's story parameter: `parameters: { motionControl: { disable: true } }`. */
+/**
+ * The addon's story parameter: `parameters: { motionControl: { disable: true } }`. Other addons' parameters go
+ * beside it.
+ */
 export interface MotionControlParameters {
   /** What a story, a component or a preview asks of the addon. */
   motionControl?: {
     /** Whether the addon is off: its panels and its toolbar control are gone, and the scenes are left alone. */
     disable?: boolean;
   };
+  /** What other addons read, as in Storybook's own `Parameters`. */
+  [name: string]: unknown;
 }
 
 /** The two files a scene records to. */
