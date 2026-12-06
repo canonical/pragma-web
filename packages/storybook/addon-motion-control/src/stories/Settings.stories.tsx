@@ -20,7 +20,8 @@ import {
 
 /**
  * One scene of every kind, side by side, to see how the toolbar's one setting, **Motion**, changes each of
- * them at once. Every scene plays wherever it stands on the page, and the Motion panel lists them all.
+ * them at once. The Motion panel lists every scene, wherever it stands on the page; a scene plays while it is
+ * in view, pauses when it is scrolled out of the canvas and goes on when it comes back.
  *
  * - **System**: each scene plays as the reader's system asks, and as its own props say.
  * - **Reduced**: every step is a cut to its end, with the symbol of each interaction standing still where it
