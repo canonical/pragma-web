@@ -8,9 +8,9 @@
   .ds.query-chip {
     /* The outer text layout supplies the baseline padding. The joined and
        forced-colors edges start at the painted segments, below that padding. */
-    --_query-chip-paint-start: calc(
-      var(--_text-seat-applied-inset) +
-      var(--ds-text-baseline-nudge)
+    --_query-chip-paint-start: var(
+      --_query-chip-host-offset,
+      calc(var(--_text-seat-applied-inset) + var(--ds-text-baseline-nudge))
     );
 
     /* The paint owner of the chip's edge (SP-5): its overlay is unraised and
@@ -33,6 +33,11 @@
     font-weight: var(--typography-text-primary-font-weight);
     letter-spacing: var(--typography-text-primary-letter-spacing);
     line-height: var(--ds-typography-body-line-height);
+    padding-block-start: var(--_query-chip-paint-start);
+    margin-block-end: var(
+      --_query-chip-host-offset,
+      calc(var(--_text-seat-applied-inset) + var(--ds-text-grid-compensation))
+    );
 
     /* The body clips its parts' ends to its radius. Always dense (SP-7,
        SP-8): one body line tall; its parts abut. */
@@ -192,15 +197,22 @@
 
   /* Body text and the QueryInput field already align the chip's text. */
   :where(
-      p,
-      .p,
-      .ds.spacing-text-seat:not(.query-chip),
-      .ds.query-input > .field > .content
-    )
-    .ds.query-chip {
-    --_query-chip-paint-start: 0px;
-    padding-block-start: 0;
-    margin-block-end: 0;
+    p,
+    .p,
+    .ds.spacing-text-seat:not(.query-chip),
+    .ds.query-input > .field > .content
+  ) {
+    --_query-chip-host-offset: 0px;
+  }
+
+  /* Dialogs and standalone lists supply their own layout. The list inside a
+     QueryInput still uses the offset inherited from its field. */
+  :where(dialog, .ds.query-chips) {
+    --_query-chip-host-offset: initial;
+  }
+
+  :where(.ds.query-input > .field > .content .ds.query-chips) {
+    --_query-chip-host-offset: inherit;
   }
 
   /* Joined: the parts abut with the painted divider between them, and the
