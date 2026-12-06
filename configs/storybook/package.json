@@ -15,6 +15,9 @@
       "default": "./dist/esm/previewConfig.js"
     }
   },
+  "files": [
+    "dist"
+  ],
   "author": {
     "email": "webteam@canonical.com",
     "name": "Canonical Webteam"
