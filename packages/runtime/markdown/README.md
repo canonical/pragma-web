@@ -215,9 +215,12 @@ must share: `toAttributeName` for spelling a property as an attribute, and
 
 ## Headings
 
-`extractHeadings(source)` lists a text's headings in order, each with its
-`depth`, its `id` (`user-content-` and a slug of its text, the id every
-renderer gives it) and its `text`, for a table of contents.
+`extractHeadings(tree)` lists the headings of a tree `readMarkdown`
+returned, in order, each with its `depth`, its `id` (`user-content-` and a
+slug of its text, the id every renderer gives it) and its `text`, for a
+table of contents. It reads the tree, not the text, so it follows the
+options the text was read with, and it needs no parser: `./draw` exports it
+too, for the headings of a stored tree.
 
 ## Dependencies
 
@@ -253,7 +256,7 @@ comes out of a browser's parser as it went in.
 ## Public API
 
 - `readMarkdown` — read a text into a tree, with its errors.
-- `extractHeadings` — list a text's headings with their rendered ids.
+- `extractHeadings` — list a tree's headings with their rendered ids.
 - `HEADING_ID_PREFIX` — the prefix every heading id carries.
 - `ADMONITION_MARKER` — the marker that makes a quote an admonition, for a
   renderer of its own (the MDX preset of `@canonical/markdown-react` uses
@@ -277,6 +280,8 @@ From `@canonical/markdown-core/draw`:
   `ElementProperties`,
   `PropertyRule`, `AllowedValue`, `ContentRule` — what each element may
   carry and hold, for a drawer that sets each property by name.
+- `extractHeadings`, `Heading`, `HeadingDepth` — a tree's headings, for a
+  table of contents drawn from a stored tree.
 - `isTagName`, `TagList` — whether a name is a tag, drawn by a component,
   and the list of tags `guardTree` takes.
 - `toAttributeName` — the HTML attribute a property is drawn as.

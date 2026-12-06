@@ -212,16 +212,19 @@ global names a page's scripts rely on. It is the prefix GitHub uses and the
 one GFM footnote ids carry. Headings get their ids after sanitising, so a
 heading's id, like a footnote's, is the same with or without sanitising.
 
-`extractHeadings`, from `@canonical/markdown-core`, lists a document's headings with those ids, for a table of
-contents:
+`extractHeadings`, from `@canonical/markdown-core`, lists the headings of
+a tree with those ids, for a table of contents. It reads the tree rather
+than the text, so it lists the headings of the text as it was read, with
+whatever options, and of a stored tree, with no parser:
 
 ```tsx
-import { extractHeadings } from "@canonical/markdown-core";
+import type { MarkdownTreeData } from "@canonical/markdown-core";
+import { extractHeadings } from "@canonical/markdown-core/draw";
 
-function TableOfContents({ source }: { source: string }) {
+function TableOfContents({ tree }: { tree: MarkdownTreeData }) {
   return (
     <ul>
-      {extractHeadings(source).map(({ id, depth, text }) => (
+      {extractHeadings(tree).map(({ id, depth, text }) => (
         <li key={id} data-depth={depth}>
           <a href={`#${id}`}>{text}</a>
         </li>

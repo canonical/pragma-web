@@ -24,6 +24,8 @@ export {
   VOID_ELEMENTS,
 } from "./lib/guardTree/constants.js";
 export * from "./lib/guardTree/index.js";
+export { default as extractHeadings } from "./lib/headings/extractHeadings.js";
+export type { Heading, HeadingDepth } from "./lib/headings/types.js";
 export { MAX_TREE_DEPTH, MAX_TREE_NODES } from "./lib/limits/constants.js";
 export { default as isTagName } from "./lib/tags/isTagName.js";
 export type { TagList } from "./lib/tags/types.js";

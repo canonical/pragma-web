@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { duplicateHeadingsDocument } from "../../testing/fixtures.js";
+import readMarkdown from "../readMarkdown/readMarkdown.js";
 import extractHeadings from "./extractHeadings.js";
+
+/** The headings of a text read with the given options. */
+function headingsOf(
+  source: string,
+  options?: Parameters<typeof readMarkdown>[1],
+) {
+  return extractHeadings(readMarkdown(source, options).tree);
+}
 
 describe("extractHeadings", () => {
   it("lists each heading's depth, id and text in document order", () => {
-    expect(extractHeadings("# One\n\n### Three\n\n###### Six")).toEqual([
+    expect(headingsOf("# One\n\n### Three\n\n###### Six")).toEqual([
       { depth: 1, id: "user-content-one", text: "One" },
       { depth: 3, id: "user-content-three", text: "Three" },
       { depth: 6, id: "user-content-six", text: "Six" },
@@ -12,34 +21,65 @@ describe("extractHeadings", () => {
   });
 
   it("flattens inline markup, suffixes duplicates and skips the footnote label", () => {
-    expect(extractHeadings(duplicateHeadingsDocument)).toEqual([
+    expect(headingsOf(duplicateHeadingsDocument)).toEqual([
       { depth: 1, id: "user-content-hello-world", text: "Hello world" },
       { depth: 2, id: "user-content-hello-world-1", text: "Hello world" },
     ]);
   });
 
   it("skips headings written in raw HTML, which are not rendered", () => {
-    expect(extractHeadings("<h2>Raw</h2>\n\n## Real")).toEqual([
+    expect(headingsOf("<h2>Raw</h2>\n\n## Real", { sanitize: false })).toEqual([
       { depth: 2, id: "user-content-real", text: "Real" },
     ]);
   });
 
   it("returns no headings for an empty document", () => {
-    expect(extractHeadings("")).toEqual([]);
+    expect(headingsOf("")).toEqual([]);
   });
 
-  it("lists no headings for a text past the limits", () => {
-    expect(extractHeadings(`# A\n\n${"a".repeat(65_536)}`)).toEqual([]);
-    expect(extractHeadings(`# A\n\n${"- > ".repeat(64)}x`)).toEqual([]);
+  it("lists the headings of the text as it was read, with its options", () => {
+    expect(headingsOf(`# A\n\n${"a".repeat(65_536)}`)).toEqual([]);
+    expect(
+      headingsOf(`# A\n\n${"a".repeat(65_536)}`, {
+        limits: { maxLength: 70_000 },
+      }),
+    ).toEqual([{ depth: 1, id: "user-content-a", text: "A" }]);
+    expect(
+      headingsOf("<Callout>\n\n# In a tag\n\n</Callout>", {
+        tags: ["Callout"],
+      }),
+    ).toEqual([{ depth: 1, id: "user-content-in-a-tag", text: "In a tag" }]);
   });
 
   it("lists headings nested in quotes, lists and footnotes, by their ids", () => {
     expect(
-      extractHeadings("> # Quoted\n\n- ## Listed\n\nx[^1]\n\n[^1]: ### Noted"),
+      headingsOf("> # Quoted\n\n- ## Listed\n\nx[^1]\n\n[^1]: ### Noted"),
     ).toEqual([
       { depth: 1, id: "user-content-quoted", text: "Quoted" },
       { depth: 2, id: "user-content-listed", text: "Listed" },
       { depth: 3, id: "user-content-noted", text: "Noted" },
     ]);
+  });
+
+  it("lists a stored tree's headings, without the ones that carry no id", () => {
+    expect(
+      extractHeadings({
+        type: "root",
+        children: [
+          {
+            type: "element",
+            tagName: "h2",
+            properties: {},
+            children: [{ type: "text", value: "No id" }],
+          },
+          {
+            type: "element",
+            tagName: "h3",
+            properties: { id: "user-content-x" },
+            children: [{ type: "text", value: "X" }],
+          },
+        ],
+      }),
+    ).toEqual([{ depth: 3, id: "user-content-x", text: "X" }]);
   });
 });
