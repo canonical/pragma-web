@@ -1,0 +1,62 @@
+/* The design system's card, four columns wide on the intrinsic grid (two
+ * side by side from eight columns, with no breakpoint). Inside it, one size
+ * of text on the 8px rhythm: the label in ink, the category in the muted
+ * colour and the location in ink after it (a location is where a thing
+ * lives, worth reading; a category is what it is, already implied), and the
+ * terms as tight rows parted by hairlines. */
+.prism-card {
+  --card-span: 4;
+}
+
+.prism-card-label,
+.prism-card-kind {
+  margin: 0;
+  line-height: var(--space-300);
+}
+
+.prism-card-kind {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-100);
+}
+
+.prism-card-label {
+  overflow-wrap: anywhere;
+}
+
+.prism-card-category {
+  color: var(--color-text-muted);
+}
+
+.prism-card-location {
+  color: var(--color-text);
+}
+
+.prism-card-terms {
+  display: grid;
+  margin: 0;
+}
+
+* + .prism-card-terms {
+  margin-block-start: var(--space-200);
+}
+
+.prism-card-terms > div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-200);
+  padding-block: var(--space-100);
+  border-block-start: var(--dimension-stroke-thickness-medium) solid
+    var(--color-border-muted);
+  line-height: var(--space-300);
+}
+
+.prism-card-terms dt {
+  color: var(--color-text-muted);
+}
+
+.prism-card-terms dd {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}

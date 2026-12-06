@@ -1,0 +1,5 @@
+/* The text keeps the design system's own typography; only the last block
+ * gives up its space after, so the text ends where its container does. */
+.prism-prose > :last-child {
+  margin-block-end: 0;
+}

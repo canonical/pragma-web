@@ -1,0 +1,62 @@
+/* A thing's page header takes the whole row of the page's intrinsic grid
+ * and stacks its parts on the 8px rhythm: the parents, the heading, a line
+ * with the category in the muted colour and the location in ink, the terms
+ * and the description. */
+.prism-page-header {
+  display: grid;
+  row-gap: var(--space-100);
+  padding: var(--space-300) var(--grid-margin);
+}
+
+.prism-page-header > * {
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.prism-page-header-parents ol {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-100);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prism-page-header-label {
+  overflow-wrap: anywhere;
+}
+
+.prism-page-header-kind {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-100);
+  line-height: var(--space-300);
+}
+
+.prism-page-header-category {
+  color: var(--color-text-muted);
+}
+
+.prism-page-header-location {
+  color: var(--color-text);
+}
+
+.prism-page-header-terms {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-300);
+  line-height: var(--space-300);
+}
+
+.prism-page-header-terms > div {
+  display: flex;
+  column-gap: var(--space-100);
+}
+
+.prism-page-header-terms dt {
+  color: var(--color-text-muted);
+}
+
+.prism-page-header-terms dd {
+  margin: 0;
+}
