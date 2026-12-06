@@ -4,6 +4,7 @@ import {
   type RelayFetchExecutor,
 } from "relay-runtime-network";
 import createNetwork from "./createNetwork.js";
+import { rememberServerAnswers } from "./serverAnswers.js";
 import type { ReplayRecords } from "./types.js";
 
 /**
@@ -15,7 +16,8 @@ import type { ReplayRecords } from "./types.js";
  * are answered from them, once each, by the library's hydrated replay
  * executor, so the first render fetches nothing; anything else, and
  * everything once `replayUntil` aborts, goes to the endpoint, or to the mock
- * schema without one.
+ * schema without one. `hasServerAnswer` tells a page which queries the server
+ * rendered, so its hydration pass renders the same.
  */
 export default function createEnvironment({
   graphqlUrl,
@@ -31,7 +33,7 @@ export default function createEnvironment({
    */
   readonly replayUntil?: AbortSignal;
 }): Environment {
-  return new Environment({
+  const environment = new Environment({
     network: createNetwork({
       graphqlUrl,
       executor: records
@@ -64,4 +66,8 @@ export default function createEnvironment({
     }),
     store: new Store(new RecordSource()),
   });
+
+  if (records) rememberServerAnswers(environment, records);
+
+  return environment;
 }

@@ -14,7 +14,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createStaticRouter } from "#lib/router";
-import { appRoutes, middleware, notFoundRoute } from "../../../routes.js";
+import { appRoutes, notFoundRoute } from "../../../routes.js";
 import {
   JOURNEY_MODEL,
   MAKER_COORDINATE,
@@ -34,7 +34,6 @@ const renderRail = (
   const tree: ReactElement = (
     <RouterProvider
       router={createStaticRouter(appRoutes, "/journeys", {
-        middleware: [...middleware],
         notFound: notFoundRoute,
       })}
     >

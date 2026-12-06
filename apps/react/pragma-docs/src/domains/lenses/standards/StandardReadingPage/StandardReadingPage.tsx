@@ -1,9 +1,8 @@
 import { Head } from "@canonical/react-head";
 import { Link } from "@canonical/router-react";
 import type React from "react";
-import { Suspense } from "react";
 import { graphql, useLazyLoadQuery } from "react-relay";
-import ErrorBoundary from "#lib/ErrorBoundary";
+import { QueryBoundary } from "#lib/QueryBoundary";
 import type { StandardEntityQuery } from "#relay/__generated__/StandardEntityQuery.graphql.js";
 import standardEntityQueryNode from "#relay/__generated__/StandardEntityQuery.graphql.js";
 import { StandardArticle } from "../StandardArticle/index.js";
@@ -131,18 +130,18 @@ const StandardReadingPage = ({
       <nav aria-label="Breadcrumb" className="standard-reading-breadcrumb">
         <Link to="standards">Standards</Link>
       </nav>
-      <ErrorBoundary
-        fallback={
+      <QueryBoundary
+        error={
           <p role="alert">
             The graph query failed. Is the dev backend up? Reload to retry.
           </p>
         }
-        resetKey={uri}
+        loading={<p>Loading the standard…</p>}
+        query={standardEntityQueryNode}
+        variables={standardEntityVariables({ uri })}
       >
-        <Suspense fallback={<p>Loading the standard…</p>}>
-          <ReadingContent uri={uri} />
-        </Suspense>
-      </ErrorBoundary>
+        <ReadingContent uri={uri} />
+      </QueryBoundary>
     </section>
   );
 };

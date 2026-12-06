@@ -1,5 +1,5 @@
 import type { StandardSchemaV1 } from "@canonical/router-core";
-import { route } from "@canonical/router-core";
+import { redirect, route } from "@canonical/router-core";
 import AccountPage from "./AccountPage.js";
 import LoginPage from "./LoginPage.js";
 
@@ -49,6 +49,15 @@ const routes = {
     url: "/account",
     search: accountSearchSchema,
     content: AccountPage,
+    // The demo guard: `?auth=1`, and nothing else, is a session. It protects
+    // nothing and is not meant to; it exercises the redirect and the login
+    // round trip. The server waits for `warm`, so a hard request and an
+    // in-app navigation get the same answer.
+    warm: (_params, search) => {
+      if (search.auth !== "1") {
+        redirect(`/login?from=${encodeURIComponent("/account")}`, 302);
+      }
+    },
   }),
   login: route({
     url: "/login",

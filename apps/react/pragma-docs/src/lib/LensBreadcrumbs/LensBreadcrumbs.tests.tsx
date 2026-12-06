@@ -8,6 +8,7 @@ import { RouterProvider } from "@canonical/router-react";
 import { render, screen, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
+import { offlineContext } from "#lib/router";
 import LensBreadcrumbs from "./LensBreadcrumbs.js";
 
 /** A name-complete bare route map so every `to={lensRouteName}` resolves
@@ -22,7 +23,10 @@ const bareRoutes: RouteMap = {
 
 const at = (url: string, node: ReactElement): ReactElement => (
   <RouterProvider
-    router={createRouter(bareRoutes, { adapter: createMemoryAdapter(url) })}
+    router={createRouter(bareRoutes, {
+      adapter: createMemoryAdapter(url),
+      context: offlineContext,
+    })}
   >
     {node}
   </RouterProvider>

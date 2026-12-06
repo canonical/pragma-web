@@ -65,6 +65,18 @@
     "test:vitest": "vitest run",
     "test:vitest:watch": "vitest"
   },
+  "peerDependencies": {
+    "relay-runtime": "^21.0.1",
+    "vitest": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "relay-runtime": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@canonical/biome-config": "0.47.0",

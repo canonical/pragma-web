@@ -10,9 +10,9 @@ import { RelayEnvironmentProvider } from "react-relay";
 import type { FetchFunction } from "relay-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { createStaticRouter } from "#lib/router";
-import { createEnvironment } from "#relay";
+import { createTestEnvironment } from "#testing";
 import formatDocumentTitle from "../../../formatDocumentTitle.js";
-import { appRoutes, middleware, notFoundRoute } from "../../../routes.js";
+import { appRoutes, notFoundRoute } from "../../../routes.js";
 import JourneysPage from "./JourneysPage.js";
 
 describe("JourneysPage SSR", () => {
@@ -24,11 +24,10 @@ describe("JourneysPage SSR", () => {
     const html = renderToString(
       <HeadProvider titleTemplate={formatDocumentTitle}>
         <RelayEnvironmentProvider
-          environment={createEnvironment({ records: undefined, fetchFn })}
+          environment={createTestEnvironment({ records: undefined, fetchFn })}
         >
           <RouterProvider
             router={createStaticRouter(appRoutes, "/journeys", {
-              middleware: [...middleware],
               notFound: notFoundRoute,
             })}
           >

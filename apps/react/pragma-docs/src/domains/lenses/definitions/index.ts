@@ -6,8 +6,8 @@ export * from "./DefinitionsPage/index.js";
 export {
   definitionsExplorerQueryNode,
   definitionsExplorerVariables,
-  definitionsRouteEntry,
   readTermParam,
+  warmDefinitions,
 } from "./definitionsQuery.js";
 export * from "./HierarchyWell/index.js";
 export type {
