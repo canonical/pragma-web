@@ -197,7 +197,7 @@ describe("Markdown", () => {
       expect(container.querySelector("script")).toBeNull();
       expect(container.querySelector("img")).toBeNull();
       expect(container.textContent).toContain("<script>alert(1)</script>");
-      expect(container.querySelector("a")?.getAttribute("href")).toBe("");
+      expect(container.querySelector("a")?.getAttribute("href")).toBeNull();
     });
   });
 

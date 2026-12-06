@@ -144,7 +144,8 @@ Markdown produces, each with only the properties and values the reader
 gives it (`ELEMENT_PROPERTIES`), placed only where the reader places them
 (`ELEMENT_CONTENT`); and the tags `components` has a component for, with
 the attributes a text may write. Anything else is dropped, an element out
-of place is unwrapped, and unsafe URLs are emptied. A tag with no component
+of place is unwrapped, and an unsafe URL is removed (a link keeps its
+text, as an anchor with no `href`). A tag with no component
 is dropped, not drawn as a bare element. It sets each property on an
 element by name, never spreads the tree's properties and never builds a
 style; a cell's alignment is its `align` attribute. The rules are the same
@@ -243,7 +244,7 @@ drawing".
 
 Links and image sources are guarded whatever `sanitize` says: a URL is kept
 when it is relative or uses `http`, `https`, `irc`, `ircs`, `mailto` or
-`xmpp`, the protocols the allow-list accepts, and is emptied otherwise, so a
+`xmpp`, the protocols the allow-list accepts, and is removed otherwise, so a
 `javascript:`, `vbscript:` or `data:` URL never reaches the page. A
 protocol-relative URL (`//host/a`) is kept, as Markdown keeps it in a link:
 it uses the page's own protocol.

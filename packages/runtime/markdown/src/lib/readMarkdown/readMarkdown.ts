@@ -61,7 +61,7 @@ function readWithTags(
  * ids, and only the elements and properties Markdown produces are built.
  * Raw HTML never becomes elements: sanitised, it is removed; unsanitised
  * (`sanitize: false`), it is kept as text. Links and image sources with an
- * unsafe protocol are emptied either way. The tree is plain data: read a
+ * unsafe protocol lose it either way, and a link keeps its text. The tree is plain data: read a
  * document once, when it is saved, and draw the stored tree, which needs no
  * parser.
  *

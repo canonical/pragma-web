@@ -225,7 +225,7 @@ describe("MarkdownTree", () => {
       ).toBe('<p><a title="t"></a></p>');
     });
 
-    it("empties a javascript: href", () => {
+    it("removes a javascript: href, keeping the link's text", () => {
       expect(
         draw(
           paragraph({
@@ -235,7 +235,7 @@ describe("MarkdownTree", () => {
             children: [{ type: "text", value: "x" }],
           }),
         ),
-      ).toBe('<p><a href="">x</a></p>');
+      ).toBe("<p><a>x</a></p>");
     });
 
     it("refuses properties React would treat as instructions", () => {

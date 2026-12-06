@@ -1391,7 +1391,7 @@ export const hostileTrees: readonly CorpusTree[] = [
         {
           type: "element",
           tagName: "img",
-          properties: { src: "", alt: "a" },
+          properties: { alt: "a" },
           children: [],
         },
       ],
@@ -1408,38 +1408,38 @@ export const hostileTrees: readonly CorpusTree[] = [
       element("a", { href: "file:///etc/passwd" }),
       element("a", { href: ["javascript:alert(1)"] }),
     ),
-    html: '<a href="">t</a><a href="">t</a><a href="">t</a><a href="">t</a><a href="">t</a><a>t</a>',
+    html: "<a>t</a><a>t</a><a>t</a><a>t</a><a>t</a><a>t</a>",
     guarded: {
       type: "root",
       children: [
         {
           type: "element",
           tagName: "a",
-          properties: { href: "" },
+          properties: {},
           children: [{ type: "text", value: "t" }],
         },
         {
           type: "element",
           tagName: "a",
-          properties: { href: "" },
+          properties: {},
           children: [{ type: "text", value: "t" }],
         },
         {
           type: "element",
           tagName: "a",
-          properties: { href: "" },
+          properties: {},
           children: [{ type: "text", value: "t" }],
         },
         {
           type: "element",
           tagName: "a",
-          properties: { href: "" },
+          properties: {},
           children: [{ type: "text", value: "t" }],
         },
         {
           type: "element",
           tagName: "a",
-          properties: { href: "" },
+          properties: {},
           children: [{ type: "text", value: "t" }],
         },
         {

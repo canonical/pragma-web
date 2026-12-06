@@ -17,10 +17,10 @@ describe("filterElementProperties", () => {
     });
   });
 
-  it("empties an unsafe URL and drops a URL that is not text", () => {
+  it("drops an unsafe URL and a URL that is not text", () => {
     expect(
       filterElementProperties("img", { src: "javascript:x", alt: ["a"] }),
-    ).toEqual({ src: "" });
+    ).toEqual({});
     expect(filterElementProperties("a", { href: true })).toEqual({});
   });
 

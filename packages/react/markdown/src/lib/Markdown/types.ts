@@ -27,7 +27,7 @@ export type MarkdownProps = {
    * either way: removed when `true`, the default, or shown as literal text
    * when `false`. Everything else is drawn the same either way: only the
    * elements and properties Markdown produces, with links and image sources
-   * that use an unsafe protocol emptied.
+   * that use an unsafe protocol losing it.
    */
   readonly sanitize?: boolean;
 };

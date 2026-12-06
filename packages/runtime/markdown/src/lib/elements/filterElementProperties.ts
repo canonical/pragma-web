@@ -1,5 +1,5 @@
 import type { MarkdownProperties } from "../tree/types.js";
-import { sanitizeUrl } from "../urls/index.js";
+import { isSafeUrl } from "../urls/index.js";
 import { ELEMENT_PROPERTIES } from "./constants.js";
 import type { AllowedValue, PropertyRule } from "./types.js";
 
@@ -31,7 +31,7 @@ function applyRule(
   value: unknown,
 ): MarkdownProperties[string] | undefined {
   if (rule === "url") {
-    return typeof value === "string" ? sanitizeUrl(value) : undefined;
+    return typeof value === "string" && isSafeUrl(value) ? value : undefined;
   }
   if (rule === true) {
     return isPrimitive(value) ? value : undefined;
@@ -51,8 +51,8 @@ function applyRule(
 
 /**
  * Keep the properties of an HTML element that `ELEMENT_PROPERTIES` allows
- * for its tag, with values its rules accept, and a URL emptied when its
- * protocol is not safe. Every other property is dropped, and an element not
+ * for its tag, with values its rules accept, and a URL only when its
+ * protocol is safe. Every other property is dropped, and an element not
  * listed keeps none. The input is not modified.
  */
 export default function filterElementProperties(

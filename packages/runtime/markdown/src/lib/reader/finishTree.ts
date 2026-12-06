@@ -9,8 +9,8 @@ import type { BuildElement, BuildNode } from "./types.js";
  * Finish a built tree, without recursion: remove raw HTML when sanitising
  * and show it as text otherwise; when sanitising, remove a link's or an
  * image's URL whose protocol the sanitiser refuses (`isSanitizedUrl`);
- * empty every unsafe URL either way (`sanitizeUrlProperties`). Returns the tree, or `undefined`
- * when an element nests deeper than `maxDepth`.
+ * remove every unsafe URL either way (`sanitizeUrlProperties`). Returns the
+ * tree, or `undefined` when an element nests deeper than `maxDepth`.
  *
  * @note Finishes the nodes it is given in place, which the reader has just
  * built.

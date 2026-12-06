@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import sanitizeUrlProperties from "./sanitizeUrlProperties.js";
 
 describe("sanitizeUrlProperties", () => {
-  it("empties an unsafe URL attribute", () => {
+  it("removes an unsafe URL attribute", () => {
     expect(
       sanitizeUrlProperties({ href: "javascript:alert(1)", title: "x" }),
-    ).toEqual({ href: "", title: "x" });
+    ).toEqual({ title: "x" });
     expect(
       sanitizeUrlProperties({ src: "data:image/png;base64,AA==" }),
-    ).toEqual({ src: "" });
+    ).toEqual({});
   });
 
   it("keeps safe and relative URLs", () => {
@@ -33,15 +33,15 @@ describe("sanitizeUrlProperties", () => {
     "poster",
     "cite",
   ])("guards %s, in any case and on any element", (name) => {
-    expect(sanitizeUrlProperties({ [name]: "javascript:alert(1)" })).toEqual({
-      [name]: "",
-    });
+    expect(sanitizeUrlProperties({ [name]: "javascript:alert(1)" })).toEqual(
+      {},
+    );
   });
 
   it("checks every candidate of a srcSet", () => {
     expect(
       sanitizeUrlProperties({ srcSet: "a.png 1x, javascript:alert(1) 2x" }),
-    ).toEqual({ srcSet: "" });
+    ).toEqual({});
     expect(sanitizeUrlProperties({ srcSet: "a.png 1x, b.png 2x" })).toEqual({
       srcSet: "a.png 1x, b.png 2x",
     });

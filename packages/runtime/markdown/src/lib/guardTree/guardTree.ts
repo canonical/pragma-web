@@ -224,7 +224,7 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
  * (`REQUIRED_PROPERTIES`); any other is dropped.
  *
  * On an HTML element, kept: only the properties `ELEMENT_PROPERTIES` lists
- * for its tag, with the values the reader gives them, a URL emptied when its
+ * for its tag, with the values the reader gives them, a URL removed when its
  * protocol is not safe; an element it does not list keeps none. On a tag,
  * kept: only attributes `findTagAttributeProblem` accepts, with a string or
  * `true` value; the others are dropped. A `code` element keeps its meta

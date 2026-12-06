@@ -35,7 +35,7 @@ synchronous.
 
 | Option | Default | Effect |
 |---|---|---|
-| `sanitize` | `true` | What becomes of raw HTML in the text, which never becomes elements: sanitised, it is removed; unsanitised, it is kept as text. Sanitised, a link or image whose protocol is not one of the six allowed spelled in lower case (`HTTPS:`) also loses its URL. Everything else is the same either way: only the elements and properties Markdown produces (`ELEMENT_PROPERTIES`), and links and image sources with an unsafe protocol emptied. |
+| `sanitize` | `true` | What becomes of raw HTML in the text, which never becomes elements: sanitised, it is removed; unsanitised, it is kept as text. Sanitised, a link or image whose protocol is not one of the six allowed spelled in lower case (`HTTPS:`) also loses its URL. Everything else is the same either way: only the elements and properties Markdown produces (`ELEMENT_PROPERTIES`), and links and image sources with an unsafe protocol lose their URL: the property is removed, never left empty, and a link stays an anchor with its text. |
 | `tags` | none | The tags the text may use: names that start with a capital letter. With none, the text is plain Markdown. |
 | `limits` | `DEFAULT_LIMITS` | Any of `MarkdownLimits` to raise or lower; see "Limits and time". |
 
@@ -180,7 +180,7 @@ is. A stored tree may hold only what the reader produces:
   for its tag, with the values the reader gives them (a checkbox's `type`,
   `checked` and `disabled`; a cell's `align` as `left`, `center` or
   `right`; a code block's `language-…` class; `user-content-` ids); unsafe
-  URLs are emptied. Every other property is dropped. An `input` is drawn
+  URLs are removed. Every other property is dropped. An `input` is drawn
   only as a disabled checkbox, as the reader draws a task item's; any other
   (a text box, a checkbox a reader can tick) is dropped.
 - **Attributes of a tag**: the rules of "What a tag's attributes may hold";

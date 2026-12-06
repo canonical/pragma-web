@@ -121,13 +121,25 @@ describe("readMarkdown", () => {
     expect(elements(tree, "a")[0]?.properties.href).toBeUndefined();
   });
 
-  it("keeps raw HTML as text and empties unsafe links when not sanitising", () => {
+  it("keeps raw HTML as text and removes unsafe URLs when not sanitising", () => {
     const { tree } = readMarkdown(hostileDocument, { sanitize: false });
 
     expect(elements(tree, "script")).toEqual([]);
     expect(getText(tree)).toContain("<script>alert(1)</script>");
-    expect(elements(tree, "a")[0]?.properties.href).toBe("");
+    expect(elements(tree, "a")[0]?.properties).toEqual({});
   });
+
+  it.each([true, false])(
+    "removes an unsafe image source and link URL (sanitize: %s)",
+    (sanitize) => {
+      const { tree } = readMarkdown("![i](javascript:x) [a](data:x)", {
+        sanitize,
+      });
+
+      expect(elements(tree, "img")[0]?.properties).toEqual({ alt: "i" });
+      expect(elements(tree, "a")[0]?.properties).toEqual({});
+    },
+  );
 
   it("keeps safe links and code meta", () => {
     const { tree } = readMarkdown(proseDocument);

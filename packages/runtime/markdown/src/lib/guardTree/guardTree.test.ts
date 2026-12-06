@@ -442,7 +442,7 @@ describe("guardTree", () => {
     ]);
   });
 
-  it("empties an unsafe link", () => {
+  it("removes an unsafe link's URL and an unsafe image source", () => {
     expect(
       guardedChildren(
         paragraph({
@@ -453,7 +453,24 @@ describe("guardTree", () => {
         }),
       ),
     ).toEqual([
-      { type: "element", tagName: "a", properties: { href: "" }, children: [] },
+      { type: "element", tagName: "a", properties: {}, children: [] },
+    ]);
+    expect(
+      guardedChildren(
+        paragraph({
+          type: "element",
+          tagName: "img",
+          properties: { src: "data:image/png;base64,AA==", alt: "i" },
+          children: [],
+        }),
+      ),
+    ).toEqual([
+      {
+        type: "element",
+        tagName: "img",
+        properties: { alt: "i" },
+        children: [],
+      },
     ]);
   });
 
