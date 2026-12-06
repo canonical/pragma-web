@@ -40,7 +40,7 @@ synchronous.
 | `limits` | `DEFAULT_LIMITS` | Any of `MarkdownLimits` to raise or lower; see "Limits and time". |
 | `linkSchemes` | none | Extra schemes a Markdown link may use (`["ds"]` for `[Button](ds:Button)`), in any case, kept on its `href` as written: links, reference links and `<ds:Button>` only, never images, tags or literal autolinks. A name that is not a scheme's, or `javascript`, `vbscript`, `data`, `blob` or `file`, throws a `TypeError`. Pass the same list to `guardTree`. |
 | `tagKinds` | none | What each tag's component draws: `block`, `inline` or `interactive`, as `{ Callout: "block", Link: "interactive" }`. A tag of a declared kind is placed as the HTML element of its kind; one out of place (a block tag in a line of text, an interactive tag in a link) is an error, with its line and column, and the text is read as plain Markdown, while `guardTree` unwraps one in a stored tree. A kind that does not exist throws a `TypeError`. Pass the same kinds to the drawer. |
-| `idPrefix` | none | What every id in the tree starts with, and every reference to one (a footnote's link and `aria-describedby`): with `"intro-"`, `# Hello` gets `intro-user-content-hello` and the footnotes heading `intro-footnote-label`. Give each text drawn on one page its own, so their ids never collide, and pass the same prefix to `guardTree`. A prefix must start with a letter and hold only letters, digits, `_` and `-`; any other throws a `TypeError`. |
+| `idPrefix` | none | What every id in the tree starts with, and every reference to one (a footnote's link and `aria-describedby`): with `"intro-"`, `# Hello` gets `intro-user-content-hello` and the footnotes heading `intro-footnote-label`. Give each text drawn on one page its own, so their ids never collide, and pass the same prefix to `guardTree`. A prefix must start with a letter, hold only letters, digits, `_` and `-`, and end with `-`, so two prefixes can never make the same id; any other throws a `TypeError`. |
 
 `errors` lists `{ line, column, message }`:
 
@@ -122,6 +122,8 @@ parser, since correcting it would mean rewriting a rule.
 | An autolink in a link's text (`[<https://a.b>](c)`) | a link inside the link | its text | this reader (HTML allows no link in a link) |
 | `<Callout title={(x = 1)}>` alone on a line, without tags | an HTML block, hidden | text | this reader (CommonMark 6.6: no valid attribute value, so no tag) |
 | Ordered items in a quote with nested bullets (two READMEs of a wider sample) | tight | loose | this reader (CommonMark 5.3) |
+| E-mail domain with an empty part (`a@.f`) | linked | text | this reader (GFM 6.9: every part of the domain holds a character; `a@b-.c` stays linked, since only the last character may not be `-` or `_`) |
+| Table after a table in a list item, outside the item | a paragraph | a table | this reader (GFM 4.10; GitHub) |
 | No-break space after a lone tag (`<t>` and a no-break space) | a paragraph | an HTML block | previous reader (CommonMark 4.6: only spaces or tabs may follow; GitHub) — markdown-it |
 | No-break space line after a table | a row | a paragraph | previous reader (CommonMark 2.1: not whitespace; GitHub) — markdown-it trims it |
 | Empty list item before two blank lines (`-`, two blank lines, `-`) | one list | two lists | previous reader (CommonMark 5.2 and 5.3; GitHub) — markdown-it |
@@ -142,8 +144,8 @@ parser, since correcting it would mean rewriting a rule.
 | Error messages for tags | micromark's, at its position | the package's own, at the tag or attribute | not a specification matter |
 
 Single-tilde strikethrough (`~one~`, GFM 6.5), a heading or a fence over a
-delimiter row, a lone tag after a table, and e-mail domains with an empty
-part (`a@.c`, GFM 6.9) now read as the specifications and GitHub do.
+delimiter row and a lone tag after a table now read as the specifications
+and GitHub do, as the previous reader did.
 
 ### What a tag's attributes may hold
 

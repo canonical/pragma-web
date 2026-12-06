@@ -195,7 +195,7 @@ describe("readMarkdown", () => {
     });
   });
 
-  it.each(['x y"', "1a", "-a", "a:b", "é"])(
+  it.each(['x y"', "1a", "-a", "a:b", "é", "x"])(
     "throws for an id prefix that is not a name: %j",
     (idPrefix) => {
       expect(() => readMarkdown("# A", { idPrefix })).toThrow(TypeError);

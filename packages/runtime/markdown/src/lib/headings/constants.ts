@@ -22,5 +22,9 @@ export const HEADING_DEPTHS = {
  */
 export const HEADING_ID_PREFIX = "user-content-";
 
-/** Matches an id prefix: a letter, then letters, digits, `_` and `-`. */
-export const ID_PREFIX = /^[A-Za-z][\w-]*$/;
+/**
+ * Matches an id prefix: a letter, then letters, digits, `_` and `-`, ending
+ * with `-`, so a prefix and a heading's slug never run together into the id
+ * another prefix gives another heading.
+ */
+export const ID_PREFIX = /^[A-Za-z][\w-]*-$/;
