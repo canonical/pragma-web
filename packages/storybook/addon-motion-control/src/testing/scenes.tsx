@@ -9,7 +9,7 @@ import { Inbox, Message, Projects, SignIn, Upload } from "./demo.js";
  * only the frames its steps name; the others take no room.
  */
 
-const frame = (name: string, code: string, children: ReactNode) => (
+const makeFrame = (name: string, code: string, children: ReactNode) => (
   <MotionScene.Frame key={name} name={name} code={code}>
     {children}
   </MotionScene.Frame>
@@ -17,57 +17,61 @@ const frame = (name: string, code: string, children: ReactNode) => (
 
 /** The phone's frames: the inbox, a message, signing in and sending a file, each in its states. */
 export const PHONE = [
-  frame("inbox.list", "I1", <Inbox />),
-  frame("inbox.scrolled", "I2", <Inbox offset={190} />),
-  frame("inbox.held", "I3", <Inbox held={3} />),
-  frame(
+  makeFrame("inbox.list", "I1", <Inbox />),
+  makeFrame("inbox.scrolled", "I2", <Inbox offset={190} />),
+  makeFrame("inbox.held", "I3", <Inbox held={3} />),
+  makeFrame(
     "inbox.marked",
     "I4",
     <Inbox unread={[0, 2, 3]} notice="Marked as unread." />,
   ),
-  frame("inbox.revealed", "I5", <Inbox revealed={1} />),
-  frame(
+  makeFrame("inbox.revealed", "I5", <Inbox revealed={1} />),
+  makeFrame(
     "inbox.archived",
     "I6",
     <Inbox without={1} notice="Conversation archived." />,
   ),
-  frame(
+  makeFrame(
     "inbox.deleted",
     "I7",
     <Inbox without={1} notice="Conversation deleted." />,
   ),
-  frame("message.open", "M1", <Message />),
-  frame(
+  makeFrame("message.open", "M1", <Message />),
+  makeFrame(
     "message.reply",
     "M2",
     <Message reply="Friday works. See you there at half past twelve!" />,
   ),
-  frame("message.sent", "M3", <Message sent />),
-  frame("signin.empty", "S1", <SignIn />),
-  frame("signin.wrong", "S2", <SignIn email="sam@example.con" wrong />),
-  frame("signin.fixed", "S3", <SignIn email="sam@example.co" />),
+  makeFrame("message.sent", "M3", <Message sent />),
+  makeFrame("signin.empty", "S1", <SignIn />),
+  makeFrame("signin.wrong", "S2", <SignIn email="sam@example.con" wrong />),
+  makeFrame("signin.fixed", "S3", <SignIn email="sam@example.co" />),
   ...[0, 20, 40, 60, 80, 100].map((done, index) =>
-    frame(`upload.${done}`, `U${index + 1}`, <Upload done={done} />),
+    makeFrame(`upload.${done}`, `U${index + 1}`, <Upload done={done} />),
   ),
 ];
 
 /** The wide screen's frames: the projects, their dialog and their search, each in its states. */
 export const WIDE = [
-  frame("projects.list", "P1", <Projects />),
-  frame("projects.scrolled", "P2", <Projects offset={160} />),
-  frame("projects.dialog", "P3", <Projects dialog="" />),
-  frame("projects.named", "P4", <Projects dialog="Spring campaign" />),
-  frame("projects.saving", "P5", <Projects dialog="Spring campaign" saving />),
-  frame("projects.created", "P6", <Projects created />),
-  frame("projects.search", "P7", <Projects search="billingg" />),
-  frame(
+  makeFrame("projects.list", "P1", <Projects />),
+  makeFrame("projects.scrolled", "P2", <Projects offset={160} />),
+  makeFrame("projects.dialog", "P3", <Projects dialog="" />),
+  makeFrame("projects.named", "P4", <Projects dialog="Spring campaign" />),
+  makeFrame(
+    "projects.saving",
+    "P5",
+    <Projects dialog="Spring campaign" saving />,
+  ),
+  makeFrame("projects.created", "P6", <Projects created />),
+  makeFrame("projects.search", "P7", <Projects search="billingg" />),
+  makeFrame(
     "projects.found",
     "P8",
     <Projects search="billing" found={["Billing migration"]} />,
   ),
 ];
 
-const row = (place: number): string =>
+const selectRow = (place: number): string =>
   `.demo-row-wrap:nth-child(${place}) .demo-row`;
 
 /** A tap: a finger, down and up, on a message, which opens. */
@@ -76,7 +80,7 @@ export const TAP: Scene = {
   title: "Opening a message",
   steps: [
     { frame: "inbox.list", hold: 1000, say: "The inbox, newest first." },
-    { do: "tap", on: row(3), say: "A tap on Sam's message." },
+    { do: "tap", on: selectRow(3), say: "A tap on Sam's message." },
     { frame: "message.open", hold: 1800, say: "The message opens." },
   ],
 };
@@ -91,7 +95,7 @@ export const HOLD: Scene = {
       hold: 900,
       say: "The design team's message is read.",
     },
-    { do: "hold", on: row(4), say: "A finger holds the message." },
+    { do: "hold", on: selectRow(4), say: "A finger holds the message." },
     { frame: "inbox.held", hold: 900, say: "A sheet of what can be done." },
     { do: "tap", on: ".demo-mark", say: "A tap on Mark as unread." },
     { frame: "inbox.marked", hold: 1600, say: "It is unread again." },
@@ -106,7 +110,7 @@ export const SLIDE: Scene = {
     { frame: "inbox.list", hold: 900, say: "The build bot's message is read." },
     {
       do: "slide",
-      on: row(2),
+      on: selectRow(2),
       to: "end",
       depth: "deep",
       say: "A slide all the way to the end.",
@@ -123,7 +127,7 @@ export const SLIDE_SHORT: Scene = {
     { frame: "inbox.list", hold: 900, say: "The build bot's message again." },
     {
       do: "slide",
-      on: row(2),
+      on: selectRow(2),
       to: "start",
       depth: "short",
       say: "A short slide to the start.",
@@ -370,7 +374,7 @@ export const CLIP: Scene = {
     { frame: "inbox.scrolled", hold: 1200, say: "Nothing new down there." },
     { do: "drag", on: ".demo-scroll", dy: 190, say: "Back to the top." },
     { frame: "inbox.list", hold: 900, say: "Sam's own message is third." },
-    { do: "tap", on: row(3), say: "A tap opens it." },
+    { do: "tap", on: selectRow(3), say: "A tap opens it." },
     {
       frame: "message.open",
       hold: 1600,
@@ -398,7 +402,7 @@ export const PRACTICE: Scene = {
     { frame: "inbox.list", hold: 1000, say: "The inbox." },
     {
       do: "tap",
-      on: row(3),
+      on: selectRow(3),
       practice: true,
       say: "Your turn: tap Sam's message.",
     },

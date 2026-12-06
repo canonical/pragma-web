@@ -19,10 +19,10 @@ const MESSAGES = [
   ["Billing", "Your invoice for November", "Sat"],
 ] as const;
 
-const initials = (name: string): string =>
+const takeInitials = (name: string): string =>
   name
     .split(" ")
-    .map((word) => word[0])
+    .map((word) => word.at(0))
     .join("")
     .slice(0, 2);
 
@@ -88,7 +88,7 @@ export const Inbox = ({
                   .filter(Boolean)
                   .join(" ")}
               >
-                <span className="demo-avatar">{initials(from)}</span>
+                <span className="demo-avatar">{takeInitials(from)}</span>
                 <span className="demo-from">{from}</span>
                 <span className="demo-time">{time}</span>
                 <span className="demo-subject">{subject}</span>
@@ -102,7 +102,7 @@ export const Inbox = ({
       <>
         <div className="demo-dim" />
         <div className="demo-sheet">
-          <p>{MESSAGES[held]?.[1]}</p>
+          <p>{MESSAGES.at(held)?.at(1)}</p>
           <button type="button">Reply</button>
           <button type="button">Forward</button>
           <button type="button" className="demo-mark">
