@@ -32,6 +32,13 @@ describe("readCaption", () => {
       say: "Notifications are on.",
     });
   });
+  it("lets an interaction's name fade once its frame has come, and drops it at once for a scene that plays as cuts, as the figure does", () => {
+    const after = { index: 2, progress: 0.05 };
+    expect(readCaption(REPORT, after).patternOpacity).toBeGreaterThan(0);
+    expect(
+      readCaption({ ...REPORT, reduced: true }, after).patternOpacity,
+    ).toBe(0);
+  });
   it("leaves the code out for a frame that has none", () => {
     expect(
       readCaption({ ...REPORT, codes: {} }, { index: 0, progress: 0 }).code,

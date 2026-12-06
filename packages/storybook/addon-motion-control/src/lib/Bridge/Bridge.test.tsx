@@ -319,6 +319,24 @@ describe("Bridge", () => {
       expect(scenes).toHaveLength(1);
       expect(readScenes().map(({ scene }) => scene.id)).toEqual(["turn-on"]);
     });
+    it("tells of a scene again when it turns to cuts or back, so the panel words its caption as the figure does", () => {
+      const { rerender } = render(
+        <Bridge channel={channel}>
+          <Scene />
+        </Bridge>,
+      );
+      listen();
+      wait();
+      expect(readScenes().at(0)?.reduced).toBe(false);
+      rerender(
+        <Bridge channel={channel} reducedMotion>
+          <Scene />
+        </Bridge>,
+      );
+      wait();
+      expect(scenes).toHaveLength(2);
+      expect(readScenes().at(0)?.reduced).toBe(true);
+    });
     it("leaves each scene its screen alone in the frame, whatever the scene asks to show", () => {
       render(
         <Story>

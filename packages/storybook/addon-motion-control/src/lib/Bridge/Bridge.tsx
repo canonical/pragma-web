@@ -121,6 +121,9 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
           stale.current = true;
           // A recording of a scene laid out again would mix two scenes in one file: it stops.
           recordings.current.get(id)?.abort("relayout" satisfies RecordStop);
+        } else if (before.motion.reducedMotion !== motion.reducedMotion) {
+          // The panel words the caption as the figure does, which differs for a scene that plays as cuts.
+          stale.current = true;
         }
       }
       schedule();

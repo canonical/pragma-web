@@ -14,7 +14,13 @@ describe("reportScene", () => {
     expect(report.scene).toBe(TURN_ON);
     expect(report.frames).toEqual(["settings.off", "S1", "settings.on", "S2"]);
     expect(report.codes).toEqual({ "settings.off": "S1", "settings.on": "S2" });
+    expect(report.reduced).toBe(false);
     expect(report.timeline.steps).toEqual(TURN_ON.steps);
+  });
+  it("tells whether the scene plays as cuts", () => {
+    const { findMotion } = renderScenes(TURN_ON);
+    const motion = { ...findMotion(TURN_ON.id), reducedMotion: true };
+    expect(reportScene("one", TURN_ON, motion).reduced).toBe(true);
   });
   it("can be carried by a channel: it holds data, not elements or functions", () => {
     const { findMotion } = renderScenes(TURN_ON);

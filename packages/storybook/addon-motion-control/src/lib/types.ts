@@ -42,6 +42,8 @@ export interface SceneReport {
   frames: string[];
   /** The short code of each frame on the page that has one, by the frame's name. */
   codes: Record<string, string>;
+  /** Whether the scene plays as cuts, for reduced motion, whoever decided it. */
+  reduced: boolean;
   /** The scene laid out in time. */
   timeline: Timeline;
 }
