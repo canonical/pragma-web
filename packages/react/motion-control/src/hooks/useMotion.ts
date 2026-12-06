@@ -3,9 +3,12 @@ import {
   applyMoment,
   assertPresent,
   drawSprites,
+  IN_VIEW,
   installStateRules,
   mergeProfile,
+  NEAR,
   PRACTICE_AT,
+  REDUCED_MOTION,
   readLayerBox,
   SPEEDS,
 } from "@canonical/motion-control/dom";
@@ -49,7 +52,8 @@ const findFrame = (screen: HTMLElement, name: string): HTMLElement | null =>
  *
  * @param scene - The scene to play. Its first step must show a frame.
  * @param options - The application's profile, the speeds, whether to wait for the reader at steps marked for
- * practice, how keys are shown, whether to play while in view, and what to call when the step changes or the scene ends.
+ * practice, how keys are shown, whether to start by itself, whether to work only near the viewport, whether to
+ * show each step as a cut for reduced motion, and what to call when the step changes or the scene ends.
  * @returns Refs for the screen and the layer, where the scene is, what it shows, and the ways to move it.
  */
 const useMotion = (
@@ -86,6 +90,22 @@ const useMotion = (
   const practised = useRef(-1);
   const callbacks = useRef(options);
   callbacks.current = options;
+  // Near the viewport only, where the browser can say what is near it; everywhere at once otherwise. Until the
+  // screen comes near, the frames show as they are and nothing is measured or described.
+  const lazy =
+    options.lazy !== false && typeof IntersectionObserver !== "undefined";
+  const [near, setNear] = useState(false);
+  const ready = near || !lazy;
+  // Whether the clock was stopped by the screen leaving the viewport, rather than by the reader.
+  const suspended = useRef(false);
+  const running = useRef(playing);
+  running.current = playing;
+  // For a reader who asked for reduced motion, every step is shown as a cut to its end state.
+  const [prefersReduced] = useState(
+    () =>
+      typeof matchMedia === "function" && matchMedia(REDUCED_MOTION).matches,
+  );
+  const reduced = options.reducedMotion ?? prefersReduced;
 
   // The frame in view is known from the scene alone, so the first paint already shows the right one.
   // A scene starts with a frame, so every step has one before it.
@@ -101,6 +121,7 @@ const useMotion = (
 
   // How long typing lasts depends on the words a frame shows, and those are only on the page once it is drawn.
   useLayoutEffect(() => {
+    if (!ready) return;
     const screen = assertPresent(screenRef.current, "the screen");
     installStateRules(screen.ownerDocument);
     setTimeline(
@@ -114,7 +135,7 @@ const useMotion = (
     clock.current = 0;
     practised.current = -1;
     setPosition({ index: 0, progress: 0 });
-  }, [scene, profile]);
+  }, [scene, profile, ready]);
 
   // Draw the position: describe the moment, make the frame show it, draw the symbols. Undo it before the next.
   useLayoutEffect(() => {
@@ -143,6 +164,7 @@ const useMotion = (
       measure,
       rightToLeft: getComputedStyle(shown).direction === "rtl",
       scroll: profile.scroll,
+      reduced,
       label: (name) => ({
         code: findFrame(screen, name)?.dataset.code ?? "",
         name,
@@ -162,7 +184,7 @@ const useMotion = (
       applied.undo();
       shown.style.opacity = "";
     };
-  }, [position, timeline, profile, keys, outline]);
+  }, [position, timeline, profile, keys, outline, reduced]);
 
   const step = position.index;
   useEffect(() => {
@@ -181,8 +203,15 @@ const useMotion = (
     [timeline],
   );
 
-  const pause = useCallback((): void => setPlaying(false), []);
-  const play = useCallback((): void => setPlaying(true), []);
+  // The reader's play and pause are theirs: the viewport no longer starts the clock again after either.
+  const pause = useCallback((): void => {
+    suspended.current = false;
+    setPlaying(false);
+  }, []);
+  const play = useCallback((): void => {
+    suspended.current = false;
+    setPlaying(true);
+  }, []);
   const seek = useCallback(
     (time: number): void => {
       setAwaiting(undefined);
@@ -238,25 +267,49 @@ const useMotion = (
     return () => cancelAnimationFrame(request);
   }, [playing, timeline, show]);
 
-  // Play while in view, unless the reader asked for less motion or the application said not to.
-  const autoPlay = options.autoPlay;
+  // The clock runs while the screen is in view: it starts by itself the first time, unless the application said
+  // not to, and after that goes on only if leaving the viewport stopped it, so a scene the reader paused stays
+  // paused. Without watching the viewport, it starts at once.
+  const autoPlay = options.autoPlay !== false;
   useEffect(() => {
-    const screen = screenRef.current;
-    if (
-      autoPlay === false ||
-      screen === null ||
-      typeof IntersectionObserver === "undefined" ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (!lazy) {
+      if (autoPlay) setPlaying(true);
       return;
     }
-    const watcher = new IntersectionObserver(
-      (entries) => setPlaying(entries.some((entry) => entry.isIntersecting)),
-      { threshold: 0.3 },
+    const screen = assertPresent(screenRef.current, "the screen");
+    let started = false;
+    const nearing = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        setNear(true);
+        nearing.disconnect();
+      },
+      { rootMargin: NEAR },
     );
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) {
+          if (running.current) {
+            suspended.current = true;
+            setPlaying(false);
+          }
+          return;
+        }
+        if ((autoPlay && !started) || suspended.current) {
+          suspended.current = false;
+          setPlaying(true);
+        }
+        started = true;
+      },
+      { threshold: IN_VIEW },
+    );
+    nearing.observe(screen);
     watcher.observe(screen);
-    return () => watcher.disconnect();
-  }, [autoPlay]);
+    return () => {
+      nearing.disconnect();
+      watcher.disconnect();
+    };
+  }, [lazy, autoPlay]);
 
   const stepKeyframe = useCallback(
     (direction: 1 | -1): void => {

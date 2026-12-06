@@ -29,7 +29,7 @@ A clip page works unchanged inside an iframe. Three things make it work well:
 
 - **`solo`** shows one scene and nothing else. `embed.html#remove` takes the scene from the address; pass a fixed id where the address is not yours to set.
 - **`embedded: true`** makes the page tell its parent how tall it is. On the host, `fitEmbeds()` gives each iframe that height, so nothing scrolls inside a frame. Without it, set a height on the iframe yourself.
-- **Clips play only while in view**, and not at all for a reader who asks for reduced motion. This also holds inside an iframe, so a page with twenty embedded clips runs only the ones on screen.
+- **Clips play only while in view**, and draw their frames only once they come near it. This also holds inside an iframe, so a page with twenty embedded clips runs only the ones on screen. For a reader who asks for reduced motion, a clip still plays, each step a cut to its end.
 
 A sandboxed iframe needs `allow-scripts`. Nothing else is required: the player makes no requests, stores nothing, and opens nothing.
 

@@ -125,6 +125,7 @@ Rules that keep a cast honest:
 4. **Hold a frame long enough to read it**: about a second for a familiar state, two or more for a new one with text.
 5. **Caption each beat** with `say`: one short sentence, in the product's own words, about what is on screen. Not what the code does.
 6. **Do not paper over a gap.** If two frames in a row do not follow from each other, say so in the caption ("Later, reading.") and tell the operator which frame is missing.
+7. **Draw a movement the player cannot show as in-between frames**, each with `"cut": "none"` after the first, so the screen does not dip at every one.
 
 A clip adds `"clip": true`, a `chapter` name on each step that opens a part, and `about`:
 

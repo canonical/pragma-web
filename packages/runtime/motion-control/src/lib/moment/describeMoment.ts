@@ -14,6 +14,7 @@ import {
   KEY_ERASES,
   KEY_UP,
   PATTERN_FADE,
+  SETTLED,
   TAP_PRESS,
 } from "./constants.js";
 import describeAction from "./describeAction.js";
@@ -304,6 +305,36 @@ const drawKey = (step: ActionStep, progress: number): Drawn => ({
   effects: [],
 });
 
+/**
+ * What an interaction that draws a symbol adds at a progress: the pointer where a mouse step has taken it, or
+ * the symbol of a touch or a key beside the pointer at rest.
+ */
+const drawAction = (
+  step: ActionStep,
+  progress: number,
+  rest: Point | undefined,
+  context: MomentContext,
+): Drawn => {
+  if (step.do === "move" || step.do === "click" || step.do === "wheel") {
+    return drawMouse(step, progress, rest as Point, context);
+  }
+  const touch =
+    step.do === "tap"
+      ? drawTap(step, progress, context)
+      : step.do === "hold"
+        ? drawHold(step, progress, context)
+        : step.do === "slide"
+          ? drawSlide(step, progress, context)
+          : step.do === "drag"
+            ? drawDrag(step, progress, context)
+            : drawKey(step, progress);
+  const resting: Sprite[] = rest ? [{ kind: "pointer", ...rest }] : [];
+  return {
+    sprites: [...resting, ...touch.sprites],
+    effects: touch.effects,
+  };
+};
+
 const readStrip = (
   index: number,
   elapsed: number,
@@ -350,8 +381,13 @@ export default function describeMoment(
   const step = timeline.steps[index] as Step;
   const keyIndex = findKeyframe(timeline, index);
   const key = timeline.steps[keyIndex] as FrameStep;
-  const elapsed = progress * (timeline.durations[index] as number);
-  const pressed = pressedBy(step, progress);
+  const duration = timeline.durations[index] as number;
+  const elapsed = progress * duration;
+  // For a reader who asked for reduced motion, a step is shown as it ends: a cut to its end state.
+  const reduced = context.reduced === true;
+  const shown = reduced ? 1 : progress;
+  const shownElapsed = shown * duration;
+  const pressed = pressedBy(step, shown);
   const typing: Typing[] = [];
   // What was typed on this frame stays typed for the steps that follow, until the next frame: the words the
   // frame typed, those the steps after it typed, and less the letters a key took back.
@@ -359,8 +395,7 @@ export default function describeMoment(
   for (const earlier of timeline.steps.slice(keyIndex + 1, index)) {
     typing.push(...leftInLine(earlier as ActionStep));
   }
-  if (erases(step) && progress > KEY_ERASES)
-    typing.push({ shown: 1, erase: 1 });
+  if (erases(step) && shown > KEY_ERASES) typing.push({ shown: 1, erase: 1 });
   const rest = restPointer(timeline.steps, index, context);
   let drawn: Drawn = {
     sprites: rest ? [{ kind: "pointer", ...rest }] : [],
@@ -370,34 +405,30 @@ export default function describeMoment(
   if (isFrameStep(step)) {
     if (step.type) {
       const lasting = measureTyping(step, timeline.chars[index]);
-      typing.push({ shown: takeSpan(elapsed, 0, lasting) });
+      typing.push({ shown: takeSpan(shownElapsed, 0, lasting) });
     }
-    fade = 0.55 + 0.45 * takeSpan(elapsed, 0, CUT_FADE);
+    // The cut: the screen dips and comes back, so a reader sees the frame change. A frame of a movement drawn
+    // as in-between frames comes in without it, and so does every frame under reduced motion.
+    if (!reduced && step.cut !== "none") {
+      fade = 0.55 + 0.45 * takeSpan(elapsed, 0, CUT_FADE);
+    }
   } else if (step.do === "type") {
     typing.push({
-      shown: progress,
+      shown,
       ...(step.text === undefined ? {} : { text: step.text }),
     });
-  } else if (step.do === "move" || step.do === "click" || step.do === "wheel") {
-    drawn = drawMouse(step, progress, rest as Point, context);
   } else if (step.do !== "wait") {
-    const touch =
-      step.do === "tap"
-        ? drawTap(step, progress, context)
-        : step.do === "hold"
-          ? drawHold(step, progress, context)
-          : step.do === "slide"
-            ? drawSlide(step, progress, context)
-            : step.do === "drag"
-              ? drawDrag(step, progress, context)
-              : drawKey(step, progress);
-    drawn = {
-      sprites: [...drawn.sprites, ...touch.sprites],
-      effects: touch.effects,
-    };
+    // Under reduced motion the symbol stands still where it acts, and the frame shows what the step did.
+    drawn = drawAction(
+      step,
+      reduced ? SETTLED[step.do] : progress,
+      rest,
+      context,
+    );
+    if (reduced) drawn.effects = drawAction(step, 1, rest, context).effects;
   }
   // Named keys pressed one after another stay a while as a run, so each can be read.
-  const run = describeKeyRun(timeline, index, elapsed);
+  const run = describeKeyRun(timeline, index, shownElapsed);
   return {
     index,
     progress,
@@ -407,8 +438,8 @@ export default function describeMoment(
     typing,
     sprites: [...drawn.sprites, ...(run === undefined ? [] : [run])],
     effects: drawn.effects,
-    states: resolveStates(timeline.steps, index, progress),
+    states: resolveStates(timeline.steps, index, shown),
     ...(pressed === undefined ? {} : { pressed }),
-    strip: readStrip(index, elapsed, key, context),
+    strip: readStrip(index, shownElapsed, key, context),
   };
 }

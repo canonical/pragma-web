@@ -55,6 +55,12 @@ describe("checkStep", () => {
     ]);
     expect(errorsOf({ frame: "a", hold: "long" })).toHaveLength(1);
   });
+  it("lets a frame come in without the cut, and refuses any other kind of cut", () => {
+    expect(errorsOf({ frame: "a", cut: "none" })).toEqual([]);
+    expect(errorsOf({ frame: "a", cut: "fade" })).toEqual([
+      `${at}: a frame's cut is none, or left out.`,
+    ]);
+  });
   it("refuses an unknown interaction and names the ones that exist", () => {
     expect(errorsOf({ do: "swipe" }).at(0)).toMatch(
       /swipe is not an interaction\. Use one of: tap, hold/,

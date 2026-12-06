@@ -79,6 +79,22 @@ A scene starts again at its end unless its cast says `"loop": false`. `loop` set
 <MotionScene scene={scene} loop={false}>…</MotionScene>
 ```
 
+### Only near the viewport
+
+A page can hold dozens of scenes. Each is described and drawn only once its screen comes near the viewport, and until then its frames show as they are. Its clock runs only while it is in view: it starts by itself the first time, pauses when it leaves, and goes on from where it was when it comes back. A scene the reader paused stays paused; `autoPlay={false}` keeps a scene from starting by itself.
+
+A story, a visual snapshot test, or any host that needs every scene live at once turns this off; each scene is then drawn at once and plays wherever it stands. Where the browser has no `IntersectionObserver`, it is off already.
+
+```tsx
+<MotionScene scene={scene} lazy={false}>…</MotionScene>
+```
+
+This package's own stories turn it off.
+
+### Reduced motion
+
+For a reader who asks for reduced motion, a scene still plays, and every movement becomes a cut to where it ends: a frame comes in at full strength, words arrive whole, and each interaction shows its end at once, its symbol standing still where it acts. `reducedMotion` sets it whatever the reader's system says, `true` to see what such a reader sees and `false` for full motion. To let such a reader start each scene themselves instead, pass `autoPlay={!matchMedia("(prefers-reduced-motion: reduce)").matches}`.
+
 ### Practice
 
 A tap, a click or a hold that the scene marks with `practice: true` waits for the reader to do it on the frame, when the component is given `practice`:

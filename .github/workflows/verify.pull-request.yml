@@ -49,8 +49,12 @@ jobs:
       - name: Run the code quality checks
         run: bunx nx affected -t check --base="origin/$BASE_REF" --head=HEAD
 
+        # How many test tasks Nx runs at once on the 4-core runner, written
+        # out rather than left to Nx's default. 2 and 4 were measured against
+        # it and neither was faster by more than run-to-run noise; capping
+        # Vitest's workers as well made the step slower.
       - name: Run the unit tests
-        run: bunx nx affected -t test --exclude=tag:playwright --base="origin/$BASE_REF" --head=HEAD
+        run: bunx nx affected -t test --exclude=tag:playwright --parallel=3 --base="origin/$BASE_REF" --head=HEAD
 
         # Only the newest commit of a pull request reaches this step: a push
         # cancels the run of the commit before it (see concurrency above).
@@ -106,9 +110,12 @@ jobs:
         with:
           base: origin/${{ github.event.pull_request.base.ref }}
 
+        # How many browser suites Nx runs at once inside the container,
+        # written out rather than left to Nx's default. 1 and 2 were measured
+        # against it and neither was faster by more than run-to-run noise.
       - name: Run the browser suites
         if: ${{ steps.pw.outputs.required == 'true' }}
-        run: bun run test:browser affected --base="origin/$BASE_REF" --head=HEAD
+        run: bun run test:browser affected --parallel=3 --base="origin/$BASE_REF" --head=HEAD
 
         # The OS release goes into the key below, as setup-env puts it into
         # its own keys.
