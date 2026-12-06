@@ -44,9 +44,11 @@ export default function readTree(
   {
     tags,
     maxDepth,
+    idPrefix,
   }: {
     readonly tags: ReadonlySet<string> | undefined;
     readonly maxDepth: number;
+    readonly idPrefix: string;
   },
 ): { children: BuildNode[]; errors: MarkdownError[] } {
   const parser = getParser(tags !== undefined, maxDepth);
@@ -57,5 +59,6 @@ export default function readTree(
     tags,
     maxDepth,
     unescape: parser.utils.unescapeAll,
+    idPrefix,
   });
 }

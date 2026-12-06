@@ -112,6 +112,37 @@ describe("readMarkdown", () => {
     expect(getText(tree)).toBe("https://a.example x a@b.co y");
   });
 
+  it("puts the id prefix before every id it writes and every reference to one", () => {
+    const source = "# A\n\nx[^1]\n\n[^1]: n";
+    const ids = (tree: unknown) =>
+      ["h1", "h2", "li", "a"].flatMap((tagName) =>
+        elements(tree, tagName).map((element) => [
+          element.properties.id,
+          element.properties.href,
+          element.properties.ariaDescribedBy,
+        ]),
+      );
+
+    expect(ids(readMarkdown(source, { idPrefix: "doc-" }).tree)).toEqual([
+      ["doc-user-content-a", undefined, undefined],
+      ["doc-footnote-label", undefined, undefined],
+      ["doc-user-content-fn-1", undefined, undefined],
+      [
+        "doc-user-content-fnref-1",
+        "#doc-user-content-fn-1",
+        ["doc-footnote-label"],
+      ],
+      [undefined, "#doc-user-content-fnref-1", undefined],
+    ]);
+    expect(ids(readMarkdown(source).tree)).toEqual([
+      ["user-content-a", undefined, undefined],
+      ["footnote-label", undefined, undefined],
+      ["user-content-fn-1", undefined, undefined],
+      ["user-content-fnref-1", "#user-content-fn-1", ["footnote-label"]],
+      [undefined, "#user-content-fnref-1", undefined],
+    ]);
+  });
+
   it("removes raw HTML and unsafe links when sanitising", () => {
     const { tree } = readMarkdown(hostileDocument);
 

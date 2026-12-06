@@ -49,15 +49,45 @@ function applyRule(
   return isPrimitive(value) && isAllowedValue(rule, value) ? value : undefined;
 }
 
+/** The properties that hold ids, which start with the reading's id prefix. */
+const ID_PROPERTIES: ReadonlySet<string> = new Set(["id", "ariaDescribedBy"]);
+
+/**
+ * Return the value an id property keeps under a rule: each id must start
+ * with the id prefix, and the rest is checked as `ELEMENT_PROPERTIES` lists
+ * it, without the prefix. `undefined` when the rule refuses it.
+ */
+function applyIdRule(
+  rule: PropertyRule,
+  value: unknown,
+  idPrefix: string,
+): MarkdownProperties[string] | undefined {
+  const ids = Array.isArray(value) ? value : [value];
+  if (!ids.every((id) => typeof id === "string" && id.startsWith(idPrefix))) {
+    return undefined;
+  }
+  const bare = ids.map((id: string) => id.slice(idPrefix.length));
+  const kept = applyRule(rule, Array.isArray(value) ? bare : bare[0]);
+  if (kept === undefined) {
+    return undefined;
+  }
+  return Array.isArray(kept)
+    ? kept.map((id) => `${idPrefix}${id}`)
+    : `${idPrefix}${kept}`;
+}
+
 /**
  * Keep the properties of an HTML element that `ELEMENT_PROPERTIES` allows
  * for its tag, with values its rules accept, and a URL only when its
- * protocol is safe. Every other property is dropped, and an element not
+ * protocol is safe. An id, and a reference to one (`aria-describedby`),
+ * must start with `idPrefix`, the prefix the tree was read with, and is
+ * checked without it. Every other property is dropped, and an element not
  * listed keeps none. The input is not modified.
  */
 export default function filterElementProperties(
   tagName: string,
   properties: { readonly [name: string]: unknown },
+  idPrefix = "",
 ): MarkdownProperties {
   const rules = Object.hasOwn(ELEMENT_PROPERTIES, tagName)
     ? ELEMENT_PROPERTIES[tagName]
@@ -65,7 +95,10 @@ export default function filterElementProperties(
   const result: MarkdownProperties = {};
   for (const [name, value] of Object.entries(properties)) {
     if (rules !== undefined && Object.hasOwn(rules, name)) {
-      const kept = applyRule(rules[name] as PropertyRule, value);
+      const rule = rules[name] as PropertyRule;
+      const kept = ID_PROPERTIES.has(name)
+        ? applyIdRule(rule, value, idPrefix)
+        : applyRule(rule, value);
       if (kept !== undefined) {
         result[name] = kept;
       }

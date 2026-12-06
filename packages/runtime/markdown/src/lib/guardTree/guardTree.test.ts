@@ -1,5 +1,6 @@
 import type { Root } from "hast";
 import { describe, expect, it } from "vitest";
+import readMarkdown from "../readMarkdown/readMarkdown.js";
 import guardTree from "./guardTree.js";
 
 /** A tree holding one paragraph with the given children. */
@@ -737,6 +738,20 @@ describe("guardTree", () => {
       expect(countNodes(guardTree(wide, { maxNodes: 5 }))).toBe(5);
       expect(countNodes(guardTree(wide))).toBe(20);
     });
+  });
+
+  it("keeps the ids of its id prefix only", () => {
+    const tree = readMarkdown("# A\n\nx[^1]\n\n[^1]: n", {
+      idPrefix: "doc-",
+    }).tree;
+    const ids = (guarded: unknown) =>
+      JSON.stringify(guarded).match(/"(?:id|ariaDescribedBy)":[^,}]+/g);
+
+    expect(guardTree(tree, { idPrefix: "doc-" })).toEqual(tree);
+    expect(ids(guardTree(tree))).toBeNull();
+    expect(
+      ids(guardTree(readMarkdown("# A").tree, { idPrefix: "doc-" })),
+    ).toBeNull();
   });
 
   it("yields an empty root for a value that is not a tree", () => {

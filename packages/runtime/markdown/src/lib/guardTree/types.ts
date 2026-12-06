@@ -19,4 +19,10 @@ export type GuardTreeOptions = {
    * it are refused. Defaults to `MAX_TREE_NODES`.
    */
   readonly maxNodes?: number;
+  /**
+   * The id prefix the tree was read with (`readMarkdown`'s `idPrefix`): an
+   * id of an HTML element, or a reference to one, that does not start with
+   * it is dropped. Defaults to none.
+   */
+  readonly idPrefix?: string;
 };

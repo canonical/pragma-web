@@ -37,17 +37,17 @@ function refuse(source: string, error: MarkdownError): ReadMarkdownResult {
 function readWithTags(
   source: string,
   allowed: ReadonlySet<string>,
-  maxDepth: number,
+  options: { readonly maxDepth: number; readonly idPrefix: string },
 ): { children: BuildNode[]; errors: MarkdownError[] } {
   if (allowed.size === 0) {
-    return readTree(source, { tags: undefined, maxDepth });
+    return readTree(source, { ...options, tags: undefined });
   }
-  const read = readTree(source, { tags: allowed, maxDepth });
+  const read = readTree(source, { ...options, tags: allowed });
   if (read.errors.length === 0) {
     return read;
   }
   return {
-    children: readTree(source, { tags: undefined, maxDepth }).children,
+    children: readTree(source, { ...options, tags: undefined }).children,
     errors: read.errors,
   };
 }
@@ -80,13 +80,22 @@ function readWithTags(
  * the text's length on every input measured; still read a user's text when
  * it is saved, or in a worker that can be stopped.
  *
+ * Every id the tree holds starts with `idPrefix`, and so does every
+ * reference to one (a footnote's link, its `aria-describedby`), so two
+ * texts drawn on one page, read with different prefixes, share no id.
+ *
  * Reading is synchronous.
  *
  * `import { readMarkdown } from "@canonical/markdown-core";`
  */
 export default function readMarkdown(
   input: string,
-  { sanitize = true, tags = [], limits = {} }: ReadMarkdownOptions = {},
+  {
+    sanitize = true,
+    tags = [],
+    limits = {},
+    idPrefix = "",
+  }: ReadMarkdownOptions = {},
 ): ReadMarkdownResult {
   const { maxLength, maxDepth } = { ...DEFAULT_LIMITS, ...limits };
   const source = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
@@ -105,11 +114,10 @@ export default function readMarkdown(
     });
   let read: { children: BuildNode[]; errors: MarkdownError[] };
   try {
-    read = readWithTags(
-      source,
-      new Set(listTagNames(tags).filter(isTagName)),
+    read = readWithTags(source, new Set(listTagNames(tags).filter(isTagName)), {
       maxDepth,
-    );
+      idPrefix,
+    });
   } catch (thrown) {
     /* v8 ignore start -- only a fault in a dependency is not a limit */
     if (!isTooDeep(thrown)) {
@@ -118,7 +126,7 @@ export default function readMarkdown(
     /* v8 ignore stop */
     return tooDeep(thrown.at.line, thrown.at.column);
   }
-  addHeadingIds(read.children);
+  addHeadingIds(read.children, idPrefix);
   const tree = finishTree(read.children, { sanitize, maxDepth });
   return tree === undefined ? tooDeep(1, 1) : { tree, errors: read.errors };
 }

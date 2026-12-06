@@ -56,6 +56,7 @@ export default function buildTree(
     readonly tags: ReadonlySet<string> | undefined;
     readonly maxDepth: number;
     readonly unescape: (value: string) => string;
+    readonly idPrefix: string;
   },
 ): { children: BuildNode[]; errors: MarkdownError[] } {
   const context: BuildContext = {

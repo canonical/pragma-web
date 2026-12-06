@@ -51,13 +51,14 @@ function filterTagAttributes(properties: UnknownRecord): MarkdownProperties {
 function guardProperties(
   tagName: string,
   properties: unknown,
+  idPrefix: string,
 ): MarkdownProperties {
   if (!isRecord(properties)) {
     return {};
   }
   return isTagName(tagName)
     ? filterTagAttributes(properties)
-    : filterElementProperties(tagName, properties);
+    : filterElementProperties(tagName, properties, idPrefix);
 }
 
 /**
@@ -109,6 +110,8 @@ type GuardState = {
   readonly context: string;
   /** The elements no ancestor lets sit here, by `ELEMENT_EXCLUSIONS`. */
   readonly excluded: readonly string[];
+  /** What every id of an HTML element must start with. */
+  readonly idPrefix: string;
   readonly walk: GuardWalk;
 };
 
@@ -168,7 +171,7 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
   const allowed = drawnByComponent
     ? content.text
     : content.elements.includes(tagName) && !state.excluded.includes(tagName);
-  const properties = guardProperties(tagName, node.properties);
+  const properties = guardProperties(tagName, node.properties, state.idPrefix);
   if (!allowed || !hasRequiredProperties(tagName, properties)) {
     return VOID_ELEMENTS.has(tagName)
       ? []
@@ -226,7 +229,8 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
  *
  * On an HTML element, kept: only the properties `ELEMENT_PROPERTIES` lists
  * for its tag, with the values the reader gives them, a URL removed when its
- * protocol is not safe; an element it does not list keeps none. On a tag,
+ * protocol is not safe, and an id only when it starts with `idPrefix`; an
+ * element it does not list keeps none. On a tag,
  * kept: only attributes `findTagAttributeProblem` accepts, with a string or
  * `true` value; the others are dropped. A `code` element keeps its meta
  * string, and any other data and positions are dropped. Anything that is not
@@ -242,6 +246,7 @@ export default function guardTree(
     tagNames = [],
     maxDepth = MAX_TREE_DEPTH,
     maxNodes = MAX_TREE_NODES,
+    idPrefix = "",
   }: GuardTreeOptions = {},
 ): MarkdownRoot {
   return {
@@ -253,6 +258,7 @@ export default function guardTree(
             depthLeft: maxDepth,
             context: "root",
             excluded: [],
+            idPrefix,
             walk: { seen: new WeakSet(), nodesLeft: maxNodes },
           })
         : [],

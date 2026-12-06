@@ -91,6 +91,8 @@ export type BuildContext = {
   readonly footnotes: FootnoteState;
   /** Decode the escapes and character references of a fence's info. */
   readonly unescape: (value: string) => string;
+  /** What every id the reader writes, and every reference to one, starts with. */
+  readonly idPrefix: string;
 };
 
 /** Thrown when the text nests deeper than the limit. */

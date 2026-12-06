@@ -43,6 +43,15 @@ export type ReadMarkdownOptions = {
    * refused; see `readMarkdown`.
    */
   readonly limits?: Partial<MarkdownLimits>;
+  /**
+   * What every id the tree holds starts with, and every reference to one:
+   * `"intro-"` gives `intro-user-content-hello` for `# Hello`, footnotes
+   * `intro-user-content-fn-1`, and the footnotes heading
+   * `intro-footnote-label`. Give each text drawn on one page its own, so
+   * their ids never collide; a drawer's guard takes the same prefix.
+   * Defaults to none: `user-content-hello` and `footnote-label`.
+   */
+  readonly idPrefix?: string;
 };
 
 /** What `readMarkdown` returns. */

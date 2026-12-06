@@ -164,7 +164,7 @@ export default function buildInline(
     } else if (child.type === FOOTNOTE_REFERENCE) {
       const reference = referenceFootnote(
         (child.meta as { label: string }).label,
-        context.footnotes,
+        context,
       );
       (inLink ? moved : current()).push(reference);
     } else if (child.type === TEXT_TAG) {
