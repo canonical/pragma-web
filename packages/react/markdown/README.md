@@ -242,6 +242,34 @@ Each entry has the heading's `depth` (1 to 6), its `id`, and its `text` with
 inline markup flattened. The "Footnotes" heading GitHub-flavoured Markdown
 generates is not listed.
 
+## Links to things of your own
+
+A link's URL keeps only the six safe schemes. To let a text link to
+things of your own with a scheme of yours, list it in `linkSchemes`: a
+Markdown link (`[Button](ds:Button)`, a reference link, or `<ds:Button>`)
+keeps such an `href` exactly as written, and the `a` override receives it
+by name. Images, tags and literal autolinks never take these schemes, and
+listing `javascript`, `vbscript`, `data`, `blob` or `file` throws. Give a
+`MarkdownTree` the same list as the reading its tree came from.
+
+```tsx
+function Mention({ href, title, children }: MarkdownElementProps<"a">) {
+  return href?.startsWith("ds:") ? (
+    <Chip title={title}>{children}</Chip>
+  ) : (
+    <a href={href} title={title}>
+      {children}
+    </a>
+  );
+}
+
+<Markdown
+  source="Use a [Button](ds:Button) for the main action."
+  components={{ ...defaultComponents, a: Mention }}
+  linkSchemes={["ds"]}
+/>;
+```
+
 ## Sanitising
 
 `Markdown`'s `sanitize` defaults to `true`. It decides one thing: what

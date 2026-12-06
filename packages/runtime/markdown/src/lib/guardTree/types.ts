@@ -25,4 +25,11 @@ export type GuardTreeOptions = {
    * it is dropped. Defaults to none.
    */
   readonly idPrefix?: string;
+  /**
+   * The extra schemes the tree was read with (`readMarkdown`'s
+   * `linkSchemes`): a link's `href` that uses one is kept, as written; on
+   * any other property, and with no such option, it is removed as unsafe.
+   * A dangerous scheme throws, as when reading. Defaults to none.
+   */
+  readonly linkSchemes?: readonly string[];
 };

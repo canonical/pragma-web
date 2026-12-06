@@ -1,5 +1,5 @@
 import type { MarkdownProperties } from "../tree/types.js";
-import { isSafeUrl } from "../urls/index.js";
+import { hasLinkScheme, isSafeUrl } from "../urls/index.js";
 import { ELEMENT_PROPERTIES } from "./constants.js";
 import type { AllowedValue, PropertyRule } from "./types.js";
 
@@ -81,13 +81,20 @@ function applyIdRule(
  * for its tag, with values its rules accept, and a URL only when its
  * protocol is safe. An id, and a reference to one (`aria-describedby`),
  * must start with `idPrefix`, the prefix the tree was read with, and is
- * checked without it. Every other property is dropped, and an element not
+ * checked without it. A link's `href` that uses one of `linkSchemes` is
+ * kept as written. Every other property is dropped, and an element not
  * listed keeps none. The input is not modified.
  */
 export default function filterElementProperties(
   tagName: string,
   properties: { readonly [name: string]: unknown },
-  idPrefix = "",
+  {
+    idPrefix = "",
+    linkSchemes = new Set<string>(),
+  }: {
+    readonly idPrefix?: string;
+    readonly linkSchemes?: ReadonlySet<string>;
+  } = {},
 ): MarkdownProperties {
   const rules = Object.hasOwn(ELEMENT_PROPERTIES, tagName)
     ? ELEMENT_PROPERTIES[tagName]
@@ -96,9 +103,16 @@ export default function filterElementProperties(
   for (const [name, value] of Object.entries(properties)) {
     if (rules !== undefined && Object.hasOwn(rules, name)) {
       const rule = rules[name] as PropertyRule;
-      const kept = ID_PROPERTIES.has(name)
-        ? applyIdRule(rule, value, idPrefix)
-        : applyRule(rule, value);
+      const listed =
+        tagName === "a" &&
+        name === "href" &&
+        typeof value === "string" &&
+        hasLinkScheme(value, linkSchemes);
+      const kept = listed
+        ? (value as string)
+        : ID_PROPERTIES.has(name)
+          ? applyIdRule(rule, value, idPrefix)
+          : applyRule(rule, value);
       if (kept !== undefined) {
         result[name] = kept;
       }

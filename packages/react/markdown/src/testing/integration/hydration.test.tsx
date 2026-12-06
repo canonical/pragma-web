@@ -156,6 +156,17 @@ describe("server render, then hydration", () => {
     }
   });
 
+  it("keeps the server's HTML for a link to a listed scheme", async () => {
+    const { container, recoverable } = await serverThenHydrate(
+      <Markdown source="Use a [Button](ds:Button)." linkSchemes={["ds"]} />,
+    );
+
+    expect(recoverable).toEqual([]);
+    expect(container.querySelector("a")?.getAttribute("href")).toBe(
+      "ds:Button",
+    );
+  });
+
   it("notices when the browser's components differ from the server's", async () => {
     const { recoverable } = await serverThenHydrate(
       <Markdown source={TEXT} components={components} />,

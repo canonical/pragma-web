@@ -52,6 +52,16 @@ export type ReadMarkdownOptions = {
    * Defaults to none: `user-content-hello` and `footnote-label`.
    */
   readonly idPrefix?: string;
+  /**
+   * Extra schemes a Markdown link may use, besides the safe ones, such as
+   * `["ds"]` for `[Button](ds:Button)`: compared in any case, kept on the
+   * link's `href` exactly as written, so an `a` override can draw it as it
+   * likes. Only links (`[text](ds:x)`, reference links and `<ds:x>`) take
+   * them; images, tags and literal autolinks do not. A name that is not a
+   * scheme's, or `javascript`, `vbscript`, `data`, `blob` or `file`, throws.
+   * Defaults to none.
+   */
+  readonly linkSchemes?: readonly string[];
 };
 
 /** What `readMarkdown` returns. */

@@ -38,6 +38,7 @@ synchronous.
 | `sanitize` | `true` | What becomes of raw HTML in the text, which never becomes elements: sanitised, it is removed; unsanitised, it is kept as text. Sanitised, a link or image whose protocol is not one of the six allowed spelled in lower case (`HTTPS:`) also loses its URL. Everything else is the same either way: only the elements and properties Markdown produces (`ELEMENT_PROPERTIES`), and links and image sources with an unsafe protocol lose their URL: the property is removed, never left empty, and a link stays an anchor with its text. |
 | `tags` | none | The tags the text may use: names that start with a capital letter, as a list or as a drawer's components map, whose entries with no component (`undefined` or `null`) are unknown tags, as a drawer refuses them. With none, the text is plain Markdown. |
 | `limits` | `DEFAULT_LIMITS` | Any of `MarkdownLimits` to raise or lower; see "Limits and time". |
+| `linkSchemes` | none | Extra schemes a Markdown link may use (`["ds"]` for `[Button](ds:Button)`), in any case, kept on its `href` as written: links, reference links and `<ds:Button>` only, never images, tags or literal autolinks. A name that is not a scheme's, or `javascript`, `vbscript`, `data`, `blob` or `file`, throws a `TypeError`. Pass the same list to `guardTree`. |
 | `idPrefix` | none | What every id in the tree starts with, and every reference to one (a footnote's link and `aria-describedby`): with `"intro-"`, `# Hello` gets `intro-user-content-hello` and the footnotes heading `intro-footnote-label`. Give each text drawn on one page its own, so their ids never collide, and pass the same prefix to `guardTree`. |
 
 `errors` lists `{ line, column, message }`:
@@ -181,6 +182,9 @@ is. A stored tree may hold only what the reader produces:
   with no component (`undefined` or `null`) name no tag. Any other element
   (`script`, `iframe`, a tag with no component) is refused with its content; raw HTML, comments and any other
   node, and anything deeper than `MAX_TREE_DEPTH`, are refused.
+- **Link schemes**: a link's `href` that uses one of the `linkSchemes`
+  the guard is given, those the tree was read with, is kept as written;
+  any other property with such a URL is removed.
 - **Ids**: an id, or a reference to one, must start with the `idPrefix`
   the guard is given, the one the tree was read with (none by default),
   and is checked without it.

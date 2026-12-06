@@ -143,6 +143,57 @@ describe("readMarkdown", () => {
     ]);
   });
 
+  describe("link schemes of the caller's", () => {
+    const hrefs = (source: string, options = {}) =>
+      elements(readMarkdown(source, options).tree, "a").map(
+        (link) => link.properties.href,
+      );
+
+    it.each([true, false])(
+      "keeps a link to a listed scheme as written (sanitize: %s)",
+      (sanitize) => {
+        const source =
+          "Use a [Button](ds:Button) or [the tab][r] or <ds:Tab>.\n\n[r]: DS:Tab";
+
+        expect(hrefs(source, { sanitize, linkSchemes: ["ds"] })).toEqual([
+          "ds:Button",
+          "DS:Tab",
+          "ds:Tab",
+        ]);
+        expect(hrefs(source, { sanitize })).toEqual([
+          undefined,
+          undefined,
+          undefined,
+        ]);
+      },
+    );
+
+    it("keeps no listed scheme in an image, nor in a tag's attribute", () => {
+      const { tree, errors } = readMarkdown(
+        '![i](ds:Icon) <Link href="ds:Button">b</Link>',
+        { linkSchemes: ["ds"], tags: ["Link"] },
+      );
+
+      expect(elements(tree, "img")[0]?.properties).toEqual({ alt: "i" });
+      expect(errors).toHaveLength(1);
+    });
+
+    it.each([
+      ["javascript"],
+      ["VBScript"],
+      ["data"],
+      ["blob"],
+      ["file"],
+      ["1ds"],
+      ["ds:"],
+      [""],
+    ])("throws for a scheme that may not be listed: %j", (scheme) => {
+      expect(() => readMarkdown("x", { linkSchemes: [scheme] })).toThrow(
+        TypeError,
+      );
+    });
+  });
+
   it("removes raw HTML and unsafe links when sanitising", () => {
     const { tree } = readMarkdown(hostileDocument);
 

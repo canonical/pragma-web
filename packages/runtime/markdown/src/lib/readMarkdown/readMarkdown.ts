@@ -3,6 +3,7 @@ import { DEFAULT_LIMITS } from "../limits/index.js";
 import { finishTree, isTooDeep, readTree } from "../reader/index.js";
 import type { BuildNode } from "../reader/types.js";
 import { isTagName, listTagNames } from "../tags/index.js";
+import { toLinkSchemes } from "../urls/index.js";
 import type {
   MarkdownError,
   ReadMarkdownOptions,
@@ -95,8 +96,10 @@ export default function readMarkdown(
     tags = [],
     limits = {},
     idPrefix = "",
+    linkSchemes,
   }: ReadMarkdownOptions = {},
 ): ReadMarkdownResult {
+  const schemes = toLinkSchemes(linkSchemes);
   const { maxLength, maxDepth } = { ...DEFAULT_LIMITS, ...limits };
   const source = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
   if (source.length > maxLength) {
@@ -127,6 +130,10 @@ export default function readMarkdown(
     return tooDeep(thrown.at.line, thrown.at.column);
   }
   addHeadingIds(read.children, idPrefix);
-  const tree = finishTree(read.children, { sanitize, maxDepth });
+  const tree = finishTree(read.children, {
+    sanitize,
+    maxDepth,
+    linkSchemes: schemes,
+  });
   return tree === undefined ? tooDeep(1, 1) : { tree, errors: read.errors };
 }

@@ -35,6 +35,9 @@ export const SAFE_URL_PROTOCOL = new RegExp(
  * application the reader chooses (`tel:`, `ftp:`), and run nothing in the
  * page.
  */
+/** Matches the name of a scheme, in lower case: `ds`, `web+app`. */
+export const LINK_SCHEME = /^[a-z][a-z0-9+.-]*$/;
+
 export const DANGEROUS_SCHEME = /^(javascript|vbscript|data|blob|file):/i;
 
 /**

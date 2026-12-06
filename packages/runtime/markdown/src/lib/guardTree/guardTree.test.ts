@@ -754,6 +754,45 @@ describe("guardTree", () => {
     ).toBeNull();
   });
 
+  it("keeps a link to a scheme only when linkSchemes lists it, and never an image's", () => {
+    const tree = paragraph(
+      {
+        type: "element",
+        tagName: "a",
+        properties: { href: "ds:Button" },
+        children: [{ type: "text", value: "b" }],
+      },
+      {
+        type: "element",
+        tagName: "img",
+        properties: { src: "ds:Icon", alt: "i" },
+        children: [],
+      },
+      {
+        type: "element",
+        tagName: "Link",
+        properties: { href: "ds:Button" },
+        children: [],
+      },
+    );
+    const properties = (guarded: Root) =>
+      (
+        guarded.children[0] as { children: { properties: unknown }[] }
+      ).children.map((child) => child.properties);
+
+    expect(
+      properties(guardTree(tree, { linkSchemes: ["ds"], tagNames: ["Link"] })),
+    ).toEqual([{ href: "ds:Button" }, { alt: "i" }, {}]);
+    expect(properties(guardTree(tree, { tagNames: ["Link"] }))).toEqual([
+      {},
+      { alt: "i" },
+      {},
+    ]);
+    expect(() => guardTree(tree, { linkSchemes: ["javascript"] })).toThrow(
+      TypeError,
+    );
+  });
+
   it("yields an empty root for a value that is not a tree", () => {
     const empty = { type: "root", children: [] };
 

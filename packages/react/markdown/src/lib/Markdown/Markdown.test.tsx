@@ -202,6 +202,41 @@ describe("Markdown", () => {
   });
 
   describe("props", () => {
+    it("hands a link to a listed scheme to the link override, as written", () => {
+      function Mention({
+        href,
+        children,
+      }: MarkdownElementProps<"a">): ReactElement {
+        return String(href).startsWith("ds:") ? (
+          <span className="chip" data-target={String(href).slice(3)}>
+            {children}
+          </span>
+        ) : (
+          <a href={href}>{children}</a>
+        );
+      }
+      const source =
+        "Use a [Button](ds:Button) and [a page](/p) and ![i](ds:Icon).";
+      const { container } = render(
+        <Markdown
+          source={source}
+          components={{ a: Mention }}
+          linkSchemes={["ds"]}
+        />,
+      );
+
+      expect(
+        container.querySelector(".chip")?.getAttribute("data-target"),
+      ).toBe("Button");
+      expect(container.querySelector("a")?.getAttribute("href")).toBe("/p");
+      expect(container.querySelector("img")?.hasAttribute("src")).toBe(false);
+      expect(
+        render(
+          <Markdown source={source} components={{ a: Mention }} />,
+        ).container.querySelector(".chip"),
+      ).toBeNull();
+    });
+
     it("gives two documents on one page ids that never collide", () => {
       const { container } = render(
         <>

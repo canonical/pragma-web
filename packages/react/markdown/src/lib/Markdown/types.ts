@@ -37,4 +37,11 @@ export type MarkdownProps = {
    * collide. Defaults to none: `user-content-hello`, `footnote-label`.
    */
   readonly idPrefix?: string;
+  /**
+   * Extra schemes a link may use, such as `["ds"]` for `[Button](ds:Button)`,
+   * kept on the `href` as written for the `a` override to draw: links only,
+   * never images or tags. `javascript`, `vbscript`, `data`, `blob` and
+   * `file` throw. Defaults to none.
+   */
+  readonly linkSchemes?: readonly string[];
 };

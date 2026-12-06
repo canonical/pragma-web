@@ -28,4 +28,10 @@ export type MarkdownTreeProps = {
    * an id that does not start with it is not drawn. Defaults to none.
    */
   readonly idPrefix?: string;
+  /**
+   * The extra link schemes the tree was read with (`readMarkdown`'s
+   * `linkSchemes`): a link's `href` that uses one is drawn as written.
+   * Defaults to none.
+   */
+  readonly linkSchemes?: readonly string[];
 };

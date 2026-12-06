@@ -13,6 +13,7 @@ import type {
   MarkdownProperties,
   MarkdownRoot,
 } from "../tree/types.js";
+import { toLinkSchemes } from "../urls/index.js";
 import {
   KNOWN_ELEMENTS,
   REQUIRED_PROPERTIES,
@@ -51,14 +52,14 @@ function filterTagAttributes(properties: UnknownRecord): MarkdownProperties {
 function guardProperties(
   tagName: string,
   properties: unknown,
-  idPrefix: string,
+  state: GuardState,
 ): MarkdownProperties {
   if (!isRecord(properties)) {
     return {};
   }
   return isTagName(tagName)
     ? filterTagAttributes(properties)
-    : filterElementProperties(tagName, properties, idPrefix);
+    : filterElementProperties(tagName, properties, state);
 }
 
 /**
@@ -112,6 +113,8 @@ type GuardState = {
   readonly excluded: readonly string[];
   /** What every id of an HTML element must start with. */
   readonly idPrefix: string;
+  /** The extra schemes a link's `href` may use. */
+  readonly linkSchemes: ReadonlySet<string>;
   readonly walk: GuardWalk;
 };
 
@@ -171,7 +174,7 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
   const allowed = drawnByComponent
     ? content.text
     : content.elements.includes(tagName) && !state.excluded.includes(tagName);
-  const properties = guardProperties(tagName, node.properties, state.idPrefix);
+  const properties = guardProperties(tagName, node.properties, state);
   if (!allowed || !hasRequiredProperties(tagName, properties)) {
     return VOID_ELEMENTS.has(tagName)
       ? []
@@ -247,8 +250,10 @@ export default function guardTree(
     maxDepth = MAX_TREE_DEPTH,
     maxNodes = MAX_TREE_NODES,
     idPrefix = "",
+    linkSchemes,
   }: GuardTreeOptions = {},
 ): MarkdownRoot {
+  const schemes = toLinkSchemes(linkSchemes);
   return {
     type: "root",
     children:
@@ -259,6 +264,7 @@ export default function guardTree(
             context: "root",
             excluded: [],
             idPrefix,
+            linkSchemes: schemes,
             walk: { seen: new WeakSet(), nodesLeft: maxNodes },
           })
         : [],
