@@ -761,6 +761,24 @@ describe("guardTree", () => {
       });
     });
 
+    it("says which limit it met, so nothing is cut short silently", () => {
+      const met: string[] = [];
+      const wide = {
+        type: "root",
+        children: Array.from({ length: 3 }, () => ({
+          type: "text",
+          value: "x",
+        })),
+      };
+      const onLimit = (limit: string) => met.push(limit);
+
+      guardTree(wide, { maxNodes: 2, onLimit });
+      guardTree(doubling(3), { maxDepth: 2, onLimit });
+      guardTree(wide, { onLimit });
+
+      expect(met).toEqual(["maxNodes", "maxDepth"]);
+    });
+
     it("draws no more nodes than the budget", () => {
       const wide = {
         type: "root",

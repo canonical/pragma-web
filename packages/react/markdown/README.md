@@ -153,7 +153,12 @@ which about 16 KB is the table of HTML named entities CommonMark requires;
 `Markdown` costs about 59 KB. A page that only draws stored trees with
 `MarkdownTree` loads 4 KB.
 
-`MarkdownTree` trusts neither the tree nor where it was stored. Before
+`MarkdownTree` trusts neither the tree nor where it was stored. Give it
+the `limits` the tree was read with: a tree deeper or larger than a text
+within them could make is not drawn at all, never drawn cut short, and
+`onLimit` is called with the limit met. `Markdown` takes the same
+`limits`, and draws a text past one as written, in one paragraph of plain
+text. Before
 drawing, it runs `guardTree` from `@canonical/markdown-core/draw`, so a
 stored tree may hold only what the reader produces: text; the elements
 Markdown produces, each with only the properties and values the reader

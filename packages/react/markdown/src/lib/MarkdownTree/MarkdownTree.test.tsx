@@ -194,6 +194,23 @@ describe("MarkdownTree", () => {
       ).toBe("<p></p>");
     });
 
+    it("draws nothing for a tree past its limits, and says which", () => {
+      const { tree } = readMarkdown("> > > a", { limits: { maxDepth: 8 } });
+      const met: string[] = [];
+
+      expect(
+        renderToStaticMarkup(
+          <MarkdownTree
+            tree={tree}
+            limits={{ maxDepth: 1 }}
+            onLimit={(limit) => met.push(limit)}
+          />,
+        ),
+      ).toBe("");
+      expect(met).toEqual(["maxDepth"]);
+      expect(renderToStaticMarkup(<MarkdownTree tree={tree} />)).toContain("a");
+    });
+
     it("keeps the ids of the id prefix it is given only", () => {
       const { tree } = readMarkdown("# A", { idPrefix: "doc-" });
 

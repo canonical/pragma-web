@@ -25,12 +25,23 @@ export default function MarkdownTree({
   idPrefix,
   linkSchemes,
   tagKinds,
+  limits,
+  onLimit,
 }: MarkdownTreeProps): ReactElement {
+  let met = false;
   const guarded = guardTree(tree, {
     tagNames: components,
     idPrefix,
     linkSchemes,
     tagKinds,
+    limits,
+    onLimit: (limit) => {
+      met = true;
+      onLimit?.(limit);
+    },
   });
+  if (met) {
+    return <></>;
+  }
   return toReactNode(guarded, components) as ReactElement;
 }

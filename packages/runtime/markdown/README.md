@@ -249,7 +249,10 @@ is. A stored tree may hold only what the reader produces:
   `structuredClone` keeps them) is refused the second time, and so is every
   node past `MAX_TREE_NODES` (262,144, four for each character of the
   longest text read by default; the densest text measured makes three), so
-  guarding takes time linear in the tree.
+  guarding takes time linear in the tree. A tree read with raised `limits`
+  is guarded with the same `limits`, from which both bounds follow, and
+  `onLimit` is called with the limit met whenever anything is refused for
+  one, so a drawer never draws a tree cut short without knowing.
 
 Every tree `readMarkdown` returns, sanitised or not, comes back unchanged:
 over the CommonMark examples, the corpus and 8,000 seeded random texts.

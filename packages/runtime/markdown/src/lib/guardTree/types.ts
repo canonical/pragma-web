@@ -1,3 +1,4 @@
+import type { MarkdownLimits } from "../limits/types.js";
 import type { TagKinds, TagList } from "../tags/types.js";
 
 /** Options accepted by `guardTree`. */
@@ -38,4 +39,17 @@ export type GuardTreeOptions = {
    * with no kind sits wherever text may. Defaults to none.
    */
   readonly tagKinds?: TagKinds;
+  /**
+   * Called once when the tree goes past `maxDepth` or `maxNodes`, with the
+   * limit met, so a drawer never cuts a tree short silently: the nodes past
+   * it are refused. Defaults to none.
+   */
+  /**
+   * The limits the tree was read with (`readMarkdown`'s `limits`), from
+   * which `maxDepth` (twice `limits.maxDepth`, as tags add levels) and
+   * `maxNodes` (four for each character of `limits.maxLength`) follow
+   * unless given. Defaults to `DEFAULT_LIMITS`.
+   */
+  readonly limits?: Partial<MarkdownLimits>;
+  readonly onLimit?: (limit: "maxDepth" | "maxNodes") => void;
 };

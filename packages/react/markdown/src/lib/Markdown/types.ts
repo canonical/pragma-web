@@ -1,4 +1,4 @@
-import type { TagKinds } from "@canonical/markdown-core";
+import type { MarkdownLimits, TagKinds } from "@canonical/markdown-core";
 import type { MarkdownComponents } from "../types.js";
 
 /**
@@ -54,4 +54,9 @@ export type MarkdownProps = {
    * component's responsibility.
    */
   readonly tagKinds?: TagKinds;
+  /**
+   * Limits to read and draw the text with, in place of `DEFAULT_LIMITS`. A
+   * text past one is drawn as written, in one paragraph of plain text.
+   */
+  readonly limits?: Partial<MarkdownLimits>;
 };

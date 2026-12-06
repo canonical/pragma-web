@@ -7,7 +7,7 @@ import {
   TAG_KIND_ELEMENTS,
 } from "../elements/index.js";
 import toIdPrefix from "../headings/toIdPrefix.js";
-import { MAX_TREE_DEPTH, MAX_TREE_NODES } from "../limits/constants.js";
+import { DEFAULT_LIMITS } from "../limits/constants.js";
 import isTagName from "../tags/isTagName.js";
 import listTagNames from "../tags/listTagNames.js";
 import type { TagKinds } from "../tags/types.js";
@@ -127,6 +127,8 @@ type GuardWalk = {
   readonly seen: WeakSet<object>;
   /** How many more nodes may be met. */
   nodesLeft: number;
+  /** The first limit met, if any: what was refused past it. */
+  met?: "maxDepth" | "maxNodes";
 };
 
 /** What guarding one level of the tree needs to know. */
@@ -162,7 +164,13 @@ function guardChildren(
   children: unknown,
   state: GuardState,
 ): MarkdownContent[] {
-  if (!Array.isArray(children) || state.depthLeft <= 0) {
+  if (!Array.isArray(children)) {
+    return [];
+  }
+  if (state.depthLeft <= 0) {
+    if (children.length > 0) {
+      state.walk.met ??= "maxDepth";
+    }
     return [];
   }
   const inner = { ...state, depthLeft: state.depthLeft - 1 };
@@ -176,7 +184,11 @@ function guardChildren(
  */
 function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
   const { walk } = state;
-  if (!isRecord(node) || walk.nodesLeft <= 0 || walk.seen.has(node)) {
+  if (walk.nodesLeft <= 0) {
+    walk.met ??= "maxNodes";
+    return [];
+  }
+  if (!isRecord(node) || walk.seen.has(node)) {
     return [];
   }
   walk.seen.add(node);
@@ -282,16 +294,19 @@ export default function guardTree(
   tree: unknown,
   {
     tagNames = [],
-    maxDepth = MAX_TREE_DEPTH,
-    maxNodes = MAX_TREE_NODES,
+    limits = {},
+    maxDepth = (limits.maxDepth ?? DEFAULT_LIMITS.maxDepth) * 2,
+    maxNodes = (limits.maxLength ?? DEFAULT_LIMITS.maxLength) * 4,
     idPrefix,
     linkSchemes,
     tagKinds = {},
+    onLimit,
   }: GuardTreeOptions = {},
 ): MarkdownRoot {
+  const walk: GuardWalk = { seen: new WeakSet(), nodesLeft: maxNodes };
   const prefix = toIdPrefix(idPrefix);
   const schemes = toLinkSchemes(linkSchemes);
-  return {
+  const root: MarkdownRoot = {
     type: "root",
     children:
       isRecord(tree) && tree.type === "root"
@@ -303,8 +318,12 @@ export default function guardTree(
             idPrefix: prefix,
             linkSchemes: schemes,
             standIns: toStandIns(tagKinds),
-            walk: { seen: new WeakSet(), nodesLeft: maxNodes },
+            walk,
           })
         : [],
   };
+  if (walk.met !== undefined) {
+    onLimit?.(walk.met);
+  }
+  return root;
 }
