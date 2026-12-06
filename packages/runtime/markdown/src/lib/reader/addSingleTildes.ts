@@ -20,13 +20,15 @@ function strike(state: StateInline, delimiters: readonly Delimiter[]): void {
         [closer, -1],
       ] as const) {
         const token = state.tokens.at(delimiter.token);
-        if (token !== undefined) {
-          token.type = nesting === 1 ? "s_open" : "s_close";
-          token.tag = "s";
-          token.nesting = nesting;
-          token.markup = "~";
-          token.content = "";
+        /* v8 ignore next 3 -- markdown-it gives every delimiter its token */
+        if (token === undefined) {
+          continue;
         }
+        token.type = nesting === 1 ? "s_open" : "s_close";
+        token.tag = "s";
+        token.nesting = nesting;
+        token.markup = "~";
+        token.content = "";
       }
     }
   }

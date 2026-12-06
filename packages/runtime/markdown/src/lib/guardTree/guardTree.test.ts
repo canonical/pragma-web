@@ -690,7 +690,10 @@ describe("guardTree", () => {
             type: "root",
             children: [node("p", node("a", node("A", text("x"))))],
           },
-          { tagNames },
+          {
+            tagNames,
+            tagKinds: { A: undefined, Box: "other", p: "inline" } as never,
+          },
         ).children,
       ).toEqual([node("p", node("a", node("A", text("x"))))]);
     });
@@ -775,6 +778,15 @@ describe("guardTree", () => {
       guardTree(wide, { maxNodes: 2, onLimit });
       guardTree(doubling(3), { maxDepth: 2, onLimit });
       guardTree(wide, { onLimit });
+      guardTree(
+        {
+          type: "root",
+          children: [
+            { type: "element", tagName: "p", properties: {}, children: [] },
+          ],
+        },
+        { maxDepth: 1, onLimit },
+      );
 
       expect(met).toEqual(["maxNodes", "maxDepth"]);
     });
