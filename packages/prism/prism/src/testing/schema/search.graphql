@@ -1,0 +1,10 @@
+# The search field the command palette and the search page query. Neither
+# this repository's contract nor canonical/pragma-core#313 has it yet; it is
+# the field the earlier Prism providers served, with the same signature, and
+# it moves into the published contract with the rest of the shared search
+# code. Until then it exists only here, like slots.graphql.
+
+extend type Query {
+  "Nodes whose label, compact name or description contains `text`, ignoring case, best match first. Text that is empty or only whitespace matches nothing."
+  search(text: String!, first: Int, after: String): NodeConnection!
+}
