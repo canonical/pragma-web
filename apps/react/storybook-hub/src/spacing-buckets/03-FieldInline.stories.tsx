@@ -1,4 +1,4 @@
-import { Button, InlineCode, KeyboardKey } from "@canonical/react-ds-global";
+import { Chip, InlineCode, KeyboardKey } from "@canonical/react-ds-global";
 import {
   ComboboxInput,
   NumberInput,
@@ -27,12 +27,15 @@ export const FieldInline: Story = {
   name: "03 Field inline",
   render: () => (
     <BucketPage
-      rule="Fields, inline code and keys use the field inset."
-      why="Compare where entered text and inline data start. The Select, Password and Combobox reserve room for their trailing controls. The Button shows the action inset."
+      rule="Fields, Chips, inline code and keys use the field inset."
+      why="Compare where entered text and inline data start. The Select, Password and Combobox reserve room for their trailing controls."
     >
       {(tier) => (
         <>
-          <h3 className="h5">Field inset · {tier === "site" ? 16 : 12}px</h3>
+          <h3 className="h5">
+            <code>spacing.inset.input.inline</code> ·{" "}
+            {tier === "site" ? 16 : 12}px
+          </h3>
           <Row layout="stack" useBodyBaseline>
             <Peer
               aside
@@ -130,11 +133,14 @@ export const FieldInline: Story = {
                 <KeyboardKey keyValue="a" />
               </p>
             </Peer>
-          </Row>
-          <h3 className="h5">Action inset · {tier === "site" ? 16 : 12}px</h3>
-          <Row layout="stack">
-            <Peer aside axis="inline" measure="inline" name="Button">
-              <Button>Save</Button>
+            <Peer
+              aside
+              axis="inline"
+              measure="inline"
+              name="Chip"
+              target=".chip > .pill"
+            >
+              <Chip value="24.04" />
             </Peer>
           </Row>
         </>

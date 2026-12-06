@@ -18,22 +18,26 @@ export const Marks: Story = {
   name: "04 Marks",
   render: () => (
     <BucketPage
-      rule="A mark sits 8px from its label."
-      why="Look between the Edit icon and its label. The orange band marks the 8px gap. Standard icons are 16px on Sites and 14px in Documentation and Applications. The Switch track is 32 × 16px in each tier."
+      rule={
+        <>
+          <code>spacing.gap.mark.inline</code> sets the mark gap to 8px.
+        </>
+      }
+      why="Magenta ticks mark the ends of the orange gap band. Horizontal ticks identify text baselines. Standard icons are 16px on Sites and 14px in Documentation and Applications. The Switch track is 32 × 16px in each tier."
     >
       {(tier) => (
         <Row layout="stack">
           <Peer
-            name="Edit icon to label · 8px"
-            measure="gaps"
+            name="Edit icon to label"
+            measure="mark gap"
             axis="inline"
             target=".button"
           >
             <Button icon="edit">Edit</Button>
           </Peer>
           <Peer
-            name="Checkbox to label · 8px"
-            measure="gaps"
+            name="Checkbox to label"
+            measure="mark gap"
             axis="inline"
             target=".field-toggle-control"
           >
@@ -42,8 +46,8 @@ export const Marks: Story = {
             </Form>
           </Peer>
           <Peer
-            name="Switch to label · 8px"
-            measure="gaps"
+            name="Switch to label"
+            measure="mark gap"
             axis="inline"
             target=".field-toggle-control"
           >
@@ -52,8 +56,8 @@ export const Marks: Story = {
             </Form>
           </Peer>
           <Peer
-            name="Disclosure chevron to label · 8px"
-            measure="gaps"
+            name="Disclosure chevron to label"
+            measure="mark gap"
             axis="inline"
             target="summary"
           >
@@ -64,10 +68,11 @@ export const Marks: Story = {
             </Accordion>
           </Peer>
           <Peer
-            name="SideNavigation folder to Machines · 8px"
-            measure="gaps"
+            name="SideNavigation folder to Machines"
+            measure="mark gap"
             axis="inline"
             target=".side-navigation-item > .row"
+            gridReference=".side-navigation-label"
           >
             <DesktopFrame
               title="SideNavigation"

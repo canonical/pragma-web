@@ -474,19 +474,20 @@ const measurePeer = (peer: HTMLElement): Shape[] => {
         }
       }
     }
-    if (measure.includes("gaps")) {
+    if (measure.includes("gaps") || measure === "mark gap") {
       // Block gaps run between margin boxes, so a text's own grid
       // compensation is not read as a gap.
       const kids = [...target.children].filter(isRendered).map((kid) => {
         const rect = kid.getBoundingClientRect();
         const s = styleOf(kid);
         return {
+          element: kid,
           rect,
           top: rect.top - px(s.marginTop),
           bottom: rect.bottom + px(s.marginBottom),
         };
       });
-      kids.slice(1).forEach(({ rect: next, top }, i) => {
+      kids.slice(1).forEach(({ element, rect: next, top }, i) => {
         const { rect: prev, bottom } = kids[i] as (typeof kids)[number];
         const block =
           peer.dataset.axis === "block" ||
@@ -500,6 +501,17 @@ const measurePeer = (peer: HTMLElement): Shape[] => {
           const start = Math.min(prev.right, next.right);
           const end = Math.max(prev.left, next.left);
           add(start, prev.top, end - start, prev.height, "gap");
+          if (end > start && peer.dataset.axis === "inline") {
+            const height = Math.min(12, prev.height, next.height);
+            const y = prev.top + (prev.height - height) / 2;
+            add(start - 0.5, y, 1, height, "keyline");
+            add(end - 0.5, y, 1, height, "keyline");
+            if (measure === "mark gap") {
+              const baseline = baselineOf(element);
+              if (baseline !== undefined)
+                add(next.left, baseline - 0.5, 8, 1, "tick");
+            }
+          }
         }
       });
     }
@@ -898,13 +910,14 @@ export function Peer({
   gridReference,
   children,
 }: {
-  readonly name: string;
+  readonly name?: string;
   readonly measure?:
     | "block"
     | "block fit"
     | "inline"
     | "lines"
     | "gaps"
+    | "mark gap"
     | "keyline"
     | "block inline gaps";
   readonly target?: string;
@@ -926,7 +939,7 @@ export function Peer({
       className={aside ? "bucket-peer bucket-peer-aside" : "bucket-peer"}
     >
       {children}
-      <small style={{ maxInlineSize: "20rem" }}>{name}</small>
+      {name && <small style={{ maxInlineSize: "20rem" }}>{name}</small>}
     </div>
   );
 }

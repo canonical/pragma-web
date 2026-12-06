@@ -1,7 +1,7 @@
 import { Button } from "@canonical/react-ds-global";
 import { Field, Form, TextInput } from "@canonical/react-ds-global-form";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
 
 const meta = {
@@ -29,6 +29,29 @@ function LabelAndHelp() {
   );
 }
 
+function GapExample({
+  title,
+  token,
+  why,
+  children,
+}: {
+  readonly title: string;
+  readonly token?: string;
+  readonly why: string;
+  readonly children: ReactNode;
+}) {
+  return (
+    <div className="bucket-gap-example">
+      <div>
+        <h4 className="h5">{title}</h4>
+        {token && <code>{token}</code>}
+        <Row layout="stack">{children}</Row>
+      </div>
+      <p>{why}</p>
+    </div>
+  );
+}
+
 export const Gaps: Story = {
   name: "05 Gaps",
   render: () => (
@@ -51,12 +74,12 @@ export const Gaps: Story = {
       {(tier) => (
         <>
           <h3 className="h5">Horizontal gaps</h3>
-          <Row layout="stack">
-            <Peer
-              name="Item inline · 8px between actions"
-              measure="gaps"
-              axis="inline"
-            >
+          <GapExample
+            title="Item inline · 8px"
+            token="spacing.gap.item.inline"
+            why="The action group separates peer actions."
+          >
+            <Peer measure="gaps" axis="inline">
               <div
                 style={{
                   display: "flex",
@@ -67,22 +90,21 @@ export const Gaps: Story = {
                 <Button>Save</Button>
               </div>
             </Peer>
-          </Row>
+          </GapExample>
           <h3 className="h5">Vertical gaps</h3>
-          <Row layout="stack">
-            <Peer
-              name={`Abut · relationship example with 0px between adjacent body lines and ${tier === "site" ? 24 : 20}px between baselines`}
-              measure="lines"
-              target="p"
-            >
+          <GapExample
+            title="Abut · 0px between body lines"
+            why={`The lines share one text box. Their baselines are ${tier === "site" ? 24 : 20}px apart.`}
+          >
+            <Peer measure="lines" target="p">
               <LabelAndHelp />
             </Peer>
-            <Peer
-              name={`Abut · Pragma Field adds 0px container gap. The label and help use separate text boxes with baselines ${tier === "site" ? 40 : 32}px apart.`}
-              measure="gaps"
-              axis="block"
-              target=".field, .field .payload"
-            >
+          </GapExample>
+          <GapExample
+            title="Abut · 0px between field parts"
+            why={`The field adds no gap between its label, control and help. The separate label and help baselines are ${tier === "site" ? 40 : 32}px apart.`}
+          >
+            <Peer measure="gaps" axis="block" target=".field, .field .payload">
               <div className="bucket-control-field">
                 <Form onSubmit={submit} defaultValues={{ name: "Atlas" }}>
                   <Field
@@ -94,11 +116,13 @@ export const Gaps: Story = {
                 </Form>
               </div>
             </Peer>
-            <Peer
-              name={`Item block · ${tier === "site" ? 8 : 4}px between related items`}
-              measure="gaps"
-              axis="block"
-            >
+          </GapExample>
+          <GapExample
+            title={`Item block · ${tier === "site" ? 8 : 4}px`}
+            token="spacing.gap.item.block"
+            why="The stack separates related items."
+          >
+            <Peer measure="gaps" axis="block">
               <div
                 style={{ display: "grid", gap: "var(--ds-spacing-item-block)" }}
               >
@@ -106,12 +130,13 @@ export const Gaps: Story = {
                 <p>Notifications are on.</p>
               </div>
             </Peer>
-            <Peer
-              name={`Group · ${tier === "site" ? 24 : 20}px between complete fields, 0px label to input`}
-              measure="gaps"
-              axis="block"
-              target="form, .field"
-            >
+          </GapExample>
+          <GapExample
+            title={`Group block · ${tier === "site" ? 24 : 20}px`}
+            token="spacing.gap.group.block"
+            why="The form separates complete fields. Parts within each field still abut."
+          >
+            <Peer measure="gaps" axis="block" target="form, .field">
               <div className="bucket-control-field">
                 <Form
                   onSubmit={submit}
@@ -122,11 +147,13 @@ export const Gaps: Story = {
                 </Form>
               </div>
             </Peer>
-            <Peer
-              name={`Page section · ${tier === "site" ? 72 : 40}px between complete sections`}
-              measure="gaps"
-              axis="block"
-            >
+          </GapExample>
+          <GapExample
+            title={`Section block · ${tier === "site" ? 72 : 40}px`}
+            token="spacing.gap.section.block"
+            why="The page separates complete sections."
+          >
+            <Peer measure="gaps" axis="block">
               <div
                 style={{ display: "grid", gap: "var(--ds-spacing-section)" }}
               >
@@ -138,7 +165,7 @@ export const Gaps: Story = {
                 </section>
               </div>
             </Peer>
-          </Row>
+          </GapExample>
         </>
       )}
     </BucketPage>

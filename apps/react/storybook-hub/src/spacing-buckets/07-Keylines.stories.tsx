@@ -5,7 +5,8 @@ import { useLayoutEffect, useMemo, useState } from "react";
 import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
 
 const meta = {
-  title: "Spacing buckets/07 Keylines",
+  id: "spacing-buckets-07-keylines",
+  title: "Spacing buckets/07 Label continuation",
   ...bucketStory,
   parameters: {
     ...bucketStory.parameters,
@@ -22,7 +23,11 @@ const contexts = [
   { key: "personal", name: "Personal workspace", description: "Your projects" },
 ];
 
-function Navigation() {
+function Navigation({
+  showContext = false,
+}: {
+  readonly showContext?: boolean;
+}) {
   const [context, setContext] = useState(contexts[0]);
   const [currentUrl, setCurrentUrl] = useState("#overview");
   const Link = useMemo(
@@ -55,6 +60,7 @@ function Navigation() {
         items: [
           {
             key: "group",
+            label: "Navigation",
             items: [
               {
                 key: "project",
@@ -70,12 +76,16 @@ function Navigation() {
           },
         ],
       }}
-      contextSwitcher={{
-        title: "Workspace",
-        currentContext: context ?? contexts[0],
-        contexts,
-        onContextChange: setContext,
-      }}
+      contextSwitcher={
+        showContext
+          ? {
+              title: "Workspace",
+              currentContext: context ?? contexts[0],
+              contexts,
+              onContextChange: setContext,
+            }
+          : undefined
+      }
     />
   );
 }
@@ -95,8 +105,8 @@ function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
   return (
     <div dir="ltr">
       <BucketPage
-        rule="A nested label starts on its parent’s text keyline."
-        why="The pink line joins the disclosure title and its content. In navigation, the select box edge meets the label keyline. The active bar sits against the rail edge and the active fill stays inside the inset row."
+        rule="Label continuation aligns nested text to its parent’s text start."
+        why="Add the parent’s start inset, mark column and mark gap. The vertical magenta line shows that shared text start. Horizontal pink guides show the baseline grid when enabled."
         controls={
           <label>
             Direction{" "}
@@ -112,14 +122,15 @@ function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
           </label>
         }
       >
-        {() => (
+        {(tier) => (
           <>
+            <h3 className="h5">Disclosure title and nested text</h3>
+            <p>
+              16px header inset + {tier === "site" ? 16 : 14}px chevron + 8px
+              mark gap = {tier === "site" ? 40 : 38}px from the disclosure edge.
+            </p>
             <Row layout="stack" dir={dir}>
-              <Peer
-                name="Accordion title and nested text"
-                measure="keyline"
-                target="summary .heading, .content > p"
-              >
+              <Peer measure="keyline" target="summary .heading, .content > p">
                 <Accordion style={{ inlineSize: "16rem" }}>
                   <Accordion.Item heading="Release notes" expanded>
                     <p className="p">Release details</p>
@@ -127,14 +138,34 @@ function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
                 </Accordion>
               </Peer>
             </Row>
+            <h3 className="h5">Navigation labels</h3>
+            <p>
+              24px panel inset + {tier === "site" ? 16 : 14}px mark column + 8px
+              mark gap = {tier === "site" ? 48 : 46}px from the rail edge. The
+              group heading, Project, its children and Settings continue this
+              start.
+            </p>
             <Row layout="stack" dir={dir}>
               <Peer
-                name="SideNavigation · click Overview or Releases to move the active bar and fill"
                 measure="keyline"
-                target=".side-navigation-label"
-                edge=".side-navigation-context-switcher button"
+                target=".side-navigation-group-header, .side-navigation-label"
               >
                 <Navigation />
+              </Peer>
+            </Row>
+            <h3 className="h5">ContextSwitcher box</h3>
+            <p>
+              The box starts at the Workspace heading’s keyline. The value adds
+              its own {tier === "site" ? 16 : 12}px field inset inside that
+              edge.
+            </p>
+            <Row layout="stack" dir={dir}>
+              <Peer
+                measure="keyline"
+                target=".side-navigation-context-switcher .side-navigation-group-header"
+                edge=".side-navigation-context-switcher button"
+              >
+                <Navigation showContext />
               </Peer>
             </Row>
           </>
@@ -145,7 +176,7 @@ function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
 }
 
 export const Keylines: Story = {
-  name: "07 Keylines",
+  name: "07 Label continuation",
   render: (_args, { viewMode }) => (
     <KeylineComparison canvas={viewMode === "story"} />
   ),

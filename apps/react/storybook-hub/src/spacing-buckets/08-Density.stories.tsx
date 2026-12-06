@@ -1,5 +1,5 @@
 import { SideNavigation } from "@canonical/react-ds-app";
-import { Badge, Chip, Tabs } from "@canonical/react-ds-global";
+import { Badge, Button, Chip, Tabs } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   BucketPage,
@@ -61,11 +61,34 @@ export const Density: Story = {
   name: "08 Density",
   render: () => (
     <BucketPage
-      rule="An allowed parent context forces dense spacing for every member of the density bucket in that placement. Outside the allowed parents, members use their product default and cannot opt into density."
-      why="Navigation rows and table cells govern their enrolled controls. Chip and Badge have their own spacing rules. The examples here compare standalone and host placements. In Chip, navigation slot, the pink grid follows the Machines label inside SideNavigation. The bare table illustrates the remaining row-fit work."
+      rule="An approved parent placement automatically selects dense spacing for eligible controls."
+      why="An eligible control outside that placement and an ineligible control inside it each use their product default. Chip and Badge are always dense in supported placements."
     >
       {(tier) => (
         <>
+          <h3 className="h5">Eligible text button</h3>
+          <Row>
+            <Peer name="Standalone · product default" target="button">
+              <Button>Edit</Button>
+            </Peer>
+            <Peer name="Native cell · automatically dense" target="button">
+              <table aria-label="Native cell placement">
+                <tbody>
+                  <tr>
+                    <td>
+                      <Button>Edit</Button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </Peer>
+          </Row>
+          <h3 className="h5">Always-dense indicators</h3>
+          <p>
+            The navigation guide follows the Machines label. The bare table
+            shows Chip clearance, with row fit still open.
+          </p>
+          <h4 className="h5">Chip</h4>
           <Row>
             <Peer name="Body text">
               <p>Body text</p>
@@ -101,6 +124,7 @@ export const Density: Story = {
               </table>
             </Peer>
           </Row>
+          <h4 className="h5">Badge</h4>
           <Row>
             <Peer name="Body text">
               <p>Body text</p>
