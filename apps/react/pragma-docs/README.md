@@ -169,8 +169,8 @@ cache instead, for unpublished ontology work). See
 [the provider's README](../../../packages/prism/pragma-provider/README.md)
 for the source layout it expects. This is a prerequisite of *that provider*,
 not of this app: any provider implementing `@canonical/prism-contract` can take
-its place — `@canonical/prism-graph-example` is a second one, written by
-hand without the compiler — and set `VITE_GRAPHQL_URL`.
+its place — `@canonical/prism-graph-example`, in canonical/pragma-core, is a
+second one, written by hand without the compiler — and set `VITE_GRAPHQL_URL`.
 
 **The schema is generated, and gated.** `src/relay/schema.graphql` is what
 relay-compiler validates every operation against. `bun run schema`

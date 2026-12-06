@@ -34,7 +34,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
-    "@canonical/biome-config": "0.47.0",
+    "@canonical/biome-config": "^0.51.0",
     "@canonical/typescript-config-react": "^0.50.0",
     "@storybook/addon-docs": "^10.6.0",
     "@storybook/react-vite": "^10.6.0",

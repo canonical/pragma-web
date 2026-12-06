@@ -42,7 +42,7 @@ jobs:
       # package are appended: `deps`, `monorepo`, `constitution` and `ci`.
       - name: Compute the allowed scopes from the workspace packages
         id: scopes
-        uses: canonical/pragma-core/ci/actions/compute-title-scopes@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
+        uses: canonical/pragma-core/ci/actions/compute-title-scopes@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
 
       - name: Check the title against the conventions
         uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6
@@ -94,6 +94,6 @@ jobs:
       # gets `feat`, and a `!` marker gets `breaking` alongside it. Labels
       # this job manages are removed when the title stops implying them.
       - name: Derive the type label from the title
-        uses: canonical/pragma-core/ci/actions/apply-type-label@cd14ae5d7c5a0b4e25624d39d09f6ee2d051ba59 # v0.50.0
+        uses: canonical/pragma-core/ci/actions/apply-type-label@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
         with:
           github-token: ${{ github.token }}
