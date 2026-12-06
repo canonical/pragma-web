@@ -8,7 +8,7 @@ export const TOOL_ID = `${ADDON_ID}/tool`;
 
 /** The story parameter that holds what a story asks of the addon: `parameters.motionControl.disable`. */
 export const PARAM_KEY = "motionControl";
-/** The global that holds the addon's setting: `globals.motionControl.reducedMotion`. */
+/** The global that holds the addon's setting: `globals.motionControl.reducedMotion` and `globals.motionControl.pose`. */
 export const GLOBAL_KEY = "motionControl";
 
 /**
@@ -73,3 +73,29 @@ export const LAPSE = 5000;
 export const SCRUB_STEP = 250;
 /** How much of the scene Page Up and Page Down move the scrubber. */
 export const SCRUB_PAGE = 0.1;
+
+/** The pose at the first frame of a scene, settled. */
+export const POSE_START = "start";
+/** The pose at the end of a scene: its last moment, with everything it did done. */
+export const POSE_END = "end";
+/** The pose a story that sets none is shown at while Chromatic snapshots it. */
+export const CHROMATIC_POSE = POSE_END;
+/**
+ * How far into its step a frame is settled: at its very end, where it has come to full strength and the words
+ * it types have all arrived, and just short of it, since the end of a step is the start of the next.
+ */
+export const SETTLED = 1 - 1e-6;
+/** The class of the figure of a scene held at a pose, which the rules below hang on. */
+export const POSED_CLASS = "motion-posed";
+/** The attribute a figure carries once its scene is drawn at its pose, with the pose as its value. */
+export const POSED_MARK = "data-motion-posed";
+/** The attribute of the style element that holds the rules of a posed scene. */
+export const POSE_RULES_MARK = "data-motion-pose-rules";
+/**
+ * The rules of a scene held at a pose, so that it is the same picture every time: nothing inside it moves by
+ * itself (a transition does not run, an animation stands at its end, a caret does not blink), no symbol of an
+ * interaction shows, and the frame in view is at full strength, as it is for reduced motion.
+ */
+export const POSE_RULES = `.${POSED_CLASS},.${POSED_CLASS} *,.${POSED_CLASS}::before,.${POSED_CLASS}::after,.${POSED_CLASS} *::before,.${POSED_CLASS} *::after{animation-delay:0s!important;animation-duration:0s!important;animation-iteration-count:1!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}
+.${POSED_CLASS} .mo-layer{visibility:hidden!important}
+.${POSED_CLASS} .mo-screen>[data-frame]{opacity:1!important}`;

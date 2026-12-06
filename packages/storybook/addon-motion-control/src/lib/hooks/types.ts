@@ -1,6 +1,7 @@
 import type {
   Command,
   Lint,
+  LintedScene,
   Recording,
   SceneReport,
   SceneTick,
@@ -32,7 +33,7 @@ export interface UseScenesResult {
 }
 
 /** The arguments of `useLint`: the scenes of the story. */
-export type UseLintProps = [reports: Pick<SceneReport, "scene" | "frames">[]];
+export type UseLintProps = [reports: LintedScene[]];
 
 /** What `useLint` gives back: what the check of the casts found. */
 export type UseLintResult = Lint;

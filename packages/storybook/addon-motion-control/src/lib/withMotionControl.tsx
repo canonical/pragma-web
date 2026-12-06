@@ -7,12 +7,14 @@ import type {
 import { addons } from "storybook/preview-api";
 import { PARAM_KEY } from "../constants.js";
 import { Bridge } from "./Bridge/index.js";
+import readPose from "./readPose.js";
 import readReducedMotion from "./readReducedMotion.js";
 import type { MotionControlGlobals } from "./types.js";
 
 /**
- * Wraps a story so its motion scenes take the toolbar's setting and answer the addon's panels. The addon's
- * preview adds it to every story. A docs page, and a story whose `parameters.motionControl.disable` is set,
+ * Wraps a story so its motion scenes take the toolbar's setting and answer the addon's panels, and are held at
+ * the story's pose when it has one, or at their end while Chromatic takes its snapshot. The addon's preview
+ * adds it to every story. A docs page, and a story whose `parameters.motionControl.disable` is set,
  * are left as they are.
  */
 const withMotionControl = (
@@ -28,6 +30,7 @@ const withMotionControl = (
       key={context.id}
       channel={addons.getChannel()}
       reducedMotion={readReducedMotion(context.globals as MotionControlGlobals)}
+      pose={readPose(context.globals as MotionControlGlobals)}
     >
       {story}
     </Bridge>

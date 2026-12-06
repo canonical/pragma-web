@@ -88,6 +88,21 @@ describe("withMotionControl", () => {
       container.querySelector<HTMLElement>("[data-frame]")?.style.opacity,
     ).toBe("1");
   });
+  it("holds the scenes at the pose the addon's global sets", async () => {
+    const { container } = renderStory({ motionControl: { pose: "end" } });
+    await act(async () => {});
+    expect(
+      container.querySelector("figure")?.getAttribute("data-motion-posed"),
+    ).toBe("end");
+  });
+  it("holds the scenes of a story that sets no pose at their end while Chromatic takes its snapshot", async () => {
+    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 Chromatic" });
+    const { container } = renderStory();
+    await act(async () => {});
+    expect(
+      container.querySelector("figure")?.getAttribute("data-motion-posed"),
+    ).toBe("end");
+  });
   it("leaves a docs page as it is", () => {
     const { container } = renderStory({}, { viewMode: "docs" });
     listen();

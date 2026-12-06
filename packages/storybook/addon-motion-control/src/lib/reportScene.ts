@@ -10,13 +10,15 @@ import type { SceneReport } from "./types.js";
  * @param id - The name of this use of the scene.
  * @param scene - The scene's cast.
  * @param motion - The scene as `useMotion` plays it. Its timeline is laid out.
+ * @param pose - The pose the story holds its scenes at, when it holds them at one.
  * @returns The id, the cast, the names of the frames on the page, the short code of each frame that has one,
- * whether the scene plays as cuts and the timeline.
+ * whether the scene plays as cuts, the timeline and the pose.
  */
 export default function reportScene(
   id: string,
   scene: Scene,
   motion: UseMotionResult,
+  pose?: string,
 ): SceneReport {
   const frames = Array.from(motion.screenRef.current?.children ?? []).map(
     (child) => ({
@@ -35,5 +37,6 @@ export default function reportScene(
     ),
     reduced: motion.reducedMotion,
     timeline: assertPresent(motion.timeline, "the scene's timeline"),
+    ...(pose === undefined ? {} : { pose }),
   };
 }

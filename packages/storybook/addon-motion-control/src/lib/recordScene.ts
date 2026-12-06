@@ -7,6 +7,7 @@ import {
 } from "@canonical/motion-control/dom";
 import type { UseMotionResult } from "@canonical/react-motion-control";
 import { flushSync } from "react-dom";
+import findFigure from "./findFigure.js";
 import readTime from "./readTime.js";
 import type { RecordFormat, RecordStop } from "./types.js";
 
@@ -34,10 +35,7 @@ export default async function recordScene(
 ): Promise<void> {
   const screen = assertPresent(motion.screenRef.current, "the screen");
   const timeline = assertPresent(motion.timeline, "the scene's timeline");
-  // The figure round the screen is what a recording shows; a figure of another shape records what holds it.
-  const root =
-    screen.closest<HTMLElement>("figure") ??
-    assertPresent(screen.parentElement, "what holds the screen");
+  const root = findFigure(screen);
   const before = readTime(timeline, motion.position);
   motion.pause();
   try {
