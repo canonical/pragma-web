@@ -145,7 +145,9 @@ React package:
   taken out of a line of text, and an interactive tag never sits in a link
   or in another interactive tag, so the browser keeps the server's HTML. An
   undeclared tag sits wherever text may, and what it draws is its
-  component's responsibility.
+  component's responsibility. A text placing a declared tag where its kind
+  may not go is an error, and reads as plain Markdown; in a stored tree, the
+  guard unwraps the tag instead.
 
   ```svelte
   <Markdown
@@ -192,14 +194,15 @@ component, or whose entry is `undefined` or `null`, is dropped.
 
 Give `MarkdownTree` the `idPrefix`, `linkSchemes`, `tagKinds` and `limits`
 the tree was read with. A stored tree deeper or larger than a text within
-those limits could make is not drawn at all, never drawn cut short:
-`MarkdownTree` draws nothing and calls `onLimit("maxDepth")` or
-`onLimit("maxNodes")`. It is called while drawing, on the server as in the
-browser, so report or log from it rather than change state. `Markdown`
+those limits could make, or a tree holding the same node twice, is not drawn
+at all, never drawn cut short: `MarkdownTree` draws nothing and calls
+`onLimit` with `"maxDepth"`, `"maxNodes"` or `"sharedNode"` (`GuardLimit`).
+It is called while rendering, on the server too: record or log what it
+reports, do not set state. `Markdown`
 takes `limits` too, and draws a text past them as written, in one paragraph
-of plain text. An `idPrefix` must match `^[A-Za-z][\w-]*$`, or reading and
-drawing throw a `TypeError`: remove other characters from a generated id
-before using it as one.
+of plain text. An `idPrefix` must match `^[A-Za-z][\w-]*$` and end with `-`
+(`doc-`), or reading and drawing throw a `TypeError`: remove other
+characters from a generated id and add the `-` before using it as one.
 
 On `Markdown` and `readMarkdown`, `sanitize` only decides whether raw HTML in
 the text is removed (the default) or shown as literal text; it never becomes
@@ -257,7 +260,8 @@ object on every render. Use the same map on the server and in the browser.
 Every heading gets an `id` slugged from its text and prefixed with
 `user-content-`, and with `idPrefix` before it when one is given: every id the
 document draws, and every reference to one, starts with it. Give each
-document on a page its own (`$props.id()` is one), so their ids never collide.
+document on a page its own (`` `${$props.id()}-` `` is one), so their ids never
+collide.
 `extractHeadings(tree)`, from `@canonical/markdown-core/draw`, lists a tree's
 headings with those ids, for a table of contents. An admonition (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`,
 `[!WARNING]`, `[!CAUTION]`) renders as the design system's `Announcement`,

@@ -14,7 +14,8 @@
     onLimit,
   }: MarkdownTreeProps = $props();
 
-  // A tree past its limits is not drawn at all, never drawn cut short.
+  // A tree past its limits, or holding a node twice, is not drawn at all,
+  // never drawn cut short.
   const drawn = $derived.by(() => {
     let met = false;
     const guarded = guardTree(tree, {

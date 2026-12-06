@@ -100,8 +100,7 @@ function sharedNodeParagraph(): unknown {
 /**
  * Stored trees with an element where HTML does not allow it, which a browser
  * would move, or below an ancestor it may not have (a link or a checkbox in a
- * link), or a node object met twice; the guard unwraps or refuses it, so the
- * page hydrates.
+ * link); the guard unwraps it, so the page hydrates.
  */
 export const nestingCases: Readonly<Record<string, HydrationFixtureProps>> =
   Object.fromEntries(
@@ -145,7 +144,6 @@ export const nestingCases: Readonly<Record<string, HydrationFixtureProps>> =
           "an input below a link",
           node("p", node("a", node("strong", node("input")), text("b"))),
         ],
-        ["a node met twice", sharedNodeParagraph()],
       ] as const
     ).map(([name, element]) => [
       name,
@@ -158,8 +156,9 @@ const KINDS = { Link: "interactive", Callout: "block" } as const;
 
 /**
  * Declared tags out of place: an interactive tag inside a link and inside
- * itself, and a block tag in a line of text. The guard places each as the
- * element of its kind, so the page hydrates.
+ * itself, and a block tag in a line of text. A text holding one reads as
+ * plain Markdown; a stored tree holding one has it unwrapped by the guard.
+ * Either way the page hydrates.
  */
 export const tagKindCases: Readonly<Record<string, HydrationFixtureProps>> = {
   "an interactive tag inside a link": {
@@ -189,6 +188,10 @@ export const tagKindCases: Readonly<Record<string, HydrationFixtureProps>> = {
     source: 'Before <Callout title="x">inside</Callout> after.',
     tags: "corpus",
     tagKinds: KINDS,
+  },
+  "a node met twice, which draws nothing": {
+    tree: { type: "root", children: [sharedNodeParagraph()] },
+    tags: "corpus",
   },
   "a block tag in a line of a stored tree": {
     tree: {

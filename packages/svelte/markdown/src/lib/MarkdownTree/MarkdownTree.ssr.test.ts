@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { type MarkdownRoot, readMarkdown } from "@canonical/markdown-core";
 import {
   ELEMENT_PROPERTIES,
+  type GuardLimit,
   guardTree,
   toAttributeName,
 } from "@canonical/markdown-core/draw";
@@ -56,7 +57,7 @@ function countNodes(node: { type: string; children?: unknown[] }): number {
 function draw2(
   tree: unknown,
   limits: { maxDepth?: number },
-  onLimit: (limit: "maxDepth" | "maxNodes") => void,
+  onLimit: (limit: GuardLimit) => void,
 ): string {
   return normalizeMarkup(
     render(MarkdownTree, {
@@ -186,6 +187,16 @@ describe("MarkdownTree", () => {
     expect(draw2(deep, {}, (limit) => met.push(limit))).not.toBe("");
   });
 
+  it("draws nothing for a tree holding a node twice, and says so", () => {
+    const shared = { type: "text", value: "x" };
+    const met: string[] = [];
+
+    expect(
+      draw2(paragraph(shared, shared), {}, (limit) => met.push(limit)),
+    ).toBe("");
+    expect(met).toEqual(["sharedNode"]);
+  });
+
   it("draws a text past its limits as written", () => {
     expect(
       normalizeMarkup(
@@ -196,7 +207,7 @@ describe("MarkdownTree", () => {
     ).toBe("<p>&gt; &gt; &gt; &gt; a</p>");
   });
 
-  it("places a declared block tag out of a line of text", () => {
+  it("reads a declared block tag in a line of text as plain Markdown", () => {
     const props = {
       source: 'Before <Callout title="x">inside</Callout> after.',
       components: corpusComponents,
