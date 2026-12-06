@@ -16,6 +16,7 @@ import {
   hostileDocument,
   proseDocument,
 } from "../../testing/fixtures.js";
+import guardTree from "../guardTree/guardTree.js";
 import readMarkdown from "./readMarkdown.js";
 
 /** The elements of a tree with a given tag, in document order. */
@@ -193,6 +194,16 @@ describe("readMarkdown", () => {
       );
     });
   });
+
+  it.each(['x y"', "1a", "-a", "a:b", "é"])(
+    "throws for an id prefix that is not a name: %j",
+    (idPrefix) => {
+      expect(() => readMarkdown("# A", { idPrefix })).toThrow(TypeError);
+      expect(() =>
+        guardTree({ type: "root", children: [] }, { idPrefix }),
+      ).toThrow(TypeError);
+    },
+  );
 
   it("removes raw HTML and unsafe links when sanitising", () => {
     const { tree } = readMarkdown(hostileDocument);

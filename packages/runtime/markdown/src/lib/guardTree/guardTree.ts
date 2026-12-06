@@ -6,6 +6,7 @@ import {
   filterElementProperties,
   TAG_KIND_ELEMENTS,
 } from "../elements/index.js";
+import toIdPrefix from "../headings/toIdPrefix.js";
 import { MAX_TREE_DEPTH, MAX_TREE_NODES } from "../limits/constants.js";
 import isTagName from "../tags/isTagName.js";
 import listTagNames from "../tags/listTagNames.js";
@@ -283,11 +284,12 @@ export default function guardTree(
     tagNames = [],
     maxDepth = MAX_TREE_DEPTH,
     maxNodes = MAX_TREE_NODES,
-    idPrefix = "",
+    idPrefix,
     linkSchemes,
     tagKinds = {},
   }: GuardTreeOptions = {},
 ): MarkdownRoot {
+  const prefix = toIdPrefix(idPrefix);
   const schemes = toLinkSchemes(linkSchemes);
   return {
     type: "root",
@@ -298,7 +300,7 @@ export default function guardTree(
             depthLeft: maxDepth,
             context: "root",
             excluded: [],
-            idPrefix,
+            idPrefix: prefix,
             linkSchemes: schemes,
             standIns: toStandIns(tagKinds),
             walk: { seen: new WeakSet(), nodesLeft: maxNodes },

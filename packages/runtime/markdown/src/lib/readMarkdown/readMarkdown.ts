@@ -1,5 +1,6 @@
 import guardTree from "../guardTree/guardTree.js";
 import addHeadingIds from "../headings/addHeadingIds.js";
+import toIdPrefix from "../headings/toIdPrefix.js";
 import { DEFAULT_LIMITS } from "../limits/index.js";
 import { finishTree, isTooDeep, readTree } from "../reader/index.js";
 import type { BuildNode } from "../reader/types.js";
@@ -96,11 +97,12 @@ export default function readMarkdown(
     sanitize = true,
     tags = [],
     limits = {},
-    idPrefix = "",
+    idPrefix: givenPrefix,
     linkSchemes,
     tagKinds,
   }: ReadMarkdownOptions = {},
 ): ReadMarkdownResult {
+  const idPrefix = toIdPrefix(givenPrefix);
   const schemes = toLinkSchemes(linkSchemes);
   const { maxLength, maxDepth } = { ...DEFAULT_LIMITS, ...limits };
   const source = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;

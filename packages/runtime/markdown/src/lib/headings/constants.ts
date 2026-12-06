@@ -21,3 +21,6 @@ export const HEADING_DEPTHS = {
  * was read as Markdown or compiled from MDX.
  */
 export const HEADING_ID_PREFIX = "user-content-";
+
+/** Matches an id prefix: a letter, then letters, digits, `_` and `-`. */
+export const ID_PREFIX = /^[A-Za-z][\w-]*$/;
