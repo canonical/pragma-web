@@ -275,6 +275,7 @@ The following tables list all workspace packages with their location and purpose
 | `@canonical/ssr-adapter-deno` | `packages/react/ssr-adapter-deno` | Deno Deploy adapter for `@canonical/react-ssr` (**internal**) |
 | `@canonical/ssr-adapter-vercel` | `packages/react/ssr-adapter-vercel` | Vercel deployment adapter for `@canonical/react-ssr` (**internal**) |
 | `@canonical/react-head` | `packages/react/head` | Declarative head management for React that renders head tags on the server and the client |
+| `@canonical/markdown-react` | `packages/react/markdown` | React bindings for `@canonical/markdown-core`: renders Markdown and MDX through design-system elements, with one components map for both |
 | `@canonical/react-hooks` | `packages/react/hooks` | Shared React hooks: preferences, navigation tree |
 | `@canonical/i18n-react` | `packages/react/i18n` | React bindings for `@canonical/i18n-core`: I18nProvider plus the useLocalized, useLocale, useFormatters and (deprecated) useTranslation hooks |
 | `@canonical/router-react` | `packages/react/router` | React bindings for `@canonical/router-core` |
@@ -309,6 +310,7 @@ The following tables list all workspace packages with their location and purpose
 | Package | Path | Description |
 |---------|------|-------------|
 | `@canonical/router-core` | `packages/runtime/router` | Framework-agnostic router core built on flat route triplets |
+| `@canonical/markdown-core` | `packages/runtime/markdown` | Framework-agnostic Markdown reading: a plain, sanitised HTML syntax tree with heading ids, the guard and drawing rules every drawer applies, and the corpus drawers are tested against |
 | `@canonical/i18n-core` | `packages/runtime/i18n` | Framework-agnostic internationalization core built on native Intl |
 | `@canonical/ds-utils` | `packages/runtime/ds-utils` | Framework-agnostic design system helpers: navigation trees, debounce, throttle, humanizeNumber, pluralize |
 

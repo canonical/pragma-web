@@ -36,7 +36,7 @@ Component styles are not here. They live beside their component, in the componen
 
 ## `packages/react`: The React Implementation
 
-React components and React-only libraries: the tiered component packages (`ds-global`, `ds-global-form`, `ds-app` and the product-specific `ds-app-*`), the hooks, the head manager, the token-explorer components, and server-side rendering with its deployment adapters. The React bindings of a framework-agnostic engine also live here, beside their siblings rather than beside their core (`router`, `i18n`).
+React components and React-only libraries: the tiered component packages (`ds-global`, `ds-global-form`, `ds-app` and the product-specific `ds-app-*`), the hooks, the head manager, the Markdown renderer, the token-explorer components, and server-side rendering with its deployment adapters. The React bindings of a framework-agnostic engine also live here, beside their siblings rather than beside their core (`router`, `i18n`).
 
 What does not belong: logic no React consumer needs. If more than one framework would want it, it belongs in `packages/runtime/`.
 
@@ -59,8 +59,9 @@ What does not belong: logic no React consumer needs. If more than one framework 
 | `react/ssr-adapter-vercel` (internal) | `@canonical/ssr-adapter-vercel` | `react-ssr-adapter-vercel` |
 | `react/router` | `@canonical/router-react` | `react-router` |
 | `react/i18n` | `@canonical/i18n-react` | `react-i18n` |
+| `react/markdown` | `@canonical/markdown-react` | `react-markdown` |
 
-`router-react` and `i18n-react` keep product-first names because each is one half of a pair, and the pair reads better than the folder does: `router-core` and `router-react` sort together, `runtime-router` and `react-router` do not. `react-router` would also be read as [React Router](https://reactrouter.com) by everyone who saw it, scope or no scope.
+`router-react`, `i18n-react` and `markdown-react` keep product-first names because each is one half of a pair, and the pair reads better than the folder does: `router-core` and `router-react` sort together, `runtime-router` and `react-router` do not. `react-router` would also be read as [React Router](https://reactrouter.com) by everyone who saw it, scope or no scope.
 
 ## `packages/svelte`: The Svelte Implementation
 
@@ -115,6 +116,7 @@ The test is dependency-freedom: nothing in this domain may import React, Svelte 
 |---|---|---|
 | `runtime/router` | `@canonical/router-core` | `runtime-router` |
 | `runtime/i18n` | `@canonical/i18n-core` | `runtime-i18n` |
+| `runtime/markdown` | `@canonical/markdown-core` | `runtime-markdown` |
 | `runtime/ds-utils` | `@canonical/ds-utils` | `runtime-ds-utils` |
 
 Every name in this domain disagrees with its folder, for the same reason. The names say what the thing *is* (`ds-utils`, the `-core` half of a pair); the folder says where the thing may not reach.
