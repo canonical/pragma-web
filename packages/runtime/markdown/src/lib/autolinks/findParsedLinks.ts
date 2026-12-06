@@ -91,6 +91,8 @@ function findDomainEnd({ text, isTrail, domainEnds }: Readers, from: number) {
     scanned.push(at);
     at += 1;
   }
+  // Indexed reads: these arrays are read once a character, where `.at()`
+  // is ten times slower or more (measured on typed arrays).
   const end = domainEnds[at] as number;
   for (const offset of scanned) {
     domainEnds[offset] = end;

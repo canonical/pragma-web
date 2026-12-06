@@ -49,8 +49,8 @@ export default function extractHeadings(
           (child) => !(child.type === "element" && child.tagName === "h2"),
         )
       : node.children;
-    for (let index = children.length - 1; index >= 0; index -= 1) {
-      pending.push(children[index] as MarkdownContent);
+    for (const child of [...children].reverse()) {
+      pending.push(child);
     }
   }
   return headings;

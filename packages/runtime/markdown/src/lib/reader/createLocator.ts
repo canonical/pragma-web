@@ -2,13 +2,20 @@ import type { Token } from "markdown-it";
 import findLineStarts from "./findLineStarts.js";
 import type { Locator, Point } from "./types.js";
 
+/** The number at an index of a list the locator built, which holds it. */
+function numberAt(list: readonly number[], index: number): number {
+  const value = list.at(index);
+  /* v8 ignore next -- the locator reads only indexes its lists hold */
+  return value ?? 0;
+}
+
 /** Find the last index of a sorted list whose value is at most `value`. */
 function findFloor(sorted: readonly number[], value: number): number {
   let low = 0;
   let high = sorted.length - 1;
   while (low < high) {
     const middle = (low + high + 1) >> 1;
-    if ((sorted[middle] as number) <= value) {
+    if (numberAt(sorted, middle) <= value) {
       low = middle;
     } else {
       high = middle - 1;
@@ -32,8 +39,8 @@ export default function createLocator(source: string): Locator {
   const lineStarts = findLineStarts(source);
   const sourceLine = (line: number) =>
     source.slice(
-      lineStarts[line] as number,
-      (lineStarts[line + 1] ?? source.length + 1) - 1,
+      numberAt(lineStarts, line),
+      (lineStarts.at(line + 1) ?? source.length + 1) - 1,
     );
   const found = new WeakMap<
     Token,
@@ -43,7 +50,7 @@ export default function createLocator(source: string): Locator {
     const line = findFloor(lineStarts, offset);
     return {
       line: line + 1,
-      column: offset - (lineStarts[line] as number) + 1,
+      column: offset - numberAt(lineStarts, line) + 1,
     };
   };
   const pointInInline = (token: Token, offset: number): Point => {
@@ -54,12 +61,12 @@ export default function createLocator(source: string): Locator {
       found.set(token, known);
     }
     const index = findFloor(known.starts, offset);
-    const start = known.starts[index] as number;
+    const start = numberAt(known.starts, index);
     let column = known.columns.get(index);
     if (column === undefined) {
       const content = token.content.slice(
         start,
-        (known.starts[index + 1] ?? token.content.length + 1) - 1,
+        (known.starts.at(index + 1) ?? token.content.length + 1) - 1,
       );
       const line = sourceLine(first + index);
       const candidates = [

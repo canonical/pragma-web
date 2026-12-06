@@ -2,6 +2,7 @@ import type { Token } from "markdown-it";
 import buildInline from "./buildInline.js";
 import { createElement } from "./createNodes.js";
 import joinNodes from "./joinNodes.js";
+import readToken from "./readToken.js";
 import type { BuildContext, BuildElement } from "./types.js";
 
 /** The alignment a cell's token carries, as its `align` property. */
@@ -24,20 +25,20 @@ export default function buildTable(
   const { tokens } = context;
   const rows: BuildElement[] = [];
   let cells: BuildElement[] = [];
-  let row: Token | undefined;
+  let rowLines: [number, number] | null = null;
   let index = start + 1;
-  for (; (tokens[index] as Token).type !== "table_close"; index += 1) {
-    const token = tokens[index] as Token;
+  for (; readToken(tokens, index).type !== "table_close"; index += 1) {
+    const token = readToken(tokens, index);
     if (token.type === "tr_open") {
       cells = [];
-      row = token;
+      rowLines = token.map;
     } else if (token.type === "tr_close") {
       rows.push(createElement("tr", {}, joinNodes(cells, true)));
     } else if (token.type === "th_open" || token.type === "td_open") {
       // A cell's content is placed on its row's line: markdown-it gives
       // cells no line of their own.
-      const inline = tokens[index + 1] as Token;
-      inline.map ??= (row as Token).map;
+      const inline = readToken(tokens, index + 1);
+      inline.map ??= rowLines;
       cells.push(
         createElement(
           token.tag,

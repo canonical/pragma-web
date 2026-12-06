@@ -92,6 +92,17 @@ function hasRequiredProperties(
   );
 }
 
+/** The elements excluded below an element: its ancestors' and its own. */
+function addExclusions(
+  excluded: readonly string[],
+  tagName: string,
+): readonly string[] {
+  const own = Object.hasOwn(ELEMENT_EXCLUSIONS, tagName)
+    ? ELEMENT_EXCLUSIONS[tagName]
+    : undefined;
+  return own === undefined ? excluded : [...excluded, ...own];
+}
+
 /** What guarding the whole tree tracks. */
 type GuardWalk = {
   /** The node objects met so far: one met again is refused. */
@@ -190,9 +201,7 @@ function guardNode(node: unknown, state: GuardState): MarkdownContent[] {
         : guardChildren(node.children, {
             ...state,
             context: drawnByComponent ? state.context : tagName,
-            excluded: Object.hasOwn(ELEMENT_EXCLUSIONS, tagName)
-              ? [...state.excluded, ...(ELEMENT_EXCLUSIONS[tagName] ?? [])]
-              : state.excluded,
+            excluded: addExclusions(state.excluded, tagName),
           }),
       ...guardData(tagName, node.data),
     },

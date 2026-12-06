@@ -15,6 +15,10 @@ import {
 import { HEADING_ID_PREFIX } from "../../lib/headings/index.js";
 import { sanitizeUrlProperties } from "../../lib/urls/index.js";
 
+/* v8 ignore start -- the default schema lists a quote's attributes */
+const QUOTE_ATTRIBUTES = defaultSchema.attributes?.blockquote ?? [];
+/* v8 ignore stop */
+
 /**
  * GitHub's default allow-list, with admonition kinds on blockquotes and no
  * id prefix: the schema the package was first built on.
@@ -24,10 +28,7 @@ const REFERENCE_SCHEMA: Schema = {
   clobber: [],
   attributes: {
     ...defaultSchema.attributes,
-    blockquote: [
-      ...(defaultSchema.attributes?.blockquote ?? []),
-      ["dataAdmonition", ...ADMONITION_KINDS],
-    ],
+    blockquote: [...QUOTE_ATTRIBUTES, ["dataAdmonition", ...ADMONITION_KINDS]],
   },
 };
 

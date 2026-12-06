@@ -18,9 +18,8 @@ export default function getText(node: {
     if (next.type === "text") {
       text += String(next.value);
     }
-    const children = next.children ?? [];
-    for (let index = children.length - 1; index >= 0; index -= 1) {
-      pending.push(children[index] as TextNode);
+    for (const child of [...(next.children ?? [])].reverse()) {
+      pending.push(child);
     }
   }
   return text;

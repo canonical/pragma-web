@@ -51,8 +51,12 @@ export default function buildFootnotes(
 ): BuildElement | undefined {
   const { order, counts, definitions } = context.footnotes;
   const items: BuildElement[] = [];
-  for (let index = 0; index < order.length; index += 1) {
-    const label = order[index] as string;
+  // `order` grows while notes are built, as notes reference others.
+  for (
+    let index = 0, label = order.at(0);
+    label !== undefined;
+    index += 1, label = order.at(index)
+  ) {
     // A label is referenced only when the text defines it.
     const definition = definitions.get(label) as { open: number };
     const [blocks] = buildBlocks(definition.open + 1, FOOTNOTE_CLOSE, context);

@@ -6,6 +6,7 @@ import buildFootnotes from "./buildFootnotes.js";
 import { createText } from "./createNodes.js";
 import foldTags from "./foldTags.js";
 import joinNodes from "./joinNodes.js";
+import readToken from "./readToken.js";
 import type {
   BuildContext,
   BuildNode,
@@ -33,7 +34,7 @@ function findFootnotes(tokens: readonly Token[]): FootnoteState {
     } else if (token.type === FOOTNOTE_CLOSE) {
       const start = open.pop() as number;
       state.closes.set(start, index);
-      const label = ((tokens[start] as Token).meta as { label: string }).label;
+      const label = (readToken(tokens, start).meta as { label: string }).label;
       if (!state.definitions.has(label)) {
         state.definitions.set(label, { open: start, close: index });
       }

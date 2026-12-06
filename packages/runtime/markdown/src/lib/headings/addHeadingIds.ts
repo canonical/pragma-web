@@ -28,8 +28,8 @@ export default function addHeadingIds(
       node.properties.id =
         idPrefix + HEADING_ID_PREFIX + slugger.slug(getText(node));
     }
-    for (let index = node.children.length - 1; index >= 0; index -= 1) {
-      pending.push(node.children[index] as BuildNode);
+    for (const child of [...node.children].reverse()) {
+      pending.push(child);
     }
   }
 }
