@@ -30,6 +30,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -97,7 +98,7 @@ const useMotion = (
   // Near the viewport only, where the browser can say what is near it; everywhere at once otherwise. Until the
   // screen comes near, the frames show as they are and nothing is measured or described.
   const lazy =
-    (options.lazy ?? defaults.lazy) !== false &&
+    (defaults.forced.lazy ?? options.lazy ?? defaults.lazy) !== false &&
     typeof IntersectionObserver !== "undefined";
   const [near, setNear] = useState(false);
   const ready = near || !lazy;
@@ -111,7 +112,10 @@ const useMotion = (
       typeof matchMedia === "function" && matchMedia(REDUCED_MOTION).matches,
   );
   const reduced =
-    options.reducedMotion ?? defaults.reducedMotion ?? prefersReduced;
+    defaults.forced.reducedMotion ??
+    options.reducedMotion ??
+    defaults.reducedMotion ??
+    prefersReduced;
 
   // The frame in view is known from the scene alone, so the first paint already shows the right one.
   // A scene starts with a frame, so every step has one before it.
@@ -394,11 +398,17 @@ const useMotion = (
     ],
   );
 
-  // A provider round the scene is told of it once it is laid out, and again whenever it changes.
-  const { onMotion } = defaults;
+  // The providers round the scene are told of it, under a name of its own use, once it is laid out, again
+  // whenever it changes, and once it is gone. What tells them is read when it is needed, like the callbacks.
+  const id = useId();
+  const tell = useRef(defaults.dispatch);
+  tell.current = defaults.dispatch;
+  const cast = useRef(scene);
+  cast.current = scene;
   useEffect(() => {
-    if (motion.timeline !== undefined) onMotion?.(scene, motion);
-  }, [onMotion, scene, motion]);
+    if (motion.timeline !== undefined) tell.current(id, scene, motion);
+  }, [id, scene, motion]);
+  useEffect(() => () => tell.current(id, cast.current, null), [id]);
 
   return motion;
 };

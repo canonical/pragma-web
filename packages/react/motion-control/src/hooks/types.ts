@@ -47,14 +47,15 @@ export interface UseMotionOptions {
    * Whether the scene works only near the viewport: it is described and drawn once its screen comes near, and
    * its clock runs only while the screen is in view, pausing when it leaves and going on from there when it
    * comes back. A scene the reader paused stays paused. As a `MotionProvider` round the scene says when left
-   * out, and on without one; where the browser cannot watch the viewport, it is off. Off, the scene is drawn at once and plays wherever it is, as a story or a visual test
+   * out, and on without one; a provider that forces it wins over this. Where the browser cannot watch the
+   * viewport, it is off. Off, the scene is drawn at once and plays wherever it is, as a story or a visual test
    * needs.
    */
   lazy?: boolean;
   /**
    * Whether to play for a reader who asked for reduced motion: every step is then shown as a cut to its end
    * state, and the scene still plays. As a `MotionProvider` round the scene says when left out, and as the
-   * reader's `prefers-reduced-motion` says without one.
+   * reader's `prefers-reduced-motion` says without one; a provider that forces it wins over this.
    */
   reducedMotion?: boolean;
   /** Called when the step in view changes, with its index. */

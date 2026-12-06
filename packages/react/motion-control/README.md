@@ -47,7 +47,7 @@ const scene = {
 | `MotionScene` | A scene or a clip in the page, with its panel and controls. `show` hides the title's row, the caption's rows or the controls' row, whole or part by part; `titlePlace="below"` puts the title in the panel. |
 | `MotionHint` | A small scene that shows the screen and the words of its caption, and nothing else. |
 | `MotionSlide` | A scene on a slide of a deck, at the slide's full size: the whole figure or the screen alone, centred and scaled to fill it, with a title over it and a caption under it. |
-| `MotionProvider` | What every scene below it takes when it leaves it out, and a way for a tool beside the page to watch each scene and move it. |
+| `MotionProvider` | What every scene below it takes when it leaves it out (or, with `force`, whatever it says), and a way for a tool beside the page to watch each scene and move it. |
 | `useMotion` | What they are made of: the scene's position, what it shows there, and the ways to move it, for a figure of another shape. |
 
 Every frame of a scene is on the page at once, laid on top of the others, so each has its data and its size from the start; only the frame in view shows and can be reached.
@@ -98,12 +98,22 @@ For a reader who asks for reduced motion, a scene still plays, and every movemen
 
 ### Defaults for every scene, and a tool beside the page
 
-`MotionProvider` sets `reducedMotion` and `lazy` for every scene below it, so a whole page, or a Storybook toolbar, sets them once; a scene's own prop wins over it. Its `onMotion` is called with each scene below and what `useMotion` gives for it, once the scene is laid out in time and again whenever it moves on, so a tool beside the page can show where the scene is and move it with `play`, `pause`, `seek`, `stepKeyframe` and `cycleSpeed`. `@canonical/storybook-addon-motion-control` is such a tool.
+`MotionProvider` sets `reducedMotion` and `lazy` for every scene below it, so a whole page sets them once; a scene's own prop wins over it. With `force`, the provider's settings win over the scenes' own props instead, as a tool that shows every scene one way needs.
+
+Its `onMotion` is called with an id, the scene and what `useMotion` gives for it: once the scene is laid out in time, again whenever it moves on, and with `null` once the scene is gone. The id names one use of the scene, so two figures of one cast are two entries, and a tool keeps a map by id and deletes an entry on `null`. What it is handed moves the scene with `play`, `pause`, `seek`, `stepKeyframe`, `cycleSpeed` and `setLoop`. A provider inside another tells both, its own listener first. A listener may be written inline or set state: the scenes do not draw again when it changes. `@canonical/storybook-addon-motion-control` is such a tool.
 
 ```tsx
-<MotionProvider reducedMotion lazy={false} onMotion={(scene, motion) => watch(scene.id, motion)}>
+const scenes = new Map();
+
+<MotionProvider
+  reducedMotion
+  lazy={false}
+  onMotion={(id, scene, motion) =>
+    motion ? scenes.set(id, { scene, motion }) : scenes.delete(id)
+  }
+>
   <MotionScene scene={scene}>…</MotionScene>
-</MotionProvider>
+</MotionProvider>;
 ```
 
 ### Practice
