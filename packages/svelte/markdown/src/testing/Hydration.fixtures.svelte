@@ -10,6 +10,7 @@
     tags,
     stored = false,
     sanitize = true,
+    tagKinds,
   }: HydrationFixtureProps = $props();
 
   const components = $derived(fixtureComponents[tags]);
@@ -21,7 +22,7 @@
       : stored
         ? (JSON.parse(
             JSON.stringify(
-              readMarkdown(source, { sanitize, tags: Object.keys(components) })
+              readMarkdown(source, { sanitize, tags: components, tagKinds })
                 .tree,
             ),
           ) as MarkdownRoot)
@@ -29,4 +30,4 @@
   );
 </script>
 
-<article>{#if drawnTree}<MarkdownTree tree={drawnTree} {components} />{:else}<Markdown {source} {components} {sanitize} />{/if}</article>
+<article>{#if drawnTree}<MarkdownTree tree={drawnTree} {components} {tagKinds} />{:else}<Markdown {source} {components} {sanitize} {tagKinds} />{/if}</article>

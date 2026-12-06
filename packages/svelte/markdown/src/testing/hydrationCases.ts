@@ -153,6 +153,60 @@ export const nestingCases: Readonly<Record<string, HydrationFixtureProps>> =
     ]),
   );
 
+/** The kinds the corpus tags are declared with in the tag-kind cases. */
+const KINDS = { Link: "interactive", Callout: "block" } as const;
+
+/**
+ * Declared tags out of place: an interactive tag inside a link and inside
+ * itself, and a block tag in a line of text. The guard places each as the
+ * element of its kind, so the page hydrates.
+ */
+export const tagKindCases: Readonly<Record<string, HydrationFixtureProps>> = {
+  "an interactive tag inside a link": {
+    tree: {
+      type: "root",
+      children: [
+        node(
+          "p",
+          node("a", text("a "), {
+            type: "element",
+            tagName: "Link",
+            properties: { href: "/b" },
+            children: [text("b")],
+          }),
+        ),
+      ],
+    },
+    tags: "corpus",
+    tagKinds: KINDS,
+  },
+  "an interactive tag inside itself": {
+    source: 'See <Link href="/a">a <Link href="/b">b</Link></Link> now.',
+    tags: "corpus",
+    tagKinds: KINDS,
+  },
+  "a block tag in a line of text": {
+    source: 'Before <Callout title="x">inside</Callout> after.',
+    tags: "corpus",
+    tagKinds: KINDS,
+  },
+  "a block tag in a line of a stored tree": {
+    tree: {
+      type: "root",
+      children: [
+        node("p", text("Before "), {
+          type: "element",
+          tagName: "Callout",
+          properties: { title: "x" },
+          children: [text("inside")],
+        }),
+      ],
+    },
+    tags: "corpus",
+    tagKinds: KINDS,
+  },
+};
+
 /** A text and a stored tree using a name every object inherits. */
 export const inheritedNameCases: Readonly<
   Record<string, HydrationFixtureProps>
@@ -219,6 +273,7 @@ export const hydrationCases: Readonly<Record<string, HydrationFixtureProps>> = {
   ...hostileCases,
   ...hostileTreeCases,
   ...nestingCases,
+  ...tagKindCases,
   ...inheritedNameCases,
   ...fuzzCases,
 };

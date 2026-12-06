@@ -9,14 +9,30 @@
     components = defaultComponents,
     idPrefix,
     linkSchemes,
+    tagKinds,
+    limits,
+    onLimit,
   }: MarkdownTreeProps = $props();
 
-  const guarded = $derived(
-    guardTree(tree, { tagNames: components, idPrefix, linkSchemes }),
-  );
+  // A tree past its limits is not drawn at all, never drawn cut short.
+  const drawn = $derived.by(() => {
+    let met = false;
+    const guarded = guardTree(tree, {
+      tagNames: components,
+      idPrefix,
+      linkSchemes,
+      tagKinds,
+      limits,
+      onLimit: (limit) => {
+        met = true;
+        onLimit?.(limit);
+      },
+    });
+    return met ? [] : guarded.children;
+  });
 </script>
 
-<MarkdownNodes nodes={guarded.children} {components} />
+<MarkdownNodes nodes={drawn} {components} />
 
 <!-- @component
 Draws an HTML syntax tree read by `readMarkdown` through design-system

@@ -7,7 +7,7 @@ import {
 } from "@canonical/markdown-core/draw";
 import { render } from "svelte/server";
 import { describe, expect, it, vi } from "vitest";
-import { Probe } from "../../testing/corpus/index.js";
+import { corpusComponents, Probe } from "../../testing/corpus/index.js";
 import {
   admonitionDocument,
   duplicateHeadingsDocument,
@@ -49,6 +49,19 @@ function countNodes(node: { type: string; children?: unknown[] }): number {
       (count, child) => count + countNodes(child as { type: string }),
       0,
     )
+  );
+}
+
+/** Draw a tree with limits on the server, without hydration comments. */
+function draw2(
+  tree: unknown,
+  limits: { maxDepth?: number },
+  onLimit: (limit: "maxDepth" | "maxNodes") => void,
+): string {
+  return normalizeMarkup(
+    render(MarkdownTree, {
+      props: { tree: tree as MarkdownRoot, limits, onLimit },
+    }).body,
   );
 }
 
@@ -163,6 +176,43 @@ describe("MarkdownTree", () => {
     expect(draw(tree)).toContain("<a>Button</a>");
   });
 
+  it("draws nothing for a tree past its limits, and says which", () => {
+    const deep = readMarkdown("> > > > > > > > a").tree;
+    const met: string[] = [];
+    const markup = draw2(deep, { maxDepth: 2 }, (limit) => met.push(limit));
+
+    expect(markup).toBe("");
+    expect(met).toEqual(["maxDepth"]);
+    expect(draw2(deep, {}, (limit) => met.push(limit))).not.toBe("");
+  });
+
+  it("draws a text past its limits as written", () => {
+    expect(
+      normalizeMarkup(
+        render(Markdown, {
+          props: { source: "> > > > a", limits: { maxDepth: 3 } },
+        }).body,
+      ),
+    ).toBe("<p>&gt; &gt; &gt; &gt; a</p>");
+  });
+
+  it("places a declared block tag out of a line of text", () => {
+    const props = {
+      source: 'Before <Callout title="x">inside</Callout> after.',
+      components: corpusComponents,
+    };
+    const declared = normalizeMarkup(
+      render(Markdown, {
+        props: { ...props, tagKinds: { Callout: "block" } },
+      }).body,
+    );
+
+    expect(declared).not.toContain("<aside");
+    expect(normalizeMarkup(render(Markdown, { props }).body)).toContain(
+      "<aside",
+    );
+  });
+
   it("refuses a dangerous link scheme", () => {
     expect(
       () =>
@@ -192,7 +242,7 @@ describe("MarkdownTree", () => {
     expect(draw({ type: "root", children: "x" })).toBe("");
   });
 
-  it("draws a tree nested past the limit without overflowing the stack", () => {
+  it("draws nothing for a tree nested past the limit, without overflowing the stack", () => {
     const deep = { type: "root", children: [] as unknown[] };
     let parent = deep;
     for (let depth = 0; depth < 10_000; depth += 1) {
@@ -206,7 +256,7 @@ describe("MarkdownTree", () => {
       parent = child;
     }
 
-    expect(draw(deep).startsWith("<blockquote><blockquote>")).toBe(true);
+    expect(draw(deep)).toBe("");
   });
 
   it("leaves the tree it is given unchanged", () => {

@@ -17,6 +17,10 @@ export type HydrationFixtureProps = {
   readonly tags: FixtureTags;
   /** Whether to read the text ahead of time and draw the stored tree. */
   readonly stored?: boolean;
+  /** What each tag's component draws, passed to the reader and the guard. */
+  readonly tagKinds?: Readonly<
+    Record<string, "block" | "inline" | "interactive" | undefined>
+  >;
   /** Whether raw HTML in the text is removed rather than shown as text. */
   readonly sanitize?: boolean;
 };

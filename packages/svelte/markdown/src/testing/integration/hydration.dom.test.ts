@@ -11,6 +11,7 @@ import {
   inheritedNameCases,
   modeCases,
   nestingCases,
+  tagKindCases,
 } from "../hydrationCases.js";
 import { isSameMarkup } from "../normalizeMarkup.js";
 import type { HydrationFixtureProps } from "../types.js";
@@ -144,6 +145,15 @@ describe("an element where HTML does not allow it", () => {
 
     expect(kept).toBe(true);
     expect(container.textContent).not.toBe("");
+  });
+});
+
+describe("declared tag kinds", () => {
+  it.each(Object.keys(tagKindCases))("hydrates %s", (name) => {
+    const { container, kept } = serverThenHydrate(name);
+
+    expect(kept).toBe(true);
+    expect(container.querySelector("a a, p aside")).toBeNull();
   });
 });
 

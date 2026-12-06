@@ -10,15 +10,23 @@
     sanitize = true,
     idPrefix,
     linkSchemes,
+    tagKinds,
+    limits,
   }: MarkdownProps = $props();
 
   const tree = $derived(
-    readMarkdown(source, { sanitize, tags: components, idPrefix, linkSchemes })
-      .tree,
+    readMarkdown(source, {
+      sanitize,
+      tags: components,
+      idPrefix,
+      linkSchemes,
+      tagKinds,
+      limits,
+    }).tree,
   );
 </script>
 
-<MarkdownTree {tree} {components} {idPrefix} {linkSchemes} />
+<MarkdownTree {tree} {components} {idPrefix} {linkSchemes} {tagKinds} {limits} />
 
 <!-- @component
 Renders a Markdown document through design-system elements: `readMarkdown`
