@@ -443,5 +443,20 @@ describe("Bridge, for a story with a pose", () => {
         'error    scene turn-on: the pose "settings.off#2" names no frame the scene shows. Its poses are start, settings.off, settings.on, end.',
       );
     });
+    it("tells a panel that opens once the story is gone, until a story is shown again", async () => {
+      await fail("settings.gone", [TURN_ON]);
+      scenes.length = 0;
+      send(EVENT_LISTEN, { listener: "lint", ticks: false });
+      expect(scenes.at(-1)?.map((report) => report.pose)).toEqual([
+        "settings.gone",
+      ]);
+      scenes.length = 0;
+      cleanup();
+      await pose("end");
+      send(EVENT_LISTEN, { listener: "lint", ticks: false });
+      expect(scenes).toEqual([]);
+      wait();
+      expect(scenes.at(-1)?.map((report) => report.pose)).toEqual(["end"]);
+    });
   });
 });

@@ -29,6 +29,7 @@ import {
 import explainPose from "../explainPose.js";
 import findFigure from "../findFigure.js";
 import installPoseRules from "../installPoseRules.js";
+import keepTelling from "../keepTelling.js";
 import recordScene from "../recordScene.js";
 import reportScene from "../reportScene.js";
 import resolvePose from "../resolvePose.js";
@@ -184,7 +185,8 @@ const Bridge = ({ channel, reducedMotion, pose, children }: BridgeProps) => {
   // Draws the scenes that wait at their pose, all in one go. It runs outside React's own work, where a moment
   // can be put on the page at once, and before the page is next painted. Should one of them not show the frame
   // the pose names, none is drawn: the manager is told what scenes there are whether or not a panel listens,
-  // so the lint panel can say what is wrong once the story is gone, and the story fails.
+  // and a panel that comes later is told too, so the lint panel can say what is wrong once the story is gone;
+  // and the story fails.
   const draw = useCallback((): void => {
     drawing.current = false;
     const waiting = Array.from(posing.current, ([id, at]) => {
@@ -200,7 +202,9 @@ const Bridge = ({ channel, reducedMotion, pose, children }: BridgeProps) => {
     if (waiting.length === 0) return;
     const lost = waiting.filter(({ time }) => time === undefined);
     if (lost.length > 0) {
-      emit(EVENT_SCENES, report());
+      const reports = report();
+      emit(EVENT_SCENES, reports);
+      keepTelling(channel, reports);
       const why = lost.map(({ scene, timeline, at }) =>
         explainPose(scene, timeline, at),
       );
@@ -222,7 +226,7 @@ const Bridge = ({ channel, reducedMotion, pose, children }: BridgeProps) => {
     for (const { id, at } of waiting) {
       posed.current.get(id)?.setAttribute(POSED_MARK, at);
     }
-  }, [emit, report]);
+  }, [channel, emit, report]);
 
   // Has a scene wait to be drawn at a pose, with the others that wait, as soon as what React is doing is done.
   const hold = useCallback(
