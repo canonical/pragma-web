@@ -127,6 +127,45 @@ describe("createServerEnvironment", () => {
 
     expect(readRecords()).toEqual([]);
   });
+
+  it("leaves out an answer with data and errors, so its error text never reaches the page", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          data: { viewer: null },
+          errors: [{ message: "SECRET_UPSTREAM_ERROR" }],
+        }),
+      ),
+    );
+    const { environment, readRecords } = createServerEnvironment({
+      graphqlUrl: "https://x.test/gql",
+    });
+
+    await fetchQuery(environment, nameQuery, {})
+      .toPromise()
+      .catch(() => undefined);
+
+    expect(readRecords()).toEqual([]);
+  });
+
+  it("records a successful answer from the endpoint", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ data: { viewer: { name: "Grace" } } })),
+    );
+    const { environment, readRecords } = createServerEnvironment({
+      graphqlUrl: "https://x.test/gql",
+    });
+
+    await fetchQuery(environment, nameQuery, {}).toPromise();
+
+    expect(readRecords()).toEqual([
+      expect.objectContaining({
+        payload: { data: { viewer: { name: "Grace" } } },
+      }),
+    ]);
+  });
 });
 
 afterEach(() => {

@@ -102,6 +102,30 @@ describe("renderPage", () => {
     vi.unstubAllEnvs();
   });
 
+  it("embeds no record and no error text for an answer with data and errors", async () => {
+    vi.stubEnv("VITE_GRAPHQL_URL", "https://api.example.test/graphql");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          data: { viewer: null },
+          errors: [{ message: "SECRET_UPSTREAM_ERROR at db.internal:5432" }],
+        }),
+      ),
+    );
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const html = await (await render("/catalog")).text();
+
+    expect(html).not.toContain("SECRET_UPSTREAM_ERROR");
+    expect(html.slice(html.indexOf("__INITIAL_DATA__"))).toContain(
+      '"relay":{"records":[]}',
+    );
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
   it("logs a failed fetch and still renders the page", async () => {
     vi.stubEnv("VITE_GRAPHQL_URL", "https://api.example.test/graphql");
     vi.stubGlobal(
@@ -119,6 +143,23 @@ describe("renderPage", () => {
     );
     warn.mockRestore();
     vi.unstubAllEnvs();
+  });
+
+  it("rejects with the abort and logs nothing when the client has gone", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const error = vi.spyOn(console, "error");
+    const warn = vi.spyOn(console, "warn");
+
+    await expect(
+      renderPage(
+        new Request("http://localhost/catalog", { signal: controller.signal }),
+        htmlShell,
+      ),
+    ).rejects.toMatchObject({ name: "AbortError" });
+    expect(error).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
 
   it("renders an unknown URL as a 404 page", async () => {

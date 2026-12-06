@@ -34,8 +34,10 @@ const app = express();
 // Any real file under `dist/client`; other paths fall through to the steps.
 app.use(express.static("dist/client", { index: false }));
 app.use(async (req, res, next) => {
+  let request: Request | undefined;
+
   try {
-    const request = toFetchRequest(req, res, origin);
+    request = toFetchRequest(req, res, origin);
 
     await sendFetchResponse(
       res,
@@ -44,6 +46,9 @@ app.use(async (req, res, next) => {
         (await render(request, htmlString)),
     );
   } catch (error) {
+    // The client went away mid-render: nobody is left to answer or to tell.
+    if (request?.signal.aborted) return;
+
     next(error);
   }
 });

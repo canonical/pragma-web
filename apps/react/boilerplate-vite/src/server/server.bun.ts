@@ -60,6 +60,10 @@ Bun.serve({
         (await renderPage(request))
       );
     } catch (error) {
+      // The client went away mid-render: nobody is left to answer or to
+      // tell. The response is discarded with the connection.
+      if (request.signal.aborted) return new Response(null);
+
       // Vite decodes asset paths first: malformed percent-encoding is the
       // client's error.
       if (error instanceof URIError) {

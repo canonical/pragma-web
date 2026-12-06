@@ -7,21 +7,28 @@ import createNetwork from "./createNetwork.js";
 import type { ReplayRecords } from "./types.js";
 
 /**
- * Whether a response is worth replaying: a successful one that carries data.
- * A failed status or an answer with `errors` and no data is left out, so its
- * error text never reaches the page and the browser asks the network again;
- * the server rendered its loading state for it, which the browser's first
- * render also shows while it fetches, so the two still match.
+ * Whether a response is worth replaying: a successful one that carries data
+ * and no `errors`. A failed status, or an answer with `errors` (with data or
+ * without), is left out, so its error text never reaches the page and the
+ * browser asks the network itself; the server rendered its loading state for
+ * it, which the browser's first render also shows while it fetches, so the
+ * two still match.
  */
 const isReplayable: NonNullable<
   CreateReplayCollectorOptions["shouldCapture"]
 > = (_context, output) => {
-  const { data } = output.payload as { readonly data?: unknown };
+  const { data, errors } = output.payload as {
+    readonly data?: unknown;
+    readonly errors?: unknown;
+  };
 
   return (
     (output.status === null || output.status < 400) &&
     data !== undefined &&
-    data !== null
+    data !== null &&
+    (errors === undefined ||
+      errors === null ||
+      (Array.isArray(errors) && errors.length === 0))
   );
 };
 

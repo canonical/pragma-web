@@ -227,7 +227,10 @@ from the filled store.
 network is built with [`relay-runtime-network`](https://www.npmjs.com/package/relay-runtime-network),
 following its README's "SSR request-scoped recipe" and "Replay capture": on
 the server, `createServerEnvironment` adds the library's replay collector, and
-the page embeds the responses it captured; in the browser, `createEnvironment`
+the page embeds the responses it captured. Only an answer that succeeded,
+with data and no `errors`, is captured: a failed or partial answer is left
+out, so no upstream error text reaches the page, and the browser fetches that
+operation itself; in the browser, `createEnvironment`
 answers the first operations from them through the library's hydrated replay
 executor, once each, so the first render fetches nothing, and sends anything
 else to the endpoint.

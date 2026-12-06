@@ -31,6 +31,8 @@ const WARM_TIMEOUT_MS = 5_000;
  *   carries: `index.html` as Vite transforms it in development, the built
  *   `dist/client/index.html` in production.
  * @returns The redirect, or the streamed document with its status.
+ * @throws The request's abort reason when the client has gone before the
+ *   page renders.
  */
 export default async function renderPage(
   request: Request,
@@ -59,6 +61,10 @@ export default async function renderPage(
       console.warn(`Data for ${url} failed; rendering without it.`, error);
     },
   });
+
+  // The client went away while the data loaded: rendering would only fail
+  // on the aborted signal. The abort is thrown for the server to drop.
+  request.signal.throwIfAborted();
 
   if (answer.kind === "redirect") {
     return new Response(null, {
