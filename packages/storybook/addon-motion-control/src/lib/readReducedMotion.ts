@@ -1,4 +1,4 @@
-import { GLOBAL_KEY } from "../constants.js";
+import readSetting from "./readSetting.js";
 import type { MotionControlGlobals } from "./types.js";
 
 /**
@@ -9,8 +9,12 @@ import type { MotionControlGlobals } from "./types.js";
  * scene and the reader's system decide.
  */
 export default function readReducedMotion(
-  globals: MotionControlGlobals = {},
+  globals?: MotionControlGlobals,
 ): boolean | undefined {
-  const setting = globals[GLOBAL_KEY]?.reducedMotion;
-  return setting === "always" ? true : setting === "never" ? false : undefined;
+  const { reducedMotion } = readSetting(globals);
+  return reducedMotion === "always"
+    ? true
+    : reducedMotion === "never"
+      ? false
+      : undefined;
 }

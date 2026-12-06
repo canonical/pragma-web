@@ -16,5 +16,8 @@ describe("readReducedMotion", () => {
     ).toBeUndefined();
     expect(readReducedMotion({ motionControl: {} })).toBeUndefined();
     expect(readReducedMotion()).toBeUndefined();
+    expect(
+      readReducedMotion({ motionControl: "always" as never }),
+    ).toBeUndefined();
   });
 });

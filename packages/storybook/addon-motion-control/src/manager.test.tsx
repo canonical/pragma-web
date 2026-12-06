@@ -135,6 +135,27 @@ describe("manager", () => {
       expect(container.textContent).toBe("Motion:System");
       expect(isLocked()).toBe(false);
     });
+    it("takes a global that holds a word, as a link written by hand may, for the default, and sets a whole setting over it", async () => {
+      vi.mocked(useGlobals).mockReturnValue([
+        { [GLOBAL_KEY]: "always" },
+        updateGlobals,
+        {},
+        {},
+      ]);
+      const { container } = renderAdded(TOOL_ID);
+      expect(container.textContent).toBe("Motion:System");
+      await act(async () => {
+        fireEvent.click(
+          screen.getByRole("button", { name: /^Reduced motion/ }),
+        );
+      });
+      await act(async () => {
+        fireEvent.click(screen.getByRole("option", { name: "Full" }));
+      });
+      expect(updateGlobals).toHaveBeenCalledWith({
+        [GLOBAL_KEY]: { reducedMotion: "never" },
+      });
+    });
     it("is locked while the story sets the global", () => {
       vi.mocked(useGlobals).mockReturnValue([
         { [GLOBAL_KEY]: { reducedMotion: "always" } },

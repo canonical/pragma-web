@@ -19,11 +19,9 @@ import { usePanelShown, useScenes } from "./lib/hooks/index.js";
 import { LintPanel } from "./lib/LintPanel/index.js";
 import { LintTitle } from "./lib/LintTitle/index.js";
 import { Panel } from "./lib/Panel/index.js";
+import readSetting from "./lib/readSetting.js";
 import { Tool } from "./lib/Tool/index.js";
-import type {
-  MotionControlGlobals,
-  MotionControlParameters,
-} from "./lib/types.js";
+import type { MotionControlParameters } from "./lib/types.js";
 
 /** The player, while it is in view: told by the preview where the story's scenes are, and telling it what the reader asks. */
 const PlayerPanel = () => {
@@ -82,11 +80,11 @@ const Toolbar = () => {
   >(PARAM_KEY, {});
   const { recording } = useScenes("tool", { active: false });
   if (disable) return null;
-  const setting = (globals as MotionControlGlobals)[GLOBAL_KEY];
+  const setting = readSetting(globals);
   const busy = recording !== undefined && recording.outcome === undefined;
   return (
     <Tool
-      reducedMotion={setting?.reducedMotion}
+      reducedMotion={setting.reducedMotion}
       locked={
         storyGlobals[GLOBAL_KEY] !== undefined
           ? "set by the story"
