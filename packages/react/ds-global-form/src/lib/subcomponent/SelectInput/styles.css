@@ -11,8 +11,6 @@
    * leaf and icon stack in one grid area, and the leaf's end padding keeps
    * the option text clear of the glyph. */
   .ds.input.select {
-    --ds-stroke-slot: inset 0 calc(-1 * var(--ds-stroke-width)) 0 0
-      var(--ds-stroke-color);
     direction: inherit;
     display: inline-grid;
     align-items: center;

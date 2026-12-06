@@ -196,13 +196,6 @@
     padding-block: 0;
   }
 
-  /* Unlike other chrome, the colour trigger and the inline hex row frame all
-     four edges, at rest and under an error. */
-  .ds.input.color > .color-trigger,
-  .ds.input.color.inline > .hex-input-row {
-    --ds-stroke-slot: inset 0 0 0 var(--ds-stroke-width) var(--ds-stroke-color);
-  }
-
   /* Danger state */
   .danger > .payload .ds.input.color > .color-trigger,
   .danger > .payload .ds.input.color.inline > .hex-input-row {

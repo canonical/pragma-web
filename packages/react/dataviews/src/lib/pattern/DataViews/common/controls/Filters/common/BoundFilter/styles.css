@@ -1,15 +1,36 @@
+@import url("@canonical/styles/spacing-seat.css");
+@import url("@canonical/styles/stroke-paint.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
   /**
    * BoundFilter styles
    *
-   * The controls are native, themed by the page. What this sheet settles is
+   * The native bound uses the shared seat and field inset. This sheet also styles
    * the clear control: the enhancement's, so it appears only once scripting
    * is enabled — at baseline a bound is removed by emptying it and
    * submitting.
    */
   .ds.data-views-filters-bound {
+    & > .input {
+      --ds-stroke-width: var(--dimension-stroke-thickness-medium);
+      --ds-stroke-color: var(--form-input-border-color, var(--color-border));
+      box-sizing: border-box;
+      max-inline-size: 100%;
+      padding-inline: var(--ds-spacing-field);
+      font-family: inherit;
+      color: inherit;
+      background: var(--color-foreground-input);
+
+      @media (forced-colors: active) {
+        &:not(:focus-visible) {
+          outline: var(--ds-stroke-width) solid CanvasText;
+          outline-offset: calc(-1 * var(--ds-stroke-width));
+        }
+      }
+    }
+
     & > .clear {
       display: none;
     }

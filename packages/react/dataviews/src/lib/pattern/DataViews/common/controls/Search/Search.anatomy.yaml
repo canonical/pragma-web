@@ -23,7 +23,7 @@
 # padding, 37/30/30 at Site, Docs and App. Its 1px frame is paint (SP-5), so
 # it takes no layout. The form layer's channels it still reads:
 #   --form-input-padding-inline  --ds-spacing-field
-#   --form-input-border-color    color/border, the painted frame
+#   --form-input-border-color    color/border, the painted block-end stroke
 #
 # Transport, which the DSL does not draw: the root is a GET form carrying
 # the search landmark's role, whose one named control is the search input,

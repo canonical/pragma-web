@@ -332,7 +332,7 @@
     }
 
     &.spacing-control-seat:disabled,
-    &.spacing-control-seat:has(input:disabled) {
+    &.spacing-control-seat:has(input:disabled, select:disabled) {
       --ds-stroke-color: var(--form-input-border-color-disabled);
     }
   }
@@ -388,14 +388,14 @@
       var(--form-focus-ring-color-error);
   }
 
-  /* Forced colours: chrome shows all four edges at rest and on focus, as
-     unseated chrome does once the browser forces its transparent edges
-     visible. An overlay draws them on its ::after. A native control draws
-     its stroke with a border image, which takes no layout and leaves the
-     outline as unseated chrome has it; the browser turns a focused control's
-     border Highlight, so the image follows. */
+  /* Forced colours drop shadows. At rest the overlay helper draws the
+     declared boundary. Keep the four-edge focus cue on the overlay, and
+     preserve the border image and its focus colour for bare native chrome. */
   @media (forced-colors: active) {
-    .ds.input.chrome.spacing-control-seat.stroke-paint-overlay::after {
+    .ds.input.chrome.spacing-control-seat.stroke-paint-overlay:is(
+        :focus-visible,
+        :focus-within
+      )::after {
       border: var(--ds-stroke-width) solid CanvasText;
     }
 

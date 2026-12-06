@@ -15,11 +15,10 @@ import Filters from "../../Filters.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-// Comments and the layer name dropped, so neither prose nor `ds.components`
-// is ever taken for a class selector; whitespace collapsed, so a rule is
-// named by its selector list on one line.
+// Drop comments, imports and the layer name before reading class selectors.
 const sheet = readFileSync(path.join(here, "styles.css"), "utf8")
   .replace(/\/\*[\s\S]*?\*\//g, "")
+  .replace(/@import[^;]*;/g, "")
   .replace(/@layer[^{;]*/g, "")
   .replace(/\s+/g, " ");
 
@@ -57,7 +56,13 @@ describe("BoundFilter stylesheet", () => {
   });
 
   it("renders the structure the stylesheet's combinators assume", () => {
-    expect(mounted().querySelector(":scope > .clear")).not.toBeNull();
+    const bound = mounted();
+    expect(bound.querySelector(":scope > input.input")).toHaveClass(
+      "spacing-control-seat",
+      "stroke-paint",
+      "stroke-block-end",
+    );
+    expect(bound.querySelector(":scope > .clear")).not.toBeNull();
   });
 
   it("writes no length or colour of its own", () => {
@@ -66,7 +71,7 @@ describe("BoundFilter stylesheet", () => {
 
   it("shows the clear control under scripting, and only there", () => {
     expect(sheet).toMatch(
-      /\.ds\.data-views-filters-bound \{ & > \.clear \{ display: none; \} @media \(scripting: enabled\) \{ & > \.clear \{ display: inline-flex; \}/,
+      /& > \.clear \{ display: none; \} @media \(scripting: enabled\) \{ & > \.clear \{ display: inline-flex; \}/,
     );
     expect(sheet.match(/\.clear/g)).toHaveLength(2);
   });

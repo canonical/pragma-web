@@ -4,7 +4,7 @@ import type { SelectInputProps } from "./types.js";
 import "./styles.css";
 
 const componentCssClassName =
-  "ds input select chrome spacing-control-seat stroke-paint stroke";
+  "ds input select chrome spacing-control-seat stroke-paint stroke-paint-overlay stroke-block-end focus-within";
 
 /**
  * Presentational select input — pure markup, no react-hook-form.

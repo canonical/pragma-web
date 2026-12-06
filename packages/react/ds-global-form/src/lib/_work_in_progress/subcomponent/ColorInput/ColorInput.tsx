@@ -131,7 +131,7 @@ export const ColorInput = ({
       className={[
         "hex-input-row",
         !hasSwatches &&
-          "ds input chrome color-inline-seat spacing-control-seat stroke-paint stroke-paint-overlay stroke-block-end focus-within no-separator",
+          "ds input chrome color-inline-seat spacing-control-seat stroke-paint stroke-paint-overlay stroke focus-within no-separator",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -189,7 +189,7 @@ export const ColorInput = ({
     >
       <button
         type="button"
-        className="ds input color-trigger chrome spacing-control-seat stroke-paint stroke-paint-overlay stroke-block-end focus-within"
+        className="ds input color-trigger chrome spacing-control-seat stroke-paint stroke-paint-overlay stroke focus-within"
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
         disabled={disabled}
         {...otherProps}

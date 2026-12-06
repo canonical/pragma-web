@@ -28,8 +28,8 @@
     --form-input-padding-inline: var(--ds-spacing-field);
 
     /* The input is a control on the shared control seat: one body line, the
-       seat's block padding and the seat's closure (SP-2). Its frame is paint
-       (SP-5), so it takes no layout. */
+       seat's block padding and the seat's closure (SP-2). Its block-end
+       stroke is paint (SP-5), so it takes no layout. */
     & > .input {
       box-sizing: border-box;
       block-size: auto;
@@ -37,7 +37,7 @@
       padding-block: var(--ds-control-padding-block);
       padding-inline: var(--form-input-padding-inline);
       border: 0;
-      box-shadow: inset 0 0 0 1px
+      box-shadow: inset 0 calc(-1 * var(--dimension-stroke-thickness-medium)) 0
         var(--form-input-border-color, var(--color-border));
       font: inherit;
       line-height: var(--ds-typography-body-line-height);

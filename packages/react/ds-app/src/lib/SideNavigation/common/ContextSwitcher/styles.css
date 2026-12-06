@@ -22,14 +22,17 @@
         box-sizing: border-box;
         color: var(--color-text);
         background: var(--color-foreground-input);
-        /* Button's existing helper owns its default occupied body seat.
-           Only the bottom paint slot changes; focus and forced colors remain
-           in the shared stroke assembly. */
+        /* Button supplies the control seat and keyboard focus. The field
+           supplies its own block-end stroke. */
         --ds-stroke-width: var(--dimension-stroke-thickness-medium);
         --ds-stroke-color: var(--color-border);
         --ds-stroke-slot: inset 0 calc(-1 * var(--ds-stroke-width)) 0 0
           var(--ds-stroke-color);
         @media (forced-colors: active) {
+          &:not(:focus-visible) {
+            outline-width: 0;
+          }
+
           &::after {
             content: "";
             position: absolute;

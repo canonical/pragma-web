@@ -28,7 +28,7 @@
 
     /* One body line, the seat's block padding and the seat's closure
        (SP-2), so a wrapped input starts one occupied seat below the select;
-       the frame is paint (SP-5), so it takes no layout. */
+       the block-end stroke is paint (SP-5), so it takes no layout. */
     & > .operator,
     & > .input {
       box-sizing: border-box;
@@ -36,7 +36,7 @@
       padding-block: var(--ds-control-padding-block);
       padding-inline: var(--ds-spacing-field);
       border: 0;
-      box-shadow: inset 0 0 0 var(--dimension-stroke-thickness-medium)
+      box-shadow: inset 0 calc(-1 * var(--dimension-stroke-thickness-medium)) 0
         var(--color-border);
       font: inherit;
       line-height: var(--ds-typography-body-line-height);

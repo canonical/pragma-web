@@ -103,7 +103,7 @@ export default function BoundFilter({
       <input
         ref={inputRef}
         id={inputId}
-        className="input"
+        className="ds input spacing-control-seat stroke-paint stroke-block-end"
         {...native}
         name={spellWireKey(definition.field, bound)}
         value={field.input}
