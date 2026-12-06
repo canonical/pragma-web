@@ -5,7 +5,9 @@ import MotionHint from "./MotionHint.js";
 const meta = {
   title: "components/MotionHint",
   component: MotionHint,
-  args: { scene: REMOVE, profile: PROFILE, children: frames },
+  // A story is drawn and plays wherever it stands on the page, so a snapshot or a docs page never shows a
+  // scene waiting to come near the viewport.
+  args: { scene: REMOVE, profile: PROFILE, children: frames, lazy: false },
 } satisfies Meta<typeof MotionHint>;
 
 export default meta;

@@ -50,6 +50,61 @@ describe("describeMoment", () => {
     expect(at([FRAME], 0, 0.08).fade).toBeCloseTo(0.775);
     expect(at([FRAME], 0, 0.5).fade).toBe(1);
   });
+  it("brings in at full strength a frame that comes without the cut, and leaves the others as they were", () => {
+    const steps: Step[] = [FRAME, { frame: "b", hold: 1000, cut: "none" }];
+    expect(at(steps, 1, 0).fade).toBe(1);
+    expect(at(steps, 0, 0).fade).toBe(0.55);
+  });
+
+  describe("under reduced motion", () => {
+    const still = (steps: Step[], index: number, progress: number) =>
+      describeMoment(index, progress, { ...context(steps), reduced: true });
+    it("cuts to every frame at full strength, with its words typed whole", () => {
+      const steps: Step[] = [{ frame: "a", type: true, hold: 600 }];
+      expect(still(steps, 0, 0)).toMatchObject({
+        fade: 1,
+        typing: [{ shown: 1 }],
+      });
+    });
+    it("shows what a step does as it ends, from its first moment, and keeps the time as it is", () => {
+      const steps: Step[] = [
+        FRAME,
+        { do: "drag", dy: 50, move: ".own", ms: 1000 },
+        { do: "type", text: "abc" },
+      ];
+      const early = still(steps, 1, 0.1);
+      expect(early.effects).toEqual([
+        { kind: "roll", selector: ".own", dy: 50 },
+      ]);
+      expect(early.time).toBe(1100);
+      expect(early.progress).toBe(0.1);
+      expect(still(steps, 1, 0.1).sprites).toEqual(
+        still(steps, 1, 0.9).sprites,
+      );
+      expect(still(steps, 2, 0).typing).toEqual([{ shown: 1, text: "abc" }]);
+    });
+    it("stands the symbol still where it acts: a finger down with its ring, a pointer at its target, a key down", () => {
+      const steps: Step[] = [
+        FRAME,
+        { do: "tap", on: ".row" },
+        { do: "click", on: ".row" },
+        { do: "key", k: "Enter" },
+      ];
+      const tap = still(steps, 1, 0);
+      expect(kinds(tap.sprites)).toEqual(["touch", "ring"]);
+      expect(tap.sprites[0]).toMatchObject({ x: 200, y: 350, down: true });
+      expect(tap.pressed).toBe(".row");
+      const click = still(steps, 2, 0);
+      expect(click.sprites[0]).toEqual({ kind: "pointer", x: 200, y: 350 });
+      expect(kinds(click.sprites)).toEqual(["pointer", "ring"]);
+      expect(still(steps, 3, 0).sprites[1]).toEqual({
+        kind: "key",
+        label: "Enter",
+        down: true,
+        opacity: 1,
+      });
+    });
+  });
 
   describe("by touch", () => {
     it("draws a tap as a finger that arrives, goes down, and rings", () => {

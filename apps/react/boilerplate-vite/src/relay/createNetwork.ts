@@ -24,7 +24,10 @@ export interface CreateNetworkOptions {
   readonly graphqlUrl: string | undefined;
   /** Wraps the transport, e.g. to answer from replay records first. */
   readonly executor?: (transport: RelayFetchExecutor) => RelayFetchExecutor;
-  /** Runs closest to the transport, e.g. a replay collector's middleware. */
+  /**
+   * Runs first, around the endpoint's own checks, so it sees only answers
+   * that passed them, e.g. a replay collector's middleware.
+   */
   readonly middleware?: RelayFetchMiddleware;
 }
 
@@ -66,10 +69,10 @@ export default function createNetwork({
   const fetchGraphQL = createFetchPipeline({
     executor: executor(graphqlUrl ? httpExecutor() : localExecutor),
     middlewares: [
+      ...(middleware ? [middleware] : []),
       ...(graphqlUrl
         ? [urlMiddleware({ url: graphqlUrl }), failOnHttpError]
         : []),
-      ...(middleware ? [middleware] : []),
     ],
     getSignal: (_operation, _variables, cacheConfig) =>
       signals.get(cacheConfig),

@@ -127,6 +127,52 @@ describe("createServerEnvironment", () => {
 
     expect(readRecords()).toEqual([]);
   });
+
+  it("fails an answer with data and errors, so neither the store nor the page gets it", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          data: { viewer: null },
+          errors: [{ message: "SECRET_UPSTREAM_ERROR" }],
+        }),
+      ),
+    );
+    const { environment, readRecords } = createServerEnvironment({
+      graphqlUrl: "https://x.test/gql",
+    });
+
+    await expect(
+      fetchQuery(environment, nameQuery, {}).toPromise(),
+    ).rejects.toThrow("The GraphQL endpoint answered NameQuery with errors");
+    expect(readRecords()).toEqual([]);
+    expect(environment.getStore().getSource().getRecordIDs()).not.toContain(
+      "client:root:viewer",
+    );
+  });
+
+  it("records a successful answer's data, without its extensions", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          data: { viewer: { name: "Grace" } },
+          extensions: { cost: 3, host: "db.internal" },
+        }),
+      ),
+    );
+    const { environment, readRecords } = createServerEnvironment({
+      graphqlUrl: "https://x.test/gql",
+    });
+
+    await fetchQuery(environment, nameQuery, {}).toPromise();
+
+    expect(readRecords()).toEqual([
+      expect.objectContaining({
+        payload: { data: { viewer: { name: "Grace" } } },
+      }),
+    ]);
+  });
 });
 
 afterEach(() => {

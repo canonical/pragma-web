@@ -9,30 +9,49 @@ import {
 import mountScenes from "./mountScenes.js";
 
 type Watch = (entries: { target: Element; isIntersecting: boolean }[]) => void;
-let watch: Watch | undefined;
-let watched: Element[];
+/** An observer of the viewport as the test stands it in: what it calls, how it was set, and what it watches. */
+interface Watcher {
+  callback: Watch;
+  options: IntersectionObserverInit;
+  watched: Element[];
+}
+let watchers: Watcher[];
 let fontsReady: () => void;
 let still: boolean;
+
+/** The observer that says when a figure comes near the viewport, and the one that says when it is in view. */
+const near = (): Watcher | undefined =>
+  watchers.find((one) => one.options.rootMargin !== undefined);
+const view = (): Watcher | undefined =>
+  watchers.find((one) => one.options.threshold !== undefined);
+const enter = (watcher: Watcher | undefined, target: Element, inView = true) =>
+  watcher?.callback([{ target, isIntersecting: inView }]);
 
 beforeEach(() => {
   document.body.innerHTML =
     '<div id="out"></div><div id="legend"></div><div data-frame="a" data-code="A1"><input value="Hi"></div>';
   document.documentElement.className = "";
   location.hash = "";
-  watch = undefined;
-  watched = [];
+  watchers = [];
   still = false;
   vi.stubGlobal(
     "IntersectionObserver",
     class {
-      constructor(callback: Watch) {
-        watch = callback;
+      private readonly watcher: Watcher;
+      constructor(callback: Watch, options: IntersectionObserverInit = {}) {
+        this.watcher = { callback, options, watched: [] };
+        watchers.push(this.watcher);
       }
       observe(element: Element): void {
-        watched.push(element);
+        this.watcher.watched.push(element);
+      }
+      unobserve(element: Element): void {
+        this.watcher.watched = this.watcher.watched.filter(
+          (one) => one !== element,
+        );
       }
       disconnect(): void {
-        watched = [];
+        this.watcher.watched = [];
       }
     },
   );
@@ -101,41 +120,112 @@ describe("mountScenes", () => {
       second.players.map((player) => player.root.classList.contains("mo-one")),
     ).toEqual([true, false]);
   });
-  it("plays a scene while it is in view", () => {
+  it("draws a figure's frames only once it comes near the viewport, showing its first frame until then", () => {
     const mounted = mount();
     const [touch, mouse] = mounted.players;
-    expect(watched).toEqual([touch?.root, mouse?.root]);
-    watch?.([
+    expect(near()?.watched).toEqual([touch?.root, mouse?.root]);
+    expect(near()?.options.rootMargin).toBe("100%");
+    expect(touch?.prepared).toBe(false);
+    expect(touch?.screen.querySelector(".line")).not.toBeNull();
+    expect(touch?.screen.style.height).toBe("");
+    const fit = vi.spyOn(touch as NonNullable<typeof touch>, "fit");
+    enter(near(), touch?.root as Element);
+    enter(near(), document.body);
+    expect(touch?.prepared).toBe(true);
+    expect(fit).toHaveBeenCalledOnce();
+    expect(mouse?.prepared).toBe(false);
+    expect(near()?.watched).toEqual([mouse?.root]);
+  });
+  it("plays a scene while it is in view, and goes on from where it was when it comes back", () => {
+    const mounted = mount();
+    const [touch, mouse] = mounted.players;
+    expect(view()?.watched).toEqual([touch?.root, mouse?.root]);
+    view()?.callback([
       { target: touch?.root as Element, isIntersecting: true },
       { target: document.body, isIntersecting: true },
     ]);
     expect(touch?.playing).toBe(true);
+    expect(touch?.prepared).toBe(true);
     expect(mouse?.playing).toBe(false);
-    watch?.([
-      { target: touch?.root as Element, isIntersecting: false },
-      { target: document.body, isIntersecting: false },
-    ]);
+    touch?.poseAt(1500);
+    enter(view(), touch?.root as Element, false);
+    expect(touch?.playing).toBe(false);
+    expect(touch?.clock).toBe(1500);
+    enter(view(), touch?.root as Element);
+    expect(touch?.playing).toBe(true);
+    expect(touch?.clock).toBe(1500);
+    mounted.destroy();
+  });
+  it("leaves a scene the reader paused as it is when it comes back into view", () => {
+    const mounted = mount();
+    const touch = mounted.players.at(0);
+    enter(view(), touch?.root as Element);
+    touch?.pause();
+    enter(view(), touch?.root as Element, false);
+    enter(view(), touch?.root as Element);
     expect(touch?.playing).toBe(false);
   });
-  it("does not play by itself when told not to, or when the reader asks for less motion", () => {
-    mount({ autoplay: false });
-    expect(watch).toBeUndefined();
+  it("does not start a scene by itself when told not to, but still stops and goes on with the viewport", () => {
+    const mounted = mount({ autoplay: false });
+    const touch = mounted.players.at(0);
+    enter(view(), touch?.root as Element);
+    expect(touch?.playing).toBe(false);
+    touch?.play();
+    enter(view(), touch?.root as Element, false);
+    expect(touch?.playing).toBe(false);
+    enter(view(), touch?.root as Element);
+    expect(touch?.playing).toBe(true);
+    mounted.destroy();
+  });
+  it("draws and plays every scene at once when told not to watch the viewport, or where it cannot", () => {
+    const eager = mount({ lazy: false });
+    expect(watchers).toEqual([]);
+    expect(eager.players.map((player) => player.prepared)).toEqual([
+      true,
+      true,
+    ]);
+    expect(eager.players.map((player) => player.playing)).toEqual([true, true]);
+    eager.destroy();
+    vi.stubGlobal("IntersectionObserver", undefined);
+    const blind = mount({ autoplay: false });
+    expect(blind.players.map((player) => player.prepared)).toEqual([
+      true,
+      true,
+    ]);
+    expect(blind.players.map((player) => player.playing)).toEqual([
+      false,
+      false,
+    ]);
+  });
+  it("plays for a reader who asks for reduced motion, each step a cut to its end", () => {
     still = true;
-    mount();
-    expect(watch).toBeUndefined();
+    const mounted = mount();
+    const touch = mounted.players.at(0);
+    enter(view(), touch?.root as Element);
+    expect(touch?.playing).toBe(true);
+    mounted.destroy();
+    const asked = mount({ reducedMotion: false });
+    asked.pose("touch", 0, 0);
+    expect(asked.players.at(0)?.screen.style.opacity).toBe("0.55");
+    still = false;
+    const forced = mount({ reducedMotion: true });
+    forced.pose("touch", 0, 0);
+    expect(forced.players.at(0)?.screen.style.opacity).toBe("1");
   });
   it("fits again when fonts arrive and when the window settles on a new size", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const mounted = mount();
+    // A figure not yet near the viewport is fitted when it comes near, not before.
+    mounted.players.at(0)?.prepare();
     const fits = mounted.players.map((player) => vi.spyOn(player, "fit"));
     fontsReady();
     await Promise.resolve();
     await Promise.resolve();
-    expect(fits.map((fit) => fit.mock.calls.length)).toEqual([1, 1]);
+    expect(fits.map((fit) => fit.mock.calls.length)).toEqual([1, 0]);
     window.dispatchEvent(new Event("resize"));
     window.dispatchEvent(new Event("resize"));
     vi.advanceTimersByTime(200);
-    expect(fits.map((fit) => fit.mock.calls.length)).toEqual([2, 2]);
+    expect(fits.map((fit) => fit.mock.calls.length)).toEqual([2, 0]);
   });
   it("poses a scene at any moment, pausing it", () => {
     const mounted = mount();
@@ -216,7 +306,7 @@ describe("mountScenes", () => {
     mounted.destroy();
     expect(figures()).toBe(0);
     expect(mounted.players).toEqual([]);
-    expect(watched).toEqual([]);
+    expect(watchers.flatMap((watcher) => watcher.watched)).toEqual([]);
     expect(stop.mock.calls.map(([name]) => name).sort()).toEqual([
       "hashchange",
       "resize",

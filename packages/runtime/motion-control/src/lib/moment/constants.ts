@@ -1,3 +1,5 @@
+import type { Action } from "../cast/index.js";
+
 /** How far into a click the pointer has reached its target and presses it. */
 export const CLICK_PRESS = 0.6;
 
@@ -38,6 +40,24 @@ export const ERASING_KEYS: readonly string[] = ["backspace"];
 
 /** How long a frame takes to come to full strength after a cut, in milliseconds. */
 export const CUT_FADE = 160;
+
+/**
+ * Where each interaction's symbol stands still when the reader asks for reduced motion, as a progress through
+ * its step: at its target, at full strength, and pressing where it presses. A tap and a click show their ring
+ * half spread, a key is down, and a hold, a slide, a scroll and a move show where they end.
+ */
+export const SETTLED: Readonly<
+  Record<Exclude<Action, "type" | "wait">, number>
+> = {
+  tap: (TAP_PRESS + PRESS_RELEASE) / 2,
+  hold: 1,
+  slide: 1,
+  drag: 1,
+  move: 1,
+  click: (CLICK_PRESS + 1) / 2,
+  wheel: 1,
+  key: (KEY_DOWN + KEY_UP) / 2,
+};
 
 /** How long the name of an interaction takes to fade once its frame has come, in milliseconds. */
 export const PATTERN_FADE = 350;

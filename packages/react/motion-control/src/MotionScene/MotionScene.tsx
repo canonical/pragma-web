@@ -41,6 +41,8 @@ const MotionScene = ({
   practice,
   loop,
   autoPlay,
+  lazy,
+  reducedMotion,
   onStep,
   onEnd,
   className,
@@ -56,6 +58,8 @@ const MotionScene = ({
     practice,
     loop,
     autoPlay,
+    lazy,
+    reducedMotion,
     onStep,
     onEnd,
   });

@@ -13,6 +13,7 @@ import {
 import express from "express";
 import { createServer as createViteServer } from "vite";
 import { respondToPreferenceForm } from "./handlePreferenceForm.js";
+import isClientAbort from "./isClientAbort.js";
 import readOrigin from "./readOrigin.js";
 
 const vite = await createViteServer({
@@ -50,8 +51,10 @@ const app = express();
 
 app.use(vite.middlewares);
 app.use(async (req, res, next) => {
+  let request: Request | undefined;
+
   try {
-    const request = toFetchRequest(req, res, origin);
+    request = toFetchRequest(req, res, origin);
 
     await sendFetchResponse(
       res,
@@ -60,6 +63,9 @@ app.use(async (req, res, next) => {
         (await renderPage(request)),
     );
   } catch (error) {
+    // The client went away mid-render: nobody is left to answer or to tell.
+    if (isClientAbort(request, error)) return;
+
     vite.ssrFixStacktrace(error as Error);
     next(error);
   }

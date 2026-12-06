@@ -34,6 +34,8 @@ const TourExample = ({
   practice,
   loop,
   autoPlay,
+  lazy,
+  reducedMotion,
   onStep,
   onEnd,
   children,
@@ -92,6 +94,8 @@ const TourExample = ({
             practice={practice}
             loop={loop}
             autoPlay={autoPlay}
+            lazy={lazy}
+            reducedMotion={reducedMotion}
             onEnd={onEnd}
             onStep={(index) => {
               setStep(index);
