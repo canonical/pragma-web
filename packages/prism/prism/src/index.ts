@@ -3,7 +3,8 @@
  * command palette and search page, read from the site's own route table; the
  * four projections that draw any thing of the graph from its slots, and the
  * provider through which a site replaces them, or the component that draws
- * text from the graph; and the helpers its routes fetch their data with. The server step is at `@canonical/prism/server`.
+ * text from the graph; and the helpers its routes fetch their data with.
+ * The server step is at `@canonical/prism/server`.
  *
  * @packageDocumentation
  */

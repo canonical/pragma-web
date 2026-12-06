@@ -6,6 +6,7 @@ import {
   RecordSource,
   Store,
 } from "relay-runtime";
+import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
 import { type TestThing, things } from "./fixtures.js";
 import { testSchema } from "./schema.js";
 
@@ -39,15 +40,19 @@ const rootValue = {
 /**
  * A Relay environment whose network runs each operation, by its text,
  * against the test schema and the fixtures, in the same process. Records
- * are keyed by `uri`, as a site's environment keys them. `hold`, when given,
+ * are keyed by `uri`, as a site's environment keys them, and the store can
+ * start from given records. `hold`, when given,
  * is awaited before each answer, so a test can decide when one arrives.
  */
 export default function createTestEnvironment({
   hold,
+  records,
 }: {
   readonly hold?: (
     variables: Readonly<Record<string, unknown>>,
   ) => Promise<void>;
+  /** Records to start the store with, as a browser starts from the server's. */
+  readonly records?: RecordMap;
 } = {}): Environment {
   return new Environment({
     getDataID: (value: { readonly [key: string]: unknown }) =>
@@ -62,6 +67,6 @@ export default function createTestEnvironment({
         rootValue,
       })) as GraphQLResponse;
     }),
-    store: new Store(new RecordSource()),
+    store: new Store(new RecordSource(records)),
   });
 }
