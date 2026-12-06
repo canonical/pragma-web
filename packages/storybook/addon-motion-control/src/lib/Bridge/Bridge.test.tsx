@@ -252,6 +252,30 @@ describe("Bridge", () => {
     });
   });
 
+  describe("a bridge inside another", () => {
+    it("does nothing of its own: the story is joined once, and each command runs once", async () => {
+      vi.mocked(recordGif).mockResolvedValue(new Uint8Array());
+      render(
+        <Story>
+          <Story>
+            <Scene key="on" />
+          </Story>
+        </Story>,
+      );
+      expect(ready).toBe(1);
+      listen();
+      wait();
+      expect(scenes).toHaveLength(1);
+      const [on] = readIds() as [string];
+      ask({ id: on, type: "speed" });
+      wait();
+      expect(readTick(on)?.speed).toBe(2);
+      ask({ id: on, type: "record", format: "gif" });
+      await settle();
+      expect(recordGif).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe("the toolbar's settings", () => {
     it("wins over a scene's own props", () => {
       render(

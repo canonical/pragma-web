@@ -43,6 +43,9 @@ const useScenes = (
   const [ticks, setTicks] = useState<Record<string, SceneTick>>({});
   const [recording, setRecording] = useState<Recording>();
   const listen = useRef<() => void>(undefined);
+  // A listener that does not want ticks keeps none, so it does not draw again as the scenes move.
+  const wants = useRef(wantsTicks);
+  wants.current = wantsTicks;
   // Another story forgets this one's scenes and recording, whether or not it has a bridge to say it is ready.
   const forget = (): void => {
     setReports([]);
@@ -53,11 +56,13 @@ const useScenes = (
     [STORY_CHANGED]: forget,
     [CURRENT_STORY_WAS_SET]: forget,
     [EVENT_SCENES]: (told: SceneReport[]) => setReports(told),
-    [EVENT_TICKS]: (moved: SceneTick[]) =>
+    [EVENT_TICKS]: (moved: SceneTick[]) => {
+      if (!wants.current) return;
       setTicks((all) => ({
         ...all,
         ...Object.fromEntries(moved.map((tick) => [tick.id, tick])),
-      })),
+      }));
+    },
     [EVENT_RECORDING]: (told: Recording) => setRecording(told),
     [EVENT_READY]: () => {
       forget();

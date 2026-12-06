@@ -128,4 +128,15 @@ describe("useScenes", () => {
       });
     }
   });
+  it("keeps no ticks for a listener that does not want them, so it does not draw again as the scenes move", () => {
+    let draws = 0;
+    const { result } = renderHook(() => {
+      draws += 1;
+      return useScenes("lint-title");
+    });
+    const before = draws;
+    hear(EVENT_TICKS, [makeTick("a", { playing: true })]);
+    expect(result.current.ticks).toEqual({});
+    expect(draws).toBe(before);
+  });
 });

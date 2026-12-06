@@ -3,7 +3,7 @@ import {
   MotionProvider,
   type UseMotionResult,
 } from "@canonical/react-motion-control";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useContext, useEffect, useRef } from "react";
 import {
   EVENT_COMMAND,
   EVENT_LISTEN,
@@ -19,6 +19,7 @@ import recordScene from "../recordScene.js";
 import reportScene from "../reportScene.js";
 import tickScene from "../tickScene.js";
 import type { Command, Listening, Recording, RecordStop } from "../types.js";
+import Context from "./Context.js";
 import type { BridgeProps } from "./types.js";
 
 /** A use of a scene in the story, as it last said it plays. */
@@ -37,12 +38,14 @@ interface Listener {
  * Joins the scenes of a story to the manager. It forces the toolbar's settings on them, tells the manager what
  * scenes there are and where each of them is while a panel listens, and moves them as the manager asks. A
  * story holds one bridge, made afresh for each story, so the manager hears of the scenes of the story in view
- * only.
+ * only; a bridge inside another does nothing of its own.
  *
  * What scenes there are is told when one comes, goes or is laid out again; where they are, in small ticks of
  * the scenes that moved, gathered every `REPORT_INTERVAL`. Nothing is told while nobody listens.
  */
 const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
+  // A story wrapped twice, as by the preview and by its own decorators, is joined to the manager once.
+  const nested = useContext(Context);
   const played = useRef(new Map<string, Played>());
   const listeners = useRef(new Map<string, Listener>());
   const recordings = useRef(new Map<string, AbortController>());
@@ -154,6 +157,7 @@ const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
   );
 
   useEffect(() => {
+    if (nested) return;
     mounted.current = true;
     const current = {
       listeners: listeners.current,
@@ -230,17 +234,20 @@ const Bridge = ({ channel, reducedMotion, lazy, children }: BridgeProps) => {
         controller.abort("gone" satisfies RecordStop);
       }
     };
-  }, [channel, emit, record, schedule]);
+  }, [channel, emit, record, schedule, nested]);
 
+  if (nested) return children;
   return (
-    <MotionProvider
-      force
-      reducedMotion={reducedMotion}
-      lazy={lazy}
-      onMotion={onMotion}
-    >
-      {children}
-    </MotionProvider>
+    <Context value>
+      <MotionProvider
+        force
+        reducedMotion={reducedMotion}
+        lazy={lazy}
+        onMotion={onMotion}
+      >
+        {children}
+      </MotionProvider>
+    </Context>
   );
 };
 

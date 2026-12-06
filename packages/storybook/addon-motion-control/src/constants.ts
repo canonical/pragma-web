@@ -42,6 +42,12 @@ export const REDUCED_MOTION_SETTINGS: ReducedMotionSetting[] = [
 /** The settings of the toolbar's place to play: as each scene says, only near the viewport, or everywhere. */
 export const LAZY_SETTINGS: LazySetting[] = ["scene", "near", "everywhere"];
 
+/**
+ * The width from which Storybook lays the manager out for a desktop, as its own layout does; below it, the
+ * addon panels are in a drawer that is only drawn while it is open.
+ */
+export const DESKTOP_QUERY = "(min-width: 600px)";
+
 /** How long the preview gathers changes before it tells the manager, in milliseconds. */
 export const REPORT_INTERVAL = 50;
 /** How often a listening panel says it still listens, in milliseconds. */

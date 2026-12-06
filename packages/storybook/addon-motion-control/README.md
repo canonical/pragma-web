@@ -39,13 +39,22 @@ export default createConfig("react", {
 });
 ```
 
-Its preview wraps every story in `withMotionControl`. A Storybook that does not load the addon's preview annotations adds the decorator itself:
+Its preview wraps every story in `withMotionControl` and starts the toolbar's two globals at their defaults. A Storybook that does not load the addon's preview annotations adds both itself, since Storybook refuses to set a global it was not given at the start:
 
 ```typescript
-import { withMotionControl } from "@canonical/storybook-addon-motion-control";
+import {
+  KEY_LAZY,
+  KEY_REDUCED_MOTION,
+  withMotionControl,
+} from "@canonical/storybook-addon-motion-control";
 
-export default { decorators: [withMotionControl] };
+export default {
+  decorators: [withMotionControl],
+  initialGlobals: { [KEY_REDUCED_MOTION]: "user", [KEY_LAZY]: "scene" },
+};
 ```
+
+A story wrapped twice, by the addon's preview and by its own decorators, is joined to the manager once: a `withMotionControl` inside another does nothing of its own.
 
 ## Per story
 
@@ -76,9 +85,9 @@ parameters: {
 
 `withMotionControl` wraps the story in `MotionProvider` from `@canonical/react-motion-control`, with `force` on so the toolbar's settings win over each scene's own props, and over a `MotionProvider force` the story puts inside it: the outermost forcing provider wins. The provider calls its `onMotion` with an id for each use of a scene, the scene and what `useMotion` gives for it, again as the scene moves, and with `null` once the scene is gone; the addon keeps the scenes by id and moves them as the panel asks with `play`, `pause`, `seek`, `stepKeyframe`, `cycleSpeed` and `setLoop`.
 
-The preview tells the manager only while a panel listens. Storybook draws every panel at once and tells each it is active, so a panel listens only while it is the one picked and the panel area is open, as `getIsPanelShown()` measures it (closing it by its button, the `A` key or full screen leaves it no size): it says so then and every two seconds, and that it stops when it is no longer in view; the preview stops on its own after five seconds without word. It tells what scenes there are when one comes, goes or is laid out again, and in between only small ticks of the scenes that moved, gathered every 50 ms. The React package knows nothing of Storybook: the addon depends on it, never the reverse.
+The preview tells the manager only while a panel listens. Storybook draws every panel at once and tells each it is active, so a panel listens only while it is the one picked and the panel area is open, as `getIsPanelShown()` measures it (closing it by its button, Alt+A or full screen leaves it no size; on a narrow screen the panels are in a drawer that is drawn only while open): it says so then and every two seconds, and that it stops when it is no longer in view; the preview stops on its own after five seconds without word. It tells what scenes there are when one comes, goes or is laid out again, and in between only small ticks of the scenes that moved, gathered every 50 ms. The React package knows nothing of Storybook: the addon depends on it, never the reverse.
 
-The manager's files import the panels and the toolbar from their own folders, so the manager's bundle holds no preview code, and compile their JSX to `React.createElement` of the React the manager provides; a test bundles the manager entry as Storybook does to keep it so.
+The manager's files import the panels and the toolbar from their own folders, so the manager's bundle holds no preview code, and compile their JSX to `React.createElement` of the React the manager provides; a test compiles the package with its own build configuration and bundles the compiled manager entry as Storybook does, to keep it so.
 
 ## Development
 
