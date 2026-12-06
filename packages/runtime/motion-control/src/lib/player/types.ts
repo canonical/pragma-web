@@ -156,11 +156,19 @@ export interface MountOptions {
   /** The id of the one scene to show; otherwise the page's `#hash` chooses. */
   solo?: string;
   /**
-   * Play while in view. On when left out, for a reader who asks for reduced motion too, who sees each step as a
-   * cut to its end. A page that would rather such a reader start each scene themselves passes
+   * Whether each scene starts playing by itself: when it first comes into view, or at once when `lazy` is off.
+   * On when left out, for a reader who asks for reduced motion too, who sees each step as a cut to its end. A
+   * page that would rather such a reader start each scene themselves passes
    * `autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches`.
    */
   autoplay?: boolean;
+  /**
+   * Whether a figure works only near the viewport: it draws its frames once it comes near, and its clock runs
+   * only while it is in view, pausing when it leaves and going on from there when it comes back. A scene the
+   * reader paused stays paused. On when left out; where the browser cannot watch the viewport, it is off. Off,
+   * every figure is drawn at once and plays wherever it is, as a story or a visual test needs.
+   */
+  lazy?: boolean;
   /**
    * Whether to play for a reader who asked for reduced motion: every step is then shown as a cut to its end
    * state, and the scenes still play. As the reader's `prefers-reduced-motion` says when left out.
@@ -231,6 +239,11 @@ export interface PlayerContext {
   loop?: boolean;
   /** Whether each step is shown as a cut to its end state, for a reader who asked for reduced motion. */
   reducedMotion?: boolean;
+  /**
+   * Whether the figure waits for `prepare` before drawing its frames, showing its first frame as it is until
+   * then. It draws them at once when left out.
+   */
+  deferred?: boolean;
   /** Called when the step in view changes, with its index. */
   onStep?: (index: number) => void;
   /** Called when the scene reaches its end. */

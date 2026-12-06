@@ -95,7 +95,19 @@ Make a page that mounts with `solo` and `embedded`, and point an iframe at it:
 mountScenes({ scenes, into, solo: "remove", embedded: true });
 ```
 
-On the page that holds the iframe, `fitEmbeds()` gives each iframe the height its page announces, so nothing scrolls inside a frame. The two pages find each other whichever loads first. A clip plays only while it is in view, inside an iframe as well.
+On the page that holds the iframe, `fitEmbeds()` gives each iframe the height its page announces, so nothing scrolls inside a frame. The two pages find each other whichever loads first. A clip plays only while it is in view, inside an iframe as well (see below).
+
+### Work only near the viewport
+
+A page can hold dozens of figures. Each one draws its frames only once it comes near the viewport, within one viewport's height, and until then shows its first frame as it is, so the page has its height. Its clock runs only while it is in view: it starts by itself the first time, pauses when it leaves, and goes on from where it was when it comes back. A scene the reader paused stays paused, and `autoplay: false` keeps every scene from starting by itself while still pausing one the reader started.
+
+Some hosts need every figure live at once, such as a story in a component workshop or a visual snapshot test. Mount them with `lazy` off:
+
+```typescript
+mountScenes({ scenes, into, lazy: false });
+```
+
+Every figure is then drawn as it is mounted and, unless `autoplay` is off, plays at once wherever it stands. Where the browser has no `IntersectionObserver`, the player works as if `lazy` were off.
 
 ### Play for a reader who asks for reduced motion
 
@@ -233,7 +245,7 @@ The scene plays up to the step, shows its symbol where the press is wanted, says
 
 ### Follow a scene from the page, and take it down
 
-`onStep` and `onEnd` say where a scene is; `destroy` stops every scene, takes the figures off the page and stops listening to the window.
+`onStep` and `onEnd` say where a scene is; `destroy` stops every scene, takes the figures off the page and stops listening to the window and watching the viewport.
 
 ```typescript
 const mounted = mountScenes({
