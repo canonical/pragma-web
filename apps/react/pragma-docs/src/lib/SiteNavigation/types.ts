@@ -1,6 +1,4 @@
-import type { HTMLAttributes } from "react";
-
-export type SiteNavigationProps = Omit<
-  HTMLAttributes<HTMLDivElement>,
-  "children"
->;
+export interface SiteNavigationProps {
+  /** Extra classes for the column. */
+  readonly className?: string;
+}

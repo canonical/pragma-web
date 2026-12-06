@@ -1,4 +1,5 @@
 import { route } from "@canonical/router-core";
+import { createElement } from "react";
 import { DefinitionsIcon } from "#lib/LensIcons";
 import { DefinitionsPage } from "./DefinitionsPage/index.js";
 import { warmDefinitions } from "./definitionsQuery.js";
@@ -15,7 +16,12 @@ const routes = {
     content: DefinitionsPage,
     warm: warmDefinitions,
     meta: {
-      lens: { label: "Definitions", icon: DefinitionsIcon, shortcut: "3" },
+      lens: {
+        label: "Definitions",
+        order: 3,
+        icon: createElement(DefinitionsIcon),
+        shortcut: "3",
+      },
       strip: definitionsStripSlots,
     },
   }),

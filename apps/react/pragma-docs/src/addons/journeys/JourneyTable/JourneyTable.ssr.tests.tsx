@@ -14,7 +14,7 @@ import { RouterProvider } from "@canonical/router-react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createStaticRouter } from "#lib/router";
-import { appRoutes, middleware, notFoundRoute } from "../../../routes.js";
+import { appRoutes, notFoundRoute } from "../../../routes.js";
 import { JOURNEY_MODEL } from "../__fixtures__/journeyModel.js";
 import { buildJourneyRows, DEFAULT_TABLE_STATE } from "../journeyTableModel.js";
 import JourneyTable from "./JourneyTable.js";
@@ -32,7 +32,6 @@ const renderServer = (): string =>
   renderToString(
     <RouterProvider
       router={createStaticRouter(appRoutes, "/journeys", {
-        middleware: [...middleware],
         notFound: notFoundRoute,
       })}
     >

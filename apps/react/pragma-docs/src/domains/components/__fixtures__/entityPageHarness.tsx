@@ -14,7 +14,7 @@ import type { ReactElement } from "react";
 import { RelayEnvironmentProvider } from "react-relay";
 import type { FetchFunction } from "relay-runtime";
 import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
-import { createEnvironment } from "#relay";
+import { createTestEnvironment } from "#testing";
 import formatDocumentTitle from "../../../formatDocumentTitle.js";
 import { ComponentEntityPage } from "../ComponentEntityPage/index.js";
 
@@ -34,7 +34,7 @@ export const entityPageAt = (
 ): ReactElement => (
   <HeadProvider titleTemplate={formatDocumentTitle}>
     <RelayEnvironmentProvider
-      environment={createEnvironment({ records, fetchFn })}
+      environment={createTestEnvironment({ records, fetchFn })}
     >
       <ComponentEntityPage params={{ uri }} />
     </RelayEnvironmentProvider>

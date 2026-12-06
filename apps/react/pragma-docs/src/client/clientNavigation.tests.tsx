@@ -32,10 +32,10 @@ import type { FetchFunction } from "relay-runtime";
 import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createStaticRouter } from "#lib/router";
-import { createEnvironment } from "#relay";
+import { createTestEnvironment } from "#testing";
 import catalogRecords from "../domains/components/__fixtures__/catalogRecords.js";
 import componentEntityRecordsButton from "../domains/components/__fixtures__/componentEntityRecordsButton.js";
-import { appRoutes, middleware, notFoundRoute } from "../routes.js";
+import { appRoutes, notFoundRoute } from "../routes.js";
 import Shell from "../Shell.js";
 
 (
@@ -81,9 +81,8 @@ const renderSeededServerHtml = (
 ): string =>
   renderToString(
     <Shell
-      environment={createEnvironment({ records, fetchFn })}
+      context={{ environment: createTestEnvironment({ records, fetchFn }) }}
       router={createStaticRouter(appRoutes, url, {
-        middleware: [...middleware],
         notFound: notFoundRoute,
       })}
     />,
@@ -95,10 +94,11 @@ const hydrate = (
   records: RecordMap,
   onRecoverableError: () => void,
 ): Root => {
-  const environment = createEnvironment({ records });
+  // The store starts from the records, as the server's did; a browser that
+  // replays the server's answers instead is covered by entry.tests.tsx.
+  const environment = createTestEnvironment({ records });
   const router = createRouter(appRoutes, {
     adapter: createBrowserAdapter(),
-    middleware: [...middleware],
     notFound: notFoundRoute,
     hydratedState: {
       href: CATALOG_URL,
@@ -111,7 +111,7 @@ const hydrate = (
 
   return hydrateRoot(
     container,
-    <Shell environment={environment} router={router} />,
+    <Shell context={{ environment }} router={router} />,
     { onRecoverableError },
   );
 };

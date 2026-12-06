@@ -2,36 +2,47 @@
 // emitted in the order the bundler evaluates the modules that import it, and
 // the layer order a browser applies is the one it reads first.
 import "../styles/index.css";
-import type { PageData } from "@canonical/prism";
-import { INITIAL_DATA_KEY } from "@canonical/react-ssr/renderer/constants";
 import { createBrowserAdapter, createRouter } from "@canonical/router-core";
 import { hydrateRoot } from "react-dom/client";
 import { createEnvironment } from "#relay";
-import { appRoutes, middleware, notFoundRoute } from "../routes.js";
+import { appRoutes, notFoundRoute } from "../routes.js";
 import Shell from "../Shell.js";
+import isRoutable from "./isRoutable.js";
+import readPageData from "./readPageData.js";
 
-// 1. What the server embedded in the page. The client-only `dev` and
-//    `preview` scripts render no page on the server, so there is none.
-const page = (window as unknown as Record<string, PageData | undefined>)[
-  INITIAL_DATA_KEY
-];
+// 1. What the server embedded in the page, if it rendered one.
+const page = readPageData(window);
 
-// 2. The page's Relay environment, holding the records the server fetched,
-//    so the first render fetches nothing.
-const environment = createEnvironment({ records: page?.records });
-
-// 3. The router, resuming the server's match; each route's `warm` fetches
-//    into the environment it gets as `context`.
-const router = createRouter(appRoutes, {
-  adapter: createBrowserAdapter(),
-  middleware,
-  notFound: notFoundRoute,
-  hydratedState: page?.router,
-  context: { environment },
+// 2. The page's Relay environment, answering first from the answers the
+//    server captured, so the first render fetches nothing; the replay ends
+//    on the first navigation.
+const replay = new AbortController();
+const environment = createEnvironment({
+  graphqlUrl: page?.data?.graphqlUrl,
+  records: page?.data?.records,
+  replayUntil: replay.signal,
 });
+const context = { environment };
 
-// 4. Hydrate the server's HTML with the tree the server rendered.
-const container = document.getElementById("root");
-if (!container) throw new Error('Root element "#root" not found');
+// An address that does not decode cannot be routed in the browser either:
+// the not-found page the server rendered for it stays as it is, without
+// scripts.
+if (isRoutable(window.location.pathname)) start();
 
-hydrateRoot(container, <Shell environment={environment} router={router} />);
+function start(): void {
+  // 3. The router, resuming the server's match; each route's `warm` fetches
+  //    into the environment it gets as `context`.
+  const router = createRouter(appRoutes, {
+    adapter: createBrowserAdapter(),
+    notFound: notFoundRoute,
+    hydratedState: page?.router,
+    context,
+  });
+  router.subscribeToNavigation(() => replay.abort());
+
+  // 4. Hydrate the server's HTML with the tree the server rendered.
+  const container = document.getElementById("root");
+  if (!container) throw new Error('Root element "#root" not found');
+
+  hydrateRoot(container, <Shell context={context} router={router} />);
+}

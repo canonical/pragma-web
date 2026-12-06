@@ -4,14 +4,14 @@
  * Wire-format regression tests for the client HTTP network.
  *
  * These drive the REAL fetch pipeline (createRelayRuntimeNetwork +
- * urlMiddleware + persistedQueryMiddleware + httpExecutor) against a stubbed
+ * urlMiddleware + persistedQueryMiddleware + httpExecutor, from createNetwork) against a stubbed
  * `globalThis.fetch`, pinning the one thing every mocked-fetchFn suite in
  * this app cannot see: the actual HTTP request that leaves the browser.
  *
  * History: the pipeline's request envelope starts `body: null`, and the
  * original wiring passed only `urlMiddleware` — so every client-side query
  * POSTed an empty body and the server answered 400 "Missing query" while
- * SSR (in-process fetchFn, no HTTP) worked. Found by manual testing, not by
+ * SSR (in-process, no HTTP) worked. Found by manual testing, not by
  * any suite.
  *
  * Test 1 is the guard: it inspects the outgoing `RequestInit` directly, so
@@ -26,7 +26,8 @@ import { fetchQuery } from "relay-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { componentProbeVariables } from "#domains/playground";
 import componentProbeQueryNode from "#relay/__generated__/ComponentProbeQuery.graphql.js";
-import { createEnvironment } from "./environment.js";
+import createEnvironment from "./createEnvironment.js";
+import createServerEnvironment from "./createServerEnvironment.js";
 import { DEFAULT_GRAPHQL_URL } from "./graphqlEndpoint.js";
 
 const jsonResponse = (payload: unknown): Response =>
@@ -92,10 +93,8 @@ describe("the client HTTP network's wire format", () => {
   });
 
   it("POSTs to the resolved default endpoint when no URL is given", async () => {
-    // `graphqlUrl` stays OPTIONAL (≈15 harnesses under src/domains construct
-    // an environment without one), so the factory has to reach the same
-    // answer `resolveGraphqlUrl` would — an ABSOLUTE URL now, not the
-    // same-origin `/graphql` that predates the process split.
+    // The browser posts to the endpoint the build names when the page
+    // brought none.
     const fetchSpy = vi
       .fn<typeof fetch>()
       .mockResolvedValue(jsonResponse({ data: { component: null } }));
@@ -113,7 +112,7 @@ describe("the client HTTP network's wire format", () => {
   });
 
   it("stamps `headers` onto the outgoing request without losing the content type", async () => {
-    // This is how the SSR prepare step marks itself: the graph server reads
+    // This is how the server's environment marks itself: the graph server reads
     // `x-pragma-ssr` to tell a server render from a browser, and the e2e
     // suite's hit-counting assertions rest entirely on that header arriving.
     const fetchSpy = vi
@@ -121,9 +120,8 @@ describe("the client HTTP network's wire format", () => {
       .mockResolvedValue(jsonResponse({ data: { component: null } }));
     globalThis.fetch = fetchSpy;
 
-    const environment = createEnvironment({
-      graphqlUrl: "/graphql",
-      headers: { "x-pragma-ssr": "1" },
+    const { environment } = createServerEnvironment({
+      graphqlUrl: "http://graph.test/graphql",
     });
     await fetchQuery(
       environment,

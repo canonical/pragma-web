@@ -19,8 +19,8 @@ import type { FetchFunction } from "relay-runtime";
 import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
 import { describe, expect, it, vi } from "vitest";
 import { createStaticRouter } from "#lib/router";
-import { createEnvironment } from "#relay";
-import { appRoutes, middleware, notFoundRoute } from "../../../routes.js";
+import { createTestEnvironment } from "#testing";
+import { appRoutes, notFoundRoute } from "../../../routes.js";
 import definitionsExplorerRecords from "./__fixtures__/definitionsExplorerRecords.js";
 import { LensFilterProvider } from "./lensFilterContext.js";
 import { definitionsStripSlots } from "./stripSlots.js";
@@ -38,11 +38,10 @@ const stripAt = (
   const { Controls, Status } = definitionsStripSlots;
   return (
     <RelayEnvironmentProvider
-      environment={createEnvironment({ records, fetchFn })}
+      environment={createTestEnvironment({ records, fetchFn })}
     >
       <RouterProvider
         router={createStaticRouter(appRoutes, url, {
-          middleware: [...middleware],
           notFound: notFoundRoute,
         })}
       >

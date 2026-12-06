@@ -1,17 +1,22 @@
 /**
  * The development server: Vite serves the client modules with hot reload,
  * and every page is rendered on the server from the source, reloaded on each
- * request. Each step in `fetch` answers the request or passes it on.
+ * request. Each step in `fetch` answers the request or passes it on; the
+ * preview server runs the same steps over the build.
  *
  * The graph runs in its own process (`graph.ts`, started by `withGraph.ts`);
  * this server neither mounts nor proxies `/graphql`.
  */
-import * as process from "node:process";
-import { viteFetchMiddleware } from "@canonical/react-ssr/server";
+import { resolvePort, viteFetchMiddleware } from "@canonical/react-ssr/server";
 import { createServer as createViteServer } from "vite";
 import { resolveGraphqlUrl } from "#graphql-endpoint";
-
-const PORT = Number(process.env.PORT) || 5174;
+import readOrigin from "./readOrigin.js";
+import {
+  answerFailure,
+  answerSitemap,
+  rejectMalformedPath,
+  rejectUnreadableUrl,
+} from "./steps.js";
 
 const vite = await createViteServer({
   server: { middlewareMode: true },
@@ -19,28 +24,12 @@ const vite = await createViteServer({
 });
 const handleAsset = viteFetchMiddleware(vite);
 
-/** Answer 400 to a request whose path does not decode. */
-function rejectMalformedPath(request: Request): Response | null {
-  try {
-    decodeURIComponent(new URL(request.url).pathname);
-    return null;
-  } catch {
-    return new Response("Bad request", { status: 400 });
-  }
-}
-
 async function renderSitemap(request: Request): Promise<Response | null> {
-  if (new URL(request.url).pathname !== "/sitemap.xml") return null;
-
-  const { default: createSitemapRenderer } = await vite.ssrLoadModule(
+  const { default: render } = await vite.ssrLoadModule(
     "/src/sitemap/renderer.ts",
   );
-  const renderer = createSitemapRenderer();
 
-  return new Response(await renderer.renderToReadableStream(request.signal), {
-    status: renderer.statusCode,
-    headers: { "content-type": renderer.contentType },
-  });
+  return answerSitemap(request, origin, render);
 }
 
 async function renderPage(request: Request): Promise<Response> {
@@ -54,24 +43,30 @@ async function renderPage(request: Request): Promise<Response> {
   return page(request, html);
 }
 
+const port = resolvePort(undefined, process.env.PORT);
+// The site's own origin, checked here at start; set ORIGIN to the public
+// origin (`https://…`) when deployed.
+const origin = readOrigin(process.env.ORIGIN, port);
+
 Bun.serve({
-  port: PORT,
+  port,
   async fetch(request) {
     try {
       return (
+        rejectUnreadableUrl(request) ??
         rejectMalformedPath(request) ??
         (await handleAsset(request)) ??
         (await renderSitemap(request)) ??
         (await renderPage(request))
       );
     } catch (error) {
-      vite.ssrFixStacktrace(error as Error);
-      console.error(error);
-
-      return new Response("Internal server error", { status: 500 });
+      return answerFailure(request, error, (failure) => {
+        vite.ssrFixStacktrace(failure as Error);
+        console.error(failure);
+      });
     }
   },
 });
 
-console.log(`Bun dev server on http://localhost:${PORT}/`);
+console.log(`Bun dev server on http://localhost:${port}/`);
 console.log(`  graph endpoint: ${resolveGraphqlUrl()}`);

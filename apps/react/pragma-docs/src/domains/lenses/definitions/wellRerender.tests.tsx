@@ -35,9 +35,9 @@ import { RelayEnvironmentProvider } from "react-relay";
 import type { FetchFunction } from "relay-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { createStaticRouter } from "#lib/router";
-import { createEnvironment } from "#relay";
+import { createTestEnvironment } from "#testing";
 import formatDocumentTitle from "../../../formatDocumentTitle.js";
-import { appRoutes, middleware, notFoundRoute } from "../../../routes.js";
+import { appRoutes, notFoundRoute } from "../../../routes.js";
 import definitionsExplorerRecords from "./__fixtures__/definitionsExplorerRecords.js";
 import { DEFINITIONS_TEST_TIMEOUT_MS } from "./__fixtures__/definitionsPageHarness.js";
 import { DefinitionsPage } from "./DefinitionsPage/index.js";
@@ -62,14 +62,13 @@ const explorerWithChips = (fetchFn: FetchFunction): ReactElement => {
   return (
     <HeadProvider titleTemplate={formatDocumentTitle}>
       <RelayEnvironmentProvider
-        environment={createEnvironment({
+        environment={createTestEnvironment({
           records: definitionsExplorerRecords,
           fetchFn,
         })}
       >
         <RouterProvider
           router={createStaticRouter(appRoutes, "/definitions", {
-            middleware: [...middleware],
             notFound: notFoundRoute,
           })}
         >

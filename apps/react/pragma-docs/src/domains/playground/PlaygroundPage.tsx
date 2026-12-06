@@ -6,10 +6,14 @@
  */
 
 import { Head } from "@canonical/react-head";
-import { type ReactElement, Suspense } from "react";
-import ErrorBoundary from "#lib/ErrorBoundary";
+import type { ReactElement } from "react";
+import { QueryBoundary } from "#lib/QueryBoundary";
 import ComponentProbe from "./ComponentProbe.js";
-import { PROBE_URI } from "./probeQuery.js";
+import {
+  componentProbeQueryNode,
+  componentProbeVariables,
+  PROBE_URI,
+} from "./probeQuery.js";
 
 export default function PlaygroundPage(): ReactElement {
   return (
@@ -24,24 +28,22 @@ export default function PlaygroundPage(): ReactElement {
         serves.
       </p>
       {/*
-        No `ClientOnly` guard any more (P-2 Stage 1): the SSR servers POST
-        the route's query to the graph server before rendering and seed the
-        per-request Relay environment, so the hook below reads the warm store
-        without suspending. The Suspense boundary still serves the SPA cells
-        (and any cell whose prepare step degraded), where the query fetches
-        over HTTP after hydration.
+        The route's warm fetches the probe's query, so the server renders it
+        from its data; without a server answer the page renders the loading
+        text, and the browser fetches after hydration.
       */}
-      <ErrorBoundary
-        fallback={
+      <QueryBoundary
+        error={
           <p role="alert">
             The graph query failed. Is the dev backend up? Reload to retry.
           </p>
         }
+        loading={<p>Loading the graph…</p>}
+        query={componentProbeQueryNode}
+        variables={componentProbeVariables()}
       >
-        <Suspense fallback={<p>Loading the graph…</p>}>
-          <ComponentProbe uri={PROBE_URI} />
-        </Suspense>
-      </ErrorBoundary>
+        <ComponentProbe uri={PROBE_URI} />
+      </QueryBoundary>
     </section>
   );
 }

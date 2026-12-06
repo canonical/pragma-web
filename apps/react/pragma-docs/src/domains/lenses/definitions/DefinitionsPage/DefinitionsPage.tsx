@@ -1,9 +1,12 @@
 import { Head } from "@canonical/react-head";
 import type React from "react";
-import { Suspense } from "react";
-import ErrorBoundary from "#lib/ErrorBoundary";
+import { QueryBoundary } from "#lib/QueryBoundary";
 import { DefinitionsExplorer } from "../DefinitionsExplorer/index.js";
-import { readTermParam } from "../definitionsQuery.js";
+import {
+  definitionsExplorerQueryNode,
+  definitionsExplorerVariables,
+  readTermParam,
+} from "../definitionsQuery.js";
 import type { DefinitionsPageProps } from "./types.js";
 import "./styles.css";
 
@@ -35,18 +38,18 @@ const DefinitionsPage = ({
     >
       <Head title={term ? `${term} — Definitions` : "Definitions"} />
       <h1 id="lens-definitions-title">Definitions</h1>
-      <ErrorBoundary
-        fallback={
+      <QueryBoundary
+        error={
           <p role="alert">
             The graph query failed. Is the dev backend up? Reload to retry.
           </p>
         }
-        resetKey={term}
+        loading={<p>Loading the ontologies…</p>}
+        query={definitionsExplorerQueryNode}
+        variables={definitionsExplorerVariables(term)}
       >
-        <Suspense fallback={<p>Loading the ontologies…</p>}>
-          <DefinitionsExplorer term={term} />
-        </Suspense>
-      </ErrorBoundary>
+        <DefinitionsExplorer term={term} />
+      </QueryBoundary>
     </section>
   );
 };

@@ -20,15 +20,16 @@
     "#lib/LensBreadcrumbs": "./src/lib/LensBreadcrumbs/index.ts",
     "#lib/LensIcons": "./src/lib/LensIcons/index.ts",
     "#lib/ModeStrip": "./src/lib/ModeStrip/index.ts",
+    "#lib/QueryBoundary": "./src/lib/QueryBoundary/index.ts",
     "#lib/SiteFrame": "./src/lib/SiteFrame/index.ts",
     "#lib/SiteNavigation": "./src/lib/SiteNavigation/index.ts",
     "#lib/ThemeSelector": "./src/lib/ThemeSelector/index.ts",
     "#lib/WellGeometry": "./src/lib/WellGeometry/index.ts",
-    "#lib/authGuard": "./src/lib/authGuard/index.ts",
     "#lib/graphBindings": "./src/lib/graphBindings/index.ts",
     "#lib/router": "./src/lib/router/index.ts",
     "#relay": "./src/relay/index.ts",
-    "#relay/__generated__/*": "./src/relay/__generated__/*"
+    "#relay/__generated__/*": "./src/relay/__generated__/*",
+    "#testing": "./src/testing/index.ts"
   },
   "scripts": {
     "graph": "bun src/server/graph.ts",
@@ -37,7 +38,7 @@
     "dev": "bun src/server/withGraph.ts vite",
     "dev:bun": "bun src/server/withGraph.ts bun src/server/server.bun.ts",
     "preview": "bun run build:client:preview && bun src/server/withGraph.ts vite preview --outDir dist/client",
-    "preview:bun": "bun run build:client:preview && bun run build:server && bun src/server/withGraph.ts bun src/server/preview.bun.ts",
+    "preview:bun": "bun run build:client:preview && bun run build:server && NODE_ENV=production bun src/server/withGraph.ts bun src/server/preview.bun.ts",
     "build": "bun run build:client --mode \"${PRAGMA_DOCS_BUILD_MODE:-production}\"",
     "build:all": "bun run build:client:preview && bun run build:server && bun run build:storybook",
     "build:client": "vite build --ssrManifest --outDir dist/client",

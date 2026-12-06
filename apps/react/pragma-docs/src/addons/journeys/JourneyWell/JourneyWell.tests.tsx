@@ -9,7 +9,7 @@ import { render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { createStaticRouter } from "#lib/router";
-import { appRoutes, middleware, notFoundRoute } from "../../../routes.js";
+import { appRoutes, notFoundRoute } from "../../../routes.js";
 import {
   BROWSE_JOB,
   JOURNEY_MODEL,
@@ -21,7 +21,6 @@ import JourneyWell from "./JourneyWell.js";
 const wellAt = (job: string | undefined): ReactElement => (
   <RouterProvider
     router={createStaticRouter(appRoutes, "/journeys", {
-      middleware: [...middleware],
       notFound: notFoundRoute,
     })}
   >

@@ -2,3 +2,4 @@
 
 @import url("@canonical/styles");
 @import url("./app.css");
+@import url("@canonical/prism/index.css");

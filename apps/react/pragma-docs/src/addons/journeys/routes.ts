@@ -1,4 +1,5 @@
 import { route } from "@canonical/router-core";
+import { createElement } from "react";
 import { JourneysIcon } from "#lib/LensIcons";
 import { JourneysPage } from "./JourneysPage/index.js";
 import { warmJourneys } from "./journeysQuery.js";
@@ -15,7 +16,12 @@ const routes = {
     content: JourneysPage,
     warm: warmJourneys,
     meta: {
-      lens: { label: "Journeys", icon: JourneysIcon, shortcut: "5" },
+      lens: {
+        label: "Journeys",
+        order: 5,
+        icon: createElement(JourneysIcon),
+        shortcut: "5",
+      },
       strip: journeysStripSlots,
     },
   }),
