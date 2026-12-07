@@ -65,7 +65,7 @@ const decorateActivity = (row: RowRecord): TimelineDecoration => ({
       .map((part) => part.charAt(0))
       .join(""),
   },
-  ...(row["kind"] === "rejection" ? { criticality: "error" as const } : {}),
+  ...(row["kind"] === "rejection" ? { severity: "error" as const } : {}),
   ...(row["kind"] === "approval"
     ? { customContent: <em>Ready to merge</em> }
     : {}),

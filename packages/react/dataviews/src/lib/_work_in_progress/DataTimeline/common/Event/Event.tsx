@@ -53,7 +53,7 @@ export default function Event({
   const leading = dateTimePosition === "leading";
   return (
     <div
-      className={[componentCssClassName, item.criticality]
+      className={[componentCssClassName, item.severity]
         .filter(Boolean)
         .join(" ")}
     >

@@ -107,7 +107,7 @@ export type TimelineItem = {
   readonly showName?: boolean;
   readonly showDescription?: boolean;
   readonly showDateTime?: boolean;
-  readonly criticality?: ModifierFamily<"criticality">;
+  readonly severity?: ModifierFamily<"severity">;
 };
 
 /**
@@ -215,7 +215,7 @@ type OwnProps<
   /** Names one record, for its selection checkbox. Defaults to its event's description, label or identity. */
   readonly getRowLabel?: (row: TRow, rowId: string) => string;
   /**
-   * Adds to each mapped event — a marker, custom content, a criticality.
+   * Adds to each mapped event — a marker, custom content, a severity.
    * The latest one is always called; its identity alone maps nothing again.
    */
   readonly decorate?: (row: TRow, rowId: string) => TimelineDecoration;

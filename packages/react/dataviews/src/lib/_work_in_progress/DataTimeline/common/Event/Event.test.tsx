@@ -161,9 +161,9 @@ describe("Event", () => {
     ).toBe(screen.getByRole("checkbox"));
   });
 
-  it("carries the event's criticality as a class", () => {
+  it("carries the event's severity as a class", () => {
     const { container } = renderEvent({
-      item: { ...item, criticality: "error" },
+      item: { ...item, severity: "error" },
     });
     expect(readEvent(container)).toHaveClass(
       "ds",

@@ -20,7 +20,7 @@
       padding-block-start: var(--dimension-150);
     }
 
-    /* A criticality class sets --modifier-color-border, which the connector and the marker both read. */
+    /* A severity class sets --modifier-color-border, which the connector and the marker both read. */
     & > .marker {
       position: relative;
       z-index: 1;
