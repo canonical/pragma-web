@@ -161,13 +161,7 @@
     // Firefox can report no related target when Tab leaves the panel; check where focus landed.
     setTimeout(() => {
       const active = root?.ownerDocument.activeElement;
-      if (
-        open &&
-        active &&
-        active !== active.ownerDocument.body &&
-        !root?.contains(active)
-      )
-        close();
+      if (open && active && !root?.contains(active)) close();
     });
   }
 
@@ -212,6 +206,7 @@
     class="panel"
     role="dialog"
     aria-labelledby={labelId}
+    tabindex="-1"
     popover="auto"
     style={targetStyle()}
     style:position-anchor={anchorName}

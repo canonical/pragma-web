@@ -99,6 +99,34 @@ describe("MultiSelect", () => {
     await expect.element(search).not.toBeInTheDocument();
   });
 
+  it("closes and applies the draft when focus leaves to the document body", async () => {
+    const onchange = vi.fn();
+    const page = await render(MultiSelect, { ...props, onchange });
+    await page.getByRole("button", { name: "Discipline All" }).click();
+    const engineering = page.getByRole("checkbox", { name: "Engineering" });
+    await engineering.click();
+
+    (document.activeElement as HTMLElement).blur();
+
+    await expect.element(engineering).not.toBeInTheDocument();
+    expect(onchange).toHaveBeenCalledWith(["engineering"]);
+  });
+
+  it("stays open when a press lands on a non-focusable part of the panel", async () => {
+    const onchange = vi.fn();
+    const page = await render(MultiSelect, { ...props, onchange });
+    await page.getByRole("button", { name: "Discipline All" }).click();
+    await page.getByRole("checkbox", { name: "Engineering" }).click();
+    const search = page.getByRole("searchbox");
+    await search.fill("unknown");
+
+    await page.getByRole("status").click();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    await expect.element(search).toBeInTheDocument();
+    expect(onchange).not.toHaveBeenCalled();
+  });
+
   it("announces the match count while searching", async () => {
     const page = await render(Fixture, props);
     await page.getByRole("button", { name: "Discipline All" }).click();
