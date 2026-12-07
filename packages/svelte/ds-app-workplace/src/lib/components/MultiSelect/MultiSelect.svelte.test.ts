@@ -96,6 +96,36 @@ describe("MultiSelect", () => {
     await expect.element(search).not.toBeInTheDocument();
   });
 
+  it("announces the match count while searching", async () => {
+    const page = await render(Fixture, props);
+    await page.getByRole("button", { name: "Discipline All" }).click();
+    const search = page.getByRole("searchbox");
+    const status = page.getByRole("status");
+
+    await search.fill("eng");
+    await expect.element(status).toHaveTextContent("1 result");
+    await search.fill("");
+    await expect.element(status).toHaveTextContent("");
+  });
+
+  it("lists the selection first and keeps the order until the panel closes", async () => {
+    const page = await render(Fixture, { ...props, selected: ["product"] });
+    const trigger = page.getByRole("button", { name: /^Discipline / });
+    const names = () =>
+      page
+        .getByRole("checkbox")
+        .elements()
+        .map((box) => box.closest("label")?.textContent?.trim());
+
+    await trigger.click();
+    expect(names()).toEqual(["Product", "Design", "Engineering"]);
+    await page.getByRole("checkbox", { name: "Engineering" }).click();
+    expect(names()).toEqual(["Product", "Design", "Engineering"]);
+    await userEvent.keyboard("{Escape}");
+    await trigger.click();
+    expect(names()).toEqual(["Engineering", "Product", "Design"]);
+  });
+
   it("keeps checkboxes in sync when the consumer does not accept a change", async () => {
     const onchange = vi.fn();
     const page = await render(MultiSelect, { ...props, onchange });

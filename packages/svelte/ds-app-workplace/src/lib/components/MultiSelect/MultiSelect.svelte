@@ -10,6 +10,7 @@
     allLabel,
     searchLabel,
     noMatchesLabel,
+    resultCountLabel,
     selectedCountLabel,
     options,
     selected,
@@ -43,6 +44,11 @@
   );
 
   const selectedValues = $derived(new Set(selected));
+  const status = $derived.by(() => {
+    if (!visibleOptions.length) return noMatchesLabel;
+    return query.trim() ? resultCountLabel(visibleOptions.length) : "";
+  });
+
   const summary = $derived.by(() => {
     const shown = selectedOnOpen ?? selected;
     const count = new Set(shown).size;
@@ -55,13 +61,20 @@
       selectedCountLabel(1)
     );
   });
+  const orderedOptions = $derived.by(() => {
+    const pinned = new Set(selectedOnOpen ?? selected);
+    return [
+      ...options.filter((option) => pinned.has(option.value)),
+      ...options.filter((option) => !pinned.has(option.value)),
+    ];
+  });
   const visibleOptions = $derived.by(() => {
     const text = query.trim().toLocaleLowerCase();
     return text
-      ? options.filter((option) =>
+      ? orderedOptions.filter((option) =>
           option.label.toLocaleLowerCase().includes(text),
         )
-      : options;
+      : orderedOptions;
   });
 
   function close(restoreFocus = false): void {
@@ -163,6 +176,7 @@
     {disabled}
     {loading}
     aria-labelledby="{labelId} {summaryId}"
+    aria-haspopup="dialog"
     aria-expanded={open}
     aria-controls={panelId}
     popovertarget={panelId}
@@ -179,7 +193,7 @@
     bind:this={panel}
     id={panelId}
     class="panel"
-    role="group"
+    role="dialog"
     aria-labelledby={labelId}
     popover="auto"
     style={targetStyle()}
@@ -212,16 +226,22 @@
         {/each}
       </div>
     {/if}
-    <div role="status">{visibleOptions.length ? "" : noMatchesLabel}</div>
+    <div
+      role="status"
+      class={["status", visibleOptions.length > 0 && "visually-hidden"]}
+    >
+      {status}
+    </div>
   </div>
 </div>
 
 <!-- @component
 `MultiSelect` is a searchable filter with native checkboxes. Pass the selected
 values as `selected` and update them in `onchange`, which fires on every toggle.
-Filtered-out selections are preserved. The trigger shows the empty label, the
-single choice, or the formatted count, and updates when the panel closes.
-Supply translated labels and a unique value for each option.
+Filtered-out selections are preserved. Options selected when the panel opens are
+listed first, and the order holds until it closes. The trigger shows the empty
+label, the single choice, or the formatted count, and updates when the panel
+closes. Supply translated labels and a unique value for each option.
 
 Open the panel with the trigger or Down Arrow. Tab and the arrow keys move
 between the search field and the options. Space toggles a focused option without
@@ -233,6 +253,7 @@ closing the panel. Escape closes the panel and returns focus to the trigger.
   allLabel="All"
   searchLabel="Search disciplines"
   noMatchesLabel="No matching disciplines"
+  resultCountLabel={(count) => (count === 1 ? "1 result" : `${count} results`)}
   selectedCountLabel={(count) => `${count} selected`}
   options={[{ value: "design", label: "Design" }]}
   {selected}
