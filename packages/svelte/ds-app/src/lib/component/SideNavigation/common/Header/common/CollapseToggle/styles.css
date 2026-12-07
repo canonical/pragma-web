@@ -17,8 +17,13 @@
 
     /* The hover/press background swap is instant by design — no
      `transition` property here. */
-    &:hover {
-      background: var(--sidenav-row-background-hover);
+    @media (hover: hover) {
+      &:hover {
+        background: var(
+          --collapse-toggle-hover-background,
+          var(--sidenav-row-background-hover)
+        );
+      }
     }
 
     &:active {
@@ -35,6 +40,11 @@
 
     /* The small breakpoint, 620px, and below. */
     @media (width <= 620px) {
+      --collapse-toggle-hover-background: var(
+        --color-foreground-navigation-primary-layer2,
+        var(--sidenav-row-background-hover)
+      );
+
       & svg {
         display: none;
       }
@@ -43,20 +53,20 @@
         display: inline;
       }
 
-      /* No longer an icon-only square — a text button sized to its content. */
+      /* The whole upper corner is the text button's hit area. */
       inline-size: auto;
       block-size: auto;
-      padding-block: var(--dimension-075, 0.375rem);
+      border-radius: 0;
+      padding-block: 0;
       padding-inline: var(--dimension-200);
-      margin-inline: var(--dimension-100);
       color: var(--color-text);
       font-family: var(--typography-text-primary-font-family);
       font-size: var(--typography-text-primary-font-size);
       font-weight: var(--typography-text-primary-font-weight);
       line-height: var(--typography-text-primary-line-height);
 
-      &[aria-expanded="false"] {
-        padding-inline: var(--dimension-100);
+      &:focus-visible {
+        outline-offset: -2px;
       }
     }
   }

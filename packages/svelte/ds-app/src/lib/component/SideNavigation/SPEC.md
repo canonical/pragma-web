@@ -104,6 +104,8 @@ optional `url` and `badge` (`Snippet`).
   colors takes focus and returns it to the opener; an inset divider separates
   it from the list. Both mobile views use the primary surface. Reopening the
   menu starts at the primary level. Switching context closes the menu.
+- The mobile Menu / Close menu button fills the header corner and shares the
+  header's resting background. Hover highlights the full button.
 - Opened from the keyboard, an expandable item moves focus to its first
   interactive child if one is available.
 - The rail is uncontrolled: `defaultExpanded` seeds it and the collapse

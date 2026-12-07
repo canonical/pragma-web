@@ -317,6 +317,48 @@ describe("SideNavigation", () => {
     expect(componentRoot(page).dataset.expanded).toBe("true");
   });
 
+  it("fills the mobile header corner and highlights it only on hover in both states", async () => {
+    await browser.viewport(400, 800);
+    const primary = "rgb(248, 248, 248)";
+    const hover = "rgb(255, 255, 255)";
+    const page = await render(SideNavigation, {
+      root,
+      brand,
+      defaultExpanded: false,
+      style: `--sidenav-pane-background:${primary};--color-foreground-navigation-primary-layer2:${hover};--dimension-600:48px;--dimension-200:16px`,
+    });
+    const logo = page.container.querySelector(".logo-mark");
+    if (!logo) throw new Error("Missing header logo");
+
+    for (const name of ["Expand navigation", "Collapse navigation"]) {
+      const toggle = page.getByRole("button", { name });
+      const element = toggle.element();
+      const header = element.closest("header");
+      if (!header) throw new Error("Missing menu header");
+
+      await userEvent.hover(logo, { force: true });
+      expect(getComputedStyle(header).backgroundColor).toBe(primary);
+      expect(getComputedStyle(element).backgroundColor).toBe(
+        "rgba(0, 0, 0, 0)",
+      );
+      expect(
+        getComputedStyle(element.closest(".tooltip-area") ?? element)
+          .backgroundColor,
+      ).toBe("rgba(0, 0, 0, 0)");
+
+      const bounds = element.getBoundingClientRect();
+      const headerBounds = header.getBoundingClientRect();
+      expect(bounds.top).toBeCloseTo(headerBounds.top);
+      expect(bounds.right).toBeCloseTo(headerBounds.right);
+      expect(bounds.bottom).toBeCloseTo(headerBounds.bottom);
+
+      await toggle.hover({ position: { x: bounds.width - 2, y: 2 } });
+      expect(getComputedStyle(element).backgroundColor).toBe(hover);
+      await toggle.click({ position: { x: bounds.width - 2, y: 2 } });
+    }
+    expect(componentRoot(page).dataset.expanded).toBe("false");
+  });
+
   it("stays expanded on a wide viewport when defaultExpanded is left unset", async () => {
     const page = await render(SideNavigation, { root });
     await tick();
@@ -726,6 +768,14 @@ describe("SideNavigation", () => {
       expect(background(".side-navigation-secondary > .back")).toBe(primary);
 
       await browser.viewport(621, 800);
+      const primaryPane = page.container.querySelector(
+        ".side-navigation-primary",
+      );
+      if (!primaryPane) throw new Error("Missing primary navigation");
+      await userEvent.hover(primaryPane, {
+        position: { x: 5, y: 5 },
+        force: true,
+      });
       expect(background(".side-navigation-secondary")).toBe(secondary);
       expect(background(".side-navigation-secondary nav .row")).toBe(secondary);
     });
