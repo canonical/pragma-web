@@ -64,7 +64,7 @@
     "@storybook/icons": "^2.0.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@canonical/biome-config": "^0.51.0",
     "@canonical/motion-control": "^0.51.0",
     "@canonical/react-motion-control": "^0.51.0",

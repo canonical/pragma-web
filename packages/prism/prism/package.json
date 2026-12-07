@@ -71,7 +71,7 @@
     "relay-runtime": "^21.0.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@canonical/biome-config": "^0.51.0",
     "@canonical/prism-contract": "^0.51.0",
     "@canonical/react-hooks": "^0.51.0",
