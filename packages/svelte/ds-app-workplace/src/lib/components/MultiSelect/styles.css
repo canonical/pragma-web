@@ -69,10 +69,12 @@
         flex: none;
         box-sizing: border-box;
         inline-size: 100%;
+        block-size: var(--dimension-400, 32px);
         margin: 0;
-        padding: var(--dimension-050, 4px) var(--dimension-150, 12px);
+        padding: var(--dimension-050, 4px) var(--dimension-200, 16px);
         color: inherit;
         font: inherit;
+        line-height: var(--dimension-300, 24px);
         background: var(--color-foreground-input, transparent);
         border: 0;
         border-block-end: 1px solid var(--color-border-muted, currentColor);
@@ -95,7 +97,8 @@
         display: flex;
         align-items: center;
         gap: var(--dimension-100, 8px);
-        padding: var(--dimension-050, 4px) var(--dimension-150, 12px);
+        padding: var(--dimension-050, 4px) var(--dimension-200, 16px);
+        line-height: var(--dimension-300, 24px);
         cursor: pointer;
 
         > input {
@@ -117,7 +120,8 @@
       }
 
       > [role="status"]:not(:empty) {
-        padding: var(--dimension-050, 4px) var(--dimension-150, 12px);
+        padding: var(--dimension-050, 4px) var(--dimension-200, 16px);
+        line-height: var(--dimension-300, 24px);
       }
 
       /* Announced but not shown while there are matches to look at. */
