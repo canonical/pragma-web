@@ -1,7 +1,15 @@
 import { render } from "@canonical/svelte-ssr-test";
+import { createRawSnippet } from "svelte";
 import { describe, expect, it } from "vitest";
 import Component from "./ContextualMenu.svelte";
 import type { ContextualMenuEntry } from "./types.js";
+
+const reportActions = createRawSnippet(() => ({
+  render: () => "<span>Report actions</span>",
+}));
+const anyIcon = createRawSnippet(() => ({
+  render: () => '<svg aria-hidden="true"></svg>',
+}));
 
 const items = [
   { type: "action", key: "edit", label: "Edit" },
@@ -19,7 +27,7 @@ const items = [
 describe("ContextualMenu SSR", () => {
   it("renders a named trigger and associates it with a closed popover", () => {
     const page = render(Component, {
-      props: { label: "Report actions", items, onSelect: () => {} },
+      props: { children: reportActions, items, onSelect: () => {} },
     });
     const trigger = page.getByRole("button", { name: "Report actions" });
     const [menu] = page.getAllByRole("menu", { hidden: true });
@@ -33,9 +41,39 @@ describe("ContextualMenu SSR", () => {
     expect(menu.getAttribute("aria-labelledby")).toBe(trigger.id);
   });
 
+  it("names the menu with label instead of the trigger", () => {
+    const page = render(Component, {
+      props: {
+        children: reportActions,
+        label: "Report commands",
+        items,
+        onSelect: () => {},
+      },
+    });
+    const [menu] = page.getAllByRole("menu", { hidden: true });
+
+    expect(menu.getAttribute("aria-label")).toBe("Report commands");
+    expect(menu.hasAttribute("aria-labelledby")).toBe(false);
+  });
+
+  it("renders an icon-only trigger named by aria-label", () => {
+    const page = render(Component, {
+      props: {
+        icon: anyIcon,
+        "aria-label": "Report actions",
+        items,
+        onSelect: () => {},
+      },
+    });
+    const trigger = page.getByRole("button", { name: "Report actions" });
+
+    expect(trigger.querySelector(".icon svg")).not.toBeNull();
+    expect(trigger.querySelector(".label")).toBeNull();
+  });
+
   it("renders actions, submenus and separators as menu entries", () => {
     const page = render(Component, {
-      props: { label: "Report actions", items, onSelect: () => {} },
+      props: { children: reportActions, items, onSelect: () => {} },
     });
     const entries = page.getAllByRole("menuitem", { hidden: true });
 
@@ -57,7 +95,7 @@ describe("ContextualMenu SSR", () => {
 
   it("marks disabled actions and submenus without actions as disabled", () => {
     const page = render(Component, {
-      props: { label: "Report actions", items, onSelect: () => {} },
+      props: { children: reportActions, items, onSelect: () => {} },
     });
     const disabled = page
       .getAllByRole("menuitem", { hidden: true })
@@ -72,7 +110,7 @@ describe("ContextualMenu SSR", () => {
   it("disables the trigger when there is no action to offer", () => {
     const page = render(Component, {
       props: {
-        label: "Report actions",
+        children: reportActions,
         items: [{ type: "separator", key: "divider" }],
         onSelect: () => {},
       },
@@ -88,7 +126,7 @@ describe("ContextualMenu SSR", () => {
   it("forwards native attributes and classes to the trigger", () => {
     const page = render(Component, {
       props: {
-        label: "Report actions",
+        children: reportActions,
         items,
         onSelect: () => {},
         id: "report-actions",

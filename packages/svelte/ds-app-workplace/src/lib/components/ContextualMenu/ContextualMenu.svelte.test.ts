@@ -1,9 +1,14 @@
+import { createRawSnippet } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import Component from "./ContextualMenu.svelte";
 import Fixture from "./test.fixtures.svelte";
 import type { ContextualMenuEntry } from "./types.js";
+
+const reportActions = createRawSnippet(() => ({
+  render: () => "<span>Report actions</span>",
+}));
 
 const items = [
   { type: "action", key: "edit", label: "Edit" },
@@ -28,7 +33,7 @@ const items = [
 describe("ContextualMenu", () => {
   it("fills the menu width with each action and submenu trigger", async () => {
     const page = await render(Component, {
-      label: "Report actions",
+      children: reportActions,
       items,
       onSelect: vi.fn(),
     });
@@ -58,7 +63,7 @@ describe("ContextualMenu", () => {
 
   it("keeps focus in place on hover and switches between submenu branches", async () => {
     const page = await render(Component, {
-      label: "Report actions",
+      children: reportActions,
       items: [
         ...items,
         {
@@ -101,7 +106,7 @@ describe("ContextualMenu", () => {
 
   it("activates a hovered submenu on click and closes when focus moves outside", async () => {
     const page = await render(Fixture, {
-      label: "Report actions",
+      children: reportActions,
       items,
       onSelect: vi.fn(),
     });
@@ -130,7 +135,7 @@ describe("ContextualMenu", () => {
 
   it("uses logical submenu arrows in RTL and Tab leaves the whole menu", async () => {
     const page = await render(Fixture, {
-      label: "Report actions",
+      children: reportActions,
       items,
       onSelect: vi.fn(),
     });
@@ -158,7 +163,7 @@ describe("ContextualMenu", () => {
   it("activates an action each time and returns focus to the trigger", async () => {
     const onSelect = vi.fn();
     const page = await render(Component, {
-      label: "Report actions",
+      children: reportActions,
       items,
       onSelect,
     });
@@ -181,7 +186,7 @@ describe("ContextualMenu", () => {
   it("opens a submenu with the arrow key, returns one level on Escape, and activates a nested action", async () => {
     const onSelect = vi.fn();
     const page = await render(Component, {
-      label: "Report actions",
+      children: reportActions,
       items,
       onSelect,
     });
@@ -214,7 +219,7 @@ describe("ContextualMenu", () => {
   it("makes disabled actions discoverable without activating them", async () => {
     const onSelect = vi.fn();
     const page = await render(Component, {
-      label: "Report actions",
+      children: reportActions,
       items,
       onSelect,
     });
@@ -235,7 +240,7 @@ describe("ContextualMenu", () => {
 
   it("uses the last item when opened with ArrowUp and wraps on ArrowDown", async () => {
     const page = await render(Component, {
-      label: "Report actions",
+      children: reportActions,
       items,
       onSelect: vi.fn(),
     });

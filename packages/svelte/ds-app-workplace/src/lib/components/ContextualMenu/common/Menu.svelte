@@ -8,6 +8,7 @@
   interface Props {
     id: string;
     triggerId: string;
+    label?: string;
     items: readonly ContextualMenuEntry[];
     submenu?: boolean;
     initialFocus?: "first" | "last";
@@ -23,6 +24,7 @@
   let {
     id,
     triggerId,
+    label,
     items,
     submenu = false,
     initialFocus = "first",
@@ -259,7 +261,8 @@
   {id}
   class={["contextual-menu-surface", submenu && "submenu"]}
   role="menu"
-  aria-labelledby={triggerId}
+  aria-label={label}
+  aria-labelledby={label ? undefined : triggerId}
   popover="auto"
   onbeforetoggle={handleBeforeToggle}
   ontoggle={handleToggle}

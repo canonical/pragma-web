@@ -29,20 +29,17 @@ export type ContextualMenuEntry =
 export interface ContextualMenuProps
   extends Omit<
     ButtonProps,
-    | "children"
-    | "icon"
     | "value"
     | "loading"
     | "loadingLabel"
     | "popovertarget"
     | "popovertargetaction"
-    | "aria-label"
     | "aria-expanded"
     | "aria-controls"
     | "aria-haspopup"
   > {
-  /** Accessible name of the icon-only trigger, including its context if needed. */
-  label: string;
+  /** Accessible name of the menu. Defaults to the trigger's accessible name. */
+  label?: string;
   items: readonly ContextualMenuEntry[];
   /** Called on every activation of an enabled action, not when opening a submenu. */
   onSelect: (item: ContextualMenuAction) => void;

@@ -1,4 +1,5 @@
 <script lang="ts" module>
+  import { MenuContextualIcon } from "@canonical/svelte-icons";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { fn } from "storybook/test";
   import ContextualMenu from "./ContextualMenu.svelte";
@@ -50,7 +51,7 @@
     title: "Components/ContextualMenu",
     component: ContextualMenu,
     tags: ["autodocs"],
-    args: { items, label: "More actions for this report", onSelect: fn() },
+    args: { items, onSelect: fn() },
     parameters: {
       layout: "centered",
       // The open menu is a fixed, top-layer popover that would escape an inline preview.
@@ -59,17 +60,36 @@
   });
 </script>
 
-<Story name="Default" />
+<Story name="Default">Actions</Story>
 
-<Story name="Nested submenus" args={{ items: nestedItems }} />
+<Story name="With icon">
+  {#snippet template(args)}
+    <ContextualMenu {...args}>
+      {#snippet icon()}<MenuContextualIcon aria-hidden="true" />{/snippet}
+      Actions
+    </ContextualMenu>
+  {/snippet}
+</Story>
 
-<Story name="Secondary" args={{ importance: "secondary" }} />
+<Story name="Icon only">
+  {#snippet template(args)}
+    <ContextualMenu {...args} aria-label="More actions for this report">
+      {#snippet icon()}<MenuContextualIcon aria-hidden="true" />{/snippet}
+    </ContextualMenu>
+  {/snippet}
+</Story>
 
-<Story name="Disabled" args={{ disabled: true }} />
+<Story name="Nested submenus" args={{ items: nestedItems }}>Actions</Story>
+
+<Story name="Secondary" args={{ importance: "secondary" }}>Actions</Story>
+
+<Story name="Disabled" args={{ disabled: true }}>Actions</Story>
 
 <Story
   name="No actions"
   args={{ items: [{ type: "separator", key: "divider" }] }}
-/>
+>
+  Actions
+</Story>
 
-<Story name="Right to left" args={{ dir: "rtl" }} />
+<Story name="Right to left" args={{ dir: "rtl" }}>الإجراءات</Story>

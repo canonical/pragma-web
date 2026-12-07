@@ -1,6 +1,5 @@
 <script lang="ts">
   import { Button } from "@canonical/svelte-ds-global";
-  import { MenuContextualIcon } from "@canonical/svelte-icons";
   import Menu from "./common/Menu.svelte";
   import type { ContextualMenuAction, ContextualMenuProps } from "./types.js";
   import "./styles.css";
@@ -78,18 +77,16 @@
     {type}
     {importance}
     disabled={disabled || !hasActions}
-    aria-label={label}
     aria-haspopup="menu"
     aria-expanded={open}
     aria-controls={menuId}
     popovertarget={menuId}
     onkeydown={handleTriggerKeydown}
-  >
-    {#snippet icon()}<MenuContextualIcon aria-hidden="true" />{/snippet}
-  </Button>
+  />
   <Menu
     id={menuId}
     {triggerId}
+    {label}
     {items}
     {initialFocus}
     bind:menuRef
@@ -101,11 +98,13 @@
 </div>
 
 <!-- @component
-An icon-only button that opens a menu of commands. Give `label` a localised
-name that identifies what the commands act on. `onSelect` receives the
-activated action; the menu does not store a selected value. Entries can be
-actions, separators or nested submenus, with keys unique within each level.
-Native button attributes and classes are forwarded to the trigger.
+A button that opens a menu of commands. The trigger is a global Button: pass
+its content as children and, optionally, an `icon`; an icon-only trigger needs
+an `aria-label`. `label` names the menu and defaults to the trigger's name.
+`onSelect` receives the activated action; the menu does not store a selected
+value. Entries can be actions, separators or nested submenus, with keys unique
+within each level. Native button attributes and classes are forwarded to the
+trigger.
 
 Hovering with a mouse opens a submenu without moving focus; a click or tap opens
 it and focuses its first item. Arrow keys, Home, End and typing move focus;

@@ -2,7 +2,7 @@
   .ds.contextual-menu {
     display: inline-flex;
 
-    > .trigger {
+    > .trigger:not(:has(> .label)) {
       --button-padding-inline-end: var(--dimension-100);
 
       box-sizing: border-box;
