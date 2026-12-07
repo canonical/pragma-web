@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Button } from "@canonical/svelte-ds-global";
+  import { hasAction } from "./common/hasAction.js";
   import Menu from "./common/Menu.svelte";
   import type { ContextualMenuAction, ContextualMenuProps } from "./types.js";
   import "./styles.css";
@@ -20,7 +21,7 @@
   const componentId = $props.id();
   const triggerId = $derived(id ?? `${componentId}-trigger`);
   const menuId = `${componentId}-menu`;
-  const hasActions = $derived(items.some((item) => item.type !== "separator"));
+  const hasActions = $derived(hasAction(items));
   let menuRef = $state<HTMLDivElement>();
   let open = $state(false);
   let initialFocus = $state<"first" | "last">("first");

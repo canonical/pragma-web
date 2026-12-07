@@ -3,6 +3,7 @@
   import { onDestroy } from "svelte";
   import { usePositionArea } from "../../../hooks/index.js";
   import type { ContextualMenuAction, ContextualMenuEntry } from "../types.js";
+  import { hasAction } from "./hasAction.js";
   import Menu from "./Menu.svelte";
 
   interface Props {
@@ -275,7 +276,7 @@
     {#if item.type === "separator"}
       <hr />
     {:else if item.type === "submenu"}
-      {@const disabled = item.disabled || !item.items.some((entry) => entry.type !== "separator")}
+      {@const disabled = item.disabled || !hasAction(item.items)}
       <div
         role="none"
         onpointerenter={(event) => handleSubmenuEnter(event, itemId, disabled)}
