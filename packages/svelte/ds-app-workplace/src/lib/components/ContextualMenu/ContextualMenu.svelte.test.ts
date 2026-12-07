@@ -174,7 +174,7 @@ describe("ContextualMenu", () => {
     await userEvent.keyboard("{ArrowDown}");
     await expect.element(edit).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    expect(onSelect).toHaveBeenCalledTimes(2);
+    await expect.poll(() => onSelect).toHaveBeenCalledTimes(2);
     expect(onSelect).toHaveBeenLastCalledWith(items[0]);
   });
 
