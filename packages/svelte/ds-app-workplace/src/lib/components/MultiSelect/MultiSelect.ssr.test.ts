@@ -12,7 +12,13 @@ describe("MultiSelect SSR", () => {
     expect(
       page.getByRole("button", { name: "Discipline Design", expanded: false }),
     ).toBeDefined();
-    expect(page.queryByRole("group")).toBeNull();
+    expect(page.queryByRole("dialog")).toBeNull();
+    expect(page.getAllByRole("dialog", { hidden: true })).toHaveLength(1);
+    expect(
+      page
+        .getByRole("button", { name: "Discipline Design" })
+        .getAttribute("aria-haspopup"),
+    ).toBe("dialog");
     expect(
       page.getAllByRole("checkbox", { checked: true, hidden: true }),
     ).toHaveLength(1);

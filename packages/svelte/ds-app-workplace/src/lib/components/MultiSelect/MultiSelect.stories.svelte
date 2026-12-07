@@ -36,6 +36,8 @@
       searchLabel: "Search disciplines",
       noMatchesLabel: "No matching disciplines",
       selectedCountLabel: (count: number) => `${count} selected`,
+      resultCountLabel: (count: number) =>
+        count === 1 ? "1 result" : `${count} results`,
       options: [
         { value: "design", label: "Design" },
         { value: "engineering", label: "Engineering" },

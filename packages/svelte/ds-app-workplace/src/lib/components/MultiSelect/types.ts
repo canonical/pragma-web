@@ -29,6 +29,8 @@ export interface MultiSelectProps
   searchLabel: string;
   /** Message shown when there are no options matching the search. */
   noMatchesLabel: string;
+  /** Formats the announcement of how many options match, including its plural form. */
+  resultCountLabel: (count: number) => string;
   /** Formats the summary when several options are selected. */
   selectedCountLabel: (count: number) => string;
   options: readonly MultiSelectOption[];

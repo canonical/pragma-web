@@ -106,10 +106,30 @@
         > span {
           overflow-wrap: anywhere;
         }
+
+        &:hover,
+        &:has(> input:focus-visible) {
+          background: var(
+            --hover--color-foreground-ghost,
+            var(--color-background-active, rgb(0 0 0 / 8%))
+          );
+        }
       }
 
       > [role="status"]:not(:empty) {
         padding: var(--dimension-050, 4px) var(--dimension-150, 12px);
+      }
+
+      /* Announced but not shown while there are matches to look at. */
+      > .status.visually-hidden {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
     }
   }

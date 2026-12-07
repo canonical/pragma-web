@@ -6,6 +6,7 @@ export const props = {
   searchLabel: "Search disciplines",
   noMatchesLabel: "No matching disciplines",
   selectedCountLabel: (count) => `${count} selected`,
+  resultCountLabel: (count) => (count === 1 ? "1 result" : `${count} results`),
   options: [
     { value: "design", label: "Design" },
     { value: "engineering", label: "Engineering" },
