@@ -2,6 +2,15 @@
   .ds.contextual-menu {
     display: inline-flex;
 
+    > .trigger {
+      --button-padding-inline-end: var(--dimension-100);
+
+      box-sizing: border-box;
+      block-size: var(--density-line-height-effective, var(--dimension-400));
+      align-items: center;
+      padding-block: 0;
+    }
+
     .contextual-menu-surface {
       position: fixed;
       inset: auto;
