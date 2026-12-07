@@ -36,5 +36,6 @@ export interface MultiSelectProps
   options: readonly MultiSelectOption[];
   /** Selected values, controlled by the consumer. */
   selected: readonly string[];
+  /** Called once when the panel closes, if the selection changed. */
   onchange: (selected: string[]) => void;
 }

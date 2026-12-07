@@ -6,7 +6,7 @@ import { props } from "./test.fixtures.js";
 import Fixture from "./test.fixtures.svelte";
 
 describe("MultiSelect", () => {
-  it("preserves hidden selections while filtering and toggles without closing", async () => {
+  it("preserves hidden selections while filtering and applies them on close", async () => {
     const onchange = vi.fn();
     const page = await render(Fixture, {
       ...props,
@@ -25,8 +25,8 @@ describe("MultiSelect", () => {
 
     const engineering = page.getByRole("checkbox", { name: "Engineering" });
     await engineering.click();
-    expect(onchange).toHaveBeenLastCalledWith(["design", "engineering"]);
     await expect.element(engineering).toBeChecked();
+    expect(onchange).not.toHaveBeenCalled();
     await expect
       .element(
         page.getByRole("button", {
@@ -37,6 +37,8 @@ describe("MultiSelect", () => {
       )
       .toBeVisible();
     await userEvent.keyboard("{Escape}");
+    expect(onchange).toHaveBeenCalledOnce();
+    expect(onchange).toHaveBeenLastCalledWith(["design", "engineering"]);
     await expect
       .element(
         page.getByRole("button", {
@@ -48,8 +50,9 @@ describe("MultiSelect", () => {
 
     await userEvent.keyboard("{ArrowDown}");
     await engineering.click();
-    expect(onchange).toHaveBeenLastCalledWith(["design"]);
     await expect.element(engineering).not.toBeChecked();
+    await userEvent.keyboard("{Escape}");
+    expect(onchange).toHaveBeenLastCalledWith(["design"]);
   });
 
   it("supports arrow navigation, Space, Escape and reopening with a clean search", async () => {
@@ -126,13 +129,23 @@ describe("MultiSelect", () => {
     expect(names()).toEqual(["Engineering", "Product", "Design"]);
   });
 
-  it("keeps checkboxes in sync when the consumer does not accept a change", async () => {
+  it("applies only a changed selection and reflects the consumer's value when reopened", async () => {
     const onchange = vi.fn();
     const page = await render(MultiSelect, { ...props, onchange });
-    await page.getByRole("button", { name: "Discipline All" }).click();
+    const trigger = page.getByRole("button", { name: "Discipline All" });
     const design = page.getByRole("checkbox", { name: "Design" });
+
+    await trigger.click();
     await design.click();
+    await design.click();
+    await userEvent.keyboard("{Escape}");
+    expect(onchange).not.toHaveBeenCalled();
+
+    await trigger.click();
+    await design.click();
+    await userEvent.keyboard("{Escape}");
     expect(onchange).toHaveBeenCalledWith(["design"]);
+    await trigger.click();
     await expect.element(design).not.toBeChecked();
   });
 

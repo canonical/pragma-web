@@ -34,8 +34,8 @@
   let search = $state<HTMLInputElement>();
   let query = $state("");
   let open = $state(false);
-  // The summary holds still while the panel is open, so the anchored panel doesn't shift.
-  let selectedOnOpen = $state<readonly string[]>();
+  // Choices made while open, applied once on close so the page and trigger update together.
+  let draft = $state<string[]>();
 
   const { triggerAttachment, targetAttachment, targetStyle } = usePositionArea(
     () => "block-end span-inline-end",
@@ -44,30 +44,27 @@
   );
 
   const selectedValues = $derived(new Set(selected));
+  const checkedValues = $derived(new Set(draft ?? selected));
   const status = $derived.by(() => {
     if (!visibleOptions.length) return noMatchesLabel;
     return query.trim() ? resultCountLabel(visibleOptions.length) : "";
   });
 
   const summary = $derived.by(() => {
-    const shown = selectedOnOpen ?? selected;
-    const count = new Set(shown).size;
+    const count = selectedValues.size;
     if (count === 0) return allLabel;
     if (count > 1) return selectedCountLabel(count);
-    const [value] = shown;
+    const [value] = selected;
     return (
       options.find((option) => option.value === value)?.label ||
       value ||
       selectedCountLabel(1)
     );
   });
-  const orderedOptions = $derived.by(() => {
-    const pinned = new Set(selectedOnOpen ?? selected);
-    return [
-      ...options.filter((option) => pinned.has(option.value)),
-      ...options.filter((option) => !pinned.has(option.value)),
-    ];
-  });
+  const orderedOptions = $derived([
+    ...options.filter((option) => selectedValues.has(option.value)),
+    ...options.filter((option) => !selectedValues.has(option.value)),
+  ]);
   const visibleOptions = $derived.by(() => {
     const text = query.trim().toLocaleLowerCase();
     return text
@@ -128,8 +125,21 @@
 
   function handleBeforeToggle(event: ToggleEvent): void {
     open = event.newState === "open";
-    selectedOnOpen = open ? selected : undefined;
-    if (!open) query = "";
+    if (open) {
+      draft = [...selected];
+      return;
+    }
+    const choices = draft;
+    draft = undefined;
+    query = "";
+    if (
+      choices &&
+      !disabled &&
+      !loading &&
+      (choices.length !== selectedValues.size ||
+        choices.some((value) => !selectedValues.has(value)))
+    )
+      onchange(choices);
   }
 
   function handleToggle(event: ToggleEvent): void {
@@ -150,15 +160,11 @@
       close();
   }
 
-  function toggle(value: string, input: HTMLInputElement): void {
-    const checked = input.checked;
-    input.checked = selectedValues.has(value);
-    if (disabled || loading) return;
-    onchange(
-      checked
-        ? [...selectedValues, value]
-        : selected.filter((item) => item !== value),
-    );
+  function toggle(value: string, checked: boolean): void {
+    if (!draft || disabled || loading) return;
+    draft = checked
+      ? [...draft, value]
+      : draft.filter((item) => item !== value);
   }
 
   $effect(() => {
@@ -217,8 +223,9 @@
           <label class="option">
             <input
               type="checkbox"
-              checked={selectedValues.has(option.value)}
-              onchange={(event) => toggle(option.value, event.currentTarget)}
+              checked={checkedValues.has(option.value)}
+              onchange={(event) =>
+                toggle(option.value, event.currentTarget.checked)}
               onkeydown={handlePanelKeydown}
             />
             <span>{option.label}</span>
@@ -237,15 +244,16 @@
 
 <!-- @component
 `MultiSelect` is a searchable filter with native checkboxes. Pass the selected
-values as `selected` and update them in `onchange`, which fires on every toggle.
-Filtered-out selections are preserved. Options selected when the panel opens are
-listed first, and the order holds until it closes. The trigger shows the empty
-label, the single choice, or the formatted count, and updates when the panel
-closes. Supply translated labels and a unique value for each option.
+values as `selected` and update them in `onchange`, which fires once when the
+panel closes, and only if the selection changed. Filtered-out selections are
+preserved. Selected options are listed first. The trigger shows the empty label,
+the single choice, or the formatted count. Supply translated labels and a unique
+value for each option.
 
 Open the panel with the trigger or Down Arrow. Tab and the arrow keys move
 between the search field and the options. Space toggles a focused option without
-closing the panel. Escape closes the panel and returns focus to the trigger.
+closing the panel. Escape, Tab or a click outside closes the panel and applies
+the selection; Escape also returns focus to the trigger.
 
 ```svelte
 <MultiSelect
