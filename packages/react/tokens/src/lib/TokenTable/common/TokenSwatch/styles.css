@@ -95,15 +95,16 @@
     }
 
     & .derivation {
-      padding: 0.0625rem 0.3125rem;
+      padding: 0 var(--ds-spacing-field);
       border-radius: 0.375rem;
       background: color-mix(
         in srgb,
         var(--token-ui-ink, currentColor) 8%,
         transparent
       );
-      font-size: 0.6875rem;
+      font-size: var(--_typography-indicator-font-size, 0.75rem);
       font-weight: 400;
+      line-height: var(--_typography-indicator-line-height, 1rem);
     }
 
     &.dimension {
