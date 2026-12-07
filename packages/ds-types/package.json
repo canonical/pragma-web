@@ -48,7 +48,7 @@
     "test:vitest": "vitest run"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@canonical/biome-config": "^0.51.0",
     "@canonical/design-system": "^0.51.0",
     "@canonical/typescript-config": "^0.51.0",

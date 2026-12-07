@@ -62,7 +62,7 @@
     "storybook": "storybook dev -p 6008 --no-open --host 0.0.0.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@canonical/biome-config": "^0.51.0",
     "@canonical/storybook-config": "^0.51.0",
     "@canonical/storybook-helpers": "^0.51.0",

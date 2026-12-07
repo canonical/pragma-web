@@ -60,7 +60,7 @@
     "@canonical/styles": "^0.51.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@canonical/biome-config": "^0.51.0",
     "@canonical/storybook-addon-msw": "^0.51.0",
     "@canonical/storybook-config": "^0.51.0",

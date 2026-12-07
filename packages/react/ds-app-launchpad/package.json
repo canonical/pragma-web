@@ -52,7 +52,7 @@
     "react-tooltip": "^5.30.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@canonical/biome-config": "^0.51.0",
     "@canonical/design-tokens": "^0.51.0",
     "@canonical/storybook-config": "^0.51.0",
