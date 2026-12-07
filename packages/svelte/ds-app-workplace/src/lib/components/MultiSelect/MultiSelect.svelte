@@ -152,12 +152,23 @@
   }
 
   function handleFocusout(event: FocusEvent): void {
-    if (
-      open &&
-      event.relatedTarget instanceof Node &&
-      !root?.contains(event.relatedTarget)
-    )
-      close();
+    if (!open) return;
+    const next = event.relatedTarget;
+    if (next instanceof Node) {
+      if (!root?.contains(next)) close();
+      return;
+    }
+    // Firefox can report no related target when Tab leaves the panel; check where focus landed.
+    setTimeout(() => {
+      const active = root?.ownerDocument.activeElement;
+      if (
+        open &&
+        active &&
+        active !== active.ownerDocument.body &&
+        !root?.contains(active)
+      )
+        close();
+    });
   }
 
   function toggle(value: string, checked: boolean): void {
