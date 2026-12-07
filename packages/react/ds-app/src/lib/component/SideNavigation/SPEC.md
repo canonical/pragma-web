@@ -437,7 +437,9 @@ the pane, and `aria-controls` points at it while it shows.
 At the small breakpoint (**620px**) and below, the rail stops being a rail:
 expanded, it takes over the full screen as a fixed overlay until
 dismissed; collapsed, the header shows and the body is hidden. The
-collapse toggle reads "Menu" / "Close menu".
+collapse toggle reads "Menu" / "Close menu" and fills the header's top
+corner. It shares the header's resting background, highlights the whole
+button on hover, and does not show the desktop rail tooltip.
 
 The menu drills down into children. Every item with children
 shows a right-pointing chevron, whether it expands inline or opens the

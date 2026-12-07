@@ -33,8 +33,8 @@ const CollapseToggleTrigger = ({
       {...props}
       type="button"
     >
-      {/* Desktop: an icon. Below the small
-          breakpoint (<620px), a text label reading
+      {/* Desktop: an icon. At the small
+          breakpoint (620px and below), a text label reading
           "Menu"/"Close menu" replaces it — CSS-toggled siblings (see
           styles.css), no media-query read in JS, so it stays SSR-identical. */}
       <Icon icon={expanded ? "collapse-side-nav" : "expand-side-nav"} />
@@ -47,7 +47,7 @@ const CollapseToggleTrigger = ({
  * The collapse toggle of SideNavigation.Header — the header's action role,
  * an icon-only button that expands or collapses the navigation rail. Carries the disclosure ARIA contract: `aria-expanded`
  * reflects the current state and `aria-controls` should point at the id of the
- * navigation region it toggles. Hovering for 1s shows a tooltip naming the
+ * navigation region it toggles. On desktop, hovering for 1s shows a tooltip naming the
  * action ("Collapse"/"Expand"); the `<button>`'s own
  * `aria-label` carries the fuller "Collapse/Expand navigation" text.
  *
@@ -67,6 +67,7 @@ const CollapseToggle = ({
     <TooltipEngine
       Message={expanded ? collapse() : expand()}
       activateDelay={TOOLTIP_ACTIVATE_DELAY_MS}
+      messageElementClassName="side-navigation-collapse-tooltip"
     >
       <CollapseToggleTrigger
         expanded={expanded}

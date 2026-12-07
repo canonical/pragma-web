@@ -41,6 +41,9 @@ describe("CollapseToggle", () => {
 
   it("wires a tooltip naming the action for each state", () => {
     const { rerender } = render(<CollapseToggle expanded />);
+    expect(screen.getByRole("tooltip", { hidden: true })).toHaveClass(
+      "side-navigation-collapse-tooltip",
+    );
     expect(screen.getByRole("tooltip", { hidden: true })).toHaveTextContent(
       "Collapse",
     );

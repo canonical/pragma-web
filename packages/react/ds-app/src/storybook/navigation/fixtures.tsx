@@ -171,7 +171,7 @@ export const maasFooterRoot: FooterRoot = {
       url: "/notifications",
       label: "Notifications",
       icon: "notifications",
-      slot: <Badge value={3} criticality="warning" />,
+      slot: <Badge value={3} severity="warning" />,
     },
     { label: "Log out", icon: "log-out", control: "button" },
   ],

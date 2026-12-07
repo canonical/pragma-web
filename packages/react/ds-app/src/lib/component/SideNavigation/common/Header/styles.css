@@ -137,12 +137,12 @@
 
       & > .tooltip-area {
         block-size: var(--dimension-600);
-        align-items: center;
+        align-items: stretch;
         margin-block-start: 0;
-      }
 
-      &[data-expanded="true"] > .tooltip-area {
-        background: var(--color-foreground-navigation-primary-layer2);
+        & > .target {
+          display: flex;
+        }
       }
 
       &[data-expanded="false"] {
