@@ -30,11 +30,23 @@ describe("MultiSelect", () => {
     await expect
       .element(
         page.getByRole("button", {
-          name: "Discipline 2 selected",
+          name: "Discipline Design",
+          exact: true,
           expanded: true,
         }),
       )
       .toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect
+      .element(
+        page.getByRole("button", {
+          name: "Discipline 2 selected",
+          expanded: false,
+        }),
+      )
+      .toHaveFocus();
+
+    await userEvent.keyboard("{ArrowDown}");
     await engineering.click();
     expect(onchange).toHaveBeenLastCalledWith(["design"]);
     await expect.element(engineering).not.toBeChecked();

@@ -33,6 +33,8 @@
   let search = $state<HTMLInputElement>();
   let query = $state("");
   let open = $state(false);
+  // The summary holds still while the panel is open, so the anchored panel doesn't shift.
+  let selectedOnOpen = $state<readonly string[]>();
 
   const { triggerAttachment, targetAttachment, targetStyle } = usePositionArea(
     () => "block-end span-inline-end",
@@ -42,9 +44,11 @@
 
   const selectedValues = $derived(new Set(selected));
   const summary = $derived.by(() => {
-    if (selectedValues.size === 0) return allLabel;
-    if (selectedValues.size > 1) return selectedCountLabel(selectedValues.size);
-    const [value] = selected;
+    const shown = selectedOnOpen ?? selected;
+    const count = new Set(shown).size;
+    if (count === 0) return allLabel;
+    if (count > 1) return selectedCountLabel(count);
+    const [value] = shown;
     return (
       options.find((option) => option.value === value)?.label ||
       value ||
@@ -111,6 +115,7 @@
 
   function handleBeforeToggle(event: ToggleEvent): void {
     open = event.newState === "open";
+    selectedOnOpen = open ? selected : undefined;
     if (!open) query = "";
   }
 
@@ -213,9 +218,10 @@
 
 <!-- @component
 `MultiSelect` is a searchable filter with native checkboxes. Pass the selected
-values as `selected` and update them in `onchange`. Filtered-out selections are
-preserved. The trigger shows the empty label, the single choice, or the formatted
-count. Supply translated labels and a unique value for each option.
+values as `selected` and update them in `onchange`, which fires on every toggle.
+Filtered-out selections are preserved. The trigger shows the empty label, the
+single choice, or the formatted count, and updates when the panel closes.
+Supply translated labels and a unique value for each option.
 
 Open the panel with the trigger or Down Arrow. Tab and the arrow keys move
 between the search field and the options. Space toggles a focused option without
