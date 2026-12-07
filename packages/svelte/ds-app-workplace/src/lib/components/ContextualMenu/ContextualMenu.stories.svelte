@@ -92,4 +92,4 @@
   Actions
 </Story>
 
-<Story name="Right to left" args={{ dir: "rtl" }}>الإجراءات</Story>
+<Story name="Right to left" args={{ dir: "rtl" }}>Actions</Story>
