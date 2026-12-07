@@ -47,6 +47,7 @@
     )
   ) {
     --_control-seat-inset: var(--_compact-cell-inset);
+    --_control-seat-default-margin-block-end: var(--_compact-cell-inset);
     --_form-focus-inset-width: var(--_compact-cell-focus-width);
     --_form-focus-halo-width: var(--_compact-cell-inset);
     font-size: var(

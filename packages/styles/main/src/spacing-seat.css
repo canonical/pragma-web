@@ -150,6 +150,7 @@
   }
 
   :where(.ds.spacing-control-seat) {
+    --_control-seat-default-margin-block-end: initial;
     /* Components may supply only these helper inputs. The helper remains the
        sole owner of block padding, closure margin, line metrics and layout
        border width, so a composite cannot accidentally seat both wrapper and
@@ -166,7 +167,10 @@
     margin-block: var(--ds-control-seat-margin-block-start, 0)
       var(
         --ds-control-seat-margin-block-end,
-        var(--ds-control-grid-compensation)
+        var(
+          --_control-seat-default-margin-block-end,
+          var(--ds-control-grid-compensation)
+        )
       );
     padding-block: var(
       --ds-control-seat-padding-block,

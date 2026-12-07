@@ -127,6 +127,7 @@
        both block insets, so the Button needs no nudge or closure. */
     &.spacing-control-seat:has(> .label) {
       --_control-seat-inset: var(--_compact-cell-inset);
+      --_control-seat-default-margin-block-end: var(--_compact-cell-inset);
       --ds-control-seat-font-size: var(
         --_compact-cell-font-size,
         var(--font-size)
