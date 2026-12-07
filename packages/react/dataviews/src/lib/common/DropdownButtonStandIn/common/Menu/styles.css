@@ -35,9 +35,9 @@
     }
 
     .ds:has(
-        + .ds.dropdown-button-panel
-          > .ds.dropdown-button-menu[data-requires-script]
-      ) {
+      + .ds.dropdown-button-panel
+        > .ds.dropdown-button-menu[data-requires-script]
+    ) {
       display: none;
     }
   }

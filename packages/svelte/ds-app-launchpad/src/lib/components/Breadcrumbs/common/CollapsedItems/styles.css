@@ -42,7 +42,7 @@
 
   &:focus-within,
   /* biome-ignore lint/style/noDescendingSpecificity: false positive */
-    &:hover,
+  &:hover,
   &.open {
     background-color: var(--active--color-foreground-ghost);
 
