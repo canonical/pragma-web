@@ -1,5 +1,5 @@
 import { createRawSnippet } from "svelte";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import Component from "./ContextualMenu.svelte";
@@ -159,6 +159,60 @@ describe("ContextualMenu", () => {
       .toHaveFocus();
     await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
   });
+
+  it.each([
+    ["ltr", "right"],
+    ["rtl", "left"],
+  ] as const)(
+    "opens the menu and submenus toward the reading direction in %s",
+    async (dir, side) => {
+      document.documentElement.dir = dir;
+      onTestFinished(() => document.documentElement.removeAttribute("dir"));
+      const page = await render(Component, {
+        children: reportActions,
+        items,
+        onSelect: vi.fn(),
+      });
+      const trigger = page.getByRole("button", { name: "Report actions" });
+      const submenu = page.getByRole("menuitem", { name: "Export" });
+      const csv = page.getByRole("menuitem", { name: "CSV" });
+
+      await trigger.click();
+      await userEvent.keyboard("{ArrowDown}");
+      await userEvent.keyboard(
+        side === "right" ? "{ArrowRight}" : "{ArrowLeft}",
+      );
+      await expect.element(csv).toHaveFocus();
+
+      const box = (element: Element | null) => {
+        if (!element) throw new Error("Missing element");
+        return element.getBoundingClientRect();
+      };
+      await expect
+        .poll(() => {
+          const button = box(trigger.element());
+          const root = box(submenu.element().closest('[role="menu"]'));
+          const parent = box(submenu.element());
+          const child = box(csv.element().closest('[role="menu"]'));
+          return {
+            rootBelowTrigger: root.top >= button.bottom,
+            rootStartsAtTrigger:
+              side === "right"
+                ? Math.abs(root.left - button.left) < 1
+                : Math.abs(root.right - button.right) < 1,
+            submenuBesideItem:
+              side === "right"
+                ? child.left >= parent.right - 1
+                : child.right <= parent.left + 1,
+          };
+        })
+        .toEqual({
+          rootBelowTrigger: true,
+          rootStartsAtTrigger: true,
+          submenuBesideItem: true,
+        });
+    },
+  );
 
   it("activates an action each time and returns focus to the trigger", async () => {
     const onSelect = vi.fn();

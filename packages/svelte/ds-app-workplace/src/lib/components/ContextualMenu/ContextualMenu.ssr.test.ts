@@ -123,6 +123,39 @@ describe("ContextualMenu SSR", () => {
     ).toBe(true);
   });
 
+  it("treats submenus that only hold empty branches as having no action", () => {
+    const emptyBranch = {
+      type: "submenu",
+      key: "share",
+      label: "Share",
+      items: [{ type: "submenu", key: "more", label: "More", items: [] }],
+    } satisfies ContextualMenuEntry;
+    const onlyEmpty = render(Component, {
+      props: {
+        children: reportActions,
+        items: [emptyBranch],
+        onSelect: () => {},
+      },
+    });
+    const withAction = render(Component, {
+      props: {
+        children: reportActions,
+        items: [{ type: "action", key: "edit", label: "Edit" }, emptyBranch],
+        onSelect: () => {},
+      },
+    });
+    const share = withAction
+      .getAllByRole("menuitem", { hidden: true })
+      .find((entry) => entry.textContent?.trim() === "Share");
+
+    expect(
+      onlyEmpty
+        .getByRole("button", { name: "Report actions" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+    expect(share?.getAttribute("aria-disabled")).toBe("true");
+  });
+
   it("forwards native attributes and classes to the trigger", () => {
     const page = render(Component, {
       props: {
