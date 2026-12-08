@@ -20,6 +20,11 @@
   {...rest}
 >
   <span class="icon" aria-hidden="true"></span>
+  <!-- The heading and the content render inside spans on purpose: an
+       announcement takes phrasing content only (text, links, inline
+       emphasis), not headings, paragraphs or custom-styled blocks, so every
+       announcement stays plain and consistent. This limitation is intended
+       (canonical/pragma-web#1245). -->
   <span class="text">
     {#if heading != null}
       <span class="heading">
