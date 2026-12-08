@@ -107,9 +107,9 @@ it reveals more navigation rather than performing an action.
 2026-11-28 and folded into SideNavigation.Content's anatomy as a role, so a
 group and its header are styled by Content's stylesheet and carry role
 classes (`section.group`, `span.group-header`), not block classes. The
-nav's `dimension.100` gap spaces the groups; the group header — tertiary
-bold, muted, uppercase, inset like the rows — spaces itself from the
-first item with its top padding. Every group after the first takes a
+nav's `dimension.100` gap spaces the groups. The group header uses muted
+primary text in its original case, vertically centred in a 32px row with
+equal block padding. Every group after the first takes a
 1px muted divider inset 16px on both sides. Empty groups render nothing and
 do not count.
 
@@ -196,8 +196,8 @@ The blocks' anatomy lives in the design-system graph
 
 | Property | Value | Notes |
 |----------|-------|-------|
-| group header | `typography.text.tertiary.bold`, `color.text.muted`, uppercase | Inset `dimension.100` at the top, and inline like the rows (`dimension.200` / `dimension.300`); truncates |
-| context switcher | no inset of its own | Its label takes the group header's type style, inset `dimension.100` |
+| group header | `typography.text.primary`, `color.text.muted` | At least `dimension.400` tall with equal block padding; inline insets match the rows (`dimension.200` / `dimension.300`); truncates |
+| context switcher | `dimension.200` on both inline edges | Its label takes the group header's type style and aligns with the field and group heading text |
 
 **Footer**
 
@@ -241,8 +241,7 @@ The blocks' anatomy lives in the design-system graph
 
 | Token | Applied to |
 |-------|-----------|
-| `typography.text.primary.$root` | Navigation item text |
-| `typography.text.tertiary.bold.$root` | Group headers and the context switcher label |
+| `typography.text.primary.$root` | Navigation item text, group headers and the context switcher label |
 | `typography.heading.4.$root` | The application name in the header |
 
 ---
