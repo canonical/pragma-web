@@ -100,6 +100,15 @@
   }
 
   function handlePanelKeydown(event: KeyboardEvent): void {
+    if (
+      event.key === "Tab" &&
+      event.shiftKey &&
+      event.currentTarget === search
+    ) {
+      event.preventDefault();
+      close(true);
+      return;
+    }
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
@@ -126,7 +135,7 @@
   function handleBeforeToggle(event: ToggleEvent): void {
     open = event.newState === "open";
     if (open) {
-      draft = [...selected];
+      draft = [...selectedValues];
       return;
     }
     const choices = draft;
@@ -224,7 +233,7 @@
       onkeydown={handlePanelKeydown}
     />
     {#if visibleOptions.length}
-      <div class="options">
+      <div class="options" tabindex="-1">
         {#each visibleOptions as option (option.value)}
           <label class="option">
             <input
@@ -258,8 +267,9 @@ value for each option.
 
 Open the panel with the trigger or Down Arrow. Tab and the arrow keys move
 between the search field and the options. Space toggles a focused option without
-closing the panel. Escape, Tab or a click outside closes the panel and applies
-the selection; Escape also returns focus to the trigger.
+closing the panel. Tab from the last input applies the selection and moves to
+the next control. Shift+Tab from the search field and Escape both apply the
+selection and return focus to the trigger. Clicking outside also applies it.
 
 ```svelte
 <MultiSelect

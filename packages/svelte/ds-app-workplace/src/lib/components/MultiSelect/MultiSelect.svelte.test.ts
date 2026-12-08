@@ -112,6 +112,74 @@ describe("MultiSelect", () => {
     expect(onchange).toHaveBeenCalledWith(["engineering"]);
   });
 
+  it("tabs through the filtered choices and applies on reaching the next control", async () => {
+    const onchange = vi.fn();
+    const page = await render(Fixture, { ...props, onchange });
+    await page.getByRole("button", { name: "Discipline All" }).click();
+    await page.getByRole("searchbox").fill("eng");
+    const engineering = page.getByRole("checkbox", { name: "Engineering" });
+    await userEvent.tab();
+    await expect.element(engineering).toHaveFocus();
+    await userEvent.keyboard(" ");
+    expect(onchange).not.toHaveBeenCalled();
+    await userEvent.tab();
+    await expect
+      .element(page.getByRole("button", { name: "Next control" }))
+      .toHaveFocus();
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    expect(onchange).toHaveBeenCalledExactlyOnceWith(["engineering"]);
+  });
+
+  it("tabs directly from search to the first checkbox in a scrolling list", async () => {
+    const options = Array.from({ length: 60 }, (_, i) => ({
+      value: String(i),
+      label: `Choice ${i}`,
+    }));
+    const page = await render(Fixture, { ...props, options });
+    await page.getByRole("button", { name: "Discipline All" }).click();
+    const search = page.getByRole("searchbox");
+    await expect.element(search).toHaveFocus();
+    const first = page.getByRole("checkbox", { name: "Choice 0" });
+    await userEvent.tab();
+    await expect.element(first).toHaveFocus();
+    await userEvent.tab();
+    await expect
+      .element(page.getByRole("checkbox", { name: "Choice 1", exact: true }))
+      .toHaveFocus();
+  });
+
+  it("tabs backwards within the panel, then applies and focuses the trigger", async () => {
+    const onchange = vi.fn();
+    const page = await render(Fixture, { ...props, onchange });
+    const trigger = page.getByRole("button", { name: /^Discipline / });
+    await trigger.click();
+    await page.getByRole("checkbox", { name: "Design" }).click();
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    await expect.element(page.getByRole("searchbox")).toHaveFocus();
+    expect(onchange).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    await expect.element(trigger).toHaveFocus();
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    expect(onchange).toHaveBeenCalledExactlyOnceWith(["design"]);
+  });
+
+  it("treats duplicate selected values as one choice", async () => {
+    const onchange = vi.fn();
+    const page = await render(Fixture, {
+      ...props,
+      selected: ["design", "design"],
+      onchange,
+    });
+    const trigger = page.getByRole("button", { name: "Discipline Design" });
+    await trigger.click();
+    await trigger.click();
+    expect(onchange).not.toHaveBeenCalled();
+    await trigger.click();
+    await page.getByRole("checkbox", { name: "Engineering" }).click();
+    await trigger.click();
+    expect(onchange).toHaveBeenCalledExactlyOnceWith(["design", "engineering"]);
+  });
+
   it("stays open when a press lands on a non-focusable part of the panel", async () => {
     const onchange = vi.fn();
     const page = await render(MultiSelect, { ...props, onchange });
