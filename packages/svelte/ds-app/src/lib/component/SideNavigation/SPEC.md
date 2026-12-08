@@ -29,8 +29,11 @@ URI of its own lives under the block that owns it.
 SideNavigation.ItemGroup and ContextSwitcher's Field and ItemContent were
 retired on 2026-11-28 into roles of Content and ContextSwitcher. A group and
 its header carry role classes (`.group`, `.group-header`) styled by
-Content. Every group after the first has a 1px muted divider inset 16px on
-both sides; empty groups do not count. The
+Content. Group headers use muted primary text in its original case, centred
+in a 32px row with equal block padding. The context switcher is inset 16px on
+both inline edges so its label and field align with the group heading text.
+Every group after the first has a 1px muted divider inset 16px on both sides;
+empty groups do not count. The
 item variants share the item's `ds side-navigation-item` class, told apart
 by `data-variant`. An expandable item's children carry no icons.
 

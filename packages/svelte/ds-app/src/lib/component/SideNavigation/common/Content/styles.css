@@ -111,9 +111,7 @@
       flex-shrink: 0;
     }
 
-    /* The group role: no spacing of its own. The nav's gap spaces the
-      groups, and the group header's top padding spaces it from the first
-      item. Every group after the first starts with a divider. */
+    /* Every group after the first starts with a divider. */
     & .group {
       display: flex;
       flex-direction: column;
@@ -127,21 +125,21 @@
       }
     }
 
-    /* The group header role: names the category of the group's items, on a
-      single line that truncates. The uppercase transform has no anatomy key;
-      it reproduces the design's literal case. */
+    /* A single, vertically centred line on the same grid as a navigation row. */
     & .group-header {
       display: block;
-      padding-block-start: var(--dimension-100);
+      align-content: center;
+      box-sizing: border-box;
+      min-block-size: var(--dimension-400);
+      padding-block: var(--dimension-050);
       padding-inline: var(--sidenav-row-inset-inline-start)
         var(--sidenav-row-inset-inline-end);
       color: var(--color-text-muted);
-      font-family: var(--typography-text-tertiary-bold-font-family);
-      font-size: var(--typography-text-tertiary-bold-font-size);
-      font-weight: var(--typography-text-tertiary-bold-font-weight);
-      line-height: var(--typography-text-tertiary-bold-line-height);
-      letter-spacing: var(--typography-text-tertiary-bold-letter-spacing);
-      text-transform: uppercase;
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--typography-text-primary-font-size);
+      font-weight: var(--typography-text-primary-font-weight);
+      line-height: var(--typography-text-primary-line-height);
+      letter-spacing: var(--typography-text-primary-letter-spacing);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

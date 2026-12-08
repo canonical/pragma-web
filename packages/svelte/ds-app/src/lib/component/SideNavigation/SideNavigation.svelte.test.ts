@@ -488,6 +488,48 @@ describe("SideNavigation", () => {
     expect(switcher.nextElementSibling).toBe(nav);
   });
 
+  it("centres muted primary group headings and aligns the context field with their text", async () => {
+    const page = await render(SideNavigation, {
+      root: {
+        key: "root",
+        items: [
+          { key: "hardware", label: "Hardware", items: root.items?.[0]?.items },
+        ],
+      },
+      contextSwitcher: { ...contextSwitcher, title: "Context" },
+      style: [
+        "--dimension-050:4px",
+        "--dimension-100:8px",
+        "--dimension-200:16px",
+        "--dimension-400:32px",
+        "--sidenav-row-inset-inline-start:16px",
+        "--sidenav-row-inset-inline-end:24px",
+        "--typography-text-primary-font-size:14px",
+        "--typography-text-primary-font-weight:400",
+        "--typography-text-primary-line-height:20px",
+        "--color-text-muted:rgb(100, 100, 100)",
+      ].join(";"),
+    });
+    const heading = page.getByText("Hardware", { exact: true }).element();
+    const caption = page.getByText("Context", { exact: true }).element();
+    const trigger = page.container.querySelector(
+      ".side-navigation-context-switcher .trigger",
+    );
+    if (!trigger) throw new Error("Missing context trigger");
+
+    const styles = getComputedStyle(heading);
+    expect(styles.color).toBe("rgb(100, 100, 100)");
+    expect(styles.fontSize).toBe("14px");
+    expect(styles.fontWeight).toBe("400");
+    expect(styles.textTransform).toBe("none");
+    expect(styles.paddingBlockStart).toBe(styles.paddingBlockEnd);
+    const bounds = heading.getBoundingClientRect();
+    expect(bounds.height).toBeCloseTo(32);
+    const textLeft = bounds.left + 16;
+    expect(caption.getBoundingClientRect().left).toBeCloseTo(textLeft);
+    expect(trigger.getBoundingClientRect().left).toBeCloseTo(textLeft);
+  });
+
   it("hides the ContextSwitcher when collapsed", async () => {
     // Collapsed, the primary pane's data-expanded hides the whole content region,
     // the switcher with it.

@@ -3,21 +3,18 @@
 @layer ds.components.apps {
   .ds.side-navigation-context-switcher {
     display: block;
+    padding-inline: var(--dimension-200);
 
-    /* The label role takes the group header's style. The uppercase transform
-      has no anatomy key; it reproduces the design's literal case. */
+    /* The caption and field share the group headings' inline alignment. */
     & > .caption {
-      display: flex;
-      align-items: baseline;
+      display: block;
       padding-block-start: var(--dimension-100);
-      padding-inline: var(--dimension-100);
       color: var(--color-text-muted);
-      font-family: var(--typography-text-tertiary-bold-font-family);
-      font-size: var(--typography-text-tertiary-bold-font-size);
-      font-weight: var(--typography-text-tertiary-bold-font-weight);
-      line-height: var(--typography-text-tertiary-bold-line-height);
-      letter-spacing: var(--typography-text-tertiary-bold-letter-spacing);
-      text-transform: uppercase;
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--typography-text-primary-font-size);
+      font-weight: var(--typography-text-primary-font-weight);
+      line-height: var(--typography-text-primary-line-height);
+      letter-spacing: var(--typography-text-primary-letter-spacing);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
