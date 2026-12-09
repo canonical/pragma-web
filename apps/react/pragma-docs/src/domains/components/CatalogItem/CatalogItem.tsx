@@ -3,6 +3,8 @@ import type React from "react";
 import { graphql, useFragment } from "react-relay";
 import type { CatalogItem_component$key } from "#relay/__generated__/CatalogItem_component.graphql.js";
 import catalogItemFragmentNode from "#relay/__generated__/CatalogItem_component.graphql.js";
+import previewImage from "./component-previews.webp";
+import previewManifest from "./componentPreviews.json" with { type: "json" };
 import type { CatalogItemProps } from "./types.js";
 import "./styles.css";
 
@@ -28,6 +30,8 @@ const catalogItemFragmentSource = (): unknown => graphql`
 void catalogItemFragmentSource;
 
 const componentCssClassName = "ds catalog-item";
+const previews: Readonly<Record<string, readonly number[] | undefined>> =
+  previewManifest.placements;
 
 /**
  * One catalog card: the component's name links to its entity page
@@ -44,14 +48,36 @@ const CatalogItem = ({
     catalogItemFragmentNode,
     component,
   );
+  const placement = previews[data._meta.curie];
+  const [column, row] = placement ?? [];
+  if (placement && (column === undefined || row === undefined)) {
+    throw new Error(`Invalid screenshot placement for ${data._meta.curie}`);
+  }
+  const title = data.name ?? data._meta.curie;
 
   return (
     <li
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
     >
+      {column !== undefined && row !== undefined ? (
+        <div
+          role="img"
+          aria-label={`${title} component screenshot (light theme)`}
+          className="catalog-item-preview"
+          style={{
+            backgroundImage: `url("${previewImage}")`,
+            backgroundSize: `${previewManifest.columns * 100}% ${previewManifest.rows * 100}%`,
+            backgroundPosition: `${(column / (previewManifest.columns - 1)) * 100}% ${(row / (previewManifest.rows - 1)) * 100}%`,
+          }}
+        />
+      ) : (
+        <div className="catalog-item-preview catalog-item-unavailable">
+          Preview unavailable
+        </div>
+      )}
       <h3 className="catalog-item-name">
         <Link params={{ uri: data._meta.curie }} to="componentEntity">
-          {data.name ?? data._meta.curie}
+          {title}
         </Link>
       </h3>
       <p className="catalog-item-tier">{data.tier?.name ?? "Untiered"}</p>

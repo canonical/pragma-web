@@ -7,6 +7,7 @@ import componentsCatalogQueryNode from "#relay/__generated__/ComponentsCatalogQu
 import { CatalogList } from "../CatalogList/index.js";
 import { componentsCatalogVariables } from "../catalogQuery.js";
 import type { ComponentsCatalogPageProps } from "./types.js";
+import "../reference.css";
 import "./styles.css";
 
 /**

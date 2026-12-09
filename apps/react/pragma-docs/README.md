@@ -75,6 +75,12 @@ loads that checkout's native Button and spacing styles in both client and SSR
 builds. Without the variable, the app uses its regular package dependencies.
 This is a preview integration, not a merge of the spacing branch.
 
+Catalog previews come from a verified screenshot atlas keyed by the graph's
+exact compact component identifiers. The atlas contains 70 React, Svelte, and
+Lit specimens; unmapped entries say "Preview unavailable". Captures show the
+light theme, not interactive or theme-switching specimens. Preserve that
+association when replacing or adding captures.
+
 ## Adding routes
 
 `summon` scaffolds the building blocks of the app so new features follow the

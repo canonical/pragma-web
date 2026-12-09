@@ -28,10 +28,18 @@ describe("CatalogItem", () => {
     expect(card?.className).toContain("ds catalog-item");
     expect(card?.textContent).toContain("Global");
     expect(card?.textContent).toContain("Buttons trigger actions");
+    expect(
+      screen.getByRole("img", {
+        name: "Button component screenshot (light theme)",
+      }),
+    ).toBeInTheDocument();
     // An LXD-tier card addresses ITS uri, encoded the same way.
     expect(
       screen.getByRole("link", { name: "BackLink" }).getAttribute("href"),
     ).toBe("/components/ds%3Aapps_lxd.component.back_link");
+    expect(
+      screen.getByRole("link", { name: "BackLink" }).closest("li")?.textContent,
+    ).toContain("Preview unavailable");
     expect(fetchFn).not.toHaveBeenCalled();
   });
 });

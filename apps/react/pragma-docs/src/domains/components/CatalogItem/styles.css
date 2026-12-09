@@ -1,43 +1,42 @@
-/*
- * CatalogItem — one card in the catalog's intrinsic grid. The card's
- * whole size comes from the grid track (auto-fill minmax in
- * CatalogList/styles.css); here only the card's own voice: bordered
- * panel, name as the link, muted tier tag, clamped summary teaser.
- */
-
 @layer app {
   .ds.catalog-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
     list-style: none;
-    border: 1px solid var(--color-border-muted, #ddd);
-    border-radius: 0.5rem;
-    padding: var(--space-200, 1rem);
-    background: var(--color-background, #fff);
+    box-shadow: inset 0 0 0 1px var(--color-border-muted);
+    padding: var(--ds-spacing-inset-surface-standard-block, var(--space-200))
+      var(--ds-spacing-inset-surface-standard-inline, var(--space-200));
+    background: var(--color-background-layer2);
   }
-
+  .catalog-item-preview {
+    aspect-ratio: 336 / 156;
+    background-repeat: no-repeat;
+    margin-block-end: var(--reference-group);
+  }
+  .catalog-item-unavailable {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    text-align: center;
+    color: var(--color-text-muted);
+  }
   .ds.catalog-item .catalog-item-name {
-    margin-block: 0 var(--space-100, 0.5rem);
-    font-size: 1rem;
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
-
-  .ds.catalog-item .catalog-item-name a {
+  .catalog-item-name a {
     color: inherit;
   }
-
   .ds.catalog-item .catalog-item-tier {
-    margin-block: 0 var(--space-100, 0.5rem);
-    font-size: 0.75rem;
-    text-transform: uppercase;
+    margin: 0;
+    font-variant-caps: all-small-caps;
     letter-spacing: 0.05em;
-    color: var(--color-text-muted, #666);
+    color: var(--color-text-muted);
   }
-
   .ds.catalog-item .catalog-item-summary {
-    margin-block: 0;
-    font-size: 0.875rem;
-    color: var(--color-text-muted, #666);
-    /* Teaser, not the whole paragraph: clamp to three lines. The -webkit-
-     * spelling IS the interoperable one (all engines ship it; the unprefixed
-     * property is still being specified). */
+    margin: 0;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
