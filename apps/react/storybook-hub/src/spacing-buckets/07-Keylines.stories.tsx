@@ -105,6 +105,7 @@ const listStyle = {
 
 function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
   const [dir, setDir] = useState<Direction>("ltr");
+  const language = dir === "rtl" ? "ar" : "en";
   const [updates, release, requirements, releaseLog] =
     dir === "rtl"
       ? [
@@ -184,8 +185,12 @@ function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
               >
                 <Navigation />
               </Peer>
-              <Peer measure="keyline" name="Unordered list" target="li > span">
-                <ul style={listStyle}>
+              <Peer
+                measure="keyline"
+                name="Unordered list"
+                target=":scope > ul > li > span"
+              >
+                <ul lang={language} style={listStyle}>
                   <li>
                     <span>{updates}</span>
                   </li>
@@ -194,8 +199,12 @@ function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
                   </li>
                 </ul>
               </Peer>
-              <Peer measure="keyline" name="Ordered list" target="li > span">
-                <ol start={9} style={listStyle}>
+              <Peer
+                measure="keyline"
+                name="Ordered list"
+                target=":scope > ol > li > span"
+              >
+                <ol lang={language} start={9} style={listStyle}>
                   <li>
                     <span>{release}</span>
                   </li>
@@ -212,10 +221,10 @@ function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
               <Peer
                 measure="keyline"
                 name="Wider marker column for five-digit numbering"
-                target="li > span"
+                target=":scope > ol > li > span"
               >
                 <ol
-                  lang="ar"
+                  lang={language}
                   start={12345}
                   style={{
                     ...listStyle,
