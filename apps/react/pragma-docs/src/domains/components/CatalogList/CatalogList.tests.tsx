@@ -231,46 +231,91 @@ describe("CatalogList tiers", () => {
   );
 });
 
+const ALL = ["Accordion", "Button", "Card", "BlogCard", "Quote", "Rule"];
+const pressed = (name: string): string | null =>
+  chip(name).getAttribute("aria-pressed");
+
 describe("CatalogList chips (?filters=chips, the default)", () => {
   it(
-    "toggles a tier, selects all, clears the selection, shows the empty state",
+    "isolates a tier from everything, adds and removes, inverts, and clears",
+    async () => {
+      const fetchFn = createFetchSpy();
+      render(
+        catalogPage(completeCatalogRecords, fetchFn, { interactive: true }),
+      );
+
+      // No filter: every tier shows and no chip is pressed.
+      expect(entryNames()).toEqual(ALL);
+      expect(pressed("Global")).toBe("false");
+      // Invert and the X act on a selection, so they are absent without one.
+      expect(
+        screen.queryByRole("button", { name: "Clear filter" }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Invert" }),
+      ).not.toBeInTheDocument();
+
+      // From everything, one click isolates that tier.
+      fireEvent.click(chip("Sites"));
+      await waitFor(() => {
+        expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
+      });
+      expect(pressed("Sites")).toBe("true");
+      expect(pressed("Global")).toBe("false");
+
+      // Later clicks add a tier…
+      fireEvent.click(chip("Global"));
+      await waitFor(() => {
+        expect(entryNames()).toEqual(ALL);
+      });
+      expect(pressed("Global")).toBe("true");
+
+      // …and remove one.
+      fireEvent.click(chip("Sites"));
+      await waitFor(() => {
+        expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
+      });
+
+      // Invert swaps the selection: everything but Global.
+      fireEvent.click(screen.getByRole("button", { name: "Invert" }));
+      await waitFor(() => {
+        expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
+      });
+      expect(pressed("Global")).toBe("false");
+      expect(pressed("Apps")).toBe("true");
+
+      // The X clears the filter back to everything.
+      fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
+      await waitFor(() => {
+        expect(entryNames()).toEqual(ALL);
+      });
+      expect(pressed("Apps")).toBe("false");
+
+      // Deselecting the last selected chip also returns to everything.
+      fireEvent.click(chip("Global"));
+      await waitFor(() => {
+        expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
+      });
+      fireEvent.click(chip("Global"));
+      await waitFor(() => {
+        expect(entryNames()).toEqual(ALL);
+      });
+      expect(fetchFn).not.toHaveBeenCalled();
+    },
+    HARNESS_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "reads the selection from ?tiers= on first render",
     () => {
       const fetchFn = createFetchSpy();
-      render(catalogPage(completeCatalogRecords, fetchFn));
-      const all = ["Accordion", "Button", "Card", "BlogCard", "Quote", "Rule"];
-
-      expect(entryNames()).toEqual(all);
-      expect(chip("Sites")).toHaveAttribute("aria-pressed", "true");
-
-      fireEvent.click(chip("Sites"));
-      expect(chip("Sites")).toHaveAttribute("aria-pressed", "false");
-      expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
-      expect(screen.getByText("3 components")).toBeInTheDocument();
-
-      fireEvent.click(screen.getByRole("button", { name: "Clear selection" }));
-      expect(entryNames()).toEqual([]);
-      expect(chip("Global")).toHaveAttribute("aria-pressed", "false");
-      expect(
-        screen.getByText(
-          "No tiers selected. Choose a tier, or select all, to show components.",
-        ),
-      ).toBeInTheDocument();
-
-      fireEvent.click(chip("Sites"));
+      render(
+        catalogPage(completeCatalogRecords, fetchFn, {
+          url: "/components?tiers=sites,nonsense",
+        }),
+      );
       expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
-
-      fireEvent.click(screen.getByRole("button", { name: "Select all" }));
-      expect(entryNames()).toEqual(all);
-      expect(chip("Global")).toHaveAttribute("aria-pressed", "true");
-      // The actions close the row, after the last chip.
-      const filter = screen.getByRole("group", { name: "Filter by tier" });
-      expect(
-        within(filter)
-          .getAllByRole("button")
-          .map((button) => button.textContent)
-          .slice(-2),
-      ).toEqual(["Select all", "Clear selection"]);
-      expect(fetchFn).not.toHaveBeenCalled();
+      expect(pressed("Sites")).toBe("true");
     },
     HARNESS_TEST_TIMEOUT_MS,
   );
@@ -278,33 +323,31 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
 
 describe("CatalogList tabs (?filters=tabs)", () => {
   it(
-    "reads the selected tier from the URL, All first",
+    "shows one tier at a time, Global first and by default, no All tab",
     () => {
       const fetchFn = createFetchSpy();
       render(
         catalogPage(completeCatalogRecords, fetchFn, {
-          url: "/components?filters=tabs&tier=sites",
+          url: "/components?filters=tabs",
         }),
       );
 
       const tabs = screen.getByRole("navigation", { name: "Filter by tier" });
-      const links = within(tabs).getAllByRole("link");
-      expect(links.map((link) => link.textContent)).toEqual([
-        "All",
+      expect(
+        within(tabs)
+          .getAllByRole("link")
+          .map((link) => link.textContent),
+      ).toEqual([
         "Global",
         "Apps",
         "Global/DataViews",
         "Sites",
         "Sites/WebComponentsPrototype",
       ]);
-      expect(within(tabs).getByRole("link", { name: "Sites" })).toHaveAttribute(
-        "aria-current",
-        "page",
-      );
       expect(
-        within(tabs).getByRole("link", { name: "All" }),
-      ).not.toHaveAttribute("aria-current");
-      expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
+        within(tabs).getByRole("link", { name: "Global" }),
+      ).toHaveAttribute("aria-current", "page");
+      expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
       expect(
         screen.queryByRole("group", { name: "Filter by tier" }),
       ).not.toBeInTheDocument();
@@ -314,41 +357,61 @@ describe("CatalogList tabs (?filters=tabs)", () => {
   );
 
   it(
-    "selects one tier at a time on click, in place",
+    "switches tier on click, in place",
     async () => {
       const fetchFn = createFetchSpy();
       render(
         catalogPage(completeCatalogRecords, fetchFn, {
-          url: "/components?filters=tabs",
+          url: "/components?filters=tabs&tier=sites",
           interactive: true,
         }),
       );
       const tabs = screen.getByRole("navigation", { name: "Filter by tier" });
-      expect(within(tabs).getByRole("link", { name: "All" })).toHaveAttribute(
+      expect(within(tabs).getByRole("link", { name: "Sites" })).toHaveAttribute(
         "aria-current",
         "page",
       );
-      expect(entryNames()).toHaveLength(6);
-
-      fireEvent.click(within(tabs).getByRole("link", { name: "Global" }));
-      await waitFor(() => {
-        expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
-      });
-      expect(
-        within(tabs).getByRole("link", { name: "Global" }),
-      ).toHaveAttribute("aria-current", "page");
+      expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
 
       fireEvent.click(within(tabs).getByRole("link", { name: "Apps" }));
       expect(
         await screen.findByText("No components in this tier."),
       ).toBeInTheDocument();
-      expect(entryNames()).toEqual([]);
 
-      fireEvent.click(within(tabs).getByRole("link", { name: "All" }));
+      fireEvent.click(within(tabs).getByRole("link", { name: "Global" }));
       await waitFor(() => {
-        expect(entryNames()).toHaveLength(6);
+        expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
       });
       expect(fetchFn).not.toHaveBeenCalled();
+    },
+    HARNESS_TEST_TIMEOUT_MS,
+  );
+});
+
+describe("CatalogList layouts (?layout=)", () => {
+  it(
+    "is flat by default and cards on request, with either filter",
+    () => {
+      const fetchFn = createFetchSpy();
+      const { container, unmount } = render(
+        catalogPage(completeCatalogRecords, fetchFn),
+      );
+      expect(container.querySelector(".catalog-layout-flat")).not.toBeNull();
+      unmount();
+      const cards = render(
+        catalogPage(completeCatalogRecords, fetchFn, {
+          url: "/components?filters=tabs&layout=cards",
+        }),
+      );
+      expect(
+        cards.container.querySelector(".catalog-layout-cards"),
+      ).not.toBeNull();
+      // A tab keeps the non-default layout in its address.
+      expect(
+        within(screen.getByRole("navigation", { name: "Filter by tier" }))
+          .getByRole("link", { name: "Sites" })
+          .getAttribute("href"),
+      ).toBe("/components?filters=tabs&layout=cards&tier=sites");
     },
     HARNESS_TEST_TIMEOUT_MS,
   );

@@ -1,8 +1,27 @@
 @layer app {
-  /* An entry: no card chrome. A hairline rule, inset by the baseline-unit
-   * rule inset, marks where the entry starts; screenshot, name and teaser
-   * sit close together beneath it. The name's link stretches over the whole
-   * entry, so the entry is one hit area holding one link. */
+  /* The screenshot tile's own surface, a step off the page in each theme.
+   * Literals, because Pragma has no dark surface lighter than the page
+   * background: its layer tokens get darker in dark mode. The atlases are
+   * captured on these same colours, so a tile shows no edge. */
+  .ds.catalog-list {
+    --catalog-tile-surface-light: #f3f3f3;
+    --catalog-tile-surface-dark: #262626;
+    --catalog-tile-surface: var(--catalog-tile-surface-light);
+  }
+  :root.dark .ds.catalog-list {
+    --catalog-tile-surface: var(--catalog-tile-surface-dark);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .ds.catalog-list {
+      --catalog-tile-surface: var(--catalog-tile-surface-dark);
+    }
+  }
+
+  /* An entry. Flat (`?layout=flat`, the default): no card, border or rule;
+   * the shaded tile marks where an entry starts and the row gap separates
+   * entries. Screenshot, name and teaser sit close together. The name's
+   * link stretches over the whole entry, so the entry is one hit area
+   * holding one link. */
   .ds.catalog-item {
     position: relative;
     display: flex;
@@ -10,14 +29,25 @@
     gap: 0;
     min-inline-size: 0;
     list-style: none;
-    border-block-start: 1px solid var(--color-border);
-    padding-block-start: var(--reference-rule-inset);
+  }
+
+  /* Cards (`?layout=cards`): the original card catalog's padding, layer
+   * background and hairline edge. */
+  .catalog-layout-cards .ds.catalog-item {
+    box-shadow: inset 0 0 0 1px var(--color-border-muted);
+    padding: var(--ds-spacing-inset-surface-standard-block, var(--space-200))
+      var(--ds-spacing-inset-surface-standard-inline, var(--space-200));
+    background: var(--color-background-layer2);
   }
 
   .catalog-item-preview {
     aspect-ratio: 336 / 156;
+    background-color: var(--catalog-tile-surface);
     background-repeat: no-repeat;
     margin-block-end: var(--space-100);
+  }
+  .catalog-layout-cards .catalog-item-preview {
+    margin-block-end: var(--reference-group);
   }
 
   /* One tile per theme; CSS shows the one matching `<html>`'s theme class,
@@ -46,7 +76,6 @@
     justify-items: center;
     text-align: center;
     color: var(--color-text-muted);
-    box-shadow: inset 0 0 0 1px var(--color-border-muted);
   }
   .catalog-item-preview-dark.catalog-item-unavailable {
     display: none;
@@ -77,12 +106,16 @@
     margin: 0;
     overflow-wrap: anywhere;
   }
+  /* Links read as links without an underline at rest (the user agent's
+   * default; Pragma sets none). Hover underlines the name; keyboard focus
+   * rings the whole entry. */
   .catalog-item-name a {
     color: inherit;
     text-decoration: none;
   }
   .catalog-item-name a:focus-visible {
     outline: none;
+    text-decoration: underline;
   }
   .catalog-item-name a::after {
     content: "";
@@ -99,6 +132,7 @@
 
   .ds.catalog-item .catalog-item-summary {
     margin: 0;
+    overflow-wrap: anywhere;
     color: var(--color-text-muted);
     display: -webkit-box;
     -webkit-box-orient: vertical;

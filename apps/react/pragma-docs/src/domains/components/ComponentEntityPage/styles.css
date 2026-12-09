@@ -91,8 +91,14 @@
     padding: 0;
     margin: 0;
   }
+  /* Index links read as links without an underline at rest (the user
+   * agent's default; Pragma sets none); hover and keyboard focus underline. */
   .reference-index a {
     color: inherit;
+    text-decoration: none;
+  }
+  .reference-index a:is(:hover, :focus-visible) {
+    text-decoration: underline;
   }
   .reference-body > :is(.properties-section, .relations-section) {
     grid-column: 1 / -1;

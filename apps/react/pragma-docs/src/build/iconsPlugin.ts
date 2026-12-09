@@ -8,6 +8,7 @@ const iconNames: ReadonlySet<string> = new Set([
   "applications.svg",
   "book.svg",
   "chevron-down.svg",
+  "close.svg",
   "code.svg",
   "collapse-side-nav.svg",
   "error.svg",

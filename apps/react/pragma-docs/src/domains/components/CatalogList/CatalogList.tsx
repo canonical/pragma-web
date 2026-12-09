@@ -9,10 +9,14 @@ import type { CatalogListPaginationQuery } from "#relay/__generated__/CatalogLis
 import { CatalogItem } from "../CatalogItem/index.js";
 import {
   CATALOG_TIERS,
+  type CatalogLayout,
   type CatalogTierName,
   type CatalogTierSlug,
   findCatalogTier,
+  formatCatalogTiers,
+  invertCatalogTiers,
   parseCatalogSearch,
+  toggleCatalogTier,
 } from "../catalogFilters.js";
 import { CATALOG_MAX_PAGES, CATALOG_PAGE_SIZE } from "../catalogQuery.js";
 import type { CatalogListProps } from "./types.js";
@@ -53,16 +57,17 @@ void catalogListFragmentSource;
 
 const componentCssClassName = "ds catalog-list";
 
-const ALL_TIER_NAMES: readonly CatalogTierName[] = CATALOG_TIERS.map(
-  (tier) => tier.name,
-);
-
-/** The tabs variant's address for a tier (`undefined` = the "All" tab). */
-const useTabHref = (): ((slug: CatalogTierSlug | undefined) => string) => {
+/** The tabs variant's address for a tier, keeping a non-default layout. */
+const useTabHref = (
+  layout: CatalogLayout,
+): ((slug: CatalogTierSlug) => string) => {
   const router = useRouter();
   return (slug) =>
     router.buildPath("components", {
-      search: slug ? { filters: "tabs", tier: slug } : { filters: "tabs" },
+      search:
+        layout === "cards"
+          ? { filters: "tabs", layout, tier: slug }
+          : { filters: "tabs", tier: slug },
     });
 };
 
@@ -121,10 +126,12 @@ const TierTabLink = ({
  * did not wait for `warm`), the list says it is loading and reads on until
  * the connection has no next page.
  *
- * `?filters=chips` (default) shows multi-select chips with "Select all" and
- * "Clear selection"; `?filters=tabs` shows single-select tabs with "All"
- * first, the selection in `?tier=`. Both read the URL the same way on the
- * server and the client.
+ * `?filters=chips` (default) shows multi-select chips, the selection in
+ * `?tiers=`, with "Invert" and a "Clear filter" button; no selection shows
+ * every tier. `?filters=tabs` shows one tier at a time, Global first, the
+ * tier in `?tier=`. `?layout=flat` (default) or `cards` picks the entry
+ * presentation. All of it is read from the URL, the same way on the server
+ * and the client.
  */
 const CatalogList = ({
   className,
@@ -134,14 +141,14 @@ const CatalogList = ({
     CatalogListPaginationQuery,
     CatalogList_query$key
   >(catalogListFragmentNode, query);
+  const router = useRouter();
   const search = parseCatalogSearch({
     filters: useSearchParam("filters"),
+    layout: useSearchParam("layout"),
     tier: useSearchParam("tier"),
+    tiers: useSearchParam("tiers"),
   });
-  const tabHref = useTabHref();
-  const [selected, setSelected] = useState<ReadonlySet<CatalogTierName>>(
-    () => new Set(ALL_TIER_NAMES),
-  );
+  const tabHref = useTabHref(search.layout);
   const [loadError, setLoadError] = useState<Error | null>(null);
   const pagesRequested = useRef(0);
 
@@ -173,7 +180,11 @@ const CatalogList = ({
     );
   }, [data.components.edges]);
 
-  const classNames = [componentCssClassName, className]
+  const classNames = [
+    componentCssClassName,
+    `catalog-layout-${search.layout}`,
+    className,
+  ]
     .filter(Boolean)
     .join(" ");
 
@@ -202,22 +213,14 @@ const CatalogList = ({
     );
   }
 
-  const tabTier = search.tier
-    ? CATALOG_TIERS.find((tier) => tier.slug === search.tier)
-    : undefined;
+  const selected: ReadonlySet<CatalogTierSlug> = new Set(search.tiers);
   const visible = nodes.filter(({ tier }) =>
     search.filters === "tabs"
-      ? !tabTier || tier.name === tabTier.name
-      : selected.has(tier.name),
+      ? tier.slug === search.tier
+      : selected.size === 0 || selected.has(tier.slug),
   );
-
-  const toggle = (name: CatalogTierName): void => {
-    setSelected((current) => {
-      const next = new Set(current);
-      if (next.has(name)) next.delete(name);
-      else next.add(name);
-      return next;
-    });
+  const select = (tiers: readonly CatalogTierSlug[]): void => {
+    router.setSearchParams({ tiers: formatCatalogTiers(tiers) });
   };
 
   return (
@@ -227,18 +230,15 @@ const CatalogList = ({
           LinkComponent={TierTabLink}
           aria-label="Filter by tier"
           className="catalog-filters"
-          currentUrl={tabHref(tabTier?.slug)}
+          currentUrl={tabHref(search.tier)}
           navigationRoot={{
             key: "tiers",
             label: "Tiers",
-            items: [
-              { key: "all", label: "All", url: tabHref(undefined) },
-              ...CATALOG_TIERS.map((tier) => ({
-                key: tier.slug,
-                label: tier.name,
-                url: tabHref(tier.slug),
-              })),
-            ],
+            items: CATALOG_TIERS.map((tier) => ({
+              key: tier.slug,
+              label: tier.name,
+              url: tabHref(tier.slug),
+            })),
           }}
         />
       ) : (
@@ -248,35 +248,38 @@ const CatalogList = ({
         >
           {CATALOG_TIERS.map((tier) => (
             <Chip
-              aria-pressed={selected.has(tier.name)}
+              aria-pressed={selected.has(tier.slug)}
               className="catalog-chip"
               key={tier.slug}
               onClick={() => {
-                toggle(tier.name);
+                select(toggleCatalogTier(search.tiers, tier.slug));
               }}
               value={tier.name}
             />
           ))}
-          <span className="catalog-chip-actions">
-            <Button
-              importance="tertiary"
-              onClick={() => {
-                setSelected(new Set(ALL_TIER_NAMES));
-              }}
-              variant="link"
-            >
-              Select all
-            </Button>
-            <Button
-              importance="tertiary"
-              onClick={() => {
-                setSelected(new Set());
-              }}
-              variant="link"
-            >
-              Clear selection
-            </Button>
-          </span>
+          {/* Invert and the X act on a selection, so they show with one. */}
+          {selected.size > 0 ? (
+            <span className="catalog-chip-actions">
+              <Button
+                importance="tertiary"
+                onClick={() => {
+                  select(invertCatalogTiers(search.tiers));
+                }}
+                variant="link"
+              >
+                Invert
+              </Button>
+              <Button
+                aria-label="Clear filter"
+                className="catalog-clear"
+                icon="close"
+                importance="tertiary"
+                onClick={() => {
+                  select([]);
+                }}
+              />
+            </span>
+          ) : null}
         </fieldset>
       )}
       <p aria-live="polite" className="catalog-count" role="status">
@@ -286,9 +289,7 @@ const CatalogList = ({
         <p className="catalog-empty">
           {nodes.length === 0
             ? "No components in the catalog."
-            : search.filters === "tabs"
-              ? "No components in this tier."
-              : "No tiers selected. Choose a tier, or select all, to show components."}
+            : "No components in this tier."}
         </p>
       ) : (
         <ul className="catalog-entries">
@@ -300,5 +301,4 @@ const CatalogList = ({
     </div>
   );
 };
-
 export default CatalogList;

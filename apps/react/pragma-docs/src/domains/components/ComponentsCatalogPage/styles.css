@@ -2,16 +2,42 @@
   .ds.components-catalog > * {
     grid-column: 1 / -1;
   }
-  /* The lens title stays in the outline for assistive technology; the side
-   * navigation is the visible "Components". */
-  .ds.components-catalog > h1 {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+
+  /* The entity page's header layout: the title in the left lane (tracks
+   * 1–4), the introduction in the reading lane (5–8); stacked under 620px. */
+  .catalog-header {
+    display: grid;
+    grid-template-columns: subgrid;
+    gap: var(--reference-group) var(--reference-gutter);
+    align-items: start;
+    margin-block-end: var(--reference-section);
+  }
+  .catalog-header > * {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+  .catalog-introduction p {
+    margin: 0;
+  }
+  @container component-page (width >= 620px) {
+    .catalog-header > h1 {
+      grid-column: 1 / span 4;
+    }
+    .catalog-header > .catalog-introduction {
+      grid-column: 5 / -1;
+    }
+  }
+  @media (width >= 1200px) {
+    /* The entity page's ruler at this width: eight reading tracks and the
+     * 15rem track that page gives its index, so the two pages share their
+     * keylines (title at the first track, reading lane at the fifth). The
+     * catalog leaves the last track empty. */
+    .ds.components-catalog {
+      grid-template-columns: repeat(8, minmax(0, 1fr)) 15rem;
+      padding-inline-end: 0;
+    }
+    .site-frame .ds.components-catalog > * {
+      grid-column: 1 / 9;
+    }
   }
 }

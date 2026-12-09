@@ -18,6 +18,15 @@
   .catalog-filters {
     margin-block-end: var(--reference-group);
   }
+  /* The tabs read the context's primary text size (14px in Documentation);
+   * the catalog keeps to its body size through the same tokens, the
+   * spacing build's control-layout ones included. */
+  .catalog-filters.ds.tabs {
+    --typography-text-primary-font-size: var(--reference-body);
+    --typography-text-primary-line-height: 1.5;
+    --ds-control-seat-font-size: var(--reference-body);
+    --ds-control-seat-line-height: var(--reference-line);
+  }
   .catalog-status,
   .catalog-empty {
     margin: 0;
@@ -40,7 +49,8 @@
     --chip-padding-horizontal: var(--space-150);
     --chip-margin-left: 0;
     --chip-margin-bottom: 0;
-    --chip-color-border: var(--color-border-muted);
+    /* No borders in the catalog: the chip's fill alone marks it. */
+    --chip-color-border: transparent;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -79,12 +89,29 @@
   .catalog-chip-actions {
     display: inline-flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 var(--reference-gutter);
+    align-items: center;
+    gap: 0 var(--space-100);
     margin-inline-start: auto;
   }
   .catalog-chip-actions > .ds.button {
     --button-font-size: var(--reference-body);
+  }
+  /* The tertiary button's ghost hover matches the page in light, so the X
+   * takes a visible shade through the button's own hover channel. */
+  .catalog-chip-actions > .catalog-clear {
+    --modifier-surface-hover: color-mix(
+      in oklab,
+      var(--color-text) 10%,
+      transparent
+    );
+  }
+  /* Invert reads as a link without an underline at rest; hover and keyboard
+   * focus underline it (Pragma's link-variant button underlines always). */
+  .catalog-chip-actions > .ds.button.link {
+    text-decoration: none;
+  }
+  .catalog-chip-actions > .ds.button.link:is(:hover, :focus-visible) {
+    text-decoration: underline;
   }
 
   .catalog-count {
@@ -105,6 +132,10 @@
     padding: 0;
     margin: 0;
     row-gap: var(--reference-group);
+  }
+  /* Cards in a row share the tallest card's height, as the original did. */
+  .catalog-layout-cards .catalog-entries {
+    align-items: stretch;
   }
   .catalog-entries > li {
     grid-column: 1 / -1;

@@ -17,15 +17,31 @@ const createFetchSpy = () =>
     FetchFunction;
 
 describe("CatalogList SSR", () => {
-  it("renders pressed chips and the entries by default", () => {
+  it("renders unpressed chips, the flat layout and the entries by default", () => {
     const fetchFn = createFetchSpy();
     const html = renderToString(catalogPage(completeCatalogRecords, fetchFn));
     expect(html).toContain("<fieldset");
-    expect(html).toContain('aria-pressed="true"');
-    expect(html).toContain("Clear selection");
+    expect(html).toContain('aria-pressed="false"');
+    expect(html).not.toContain('aria-pressed="true"');
+    expect(html).not.toContain('aria-label="Clear filter"');
+    expect(html).toContain("catalog-layout-flat");
     expect(html).toContain("ds catalog-item");
     expect(html).not.toContain("Load more");
     expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it("renders the URL's chip selection", () => {
+    const fetchFn = createFetchSpy();
+    const html = renderToString(
+      catalogPage(completeCatalogRecords, fetchFn, {
+        url: "/components?tiers=sites&layout=cards",
+      }),
+    );
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain('aria-label="Clear filter"');
+    expect(html).toContain("catalog-layout-cards");
+    expect(html).toContain("Quote");
+    expect(html).not.toContain("Accordion");
   });
 
   it("renders the tabs with the URL's tier current", () => {
