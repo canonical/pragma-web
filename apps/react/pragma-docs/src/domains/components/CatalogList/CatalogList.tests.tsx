@@ -504,31 +504,33 @@ describe("CatalogList groups", () => {
   );
 
   it(
-    "collapses and expands a group from its summary, the others untouched",
+    "keeps a collapsed group closed when a filter removes and restores it",
     async () => {
       const fetchFn = createFetchSpy();
       const { container } = render(
-        catalogPage(completeCatalogRecords, fetchFn),
+        catalogPage(completeCatalogRecords, fetchFn, { interactive: true }),
       );
-      const layout = container.querySelector<HTMLDetailsElement>(
-        'details[data-group="layout"]',
-      );
-      if (!layout) throw new Error("no Layout and containers group");
-      layout.open = false;
-      fireEvent(layout, new Event("toggle"));
-      await waitFor(() => {
-        expect(layout.open).toBe(false);
-      });
-      expect(
+      const group = (id: string) =>
         container.querySelector<HTMLDetailsElement>(
-          'details[data-group="actions"]',
-        )?.open,
-      ).toBe(true);
-      layout.open = true;
-      fireEvent(layout, new Event("toggle"));
+          `details[data-group="${id}"]`,
+        );
+      const actions = group("actions");
+      if (!actions) throw new Error("no Actions group");
+      actions.open = false;
+      fireEvent(actions, new Event("toggle"));
+
+      // Isolating Sites unmounts Actions (Button is Global); showing every
+      // tier mounts it again from the list's own collapsed state.
+      fireEvent.click(screen.getByRole("button", { name: "Sites" }));
       await waitFor(() => {
-        expect(layout.open).toBe(true);
+        expect(group("actions")).toBeNull();
       });
+      fireEvent.click(screen.getByRole("button", { name: "Show all tiers" }));
+      await waitFor(() => {
+        expect(group("actions")).not.toBeNull();
+      });
+      expect(group("actions")?.open).toBe(false);
+      expect(group("layout")?.open).toBe(true);
     },
     HARNESS_TEST_TIMEOUT_MS,
   );
