@@ -1,6 +1,7 @@
 import type { NavGroup, NavItem } from "@canonical/react-ds-app";
 import { graphql } from "react-relay";
 import { type Environment, fetchQuery } from "relay-runtime";
+import { COMPONENT_TIERS } from "#lib/graphBindings";
 import type { SiteNavigationComponentsQuery } from "#relay/__generated__/SiteNavigationComponentsQuery.graphql.js";
 import siteNavigationComponentsQuery from "#relay/__generated__/SiteNavigationComponentsQuery.graphql.js";
 
@@ -74,9 +75,10 @@ export function componentNavGroup(
     if (!buckets.has(tier)) buckets.set(tier, []);
     buckets.get(tier)?.push({ label: name ?? uri, url: hrefFor(uri) });
   }
-  const tiers = [...buckets.entries()].sort(([a], [b]) =>
-    a === "Global" ? -1 : b === "Global" ? 1 : a.localeCompare(b, "en"),
-  );
+  const order: readonly string[] = COMPONENT_TIERS.map(({ name }) => name);
+  const tiers = [...buckets.entries()]
+    .filter(([tier]) => order.includes(tier))
+    .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b));
   const items: NavItem[] = tiers.map(([tier, links]) => ({
     key: tier,
     label: tier,

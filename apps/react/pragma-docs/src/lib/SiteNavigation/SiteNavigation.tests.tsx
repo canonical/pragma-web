@@ -126,12 +126,14 @@ describe("SiteNavigation", () => {
 });
 
 describe("componentNavGroup", () => {
-  it("groups components by tier, Global first, each sorted by name", () => {
+  it("groups the documented tiers in their order, each sorted by name", () => {
     const [group] = componentNavGroup(
       [
         { uri: "ds:b", name: "Tabs", tier: "Global" },
         { uri: "ds:c", name: null, tier: "Apps" },
         { uri: "ds:a", name: "Accordion", tier: "Global" },
+        { uri: "ds:d", name: "Instance", tier: "Apps/LXD" },
+        { uri: "ds:e", name: "Loose", tier: "Untiered" },
       ],
       (uri) => `/components/${uri}`,
     );

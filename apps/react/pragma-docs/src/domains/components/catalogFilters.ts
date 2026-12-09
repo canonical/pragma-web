@@ -6,22 +6,14 @@
  */
 
 import type { StandardSchemaV1 } from "@canonical/router-core";
+import { COMPONENT_TIERS } from "#lib/graphBindings";
 
 /**
- * The tiers the catalog shows, in display order. Matched on the graph's tier
- * `name`; a component in any other tier (Apps/LXD, Apps/Launchpad, …) or
- * with no tier is left out of the catalog. `slug` is the tier's URL value.
+ * The tiers the catalog shows, in display order: the deployment's
+ * `COMPONENT_TIERS`. A component in any other tier (Apps/LXD,
+ * Apps/Launchpad, …) or with no tier is left out of the catalog.
  */
-export const CATALOG_TIERS = [
-  { name: "Global", slug: "global" },
-  { name: "Apps", slug: "apps" },
-  { name: "Global/DataViews", slug: "global-dataviews" },
-  { name: "Sites", slug: "sites" },
-  {
-    name: "Sites/WebComponentsPrototype",
-    slug: "sites-webcomponentsprototype",
-  },
-] as const;
+export const CATALOG_TIERS = COMPONENT_TIERS;
 
 export type CatalogTier = (typeof CATALOG_TIERS)[number];
 export type CatalogTierName = CatalogTier["name"];

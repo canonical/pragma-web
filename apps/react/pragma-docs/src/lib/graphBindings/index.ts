@@ -64,3 +64,20 @@ export const GRAPH_BINDINGS = {
   components: { classUri: "ds:Component" },
   patterns: { classUri: "ds:Pattern" },
 } as const satisfies Record<string, LensBinding>;
+
+/**
+ * The component tiers this deployment documents, in display order, matched
+ * on the graph's tier `name`. The catalog and the side navigation's component
+ * index both read it; components in any other tier are left out of both.
+ * `slug` is the tier's URL value.
+ */
+export const COMPONENT_TIERS = [
+  { name: "Global", slug: "global" },
+  { name: "Apps", slug: "apps" },
+  { name: "Global/DataViews", slug: "global-dataviews" },
+  { name: "Sites", slug: "sites" },
+  {
+    name: "Sites/WebComponentsPrototype",
+    slug: "sites-webcomponentsprototype",
+  },
+] as const;
