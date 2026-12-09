@@ -2,8 +2,9 @@
  * CatalogList's filter contract: only the tiers in `CATALOG_TIERS` are
  * shown (a schema-legal null tier is left out — proven with a synthetic
  * record map, because the live graph currently has zero null tiers); the
- * chips are a multi-select with "Select all" and "Clear selection" and an
- * honest empty state; the tabs are a single select read from the URL.
+ * chips are a multi-select that starts all on, with Invert and "Show all
+ * tiers" once narrowed, and an honest empty state; the tabs are a single
+ * select read from the URL.
  * Storage keys mirror the capture exactly (`components(first:100)` + the
  * `@connection` handle) so the one page query stays fulfilled.
  */
@@ -232,8 +233,18 @@ describe("CatalogList tiers", () => {
 });
 
 const ALL = ["Accordion", "Button", "Card", "BlogCard", "Quote", "Rule"];
-const pressed = (name: string): string | null =>
-  chip(name).getAttribute("aria-pressed");
+const TIER_CHIPS = [
+  "Global",
+  "Apps",
+  "Global/DataViews",
+  "Sites",
+  "Sites/WebComponentsPrototype",
+];
+/** The chips that read as pressed, in display order. */
+const pressedChips = (): string[] =>
+  TIER_CHIPS.filter(
+    (name) => chip(name).getAttribute("aria-pressed") === "true",
+  );
 
 describe("CatalogList chips (?filters=chips, the default)", () => {
   it(
@@ -244,54 +255,64 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
         catalogPage(completeCatalogRecords, fetchFn, { interactive: true }),
       );
 
-      // No filter: every tier shows and no chip is pressed.
+      // All on: every chip pressed, every tier shown.
       expect(entryNames()).toEqual(ALL);
-      expect(pressed("Global")).toBe("false");
-      // Invert and the X act on a selection, so they are absent without one.
+      expect(pressedChips()).toEqual(TIER_CHIPS);
+      // Invert and the X act on a narrowed selection, so all on hides them.
       expect(
-        screen.queryByRole("button", { name: "Clear filter" }),
+        screen.queryByRole("button", { name: "Show all tiers" }),
       ).not.toBeInTheDocument();
       expect(
         screen.queryByRole("button", { name: "Invert" }),
       ).not.toBeInTheDocument();
 
-      // From everything, one click isolates that tier.
+      // From all on, one click isolates that tier.
       fireEvent.click(chip("Sites"));
       await waitFor(() => {
         expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
       });
-      expect(pressed("Sites")).toBe("true");
-      expect(pressed("Global")).toBe("false");
+      expect(pressedChips()).toEqual(["Sites"]);
+      expect(
+        screen.getByRole("button", { name: "Show all tiers" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Invert" }),
+      ).toBeInTheDocument();
 
       // Later clicks add a tier…
       fireEvent.click(chip("Global"));
       await waitFor(() => {
         expect(entryNames()).toEqual(ALL);
       });
-      expect(pressed("Global")).toBe("true");
+      expect(pressedChips()).toEqual(["Global", "Sites"]);
 
       // …and remove one.
       fireEvent.click(chip("Sites"));
       await waitFor(() => {
         expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
       });
+      expect(pressedChips()).toEqual(["Global"]);
 
-      // Invert swaps the selection: everything but Global.
+      // Invert swaps the pressed and unpressed chips.
       fireEvent.click(screen.getByRole("button", { name: "Invert" }));
       await waitFor(() => {
         expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
       });
-      expect(pressed("Global")).toBe("false");
-      expect(pressed("Apps")).toBe("true");
+      expect(pressedChips()).toEqual(
+        TIER_CHIPS.filter((name) => name !== "Global"),
+      );
 
-      // The X clears the filter back to everything.
-      fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
+      // The X turns every chip back on.
+      fireEvent.click(screen.getByRole("button", { name: "Show all tiers" }));
       await waitFor(() => {
         expect(entryNames()).toEqual(ALL);
       });
-      expect(pressed("Apps")).toBe("false");
+      expect(pressedChips()).toEqual(TIER_CHIPS);
+      expect(
+        screen.queryByRole("button", { name: "Show all tiers" }),
+      ).not.toBeInTheDocument();
 
-      // Deselecting the last selected chip also returns to everything.
+      // Turning off the last pressed chip returns to all on.
       fireEvent.click(chip("Global"));
       await waitFor(() => {
         expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
@@ -300,6 +321,29 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
       await waitFor(() => {
         expect(entryNames()).toEqual(ALL);
       });
+      expect(pressedChips()).toEqual(TIER_CHIPS);
+
+      // Turning on the last unpressed chip does too.
+      fireEvent.click(chip("Global"));
+      await waitFor(() => {
+        expect(pressedChips()).toEqual(["Global"]);
+      });
+      const others = TIER_CHIPS.filter((entry) => entry !== "Global");
+      for (const [index, name] of others.entries()) {
+        fireEvent.click(chip(name));
+        if (index < others.length - 1) {
+          await waitFor(() => {
+            expect(pressedChips()).toContain(name);
+          });
+        }
+      }
+      await waitFor(() => {
+        expect(pressedChips()).toEqual(TIER_CHIPS);
+      });
+      expect(entryNames()).toEqual(ALL);
+      expect(
+        screen.queryByRole("button", { name: "Invert" }),
+      ).not.toBeInTheDocument();
       expect(fetchFn).not.toHaveBeenCalled();
     },
     HARNESS_TEST_TIMEOUT_MS,
@@ -315,7 +359,7 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
         }),
       );
       expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
-      expect(pressed("Sites")).toBe("true");
+      expect(pressedChips()).toEqual(["Sites"]);
     },
     HARNESS_TEST_TIMEOUT_MS,
   );

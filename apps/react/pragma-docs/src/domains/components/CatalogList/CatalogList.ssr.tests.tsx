@@ -17,13 +17,14 @@ const createFetchSpy = () =>
     FetchFunction;
 
 describe("CatalogList SSR", () => {
-  it("renders unpressed chips, the flat layout and the entries by default", () => {
+  it("renders every chip pressed, the flat layout and the entries by default", () => {
     const fetchFn = createFetchSpy();
     const html = renderToString(catalogPage(completeCatalogRecords, fetchFn));
     expect(html).toContain("<fieldset");
-    expect(html).toContain('aria-pressed="false"');
-    expect(html).not.toContain('aria-pressed="true"');
-    expect(html).not.toContain('aria-label="Clear filter"');
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(5);
+    expect(html).not.toContain('aria-pressed="false"');
+    expect(html).not.toContain('aria-label="Show all tiers"');
+    expect(html).not.toContain(">Invert<");
     expect(html).toContain("catalog-layout-flat");
     expect(html).toContain("ds catalog-item");
     expect(html).not.toContain("Load more");
@@ -37,8 +38,10 @@ describe("CatalogList SSR", () => {
         url: "/components?tiers=sites&layout=cards",
       }),
     );
-    expect(html).toContain('aria-pressed="true"');
-    expect(html).toContain('aria-label="Clear filter"');
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(html.match(/aria-pressed="false"/g)).toHaveLength(4);
+    expect(html).toContain('aria-label="Show all tiers"');
+    expect(html).toContain(">Invert<");
     expect(html).toContain("catalog-layout-cards");
     expect(html).toContain("Quote");
     expect(html).not.toContain("Accordion");

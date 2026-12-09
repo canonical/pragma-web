@@ -40,7 +40,8 @@ export interface CatalogSearch {
   readonly tier: CatalogTierSlug;
   /**
    * `?tiers=` — the chips variant's selected tiers, comma-separated, in
-   * `CATALOG_TIERS` order. Empty means no filter: every tier shows.
+   * `CATALOG_TIERS` order. Empty means all on: every chip pressed and every
+   * tier shown.
    */
   readonly tiers: readonly CatalogTierSlug[];
 }
@@ -66,42 +67,71 @@ export const parseCatalogSearch = (
     tier:
       CATALOG_TIERS.find((entry) => entry.slug === record.tier)?.slug ??
       DEFAULT_TAB_TIER,
-    tiers: CATALOG_TIERS.filter((entry) => listed.includes(entry.slug)).map(
-      (entry) => entry.slug,
+    tiers: normaliseCatalogTiers(
+      CATALOG_TIERS.filter((entry) => listed.includes(entry.slug)).map(
+        (entry) => entry.slug,
+      ),
     ),
   };
 };
 
-/** `?tiers=` for a selection; `null` (no param) when nothing is selected. */
+/** Every tier's slug, in display order: the "all on" selection. */
+const ALL_TIER_SLUGS: readonly CatalogTierSlug[] = CATALOG_TIERS.map(
+  (tier) => tier.slug,
+);
+
+/**
+ * The chips' state as `?tiers=` carries it: the selected tiers, in display
+ * order, with "all on" (every tier, or none listed) as the empty list. A
+ * selection that is empty or complete is all on.
+ */
+const normaliseCatalogTiers = (
+  tiers: Iterable<CatalogTierSlug>,
+): CatalogTierSlug[] => {
+  const chosen = new Set(tiers);
+  const ordered = ALL_TIER_SLUGS.filter((slug) => chosen.has(slug));
+  return ordered.length === ALL_TIER_SLUGS.length ? [] : ordered;
+};
+
+/** The tiers the chips show as pressed: every tier when all are on. */
+export const pressedCatalogTiers = (
+  tiers: readonly CatalogTierSlug[],
+): readonly CatalogTierSlug[] => (tiers.length === 0 ? ALL_TIER_SLUGS : tiers);
+
+/** `?tiers=` for a selection; `null` (no param) when all tiers are on. */
 export const formatCatalogTiers = (
   tiers: Iterable<CatalogTierSlug>,
 ): string | null => {
-  const chosen = new Set(tiers);
-  const value = CATALOG_TIERS.filter((tier) => chosen.has(tier.slug))
-    .map((tier) => tier.slug)
-    .join(",");
+  const value = normaliseCatalogTiers(tiers).join(",");
   return value === "" ? null : value;
 };
 
 /**
- * The chips' transitions. No selection shows every tier; clicking a chip
- * then isolates its tier. Later clicks add or remove tiers, and removing the
- * last one returns to no selection. Invert swaps the selected and unselected
- * tiers; inverting all five also returns to no selection.
+ * The chips' transitions, over the `?tiers=` list (empty is all on). From
+ * all on, a click isolates that tier. Later clicks add a tier or remove a
+ * pressed one; turning the last one off, or the last one on, returns to all
+ * on. Invert swaps the pressed and unpressed tiers; it is not offered when
+ * all are on, and inverting to nothing also returns to all on.
  */
 export const toggleCatalogTier = (
   selected: readonly CatalogTierSlug[],
   slug: CatalogTierSlug,
-): CatalogTierSlug[] =>
-  selected.includes(slug)
-    ? selected.filter((entry) => entry !== slug)
-    : [...selected, slug];
+): CatalogTierSlug[] => {
+  if (selected.length === 0) return [slug];
+  return normaliseCatalogTiers(
+    selected.includes(slug)
+      ? selected.filter((entry) => entry !== slug)
+      : [...selected, slug],
+  );
+};
 
 export const invertCatalogTiers = (
   selected: readonly CatalogTierSlug[],
 ): CatalogTierSlug[] =>
-  CATALOG_TIERS.map((tier) => tier.slug).filter(
-    (slug) => !selected.includes(slug),
+  normaliseCatalogTiers(
+    ALL_TIER_SLUGS.filter(
+      (slug) => !pressedCatalogTiers(selected).includes(slug),
+    ),
   );
 
 /** The components route's search schema (Standard Schema v1, normalising). */

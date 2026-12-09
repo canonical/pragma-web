@@ -16,6 +16,7 @@ import {
   formatCatalogTiers,
   invertCatalogTiers,
   parseCatalogSearch,
+  pressedCatalogTiers,
   toggleCatalogTier,
 } from "../catalogFilters.js";
 import { CATALOG_MAX_PAGES, CATALOG_PAGE_SIZE } from "../catalogQuery.js";
@@ -127,8 +128,10 @@ const TierTabLink = ({
  * the connection has no next page.
  *
  * `?filters=chips` (default) shows multi-select chips, the selection in
- * `?tiers=`, with "Invert" and a "Clear filter" button; no selection shows
- * every tier. `?filters=tabs` shows one tier at a time, Global first, the
+ * `?tiers=`, with "Invert" and a "Show all tiers" button. All chips start
+ * pressed and every tier shows (no `tiers` param); a click isolates that
+ * tier, later clicks add or remove tiers, and turning the last chip off
+ * returns to all on. Invert and the button appear only once narrowed. `?filters=tabs` shows one tier at a time, Global first, the
  * tier in `?tier=`. `?layout=flat` (default) or `cards` picks the entry
  * presentation. All of it is read from the URL, the same way on the server
  * and the client.
@@ -213,11 +216,14 @@ const CatalogList = ({
     );
   }
 
-  const selected: ReadonlySet<CatalogTierSlug> = new Set(search.tiers);
+  const selected: ReadonlySet<CatalogTierSlug> = new Set(
+    pressedCatalogTiers(search.tiers),
+  );
+  const allOn = search.tiers.length === 0;
   const visible = nodes.filter(({ tier }) =>
     search.filters === "tabs"
       ? tier.slug === search.tier
-      : selected.size === 0 || selected.has(tier.slug),
+      : selected.has(tier.slug),
   );
   const select = (tiers: readonly CatalogTierSlug[]): void => {
     router.setSearchParams({ tiers: formatCatalogTiers(tiers) });
@@ -257,8 +263,8 @@ const CatalogList = ({
               value={tier.name}
             />
           ))}
-          {/* Invert and the X act on a selection, so they show with one. */}
-          {selected.size > 0 ? (
+          {/* Invert and the X act on a narrowed selection, so all on hides them. */}
+          {allOn ? null : (
             <span className="catalog-chip-actions">
               <Button
                 importance="tertiary"
@@ -270,7 +276,7 @@ const CatalogList = ({
                 Invert
               </Button>
               <Button
-                aria-label="Clear filter"
+                aria-label="Show all tiers"
                 className="catalog-clear"
                 icon="close"
                 importance="tertiary"
@@ -279,7 +285,7 @@ const CatalogList = ({
                 }}
               />
             </span>
-          ) : null}
+          )}
         </fieldset>
       )}
       <p aria-live="polite" className="catalog-count" role="status">
