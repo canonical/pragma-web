@@ -32,16 +32,6 @@ import "./styles.css";
 
 const componentCssClassName = "site-navigation";
 
-/** The design-system icon for each lens, by its list route. */
-const lensIcons: Readonly<Record<string, NavItem["icon"]>> = {
-  home: "home",
-  components: "applications",
-  definitions: "folder",
-  standards: "book",
-  journeys: "map",
-  guides: "file",
-};
-
 /** The router's `Link` over route names the navigation reads at runtime. */
 const RouteLink = Link as unknown as ComponentType<
   Omit<Destination, "lens"> & Omit<ComponentProps<"a">, "href">
@@ -155,8 +145,9 @@ const isServerMobile = (): boolean => false;
 
 const NO_PARAMS: Readonly<Record<string, unknown>> = {};
 
-/** Classes the accordion's layout keys on. */
+/** Classes the accordion's layout and its type levels key on. */
 const SECTION_CLASS = "site-navigation-section";
+const OVERVIEW_CLASS = "site-navigation-overview";
 const ABOVE_CLASS = "site-navigation-above";
 const OPEN_CLASS = "site-navigation-open";
 const BELOW_CLASS = "site-navigation-below";
@@ -385,7 +376,6 @@ export default function SiteNavigation({
     return {
       label,
       url: href,
-      icon: lensIcons[name],
       className: `${SECTION_CLASS} ${place}`,
       // Components opens to its tiers: its chevron says so.
       slot:
@@ -410,7 +400,11 @@ export default function SiteNavigation({
       to: "components",
       hash: "lens-components-title",
     });
-    openItems.push({ label: "All components", url: overview });
+    openItems.push({
+      label: "All components",
+      url: overview,
+      className: OVERVIEW_CLASS,
+    });
     for (const tier of components
       ? componentNavItems(components, (uri) => {
           const entity = router.buildPath("componentEntity", {
@@ -522,8 +516,8 @@ export default function SiteNavigation({
           footerRoot={{
             key: "utilities",
             items: [
-              { label: "Playground", url: playground, icon: "code" },
-              { label: "Demo sign-in", url: signIn, icon: "user" },
+              { label: "Playground", url: playground },
+              { label: "Demo sign-in", url: signIn },
             ],
           }}
           LinkComponent={NavigationLink}

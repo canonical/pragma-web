@@ -118,6 +118,10 @@ describe("SiteNavigation", () => {
       "href",
       "/account?auth=1",
     );
+    // The navigation draws no icons.
+    expect(
+      host.querySelectorAll(".ds.side-navigation .start > *"),
+    ).toHaveLength(0);
     // The theme lives in the frame's toolbar, not the navigation.
     expect(screen.queryByRole("combobox")).toBeNull();
     host.remove();
@@ -147,6 +151,11 @@ describe("SiteNavigation", () => {
     expect(above).toEqual(["Home", "Components"]);
     expect(below).toEqual(LENSES.slice(2));
     expect(open).toEqual(["All components"]);
+    expect(
+      within(lenses)
+        .getByRole("link", { name: "All components" })
+        .closest(".site-navigation-overview"),
+    ).not.toBeNull();
 
     // The tiers are disclosures; the current component's is open.
     const tiers = [
