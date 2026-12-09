@@ -39,9 +39,16 @@ function start(): void {
   });
   router.subscribeToNavigation(() => replay.abort());
 
-  // 4. Hydrate the server's HTML with the tree the server rendered.
+  // 4. Hydrate the server's HTML with the tree the server rendered. Prism's
+  //    server document renders the shell as the second child of <html>, and
+  //    React derives `useId` values from that position: hydrating the shell
+  //    in the same place keeps ids (such as the navigation's) equal on both
+  //    sides.
   const container = document.getElementById("root");
   if (!container) throw new Error('Root element "#root" not found');
 
-  hydrateRoot(container, <Shell context={context} router={router} />);
+  hydrateRoot(container, [
+    null,
+    <Shell context={context} key="shell" router={router} />,
+  ]);
 }

@@ -1,67 +1,135 @@
-/* The navigation column around the engine's lens list: the brand, the
- * utilities and the colophon, on the same 48px atoms and 24px lines. */
+/* The navigation column around Pragma's SideNavigation. The rows keep the
+ * component's own styles; the column only supplies the repeating-row inputs
+ * (SP-19: the tier's body line with 0.25rem block padding on each edge,
+ * touching rows, the row container owning the first-baseline correction and
+ * the closing remainder), as the Bucket 09 comparison in Storybook does, and
+ * sizes the brand slot for a wordmark and the command palette. */
 @layer app {
   .site-navigation {
     display: flex;
     flex-direction: column;
-    min-block-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
   }
 
-  .site-navigation-brand {
-    display: block;
-    padding: var(--space-150) var(--space-200);
-    border-inline-start: var(--space-050) solid transparent;
-    line-height: var(--space-300);
-    font-weight: 700;
-    color: var(--color-text);
-    text-decoration: none;
+  .site-navigation-rail {
+    --site-navigation-row-padding: 0.25rem;
+    --site-navigation-row-start: mod(
+      calc(
+        var(--ds-control-group-baseline-nudge) -
+        var(--site-navigation-row-padding)
+      ),
+      var(--ds-spacing-baseline)
+    );
+    --site-navigation-row-end: mod(
+      calc(-1 * var(--site-navigation-row-start)),
+      var(--ds-spacing-baseline)
+    );
+    flex: 1 1 auto;
+    min-block-size: 0;
   }
 
-  .site-navigation-brand small {
-    display: block;
-    font-weight: 400;
-    color: var(--color-text-muted);
+  .site-navigation-rail
+    :is(.side-navigation-group, .side-navigation-footer)
+    > .list {
+    padding-block: var(--site-navigation-row-start)
+      var(--site-navigation-row-end);
   }
 
-  .site-navigation-utilities {
-    margin-block-start: auto;
+  .site-navigation-rail .side-navigation-label {
+    --ds-control-seat-padding-block: var(--site-navigation-row-padding);
+    --ds-control-seat-margin-block-end: 0px;
   }
 
-  .site-navigation-utilities ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  /* The header spans whole grid steps, so the rows below start on the grid. */
+  .site-navigation-rail > .side-navigation-header {
+    block-size: calc-size(
+      auto,
+      round(up, size, var(--ds-spacing-baseline, 1px))
+    );
   }
 
-  .site-navigation-link {
-    display: flex;
-    align-items: center;
-    gap: var(--space-100);
-    min-block-size: var(--space-600);
-    padding-block: var(--space-150);
-    padding-inline: var(--space-200);
-    border-inline-start: var(--space-050) solid transparent;
-    line-height: var(--space-300);
-    color: var(--color-text-muted);
-    text-decoration: none;
+  /* The brand slot holds a wordmark and the palette, not a logo. */
+  .site-navigation-rail .brand-container {
+    flex: 1 1 auto;
+    min-inline-size: 0;
   }
 
-  .site-navigation-link:hover {
-    text-decoration: underline;
-  }
-
-  .site-navigation-theme {
-    padding: var(--space-150) var(--space-200);
-  }
-
-  .site-navigation-theme select {
+  .site-navigation-rail .brand-container > .brand {
+    block-size: auto;
     inline-size: 100%;
   }
 
-  .site-navigation-colophon {
-    margin: 0;
-    padding: var(--space-150) var(--space-200);
-    line-height: var(--space-300);
+  .site-navigation-brand {
+    display: grid;
+    gap: var(--ds-spacing-item-block, var(--space-100));
+  }
+
+  .site-navigation-wordmark {
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .site-navigation-brand .prism-command-palette-trigger {
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    line-height: var(--ds-typography-body-line-height, var(--space-300));
+  }
+
+  .site-navigation-rail kbd {
     color: var(--color-text-muted);
+    font: inherit;
+  }
+
+  .site-navigation-theme {
+    padding: var(--space-100) var(--space-300);
+  }
+
+  @media (width >= 620px) {
+    /* The footer sits on the grid too: the rail is whole grid steps tall. */
+    .site-navigation-rail {
+      flex-grow: 0;
+      block-size: round(down, 100%, var(--ds-spacing-baseline, 1px));
+    }
+
+    .site-navigation-rail[data-expanded="false"] .site-navigation-brand {
+      display: none;
+    }
+
+    .site-frame:has(.site-navigation-rail[data-expanded="false"]) {
+      --prism-navigation-width: auto;
+    }
+  }
+
+  /* Between SideNavigation's phone breakpoint and the frame's, keep the
+   * navigation beside the page: the rail is not a phone menu yet. */
+  @media (38.75rem <= width < 45rem) {
+    .site-frame {
+      grid-template-columns: var(--prism-navigation-width) minmax(0, 1fr);
+      grid-template-rows: min-content minmax(0, 1fr);
+      grid-template-areas:
+        "navigation header"
+        "navigation page";
+      block-size: 100dvh;
+      overflow: clip;
+    }
+
+    .site-frame > .prism-site-layout-navigation {
+      overflow: auto;
+      border-block-end: 0;
+      border-inline-end: var(--space-025) solid var(--color-border-muted);
+    }
+
+    .site-frame > .prism-site-layout-page {
+      overflow: auto;
+    }
+  }
+
+  @media (width < 620px) {
+    .site-navigation {
+      block-size: auto;
+    }
   }
 }

@@ -33,6 +33,19 @@ if (typeof window !== "undefined" && typeof window.matchMedia === "undefined") {
   window.matchMedia = matchMediaStub;
 }
 
+// jsdom implements no `ResizeObserver` either; the navigation's collapse
+// toggle positions its tooltip with one. Nothing in these tests resizes.
+if (
+  typeof window !== "undefined" &&
+  typeof window.ResizeObserver === "undefined"
+) {
+  window.ResizeObserver = class {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  };
+}
+
 afterEach(() => {
   cleanup();
 });

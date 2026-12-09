@@ -6,6 +6,7 @@ import browserslist from "browserslist";
 import { browserslistToTargets } from "lightningcss";
 import { defineConfig, searchForWorkspaceRoot } from "vite";
 import relay from "vite-plugin-relay-lite";
+import { createIconsPlugin } from "./src/build/iconsPlugin.js";
 import {
   createSpacingPreviewPlugin,
   resolveSpacingWorktree,
@@ -55,6 +56,7 @@ export default defineConfig(({ command, mode }) => {
     // artifacts are committed and regenerated explicitly via the `relay` /
     // `relay:watch` scripts.
     plugins: [
+      createIconsPlugin(),
       spacingWorktree !== undefined &&
         createSpacingPreviewPlugin(spacingWorktree, spacingPreviewModule),
       {
