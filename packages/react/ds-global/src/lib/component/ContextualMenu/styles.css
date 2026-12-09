@@ -98,15 +98,16 @@
             var(--_contextual-menu-seat-edges)
           );
 
-          /* Round the content-box measurement within layout precision. The
-             extra padding is outside the box observed by the menu. */
+          /* The line box and both insets can round separately. Allow for
+             their combined subpixel error before adding another grid step.
+             Extra padding stays outside the observed content box. */
           padding-block-end: calc(
             var(--_contextual-menu-seat-inset) +
             max(
               0px,
               round(
                 up,
-                calc(var(--_contextual-menu-natural-size) - 0.02px),
+                calc(var(--_contextual-menu-natural-size) - 0.04px),
                 var(--ds-spacing-baseline)
               ) -
               var(--_contextual-menu-natural-size)
