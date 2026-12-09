@@ -262,4 +262,19 @@ describe("componentNavItems", () => {
       },
     ]);
   });
+
+  it("shows a tier's display label, matched on its graph name", () => {
+    expect(
+      componentNavItems(
+        [
+          { uri: "ds:f", name: "QueryBar", tier: "Global/DataViews" },
+          { uri: "ds:g", name: "List", tier: "Sites/WebComponentsPrototype" },
+        ],
+        (uri) => `/components/${uri}`,
+      ).map(({ key, label }) => [key, label]),
+    ).toEqual([
+      ["tier-global-dataviews", "Data Views"],
+      ["tier-sites-webcomponentsprototype", "Site Web Components"],
+    ]);
+  });
 });

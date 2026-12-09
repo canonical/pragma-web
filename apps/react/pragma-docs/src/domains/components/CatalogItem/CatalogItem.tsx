@@ -39,6 +39,7 @@ const CatalogItem = ({
   className,
   component,
   layout = "thumbnails",
+  headingLevel = 3,
 }: CatalogItemProps): React.ReactElement => {
   const data = useFragment<CatalogItem_component$key>(
     catalogItemFragmentNode,
@@ -61,7 +62,11 @@ const CatalogItem = ({
   return (
     <li className={classNames}>
       <CatalogItemPreview curie={data._meta.curie} title={title} />
-      <h3 className="catalog-item-name">{link}</h3>
+      {headingLevel === 2 ? (
+        <h2 className="catalog-item-name">{link}</h2>
+      ) : (
+        <h3 className="catalog-item-name">{link}</h3>
+      )}
     </li>
   );
 };

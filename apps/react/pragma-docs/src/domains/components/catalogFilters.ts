@@ -30,6 +30,10 @@ export type CatalogFilterVariant = (typeof CATALOG_FILTER_VARIANTS)[number];
 export const CATALOG_LAYOUTS = ["thumbnails", "list", "cards"] as const;
 export type CatalogLayout = (typeof CATALOG_LAYOUTS)[number];
 
+/** How entries are arranged: one plain list, or under their category. */
+export const CATALOG_GROUPINGS = ["none", "category"] as const;
+export type CatalogGrouping = (typeof CATALOG_GROUPINGS)[number];
+
 /** The tabs variant's tier when `?tier=` names none: the first, Global. */
 export const DEFAULT_TAB_TIER: CatalogTierSlug = CATALOG_TIERS[0].slug;
 
@@ -42,6 +46,11 @@ export interface CatalogSearch {
    * `cards` is asked for. `flat`, the earlier name, reads as `thumbnails`.
    */
   readonly layout: CatalogLayout;
+  /**
+   * `?groups=` — `category` puts entries under their category (the "By
+   * category" switch); anything else, or nothing, is one plain list.
+   */
+  readonly groups: CatalogGrouping;
   /** `?tier=` — the tabs variant's one tier; `DEFAULT_TAB_TIER` when absent. */
   readonly tier: CatalogTierSlug;
   /**
@@ -69,6 +78,7 @@ export const parseCatalogSearch = (
     typeof record.tiers === "string" ? record.tiers.split(",") : [];
   return {
     filters: record.filters === "tabs" ? "tabs" : "chips",
+    groups: record.groups === "category" ? "category" : "none",
     layout:
       CATALOG_LAYOUTS.find((layout) => layout === record.layout) ??
       "thumbnails",

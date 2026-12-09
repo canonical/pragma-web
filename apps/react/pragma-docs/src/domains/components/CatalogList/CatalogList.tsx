@@ -1,4 +1,5 @@
 import { Accordion, Button, Chip, Tabs } from "@canonical/react-ds-global";
+import { SwitchInput } from "@canonical/react-ds-global-form";
 import { useRouter, useSearchParam } from "@canonical/router-react";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -6,7 +7,10 @@ import { graphql, usePaginationFragment } from "react-relay";
 import type { CatalogList_query$key } from "#relay/__generated__/CatalogList_query.graphql.js";
 import catalogListFragmentNode from "#relay/__generated__/CatalogList_query.graphql.js";
 import type { CatalogListPaginationQuery } from "#relay/__generated__/CatalogListPaginationQuery.graphql.js";
-import { CatalogItem } from "../CatalogItem/index.js";
+import {
+  CatalogItem,
+  type CatalogItemHeadingLevel,
+} from "../CatalogItem/index.js";
 import {
   CATALOG_GROUPS,
   type CatalogGroupId,
@@ -14,6 +18,7 @@ import {
 } from "../catalogCategories.js";
 import {
   CATALOG_TIERS,
+  type CatalogGrouping,
   type CatalogLayout,
   type CatalogTierName,
   type CatalogTierSlug,
@@ -83,17 +88,23 @@ void catalogListFragmentSource;
 
 const componentCssClassName = "ds catalog-list";
 
-/** The tabs variant's address for a tier, keeping a non-default layout. */
+/**
+ * The tabs variant's address for a tier, keeping a non-default layout and
+ * the category grouping.
+ */
 const useTabHref = (
   layout: CatalogLayout,
+  groups: CatalogGrouping,
 ): ((slug: CatalogTierSlug) => string) => {
   const router = useRouter();
   return (slug) =>
     router.buildPath("components", {
-      search:
-        layout === "thumbnails"
-          ? { filters: "tabs", tier: slug }
-          : { filters: "tabs", layout, tier: slug },
+      search: {
+        filters: "tabs",
+        ...(groups === "category" ? { groups } : {}),
+        ...(layout === "thumbnails" ? {} : { layout }),
+        tier: slug,
+      },
     });
 };
 
@@ -176,11 +187,12 @@ const CatalogList = ({
   const router = useRouter();
   const search = parseCatalogSearch({
     filters: useSearchParam("filters"),
+    groups: useSearchParam("groups"),
     layout: useSearchParam("layout"),
     tier: useSearchParam("tier"),
     tiers: useSearchParam("tiers"),
   });
-  const tabHref = useTabHref(search.layout);
+  const tabHref = useTabHref(search.layout, search.groups);
   const [loadError, setLoadError] = useState<Error | null>(null);
   const [closed, setClosed] = useState<ReadonlySet<CatalogGroupId>>(
     () => new Set(),
@@ -269,65 +281,95 @@ const CatalogList = ({
     router.setSearchParams({ tiers: formatCatalogTiers(tiers) });
   };
 
+  const entryList = (
+    entries: typeof visible,
+    headingLevel: CatalogItemHeadingLevel,
+  ): React.ReactElement => (
+    <ul className="catalog-entries">
+      {entries.map(({ node }) => (
+        <CatalogItem
+          component={node}
+          headingLevel={headingLevel}
+          key={node.uri}
+          layout={search.layout}
+        />
+      ))}
+    </ul>
+  );
+
   return (
     <div className={classNames}>
-      {search.filters === "tabs" ? (
-        <Tabs
-          LinkComponent={TierTabLink}
-          aria-label="Filter by tier"
-          className="catalog-filters"
-          currentUrl={tabHref(search.tier)}
-          navigationRoot={{
-            key: "tiers",
-            label: "Tiers",
-            items: CATALOG_TIERS.map((tier) => ({
-              key: tier.slug,
-              label: tier.name,
-              url: tabHref(tier.slug),
-            })),
-          }}
-        />
-      ) : (
-        <fieldset
-          aria-label="Filter by tier"
-          className="catalog-filters catalog-chips"
-        >
-          {CATALOG_TIERS.map((tier) => (
-            <Chip
-              aria-pressed={selected.has(tier.slug)}
-              className="catalog-chip"
-              key={tier.slug}
-              onClick={() => {
-                select(toggleCatalogTier(search.tiers, tier.slug));
-              }}
-              value={tier.name}
-            />
-          ))}
-          {/* Invert and the X act on a narrowed selection, so all on hides them. */}
-          {allOn ? null : (
-            <span className="catalog-chip-actions">
-              <Button
-                importance="tertiary"
+      <div className="catalog-filter-row">
+        {search.filters === "tabs" ? (
+          <Tabs
+            LinkComponent={TierTabLink}
+            aria-label="Filter by tier"
+            className="catalog-filters"
+            currentUrl={tabHref(search.tier)}
+            navigationRoot={{
+              key: "tiers",
+              label: "Tiers",
+              items: CATALOG_TIERS.map((tier) => ({
+                key: tier.slug,
+                label: tier.label,
+                url: tabHref(tier.slug),
+              })),
+            }}
+          />
+        ) : (
+          <fieldset
+            aria-label="Filter by tier"
+            className="catalog-filters catalog-chips"
+          >
+            {CATALOG_TIERS.map((tier) => (
+              <Chip
+                aria-pressed={selected.has(tier.slug)}
+                className="catalog-chip"
+                key={tier.slug}
                 onClick={() => {
-                  select(invertCatalogTiers(search.tiers));
+                  select(toggleCatalogTier(search.tiers, tier.slug));
                 }}
-                variant="link"
-              >
-                Invert
-              </Button>
-              <Button
-                aria-label="Show all tiers"
-                className="catalog-clear"
-                icon="close"
-                importance="tertiary"
-                onClick={() => {
-                  select([]);
-                }}
+                value={tier.label}
               />
-            </span>
-          )}
-        </fieldset>
-      )}
+            ))}
+            {/* Invert and the X act on a narrowed selection, so all on hides them. */}
+            {allOn ? null : (
+              <span className="catalog-chip-actions">
+                <Button
+                  importance="tertiary"
+                  onClick={() => {
+                    select(invertCatalogTiers(search.tiers));
+                  }}
+                  variant="link"
+                >
+                  Invert
+                </Button>
+                <Button
+                  aria-label="Show all tiers"
+                  className="catalog-clear"
+                  icon="close"
+                  importance="tertiary"
+                  onClick={() => {
+                    select([]);
+                  }}
+                />
+              </span>
+            )}
+          </fieldset>
+        )}
+        <span className="catalog-grouping">
+          <SwitchInput
+            checked={search.groups === "category"}
+            id="catalog-by-category"
+            onChange={(event) => {
+              router.setSearchParams({
+                groups: event.currentTarget.checked ? "category" : null,
+              });
+            }}
+          />
+          <label htmlFor="catalog-by-category">By category</label>
+        </span>
+      </div>
       <p aria-live="polite" className="catalog-count" role="status">
         {visible.length === 1 ? "1 component" : `${visible.length} components`}
       </p>
@@ -337,6 +379,8 @@ const CatalogList = ({
             ? "No components in the catalog."
             : "No components in this tier."}
         </p>
+      ) : search.groups === "none" ? (
+        entryList(visible, 2)
       ) : (
         <Accordion className="catalog-groups">
           {CATALOG_GROUPS.map((group) => {
@@ -349,7 +393,13 @@ const CatalogList = ({
                 className="catalog-group"
                 data-group={group.id}
                 expanded={!closed.has(group.id)}
-                heading={<h2 className="catalog-group-title">{group.label}</h2>}
+                heading={
+                  // Pragma's own h6 styling; aria-level keeps the outline
+                  // (page h1, group, then entry h3).
+                  <h6 aria-level={2} className="catalog-group-title">
+                    {group.label}
+                  </h6>
+                }
                 key={group.id}
                 onExpandedChange={(expanded) => {
                   setClosed((current) => {
@@ -361,15 +411,7 @@ const CatalogList = ({
                   });
                 }}
               >
-                <ul className="catalog-entries">
-                  {entries.map(({ node }) => (
-                    <CatalogItem
-                      component={node}
-                      key={node.uri}
-                      layout={search.layout}
-                    />
-                  ))}
-                </ul>
+                {entryList(entries, 3)}
               </Accordion.Item>
             );
           })}

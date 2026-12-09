@@ -102,17 +102,17 @@ describe("ComponentsCatalogPage against a warm store", () => {
       expect(chips.map((chip) => chip.textContent)).toEqual([
         "Global",
         "Apps",
-        "Global/DataViews",
+        "Data Views",
         "Sites",
-        "Sites/WebComponentsPrototype",
+        "Site Web Components",
       ]);
-      // Entries in group order (Actions, Content and text, Layout and
-      // containers); Apps/LXD is not a catalog tier.
+      // One plain list by default, in tier order: Global, then Sites;
+      // Apps/LXD is not a catalog tier.
       expect(
         screen
-          .getAllByRole("heading", { level: 3 })
+          .getAllByRole("heading", { level: 2 })
           .map((heading) => heading.textContent),
-      ).toEqual(["Button", "Quote", "Accordion", "Card", "BlogCard", "Rule"]);
+      ).toEqual(["Accordion", "Button", "Card", "BlogCard", "Quote", "Rule"]);
       expect(
         screen.queryByRole("link", { name: "BackLink" }),
       ).not.toBeInTheDocument();

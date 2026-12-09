@@ -84,13 +84,13 @@ export function componentNavItems(
     if (!buckets.has(tier)) buckets.set(tier, []);
     buckets.get(tier)?.push({ label: name ?? uri, url: hrefFor(uri) });
   }
-  return COMPONENT_TIERS.flatMap(({ name, slug }) => {
+  return COMPONENT_TIERS.flatMap(({ name, label, slug }) => {
     const links = buckets.get(name);
     if (!links?.length) return [];
     return [
       {
         key: `tier-${slug}`,
-        label: name,
+        label,
         className: TIER_CLASS,
         items: links.sort((a, b) =>
           (a.label ?? "").localeCompare(b.label ?? "", "en"),

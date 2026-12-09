@@ -185,11 +185,11 @@ const emptyRecords = {
   },
 } as unknown as RecordMap;
 
-/** The entry names on screen, in order (entry names are the h3s, under the group h2s). */
+/** The entry names on screen, in order (h2 in the plain list, h3 in groups). */
 const entryNames = (): (string | null)[] =>
-  screen
-    .queryAllByRole("heading", { level: 3 })
-    .map((heading) => heading.textContent);
+  [...document.querySelectorAll(".catalog-item-name")].map(
+    (name) => name.textContent,
+  );
 
 const chip = (name: string): HTMLElement =>
   within(screen.getByRole("group", { name: "Filter by tier" })).getByRole(
@@ -233,13 +233,13 @@ describe("CatalogList tiers", () => {
   );
 });
 
-const ALL = ["Button", "Quote", "Accordion", "Card", "BlogCard", "Rule"];
+const ALL = ["Accordion", "Button", "Card", "BlogCard", "Quote", "Rule"];
 const TIER_CHIPS = [
   "Global",
   "Apps",
-  "Global/DataViews",
+  "Data Views",
   "Sites",
-  "Sites/WebComponentsPrototype",
+  "Site Web Components",
 ];
 /** The chips that read as pressed, in display order. */
 const pressedChips = (): string[] =>
@@ -270,7 +270,7 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
       // From all on, one click isolates that tier.
       fireEvent.click(chip("Sites"));
       await waitFor(() => {
-        expect(entryNames()).toEqual(["Quote", "BlogCard", "Rule"]);
+        expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
       });
       expect(pressedChips()).toEqual(["Sites"]);
       expect(
@@ -290,14 +290,14 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
       // …and remove one.
       fireEvent.click(chip("Sites"));
       await waitFor(() => {
-        expect(entryNames()).toEqual(["Button", "Accordion", "Card"]);
+        expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
       });
       expect(pressedChips()).toEqual(["Global"]);
 
       // Invert swaps the pressed and unpressed chips.
       fireEvent.click(screen.getByRole("button", { name: "Invert" }));
       await waitFor(() => {
-        expect(entryNames()).toEqual(["Quote", "BlogCard", "Rule"]);
+        expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
       });
       expect(pressedChips()).toEqual(
         TIER_CHIPS.filter((name) => name !== "Global"),
@@ -316,7 +316,7 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
       // Turning off the last pressed chip returns to all on.
       fireEvent.click(chip("Global"));
       await waitFor(() => {
-        expect(entryNames()).toEqual(["Button", "Accordion", "Card"]);
+        expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
       });
       fireEvent.click(chip("Global"));
       await waitFor(() => {
@@ -359,7 +359,7 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
           url: "/components?tiers=sites,nonsense",
         }),
       );
-      expect(entryNames()).toEqual(["Quote", "BlogCard", "Rule"]);
+      expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
       expect(pressedChips()).toEqual(["Sites"]);
     },
     HARNESS_TEST_TIMEOUT_MS,
@@ -385,14 +385,14 @@ describe("CatalogList tabs (?filters=tabs)", () => {
       ).toEqual([
         "Global",
         "Apps",
-        "Global/DataViews",
+        "Data Views",
         "Sites",
-        "Sites/WebComponentsPrototype",
+        "Site Web Components",
       ]);
       expect(
         within(tabs).getByRole("link", { name: "Global" }),
       ).toHaveAttribute("aria-current", "page");
-      expect(entryNames()).toEqual(["Button", "Accordion", "Card"]);
+      expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
       expect(
         screen.queryByRole("group", { name: "Filter by tier" }),
       ).not.toBeInTheDocument();
@@ -416,7 +416,7 @@ describe("CatalogList tabs (?filters=tabs)", () => {
         "aria-current",
         "page",
       );
-      expect(entryNames()).toEqual(["Quote", "BlogCard", "Rule"]);
+      expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
 
       fireEvent.click(within(tabs).getByRole("link", { name: "Apps" }));
       expect(
@@ -425,7 +425,7 @@ describe("CatalogList tabs (?filters=tabs)", () => {
 
       fireEvent.click(within(tabs).getByRole("link", { name: "Global" }));
       await waitFor(() => {
-        expect(entryNames()).toEqual(["Button", "Accordion", "Card"]);
+        expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
       });
       expect(fetchFn).not.toHaveBeenCalled();
     },
@@ -474,13 +474,81 @@ const groupNames = (): (string | null)[] =>
     .queryAllByRole("heading", { level: 2 })
     .map((heading) => heading.textContent);
 
-describe("CatalogList groups", () => {
+describe("CatalogList groups (?groups=category, the By category switch)", () => {
+  it(
+    "is a plain list by default and groups through the switch, keeping the filter",
+    async () => {
+      const fetchFn = createFetchSpy();
+      const { container } = render(
+        catalogPage(completeCatalogRecords, fetchFn, {
+          url: "/components?tiers=sites&layout=list",
+          interactive: true,
+        }),
+      );
+      const toggle = screen.getByRole("switch", { name: "By category" });
+      expect(toggle).not.toBeChecked();
+      expect(container.querySelector(".catalog-groups")).toBeNull();
+      expect(container.querySelectorAll(".catalog-entries")).toHaveLength(1);
+
+      fireEvent.click(toggle);
+      await waitFor(() => {
+        expect(groupNames()).toEqual([
+          "Content and text",
+          "Layout and containers",
+        ]);
+      });
+      expect(screen.getByRole("switch", { name: "By category" })).toBeChecked();
+      // The chip selection and the layout survive the switch.
+      expect(screen.getByRole("button", { name: "Sites" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      expect(container.querySelector(".catalog-layout-list")).not.toBeNull();
+
+      // …and the grouping survives a chip change.
+      fireEvent.click(screen.getByRole("button", { name: "Show all tiers" }));
+      await waitFor(() => {
+        expect(groupNames()).toEqual([
+          "Actions",
+          "Content and text",
+          "Layout and containers",
+        ]);
+      });
+
+      fireEvent.click(screen.getByRole("switch", { name: "By category" }));
+      await waitFor(() => {
+        expect(container.querySelector(".catalog-groups")).toBeNull();
+      });
+    },
+    HARNESS_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "keeps the grouping in the tabs' addresses",
+    () => {
+      const fetchFn = createFetchSpy();
+      render(
+        catalogPage(completeCatalogRecords, fetchFn, {
+          url: "/components?filters=tabs&groups=category",
+        }),
+      );
+      expect(
+        within(screen.getByRole("navigation", { name: "Filter by tier" }))
+          .getByRole("link", { name: "Sites" })
+          .getAttribute("href"),
+      ).toBe("/components?filters=tabs&groups=category&tier=sites");
+    },
+    HARNESS_TEST_TIMEOUT_MS,
+  );
+
   it(
     "puts entries under their groups, in the fixed order, all open",
     () => {
       const fetchFn = createFetchSpy();
       const { container } = render(
-        catalogPage(completeCatalogRecords, fetchFn),
+        catalogPage(completeCatalogRecords, fetchFn, {
+          url: "/components?groups=category",
+        }),
       );
       expect(groupNames()).toEqual([
         "Actions",
@@ -508,7 +576,10 @@ describe("CatalogList groups", () => {
     async () => {
       const fetchFn = createFetchSpy();
       const { container } = render(
-        catalogPage(completeCatalogRecords, fetchFn, { interactive: true }),
+        catalogPage(completeCatalogRecords, fetchFn, {
+          url: "/components?groups=category",
+          interactive: true,
+        }),
       );
       const group = (id: string) =>
         container.querySelector<HTMLDetailsElement>(
@@ -568,7 +639,7 @@ describe("CatalogList groups", () => {
       const fetchFn = createFetchSpy();
       const { container } = render(
         catalogPage(completeCatalogRecords, fetchFn, {
-          url: "/components?layout=list",
+          url: "/components?layout=list&groups=category",
         }),
       );
       expect(groupNames()).toEqual([

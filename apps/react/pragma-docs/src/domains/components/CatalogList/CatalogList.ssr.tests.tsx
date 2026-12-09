@@ -17,7 +17,7 @@ const createFetchSpy = () =>
     FetchFunction;
 
 describe("CatalogList SSR", () => {
-  it("renders every chip pressed, the thumbnails layout and the grouped entries by default", () => {
+  it("renders every chip pressed, the thumbnails layout and one plain list by default", () => {
     const fetchFn = createFetchSpy();
     const html = renderToString(catalogPage(completeCatalogRecords, fetchFn));
     expect(html).toContain("<fieldset");
@@ -26,11 +26,11 @@ describe("CatalogList SSR", () => {
     expect(html).not.toContain('aria-label="Show all tiers"');
     expect(html).not.toContain(">Invert<");
     expect(html).toContain("catalog-layout-thumbnails");
-    // Groups are open Pragma Accordion items in the server markup.
-    expect(html).toMatch(
-      /<details[^>]*class="ds accordion-item catalog-group"[^>]*open=""/,
-    );
-    expect(html).toContain("Layout and containers");
+    // No groups until the "By category" switch is on, and it renders off.
+    expect(html).not.toContain("catalog-groups");
+    expect(html).not.toContain("<details");
+    expect(html).toMatch(/<input[^>]*id="catalog-by-category"[^>]*>/);
+    expect(html).not.toMatch(/<input[^>]*id="catalog-by-category"[^>]*checked/);
     expect(html).toContain("ds catalog-item");
     expect(html).not.toContain("Load more");
     expect(fetchFn).not.toHaveBeenCalled();
@@ -71,5 +71,23 @@ describe("CatalogList SSR", () => {
     const html = renderToString(catalogPage(catalogRecords, fetchFn));
     expect(html).toContain("Loading the catalog…");
     expect(html).not.toContain("ds catalog-item");
+  });
+
+  it("renders the groups as open Pragma Accordion items with ?groups=category", () => {
+    const fetchFn = createFetchSpy();
+    const html = renderToString(
+      catalogPage(completeCatalogRecords, fetchFn, {
+        url: "/components?groups=category",
+      }),
+    );
+    expect(html).toMatch(
+      /<details[^>]*class="ds accordion-item catalog-group"[^>]*open=""/,
+    );
+    expect(html).toMatch(
+      /<h6 aria-level="2" class="catalog-group-title">Actions<\/h6>/,
+    );
+    expect(html).toMatch(
+      /<input[^>]*checked=""[^>]*id="catalog-by-category"|<input[^>]*id="catalog-by-category"[^>]*checked=""/,
+    );
   });
 });

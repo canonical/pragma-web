@@ -69,15 +69,21 @@ export const GRAPH_BINDINGS = {
  * The component tiers this deployment documents, in display order, matched
  * on the graph's tier `name`. The catalog and the side navigation's component
  * index both read it; components in any other tier are left out of both.
- * `slug` is the tier's URL value.
+ * `name` stays the match key; `label` is what the pages show; `slug` is the
+ * tier's URL value.
  */
 export const COMPONENT_TIERS = [
-  { name: "Global", slug: "global" },
-  { name: "Apps", slug: "apps" },
-  { name: "Global/DataViews", slug: "global-dataviews" },
-  { name: "Sites", slug: "sites" },
+  { name: "Global", label: "Global", slug: "global" },
+  { name: "Apps", label: "Apps", slug: "apps" },
+  {
+    name: "Global/DataViews",
+    label: "Data Views",
+    slug: "global-dataviews",
+  },
+  { name: "Sites", label: "Sites", slug: "sites" },
   {
     name: "Sites/WebComponentsPrototype",
+    label: "Site Web Components",
     slug: "sites-webcomponentsprototype",
   },
 ] as const;
