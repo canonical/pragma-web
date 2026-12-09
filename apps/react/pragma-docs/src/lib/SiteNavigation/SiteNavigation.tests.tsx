@@ -1,12 +1,21 @@
 import { createMemoryAdapter, createRouter } from "@canonical/router-core";
 import { RouterProvider } from "@canonical/router-react";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { RelayEnvironmentProvider } from "react-relay";
 import type { FetchFunction } from "relay-runtime";
+import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
 import { describe, expect, it, vi } from "vitest";
 import { createTestEnvironment } from "#testing";
+import componentEntityRecordsButton from "../../domains/components/__fixtures__/componentEntityRecordsButton.js";
 import { appRoutes, notFoundRoute } from "../../routes.js";
 import { componentNavItems } from "./componentNavigation.js";
 import SiteNavigation from "./SiteNavigation.js";
@@ -33,14 +42,16 @@ const componentPage = {
   },
 };
 
-const at = (url: string, fetchFn?: FetchFunction) => {
+const at = (url: string, fetchFn?: FetchFunction, records?: RecordMap) => {
   const router = createRouter(appRoutes, {
     adapter: createMemoryAdapter(url),
     notFound: notFoundRoute,
     context: { environment: createTestEnvironment() },
   });
   const tree = (): ReactElement => (
-    <RelayEnvironmentProvider environment={createTestEnvironment({ fetchFn })}>
+    <RelayEnvironmentProvider
+      environment={createTestEnvironment({ fetchFn, records })}
+    >
       <RouterProvider router={router}>
         <SiteNavigation />
       </RouterProvider>
@@ -49,15 +60,30 @@ const at = (url: string, fetchFn?: FetchFunction) => {
   return { router, tree };
 };
 
+const LENSES = [
+  "Home",
+  "Components",
+  "Definitions",
+  "Standards",
+  "Journeys",
+  "Guides",
+];
+
 describe("SiteNavigation", () => {
-  const sections = (root: ParentNode, state: "open" | "closed") =>
-    [...root.querySelectorAll(`.site-navigation-${state} a`)].map((link) => [
+  const sections = (root: ParentNode) =>
+    [...root.querySelectorAll(".site-navigation-section a")].map((link) => [
       link.textContent,
       link.getAttribute("aria-expanded"),
       link.getAttribute("aria-keyshortcuts"),
     ]);
+  const groups = (root: ParentNode) =>
+    [...root.querySelectorAll(".side-navigation-group")].map((group) =>
+      [...group.querySelectorAll(":scope > .list > li > .row")].map(
+        (row) => row.textContent,
+      ),
+    );
 
-  it("server-renders one open section, from the route, and the rest closed", () => {
+  it("server-renders the sections in their order, with the open one from the route", () => {
     const html = renderToString(at("/").tree());
     const host = document.createElement("div");
     host.innerHTML = html;
@@ -71,20 +97,19 @@ describe("SiteNavigation", () => {
     expect(home.closest(".side-navigation-item")).toHaveAttribute(
       "data-active",
     );
-    expect(sections(host, "open")).toEqual([["Home", "true", "1"]]);
-    // Every other section is a closed header in the same landmark.
-    expect(sections(lenses, "closed")).toEqual([
-      ["Components", "false", "2"],
-      ["Definitions", "false", "3"],
-      ["Standards", "false", "4"],
-      ["Journeys", "false", "5"],
-      ["Guides", "false", "6"],
-    ]);
+    expect(sections(lenses)).toEqual(
+      LENSES.map((name, index) => [
+        name,
+        String(index === 0),
+        String(index + 1),
+      ]),
+    );
+    // Home is first, so every other section sits below it.
+    expect(groups(lenses)).toEqual([["Home"], LENSES.slice(1)]);
     // No key hints are drawn; the keys stay in aria-keyshortcuts.
     expect(
       host.querySelector("kbd:not(.prism-command-palette-shortcut)"),
     ).toBeNull();
-    expect(within(lenses).queryByText("Component index")).toBeNull();
     expect(screen.getByRole("link", { name: "Playground" })).toHaveAttribute(
       "href",
       "/playground",
@@ -98,49 +123,68 @@ describe("SiteNavigation", () => {
     host.remove();
   });
 
-  it("opens Components on its pages, with the tiers and their components", async () => {
+  it("opens Components in its place, with tiers that disclose their components and the page's sections", async () => {
     const fetchFn = vi.fn(() => Promise.resolve(componentPage));
     const { container } = render(
-      at(BUTTON, fetchFn as unknown as FetchFunction).tree(),
+      at(
+        BUTTON,
+        fetchFn as unknown as FetchFunction,
+        componentEntityRecordsButton,
+      ).tree(),
     );
-    expect(sections(container, "open")).toEqual([["Components", "true", "2"]]);
     const header = container.querySelector(".site-navigation-open a");
+    expect(header?.textContent).toBe("Components");
+    expect(header).toHaveAttribute("aria-expanded", "true");
     // Before the index arrives the open header stands for the page.
     expect(header).toHaveAttribute("aria-current", "true");
-    expect(header?.closest(".side-navigation-item")).toHaveAttribute(
-      "data-active",
-    );
 
     const lenses = screen.getByRole("navigation", { name: "Lenses" });
     const button = await within(lenses).findByRole("link", { name: "Button" });
     expect(button).toHaveAttribute("href", BUTTON);
     expect(button).toHaveAttribute("aria-current", "page");
-    expect(header).toHaveAttribute("aria-current", "true");
-    expect(
-      within(lenses).getByRole("link", { name: "All components" }),
-    ).toHaveAttribute("href", "/components#lens-components-title");
     expect(fetchFn).toHaveBeenCalledTimes(1);
-    const [open, closed] = container.querySelectorAll(".side-navigation-group");
+    const [above, open, below] = groups(lenses);
+    expect(above).toEqual(["Home", "Components"]);
+    expect(below).toEqual(LENSES.slice(2));
+    expect(open).toEqual(["All components"]);
+
+    // The tiers are disclosures; the current component's is open.
+    const tiers = [
+      ...container.querySelectorAll<HTMLDetailsElement>(
+        ".site-navigation-tier > details",
+      ),
+    ];
     expect(
-      [...open.querySelectorAll(".row")].map((row) => row.textContent),
-    ).toEqual([
-      "Components",
-      "All components",
-      "Global",
-      "Accordion",
-      "Button",
-      "Apps",
-      "SideNavigation",
-    ]);
-    expect(
-      [...closed.querySelectorAll(".row")].map((row) => row.textContent),
-    ).toEqual(["Home", "Definitions", "Standards", "Journeys", "Guides"]);
-    expect(
-      container.querySelectorAll(".site-navigation-tier .row a"),
-    ).toHaveLength(0);
+      tiers.map((tier) => tier.querySelector("summary")?.textContent),
+    ).toEqual(["Global", "Apps"]);
+    await waitFor(() =>
+      expect(tiers.map((tier) => tier.open)).toEqual([true, false]),
+    );
+    // A tier's toggle discloses without navigating.
+    expect(tiers[1].querySelector("summary a")).toBeNull();
+
+    // The page's sections follow its row, in the page's order.
+    const rows = [...tiers[0].querySelectorAll(".row")].map(
+      (row) => row.textContent,
+    );
+    const contents = [
+      ...container.querySelectorAll(".site-navigation-contents a"),
+    ];
+    expect(rows.slice(0, 3)).toEqual(["Global", "Accordion", "Button"]);
+    expect(rows.slice(3, 3 + contents.length)).toEqual(
+      contents.map((link) => link.textContent),
+    );
+    expect(contents.map((link) => link.getAttribute("href"))).toEqual(
+      expect.arrayContaining([
+        "#example",
+        "#component-entity-properties",
+        "#component-entity-relations",
+      ]),
+    );
+    expect(contents[0]).toHaveAttribute("href", "#example");
   });
 
-  it("opens a lens's section on its other pages, without the component index", () => {
+  it("keeps the sections above the open one at the top and the rest below", () => {
     const fetchFn = vi.fn(() => Promise.resolve(componentPage));
     const { container } = render(
       at(
@@ -148,7 +192,11 @@ describe("SiteNavigation", () => {
         fetchFn as unknown as FetchFunction,
       ).tree(),
     );
-    expect(sections(container, "open")).toEqual([["Standards", "true", "4"]]);
+    expect(sections(container).map(([name]) => name)).toEqual(LENSES);
+    expect(groups(container)).toEqual([
+      ["Home", "Components", "Definitions", "Standards"],
+      ["Journeys", "Guides"],
+    ]);
     expect(container.querySelector(".site-navigation-open a")).toHaveAttribute(
       "aria-current",
       "true",
@@ -175,7 +223,7 @@ describe("SiteNavigation", () => {
 });
 
 describe("componentNavItems", () => {
-  it("lists the documented tiers in their order, each followed by its components by name", () => {
+  it("makes each documented tier, in order, a disclosure of its components by name", () => {
     expect(
       componentNavItems(
         [
@@ -192,11 +240,17 @@ describe("componentNavItems", () => {
         key: "tier-global",
         label: "Global",
         className: "site-navigation-tier",
+        items: [
+          { label: "Accordion", url: "/components/ds:a" },
+          { label: "Tabs", url: "/components/ds:b" },
+        ],
       },
-      { label: "Accordion", url: "/components/ds:a" },
-      { label: "Tabs", url: "/components/ds:b" },
-      { key: "tier-apps", label: "Apps", className: "site-navigation-tier" },
-      { label: "ds:c", url: "/components/ds:c" },
+      {
+        key: "tier-apps",
+        label: "Apps",
+        className: "site-navigation-tier",
+        items: [{ label: "ds:c", url: "/components/ds:c" }],
+      },
     ]);
   });
 });

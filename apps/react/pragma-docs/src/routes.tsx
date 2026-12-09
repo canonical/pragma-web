@@ -19,6 +19,7 @@ import { searchRoutes } from "#domains/search";
 import type { StripSlots } from "#lib/ModeStrip";
 import type { PageVariant } from "#lib/ShellToolbar";
 import { SiteFrame } from "#lib/SiteFrame";
+import type { PageContents } from "#lib/SiteNavigation";
 
 /**
  * Every page but the 404 sits in the site frame. The Definitions lens's
@@ -89,6 +90,8 @@ export interface SiteRouteMeta extends PrismRouteMeta {
    * on a page with one view.
    */
   readonly variants?: readonly PageVariant[];
+  /** The page's in-page index, which the side navigation lists under it. */
+  readonly contents?: PageContents;
 }
 
 declare module "@canonical/router-react" {

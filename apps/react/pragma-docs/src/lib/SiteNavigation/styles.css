@@ -97,51 +97,79 @@
     );
   }
 
-  /* The open section's name reads as the current section. */
+  /* The open section's name reads as the current section; Components'
+   * chevron turns while it is open. */
   .site-navigation-rail .site-navigation-open > .row {
     font-weight: 700;
   }
 
-  /* A tier inside the Components section labels the components after it:
-   * muted capitals, as SideNavigation's group headers are, on the same row
-   * geometry, and not interactive. */
-  .site-navigation-rail .site-navigation-tier > .row {
+  .site-navigation-rail .site-navigation-chevron {
+    color: var(--color-icon);
+  }
+
+  .site-navigation-rail .site-navigation-open .site-navigation-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* The current page's sections, under its row: a deeper indent on a
+   * slightly different band, so they read as the page's contents rather
+   * than more components. The section the reader is in is marked. */
+  .site-navigation-rail .site-navigation-contents > .row {
+    padding-inline-start: calc(
+      var(--sidenav-expanded-content-inset, 0px) +
+      var(--ds-spacing-item-inline, 0.5rem)
+    );
+    background: color-mix(
+      in oklab,
+      var(--sidenav-row-background),
+      var(--color-text) 5%
+    );
     color: var(--color-text-muted);
-    text-transform: uppercase;
-    cursor: default;
   }
 
-  .site-navigation-rail .site-navigation-tier > .row:is(:hover, :active) {
-    background: var(--sidenav-row-background);
+  .site-navigation-rail .site-navigation-contents > .row:hover {
+    background: var(--sidenav-row-background-hover);
   }
 
-  /* PROTOTYPE accordion (Spec 027 FR-008a; an upstream candidate for
-   * SideNavigation). The navigation region is the open section's scroller:
-   * its header row is pinned to the top and the closed sections' group to
-   * the bottom, beside the footer, so every section stays in view while the
-   * open section's items scroll between them. Pinning moves no row off its
-   * grid position. */
+  .site-navigation-rail .site-navigation-contents > .row[aria-current] {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  /* A tier is the accordion's second level: its disclosure row reads as the
+   * documentation h5, true small caps from the mixed-case name with 0.05em
+   * tracking, at the rows' own size. */
+  .site-navigation-rail .site-navigation-tier > .details > .row {
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.05em;
+  }
+
+  /* PROTOTYPE accordion (Spec 027 FR-008a, FR-008b; an upstream candidate
+   * for SideNavigation). The navigation region is the open section's
+   * scroller. The sections in their fixed order split around it: those
+   * above it and its own header are pinned to the top, those below it to
+   * the bottom beside the footer, and its items scroll between them. The
+   * groups follow one another without a gap, and pinning moves no row off
+   * its grid position. */
   .site-navigation-rail .side-navigation-content {
     overscroll-behavior: contain;
   }
 
   .site-navigation-rail .side-navigation-content > nav {
     flex: 1 0 auto;
+    gap: 0;
   }
 
-  /* The header covers the list's leading baseline correction too, so rows
-   * scrolling under it never show above it. */
-  .site-navigation-rail .site-navigation-open {
+  .site-navigation-rail
+    .side-navigation-group:has(> .list > .site-navigation-open) {
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
-    margin-block-start: calc(-1 * var(--site-navigation-row-start));
-    padding-block-start: var(--site-navigation-row-start);
     background: var(--sidenav-row-background);
   }
 
   .site-navigation-rail
-    .side-navigation-group:has(> .list > .site-navigation-closed) {
+    .side-navigation-group:has(> .list > .site-navigation-below) {
     position: sticky;
     inset-block-end: 0;
     z-index: 1;
@@ -149,6 +177,24 @@
     background: var(--sidenav-row-background);
   }
 
+  /* While more of the open section lies below, its list fades into the
+   * pinned sections instead of ending on a hard edge. */
+  @container scroll-state(scrollable: bottom) {
+    .site-navigation-rail
+      .side-navigation-group:has(> .list > .site-navigation-below)::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 100%;
+      block-size: var(--ds-spacing-group, 1.5rem);
+      background: linear-gradient(
+        to bottom,
+        transparent,
+        var(--sidenav-row-background)
+      );
+      pointer-events: none;
+    }
+  }
   @media (width >= 620px) {
     /* The footer sits on the grid too: the rail is whole grid steps tall. */
     .site-navigation-rail {

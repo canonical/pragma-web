@@ -72,10 +72,10 @@ describe("ComponentEntityPage against a warm store", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Neighbourhood" }),
     ).toBeInTheDocument();
-    // The index replaces duplicate facts; identity is beside the introduction.
+    // The in-page index lives in the side navigation, not beside the page.
     expect(
-      screen.getByRole("navigation", { name: "On this page" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("navigation", { name: "On this page" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("complementary", { name: "Quick facts" }),
     ).not.toBeInTheDocument();

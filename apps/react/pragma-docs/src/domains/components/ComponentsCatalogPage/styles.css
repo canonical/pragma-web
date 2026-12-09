@@ -27,17 +27,4 @@
       grid-column: 5 / -1;
     }
   }
-  @media (width >= 1200px) {
-    /* The entity page's ruler at this width: eight reading tracks and the
-     * 15rem track that page gives its index, so the two pages share their
-     * keylines (title at the first track, reading lane at the fifth). The
-     * catalog leaves the last track empty. */
-    .ds.components-catalog {
-      grid-template-columns: repeat(8, minmax(0, 1fr)) 15rem;
-      padding-inline-end: 0;
-    }
-    .site-frame .ds.components-catalog > * {
-      grid-column: 1 / 9;
-    }
-  }
 }

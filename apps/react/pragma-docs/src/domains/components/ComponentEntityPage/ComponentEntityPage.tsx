@@ -111,34 +111,14 @@ const EntityContent = ({
   const isButton = component._meta.curie === "ds:global.component.button";
   const families = isButton ? buttonFamilies(component) : [];
   const anatomy = component.anatomyDsl ?? component.anatomyClassic;
-  const sections = [
-    ...(isButton ? [{ id: "example", title: "Example" }] : []),
-    ...(families.length ? [{ id: "variants", title: "Variants" }] : []),
-    ...(component.usage ? [{ id: "usage", title: "Usage" }] : []),
-    ...(component.guidelines
-      ? [{ id: "guidelines", title: "Guidelines" }]
-      : []),
-    ...(anatomy ? [{ id: "anatomy", title: "Anatomy" }] : []),
-    { id: "component-entity-properties", title: "Properties" },
-    { id: "component-entity-relations", title: "Relations" },
-    ...(component.decisionLog ? [{ id: "changes", title: "Changes" }] : []),
-  ];
+  // The in-page index lives in the side navigation (componentSections in
+  // sections.ts lists these sections in this order, by their heading ids).
   return (
     <>
       <Head title={title} />
       <div className="component-reference">
         <article className="component-entity-article">
           <EntityHeader component={component} />
-          <nav className="reference-index" aria-label="On this page">
-            <h2 className="reference-index-title">On this page</h2>
-            <ul>
-              {sections.map(({ id, title: sectionTitle }) => (
-                <li key={id}>
-                  <a href={`#${id}`}>{sectionTitle}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
           <div className="reference-body">
             {isButton && <ButtonExample />}
             {families.length > 0 && <ButtonVariants families={families} />}

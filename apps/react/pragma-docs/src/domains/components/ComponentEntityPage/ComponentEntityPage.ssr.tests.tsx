@@ -16,7 +16,7 @@ const createFetchSpy = () =>
     FetchFunction;
 
 describe("ComponentEntityPage SSR", () => {
-  it("renders marker, header, properties, relations, and page index", () => {
+  it("renders marker, header, properties and relations, without an index aside", () => {
     const fetchFn = createFetchSpy();
     const html = renderToString(
       entityPageAt(BUTTON_URI, componentEntityRecordsButton, fetchFn),
@@ -25,7 +25,8 @@ describe("ComponentEntityPage SSR", () => {
     expect(html).toContain('<h1 id="component-entity-title">Button</h1>');
     expect(html).toContain("variantSpecial");
     expect(html).toContain("Anticipation");
-    expect(html).toContain('aria-label="On this page"');
+    // The in-page index lives in the side navigation now.
+    expect(html).not.toContain('aria-label="On this page"');
     expect(html).toContain('id="usage"');
     expect(html).not.toContain("<iframe");
     expect(fetchFn).not.toHaveBeenCalled();

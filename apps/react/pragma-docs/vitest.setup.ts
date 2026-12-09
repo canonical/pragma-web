@@ -46,6 +46,26 @@ if (
   };
 }
 
+// …nor `IntersectionObserver`, which the navigation's in-page index uses to
+// follow the reader through the page.
+if (
+  typeof window !== "undefined" &&
+  typeof window.IntersectionObserver === "undefined"
+) {
+  window.IntersectionObserver = class {
+    readonly root = null;
+    readonly rootMargin = "0px";
+    readonly scrollMargin = "0px";
+    readonly thresholds = [0];
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+    takeRecords(): IntersectionObserverEntry[] {
+      return [];
+    }
+  };
+}
+
 afterEach(() => {
   cleanup();
 });

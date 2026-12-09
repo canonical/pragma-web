@@ -2,6 +2,7 @@ import { route } from "@canonical/router-core";
 import { createElement } from "react";
 import { ComponentsIcon } from "#lib/LensIcons";
 import { ComponentEntityPage } from "./ComponentEntityPage/index.js";
+import { componentContents } from "./ComponentEntityPage/sections.js";
 import { ComponentsCatalogPage } from "./ComponentsCatalogPage/index.js";
 import { catalogSearchSchema } from "./catalogFilters.js";
 import { warmComponentsCatalog } from "./catalogQuery.js";
@@ -33,7 +34,8 @@ const routes = {
     url: "/components/:uri",
     content: ComponentEntityPage,
     warm: warmComponentEntity,
-    meta: { lensOf: "components" },
+    // The page's sections, which the side navigation lists under it.
+    meta: { lensOf: "components", contents: componentContents },
   }),
 } as const;
 

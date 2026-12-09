@@ -1,4 +1,4 @@
-import type { LeafNavItem } from "@canonical/react-ds-app";
+import type { ExpandableNavItem, LeafNavItem } from "@canonical/react-ds-app";
 import { graphql } from "react-relay";
 import { type Environment, fetchQuery } from "relay-runtime";
 import { COMPONENT_TIERS } from "#lib/graphBindings";
@@ -65,20 +65,21 @@ export async function loadComponentNavigation(
   return components;
 }
 
-/** The class on a tier's label row inside the Components item. */
-export const TIER_ROW_CLASS = "site-navigation-tier";
+/** The class on a tier's disclosure inside the Components section. */
+export const TIER_CLASS = "site-navigation-tier";
 
 /**
- * The rows the Components section shows after its overview link: each
- * documented tier, in the catalog's order, as a label row followed by its
- * components sorted by name. SideNavigation nests one level only, so a tier
- * is a label row in the section's list rather than a disclosure of its own.
+ * The tiers the Components section discloses after its overview link: each
+ * documented tier, in the catalog's order, as an expandable group of its
+ * components sorted by name. This is the accordion's second level: the
+ * tiers are SideNavigation's own expandable rows, which disclose without
+ * navigating.
  */
 export function componentNavItems(
   components: readonly ComponentLink[],
   hrefFor: (uri: string) => string,
-): LeafNavItem[] {
-  const buckets = new Map<string, { label: string; url: string }[]>();
+): ExpandableNavItem[] {
+  const buckets = new Map<string, LeafNavItem[]>();
   for (const { tier, name, uri } of components) {
     if (!buckets.has(tier)) buckets.set(tier, []);
     buckets.get(tier)?.push({ label: name ?? uri, url: hrefFor(uri) });
@@ -87,8 +88,14 @@ export function componentNavItems(
     const links = buckets.get(name);
     if (!links?.length) return [];
     return [
-      { key: `tier-${slug}`, label: name, className: TIER_ROW_CLASS },
-      ...links.sort((a, b) => a.label.localeCompare(b.label, "en")),
+      {
+        key: `tier-${slug}`,
+        label: name,
+        className: TIER_CLASS,
+        items: links.sort((a, b) =>
+          (a.label ?? "").localeCompare(b.label ?? "", "en"),
+        ),
+      },
     ];
   });
 }
