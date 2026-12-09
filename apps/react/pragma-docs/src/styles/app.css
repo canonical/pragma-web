@@ -12,4 +12,11 @@
   body {
     margin: 0;
   }
+
+  /* Tracking for small caps: 7%, the typography spec's value (Setting Type,
+   * section 6). Every small-caps treatment in the app reads this one
+   * property. */
+  :root {
+    --small-caps-tracking: 0.07em;
+  }
 }

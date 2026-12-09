@@ -271,13 +271,13 @@
 
   /* First level, the lenses and the utilities beside them: the
    * documentation h5, bold true small caps from the mixed-case names with
-   * 0.05em tracking, at the rows' own size. */
+   * the shared small-caps tracking, at the rows' own size. */
   .site-navigation-rail
     :is(.site-navigation-section, .side-navigation-footer .side-navigation-item)
     > .row {
     font-weight: var(--typography-heading-5-font-weight, 600);
     font-variant-caps: all-small-caps;
-    letter-spacing: 0.05em;
+    letter-spacing: var(--small-caps-tracking);
   }
 
   /* Second level, the tiers: bold body

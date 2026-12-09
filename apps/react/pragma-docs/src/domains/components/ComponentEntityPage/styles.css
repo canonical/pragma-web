@@ -66,7 +66,7 @@
    * `margin: 0` otherwise drops. */
   .reference-prose[data-layout="compact"] > .reference-prose-row > h3 {
     font-variant-caps: all-small-caps;
-    letter-spacing: 0.05em;
+    letter-spacing: var(--small-caps-tracking);
     margin-block-end: var(--grid-compensation, 0px);
   }
   .reference-body > :is(.properties-section, .relations-section) {
