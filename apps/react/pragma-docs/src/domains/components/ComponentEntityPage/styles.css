@@ -62,12 +62,17 @@
   }
   /* The group heading: Pragma's h5 treatment in true small caps. Stacked
    * over its rows it keeps the margin Pragma's heading rule gives every
-   * heading (the grid compensation), which the reading column's
-   * `margin: 0` otherwise drops. */
+   * heading, which the reading column's `margin: 0` otherwise drops. The
+   * spacing build gives it as the grid compensation; the regular build
+   * gives it as the element-owned spacing (`--space-after` baselines, 0 for
+   * h5), which is what the fallback reads. */
   .reference-prose[data-layout="compact"] > .reference-prose-row > h3 {
     font-variant-caps: all-small-caps;
     letter-spacing: var(--small-caps-tracking);
-    margin-block-end: var(--grid-compensation, 0px);
+    margin-block-end: var(
+      --grid-compensation,
+      calc(var(--space-after, 0) * var(--baseline-height))
+    );
   }
   .reference-body > :is(.properties-section, .relations-section) {
     grid-column: 1 / -1;
