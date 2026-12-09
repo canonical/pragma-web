@@ -4,13 +4,19 @@ import { graphql, useLazyLoadQuery } from "react-relay";
 import { QueryBoundary } from "#lib/QueryBoundary";
 import type { ComponentEntityQuery } from "#relay/__generated__/ComponentEntityQuery.graphql.js";
 import componentEntityQueryNode from "#relay/__generated__/ComponentEntityQuery.graphql.js";
-import { EntityAside } from "../EntityAside/index.js";
 import { EntityHeader } from "../EntityHeader/index.js";
 import { RELATION_PAGE_SIZE } from "../entityQuery.js";
 import { NeighbourhoodWell } from "../NeighbourhoodWell/index.js";
 import { PropertiesSection } from "../PropertiesSection/index.js";
 import { RelationsSection } from "../RelationsSection/index.js";
+import {
+  ButtonExample,
+  ButtonVariants,
+  buttonFamilies,
+} from "./ButtonExamples.js";
+import ComponentProse from "./ComponentProse.js";
 import type { ComponentEntityPageProps } from "./types.js";
+import "../reference.css";
 import "./styles.css";
 
 /**
@@ -31,6 +37,29 @@ const componentEntityQuerySource = (): unknown => graphql`
       uri
       _meta {
         curie
+      }
+      usage
+      guidelines
+      anatomyDsl
+      anatomyClassic
+      decisionLog
+      modifierFamilies(first: $count) {
+        edges {
+          node {
+            uri
+            name
+            _meta { curie }
+            modifiers(first: 100) {
+              edges {
+                node {
+                  uri
+                  name
+                  _meta { curie }
+                }
+              }
+            }
+          }
+        }
       }
       ...EntityHeader_component
       ...PropertiesSection_component
@@ -80,20 +109,77 @@ const EntityContent = ({
     );
   }
 
+  const isButton = component._meta.curie === "ds:global.component.button";
+  const families = isButton ? buttonFamilies(component) : [];
+  const anatomy = component.anatomyDsl ?? component.anatomyClassic;
+  const sections = [
+    ...(isButton ? [{ id: "example", title: "Example" }] : []),
+    ...(families.length ? [{ id: "variants", title: "Variants" }] : []),
+    ...(component.usage ? [{ id: "usage", title: "Usage" }] : []),
+    ...(component.guidelines
+      ? [{ id: "guidelines", title: "Guidelines" }]
+      : []),
+    ...(anatomy ? [{ id: "anatomy", title: "Anatomy" }] : []),
+    { id: "component-entity-properties", title: "Properties" },
+    { id: "component-entity-relations", title: "Relations" },
+    ...(component.decisionLog ? [{ id: "changes", title: "Changes" }] : []),
+  ];
   return (
     <>
       <Head title={title} />
-      <div className="component-entity-body">
+      <div className="component-reference">
         <article className="component-entity-article">
           <EntityHeader component={component} />
-          <PropertiesSection component={component} />
-          <RelationsSection component={component} />
+          <nav className="reference-index" aria-label="On this page">
+            <h2 className="reference-index-title">On this page</h2>
+            <ul>
+              {sections.map(({ id, title: sectionTitle }) => (
+                <li key={id}>
+                  <a href={`#${id}`}>{sectionTitle}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="reference-body">
+            {isButton && <ButtonExample />}
+            {families.length > 0 && <ButtonVariants families={families} />}
+            {component.usage && (
+              <ComponentProse
+                source={component.usage}
+                heading="Usage"
+                scope="usage"
+              />
+            )}
+            {component.guidelines && (
+              <ComponentProse
+                source={component.guidelines}
+                heading="Guidelines"
+                scope="guidelines"
+                compact
+              />
+            )}
+            {anatomy && (
+              <section className="reference-section" aria-labelledby="anatomy">
+                <h2 id="anatomy">Anatomy</h2>
+                <div className="reference-reading">
+                  <pre>
+                    <code>{anatomy}</code>
+                  </pre>
+                </div>
+              </section>
+            )}
+            <PropertiesSection component={component} />
+            <RelationsSection component={component} />
+            {component.decisionLog && (
+              <ComponentProse
+                source={component.decisionLog}
+                heading="Changes"
+                scope="changes"
+              />
+            )}
+          </div>
         </article>
-        <EntityAside component={component} />
       </div>
-      {/* The closing well spans the full row UNDER the two-tenant body:
-          the page ends by looking down into the graph it was projected
-          from (AX.3, AV-364). */}
       <NeighbourhoodWell component={component} />
     </>
   );

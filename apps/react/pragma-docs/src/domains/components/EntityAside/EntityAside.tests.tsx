@@ -9,7 +9,10 @@ import { render, screen } from "@testing-library/react";
 import type { FetchFunction } from "relay-runtime";
 import { describe, expect, it, vi } from "vitest";
 import componentEntityRecordsButton from "../__fixtures__/componentEntityRecordsButton.js";
-import { BUTTON_URI, entityPageAt } from "../__fixtures__/entityPageHarness.js";
+import {
+  BUTTON_URI,
+  entityAsideAt,
+} from "../__fixtures__/entityPageHarness.js";
 
 const createFetchSpy = () =>
   vi.fn(() => new Promise<never>(() => {})) as ReturnType<typeof vi.fn> &
@@ -18,7 +21,7 @@ const createFetchSpy = () =>
 describe("EntityAside", () => {
   it("renders the quick facts with data-region=aside", () => {
     const fetchFn = createFetchSpy();
-    render(entityPageAt(BUTTON_URI, componentEntityRecordsButton, fetchFn));
+    render(entityAsideAt(BUTTON_URI, componentEntityRecordsButton, fetchFn));
 
     const aside = screen.getByRole("complementary", { name: "Quick facts" });
     expect(aside.getAttribute("data-region")).toBe("aside");

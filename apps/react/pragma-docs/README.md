@@ -61,6 +61,20 @@ bun run relay:watch    # the same, re-running on change — pair with dev:*
 (`bun run build` in `packages/prism/pragma-provider`), because the script
 imports its built output.
 
+## Component reference preview
+
+The component detail and catalog use an eight-column content grid, collapsing
+to four columns below 620px of available content width. Detail headings and
+body text use two sizes; the metadata, prose, and native Button examples share
+the same reading keylines. The on-page index moves beside the article on wide
+screens. Graph data and Relay pagination remain the source of the content.
+
+For a local preview with the private spacing implementation, set
+`PRISM_SPACING_WORKTREE` to a built checkout of the spacing branch. Vite then
+loads that checkout's native Button and spacing styles in both client and SSR
+builds. Without the variable, the app uses its regular package dependencies.
+This is a preview integration, not a merge of the spacing branch.
+
 ## Adding routes
 
 `summon` scaffolds the building blocks of the app so new features follow the

@@ -1,49 +1,176 @@
-/*
- * ComponentEntityPage — the entity view's two-tenant row: reading column
- * west, quick-facts aside east. Under the strict intrinsic-grid model
- * (owner ruling) this rides the same column chain as every other lens: the
- * page is a SUBGRID pass-through and the body a SUBGRID whose article and
- * aside claim column SPANS. The old flex-wrap collapse (INTRINSIC-GRID
- * entry 6) is superseded — the aside is a fixed span of the intrinsic
- * columns now, aligned to the frame's ruler rather than wrapping on a
- * content basis. Entry 6's narrow-canvas wrap is a debt to revisit if a
- * real narrow-canvas need appears (a span can't wrap); at desktop widths
- * the fixed span is the cleaner, frame-aligned answer.
- */
-
 @layer app {
   .ds.component-entity {
-    display: grid;
-    grid-template-columns: subgrid;
-    grid-column: 1 / -1;
-    align-content: start;
+    min-inline-size: 0;
   }
-
-  .ds.component-entity .component-entity-body {
+  .component-entity-article,
+  .reference-body,
+  .reference-section,
+  .reference-prose,
+  .reference-prose-row,
+  .reference-variants,
+  .reference-variant-family {
     display: grid;
     grid-template-columns: subgrid;
     grid-column: 1 / -1;
+    column-gap: var(--reference-gutter);
+    min-inline-size: 0;
     align-items: start;
   }
-
-  .ds.component-entity .component-entity-article {
-    grid-column: 1 / -4;
-    min-inline-size: 0;
+  .component-entity-article,
+  .reference-body {
+    row-gap: var(--reference-section);
   }
-
-  .ds.component-entity .component-entity-aside {
-    grid-column: -4 / -1;
-    min-inline-size: 0;
+  .reference-section {
+    border-block-start: 1px solid var(--color-text);
+    padding-block-start: var(--reference-rule-inset);
   }
-
-  /* The closing neighbourhood well sits UNDER the two-tenant body, spanning
-   * the frame's full row (a direct child of the page's subgrid, so it must
-   * claim its columns): the page ends by looking down into the graph it was
-   * projected from (AX.3, AV-364). Its canvas scrolls internally, so the
-   * span never forces the page wider than the ruler. */
-  .ds.component-entity .ds.neighbourhood-well {
+  .reference-section > *,
+  .reference-prose-row > *,
+  .reference-variant-family > * {
     grid-column: 1 / -1;
-    margin-block-start: var(--space-400, 2rem);
     min-inline-size: 0;
+  }
+  .reference-reading pre {
+    overflow: auto;
+    max-inline-size: 100%;
+  }
+  .reference-specimen {
+    background: color-mix(in srgb, var(--color-text) 4%, transparent);
+    padding: var(--ds-spacing-inset-surface-standard-block, var(--space-200))
+      var(--ds-spacing-inset-surface-standard-inline, var(--space-200));
+    display: flex;
+    align-items: center;
+  }
+  .reference-prose-row,
+  .reference-variant-family {
+    border-block-start: 1px solid var(--color-border-muted);
+    padding-block-start: var(--reference-rule-inset);
+    margin-block-start: var(--reference-group);
+  }
+  .reference-prose-content {
+    min-inline-size: 0;
+  }
+  .reference-prose[data-layout="compact"] > .reference-prose-row > h3 {
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.05em;
+  }
+  .reference-variant-examples {
+    display: flex;
+    align-items: start;
+    flex-wrap: wrap;
+    gap: var(--reference-group) var(--reference-gutter);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .reference-variant-examples > li {
+    min-inline-size: 0;
+  }
+  .reference-variant-examples h4 {
+    font-weight: 400;
+    color: var(--color-text-muted);
+    margin-block-end: var(--grid-compensation, 0px);
+  }
+  .reference-index {
+    grid-column: 1 / -1;
+    border-block-start: 1px solid var(--color-border-muted);
+    padding-block-start: var(--reference-rule-inset);
+  }
+  .component-reference .reference-index-title {
+    --font-size: var(--reference-body);
+    --line-height: var(--reference-line);
+    font-size: var(--reference-body);
+    line-height: var(--reference-line);
+    font-weight: 600;
+  }
+  .reference-index ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-100) var(--reference-group);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .reference-index a {
+    color: inherit;
+  }
+  .reference-body > :is(.properties-section, .relations-section) {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+    border-block-start: 1px solid var(--color-text);
+    padding-block-start: var(--reference-rule-inset);
+  }
+  .reference-body > :is(.properties-section, .relations-section) > h2 {
+    margin-block-end: var(--reference-group);
+  }
+  .ds.component-entity > .ds.neighbourhood-well {
+    margin: var(--space-400) var(--reference-gutter);
+  }
+  @container component-page (width >= 620px) {
+    .reference-section > h2 {
+      grid-column: 1 / span 4;
+    }
+    .reference-section > .reference-reading {
+      grid-column: 5 / -1;
+    }
+    .reference-variant-family,
+    .reference-prose-row {
+      grid-column: 3 / -1;
+    }
+    .reference-variant-family > h3,
+    .reference-prose-row > h3 {
+      grid-column: 1 / span 2;
+    }
+    .reference-variant-examples,
+    .reference-prose-content {
+      grid-column: 3 / -1;
+    }
+    .reference-prose[data-layout="compact"] .reference-prose-row {
+      grid-column: 1 / -1;
+    }
+    .reference-prose[data-layout="compact"] .reference-prose-content,
+    .reference-prose-subrow {
+      display: grid;
+      grid-template-columns: subgrid;
+      align-items: start;
+      column-gap: var(--reference-gutter);
+    }
+    .reference-prose-subrow {
+      grid-column: 1 / -1;
+      border-block-start: 1px solid var(--color-border-muted);
+      padding-block-start: var(--reference-rule-inset);
+    }
+    .reference-prose-subrow > h4 {
+      grid-column: 1 / span 2;
+    }
+    .reference-prose-subrow > .reference-reading {
+      grid-column: 3 / -1;
+    }
+    .reference-prose[data-layout="compact"]
+      .reference-prose-content
+      > .reference-reading {
+      grid-column: 3 / -1;
+    }
+  }
+  @media (width >= 1200px) {
+    .site-frame:has(.component-reference) > .prism-site-layout-page {
+      padding-inline-end: 15rem;
+    }
+    .reference-index {
+      position: fixed;
+      inset-inline-end: 0;
+      inset-block: var(--strip-h) 0;
+      box-sizing: border-box;
+      inline-size: 15rem;
+      overflow: auto;
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--color-border-muted);
+      padding: var(--reference-group) var(--reference-gutter);
+      background: var(--color-background-layer2);
+    }
+    .reference-index ul {
+      flex-direction: column;
+      gap: var(--space-100);
+    }
   }
 }

@@ -16,7 +16,7 @@ const createFetchSpy = () =>
     FetchFunction;
 
 describe("ComponentEntityPage SSR", () => {
-  it("renders marker, header, properties, relations, and aside", () => {
+  it("renders marker, header, properties, relations, and page index", () => {
     const fetchFn = createFetchSpy();
     const html = renderToString(
       entityPageAt(BUTTON_URI, componentEntityRecordsButton, fetchFn),
@@ -25,7 +25,9 @@ describe("ComponentEntityPage SSR", () => {
     expect(html).toContain('<h1 id="component-entity-title">Button</h1>');
     expect(html).toContain("variantSpecial");
     expect(html).toContain("Anticipation");
-    expect(html).toContain('data-region="aside"');
+    expect(html).toContain('aria-label="On this page"');
+    expect(html).toContain('id="usage"');
+    expect(html).not.toContain("<iframe");
     expect(fetchFn).not.toHaveBeenCalled();
   });
 });

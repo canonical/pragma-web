@@ -34,6 +34,14 @@ const bareRecords = {
     summary: null,
     tier: null,
     version: null,
+    usage: null,
+    guidelines: null,
+    anatomyDsl: null,
+    anatomyClassic: null,
+    decisionLog: null,
+    "documentationStages(first:1)": {
+      __ref: "client:bare:documentationStages",
+    },
     properties: { __refs: [] },
     _meta: { __ref: "client:bare:meta" },
     "subcomponents(first:24)": {
@@ -69,6 +77,7 @@ const bareRecords = {
         ["variantOfs", "UIBlockConnection"],
         ["inheritsFroms", "UIBlockConnection"],
         ["specializedBies", "UIBlockConnection"],
+        ["documentationStages", "TagConnection"],
       ] as const
     ).flatMap(([field, typename]) => [
       [

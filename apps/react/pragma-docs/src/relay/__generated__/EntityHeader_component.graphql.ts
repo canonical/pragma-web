@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4a251215fba0c41ab2de0bb71daa3c19>>
+ * @generated SignedSource<<0596713d443891ac3b7d79013c6f6190>>
  * @lightSyntaxTransform
  */
 
@@ -13,6 +13,15 @@ export type EntityHeader_component$data = {
   readonly _meta: {
     readonly curie: string;
   };
+  readonly documentationStages: {
+    readonly edges: ReadonlyArray<{
+      readonly node: {
+        readonly _meta: {
+          readonly title: string;
+        };
+      };
+    }>;
+  };
   readonly name: string | null | undefined;
   readonly summary: string | null | undefined;
   readonly tier: {
@@ -23,6 +32,7 @@ export type EntityHeader_component$data = {
     readonly uri: string;
   } | null | undefined;
   readonly uri: string;
+  readonly version: string | null | undefined;
   readonly " $fragmentType": "EntityHeader_component";
 };
 export type EntityHeader_component$key = {
@@ -82,6 +92,70 @@ return {
     {
       "alias": null,
       "args": null,
+      "kind": "ScalarField",
+      "name": "version",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "first",
+          "value": 1
+        }
+      ],
+      "concreteType": "TagConnection",
+      "kind": "LinkedField",
+      "name": "documentationStages",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "TagEdge",
+          "kind": "LinkedField",
+          "name": "edges",
+          "plural": true,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "Tag",
+              "kind": "LinkedField",
+              "name": "node",
+              "plural": false,
+              "selections": [
+                {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": "EntityMeta",
+                  "kind": "LinkedField",
+                  "name": "_meta",
+                  "plural": false,
+                  "selections": [
+                    {
+                      "alias": null,
+                      "args": null,
+                      "kind": "ScalarField",
+                      "name": "title",
+                      "storageKey": null
+                    }
+                  ],
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        }
+      ],
+      "storageKey": "documentationStages(first:1)"
+    },
+    {
+      "alias": null,
+      "args": null,
       "concreteType": "Tier",
       "kind": "LinkedField",
       "name": "tier",
@@ -99,6 +173,6 @@ return {
 };
 })();
 
-(node as any).hash = "336146a97b523f1ae5c867a7145409a6";
+(node as any).hash = "a78421e94477c12028ea7db9fe7506be";
 
 export default node;

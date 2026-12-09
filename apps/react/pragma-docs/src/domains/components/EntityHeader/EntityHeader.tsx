@@ -1,4 +1,5 @@
-import type React from "react";
+import { Markdown } from "@canonical/markdown-react";
+import { type ReactElement, useState } from "react";
 import { graphql, useFragment } from "react-relay";
 import type { EntityHeader_component$key } from "#relay/__generated__/EntityHeader_component.graphql.js";
 import entityHeaderFragmentNode from "#relay/__generated__/EntityHeader_component.graphql.js";
@@ -22,6 +23,10 @@ const entityHeaderFragmentSource = (): unknown => graphql`
     }
     name
     summary
+    version
+    documentationStages(first: 1) {
+      edges { node { _meta { title } } }
+    }
     tier {
       uri
       name
@@ -37,7 +42,7 @@ const componentCssClassName = "ds entity-header";
 
 /**
  * The component entity's identity block: name as the page's h1, the
- * COMPACT URI as a code line, its tier, and the summary paragraph.
+ * summary and metadata share the reading lane beside the page title.
  * Schema-nullable text falls back `name ?? _meta.curie` (zero null tiers
  * live, but the schema allows them — same posture as `ComponentProbe`).
  *
@@ -48,30 +53,76 @@ const componentCssClassName = "ds entity-header";
 const EntityHeader = ({
   className,
   component,
-}: EntityHeaderProps): React.ReactElement => {
+}: EntityHeaderProps): ReactElement => {
   const data = useFragment<EntityHeader_component$key>(
     entityHeaderFragmentNode,
     component,
   );
+  const [copyStatus, setCopyStatus] = useState("");
+  const stage = data.documentationStages.edges.at(0)?.node._meta.title;
 
   return (
     <header
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
     >
       <h1 id="component-entity-title">{data.name ?? data._meta.curie}</h1>
-      <p className="entity-header-meta">
-        <code>{data._meta.curie}</code>
-        {data.tier ? (
-          <span className="entity-header-tier">
-            tier: {data.tier.name ?? data.tier._meta.curie}
-          </span>
-        ) : null}
-      </p>
-      {data.summary ? (
-        <p className="entity-header-summary">{data.summary}</p>
-      ) : (
-        <p className="entity-header-summary">No summary recorded.</p>
-      )}
+      <div className="reference-introduction">
+        <div className="reference-reading entity-header-summary">
+          {data.summary ? (
+            <Markdown source={data.summary} idPrefix="summary-" />
+          ) : (
+            <p>No summary recorded.</p>
+          )}
+        </div>
+        <dl className="reference-metadata">
+          <div>
+            <dt className="p">Tier</dt>
+            <dd className="p">
+              {data.tier
+                ? (data.tier.name ?? data.tier._meta.curie)
+                : "Untiered"}
+            </dd>
+          </div>
+          {stage && (
+            <div>
+              <dt className="p">Stage</dt>
+              <dd className="p">{stage}</dd>
+            </div>
+          )}
+          {data.version && (
+            <div>
+              <dt className="p">Version</dt>
+              <dd className="p">{data.version}</dd>
+            </div>
+          )}
+          <div>
+            <dt className="p">Identifier</dt>
+            <dd className="p">
+              <code>{data._meta.curie}</code>{" "}
+              <button
+                type="button"
+                className="reference-copy"
+                onClick={() => {
+                  if (!navigator.clipboard) {
+                    setCopyStatus("Copy is unavailable in this browser.");
+                    return;
+                  }
+                  navigator.clipboard.writeText(data._meta.curie).then(
+                    () => setCopyStatus("Copied"),
+                    () =>
+                      setCopyStatus(
+                        "Could not copy. Select and copy the identifier.",
+                      ),
+                  );
+                }}
+              >
+                Copy
+              </button>
+              <span role="status">{copyStatus}</span>
+            </dd>
+          </div>
+        </dl>
+      </div>
     </header>
   );
 };

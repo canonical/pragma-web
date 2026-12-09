@@ -68,6 +68,8 @@
     }
   },
   "dependencies": {
+    "@canonical/markdown-core": "^0.51.0",
+    "@canonical/markdown-react": "^0.51.0",
     "@canonical/prism": "^0.51.0",
     "@canonical/prism-pragma-provider": "^0.51.0",
     "@canonical/react-ds-global": "^0.51.0",

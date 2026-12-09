@@ -47,7 +47,8 @@ describe("ComponentEntityPage against a warm store", () => {
       screen.getByRole("heading", { level: 1, name: "Button" }),
     ).toBeInTheDocument();
     expect(screen.getAllByText(BUTTON_URI).length).toBeGreaterThan(0);
-    expect(screen.getByText(/tier: Global/)).toBeInTheDocument();
+    expect(screen.getByText("Tier", { selector: "dt" })).toBeInTheDocument();
+    expect(screen.getByText("Global", { selector: "dd" })).toBeInTheDocument();
     expect(
       screen.getByText(/Buttons trigger actions within an interface/),
     ).toBeInTheDocument();
@@ -71,11 +72,20 @@ describe("ComponentEntityPage against a warm store", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Neighbourhood" }),
     ).toBeInTheDocument();
-    // Aside: quick facts with the version fallback (captured null).
+    // The index replaces duplicate facts; identity is beside the introduction.
     expect(
-      screen.getByRole("complementary", { name: "Quick facts" }),
+      screen.getByRole("navigation", { name: "On this page" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("unversioned")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("complementary", { name: "Quick facts" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Example" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Usage", level: 2 }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Button$/ })).toHaveLength(7);
     // Head: the document title, composed from the page's own <Head> and the
     // harness's title template — the same pair the server renders.
     expect(document.title).toBe("Button — Pragma docs");
