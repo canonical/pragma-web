@@ -97,10 +97,12 @@ describe("SiteNavigation", () => {
     expect(home.closest(".side-navigation-item")).toHaveAttribute(
       "data-active",
     );
+    // The Components link only navigates: its disclosure state is its
+    // button's, so it carries no aria-expanded.
     expect(sections(lenses)).toEqual(
       LENSES.map((name, index) => [
         name,
-        String(index === 0),
+        name === "Components" ? null : String(index === 0),
         String(index + 1),
       ]),
     );
@@ -138,7 +140,7 @@ describe("SiteNavigation", () => {
     );
     const header = container.querySelector(".site-navigation-open a");
     expect(header?.textContent).toBe("Components");
-    expect(header).toHaveAttribute("aria-expanded", "true");
+    expect(header).not.toHaveAttribute("aria-expanded");
     // Before the index arrives the open header stands for the page.
     expect(header).toHaveAttribute("aria-current", "true");
 
@@ -251,19 +253,34 @@ describe("SiteNavigation", () => {
       name: "Component tiers",
     });
     const header = container.querySelector(".site-navigation-open a");
+    // The disclosure state is the button's alone; the link only navigates.
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(header).toHaveAttribute("aria-expanded", "true");
+    expect(header).not.toHaveAttribute("aria-expanded");
+    const controls = (toggle.getAttribute("aria-controls") ?? "")
+      .split(" ")
+      .filter(Boolean);
+    expect(controls.length).toBeGreaterThan(0);
+    expect(
+      controls.every((id) => container.querySelector(`#${CSS.escape(id)}`)),
+    ).toBe(true);
 
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(header).toHaveAttribute("aria-expanded", "false");
-    // Every section stays, the open one still marked; its tiers are gone.
-    expect(container.querySelector(".site-navigation-tier")).toBeNull();
+    expect(header).not.toHaveAttribute("aria-expanded");
+    // Every section stays, the open one still marked. The tiers stay in the
+    // page, hidden, so aria-controls still resolves.
+    const tiers = [
+      ...container.querySelectorAll<HTMLElement>(".site-navigation-tier"),
+    ];
+    expect(tiers.length).toBe(controls.length);
+    expect(tiers.every((tier) => tier.hidden)).toBe(true);
+    expect(tiers.map((tier) => tier.id)).toEqual(controls);
     expect(header).toHaveAttribute("aria-current", "true");
     expect(sections(container).map(([name]) => name)).toEqual(LENSES);
 
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(tiers.some((tier) => tier.hidden)).toBe(false);
     expect(
       await within(lenses).findByRole("link", { name: "Button" }),
     ).toHaveAttribute("aria-current", "page");

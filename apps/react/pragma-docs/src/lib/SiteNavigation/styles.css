@@ -217,6 +217,13 @@
     transform: rotate(180deg);
   }
 
+  /* A folded section keeps its tiers in the page, hidden, for the
+   * disclosure button's `aria-controls`; the class's own display must not
+   * override the attribute. */
+  .site-navigation-rail .site-navigation-tier[hidden] {
+    display: none;
+  }
+
   /* A rule between the top-level sections, the catalog's group-rule colour
    * at 1px. It sits above every section but the first and is drawn out of
    * flow, so it adds no height: the rows stay 32px and on the baseline

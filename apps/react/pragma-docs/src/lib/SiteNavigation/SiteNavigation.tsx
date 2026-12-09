@@ -52,6 +52,8 @@ interface NavigationState {
     readonly open: boolean;
     /** Whether the reader has folded the open section away. */
     readonly collapsed: boolean;
+    /** The ids of the tier rows the button controls, once they are drawn. */
+    readonly controls: readonly string[];
     readonly onToggle: () => void;
   };
 }
@@ -70,7 +72,10 @@ const NavigationContext = createContext<NavigationState>({
  * also states whether its section is the open one, through `aria-expanded`.
  * The Components header carries a disclosure button beside its link (a
  * button cannot sit inside the link): it folds the open section away and
- * back, or opens the section when another one is open.
+ * back, or opens the section when another one is open. The disclosure
+ * state is the button's alone (`aria-expanded`, `aria-controls` on the tier
+ * rows, which stay in the page, hidden, while folded); the link only
+ * navigates.
  */
 function NavigationLink({
   href = "",
@@ -112,11 +117,14 @@ function NavigationLink({
         aria-current={
           marked ? (href === currentPath ? "page" : "true") : undefined
         }
-        aria-expanded={expanded}
+        aria-expanded={toggle ? undefined : open}
         aria-keyshortcuts={lens?.shortcut}
       />
       {toggle ? (
         <button
+          aria-controls={
+            toggle.controls.length > 0 ? toggle.controls.join(" ") : undefined
+          }
           aria-expanded={expanded}
           aria-label="Component tiers"
           className={`${componentCssClassName}-toggle`}
@@ -189,6 +197,10 @@ const NO_PARAMS: Readonly<Record<string, unknown>> = {};
 /** Classes the accordion's layout and its type levels key on. */
 const SECTION_CLASS = "site-navigation-section";
 const RULED_CLASS = "site-navigation-ruled";
+
+/** The id on a tier's row, for the Components button's `aria-controls`. */
+const tierId = (key: string | undefined): string =>
+  `${componentCssClassName}-${key}`;
 const ABOVE_CLASS = "site-navigation-above";
 const OPEN_CLASS = "site-navigation-open";
 const BELOW_CLASS = "site-navigation-below";
@@ -451,7 +463,7 @@ export default function SiteNavigation({
   const sectionRows = lenses.map(sectionRow);
 
   const openItems: NavItem[] = [];
-  if (lenses[openIndex]?.name === "components" && !collapsed) {
+  if (lenses[openIndex]?.name === "components") {
     for (const tier of components
       ? componentNavItems(components, (uri) => {
           const entity = router.buildPath("componentEntity", {
@@ -477,9 +489,20 @@ export default function SiteNavigation({
             ]
           : [item],
       );
-      openItems.push({ ...tier, items });
+      // Folded tiers stay in the page, hidden, so the button's
+      // `aria-controls` always resolves.
+      openItems.push({
+        ...tier,
+        id: tierId(tier.key),
+        hidden: collapsed || undefined,
+        items,
+      } as NavItem);
     }
   }
+  const controls = openItems.flatMap((item) => {
+    const { id } = item as { id?: string };
+    return id ? [id] : [];
+  });
 
   const playground = router.buildPath("playground");
   destinations.set(playground, { to: "playground" });
@@ -544,6 +567,7 @@ export default function SiteNavigation({
         sectionToggle: {
           open: openSection === "components",
           collapsed,
+          controls,
           onToggle: () =>
             setFoldedAt((current) => {
               const next = new Set(current);
