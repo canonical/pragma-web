@@ -1,14 +1,17 @@
-import { SelectInput, SwitchInput } from "@canonical/react-ds-global-form";
+import { SwitchInput } from "@canonical/react-ds-global-form";
 import { usePreferredTheme } from "@canonical/react-hooks";
-import type { ReactElement } from "react";
+import { type ReactElement, useMemo } from "react";
 import { TIERS, useHydrated } from "./preferences.js";
-import type { ShellToolbarProps, Tier } from "./types.js";
+import ToolbarMenu from "./ToolbarMenu.js";
+import type { ShellToolbarProps, ToolbarMenuOption } from "./types.js";
 import "@canonical/react-ds-global-form/dist/esm/index.css";
 import "./styles.css";
 
 const componentCssClassName = "shell-toolbar";
 
-const THEMES = [
+type Theme = "system" | "light" | "dark";
+
+const THEMES: readonly ToolbarMenuOption<Theme>[] = [
   { value: "system", label: "System" },
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
@@ -17,12 +20,13 @@ const THEMES = [
 /**
  * The frame's display controls, as Pragma's Storybook toolbar offers them:
  * the baseline grid overlay, the color theme and the product context, and,
- * on a page that declares variants, a Version select that switches between
+ * on a page that declares variants, a Version menu that switches between
  * them.
- * They are Pragma's own form inputs, each labelled; one toolbar sits on a
- * page, so their ids are fixed. The theme follows the
- * reader's stored choice once the page has hydrated; until then it shows
- * the system default the server drew.
+ * The switch is Pragma's form input; each choice is a Pragma contextual
+ * menu whose trigger shows its current value. One toolbar sits on a page,
+ * so the switch's id is fixed. The theme follows the reader's stored choice
+ * once the page has hydrated; until then it shows the system default the
+ * server drew.
  */
 export default function ShellToolbar({
   baseline,
@@ -36,6 +40,10 @@ export default function ShellToolbar({
 }: ShellToolbarProps): ReactElement {
   const theme = usePreferredTheme();
   const hydrated = useHydrated();
+  const versions = useMemo(
+    () => variants?.map(({ id, label }) => ({ value: id, label })) ?? [],
+    [variants],
+  );
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset would add a legend and a border for three inline controls
@@ -54,41 +62,28 @@ export default function ShellToolbar({
           Baseline grid
         </label>
       </span>
-      <span className={`${componentCssClassName}-control`}>
-        <label htmlFor={`${componentCssClassName}-theme`}>Theme</label>
-        <SelectInput
-          id={`${componentCssClassName}-theme`}
-          onChange={({ currentTarget: { value } }) => {
-            if (value === "light" || value === "dark") theme.set(value);
-            else theme.reset();
-          }}
-          options={THEMES}
-          value={hydrated && theme.source === "stored" ? theme.value : "system"}
+      <ToolbarMenu
+        label="Theme"
+        onChange={(value) => {
+          if (value === "system") theme.reset();
+          else theme.set(value);
+        }}
+        options={THEMES}
+        value={hydrated && theme.source === "stored" ? theme.value : "system"}
+      />
+      <ToolbarMenu
+        label="Context"
+        onChange={onTierChange}
+        options={TIERS}
+        value={tier}
+      />
+      {versions.length > 0 ? (
+        <ToolbarMenu
+          label="Version"
+          onChange={(id) => onVariantChange?.(id)}
+          options={versions}
+          value={variant ?? versions[0]?.value ?? ""}
         />
-      </span>
-      <span className={`${componentCssClassName}-control`}>
-        <label htmlFor={`${componentCssClassName}-context`}>Context</label>
-        <SelectInput
-          id={`${componentCssClassName}-context`}
-          onChange={({ currentTarget: { value } }) =>
-            onTierChange(value as Tier)
-          }
-          options={[...TIERS]}
-          value={tier}
-        />
-      </span>
-      {variants && variants.length > 0 ? (
-        <span className={`${componentCssClassName}-control`}>
-          <label htmlFor={`${componentCssClassName}-version`}>Version</label>
-          <SelectInput
-            id={`${componentCssClassName}-version`}
-            onChange={({ currentTarget: { value } }) =>
-              onVariantChange?.(value)
-            }
-            options={variants.map(({ id, label }) => ({ value: id, label }))}
-            value={variant ?? variants[0]?.id}
-          />
-        </span>
       ) : null}
     </div>
   );

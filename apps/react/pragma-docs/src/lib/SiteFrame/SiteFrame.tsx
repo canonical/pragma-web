@@ -36,7 +36,7 @@ function useBaselineScroll(on: boolean): void {
  * The site's frame: Prism's layout with the site's navigation column, and
  * the mode strip above the page: the display toolbar on its west side, and
  * the current route's `meta.strip` controls and status. The toolbar's Version
- * select lists the route's `meta.variants` and switches between them by
+ * menu lists the route's `meta.variants` and switches between them by
  * setting search params. It is the component
  * of the router wrapper every page shares, so it stays mounted as the
  * reader moves between pages.

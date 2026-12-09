@@ -20,7 +20,7 @@ type Story = StoryObj<typeof ShellToolbar>;
 /** The frame's first render: no grid, the Sites context. */
 export const Default: Story = {};
 
-/** A page that declares variants adds the Version select. */
+/** A page that declares variants adds the Version menu. */
 export const WithVersion: Story = {
   args: {
     variants: [

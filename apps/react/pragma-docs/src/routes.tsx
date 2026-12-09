@@ -86,7 +86,7 @@ export interface SiteRouteMeta extends PrismRouteMeta {
   /** What the route puts in the mode strip. */
   readonly strip?: StripSlots;
   /**
-   * The ways the page can be shown, for the toolbar's Version select. Absent
+   * The ways the page can be shown, for the toolbar's Version menu. Absent
    * on a page with one view.
    */
   readonly variants?: readonly PageVariant[];

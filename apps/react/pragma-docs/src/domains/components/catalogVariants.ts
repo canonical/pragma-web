@@ -1,7 +1,7 @@
 import type { PageVariant } from "#lib/ShellToolbar";
 
 /**
- * The catalog's variants, for the toolbar's Version select: entry layout
+ * The catalog's variants, for the toolbar's Version menu: entry layout
  * (thumbnails, list, cards) × filter treatment (chips, tabs). Switching
  * keeps the selection that still applies and drops the one that does not:
  * chips use `tiers`, tabs use `tier`, so each variant removes the other's

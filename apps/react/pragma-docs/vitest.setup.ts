@@ -66,6 +66,15 @@ if (
   };
 }
 
+// …nor `scrollIntoView`, which Pragma's contextual menu calls as the keyboard
+// moves through the toolbar's menus. Nothing in jsdom scrolls.
+if (
+  typeof window !== "undefined" &&
+  typeof window.HTMLElement.prototype.scrollIntoView === "undefined"
+) {
+  window.HTMLElement.prototype.scrollIntoView = () => undefined;
+}
+
 afterEach(() => {
   cleanup();
 });

@@ -7,6 +7,7 @@ import type { Plugin } from "vite";
 const iconNames: ReadonlySet<string> = new Set([
   "applications.svg",
   "book.svg",
+  "checkmark.svg",
   "chevron-down.svg",
   "close.svg",
   "code.svg",

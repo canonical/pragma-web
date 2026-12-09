@@ -1,6 +1,7 @@
-/* The frame's display controls in the strip's west slot: three labelled
- * Pragma inputs in a row, at the tier's body size. Labels and select values
- * share one baseline; the switch centers on its label. */
+/* The frame's display controls in the strip's west slot: a labelled switch
+ * and labelled Pragma contextual menus in a row, at the tier's body size.
+ * Labels and menu values share one baseline; the switch centers on its
+ * label. */
 @layer app {
   .shell-toolbar {
     display: flex;
@@ -23,5 +24,93 @@
 
   .shell-toolbar-control > input {
     align-self: center;
+  }
+
+  /* The menu trigger keeps the look of the select it replaced: Pragma's
+   * input fill and bottom stroke, the current value and a chevron. The
+   * stroke is painted inside the box, so it takes no height. On the spacing
+   * branch the trigger is a Pragma Button, whose control layout sets its
+   * height and baseline as it did the select's; only its primary paint is
+   * replaced. */
+  .shell-toolbar-menu > .trigger {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--form-input-padding-inline, var(--space-200));
+    padding-inline: var(--form-input-padding-inline, var(--space-200));
+    border: 0;
+    border-radius: 0;
+    box-shadow: inset 0 calc(-1 * var(--form-input-border-width, 1px)) 0
+      var(--form-input-border-color, var(--color-border));
+    background: var(--form-input-background, transparent);
+    color: var(--color-text);
+    cursor: pointer;
+
+    &:hover {
+      background: var(
+        --hover--color-foreground-input,
+        var(--color-foreground-input-hover)
+      );
+    }
+
+    &:focus-visible {
+      outline: var(--dimension-stroke-thickness-large, 2px) solid
+        var(--color-focus-ring, currentColor);
+      outline-offset: 0;
+    }
+
+    > .label {
+      display: contents;
+    }
+  }
+
+  /* Pragma main draws the trigger as a bare button: it takes the input's
+   * block padding around the body line. */
+  .shell-toolbar-menu > .trigger:not(.ds) {
+    margin: 0;
+    padding-block: var(--form-input-padding-block, var(--space-100));
+    font: inherit;
+  }
+
+  .shell-toolbar-menu-chevron {
+    align-self: center;
+    inline-size: var(--ds-typography-body-font-size, 1rem);
+    block-size: var(--ds-typography-body-font-size, 1rem);
+    color: var(--color-icon, currentColor);
+  }
+
+  /* The check mark marks the current option and keeps its box on the
+   * others, so the labels stay in one column. */
+  .shell-toolbar-menu-check:not([data-checked="true"]) {
+    visibility: hidden;
+  }
+
+  /* Pragma's menu has no border: a black drop shadow draws its edge. On a
+   * dark surface the shadow does not show, and the menu's dark background
+   * sits a shade below the main surface, so the menu has no edge. Dark adds
+   * a 1px ring in the muted border color to the shadow; it is painted, so
+   * the rows keep their geometry. */
+  :root.dark .ds.contextual-menu__surface {
+    box-shadow:
+      0 0 0 var(--dimension-stroke-thickness-medium, 1px)
+      var(--color-border-muted),
+      var(--contextual-menu-shadow);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .ds.contextual-menu__surface {
+      box-shadow:
+        0 0 0 var(--dimension-stroke-thickness-medium, 1px)
+        var(--color-border-muted),
+        var(--contextual-menu-shadow);
+    }
+  }
+
+  .shell-toolbar-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

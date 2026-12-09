@@ -1,7 +1,7 @@
 /**
- * One way a page can be shown, offered in the toolbar's Version select. A
+ * One way a page can be shown, offered in the toolbar's Version menu. A
  * route declares its variants in `meta.variants`; a page with none shows no
- * Version select. Server-safe: no React, no CSS.
+ * Version menu. Server-safe: no React, no CSS.
  */
 export interface PageVariant {
   readonly id: string;

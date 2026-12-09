@@ -58,6 +58,46 @@ const clearCookie = (name: string): void => {
   document.cookie = `${name}=; path=/; max-age=0`;
 };
 
+/** A toolbar menu's trigger, named by its label and current value. */
+const trigger = (label: string): HTMLElement =>
+  screen.getByRole("button", { name: new RegExp(`^${label}: `) });
+
+/** The value a (server-rendered) toolbar menu's trigger shows. */
+const shownValue = (host: ParentNode, label: string): string | undefined =>
+  [...host.querySelectorAll(".shell-toolbar-menu > .trigger")]
+    .find((element) => element.textContent?.startsWith(`${label}: `))
+    ?.querySelector(".shell-toolbar-menu-value")?.textContent ?? undefined;
+
+/** The option labels of a toolbar menu, in order, and the checked one. */
+const menuOptions = (
+  host: ParentNode,
+  label: string,
+): { labels: (string | null | undefined)[]; checked?: string | null } => {
+  const menu = host.querySelector(`[role="menu"][aria-label="${label}"]`);
+  const items = [...(menu?.querySelectorAll('[role="menuitem"]') ?? [])];
+  return {
+    labels: items.map((item) => item.querySelector(".label")?.textContent),
+    checked: items
+      .find((item) => item.querySelector('[data-checked="true"]'))
+      ?.querySelector(".label")?.textContent,
+  };
+};
+
+/** Opens a toolbar menu with a click and chooses an option by its label. */
+const choose = async (label: string, option: string): Promise<void> => {
+  await act(async () => {
+    fireEvent.click(trigger(label));
+  });
+  const menu = screen.getByRole("menu", { name: label });
+  await act(async () => {
+    fireEvent.click(
+      within(menu).getByRole("menuitem", {
+        name: new RegExp(`^${option}(, selected)?$`),
+      }),
+    );
+  });
+};
+
 describe("SiteFrame", () => {
   afterEach(() => {
     clearCookie(TIER_COOKIE);
@@ -74,9 +114,16 @@ describe("SiteFrame", () => {
     expect(root).not.toHaveClass("site-frame-baseline");
     expect(host.querySelector('nav[aria-label="Breadcrumb"]')).toBeNull();
     const strip = host.querySelector(".mode-strip");
-    expect(strip?.querySelector('[data-slot="context"]')?.textContent).toBe(
-      "Baseline gridThemeSystemLightDarkContextSitesDocumentationApplications",
-    );
+    const context = strip?.querySelector('[data-slot="context"]');
+    expect(context?.querySelector("label")?.textContent).toBe("Baseline grid");
+    expect(shownValue(host, "Theme")).toBe("System");
+    expect(shownValue(host, "Context")).toBe("Sites");
+    expect(shownValue(host, "Version")).toBeUndefined();
+    // The options join the menus after hydration.
+    expect(menuOptions(host, "Theme")).toEqual({
+      labels: [],
+      checked: undefined,
+    });
     // The route's own controls keep their socket.
     expect(strip?.querySelector('[data-slot="controls"]')?.textContent).toBe(
       "Filters",
@@ -85,15 +132,14 @@ describe("SiteFrame", () => {
     expect(baseline?.checked).toBe(false);
   });
 
-  it("switches the context class and the baseline grid from the toolbar", () => {
+  it("switches the context class and the baseline grid from the toolbar", async () => {
     const { container } = render(frame());
     const root = container.firstElementChild;
-    fireEvent.change(screen.getByRole("combobox", { name: "Context" }), {
-      target: { value: "docs" },
-    });
+    await choose("Context", "Documentation");
     expect(root).toHaveClass("docs");
     expect(root).not.toHaveClass("site");
     expect(document.cookie).toContain(`${TIER_COOKIE}=docs`);
+    expect(trigger("Context")).toHaveAccessibleName("Context: Documentation");
 
     const baseline = screen.getByRole("switch", { name: "Baseline grid" });
     fireEvent.click(baseline);
@@ -103,38 +149,38 @@ describe("SiteFrame", () => {
     expect(root).not.toHaveClass("site-frame-baseline");
   });
 
-  it("sets and resets the theme from the toolbar", () => {
+  it("sets and resets the theme from the toolbar", async () => {
     render(frame());
-    const theme = screen.getByRole("combobox", { name: "Theme" });
-    expect(theme).toHaveValue("system");
-    fireEvent.change(theme, { target: { value: "dark" } });
-    expect(theme).toHaveValue("dark");
+    expect(trigger("Theme")).toHaveAccessibleName("Theme: System");
+    await choose("Theme", "Dark");
+    expect(trigger("Theme")).toHaveAccessibleName("Theme: Dark");
     expect(document.documentElement).toHaveClass("dark");
     expect(document.cookie).toContain("theme=dark");
-    fireEvent.change(theme, { target: { value: "system" } });
-    expect(theme).toHaveValue("system");
+    await choose("Theme", "System");
+    expect(trigger("Theme")).toHaveAccessibleName("Theme: System");
     expect(document.cookie).not.toContain("theme=");
   });
 
-  it("shows the Version select only on a page that declares variants", () => {
+  it("shows the Version menu only on a page that declares variants", async () => {
     const { unmount } = render(frame("/definitions"));
-    expect(screen.queryByRole("combobox", { name: "Version" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Version: / })).toBeNull();
     unmount();
 
     render(frame("/versioned"));
-    const version = screen.getByRole("combobox", { name: "Version" });
-    expect(
-      within(version)
-        .getAllByRole("option")
-        .map((option) => option.textContent),
-    ).toEqual([
-      "Thumbnails · chips",
-      "Thumbnails · tabs",
-      "List · chips",
-      "List · tabs",
-      "Cards · chips",
-      "Cards · tabs",
-    ]);
+    await act(async () => {
+      fireEvent.click(trigger("Version"));
+    });
+    expect(menuOptions(document.body, "Version")).toEqual({
+      labels: [
+        "Thumbnails · chips",
+        "Thumbnails · tabs",
+        "List · chips",
+        "List · tabs",
+        "Cards · chips",
+        "Cards · tabs",
+      ],
+      checked: "Thumbnails · chips",
+    });
   });
 
   it("reads the selected version from the URL, the same on the server", () => {
@@ -149,10 +195,9 @@ describe("SiteFrame", () => {
     ] as const) {
       const host = document.createElement("div");
       host.innerHTML = renderToString(frame(url));
-      expect(
-        host.querySelector<HTMLSelectElement>("select#shell-toolbar-version")
-          ?.value,
-      ).toBe(id);
+      expect(shownValue(host, "Version")).toBe(
+        CATALOG_VARIANTS.find((entry) => entry.id === id)?.label,
+      );
     }
   });
 
@@ -162,31 +207,30 @@ describe("SiteFrame", () => {
       context: offlineContext,
     });
     render(frame("/versioned", router));
-    const version = screen.getByRole("combobox", { name: "Version" });
-    const choose = async (id: string): Promise<URLSearchParams> => {
-      await act(async () => {
-        fireEvent.change(version, { target: { value: id } });
-      });
+    const select = async (label: string): Promise<URLSearchParams> => {
+      await choose("Version", label);
       return new URLSearchParams(router.getState().location.url.search);
     };
 
-    const cardsChips = await choose("cards-chips");
+    const cardsChips = await select("Cards · chips");
     expect(cardsChips.get("layout")).toBe("cards");
     expect(cardsChips.get("filters")).toBe("chips");
     expect(cardsChips.get("tiers")).toBe("global,sites");
-    expect(version).toHaveValue("cards-chips");
+    expect(trigger("Version")).toHaveAccessibleName("Version: Cards · chips");
 
-    const cardsTabs = await choose("cards-tabs");
+    const cardsTabs = await select("Cards · tabs");
     expect(cardsTabs.get("layout")).toBe("cards");
     expect(cardsTabs.get("filters")).toBe("tabs");
     expect(cardsTabs.has("tiers")).toBe(false);
-    expect(version).toHaveValue("cards-tabs");
+    expect(trigger("Version")).toHaveAccessibleName("Version: Cards · tabs");
 
-    const thumbnailsChips = await choose("thumbnails-chips");
+    const thumbnailsChips = await select("Thumbnails · chips");
     expect(thumbnailsChips.get("layout")).toBe("thumbnails");
     expect(thumbnailsChips.get("filters")).toBe("chips");
     expect(thumbnailsChips.has("tier")).toBe(false);
-    expect(version).toHaveValue("thumbnails-chips");
+    expect(trigger("Version")).toHaveAccessibleName(
+      "Version: Thumbnails · chips",
+    );
     expect(router.getState().location.pathname).toBe("/versioned");
   });
   it("defaults to the Sites context on the server and ignores a stale Documentation choice", async () => {
@@ -194,13 +238,7 @@ describe("SiteFrame", () => {
     const host = document.createElement("div");
     host.innerHTML = html;
     expect(host.firstElementChild).toHaveClass("site-frame", "site");
-    const context = host.querySelector<HTMLSelectElement>(
-      "select#shell-toolbar-context",
-    );
-    expect(
-      [...(context?.options ?? [])].map((option) => option.textContent),
-    ).toEqual(["Sites", "Documentation", "Applications"]);
-    expect(context?.value).toBe("site");
+    expect(shownValue(host, "Context")).toBe("Sites");
 
     // A choice stored under the old cookie name, while Documentation was the default.
     // biome-ignore lint/suspicious/noDocumentCookie: the stored preference under test
@@ -217,9 +255,11 @@ describe("SiteFrame", () => {
     });
     expect(onRecoverableError).not.toHaveBeenCalled();
     expect(container.firstElementChild).toHaveClass("site");
-    expect(screen.getByRole("combobox", { name: "Context" })).toHaveValue(
-      "site",
-    );
+    expect(trigger("Context")).toHaveAccessibleName("Context: Sites");
+    expect(menuOptions(document.body, "Context")).toEqual({
+      labels: ["Sites", "Documentation", "Applications"],
+      checked: "Sites",
+    });
 
     clearCookie("prism-context");
     await act(async () => root?.unmount());
@@ -246,10 +286,9 @@ describe("SiteFrame", () => {
     expect(onRecoverableError).not.toHaveBeenCalled();
     expect(consoleError).not.toHaveBeenCalled();
     expect(container.firstElementChild).toHaveClass("app");
-    expect(screen.getByRole("combobox", { name: "Context" })).toHaveValue(
-      "app",
-    );
-    expect(screen.getByRole("combobox", { name: "Theme" })).toHaveValue("dark");
+    expect(trigger("Context")).toHaveAccessibleName("Context: Applications");
+    expect(trigger("Theme")).toHaveAccessibleName("Theme: Dark");
+    expect(menuOptions(document.body, "Theme").checked).toBe("Dark");
 
     consoleError.mockRestore();
     await act(async () => root?.unmount());
