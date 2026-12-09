@@ -12,6 +12,7 @@ import {
 import type { MenuEntry, MenuItem } from "../../types.js";
 import Item from "../Item/index.js";
 import { useMenuContext } from "../MenuContext.js";
+import useMenuRowSpacing from "../useMenuRowSpacing.js";
 
 /** Product tier inherited by an item before its submenu is portalled to body. */
 const spacingTierOf = (element: Element | null): "site" | "docs" | "app" => {
@@ -131,6 +132,7 @@ const SubMenuParent = ({ item }: { item: _Item<MenuItem> }): ReactElement => {
   // highlighted child the tree already set tabindex=0 on).
   // @note Impure — moves DOM focus.
   const surfaceRef = useRef<HTMLDivElement | null>(null);
+  useMenuRowSpacing(surfaceRef, mounted && open, item.items);
   useEffect(() => {
     if (!open || !keyboardOpen || typeof window === "undefined") return;
     const surface = surfaceRef.current;

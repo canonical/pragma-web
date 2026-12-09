@@ -11,6 +11,7 @@ import {
 import { Button } from "../Button/index.js";
 import MenuContext from "./common/MenuContext.js";
 import SubMenu from "./common/SubMenu/index.js";
+import useMenuRowSpacing from "./common/useMenuRowSpacing.js";
 import type { ContextualMenuProps, MenuItem } from "./types.js";
 import "./styles.css";
 
@@ -95,6 +96,8 @@ const ContextualMenu = ({
   const triggerProps = getTriggerProps();
   const annotatedEntries = annotatedRoot.items ?? [];
   const spacingTier = spacingTierOf(targetRef.current);
+
+  useMenuRowSpacing(popupRef, mounted && isOpen, annotatedRoot.items);
 
   // The shared menu API threaded to every (nested) level. One state, one
   // highlight path, one keyboard handler — submenus are render-only. Memoised so

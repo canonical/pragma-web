@@ -39,6 +39,8 @@
        highlighted item is scrolled into view on keyboard nav (see Item). */
     max-block-size: calc(100dvh - 2 * var(--dimension-200, 16px));
     overflow-y: auto;
+    /* Integer scroll offsets can otherwise clip a fractional row edge. */
+    scroll-padding-block: 1px;
     overscroll-behavior: contain;
     background-color: var(--color-background);
     box-shadow: var(--contextual-menu-shadow);
@@ -66,12 +68,51 @@
       > :where(.contextual-menu-item),
       > :where(.submenu-anchor) > :where(.contextual-menu-item) {
         --_control-seat-inset: var(--_contextual-menu-row-inset);
+        --_contextual-menu-seat-inset: var(
+          --ds-control-seat-padding-block,
+          var(--ds-control-padding-block)
+        );
+        --_contextual-menu-seat-edges: calc(
+          2 *
+          var(--_contextual-menu-seat-inset)
+        );
         align-items: start;
         box-sizing: border-box;
+        /* The declared body line height retains its fraction even when a
+           browser rounds the rendered line box to a whole pixel. */
+        min-block-size: calc(
+          var(--_control-seat-metric-line-height) +
+          var(--_contextual-menu-seat-edges)
+        );
         block-size: calc-size(
           auto,
           round(up, size, var(--ds-spacing-baseline))
         );
+
+        @supports not (block-size: calc-size(auto, round(up, size, 1px))) {
+          --_contextual-menu-natural-size: calc(
+            var(
+              --_contextual-menu-content-size,
+              var(--_control-seat-metric-line-height)
+            ) +
+            var(--_contextual-menu-seat-edges)
+          );
+
+          /* Round the content-box measurement within layout precision. The
+             extra padding is outside the box observed by the menu. */
+          padding-block-end: calc(
+            var(--_contextual-menu-seat-inset) +
+            max(
+              0px,
+              round(
+                up,
+                calc(var(--_contextual-menu-natural-size) - 0.02px),
+                var(--ds-spacing-baseline)
+              ) -
+              var(--_contextual-menu-natural-size)
+            )
+          );
+        }
 
         /* Keep the marks centred on the first body line as the label wraps. */
         > .icon,
@@ -116,16 +157,12 @@
       transition: none;
     }
 
-    /* A separator entry draws the muted divider between sections (Figma:
-       color-border-muted, stroke-thickness-medium). The rule and the space
-       after it take one baseline unit (8/4/4): the space after is the unit
-       less the rule's own thickness, and the rows on either side touch it. */
+    /* The divider and its following clearance share one border box. The
+       advance stays on the grid even if the stroke snaps to device pixels. */
     > .separator {
       margin: 0;
-      margin-block-end: calc(
-        var(--ds-spacing-baseline) -
-        var(--contextual-menu-divider-width, 1px)
-      );
+      box-sizing: border-box;
+      block-size: var(--ds-spacing-baseline);
       border: none;
       border-block-start: var(--contextual-menu-divider-width, 1px) solid
         var(--contextual-menu-color-divider);
