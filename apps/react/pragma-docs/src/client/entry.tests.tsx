@@ -20,6 +20,44 @@ const graphAnswering = (payload: unknown) =>
     Response.json(payload),
   );
 
+/** One page of the catalog connection: components `from` to `to - 1`. */
+const catalogPage = (from: number, to: number, hasNextPage: boolean) => ({
+  data: {
+    components: {
+      edges: Array.from({ length: to - from }, (_, offset) => {
+        const index = from + offset;
+        return {
+          node: {
+            uri: `https://ds.canonical.com/global.component.probe_${index}`,
+            tier: { name: "Global", uri: "https://ds.canonical.com/global" },
+            _meta: { curie: `ds:global.component.probe_${index}` },
+            name: `Probe ${String(index).padStart(2, "0")}`,
+            summary: `Probe component ${index}.`,
+            __typename: "Component",
+          },
+          cursor: `cursor-${index}`,
+        };
+      }),
+      pageInfo: { endCursor: `cursor-${to - 1}`, hasNextPage },
+    },
+  },
+});
+
+/**
+ * A graph whose catalog takes two pages, as the live one does: the first
+ * query answers three components and a next page, the list's pagination
+ * query the other two.
+ */
+const graphWithTwoCatalogPages = () =>
+  vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+    const body = String(init?.body ?? "");
+    return Response.json(
+      body.includes("query CatalogListPaginationQuery")
+        ? catalogPage(3, 5, false)
+        : catalogPage(0, 3, true),
+    );
+  });
+
 /**
  * Render `path` with the real server step and load the result into the
  * test's document, as a browser receives it: `#root` from the server's HTML,
@@ -100,6 +138,33 @@ describe("the browser entry over the server's page", () => {
 
     expect(reported.join("\n").slice(-1500)).toBe("");
     expect(screen.getByRole("article", { name: "Button" })).toBeInTheDocument();
+    expect(browserFetch).not.toHaveBeenCalled();
+  });
+
+  it("hydrates every page of the catalog the server rendered, on the server's nodes", async () => {
+    vi.stubGlobal("fetch", graphWithTwoCatalogPages());
+    const html = await loadServerPage("/components");
+    expect(html).toContain("Probe 04");
+    const serverItems = [...document.querySelectorAll(".catalog-item-name")];
+    expect(serverItems.map((item) => item.textContent)).toEqual([
+      "Probe 00",
+      "Probe 01",
+      "Probe 02",
+      "Probe 03",
+      "Probe 04",
+    ]);
+    const browserFetch = vi.fn();
+    vi.stubGlobal("fetch", browserFetch);
+    const reported = collectHydrationErrors();
+
+    await runEntry();
+
+    expect(reported.join("\n").slice(-1500)).toBe("");
+    expect(screen.queryByText("Loading the catalog…")).toBeNull();
+    expect([...document.querySelectorAll(".catalog-item-name")]).toEqual(
+      serverItems,
+    );
+    expect(serverItems.every((item) => item.isConnected)).toBe(true);
     expect(browserFetch).not.toHaveBeenCalled();
   });
 
