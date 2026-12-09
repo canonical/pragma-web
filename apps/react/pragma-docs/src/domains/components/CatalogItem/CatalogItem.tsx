@@ -1,11 +1,9 @@
 import { Link } from "@canonical/router-react";
 import type React from "react";
-import { useMemo } from "react";
 import { graphql, useFragment } from "react-relay";
 import type { CatalogItem_component$key } from "#relay/__generated__/CatalogItem_component.graphql.js";
 import catalogItemFragmentNode from "#relay/__generated__/CatalogItem_component.graphql.js";
 import CatalogItemPreview from "./CatalogItemPreview.js";
-import toTeaser from "./toTeaser.js";
 import type { CatalogItemProps } from "./types.js";
 import "./styles.css";
 
@@ -21,7 +19,6 @@ const catalogItemFragmentSource = (): unknown => graphql`
       curie
     }
     name
-    summary
   }
 `;
 void catalogItemFragmentSource;
@@ -29,39 +26,42 @@ void catalogItemFragmentSource;
 const componentCssClassName = "ds catalog-item";
 
 /**
- * One catalog entry: the theme-matched screenshot, the component's name and
- * a plain-text summary teaser, close together under a hairline rule. The
- * name links to the entity page (router-react `Link`, so hover-prefetch
- * warms the store through the route's `warmRouteQuery` hook) and its hit
- * area stretches over the whole entry, so the entry holds exactly one link.
- * The `params` round-trip is pinned to `resolveChipHref` by the D31 test in
- * `routeQueries.tests.ts` — entries and chips land on the same address.
+ * One catalog entry. Thumbnails and cards show the theme-matched screenshot
+ * above the component's name; the list shows the name only. No summary
+ * excerpt in any layout. The name links to the entity page (router-react
+ * `Link`, so hover-prefetch warms the store through the route's
+ * `warmRouteQuery` hook); with a screenshot its hit area stretches over the
+ * whole entry, so the entry holds exactly one link. The `params` round-trip
+ * is pinned to `resolveChipHref` by the D31 test in `routeQueries.tests.ts`
+ * — entries and chips land on the same address.
  */
 const CatalogItem = ({
   className,
   component,
+  layout = "thumbnails",
 }: CatalogItemProps): React.ReactElement => {
   const data = useFragment<CatalogItem_component$key>(
     catalogItemFragmentNode,
     component,
   );
   const title = data.name ?? data._meta.curie;
-  const teaser = useMemo(
-    () => (data.summary ? toTeaser(data.summary) : ""),
-    [data.summary],
+  const link = (
+    <Link params={{ uri: data._meta.curie }} to="componentEntity">
+      {title}
+    </Link>
   );
+  const classNames = [componentCssClassName, className]
+    .filter(Boolean)
+    .join(" ");
+
+  if (layout === "list") {
+    return <li className={`${classNames} catalog-item-link`}>{link}</li>;
+  }
 
   return (
-    <li
-      className={[componentCssClassName, className].filter(Boolean).join(" ")}
-    >
+    <li className={classNames}>
       <CatalogItemPreview curie={data._meta.curie} title={title} />
-      <h2 className="catalog-item-name">
-        <Link params={{ uri: data._meta.curie }} to="componentEntity">
-          {title}
-        </Link>
-      </h2>
-      {teaser ? <p className="catalog-item-summary">{teaser}</p> : null}
+      <h3 className="catalog-item-name">{link}</h3>
     </li>
   );
 };

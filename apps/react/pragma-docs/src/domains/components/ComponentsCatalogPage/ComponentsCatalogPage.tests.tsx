@@ -55,7 +55,8 @@ const pageTwoResponse = {
             uri: "ds:global.component.tooltip",
             _meta: { curie: "ds:global.component.tooltip" },
             name: "Tooltip",
-            summary: "",
+            subcomponents: { edges: [] },
+            inheritsFroms: { edges: [] },
           },
           cursor: "ZHM6Z2xvYmFsLmNvbXBvbmVudC50b29sdGlw",
         },
@@ -71,7 +72,8 @@ const pageTwoResponse = {
               curie: "ds:apps_workplace.component.theme_switcher",
             },
             name: "ThemeSwitcher",
-            summary: "",
+            subcomponents: { edges: [] },
+            inheritsFroms: { edges: [] },
           },
           cursor: pageOneEndCursor,
         },
@@ -104,12 +106,13 @@ describe("ComponentsCatalogPage against a warm store", () => {
         "Sites",
         "Sites/WebComponentsPrototype",
       ]);
-      // Entries: Global first, then Sites; Apps/LXD is not a catalog tier.
+      // Entries in group order (Actions, Content and text, Layout and
+      // containers); Apps/LXD is not a catalog tier.
       expect(
         screen
-          .getAllByRole("heading", { level: 2 })
+          .getAllByRole("heading", { level: 3 })
           .map((heading) => heading.textContent),
-      ).toEqual(["Accordion", "Button", "Card", "BlogCard", "Quote", "Rule"]);
+      ).toEqual(["Button", "Quote", "Accordion", "Card", "BlogCard", "Rule"]);
       expect(
         screen.queryByRole("link", { name: "BackLink" }),
       ).not.toBeInTheDocument();

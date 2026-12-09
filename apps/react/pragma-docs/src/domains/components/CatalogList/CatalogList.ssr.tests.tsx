@@ -17,7 +17,7 @@ const createFetchSpy = () =>
     FetchFunction;
 
 describe("CatalogList SSR", () => {
-  it("renders every chip pressed, the flat layout and the entries by default", () => {
+  it("renders every chip pressed, the thumbnails layout and the grouped entries by default", () => {
     const fetchFn = createFetchSpy();
     const html = renderToString(catalogPage(completeCatalogRecords, fetchFn));
     expect(html).toContain("<fieldset");
@@ -25,7 +25,12 @@ describe("CatalogList SSR", () => {
     expect(html).not.toContain('aria-pressed="false"');
     expect(html).not.toContain('aria-label="Show all tiers"');
     expect(html).not.toContain(">Invert<");
-    expect(html).toContain("catalog-layout-flat");
+    expect(html).toContain("catalog-layout-thumbnails");
+    // Groups are open Pragma Accordion items in the server markup.
+    expect(html).toMatch(
+      /<details[^>]*class="ds accordion-item catalog-group"[^>]*open=""/,
+    );
+    expect(html).toContain("Layout and containers");
     expect(html).toContain("ds catalog-item");
     expect(html).not.toContain("Load more");
     expect(fetchFn).not.toHaveBeenCalled();

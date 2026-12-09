@@ -23,8 +23,11 @@ export type CatalogTierSlug = CatalogTier["slug"];
 export const CATALOG_FILTER_VARIANTS = ["chips", "tabs"] as const;
 export type CatalogFilterVariant = (typeof CATALOG_FILTER_VARIANTS)[number];
 
-/** The two entry presentations under review: flat entries, or cards. */
-export const CATALOG_LAYOUTS = ["flat", "cards"] as const;
+/**
+ * The entry presentations under review: screenshot tiles with names (the
+ * default), a list of names only, or cards.
+ */
+export const CATALOG_LAYOUTS = ["thumbnails", "list", "cards"] as const;
 export type CatalogLayout = (typeof CATALOG_LAYOUTS)[number];
 
 /** The tabs variant's tier when `?tier=` names none: the first, Global. */
@@ -34,7 +37,10 @@ export const DEFAULT_TAB_TIER: CatalogTierSlug = CATALOG_TIERS[0].slug;
 export interface CatalogSearch {
   /** `?filters=` — the filter treatment; `chips` unless `tabs` is asked for. */
   readonly filters: CatalogFilterVariant;
-  /** `?layout=` — the entry presentation; `flat` unless `cards` is asked for. */
+  /**
+   * `?layout=` — the entry presentation; `thumbnails` unless `list` or
+   * `cards` is asked for. `flat`, the earlier name, reads as `thumbnails`.
+   */
   readonly layout: CatalogLayout;
   /** `?tier=` — the tabs variant's one tier; `DEFAULT_TAB_TIER` when absent. */
   readonly tier: CatalogTierSlug;
@@ -63,7 +69,9 @@ export const parseCatalogSearch = (
     typeof record.tiers === "string" ? record.tiers.split(",") : [];
   return {
     filters: record.filters === "tabs" ? "tabs" : "chips",
-    layout: record.layout === "cards" ? "cards" : "flat",
+    layout:
+      CATALOG_LAYOUTS.find((layout) => layout === record.layout) ??
+      "thumbnails",
     tier:
       CATALOG_TIERS.find((entry) => entry.slug === record.tier)?.slug ??
       DEFAULT_TAB_TIER,

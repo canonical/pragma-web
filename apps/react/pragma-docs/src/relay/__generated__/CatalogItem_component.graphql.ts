@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0a581358c873492f55b6c4376a9ee3cb>>
+ * @generated SignedSource<<5af2780819f1d4de010dd72f9b3c6725>>
  * @lightSyntaxTransform
  */
 
@@ -14,7 +14,6 @@ export type CatalogItem_component$data = {
     readonly curie: string;
   };
   readonly name: string | null | undefined;
-  readonly summary: string | null | undefined;
   readonly uri: string;
   readonly " $fragmentType": "CatalogItem_component";
 };
@@ -60,19 +59,12 @@ const node: ReaderFragment = {
       "kind": "ScalarField",
       "name": "name",
       "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "summary",
-      "storageKey": null
     }
   ],
   "type": "Component",
   "abstractKey": null
 };
 
-(node as any).hash = "ef83a0fecb3a63da842dffc79d04f740";
+(node as any).hash = "990f41b755120859bbadaacd7c185537";
 
 export default node;

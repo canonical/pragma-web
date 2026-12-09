@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5ac2148b26ec437950d87bb8f8a30120>>
+ * @generated SignedSource<<23bfd505176d686c69fa2731aaa3e3ab>>
  * @lightSyntaxTransform
  */
 
@@ -13,6 +13,23 @@ export type CatalogList_query$data = {
   readonly components: {
     readonly edges: ReadonlyArray<{
       readonly node: {
+        readonly _meta: {
+          readonly curie: string;
+        };
+        readonly inheritsFroms: {
+          readonly edges: ReadonlyArray<{
+            readonly node: {
+              readonly uri: string;
+            };
+          }>;
+        };
+        readonly subcomponents: {
+          readonly edges: ReadonlyArray<{
+            readonly node: {
+              readonly uri: string;
+            };
+          }>;
+        };
         readonly tier: {
           readonly name: string | null | undefined;
         } | null | undefined;
@@ -37,6 +54,16 @@ import CatalogListPaginationQuery_graphql from './CatalogListPaginationQuery.gra
 const node: ReaderFragment = (function(){
 var v0 = [
   "components"
+],
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "uri",
+  "storageKey": null
+},
+v2 = [
+  (v1/*:: as any*/)
 ];
 return {
   "argumentDefinitions": [
@@ -100,11 +127,23 @@ return {
               "name": "node",
               "plural": false,
               "selections": [
+                (v1/*:: as any*/),
                 {
                   "alias": null,
                   "args": null,
-                  "kind": "ScalarField",
-                  "name": "uri",
+                  "concreteType": "EntityMeta",
+                  "kind": "LinkedField",
+                  "name": "_meta",
+                  "plural": false,
+                  "selections": [
+                    {
+                      "alias": null,
+                      "args": null,
+                      "kind": "ScalarField",
+                      "name": "curie",
+                      "storageKey": null
+                    }
+                  ],
                   "storageKey": null
                 },
                 {
@@ -124,6 +163,82 @@ return {
                     }
                   ],
                   "storageKey": null
+                },
+                {
+                  "alias": null,
+                  "args": [
+                    {
+                      "kind": "Literal",
+                      "name": "first",
+                      "value": 100
+                    }
+                  ],
+                  "concreteType": "SubcomponentConnection",
+                  "kind": "LinkedField",
+                  "name": "subcomponents",
+                  "plural": false,
+                  "selections": [
+                    {
+                      "alias": null,
+                      "args": null,
+                      "concreteType": "SubcomponentEdge",
+                      "kind": "LinkedField",
+                      "name": "edges",
+                      "plural": true,
+                      "selections": [
+                        {
+                          "alias": null,
+                          "args": null,
+                          "concreteType": "Subcomponent",
+                          "kind": "LinkedField",
+                          "name": "node",
+                          "plural": false,
+                          "selections": (v2/*:: as any*/),
+                          "storageKey": null
+                        }
+                      ],
+                      "storageKey": null
+                    }
+                  ],
+                  "storageKey": "subcomponents(first:100)"
+                },
+                {
+                  "alias": null,
+                  "args": [
+                    {
+                      "kind": "Literal",
+                      "name": "first",
+                      "value": 1
+                    }
+                  ],
+                  "concreteType": "UIBlockConnection",
+                  "kind": "LinkedField",
+                  "name": "inheritsFroms",
+                  "plural": false,
+                  "selections": [
+                    {
+                      "alias": null,
+                      "args": null,
+                      "concreteType": "UIBlockEdge",
+                      "kind": "LinkedField",
+                      "name": "edges",
+                      "plural": true,
+                      "selections": [
+                        {
+                          "alias": null,
+                          "args": null,
+                          "concreteType": null,
+                          "kind": "LinkedField",
+                          "name": "node",
+                          "plural": false,
+                          "selections": (v2/*:: as any*/),
+                          "storageKey": null
+                        }
+                      ],
+                      "storageKey": null
+                    }
+                  ],
+                  "storageKey": "inheritsFroms(first:1)"
                 },
                 {
                   "args": null,
@@ -184,6 +299,6 @@ return {
 };
 })();
 
-(node as any).hash = "9786196337325fdc4732417f23e0ed66";
+(node as any).hash = "6f40d68a85e76c1d3a0096f8dead678c";
 
 export default node;

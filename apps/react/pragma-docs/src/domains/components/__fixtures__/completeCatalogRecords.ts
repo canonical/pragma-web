@@ -14,17 +14,6 @@ const PAGE_INFO_IDS = [
   "client:root:components(first:100):pageInfo",
 ] as const;
 
-/** `records` with one component's summary replaced (record id = its uri). */
-export const withSummary = (
-  records: RecordMap,
-  uri: string,
-  summary: string,
-): RecordMap => {
-  const record = records[uri];
-  if (!record) throw new Error(`No record ${uri} in the fixture`);
-  return { ...records, [uri]: { ...record, summary } } as RecordMap;
-};
-
 const source = catalogRecords as unknown as RecordMap;
 
 const completeCatalogRecords = Object.fromEntries(

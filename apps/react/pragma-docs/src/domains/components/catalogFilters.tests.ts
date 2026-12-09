@@ -52,3 +52,15 @@ describe("catalog tier chips", () => {
     expect(invertCatalogTiers([])).toEqual([]);
   });
 });
+
+describe("catalog layout", () => {
+  it("defaults to thumbnails and reads flat as its alias", () => {
+    expect(parseCatalogSearch({}).layout).toBe("thumbnails");
+    expect(parseCatalogSearch({ layout: "flat" }).layout).toBe("thumbnails");
+    expect(parseCatalogSearch({ layout: "list" }).layout).toBe("list");
+    expect(parseCatalogSearch({ layout: "cards" }).layout).toBe("cards");
+    expect(parseCatalogSearch({ layout: "nonsense" }).layout).toBe(
+      "thumbnails",
+    );
+  });
+});

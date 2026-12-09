@@ -1,4 +1,4 @@
-import { Button, Chip, Tabs } from "@canonical/react-ds-global";
+import { Accordion, Button, Chip, Tabs } from "@canonical/react-ds-global";
 import { useRouter, useSearchParam } from "@canonical/router-react";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -7,6 +7,11 @@ import type { CatalogList_query$key } from "#relay/__generated__/CatalogList_que
 import catalogListFragmentNode from "#relay/__generated__/CatalogList_query.graphql.js";
 import type { CatalogListPaginationQuery } from "#relay/__generated__/CatalogListPaginationQuery.graphql.js";
 import { CatalogItem } from "../CatalogItem/index.js";
+import {
+  CATALOG_GROUPS,
+  type CatalogGroupId,
+  catalogGroupOf,
+} from "../catalogCategories.js";
 import {
   CATALOG_TIERS,
   type CatalogLayout,
@@ -20,6 +25,7 @@ import {
   toggleCatalogTier,
 } from "../catalogFilters.js";
 import { CATALOG_MAX_PAGES, CATALOG_PAGE_SIZE } from "../catalogQuery.js";
+import { hiddenFromCatalog } from "../catalogVisibility.js";
 import type { CatalogListProps } from "./types.js";
 import "./styles.css";
 
@@ -41,8 +47,27 @@ const catalogListFragmentSource = (): unknown => graphql`
       edges {
         node {
           uri
+          _meta {
+            curie
+          }
           tier {
             name
+          }
+          # The facts catalogVisibility reads to leave out parts and
+          # family members.
+          subcomponents(first: 100) {
+            edges {
+              node {
+                uri
+              }
+            }
+          }
+          inheritsFroms(first: 1) {
+            edges {
+              node {
+                uri
+              }
+            }
           }
           ...CatalogItem_component
         }
@@ -66,9 +91,9 @@ const useTabHref = (
   return (slug) =>
     router.buildPath("components", {
       search:
-        layout === "cards"
-          ? { filters: "tabs", layout, tier: slug }
-          : { filters: "tabs", tier: slug },
+        layout === "thumbnails"
+          ? { filters: "tabs", tier: slug }
+          : { filters: "tabs", layout, tier: slug },
     });
 };
 
@@ -132,9 +157,13 @@ const TierTabLink = ({
  * pressed and every tier shows (no `tiers` param); a click isolates that
  * tier, later clicks add or remove tiers, and turning the last chip off
  * returns to all on. Invert and the button appear only once narrowed. `?filters=tabs` shows one tier at a time, Global first, the
- * tier in `?tier=`. `?layout=flat` (default) or `cards` picks the entry
- * presentation. All of it is read from the URL, the same way on the server
- * and the client.
+ * tier in `?tier=`. `?layout=thumbnails` (default; `flat` is an alias),
+ * `list` or `cards` picks the entry presentation. All of it is read from the
+ * URL, the same way on the server and the client.
+ *
+ * Within the filter, entries sit under their group (`catalogCategories`),
+ * each group a Pragma Accordion item, all open at first. Parts and family
+ * members are left out (`catalogVisibility`).
  */
 const CatalogList = ({
   className,
@@ -153,6 +182,9 @@ const CatalogList = ({
   });
   const tabHref = useTabHref(search.layout);
   const [loadError, setLoadError] = useState<Error | null>(null);
+  const [closed, setClosed] = useState<ReadonlySet<CatalogGroupId>>(
+    () => new Set(),
+  );
   const pagesRequested = useRef(0);
 
   useEffect(() => {
@@ -167,13 +199,21 @@ const CatalogList = ({
   }, [hasNext, isLoadingNext, loadError, loadNext]);
 
   const nodes = useMemo(() => {
+    const hidden = hiddenFromCatalog(
+      data.components.edges.map(({ node }) => ({
+        uri: node.uri,
+        curie: node._meta.curie,
+        subcomponentUris: node.subcomponents.edges.map((edge) => edge.node.uri),
+        inherits: node.inheritsFroms.edges.length > 0,
+      })),
+    );
     const byTier = new Map<
       CatalogTierName,
       (typeof data.components.edges)[number]["node"][]
     >();
     for (const { node } of data.components.edges) {
       const tier = findCatalogTier(node.tier?.name);
-      if (!tier) continue;
+      if (!tier || hidden.has(node.uri)) continue;
       const bucket = byTier.get(tier.name) ?? [];
       bucket.push(node);
       byTier.set(tier.name, bucket);
@@ -298,11 +338,42 @@ const CatalogList = ({
             : "No components in this tier."}
         </p>
       ) : (
-        <ul className="catalog-entries">
-          {visible.map(({ node }) => (
-            <CatalogItem component={node} key={node.uri} />
-          ))}
-        </ul>
+        <Accordion className="catalog-groups">
+          {CATALOG_GROUPS.map((group) => {
+            const entries = visible.filter(
+              ({ node }) => catalogGroupOf(node._meta.curie) === group.id,
+            );
+            if (entries.length === 0) return null;
+            return (
+              <Accordion.Item
+                className="catalog-group"
+                data-group={group.id}
+                expanded={!closed.has(group.id)}
+                heading={<h2 className="catalog-group-title">{group.label}</h2>}
+                key={group.id}
+                onExpandedChange={(expanded) => {
+                  setClosed((current) => {
+                    if (expanded === !current.has(group.id)) return current;
+                    const next = new Set(current);
+                    if (expanded) next.delete(group.id);
+                    else next.add(group.id);
+                    return next;
+                  });
+                }}
+              >
+                <ul className="catalog-entries">
+                  {entries.map(({ node }) => (
+                    <CatalogItem
+                      component={node}
+                      key={node.uri}
+                      layout={search.layout}
+                    />
+                  ))}
+                </ul>
+              </Accordion.Item>
+            );
+          })}
+        </Accordion>
       )}
     </div>
   );

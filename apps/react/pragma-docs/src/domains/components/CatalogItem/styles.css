@@ -17,11 +17,11 @@
     }
   }
 
-  /* An entry. Flat (`?layout=flat`, the default): no card, border or rule;
-   * the shaded tile marks where an entry starts and the row gap separates
-   * entries. Screenshot, name and teaser sit close together. The name's
-   * link stretches over the whole entry, so the entry is one hit area
-   * holding one link. */
+  /* An entry. Thumbnails (`?layout=thumbnails`, the default): no card,
+   * border or rule; the shaded tile marks where an entry starts and the row
+   * gap separates entries. Screenshot and name sit close together. The
+   * name's link stretches over the whole entry, so the entry is one hit
+   * area holding one link. */
   .ds.catalog-item {
     position: relative;
     display: flex;
@@ -130,14 +130,17 @@
     text-decoration: underline;
   }
 
-  .ds.catalog-item .catalog-item-summary {
-    margin: 0;
+  /* List (`?layout=list`): the name only, a link in a column of names. */
+  .ds.catalog-item.catalog-item-link {
+    display: block;
+    break-inside: avoid;
     overflow-wrap: anywhere;
-    color: var(--color-text-muted);
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    overflow: hidden;
+  }
+  .catalog-item-link a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .catalog-item-link a:is(:hover, :focus-visible) {
+    text-decoration: underline;
   }
 }

@@ -24,6 +24,7 @@ import {
   HARNESS_TEST_TIMEOUT_MS,
 } from "../__fixtures__/catalogPageHarness.js";
 import completeCatalogRecords from "../__fixtures__/completeCatalogRecords.js";
+import withCatalogStructure from "../__fixtures__/withCatalogStructure.js";
 
 const createFetchSpy = () =>
   vi.fn(() => new Promise<never>(() => {})) as ReturnType<typeof vi.fn> &
@@ -184,10 +185,10 @@ const emptyRecords = {
   },
 } as unknown as RecordMap;
 
-/** The entry names on screen, in order (entry names are the h2s). */
+/** The entry names on screen, in order (entry names are the h3s, under the group h2s). */
 const entryNames = (): (string | null)[] =>
   screen
-    .queryAllByRole("heading", { level: 2 })
+    .queryAllByRole("heading", { level: 3 })
     .map((heading) => heading.textContent);
 
 const chip = (name: string): HTMLElement =>
@@ -201,7 +202,7 @@ describe("CatalogList tiers", () => {
     "leaves a null-tier component out of the catalog, without fetching",
     () => {
       const fetchFn = createFetchSpy();
-      render(catalogPage(untieredRecords, fetchFn));
+      render(catalogPage(withCatalogStructure(untieredRecords), fetchFn));
 
       expect(entryNames()).toEqual(["Button"]);
       expect(
@@ -217,7 +218,7 @@ describe("CatalogList tiers", () => {
     "renders the honest empty state for a zero-edge connection, no fetch",
     () => {
       const fetchFn = createFetchSpy();
-      render(catalogPage(emptyRecords, fetchFn));
+      render(catalogPage(withCatalogStructure(emptyRecords), fetchFn));
 
       expect(entryNames()).toEqual([]);
       expect(
@@ -232,7 +233,7 @@ describe("CatalogList tiers", () => {
   );
 });
 
-const ALL = ["Accordion", "Button", "Card", "BlogCard", "Quote", "Rule"];
+const ALL = ["Button", "Quote", "Accordion", "Card", "BlogCard", "Rule"];
 const TIER_CHIPS = [
   "Global",
   "Apps",
@@ -269,7 +270,7 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
       // From all on, one click isolates that tier.
       fireEvent.click(chip("Sites"));
       await waitFor(() => {
-        expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
+        expect(entryNames()).toEqual(["Quote", "BlogCard", "Rule"]);
       });
       expect(pressedChips()).toEqual(["Sites"]);
       expect(
@@ -289,14 +290,14 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
       // …and remove one.
       fireEvent.click(chip("Sites"));
       await waitFor(() => {
-        expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
+        expect(entryNames()).toEqual(["Button", "Accordion", "Card"]);
       });
       expect(pressedChips()).toEqual(["Global"]);
 
       // Invert swaps the pressed and unpressed chips.
       fireEvent.click(screen.getByRole("button", { name: "Invert" }));
       await waitFor(() => {
-        expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
+        expect(entryNames()).toEqual(["Quote", "BlogCard", "Rule"]);
       });
       expect(pressedChips()).toEqual(
         TIER_CHIPS.filter((name) => name !== "Global"),
@@ -315,7 +316,7 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
       // Turning off the last pressed chip returns to all on.
       fireEvent.click(chip("Global"));
       await waitFor(() => {
-        expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
+        expect(entryNames()).toEqual(["Button", "Accordion", "Card"]);
       });
       fireEvent.click(chip("Global"));
       await waitFor(() => {
@@ -358,7 +359,7 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
           url: "/components?tiers=sites,nonsense",
         }),
       );
-      expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
+      expect(entryNames()).toEqual(["Quote", "BlogCard", "Rule"]);
       expect(pressedChips()).toEqual(["Sites"]);
     },
     HARNESS_TEST_TIMEOUT_MS,
@@ -391,7 +392,7 @@ describe("CatalogList tabs (?filters=tabs)", () => {
       expect(
         within(tabs).getByRole("link", { name: "Global" }),
       ).toHaveAttribute("aria-current", "page");
-      expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
+      expect(entryNames()).toEqual(["Button", "Accordion", "Card"]);
       expect(
         screen.queryByRole("group", { name: "Filter by tier" }),
       ).not.toBeInTheDocument();
@@ -415,7 +416,7 @@ describe("CatalogList tabs (?filters=tabs)", () => {
         "aria-current",
         "page",
       );
-      expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
+      expect(entryNames()).toEqual(["Quote", "BlogCard", "Rule"]);
 
       fireEvent.click(within(tabs).getByRole("link", { name: "Apps" }));
       expect(
@@ -424,7 +425,7 @@ describe("CatalogList tabs (?filters=tabs)", () => {
 
       fireEvent.click(within(tabs).getByRole("link", { name: "Global" }));
       await waitFor(() => {
-        expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
+        expect(entryNames()).toEqual(["Button", "Accordion", "Card"]);
       });
       expect(fetchFn).not.toHaveBeenCalled();
     },
@@ -434,28 +435,155 @@ describe("CatalogList tabs (?filters=tabs)", () => {
 
 describe("CatalogList layouts (?layout=)", () => {
   it(
-    "is flat by default and cards on request, with either filter",
+    "is thumbnails by default (flat is an alias), list and cards on request",
     () => {
       const fetchFn = createFetchSpy();
-      const { container, unmount } = render(
-        catalogPage(completeCatalogRecords, fetchFn),
-      );
-      expect(container.querySelector(".catalog-layout-flat")).not.toBeNull();
-      unmount();
-      const cards = render(
+      for (const [url, layout] of [
+        ["/components", "thumbnails"],
+        ["/components?layout=flat", "thumbnails"],
+        ["/components?layout=list", "list"],
+      ] as const) {
+        const { container, unmount } = render(
+          catalogPage(completeCatalogRecords, fetchFn, { url }),
+        );
+        expect(
+          container.querySelector(`.catalog-layout-${layout}`),
+        ).not.toBeNull();
+        unmount();
+      }
+      render(
         catalogPage(completeCatalogRecords, fetchFn, {
           url: "/components?filters=tabs&layout=cards",
         }),
       );
-      expect(
-        cards.container.querySelector(".catalog-layout-cards"),
-      ).not.toBeNull();
+      expect(document.querySelector(".catalog-layout-cards")).not.toBeNull();
       // A tab keeps the non-default layout in its address.
       expect(
         within(screen.getByRole("navigation", { name: "Filter by tier" }))
           .getByRole("link", { name: "Sites" })
           .getAttribute("href"),
       ).toBe("/components?filters=tabs&layout=cards&tier=sites");
+    },
+    HARNESS_TEST_TIMEOUT_MS,
+  );
+});
+
+/** The group headings on screen, in order. */
+const groupNames = (): (string | null)[] =>
+  screen
+    .queryAllByRole("heading", { level: 2 })
+    .map((heading) => heading.textContent);
+
+describe("CatalogList groups", () => {
+  it(
+    "puts entries under their groups, in the fixed order, all open",
+    () => {
+      const fetchFn = createFetchSpy();
+      const { container } = render(
+        catalogPage(completeCatalogRecords, fetchFn),
+      );
+      expect(groupNames()).toEqual([
+        "Actions",
+        "Content and text",
+        "Layout and containers",
+      ]);
+      const groups = [...container.querySelectorAll("details.catalog-group")];
+      expect(groups.every((group) => group.hasAttribute("open"))).toBe(true);
+      const names = (group: Element | undefined) =>
+        [...(group?.querySelectorAll("h3") ?? [])].map((h) => h.textContent);
+      expect(names(groups[0])).toEqual(["Button"]);
+      expect(names(groups[2])).toEqual([
+        "Accordion",
+        "Card",
+        "BlogCard",
+        "Rule",
+      ]);
+      expect(fetchFn).not.toHaveBeenCalled();
+    },
+    HARNESS_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "collapses and expands a group from its summary, the others untouched",
+    async () => {
+      const fetchFn = createFetchSpy();
+      const { container } = render(
+        catalogPage(completeCatalogRecords, fetchFn),
+      );
+      const layout = container.querySelector<HTMLDetailsElement>(
+        'details[data-group="layout"]',
+      );
+      if (!layout) throw new Error("no Layout and containers group");
+      layout.open = false;
+      fireEvent(layout, new Event("toggle"));
+      await waitFor(() => {
+        expect(layout.open).toBe(false);
+      });
+      expect(
+        container.querySelector<HTMLDetailsElement>(
+          'details[data-group="actions"]',
+        )?.open,
+      ).toBe(true);
+      layout.open = true;
+      fireEvent(layout, new Event("toggle"));
+      await waitFor(() => {
+        expect(layout.open).toBe(true);
+      });
+    },
+    HARNESS_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "leaves out a family member (inheritsFroms)",
+    () => {
+      const fetchFn = createFetchSpy();
+      // Card specializes Button in this synthetic record map: the structure
+      // is added again over the capture, with one inheritsFroms edge.
+      const records = withCatalogStructure(
+        Object.fromEntries(
+          Object.entries(completeCatalogRecords).filter(
+            ([id]) => !/:(subcomponents|inheritsFroms)\(/.test(id),
+          ),
+        ) as typeof completeCatalogRecords,
+        {
+          inherits: {
+            "https://ds.canonical.com/global.component.card":
+              "https://ds.canonical.com/global.component.button",
+          },
+        },
+      );
+      render(catalogPage(records, fetchFn));
+      expect(screen.queryByRole("link", { name: "Card" })).toBeNull();
+      expect(screen.getByRole("link", { name: "Button" })).toBeInTheDocument();
+      expect(fetchFn).not.toHaveBeenCalled();
+    },
+    HARNESS_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "lists names only under a group heading in the list layout",
+    () => {
+      const fetchFn = createFetchSpy();
+      const { container } = render(
+        catalogPage(completeCatalogRecords, fetchFn, {
+          url: "/components?layout=list",
+        }),
+      );
+      expect(groupNames()).toEqual([
+        "Actions",
+        "Content and text",
+        "Layout and containers",
+      ]);
+      expect(container.querySelectorAll(".catalog-item-preview")).toHaveLength(
+        0,
+      );
+      expect(
+        [
+          ...container.querySelectorAll(
+            'details[data-group="layout"] .catalog-entries a',
+          ),
+        ].map((link) => link.textContent),
+      ).toEqual(["Accordion", "Card", "BlogCard", "Rule"]);
     },
     HARNESS_TEST_TIMEOUT_MS,
   );
