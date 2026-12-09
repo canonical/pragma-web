@@ -268,6 +268,41 @@ describe("SiteNavigation", () => {
     expect(contents[0]).toHaveAttribute("href", "#example");
   });
 
+  it.each([
+    "/components/ds:global.component.button",
+    "/components/ds%3Aglobal.component.button/",
+  ])(
+    "marks the current page, opens its tier and nests its family on the equivalent address %s",
+    async (url) => {
+      const fetchFn = vi.fn(() => Promise.resolve(componentPage));
+      const { container } = render(
+        at(
+          url,
+          fetchFn as unknown as FetchFunction,
+          componentEntityRecordsButton,
+        ).tree(),
+      );
+      const lenses = screen.getByRole("navigation", { name: "Lenses" });
+      const button = await within(lenses).findByRole("link", {
+        name: "Button",
+      });
+      expect(button).toHaveAttribute("href", BUTTON);
+      expect(button).toHaveAttribute("aria-current", "page");
+      const tier = container.querySelector<HTMLDetailsElement>(
+        ".site-navigation-tier > details",
+      );
+      await waitFor(() => expect(tier?.open).toBe(true));
+      expect(
+        [...container.querySelectorAll(".site-navigation-child a")].map(
+          (link) => link.textContent,
+        ),
+      ).toEqual(["IconButton"]);
+      expect(
+        container.querySelectorAll(".site-navigation-contents a").length,
+      ).toBeGreaterThan(0);
+    },
+  );
+
   it("keeps the sections above the open one at the top and the rest below", () => {
     const fetchFn = vi.fn(() => Promise.resolve(componentPage));
     const { container } = render(
