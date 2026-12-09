@@ -151,20 +151,20 @@
   .catalog-groups .ds.accordion-item[open] > .content {
     padding-block-start: var(--space-100);
   }
-  /* The group heading: the h5 treatment at the body size, true small caps
-   * with 0.05em tracking. */
+  /* The group heading, in every layout: a section rule above, then the
+   * group name as the documentation h5 at the body size: bold, the font's
+   * own small caps, 0.05em tracking. */
   .catalog-groups .catalog-group-title {
     --font-size: var(--reference-body);
     --line-height: var(--reference-line);
     margin: 0;
     font-size: var(--reference-body);
     line-height: var(--reference-line);
-    font-weight: 600;
+    font-weight: var(--font-weight-bold, 700);
     font-variant-caps: all-small-caps;
     letter-spacing: 0.05em;
   }
-  /* List: a section rule above each group. */
-  .catalog-layout-list .catalog-groups .ds.accordion-item {
+  .catalog-groups .ds.accordion-item {
     border-block-start: 1px solid var(--reference-rule);
     padding-block-start: var(--reference-rule-inset);
   }
