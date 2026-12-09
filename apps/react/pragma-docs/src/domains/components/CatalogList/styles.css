@@ -18,16 +18,13 @@
   .catalog-filters {
     margin-block-end: var(--reference-group);
   }
-  /* The chips' own bottom margin already opens part of the gap. */
-  .catalog-filters.catalog-chips {
-    margin-block-end: calc(var(--reference-group) - var(--space-100));
-  }
   .catalog-status,
   .catalog-empty {
     margin: 0;
   }
 
-  /* Chips set their own trailing margins; the row only wraps them. The
+  /* The row owns the item gap between chips (container-owned spacing); the
+   * chip's own legacy margins are zeroed so both builds space alike. The
    * chip's spacing, border and size tokens point at names the app's token
    * set does not define, so the row supplies them through the chip's own
    * component tokens: a 32px chip (24px line, 3px padding, 1px border) at
@@ -41,12 +38,14 @@
       var(--dimension-stroke-thickness-medium, 1px)
     );
     --chip-padding-horizontal: var(--space-150);
-    --chip-margin-left: var(--space-100);
-    --chip-margin-bottom: var(--space-100);
+    --chip-margin-left: 0;
+    --chip-margin-bottom: 0;
     --chip-color-border: var(--color-border-muted);
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
+    gap: var(--ds-spacing-item-block, var(--space-100))
+      var(--ds-spacing-item-inline, var(--space-100));
     min-inline-size: 0;
     border: 0;
     padding: 0;
