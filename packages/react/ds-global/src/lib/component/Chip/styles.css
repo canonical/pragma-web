@@ -55,7 +55,10 @@
       min-inline-size: 0;
       min-block-size: 1lh;
       position: relative;
-      padding-inline: var(--chip-padding-horizontal, var(--ds-spacing-field));
+      padding-inline: var(
+        --chip-padding-horizontal,
+        calc(var(--_spacing-inline-text-inset-factor) * 1em)
+      );
       border-radius: var(--chip-border-radius);
       background-color: var(
         --modifier-color-foreground-secondary,

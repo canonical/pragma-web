@@ -37,7 +37,10 @@
      * host's body line. There is no 2px spacing token, hence the rem term. */
     --badge-line-height: calc(1em + 0.125rem);
     --badge-padding-vertical: 0px;
-    --badge-padding-horizontal: var(--dimension-050);
+    --badge-padding-horizontal: calc(
+      var(--_spacing-inline-text-inset-factor) *
+      1em
+    );
     --badge-margin-bottom: 0px;
 
     --badge-min-width: 1lh;
