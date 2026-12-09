@@ -70,10 +70,21 @@ the same reading keylines. The on-page index moves beside the article on wide
 screens. Graph data and Relay pagination remain the source of the content.
 
 For a local preview with the private spacing implementation, set
-`PRISM_SPACING_WORKTREE` to a built checkout of the spacing branch. Vite then
-loads that checkout's native Button and spacing styles in both client and SSR
-builds. Without the variable, the app uses its regular package dependencies.
-This is a preview integration, not a merge of the spacing branch.
+`PRISM_SPACING_WORKTREE` to a checkout of the spacing branch whose
+dependencies are installed. Vite then resolves `@canonical/react-ds-global`,
+`@canonical/react-ds-app` and `@canonical/react-ds-global-form`, including
+files inside their builds such as stylesheets, to that checkout's sources, so
+every Pragma component on a page – the Button specimens, the side navigation,
+the toolbar controls – comes from the same branch. It also adds the branch's
+private spacing and typography sheets. React and React DOM stay single
+copies, and the server build resolves the same sources, so server rendering
+and hydration agree.
+
+The variable applies to `dev`, `build:client:preview` and `build:server`
+only. Any other build with it set fails instead of shipping private spacing
+source. Without the variable, every build uses the regular package
+dependencies. This is a preview integration, not a merge of the spacing
+branch.
 
 Catalog previews come from a verified screenshot atlas keyed by the graph's
 exact compact component identifiers. The atlas contains 70 React, Svelte, and
