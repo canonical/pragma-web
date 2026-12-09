@@ -269,23 +269,65 @@
     z-index: 1;
   }
 
-  /* First level, the lenses and the utilities beside them: the
-   * documentation h5, bold true small caps from the mixed-case names with
-   * the shared small-caps tracking, at the rows' own size. */
+  /* First level, the lenses and the utilities beside them: Pragma's h5 for
+   * the active context, from its heading tokens (font size and weight), in
+   * true small caps from the mixed-case names. The h5 rule's own `small-caps`
+   * variant keeps capitals full size, and its tracking differs by context
+   * (none in Documentation), so the variant and the shared small-caps
+   * tracking are set here. The size goes on the label, where a row has one,
+   * and the row keeps its control layout line height, which is the h5 line
+   * height in Sites, so the row geometry and the chevron seat do not move. */
   .site-navigation-rail
-    :is(.site-navigation-section, .side-navigation-footer .side-navigation-item)
-    > .row {
-    font-weight: var(--typography-heading-5-font-weight, 600);
+    :is(
+      :is(
+          .site-navigation-section,
+          .side-navigation-footer .side-navigation-item
+        )
+        > .row,
+      :is(
+          .site-navigation-section,
+          .side-navigation-footer .side-navigation-item
+        )
+        > .row
+        .side-navigation-label
+    ) {
+    font-weight: var(--typography-heading-5-font-weight);
     font-variant-caps: all-small-caps;
     letter-spacing: var(--small-caps-tracking);
   }
+  .site-navigation-rail
+    :is(
+      :is(
+          .site-navigation-section,
+          .side-navigation-footer .side-navigation-item
+        )
+        > .row
+        .side-navigation-label,
+      :is(
+          .site-navigation-section,
+          .side-navigation-footer .side-navigation-item
+        )
+        > .row:not(:has(.side-navigation-label))
+    ) {
+    font-size: var(--typography-heading-5-font-size);
+  }
 
-  /* Second level, the tiers: bold body
-   * text in normal case. Documentation's h6 is regular weight, so the bold
-   * comes from the type scale's semi-bold weight, the weight its bold
-   * headings use. */
-  .site-navigation-rail .site-navigation-tier > .details > .row {
-    font-weight: var(--typography-weight-semi-bold, 600);
+  /* Second level, the tiers: Pragma's h6 for the active context, from its
+   * heading tokens, set the same way. */
+  .site-navigation-rail
+    :is(
+      .site-navigation-tier > .details > .row,
+      .site-navigation-tier > .details > .row .side-navigation-label
+    ) {
+    font-weight: var(--typography-heading-6-font-weight);
+    letter-spacing: var(--typography-heading-6-letter-spacing);
+  }
+  .site-navigation-rail
+    :is(
+      .site-navigation-tier > .details > .row .side-navigation-label,
+      .site-navigation-tier > .details > .row:not(:has(.side-navigation-label))
+    ) {
+    font-size: var(--typography-heading-6-font-size);
   }
 
   /* Third level, the components: plain body text. The current page's
