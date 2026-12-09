@@ -242,7 +242,7 @@ export default function SortPanel({
               // focus on them.
               <li key={term.field}>
                 <span id={termId}>{describe(term)}</span>
-                <span className="actions">
+                <div className="actions">
                   {controls.map(({ action, text, next }) => {
                     const control = `${term.field}:${action}`;
                     const removal = action === "remove" ? "remove" : undefined;
@@ -284,7 +284,7 @@ export default function SortPanel({
                       </a>
                     );
                   })}
-                </span>
+                </div>
               </li>
             );
           })}
