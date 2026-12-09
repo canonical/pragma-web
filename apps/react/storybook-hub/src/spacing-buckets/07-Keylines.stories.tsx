@@ -1,7 +1,7 @@
 import { SideNavigation } from "@canonical/react-ds-app";
 import { Accordion, type LinkComponentProps } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useLayoutEffect, useMemo, useState } from "react";
+import { type CSSProperties, useLayoutEffect, useMemo, useState } from "react";
 import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
 
 const meta = {
@@ -90,8 +90,39 @@ function Navigation({
   );
 }
 
+const panelInset = "var(--ds-spacing-inset-surface-panel-inline)";
+const markGap = "var(--ds-spacing-mark)";
+const bodySize = "var(--ds-typography-body-font-size)";
+const listKeyline = `calc(${panelInset} + ${bodySize} + ${markGap})`;
+const listStyle = {
+  boxSizing: "border-box",
+  fontSize: bodySize,
+  inlineSize: "16rem",
+  lineHeight: "var(--ds-typography-body-line-height)",
+  marginBlock: 0,
+  paddingInlineStart: listKeyline,
+} satisfies CSSProperties;
+
 function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
   const [dir, setDir] = useState<Direction>("ltr");
+  const [updates, release, requirements, releaseLog] =
+    dir === "rtl"
+      ? [
+          "تحقق من التحديثات المتاحة.",
+          "اختر إصدارًا.",
+          "تحقق من متطلبات الحزم.",
+          "راجع سجل الإصدار.",
+        ]
+      : [
+          "Check available updates.",
+          "Choose a release.",
+          "Check the package requirements.",
+          "Review the release log.",
+        ];
+  const wrappedLabel =
+    dir === "rtl"
+      ? "راجع ملاحظات الإصدار قبل تحديث الأجهزة في مساحة العمل المشتركة."
+      : "Review the release notes before updating machines in the shared workspace.";
   useLayoutEffect(() => {
     if (!canvas) return;
     // The portalled ContextSwitcher reads its logical start from the document.
@@ -152,6 +183,50 @@ function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
                 target=".side-navigation-group-header, .side-navigation-label"
               >
                 <Navigation />
+              </Peer>
+              <Peer measure="keyline" name="Unordered list" target="li > span">
+                <ul style={listStyle}>
+                  <li>
+                    <span>{updates}</span>
+                  </li>
+                  <li>
+                    <span>{wrappedLabel}</span>
+                  </li>
+                </ul>
+              </Peer>
+              <Peer measure="keyline" name="Ordered list" target="li > span">
+                <ol start={9} style={listStyle}>
+                  <li>
+                    <span>{release}</span>
+                  </li>
+                  <li>
+                    <span>{wrappedLabel}</span>
+                    <ul>
+                      <li>
+                        <span>{requirements}</span>
+                      </li>
+                    </ul>
+                  </li>
+                </ol>
+              </Peer>
+              <Peer
+                measure="keyline"
+                name="Wider marker column for five-digit numbering"
+                target="li > span"
+              >
+                <ol
+                  lang="ar"
+                  start={12345}
+                  style={{
+                    ...listStyle,
+                    listStyleType: "arabic-indic",
+                    paddingInlineStart: `calc(${panelInset} + 3.5em + ${markGap})`,
+                  }}
+                >
+                  <li>
+                    <span>{releaseLog}</span>
+                  </li>
+                </ol>
               </Peer>
             </Row>
             <h4 className="h5">ContextSwitcher box</h4>
