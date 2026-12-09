@@ -11,11 +11,15 @@ export const TIERS: readonly {
   { value: "app", label: "Applications" },
 ];
 
-/** The documentation site reads in the Documentation context. */
-export const DEFAULT_TIER: Tier = "docs";
+/**
+ * Pragma Docs reads in the Sites context. The Documentation context belongs
+ * to a separate documentation team and stays a preview choice only.
+ */
+export const DEFAULT_TIER: Tier = "site";
 
-const COOKIE = "prism-context";
-const COOKIE_VALUE = new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]*)`);
+/** Versioned so that choices stored while Documentation was the default reset. */
+export const TIER_COOKIE = "prism-context-v2";
+const COOKIE_VALUE = new RegExp(`(?:^|;\\s*)${TIER_COOKIE}=([^;]*)`);
 const listeners = new Set<() => void>();
 
 const isTier = (value: string | undefined): value is Tier =>
@@ -40,7 +44,7 @@ export function useTier(): readonly [Tier, (tier: Tier) => void] {
   const tier = useSyncExternalStore(subscribe, readTier, () => DEFAULT_TIER);
   const setTier = useCallback((next: Tier) => {
     // biome-ignore lint/suspicious/noDocumentCookie: the preference is a cookie, as the theme's is
-    document.cookie = `${COOKIE}=${next}; path=/; max-age=31536000; SameSite=Lax`;
+    document.cookie = `${TIER_COOKIE}=${next}; path=/; max-age=31536000; SameSite=Lax`;
     for (const listener of listeners) listener();
   }, []);
   return [tier, setTier];

@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { offlineContext } from "#lib/router";
 import { catalogSearchSchema } from "../../domains/components/catalogFilters.js";
 import { CATALOG_VARIANTS } from "../../domains/components/catalogVariants.js";
+import { TIER_COOKIE } from "../ShellToolbar/preferences.js";
 import { storyRoutes } from "../SiteNavigation/storyRoutes.js";
 import SiteFrame from "./SiteFrame.js";
 
@@ -59,16 +60,17 @@ const clearCookie = (name: string): void => {
 
 describe("SiteFrame", () => {
   afterEach(() => {
-    clearCookie("prism-context");
+    clearCookie(TIER_COOKIE);
     clearCookie("theme");
     document.documentElement.className = "";
   });
 
-  it("server-renders the toolbar, not a breadcrumb, in the Documentation context", () => {
+  it("server-renders the toolbar, not a breadcrumb, in the Sites context", () => {
     const host = document.createElement("div");
     host.innerHTML = renderToString(frame("/definitions"));
     const root = host.firstElementChild;
-    expect(root).toHaveClass("site-frame", "docs");
+    expect(root).toHaveClass("site-frame", "site");
+    expect(root).not.toHaveClass("docs");
     expect(root).not.toHaveClass("site-frame-baseline");
     expect(host.querySelector('nav[aria-label="Breadcrumb"]')).toBeNull();
     const strip = host.querySelector(".mode-strip");
@@ -87,11 +89,11 @@ describe("SiteFrame", () => {
     const { container } = render(frame());
     const root = container.firstElementChild;
     fireEvent.change(screen.getByRole("combobox", { name: "Context" }), {
-      target: { value: "site" },
+      target: { value: "docs" },
     });
-    expect(root).toHaveClass("site");
-    expect(root).not.toHaveClass("docs");
-    expect(document.cookie).toContain("prism-context=site");
+    expect(root).toHaveClass("docs");
+    expect(root).not.toHaveClass("site");
+    expect(document.cookie).toContain(`${TIER_COOKIE}=docs`);
 
     const baseline = screen.getByRole("switch", { name: "Baseline grid" });
     fireEvent.click(baseline);
@@ -187,16 +189,53 @@ describe("SiteFrame", () => {
     expect(version).toHaveValue("thumbnails-chips");
     expect(router.getState().location.pathname).toBe("/versioned");
   });
+  it("defaults to the Sites context on the server and ignores a stale Documentation choice", async () => {
+    const html = renderToString(frame("/definitions"));
+    const host = document.createElement("div");
+    host.innerHTML = html;
+    expect(host.firstElementChild).toHaveClass("site-frame", "site");
+    const context = host.querySelector<HTMLSelectElement>(
+      "select#shell-toolbar-context",
+    );
+    expect(
+      [...(context?.options ?? [])].map((option) => option.textContent),
+    ).toEqual(["Sites", "Documentation", "Applications"]);
+    expect(context?.value).toBe("site");
+
+    // A choice stored under the old cookie name, while Documentation was the default.
+    // biome-ignore lint/suspicious/noDocumentCookie: the stored preference under test
+    document.cookie = "prism-context=docs; path=/";
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    document.body.append(container);
+    const onRecoverableError = vi.fn();
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    await act(async () => {
+      root = hydrateRoot(container, frame("/definitions"), {
+        onRecoverableError,
+      });
+    });
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(container.firstElementChild).toHaveClass("site");
+    expect(screen.getByRole("combobox", { name: "Context" })).toHaveValue(
+      "site",
+    );
+
+    clearCookie("prism-context");
+    await act(async () => root?.unmount());
+    container.remove();
+  });
+
   it("applies stored choices after hydration without a mismatch", async () => {
     const html = renderToString(frame());
     // biome-ignore lint/suspicious/noDocumentCookie: the stored preferences under test
-    document.cookie = "prism-context=app; path=/";
+    document.cookie = `${TIER_COOKIE}=app; path=/`;
     // biome-ignore lint/suspicious/noDocumentCookie: the stored preferences under test
     document.cookie = "theme=dark; path=/";
     const container = document.createElement("div");
     container.innerHTML = html;
     document.body.append(container);
-    expect(container.firstElementChild).toHaveClass("docs");
+    expect(container.firstElementChild).toHaveClass("site");
 
     const onRecoverableError = vi.fn();
     const consoleError = vi.spyOn(console, "error");

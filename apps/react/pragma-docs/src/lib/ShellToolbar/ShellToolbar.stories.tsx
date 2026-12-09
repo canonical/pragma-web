@@ -8,7 +8,7 @@ const meta: Meta<typeof ShellToolbar> = {
   tags: ["autodocs"],
   args: {
     baseline: false,
-    tier: "docs",
+    tier: "site",
     onBaselineChange: fn(),
     onTierChange: fn(),
   },
@@ -17,7 +17,7 @@ const meta: Meta<typeof ShellToolbar> = {
 export default meta;
 type Story = StoryObj<typeof ShellToolbar>;
 
-/** The frame's first render: no grid, the Documentation context. */
+/** The frame's first render: no grid, the Sites context. */
 export const Default: Story = {};
 
 /** A page that declares variants adds the Version select. */
@@ -35,4 +35,9 @@ export const WithVersion: Story = {
 /** The baseline grid on, in the Sites context. */
 export const SitesWithBaseline: Story = {
   args: { baseline: true, tier: "site" },
+};
+
+/** Previewing the Documentation context. */
+export const Documentation: Story = {
+  args: { tier: "docs" },
 };
