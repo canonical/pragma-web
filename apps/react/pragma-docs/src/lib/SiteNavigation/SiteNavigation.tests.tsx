@@ -16,6 +16,7 @@ import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
 import { describe, expect, it, vi } from "vitest";
 import { createTestEnvironment } from "#testing";
 import componentEntityRecordsButton from "../../domains/components/__fixtures__/componentEntityRecordsButton.js";
+import { hiddenFromCatalog } from "../../domains/components/catalogVisibility.js";
 import { appRoutes, notFoundRoute } from "../../routes.js";
 import { componentNavItems } from "./componentNavigation.js";
 import SiteNavigation from "./SiteNavigation.js";
@@ -334,6 +335,88 @@ describe("SiteNavigation", () => {
     );
   });
 
+  it("lists a part and a family member as flat tier links, though the catalog hides them", async () => {
+    // Records as the graph carries them: a part named `<parent>-<part>`, and
+    // a family member that inherits from the component it specializes.
+    const records = [
+      { name: "Button", curie: "ds:global.component.button", inherits: false },
+      {
+        name: "IconButton",
+        curie: "ds:global.component.icon_button",
+        inherits: true,
+      },
+      {
+        name: "CodeSnippet",
+        curie: "ds:global.component.code_snippet",
+        inherits: false,
+      },
+      {
+        name: "CodeSnippet.Header",
+        curie: "ds:global.component.code_snippet-header",
+        inherits: false,
+      },
+    ].map((record) => ({
+      ...record,
+      uri: `https://ds.canonical.com/${record.curie.slice(3)}`,
+    }));
+    const catalogHides = hiddenFromCatalog(
+      records.map(({ uri, curie, inherits }) => ({
+        uri,
+        curie,
+        subcomponentUris: [],
+        inherits,
+      })),
+    );
+    expect(
+      records
+        .filter(({ uri }) => catalogHides.has(uri))
+        .map(({ name }) => name),
+    ).toEqual(["IconButton", "CodeSnippet.Header"]);
+
+    const fetchFn = vi.fn(() =>
+      Promise.resolve({
+        data: {
+          components: {
+            edges: records.map(({ name, curie, uri }) => ({
+              node: {
+                name,
+                uri,
+                _meta: { curie },
+                tier: {
+                  name: "Global",
+                  uri: "https://ds.canonical.com/global",
+                },
+              },
+            })),
+            pageInfo: { endCursor: null, hasNextPage: false },
+          },
+        },
+      }),
+    );
+    const { container } = render(
+      at("/components", fetchFn as unknown as FetchFunction).tree(),
+    );
+    await waitFor(() =>
+      expect(container.querySelector(".site-navigation-tier")).not.toBeNull(),
+    );
+    const tier = container.querySelector(".site-navigation-tier");
+    expect(
+      [...(tier?.querySelectorAll("a") ?? [])].map((link) => [
+        link.textContent,
+        link.getAttribute("href"),
+      ]),
+    ).toEqual([
+      ["Button", "/components/ds%3Aglobal.component.button"],
+      ["CodeSnippet", "/components/ds%3Aglobal.component.code_snippet"],
+      [
+        "CodeSnippet.Header",
+        "/components/ds%3Aglobal.component.code_snippet-header",
+      ],
+      ["IconButton", "/components/ds%3Aglobal.component.icon_button"],
+    ]);
+    expect(container.querySelector(".site-navigation-child")).toBeNull();
+  });
+
   it("keeps the sections above the open one at the top and the rest below", () => {
     const fetchFn = vi.fn(() => Promise.resolve(componentPage));
     const { container } = render(
@@ -433,27 +516,6 @@ describe("componentNavItems", () => {
         "Sites",
         ["/components/ds:h", "/components/ds:s", "/components/ds:g"],
       ],
-    ]);
-  });
-
-  it("lists parts and family members at the top level of their tier, in plain rows", () => {
-    expect(
-      componentNavItems(
-        [
-          { uri: "ds:snippet", name: "CodeSnippet", tier: "Global" },
-          {
-            uri: "ds:snippet-header",
-            name: "CodeSnippet.Header",
-            tier: "Global",
-          },
-          { uri: "ds:icon", name: "IconButton", tier: "Global" },
-        ],
-        (uri) => `/components/${uri}`,
-      )[0].items,
-    ).toEqual([
-      { label: "CodeSnippet", url: "/components/ds:snippet" },
-      { label: "CodeSnippet.Header", url: "/components/ds:snippet-header" },
-      { label: "IconButton", url: "/components/ds:icon" },
     ]);
   });
 });
