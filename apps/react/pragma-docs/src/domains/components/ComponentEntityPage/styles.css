@@ -21,7 +21,7 @@
     row-gap: var(--reference-section);
   }
   .reference-section {
-    border-block-start: 1px solid var(--color-text);
+    border-block-start: 1px solid var(--reference-rule);
     padding-block-start: var(--reference-rule-inset);
   }
   .reference-section > *,
@@ -97,7 +97,7 @@
   .reference-body > :is(.properties-section, .relations-section) {
     grid-column: 1 / -1;
     min-inline-size: 0;
-    border-block-start: 1px solid var(--color-text);
+    border-block-start: 1px solid var(--reference-rule);
     padding-block-start: var(--reference-rule-inset);
   }
   .reference-body > :is(.properties-section, .relations-section) > h2 {
