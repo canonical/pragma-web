@@ -269,6 +269,54 @@ describe("SiteNavigation", () => {
     ).toHaveAttribute("aria-current", "page");
   });
 
+  it("remembers the fold per address, so Back lands on each page as the reader left it", async () => {
+    const fetchFn = vi.fn(() => Promise.resolve(componentPage));
+    const { router, tree } = at(
+      "/components",
+      fetchFn as unknown as FetchFunction,
+      componentEntityRecordsButton,
+    );
+    const { container } = render(tree());
+    const lenses = screen.getByRole("navigation", { name: "Lenses" });
+    await waitFor(() =>
+      expect(container.querySelector(".site-navigation-tier")).not.toBeNull(),
+    );
+    const toggle = () =>
+      within(lenses).getByRole("button", { name: "Component tiers" });
+    const go = async (path: "components" | "componentEntity") => {
+      await act(async () => {
+        if (path === "components") router.navigate("components");
+        else
+          router.navigate("componentEntity", {
+            params: { uri: "ds:global.component.button" },
+          });
+      });
+    };
+
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveAttribute("aria-expanded", "false");
+
+    // A page of its own starts expanded, and folds on its own.
+    await go("componentEntity");
+    await waitFor(() =>
+      expect(toggle()).toHaveAttribute("aria-expanded", "true"),
+    );
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveAttribute("aria-expanded", "false");
+
+    // Back on the catalog, its own fold is still there…
+    await go("components");
+    expect(toggle()).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveAttribute("aria-expanded", "true");
+
+    // …and so is the Button page's.
+    await go("componentEntity");
+    await waitFor(() =>
+      expect(toggle()).toHaveAttribute("aria-expanded", "false"),
+    );
+  });
+
   it("keeps the sections above the open one at the top and the rest below", () => {
     const fetchFn = vi.fn(() => Promise.resolve(componentPage));
     const { container } = render(

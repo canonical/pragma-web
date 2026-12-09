@@ -395,10 +395,13 @@ export default function SiteNavigation({
     null,
   );
   const openSection = currentLens ?? "home";
-  // The address at which the reader folded the open section away: a new page
-  // shows its context again, so the fold needs no reset of its own.
-  const [collapsedAt, setCollapsedAt] = useState<string | null>(null);
-  const collapsed = collapsedAt === currentPath;
+  // The addresses (canonical, so equivalent URLs share one entry) at which
+  // the reader folded the open section away; empty on the server and the
+  // first client render, so both draw it expanded.
+  const [foldedAt, setFoldedAt] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const collapsed = foldedAt.has(currentPath);
   const column = useRef<HTMLDivElement>(null);
   const revealPending = useRef(false);
 
@@ -541,7 +544,12 @@ export default function SiteNavigation({
         sectionToggle: {
           open: openSection === "components",
           collapsed,
-          onToggle: () => setCollapsedAt(collapsed ? null : currentPath),
+          onToggle: () =>
+            setFoldedAt((current) => {
+              const next = new Set(current);
+              if (!next.delete(currentPath)) next.add(currentPath);
+              return next;
+            }),
         },
       }}
     >
