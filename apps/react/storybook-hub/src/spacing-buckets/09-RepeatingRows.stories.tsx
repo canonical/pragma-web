@@ -183,7 +183,8 @@ function RowComparison({ tier }: { readonly tier: Tier }) {
 
 function ProseListComparison() {
   return (
-    <section aria-label="Prose list comparison">
+    <section>
+      <h4>Prose lists</h4>
       <Row useBodyBaseline style={{ flexWrap: "wrap", inlineSize: "100%" }}>
         <Peer name="Heading 5">
           <h5>Release notes</h5>
