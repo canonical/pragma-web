@@ -11,39 +11,16 @@
 
 import { HeadProvider } from "@canonical/react-head";
 import type { ReactElement } from "react";
-import { RelayEnvironmentProvider, useLazyLoadQuery } from "react-relay";
+import { RelayEnvironmentProvider } from "react-relay";
 import type { FetchFunction } from "relay-runtime";
 import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
-import type { ComponentEntityQuery } from "#relay/__generated__/ComponentEntityQuery.graphql.js";
-import query from "#relay/__generated__/ComponentEntityQuery.graphql.js";
 import { createTestEnvironment } from "#testing";
 import formatDocumentTitle from "../../../formatDocumentTitle.js";
 import { ComponentEntityPage } from "../ComponentEntityPage/index.js";
-import { EntityAside } from "../EntityAside/index.js";
 
 /** The two captured exemplars' URIs. */
 export const BUTTON_URI = "ds:global.component.button";
 export const CARD_URI = "ds:global.component.card";
-
-function AsideFixture({ uri }: { uri: string }) {
-  const data = useLazyLoadQuery<ComponentEntityQuery>(query, {
-    uri,
-    count: 24,
-  });
-  return data.component && <EntityAside component={data.component} />;
-}
-
-export const entityAsideAt = (
-  uri: string,
-  records: RecordMap,
-  fetchFn: FetchFunction,
-): ReactElement => (
-  <RelayEnvironmentProvider
-    environment={createTestEnvironment({ records, fetchFn })}
-  >
-    <AsideFixture uri={uri} />
-  </RelayEnvironmentProvider>
-);
 
 /**
  * The entity page at `uri` over an environment seeded with `records`

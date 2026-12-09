@@ -12,7 +12,6 @@ export {
   componentsCatalogVariables,
   warmComponentsCatalog,
 } from "./catalogQuery.js";
-export * from "./EntityAside/index.js";
 export * from "./EntityHeader/index.js";
 export {
   componentEntityQueryNode,

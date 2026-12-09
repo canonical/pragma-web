@@ -65,7 +65,6 @@ const componentEntityQuerySource = (): unknown => graphql`
       ...PropertiesSection_component
       ...RelationsSection_component @arguments(count: $count)
       ...NeighbourhoodWell_component @arguments(count: $count)
-      ...EntityAside_component
     }
   }
 `;
