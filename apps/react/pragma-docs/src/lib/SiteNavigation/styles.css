@@ -252,6 +252,16 @@
     );
   }
 
+  /* A part of a family member nests one step further in. */
+  .site-navigation-rail
+    .side-navigation-item.site-navigation-child-nested
+    > .row {
+    padding-inline-start: calc(
+      var(--sidenav-expanded-content-inset, var(--sidenav-inset-inline, 0px)) +
+      2rem
+    );
+  }
+
   /* PROTOTYPE accordion (Spec 027 FR-008a, FR-008b, FR-008d; an upstream
    * candidate for SideNavigation). The sections keep their fixed order and
    * flow: the sections above the open one and its header, the open

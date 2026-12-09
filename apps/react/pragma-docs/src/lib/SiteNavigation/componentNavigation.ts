@@ -133,8 +133,13 @@ export const TIER_CLASS = "site-navigation-tier";
 /** The class on a part or family member nested under its parent. */
 export const CHILD_CLASS = "site-navigation-child";
 
-const byLabel = (a: LeafNavItem, b: LeafNavItem): number =>
-  (a.label ?? "").localeCompare(b.label ?? "", "en");
+/** Added from the second level down: a part of a family member. */
+export const NESTED_CHILD_CLASS = "site-navigation-child-nested";
+
+const byLabel = (
+  a: { readonly label?: string | null },
+  b: { readonly label?: string | null },
+): number => (a.label ?? "").localeCompare(b.label ?? "", "en");
 
 /**
  * The parts and family members to nest under a component: the entries its
@@ -168,14 +173,16 @@ function hiddenChildren(
  * navigating.
  *
  * The catalog's visibility rule applies: parts and family members are not
- * listed at the top level of a tier. While `currentUrl` is a parent's page,
- * or the page of one of its parts or family members, they are listed under
- * the parent instead (`CHILD_CLASS` rows), linking to their pages.
+ * listed at the top level of a tier. While `currentUri` (the CURIE of the
+ * current component page) is a listed component, or anything reached from it
+ * through parts and family members at any depth (a hidden family member's
+ * own parts included), the branch down to it is listed under that component
+ * (`CHILD_CLASS` rows), linking to their pages, and its tier is open.
  */
 export function componentNavItems(
   components: readonly ComponentLink[],
   hrefFor: (uri: string) => string,
-  currentUrl?: string,
+  currentUri?: string,
 ): ExpandableNavItem[] {
   const hidden = hiddenFromCatalog(
     components.map((component) => ({
@@ -190,29 +197,71 @@ export function componentNavItems(
     ...component,
     curie: component.uri,
   }));
+  const byUri = new Map(entries.map((entry) => [entry.uri, entry]));
   const listed = new Set(
     components
       .filter((component) => !hidden.has(component.graphUri))
       .map((component) => component.uri),
   );
+  const childrenOf = (uri: string): RelatedLink[] => {
+    const component = byUri.get(uri);
+    return component ? hiddenChildren(component, entries, listed) : [];
+  };
+  // The chain from `from` down to the current page, through parts and
+  // family members at any depth; `seen` guards against cycles.
+  const trailTo = (from: string, seen: Set<string>): string[] => {
+    if (from === currentUri) return [from];
+    if (seen.has(from)) return [];
+    seen.add(from);
+    for (const child of childrenOf(from)) {
+      const rest = trailTo(child.uri, seen);
+      if (rest.length > 0) return [from, ...rest];
+    }
+    return [];
+  };
+  const branch = (
+    uri: string,
+    onTrail: ReadonlySet<string>,
+    expanded: Set<string>,
+    depth: number,
+  ): LeafNavItem[] => {
+    expanded.add(uri);
+    return childrenOf(uri)
+      .map((child) => ({
+        label: child.name ?? child.uri,
+        uri: child.uri,
+      }))
+      .sort(byLabel)
+      .flatMap(({ label, uri: childUri }) => [
+        {
+          label,
+          url: hrefFor(childUri),
+          className:
+            depth > 1 ? `${CHILD_CLASS} ${NESTED_CHILD_CLASS}` : CHILD_CLASS,
+        },
+        // A parent already opened above this row is not opened again.
+        ...(onTrail.has(childUri) && !expanded.has(childUri)
+          ? branch(childUri, onTrail, expanded, depth + 1)
+          : []),
+      ]);
+  };
   for (const component of entries) {
     const documented = findComponentTier(component.tier);
     if (!documented || hidden.has(component.graphUri)) continue;
-    const url = hrefFor(component.uri);
-    const children = hiddenChildren(component, entries, listed)
-      .map((child) => ({
-        label: child.name ?? child.uri,
-        url: hrefFor(child.uri),
-        className: CHILD_CLASS,
-      }))
-      .sort(byLabel);
-    const open =
-      currentUrl !== undefined &&
-      (url === currentUrl ||
-        children.some((child) => child.url === currentUrl));
     const label = component.name ?? component.uri;
+    const onTrail = new Set(
+      currentUri === undefined ? [] : trailTo(component.uri, new Set()),
+    );
     const bucket = buckets.get(documented.slug) ?? [];
-    bucket.push({ label, items: [{ label, url }, ...(open ? children : [])] });
+    bucket.push({
+      label,
+      items: [
+        { label, url: hrefFor(component.uri) },
+        ...(onTrail.size > 0
+          ? branch(component.uri, onTrail, new Set(), 1)
+          : []),
+      ],
+    });
     buckets.set(documented.slug, bucket);
   }
   return COMPONENT_TIERS.flatMap(({ label, slug }) => {

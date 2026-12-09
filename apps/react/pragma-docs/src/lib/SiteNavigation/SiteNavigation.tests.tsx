@@ -432,16 +432,16 @@ describe("componentNavItems", () => {
     });
 
     it("nest under the parent on its page: family members, graph parts and named parts", () => {
-      expect(rows(href("ds:button"))).toEqual([
+      expect(rows("ds:button")).toEqual([
         [
           "Global",
           ["Button", "FilterButton", "IconButton", "Card", "CodeSnippet"],
         ],
       ]);
-      expect(rows(href("ds:card"))).toEqual([
+      expect(rows("ds:card")).toEqual([
         ["Global", ["Button", "Card", "Card.Header", "CodeSnippet"]],
       ]);
-      expect(rows(href("ds:global.component.snippet"))).toEqual([
+      expect(rows("ds:global.component.snippet")).toEqual([
         [
           "Global",
           [
@@ -459,7 +459,7 @@ describe("componentNavItems", () => {
       const items = componentNavItems(
         structure,
         href,
-        href("ds:global.component.snippet-header"),
+        "ds:global.component.snippet-header",
       )[0].items;
       expect(items.map((item) => item.label)).toEqual([
         "Button",
@@ -472,6 +472,86 @@ describe("componentNavItems", () => {
         href("ds:global.component.snippet-header"),
       );
       expect(items.at(-1)?.className).toBe("site-navigation-child");
+    });
+
+    describe("through a hidden parent", () => {
+      const part = (uri: string, name: string) => ({
+        uri,
+        graphUri: `https://example.com/${uri}`,
+        name,
+      });
+      const chain = [
+        link("ds:tooltip", "Tooltip", "Global", {
+          specializedBy: [{ uri: "ds:data", name: "DataTooltip" }],
+        }),
+        link("ds:data", "DataTooltip", "Global", {
+          inherits: true,
+          parts: [
+            part("ds:legend", "ChartLegend"),
+            part("ds:legend-item", "ChartLegendItem"),
+          ],
+        }),
+        link("ds:loop-a", "LoopA", "Global", {
+          specializedBy: [{ uri: "ds:loop-b", name: "LoopB" }],
+        }),
+        link("ds:loop-b", "LoopB", "Global", {
+          inherits: true,
+          parts: [
+            {
+              uri: "ds:loop-a",
+              graphUri: "https://example.com/loop-a-part",
+              name: "LoopA",
+            },
+          ],
+        }),
+      ];
+      const branch = (current?: string) =>
+        componentNavItems(chain, href, current)[0].items.map((item) => [
+          item.label,
+          item.className ?? "",
+        ]);
+
+      it("keeps the hidden family member out of the tier list", () => {
+        expect(branch()).toEqual([
+          ["LoopA", ""],
+          ["Tooltip", ""],
+        ]);
+      });
+
+      it("lists Tooltip > DataTooltip > its parts on the member's page", () => {
+        expect(branch("ds:data")).toEqual([
+          ["LoopA", ""],
+          ["Tooltip", ""],
+          ["DataTooltip", "site-navigation-child"],
+          ["ChartLegend", "site-navigation-child site-navigation-child-nested"],
+          [
+            "ChartLegendItem",
+            "site-navigation-child site-navigation-child-nested",
+          ],
+        ]);
+      });
+
+      it("keeps the whole branch open on one of the member's parts", () => {
+        const items = componentNavItems(chain, href, "ds:legend")[0].items;
+        expect(items.map((item) => item.label)).toEqual([
+          "LoopA",
+          "Tooltip",
+          "DataTooltip",
+          "ChartLegend",
+          "ChartLegendItem",
+        ]);
+        expect(items.find((item) => item.label === "ChartLegend")?.url).toBe(
+          href("ds:legend"),
+        );
+      });
+
+      it("terminates on a cycle of family members", () => {
+        expect(
+          componentNavItems(chain, href, "ds:loop-b")[0].items.map(
+            (item) => item.label,
+          ),
+        ).toEqual(["LoopA", "LoopB", "LoopA", "Tooltip"]);
+      });
     });
   });
 });

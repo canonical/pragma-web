@@ -42,6 +42,8 @@ interface NavigationState {
   readonly destinations: ReadonlyMap<string, Destination>;
   /** The list route of the lens the current page belongs to. */
   readonly currentLens: string | undefined;
+  /** The address of the current page, canonical for a component page. */
+  readonly currentPath?: string;
   /** The id of the page section the reader is in. */
   readonly currentSection?: string;
 }
@@ -64,9 +66,8 @@ function NavigationLink({
   "aria-current": ariaCurrent,
   ...props
 }: LinkComponentProps): ReactElement {
-  const { destinations, currentLens, currentSection } =
+  const { destinations, currentLens, currentPath, currentSection } =
     useContext(NavigationContext);
-  const pathname = useRouterState(({ location }) => location.pathname);
   const destination = destinations.get(href);
   if (href.startsWith("#")) {
     // A link into the current page's sections.
@@ -88,7 +89,9 @@ function NavigationLink({
     <RouteLink
       {...route}
       {...props}
-      aria-current={marked ? (href === pathname ? "page" : "true") : undefined}
+      aria-current={
+        marked ? (href === currentPath ? "page" : "true") : undefined
+      }
       aria-expanded={open}
       aria-keyshortcuts={lens?.shortcut}
     />
@@ -319,6 +322,19 @@ export default function SiteNavigation({
     (useRouterState(({ match }) =>
       match?.kind === "route" ? match.params : undefined,
     ) as Readonly<Record<string, unknown>> | undefined) ?? NO_PARAMS;
+  // The component page the reader is on, by the matched route's decoded
+  // CURIE, so equivalent addresses (an unencoded colon, a trailing slash)
+  // read as the same page.
+  const entityUri = useRouterState(({ match }) =>
+    match?.kind === "route" &&
+    match.name === "componentEntity" &&
+    typeof match.params.uri === "string"
+      ? match.params.uri
+      : undefined,
+  );
+  const currentPath = entityUri
+    ? router.buildPath("componentEntity", { params: { uri: entityUri } })
+    : pathname;
   const sections = usePageContents(contentsSource, params);
   const currentSection = useCurrentSection(sections.map(({ id }) => id));
   const lenses = useMemo(
@@ -424,12 +440,12 @@ export default function SiteNavigation({
             });
             return entity;
           },
-          pathname,
+          entityUri,
         )
       : []) {
       // The page's own sections follow its row, inside its tier.
       const items = tier.items.flatMap((item) =>
-        item.url === pathname
+        item.url === currentPath
           ? [
               item,
               ...sections.map(({ id, title }) => ({
@@ -450,8 +466,8 @@ export default function SiteNavigation({
   destinations.set(signIn, { to: "account", search: { auth: "1" } });
 
   // The row of the current page, or else the open section's header.
-  const currentUrl = destinations.has(pathname)
-    ? pathname
+  const currentUrl = destinations.has(currentPath)
+    ? currentPath
     : lenses[openIndex]?.href;
 
   // Bring the active row into view on load, on navigation, and once the
@@ -499,7 +515,7 @@ export default function SiteNavigation({
 
   return (
     <NavigationContext.Provider
-      value={{ destinations, currentLens, currentSection }}
+      value={{ destinations, currentLens, currentPath, currentSection }}
     >
       <div
         className={[componentCssClassName, className].filter(Boolean).join(" ")}
