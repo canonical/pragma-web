@@ -1,45 +1,109 @@
 @layer app {
+  /* An entry: no card chrome. A hairline rule, inset by the baseline-unit
+   * rule inset, marks where the entry starts; screenshot, name and teaser
+   * sit close together beneath it. The name's link stretches over the whole
+   * entry, so the entry is one hit area holding one link. */
   .ds.catalog-item {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0;
+    min-inline-size: 0;
     list-style: none;
-    box-shadow: inset 0 0 0 1px var(--color-border-muted);
-    padding: var(--ds-spacing-inset-surface-standard-block, var(--space-200))
-      var(--ds-spacing-inset-surface-standard-inline, var(--space-200));
-    background: var(--color-background-layer2);
+    border-block-start: 1px solid var(--color-border);
+    padding-block-start: var(--reference-rule-inset);
   }
+
   .catalog-item-preview {
     aspect-ratio: 336 / 156;
     background-repeat: no-repeat;
-    margin-block-end: var(--reference-group);
+    margin-block-end: var(--space-100);
   }
-  .catalog-item-unavailable {
+
+  /* One tile per theme; CSS shows the one matching `<html>`'s theme class,
+   * or the system preference before the class is set. */
+  .catalog-item-preview-dark {
+    display: none;
+  }
+  :root.dark .catalog-item-preview-light {
+    display: none;
+  }
+  :root.dark .catalog-item-preview-dark {
+    display: grid;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .catalog-item-preview-light {
+      display: none;
+    }
+    :root:not(.light) .catalog-item-preview-dark {
+      display: grid;
+    }
+  }
+
+  .catalog-item-preview.catalog-item-unavailable {
     display: grid;
     align-items: center;
     justify-items: center;
     text-align: center;
     color: var(--color-text-muted);
+    box-shadow: inset 0 0 0 1px var(--color-border-muted);
   }
+  .catalog-item-preview-dark.catalog-item-unavailable {
+    display: none;
+  }
+  :root.dark .catalog-item-preview-light.catalog-item-unavailable {
+    display: none;
+  }
+  :root.dark .catalog-item-preview-dark.catalog-item-unavailable {
+    display: grid;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .catalog-item-preview-light.catalog-item-unavailable {
+      display: none;
+    }
+    :root:not(.light) .catalog-item-preview-dark.catalog-item-unavailable {
+      display: grid;
+    }
+  }
+
+  /* The name is a heading for the outline but reads at the body size: the
+   * catalog uses two type sizes, the 42px title size and the 16px body. */
   .ds.catalog-item .catalog-item-name {
-    margin: 0;
+    --font-size: var(--reference-body);
+    --line-height: var(--reference-line);
+    font-size: var(--reference-body);
+    line-height: var(--reference-line);
     font-weight: 600;
+    margin: 0;
     overflow-wrap: anywhere;
   }
   .catalog-item-name a {
     color: inherit;
+    text-decoration: none;
   }
-  .ds.catalog-item .catalog-item-tier {
-    margin: 0;
-    font-variant-caps: all-small-caps;
-    letter-spacing: 0.05em;
-    color: var(--color-text-muted);
+  .catalog-item-name a:focus-visible {
+    outline: none;
   }
+  .catalog-item-name a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .catalog-item-name a:focus-visible::after {
+    outline: 2px solid var(--color-focus-ring, currentColor);
+    outline-offset: 2px;
+  }
+  .ds.catalog-item:hover .catalog-item-name a {
+    text-decoration: underline;
+  }
+
   .ds.catalog-item .catalog-item-summary {
     margin: 0;
+    color: var(--color-text-muted);
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
+    line-clamp: 3;
     overflow: hidden;
   }
 }

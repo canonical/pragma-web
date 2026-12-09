@@ -2,7 +2,16 @@
   .ds.components-catalog > * {
     grid-column: 1 / -1;
   }
+  /* The lens title stays in the outline for assistive technology; the side
+   * navigation is the visible "Components". */
   .ds.components-catalog > h1 {
-    margin-block-end: var(--reference-group);
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f15f5c5ec94da0ed90eda4add8a0eb5b>>
+ * @generated SignedSource<<9d6191c608c35fc433e1b7f1f97fa91f>>
  * @lightSyntaxTransform
  */
 
@@ -217,12 +217,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "9df9d06ee74f15e40de260fd5e734715",
+    "cacheID": "c351a8cc56d572b7584bf95994d08c68",
     "id": null,
     "metadata": {},
     "name": "ComponentsCatalogQuery",
     "operationKind": "query",
-    "text": "query ComponentsCatalogQuery(\n  $count: Int!\n  $cursor: String\n) {\n  ...CatalogList_query_1G22uz\n}\n\nfragment CatalogItem_component on Component {\n  uri\n  _meta {\n    curie\n  }\n  name\n  summary\n  tier {\n    uri\n    name\n  }\n}\n\nfragment CatalogList_query_1G22uz on Query {\n  components(first: $count, after: $cursor) {\n    edges {\n      node {\n        uri\n        tier {\n          name\n          uri\n        }\n        ...CatalogItem_component\n        __typename\n      }\n      cursor\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n}\n"
+    "text": "query ComponentsCatalogQuery(\n  $count: Int!\n  $cursor: String\n) {\n  ...CatalogList_query_1G22uz\n}\n\nfragment CatalogItem_component on Component {\n  uri\n  _meta {\n    curie\n  }\n  name\n  summary\n}\n\nfragment CatalogList_query_1G22uz on Query {\n  components(first: $count, after: $cursor) {\n    edges {\n      node {\n        uri\n        tier {\n          name\n          uri\n        }\n        ...CatalogItem_component\n        __typename\n      }\n      cursor\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n}\n"
   }
 };
 })();

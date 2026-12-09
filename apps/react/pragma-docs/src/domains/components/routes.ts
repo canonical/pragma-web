@@ -4,6 +4,7 @@ import { makeLensContext } from "#lib/LensBreadcrumbs";
 import { ComponentsIcon } from "#lib/LensIcons";
 import { ComponentEntityPage } from "./ComponentEntityPage/index.js";
 import { ComponentsCatalogPage } from "./ComponentsCatalogPage/index.js";
+import { catalogSearchSchema } from "./catalogFilters.js";
 import { warmComponentsCatalog } from "./catalogQuery.js";
 import { warmComponentEntity } from "./entityQuery.js";
 
@@ -24,6 +25,8 @@ const ComponentsContext = makeLensContext({
 const routes = {
   components: route({
     url: "/components",
+    // `?filters=chips|tabs` and `?tier=<slug>`, normalised, never rejected.
+    search: catalogSearchSchema,
     content: ComponentsCatalogPage,
     warm: warmComponentsCatalog,
     meta: {

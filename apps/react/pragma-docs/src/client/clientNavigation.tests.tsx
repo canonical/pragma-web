@@ -33,7 +33,7 @@ import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createStaticRouter } from "#lib/router";
 import { createTestEnvironment } from "#testing";
-import catalogRecords from "../domains/components/__fixtures__/catalogRecords.js";
+import completeCatalogRecords from "../domains/components/__fixtures__/completeCatalogRecords.js";
 import componentEntityRecordsButton from "../domains/components/__fixtures__/componentEntityRecordsButton.js";
 import { appRoutes, notFoundRoute } from "../routes.js";
 import Shell from "../Shell.js";
@@ -69,8 +69,10 @@ const mergeRecordMaps = (...maps: readonly RecordMap[]): RecordMap => {
   return merged as unknown as RecordMap;
 };
 
+// The complete catalog (no next page): a store that still has one would
+// make the catalog read it, which this file counts as a network hit.
 const journeyRecords = mergeRecordMaps(
-  catalogRecords,
+  completeCatalogRecords,
   componentEntityRecordsButton,
 );
 

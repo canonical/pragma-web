@@ -7,6 +7,11 @@ export * from "./ComponentEntityPage/index.js";
 export * from "./ComponentsCatalogPage/index.js";
 // The domain's own surface, beside the components above.
 export {
+  CATALOG_TIERS,
+  type CatalogSearch,
+  catalogSearchSchema,
+} from "./catalogFilters.js";
+export {
   CATALOG_PAGE_SIZE,
   componentsCatalogQueryNode,
   componentsCatalogVariables,

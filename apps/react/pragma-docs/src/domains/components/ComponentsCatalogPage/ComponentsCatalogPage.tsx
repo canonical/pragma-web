@@ -42,8 +42,9 @@ const CatalogContent = (): React.ReactElement => {
  * the Rail links to). The h1 marker stays OUTSIDE the boundaries (the
  * frame suite keys the catalog canvas off `lens-components-title`), and
  * route content never suspends at Outlet level — suspension there would
- * swap the whole Shell (the PlaygroundPage precedent). No filters in v1
- * (ruling R2): the composed layout is jump-links + grouped grid only.
+ * swap the whole Shell (the PlaygroundPage precedent). The h1 is visually
+ * hidden: the side navigation is the visible "Components". The tier filter
+ * lives in `CatalogList`, its state in the URL (`?filters=`, `?tier=`).
  */
 const ComponentsCatalogPage = ({
   className,

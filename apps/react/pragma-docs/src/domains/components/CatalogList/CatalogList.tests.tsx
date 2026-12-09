@@ -1,13 +1,20 @@
 /**
- * CatalogList's grouping contract (ruling R7): Global first, other tiers
- * alphabetical, and the schema-legal null tier lands in an "Untiered"
- * bucket LAST — proven with a synthetic record map, because the live
- * graph currently has zero null tiers (the schema still allows them).
+ * CatalogList's filter contract: only the tiers in `CATALOG_TIERS` are
+ * shown (a schema-legal null tier is left out — proven with a synthetic
+ * record map, because the live graph currently has zero null tiers); the
+ * chips are a multi-select with "Select all" and "Clear selection" and an
+ * honest empty state; the tabs are a single select read from the URL.
  * Storage keys mirror the capture exactly (`components(first:100)` + the
  * `@connection` handle) so the one page query stays fulfilled.
  */
 
-import { render, screen } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import type { FetchFunction } from "relay-runtime";
 import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
 import { describe, expect, it, vi } from "vitest";
@@ -15,6 +22,7 @@ import {
   catalogPage,
   HARNESS_TEST_TIMEOUT_MS,
 } from "../__fixtures__/catalogPageHarness.js";
+import completeCatalogRecords from "../__fixtures__/completeCatalogRecords.js";
 
 const createFetchSpy = () =>
   vi.fn(() => new Promise<never>(() => {})) as ReturnType<typeof vi.fn> &
@@ -175,28 +183,30 @@ const emptyRecords = {
   },
 } as unknown as RecordMap;
 
-describe("CatalogList tier grouping", () => {
+/** The entry names on screen, in order (entry names are the h2s). */
+const entryNames = (): (string | null)[] =>
+  screen
+    .queryAllByRole("heading", { level: 2 })
+    .map((heading) => heading.textContent);
+
+const chip = (name: string): HTMLElement =>
+  within(screen.getByRole("group", { name: "Filter by tier" })).getByRole(
+    "button",
+    { name },
+  );
+
+describe("CatalogList tiers", () => {
   it(
-    "buckets a null tier as Untiered, LAST (R7), without fetching",
+    "leaves a null-tier component out of the catalog, without fetching",
     () => {
       const fetchFn = createFetchSpy();
       render(catalogPage(untieredRecords, fetchFn));
 
+      expect(entryNames()).toEqual(["Button"]);
       expect(
-        screen
-          .getAllByRole("heading", { level: 2 })
-          .map((heading) => heading.textContent),
-      ).toEqual(["Global", "Untiered"]);
-      // The orphan card renders under the bucket with the name-or-uri rule
-      // and the tier tag shows the bucket, not a blank.
-      expect(screen.getByRole("link", { name: "Orphan" })).toBeInTheDocument();
-      expect(
-        screen.getByText("Untiered", { selector: "p" }),
-      ).toBeInTheDocument();
-      // pageInfo says one page only — no pagination affordance.
-      expect(
-        screen.queryByRole("button", { name: "Load more" }),
+        screen.queryByRole("link", { name: "Orphan" }),
       ).not.toBeInTheDocument();
+      expect(screen.queryByText("Untiered")).not.toBeInTheDocument();
       expect(fetchFn).not.toHaveBeenCalled();
     },
     HARNESS_TEST_TIMEOUT_MS,
@@ -208,16 +218,136 @@ describe("CatalogList tier grouping", () => {
       const fetchFn = createFetchSpy();
       render(catalogPage(emptyRecords, fetchFn));
 
-      // No tier headings, no cards — the empty state instead (unreachable
-      // while the live graph carries components, cheap to have).
-      expect(screen.queryAllByRole("heading", { level: 2 })).toEqual([]);
-      expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+      expect(entryNames()).toEqual([]);
       expect(
-        screen.getByText("No components in the graph."),
+        screen.getByText("No components in the catalog."),
       ).toBeInTheDocument();
       expect(
         screen.queryByRole("button", { name: "Load more" }),
       ).not.toBeInTheDocument();
+      expect(fetchFn).not.toHaveBeenCalled();
+    },
+    HARNESS_TEST_TIMEOUT_MS,
+  );
+});
+
+describe("CatalogList chips (?filters=chips, the default)", () => {
+  it(
+    "toggles a tier, selects all, clears the selection, shows the empty state",
+    () => {
+      const fetchFn = createFetchSpy();
+      render(catalogPage(completeCatalogRecords, fetchFn));
+      const all = ["Accordion", "Button", "Card", "BlogCard", "Quote", "Rule"];
+
+      expect(entryNames()).toEqual(all);
+      expect(chip("Sites")).toHaveAttribute("aria-pressed", "true");
+
+      fireEvent.click(chip("Sites"));
+      expect(chip("Sites")).toHaveAttribute("aria-pressed", "false");
+      expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
+      expect(screen.getByText("3 components")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Clear selection" }));
+      expect(entryNames()).toEqual([]);
+      expect(chip("Global")).toHaveAttribute("aria-pressed", "false");
+      expect(
+        screen.getByText(
+          "No tiers selected. Choose a tier, or select all, to show components.",
+        ),
+      ).toBeInTheDocument();
+
+      fireEvent.click(chip("Sites"));
+      expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
+
+      fireEvent.click(screen.getByRole("button", { name: "Select all" }));
+      expect(entryNames()).toEqual(all);
+      expect(chip("Global")).toHaveAttribute("aria-pressed", "true");
+      // The actions close the row, after the last chip.
+      const filter = screen.getByRole("group", { name: "Filter by tier" });
+      expect(
+        within(filter)
+          .getAllByRole("button")
+          .map((button) => button.textContent)
+          .slice(-2),
+      ).toEqual(["Select all", "Clear selection"]);
+      expect(fetchFn).not.toHaveBeenCalled();
+    },
+    HARNESS_TEST_TIMEOUT_MS,
+  );
+});
+
+describe("CatalogList tabs (?filters=tabs)", () => {
+  it(
+    "reads the selected tier from the URL, All first",
+    () => {
+      const fetchFn = createFetchSpy();
+      render(
+        catalogPage(completeCatalogRecords, fetchFn, {
+          url: "/components?filters=tabs&tier=sites",
+        }),
+      );
+
+      const tabs = screen.getByRole("navigation", { name: "Filter by tier" });
+      const links = within(tabs).getAllByRole("link");
+      expect(links.map((link) => link.textContent)).toEqual([
+        "All",
+        "Global",
+        "Apps",
+        "Global/DataViews",
+        "Sites",
+        "Sites/WebComponentsPrototype",
+      ]);
+      expect(within(tabs).getByRole("link", { name: "Sites" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      expect(
+        within(tabs).getByRole("link", { name: "All" }),
+      ).not.toHaveAttribute("aria-current");
+      expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
+      expect(
+        screen.queryByRole("group", { name: "Filter by tier" }),
+      ).not.toBeInTheDocument();
+      expect(fetchFn).not.toHaveBeenCalled();
+    },
+    HARNESS_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "selects one tier at a time on click, in place",
+    async () => {
+      const fetchFn = createFetchSpy();
+      render(
+        catalogPage(completeCatalogRecords, fetchFn, {
+          url: "/components?filters=tabs",
+          interactive: true,
+        }),
+      );
+      const tabs = screen.getByRole("navigation", { name: "Filter by tier" });
+      expect(within(tabs).getByRole("link", { name: "All" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      expect(entryNames()).toHaveLength(6);
+
+      fireEvent.click(within(tabs).getByRole("link", { name: "Global" }));
+      await waitFor(() => {
+        expect(entryNames()).toEqual(["Accordion", "Button", "Card"]);
+      });
+      expect(
+        within(tabs).getByRole("link", { name: "Global" }),
+      ).toHaveAttribute("aria-current", "page");
+
+      fireEvent.click(within(tabs).getByRole("link", { name: "Apps" }));
+      expect(
+        await screen.findByText("No components in this tier."),
+      ).toBeInTheDocument();
+      expect(entryNames()).toEqual([]);
+
+      fireEvent.click(within(tabs).getByRole("link", { name: "All" }));
+      await waitFor(() => {
+        expect(entryNames()).toHaveLength(6);
+      });
       expect(fetchFn).not.toHaveBeenCalled();
     },
     HARNESS_TEST_TIMEOUT_MS,

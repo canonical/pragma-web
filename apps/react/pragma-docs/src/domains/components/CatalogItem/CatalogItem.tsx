@@ -1,10 +1,11 @@
 import { Link } from "@canonical/router-react";
 import type React from "react";
+import { useMemo } from "react";
 import { graphql, useFragment } from "react-relay";
 import type { CatalogItem_component$key } from "#relay/__generated__/CatalogItem_component.graphql.js";
 import catalogItemFragmentNode from "#relay/__generated__/CatalogItem_component.graphql.js";
-import previewImage from "./component-previews.webp";
-import previewManifest from "./componentPreviews.json" with { type: "json" };
+import CatalogItemPreview from "./CatalogItemPreview.js";
+import toTeaser from "./toTeaser.js";
 import type { CatalogItemProps } from "./types.js";
 import "./styles.css";
 
@@ -21,24 +22,20 @@ const catalogItemFragmentSource = (): unknown => graphql`
     }
     name
     summary
-    tier {
-      uri
-      name
-    }
   }
 `;
 void catalogItemFragmentSource;
 
 const componentCssClassName = "ds catalog-item";
-const previews: Readonly<Record<string, readonly number[] | undefined>> =
-  previewManifest.placements;
 
 /**
- * One catalog card: the component's name links to its entity page
- * (router-react `Link`, so hover-prefetch warms the store through the
- * route's `warmRouteQuery` hook), with a tier tag and a summary teaser.
- * The `params` round-trip is pinned to `resolveChipHref` by the D31 test
- * in `routeQueries.tests.ts` — cards and chips land on the same address.
+ * One catalog entry: the theme-matched screenshot, the component's name and
+ * a plain-text summary teaser, close together under a hairline rule. The
+ * name links to the entity page (router-react `Link`, so hover-prefetch
+ * warms the store through the route's `warmRouteQuery` hook) and its hit
+ * area stretches over the whole entry, so the entry holds exactly one link.
+ * The `params` round-trip is pinned to `resolveChipHref` by the D31 test in
+ * `routeQueries.tests.ts` — entries and chips land on the same address.
  */
 const CatalogItem = ({
   className,
@@ -48,42 +45,23 @@ const CatalogItem = ({
     catalogItemFragmentNode,
     component,
   );
-  const placement = previews[data._meta.curie];
-  const [column, row] = placement ?? [];
-  if (placement && (column === undefined || row === undefined)) {
-    throw new Error(`Invalid screenshot placement for ${data._meta.curie}`);
-  }
   const title = data.name ?? data._meta.curie;
+  const teaser = useMemo(
+    () => (data.summary ? toTeaser(data.summary) : ""),
+    [data.summary],
+  );
 
   return (
     <li
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
     >
-      {column !== undefined && row !== undefined ? (
-        <div
-          role="img"
-          aria-label={`${title} component screenshot (light theme)`}
-          className="catalog-item-preview"
-          style={{
-            backgroundImage: `url("${previewImage}")`,
-            backgroundSize: `${previewManifest.columns * 100}% ${previewManifest.rows * 100}%`,
-            backgroundPosition: `${(column / (previewManifest.columns - 1)) * 100}% ${(row / (previewManifest.rows - 1)) * 100}%`,
-          }}
-        />
-      ) : (
-        <div className="catalog-item-preview catalog-item-unavailable">
-          Preview unavailable
-        </div>
-      )}
-      <h3 className="catalog-item-name">
+      <CatalogItemPreview curie={data._meta.curie} title={title} />
+      <h2 className="catalog-item-name">
         <Link params={{ uri: data._meta.curie }} to="componentEntity">
           {title}
         </Link>
-      </h3>
-      <p className="catalog-item-tier">{data.tier?.name ?? "Untiered"}</p>
-      {data.summary ? (
-        <p className="catalog-item-summary">{data.summary}</p>
-      ) : null}
+      </h2>
+      {teaser ? <p className="catalog-item-summary">{teaser}</p> : null}
     </li>
   );
 };

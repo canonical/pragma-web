@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f5074ad2ff69e07f347da0ac5871760c>>
+ * @generated SignedSource<<5ac2148b26ec437950d87bb8f8a30120>>
  * @lightSyntaxTransform
  */
 
@@ -20,6 +20,10 @@ export type CatalogList_query$data = {
         readonly " $fragmentSpreads": FragmentRefs<"CatalogItem_component">;
       };
     }>;
+    readonly pageInfo: {
+      readonly endCursor: string | null | undefined;
+      readonly hasNextPage: boolean;
+    };
   };
   readonly " $fragmentType": "CatalogList_query";
 };
@@ -180,6 +184,6 @@ return {
 };
 })();
 
-(node as any).hash = "8fc104d6ec9f151a0865ca444e0a5919";
+(node as any).hash = "9786196337325fdc4732417f23e0ed66";
 
 export default node;

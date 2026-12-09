@@ -1,8 +1,6 @@
 @layer app {
   .ds.catalog-list,
-  .catalog-groups,
-  .catalog-groups > section,
-  .catalog-cards {
+  .catalog-entries {
     display: grid;
     grid-template-columns: subgrid;
     grid-column: 1 / -1;
@@ -10,52 +8,115 @@
     align-items: start;
     column-gap: var(--reference-gutter);
   }
-  .catalog-groups {
-    row-gap: var(--reference-section);
-  }
-  .catalog-groups > section > h2 {
+
+  .catalog-filters,
+  .catalog-status,
+  .catalog-empty {
     grid-column: 1 / -1;
-    overflow-wrap: anywhere;
-    border-block-start: 1px solid var(--color-text);
-    padding-block-start: var(--reference-rule-inset);
-    margin-block-end: var(--reference-group);
-    scroll-margin-block-start: var(--reference-group);
+    min-inline-size: 0;
   }
-  .catalog-list > nav {
-    grid-column: 1 / -1;
+  .catalog-filters {
     margin-block-end: var(--reference-group);
   }
-  .catalog-tier-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-100) var(--reference-group);
-    list-style: none;
-    padding: 0;
+  /* The chips' own bottom margin already opens part of the gap. */
+  .catalog-filters.catalog-chips {
+    margin-block-end: calc(var(--reference-group) - var(--space-100));
+  }
+  .catalog-status,
+  .catalog-empty {
     margin: 0;
   }
-  .catalog-tier-links a {
-    color: inherit;
+
+  /* Chips set their own trailing margins; the row only wraps them. The
+   * chip's spacing, border and size tokens point at names the app's token
+   * set does not define, so the row supplies them through the chip's own
+   * component tokens: a 32px chip (24px line, 3px padding, 1px border) at
+   * the catalog's body size. */
+  .catalog-chips {
+    --chip-font-size: var(--reference-body);
+    --chip-line-height: var(--reference-line);
+    --chip-border-width: var(--dimension-stroke-thickness-medium, 1px);
+    --chip-padding-vertical: calc(
+      var(--baseline-height, 0.25rem) -
+      var(--dimension-stroke-thickness-medium, 1px)
+    );
+    --chip-padding-horizontal: var(--space-150);
+    --chip-margin-left: var(--space-100);
+    --chip-margin-bottom: var(--space-100);
+    --chip-color-border: var(--color-border-muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    min-inline-size: 0;
+    border: 0;
+    padding: 0;
+    margin-inline: 0;
+    margin-block-start: 0;
   }
-  .catalog-cards {
+  /* The app's own graph-mention chip (`#lib/Chip`) also uses `ds chip` and
+   * styles it in this layer; rolling these chips back to the earlier layers
+   * leaves exactly Pragma's Chip styles (custom properties are untouched). */
+  .catalog-chips .ds.chip,
+  .catalog-chips .ds.chip::before {
+    all: revert-layer;
+  }
+  /* A pressed chip is a selected filter: the chip's own colour channels,
+   * inverted, so the state reads without relying on the pressed attribute. */
+  .catalog-chips .catalog-chip[aria-pressed="true"] {
+    --modifier-color-foreground-secondary: var(--color-text);
+    --modifier-color-text: var(--color-background);
+    --modifier-color-border: var(--color-text);
+    --hover--color-foreground-secondary: color-mix(
+      in oklab,
+      var(--color-text) 85%,
+      var(--color-background)
+    );
+    --active--color-foreground-secondary: color-mix(
+      in oklab,
+      var(--color-text) 75%,
+      var(--color-background)
+    );
+  }
+  .catalog-chip-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--reference-gutter);
+    margin-inline-start: auto;
+  }
+  .catalog-chip-actions > .ds.button {
+    --button-font-size: var(--reference-body);
+  }
+
+  .catalog-count {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Entries on the ruler: full width under 620px of content (four
+   * tracks), half the eight tracks at mid widths, a quarter when wide. */
+  .catalog-entries {
     list-style: none;
     padding: 0;
     margin: 0;
     row-gap: var(--reference-group);
-    align-items: stretch;
   }
-  .catalog-cards > li {
-    grid-column: span 4;
-    min-inline-size: 0;
-  }
-  .catalog-empty,
-  .catalog-more {
+  .catalog-entries > li {
     grid-column: 1 / -1;
   }
-  .catalog-more {
-    margin: 0;
+  @container component-page (width >= 620px) {
+    .catalog-entries > li {
+      grid-column: span 4;
+    }
   }
   @container component-page (width >= 1036px) {
-    .catalog-cards > li {
+    .catalog-entries > li {
       grid-column: span 2;
     }
   }
