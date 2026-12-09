@@ -14,6 +14,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -21,7 +22,7 @@ import { useRelayEnvironment } from "react-relay";
 import type { SiteRouteMeta } from "../../routes.js";
 import {
   type ComponentLink,
-  componentNavGroup,
+  componentNavItems,
   loadComponentNavigation,
 } from "./componentNavigation.js";
 import type { Destination, SiteNavigationProps } from "./types.js";
@@ -60,8 +61,8 @@ const NavigationContext = createContext<NavigationState>({
  * SideNavigation's link: the site router's `Link` for every address the
  * navigation knows, so a click is a client-side navigation. A lens keeps
  * Prism's marks: `aria-current="page"` on its list page and `"true"` on its
- * other pages, its key through `aria-keyshortcuts`, and its label as its
- * name.
+ * other pages, and its key through `aria-keyshortcuts`, which keeps the key
+ * discoverable now that no hint is drawn beside the row.
  */
 function NavigationLink({
   href = "",
@@ -83,7 +84,6 @@ function NavigationLink({
       {...props}
       aria-current={marked ? (href === pathname ? "page" : "true") : undefined}
       aria-keyshortcuts={lens?.shortcut}
-      aria-label={lens?.label}
     />
   );
 }
@@ -136,12 +136,17 @@ const subscribeMobile = (notify: () => void): (() => void) => {
 const isMobile = (): boolean => window.matchMedia(mobileQuery).matches;
 const isServerMobile = (): boolean => false;
 
+/** The class on the Components item, which discloses the component index. */
+const COMPONENTS_ITEM_CLASS = "site-navigation-components";
+
 /**
  * The navigation column: Pragma's `SideNavigation` with the site's name and
- * command palette in its header, the lenses, the component index while the
- * reader is in the Components lens, and the playground and demo sign-in in
- * its footer. Its rows are repeating rows: the tier's body line with equal
- * block padding, touching, with their labels on the tier's baseline grid.
+ * command palette in its header, the lenses, and the playground and demo
+ * sign-in in its footer. Components is an expandable item: its overview,
+ * then each documented tier and its components. It is open on the
+ * Components pages; the index loads there, or when the reader opens it.
+ * The rows are repeating rows: the tier's body line with equal block
+ * padding, touching, with their labels on the tier's baseline grid.
  */
 export default function SiteNavigation({
   className,
@@ -174,7 +179,27 @@ export default function SiteNavigation({
   const [components, setComponents] = useState<readonly ComponentLink[] | null>(
     null,
   );
+  const [wantsIndex, setWantsIndex] = useState(false);
   const inComponents = currentLens === "components";
+  const column = useRef<HTMLDivElement>(null);
+
+  // Opening Components elsewhere asks for the index too. `toggle` does not
+  // bubble, so the column listens in the capture phase.
+  useEffect(() => {
+    const node = column.current;
+    if (!node || wantsIndex) return;
+    const onToggle = ({ target }: Event): void => {
+      if (
+        target instanceof HTMLDetailsElement &&
+        target.open &&
+        target.closest(`.${COMPONENTS_ITEM_CLASS}`)
+      ) {
+        setWantsIndex(true);
+      }
+    };
+    node.addEventListener("toggle", onToggle, true);
+    return () => node.removeEventListener("toggle", onToggle, true);
+  }, [wantsIndex]);
 
   useEffect(() => {
     if (shortcuts === "off") return;
@@ -192,23 +217,31 @@ export default function SiteNavigation({
   const destinations = new Map<string, Destination>();
   const lensItems: NavItem[] = lenses.map(({ name, label, shortcut, href }) => {
     destinations.set(href, { to: name, lens: { label, shortcut } });
+    if (name !== "components") {
+      return { label, url: href, icon: lensIcons[name] };
+    }
     return {
+      key: name,
       label,
-      url: href,
       icon: lensIcons[name],
-      slot: shortcut === undefined ? undefined : <kbd>{shortcut}</kbd>,
+      className: COMPONENTS_ITEM_CLASS,
+      items: [
+        { label: "All components", url: href },
+        ...(components
+          ? componentNavItems(components, (uri) => {
+              const entity = router.buildPath("componentEntity", {
+                params: { uri },
+              });
+              destinations.set(entity, {
+                to: "componentEntity",
+                params: { uri },
+              });
+              return entity;
+            })
+          : []),
+      ],
     };
   });
-  const componentGroups =
-    inComponents && components
-      ? componentNavGroup(components, (uri) => {
-          const href = router.buildPath("componentEntity", {
-            params: { uri },
-          });
-          destinations.set(href, { to: "componentEntity", params: { uri } });
-          return href;
-        })
-      : [];
   const playground = router.buildPath("playground");
   destinations.set(playground, { to: "playground" });
   const signIn = router.buildPath("account", { search: { auth: "1" } });
@@ -223,8 +256,9 @@ export default function SiteNavigation({
     <NavigationContext.Provider value={{ destinations, currentLens }}>
       <div
         className={[componentCssClassName, className].filter(Boolean).join(" ")}
+        ref={column}
       >
-        {inComponents && components === null ? (
+        {(inComponents || wantsIndex) && components === null ? (
           <ComponentIndexLoader onLoad={setComponents} />
         ) : null}
         <SideNavigation
@@ -255,7 +289,7 @@ export default function SiteNavigation({
           LinkComponent={NavigationLink}
           root={{
             key: "site",
-            items: [{ key: "lenses", items: lensItems }, ...componentGroups],
+            items: [{ key: "lenses", items: lensItems }],
           }}
           skipTo="#prism-canvas"
         />

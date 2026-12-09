@@ -172,10 +172,13 @@
       block-size: calc(100dvh - var(--strip-h, 0px));
       box-sizing: border-box;
       overflow: auto;
-      border-block-start: 0;
-      border-inline-start: 1px solid var(--color-border-muted);
+      border: 0;
       padding: var(--reference-group) var(--reference-gutter);
-      background: var(--color-background-layer2);
+      /* The frame's panel surface, as the side navigation: shade, no rule. */
+      background: var(
+        --site-frame-panel-surface,
+        var(--color-background-layer2)
+      );
     }
     .reference-index ul {
       flex-direction: column;

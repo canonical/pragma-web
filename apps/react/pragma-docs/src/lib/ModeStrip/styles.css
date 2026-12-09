@@ -21,7 +21,6 @@
     min-block-size: var(--strip-h);
     padding-inline: var(--space-300, 1.5rem);
     padding-block: var(--space-100, 0.5rem);
-    border-block-end: 1px solid var(--color-border-muted, #ddd);
     background: var(--color-background, #fff);
   }
 

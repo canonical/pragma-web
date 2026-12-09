@@ -1,6 +1,7 @@
 /* The site's frame tokens, defined once on the frame and consumed by the
  * regions inside it: the mode strip's height, the stacking order of the
- * page's layers, and the underground surface the graph wells sink into. */
+ * page's layers, the underground surface the graph wells sink into, and the
+ * panel surface of the navigation and the on-page index. */
 @layer app {
   .site-frame {
     --strip-h: 53px;
@@ -22,16 +23,43 @@
       inset 0 0 0 1px
       color-mix(in oklab, var(--color-text, #000) 5%, transparent);
     --surface-underground-border: 1px solid var(--color-border-muted, #ddd);
+
+    /* The panel surface: the side navigation and the on-page index sit on
+     * it, a shade apart from the page, and no line divides the shell's
+     * areas. Light uses Pragma's layer2 and its navigation hover and active
+     * shades. */
+    --site-frame-panel-surface: var(--color-background-layer2);
+    --site-frame-panel-surface-hover: var(
+      --color-foreground-navigation-primary-hover
+    );
+    --site-frame-panel-surface-active: var(
+      --color-foreground-navigation-primary-active
+    );
   }
 
+  /* Pragma has no dark layer lighter than the background: its layer tokens
+   * get darker in dark mode. The dark panel is therefore the owner's
+   * literal (Spec 027 FR-004), with hover and active steps lighter still. */
   :root.dark .site-frame {
     --underground-depth: 30%;
+    --site-frame-panel-surface: #202020;
+    --site-frame-panel-surface-hover: #2b2b2b;
+    --site-frame-panel-surface-active: #333;
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not(.light) .site-frame {
       --underground-depth: 30%;
+      --site-frame-panel-surface: #202020;
+      --site-frame-panel-surface-hover: #2b2b2b;
+      --site-frame-panel-surface-active: #333;
     }
+  }
+
+  /* The navigation column is the panel, with no rule beside or below it. */
+  .site-frame > .prism-site-layout-navigation {
+    border: 0;
+    background: var(--site-frame-panel-surface);
   }
 
   .site-frame .underground {

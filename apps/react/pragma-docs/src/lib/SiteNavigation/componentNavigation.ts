@@ -1,4 +1,4 @@
-import type { NavGroup, NavItem } from "@canonical/react-ds-app";
+import type { LeafNavItem } from "@canonical/react-ds-app";
 import { graphql } from "react-relay";
 import { type Environment, fetchQuery } from "relay-runtime";
 import { COMPONENT_TIERS } from "#lib/graphBindings";
@@ -65,24 +65,30 @@ export async function loadComponentNavigation(
   return components;
 }
 
-export function componentNavGroup(
+/** The class on a tier's label row inside the Components item. */
+export const TIER_ROW_CLASS = "site-navigation-tier";
+
+/**
+ * The rows the Components item discloses after its overview link: each
+ * documented tier, in the catalog's order, as a label row followed by its
+ * components sorted by name. SideNavigation nests one level only, so a tier
+ * is a label row in the item's list rather than a disclosure of its own.
+ */
+export function componentNavItems(
   components: readonly ComponentLink[],
   hrefFor: (uri: string) => string,
-): NavGroup[] {
-  if (!components.length) return [];
+): LeafNavItem[] {
   const buckets = new Map<string, { label: string; url: string }[]>();
   for (const { tier, name, uri } of components) {
     if (!buckets.has(tier)) buckets.set(tier, []);
     buckets.get(tier)?.push({ label: name ?? uri, url: hrefFor(uri) });
   }
-  const order: readonly string[] = COMPONENT_TIERS.map(({ name }) => name);
-  const tiers = [...buckets.entries()]
-    .filter(([tier]) => order.includes(tier))
-    .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b));
-  const items: NavItem[] = tiers.map(([tier, links]) => ({
-    key: tier,
-    label: tier,
-    items: links.sort((a, b) => a.label.localeCompare(b.label, "en")),
-  }));
-  return [{ key: "component-index", label: "Component index", items }];
+  return COMPONENT_TIERS.flatMap(({ name, slug }) => {
+    const links = buckets.get(name);
+    if (!links?.length) return [];
+    return [
+      { key: `tier-${slug}`, label: name, className: TIER_ROW_CLASS },
+      ...links.sort((a, b) => a.label.localeCompare(b.label, "en")),
+    ];
+  });
 }

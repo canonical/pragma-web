@@ -8,7 +8,7 @@ import type { FetchFunction } from "relay-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { createTestEnvironment } from "#testing";
 import { appRoutes, notFoundRoute } from "../../routes.js";
-import { componentNavGroup } from "./componentNavigation.js";
+import { componentNavItems } from "./componentNavigation.js";
 import SiteNavigation from "./SiteNavigation.js";
 
 const BUTTON = "/components/ds%3Aglobal.component.button";
@@ -65,18 +65,34 @@ describe("SiteNavigation", () => {
     expect(home.closest(".side-navigation-item")).toHaveAttribute(
       "data-active",
     );
+    // No key hints are drawn; the keys stay in aria-keyshortcuts.
+    expect(
+      host.querySelector("kbd:not(.prism-command-palette-shortcut)"),
+    ).toBeNull();
     expect(
       within(lenses)
         .getAllByRole("link")
-        .map((link) => link.getAttribute("aria-label")),
+        .map((link) => [
+          link.textContent,
+          link.getAttribute("aria-keyshortcuts"),
+        ]),
     ).toEqual([
-      "Home",
-      "Components",
-      "Definitions",
-      "Standards",
-      "Journeys",
-      "Guides",
+      ["Home", "1"],
+      ["All components", "2"],
+      ["Definitions", "3"],
+      ["Standards", "4"],
+      ["Journeys", "5"],
+      ["Guides", "6"],
     ]);
+    // Components is a closed disclosure off the Components pages.
+    const components = host.querySelector(
+      ".site-navigation-components details",
+    );
+    expect(components?.querySelector("summary")?.textContent).toBe(
+      "Components",
+    );
+    expect(components).not.toHaveAttribute("open");
+    expect(within(lenses).queryByText("Component index")).toBeNull();
     expect(screen.getByRole("link", { name: "Playground" })).toHaveAttribute(
       "href",
       "/playground",
@@ -90,20 +106,62 @@ describe("SiteNavigation", () => {
     host.remove();
   });
 
-  it("lists the component index in the Components lens and marks the page", async () => {
+  it("opens Components on its pages, with the tiers and their components", async () => {
     const fetchFn = vi.fn(() => Promise.resolve(componentPage));
-    render(at(BUTTON, fetchFn as unknown as FetchFunction).tree());
+    const { container } = render(
+      at(BUTTON, fetchFn as unknown as FetchFunction).tree(),
+    );
     const lenses = screen.getByRole("navigation", { name: "Lenses" });
-    const components = within(lenses).getByRole("link", { name: "Components" });
-    // Before the index arrives the lens row stands for the page.
-    expect(components).toHaveAttribute("aria-current", "true");
+    const details = container.querySelector(
+      ".site-navigation-components details",
+    );
+    expect(details).toHaveAttribute("open");
+    const overview = within(lenses).getByRole("link", {
+      name: "All components",
+    });
+    // Before the index arrives the overview stands for the page.
+    expect(overview).toHaveAttribute("aria-current", "true");
 
     const button = await within(lenses).findByRole("link", { name: "Button" });
     expect(button).toHaveAttribute("href", BUTTON);
     expect(button).toHaveAttribute("aria-current", "page");
-    expect(components).toHaveAttribute("aria-current", "true");
+    expect(overview).toHaveAttribute("aria-current", "true");
     expect(fetchFn).toHaveBeenCalledTimes(1);
-    expect(within(lenses).getByText("Component index")).toBeInTheDocument();
+    expect(
+      [...(details?.querySelectorAll(".row") ?? [])].map(
+        (row) => row.textContent,
+      ),
+    ).toEqual([
+      "Components",
+      "All components",
+      "Global",
+      "Accordion",
+      "Button",
+      "Apps",
+      "SideNavigation",
+    ]);
+    expect(
+      container.querySelectorAll(".site-navigation-tier .row a"),
+    ).toHaveLength(0);
+  });
+
+  it("loads the index when Components is opened on another page", async () => {
+    const fetchFn = vi.fn(() => Promise.resolve(componentPage));
+    const { container } = render(
+      at("/", fetchFn as unknown as FetchFunction).tree(),
+    );
+    expect(fetchFn).not.toHaveBeenCalled();
+    const details = container.querySelector<HTMLDetailsElement>(
+      ".site-navigation-components details",
+    );
+    await act(async () => {
+      if (details) details.open = true;
+      details?.dispatchEvent(new Event("toggle"));
+    });
+    expect(
+      await screen.findByRole("link", { name: "Accordion" }),
+    ).toBeInTheDocument();
+    expect(fetchFn).toHaveBeenCalledTimes(1);
   });
 
   it("opens a lens from its key, unless the reader is typing", async () => {
@@ -125,33 +183,29 @@ describe("SiteNavigation", () => {
   });
 });
 
-describe("componentNavGroup", () => {
-  it("groups the documented tiers in their order, each sorted by name", () => {
-    const [group] = componentNavGroup(
-      [
-        { uri: "ds:b", name: "Tabs", tier: "Global" },
-        { uri: "ds:c", name: null, tier: "Apps" },
-        { uri: "ds:a", name: "Accordion", tier: "Global" },
-        { uri: "ds:d", name: "Instance", tier: "Apps/LXD" },
-        { uri: "ds:e", name: "Loose", tier: "Untiered" },
-      ],
-      (uri) => `/components/${uri}`,
-    );
-    expect(group.label).toBe("Component index");
-    expect(group.items).toEqual([
-      {
-        key: "Global",
-        label: "Global",
-        items: [
-          { label: "Accordion", url: "/components/ds:a" },
-          { label: "Tabs", url: "/components/ds:b" },
+describe("componentNavItems", () => {
+  it("lists the documented tiers in their order, each followed by its components by name", () => {
+    expect(
+      componentNavItems(
+        [
+          { uri: "ds:b", name: "Tabs", tier: "Global" },
+          { uri: "ds:c", name: null, tier: "Apps" },
+          { uri: "ds:a", name: "Accordion", tier: "Global" },
+          { uri: "ds:d", name: "Instance", tier: "Apps/LXD" },
+          { uri: "ds:e", name: "Loose", tier: "Untiered" },
         ],
-      },
+        (uri) => `/components/${uri}`,
+      ),
+    ).toEqual([
       {
-        key: "Apps",
-        label: "Apps",
-        items: [{ label: "ds:c", url: "/components/ds:c" }],
+        key: "tier-global",
+        label: "Global",
+        className: "site-navigation-tier",
       },
+      { label: "Accordion", url: "/components/ds:a" },
+      { label: "Tabs", url: "/components/ds:b" },
+      { key: "tier-apps", label: "Apps", className: "site-navigation-tier" },
+      { label: "ds:c", url: "/components/ds:c" },
     ]);
   });
 });

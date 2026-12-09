@@ -2,8 +2,9 @@
  * component's own styles; the column only supplies the repeating-row inputs
  * (SP-19: the tier's body line with 0.25rem block padding on each edge,
  * touching rows, the row container owning the first-baseline correction and
- * the closing remainder), as the Bucket 09 comparison in Storybook does, and
- * sizes the brand slot for a wordmark and the command palette. */
+ * the closing remainder), as the Bucket 09 comparison in Storybook does,
+ * takes the frame's panel surface through SideNavigation's color channels,
+ * and sizes the brand slot for a wordmark and the command palette. */
 @layer app {
   .site-navigation {
     display: flex;
@@ -78,9 +79,33 @@
     line-height: var(--ds-typography-body-line-height, var(--space-300));
   }
 
-  .site-navigation-rail kbd {
+  /* No key hints are drawn: the trigger keeps its key in
+   * `aria-keyshortcuts`, as the lens links do. */
+  .site-navigation-brand .prism-command-palette-shortcut {
+    display: none;
+  }
+
+  /* The column's surface, through SideNavigation's own channels: the
+   * navigation background its root and overflow fades read, and the row
+   * channel every row reads. */
+  .site-navigation-rail {
+    --color-foreground-navigation-primary: var(--site-frame-panel-surface);
+    --sidenav-row-background: var(--site-frame-panel-surface);
+    --sidenav-row-background-hover: var(--site-frame-panel-surface-hover);
+    --sidenav-row-background-active: var(--site-frame-panel-surface-active);
+  }
+
+  /* A tier inside the Components item labels the components after it: muted
+   * capitals, as SideNavigation's group headers are, on the same row
+   * geometry, and not interactive. */
+  .site-navigation-rail .site-navigation-tier > .row {
     color: var(--color-text-muted);
-    font: inherit;
+    text-transform: uppercase;
+    cursor: default;
+  }
+
+  .site-navigation-rail .site-navigation-tier > .row:is(:hover, :active) {
+    background: var(--sidenav-row-background);
   }
 
   @media (width >= 620px) {
@@ -114,8 +139,6 @@
 
     .site-frame > .prism-site-layout-navigation {
       overflow: auto;
-      border-block-end: 0;
-      border-inline-end: var(--space-025) solid var(--color-border-muted);
     }
 
     .site-frame > .prism-site-layout-page {
