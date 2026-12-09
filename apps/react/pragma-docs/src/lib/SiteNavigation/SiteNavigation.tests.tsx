@@ -223,6 +223,21 @@ describe("SiteNavigation", () => {
     },
   );
 
+  it("puts a rule above every section but the first, on either side of the open one", () => {
+    for (const [url, fetchFn] of [
+      ["/", undefined],
+      ["/standards/cs%3Areact.component.link_component", undefined],
+    ] as const) {
+      const { container, unmount } = render(at(url, fetchFn).tree());
+      expect(
+        [...container.querySelectorAll(".site-navigation-section")].map((row) =>
+          row.classList.contains("site-navigation-ruled"),
+        ),
+      ).toEqual([false, true, true, true, true, true]);
+      unmount();
+    }
+  });
+
   it("keeps the sections above the open one at the top and the rest below", () => {
     const fetchFn = vi.fn(() => Promise.resolve(componentPage));
     const { container } = render(

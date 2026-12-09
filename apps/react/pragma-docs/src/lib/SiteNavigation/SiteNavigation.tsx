@@ -150,6 +150,7 @@ const NO_PARAMS: Readonly<Record<string, unknown>> = {};
 
 /** Classes the accordion's layout and its type levels key on. */
 const SECTION_CLASS = "site-navigation-section";
+const RULED_CLASS = "site-navigation-ruled";
 const OVERVIEW_CLASS = "site-navigation-overview";
 const ABOVE_CLASS = "site-navigation-above";
 const OPEN_CLASS = "site-navigation-open";
@@ -396,7 +397,11 @@ export default function SiteNavigation({
     return {
       label,
       url: href,
-      className: `${SECTION_CLASS} ${place}`,
+      // A rule above every section but the first, so rules fall only between
+      // sections, whichever side of the open section they sit on.
+      className: [SECTION_CLASS, place, index > 0 ? RULED_CLASS : ""]
+        .filter(Boolean)
+        .join(" "),
       // Components opens to its tiers: its chevron says so.
       slot:
         name === "components" ? (

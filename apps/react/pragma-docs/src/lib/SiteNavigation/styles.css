@@ -182,6 +182,25 @@
     transform: rotate(180deg);
   }
 
+  /* A rule between the top-level sections, the catalog's group-rule colour
+   * at 1px. It sits above every section but the first and is drawn out of
+   * flow, so it adds no height: the rows stay 32px and on the baseline
+   * rhythm, whichever side of the open section they fall on. */
+  .site-navigation-rail .side-navigation-item.site-navigation-ruled {
+    position: relative;
+  }
+
+  .site-navigation-rail .side-navigation-item.site-navigation-ruled::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: var(--dimension-stroke-thickness-medium, 1px);
+    background: var(--color-border-muted);
+    pointer-events: none;
+    z-index: 1;
+  }
+
   /* First level, the lenses and the utilities beside them: the
    * documentation h5, bold true small caps from the mixed-case names with
    * 0.05em tracking, at the rows' own size. */
