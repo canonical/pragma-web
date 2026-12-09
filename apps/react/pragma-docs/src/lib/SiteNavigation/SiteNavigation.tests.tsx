@@ -50,7 +50,14 @@ const at = (url: string, fetchFn?: FetchFunction) => {
 };
 
 describe("SiteNavigation", () => {
-  it("server-renders Pragma's SideNavigation with the lenses and utilities", () => {
+  const sections = (root: ParentNode, state: "open" | "closed") =>
+    [...root.querySelectorAll(`.site-navigation-${state} a`)].map((link) => [
+      link.textContent,
+      link.getAttribute("aria-expanded"),
+      link.getAttribute("aria-keyshortcuts"),
+    ]);
+
+  it("server-renders one open section, from the route, and the rest closed", () => {
     const html = renderToString(at("/").tree());
     const host = document.createElement("div");
     host.innerHTML = html;
@@ -61,37 +68,22 @@ describe("SiteNavigation", () => {
     const home = within(lenses).getByRole("link", { name: "Home" });
     expect(home).toHaveAttribute("href", "/");
     expect(home).toHaveAttribute("aria-current", "page");
-    expect(home).toHaveAttribute("aria-keyshortcuts", "1");
     expect(home.closest(".side-navigation-item")).toHaveAttribute(
       "data-active",
     );
+    expect(sections(host, "open")).toEqual([["Home", "true", "1"]]);
+    // Every other section is a closed header in the same landmark.
+    expect(sections(lenses, "closed")).toEqual([
+      ["Components", "false", "2"],
+      ["Definitions", "false", "3"],
+      ["Standards", "false", "4"],
+      ["Journeys", "false", "5"],
+      ["Guides", "false", "6"],
+    ]);
     // No key hints are drawn; the keys stay in aria-keyshortcuts.
     expect(
       host.querySelector("kbd:not(.prism-command-palette-shortcut)"),
     ).toBeNull();
-    expect(
-      within(lenses)
-        .getAllByRole("link")
-        .map((link) => [
-          link.textContent,
-          link.getAttribute("aria-keyshortcuts"),
-        ]),
-    ).toEqual([
-      ["Home", "1"],
-      ["All components", "2"],
-      ["Definitions", "3"],
-      ["Standards", "4"],
-      ["Journeys", "5"],
-      ["Guides", "6"],
-    ]);
-    // Components is a closed disclosure off the Components pages.
-    const components = host.querySelector(
-      ".site-navigation-components details",
-    );
-    expect(components?.querySelector("summary")?.textContent).toBe(
-      "Components",
-    );
-    expect(components).not.toHaveAttribute("open");
     expect(within(lenses).queryByText("Component index")).toBeNull();
     expect(screen.getByRole("link", { name: "Playground" })).toHaveAttribute(
       "href",
@@ -111,26 +103,26 @@ describe("SiteNavigation", () => {
     const { container } = render(
       at(BUTTON, fetchFn as unknown as FetchFunction).tree(),
     );
-    const lenses = screen.getByRole("navigation", { name: "Lenses" });
-    const details = container.querySelector(
-      ".site-navigation-components details",
+    expect(sections(container, "open")).toEqual([["Components", "true", "2"]]);
+    const header = container.querySelector(".site-navigation-open a");
+    // Before the index arrives the open header stands for the page.
+    expect(header).toHaveAttribute("aria-current", "true");
+    expect(header?.closest(".side-navigation-item")).toHaveAttribute(
+      "data-active",
     );
-    expect(details).toHaveAttribute("open");
-    const overview = within(lenses).getByRole("link", {
-      name: "All components",
-    });
-    // Before the index arrives the overview stands for the page.
-    expect(overview).toHaveAttribute("aria-current", "true");
 
+    const lenses = screen.getByRole("navigation", { name: "Lenses" });
     const button = await within(lenses).findByRole("link", { name: "Button" });
     expect(button).toHaveAttribute("href", BUTTON);
     expect(button).toHaveAttribute("aria-current", "page");
-    expect(overview).toHaveAttribute("aria-current", "true");
-    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(header).toHaveAttribute("aria-current", "true");
     expect(
-      [...(details?.querySelectorAll(".row") ?? [])].map(
-        (row) => row.textContent,
-      ),
+      within(lenses).getByRole("link", { name: "All components" }),
+    ).toHaveAttribute("href", "/components#lens-components-title");
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    const [open, closed] = container.querySelectorAll(".side-navigation-group");
+    expect(
+      [...open.querySelectorAll(".row")].map((row) => row.textContent),
     ).toEqual([
       "Components",
       "All components",
@@ -141,29 +133,28 @@ describe("SiteNavigation", () => {
       "SideNavigation",
     ]);
     expect(
+      [...closed.querySelectorAll(".row")].map((row) => row.textContent),
+    ).toEqual(["Home", "Definitions", "Standards", "Journeys", "Guides"]);
+    expect(
       container.querySelectorAll(".site-navigation-tier .row a"),
     ).toHaveLength(0);
   });
 
-  it("loads the index when Components is opened on another page", async () => {
+  it("opens a lens's section on its other pages, without the component index", () => {
     const fetchFn = vi.fn(() => Promise.resolve(componentPage));
     const { container } = render(
-      at("/", fetchFn as unknown as FetchFunction).tree(),
+      at(
+        "/standards/cs%3Areact.component.link_component",
+        fetchFn as unknown as FetchFunction,
+      ).tree(),
+    );
+    expect(sections(container, "open")).toEqual([["Standards", "true", "4"]]);
+    expect(container.querySelector(".site-navigation-open a")).toHaveAttribute(
+      "aria-current",
+      "true",
     );
     expect(fetchFn).not.toHaveBeenCalled();
-    const details = container.querySelector<HTMLDetailsElement>(
-      ".site-navigation-components details",
-    );
-    await act(async () => {
-      if (details) details.open = true;
-      details?.dispatchEvent(new Event("toggle"));
-    });
-    expect(
-      await screen.findByRole("link", { name: "Accordion" }),
-    ).toBeInTheDocument();
-    expect(fetchFn).toHaveBeenCalledTimes(1);
   });
-
   it("opens a lens from its key, unless the reader is typing", async () => {
     const { router, tree } = at("/");
     render(tree());

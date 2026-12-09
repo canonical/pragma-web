@@ -21,7 +21,7 @@
     min-block-size: var(--strip-h);
     padding-inline: var(--space-300, 1.5rem);
     padding-block: var(--space-100, 0.5rem);
-    background: var(--color-background, #fff);
+    background: var(--site-frame-main-surface, var(--color-background, #fff));
   }
 
   /* The context slot: the frame's display toolbar, west. */
@@ -35,6 +35,9 @@
    * children to push), so the frame stays stationary. */
   .ds.mode-strip .strip-controls {
     flex: 1;
+    /* A lens's controls never widen the page on a narrow screen: alone on
+     * their line, they fit it. */
+    max-inline-size: 100%;
     display: flex;
     align-items: center;
     justify-content: flex-end;

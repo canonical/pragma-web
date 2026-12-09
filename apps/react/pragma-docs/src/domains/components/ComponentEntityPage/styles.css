@@ -180,11 +180,7 @@
       overflow: auto;
       border: 0;
       padding: var(--reference-group) var(--reference-gutter);
-      /* The frame's panel surface, as the side navigation: shade, no rule. */
-      background: var(
-        --site-frame-panel-surface,
-        var(--color-background-layer2)
-      );
+      /* No surface of its own: the index sits on the main area. */
     }
     .reference-index ul {
       flex-direction: column;

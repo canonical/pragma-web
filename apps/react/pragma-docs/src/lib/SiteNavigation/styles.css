@@ -3,7 +3,7 @@
  * (SP-19: the tier's body line with 0.25rem block padding on each edge,
  * touching rows, the row container owning the first-baseline correction and
  * the closing remainder), as the Bucket 09 comparison in Storybook does,
- * takes the frame's panel surface through SideNavigation's color channels,
+ * takes the frame's navigation surface through SideNavigation's color channels,
  * and sizes the brand slot for a wordmark and the command palette. */
 @layer app {
   .site-navigation {
@@ -89,14 +89,21 @@
    * navigation background its root and overflow fades read, and the row
    * channel every row reads. */
   .site-navigation-rail {
-    --color-foreground-navigation-primary: var(--site-frame-panel-surface);
-    --sidenav-row-background: var(--site-frame-panel-surface);
-    --sidenav-row-background-hover: var(--site-frame-panel-surface-hover);
-    --sidenav-row-background-active: var(--site-frame-panel-surface-active);
+    --color-foreground-navigation-primary: var(--site-frame-navigation-surface);
+    --sidenav-row-background: var(--site-frame-navigation-surface);
+    --sidenav-row-background-hover: var(--site-frame-navigation-surface-hover);
+    --sidenav-row-background-active: var(
+      --site-frame-navigation-surface-active
+    );
   }
 
-  /* A tier inside the Components item labels the components after it: muted
-   * capitals, as SideNavigation's group headers are, on the same row
+  /* The open section's name reads as the current section. */
+  .site-navigation-rail .site-navigation-open > .row {
+    font-weight: 700;
+  }
+
+  /* A tier inside the Components section labels the components after it:
+   * muted capitals, as SideNavigation's group headers are, on the same row
    * geometry, and not interactive. */
   .site-navigation-rail .site-navigation-tier > .row {
     color: var(--color-text-muted);
@@ -105,6 +112,40 @@
   }
 
   .site-navigation-rail .site-navigation-tier > .row:is(:hover, :active) {
+    background: var(--sidenav-row-background);
+  }
+
+  /* PROTOTYPE accordion (Spec 027 FR-008a; an upstream candidate for
+   * SideNavigation). The navigation region is the open section's scroller:
+   * its header row is pinned to the top and the closed sections' group to
+   * the bottom, beside the footer, so every section stays in view while the
+   * open section's items scroll between them. Pinning moves no row off its
+   * grid position. */
+  .site-navigation-rail .side-navigation-content {
+    overscroll-behavior: contain;
+  }
+
+  .site-navigation-rail .side-navigation-content > nav {
+    flex: 1 0 auto;
+  }
+
+  /* The header covers the list's leading baseline correction too, so rows
+   * scrolling under it never show above it. */
+  .site-navigation-rail .site-navigation-open {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    margin-block-start: calc(-1 * var(--site-navigation-row-start));
+    padding-block-start: var(--site-navigation-row-start);
+    background: var(--sidenav-row-background);
+  }
+
+  .site-navigation-rail
+    .side-navigation-group:has(> .list > .site-navigation-closed) {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    margin-block-start: auto;
     background: var(--sidenav-row-background);
   }
 

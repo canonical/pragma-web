@@ -62,7 +62,8 @@ const NavigationContext = createContext<NavigationState>({
  * navigation knows, so a click is a client-side navigation. A lens keeps
  * Prism's marks: `aria-current="page"` on its list page and `"true"` on its
  * other pages, and its key through `aria-keyshortcuts`, which keeps the key
- * discoverable now that no hint is drawn beside the row.
+ * discoverable now that no hint is drawn beside the row. A section header
+ * also states whether its section is the open one, through `aria-expanded`.
  */
 function NavigationLink({
   href = "",
@@ -76,13 +77,14 @@ function NavigationLink({
     return <a aria-current={ariaCurrent} href={href} {...props} />;
   }
 
-  const { lens, ...route } = destination;
+  const { lens, open, ...route } = destination;
   const marked = ariaCurrent || (lens && route.to === currentLens);
   return (
     <RouteLink
       {...route}
       {...props}
       aria-current={marked ? (href === pathname ? "page" : "true") : undefined}
+      aria-expanded={open}
       aria-keyshortcuts={lens?.shortcut}
     />
   );
@@ -136,17 +138,52 @@ const subscribeMobile = (notify: () => void): (() => void) => {
 const isMobile = (): boolean => window.matchMedia(mobileQuery).matches;
 const isServerMobile = (): boolean => false;
 
-/** The class on the Components item, which discloses the component index. */
-const COMPONENTS_ITEM_CLASS = "site-navigation-components";
+/** Classes on the section rows, which the accordion's layout keys on. */
+const SECTION_CLASS = "site-navigation-section";
+const OPEN_SECTION_CLASS = "site-navigation-open";
+const CLOSED_SECTION_CLASS = "site-navigation-closed";
+
+/**
+ * Keeps the active row in view inside the open section's scrolling region,
+ * between its pinned header and the closed sections pinned below it. Only
+ * the region scrolls, never the page.
+ */
+function revealActiveRow(column: HTMLElement): void {
+  const region = column.querySelector<HTMLElement>(".side-navigation-content");
+  const row = column.querySelector<HTMLElement>(
+    `.side-navigation-item[data-active]:not(.${SECTION_CLASS}) > .row`,
+  );
+  if (!region || !row) return;
+  const top =
+    column.querySelector(`.${OPEN_SECTION_CLASS}`)?.getBoundingClientRect()
+      .bottom ?? region.getBoundingClientRect().top;
+  const bottom =
+    column
+      .querySelector(`.${CLOSED_SECTION_CLASS}`)
+      ?.closest(".side-navigation-group")
+      ?.getBoundingClientRect().top ?? region.getBoundingClientRect().bottom;
+  const box = row.getBoundingClientRect();
+  if (box.top >= top && box.bottom <= bottom) return;
+  region.scrollTop += box.top - (top + bottom - box.height) / 2;
+}
 
 /**
  * The navigation column: Pragma's `SideNavigation` with the site's name and
- * command palette in its header, the lenses, and the playground and demo
- * sign-in in its footer. Components is an expandable item: its overview,
- * then each documented tier and its components. It is open on the
- * Components pages; the index loads there, or when the reader opens it.
- * The rows are repeating rows: the tier's body line with equal block
- * padding, touching, with their labels on the tier's baseline grid.
+ * command palette in its header, the sections as an accordion, and the
+ * playground and demo sign-in in its footer. The rows are repeating rows:
+ * the tier's body line with equal block padding, touching, with their
+ * labels on the tier's baseline grid.
+ *
+ * PROTOTYPE (Spec 027 FR-008a), an upstream candidate for Pragma
+ * SideNavigation, which has no accordion and nests one level. Exactly one
+ * section is open: the current page's lens, or Home on pages outside the
+ * lenses, so the server derives it from the route. The open section's
+ * header row stays pinned at the top of the navigation region while its
+ * items scroll there; the closed sections are pinned at its bottom, beside
+ * the footer's utilities, so every section stays in view. Opening a section
+ * is visiting its lens: the headers are links that expose the accordion
+ * state through `aria-expanded`. The composition uses SideNavigation's own
+ * rows and groups; styles.css only pins them.
  */
 export default function SiteNavigation({
   className,
@@ -179,27 +216,8 @@ export default function SiteNavigation({
   const [components, setComponents] = useState<readonly ComponentLink[] | null>(
     null,
   );
-  const [wantsIndex, setWantsIndex] = useState(false);
-  const inComponents = currentLens === "components";
+  const openSection = currentLens ?? "home";
   const column = useRef<HTMLDivElement>(null);
-
-  // Opening Components elsewhere asks for the index too. `toggle` does not
-  // bubble, so the column listens in the capture phase.
-  useEffect(() => {
-    const node = column.current;
-    if (!node || wantsIndex) return;
-    const onToggle = ({ target }: Event): void => {
-      if (
-        target instanceof HTMLDetailsElement &&
-        target.open &&
-        target.closest(`.${COMPONENTS_ITEM_CLASS}`)
-      ) {
-        setWantsIndex(true);
-      }
-    };
-    node.addEventListener("toggle", onToggle, true);
-    return () => node.removeEventListener("toggle", onToggle, true);
-  }, [wantsIndex]);
 
   useEffect(() => {
     if (shortcuts === "off") return;
@@ -215,42 +233,85 @@ export default function SiteNavigation({
   }, [lenses, router, shortcuts]);
 
   const destinations = new Map<string, Destination>();
-  const lensItems: NavItem[] = lenses.map(({ name, label, shortcut, href }) => {
-    destinations.set(href, { to: name, lens: { label, shortcut } });
-    if (name !== "components") {
-      return { label, url: href, icon: lensIcons[name] };
-    }
+  const sectionRow = ({
+    name,
+    label,
+    shortcut,
+    href,
+  }: (typeof lenses)[number]): NavItem => {
+    const open = name === openSection;
+    destinations.set(href, { to: name, lens: { label, shortcut }, open });
     return {
-      key: name,
       label,
+      url: href,
       icon: lensIcons[name],
-      className: COMPONENTS_ITEM_CLASS,
-      items: [
-        { label: "All components", url: href },
-        ...(components
-          ? componentNavItems(components, (uri) => {
-              const entity = router.buildPath("componentEntity", {
-                params: { uri },
-              });
-              destinations.set(entity, {
-                to: "componentEntity",
-                params: { uri },
-              });
-              return entity;
-            })
-          : []),
-      ],
+      className: `${SECTION_CLASS} ${open ? OPEN_SECTION_CLASS : CLOSED_SECTION_CLASS}`,
     };
-  });
+  };
+
+  const openLens = lenses.find(({ name }) => name === openSection);
+  const openItems: NavItem[] = openLens ? [sectionRow(openLens)] : [];
+  if (openSection === "components") {
+    // The overview link points at the catalog's heading, so its address stays
+    // distinct from the section header's for SideNavigation's index.
+    const overview = router.buildPath("components", {
+      hash: "lens-components-title",
+    });
+    destinations.set(overview, {
+      to: "components",
+      hash: "lens-components-title",
+    });
+    openItems.push(
+      { label: "All components", url: overview },
+      ...(components
+        ? componentNavItems(components, (uri) => {
+            const entity = router.buildPath("componentEntity", {
+              params: { uri },
+            });
+            destinations.set(entity, {
+              to: "componentEntity",
+              params: { uri },
+            });
+            return entity;
+          })
+        : []),
+    );
+  }
+  const closedItems = lenses
+    .filter(({ name }) => name !== openSection)
+    .map(sectionRow);
+
   const playground = router.buildPath("playground");
   destinations.set(playground, { to: "playground" });
   const signIn = router.buildPath("account", { search: { auth: "1" } });
   destinations.set(signIn, { to: "account", search: { auth: "1" } });
 
-  // The row of the current page, or else the row of its lens.
-  const currentUrl = destinations.has(pathname)
-    ? pathname
-    : lenses.find(({ name }) => name === currentLens)?.href;
+  // The row of the current page, or else the open section's header.
+  const currentUrl = destinations.has(pathname) ? pathname : openLens?.href;
+
+  // Bring the active row into view on load, on navigation, and once the
+  // component index arrives.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the index's arrival adds the row to reveal, so it re-runs the reveal.
+  useEffect(() => {
+    const node = column.current;
+    if (!node || currentUrl === undefined) return;
+    const frame = requestAnimationFrame(() => revealActiveRow(node));
+    return () => cancelAnimationFrame(frame);
+  }, [components, currentUrl]);
+
+  // …and when a phone's menu opens, since a closed menu shows no rows.
+  useEffect(() => {
+    const node = column.current;
+    if (!node) return;
+    const observer = new MutationObserver(() =>
+      requestAnimationFrame(() => revealActiveRow(node)),
+    );
+    observer.observe(node, {
+      attributeFilter: ["data-expanded"],
+      subtree: true,
+    });
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <NavigationContext.Provider value={{ destinations, currentLens }}>
@@ -258,7 +319,7 @@ export default function SiteNavigation({
         className={[componentCssClassName, className].filter(Boolean).join(" ")}
         ref={column}
       >
-        {(inComponents || wantsIndex) && components === null ? (
+        {openSection === "components" && components === null ? (
           <ComponentIndexLoader onLoad={setComponents} />
         ) : null}
         <SideNavigation
@@ -289,7 +350,10 @@ export default function SiteNavigation({
           LinkComponent={NavigationLink}
           root={{
             key: "site",
-            items: [{ key: "lenses", items: lensItems }],
+            items: [
+              { key: "open-section", items: openItems },
+              { key: "closed-sections", items: closedItems },
+            ],
           }}
           skipTo="#prism-canvas"
         />

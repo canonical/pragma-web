@@ -1,7 +1,7 @@
 /* The site's frame tokens, defined once on the frame and consumed by the
  * regions inside it: the mode strip's height, the stacking order of the
  * page's layers, the underground surface the graph wells sink into, and the
- * panel surface of the navigation and the on-page index. */
+ * navigation and main surfaces. */
 @layer app {
   .site-frame {
     --strip-h: 53px;
@@ -24,44 +24,53 @@
       color-mix(in oklab, var(--color-text, #000) 5%, transparent);
     --surface-underground-border: 1px solid var(--color-border-muted, #ddd);
 
-    /* The panel surface: the side navigation and the on-page index sit on
-     * it, a shade apart from the page, and no line divides the shell's
-     * areas. Light uses Pragma's layer2 and its navigation hover and active
-     * shades. */
-    --site-frame-panel-surface: var(--color-background-layer2);
-    --site-frame-panel-surface-hover: var(
+    /* The shell's two surfaces, a shade apart, with no line between them:
+     * the navigation surface of the side navigation, and the main surface
+     * of the toolbar strip and the page (the on-page index sits on the page
+     * and takes no surface of its own). Light uses Pragma's layer2 for the
+     * navigation, with its navigation hover and active shades, and Pragma's
+     * background for the main area. */
+    --site-frame-navigation-surface: var(--color-background-layer2);
+    --site-frame-navigation-surface-hover: var(
       --color-foreground-navigation-primary-hover
     );
-    --site-frame-panel-surface-active: var(
+    --site-frame-navigation-surface-active: var(
       --color-foreground-navigation-primary-active
     );
+    --site-frame-main-surface: var(--color-background);
+
+    background: var(--site-frame-main-surface);
   }
 
   /* Pragma has no dark layer lighter than the background: its layer tokens
-   * get darker in dark mode. The dark panel is therefore the owner's
-   * literal (Spec 027 FR-004), with hover and active steps lighter still. */
+   * get darker in dark mode. So in dark the navigation takes Pragma's
+   * background, and the main area is lifted above it with the owner's
+   * literal #202020 (Spec 027 FR-004); hover and active rows step lighter
+   * still. */
   :root.dark .site-frame {
     --underground-depth: 30%;
-    --site-frame-panel-surface: #202020;
-    --site-frame-panel-surface-hover: #2b2b2b;
-    --site-frame-panel-surface-active: #333;
+    --site-frame-navigation-surface: var(--color-background);
+    --site-frame-navigation-surface-hover: #282828;
+    --site-frame-navigation-surface-active: #303030;
+    --site-frame-main-surface: #202020;
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not(.light) .site-frame {
       --underground-depth: 30%;
-      --site-frame-panel-surface: #202020;
-      --site-frame-panel-surface-hover: #2b2b2b;
-      --site-frame-panel-surface-active: #333;
+      --site-frame-navigation-surface: var(--color-background);
+      --site-frame-navigation-surface-hover: #282828;
+      --site-frame-navigation-surface-active: #303030;
+      --site-frame-main-surface: #202020;
     }
   }
 
-  /* The navigation column is the panel, with no rule beside or below it. */
+  /* The navigation column has its own surface and no rule beside or below
+   * it. */
   .site-frame > .prism-site-layout-navigation {
     border: 0;
-    background: var(--site-frame-panel-surface);
+    background: var(--site-frame-navigation-surface);
   }
-
   .site-frame .underground {
     background: var(--surface-underground-background);
     box-shadow: var(--surface-underground-shadow);

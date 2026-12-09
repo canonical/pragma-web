@@ -69,10 +69,10 @@ export async function loadComponentNavigation(
 export const TIER_ROW_CLASS = "site-navigation-tier";
 
 /**
- * The rows the Components item discloses after its overview link: each
+ * The rows the Components section shows after its overview link: each
  * documented tier, in the catalog's order, as a label row followed by its
  * components sorted by name. SideNavigation nests one level only, so a tier
- * is a label row in the item's list rather than a disclosure of its own.
+ * is a label row in the section's list rather than a disclosure of its own.
  */
 export function componentNavItems(
   components: readonly ComponentLink[],
