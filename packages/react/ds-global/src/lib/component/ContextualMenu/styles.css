@@ -43,6 +43,52 @@
     background-color: var(--color-background);
     box-shadow: var(--contextual-menu-shadow);
 
+    &.spacing-control-group {
+      --_contextual-menu-row-inset: var(--dimension-050, 0.25rem);
+      --_contextual-menu-start: mod(
+        calc(
+          var(--ds-control-group-baseline-nudge) -
+          var(--_contextual-menu-row-inset)
+        ),
+        var(--ds-spacing-baseline)
+      );
+
+      /* The popup edge stays attached to its anchor. Its own body metrics
+         set the phase inside that edge, and whole-step rows close once. */
+      font-size: var(--ds-typography-body-font-size);
+      block-size: auto;
+      padding-block: var(--_contextual-menu-start)
+        mod(
+          calc(-1 * var(--_contextual-menu-start)),
+          var(--ds-spacing-baseline)
+        );
+
+      > :where(.contextual-menu-item),
+      > :where(.submenu-anchor) > :where(.contextual-menu-item) {
+        --_control-seat-inset: var(--_contextual-menu-row-inset);
+        align-items: start;
+        box-sizing: border-box;
+        block-size: calc-size(
+          auto,
+          round(up, size, var(--ds-spacing-baseline))
+        );
+
+        /* Keep the marks centred on the first body line as the label wraps. */
+        > .icon,
+        > .slot {
+          min-block-size: 1lh;
+          align-content: center;
+        }
+
+        > .caret {
+          margin-block-start: calc(
+            (1lh - var(--ds-typography-body-font-size)) /
+            2
+          );
+        }
+      }
+    }
+
     /* CSS-only enter/exit animation. */
     opacity: 0;
     visibility: hidden;
@@ -74,10 +120,10 @@
        color-border-muted, stroke-thickness-medium). The rule and the space
        after it take one baseline unit (8/4/4): the space after is the unit
        less the rule's own thickness, and the rows on either side touch it. */
-    .separator {
+    > .separator {
       margin: 0;
       margin-block-end: calc(
-        var(--ds-spacing-item-block) -
+        var(--ds-spacing-baseline) -
         var(--contextual-menu-divider-width, 1px)
       );
       border: none;
