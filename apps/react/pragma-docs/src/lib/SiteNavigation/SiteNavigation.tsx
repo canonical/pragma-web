@@ -292,7 +292,9 @@ function useCurrentSection(ids: readonly string[]): string | undefined {
  *   state the open one through `aria-expanded`.
  * - Inside Components, each tier is SideNavigation's own expandable row,
  *   which discloses without navigating; the current component's tier is
- *   open.
+ *   open. A tier lists no parts or family members (the catalog's
+ *   visibility rule); on a parent's page, or one of its own, they are
+ *   nested under the parent.
  * Under the current component, its page's sections are listed, like a
  * table of contents, with the one the reader is in marked
  * `aria-current="location"`. styles.css only lays out, sets the type of
@@ -410,13 +412,20 @@ export default function SiteNavigation({
       className: OVERVIEW_CLASS,
     });
     for (const tier of components
-      ? componentNavItems(components, (uri) => {
-          const entity = router.buildPath("componentEntity", {
-            params: { uri },
-          });
-          destinations.set(entity, { to: "componentEntity", params: { uri } });
-          return entity;
-        })
+      ? componentNavItems(
+          components,
+          (uri) => {
+            const entity = router.buildPath("componentEntity", {
+              params: { uri },
+            });
+            destinations.set(entity, {
+              to: "componentEntity",
+              params: { uri },
+            });
+            return entity;
+          },
+          pathname,
+        )
       : []) {
       // The page's own sections follow its row, inside its tier.
       const items = tier.items.flatMap((item) =>

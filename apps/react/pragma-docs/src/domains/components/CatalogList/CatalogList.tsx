@@ -58,11 +58,27 @@ const catalogListFragmentSource = (): unknown => graphql`
             name
           }
           # The facts catalogVisibility reads to leave out parts and
-          # family members.
+          # family members, and the edges and names the side navigation
+          # nests them from: asked for here with the same arguments as its
+          # own query, so its index reads from the store the server filled.
           subcomponents(first: 100) {
             edges {
               node {
                 uri
+                name
+                _meta {
+                  curie
+                }
+              }
+            }
+          }
+          specializedBies(first: 100) {
+            edges {
+              node {
+                name
+                _meta {
+                  curie
+                }
               }
             }
           }

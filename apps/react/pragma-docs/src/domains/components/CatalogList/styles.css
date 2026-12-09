@@ -109,6 +109,8 @@
   .catalog-chip-actions {
     display: inline-flex;
     flex-wrap: wrap;
+    /* As tall as a chip, the actions centered in it. */
+    align-self: stretch;
     align-items: center;
     gap: 0 var(--space-100);
   }

@@ -1,6 +1,7 @@
 /**
- * Adds the catalog's structure fields (`subcomponents`, `inheritsFroms`,
- * read to leave out parts and family members) to every Component record of
+ * Adds the catalog's structure fields (`subcomponents`, `specializedBies`,
+ * `inheritsFroms`, read to leave out parts and family members and to nest
+ * them in the side navigation) to every Component record of
  * a captured or synthetic record map, as connections under the catalog
  * operation's storage keys. Empty by default, which is what the live graph
  * answers for the fixture's components apart from Accordion's and Card's
@@ -21,10 +22,16 @@ const withCatalogStructure = (
       return [id, record] as const;
     }
     const subcomponentsId = `client:${id}:subcomponents(first:100)`;
+    const specializedBiesId = `client:${id}:specializedBies(first:100)`;
     const inheritsId = `client:${id}:inheritsFroms(first:1)`;
     added[subcomponentsId] = {
       __id: subcomponentsId,
       __typename: "SubcomponentConnection",
+      edges: { __refs: [] },
+    };
+    added[specializedBiesId] = {
+      __id: specializedBiesId,
+      __typename: "UIBlockConnection",
       edges: { __refs: [] },
     };
     const parent = inherits[id];
@@ -46,6 +53,7 @@ const withCatalogStructure = (
       {
         ...record,
         "subcomponents(first:100)": { __ref: subcomponentsId },
+        "specializedBies(first:100)": { __ref: specializedBiesId },
         "inheritsFroms(first:1)": { __ref: inheritsId },
       },
     ] as const;

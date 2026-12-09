@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6f1f21703edb2de35898d22c4a3b9e72>>
+ * @generated SignedSource<<47b96dbd4f70df3e28bbb6f4bc5343d8>>
  * @lightSyntaxTransform
  */
 
@@ -56,11 +56,36 @@ v2 = {
 v3 = {
   "alias": null,
   "args": null,
+  "concreteType": "EntityMeta",
+  "kind": "LinkedField",
+  "name": "_meta",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "curie",
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+},
+v4 = {
+  "alias": null,
+  "args": null,
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v4 = {
+v5 = [
+  {
+    "kind": "Literal",
+    "name": "first",
+    "value": 100
+  }
+],
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -125,24 +150,7 @@ return {
                 "plural": false,
                 "selections": [
                   (v2/*:: as any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "EntityMeta",
-                    "kind": "LinkedField",
-                    "name": "_meta",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "curie",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
+                  (v3/*:: as any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -151,20 +159,14 @@ return {
                     "name": "tier",
                     "plural": false,
                     "selections": [
-                      (v3/*:: as any*/),
+                      (v4/*:: as any*/),
                       (v2/*:: as any*/)
                     ],
                     "storageKey": null
                   },
                   {
                     "alias": null,
-                    "args": [
-                      {
-                        "kind": "Literal",
-                        "name": "first",
-                        "value": 100
-                      }
-                    ],
+                    "args": (v5/*:: as any*/),
                     "concreteType": "SubcomponentConnection",
                     "kind": "LinkedField",
                     "name": "subcomponents",
@@ -186,7 +188,9 @@ return {
                             "name": "node",
                             "plural": false,
                             "selections": [
-                              (v2/*:: as any*/)
+                              (v2/*:: as any*/),
+                              (v4/*:: as any*/),
+                              (v3/*:: as any*/)
                             ],
                             "storageKey": null
                           }
@@ -195,6 +199,43 @@ return {
                       }
                     ],
                     "storageKey": "subcomponents(first:100)"
+                  },
+                  {
+                    "alias": null,
+                    "args": (v5/*:: as any*/),
+                    "concreteType": "UIBlockConnection",
+                    "kind": "LinkedField",
+                    "name": "specializedBies",
+                    "plural": false,
+                    "selections": [
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "UIBlockEdge",
+                        "kind": "LinkedField",
+                        "name": "edges",
+                        "plural": true,
+                        "selections": [
+                          {
+                            "alias": null,
+                            "args": null,
+                            "concreteType": null,
+                            "kind": "LinkedField",
+                            "name": "node",
+                            "plural": false,
+                            "selections": [
+                              (v6/*:: as any*/),
+                              (v4/*:: as any*/),
+                              (v3/*:: as any*/),
+                              (v2/*:: as any*/)
+                            ],
+                            "storageKey": null
+                          }
+                        ],
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": "specializedBies(first:100)"
                   },
                   {
                     "alias": null,
@@ -226,7 +267,7 @@ return {
                             "name": "node",
                             "plural": false,
                             "selections": [
-                              (v4/*:: as any*/),
+                              (v6/*:: as any*/),
                               (v2/*:: as any*/)
                             ],
                             "storageKey": null
@@ -237,8 +278,8 @@ return {
                     ],
                     "storageKey": "inheritsFroms(first:1)"
                   },
-                  (v3/*:: as any*/),
-                  (v4/*:: as any*/)
+                  (v4/*:: as any*/),
+                  (v6/*:: as any*/)
                 ],
                 "storageKey": null
               },
@@ -292,16 +333,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "19bf67b1ea4ceab04bac3634d725993f",
+    "cacheID": "8fd4a84e4d8e873cf96c09f866a5ee6c",
     "id": null,
     "metadata": {},
     "name": "CatalogListPaginationQuery",
     "operationKind": "query",
-    "text": "query CatalogListPaginationQuery(\n  $count: Int!\n  $cursor: String\n) {\n  ...CatalogList_query_1G22uz\n}\n\nfragment CatalogItem_component on Component {\n  uri\n  _meta {\n    curie\n  }\n  name\n}\n\nfragment CatalogList_query_1G22uz on Query {\n  components(first: $count, after: $cursor) {\n    edges {\n      node {\n        uri\n        _meta {\n          curie\n        }\n        tier {\n          name\n          uri\n        }\n        subcomponents(first: 100) {\n          edges {\n            node {\n              uri\n            }\n          }\n        }\n        inheritsFroms(first: 1) {\n          edges {\n            node {\n              __typename\n              uri\n            }\n          }\n        }\n        ...CatalogItem_component\n        __typename\n      }\n      cursor\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n}\n"
+    "text": "query CatalogListPaginationQuery(\n  $count: Int!\n  $cursor: String\n) {\n  ...CatalogList_query_1G22uz\n}\n\nfragment CatalogItem_component on Component {\n  uri\n  _meta {\n    curie\n  }\n  name\n}\n\nfragment CatalogList_query_1G22uz on Query {\n  components(first: $count, after: $cursor) {\n    edges {\n      node {\n        uri\n        _meta {\n          curie\n        }\n        tier {\n          name\n          uri\n        }\n        subcomponents(first: 100) {\n          edges {\n            node {\n              uri\n              name\n              _meta {\n                curie\n              }\n            }\n          }\n        }\n        specializedBies(first: 100) {\n          edges {\n            node {\n              __typename\n              name\n              _meta {\n                curie\n              }\n              uri\n            }\n          }\n        }\n        inheritsFroms(first: 1) {\n          edges {\n            node {\n              __typename\n              uri\n            }\n          }\n        }\n        ...CatalogItem_component\n        __typename\n      }\n      cursor\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6f40d68a85e76c1d3a0096f8dead678c";
+(node as any).hash = "0f6f943f80ceeeb25f90e012ea75aa91";
 
 export default node;

@@ -195,6 +195,15 @@
     pointer-events: none;
   }
 
+  /* A part or family member nests one step in under its parent, in the
+   * components' own body text, from the same gutter the contents use. */
+  .site-navigation-rail .side-navigation-item.site-navigation-child > .row {
+    padding-inline-start: calc(
+      var(--sidenav-expanded-content-inset, var(--sidenav-inset-inline, 0px)) +
+      1rem
+    );
+  }
+
   /* PROTOTYPE accordion (Spec 027 FR-008a, FR-008b, FR-008d; an upstream
    * candidate for SideNavigation). The sections keep their fixed order and
    * flow: the sections above the open one and its header, the open
