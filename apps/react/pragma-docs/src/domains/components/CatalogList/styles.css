@@ -24,7 +24,7 @@
     grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     gap: var(--ds-spacing-item-block, var(--space-100)) var(--reference-group);
     min-inline-size: 0;
     margin-block-end: var(--reference-group);
@@ -32,11 +32,16 @@
   .catalog-filter-row > .catalog-filters {
     flex: 1 1 auto;
   }
+  /* The switch's label shares the chips' or tabs' baseline; the switch
+   * centers on its label. */
   .catalog-grouping {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: var(--ds-spacing-mark, var(--space-100));
     white-space: nowrap;
+  }
+  .catalog-grouping > input {
+    align-self: center;
   }
   /* The tabs read the context's primary text size (14px in Documentation);
    * the catalog keeps to its body size through the same tokens, the

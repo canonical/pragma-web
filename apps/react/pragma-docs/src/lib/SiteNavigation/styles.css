@@ -162,6 +162,22 @@
     color: var(--color-icon);
   }
 
+  /* The section chevron sits on its label's line, as Pragma's disclosure
+   * caret does in the spacing build (SideNavigation density.css: the
+   * control padding plus half the line left beside the icon). The regular
+   * build centers row contents already. */
+  .site-navigation-rail .row.spacing-control-seat-metrics > .end.slot {
+    align-self: start;
+    margin-block-start: calc(
+      var(--ds-control-padding-block) +
+      (
+        var(--ds-typography-body-line-height) -
+        var(--sidenav-icon-column-inline-size)
+      ) /
+      2
+    );
+  }
+
   .site-navigation-rail .site-navigation-open .site-navigation-chevron {
     transform: rotate(180deg);
   }
