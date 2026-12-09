@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<355b6c6e77df90d0f56abcd90770d67e>>
+ * @generated SignedSource<<dfda458cbb3062e162b964b71ff3edac>>
  * @lightSyntaxTransform
  */
 
@@ -22,6 +22,17 @@ export type ComponentEntityQuery$data = {
     readonly anatomyDsl: string | null | undefined;
     readonly decisionLog: string | null | undefined;
     readonly guidelines: string | null | undefined;
+    readonly inheritsFroms: {
+      readonly edges: ReadonlyArray<{
+        readonly node: {
+          readonly _meta: {
+            readonly curie: string;
+          };
+          readonly name: string | null | undefined;
+          readonly uri: string;
+        };
+      }>;
+    };
     readonly modifierFamilies: {
       readonly edges: ReadonlyArray<{
         readonly node: {
@@ -45,9 +56,50 @@ export type ComponentEntityQuery$data = {
       }>;
     };
     readonly name: string | null | undefined;
+    readonly specializedBies: {
+      readonly edges: ReadonlyArray<{
+        readonly node: {
+          readonly _meta: {
+            readonly curie: string;
+          };
+          readonly name: string | null | undefined;
+          readonly uri: string;
+        };
+      }>;
+    };
+    readonly subcomponents: {
+      readonly edges: ReadonlyArray<{
+        readonly node: {
+          readonly _meta: {
+            readonly curie: string;
+          };
+          readonly name: string | null | undefined;
+          readonly uri: string;
+        };
+      }>;
+    };
     readonly uri: string;
     readonly usage: string | null | undefined;
     readonly " $fragmentSpreads": FragmentRefs<"EntityHeader_component" | "NeighbourhoodWell_component" | "PropertiesSection_component" | "RelationsSection_component">;
+  } | null | undefined;
+  readonly subcomponent: {
+    readonly _meta: {
+      readonly curie: string;
+    };
+    readonly name: string | null | undefined;
+    readonly parentComponents: {
+      readonly edges: ReadonlyArray<{
+        readonly node: {
+          readonly _meta: {
+            readonly curie: string;
+          };
+          readonly name: string | null | undefined;
+          readonly uri: string;
+        };
+      }>;
+    };
+    readonly summary: string | null | undefined;
+    readonly uri: string;
   } | null | undefined;
 };
 export type ComponentEntityQuery = {
@@ -149,32 +201,124 @@ v12 = [
   }
 ],
 v13 = [
+  (v4/*:: as any*/),
+  (v3/*:: as any*/),
+  (v6/*:: as any*/)
+],
+v14 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "SubcomponentEdge",
+  "kind": "LinkedField",
+  "name": "edges",
+  "plural": true,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "Subcomponent",
+      "kind": "LinkedField",
+      "name": "node",
+      "plural": false,
+      "selections": (v13/*:: as any*/),
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+},
+v15 = [
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": null,
+    "kind": "LinkedField",
+    "name": "node",
+    "plural": false,
+    "selections": (v13/*:: as any*/),
+    "storageKey": null
+  }
+],
+v16 = [
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "UIBlockEdge",
+    "kind": "LinkedField",
+    "name": "edges",
+    "plural": true,
+    "selections": (v15/*:: as any*/),
+    "storageKey": null
+  }
+],
+v17 = [
   {
     "kind": "Literal",
     "name": "first",
     "value": 100
   }
 ],
-v14 = [
-  (v4/*:: as any*/),
-  (v3/*:: as any*/),
-  (v6/*:: as any*/)
-],
-v15 = [
+v18 = [
   {
     "kind": "Variable",
     "name": "count",
     "variableName": "count"
   }
 ],
-v16 = {
+v19 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "__typename",
+  "name": "summary",
   "storageKey": null
 },
-v17 = {
+v20 = {
+  "alias": null,
+  "args": (v2/*:: as any*/),
+  "concreteType": "Subcomponent",
+  "kind": "LinkedField",
+  "name": "subcomponent",
+  "plural": false,
+  "selections": [
+    (v3/*:: as any*/),
+    (v4/*:: as any*/),
+    (v6/*:: as any*/),
+    (v19/*:: as any*/),
+    {
+      "alias": null,
+      "args": (v12/*:: as any*/),
+      "concreteType": "ComponentConnection",
+      "kind": "LinkedField",
+      "name": "parentComponents",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "ComponentEdge",
+          "kind": "LinkedField",
+          "name": "edges",
+          "plural": true,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "Component",
+              "kind": "LinkedField",
+              "name": "node",
+              "plural": false,
+              "selections": (v13/*:: as any*/),
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+},
+v21 = {
   "alias": null,
   "args": null,
   "concreteType": "PageInfo",
@@ -192,14 +336,44 @@ v17 = {
   ],
   "storageKey": null
 },
-v18 = {
+v22 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "summary",
+  "name": "__typename",
   "storageKey": null
 },
-v19 = [
+v23 = [
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": null,
+    "kind": "LinkedField",
+    "name": "node",
+    "plural": false,
+    "selections": [
+      (v22/*:: as any*/),
+      (v4/*:: as any*/),
+      (v3/*:: as any*/),
+      (v6/*:: as any*/)
+    ],
+    "storageKey": null
+  }
+],
+v24 = [
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "UIBlockEdge",
+    "kind": "LinkedField",
+    "name": "edges",
+    "plural": true,
+    "selections": (v23/*:: as any*/),
+    "storageKey": null
+  },
+  (v21/*:: as any*/)
+],
+v25 = [
   {
     "alias": null,
     "args": null,
@@ -216,7 +390,7 @@ v19 = [
         "name": "node",
         "plural": false,
         "selections": [
-          (v16/*:: as any*/),
+          (v22/*:: as any*/),
           (v4/*:: as any*/),
           (v6/*:: as any*/),
           (v3/*:: as any*/)
@@ -226,7 +400,7 @@ v19 = [
     ],
     "storageKey": null
   },
-  (v17/*:: as any*/)
+  (v21/*:: as any*/)
 ];
 return {
   "fragment": {
@@ -257,6 +431,38 @@ return {
           {
             "alias": null,
             "args": (v12/*:: as any*/),
+            "concreteType": "SubcomponentConnection",
+            "kind": "LinkedField",
+            "name": "subcomponents",
+            "plural": false,
+            "selections": [
+              (v14/*:: as any*/)
+            ],
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": (v12/*:: as any*/),
+            "concreteType": "UIBlockConnection",
+            "kind": "LinkedField",
+            "name": "specializedBies",
+            "plural": false,
+            "selections": (v16/*:: as any*/),
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": (v12/*:: as any*/),
+            "concreteType": "UIBlockConnection",
+            "kind": "LinkedField",
+            "name": "inheritsFroms",
+            "plural": false,
+            "selections": (v16/*:: as any*/),
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": (v12/*:: as any*/),
             "concreteType": "ModifierFamilyConnection",
             "kind": "LinkedField",
             "name": "modifierFamilies",
@@ -283,7 +489,7 @@ return {
                       (v6/*:: as any*/),
                       {
                         "alias": null,
-                        "args": (v13/*:: as any*/),
+                        "args": (v17/*:: as any*/),
                         "concreteType": "ModifierConnection",
                         "kind": "LinkedField",
                         "name": "modifiers",
@@ -296,18 +502,7 @@ return {
                             "kind": "LinkedField",
                             "name": "edges",
                             "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": null,
-                                "kind": "LinkedField",
-                                "name": "node",
-                                "plural": false,
-                                "selections": (v14/*:: as any*/),
-                                "storageKey": null
-                              }
-                            ],
+                            "selections": (v15/*:: as any*/),
                             "storageKey": null
                           }
                         ],
@@ -333,18 +528,19 @@ return {
             "name": "PropertiesSection_component"
           },
           {
-            "args": (v15/*:: as any*/),
+            "args": (v18/*:: as any*/),
             "kind": "FragmentSpread",
             "name": "RelationsSection_component"
           },
           {
-            "args": (v15/*:: as any*/),
+            "args": (v18/*:: as any*/),
             "kind": "FragmentSpread",
             "name": "NeighbourhoodWell_component"
           }
         ],
         "storageKey": null
-      }
+      },
+      (v20/*:: as any*/)
     ],
     "type": "Query",
     "abstractKey": null
@@ -414,6 +610,39 @@ return {
           {
             "alias": null,
             "args": (v12/*:: as any*/),
+            "concreteType": "SubcomponentConnection",
+            "kind": "LinkedField",
+            "name": "subcomponents",
+            "plural": false,
+            "selections": [
+              (v14/*:: as any*/),
+              (v21/*:: as any*/)
+            ],
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": (v12/*:: as any*/),
+            "concreteType": "UIBlockConnection",
+            "kind": "LinkedField",
+            "name": "specializedBies",
+            "plural": false,
+            "selections": (v24/*:: as any*/),
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": (v12/*:: as any*/),
+            "concreteType": "UIBlockConnection",
+            "kind": "LinkedField",
+            "name": "inheritsFroms",
+            "plural": false,
+            "selections": (v24/*:: as any*/),
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": (v12/*:: as any*/),
             "concreteType": "ModifierFamilyConnection",
             "kind": "LinkedField",
             "name": "modifierFamilies",
@@ -440,7 +669,7 @@ return {
                       (v6/*:: as any*/),
                       {
                         "alias": null,
-                        "args": (v13/*:: as any*/),
+                        "args": (v17/*:: as any*/),
                         "concreteType": "ModifierConnection",
                         "kind": "LinkedField",
                         "name": "modifiers",
@@ -453,23 +682,7 @@ return {
                             "kind": "LinkedField",
                             "name": "edges",
                             "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": null,
-                                "kind": "LinkedField",
-                                "name": "node",
-                                "plural": false,
-                                "selections": [
-                                  (v16/*:: as any*/),
-                                  (v4/*:: as any*/),
-                                  (v3/*:: as any*/),
-                                  (v6/*:: as any*/)
-                                ],
-                                "storageKey": null
-                              }
-                            ],
+                            "selections": (v23/*:: as any*/),
                             "storageKey": null
                           }
                         ],
@@ -481,11 +694,11 @@ return {
                 ],
                 "storageKey": null
               },
-              (v17/*:: as any*/)
+              (v21/*:: as any*/)
             ],
             "storageKey": null
           },
-          (v18/*:: as any*/),
+          (v19/*:: as any*/),
           {
             "alias": null,
             "args": null,
@@ -558,7 +771,7 @@ return {
             "kind": "LinkedField",
             "name": "tier",
             "plural": false,
-            "selections": (v14/*:: as any*/),
+            "selections": (v13/*:: as any*/),
             "storageKey": null
           },
           {
@@ -598,44 +811,7 @@ return {
                 "name": "constraints",
                 "storageKey": null
               },
-              (v18/*:: as any*/)
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": (v12/*:: as any*/),
-            "concreteType": "SubcomponentConnection",
-            "kind": "LinkedField",
-            "name": "subcomponents",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "SubcomponentEdge",
-                "kind": "LinkedField",
-                "name": "edges",
-                "plural": true,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "Subcomponent",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v4/*:: as any*/),
-                      (v6/*:: as any*/),
-                      (v3/*:: as any*/)
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              },
-              (v17/*:: as any*/)
+              (v19/*:: as any*/)
             ],
             "storageKey": null
           },
@@ -646,7 +822,7 @@ return {
             "kind": "LinkedField",
             "name": "variants",
             "plural": false,
-            "selections": (v19/*:: as any*/),
+            "selections": (v25/*:: as any*/),
             "storageKey": null
           },
           {
@@ -656,45 +832,26 @@ return {
             "kind": "LinkedField",
             "name": "variantOfs",
             "plural": false,
-            "selections": (v19/*:: as any*/),
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": (v12/*:: as any*/),
-            "concreteType": "UIBlockConnection",
-            "kind": "LinkedField",
-            "name": "inheritsFroms",
-            "plural": false,
-            "selections": (v19/*:: as any*/),
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": (v12/*:: as any*/),
-            "concreteType": "UIBlockConnection",
-            "kind": "LinkedField",
-            "name": "specializedBies",
-            "plural": false,
-            "selections": (v19/*:: as any*/),
+            "selections": (v25/*:: as any*/),
             "storageKey": null
           }
         ],
         "storageKey": null
-      }
+      },
+      (v20/*:: as any*/)
     ]
   },
   "params": {
-    "cacheID": "18e68a41c760f671fb0a32f19b218116",
+    "cacheID": "8821f83a54b417ef140878a10c306b25",
     "id": null,
     "metadata": {},
     "name": "ComponentEntityQuery",
     "operationKind": "query",
-    "text": "query ComponentEntityQuery(\n  $uri: String!\n  $count: Int!\n) {\n  component(uri: $uri) {\n    name\n    uri\n    _meta {\n      curie\n    }\n    usage\n    guidelines\n    anatomyDsl\n    anatomyClassic\n    decisionLog\n    modifierFamilies(first: $count) {\n      edges {\n        node {\n          uri\n          name\n          _meta {\n            curie\n          }\n          modifiers(first: 100) {\n            edges {\n              node {\n                __typename\n                uri\n                name\n                _meta {\n                  curie\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n    ...EntityHeader_component\n    ...PropertiesSection_component\n    ...RelationsSection_component_yu5n1\n    ...NeighbourhoodWell_component_yu5n1\n  }\n}\n\nfragment EntityHeader_component on Component {\n  uri\n  _meta {\n    curie\n  }\n  name\n  summary\n  version\n  documentationStages(first: 1) {\n    edges {\n      node {\n        _meta {\n          title\n        }\n        uri\n      }\n    }\n  }\n  tier {\n    uri\n    name\n    _meta {\n      curie\n    }\n  }\n}\n\nfragment NeighbourhoodWell_component_yu5n1 on Component {\n  uri\n  name\n  _meta {\n    curie\n    type {\n      uri\n      label\n      namespace\n    }\n  }\n  tier {\n    uri\n    name\n    _meta {\n      curie\n    }\n  }\n  subcomponents(first: $count) {\n    edges {\n      node {\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n  variants(first: $count) {\n    edges {\n      node {\n        __typename\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n  variantOfs(first: $count) {\n    edges {\n      node {\n        __typename\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n  inheritsFroms(first: $count) {\n    edges {\n      node {\n        __typename\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n  specializedBies(first: $count) {\n    edges {\n      node {\n        __typename\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n  modifierFamilies(first: $count) {\n    edges {\n      node {\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n}\n\nfragment PropertiesSection_component on Component {\n  properties {\n    name\n    propertyType\n    optional\n    defaultValue\n    constraints\n    summary\n  }\n}\n\nfragment RelationsSection_component_yu5n1 on Component {\n  subcomponents(first: $count) {\n    edges {\n      node {\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n  }\n  modifierFamilies(first: $count) {\n    edges {\n      node {\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n  }\n}\n"
+    "text": "query ComponentEntityQuery(\n  $uri: String!\n  $count: Int!\n) {\n  component(uri: $uri) {\n    name\n    uri\n    _meta {\n      curie\n    }\n    usage\n    guidelines\n    anatomyDsl\n    anatomyClassic\n    decisionLog\n    subcomponents(first: $count) {\n      edges {\n        node {\n          uri\n          name\n          _meta {\n            curie\n          }\n        }\n      }\n    }\n    specializedBies(first: $count) {\n      edges {\n        node {\n          __typename\n          uri\n          name\n          _meta {\n            curie\n          }\n        }\n      }\n    }\n    inheritsFroms(first: $count) {\n      edges {\n        node {\n          __typename\n          uri\n          name\n          _meta {\n            curie\n          }\n        }\n      }\n    }\n    modifierFamilies(first: $count) {\n      edges {\n        node {\n          uri\n          name\n          _meta {\n            curie\n          }\n          modifiers(first: 100) {\n            edges {\n              node {\n                __typename\n                uri\n                name\n                _meta {\n                  curie\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n    ...EntityHeader_component\n    ...PropertiesSection_component\n    ...RelationsSection_component_yu5n1\n    ...NeighbourhoodWell_component_yu5n1\n  }\n  subcomponent(uri: $uri) {\n    name\n    uri\n    _meta {\n      curie\n    }\n    summary\n    parentComponents(first: $count) {\n      edges {\n        node {\n          uri\n          name\n          _meta {\n            curie\n          }\n        }\n      }\n    }\n  }\n}\n\nfragment EntityHeader_component on Component {\n  uri\n  _meta {\n    curie\n  }\n  name\n  summary\n  version\n  documentationStages(first: 1) {\n    edges {\n      node {\n        _meta {\n          title\n        }\n        uri\n      }\n    }\n  }\n  tier {\n    uri\n    name\n    _meta {\n      curie\n    }\n  }\n}\n\nfragment NeighbourhoodWell_component_yu5n1 on Component {\n  uri\n  name\n  _meta {\n    curie\n    type {\n      uri\n      label\n      namespace\n    }\n  }\n  tier {\n    uri\n    name\n    _meta {\n      curie\n    }\n  }\n  subcomponents(first: $count) {\n    edges {\n      node {\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n  variants(first: $count) {\n    edges {\n      node {\n        __typename\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n  variantOfs(first: $count) {\n    edges {\n      node {\n        __typename\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n  inheritsFroms(first: $count) {\n    edges {\n      node {\n        __typename\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n  specializedBies(first: $count) {\n    edges {\n      node {\n        __typename\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n  modifierFamilies(first: $count) {\n    edges {\n      node {\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n}\n\nfragment PropertiesSection_component on Component {\n  properties {\n    name\n    propertyType\n    optional\n    defaultValue\n    constraints\n    summary\n  }\n}\n\nfragment RelationsSection_component_yu5n1 on Component {\n  subcomponents(first: $count) {\n    edges {\n      node {\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n  }\n  modifierFamilies(first: $count) {\n    edges {\n      node {\n        uri\n        _meta {\n          curie\n        }\n        name\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "efca2ddafd379f2868861888147eec50";
+(node as any).hash = "54ba0da4e2a5dbc408b2f6188ab8ac08";
 
 export default node;

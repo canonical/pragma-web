@@ -9,12 +9,15 @@ import { RELATION_PAGE_SIZE } from "../entityQuery.js";
 import { NeighbourhoodWell } from "../NeighbourhoodWell/index.js";
 import { PropertiesSection } from "../PropertiesSection/index.js";
 import { RelationsSection } from "../RelationsSection/index.js";
+import AnatomySection from "./AnatomySection.js";
 import {
   ButtonExample,
   ButtonVariants,
   buttonFamilies,
 } from "./ButtonExamples.js";
 import ComponentProse from "./ComponentProse.js";
+import PartEntity from "./PartEntity.js";
+import { anatomyRelations, nodesOf } from "./relatedNodes.js";
 import type { ComponentEntityPageProps } from "./types.js";
 import "../reference.css";
 import "./styles.css";
@@ -43,6 +46,33 @@ const componentEntityQuerySource = (): unknown => graphql`
       anatomyDsl
       anatomyClassic
       decisionLog
+      subcomponents(first: $count) {
+        edges {
+          node {
+            uri
+            name
+            _meta { curie }
+          }
+        }
+      }
+      specializedBies(first: $count) {
+        edges {
+          node {
+            uri
+            name
+            _meta { curie }
+          }
+        }
+      }
+      inheritsFroms(first: $count) {
+        edges {
+          node {
+            uri
+            name
+            _meta { curie }
+          }
+        }
+      }
       modifierFamilies(first: $count) {
         edges {
           node {
@@ -65,6 +95,23 @@ const componentEntityQuerySource = (): unknown => graphql`
       ...PropertiesSection_component
       ...RelationsSection_component @arguments(count: $count)
       ...NeighbourhoodWell_component @arguments(count: $count)
+    }
+    subcomponent(uri: $uri) {
+      name
+      uri
+      _meta {
+        curie
+      }
+      summary
+      parentComponents(first: $count) {
+        edges {
+          node {
+            uri
+            name
+            _meta { curie }
+          }
+        }
+      }
     }
   }
 `;
@@ -92,14 +139,15 @@ const EntityContent = ({
     },
   );
   const component = data.component;
-  const title = component
-    ? (component.name ?? component._meta.curie)
-    : "Component not found";
+
+  if (!component && data.subcomponent) {
+    return <PartEntity part={data.subcomponent} />;
+  }
 
   if (!component) {
     return (
       <>
-        <Head title={title} />
+        <Head title="Component not found" />
         <p role="alert">
           No component found at <code>{uri}</code>. The catalog lists every
           component the graph carries.
@@ -110,15 +158,18 @@ const EntityContent = ({
 
   const isButton = component._meta.curie === "ds:global.component.button";
   const families = isButton ? buttonFamilies(component) : [];
-  const anatomy = component.anatomyDsl ?? component.anatomyClassic;
+  const anatomyContent = anatomyRelations(component);
   // The in-page index lives in the side navigation (componentSections in
   // sections.ts lists these sections in this order, by their heading ids).
   return (
     <>
-      <Head title={title} />
+      <Head title={component.name ?? component._meta.curie} />
       <div className="component-reference">
         <article className="component-entity-article">
-          <EntityHeader component={component} />
+          <EntityHeader
+            component={component}
+            specializes={nodesOf(component.inheritsFroms)}
+          />
           <div className="reference-body">
             {isButton && <ButtonExample />}
             {families.length > 0 && <ButtonVariants families={families} />}
@@ -137,15 +188,12 @@ const EntityContent = ({
                 compact
               />
             )}
-            {anatomy && (
-              <section className="reference-section" aria-labelledby="anatomy">
-                <h2 id="anatomy">Anatomy</h2>
-                <div className="reference-reading">
-                  <pre>
-                    <code>{anatomy}</code>
-                  </pre>
-                </div>
-              </section>
+            {anatomyContent.shown && (
+              <AnatomySection
+                anatomy={anatomyContent.anatomy}
+                parts={anatomyContent.parts}
+                specializedBy={anatomyContent.specializedBy}
+              />
             )}
             <PropertiesSection component={component} />
             <RelationsSection component={component} />

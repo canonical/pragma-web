@@ -5,6 +5,7 @@ import {
   componentEntityVariables,
 } from "../entityQuery.js";
 import { buttonFamilies } from "./ButtonExamples.js";
+import { anatomyRelations } from "./relatedNodes.js";
 
 type Component = NonNullable<ComponentEntityQuery["response"]["component"]>;
 
@@ -19,7 +20,7 @@ export function componentSections(component: Component): PageSection[] {
     isButton && component.modifierFamilies?.edges
       ? buttonFamilies(component)
       : [];
-  const anatomy = component.anatomyDsl ?? component.anatomyClassic;
+  const { shown: showsAnatomy } = anatomyRelations(component);
   return [
     ...(isButton ? [{ id: "example", title: "Example" }] : []),
     ...(families.length ? [{ id: "variants", title: "Variants" }] : []),
@@ -27,7 +28,7 @@ export function componentSections(component: Component): PageSection[] {
     ...(component.guidelines
       ? [{ id: "guidelines", title: "Guidelines" }]
       : []),
-    ...(anatomy ? [{ id: "anatomy", title: "Anatomy" }] : []),
+    ...(showsAnatomy ? [{ id: "anatomy", title: "Anatomy" }] : []),
     { id: "component-entity-properties", title: "Properties" },
     { id: "component-entity-relations", title: "Relations" },
     ...(component.decisionLog ? [{ id: "changes", title: "Changes" }] : []),

@@ -24,6 +24,7 @@ const bareRecords = {
     'component(uri:"ds:global.component.bare")': {
       __ref: BARE_URI,
     },
+    'subcomponent(uri:"ds:global.component.bare")': null,
   },
   [BARE_URI]: {
     __id: BARE_URI,

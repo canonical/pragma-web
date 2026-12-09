@@ -34,6 +34,20 @@
     overflow: auto;
     max-inline-size: 100%;
   }
+  /* Links to other entities read like the catalog's: the surrounding
+   * colour, no underline at rest, underline on hover and keyboard focus. */
+  .reference-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .reference-links a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .reference-links a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
   .reference-specimen {
     background: color-mix(in srgb, var(--color-text) 4%, transparent);
     padding: var(--ds-spacing-inset-surface-standard-block, var(--space-200))

@@ -3,6 +3,7 @@ import { type ReactElement, useState } from "react";
 import { graphql, useFragment } from "react-relay";
 import type { EntityHeader_component$key } from "#relay/__generated__/EntityHeader_component.graphql.js";
 import entityHeaderFragmentNode from "#relay/__generated__/EntityHeader_component.graphql.js";
+import RelatedLinks from "../ComponentEntityPage/RelatedLinks.js";
 import type { EntityHeaderProps } from "./types.js";
 import "./styles.css";
 
@@ -53,6 +54,7 @@ const componentCssClassName = "ds entity-header";
 const EntityHeader = ({
   className,
   component,
+  specializes = [],
 }: EntityHeaderProps): ReactElement => {
   const data = useFragment<EntityHeader_component$key>(
     entityHeaderFragmentNode,
@@ -83,6 +85,14 @@ const EntityHeader = ({
                 : "Untiered"}
             </dd>
           </div>
+          {specializes.length > 0 && (
+            <div>
+              <dt className="p">Specializes</dt>
+              <dd className="p">
+                <RelatedLinks nodes={specializes} />
+              </dd>
+            </div>
+          )}
           {stage && (
             <div>
               <dt className="p">Stage</dt>
