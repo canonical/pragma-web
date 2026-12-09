@@ -4,6 +4,7 @@ import { graphql, useFragment } from "react-relay";
 import type { EntityHeader_component$key } from "#relay/__generated__/EntityHeader_component.graphql.js";
 import entityHeaderFragmentNode from "#relay/__generated__/EntityHeader_component.graphql.js";
 import RelatedLinks from "../ComponentEntityPage/RelatedLinks.js";
+import EntityTitle from "./EntityTitle.js";
 import type { EntityHeaderProps } from "./types.js";
 import "./styles.css";
 
@@ -67,7 +68,7 @@ const EntityHeader = ({
     <header
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
     >
-      <h1 id="component-entity-title">{data.name ?? data._meta.curie}</h1>
+      <EntityTitle title={data.name ?? data._meta.curie} />
       <div className="reference-introduction">
         <div className="reference-reading entity-header-summary">
           {data.summary ? (

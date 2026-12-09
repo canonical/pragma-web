@@ -2,6 +2,7 @@ import { Markdown } from "@canonical/markdown-react";
 import { Head } from "@canonical/react-head";
 import type React from "react";
 import type { ComponentEntityQuery } from "#relay/__generated__/ComponentEntityQuery.graphql.js";
+import EntityTitle from "../EntityHeader/EntityTitle.js";
 import RelatedLinks from "./RelatedLinks.js";
 import { nodesOf } from "./relatedNodes.js";
 
@@ -24,7 +25,7 @@ const PartEntity = ({ part }: { readonly part: Part }): React.ReactElement => {
       <div className="component-reference">
         <article className="component-entity-article">
           <header className="ds entity-header">
-            <h1 id="component-entity-title">{title}</h1>
+            <EntityTitle title={title} />
             <div className="reference-introduction">
               <div className="reference-reading entity-header-summary">
                 {part.summary ? (
