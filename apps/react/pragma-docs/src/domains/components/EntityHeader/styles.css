@@ -12,6 +12,13 @@
     grid-column: 1 / -1;
     min-inline-size: 0;
   }
+  /* Long qualified names such as SideNavigation.SecondaryNavigation are wider
+   * than the four-column measure at the heading size. */
+  @container component-page (width < 620px) {
+    .ds.entity-header > h1 {
+      overflow-wrap: anywhere;
+    }
+  }
   .reference-metadata {
     display: grid;
     grid-template-columns: subgrid;
