@@ -125,16 +125,25 @@ describe("SiteFrame", () => {
       within(version)
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["Flat · chips", "Flat · tabs", "Cards · chips", "Cards · tabs"]);
+    ).toEqual([
+      "Thumbnails · chips",
+      "Thumbnails · tabs",
+      "List · chips",
+      "List · tabs",
+      "Cards · chips",
+      "Cards · tabs",
+    ]);
   });
 
   it("reads the selected version from the URL, the same on the server", () => {
     for (const [url, id] of [
-      ["/versioned", "flat-chips"],
+      ["/versioned", "thumbnails-chips"],
+      ["/versioned?layout=flat", "thumbnails-chips"],
+      ["/versioned?layout=list&filters=tabs", "list-tabs"],
       ["/versioned?layout=cards", "cards-chips"],
-      ["/versioned?filters=tabs", "flat-tabs"],
+      ["/versioned?filters=tabs", "thumbnails-tabs"],
       ["/versioned?layout=cards&filters=tabs&tier=sites", "cards-tabs"],
-      ["/versioned?layout=nonsense&filters=nonsense", "flat-chips"],
+      ["/versioned?layout=nonsense&filters=nonsense", "thumbnails-chips"],
     ] as const) {
       const host = document.createElement("div");
       host.innerHTML = renderToString(frame(url));
@@ -171,11 +180,11 @@ describe("SiteFrame", () => {
     expect(cardsTabs.has("tiers")).toBe(false);
     expect(version).toHaveValue("cards-tabs");
 
-    const flatChips = await choose("flat-chips");
-    expect(flatChips.get("layout")).toBe("flat");
-    expect(flatChips.get("filters")).toBe("chips");
-    expect(flatChips.has("tier")).toBe(false);
-    expect(version).toHaveValue("flat-chips");
+    const thumbnailsChips = await choose("thumbnails-chips");
+    expect(thumbnailsChips.get("layout")).toBe("thumbnails");
+    expect(thumbnailsChips.get("filters")).toBe("chips");
+    expect(thumbnailsChips.has("tier")).toBe(false);
+    expect(version).toHaveValue("thumbnails-chips");
     expect(router.getState().location.pathname).toBe("/versioned");
   });
   it("applies stored choices after hydration without a mismatch", async () => {
