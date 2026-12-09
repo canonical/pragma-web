@@ -4,20 +4,26 @@ import type { ReactNode } from "react";
  * A group heading in the left lane with its rows under it, in the reading
  * lane: the construction behind every group in the reference sections
  * (Guidelines, Anatomy, Variants). The `.reference-prose` section that holds
- * it decides the layout.
+ * it decides the layout. A group without a heading continues the group named
+ * by `labelledBy`, whose rows resume after another group.
  */
 export function ReferenceGroup({
   id,
   heading,
+  labelledBy,
   children,
 }: {
   readonly id: string;
-  readonly heading: ReactNode;
+  readonly heading?: ReactNode;
+  readonly labelledBy?: string;
   readonly children: ReactNode;
 }) {
   return (
-    <section className="reference-prose-row" aria-labelledby={id}>
-      <h3 id={id}>{heading}</h3>
+    <section
+      className="reference-prose-row"
+      aria-labelledby={heading ? id : labelledBy}
+    >
+      {heading && <h3 id={id}>{heading}</h3>}
       <div className="reference-prose-content">{children}</div>
     </section>
   );

@@ -20,7 +20,9 @@ type Family = { name: string; modifiers: readonly string[] };
 type Row = { heading: MarkdownElement; content: MarkdownContent[] };
 type Group = {
   id: string;
-  heading: MarkdownElement;
+  /** Absent on a continuation, which belongs to the group it names. */
+  heading?: MarkdownElement;
+  continuationOf?: string;
   introduction: MarkdownContent[];
   subrows: (Row & { id: string })[];
 };
@@ -91,45 +93,67 @@ function textOf(node: MarkdownContent): string {
 const same = (a: string, b: string) =>
   a.trim().toLowerCase() === b.trim().toLowerCase();
 
+const emptyText: MarkdownContent = { type: "text", value: "" };
+
 /**
  * The graph's modifier families, by name. A bold label "<family> modifier
- * family" with no text of its own, followed by rows named after that
- * family's modifiers, is a group of its own, not a row of the group it sits
- * in: it follows that group, its label as the group heading.
+ * family" followed by rows named after that family's modifiers is a group of
+ * its own, not a row of the group it sits in: its label is the group heading,
+ * its own blocks (text, images, diagrams) the group's introduction, and the
+ * modifier rows its rows. The group is cut out where it stands, so the
+ * source order holds: rows after the family continue the parent group
+ * without a heading of their own.
  */
 function pullOutFamilies(group: Group, families: readonly Family[]): Group[] {
-  const pulled: Group[] = [];
-  let subrows = group.subrows;
-  for (const family of families) {
-    const start = subrows.findIndex(
-      (subrow) =>
-        same(textOf(subrow.heading), `${family.name} modifier family`) &&
-        subrow.content.every((node) => textOf(node).trim() === ""),
-    );
-    if (start < 0) continue;
-    let end = start + 1;
+  const out: Group[] = [];
+  let current: Group = { ...group, subrows: [] };
+  let continued = 0;
+  let first = true;
+  const flush = () => {
+    if (first || current.subrows.length > 0) out.push(current);
+    first = false;
+  };
+  let index = 0;
+  while (index < group.subrows.length) {
+    const label = group.subrows[index];
+    const family = label
+      ? families.find((candidate) =>
+          same(textOf(label.heading), `${candidate.name} modifier family`),
+        )
+      : undefined;
+    let end = index + 1;
     while (
-      end < subrows.length &&
+      family &&
+      end < group.subrows.length &&
       family.modifiers.some((name) =>
-        same(
-          textOf(subrows[end]?.heading ?? { type: "text", value: "" }),
-          name,
-        ),
+        same(textOf(group.subrows[end]?.heading ?? emptyText), name),
       )
     ) {
       end += 1;
     }
-    const label = subrows[start];
-    if (!label || end === start + 1) continue;
-    pulled.push({
-      id: label.id,
-      heading: label.heading,
-      introduction: [],
-      subrows: subrows.slice(start + 1, end),
-    });
-    subrows = [...subrows.slice(0, start), ...subrows.slice(end)];
+    if (label && family && end > index + 1) {
+      flush();
+      out.push({
+        id: label.id,
+        heading: label.heading,
+        introduction: label.content,
+        subrows: group.subrows.slice(index + 1, end),
+      });
+      continued += 1;
+      current = {
+        id: `${group.id}-continued-${continued}`,
+        continuationOf: group.id,
+        introduction: [],
+        subrows: [],
+      };
+      index = end;
+    } else if (label) {
+      current.subrows.push(label);
+      index += 1;
+    }
   }
-  return [{ ...group, subrows }, ...pulled];
+  flush();
+  return out;
 }
 
 export default function ComponentProse({
@@ -194,7 +218,12 @@ export default function ComponentProse({
         <ReferenceGroup
           id={group.id}
           key={group.id}
-          heading={<ProseTree nodes={group.heading.children} prefix={prefix} />}
+          labelledBy={group.continuationOf}
+          heading={
+            group.heading && (
+              <ProseTree nodes={group.heading.children} prefix={prefix} />
+            )
+          }
         >
           {group.introduction.length > 0 && (
             <div className="reference-reading">
