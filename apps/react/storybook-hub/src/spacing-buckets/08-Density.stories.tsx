@@ -137,7 +137,7 @@ export const Density: Story = {
               <p>Body text</p>
             </Peer>
             <Peer name="Badge, standalone" target=".badge-label, .badge">
-              <Badge value={42} placement="standalone" />
+              <Badge value={42} className="spacing-text-seat" />
             </Peer>
             <Peer
               name="Badge, static tab indicator"

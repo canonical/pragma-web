@@ -68,7 +68,7 @@ const actions: readonly Sample[] = [
   { name: "Dismissible Chip", fixture: <Chip value="LTS" onDismiss={noop} /> },
   {
     name: "Standalone Badge",
-    fixture: <Badge value={12} placement="standalone" />,
+    fixture: <Badge value={12} className="spacing-text-seat" />,
     target: ".badge-label",
   },
 ];

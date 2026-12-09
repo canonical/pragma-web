@@ -73,7 +73,7 @@
     text-align: center;
   }
 
-  .ds.badge.badge-standalone {
+  .ds.badge.spacing-text-seat {
     --_badge-standalone-pad: var(--badge-padding-vertical);
     --_badge-standalone-margin: var(--badge-margin-bottom);
     --_badge-line: var(--ds-typography-body-line-height);
@@ -127,7 +127,7 @@
     }
   }
 
-  .ds.badge.badge-standalone > .badge-label {
+  .ds.badge.spacing-text-seat > .badge-label {
     /* Start the label box at the seat origin. Its own padding sets the
        baseline and its parent paints around the middle of the body line. */
     display: block;

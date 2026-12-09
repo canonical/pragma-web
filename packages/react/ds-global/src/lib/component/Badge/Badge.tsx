@@ -13,7 +13,6 @@ const Badge = ({
   value,
   className,
   criticality,
-  placement,
   humanizeOptions,
   pluralizeOptions,
   ...props
@@ -24,21 +23,16 @@ const Badge = ({
     pluralizeOptions,
   });
 
-  const standalone = placement === "standalone";
+  const hasTextSeat = className?.split(/\s+/).includes("spacing-text-seat");
   return (
     <span
       title={title}
-      className={[
-        componentCssClassName,
-        criticality,
-        standalone && "badge-standalone spacing-text-seat",
-        className,
-      ]
+      className={[componentCssClassName, criticality, className]
         .filter(Boolean)
         .join(" ")}
       {...props}
     >
-      {standalone ? (
+      {hasTextSeat ? (
         <span className="badge-label">{displayValue}</span>
       ) : (
         displayValue

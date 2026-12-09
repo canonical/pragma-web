@@ -22,9 +22,6 @@ type OwnProps = {
    */
   criticality?: ModifierFamily<"criticality">;
 
-  /** Align a Badge that owns its line to the body-text grid. Omit within prose and controls. */
-  placement?: "standalone";
-
   /**
    * Options for humanizing the numeric value displayed in the badge.
    */
