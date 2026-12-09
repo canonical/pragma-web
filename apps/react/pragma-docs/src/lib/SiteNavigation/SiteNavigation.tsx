@@ -193,7 +193,8 @@ function revealActiveRow(column: HTMLElement): void {
  * or the last section once the page is scrolled to its end.
  * IntersectionObservers report headings crossing that line, and entering
  * or leaving the view; the headings are found by id at each update, since
- * the page may render them anew after hydration.
+ * they may arrive after the index: the server streams a page's content in
+ * after its frame, and a navigation renders the new page after its index.
  */
 function useCurrentSection(ids: readonly string[]): string | undefined {
   const [current, setCurrent] = useState<string | undefined>(undefined);
