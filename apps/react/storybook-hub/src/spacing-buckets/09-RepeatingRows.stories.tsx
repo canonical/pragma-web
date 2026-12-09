@@ -181,6 +181,46 @@ function RowComparison({ tier }: { readonly tier: Tier }) {
   );
 }
 
+function ProseListComparison() {
+  return (
+    <section aria-label="Prose list comparison">
+      <Row useBodyBaseline style={{ flexWrap: "wrap", inlineSize: "100%" }}>
+        <Peer name="Heading 5">
+          <h5>Release notes</h5>
+        </Peer>
+        <Peer name="Body text">
+          <p>Release notes</p>
+        </Peer>
+        {(["ul", "ol"] as const).map((List) => (
+          <Peer
+            key={List}
+            name={List === "ul" ? "Unordered list" : "Ordered list"}
+            target="li, p"
+            measure="lines"
+          >
+            <div style={{ maxInlineSize: "14rem" }}>
+              <List
+                className="ds spacing-text-seat"
+                start={List === "ol" ? 9 : undefined}
+              >
+                <li>Check the installed release.</li>
+                <li>
+                  Review the release notes and confirm each host is ready.
+                  <ul>
+                    <li>Ubuntu LTS</li>
+                  </ul>
+                </li>
+                <li value={List === "ol" ? 123 : undefined}>Start setup.</li>
+              </List>
+              <p>Continue with setup.</p>
+            </div>
+          </Peer>
+        ))}
+      </Row>
+    </section>
+  );
+}
+
 export const RepeatingRows: Story = {
   name: "09 Repeating rows",
   render: () => (
@@ -191,6 +231,7 @@ export const RepeatingRows: Story = {
       {(tier) => (
         <>
           <RowComparison tier={tier} />
+          <ProseListComparison />
           <MixedDataTable />
         </>
       )}
