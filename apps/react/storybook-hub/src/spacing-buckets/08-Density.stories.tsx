@@ -89,7 +89,7 @@ export const Density: Story = {
               </table>
             </Peer>
           </Row>
-          <MixedDataTable />
+          <MixedDataTable badgeInChip />
           <h3 className="h5">Always-dense indicators</h3>
           <p>
             The navigation guide follows the Machines label. The bare table

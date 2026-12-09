@@ -19,7 +19,7 @@ const mixedRows = storyMachines.slice(0, 5).map((machine) => ({
       : machine.name.replace(".example.com", ""),
 }));
 
-const columns = [
+const createColumns = (badgeInChip: boolean): DataTableColumn[] => [
   {
     id: "name",
     header: "Host",
@@ -32,8 +32,12 @@ const columns = [
     id: "status",
     header: "Count",
     sizing: { kind: "fixed", px: 118 },
-    cell: ({ value }) =>
-      value === "running" ? <Badge value={1} /> : <Chip value="1" />,
+    cell: ({ value, rowId }) => {
+      if (badgeInChip && rowId === "m-01") {
+        return <Chip value="VM" badge={<Badge value={1} />} />;
+      }
+      return value === "running" ? <Badge value={1} /> : <Chip value="1" />;
+    },
   },
   {
     id: "action",
@@ -41,9 +45,14 @@ const columns = [
     sizing: { kind: "fixed", px: 108 },
     cell: () => <Button importance="secondary">Edit</Button>,
   },
-] satisfies DataTableColumn[];
+];
 
-export function MixedDataTable() {
+const standardColumns = createColumns(false);
+const nestedBadgeColumns = createColumns(true);
+const indicatorGuide =
+  "Alder has a Badge inside its Chip. Cedar shows a Badge. Dogwood shows a Chip.";
+
+export function MixedDataTable({ badgeInChip }: { badgeInChip?: boolean }) {
   const provider = useMachineProvider({
     source: () => createMachineSource({ rows: mixedRows }),
   });
@@ -66,7 +75,7 @@ export function MixedDataTable() {
             <DataTable
               label="Machines with counts and actions"
               provider={provider}
-              columns={columns}
+              columns={badgeInChip ? nestedBadgeColumns : standardColumns}
               style={{
                 inlineSize:
                   "min(28rem, calc(100vw - 2 * var(--ds-spacing-inset-surface-standard-inline)))",
@@ -78,6 +87,7 @@ export function MixedDataTable() {
           <Button importance="secondary">Edit</Button>
         </Peer>
       </Row>
+      {badgeInChip && <p>{indicatorGuide}</p>}
       <p>
         When a host name wraps, counts and actions sit below its first baseline.
       </p>
