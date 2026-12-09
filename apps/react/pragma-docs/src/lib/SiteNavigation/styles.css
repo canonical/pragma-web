@@ -152,35 +152,21 @@
     font-weight: var(--typography-weight-semi-bold, 600);
   }
 
-  /* Third level, the components, and the page's contents are plain body
-   * text. The contents sit under the current page's row on a deeper indent
-   * and a slightly different band, so they read as the page's contents
-   * rather than more components. The section the reader is in takes the
-   * text color and a mark at the contents' edge. The row's own inline inset
-   * is the expanded content inset, or the row inset where SideNavigation
-   * has no expanded inset. */
+  /* Third level, the components: plain body text. The current page's
+   * sections follow its row on the same keyline, in the muted text color,
+   * so the four levels differ by type alone. The section the reader is in
+   * takes the full text color and a dot centered in the gutter between the
+   * panel edge and the labels. The dot is drawn outside the row's flow, so
+   * nothing moves when it moves. The gutter is the expanded content inset,
+   * or the row inset where SideNavigation has no expanded inset. */
   .site-navigation-rail .side-navigation-item.site-navigation-contents > .row {
-    --site-navigation-contents-edge: var(
+    --site-navigation-contents-gutter: var(
       --sidenav-expanded-content-inset,
       var(--sidenav-inset-inline, 0px)
     );
+    --site-navigation-contents-dot: 0.375rem;
     position: relative;
-    padding-inline-start: calc(
-      var(--site-navigation-contents-edge) +
-      var(--ds-spacing-item-inline, 0.5rem)
-    );
-    background: color-mix(
-      in oklab,
-      var(--sidenav-row-background),
-      var(--color-text) 5%
-    );
     color: var(--color-text-muted);
-  }
-
-  .site-navigation-rail
-    .side-navigation-item.site-navigation-contents
-    > .row:hover {
-    background: var(--sidenav-row-background-hover);
   }
 
   .site-navigation-rail
@@ -194,26 +180,69 @@
     > .row[aria-current]::before {
     content: "";
     position: absolute;
-    inset-block: 0;
-    inset-inline-start: var(--site-navigation-contents-edge);
-    inline-size: var(--dimension-stroke-thickness-large, 3px);
-    background: var(--color-icon);
+    inset-block-start: calc(50% - var(--site-navigation-contents-dot) / 2);
+    inset-inline-start: calc(
+      (
+        var(--site-navigation-contents-gutter) -
+        var(--site-navigation-contents-dot)
+      ) /
+      2
+    );
+    inline-size: var(--site-navigation-contents-dot);
+    block-size: var(--site-navigation-contents-dot);
+    border-radius: 50%;
+    background: currentColor;
     pointer-events: none;
   }
-  /* PROTOTYPE accordion (Spec 027 FR-008a, FR-008b; an upstream candidate
-   * for SideNavigation). The navigation region is the open section's
-   * scroller. The sections in their fixed order split around it: those
-   * above it and its own header are pinned to the top, those below it to
-   * the bottom beside the footer, and its items scroll between them. The
-   * groups follow one another without a gap, and pinning moves no row off
-   * its grid position. */
+
+  /* PROTOTYPE accordion (Spec 027 FR-008a, FR-008b, FR-008d; an upstream
+   * candidate for SideNavigation). The sections keep their fixed order and
+   * flow: the sections above the open one and its header, the open
+   * section's items, then the sections below it straight after its last
+   * row. The navigation region is only as tall as its rows and does not
+   * grow; the footer's auto margin keeps Playground and Demo sign-in at the
+   * panel's bottom. When the open section is taller than the room left, the
+   * region shrinks to fit and scrolls: the header group sticks to its top,
+   * the sections below stick to its bottom, and only the open section's
+   * items move. Sticky positioning does nothing until the region
+   * overflows, so no script measures anything. */
   .site-navigation-rail .side-navigation-content {
+    flex: 0 1 auto;
     overscroll-behavior: contain;
   }
 
   .site-navigation-rail .side-navigation-content > nav {
-    flex: 1 0 auto;
+    flex: none;
     gap: 0;
+  }
+
+  /* The region's groups read as one run of touching rows: the first-baseline
+   * correction opens the run and the closing remainder ends it, but no
+   * group boundary inside the run adds either. Rows are whole grid steps
+   * tall, so every label stays on the grid. */
+  .site-navigation-rail
+    .side-navigation-content
+    .side-navigation-group:has(+ .side-navigation-group)
+    > .list {
+    padding-block-end: 0;
+  }
+
+  .site-navigation-rail
+    .side-navigation-content
+    .side-navigation-group
+    + .side-navigation-group
+    > .list {
+    padding-block-start: 0;
+  }
+
+  .site-navigation-rail > .side-navigation-footer {
+    margin-block-start: auto;
+  }
+
+  /* Only the region gives up room when the open section overflows. */
+  .site-navigation-rail
+    > :is(.side-navigation-header, .side-navigation-footer) {
+    flex-shrink: 0;
   }
 
   .site-navigation-rail
@@ -229,10 +258,8 @@
     position: sticky;
     inset-block-end: 0;
     z-index: 1;
-    margin-block-start: auto;
     background: var(--sidenav-row-background);
   }
-
   /* While more of the open section lies below, its list fades into the
    * pinned sections instead of ending on a hard edge. */
   @container scroll-state(scrollable: bottom) {

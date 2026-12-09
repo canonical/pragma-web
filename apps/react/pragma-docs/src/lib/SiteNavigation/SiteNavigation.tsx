@@ -155,8 +155,9 @@ const CONTENTS_CLASS = "site-navigation-contents";
 
 /**
  * Keeps the active row, and the page's index under it, in view inside the
- * open section's scrolling region, between the sections pinned above and
- * below it. Only the region scrolls, never the page.
+ * open section's scrolling region, between the sections stuck above and
+ * below it when the region overflows. Only the region scrolls, never the
+ * page.
  */
 function revealActiveRow(column: HTMLElement): void {
   const region = column.querySelector<HTMLElement>(".side-navigation-content");
@@ -277,14 +278,16 @@ function useCurrentSection(ids: readonly string[]): string | undefined {
  * the tier's body line with equal block padding, touching, with their
  * labels on the tier's baseline grid.
  *
- * PROTOTYPE (Spec 027 FR-008a, FR-008b), an upstream candidate for Pragma
- * SideNavigation, which has no accordion, nests one level and has no
- * in-page index. Two accordion levels:
+ * PROTOTYPE (Spec 027 FR-008a, FR-008b, FR-008d), an upstream candidate
+ * for Pragma SideNavigation, which has no accordion, nests one level and
+ * has no in-page index. Two accordion levels:
  * - Sections, in their fixed order. Exactly one is open: the current
  *   page's lens, or Home outside the lenses, so the server derives it from
- *   the route. The sections above it and its own header are pinned to the
- *   top of the navigation region, the sections below it to the bottom
- *   beside the footer's utilities, and its items scroll between them.
+ *   the route. The sections below it follow its last row; only when its
+ *   items overflow the panel do the sections above it and its header stick
+ *   to the top of the navigation region and the sections below it to the
+ *   bottom, while its items scroll between them. The footer's utilities
+ *   stay at the panel's bottom.
  *   Opening a section is visiting its lens: the headers are links that
  *   state the open one through `aria-expanded`.
  * - Inside Components, each tier is SideNavigation's own expandable row,
@@ -292,8 +295,8 @@ function useCurrentSection(ids: readonly string[]): string | undefined {
  *   open.
  * Under the current component, its page's sections are listed, like a
  * table of contents, with the one the reader is in marked
- * `aria-current="location"`. styles.css only pins, indents and shades
- * SideNavigation's rows.
+ * `aria-current="location"`. styles.css only lays out, sets the type of
+ * and marks SideNavigation's rows.
  */
 export default function SiteNavigation({
   className,
