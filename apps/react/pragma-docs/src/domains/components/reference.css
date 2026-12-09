@@ -14,7 +14,7 @@
        than the muted rules inside sections without reading as full ink. */
     --reference-rule: color-mix(
       in oklab,
-      var(--color-border) 70%,
+      var(--color-border) 75%,
       var(--color-background)
     );
   }
