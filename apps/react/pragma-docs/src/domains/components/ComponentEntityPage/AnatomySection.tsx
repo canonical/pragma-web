@@ -1,4 +1,5 @@
 import type React from "react";
+import { ReferenceGroup } from "./ReferenceGroup.js";
 import RelatedLinks from "./RelatedLinks.js";
 import type { RelatedNode } from "./relatedNodes.js";
 
@@ -21,14 +22,11 @@ const LinkRow = ({
   readonly nodes: readonly RelatedNode[];
 }): React.ReactElement | null =>
   nodes.length === 0 ? null : (
-    <section className="reference-prose-row" aria-labelledby={id}>
-      <h3 id={id}>{label}</h3>
-      <div className="reference-prose-content">
-        <div className="reference-reading">
-          <RelatedLinks nodes={nodes} />
-        </div>
+    <ReferenceGroup id={id} heading={label}>
+      <div className="reference-reading">
+        <RelatedLinks nodes={nodes} />
       </div>
-    </section>
+    </ReferenceGroup>
   );
 
 /**

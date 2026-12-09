@@ -5,15 +5,25 @@ import {
 } from "@canonical/markdown-core";
 import { defaultComponents, MarkdownTree } from "@canonical/markdown-react";
 import { type ComponentProps, useMemo } from "react";
+import { ReferenceGroup, ReferenceSubrow } from "./ReferenceGroup.js";
 
 type OwnProps = {
   source: string;
   heading: string;
   scope: string;
   compact?: boolean;
+  /** The component's modifier families, to group their guideline rows. */
+  families?: readonly Family[];
 };
 type Props = OwnProps & Omit<ComponentProps<"section">, keyof OwnProps>;
+type Family = { name: string; modifiers: readonly string[] };
 type Row = { heading: MarkdownElement; content: MarkdownContent[] };
+type Group = {
+  id: string;
+  heading: MarkdownElement;
+  introduction: MarkdownContent[];
+  subrows: (Row & { id: string })[];
+};
 
 function headingDepth(node: MarkdownContent): number {
   return node.type === "element" && /^h[1-6]$/.test(node.tagName)
@@ -73,11 +83,61 @@ function ProseTree({
   );
 }
 
+function textOf(node: MarkdownContent): string {
+  if (node.type === "text") return node.value;
+  return node.type === "element" ? node.children.map(textOf).join("") : "";
+}
+
+const same = (a: string, b: string) =>
+  a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * The graph's modifier families, by name. A bold label "<family> modifier
+ * family" with no text of its own, followed by rows named after that
+ * family's modifiers, is a group of its own, not a row of the group it sits
+ * in: it follows that group, its label as the group heading.
+ */
+function pullOutFamilies(group: Group, families: readonly Family[]): Group[] {
+  const pulled: Group[] = [];
+  let subrows = group.subrows;
+  for (const family of families) {
+    const start = subrows.findIndex(
+      (subrow) =>
+        same(textOf(subrow.heading), `${family.name} modifier family`) &&
+        subrow.content.every((node) => textOf(node).trim() === ""),
+    );
+    if (start < 0) continue;
+    let end = start + 1;
+    while (
+      end < subrows.length &&
+      family.modifiers.some((name) =>
+        same(
+          textOf(subrows[end]?.heading ?? { type: "text", value: "" }),
+          name,
+        ),
+      )
+    ) {
+      end += 1;
+    }
+    const label = subrows[start];
+    if (!label || end === start + 1) continue;
+    pulled.push({
+      id: label.id,
+      heading: label.heading,
+      introduction: [],
+      subrows: subrows.slice(start + 1, end),
+    });
+    subrows = [...subrows.slice(0, start), ...subrows.slice(end)];
+  }
+  return [{ ...group, subrows }, ...pulled];
+}
+
 export default function ComponentProse({
   source,
   heading,
   scope,
   compact = false,
+  families = [],
   className,
   ...props
 }: Props) {
@@ -87,6 +147,33 @@ export default function ComponentProse({
     [source, prefix],
   );
   const { introduction, rows } = groupBlocks(tree.children);
+  const groups = rows.flatMap((row, index) => {
+    const id =
+      typeof row.heading.properties.id === "string"
+        ? row.heading.properties.id
+        : `${scope}-group-${index}`;
+    if (!compact) {
+      return [
+        { id, heading: row.heading, introduction: row.content, subrows: [] },
+      ];
+    }
+    const { introduction, rows: subrows } = groupBlocks(row.content, true);
+    return pullOutFamilies(
+      {
+        id,
+        heading: row.heading,
+        introduction,
+        subrows: subrows.map((subrow, subindex) => ({
+          ...subrow,
+          id:
+            typeof subrow.heading.properties.id === "string"
+              ? subrow.heading.properties.id
+              : `${id}-part-${subindex}`,
+        })),
+      },
+      families,
+    );
+  });
   return (
     <section
       {...props}
@@ -103,55 +190,30 @@ export default function ComponentProse({
           <ProseTree nodes={introduction} prefix={prefix} />
         </div>
       </header>
-      {rows.map((row, index) => {
-        const subgroups = compact ? groupBlocks(row.content, true) : undefined;
-        const id =
-          typeof row.heading.properties.id === "string"
-            ? row.heading.properties.id
-            : `${scope}-group-${index}`;
-        return (
-          <section
-            className="reference-prose-row"
-            aria-labelledby={id}
-            key={id}
-          >
-            <h3 id={id}>
-              <ProseTree nodes={row.heading.children} prefix={prefix} />
-            </h3>
-            <div className="reference-prose-content">
-              <div className="reference-reading">
-                <ProseTree
-                  nodes={subgroups?.introduction ?? row.content}
-                  prefix={prefix}
-                />
-              </div>
-              {subgroups?.rows.map((subgroup, subindex) => {
-                const subid =
-                  typeof subgroup.heading.properties.id === "string"
-                    ? subgroup.heading.properties.id
-                    : `${id}-part-${subindex}`;
-                return (
-                  <section
-                    className="reference-prose-subrow"
-                    aria-labelledby={subid}
-                    key={subid}
-                  >
-                    <h4 id={subid}>
-                      <ProseTree
-                        nodes={subgroup.heading.children}
-                        prefix={prefix}
-                      />
-                    </h4>
-                    <div className="reference-reading">
-                      <ProseTree nodes={subgroup.content} prefix={prefix} />
-                    </div>
-                  </section>
-                );
-              })}
+      {groups.map((group) => (
+        <ReferenceGroup
+          id={group.id}
+          key={group.id}
+          heading={<ProseTree nodes={group.heading.children} prefix={prefix} />}
+        >
+          {group.introduction.length > 0 && (
+            <div className="reference-reading">
+              <ProseTree nodes={group.introduction} prefix={prefix} />
             </div>
-          </section>
-        );
-      })}
+          )}
+          {group.subrows.map((subrow) => (
+            <ReferenceSubrow
+              id={subrow.id}
+              key={subrow.id}
+              heading={
+                <ProseTree nodes={subrow.heading.children} prefix={prefix} />
+              }
+            >
+              <ProseTree nodes={subrow.content} prefix={prefix} />
+            </ReferenceSubrow>
+          ))}
+        </ReferenceGroup>
+      ))}
     </section>
   );
 }

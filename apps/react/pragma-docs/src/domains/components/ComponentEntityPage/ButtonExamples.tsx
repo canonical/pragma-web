@@ -1,6 +1,7 @@
 import { Button } from "@canonical/react-ds-global";
 import type { ComponentProps } from "react";
 import type { ComponentEntityQuery$data } from "#relay/__generated__/ComponentEntityQuery.graphql.js";
+import { ReferenceGroup, ReferenceSubrow } from "./ReferenceGroup.js";
 
 type Component = NonNullable<ComponentEntityQuery$data["component"]>;
 type Family = Component["modifierFamilies"]["edges"][number]["node"];
@@ -68,28 +69,30 @@ export function ButtonVariants({
   }[];
 }) {
   return (
-    <section className="reference-variants" aria-labelledby="variants">
+    <section
+      className="reference-prose"
+      aria-labelledby="variants"
+      data-layout="compact"
+    >
       <header className="reference-section">
         <h2 id="variants">Variants</h2>
       </header>
       {families.map(({ family, variants }) => (
-        <section
-          className="reference-variant-family"
+        <ReferenceGroup
+          id={`family-${family._meta.curie}`}
           key={family.uri}
-          aria-labelledby={`family-${family._meta.curie}`}
+          heading={family.name ?? family._meta.curie}
         >
-          <h3 id={`family-${family._meta.curie}`}>
-            {family.name ?? family._meta.curie}
-          </h3>
-          <ul className="reference-variant-examples">
-            {variants.map(({ modifier, props }) => (
-              <li key={modifier.uri}>
-                <h4>{modifier.name ?? modifier._meta.curie}</h4>
-                <Button {...props}>Button</Button>
-              </li>
-            ))}
-          </ul>
-        </section>
+          {variants.map(({ modifier, props }) => (
+            <ReferenceSubrow
+              id={`variant-${modifier._meta.curie}`}
+              key={modifier.uri}
+              heading={modifier.name ?? modifier._meta.curie}
+            >
+              <Button {...props}>Button</Button>
+            </ReferenceSubrow>
+          ))}
+        </ReferenceGroup>
       ))}
     </section>
   );

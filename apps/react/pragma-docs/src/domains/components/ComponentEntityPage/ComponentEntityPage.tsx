@@ -186,6 +186,13 @@ const EntityContent = ({
                 heading="Guidelines"
                 scope="guidelines"
                 compact
+                families={component.modifierFamilies.edges.map(({ node }) => ({
+                  name: node.name ?? node._meta.curie,
+                  modifiers: node.modifiers.edges.map(
+                    ({ node: modifier }) =>
+                      modifier.name ?? modifier._meta.curie,
+                  ),
+                }))}
               />
             )}
             {anatomyContent.shown && (

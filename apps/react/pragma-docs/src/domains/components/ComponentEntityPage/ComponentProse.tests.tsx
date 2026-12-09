@@ -35,6 +35,35 @@ describe("component reference prose", () => {
     ).not.toBeNull();
   });
 
+  it("pulls a modifier family label out as a group heading with its modifier rows", () => {
+    render(
+      <ComponentProse
+        heading="Guidelines"
+        scope="guidelines"
+        compact
+        families={[{ name: "Anticipation", modifiers: ["Constructive"] }]}
+        source={
+          "# Hierarchy\n\n**Primary**\n\nFirst.\n\n**Anticipation modifier family**\n\n**Constructive**\n\nCreates.\n\n**Combinations**\n\nMix."
+        }
+      />,
+    );
+    const family = screen.getByRole("heading", {
+      level: 3,
+      name: "Anticipation modifier family",
+    });
+    const hierarchy = screen.getByRole("heading", {
+      level: 3,
+      name: "Hierarchy",
+    });
+    const row = (name: string) =>
+      screen
+        .getByRole("heading", { level: 4, name })
+        .closest(".reference-prose-row");
+    expect(row("Constructive")).toBe(family.closest(".reference-prose-row"));
+    expect(row("Primary")).toBe(hierarchy.closest(".reference-prose-row"));
+    expect(row("Combinations")).toBe(hierarchy.closest(".reference-prose-row"));
+  });
+
   it("preserves inline markup in bold subsection labels and scopes duplicate heading IDs", () => {
     render(
       <>
