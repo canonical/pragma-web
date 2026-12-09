@@ -33,6 +33,8 @@ const catalogPage = (from: number, to: number, hasNextPage: boolean) => ({
             _meta: { curie: `ds:global.component.probe_${index}` },
             name: `Probe ${String(index).padStart(2, "0")}`,
             summary: `Probe component ${index}.`,
+            subcomponents: { edges: [] },
+            inheritsFroms: { edges: [] },
             __typename: "Component",
           },
           cursor: `cursor-${index}`,
