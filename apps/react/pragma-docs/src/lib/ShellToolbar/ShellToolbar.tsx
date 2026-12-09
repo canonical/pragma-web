@@ -1,6 +1,6 @@
 import { SwitchInput } from "@canonical/react-ds-global-form";
 import { usePreferredTheme } from "@canonical/react-hooks";
-import { type ReactElement, useMemo } from "react";
+import { type ReactElement, useMemo, useState } from "react";
 import { TIERS, useHydrated } from "./preferences.js";
 import ToolbarMenu from "./ToolbarMenu.js";
 import type { ShellToolbarProps, ToolbarMenuOption } from "./types.js";
@@ -24,7 +24,8 @@ const THEMES: readonly ToolbarMenuOption<Theme>[] = [
  * them.
  * The switch is Pragma's form input; each choice is a Pragma contextual
  * menu whose trigger shows its current value. One toolbar sits on a page,
- * so the switch's id is fixed. The theme follows the reader's stored choice
+ * so the switch's id is fixed. One menu is open at a time; a new page
+ * closes it. The theme follows the reader's stored choice
  * once the page has hydrated; until then it shows the system default the
  * server drew.
  */
@@ -36,6 +37,7 @@ export default function ShellToolbar({
   variants,
   variant,
   onVariantChange,
+  page,
   className,
 }: ShellToolbarProps): ReactElement {
   const theme = usePreferredTheme();
@@ -44,6 +46,20 @@ export default function ShellToolbar({
     () => variants?.map(({ id, label }) => ({ value: id, label })) ?? [],
     [variants],
   );
+  // One menu is open at a time, and only on the page it was opened on.
+  const [opened, setOpened] = useState<{
+    readonly menu: string;
+    readonly page?: string;
+  } | null>(null);
+  const openMenu = opened?.page === page ? opened?.menu : undefined;
+  const menuState = (menu: string) => ({
+    open: openMenu === menu,
+    anotherOpen: openMenu !== undefined && openMenu !== menu,
+    onOpenChange: (open: boolean) =>
+      setOpened((current) =>
+        open ? { menu, page } : current?.menu === menu ? null : current,
+      ),
+  });
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset would add a legend and a border for three inline controls
@@ -63,6 +79,7 @@ export default function ShellToolbar({
         </label>
       </span>
       <ToolbarMenu
+        {...menuState("Theme")}
         label="Theme"
         onChange={(value) => {
           if (value === "system") theme.reset();
@@ -72,6 +89,7 @@ export default function ShellToolbar({
         value={hydrated && theme.source === "stored" ? theme.value : "system"}
       />
       <ToolbarMenu
+        {...menuState("Context")}
         label="Context"
         onChange={onTierChange}
         options={TIERS}
@@ -79,6 +97,7 @@ export default function ShellToolbar({
       />
       {versions.length > 0 ? (
         <ToolbarMenu
+          {...menuState("Version")}
           label="Version"
           onChange={(id) => onVariantChange?.(id)}
           options={versions}

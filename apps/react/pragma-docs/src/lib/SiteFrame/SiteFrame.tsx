@@ -58,6 +58,7 @@ export default function SiteFrame({ children }: SiteFrameProps): ReactElement {
       ? (match.search as Readonly<Record<string, unknown>>)
       : undefined,
   );
+  const page = useRouterState(({ location }) => location.pathname);
   const router = useRouter();
   const variant = variants ? selectVariant(variants, search) : undefined;
   const [tier, setTier] = useTier();
@@ -76,6 +77,7 @@ export default function SiteFrame({ children }: SiteFrameProps): ReactElement {
               baseline={baseline}
               onBaselineChange={setBaseline}
               onTierChange={setTier}
+              page={page}
               onVariantChange={(id) => {
                 const next = variants?.find((entry) => entry.id === id);
                 if (next) router.setSearchParams(next.search);

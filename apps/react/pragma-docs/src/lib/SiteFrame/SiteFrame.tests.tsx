@@ -5,7 +5,14 @@ import {
   route,
 } from "@canonical/router-core";
 import { RouterProvider } from "@canonical/router-react";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import type { ReactElement } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -264,6 +271,53 @@ describe("SiteFrame", () => {
     clearCookie("prism-context");
     await act(async () => root?.unmount());
     container.remove();
+  });
+
+  it("keeps one toolbar menu open, closes it on navigation, and keeps the keyboard in it", async () => {
+    const router = createRouter(routes, {
+      adapter: createMemoryAdapter("/definitions"),
+      context: offlineContext,
+    });
+    render(frame("/definitions", router));
+    await act(async () => {
+      fireEvent.click(trigger("Theme"));
+    });
+    expect(trigger("Theme")).toHaveAttribute("aria-expanded", "true");
+
+    await act(async () => {
+      router.navigate("versioned");
+    });
+    expect(trigger("Theme")).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryAllByRole("menu")).toHaveLength(0);
+
+    // Opening a second menu closes the first, and a menu used before leaves
+    // no roving item behind.
+    await choose("Context", "Applications");
+    await act(async () => {
+      fireEvent.click(trigger("Theme"));
+    });
+    const version = trigger("Version");
+    version.focus();
+    await act(async () => {
+      fireEvent.keyDown(version, { key: "ArrowDown" });
+    });
+    expect(trigger("Theme")).toHaveAttribute("aria-expanded", "false");
+    expect(version).toHaveAttribute("aria-expanded", "true");
+    const menu = screen.getByRole("menu", { name: "Version" });
+    const [first, second] = within(menu).getAllByRole("menuitem");
+    // Pragma's menu looks for the roving item in the whole document, so
+    // only the open menu lists items.
+    expect(document.querySelectorAll('[role="menuitem"]').length).toBe(
+      within(menu).getAllByRole("menuitem").length,
+    );
+    await waitFor(() => expect(first).toHaveFocus());
+
+    await act(async () => {
+      fireEvent.keyDown(first as HTMLElement, { key: "ArrowDown" });
+    });
+    await waitFor(() => expect(second).toHaveFocus());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(second).toHaveFocus();
   });
 
   it("applies stored choices after hydration without a mismatch", async () => {

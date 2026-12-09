@@ -21,19 +21,24 @@ const hiddenCssClassName = "shell-toolbar-hidden";
  * with script, and three server-rendered option lists would add enough to
  * the frame for React to stream the page's content after it, behind a
  * fallback, rather than in place (React's 12.8 kB progressive chunk size).
+ * The open state is the toolbar's, and while another menu is open this one
+ * lists nothing, so a keyboard move in the open menu cannot land here.
  */
 export default function ToolbarMenu<TValue extends string>({
   label,
   options,
   value,
   onChange,
+  open,
+  onOpenChange,
+  anotherOpen,
 }: ToolbarMenuProps<TValue>): ReactElement {
-  const hydrated = useHydrated();
+  const listed = useHydrated() && !anotherOpen;
   const current =
     options.find((option) => option.value === value) ?? options[0];
   const items = useMemo<MenuItem[]>(
     () =>
-      (hydrated ? options : []).map((option) => {
+      (listed ? options : []).map((option) => {
         const checked = option.value === current?.value;
         return {
           key: option.value,
@@ -50,7 +55,7 @@ export default function ToolbarMenu<TValue extends string>({
           ) : undefined,
         };
       }),
-    [hydrated, options, current],
+    [listed, options, current],
   );
 
   return (
@@ -60,10 +65,12 @@ export default function ToolbarMenu<TValue extends string>({
         className={componentCssClassName}
         items={items}
         label={label}
+        onOpenChange={onOpenChange}
         onSelect={({ key }) => {
           const next = options.find((option) => option.value === key);
           if (next && next.value !== value) onChange(next.value);
         }}
+        open={open}
       >
         <span className={hiddenCssClassName}>{`${label}:`}</span>{" "}
         <span className={`${componentCssClassName}-value`}>

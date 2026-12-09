@@ -17,9 +17,23 @@ export interface ToolbarMenuProps<TValue extends string = string> {
   readonly value: TValue;
   /** Called with a newly chosen value; choosing the current one is a no-op. */
   readonly onChange: (value: TValue) => void;
+  /** Whether the menu is open; the toolbar keeps one open at a time. */
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  /**
+   * Whether another toolbar menu is open. This one then lists no options:
+   * Pragma's menu moves keyboard focus to the first roving item it finds in
+   * the whole document, which must be the open menu's.
+   */
+  readonly anotherOpen: boolean;
 }
 
 export interface ShellToolbarProps {
+  /**
+   * The page the toolbar sits on, such as its path. A new page closes an
+   * open menu.
+   */
+  readonly page?: string;
   /** Whether the baseline grid is drawn over the page. */
   readonly baseline: boolean;
   readonly onBaselineChange: (baseline: boolean) => void;
