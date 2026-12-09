@@ -219,12 +219,12 @@ function revealActiveRow(column: HTMLElement): void {
   );
   // A row inside a closed tier has no box yet: its tier reveals it on opening.
   if (!region || !row?.getClientRects().length) return;
-  const top =
+  const topEdge =
     column
       .querySelector(`.${OPEN_CLASS}`)
       ?.closest(".side-navigation-group")
       ?.getBoundingClientRect().bottom ?? region.getBoundingClientRect().top;
-  const bottom =
+  const bottomEdge =
     column
       .querySelector(`.${BELOW_CLASS}`)
       ?.closest(".side-navigation-group")
@@ -234,6 +234,14 @@ function revealActiveRow(column: HTMLElement): void {
   const end = contents.length
     ? contents[contents.length - 1].getBoundingClientRect().bottom
     : box.bottom;
+  // The band's edges fade over two rows where more lies beyond them: the
+  // row and its index stay clear of both fades (a short band shrinks them).
+  const fade = Math.max(
+    0,
+    Math.min(2 * box.height, (bottomEdge - topEdge - (end - box.top)) / 2),
+  );
+  const top = topEdge + fade;
+  const bottom = bottomEdge - fade;
   if (box.top >= top && end <= bottom) return;
   // Centre the row and its index in the band, or start the band with the
   // row when they do not fit.

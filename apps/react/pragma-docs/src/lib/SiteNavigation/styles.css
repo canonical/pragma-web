@@ -388,8 +388,18 @@
     z-index: 2;
     background: var(--sidenav-row-background);
   }
-  /* While more of the open section lies below, its list fades into the
-   * pinned sections instead of ending on a hard edge. */
+  /* Where the region overflows, the open section's rows fade into the pinned
+   * sections instead of ending on a hard edge: two rows tall (the band's
+   * edges are 64px of fade), in the rail's own surface colour so both
+   * themes match. Each fade shows only when content is hidden in its
+   * direction (scroll-state of the region), is drawn out of flow so nothing
+   * shifts, and is absent on the server and the first render, which start at
+   * the top of the list. */
+  .site-navigation-rail {
+    --site-navigation-fade: calc(2 * var(--dimension-400, 2rem));
+  }
+
+  /* Bottom: above the sections pinned to the bottom. */
   @container scroll-state(scrollable: bottom) {
     .site-navigation-rail
       .side-navigation-group:has(> .list > .site-navigation-below)::before {
@@ -397,9 +407,27 @@
       position: absolute;
       inset-inline: 0;
       inset-block-end: 100%;
-      block-size: var(--ds-spacing-group, 1.5rem);
+      block-size: var(--site-navigation-fade);
       background: linear-gradient(
         to bottom,
+        transparent,
+        var(--sidenav-row-background)
+      );
+      pointer-events: none;
+    }
+  }
+
+  /* Top: below the sections pinned to the top, once the list is scrolled. */
+  @container scroll-state(scrollable: top) {
+    .site-navigation-rail
+      .side-navigation-group:has(> .list > .site-navigation-open)::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 100%;
+      block-size: var(--site-navigation-fade);
+      background: linear-gradient(
+        to top,
         transparent,
         var(--sidenav-row-background)
       );
