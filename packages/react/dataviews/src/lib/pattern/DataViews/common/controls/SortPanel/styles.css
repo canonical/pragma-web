@@ -1,0 +1,10 @@
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+@layer ds.components.global {
+  .ds.data-views-sort-panel > ol > li > .actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+    column-gap: var(--ds-spacing-item-inline);
+  }
+}

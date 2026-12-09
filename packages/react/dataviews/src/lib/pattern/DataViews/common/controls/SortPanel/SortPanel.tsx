@@ -18,6 +18,7 @@ import { describeOrdering } from "../../../../../utils/index.js";
 import { useAppliedSort, useDataViewsRoot } from "../../../hooks/index.js";
 import chooseFocusFallback from "./chooseFocusFallback.js";
 import type { DataViewsSortPanelProps } from "./types.js";
+import "./styles.css";
 
 const componentCssClassName = "ds data-views-sort-panel";
 
@@ -241,47 +242,49 @@ export default function SortPanel({
               // focus on them.
               <li key={term.field}>
                 <span id={termId}>{describe(term)}</span>
-                {controls.map(({ action, text, next }) => {
-                  const control = `${term.field}:${action}`;
-                  const removal = action === "remove" ? "remove" : undefined;
-                  if (hydrated) {
-                    return (
-                      <Button
+                <span className="actions">
+                  {controls.map(({ action, text, next }) => {
+                    const control = `${term.field}:${action}`;
+                    const removal = action === "remove" ? "remove" : undefined;
+                    if (hydrated) {
+                      return (
+                        <Button
+                          key={action}
+                          type="button"
+                          importance="tertiary"
+                          className={removal}
+                          data-field={term.field}
+                          data-control={control}
+                          aria-describedby={termId}
+                          onFocus={trackTerm}
+                          disabled={next === null}
+                          onClick={
+                            next === null
+                              ? undefined
+                              : () => {
+                                  applyOrdering(next);
+                                }
+                          }
+                        >
+                          {text}
+                        </Button>
+                      );
+                    }
+                    const destination =
+                      next === null ? null : spellOrdering(next);
+                    return destination === null ? null : (
+                      <a
                         key={action}
-                        type="button"
-                        importance="tertiary"
+                        href={destination}
                         className={removal}
-                        data-field={term.field}
                         data-control={control}
                         aria-describedby={termId}
-                        onFocus={trackTerm}
-                        disabled={next === null}
-                        onClick={
-                          next === null
-                            ? undefined
-                            : () => {
-                                applyOrdering(next);
-                              }
-                        }
                       >
                         {text}
-                      </Button>
+                      </a>
                     );
-                  }
-                  const destination =
-                    next === null ? null : spellOrdering(next);
-                  return destination === null ? null : (
-                    <a
-                      key={action}
-                      href={destination}
-                      className={removal}
-                      data-control={control}
-                      aria-describedby={termId}
-                    >
-                      {text}
-                    </a>
-                  );
-                })}
+                  })}
+                </span>
               </li>
             );
           })}
