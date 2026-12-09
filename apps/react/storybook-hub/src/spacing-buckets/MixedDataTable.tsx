@@ -78,6 +78,9 @@ export function MixedDataTable() {
           <Button importance="secondary">Edit</Button>
         </Peer>
       </Row>
+      <p>
+        When a host name wraps, counts and actions sit below its first baseline.
+      </p>
     </>
   );
 }
