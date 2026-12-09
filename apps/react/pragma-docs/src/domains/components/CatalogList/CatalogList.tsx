@@ -164,10 +164,11 @@ const TierTabLink = ({
  * the connection has no next page.
  *
  * `?filters=chips` (default) shows multi-select chips, the selection in
- * `?tiers=`, with "Invert" and a "Show all tiers" button. All chips start
- * pressed and every tier shows (no `tiers` param); a click isolates that
- * tier, later clicks add or remove tiers, and turning the last chip off
- * returns to all on. Invert and the button appear only once narrowed. `?filters=tabs` shows one tier at a time, Global first, the
+ * `?tiers=`, with "Clear selection" and "Invert" beside the chips. All chips
+ * start pressed and every tier shows (no `tiers` param); a click isolates
+ * that tier, later clicks add or remove tiers, and turning the last chip off
+ * returns to all on. Clear selection and Invert appear only once narrowed.
+ * `?filters=tabs` shows one tier at a time, Global first, the
  * tier in `?tier=`. `?layout=thumbnails` (default; `flat` is an alias),
  * `list` or `cards` picks the entry presentation. All of it is read from the
  * URL, the same way on the server and the client.
@@ -332,9 +333,18 @@ const CatalogList = ({
                 value={tier.label}
               />
             ))}
-            {/* Invert and the X act on a narrowed selection, so all on hides them. */}
+            {/* Clear selection and Invert act on a narrowed selection, so all on hides them. */}
             {allOn ? null : (
               <span className="catalog-chip-actions">
+                <Button
+                  importance="tertiary"
+                  onClick={() => {
+                    select([]);
+                  }}
+                  variant="link"
+                >
+                  Clear selection
+                </Button>
                 <Button
                   importance="tertiary"
                   onClick={() => {
@@ -344,15 +354,6 @@ const CatalogList = ({
                 >
                   Invert
                 </Button>
-                <Button
-                  aria-label="Show all tiers"
-                  className="catalog-clear"
-                  icon="close"
-                  importance="tertiary"
-                  onClick={() => {
-                    select([]);
-                  }}
-                />
               </span>
             )}
           </fieldset>

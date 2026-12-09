@@ -111,22 +111,13 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0 var(--space-100);
-    margin-inline-start: auto;
   }
   .catalog-chip-actions > .ds.button {
     --button-font-size: var(--reference-body);
   }
-  /* The tertiary button's ghost hover matches the page in light, so the X
-   * takes a visible shade through the button's own hover channel. */
-  .catalog-chip-actions > .catalog-clear {
-    --modifier-surface-hover: color-mix(
-      in oklab,
-      var(--color-text) 10%,
-      transparent
-    );
-  }
-  /* Invert reads as a link without an underline at rest; hover and keyboard
-   * focus underline it (Pragma's link-variant button underlines always). */
+  /* Clear selection and Invert read as links without an underline at rest;
+   * hover and keyboard focus underline them (Pragma's link-variant button
+   * underlines always). */
   .catalog-chip-actions > .ds.button.link {
     text-decoration: none;
   }

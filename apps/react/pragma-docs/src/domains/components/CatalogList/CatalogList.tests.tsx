@@ -261,7 +261,7 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
       expect(pressedChips()).toEqual(TIER_CHIPS);
       // Invert and the X act on a narrowed selection, so all on hides them.
       expect(
-        screen.queryByRole("button", { name: "Show all tiers" }),
+        screen.queryByRole("button", { name: "Clear selection" }),
       ).not.toBeInTheDocument();
       expect(
         screen.queryByRole("button", { name: "Invert" }),
@@ -274,7 +274,7 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
       });
       expect(pressedChips()).toEqual(["Sites"]);
       expect(
-        screen.getByRole("button", { name: "Show all tiers" }),
+        screen.getByRole("button", { name: "Clear selection" }),
       ).toBeInTheDocument();
       expect(
         screen.getByRole("button", { name: "Invert" }),
@@ -304,13 +304,13 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
       );
 
       // The X turns every chip back on.
-      fireEvent.click(screen.getByRole("button", { name: "Show all tiers" }));
+      fireEvent.click(screen.getByRole("button", { name: "Clear selection" }));
       await waitFor(() => {
         expect(entryNames()).toEqual(ALL);
       });
       expect(pressedChips()).toEqual(TIER_CHIPS);
       expect(
-        screen.queryByRole("button", { name: "Show all tiers" }),
+        screen.queryByRole("button", { name: "Clear selection" }),
       ).not.toBeInTheDocument();
 
       // Turning off the last pressed chip returns to all on.
@@ -506,7 +506,7 @@ describe("CatalogList groups (?groups=category, the By category switch)", () => 
       expect(container.querySelector(".catalog-layout-list")).not.toBeNull();
 
       // …and the grouping survives a chip change.
-      fireEvent.click(screen.getByRole("button", { name: "Show all tiers" }));
+      fireEvent.click(screen.getByRole("button", { name: "Clear selection" }));
       await waitFor(() => {
         expect(groupNames()).toEqual([
           "Actions",
@@ -596,7 +596,7 @@ describe("CatalogList groups (?groups=category, the By category switch)", () => 
       await waitFor(() => {
         expect(group("actions")).toBeNull();
       });
-      fireEvent.click(screen.getByRole("button", { name: "Show all tiers" }));
+      fireEvent.click(screen.getByRole("button", { name: "Clear selection" }));
       await waitFor(() => {
         expect(group("actions")).not.toBeNull();
       });

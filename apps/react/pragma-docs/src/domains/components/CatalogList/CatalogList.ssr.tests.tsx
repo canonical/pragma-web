@@ -23,7 +23,7 @@ describe("CatalogList SSR", () => {
     expect(html).toContain("<fieldset");
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(5);
     expect(html).not.toContain('aria-pressed="false"');
-    expect(html).not.toContain('aria-label="Show all tiers"');
+    expect(html).not.toContain(">Clear selection<");
     expect(html).not.toContain(">Invert<");
     expect(html).toContain("catalog-layout-thumbnails");
     // No groups until the "By category" switch is on, and it renders off.
@@ -45,7 +45,7 @@ describe("CatalogList SSR", () => {
     );
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(html.match(/aria-pressed="false"/g)).toHaveLength(4);
-    expect(html).toContain('aria-label="Show all tiers"');
+    expect(html).toContain(">Clear selection<");
     expect(html).toContain(">Invert<");
     expect(html).toContain("catalog-layout-cards");
     expect(html).toContain("Quote");
