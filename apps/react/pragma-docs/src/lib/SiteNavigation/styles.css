@@ -162,13 +162,42 @@
     color: var(--color-icon);
   }
 
-  /* The section chevron sits on its label's line, as Pragma's disclosure
-   * caret does in the spacing build (SideNavigation density.css: the
-   * control padding plus half the line left beside the icon). The regular
-   * build centers row contents already. */
-  .site-navigation-rail .row.spacing-control-seat-metrics > .end.slot {
-    align-self: start;
-    margin-block-start: calc(
+  /* The Components header's disclosure: a button beside its link, over the
+   * row's end, centered on the row (a button cannot sit inside the link).
+   * Its chevron turns while the section is open. */
+  .site-navigation-rail .side-navigation-item.site-navigation-section {
+    position: relative;
+  }
+
+  .site-navigation-rail .site-navigation-toggle {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: var(--dimension-400, 2rem);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-icon);
+    cursor: pointer;
+  }
+
+  .site-navigation-rail .site-navigation-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+
+  /* The chevron sits on its label's line, as Pragma's disclosure caret does
+   * in the spacing build (SideNavigation density.css: the control padding
+   * plus half the line left beside the icon). The regular build centers it
+   * on the row. */
+  .site-navigation-rail
+    .row.spacing-control-seat-metrics
+    + .site-navigation-toggle {
+    inset-block: auto;
+    inset-block-start: calc(
       var(--ds-control-padding-block) +
       (
         var(--ds-typography-body-line-height) -
@@ -176,9 +205,12 @@
       ) /
       2
     );
+    block-size: var(--sidenav-icon-column-inline-size);
   }
 
-  .site-navigation-rail .site-navigation-open .site-navigation-chevron {
+  .site-navigation-rail
+    .site-navigation-toggle[aria-expanded="true"]
+    .site-navigation-chevron {
     transform: rotate(180deg);
   }
 
@@ -221,23 +253,19 @@
   }
 
   /* Third level, the components: plain body text. The current page's
-   * sections follow its row on the same keyline, in the muted text color,
-   * so the four levels differ by type alone. The section the reader is in
-   * takes the full text color and a dot centered in the gutter between the
-   * panel edge and the labels. The dot is drawn outside the row's flow, so
-   * nothing moves when it moves. The gutter is the rows' content inset:
-   * the row spans from the window edge to the label. */
+   * sections follow its row on the same keyline, all in the muted text
+   * color, so the four levels differ by type alone. The section the reader
+   * is in is marked by a dot alone, in that same muted color, centered in
+   * the gutter between the panel edge and the labels; its text keeps the
+   * color, weight, size and line height of the others. The dot is drawn
+   * outside the row's flow, so nothing moves when it moves. The gutter is
+   * the rows' content inset: the row spans from the window edge to the
+   * label. */
   .site-navigation-rail .side-navigation-item.site-navigation-contents > .row {
     --site-navigation-contents-gutter: var(--sidenav-expanded-content-inset);
     --site-navigation-contents-dot: 0.375rem;
     position: relative;
     color: var(--color-text-muted);
-  }
-
-  .site-navigation-rail
-    .side-navigation-item.site-navigation-contents
-    > .row[aria-current] {
-    color: var(--color-text);
   }
 
   .site-navigation-rail

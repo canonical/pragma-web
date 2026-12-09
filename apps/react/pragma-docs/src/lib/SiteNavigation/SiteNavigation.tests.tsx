@@ -236,6 +236,39 @@ describe("SiteNavigation", () => {
     }
   });
 
+  it("folds the open Components section away from its chevron and opens it again", async () => {
+    const fetchFn = vi.fn(() => Promise.resolve(componentPage));
+    const { container } = render(
+      at(
+        BUTTON,
+        fetchFn as unknown as FetchFunction,
+        componentEntityRecordsButton,
+      ).tree(),
+    );
+    const lenses = screen.getByRole("navigation", { name: "Lenses" });
+    await within(lenses).findByRole("link", { name: "Button" });
+    const toggle = within(lenses).getByRole("button", {
+      name: "Component tiers",
+    });
+    const header = container.querySelector(".site-navigation-open a");
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(header).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(header).toHaveAttribute("aria-expanded", "false");
+    // Every section stays, the open one still marked; its tiers are gone.
+    expect(container.querySelector(".site-navigation-tier")).toBeNull();
+    expect(header).toHaveAttribute("aria-current", "true");
+    expect(sections(container).map(([name]) => name)).toEqual(LENSES);
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(
+      await within(lenses).findByRole("link", { name: "Button" }),
+    ).toHaveAttribute("aria-current", "page");
+  });
+
   it("keeps the sections above the open one at the top and the rest below", () => {
     const fetchFn = vi.fn(() => Promise.resolve(componentPage));
     const { container } = render(

@@ -46,6 +46,14 @@ interface NavigationState {
   readonly currentPath?: string;
   /** The id of the page section the reader is in. */
   readonly currentSection?: string;
+  /** The disclosure of the Components section, whose header carries it. */
+  readonly sectionToggle?: {
+    /** Whether Components is the open section. */
+    readonly open: boolean;
+    /** Whether the reader has folded the open section away. */
+    readonly collapsed: boolean;
+    readonly onToggle: () => void;
+  };
 }
 
 const NavigationContext = createContext<NavigationState>({
@@ -60,14 +68,23 @@ const NavigationContext = createContext<NavigationState>({
  * other pages, and its key through `aria-keyshortcuts`, which keeps the key
  * discoverable now that no hint is drawn beside the row. A section header
  * also states whether its section is the open one, through `aria-expanded`.
+ * The Components header carries a disclosure button beside its link (a
+ * button cannot sit inside the link): it folds the open section away and
+ * back, or opens the section when another one is open.
  */
 function NavigationLink({
   href = "",
   "aria-current": ariaCurrent,
   ...props
 }: LinkComponentProps): ReactElement {
-  const { destinations, currentLens, currentPath, currentSection } =
-    useContext(NavigationContext);
+  const router = useRouter();
+  const {
+    destinations,
+    currentLens,
+    currentPath,
+    currentSection,
+    sectionToggle,
+  } = useContext(NavigationContext);
   const destination = destinations.get(href);
   if (href.startsWith("#")) {
     // A link into the current page's sections.
@@ -85,16 +102,37 @@ function NavigationLink({
 
   const { lens, open, ...route } = destination;
   const marked = ariaCurrent || (lens && route.to === currentLens);
+  const toggle = lens && route.to === "components" ? sectionToggle : undefined;
+  const expanded = toggle ? toggle.open && !toggle.collapsed : open;
   return (
-    <RouteLink
-      {...route}
-      {...props}
-      aria-current={
-        marked ? (href === currentPath ? "page" : "true") : undefined
-      }
-      aria-expanded={open}
-      aria-keyshortcuts={lens?.shortcut}
-    />
+    <>
+      <RouteLink
+        {...route}
+        {...props}
+        aria-current={
+          marked ? (href === currentPath ? "page" : "true") : undefined
+        }
+        aria-expanded={expanded}
+        aria-keyshortcuts={lens?.shortcut}
+      />
+      {toggle ? (
+        <button
+          aria-expanded={expanded}
+          aria-label="Component tiers"
+          className={`${componentCssClassName}-toggle`}
+          onClick={() => {
+            if (toggle.open) toggle.onToggle();
+            else router.navigate(route.to as "home");
+          }}
+          type="button"
+        >
+          <Icon
+            className={`${componentCssClassName}-chevron`}
+            icon="chevron-down"
+          />
+        </button>
+      ) : null}
+    </>
   );
 }
 
@@ -357,6 +395,10 @@ export default function SiteNavigation({
     null,
   );
   const openSection = currentLens ?? "home";
+  // The address at which the reader folded the open section away: a new page
+  // shows its context again, so the fold needs no reset of its own.
+  const [collapsedAt, setCollapsedAt] = useState<string | null>(null);
+  const collapsed = collapsedAt === currentPath;
   const column = useRef<HTMLDivElement>(null);
   const revealPending = useRef(false);
 
@@ -401,20 +443,12 @@ export default function SiteNavigation({
       className: [SECTION_CLASS, place, index > 0 ? RULED_CLASS : ""]
         .filter(Boolean)
         .join(" "),
-      // Components opens to its tiers: its chevron says so.
-      slot:
-        name === "components" ? (
-          <Icon
-            className={`${componentCssClassName}-chevron`}
-            icon="chevron-down"
-          />
-        ) : undefined,
     };
   };
   const sectionRows = lenses.map(sectionRow);
 
   const openItems: NavItem[] = [];
-  if (lenses[openIndex]?.name === "components") {
+  if (lenses[openIndex]?.name === "components" && !collapsed) {
     for (const tier of components
       ? componentNavItems(components, (uri) => {
           const entity = router.buildPath("componentEntity", {
@@ -499,7 +533,17 @@ export default function SiteNavigation({
 
   return (
     <NavigationContext.Provider
-      value={{ destinations, currentLens, currentPath, currentSection }}
+      value={{
+        destinations,
+        currentLens,
+        currentPath,
+        currentSection,
+        sectionToggle: {
+          open: openSection === "components",
+          collapsed,
+          onToggle: () => setCollapsedAt(collapsed ? null : currentPath),
+        },
+      }}
     >
       <div
         className={[componentCssClassName, className].filter(Boolean).join(" ")}
