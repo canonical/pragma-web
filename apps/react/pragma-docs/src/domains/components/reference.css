@@ -38,8 +38,13 @@
     min-inline-size: 0;
   }
 
+  /* Every heading but the catalog's group heading, which takes all of
+   * Pragma's h6 for the active context (Spec 027 FR-014). The exclusion adds
+   * no specificity. */
   :is(.component-reference, .components-catalog)
-    :is(p, li, dt, dd, code, pre, th, td, h3, h4, h5, h6) {
+    :is(p, li, dt, dd, code, pre, th, td, h3, h4, h5, h6):not(
+      :where(.catalog-group-title)
+    ) {
     --font-size: var(--reference-body);
     --line-height: var(--reference-line);
     font-size: var(--reference-body);
@@ -60,7 +65,8 @@
   :is(.component-reference, .components-catalog) h2 {
     font-weight: 300;
   }
-  :is(.component-reference, .components-catalog) :is(h3, h4, h5, h6) {
+  :is(.component-reference, .components-catalog)
+    :is(h3, h4, h5, h6):not(:where(.catalog-group-title)) {
     font-weight: 600;
     margin: 0;
   }

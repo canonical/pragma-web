@@ -97,6 +97,41 @@
     );
   }
 
+  /* Rows span the rail from edge to edge in both builds, and their labels
+   * keep the panel inset on the row, so the current-page bar sits at the
+   * window edge and the current-section dot is centered between that edge
+   * and the label. The spacing build already lays the expanded rail out this
+   * way (the panel inset as the expanded-row content inset); the regular
+   * build insets the rail and each row by the rail inset, so the content
+   * inset there is the two together, the label's keyline either way. */
+  .site-navigation-rail {
+    padding-inline: 0;
+  }
+
+  .site-navigation-rail > .side-navigation-header {
+    padding-inline: var(
+      --sidenav-surface-inset-inline,
+      var(--sidenav-inset-inline)
+    );
+  }
+
+  .site-navigation-rail:not([data-expanded="false"])
+    > :is(.side-navigation-content, .side-navigation-footer) {
+    --sidenav-expanded-content-inset: var(
+      --sidenav-surface-inset-inline,
+      calc(2 * var(--sidenav-inset-inline))
+    );
+    padding-inline: 0;
+  }
+
+  .site-navigation-rail
+    :is(
+      .side-navigation-item > .row,
+      .side-navigation-item-expandable > .details > .row
+    ) {
+    padding-inline: var(--sidenav-expanded-content-inset);
+  }
+
   /* No row draws an icon: the navigation is text, ordered by the
    * documentation type hierarchy, so the reserved mark column goes and every
    * label starts at the panel's inline inset. Nested rows keep that keyline
@@ -157,13 +192,10 @@
    * so the four levels differ by type alone. The section the reader is in
    * takes the full text color and a dot centered in the gutter between the
    * panel edge and the labels. The dot is drawn outside the row's flow, so
-   * nothing moves when it moves. The gutter is the expanded content inset,
-   * or the row inset where SideNavigation has no expanded inset. */
+   * nothing moves when it moves. The gutter is the rows' content inset:
+   * the row spans from the window edge to the label. */
   .site-navigation-rail .side-navigation-item.site-navigation-contents > .row {
-    --site-navigation-contents-gutter: var(
-      --sidenav-expanded-content-inset,
-      var(--sidenav-inset-inline, 0px)
-    );
+    --site-navigation-contents-gutter: var(--sidenav-expanded-content-inset);
     --site-navigation-contents-dot: 0.375rem;
     position: relative;
     color: var(--color-text-muted);
