@@ -1,6 +1,7 @@
 import { SideNavigation } from "@canonical/react-ds-app";
 import { Badge, Button, Chip, Tabs } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { MixedDataTable } from "./MixedDataTable.js";
 import {
   BucketPage,
   bucketStory,
@@ -17,6 +18,11 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const bodyType = {
+  fontSize: "var(--ds-typography-body-font-size)",
+  lineHeight: "var(--ds-typography-body-line-height)",
+};
 
 const Navigation = ({ tier }: { readonly tier: Tier }) => (
   <DesktopFrame title="SideNavigation" className={tier}>
@@ -72,7 +78,7 @@ export const Density: Story = {
               <Button>Edit</Button>
             </Peer>
             <Peer name="Native cell · automatically dense" target="button">
-              <table aria-label="Native cell placement">
+              <table aria-label="Native cell placement" style={bodyType}>
                 <tbody>
                   <tr>
                     <td>
@@ -83,6 +89,7 @@ export const Density: Story = {
               </table>
             </Peer>
           </Row>
+          <MixedDataTable />
           <h3 className="h5">Always-dense indicators</h3>
           <p>
             The navigation guide follows the Machines label. The bare table
@@ -108,7 +115,7 @@ export const Density: Story = {
               measure="block fit"
               target="td .chip"
             >
-              <table>
+              <table style={bodyType}>
                 <tbody>
                   <tr>
                     <th scope="row">Release</th>

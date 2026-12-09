@@ -6,6 +6,12 @@ import { useState } from "react";
 import createMachineSource from "../../../../../packages/react/dataviews/src/storybook/machines/createMachineSource.js";
 import { storyMachines } from "../../../../../packages/react/dataviews/src/storybook/machines/fixtures.js";
 import useMachineProvider from "../../../../../packages/react/dataviews/src/storybook/machines/hooks/useMachineProvider.js";
+import {
+  endPhase,
+  MixedDataTable,
+  rowPadding,
+  startPhase,
+} from "./MixedDataTable.js";
 import { BucketPage, bucketStory, Peer, Row, type Tier } from "./measure.js";
 
 const meta = {
@@ -24,11 +30,6 @@ const menuLabels = [
   "Restart",
   "Delete",
 ];
-// Match the default DataTable inset. Align the first label to the body grid
-// once, then close the final row with the rest of that grid step.
-const rowPadding = "0.25rem";
-const startPhase = `mod(calc(var(--ds-control-group-baseline-nudge) - ${rowPadding}), var(--ds-spacing-baseline))`;
-const endPhase = `mod(calc(-1 * ${startPhase}), var(--ds-spacing-baseline))`;
 const machineColumns = [
   {
     id: "name",
@@ -187,7 +188,12 @@ export const RepeatingRows: Story = {
       rule="Compare navigation, menu and table rows with a standalone button."
       why="The proposed rows have equal padding above and below each label. The first row sets the baseline for the group, and adjacent rows touch."
     >
-      {(tier) => <RowComparison tier={tier} />}
+      {(tier) => (
+        <>
+          <RowComparison tier={tier} />
+          <MixedDataTable />
+        </>
+      )}
     </BucketPage>
   ),
 };
