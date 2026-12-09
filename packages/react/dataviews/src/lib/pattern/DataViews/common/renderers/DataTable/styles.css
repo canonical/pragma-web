@@ -283,6 +283,15 @@
     white-space: nowrap;
   }
 
+  /* Let body cells fill the default row so shorter cell content starts
+     at the same inset as wrapped content. */
+  :where(
+      .ds.data-table:not(.bounded) > .ds.data-table-body > .ds.data-table-row
+    )
+    > .ds.data-table-body-cell {
+    align-self: stretch;
+  }
+
   .ds.data-table-resize-handle {
     /* No box of its own: the strip sits at the header cell's trailing edge
        and the hint below its heading, each placed by the cell. */

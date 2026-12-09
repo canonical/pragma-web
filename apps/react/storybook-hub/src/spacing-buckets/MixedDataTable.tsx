@@ -89,7 +89,7 @@ export function MixedDataTable({ badgeInChip }: { badgeInChip?: boolean }) {
       </Row>
       {badgeInChip && <p>{indicatorGuide}</p>}
       <p>
-        When a host name wraps, counts and actions sit below its first baseline.
+        When the host name wraps, counts and actions share its first baseline.
       </p>
     </>
   );
