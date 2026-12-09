@@ -1,7 +1,7 @@
 import type { ExpandableNavItem, LeafNavItem } from "@canonical/react-ds-app";
 import { graphql } from "react-relay";
 import { type Environment, fetchQuery } from "relay-runtime";
-import { COMPONENT_TIERS } from "#lib/graphBindings";
+import { COMPONENT_TIERS, findComponentTier } from "#lib/graphBindings";
 import type { SiteNavigationComponentsQuery } from "#relay/__generated__/SiteNavigationComponentsQuery.graphql.js";
 import siteNavigationComponentsQuery from "#relay/__generated__/SiteNavigationComponentsQuery.graphql.js";
 
@@ -81,11 +81,15 @@ export function componentNavItems(
 ): ExpandableNavItem[] {
   const buckets = new Map<string, LeafNavItem[]>();
   for (const { tier, name, uri } of components) {
-    if (!buckets.has(tier)) buckets.set(tier, []);
-    buckets.get(tier)?.push({ label: name ?? uri, url: hrefFor(uri) });
+    const documented = findComponentTier(tier);
+    if (!documented) continue;
+    if (!buckets.has(documented.slug)) buckets.set(documented.slug, []);
+    buckets
+      .get(documented.slug)
+      ?.push({ label: name ?? uri, url: hrefFor(uri) });
   }
-  return COMPONENT_TIERS.flatMap(({ name, label, slug }) => {
-    const links = buckets.get(name);
+  return COMPONENT_TIERS.flatMap(({ label, slug }) => {
+    const links = buckets.get(slug);
     if (!links?.length) return [];
     return [
       {

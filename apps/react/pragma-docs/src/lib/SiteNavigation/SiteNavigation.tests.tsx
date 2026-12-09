@@ -266,15 +266,32 @@ describe("componentNavItems", () => {
   it("shows a tier's display label, matched on its graph name", () => {
     expect(
       componentNavItems(
-        [
-          { uri: "ds:f", name: "QueryBar", tier: "Global/DataViews" },
-          { uri: "ds:g", name: "List", tier: "Sites/WebComponentsPrototype" },
-        ],
+        [{ uri: "ds:f", name: "QueryBar", tier: "Global/DataViews" }],
         (uri) => `/components/${uri}`,
       ).map(({ key, label }) => [key, label]),
+    ).toEqual([["tier-global-dataviews", "Data Views"]]);
+  });
+
+  it("lists Sites/WebComponentsPrototype components under Sites", () => {
+    expect(
+      componentNavItems(
+        [
+          { uri: "ds:s", name: "Tabs", tier: "Sites" },
+          { uri: "ds:g", name: "Tabs", tier: "Sites/WebComponentsPrototype" },
+          { uri: "ds:h", name: "List", tier: "Sites/WebComponentsPrototype" },
+        ],
+        (uri) => `/components/${uri}`,
+      ).map(({ key, label, items }) => [
+        key,
+        label,
+        items.map((item) => item.url),
+      ]),
     ).toEqual([
-      ["tier-global-dataviews", "Data Views"],
-      ["tier-sites-webcomponentsprototype", "Site Web Components"],
+      [
+        "tier-sites",
+        "Sites",
+        ["/components/ds:h", "/components/ds:s", "/components/ds:g"],
+      ],
     ]);
   });
 });

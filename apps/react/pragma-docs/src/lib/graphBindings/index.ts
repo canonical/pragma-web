@@ -69,21 +69,32 @@ export const GRAPH_BINDINGS = {
  * The component tiers this deployment documents, in display order, matched
  * on the graph's tier `name`. The catalog and the side navigation's component
  * index both read it; components in any other tier are left out of both.
- * `name` stays the match key; `label` is what the pages show; `slug` is the
- * tier's URL value.
+ * `names` are the graph tier names the tier matches (the match keys; Sites
+ * also takes the graph's `Sites/WebComponentsPrototype`, which the pages do
+ * not show as a tier of its own); `label` is what the pages show; `slug` is
+ * the tier's URL value.
  */
 export const COMPONENT_TIERS = [
-  { name: "Global", label: "Global", slug: "global" },
-  { name: "Apps", label: "Apps", slug: "apps" },
+  { names: ["Global"], label: "Global", slug: "global" },
+  { names: ["Apps"], label: "Apps", slug: "apps" },
   {
-    name: "Global/DataViews",
+    names: ["Global/DataViews"],
     label: "Data Views",
     slug: "global-dataviews",
   },
-  { name: "Sites", label: "Sites", slug: "sites" },
   {
-    name: "Sites/WebComponentsPrototype",
-    label: "Site Web Components",
-    slug: "sites-webcomponentsprototype",
+    names: ["Sites", "Sites/WebComponentsPrototype"],
+    label: "Sites",
+    slug: "sites",
   },
 ] as const;
+
+export type ComponentTier = (typeof COMPONENT_TIERS)[number];
+
+/** The documented tier that matches a graph tier name, if any. */
+export const findComponentTier = (
+  graphName: string | null | undefined,
+): ComponentTier | undefined =>
+  COMPONENT_TIERS.find((tier) =>
+    (tier.names as readonly string[]).includes(graphName ?? ""),
+  );

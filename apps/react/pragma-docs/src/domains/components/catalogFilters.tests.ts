@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CATALOG_TIERS,
+  findCatalogTier,
   formatCatalogTiers,
   invertCatalogTiers,
   parseCatalogSearch,
@@ -10,10 +11,8 @@ import {
   toggleCatalogTier,
 } from "./catalogFilters.js";
 
-const [global, apps, dataViews, sites, prototype] = CATALOG_TIERS.map(
-  (tier) => tier.slug,
-);
-const everything = [global, apps, dataViews, sites, prototype];
+const [global, apps, dataViews, sites] = CATALOG_TIERS.map((tier) => tier.slug);
+const everything = [global, apps, dataViews, sites];
 
 describe("catalog tier chips", () => {
   it("treats no selection, or every tier, as all on with no param", () => {
@@ -26,6 +25,18 @@ describe("catalog tier chips", () => {
     expect(parseCatalogSearch({}).tiers).toEqual([]);
   });
 
+  it("matches both graph names to Sites and ignores the retired slug", () => {
+    expect(findCatalogTier("Sites")?.slug).toBe(sites);
+    expect(findCatalogTier("Sites/WebComponentsPrototype")?.slug).toBe(sites);
+    expect(findCatalogTier("Apps/LXD")).toBeUndefined();
+    expect(
+      parseCatalogSearch({ tiers: "apps,sites-webcomponentsprototype" }).tiers,
+    ).toEqual([apps]);
+    expect(
+      parseCatalogSearch({ tiers: "sites-webcomponentsprototype" }).tiers,
+    ).toEqual([]);
+  });
+
   it("isolates from all on, then adds and removes", () => {
     expect(toggleCatalogTier([], apps)).toEqual([apps]);
     expect(toggleCatalogTier([apps], sites)).toEqual([apps, sites]);
@@ -34,20 +45,13 @@ describe("catalog tier chips", () => {
 
   it("returns to all on when the last chip goes off or on", () => {
     expect(toggleCatalogTier([sites], sites)).toEqual([]);
-    expect(
-      toggleCatalogTier([global, apps, dataViews, sites], prototype),
-    ).toEqual([]);
+    expect(toggleCatalogTier([global, apps, dataViews], sites)).toEqual([]);
   });
 
   it("inverts a narrowed selection", () => {
-    expect(invertCatalogTiers([apps])).toEqual([
-      global,
-      dataViews,
-      sites,
-      prototype,
-    ]);
+    expect(invertCatalogTiers([apps])).toEqual([global, dataViews, sites]);
     expect(formatCatalogTiers(invertCatalogTiers([sites, global]))).toBe(
-      [apps, dataViews, prototype].join(","),
+      [apps, dataViews].join(","),
     );
     expect(invertCatalogTiers([])).toEqual([]);
   });

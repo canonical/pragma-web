@@ -6,7 +6,7 @@
  */
 
 import type { StandardSchemaV1 } from "@canonical/router-core";
-import { COMPONENT_TIERS } from "#lib/graphBindings";
+import { COMPONENT_TIERS, findComponentTier } from "#lib/graphBindings";
 
 /**
  * The tiers the catalog shows, in display order: the deployment's
@@ -16,7 +16,6 @@ import { COMPONENT_TIERS } from "#lib/graphBindings";
 export const CATALOG_TIERS = COMPONENT_TIERS;
 
 export type CatalogTier = (typeof CATALOG_TIERS)[number];
-export type CatalogTierName = CatalogTier["name"];
 export type CatalogTierSlug = CatalogTier["slug"];
 
 /** The two filter treatments under review: multi-select chips, or tabs. */
@@ -56,15 +55,16 @@ export interface CatalogSearch {
   /**
    * `?tiers=` — the chips variant's selected tiers, comma-separated, in
    * `CATALOG_TIERS` order. Empty means all on: every chip pressed and every
-   * tier shown.
+   * tier shown. A slug that is no longer a tier (the retired Site Web
+   * Components) is ignored.
    */
   readonly tiers: readonly CatalogTierSlug[];
 }
 
-/** The tier with this graph name, when the catalog shows it. */
+/** The tier that matches this graph tier name, when the catalog shows it. */
 export const findCatalogTier = (
   name: string | null | undefined,
-): CatalogTier | undefined => CATALOG_TIERS.find((tier) => tier.name === name);
+): CatalogTier | undefined => findComponentTier(name);
 
 /**
  * Normalise raw search values: unknown `filters` and `layout` read as their

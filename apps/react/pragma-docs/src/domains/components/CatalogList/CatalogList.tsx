@@ -20,7 +20,6 @@ import {
   CATALOG_TIERS,
   type CatalogGrouping,
   type CatalogLayout,
-  type CatalogTierName,
   type CatalogTierSlug,
   findCatalogTier,
   formatCatalogTiers,
@@ -221,18 +220,18 @@ const CatalogList = ({
       })),
     );
     const byTier = new Map<
-      CatalogTierName,
+      CatalogTierSlug,
       (typeof data.components.edges)[number]["node"][]
     >();
     for (const { node } of data.components.edges) {
       const tier = findCatalogTier(node.tier?.name);
       if (!tier || hidden.has(node.uri)) continue;
-      const bucket = byTier.get(tier.name) ?? [];
+      const bucket = byTier.get(tier.slug) ?? [];
       bucket.push(node);
-      byTier.set(tier.name, bucket);
+      byTier.set(tier.slug, bucket);
     }
     return CATALOG_TIERS.flatMap((tier) =>
-      (byTier.get(tier.name) ?? []).map((node) => ({ node, tier })),
+      (byTier.get(tier.slug) ?? []).map((node) => ({ node, tier })),
     );
   }, [data.components.edges]);
 

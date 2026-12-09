@@ -21,7 +21,7 @@ describe("CatalogList SSR", () => {
     const fetchFn = createFetchSpy();
     const html = renderToString(catalogPage(completeCatalogRecords, fetchFn));
     expect(html).toContain("<fieldset");
-    expect(html.match(/aria-pressed="true"/g)).toHaveLength(5);
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(4);
     expect(html).not.toContain('aria-pressed="false"');
     expect(html).not.toContain(">Clear selection<");
     expect(html).not.toContain(">Invert<");
@@ -44,7 +44,7 @@ describe("CatalogList SSR", () => {
       }),
     );
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
-    expect(html.match(/aria-pressed="false"/g)).toHaveLength(4);
+    expect(html.match(/aria-pressed="false"/g)).toHaveLength(3);
     expect(html).toContain(">Clear selection<");
     expect(html).toContain(">Invert<");
     expect(html).toContain("catalog-layout-cards");

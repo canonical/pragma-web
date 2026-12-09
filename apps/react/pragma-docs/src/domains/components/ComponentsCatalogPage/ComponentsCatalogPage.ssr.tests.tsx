@@ -20,7 +20,7 @@ describe("ComponentsCatalogPage SSR", () => {
     const fetchFn = createFetchSpy();
     const html = renderToString(catalogPage(completeCatalogRecords, fetchFn));
     expect(html).toContain('id="lens-components-title"');
-    // The header's reading lane introduces the five tiers.
+    // The header's reading lane introduces the four tiers.
     expect(html).toContain("catalog-introduction");
     expect(html).toContain("grouped into tiers");
     expect(html).toContain('aria-label="Filter by tier"');

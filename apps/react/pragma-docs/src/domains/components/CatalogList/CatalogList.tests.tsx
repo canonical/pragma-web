@@ -234,13 +234,7 @@ describe("CatalogList tiers", () => {
 });
 
 const ALL = ["Accordion", "Button", "Card", "BlogCard", "Quote", "Rule"];
-const TIER_CHIPS = [
-  "Global",
-  "Apps",
-  "Data Views",
-  "Sites",
-  "Site Web Components",
-];
+const TIER_CHIPS = ["Global", "Apps", "Data Views", "Sites"];
 /** The chips that read as pressed, in display order. */
 const pressedChips = (): string[] =>
   TIER_CHIPS.filter(
@@ -351,14 +345,42 @@ describe("CatalogList chips (?filters=chips, the default)", () => {
   );
 
   it(
-    "reads the selection from ?tiers= on first render",
+    "reads the selection from ?tiers= on first render, ignoring the retired Site Web Components slug",
     () => {
       const fetchFn = createFetchSpy();
       render(
         catalogPage(completeCatalogRecords, fetchFn, {
-          url: "/components?tiers=sites,nonsense",
+          url: "/components?tiers=sites,sites-webcomponentsprototype,nonsense",
         }),
       );
+      expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
+      expect(pressedChips()).toEqual(["Sites"]);
+    },
+    HARNESS_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "lists a Sites/WebComponentsPrototype component under Sites",
+    () => {
+      const fetchFn = createFetchSpy();
+      const prototypeTier =
+        "https://ds.canonical.com/sites_webcomponentsprototype";
+      const records = {
+        ...completeCatalogRecords,
+        [prototypeTier]: {
+          __id: prototypeTier,
+          __typename: "Tier",
+          name: "Sites/WebComponentsPrototype",
+          uri: prototypeTier,
+        },
+        "https://ds.canonical.com/sites.component.quote": {
+          ...completeCatalogRecords[
+            "https://ds.canonical.com/sites.component.quote"
+          ],
+          tier: { __ref: prototypeTier },
+        },
+      } as typeof completeCatalogRecords;
+      render(catalogPage(records, fetchFn, { url: "/components?tiers=sites" }));
       expect(entryNames()).toEqual(["BlogCard", "Quote", "Rule"]);
       expect(pressedChips()).toEqual(["Sites"]);
     },
@@ -382,13 +404,7 @@ describe("CatalogList tabs (?filters=tabs)", () => {
         within(tabs)
           .getAllByRole("link")
           .map((link) => link.textContent),
-      ).toEqual([
-        "Global",
-        "Apps",
-        "Data Views",
-        "Sites",
-        "Site Web Components",
-      ]);
+      ).toEqual(["Global", "Apps", "Data Views", "Sites"]);
       expect(
         within(tabs).getByRole("link", { name: "Global" }),
       ).toHaveAttribute("aria-current", "page");

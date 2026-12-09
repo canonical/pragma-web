@@ -104,7 +104,6 @@ describe("ComponentsCatalogPage against a warm store", () => {
         "Apps",
         "Data Views",
         "Sites",
-        "Site Web Components",
       ]);
       // One plain list by default, in tier order: Global, then Sites;
       // Apps/LXD is not a catalog tier.
