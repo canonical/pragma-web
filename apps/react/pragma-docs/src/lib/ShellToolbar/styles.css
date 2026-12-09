@@ -1,0 +1,22 @@
+/* The frame's display controls in the strip's west slot: three labelled
+ * Pragma inputs in a row, at the tier's body size. */
+@layer app {
+  .shell-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-spacing-item-block, var(--space-100))
+      var(--ds-spacing-group, var(--space-300));
+    font-size: var(--ds-typography-body-font-size, 1rem);
+    font-weight: 400;
+    line-height: var(--ds-typography-body-line-height, 1.5rem);
+  }
+
+  .shell-toolbar-control {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-mark, var(--space-100));
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+}

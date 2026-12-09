@@ -18,7 +18,6 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useRelayEnvironment } from "react-relay";
-import ThemeSelector from "#lib/ThemeSelector";
 import type { SiteRouteMeta } from "../../routes.js";
 import {
   type ComponentLink,
@@ -260,9 +259,6 @@ export default function SiteNavigation({
           }}
           skipTo="#prism-canvas"
         />
-        <div className={`${componentCssClassName}-theme`}>
-          <ThemeSelector />
-        </div>
       </div>
     </NavigationContext.Provider>
   );

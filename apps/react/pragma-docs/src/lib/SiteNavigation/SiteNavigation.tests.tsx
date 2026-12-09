@@ -85,7 +85,8 @@ describe("SiteNavigation", () => {
       "href",
       "/account?auth=1",
     );
-    expect(screen.getByRole("combobox", { name: "Color theme" })).toBeVisible();
+    // The theme lives in the frame's toolbar, not the navigation.
+    expect(screen.queryByRole("combobox")).toBeNull();
     host.remove();
   });
 

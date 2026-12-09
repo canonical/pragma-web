@@ -83,10 +83,6 @@
     font: inherit;
   }
 
-  .site-navigation-theme {
-    padding: var(--space-100) var(--space-300);
-  }
-
   @media (width >= 620px) {
     /* The footer sits on the grid too: the rail is whole grid steps tall. */
     .site-navigation-rail {

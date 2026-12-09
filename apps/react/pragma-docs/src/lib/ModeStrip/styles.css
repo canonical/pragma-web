@@ -25,9 +25,8 @@
     background: var(--color-background, #fff);
   }
 
-  /* The context slot: the mode's title/breadcrumb, west. */
+  /* The context slot: the frame's display toolbar, west. */
   .ds.mode-strip .strip-context {
-    font-weight: 500;
     white-space: nowrap;
   }
 

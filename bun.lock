@@ -138,6 +138,7 @@
         "@canonical/prism-pragma-provider": "^0.51.0",
         "@canonical/react-ds-app": "^0.51.0",
         "@canonical/react-ds-global": "^0.51.0",
+        "@canonical/react-ds-global-form": "^0.51.0",
         "@canonical/react-head": "^0.51.0",
         "@canonical/react-hooks": "^0.51.0",
         "@canonical/react-ssr": "^0.51.0",

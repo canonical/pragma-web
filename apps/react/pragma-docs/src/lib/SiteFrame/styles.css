@@ -41,4 +41,45 @@
     border-radius: 0.75rem;
     z-index: var(--z-underground);
   }
+
+  /* The baseline grid overlay, drawn as Pragma's Storybook draws the tier
+   * grid: a 1px line at every step of the active context's baseline, over
+   * the navigation from its top and over the page from the page region's
+   * top, following the page's scroll. Both are grid items laid over their
+   * regions, so the layout does not change when the grid is shown. */
+  .site-frame-baseline {
+    --site-frame-baseline-step: var(
+      --ds-spacing-baseline,
+      var(--baseline-height, 0.25rem)
+    );
+    --site-frame-baseline-color: rgb(221 75 135 / 0.24);
+  }
+
+  .site-frame-baseline::before,
+  .site-frame-baseline::after {
+    content: "";
+    z-index: var(--z-overlay);
+    pointer-events: none;
+    background-image: linear-gradient(
+      to bottom,
+      var(--site-frame-baseline-color) 0 1px,
+      transparent 1px
+    );
+    background-size: 100% var(--site-frame-baseline-step);
+
+    @media (forced-colors: active) {
+      --site-frame-baseline-color: GrayText;
+
+      forced-color-adjust: none;
+    }
+  }
+
+  .site-frame-baseline::before {
+    grid-area: navigation;
+  }
+
+  .site-frame-baseline::after {
+    grid-area: page;
+    background-position: 0 calc(-1 * var(--site-frame-page-scroll, 0px));
+  }
 }
