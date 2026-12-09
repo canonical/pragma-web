@@ -17,6 +17,7 @@ import { marketingRoutes } from "#domains/marketing";
 import { playgroundRoutes } from "#domains/playground";
 import { searchRoutes } from "#domains/search";
 import type { StripSlots } from "#lib/ModeStrip";
+import type { PageVariant } from "#lib/ShellToolbar";
 import { SiteFrame } from "#lib/SiteFrame";
 
 /**
@@ -83,6 +84,11 @@ export type AppRoutes = typeof appRoutes;
 export interface SiteRouteMeta extends PrismRouteMeta {
   /** What the route puts in the mode strip. */
   readonly strip?: StripSlots;
+  /**
+   * The ways the page can be shown, for the toolbar's Version select. Absent
+   * on a page with one view.
+   */
+  readonly variants?: readonly PageVariant[];
 }
 
 declare module "@canonical/router-react" {

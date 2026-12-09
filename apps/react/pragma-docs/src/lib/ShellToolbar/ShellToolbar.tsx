@@ -16,7 +16,9 @@ const THEMES = [
 
 /**
  * The frame's display controls, as Pragma's Storybook toolbar offers them:
- * the baseline grid overlay, the color theme and the product context.
+ * the baseline grid overlay, the color theme and the product context, and,
+ * on a page that declares variants, a Version select that switches between
+ * them.
  * They are Pragma's own form inputs, each labelled; one toolbar sits on a
  * page, so their ids are fixed. The theme follows the
  * reader's stored choice once the page has hydrated; until then it shows
@@ -27,6 +29,9 @@ export default function ShellToolbar({
   onBaselineChange,
   tier,
   onTierChange,
+  variants,
+  variant,
+  onVariantChange,
   className,
 }: ShellToolbarProps): ReactElement {
   const theme = usePreferredTheme();
@@ -72,6 +77,19 @@ export default function ShellToolbar({
           value={tier}
         />
       </span>
+      {variants && variants.length > 0 ? (
+        <span className={`${componentCssClassName}-control`}>
+          <label htmlFor={`${componentCssClassName}-version`}>Version</label>
+          <SelectInput
+            id={`${componentCssClassName}-version`}
+            onChange={({ currentTarget: { value } }) =>
+              onVariantChange?.(value)
+            }
+            options={variants.map(({ id, label }) => ({ value: id, label }))}
+            value={variant ?? variants[0]?.id}
+          />
+        </span>
+      ) : null}
     </div>
   );
 }

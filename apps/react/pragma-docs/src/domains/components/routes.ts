@@ -5,6 +5,7 @@ import { ComponentEntityPage } from "./ComponentEntityPage/index.js";
 import { ComponentsCatalogPage } from "./ComponentsCatalogPage/index.js";
 import { catalogSearchSchema } from "./catalogFilters.js";
 import { warmComponentsCatalog } from "./catalogQuery.js";
+import { CATALOG_VARIANTS } from "./catalogVariants.js";
 import { warmComponentEntity } from "./entityQuery.js";
 
 /**
@@ -19,6 +20,7 @@ const routes = {
     content: ComponentsCatalogPage,
     warm: warmComponentsCatalog,
     meta: {
+      variants: CATALOG_VARIANTS,
       lens: {
         label: "Components",
         order: 2,

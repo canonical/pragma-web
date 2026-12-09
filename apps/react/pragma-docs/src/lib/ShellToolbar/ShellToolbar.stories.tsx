@@ -20,6 +20,18 @@ type Story = StoryObj<typeof ShellToolbar>;
 /** The frame's first render: no grid, the Documentation context. */
 export const Default: Story = {};
 
+/** A page that declares variants adds the Version select. */
+export const WithVersion: Story = {
+  args: {
+    variants: [
+      { id: "flat-chips", label: "Flat · chips", search: {} },
+      { id: "cards-tabs", label: "Cards · tabs", search: {} },
+    ],
+    variant: "flat-chips",
+    onVariantChange: fn(),
+  },
+};
+
 /** The baseline grid on, in the Sites context. */
 export const SitesWithBaseline: Story = {
   args: { baseline: true, tier: "site" },

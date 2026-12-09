@@ -1,8 +1,8 @@
 import { SiteLayout } from "@canonical/prism";
-import { useRouterState } from "@canonical/router-react";
+import { useRouter, useRouterState } from "@canonical/router-react";
 import { type ReactElement, useEffect, useState } from "react";
 import { ModeStrip, type StripSlots } from "#lib/ModeStrip";
-import { ShellToolbar, useTier } from "#lib/ShellToolbar";
+import { ShellToolbar, selectVariant, useTier } from "#lib/ShellToolbar";
 import { SiteNavigation } from "#lib/SiteNavigation";
 import type { SiteFrameProps } from "./types.js";
 import "./styles.css";
@@ -35,7 +35,9 @@ function useBaselineScroll(on: boolean): void {
 /**
  * The site's frame: Prism's layout with the site's navigation column, and
  * the mode strip above the page: the display toolbar on its west side, and
- * the current route's `meta.strip` controls and status. It is the component
+ * the current route's `meta.strip` controls and status. The toolbar's Version
+ * select lists the route's `meta.variants` and switches between them by
+ * setting search params. It is the component
  * of the router wrapper every page shares, so it stays mounted as the
  * reader moves between pages.
  *
@@ -48,6 +50,16 @@ export default function SiteFrame({ children }: SiteFrameProps): ReactElement {
     match?.kind === "route" ? match.route.meta?.strip : undefined,
   );
   const { Controls, Status } = strip ?? {};
+  const variants = useRouterState(({ match }) =>
+    match?.kind === "route" ? match.route.meta?.variants : undefined,
+  );
+  const search = useRouterState(({ match }) =>
+    match?.kind === "route"
+      ? (match.search as Readonly<Record<string, unknown>>)
+      : undefined,
+  );
+  const router = useRouter();
+  const variant = variants ? selectVariant(variants, search) : undefined;
   const [tier, setTier] = useTier();
   const [baseline, setBaseline] = useState(false);
   useBaselineScroll(baseline);
@@ -64,7 +76,13 @@ export default function SiteFrame({ children }: SiteFrameProps): ReactElement {
               baseline={baseline}
               onBaselineChange={setBaseline}
               onTierChange={setTier}
+              onVariantChange={(id) => {
+                const next = variants?.find((entry) => entry.id === id);
+                if (next) router.setSearchParams(next.search);
+              }}
               tier={tier}
+              variant={variant?.id}
+              variants={variants}
             />
           }
           controls={Controls ? <Controls /> : undefined}

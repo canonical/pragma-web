@@ -5,12 +5,14 @@ import {
   route,
 } from "@canonical/router-core";
 import { RouterProvider } from "@canonical/router-react";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { offlineContext } from "#lib/router";
+import { catalogSearchSchema } from "../../domains/components/catalogFilters.js";
+import { CATALOG_VARIANTS } from "../../domains/components/catalogVariants.js";
 import { storyRoutes } from "../SiteNavigation/storyRoutes.js";
 import SiteFrame from "./SiteFrame.js";
 
@@ -20,6 +22,12 @@ import SiteFrame from "./SiteFrame.js";
 
 const routes: RouteMap = {
   ...storyRoutes,
+  versioned: route({
+    url: "/versioned",
+    search: catalogSearchSchema,
+    content: () => null,
+    meta: { variants: CATALOG_VARIANTS },
+  }),
   definitions: route({
     url: "/definitions",
     content: () => null,
@@ -30,13 +38,14 @@ const routes: RouteMap = {
   }),
 };
 
-const frame = (url = "/"): ReactElement => (
-  <RouterProvider
-    router={createRouter(routes, {
-      adapter: createMemoryAdapter(url),
-      context: offlineContext,
-    })}
-  >
+const frame = (
+  url = "/",
+  router = createRouter(routes, {
+    adapter: createMemoryAdapter(url),
+    context: offlineContext,
+  }),
+): ReactElement => (
+  <RouterProvider router={router}>
     <SiteFrame>
       <h1>The page</h1>
     </SiteFrame>
@@ -105,6 +114,70 @@ describe("SiteFrame", () => {
     expect(document.cookie).not.toContain("theme=");
   });
 
+  it("shows the Version select only on a page that declares variants", () => {
+    const { unmount } = render(frame("/definitions"));
+    expect(screen.queryByRole("combobox", { name: "Version" })).toBeNull();
+    unmount();
+
+    render(frame("/versioned"));
+    const version = screen.getByRole("combobox", { name: "Version" });
+    expect(
+      within(version)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Flat · chips", "Flat · tabs", "Cards · chips", "Cards · tabs"]);
+  });
+
+  it("reads the selected version from the URL, the same on the server", () => {
+    for (const [url, id] of [
+      ["/versioned", "flat-chips"],
+      ["/versioned?layout=cards", "cards-chips"],
+      ["/versioned?filters=tabs", "flat-tabs"],
+      ["/versioned?layout=cards&filters=tabs&tier=sites", "cards-tabs"],
+      ["/versioned?layout=nonsense&filters=nonsense", "flat-chips"],
+    ] as const) {
+      const host = document.createElement("div");
+      host.innerHTML = renderToString(frame(url));
+      expect(
+        host.querySelector<HTMLSelectElement>("select#shell-toolbar-version")
+          ?.value,
+      ).toBe(id);
+    }
+  });
+
+  it("switches version through the URL, keeping the selection that still applies", async () => {
+    const router = createRouter(routes, {
+      adapter: createMemoryAdapter("/versioned?tiers=global,sites"),
+      context: offlineContext,
+    });
+    render(frame("/versioned", router));
+    const version = screen.getByRole("combobox", { name: "Version" });
+    const choose = async (id: string): Promise<URLSearchParams> => {
+      await act(async () => {
+        fireEvent.change(version, { target: { value: id } });
+      });
+      return new URLSearchParams(router.getState().location.url.search);
+    };
+
+    const cardsChips = await choose("cards-chips");
+    expect(cardsChips.get("layout")).toBe("cards");
+    expect(cardsChips.get("filters")).toBe("chips");
+    expect(cardsChips.get("tiers")).toBe("global,sites");
+    expect(version).toHaveValue("cards-chips");
+
+    const cardsTabs = await choose("cards-tabs");
+    expect(cardsTabs.get("layout")).toBe("cards");
+    expect(cardsTabs.get("filters")).toBe("tabs");
+    expect(cardsTabs.has("tiers")).toBe(false);
+    expect(version).toHaveValue("cards-tabs");
+
+    const flatChips = await choose("flat-chips");
+    expect(flatChips.get("layout")).toBe("flat");
+    expect(flatChips.get("filters")).toBe("chips");
+    expect(flatChips.has("tier")).toBe(false);
+    expect(version).toHaveValue("flat-chips");
+    expect(router.getState().location.pathname).toBe("/versioned");
+  });
   it("applies stored choices after hydration without a mismatch", async () => {
     const html = renderToString(frame());
     // biome-ignore lint/suspicious/noDocumentCookie: the stored preferences under test
