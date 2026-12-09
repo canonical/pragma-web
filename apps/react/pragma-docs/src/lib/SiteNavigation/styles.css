@@ -212,13 +212,11 @@
     letter-spacing: 0.05em;
   }
 
-  /* Second level, the tiers and the catalog link beside them: bold body
+  /* Second level, the tiers: bold body
    * text in normal case. Documentation's h6 is regular weight, so the bold
    * comes from the type scale's semi-bold weight, the weight its bold
    * headings use. */
-  .site-navigation-rail
-    :is(.site-navigation-tier > .details, .site-navigation-overview)
-    > .row {
+  .site-navigation-rail .site-navigation-tier > .details > .row {
     font-weight: var(--typography-weight-semi-bold, 600);
   }
 

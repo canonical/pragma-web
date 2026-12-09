@@ -147,15 +147,13 @@ describe("SiteNavigation", () => {
     expect(button).toHaveAttribute("href", BUTTON);
     expect(button).toHaveAttribute("aria-current", "page");
     expect(fetchFn).toHaveBeenCalledTimes(1);
-    const [above, open, below] = groups(lenses);
+    const [above, , below] = groups(lenses);
     expect(above).toEqual(["Home", "Components"]);
     expect(below).toEqual(LENSES.slice(2));
-    expect(open).toEqual(["All components"]);
+    // Components goes straight to its tiers: no overview row.
     expect(
-      within(lenses)
-        .getByRole("link", { name: "All components" })
-        .closest(".site-navigation-overview"),
-    ).not.toBeNull();
+      within(lenses).queryByRole("link", { name: "All components" }),
+    ).toBeNull();
 
     // The tiers are disclosures; the current component's is open.
     const tiers = [

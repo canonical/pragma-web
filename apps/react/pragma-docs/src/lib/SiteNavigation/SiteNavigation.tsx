@@ -151,7 +151,6 @@ const NO_PARAMS: Readonly<Record<string, unknown>> = {};
 /** Classes the accordion's layout and its type levels key on. */
 const SECTION_CLASS = "site-navigation-section";
 const RULED_CLASS = "site-navigation-ruled";
-const OVERVIEW_CLASS = "site-navigation-overview";
 const ABOVE_CLASS = "site-navigation-above";
 const OPEN_CLASS = "site-navigation-open";
 const BELOW_CLASS = "site-navigation-below";
@@ -416,20 +415,6 @@ export default function SiteNavigation({
 
   const openItems: NavItem[] = [];
   if (lenses[openIndex]?.name === "components") {
-    // The overview link points at the catalog's heading, so its address stays
-    // distinct from the section header's for SideNavigation's index.
-    const overview = router.buildPath("components", {
-      hash: "lens-components-title",
-    });
-    destinations.set(overview, {
-      to: "components",
-      hash: "lens-components-title",
-    });
-    openItems.push({
-      label: "All components",
-      url: overview,
-      className: OVERVIEW_CLASS,
-    });
     for (const tier of components
       ? componentNavItems(components, (uri) => {
           const entity = router.buildPath("componentEntity", {
