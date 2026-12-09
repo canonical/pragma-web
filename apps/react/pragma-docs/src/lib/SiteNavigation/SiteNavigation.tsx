@@ -127,7 +127,7 @@ function NavigationLink({
           }
           aria-expanded={expanded}
           aria-label="Component tiers"
-          className={`${componentCssClassName}-toggle`}
+          className={`${componentCssClassName}-toggle ds spacing-control-seat-metrics`}
           onClick={() => {
             if (toggle.open) toggle.onToggle();
             else router.navigate(route.to as "home");

@@ -194,9 +194,12 @@
 
   /* The chevron sits on its label's line, as Pragma's disclosure caret does
    * in the spacing build (SideNavigation density.css: the control padding
-   * plus half the line left beside the icon). The regular build centers it
-   * on the row. Only the icon moves: the button keeps the row's full height
-   * as its hit area, so a tap beside the icon does not reach the link. */
+   * plus half the line left beside the icon). That padding is a custom
+   * property of the control seat, which the row owns, so the button takes
+   * the same seat class (it only defines those properties) to read it. The
+   * regular build centers the icon on the row. Only the icon moves: the
+   * button keeps the row's full height as its hit area, so a tap beside the
+   * icon does not reach the link. */
   .site-navigation-rail
     .row.spacing-control-seat-metrics
     + .site-navigation-toggle {
