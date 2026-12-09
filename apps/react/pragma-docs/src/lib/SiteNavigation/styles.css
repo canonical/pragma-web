@@ -224,18 +224,41 @@
     display: none;
   }
 
-  /* A rule between the top-level sections, the catalog's group-rule colour
-   * at 1px. It sits above every section but the first and is drawn out of
-   * flow, so it adds no height: the rows stay 32px and on the baseline
-   * rhythm, whichever side of the open section they fall on. */
-  .site-navigation-rail .side-navigation-item.site-navigation-ruled {
+  /* A rule above every row of every level (section, tier, component) but
+   * the very first row, and none above the "On this page" contents rows, so
+   * that block sits unruled under its component and the component row after
+   * it is ruled again. The rules are drawn out of flow, so they add no
+   * height: rows stay 32px and on the baseline rhythm, whichever side of the
+   * open section they fall on. Each rule starts at the labels' keyline (the
+   * rows' content inset, the same x the label starts at) and runs to the
+   * navigation's right edge; it never extends left of the text. Colour is
+   * the catalog's group-rule colour at 1px. */
+  .site-navigation-rail
+    :is(
+      .side-navigation-item.site-navigation-ruled,
+      .side-navigation-item-expandable.site-navigation-tier,
+      .site-navigation-tier
+        .children
+        > .side-navigation-item:not(.site-navigation-contents)
+    ) {
     position: relative;
   }
 
-  .site-navigation-rail .side-navigation-item.site-navigation-ruled::before {
+  .site-navigation-rail
+    :is(
+      .side-navigation-item.site-navigation-ruled,
+      .side-navigation-item-expandable.site-navigation-tier,
+      .site-navigation-tier
+        .children
+        > .side-navigation-item:not(.site-navigation-contents)
+    )::before {
     content: "";
     position: absolute;
-    inset-inline: 0;
+    inset-inline-start: var(
+      --sidenav-expanded-content-inset,
+      var(--sidenav-inset-inline, 0px)
+    );
+    inset-inline-end: 0;
     inset-block-start: 0;
     block-size: var(--dimension-stroke-thickness-medium, 1px);
     background: var(--color-border-muted);
@@ -348,11 +371,13 @@
     flex-shrink: 0;
   }
 
+  /* The pinned groups sit above the rows' rules (z-index 1), so a rule of a
+   * row scrolled under a pinned section never draws over it. */
   .site-navigation-rail
     .side-navigation-group:has(> .list > .site-navigation-open) {
     position: sticky;
     inset-block-start: 0;
-    z-index: 1;
+    z-index: 2;
     background: var(--sidenav-row-background);
   }
 
@@ -360,7 +385,7 @@
     .side-navigation-group:has(> .list > .site-navigation-below) {
     position: sticky;
     inset-block-end: 0;
-    z-index: 1;
+    z-index: 2;
     background: var(--sidenav-row-background);
   }
   /* While more of the open section lies below, its list fades into the
