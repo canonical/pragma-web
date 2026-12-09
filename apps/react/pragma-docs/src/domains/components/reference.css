@@ -5,7 +5,7 @@
     --reference-heading: var(--dimension-size-fontSize-700);
     --reference-line: var(--space-300);
     --reference-group: var(--ds-spacing-group, var(--space-300));
-    --reference-section: var(--ds-spacing-section, var(--space-900));
+    --reference-section: var(--ds-spacing-section, var(--dimension-900));
     --reference-rule-inset: calc(
       var(--ds-spacing-baseline, var(--baseline-height)) -
       1px
