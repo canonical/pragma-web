@@ -1,11 +1,10 @@
 /**
- * Which components the catalog and the side navigation's tier lists leave
- * out because another component already presents them: parts of a
- * component and family members that specialize one. They stay reachable at
- * their own address; the parent's page surfaces them in its Anatomy
- * section, and the side navigation nests them under the parent while the
- * reader is on the parent or on one of them. Every rule is here, so both can
- * show them again by emptying the list. Server-safe: no React, no CSS.
+ * Which components the catalog leaves out because another component
+ * already presents them: parts of a component and family members that
+ * specialize one. They stay reachable at their own address; the plan is to
+ * surface them on the parent's page (parts in its Anatomy section). Every
+ * rule is here, so the catalog can show them again by emptying the list.
+ * Server-safe: no React, no CSS.
  */
 
 /** The facts the rules read, per component, from the catalog query. */
@@ -32,16 +31,6 @@ const partParentCurie = (curie: string): string | undefined => {
   const match = /^(.+\.component\.[^.-]+)-[^.]+$/.exec(curie);
   return match?.[1];
 };
-
-/**
- * The entries the part convention (`<parent>-<part>`) names as parts of the
- * component with this CURIE: CodeSnippet's Content and Header, which the
- * graph does not list among its subcomponents.
- */
-export const namedPartsOf = <T extends { readonly curie: string }>(
-  parentCurie: string,
-  all: readonly T[],
-): T[] => all.filter((entry) => partParentCurie(entry.curie) === parentCurie);
 
 export const CATALOG_HIDE_RULES: readonly CatalogHideRule[] = [
   {

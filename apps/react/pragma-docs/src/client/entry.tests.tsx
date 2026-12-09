@@ -34,7 +34,6 @@ const catalogPage = (from: number, to: number, hasNextPage: boolean) => ({
             name: `Probe ${String(index).padStart(2, "0")}`,
             summary: `Probe component ${index}.`,
             subcomponents: { edges: [] },
-            specializedBies: { edges: [] },
             inheritsFroms: { edges: [] },
             __typename: "Component",
           },

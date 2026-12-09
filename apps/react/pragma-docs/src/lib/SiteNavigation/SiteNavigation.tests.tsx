@@ -17,89 +17,26 @@ import { describe, expect, it, vi } from "vitest";
 import { createTestEnvironment } from "#testing";
 import componentEntityRecordsButton from "../../domains/components/__fixtures__/componentEntityRecordsButton.js";
 import { appRoutes, notFoundRoute } from "../../routes.js";
-import {
-  type ComponentLink,
-  componentNavItems,
-} from "./componentNavigation.js";
+import { componentNavItems } from "./componentNavigation.js";
 import SiteNavigation from "./SiteNavigation.js";
 
 const BUTTON = "/components/ds%3Aglobal.component.button";
-
-type Pair = readonly [name: string, curie: string];
-
-const navNode = (
-  name: string,
-  curie: string,
-  tier: string,
-  {
-    parts = [],
-    specialized = [],
-    inherits = false,
-  }: {
-    parts?: readonly Pair[];
-    specialized?: readonly Pair[];
-    inherits?: boolean;
-  } = {},
-) => ({
-  node: {
-    name,
-    uri: `https://example.com/${curie}`,
-    _meta: { curie },
-    tier: { name: tier, uri: `https://example.com/${tier}` },
-    subcomponents: {
-      edges: parts.map(([partName, partCurie]) => ({
-        node: {
-          name: partName,
-          uri: `https://example.com/${partCurie}`,
-          _meta: { curie: partCurie },
-        },
-      })),
-    },
-    specializedBies: {
-      edges: specialized.map(([memberName, memberCurie]) => ({
-        node: {
-          __typename: "Component",
-          name: memberName,
-          _meta: { curie: memberCurie },
-        },
-      })),
-    },
-    inheritsFroms: {
-      edges: inherits
-        ? [
-            {
-              node: {
-                __typename: "Component",
-                uri: "https://example.com/ds:global.component.button",
-              },
-            },
-          ]
-        : [],
-    },
-  },
-});
 
 const componentPage = {
   data: {
     components: {
       edges: [
-        navNode("Button", "ds:global.component.button", "Global", {
-          specialized: [["IconButton", "ds:global.component.icon_button"]],
-        }),
-        navNode("Accordion", "ds:global.component.accordion", "Global", {
-          parts: [["Accordion.Item", "ds:global.subcomponent.accordion-item"]],
-        }),
-        navNode("IconButton", "ds:global.component.icon_button", "Global", {
-          inherits: true,
-        }),
-        navNode("CodeSnippet", "ds:global.component.code_snippet", "Global"),
-        navNode(
-          "CodeSnippet.Header",
-          "ds:global.component.code_snippet-header",
-          "Global",
-        ),
-        navNode("SideNavigation", "ds:apps.component.side_navigation", "Apps"),
-      ],
+        ["Button", "ds:global.component.button", "Global"],
+        ["Accordion", "ds:global.component.accordion", "Global"],
+        ["SideNavigation", "ds:apps.component.side_navigation", "Apps"],
+      ].map(([name, curie, tier]) => ({
+        node: {
+          name,
+          uri: `https://example.com/${curie}`,
+          _meta: { curie },
+          tier: { name: tier, uri: `https://example.com/${tier}` },
+        },
+      })),
       pageInfo: { endCursor: null, hasNextPage: false },
     },
   },
@@ -235,8 +172,7 @@ describe("SiteNavigation", () => {
     // A tier's toggle discloses without navigating.
     expect(tiers[1].querySelector("summary a")).toBeNull();
 
-    // The page's sections follow its row, in the page's order; its family
-    // members come after them, and no tier lists them at the top level.
+    // The page's sections follow its row, in the page's order.
     const rows = [...tiers[0].querySelectorAll(".row")].map(
       (row) => row.textContent,
     );
@@ -247,17 +183,6 @@ describe("SiteNavigation", () => {
     expect(rows.slice(3, 3 + contents.length)).toEqual(
       contents.map((link) => link.textContent),
     );
-    expect(rows.slice(3 + contents.length)).toEqual([
-      "IconButton",
-      "CodeSnippet",
-    ]);
-    expect(
-      [...container.querySelectorAll(".site-navigation-child a")].map(
-        (link) => [link.textContent, link.getAttribute("href")],
-      ),
-    ).toEqual([
-      ["IconButton", "/components/ds%3Aglobal.component.icon_button"],
-    ]);
     expect(contents.map((link) => link.getAttribute("href"))).toEqual(
       expect.arrayContaining([
         "#example",
@@ -272,7 +197,7 @@ describe("SiteNavigation", () => {
     "/components/ds:global.component.button",
     "/components/ds%3Aglobal.component.button/",
   ])(
-    "marks the current page, opens its tier and nests its family on the equivalent address %s",
+    "marks the current page, opens its tier and lists its sections on the equivalent address %s",
     async (url) => {
       const fetchFn = vi.fn(() => Promise.resolve(componentPage));
       const { container } = render(
@@ -292,11 +217,6 @@ describe("SiteNavigation", () => {
         ".site-navigation-tier > details",
       );
       await waitFor(() => expect(tier?.open).toBe(true));
-      expect(
-        [...container.querySelectorAll(".site-navigation-child a")].map(
-          (link) => link.textContent,
-        ),
-      ).toEqual(["IconButton"]);
       expect(
         container.querySelectorAll(".site-navigation-contents a").length,
       ).toBeGreaterThan(0);
@@ -341,36 +261,18 @@ describe("SiteNavigation", () => {
   });
 });
 
-const link = (
-  uri: string,
-  name: string | null,
-  tier: string,
-  extra: Partial<ComponentLink> = {},
-): ComponentLink => ({
-  uri,
-  graphUri: `https://example.com/${uri}`,
-  name,
-  tier,
-  parts: [],
-  specializedBy: [],
-  inherits: false,
-  ...extra,
-});
-
-const href = (uri: string) => `/components/${uri}`;
-
 describe("componentNavItems", () => {
   it("makes each documented tier, in order, a disclosure of its components by name", () => {
     expect(
       componentNavItems(
         [
-          link("ds:b", "Tabs", "Global"),
-          link("ds:c", null, "Apps"),
-          link("ds:a", "Accordion", "Global"),
-          link("ds:d", "Instance", "Apps/LXD"),
-          link("ds:e", "Loose", "Untiered"),
+          { uri: "ds:b", name: "Tabs", tier: "Global" },
+          { uri: "ds:c", name: null, tier: "Apps" },
+          { uri: "ds:a", name: "Accordion", tier: "Global" },
+          { uri: "ds:d", name: "Instance", tier: "Apps/LXD" },
+          { uri: "ds:e", name: "Loose", tier: "Untiered" },
         ],
-        href,
+        (uri) => `/components/${uri}`,
       ),
     ).toEqual([
       {
@@ -394,8 +296,8 @@ describe("componentNavItems", () => {
   it("shows a tier's display label, matched on its graph name", () => {
     expect(
       componentNavItems(
-        [link("ds:f", "QueryBar", "Global/DataViews")],
-        href,
+        [{ uri: "ds:f", name: "QueryBar", tier: "Global/DataViews" }],
+        (uri) => `/components/${uri}`,
       ).map(({ key, label }) => [key, label]),
     ).toEqual([["tier-global-dataviews", "Data Views"]]);
   });
@@ -404,11 +306,11 @@ describe("componentNavItems", () => {
     expect(
       componentNavItems(
         [
-          link("ds:s", "Tabs", "Sites"),
-          link("ds:g", "Tabs", "Sites/WebComponentsPrototype"),
-          link("ds:h", "List", "Sites/WebComponentsPrototype"),
+          { uri: "ds:s", name: "Tabs", tier: "Sites" },
+          { uri: "ds:g", name: "Tabs", tier: "Sites/WebComponentsPrototype" },
+          { uri: "ds:h", name: "List", tier: "Sites/WebComponentsPrototype" },
         ],
-        href,
+        (uri) => `/components/${uri}`,
       ).map(({ key, label, items }) => [
         key,
         label,
@@ -423,170 +325,24 @@ describe("componentNavItems", () => {
     ]);
   });
 
-  describe("parts and family members", () => {
-    const structure = [
-      link("ds:button", "Button", "Global", {
-        specializedBy: [
-          { uri: "ds:icon", name: "IconButton" },
-          { uri: "ds:filter", name: "FilterButton" },
-        ],
-      }),
-      link("ds:icon", "IconButton", "Global", { inherits: true }),
-      link("ds:filter", "FilterButton", "Global/DataViews", {
-        inherits: true,
-      }),
-      link("ds:card", "Card", "Global", {
-        parts: [
+  it("lists parts and family members at the top level of their tier, in plain rows", () => {
+    expect(
+      componentNavItems(
+        [
+          { uri: "ds:snippet", name: "CodeSnippet", tier: "Global" },
           {
-            uri: "ds:card-header",
-            graphUri: "https://example.com/ds:card-header",
-            name: "Card.Header",
+            uri: "ds:snippet-header",
+            name: "CodeSnippet.Header",
+            tier: "Global",
           },
+          { uri: "ds:icon", name: "IconButton", tier: "Global" },
         ],
-      }),
-      link("ds:global.component.snippet", "CodeSnippet", "Global"),
-      link(
-        "ds:global.component.snippet-header",
-        "CodeSnippet.Header",
-        "Global",
-      ),
-      link(
-        "ds:global.component.snippet-content",
-        "CodeSnippet.Content",
-        "Global",
-      ),
-    ];
-    const rows = (current?: string) =>
-      componentNavItems(structure, href, current).map(({ label, items }) => [
-        label,
-        items.map((item) => item.label),
-      ]);
-
-    it("are not listed at the top level of a tier", () => {
-      expect(rows()).toEqual([["Global", ["Button", "Card", "CodeSnippet"]]]);
-    });
-
-    it("nest under the parent on its page: family members, graph parts and named parts", () => {
-      expect(rows("ds:button")).toEqual([
-        [
-          "Global",
-          ["Button", "FilterButton", "IconButton", "Card", "CodeSnippet"],
-        ],
-      ]);
-      expect(rows("ds:card")).toEqual([
-        ["Global", ["Button", "Card", "Card.Header", "CodeSnippet"]],
-      ]);
-      expect(rows("ds:global.component.snippet")).toEqual([
-        [
-          "Global",
-          [
-            "Button",
-            "Card",
-            "CodeSnippet",
-            "CodeSnippet.Content",
-            "CodeSnippet.Header",
-          ],
-        ],
-      ]);
-    });
-
-    it("keep the parent open, with the child as the current page, on a child's page", () => {
-      const items = componentNavItems(
-        structure,
-        href,
-        "ds:global.component.snippet-header",
-      )[0].items;
-      expect(items.map((item) => item.label)).toEqual([
-        "Button",
-        "Card",
-        "CodeSnippet",
-        "CodeSnippet.Content",
-        "CodeSnippet.Header",
-      ]);
-      expect(items.at(-1)?.url).toBe(
-        href("ds:global.component.snippet-header"),
-      );
-      expect(items.at(-1)?.className).toBe("site-navigation-child");
-    });
-
-    describe("through a hidden parent", () => {
-      const part = (uri: string, name: string) => ({
-        uri,
-        graphUri: `https://example.com/${uri}`,
-        name,
-      });
-      const chain = [
-        link("ds:tooltip", "Tooltip", "Global", {
-          specializedBy: [{ uri: "ds:data", name: "DataTooltip" }],
-        }),
-        link("ds:data", "DataTooltip", "Global", {
-          inherits: true,
-          parts: [
-            part("ds:legend", "ChartLegend"),
-            part("ds:legend-item", "ChartLegendItem"),
-          ],
-        }),
-        link("ds:loop-a", "LoopA", "Global", {
-          specializedBy: [{ uri: "ds:loop-b", name: "LoopB" }],
-        }),
-        link("ds:loop-b", "LoopB", "Global", {
-          inherits: true,
-          parts: [
-            {
-              uri: "ds:loop-a",
-              graphUri: "https://example.com/loop-a-part",
-              name: "LoopA",
-            },
-          ],
-        }),
-      ];
-      const branch = (current?: string) =>
-        componentNavItems(chain, href, current)[0].items.map((item) => [
-          item.label,
-          item.className ?? "",
-        ]);
-
-      it("keeps the hidden family member out of the tier list", () => {
-        expect(branch()).toEqual([
-          ["LoopA", ""],
-          ["Tooltip", ""],
-        ]);
-      });
-
-      it("lists Tooltip > DataTooltip > its parts on the member's page", () => {
-        expect(branch("ds:data")).toEqual([
-          ["LoopA", ""],
-          ["Tooltip", ""],
-          ["DataTooltip", "site-navigation-child"],
-          ["ChartLegend", "site-navigation-child site-navigation-child-nested"],
-          [
-            "ChartLegendItem",
-            "site-navigation-child site-navigation-child-nested",
-          ],
-        ]);
-      });
-
-      it("keeps the whole branch open on one of the member's parts", () => {
-        const items = componentNavItems(chain, href, "ds:legend")[0].items;
-        expect(items.map((item) => item.label)).toEqual([
-          "LoopA",
-          "Tooltip",
-          "DataTooltip",
-          "ChartLegend",
-          "ChartLegendItem",
-        ]);
-        expect(items.find((item) => item.label === "ChartLegend")?.url).toBe(
-          href("ds:legend"),
-        );
-      });
-
-      it("terminates on a cycle of family members", () => {
-        expect(
-          componentNavItems(chain, href, "ds:loop-b")[0].items.map(
-            (item) => item.label,
-          ),
-        ).toEqual(["LoopA", "LoopB", "LoopA", "Tooltip"]);
-      });
-    });
+        (uri) => `/components/${uri}`,
+      )[0].items,
+    ).toEqual([
+      { label: "CodeSnippet", url: "/components/ds:snippet" },
+      { label: "CodeSnippet.Header", url: "/components/ds:snippet-header" },
+      { label: "IconButton", url: "/components/ds:icon" },
+    ]);
   });
 });

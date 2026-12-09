@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3c9bf95872b43276137c3356b1bc40dc>>
+ * @generated SignedSource<<004ff5c059183655e417a431c64e100e>>
  * @lightSyntaxTransform
  */
 
@@ -19,39 +19,10 @@ export type SiteNavigationComponentsQuery$data = {
         readonly _meta: {
           readonly curie: string;
         };
-        readonly inheritsFroms: {
-          readonly edges: ReadonlyArray<{
-            readonly node: {
-              readonly uri: string;
-            };
-          }>;
-        };
         readonly name: string | null | undefined;
-        readonly specializedBies: {
-          readonly edges: ReadonlyArray<{
-            readonly node: {
-              readonly _meta: {
-                readonly curie: string;
-              };
-              readonly name: string | null | undefined;
-            };
-          }>;
-        };
-        readonly subcomponents: {
-          readonly edges: ReadonlyArray<{
-            readonly node: {
-              readonly _meta: {
-                readonly curie: string;
-              };
-              readonly name: string | null | undefined;
-              readonly uri: string;
-            };
-          }>;
-        };
         readonly tier: {
           readonly name: string | null | undefined;
         } | null | undefined;
-        readonly uri: string;
       };
     }>;
     readonly pageInfo: {
@@ -94,17 +65,10 @@ v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "uri",
-  "storageKey": null
-},
-v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v4 = {
+v3 = {
   "alias": null,
   "args": null,
   "concreteType": "EntityMeta",
@@ -122,57 +86,7 @@ v4 = {
   ],
   "storageKey": null
 },
-v5 = [
-  {
-    "kind": "Literal",
-    "name": "first",
-    "value": 100
-  }
-],
-v6 = {
-  "alias": null,
-  "args": (v5/*:: as any*/),
-  "concreteType": "SubcomponentConnection",
-  "kind": "LinkedField",
-  "name": "subcomponents",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "SubcomponentEdge",
-      "kind": "LinkedField",
-      "name": "edges",
-      "plural": true,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "Subcomponent",
-          "kind": "LinkedField",
-          "name": "node",
-          "plural": false,
-          "selections": [
-            (v2/*:: as any*/),
-            (v3/*:: as any*/),
-            (v4/*:: as any*/)
-          ],
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    }
-  ],
-  "storageKey": "subcomponents(first:100)"
-},
-v7 = [
-  {
-    "kind": "Literal",
-    "name": "first",
-    "value": 1
-  }
-],
-v8 = {
+v4 = {
   "alias": null,
   "args": null,
   "concreteType": "PageInfo",
@@ -197,11 +111,11 @@ v8 = {
   ],
   "storageKey": null
 },
-v9 = {
+v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "__typename",
+  "name": "uri",
   "storageKey": null
 };
 return {
@@ -237,7 +151,6 @@ return {
                 "selections": [
                   (v2/*:: as any*/),
                   (v3/*:: as any*/),
-                  (v4/*:: as any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -246,79 +159,9 @@ return {
                     "name": "tier",
                     "plural": false,
                     "selections": [
-                      (v3/*:: as any*/)
+                      (v2/*:: as any*/)
                     ],
                     "storageKey": null
-                  },
-                  (v6/*:: as any*/),
-                  {
-                    "alias": null,
-                    "args": (v5/*:: as any*/),
-                    "concreteType": "UIBlockConnection",
-                    "kind": "LinkedField",
-                    "name": "specializedBies",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "UIBlockEdge",
-                        "kind": "LinkedField",
-                        "name": "edges",
-                        "plural": true,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": null,
-                            "kind": "LinkedField",
-                            "name": "node",
-                            "plural": false,
-                            "selections": [
-                              (v3/*:: as any*/),
-                              (v4/*:: as any*/)
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": "specializedBies(first:100)"
-                  },
-                  {
-                    "alias": null,
-                    "args": (v7/*:: as any*/),
-                    "concreteType": "UIBlockConnection",
-                    "kind": "LinkedField",
-                    "name": "inheritsFroms",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "UIBlockEdge",
-                        "kind": "LinkedField",
-                        "name": "edges",
-                        "plural": true,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": null,
-                            "kind": "LinkedField",
-                            "name": "node",
-                            "plural": false,
-                            "selections": [
-                              (v2/*:: as any*/)
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": "inheritsFroms(first:1)"
                   }
                 ],
                 "storageKey": null
@@ -326,7 +169,7 @@ return {
             ],
             "storageKey": null
           },
-          (v8/*:: as any*/)
+          (v4/*:: as any*/)
         ],
         "storageKey": null
       }
@@ -366,7 +209,6 @@ return {
                 "selections": [
                   (v2/*:: as any*/),
                   (v3/*:: as any*/),
-                  (v4/*:: as any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -375,107 +217,35 @@ return {
                     "name": "tier",
                     "plural": false,
                     "selections": [
-                      (v3/*:: as any*/),
-                      (v2/*:: as any*/)
+                      (v2/*:: as any*/),
+                      (v5/*:: as any*/)
                     ],
                     "storageKey": null
                   },
-                  (v6/*:: as any*/),
-                  {
-                    "alias": null,
-                    "args": (v5/*:: as any*/),
-                    "concreteType": "UIBlockConnection",
-                    "kind": "LinkedField",
-                    "name": "specializedBies",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "UIBlockEdge",
-                        "kind": "LinkedField",
-                        "name": "edges",
-                        "plural": true,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": null,
-                            "kind": "LinkedField",
-                            "name": "node",
-                            "plural": false,
-                            "selections": [
-                              (v9/*:: as any*/),
-                              (v3/*:: as any*/),
-                              (v4/*:: as any*/),
-                              (v2/*:: as any*/)
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": "specializedBies(first:100)"
-                  },
-                  {
-                    "alias": null,
-                    "args": (v7/*:: as any*/),
-                    "concreteType": "UIBlockConnection",
-                    "kind": "LinkedField",
-                    "name": "inheritsFroms",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "UIBlockEdge",
-                        "kind": "LinkedField",
-                        "name": "edges",
-                        "plural": true,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": null,
-                            "kind": "LinkedField",
-                            "name": "node",
-                            "plural": false,
-                            "selections": [
-                              (v9/*:: as any*/),
-                              (v2/*:: as any*/)
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": "inheritsFroms(first:1)"
-                  }
+                  (v5/*:: as any*/)
                 ],
                 "storageKey": null
               }
             ],
             "storageKey": null
           },
-          (v8/*:: as any*/)
+          (v4/*:: as any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "3ff4f2b92dffe6035cdb0bc875164890",
+    "cacheID": "c3425bc19986fbad23930160d4c5cad2",
     "id": null,
     "metadata": {},
     "name": "SiteNavigationComponentsQuery",
     "operationKind": "query",
-    "text": "query SiteNavigationComponentsQuery(\n  $count: Int!\n  $cursor: String\n) {\n  components(first: $count, after: $cursor) {\n    edges {\n      node {\n        uri\n        name\n        _meta {\n          curie\n        }\n        tier {\n          name\n          uri\n        }\n        subcomponents(first: 100) {\n          edges {\n            node {\n              uri\n              name\n              _meta {\n                curie\n              }\n            }\n          }\n        }\n        specializedBies(first: 100) {\n          edges {\n            node {\n              __typename\n              name\n              _meta {\n                curie\n              }\n              uri\n            }\n          }\n        }\n        inheritsFroms(first: 1) {\n          edges {\n            node {\n              __typename\n              uri\n            }\n          }\n        }\n      }\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n}\n"
+    "text": "query SiteNavigationComponentsQuery(\n  $count: Int!\n  $cursor: String\n) {\n  components(first: $count, after: $cursor) {\n    edges {\n      node {\n        name\n        _meta {\n          curie\n        }\n        tier {\n          name\n          uri\n        }\n        uri\n      }\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "7e1df03cbf814f27d8cfd9e639ac14db";
+(node as any).hash = "094d84051f8d3cd2ca6ada74288bcded";
 
 export default node;

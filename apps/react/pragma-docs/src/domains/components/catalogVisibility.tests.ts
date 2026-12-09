@@ -1,7 +1,7 @@
 /** The catalog's hide rules, over plain structure facts. */
 
 import { describe, expect, it } from "vitest";
-import { hiddenFromCatalog, namedPartsOf } from "./catalogVisibility.js";
+import { hiddenFromCatalog } from "./catalogVisibility.js";
 
 const entry = (
   curie: string,
@@ -36,18 +36,5 @@ describe("hiddenFromCatalog", () => {
       [iconButton.uri]: "specializes",
       [listed.uri]: "subcomponent",
     });
-  });
-});
-
-describe("namedPartsOf", () => {
-  it("finds the entries the part convention names under a parent", () => {
-    const snippet = entry("ds:global.component.code_snippet");
-    const header = entry("ds:global.component.code_snippet-header");
-    const other = entry("ds:global.component.code_snippet_with_copy_button");
-    expect(
-      namedPartsOf(snippet.curie, [snippet, header, other]).map(
-        (part) => part.curie,
-      ),
-    ).toEqual([header.curie]);
   });
 });

@@ -27,7 +27,6 @@ const lastPage = {
             _meta: { curie: "ds:global.component.tooltip" },
             name: "Tooltip",
             subcomponents: { edges: [] },
-            specializedBies: { edges: [] },
             inheritsFroms: { edges: [] },
           },
           cursor: "page-two-end",

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f0f5a990b44087f4b16c7cac6c5e1023>>
+ * @generated SignedSource<<23bfd505176d686c69fa2731aaa3e3ab>>
  * @lightSyntaxTransform
  */
 
@@ -23,23 +23,9 @@ export type CatalogList_query$data = {
             };
           }>;
         };
-        readonly specializedBies: {
-          readonly edges: ReadonlyArray<{
-            readonly node: {
-              readonly _meta: {
-                readonly curie: string;
-              };
-              readonly name: string | null | undefined;
-            };
-          }>;
-        };
         readonly subcomponents: {
           readonly edges: ReadonlyArray<{
             readonly node: {
-              readonly _meta: {
-                readonly curie: string;
-              };
-              readonly name: string | null | undefined;
               readonly uri: string;
             };
           }>;
@@ -76,37 +62,8 @@ v1 = {
   "name": "uri",
   "storageKey": null
 },
-v2 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "EntityMeta",
-  "kind": "LinkedField",
-  "name": "_meta",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "curie",
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-},
-v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "name",
-  "storageKey": null
-},
-v4 = [
-  {
-    "kind": "Literal",
-    "name": "first",
-    "value": 100
-  }
+v2 = [
+  (v1/*:: as any*/)
 ];
 return {
   "argumentDefinitions": [
@@ -171,7 +128,24 @@ return {
               "plural": false,
               "selections": [
                 (v1/*:: as any*/),
-                (v2/*:: as any*/),
+                {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": "EntityMeta",
+                  "kind": "LinkedField",
+                  "name": "_meta",
+                  "plural": false,
+                  "selections": [
+                    {
+                      "alias": null,
+                      "args": null,
+                      "kind": "ScalarField",
+                      "name": "curie",
+                      "storageKey": null
+                    }
+                  ],
+                  "storageKey": null
+                },
                 {
                   "alias": null,
                   "args": null,
@@ -180,13 +154,25 @@ return {
                   "name": "tier",
                   "plural": false,
                   "selections": [
-                    (v3/*:: as any*/)
+                    {
+                      "alias": null,
+                      "args": null,
+                      "kind": "ScalarField",
+                      "name": "name",
+                      "storageKey": null
+                    }
                   ],
                   "storageKey": null
                 },
                 {
                   "alias": null,
-                  "args": (v4/*:: as any*/),
+                  "args": [
+                    {
+                      "kind": "Literal",
+                      "name": "first",
+                      "value": 100
+                    }
+                  ],
                   "concreteType": "SubcomponentConnection",
                   "kind": "LinkedField",
                   "name": "subcomponents",
@@ -207,11 +193,7 @@ return {
                           "kind": "LinkedField",
                           "name": "node",
                           "plural": false,
-                          "selections": [
-                            (v1/*:: as any*/),
-                            (v3/*:: as any*/),
-                            (v2/*:: as any*/)
-                          ],
+                          "selections": (v2/*:: as any*/),
                           "storageKey": null
                         }
                       ],
@@ -219,41 +201,6 @@ return {
                     }
                   ],
                   "storageKey": "subcomponents(first:100)"
-                },
-                {
-                  "alias": null,
-                  "args": (v4/*:: as any*/),
-                  "concreteType": "UIBlockConnection",
-                  "kind": "LinkedField",
-                  "name": "specializedBies",
-                  "plural": false,
-                  "selections": [
-                    {
-                      "alias": null,
-                      "args": null,
-                      "concreteType": "UIBlockEdge",
-                      "kind": "LinkedField",
-                      "name": "edges",
-                      "plural": true,
-                      "selections": [
-                        {
-                          "alias": null,
-                          "args": null,
-                          "concreteType": null,
-                          "kind": "LinkedField",
-                          "name": "node",
-                          "plural": false,
-                          "selections": [
-                            (v3/*:: as any*/),
-                            (v2/*:: as any*/)
-                          ],
-                          "storageKey": null
-                        }
-                      ],
-                      "storageKey": null
-                    }
-                  ],
-                  "storageKey": "specializedBies(first:100)"
                 },
                 {
                   "alias": null,
@@ -284,9 +231,7 @@ return {
                           "kind": "LinkedField",
                           "name": "node",
                           "plural": false,
-                          "selections": [
-                            (v1/*:: as any*/)
-                          ],
+                          "selections": (v2/*:: as any*/),
                           "storageKey": null
                         }
                       ],
@@ -354,6 +299,6 @@ return {
 };
 })();
 
-(node as any).hash = "0f6f943f80ceeeb25f90e012ea75aa91";
+(node as any).hash = "6f40d68a85e76c1d3a0096f8dead678c";
 
 export default node;
