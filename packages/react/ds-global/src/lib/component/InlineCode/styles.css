@@ -1,12 +1,4 @@
-@import url("@canonical/styles/spacing-seat.css");
-
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
-
-@property --_inline-code-prose-inset {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
 
 @layer ds.components.global {
   :root {
@@ -16,31 +8,13 @@
     --inline-code-border-radius: var(--dimension-radius-small);
   }
 
-  /* Resolve em on the surrounding line before the code typography applies. */
-  :where(:has(> .ds.inline-code)) {
-    --_inline-code-prose-inset: calc(
-      var(--_spacing-inline-text-inset-factor) *
-      1em
-    );
-  }
-
   /* The code utility supplies the monospace typography and line metrics. */
   .ds.inline-code {
     color: var(--inline-code-color-text);
     background-color: var(--inline-code-color-background);
 
     padding-block: var(--inline-code-padding-block);
-    padding-inline: var(
-      --inline-code-padding-inline,
-      calc(var(--_spacing-inline-text-inset-factor) * 1em)
-    );
+    padding-inline: var(--inline-code-padding-inline, var(--dimension-050));
     border-radius: var(--inline-code-border-radius);
-  }
-
-  :where(:has(> .ds.inline-code)) > .ds.inline-code {
-    padding-inline: var(
-      --inline-code-padding-inline,
-      var(--_inline-code-prose-inset)
-    );
   }
 }

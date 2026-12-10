@@ -9,11 +9,6 @@
  */
 
 @layer ds.components.global {
-  :root {
-    /* One ordinary space in Ubuntu Sans, as a fraction of the label size. */
-    --_spacing-inline-text-inset-factor: 0.229;
-  }
-
   :where(.ds.spacing-text-seat, .ds.spacing-control-seat) {
     /* Compare the font this owner renders, including direct font-size rules.
        Exact equality selects the whole default inset; any difference keeps

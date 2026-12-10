@@ -1,6 +1,5 @@
 import { Badge, Chip } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { CSSProperties } from "react";
 import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
 
 const meta = {
@@ -13,9 +12,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const keepChip = () => undefined;
-const badgeInset = {
-  "--badge-padding-horizontal": "var(--dimension-050)",
-} as CSSProperties;
 const row = { flexWrap: "wrap", inlineSize: "100%" } as const;
 
 export const PillInline: Story = {
@@ -23,7 +19,7 @@ export const PillInline: Story = {
   render: () => (
     <BucketPage
       rule="A regular Chip uses a 0.5rem inline inset."
-      why="A trailing Badge sits 0.125rem from the pill edge and 0.25rem from the label. A dismiss control uses the regular pill inset."
+      why="A trailing Badge sits 0.125rem from the pill edge and 0.25rem from the label. The dismiss icon is centered at the trailing edge."
     >
       {() => (
         <>
@@ -57,23 +53,15 @@ export const PillInline: Story = {
               />
             </Peer>
           </Row>
-          <h3 className="h5">Standalone Badge inset comparison</h3>
+          <h3 className="h5">Standalone Badge</h3>
           <Row style={row} useBodyBaseline>
             <Peer
               axis="inline"
               measure="inline"
-              name="One space · 0.229em"
+              name="Multi-character count"
               target=".badge"
             >
               <Badge value={42} />
-            </Peer>
-            <Peer
-              axis="inline"
-              measure="inline"
-              name="Quarter rem"
-              target=".badge"
-            >
-              <Badge value={42} style={badgeInset} />
             </Peer>
             <Peer
               axis="inline"
