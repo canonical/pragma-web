@@ -186,7 +186,7 @@ The blocks' anatomy lives in the design-system graph
 
 | Property | Value | Notes |
 |----------|-------|-------|
-| `spacing.internal` | `dimension.050 dimension.300 dimension.050 dimension.200` | Height follows the label's line height |
+| `spacing.internal` | `dimension.050 dimension.200` | Height follows the label's line height; `.end` slots share the collapse toggle's `dimension.400` area |
 | `spacing.gap` | `dimension.100` | Between icon, label and trailing slot |
 | icon wrapper | `dimension.300` tall | Rendered only when the item has an icon |
 | active | `color.foreground.navigation.primary.active` | Plus a `dimension.stroke.thickness.large` `color.border.highlighted` inline-start accent |
@@ -196,8 +196,8 @@ The blocks' anatomy lives in the design-system graph
 
 | Property | Value | Notes |
 |----------|-------|-------|
-| group header | `typography.text.primary`, `color.text.muted` | At least `dimension.400` tall with equal block padding; inline insets match the rows (`dimension.200` / `dimension.300`); truncates |
-| context switcher | `dimension.200` on both inline edges | Its label takes the group header's type style and aligns with the field and group heading text |
+| group header | `typography.text.primary`, `color.text.muted` | At least `dimension.400` tall with equal block padding; aligned with row labels (`--sidenav-label-inset` / `dimension.200`); truncates |
+| context switcher | `--sidenav-label-inset` inline-start, `dimension.200` inline-end | Its label takes the group header's type style and aligns with the field and group heading text |
 
 **Footer**
 
@@ -268,9 +268,9 @@ all.
 |------|------|---------|-------|
 | `root` | `NavRoot` | — | WD405 root; its direct children (groups) render as the item list. An entry with `secondary` opens the secondary pane (see below). |
 | `contextSwitcher` | `ContextSwitcherProps` | — | Typed props for the switcher, rendered inside Content before the `<nav>` landmark (outside it). Omitted renders none. |
-| `brand` | `ReactNode` | — | The logo mark's glyph, seated in the brand-coloured tag. It sits outside the logo link, so a brand that is a link of its own still works. |
+| `brand` | `ReactNode` | — | The logo mark's glyph, seated in the brand-coloured tag inside the logo link. |
 | `applicationName` | `ReactNode` | — | Application name shown beside the mark; it names the logo link. |
-| `logoUrl` | `string` | first item in `root` that links to a page | The page the logo opens, rendered through `LinkComponent`. The link carries the application name (or `messages.home`, visually hidden) and stretches over the whole logo. With neither, the logo is not a link. |
+| `logoUrl` | `string` | first item in `root` that links to a page | The page the logo opens, rendered through `LinkComponent`. The link wraps both the brand mark and the application name (or `messages.home`, visually hidden). With neither, the logo is not a link. |
 | `footerRoot` | `FooterRoot` | — | The footer's only data surface: free-form leaves + depth-1 expandables, rendered as the footer's rows. Empty/omitted renders an empty `<footer>`. |
 | `LinkComponent` | `ComponentType<LinkComponentProps> \| "a"` | `"a"` | Renders navigable items; pass a router `Link` for client-side navigation. |
 | `currentUrl` | `string` | — | Live location; resolves the active item (`aria-current="page"`) and expands its branch. |
@@ -516,7 +516,7 @@ the secondary pane's items, matching DOM order.
   the secondary opener is a disclosure (§1, §5).
 - **No navigation content when collapsed (for now)** — Content hides; the
   footer stays, icon-only, with expandable items' sub-items degrading into
-  an inline-end popover and notification badges shown as dots (§4).
+  an inline-end popover (§4).
 - **No popover dismissal keys** — the collapsed popover is a native
   `<details>` disclosure: no Esc-close, no outside-click dismissal; Tab
   navigation stays viable (§4).

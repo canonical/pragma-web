@@ -155,7 +155,9 @@ const Expandable = ({
           >
             {heading}
           </span>
-          <Icon icon="chevron-down" className="end caret" />
+          <span className="end caret">
+            <Icon icon="chevron-down" />
+          </span>
         </summary>
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: delegated listener only;
             keyboard users activate the rows' own <a>/<button> elements, and

@@ -6,8 +6,8 @@
     align-items: center;
     justify-content: center;
 
-    inline-size: var(--dimension-400);
-    block-size: var(--dimension-400);
+    inline-size: var(--sidenav-control-size);
+    block-size: var(--sidenav-control-size);
 
     border: none;
     border-radius: var(--dimension-radius-small);
@@ -58,7 +58,7 @@
       block-size: auto;
       border-radius: 0;
       padding-block: 0;
-      padding-inline: var(--dimension-200);
+      padding-inline: var(--sidenav-row-inset-inline);
       color: var(--color-text);
       font-family: var(--typography-text-primary-font-family);
       font-size: var(--typography-text-primary-font-size);

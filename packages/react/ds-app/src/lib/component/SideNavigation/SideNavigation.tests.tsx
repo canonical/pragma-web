@@ -307,23 +307,18 @@ describe("SideNavigation", () => {
     );
   });
 
-  it("keeps a brand that is a link of its own outside the logo link", () => {
-    const { container } = render(
+  it("wraps both the logo mark and title in the logo link", () => {
+    render(
       <SideNavigation
         root={root}
         applicationName="Acme"
-        brand={<a href="/home">Home</a>}
+        brand={<span>Mark</span>}
       />,
     );
-    expect(container.querySelector("a a")).toBeNull();
-    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
-      "href",
-      "/home",
-    );
-    expect(screen.getByRole("link", { name: "Acme" })).toHaveAttribute(
-      "href",
-      "/machines",
-    );
+    const link = screen.getByRole("link", { name: "Mark Acme" });
+    expect(link).toHaveAttribute("href", "/machines");
+    expect(link.querySelector(".logo-mark")).toHaveTextContent("Mark");
+    expect(link.querySelector(".title")).toHaveTextContent("Acme");
   });
 
   it("names the logo link from messages.home without an application name", () => {

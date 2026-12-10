@@ -142,10 +142,7 @@ const ContextSwitcher = ({
         preferredDirections={preferredDirections}
         distance={distance}
         gutter={gutter}
-        maxWidth={
-          maxWidth ??
-          "calc(var(--sidenav-rail-inline-size) - 2 * var(--dimension-100))"
-        }
+        maxWidth={maxWidth ?? "var(--sidenav-context-switcher-inline-size)"}
         autoFit={autoFit}
         items={items}
         onSelect={handleSelect}

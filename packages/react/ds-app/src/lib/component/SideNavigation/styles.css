@@ -20,18 +20,30 @@
     --sidenav-header-inset-inline-start: 13px;
 
     /* ── Rows (Item, ItemExpandable, ItemButton) ───────────────────── */
-    --sidenav-row-inset-inline-start: var(--dimension-200); /* 1rem */
-    --sidenav-row-inset-inline-end: var(--dimension-300); /* 1.5rem */
+    --sidenav-row-inset-inline: var(--dimension-200); /* 1rem */
+    --sidenav-row-inset-block: var(--dimension-050); /* 0.25rem */
+    --sidenav-row-min-block-size: var(--dimension-400); /* 2rem */
+    /* Square area shared by the header collapse toggle and every row's end
+      slot (carets and trailing slots), aligning them along the rail edge. */
+    --sidenav-control-size: var(--dimension-400); /* 2rem */
+    --sidenav-content-gap: var(--dimension-100); /* 0.5rem */
     /* 0.5rem between a leading icon and its label. */
     --sidenav-icon-gap: var(--dimension-100);
-    --sidenav-icon-size: 1rem;
+    --sidenav-icon-size: var(--dimension-200);
     /* Where a label starts past a leading icon (1rem + 1rem + 0.5rem =
       dimension.500). Group headings, the context switcher and an expandable
       item's children all align with it. */
     --sidenav-label-inset: calc(
-      var(--sidenav-row-inset-inline-start) +
+      var(--sidenav-row-inset-inline) +
       var(--sidenav-icon-size) +
       var(--sidenav-icon-gap)
+    );
+    /* Inline size of the context switcher trigger (rail minus its inline
+      padding), reused by the portaled menu surface so both match. */
+    --sidenav-context-switcher-inline-size: calc(
+      var(--sidenav-rail-inline-size) -
+      var(--sidenav-label-inset) -
+      var(--sidenav-row-inset-inline)
     );
 
     /* ── Pane background channel ───────────────────────────────────────
@@ -61,6 +73,16 @@
     /* No token names an elevated-popover shadow; scoped here so any
      ancestor can override. */
     --sidenav-popover-shadow: 0 0.25rem 0.5rem rgb(0 0 0 / 20%);
+  }
+
+  @media (width <= 620px) {
+    :root {
+      --sidenav-context-switcher-inline-size: calc(
+        100% -
+        var(--sidenav-label-inset) -
+        var(--sidenav-row-inset-inline)
+      );
+    }
   }
 
   /* The root lays the primary pane and, when one is open, the secondary
@@ -107,8 +129,8 @@
         clip-path: none;
         white-space: normal;
 
-        color: var(--color-text-default, #111);
-        background: var(--color-background-default, #fff);
+        color: var(--color-text);
+        background: var(--color-background);
       }
     }
 

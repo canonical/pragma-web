@@ -53,7 +53,9 @@ const Secondary = ({
       >
         {children}
       </span>
-      <Icon icon="chevron-right" className="end caret" />
+      <span className="end caret">
+        <Icon icon="chevron-right" />
+      </span>
     </button>
   </li>
 );

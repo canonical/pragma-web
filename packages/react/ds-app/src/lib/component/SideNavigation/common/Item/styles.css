@@ -12,21 +12,19 @@
     }
 
     /* The row: a link or a label, or — in the variants — a <summary> or a
-      <button>. [icon] [label] [end] — dimension.200 before
-      the icon, dimension.300 after the end slot, dimension.100 between the
-      icon and its label. At least dimension.400 tall, with or without an
-      icon. */
+      <button>. [icon] [label] [end] — dimension.200 on both inline edges,
+      dimension.100 between the icon and its label. At least dimension.400
+      tall, with or without an icon. */
     & .row {
       display: flex;
       flex-direction: row;
       align-items: center;
       gap: var(--sidenav-icon-gap);
       width: 100%;
-      min-block-size: var(--dimension-400);
+      min-block-size: var(--sidenav-row-min-block-size);
       overflow: hidden;
-      padding-block: var(--dimension-050);
-      padding-inline: var(--sidenav-row-inset-inline-start)
-        var(--sidenav-row-inset-inline-end);
+      padding-block: var(--sidenav-row-inset-block);
+      padding-inline: var(--sidenav-row-inset-inline);
       box-sizing: border-box;
       border: none;
       text-align: start;
@@ -99,12 +97,16 @@
       white-space: nowrap;
     }
 
-    /* Trailing slot (e.g. a badge), dimension.100 past the label. */
+    /* Trailing slot (caret or badge), sharing the collapse toggle's area so
+      carets and slots align vertically with it along the rail edge. */
     & .end {
       display: flex;
       flex-shrink: 0;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: center;
+      min-inline-size: var(--sidenav-control-size);
+      block-size: var(--sidenav-control-size);
+      margin-block: calc(-1 * var(--sidenav-row-inset-block));
     }
   }
 }

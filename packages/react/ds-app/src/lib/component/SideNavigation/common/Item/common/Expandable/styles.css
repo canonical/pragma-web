@@ -64,7 +64,7 @@
     .children {
       position: absolute;
       inset-block-start: 0;
-      inset-inline-start: calc(100% + var(--dimension-100));
+      inset-inline-start: 100%;
       z-index: var(--z-index-overlay, 100);
 
       display: none;
@@ -72,7 +72,7 @@
       min-inline-size: calc(var(--sidenav-rail-inline-size) / 2);
       margin: 0;
 
-      background: var(--color-background-default, #fff);
+      background: var(--color-background);
       border: var(--dimension-stroke-thickness-medium) solid
         var(--color-border-muted);
       border-radius: var(--dimension-radius-small);
@@ -84,8 +84,7 @@
 
       /* Full rows and visible titles inside the panel. */
       .row {
-        padding-inline: var(--sidenav-row-inset-inline-start)
-          var(--sidenav-row-inset-inline-end);
+        padding-inline: var(--sidenav-row-inset-inline);
       }
 
       .label {
@@ -111,8 +110,6 @@
         inset-inline-start: anchor(right);
         inset-block-end: auto;
         inset-inline-end: auto;
-
-        margin-inline-start: var(--dimension-100);
 
         position-try-fallbacks: flip-block;
 

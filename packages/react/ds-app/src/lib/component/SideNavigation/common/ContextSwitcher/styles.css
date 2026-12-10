@@ -3,12 +3,16 @@
 @layer ds.components.apps {
   .ds.side-navigation-context-switcher {
     display: block;
-    padding-inline: var(--dimension-200);
+    padding-inline: var(--sidenav-label-inset) var(--sidenav-row-inset-inline); /* Tentative awaiting v2 rediscussion */
 
-    /* The caption and field share the group headings' inline alignment. */
+    /* The caption matches .group-header's row geometry and type style;
+       its inline padding comes from the switcher wrapper above. */
     & > .caption {
       display: block;
-      padding-block-start: var(--dimension-100);
+      align-content: center;
+      box-sizing: border-box;
+      min-block-size: var(--sidenav-row-min-block-size);
+      padding-block: var(--sidenav-row-inset-block);
       color: var(--color-text-muted);
       font-family: var(--typography-text-primary-font-family);
       font-size: var(--typography-text-primary-font-size);
@@ -55,7 +59,7 @@
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: var(--dimension-100);
+          gap: var(--sidenav-icon-gap);
           width: 100%;
         }
       }
@@ -76,6 +80,14 @@
     }
   }
 
+  /* Override ContextualMenu's default min-width floor so the portaled surface
+     can match the context switcher trigger's width. */
+  .ds.contextual-menu__surface:has(
+    > .ds.contextual-menu-item > :is(.content, .create-context)
+  ) {
+    --contextual-menu-min-width: 0;
+  }
+
   .ds.contextual-menu-item {
     /* The portaled menu items are styled structurally — this sheet's layer
        (ds.components.apps) outranks the item's own (ds.components.global)
@@ -92,7 +104,7 @@
 
       & .description {
         color: var(--color-text-muted);
-        font-size: var(--dimension-size-font-size-300);
+        font-size: var(--typography-text-secondary-font-size);
       }
 
       & > .badge {
@@ -100,7 +112,7 @@
         align-self: flex-end;
       }
       &.current .name {
-        font-weight: var(--typography-weight-medium);
+        font-weight: var(--typography-text-primary-bold-font-weight);
       }
     }
 
@@ -108,7 +120,7 @@
     & .create-context {
       display: flex;
       align-items: center;
-      gap: var(--dimension-100);
+      gap: var(--sidenav-icon-gap);
     }
   }
 }
