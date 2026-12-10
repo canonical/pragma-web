@@ -22,6 +22,18 @@
       var(--color-foreground-input)
     );
     --query-input-ring-width: var(--dimension-stroke-thickness-large);
+    --_query-input-clear-size: var(--ds-control-occupied-size);
+    --_query-input-clear-target: max(
+      var(--_query-input-clear-size),
+      calc(var(--ds-typography-body-font-size) + 2 * var(--ds-spacing-field))
+    );
+    --_query-input-clear-inset: max(
+      0px,
+      calc(
+        (var(--_query-input-clear-size) - var(--ds-typography-body-font-size)) /
+        2
+      )
+    );
 
     position: relative;
     flex: 1 1 0%;
@@ -184,34 +196,70 @@
       display: none;
     }
 
-    /* An in-field action reads like a Select's chevron: a glyph at the tier
-       icon size, one field inset from the text and one from the field's
-       edge, its target the field's whole height (rulings, November 29). */
+    /* The clear target keeps its width and follows the full field height. */
     & > .field:has(> .clear) {
-      padding-inline-end: calc(
-        var(--ds-typography-body-font-size) +
-        2 *
-        var(--ds-spacing-field)
-      );
+      padding-inline-end: var(--_query-input-clear-target);
     }
 
     & > .field > .clear.clear {
       position: absolute;
       inset-block: 0;
       inset-inline-end: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      --_query-input-clear-fill: var(
+        --modifier-surface,
+        var(--button-color-background)
+      );
       box-sizing: border-box;
-      inline-size: auto;
+      inline-size: var(--_query-input-clear-target);
       block-size: auto;
       min-inline-size: 0;
       min-block-size: 0;
       margin: 0;
-      padding-block: 0;
-      padding-inline: var(--ds-spacing-field);
+      padding: 0;
+      background-color: transparent;
       color: inherit;
       text-decoration: none;
+
+      &:hover:not(:disabled) {
+        --_query-input-clear-fill: var(
+          --modifier-surface-hover,
+          var(--button-color-background-hover)
+        );
+      }
+
+      &:active:not(:disabled) {
+        --_query-input-clear-fill: var(
+          --modifier-surface-active,
+          var(--button-color-background-active)
+        );
+      }
+
+      &:disabled {
+        --_query-input-clear-fill: var(
+          --modifier-surface-disabled,
+          var(--button-color-background-disabled)
+        );
+      }
+
+      /* The visible action covers one line when the focused field wraps. */
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        inline-size: var(--_query-input-clear-size);
+        block-size: var(--_query-input-clear-size);
+        background-color: var(--_query-input-clear-fill);
+        pointer-events: none;
+        transition: background-color var(--motion-duration-fast)
+          var(--motion-easing-standard);
+      }
+
+      & > .icon {
+        position: absolute;
+        inset-block-start: var(--_query-input-clear-inset);
+        inset-inline-end: var(--_query-input-clear-inset);
+      }
     }
 
     /* Forced colours drop the shadow: the one-sided underline is a real
