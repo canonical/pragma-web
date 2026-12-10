@@ -1,5 +1,6 @@
-import type React from "react";
+import { isValidElement, type ReactElement } from "react";
 import "./styles.css";
+import Badge from "../Badge/Badge.js";
 import type { ChipProps } from "./types.js";
 
 const componentCssClassName = "ds chip";
@@ -23,12 +24,17 @@ const countGraphemes = (text: string): number =>
  *
  * @implements ds:global.component.chip
  */
-const Chip = (props: ChipProps): React.ReactElement => {
+const Chip = (props: ChipProps): ReactElement => {
   const hasBadge =
     props.badge !== undefined && props.badge !== null && props.badge !== false;
   // One character and nothing else is drawn as a circle one line across. A
   // character is what the reader sees: a grapheme, combining marks included.
   const text = `${props.lead ?? ""}${props.value ?? ""}`;
+  const hasTrailingBadge =
+    text.length > 0 &&
+    !props.onDismiss &&
+    isValidElement(props.badge) &&
+    props.badge.type === Badge;
   const isSingle = !hasBadge && !props.onDismiss && countGraphemes(text) === 1;
   const className = [
     componentCssClassName,
@@ -42,7 +48,7 @@ const Chip = (props: ChipProps): React.ReactElement => {
     .join(" ");
 
   const content = (
-    <span className="pill">
+    <span className="pill" data-trailing-badge={hasTrailingBadge || undefined}>
       {props.lead && <span className="lead">{props.lead}</span>}
       {props.value && <span className="value">{props.value}</span>}
       {hasBadge && (props.lead || props.value) ? " " : null}

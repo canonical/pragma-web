@@ -27,7 +27,7 @@ export const FieldInline: Story = {
   name: "03 Field inline",
   render: () => (
     <BucketPage
-      rule="Fields and keyboard keys use the field inset. The inline text inset matches one Ubuntu Sans space at the prose size for InlineCode and the label size for regular Chips."
+      rule="Fields and keyboard keys use the field inset. InlineCode uses one Ubuntu Sans space. A regular Chip uses the pill inset."
       why="Compare where entered text and inline data start. The Select, Password and Combobox reserve room for their trailing controls."
     >
       {(tier) => (

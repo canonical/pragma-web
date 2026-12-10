@@ -59,6 +59,38 @@ describe("Chip component", () => {
     expect(slot?.querySelectorAll("a, button")).toHaveLength(0);
   });
 
+  it("uses trailing Badge spacing for a direct Badge after the label", () => {
+    const badge = <Badge value={42} />;
+    const { rerender } = render(
+      <Component value="Machines" badge={badge} data-testid="chip" />,
+    );
+    const pill = () => screen.getByTestId("chip").firstElementChild;
+    expect(pill()).toHaveAttribute("data-trailing-badge");
+
+    rerender(<Component badge={badge} data-testid="chip" />);
+    expect(pill()).not.toHaveAttribute("data-trailing-badge");
+
+    rerender(
+      <Component
+        value="Machines"
+        badge={badge}
+        onDismiss={vi.fn()}
+        data-testid="chip"
+      />,
+    );
+    expect(pill()).not.toHaveAttribute("data-trailing-badge");
+
+    rerender(
+      <Component
+        value="Machines"
+        badge={<>{badge} available</>}
+        data-testid="chip"
+      />,
+    );
+    expect(pill()).not.toHaveAttribute("data-trailing-badge");
+    expect(pill()).toHaveTextContent("42 available");
+  });
+
   it("keeps native props on the root and gives dismiss its own action", () => {
     const rootRef = vi.fn();
     const onClick = vi.fn();

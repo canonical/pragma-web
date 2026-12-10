@@ -55,10 +55,7 @@
       min-inline-size: 0;
       min-block-size: 1lh;
       position: relative;
-      padding-inline: var(
-        --chip-padding-horizontal,
-        calc(var(--_spacing-inline-text-inset-factor) * 1em)
-      );
+      padding-inline: var(--chip-padding-horizontal, var(--dimension-100));
       border-radius: var(--chip-border-radius);
       background-color: var(
         --modifier-color-foreground-secondary,
@@ -147,6 +144,18 @@
         color: var(--badge-color-text);
         margin-inline-start: var(--ds-spacing-mark);
         margin-inline-end: var(--badge-chip-margin-tweak);
+      }
+
+      /* The Badge's own margin supplies clearance at the rounded end. */
+      &[data-trailing-badge] {
+        padding-inline: var(
+          --chip-padding-horizontal,
+          var(--dimension-100) 0px
+        );
+
+        & > .badge-slot > .ds.badge {
+          margin-inline-start: var(--dimension-050);
+        }
       }
     }
 
