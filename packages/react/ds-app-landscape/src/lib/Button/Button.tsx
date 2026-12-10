@@ -12,12 +12,7 @@ const Button = ({
 }: Props): React.ReactElement => {
   return (
     <button
-      className={[
-        componentCssClassName,
-        appearance,
-        appearance !== "link" && "spacing-control-seat stroke-paint stroke",
-        className,
-      ]
+      className={[componentCssClassName, appearance, className]
         .filter(Boolean)
         .join(" ")}
       // Buttons derive their accessible name from their rendered text content.

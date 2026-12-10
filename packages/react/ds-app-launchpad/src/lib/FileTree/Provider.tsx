@@ -131,7 +131,7 @@ const Provider = ({
       >
         {header}
         {/* biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: legacy code */}
-        <ul ref={fileTreeRef} role="tree" className="ds spacing-control-group">
+        <ul ref={fileTreeRef} role="tree">
           {children}
         </ul>
       </div>

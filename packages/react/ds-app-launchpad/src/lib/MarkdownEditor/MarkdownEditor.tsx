@@ -25,7 +25,7 @@ import type { EditMode, MarkdownEditorProps } from "./types.js";
 
 ("react-markdown");
 
-const componentCssClassName = "ds markdown-editor spacing-control-seat-metrics";
+const componentCssClassName = "ds markdown-editor";
 const borderCssClassName = "bordered";
 
 /**
@@ -224,37 +224,31 @@ const MarkdownEditor = forwardRef(
           )}
         </div>
 
-        <div className="editor-frame">
-          <textarea
-            defaultValue={defaultValue}
-            placeholder={placeholder}
-            className="editor-content"
-            ref={textareaRef}
-            hidden={editMode !== "write"}
-            style={textareaStyle}
-            {...textareaProps}
-          />
-          {editMode === "preview" && (
-            <div
-              className="editor-content"
-              style={previewStyle}
-              ref={previewRef}
+        <textarea
+          defaultValue={defaultValue}
+          placeholder={placeholder}
+          className="editor-content"
+          ref={textareaRef}
+          hidden={editMode !== "write"}
+          style={textareaStyle}
+          {...textareaProps}
+        />
+        {editMode === "preview" && (
+          <div className="editor-content" style={previewStyle} ref={previewRef}>
+            <ReactMarkdown
+              rehypePlugins={[rehypeSanitize]}
+              remarkPlugins={[remarkGfm]}
+              components={{
+                h1: ({ children }) => <h3>{children}</h3>,
+                h2: ({ children }) => <h3>{children}</h3>,
+              }}
             >
-              <ReactMarkdown
-                rehypePlugins={[rehypeSanitize]}
-                remarkPlugins={[remarkGfm]}
-                components={{
-                  h1: ({ children }) => <h3>{children}</h3>,
-                  h2: ({ children }) => <h3>{children}</h3>,
-                }}
-              >
-                {textareaRef.current?.value ||
-                  String(defaultValue ?? "") ||
-                  emptyInputMessage}
-              </ReactMarkdown>
-            </div>
-          )}
-        </div>
+              {textareaRef.current?.value ||
+                String(defaultValue ?? "") ||
+                emptyInputMessage}
+            </ReactMarkdown>
+          </div>
+        )}
       </div>
     );
   },

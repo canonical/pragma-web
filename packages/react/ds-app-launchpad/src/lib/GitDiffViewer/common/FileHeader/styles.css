@@ -1,5 +1,3 @@
-@import url("@canonical/styles/spacing-seat.css");
-
 /* @canonical/generator-canonical-ds 0.0.1
  * Layer: ds.components.apps-launchpad (@canonical/styles README, "Cascade layers"). */
 
@@ -8,12 +6,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    /* Header contents are items of one row. */
-    --_file-header-items-gap: var(
-      --git-diff-file-header-items-gap,
-      var(--ds-spacing-item-inline)
-    );
-    gap: var(--_file-header-items-gap);
+    gap: var(--git-diff-file-header-items-gap);
     background-color: var(--git-diff-file-header-background-color);
     padding: var(--git-diff-file-header-vertical-padding)
       var(--git-diff-file-header-horizontal-padding);
@@ -26,7 +19,7 @@
     & > .right-content {
       display: flex;
       align-items: center;
-      gap: var(--_file-header-items-gap);
+      gap: var(--git-diff-file-header-items-gap);
     }
 
     & > .left-content {
@@ -38,21 +31,10 @@
         border: none;
         background-color: var(--git-diff-file-header-button-background);
         cursor: pointer;
-        /* The icon-only square action: one body line plus the seat's block
-           padding on both axes. The seat helper owns the block padding and
-           closure. */
-        --_file-header-collapse-size: calc(
-          var(--ds-typography-body-line-height) +
-          2 *
-          var(--ds-control-padding-block)
-        );
-        block-size: var(--_file-header-collapse-size);
-        inline-size: var(--_file-header-collapse-size);
-        padding-inline: 0;
-        margin-inline: 0;
+        padding: 4px;
+        margin: 0;
         display: flex;
         align-items: center;
-        justify-content: center;
         border-radius: 1px;
 
         &:hover {

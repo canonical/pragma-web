@@ -10,7 +10,7 @@ import { useNode } from "./hooks/index.js";
 import "./styles.css";
 import type { ProviderProps } from "./types.js";
 
-const componentCssClassName = "ds node spacing-control-seat-metrics";
+const componentCssClassName = "ds node";
 const expandedCssClassName = "expanded";
 const expandableCssClassName = "expandable";
 const selectableCssClassName = "selectable";

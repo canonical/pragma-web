@@ -1,27 +1,10 @@
-@import url("@canonical/styles/spacing-seat.css");
-
 /* @canonical/generator-ds 0.9.0-experimental.4
  * Layer: ds.components.apps-launchpad (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.apps-launchpad {
   .ds.toolbar-button {
-    /* The icon-only square action: one body line plus the seat's block
-       padding on both axes. The seat helper owns the block padding and
-       closure. */
-    --_toolbar-button-square: calc(
-      var(--ds-typography-body-line-height) +
-      2 *
-      var(--ds-control-padding-block)
-    );
-    block-size: var(
-      --markdown-editor-toolbar-button-size,
-      var(--_toolbar-button-square)
-    );
-    inline-size: var(
-      --markdown-editor-toolbar-button-size,
-      var(--_toolbar-button-square)
-    );
-    padding-inline: 0;
+    height: var(--markdown-editor-toolbar-button-size);
+    width: var(--markdown-editor-toolbar-button-size);
     border: none;
     background: none;
     cursor: pointer;

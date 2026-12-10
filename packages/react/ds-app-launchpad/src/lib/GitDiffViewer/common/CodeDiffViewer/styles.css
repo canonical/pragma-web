@@ -1,17 +1,10 @@
-@import url("@canonical/styles/spacing-seat.css");
-
 /* @canonical/generator-canonical-ds 0.0.1
  * Layer: ds.components.apps-launchpad (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.apps-launchpad {
   .ds.code-diff-viewer {
-    /* Code is set in the tier's root type, so a diff reads at the size and
-       line pitch of the body text around it. */
-    font-size: var(--ds-typography-body-font-size);
-    line-height: var(--ds-typography-body-line-height);
+    font-size: 13px;
 
-    /* The diff is one block of root-size text on the text seat (SP-16): the
-       seat owns its block-start padding and block-end compensation. */
     .diff-table {
       /* updated dynamically on window resize */
       --table-width: 300px;

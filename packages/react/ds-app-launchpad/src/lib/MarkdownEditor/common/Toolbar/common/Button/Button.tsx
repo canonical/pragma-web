@@ -5,7 +5,7 @@ import { Tooltip } from "react-tooltip";
 import "./styles.css";
 import type { ToolbarButtonProps } from "./types.js";
 
-const componentCssClassName = "ds toolbar-button spacing-control-seat";
+const componentCssClassName = "ds toolbar-button";
 
 /**
  * An accessible button with tooltip support designed for use in toolbars.

@@ -5,7 +5,7 @@ import type { EditMode } from "../../types.js";
 import "./styles.css";
 import type { ViewModeTabsProps } from "./types.js";
 
-const componentCssClassName = "ds view-mode-tabs spacing-control-group";
+const componentCssClassName = "ds view-mode-tabs";
 const selectedTabCssClassName = "selected";
 const tabs: EditMode[] = ["write", "preview"];
 
@@ -49,10 +49,7 @@ const ViewModeTabs = ({
           key={`tab-${id}-${tab}`}
           type="button"
           role="tab"
-          className={[
-            "ds tab spacing-control-seat stroke-paint stroke",
-            editMode === tab && selectedTabCssClassName,
-          ]
+          className={["tab", editMode === tab && selectedTabCssClassName]
             .filter(Boolean)
             .join(" ")}
           aria-selected={editMode === tab}

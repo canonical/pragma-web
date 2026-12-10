@@ -82,11 +82,7 @@ const CodeDiffViewer = (
       {...props}
     >
       <div className="diff-hunk">
-        <table
-          className="ds diff-table spacing-text-seat"
-          ref={tableRef}
-          tabIndex={-1}
-        >
+        <table className="diff-table" ref={tableRef} tabIndex={-1}>
           <tbody>
             {diff.hunks.map((hunk, hunkIndex) => {
               // We'll track the counters for old and new lines

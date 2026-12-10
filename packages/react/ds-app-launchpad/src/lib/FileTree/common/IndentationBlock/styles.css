@@ -10,9 +10,22 @@
 
     & > .indent-block {
       width: var(--file-tree-node-indent-width);
+      position: relative;
+      isolation: isolate;
 
-      /* The indent blocks carry the row's control-seat padding. */
-      padding: var(--ds-control-padding-block) 0;
+      padding: var(--file-tree-node-vertical-padding) 0;
+      &:not(.empty)::before {
+        content: "";
+        display: block;
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-50%);
+        width: var(--file-tree-node-indent-bar-width);
+        height: 100%;
+        background-color: var(--file-tree-node-indent-bar-color);
+      }
     }
     &:has(> .indent-block.empty) {
       width: 0;

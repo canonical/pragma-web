@@ -5,8 +5,7 @@
   .ds.toolbar {
     display: none;
 
-    row-gap: var(--markdown-editor-toolbar-rows-gap);
-    column-gap: var(--markdown-editor-toolbar-buttons-gap);
+    gap: var(--markdown-editor-toolbar-buttons-gap);
     padding: var(--markdown-editor-toolbar-vert-padding)
       var(--markdown-editor-toolbar-horizontal-padding);
   }
