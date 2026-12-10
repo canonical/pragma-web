@@ -27,13 +27,13 @@ export const FieldInline: Story = {
   name: "03 Field inline",
   render: () => (
     <BucketPage
-      rule="Fields and keyboard keys use the field inset. Regular Chips and InlineCode use a one-space inline text inset."
+      rule="Fields and keyboard keys use the field inset. The inline text inset matches one Ubuntu Sans space at the prose size for InlineCode and the label size for regular Chips."
       why="Compare where entered text and inline data start. The Select, Password and Combobox reserve room for their trailing controls."
     >
       {(tier) => (
         <>
           <h3 className="h5">
-            <code>spacing.inset.input.inline</code> ·{" "}
+            Field inset · <code>spacing.inset.input.inline</code> ·{" "}
             {tier === "site" ? 16 : 12}px
           </h3>
           <Row layout="stack" useBodyBaseline>

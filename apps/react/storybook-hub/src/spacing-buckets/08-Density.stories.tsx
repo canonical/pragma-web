@@ -46,8 +46,10 @@ const Navigation = ({ tier }: { readonly tier: Tier }) => (
 );
 
 /**
- * The bare table shows row edges, cell baselines and Chip clearance.
- * A static Badge in Tabs preserves the tab baseline and height.
+ * Standalone Chip and Badge text align to the body baseline. Badge paint
+ * stays compact. A navigation Chip aligns to its row label. The bare table
+ * shows row edges, cell baselines and clearance. Shorter row fit stays open.
+ * A static Badge preserves tab baseline and height. Tabs exclude Chips.
  */
 export const Density: Story = {
   name: "08 Density",
@@ -56,7 +58,7 @@ export const Density: Story = {
       rule="An approved parent placement automatically selects dense spacing for eligible controls."
       why="An eligible control outside that placement and an ineligible control inside it each use their product default. Chip and Badge are always dense in supported placements."
     >
-      {(tier) => (
+      {(tier, label) => (
         <>
           <h3 className="h5">Eligible text button</h3>
           <Row>
@@ -77,10 +79,7 @@ export const Density: Story = {
           </Row>
           <MixedDataTable badgeInChip />
           <h3 className="h5">Always-dense indicators</h3>
-          <p>
-            The navigation guide follows the Machines label. The bare table
-            shows Chip clearance, with row fit still open.
-          </p>
+          <p>Chip fit in a shorter native table row remains open.</p>
           <h4 className="h5">Chip</h4>
           <Row>
             <Peer name="Body text">
@@ -136,9 +135,7 @@ export const Density: Story = {
                 target=".tabs-item:last-child .tabs-link, .tabs-indicator .badge"
               >
                 <Tabs
-                  aria-label={
-                    withBadge ? "Sections" : "Sections without an indicator"
-                  }
+                  aria-label={`${label} tabs ${withBadge ? "with a Badge indicator" : "without an indicator"}`}
                   currentUrl="#/overview"
                   navigationRoot={{
                     key: "root",

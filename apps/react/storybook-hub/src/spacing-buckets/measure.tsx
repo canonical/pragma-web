@@ -304,7 +304,8 @@ const gridOutsideCaptions = (
       );
       return visible.map(
         (box): BaselineGrid => ({
-          ...grid,
+          scope: grid.scope,
+          step: grid.step,
           left: box.left - origin.left,
           right: box.right - origin.left,
           top: box.top - origin.top,
@@ -572,7 +573,7 @@ export function BucketPage({
   readonly rule: ReactNode;
   readonly why: ReactNode;
   readonly controls?: ReactNode;
-  readonly children: (tier: Tier) => ReactNode;
+  readonly children: (tier: Tier, label: string) => ReactNode;
 }): ReactElement {
   const context = useContext(TierContext);
   return (
@@ -597,7 +598,7 @@ export function BucketPage({
         .map(({ tier, label }) => (
           <section key={tier} className={tier} aria-label={label}>
             <h2>{label}</h2>
-            {children(tier)}
+            {children(tier, label)}
           </section>
         ))}
     </main>

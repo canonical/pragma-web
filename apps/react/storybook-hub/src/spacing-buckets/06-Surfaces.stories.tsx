@@ -19,10 +19,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Card and Tile use the standard surface inset. The Card's divider
- * consumes 1px of its section gap. The rail uses the panel inset and
- * finishes with the compact block inset. Top-layer surfaces appear in
- * their component stories.
+ * Card and Tile use the standard inset. The Card's 8/4/4px section gap
+ * (Sites/Docs/Apps) includes a 1px divider, leaving 7/3/3px below it.
+ * The rail's 24px gutter puts labels at 48/46/46px. Its block-start is
+ * flush and block-end is 0/4/4px. The proof excludes Tooltip, Popover,
+ * Modal and SidePanel.
  */
 export const Surfaces: Story = {
   name: "06 Surfaces",
