@@ -1,6 +1,5 @@
 import { useRoute } from "@canonical/router-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { ReactNode } from "react";
 import {
   machineTabsRoot,
   productTabsRoot,
@@ -11,10 +10,7 @@ import {
   HashLink,
   withHashRouter,
 } from "../../../storybook/tabs/story-utils.js";
-import { Badge } from "../Badge/index.js";
 import Component from "./Tabs.js";
-import type { TabItem } from "./types.js";
-import "../../../storybook/tabs/static-indicators.css";
 
 const meta = {
   title: "components/Tabs",
@@ -88,49 +84,4 @@ export const WithRouterLink: Story = {
       <Component {...args} currentUrl={pathname} LinkComponent={HashLink} />
     );
   },
-};
-
-const tiers = [
-  { tier: "site", label: "Sites" },
-  { tier: "docs", label: "Documentation" },
-  { tier: "app", label: "Applications" },
-] as const;
-
-const indicatorRoot = (slot?: ReactNode): TabItem => ({
-  key: "root",
-  items: [
-    { label: "Overview", url: "#/overview" },
-    { label: "Machines", slot, url: "#/machines" },
-  ],
-});
-
-/**
- * Static, noninteractive content in a tab's indicator slot, beside the same
- * tabs without it, in each tier. The Badge sits on the label's baseline and
- * the tab keeps its height. Chips are not supported in tabs.
- */
-export const StaticIndicators: Story = {
-  render: () => (
-    <main className="tabs-indicator-proof">
-      <div className="tabs-indicator-grid">
-        {tiers.map(({ tier, label }) => (
-          <section key={tier} className={`${tier} tabs-indicator-case`}>
-            <h2>{label}</h2>
-            <div className="tabs-indicator-pair">
-              <Component
-                aria-label={`${label} tabs without an indicator`}
-                navigationRoot={indicatorRoot()}
-                currentUrl="#/overview"
-              />
-              <Component
-                aria-label={`${label} tabs with a Badge indicator`}
-                navigationRoot={indicatorRoot(<Badge value={42} />)}
-                currentUrl="#/overview"
-              />
-            </div>
-          </section>
-        ))}
-      </div>
-    </main>
-  ),
 };

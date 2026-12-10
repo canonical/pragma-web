@@ -8,7 +8,7 @@ import {
   TextInput,
 } from "@canonical/react-ds-global-form";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
+import { BucketPage, bucketStory, inlineInset, Peer, Row } from "./measure.js";
 
 const meta = {
   title: "Spacing buckets/03 Field inline",
@@ -27,7 +27,7 @@ export const FieldInline: Story = {
   name: "03 Field inline",
   render: () => (
     <BucketPage
-      rule="Fields, Chips, inline code and keys use the field inset."
+      rule="Fields and keyboard keys use the field inset. Regular Chips and InlineCode use a one-space inline text inset."
       why="Compare where entered text and inline data start. The Select, Password and Combobox reserve room for their trailing controls."
     >
       {(tier) => (
@@ -37,54 +37,28 @@ export const FieldInline: Story = {
             {tier === "site" ? 16 : 12}px
           </h3>
           <Row layout="stack" useBodyBaseline>
-            <Peer
-              aside
-              axis="inline"
-              measure="inline"
-              name="Text input"
-              target="input"
-            >
+            <Peer {...inlineInset} name="Text input" target="input">
               <div className="bucket-control-field">
                 <TextInput aria-label="Name" defaultValue="Ada Lovelace" />
               </div>
             </Peer>
-            <Peer
-              aside
-              axis="inline"
-              measure="inline"
-              name="Select"
-              target="select"
-            >
+            <Peer {...inlineInset} name="Select" target="select">
               <div className="bucket-control-field">
                 <SelectInput aria-label="Release" options={releases} />
               </div>
             </Peer>
-            <Peer
-              aside
-              axis="inline"
-              measure="inline"
-              name="Number input"
-              target="input"
-            >
+            <Peer {...inlineInset} name="Number input" target="input">
               <div className="bucket-control-field">
                 <NumberInput aria-label="Count" defaultValue={3} />
               </div>
             </Peer>
-            <Peer
-              aside
-              axis="inline"
-              measure="inline"
-              name="Password input"
-              target="input"
-            >
+            <Peer {...inlineInset} name="Password input" target="input">
               <div className="bucket-control-field">
                 <PasswordInput aria-label="Password" defaultValue="secret" />
               </div>
             </Peer>
             <Peer
-              aside
-              axis="inline"
-              measure="inline"
+              {...inlineInset}
               name="Combobox input"
               target='input[role="combobox"]'
             >
@@ -96,13 +70,7 @@ export const FieldInline: Story = {
                 />
               </div>
             </Peer>
-            <Peer
-              aside
-              axis="inline"
-              measure="inline"
-              name="Textarea"
-              target="textarea"
-            >
+            <Peer {...inlineInset} name="Textarea" target="textarea">
               <div className="bucket-control-field">
                 <TextareaInput
                   aria-label="Notes"
@@ -111,21 +79,13 @@ export const FieldInline: Story = {
                 />
               </div>
             </Peer>
-            <Peer
-              aside
-              axis="inline"
-              measure="inline"
-              name="Inline code"
-              target="code"
-            >
+            <Peer {...inlineInset} name="Inline code" target="code">
               <p>
                 <InlineCode>apt install</InlineCode>
               </p>
             </Peer>
             <Peer
-              aside
-              axis="inline"
-              measure="inline"
+              {...inlineInset}
               name="Keyboard key"
               target=".keyboard-key, kbd"
             >
@@ -133,13 +93,7 @@ export const FieldInline: Story = {
                 <KeyboardKey keyValue="a" />
               </p>
             </Peer>
-            <Peer
-              aside
-              axis="inline"
-              measure="inline"
-              name="Chip"
-              target=".chip > .pill"
-            >
+            <Peer {...inlineInset} name="Chip" target=".chip > .pill">
               <Chip value="24.04" />
             </Peer>
           </Row>

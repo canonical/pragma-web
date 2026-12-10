@@ -2,7 +2,14 @@ import { SideNavigation } from "@canonical/react-ds-app";
 import { Accordion, Button } from "@canonical/react-ds-global";
 import { Field, Form } from "@canonical/react-ds-global-form";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { BucketPage, bucketStory, DesktopFrame, Peer, Row } from "./measure.js";
+import {
+  BucketPage,
+  bucketStory,
+  DesktopFrame,
+  Peer,
+  Row,
+  singleGroupNavigation,
+} from "./measure.js";
 
 const meta = {
   title: "Spacing buckets/04 Marks",
@@ -13,6 +20,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const submit = (): void => undefined;
+const markGap = { measure: "mark gap", axis: "inline" } as const;
 
 export const Marks: Story = {
   name: "04 Marks",
@@ -27,18 +35,12 @@ export const Marks: Story = {
     >
       {(tier) => (
         <Row layout="stack">
-          <Peer
-            name="Edit icon to label"
-            measure="mark gap"
-            axis="inline"
-            target=".button"
-          >
+          <Peer {...markGap} name="Edit icon to label" target=".button">
             <Button icon="edit">Edit</Button>
           </Peer>
           <Peer
+            {...markGap}
             name="Checkbox to label"
-            measure="mark gap"
-            axis="inline"
             target=".field-toggle-control"
           >
             <Form onSubmit={submit} defaultValues={{ agree: true }}>
@@ -46,9 +48,8 @@ export const Marks: Story = {
             </Form>
           </Peer>
           <Peer
+            {...markGap}
             name="Switch to label"
-            measure="mark gap"
-            axis="inline"
             target=".field-toggle-control"
           >
             <Form onSubmit={submit} defaultValues={{ live: true }}>
@@ -56,9 +57,8 @@ export const Marks: Story = {
             </Form>
           </Peer>
           <Peer
+            {...markGap}
             name="Disclosure chevron to label"
-            measure="mark gap"
-            axis="inline"
             target="summary"
           >
             <Accordion>
@@ -68,9 +68,8 @@ export const Marks: Story = {
             </Accordion>
           </Peer>
           <Peer
+            {...markGap}
             name="SideNavigation folder to Machines"
-            measure="mark gap"
-            axis="inline"
             target=".side-navigation-item > .row"
             gridReference=".side-navigation-label"
           >
@@ -83,21 +82,13 @@ export const Marks: Story = {
               <SideNavigation
                 defaultExpanded
                 keyboardShortcut={false}
-                root={{
-                  key: "root",
-                  items: [
-                    {
-                      key: "group",
-                      items: [
-                        {
-                          key: "machines",
-                          label: "Machines",
-                          icon: "folder",
-                        },
-                      ],
-                    },
-                  ],
-                }}
+                root={singleGroupNavigation([
+                  {
+                    key: "machines",
+                    label: "Machines",
+                    icon: "folder",
+                  },
+                ])}
               />
             </DesktopFrame>
           </Peer>

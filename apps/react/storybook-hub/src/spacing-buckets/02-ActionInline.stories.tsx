@@ -1,6 +1,6 @@
 import { Button, Tabs } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
+import { BucketPage, bucketStory, inlineInset, Peer, Row } from "./measure.js";
 
 const meta = {
   title: "Spacing buckets/02 Action inline",
@@ -24,21 +24,14 @@ export const ActionInline: Story = {
             {tier === "site" ? 16 : 12}px
           </h3>
           <Row layout="stack">
-            <Peer aside axis="inline" measure="inline" name="Button">
+            <Peer {...inlineInset} name="Button">
               <Button>Save</Button>
             </Peer>
-            <Peer
-              aside
-              axis="inline"
-              measure="inline"
-              name="Button with leading icon"
-            >
+            <Peer {...inlineInset} name="Button with leading icon">
               <Button icon="edit">Edit</Button>
             </Peer>
             <Peer
-              aside
-              axis="inline"
-              measure="inline"
+              {...inlineInset}
               name="Active tab"
               target=".tabs-link[aria-current]"
             >

@@ -1,3 +1,4 @@
+import type { NavItem, NavRoot } from "@canonical/react-ds-app";
 import type { Meta } from "@storybook/react-vite";
 import {
   type CSSProperties,
@@ -218,23 +219,26 @@ const gridMetrics = (reference: Element, dy = 0) => {
   return step > 1 ? { baseline: baseline + dy, step } : undefined;
 };
 
-const visibleFrame = (
-  frame: HTMLIFrameElement,
-  row: HTMLElement,
-  origin: Box,
-) => {
-  const bounds = frame.getBoundingClientRect();
-  const left = bounds.left + frame.clientLeft;
-  const top = bounds.top + frame.clientTop;
-  const viewport = {
+const clientBox = (element: Element, dx = 0, dy = 0): Box => {
+  const bounds = element.getBoundingClientRect();
+  const left = bounds.left + element.clientLeft + dx;
+  const top = bounds.top + element.clientTop + dy;
+  return {
     left,
     top,
-    right: left + frame.clientWidth,
-    bottom: top + frame.clientHeight,
+    right: left + element.clientWidth,
+    bottom: top + element.clientHeight,
   };
+};
+
+const visibleFrame = (frame: Element, row: Element, origin: Box) => {
+  const viewport = clientBox(frame);
   const scrollport = clipOf(frame, row.parentElement?.parentElement ?? null);
   const clip = intersect(origin, viewport);
-  return { top, clip: scrollport ? intersect(clip, scrollport) : clip };
+  return {
+    top: viewport.top,
+    clip: scrollport ? intersect(clip, scrollport) : clip,
+  };
 };
 
 const measureGrid = (
@@ -300,8 +304,7 @@ const gridOutsideCaptions = (
       );
       return visible.map(
         (box): BaselineGrid => ({
-          scope: grid.scope,
-          step: grid.step,
+          ...grid,
           left: box.left - origin.left,
           right: box.right - origin.left,
           top: box.top - origin.top,
@@ -322,8 +325,6 @@ const clipOf = (
   stop: Element | null,
   frame?: DOMRect,
 ): Box | undefined => {
-  const dx = frame?.left ?? 0;
-  const dy = frame?.top ?? 0;
   let clip: Box | undefined = frame;
   for (
     let node = element.parentElement;
@@ -332,15 +333,7 @@ const clipOf = (
   ) {
     const s = styleOf(node);
     if (s.overflowX === "visible" && s.overflowY === "visible") continue;
-    const r = node.getBoundingClientRect();
-    const left = r.left + node.clientLeft + dx;
-    const top = r.top + node.clientTop + dy;
-    const port = {
-      left,
-      top,
-      right: left + node.clientWidth,
-      bottom: top + node.clientHeight,
-    };
+    const port = clientBox(node, frame?.left, frame?.top);
     clip = clip ? intersect(clip, port) : port;
   }
   return clip;
@@ -698,30 +691,20 @@ export function Row({
             h: origin.height,
             kind: "guide",
           });
-        for (const top of rowTops) {
-          if (body)
-            next.push({
-              x: origin.left,
-              y: top + origin.top,
-              w: origin.width,
-              h: 1,
-              kind: "guide",
-            });
+        const horizontalGuide = (y: number): void => {
           next.push({
             x: origin.left,
-            y: r.bottom + top + px(styleOf(reference).marginBottom),
+            y,
             w: origin.width,
             h: 1,
             kind: "guide",
           });
-          if (base !== undefined)
-            next.push({
-              x: origin.left,
-              y: base + top,
-              w: origin.width,
-              h: 1,
-              kind: "guide",
-            });
+        };
+        const margin = px(styleOf(reference).marginBottom);
+        for (const top of rowTops) {
+          if (body) horizontalGuide(top + origin.top);
+          horizontalGuide(r.bottom + top + margin);
+          if (base !== undefined) horizontalGuide(base + top);
         }
       }
       setShapes(
@@ -894,6 +877,12 @@ export function Row({
   );
 }
 
+export const inlineInset = {
+  aside: true,
+  axis: "inline",
+  measure: "inline",
+} as const;
+
 /**
  * One peer in a row, named beneath. `measure` picks what its bands show: the
  * block or inline insets, the gaps between its children, or its keyline;
@@ -942,6 +931,16 @@ export function Peer({
       {name && <small style={{ maxInlineSize: "20rem" }}>{name}</small>}
     </div>
   );
+}
+
+export function singleGroupNavigation(
+  items: NavItem[],
+  label?: string,
+): NavRoot {
+  return {
+    key: "root",
+    items: [{ key: "group", items, ...(label ? { label } : {}) }],
+  };
 }
 
 /**

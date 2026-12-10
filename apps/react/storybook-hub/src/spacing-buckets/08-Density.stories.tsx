@@ -8,6 +8,7 @@ import {
   DesktopFrame,
   Peer,
   Row,
+  singleGroupNavigation,
   type Tier,
 } from "./measure.js";
 
@@ -32,36 +33,21 @@ const Navigation = ({ tier }: { readonly tier: Tier }) => (
       defaultExpanded
       keyboardShortcut={false}
       currentUrl="#/machines"
-      root={{
-        key: "root",
-        items: [
-          {
-            key: "group",
-            items: [
-              {
-                url: "#/machines",
-                label: "Machines",
-                icon: "folder",
-                slot: <Chip value="12" />,
-              },
-            ],
-          },
-        ],
-      }}
+      root={singleGroupNavigation([
+        {
+          url: "#/machines",
+          label: "Machines",
+          icon: "folder",
+          slot: <Chip value="12" />,
+        },
+      ])}
     />
   </DesktopFrame>
 );
 
 /**
- * Compare the independent Chip indicator standalone and in two placements.
- * Standalone text aligns to the body reference, and a navigation Chip
- * aligns to its row label. The bare table is a row-fit diagnostic.
- * Its guides mark the row edges, the ticks mark each cell's baseline,
- * and the orange bands show the Chip's clearance. The fit remains open.
- * A standalone Badge aligns with the body reference and keeps its compact
- * painted size. A static Badge beside a tab label keeps the tab's own baseline
- * and height.
- * Chips are not supported in tabs.
+ * The bare table shows row edges, cell baselines and Chip clearance.
+ * A static Badge in Tabs preserves the tab baseline and height.
  */
 export const Density: Story = {
   name: "08 Density",
@@ -139,26 +125,35 @@ export const Density: Story = {
             <Peer name="Badge, standalone" target=".badge-label, .badge">
               <Badge value={42} className="spacing-text-seat" />
             </Peer>
-            <Peer
-              name="Badge, static tab indicator"
-              target=".tabs-item:last-child .tabs-link, .tabs-indicator .badge"
-            >
-              <Tabs
-                aria-label="Sections"
-                currentUrl="#/overview"
-                navigationRoot={{
-                  key: "root",
-                  items: [
-                    { url: "#/overview", label: "Overview" },
-                    {
-                      url: "#/machines",
-                      label: "Machines",
-                      slot: <Badge value={42} />,
-                    },
-                  ],
-                }}
-              />
-            </Peer>
+            {[true, false].map((withBadge) => (
+              <Peer
+                key={withBadge ? "badge" : "plain"}
+                name={
+                  withBadge
+                    ? "Badge, static tab indicator"
+                    : "Tabs without an indicator"
+                }
+                target=".tabs-item:last-child .tabs-link, .tabs-indicator .badge"
+              >
+                <Tabs
+                  aria-label={
+                    withBadge ? "Sections" : "Sections without an indicator"
+                  }
+                  currentUrl="#/overview"
+                  navigationRoot={{
+                    key: "root",
+                    items: [
+                      { url: "#/overview", label: "Overview" },
+                      {
+                        url: "#/machines",
+                        label: "Machines",
+                        slot: withBadge ? <Badge value={42} /> : undefined,
+                      },
+                    ],
+                  }}
+                />
+              </Peer>
+            ))}
           </Row>
         </>
       )}

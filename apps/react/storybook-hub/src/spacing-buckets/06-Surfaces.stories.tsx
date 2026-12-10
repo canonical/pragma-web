@@ -1,7 +1,14 @@
 import { SideNavigation } from "@canonical/react-ds-app";
 import { Card, Chip, Tile } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { BucketPage, bucketStory, DesktopFrame, Peer, Row } from "./measure.js";
+import {
+  BucketPage,
+  bucketStory,
+  DesktopFrame,
+  Peer,
+  Row,
+  singleGroupNavigation,
+} from "./measure.js";
 
 const meta = {
   title: "Spacing buckets/06 Surfaces",
@@ -12,18 +19,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Standard surfaces (Card, Tile) and a persistent panel (SideNavigation),
- * each measured where the surface owns its padding (blue) and the gaps
- * between its sections (orange). The Card pads both block edges with the
- * standard surface inset and puts one baseline unit between its sections
- * (8px on Sites, 4px in Documentation and Applications); a divider and the
- * space after it make that unit, including the 1px, so the footer pads 7/3/3px
- * below its divider. The sections carry the inline inset. The rail's gutter
- * is the panel inline inset (24px in every tier), so its labels start 48px
- * (Sites) or 46px in. Its block-start edge is flush (0) and its block-end
- * edge takes the compact block inset (0/4/4px). Tooltip,
- * Popover, Modal and SidePanel are members too; they render in the top layer,
- * so they are not measured here.
+ * Card and Tile use the standard surface inset. The Card's divider
+ * consumes 1px of its section gap. The rail uses the panel inset and
+ * finishes with the compact block inset. Top-layer surfaces appear in
+ * their component stories.
  */
 export const Surfaces: Story = {
   name: "06 Surfaces",
@@ -79,23 +78,17 @@ export const Surfaces: Story = {
                 defaultExpanded
                 keyboardShortcut={false}
                 currentUrl="#/machines"
-                root={{
-                  key: "root",
-                  items: [
+                root={singleGroupNavigation(
+                  [
                     {
-                      key: "group",
-                      label: "Infrastructure",
-                      items: [
-                        {
-                          url: "#/machines",
-                          label: "Machines",
-                          icon: "folder",
-                        },
-                        { url: "#/images", label: "Images", icon: "folder" },
-                      ],
+                      url: "#/machines",
+                      label: "Machines",
+                      icon: "folder",
                     },
+                    { url: "#/images", label: "Images", icon: "folder" },
                   ],
-                }}
+                  "Infrastructure",
+                )}
               />
             </DesktopFrame>
           </Peer>
