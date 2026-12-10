@@ -4,7 +4,8 @@ import type { CSSProperties } from "react";
 import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
 
 const meta = {
-  title: "Spacing buckets/Inline text inset",
+  id: "spacing-buckets-inline-text-inset",
+  title: "Spacing buckets/Insets/Inline text",
   ...bucketStory,
 } satisfies Meta;
 
@@ -28,6 +29,7 @@ const options = [
 ];
 
 export const InlineTextInset: Story = {
+  name: "Examples",
   render: () => (
     <BucketPage
       rule="InlineCode uses one Ubuntu Sans space at the surrounding text size."

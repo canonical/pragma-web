@@ -4,7 +4,8 @@ import type { CSSProperties } from "react";
 import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
 
 const meta = {
-  title: "Spacing buckets/Pill inline",
+  id: "spacing-buckets-pill-inline",
+  title: "Spacing buckets/Insets/Pill inline",
   ...bucketStory,
 } satisfies Meta;
 
@@ -18,6 +19,7 @@ const badgeInset = {
 const row = { flexWrap: "wrap", inlineSize: "100%" } as const;
 
 export const PillInline: Story = {
+  name: "Examples",
   render: () => (
     <BucketPage
       rule="A regular Chip uses a 0.5rem inline inset."

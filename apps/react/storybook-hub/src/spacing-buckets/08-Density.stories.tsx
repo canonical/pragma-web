@@ -13,7 +13,8 @@ import {
 } from "./measure.js";
 
 const meta = {
-  title: "Spacing buckets/08 Density",
+  id: "spacing-buckets-08-density",
+  title: "Spacing buckets/Layout/Density by placement",
   ...bucketStory,
 } satisfies Meta;
 
@@ -52,7 +53,7 @@ const Navigation = ({ tier }: { readonly tier: Tier }) => (
  * A static Badge preserves tab baseline and height. Tabs exclude Chips.
  */
 export const Density: Story = {
-  name: "08 Density",
+  name: "Examples",
   render: () => (
     <BucketPage
       rule="An approved parent placement automatically selects dense spacing for eligible controls."

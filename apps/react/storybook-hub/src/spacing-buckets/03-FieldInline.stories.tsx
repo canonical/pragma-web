@@ -11,7 +11,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BucketPage, bucketStory, inlineInset, Peer, Row } from "./measure.js";
 
 const meta = {
-  title: "Spacing buckets/03 Field inline",
+  id: "spacing-buckets-03-field-inline",
+  title: "Spacing buckets/Insets/Field inline",
   ...bucketStory,
 } satisfies Meta;
 
@@ -24,7 +25,7 @@ const releases = [
 ];
 
 export const FieldInline: Story = {
-  name: "03 Field inline",
+  name: "Examples",
   render: () => (
     <BucketPage
       rule="Fields and keyboard keys use the field inset."

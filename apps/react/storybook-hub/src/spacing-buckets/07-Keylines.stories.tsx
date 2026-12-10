@@ -6,7 +6,7 @@ import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
 
 const meta = {
   id: "spacing-buckets-07-keylines",
-  title: "Spacing buckets/07 Label continuation",
+  title: "Spacing buckets/Layout/Label continuation",
   ...bucketStory,
   parameters: {
     ...bucketStory.parameters,
@@ -286,7 +286,7 @@ function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
 }
 
 export const Keylines: Story = {
-  name: "07 Label continuation",
+  name: "Examples",
   render: (_args, { viewMode }) => (
     <KeylineComparison canvas={viewMode === "story"} />
   ),

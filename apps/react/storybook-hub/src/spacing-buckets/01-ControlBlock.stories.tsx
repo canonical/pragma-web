@@ -25,7 +25,8 @@ import { type ReactNode, useState } from "react";
 import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
 
 const meta = {
-  title: "Spacing buckets/01 Control block",
+  id: "spacing-buckets-01-control-block",
+  title: "Spacing buckets/Insets/Control block",
   ...bucketStory,
 } satisfies Meta;
 
@@ -249,7 +250,7 @@ function Comparison({
 }
 
 export const ControlBlock: Story = {
-  name: "01 Control block",
+  name: "Examples",
   render: () => (
     <BucketPage
       rule="Standalone controls use symmetric block padding and close on the baseline grid."

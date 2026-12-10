@@ -15,7 +15,8 @@ import {
 import { BucketPage, bucketStory, Peer, Row, type Tier } from "./measure.js";
 
 const meta = {
-  title: "Spacing buckets/09 Repeating rows",
+  id: "spacing-buckets-09-repeating-rows",
+  title: "Spacing buckets/Layout/Repeating rows",
   ...bucketStory,
 } satisfies Meta;
 
@@ -223,7 +224,7 @@ function ProseListComparison() {
 }
 
 export const RepeatingRows: Story = {
-  name: "09 Repeating rows",
+  name: "Examples",
   render: () => (
     <BucketPage
       rule="Compare navigation, menu and table rows with a standalone button."

@@ -12,7 +12,8 @@ import {
 } from "./measure.js";
 
 const meta = {
-  title: "Spacing buckets/04 Marks",
+  id: "spacing-buckets-04-marks",
+  title: "Spacing buckets/Gaps/Mark to label",
   ...bucketStory,
 } satisfies Meta;
 
@@ -23,7 +24,7 @@ const submit = (): void => undefined;
 const markGap = { measure: "mark gap", axis: "inline" } as const;
 
 export const Marks: Story = {
-  name: "04 Marks",
+  name: "Examples",
   render: () => (
     <BucketPage
       rule={

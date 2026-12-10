@@ -11,7 +11,8 @@ import {
 } from "./measure.js";
 
 const meta = {
-  title: "Spacing buckets/06 Surfaces",
+  id: "spacing-buckets-06-surfaces",
+  title: "Spacing buckets/Insets/Surface padding",
   ...bucketStory,
 } satisfies Meta;
 
@@ -26,7 +27,7 @@ type Story = StoryObj<typeof meta>;
  * Modal and SidePanel.
  */
 export const Surfaces: Story = {
-  name: "06 Surfaces",
+  name: "Examples",
   render: () => (
     <BucketPage
       rule="Surface padding follows surface size: compact edges alias the field and control insets, standard edges alias the action inset, and every panel (Modal, SidePanel, SideNavigation) takes the panel inline inset inline. Modal and SidePanel take the standard surface inset on their block edges; SideNavigation is flush at block-start and takes the compact block inset at block-end."

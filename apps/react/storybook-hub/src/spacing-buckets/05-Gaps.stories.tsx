@@ -5,7 +5,8 @@ import { type ReactNode, useId } from "react";
 import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
 
 const meta = {
-  title: "Spacing buckets/05 Gaps",
+  id: "spacing-buckets-05-gaps",
+  title: "Spacing buckets/Gaps/Container gaps",
   ...bucketStory,
 } satisfies Meta;
 
@@ -53,7 +54,7 @@ function GapExample({
 }
 
 export const Gaps: Story = {
-  name: "05 Gaps",
+  name: "Examples",
   render: () => (
     <BucketPage
       rule="A container owns the gaps between its children."
@@ -65,7 +66,7 @@ export const Gaps: Story = {
             href="./?path=/story/spacing-buckets-04-marks--marks"
             target="_top"
           >
-            04 Marks
+            Mark to label
           </a>{" "}
           for the separate 8px gap from a mark to its label.
         </>
@@ -73,7 +74,7 @@ export const Gaps: Story = {
     >
       {(tier) => (
         <>
-          <h3 className="h5">Horizontal gaps</h3>
+          <h3 className="h5">Inline gaps</h3>
           <GapExample
             title="Item inline · 8px"
             token="spacing.gap.item.inline"
@@ -91,7 +92,7 @@ export const Gaps: Story = {
               </div>
             </Peer>
           </GapExample>
-          <h3 className="h5">Vertical gaps</h3>
+          <h3 className="h5">Block gaps</h3>
           <GapExample
             title="Abut · 0px between body lines"
             why={`The lines share one text box. Their baselines are ${tier === "site" ? 24 : 20}px apart.`}

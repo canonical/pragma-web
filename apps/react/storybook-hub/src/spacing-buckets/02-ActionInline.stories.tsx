@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BucketPage, bucketStory, inlineInset, Peer, Row } from "./measure.js";
 
 const meta = {
-  title: "Spacing buckets/02 Action inline",
+  id: "spacing-buckets-02-action-inline",
+  title: "Spacing buckets/Insets/Action inline",
   ...bucketStory,
 } satisfies Meta;
 
@@ -11,7 +12,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const ActionInline: Story = {
-  name: "02 Action inline",
+  name: "Examples",
   render: () => (
     <BucketPage
       rule="Buttons and tabs use the action inset on both inline edges."
