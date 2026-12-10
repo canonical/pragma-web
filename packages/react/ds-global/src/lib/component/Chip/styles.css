@@ -90,6 +90,17 @@
         text-overflow: ellipsis;
       }
 
+      &:where(:has(> .dismiss)) {
+        --_chip-dismiss-end-inset: max(
+          0px,
+          calc((1lh - var(--ds-typography-body-font-size)) / 2)
+        );
+        padding-inline: var(
+          --chip-padding-horizontal,
+          var(--dimension-100) var(--_chip-dismiss-end-inset)
+        );
+      }
+
       & > .dismiss {
         align-self: center;
         display: inline-flex;

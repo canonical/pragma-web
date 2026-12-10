@@ -58,8 +58,9 @@
   */
 
   .ds.button {
+    --_button-leading-inset: var(--ds-spacing-action);
     --button-padding-inline-end: var(--ds-spacing-action);
-    --button-padding-inline-start: var(--ds-spacing-action);
+    --button-padding-inline-start: var(--_button-leading-inset);
     /* Label typography resolves here, on the owner, so a nested typography
        context or an inherited --button-font-size / --button-line-height
        applies. Without either, the size is the tier body size and the line is
@@ -207,6 +208,23 @@
   /* ==========================================================================
      Icon Slot
      ========================================================================== */
+
+  /* Use the painted height of one label line as the leading square.
+     The icon-to-label gap and the far edge belong to the action. */
+  .ds.button:where(.spacing-control-seat:not(.link):has(> .icon + .label)) {
+    --_button-leading-inset: max(
+      0px,
+      calc(
+        (
+          1lh +
+          2 *
+          var(--ds-control-padding-block) -
+          var(--icon-size, var(--ds-typography-body-font-size))
+        ) /
+        2
+      )
+    );
+  }
 
   .ds.button > .icon {
     display: inline-flex;

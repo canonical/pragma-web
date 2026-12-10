@@ -1,11 +1,14 @@
 import { KeyboardKey } from "@canonical/react-ds-global";
 import {
   ComboboxInput,
+  DateInput,
+  DateTimeInput,
   NumberInput,
   PasswordInput,
   SelectInput,
   TextareaInput,
   TextInput,
+  TimeInput,
 } from "@canonical/react-ds-global-form";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BucketPage, bucketStory, inlineInset, Peer, Row } from "./measure.js";
@@ -29,7 +32,7 @@ export const FieldInline: Story = {
   render: () => (
     <BucketPage
       rule="Fields and keyboard keys use the field inset."
-      why="Compare where text starts. Select, Password and Combobox reserve room for their trailing controls."
+      why="Compare the text inset with the square at the trailing edge of a control. Native date and time indicators follow the browser."
     >
       {(tier) => (
         <>
@@ -68,6 +71,24 @@ export const FieldInline: Story = {
                   aria-label="Release codename"
                   options={releases}
                   value="noble"
+                />
+              </div>
+            </Peer>
+            <Peer {...inlineInset} name="Date" target="input">
+              <div className="bucket-control-field">
+                <DateInput aria-label="Start date" defaultValue="2026-12-11" />
+              </div>
+            </Peer>
+            <Peer {...inlineInset} name="Time" target="input">
+              <div className="bucket-control-field">
+                <TimeInput aria-label="Start time" defaultValue="09:30" />
+              </div>
+            </Peer>
+            <Peer {...inlineInset} name="Date and time" target="input">
+              <div className="bucket-control-field">
+                <DateTimeInput
+                  aria-label="Meeting"
+                  defaultValue="2026-12-11T09:30"
                 />
               </div>
             </Peer>

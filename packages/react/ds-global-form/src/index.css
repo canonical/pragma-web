@@ -197,6 +197,29 @@
   .ds.input.chrome {
     --_form-focus-inset-width: initial;
     --_form-focus-halo-width: initial;
+    --_form-affordance-size: var(--form-input-height);
+    --_form-affordance-end-border: var(
+      --form-input-border-width-right,
+      var(--form-input-border-width)
+    );
+    --_form-affordance-end-inset: max(
+      0px,
+      calc(
+        (var(--_form-affordance-size) - var(--ds-typography-body-font-size)) /
+        2 -
+        var(--_form-affordance-end-border)
+      )
+    );
+    /* Interactive affordances keep the existing target around the glyph. */
+    --_form-affordance-action-insets: max(
+        0px,
+        calc(
+          2 *
+          var(--form-input-padding-inline) -
+          var(--_form-affordance-end-inset)
+        )
+      )
+      var(--_form-affordance-end-inset);
     display: block;
     box-sizing: border-box;
     width: 100%;
@@ -282,6 +305,8 @@
     }
 
     &.spacing-control-seat {
+      --_form-affordance-size: var(--ds-control-occupied-size);
+      --_form-affordance-end-border: 0px;
       --ds-stroke-width: var(--form-input-border-width, 1px);
       --ds-stroke-color: var(
         --form-input-border-color-bottom,
@@ -289,6 +314,24 @@
       );
       block-size: auto;
       min-block-size: var(--ds-control-occupied-size);
+    }
+
+    @supports selector(input::-webkit-calendar-picker-indicator) {
+      /* Size the native indicator where the browser exposes it. The negative
+         margins let its target reach the painted edge without making the field taller. */
+      &:is(.date, .time, .datetime)::-webkit-calendar-picker-indicator {
+        box-sizing: border-box;
+        inline-size: var(--_form-affordance-size);
+        block-size: var(--_form-affordance-size);
+        padding: 0;
+        margin-block: calc(
+          -1 *
+          var(--ds-control-padding-block, var(--form-input-padding-block))
+        );
+        margin-inline-end: calc(-1 * var(--form-input-padding-inline));
+        background-position: center;
+        background-size: var(--ds-typography-body-font-size);
+      }
     }
 
     /* Composite wrappers own the seated padding. Stretch their native input and
@@ -334,6 +377,34 @@
     &.spacing-control-seat:disabled,
     &.spacing-control-seat:has(input:disabled, select:disabled) {
       --ds-stroke-color: var(--form-input-border-color-disabled);
+    }
+  }
+
+  @scope ([dir="rtl" i]) to ([dir="ltr" i]) {
+    .ds.input.chrome:not(.spacing-control-seat) {
+      --_form-affordance-end-border: var(
+        --form-input-border-width-left,
+        var(--form-input-border-width)
+      );
+    }
+
+    @supports selector(input::-webkit-calendar-picker-indicator) {
+      /* Native edit parts stay LTR. Move the picker without reversing segments. */
+      .ds.input.chrome:is(
+          .date,
+          .time,
+          .datetime
+        )::-webkit-calendar-picker-indicator {
+        order: -1;
+        margin-inline-start: calc(-1 * var(--form-input-padding-inline));
+        margin-inline-end: 0;
+      }
+
+      .ds.input.chrome:is(.date, .time, .datetime)::-webkit-datetime-edit {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-align: right;
+      }
     }
   }
 

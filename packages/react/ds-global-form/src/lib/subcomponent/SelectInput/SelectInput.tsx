@@ -19,17 +19,18 @@ const componentCssClassName =
  */
 export const SelectInput = forwardRef<HTMLSelectElement, SelectInputProps>(
   function SelectInput(
-    { id, className, style, options, ...nativeProps },
+    { id, className, style, dir, options, ...nativeProps },
     ref,
   ): ReactElement {
     return (
       <div
         style={style}
+        dir={dir}
         className={[componentCssClassName, className].filter(Boolean).join(" ")}
       >
         {/* `id` goes on the <select> (not the wrapper) so the Field label's
          * `htmlFor` targets a labelable element. */}
-        <select id={id} ref={ref} {...nativeProps}>
+        <select id={id} ref={ref} dir={dir} {...nativeProps}>
           {options.map((option) => (
             <option
               key={option.value}

@@ -15,8 +15,8 @@ export const ActionInline: Story = {
   name: "Examples",
   render: () => (
     <BucketPage
-      rule="Buttons and tabs use the action inset on both inline edges."
-      why="Blue bands show padding. The Edit icon and its mark gap sit inside the action inset."
+      rule="Action labels use the action inset at a free edge."
+      why="The Edit icon is centered in a square at the leading edge. It keeps the mark gap to the label."
     >
       {(tier) => (
         <>

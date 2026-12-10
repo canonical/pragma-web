@@ -34,9 +34,9 @@
       &:not([multiple]) {
         appearance: none;
         padding-inline-end: calc(
-          var(--form-input-padding-inline) *
-          2 +
-          var(--ds-typography-body-font-size)
+          var(--_form-affordance-size) +
+          var(--dimension-050) -
+          var(--_form-affordance-end-border)
         );
       }
     }
@@ -47,7 +47,7 @@
       inline-size: var(--ds-typography-body-font-size);
       block-size: var(--ds-typography-body-font-size);
       pointer-events: none;
-      margin-inline-end: var(--form-input-padding-inline);
+      margin-inline-end: var(--_form-affordance-end-inset);
       color: var(--color-icon, currentColor);
     }
   }

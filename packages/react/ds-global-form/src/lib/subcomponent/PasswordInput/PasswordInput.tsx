@@ -28,6 +28,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
       id,
       className,
       style,
+      dir,
       revealable = true,
       revealLabel = "Show password",
       maskLabel = "Hide password",
@@ -43,10 +44,12 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
     return (
       <div
         style={style}
+        dir={dir}
         className={[componentCssClassName, className].filter(Boolean).join(" ")}
       >
         <input
           id={resolvedId}
+          dir={dir}
           type={revealed ? "text" : "password"}
           ref={ref}
           disabled={disabled}
