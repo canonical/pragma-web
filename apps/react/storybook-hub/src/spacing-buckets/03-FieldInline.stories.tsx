@@ -1,4 +1,4 @@
-import { Chip, InlineCode, KeyboardKey } from "@canonical/react-ds-global";
+import { KeyboardKey } from "@canonical/react-ds-global";
 import {
   ComboboxInput,
   NumberInput,
@@ -27,8 +27,8 @@ export const FieldInline: Story = {
   name: "03 Field inline",
   render: () => (
     <BucketPage
-      rule="Fields and keyboard keys use the field inset. InlineCode uses one Ubuntu Sans space. A regular Chip uses the pill inset."
-      why="Compare where entered text and inline data start. The Select, Password and Combobox reserve room for their trailing controls."
+      rule="Fields and keyboard keys use the field inset."
+      why="Compare where text starts. Select, Password and Combobox reserve room for their trailing controls."
     >
       {(tier) => (
         <>
@@ -79,11 +79,6 @@ export const FieldInline: Story = {
                 />
               </div>
             </Peer>
-            <Peer {...inlineInset} name="Inline code" target="code">
-              <p>
-                <InlineCode>apt install</InlineCode>
-              </p>
-            </Peer>
             <Peer
               {...inlineInset}
               name="Keyboard key"
@@ -92,9 +87,6 @@ export const FieldInline: Story = {
               <p>
                 <KeyboardKey keyValue="a" />
               </p>
-            </Peer>
-            <Peer {...inlineInset} name="Chip" target=".chip > .pill">
-              <Chip value="24.04" />
             </Peer>
           </Row>
         </>
