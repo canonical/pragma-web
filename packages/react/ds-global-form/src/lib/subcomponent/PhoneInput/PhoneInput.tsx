@@ -215,6 +215,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
       >
         <select
           className="country-select"
+          data-country-display={countryDisplay}
           name={name ? `${name}-country` : undefined}
           value={selectedCountry}
           onChange={handleCountryChange}

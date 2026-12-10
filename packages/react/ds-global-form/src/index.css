@@ -380,6 +380,78 @@
     }
   }
 
+  /* Use the contextual menu's paint for native dropdowns where the picker is styleable. */
+  @supports (appearance: base-select) and selector(::picker(select)) {
+    @media (forced-colors: none) {
+      :is(
+          .ds.input.select.chrome > select,
+          .ds.input.phone.chrome
+            > .country-select:is(
+              [data-country-display="code"],
+              [data-country-display="flag"]
+            )
+        ):where(:not([multiple], [size]:not([size="0"], [size="1"]))) {
+        appearance: base-select;
+        align-items: center;
+
+        &::picker-icon {
+          display: none;
+        }
+
+        &::picker(select) {
+          appearance: base-select;
+          padding: 0;
+          background-color: var(--color-background);
+          color: var(--color-text);
+          border: none;
+          box-shadow: var(
+            --contextual-menu-shadow,
+            0 2px 4px rgb(0 0 0 / 0.18)
+          );
+          max-inline-size: calc(100dvi - 2 * var(--dimension-200));
+          max-block-size: min(20rem, calc(100dvb - 2 * var(--dimension-200)));
+          overflow: auto;
+          overscroll-behavior: contain;
+        }
+
+        & option {
+          box-sizing: border-box;
+          padding-block: var(--dimension-050);
+          padding-inline: var(--ds-spacing-action);
+          color: var(--color-text);
+          background-color: var(--color-foreground-ghost);
+          gap: var(--ds-spacing-mark);
+          white-space: normal;
+          overflow-wrap: anywhere;
+
+          &:checked,
+          &:focus-visible {
+            background-color: var(--color-foreground-ghost-active);
+          }
+
+          &:hover:not(:disabled) {
+            background-color: var(--color-foreground-ghost-hover);
+          }
+
+          &:focus-visible {
+            outline: var(--dimension-stroke-thickness-large) solid
+              var(--color-focus-ring);
+            outline-offset: calc(-1 * var(--dimension-stroke-thickness-large));
+          }
+
+          &:disabled {
+            color: var(--color-text-disabled);
+          }
+
+          &::checkmark {
+            order: 1;
+            margin-inline-start: auto;
+          }
+        }
+      }
+    }
+  }
+
   @scope ([dir="rtl" i]) to ([dir="ltr" i]) {
     .ds.input.chrome:not(.spacing-control-seat) {
       --_form-affordance-end-border: var(

@@ -1,7 +1,14 @@
 import { SideNavigation } from "@canonical/react-ds-app";
 import { Accordion, type LinkComponentProps } from "@canonical/react-ds-global";
+import { SelectInput } from "@canonical/react-ds-global-form";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type CSSProperties, useLayoutEffect, useMemo, useState } from "react";
+import {
+  type CSSProperties,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "react";
 import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
 
 const meta = {
@@ -105,6 +112,7 @@ const listStyle = {
 
 function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
   const [dir, setDir] = useState<Direction>("ltr");
+  const directionId = useId();
   const language = dir === "rtl" ? "ar" : "en";
   const [updates, release, requirements, releaseLog] =
     dir === "rtl"
@@ -140,18 +148,20 @@ function KeylineComparison({ canvas }: { readonly canvas: boolean }) {
         rule="Label continuation aligns nested text to its parent’s text start."
         why="The parent’s start inset, mark column and mark gap set the shared label start. The text baseline is a separate vertical reference."
         controls={
-          <label>
-            Direction{" "}
-            <select
+          <div className="bucket-control-field">
+            <label htmlFor={directionId}>Direction</label>
+            <SelectInput
+              id={directionId}
               value={dir}
+              options={[
+                { value: "ltr", label: "Left to right" },
+                { value: "rtl", label: "Right to left" },
+              ]}
               onChange={(event) =>
                 setDir(event.currentTarget.value === "rtl" ? "rtl" : "ltr")
               }
-            >
-              <option value="ltr">Left to right</option>
-              <option value="rtl">Right to left</option>
-            </select>
-          </label>
+            />
+          </div>
         }
       >
         {(tier) => (
