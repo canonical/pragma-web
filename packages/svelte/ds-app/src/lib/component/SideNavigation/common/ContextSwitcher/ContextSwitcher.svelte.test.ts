@@ -223,13 +223,13 @@ describe("ContextSwitcher", () => {
     await expect.element(menu(page)).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("caps the list at the rail's inner width by default, or the given maxWidth", async () => {
+  it("matches the trigger's width by default, or uses the given maxWidth", async () => {
     const page = await render(ContextSwitcher, {
       currentContext: contexts[0],
       contexts,
     });
     expect(menu(page).style.maxWidth).toBe(
-      "calc(var(--sidenav-rail-inline-size) - 2 * var(--dimension-100))",
+      "var(--sidenav-context-switcher-inline-size)",
     );
     await page.rerender({ maxWidth: "10rem" });
     await expect.poll(() => menu(page).style.maxWidth).toBe("10rem");

@@ -4,11 +4,9 @@
 @component
 SideNavigation.Header — top region holding the logo (the `brand` mark and
 the optional application name, at the start) and the collapse toggle (at the
-end). The logo links to `logoUrl` when one is given, rendered through the
-`link` snippet (default a plain `<a>`): the link carries the application name
-(or, without one, `homeLabel`, visually hidden) and stretches over the whole
-logo, while the `brand` mark stays outside it, so a brand that is a link of
-its own still works. The toggle is omitted when no
+end). When `logoUrl` is given, the full logo (mark and name, or a visually
+hidden `homeLabel` without a name) renders as a link through the `link`
+snippet (default a plain `<a>`). The toggle is omitted when no
 `ontoggle` handler is provided. Collapsed: the logo shows its mark only, and
 the toggle stacks below it, driven by `data-expanded`.
 
@@ -40,12 +38,13 @@ single-line heading that truncates, with no logo and no toggle.
   }: HeaderProps = $props();
 
   const logoAttributes: LinkAttributes = $derived({
-    class: "logo-link",
+    class: "logo",
     href: logoUrl,
   });
 </script>
 
-{#snippet name()}
+{#snippet logoContent()}
+	<span class="logo-mark">{@render brand?.()}</span>
 	{#if applicationName != null}
 		<h1 class="title">{#if typeof applicationName === "string"}{applicationName}{:else}{@render applicationName()}{/if}</h1>
 	{:else if logoUrl}
@@ -63,21 +62,15 @@ single-line heading that truncates, with no logo and no toggle.
 		data-expanded={expanded}
 		{...rest}
 	>
-		<div class="logo">
-			<span class="logo-mark">{@render brand?.()}</span>
-			<!-- The link stretches over the whole logo. The mark sits outside it,
-			     so a brand that is a link of its own stays valid and clickable.
-			     Collapsed, the name is visually hidden but still names the link. -->
-			{#if logoUrl}
-				{#if link}
-					{@render link(logoAttributes, name)}
-				{:else}
-					<a {...logoAttributes}>{@render name()}</a>
-				{/if}
+		{#if logoUrl}
+			{#if link}
+				{@render link(logoAttributes, logoContent)}
 			{:else}
-				{@render name()}
+				<a {...logoAttributes}>{@render logoContent()}</a>
 			{/if}
-		</div>
+		{:else}
+			<div class="logo">{@render logoContent()}</div>
+		{/if}
 		{#if ontoggle}
 			<CollapseToggle
 				{expanded}

@@ -50,6 +50,6 @@ page.
 		{#if icon}<span class="start"><Icon width="16" height="16" {icon} /></span>{/if}
 		<!-- `title` — native tooltip fallback for truncated text. -->
 		<span class="label" title={typeof children === "string" ? children : undefined}>{#if typeof children === "string"}{children}{:else}{@render children?.()}{/if}</span>
-		<Icon icon="chevron-right" class="end caret" />
+		<span class="end caret"><Icon icon="chevron-right" /></span>
 	</button>
 </li>

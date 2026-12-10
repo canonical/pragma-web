@@ -82,8 +82,7 @@ basics (see ContextualMenuStandIn).
 	<ContextualMenuStandIn
 		bind:open
 		{onopenchange}
-		maxWidth={maxWidth ??
-			"calc(var(--sidenav-rail-inline-size) - 2 * var(--dimension-100))"}
+		maxWidth={maxWidth ?? "var(--sidenav-context-switcher-inline-size)"}
 		{items}
 		{row}
 		onselect={handleSelect}

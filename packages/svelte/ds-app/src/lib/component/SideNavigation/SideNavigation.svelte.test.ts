@@ -6,7 +6,7 @@ import { page as browser, userEvent } from "vitest/browser";
 import type { RenderResult } from "vitest-browser-svelte";
 import { render } from "vitest-browser-svelte";
 import SideNavigation from "./SideNavigation.svelte";
-import { brand, brandLink, fixtureText } from "./test.fixtures.svelte";
+import { brand, fixtureText } from "./test.fixtures.svelte";
 import type { FooterRoot, NavRoot } from "./types.js";
 
 // root.items are groups; navigable links live in a group's own items. Here a
@@ -325,7 +325,7 @@ describe("SideNavigation", () => {
       root,
       brand,
       defaultExpanded: false,
-      style: `--sidenav-pane-background:${primary};--color-foreground-navigation-primary-layer2:${hover};--dimension-600:48px;--dimension-200:16px`,
+      style: `--sidenav-pane-background:${primary};--color-foreground-navigation-primary-layer2:${hover};--dimension-600:48px;--dimension-200:16px;--sidenav-row-inset-inline:16px`,
     });
     const logo = page.container.querySelector(".logo-mark");
     if (!logo) throw new Error("Missing header logo");
@@ -397,19 +397,18 @@ describe("SideNavigation", () => {
       .toHaveAttribute("href", "/home");
   });
 
-  it("keeps a brand that is a link of its own outside the logo link", async () => {
+  it("wraps both the logo mark and title in the logo link", async () => {
     const page = await render(SideNavigation, {
       root,
-      applicationName: "Acme",
-      brand: brandLink,
+      applicationName: "App",
+      brand,
     });
-    expect(page.container.querySelector("a a")).toBeNull();
-    await expect
-      .element(page.getByRole("link", { name: "Home" }))
-      .toHaveAttribute("href", "/");
-    await expect
-      .element(page.getByRole("link", { name: "Acme" }))
-      .toHaveAttribute("href", "/machines");
+    const link = page.getByRole("link", { name: `${fixtureText.brand} App` });
+    await expect.element(link).toHaveAttribute("href", "/machines");
+    expect(link.element().querySelector(".logo-mark")?.textContent).toBe(
+      fixtureText.brand,
+    );
+    expect(link.element().querySelector(".title")?.textContent).toBe("App");
   });
 
   it("names the logo link from messages.home without an application name", async () => {
@@ -502,8 +501,12 @@ describe("SideNavigation", () => {
         "--dimension-100:8px",
         "--dimension-200:16px",
         "--dimension-400:32px",
-        "--sidenav-row-inset-inline-start:16px",
-        "--sidenav-row-inset-inline-end:24px",
+        "--sidenav-row-inset-inline:16px",
+        "--sidenav-row-inset-block:4px",
+        "--sidenav-row-min-block-size:32px",
+        "--sidenav-icon-size:16px",
+        "--sidenav-icon-gap:8px",
+        "--sidenav-label-inset:40px",
         "--typography-text-primary-font-size:14px",
         "--typography-text-primary-font-weight:400",
         "--typography-text-primary-line-height:20px",
@@ -525,7 +528,7 @@ describe("SideNavigation", () => {
     expect(styles.paddingBlockStart).toBe(styles.paddingBlockEnd);
     const bounds = heading.getBoundingClientRect();
     expect(bounds.height).toBeCloseTo(32);
-    const textLeft = bounds.left + 16;
+    const textLeft = bounds.left + 40;
     expect(caption.getBoundingClientRect().left).toBeCloseTo(textLeft);
     expect(trigger.getBoundingClientRect().left).toBeCloseTo(textLeft);
   });

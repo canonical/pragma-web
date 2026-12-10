@@ -127,7 +127,7 @@ the `children` collapses the disclosure.
 			{#if icon}<span class="start"><Icon width="16" height="16" {icon} /></span>{/if}
 			<!-- `title` — native tooltip fallback for truncated text. -->
 			<span class="label" title={typeof heading === "string" ? heading : undefined}>{#if typeof heading === "string"}{heading}{:else}{@render heading?.()}{/if}</span>
-			<Icon icon="chevron-down" class="end caret" />
+			<span class="end caret"><Icon icon="chevron-down" /></span>
 		</summary>
 		<!-- Delegated listener only: keyboard users activate the rows' own
 		     <a>/<button> elements, and that click bubbles here. -->

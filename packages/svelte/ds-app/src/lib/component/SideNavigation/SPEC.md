@@ -30,8 +30,9 @@ SideNavigation.ItemGroup and ContextSwitcher's Field and ItemContent were
 retired on 2026-11-28 into roles of Content and ContextSwitcher. A group and
 its header carry role classes (`.group`, `.group-header`) styled by
 Content. Group headers use muted primary text in its original case, centred
-in a 32px row with equal block padding. The context switcher is inset 16px on
-both inline edges so its label and field align with the group heading text.
+in a 32px row with equal block padding. The context switcher and group headers
+align their inline-start edge with row labels (`--sidenav-label-inset`) and use
+a 16px inline-end inset.
 Every group after the first has a 1px muted divider inset 16px on both sides;
 empty groups do not count. The
 item variants share the item's `ds side-navigation-item` class, told apart
@@ -65,7 +66,7 @@ div.ds.side-navigation[data-expanded]        root: a row of panes
 |------|------|---------|-------|
 | `root` | `NavRoot` | — | Its direct children (groups) render as the item list. An entry with `secondary` opens the secondary pane. |
 | `contextSwitcher` | `ContextSwitcherProps` | — | Rendered at the top of the content region, before the `<nav>`. |
-| `brand` | `Snippet` | — | The logo mark's glyph, seated in the brand-coloured tag. It sits outside the logo link, so a brand that is a link of its own still works. |
+| `brand` | `Snippet` | — | The logo mark's glyph, seated in the brand-coloured tag inside the logo link. |
 | `applicationName` | `string \| Snippet` | — | Shown beside the brand; it names the logo link. |
 | `logoUrl` | `string` | first item in `root` that links to a page | The page the logo opens, rendered through `link`. With neither, the logo is not a link. |
 | `footerRoot` | `FooterRoot` | — | The footer's rows: leaves and depth-1 expandables. |
@@ -116,8 +117,7 @@ optional `url` and `badge` (`Snippet`).
   styling.
 - Collapsed, the rail is 48px wide, the content region is hidden and the
   footer shows icons only, each leaf row carrying its label as a tooltip; a
-  footer expandable opens as a popover beside the rail, and notification
-  badges are shown as dots.
+  footer expandable opens as a popover beside the rail.
 - Expandable rows are native `<details>`: they open and close without
   JavaScript. A branch holding the current location opens, and re-opens
   when navigation moves into it.

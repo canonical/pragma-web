@@ -7,13 +7,14 @@
   .ds.side-navigation-secondary > .child-divider {
     flex: none;
     block-size: 1px;
-    margin: 0 var(--dimension-200) calc(var(--dimension-100) - 1px);
+    margin: 0 var(--sidenav-row-inset-inline)
+      calc(var(--sidenav-content-gap) - 1px);
     border: 0;
     background: var(--color-border-muted);
   }
 
   .ds.side-navigation-secondary > .child-divider {
-    margin-block-start: var(--dimension-100);
+    margin-block-start: var(--sidenav-content-gap);
   }
 
   /* The region fills the height left between the header and the footer.
@@ -24,7 +25,7 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
-    gap: var(--dimension-100);
+    gap: var(--sidenav-content-gap);
 
     & > nav {
       position: relative;
@@ -33,7 +34,7 @@
       flex-direction: column;
       min-height: 0;
       overflow: hidden auto;
-      gap: var(--dimension-100);
+      gap: var(--sidenav-content-gap);
       container-type: scroll-state;
 
       scrollbar-width: none;
@@ -60,7 +61,7 @@
           /* Takes no room: cancels its own height and the nav's gap. */
           margin-block-end: calc(
             -1 *
-            (var(--overflow-gradient-height) + var(--dimension-100))
+            (var(--overflow-gradient-height) + var(--sidenav-content-gap))
           );
           background:
             linear-gradient(
@@ -88,7 +89,7 @@
           block-size: var(--overflow-gradient-height);
           margin-block-start: calc(
             -1 *
-            (var(--overflow-gradient-height) + var(--dimension-100))
+            (var(--overflow-gradient-height) + var(--sidenav-content-gap))
           );
           background:
             linear-gradient(
@@ -130,10 +131,9 @@
       display: block;
       align-content: center;
       box-sizing: border-box;
-      min-block-size: var(--dimension-400);
-      padding-block: var(--dimension-050);
-      padding-inline: var(--sidenav-row-inset-inline-start)
-        var(--sidenav-row-inset-inline-end);
+      min-block-size: var(--sidenav-row-min-block-size);
+      padding-block: var(--sidenav-row-inset-block);
+      padding-inline: var(--sidenav-label-inset) var(--sidenav-row-inset-inline); /* Tentative awaiting v2 rediscussion */
       color: var(--color-text-muted);
       font-family: var(--typography-text-primary-font-family);
       font-size: var(--typography-text-primary-font-size);
