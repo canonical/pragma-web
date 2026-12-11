@@ -20,8 +20,8 @@ export interface AnnouncementProps extends BaseProps {
    */
   severity?: ModifierFamily<"severity">;
 
-  /** Optional heading — the subject of the announcement. */
-  heading?: Snippet | string;
+  /** Optional heading — the subject of the announcement, as plain text. */
+  heading?: string;
 
   /** The announcement body — its detailed content. */
   children: Snippet;

@@ -12,8 +12,8 @@ type OwnProps = {
    */
   severity?: ModifierFamily<"severity">;
 
-  /** Optional heading — the subject of the announcement. */
-  heading?: ReactNode;
+  /** Optional heading — the subject of the announcement, as plain text. */
+  heading?: string;
 
   /** The announcement body — its detailed content. */
   children: ReactNode;

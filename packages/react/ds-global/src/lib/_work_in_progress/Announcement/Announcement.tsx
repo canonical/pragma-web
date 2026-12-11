@@ -32,11 +32,6 @@ const Announcement = ({
         the type is also conveyed by the heading/content text, not by icon
         alone, so it is aria-hidden. */}
     <span className="icon" aria-hidden="true" />
-    {/* The heading and the content render inside spans on purpose: an
-        announcement takes phrasing content only (text, links, inline
-        emphasis), not headings, paragraphs or custom-styled blocks, so every
-        announcement stays plain and consistent. This limitation is intended
-        (canonical/pragma-web#1245). */}
     <span className="text">
       {heading != null && <span className="heading">{heading}</span>}
       <span className="content">{children}</span>

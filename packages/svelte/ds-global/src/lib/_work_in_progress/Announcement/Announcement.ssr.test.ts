@@ -54,7 +54,7 @@ describe("Announcement SSR", () => {
   });
 
   describe("heading", () => {
-    it("renders heading when provided as string", () => {
+    it("renders heading when provided", () => {
       const page = render(Component, {
         props: { ...baseProps, heading: "System Maintenance" },
       });
