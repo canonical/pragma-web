@@ -134,7 +134,7 @@ Push the tooltip further from its anchor, cap a long message's width, and keep i
 ```tsx
 const RoomyTooltip = withTooltip(Button, longExplanation, {
   distance: "24px",
-  maxWidth: "24rem",
+  messageElementStyle: { maxWidth: "24rem" },
   gutter: "32px",
 });
 ```
@@ -156,7 +156,7 @@ The tooltip renders on the `contrasted` surface, so its colours invert against t
 
 ## popupProps options
 
-`popupProps` is `WithTooltipOptions` — every tooltip option except `children` and `Message`. That surface transitively includes `UseWindowFitmentProps` (positioning) and `UseDelayedToggleProps` (open/close timing), plus `open`, `icon`, and `messageElementStyle`. Defaults are those applied by the tooltip engine. The members you will reach for most:
+`popupProps` is `WithTooltipOptions` — every tooltip option except `children` and `Message`. That surface transitively includes `UseWindowFitmentProps` (positioning, minus `maxWidth`) and `UseDelayedToggleProps` (open/close timing), plus `open`, `icon`, and `messageElementStyle`. Defaults are those applied by the tooltip engine. The members you will reach for most:
 
 <table>
   <thead>
@@ -193,10 +193,10 @@ The tooltip renders on the `contrasted` surface, so its colours invert against t
       <td>Collision padding kept between the tooltip and the viewport edges, as a CSS <code>padding</code>-style string (e.g. <code>"10px"</code>, <code>"10px 20px"</code>). Values are treated as pixels.</td>
     </tr>
     <tr>
-      <td><code>maxWidth</code></td>
-      <td><code>string</code></td>
-      <td><code>"284px"</code></td>
-      <td>Maximum width of the tooltip; longer text wraps, as a CSS width value (e.g. <code>"300px"</code>, <code>"50%"</code>).</td>
+      <td><code>messageElementStyle</code></td>
+      <td><code>CSSProperties</code></td>
+      <td>—</td>
+      <td>Styles applied to the tooltip bubble, overriding the engine's own inline styles. <code>maxWidth</code> sets the wrapping width, as a CSS width value (e.g. <code>"300px"</code>, <code>"50%"</code>); otherwise the <code>--tooltip-max-width</code> token (284px) applies, so overriding the token in CSS resizes every tooltip.</td>
     </tr>
     <tr>
       <td><code>activateDelay</code></td>

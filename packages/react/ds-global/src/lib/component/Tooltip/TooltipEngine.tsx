@@ -60,7 +60,6 @@ const TooltipEngine = ({
   returnFocus: _returnFocus,
   distance = "16px",
   gutter = "24px",
-  maxWidth = "284px",
   autoFit = true,
   targetElementId,
   targetElementClassName,
@@ -96,7 +95,6 @@ const TooltipEngine = ({
       ...props,
       distance,
       gutter,
-      maxWidth,
       autoFit,
       isOpen,
     });
@@ -205,8 +203,9 @@ const TooltipEngine = ({
       onPointerLeave={handlePointerLeave}
       ref={popupRef}
       style={{
-        ...messageElementStyle,
         ...popupPositionStyle,
+        maxWidth: "var(--tooltip-max-width)",
+        ...messageElementStyle,
         ...arrowStyle,
       }}
       // Reveal only once a position has been resolved. Until `bestPosition`

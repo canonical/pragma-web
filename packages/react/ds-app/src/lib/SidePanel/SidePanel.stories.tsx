@@ -508,7 +508,7 @@ export const OverflowingTooltip: Story = {
         // story doc above. In a real application consumers pass no `open`:
         // the tooltip opens on hover/focus and closes on scroll-away.
         open: true,
-        maxWidth: "50rem",
+        messageElementStyle: { maxWidth: "50rem" },
         preferredDirections: ["inline-start"],
         // The fitment engine parses `distance` with `parseInt` — it must be
         // a px literal, not a token reference.
@@ -573,7 +573,10 @@ import { Field, Form } from "@canonical/react-ds-global-form";
 const TooltippedButton = withTooltip(
   Button,
   <span>A tooltip message deliberately wider than the panel itself.</span>,
-  { maxWidth: "50rem", preferredDirections: ["inline-start"] },
+  {
+    messageElementStyle: { maxWidth: "50rem" },
+    preferredDirections: ["inline-start"],
+  },
 );
 
 <SidePanel

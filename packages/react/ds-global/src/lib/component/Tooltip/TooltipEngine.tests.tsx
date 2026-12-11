@@ -5,6 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import type { CSSProperties } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WindowFitmentSide } from "../../hooks/index.js";
 import { TooltipEngine } from "./index.js";
@@ -101,6 +102,31 @@ describe("TooltipEngine", () => {
     expect(tooltip).toBeVisible();
     expect(tooltip).toHaveAttribute("aria-hidden", "false");
     expect(tooltip).toHaveClass("bottom");
+  });
+
+  describe("max width", () => {
+    const renderOpen = (messageElementStyle?: CSSProperties) =>
+      render(
+        <TooltipEngine
+          open
+          Message="Wrapped"
+          messageElementStyle={messageElementStyle}
+        >
+          <Target state="sized" />
+        </TooltipEngine>,
+      );
+
+    it("defaults to the --tooltip-max-width token", async () => {
+      renderOpen();
+      const tooltip = await screen.findByRole("tooltip");
+      expect(tooltip.style.maxWidth).toBe("var(--tooltip-max-width)");
+    });
+
+    it("applies a maxWidth set in messageElementStyle", async () => {
+      renderOpen({ maxWidth: 150 });
+      const tooltip = await screen.findByRole("tooltip");
+      expect(tooltip.style.maxWidth).toBe("150px");
+    });
   });
 
   describe("open and close behaviour", () => {
