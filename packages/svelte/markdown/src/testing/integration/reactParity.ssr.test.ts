@@ -24,8 +24,8 @@ function toSvelteDrawing(react: string): string {
       (_match, _rest, own) => (own ? `<code class="${own}"` : "<code"),
     )
     .replace(
-      /<\/span><span class="(text|content)">/g,
-      '</span> <span class="$1">',
+      /<\/(span|p)><div class="(text|content)">/g,
+      '</$1> <div class="$2">',
     )
     .replace(/<link rel="preload"[^>]*\/>/g, "");
 }
