@@ -6,10 +6,13 @@
       --button-color-background: background color of the button
       --button-color-background-hover: background color of the button on hover
       --button-color-background-active: background color of the button on active
+      --button-color-background-disabled: background color of the button when disabled
       --button-color-text: text color of the button
+      --button-color-text-disabled: text color of the button when disabled
       --button-color-border: border color of the button
       --button-color-border-hover: border color of the button on hover
       --button-color-border-active: border color of the button on active
+      --button-color-border-disabled: border color of the button when disabled
 
       --button-margin-left: left margin of the button
       --button-margin-bottom: bottom margin of the button
@@ -21,6 +24,33 @@
       --button-line-height: line height of the button
   */
   .ds.button {
+    /* Defaults are declared on the button rather than on `:root`, so they never
+       replace the global-tier Button's root-level variables of the same names. */
+    --button-color-background: var(--color-foreground-ghost);
+    --button-color-background-hover: var(--color-foreground-ghost-hover);
+    --button-color-background-active: var(--color-foreground-ghost-active);
+    --button-color-background-disabled: var(--color-foreground-ghost-disabled);
+    --button-color-text: var(--color-text);
+    --button-color-text-disabled: var(--color-text-disabled);
+    --button-color-border: var(--color-border-highlighted);
+    --button-color-border-hover: var(--button-color-border);
+    --button-color-border-active: var(--button-color-border);
+    --button-color-border-disabled: var(--color-border-highlighted-disabled);
+
+    --button-margin-left: var(--dimension-200);
+    --button-margin-bottom: var(--dimension-200);
+    --button-border-width: var(--dimension-stroke-thickness-medium);
+    --button-font-size: var(--typography-text-primary-font-size);
+    --button-font-weight: var(--typography-text-primary-font-weight);
+    --button-line-height: var(--typography-text-primary-line-height-dimension);
+    /* Pads the line box and border out to the 32px control height. */
+    --button-padding-vertical: calc(
+      (var(--dimension-400) - var(--button-line-height)) /
+      2 -
+      var(--button-border-width)
+    );
+    --button-padding-horizontal: var(--dimension-200);
+
     display: inline-block;
     cursor: pointer;
 
@@ -41,7 +71,7 @@
     text-decoration: none;
 
     /* component states */
-    &:hover {
+    &:hover:not(:disabled) {
       background-color: var(
         --modifier-color-hover,
         var(--button-color-background-hover)
@@ -52,7 +82,7 @@
       );
     }
 
-    &:active {
+    &:active:not(:disabled) {
       background-color: var(
         --modifier-color-active,
         var(--button-color-background-active)
@@ -62,5 +92,70 @@
         var(--button-color-border-active)
       );
     }
+
+    &:disabled {
+      cursor: not-allowed;
+      color: var(--button-color-text-disabled);
+      background-color: var(--button-color-background-disabled);
+      border-color: var(--button-color-border-disabled);
+    }
+  }
+
+  /* appearances */
+  .ds.button.base {
+    --button-color-border: transparent;
+    --button-color-border-disabled: transparent;
+  }
+
+  .ds.button.positive {
+    --button-color-background: var(--color-foreground-primary-constructive);
+    --button-color-background-hover: var(
+      --color-foreground-primary-constructive-hover
+    );
+    --button-color-background-active: var(
+      --color-foreground-primary-constructive-active
+    );
+    --button-color-background-disabled: var(
+      --color-foreground-primary-constructive-disabled
+    );
+    --button-color-text: var(--color-text-onForegroundPrimary);
+    --button-color-text-disabled: var(
+      --color-text-onForegroundPrimary-disabled
+    );
+    --button-color-border: transparent;
+    --button-color-border-disabled: transparent;
+  }
+
+  .ds.button.negative {
+    --button-color-background: var(--color-foreground-primary-destructive);
+    --button-color-background-hover: var(
+      --color-foreground-primary-destructive-hover
+    );
+    --button-color-background-active: var(
+      --color-foreground-primary-destructive-active
+    );
+    --button-color-background-disabled: var(
+      --color-foreground-primary-destructive-disabled
+    );
+    --button-color-text: var(--color-text-onForegroundPrimary);
+    --button-color-text-disabled: var(
+      --color-text-onForegroundPrimary-disabled
+    );
+    --button-color-border: transparent;
+    --button-color-border-disabled: transparent;
+  }
+
+  .ds.button.link {
+    --button-color-background: transparent;
+    --button-color-background-hover: transparent;
+    --button-color-background-active: transparent;
+    --button-color-background-disabled: transparent;
+    --button-color-text: var(--color-text-link);
+    --button-color-text-disabled: var(--color-text-link-disabled);
+    --button-color-border: transparent;
+    --button-color-border-disabled: transparent;
+    --button-padding-horizontal: 0;
+
+    text-decoration: underline;
   }
 }
