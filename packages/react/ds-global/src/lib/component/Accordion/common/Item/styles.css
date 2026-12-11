@@ -68,6 +68,14 @@
       var(--accordion-item-chevron-size) +
       var(--accordion-item-header-gap)
     );
+
+    /* The longest readable line of content, and the panel that holds it. */
+    --accordion-item-content-measure: 40em;
+    --accordion-item-content-max-width: calc(
+      var(--accordion-item-content-measure) +
+      var(--accordion-item-content-indent) +
+      var(--accordion-item-content-padding-inline)
+    );
   }
 
   .ds.accordion-item {
@@ -248,6 +256,7 @@
     padding-block: var(--accordion-item-content-padding-block);
     padding-inline-start: var(--accordion-item-content-indent);
     padding-inline-end: var(--accordion-item-content-padding-inline);
+    max-width: var(--accordion-item-content-max-width);
   }
 
   /* 1px divider baseline compensation: subtract the divider thickness from the
