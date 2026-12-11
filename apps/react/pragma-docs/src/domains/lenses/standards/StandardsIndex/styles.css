@@ -58,7 +58,14 @@
     padding: 0;
     list-style: none;
     display: grid;
+    /* One shrinkable track: the default auto track sizes to the longest
+     * unbreakable curie and pushes the page wider than a narrow viewport. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-100, 0.5rem);
+  }
+
+  .ds.standards-index .standards-list li {
+    overflow-wrap: anywhere;
   }
 
   .ds.standards-index .standards-more {
