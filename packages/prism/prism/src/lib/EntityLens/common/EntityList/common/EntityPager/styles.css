@@ -1,0 +1,13 @@
+/* The links to the pages before and after, side by side. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-entity-pager > ul {
+    display: flex;
+    gap: var(--space-300);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

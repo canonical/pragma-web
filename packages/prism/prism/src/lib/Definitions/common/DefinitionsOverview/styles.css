@@ -1,0 +1,22 @@
+/* The overview takes the whole row, its canvas most of the viewport's
+ * height; its parts stack on the 8px rhythm. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-definitions-overview {
+    display: grid;
+    grid-column: 1 / -1;
+    row-gap: var(--space-200);
+    padding: var(--space-300) var(--grid-margin);
+  }
+
+  .prism-definitions-overview > * {
+    margin: 0;
+  }
+
+  .prism-definitions-overview > .canvas {
+    block-size: 75vh;
+    min-block-size: 24rem;
+  }
+}

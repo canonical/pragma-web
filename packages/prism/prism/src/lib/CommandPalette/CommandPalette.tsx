@@ -14,6 +14,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { navigateByName } from "../byName/index.js";
 import {
   isShortcutKey,
   type LensEntry,
@@ -115,14 +116,7 @@ export default function CommandPalette({
 
   const openThing = (home: string, uri: string): void => {
     close();
-    // A home route's name is read from the route table at run time, so the
-    // router's types cannot check it.
-    (
-      router.navigate as (
-        name: string,
-        options: { readonly params: Readonly<Record<string, string>> },
-      ) => unknown
-    )(home, { params: { uri } });
+    navigateByName(router, home, { uri });
   };
 
   // Focus stays in the field, so the option the arrow keys reach is brought

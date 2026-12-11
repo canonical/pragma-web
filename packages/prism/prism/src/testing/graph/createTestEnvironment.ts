@@ -8,6 +8,11 @@ import {
 } from "relay-runtime";
 import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
 import { type TestThing, things } from "./fixtures.js";
+import {
+  findOntologyClass,
+  findOntologyProperty,
+  ontologies,
+} from "./ontology.js";
 import { testSchema } from "./schema.js";
 
 const matches = (thing: TestThing, words: string): boolean =>
@@ -17,7 +22,12 @@ const matches = (thing: TestThing, words: string): boolean =>
 
 /** The root fields, answered from the fixtures. */
 const rootValue = {
-  node: ({ id }: { readonly id: string }) => things.get(id) ?? null,
+  node: ({ id }: { readonly id: string }) =>
+    things.get(id) ?? findOntologyClass(id),
+  ontologies: () => ontologies,
+  ontologyClass: ({ uri }: { readonly uri: string }) => findOntologyClass(uri),
+  ontologyProperty: ({ uri }: { readonly uri: string }) =>
+    findOntologyProperty(uri),
   search: ({
     text,
     first,

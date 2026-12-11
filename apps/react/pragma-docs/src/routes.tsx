@@ -8,10 +8,6 @@ import { JourneyViewProvider, journeysRoutes } from "#addons/journeys";
 import { accountRoutes } from "#domains/account";
 import { componentsRoutes } from "#domains/components";
 import { lensRoutes } from "#domains/lenses";
-import {
-  definitionsRoutes,
-  LensFilterProvider,
-} from "#domains/lenses/definitions";
 import { standardsRoutes } from "#domains/lenses/standards";
 import { marketingRoutes } from "#domains/marketing";
 import { playgroundRoutes } from "#domains/playground";
@@ -20,18 +16,16 @@ import type { StripSlots } from "#lib/ModeStrip";
 import { SiteFrame } from "#lib/SiteFrame";
 
 /**
- * Every page but the 404 sits in the site frame. The Definitions lens's
- * filter and the Journeys lens's view are shared by the mode strip, which
- * the frame draws, and the page; their providers enclose both.
+ * Every page but the 404 sits in the site frame. The Journeys lens's view is
+ * shared by the mode strip, which the frame draws, and the page; its
+ * provider encloses both.
  */
 const siteLayout = wrapper<ReactElement>({
   id: "site",
   component: ({ children }: { children: ReactNode }) => (
-    <LensFilterProvider>
-      <JourneyViewProvider>
-        <SiteFrame>{children}</SiteFrame>
-      </JourneyViewProvider>
-    </LensFilterProvider>
+    <JourneyViewProvider>
+      <SiteFrame>{children}</SiteFrame>
+    </JourneyViewProvider>
   ),
 });
 
@@ -70,7 +64,6 @@ const appRoutes = group(siteLayout, {
   ...accountRoutes,
   ...playgroundRoutes,
   ...componentsRoutes,
-  ...definitionsRoutes,
   ...standardsRoutes,
   ...journeysRoutes,
   ...lensRoutes,

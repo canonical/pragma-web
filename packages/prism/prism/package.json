@@ -1,6 +1,6 @@
 {
   "name": "@canonical/prism",
-  "description": "The site engine of Prism: a site's navigation, layout, command palette, search page and server render, built on its own route table",
+  "description": "The site engine of Prism: a site's navigation, layout, command palette, search page, lenses and server render, built on its own route table",
   "version": "0.51.0",
   "type": "module",
   "module": "dist/esm/index.js",
@@ -13,6 +13,10 @@
     "./server": {
       "types": "./dist/types/server.d.ts",
       "import": "./dist/esm/server.js"
+    },
+    "./definitions": {
+      "types": "./dist/types/definitions.d.ts",
+      "import": "./dist/esm/definitions.js"
     }
   },
   "sideEffects": [
@@ -58,6 +62,8 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@canonical/dataviews-core": "^0.51.0",
+    "@canonical/dataviews-react": "^0.51.0",
     "@canonical/react-ds-global": "^0.51.0",
     "@canonical/react-ssr": "^0.51.0"
   },
@@ -65,10 +71,16 @@
     "@canonical/react-hooks": "^0.51.0",
     "@canonical/router-core": "^0.51.0",
     "@canonical/router-react": "^0.51.0",
+    "@xyflow/react": "^12.11.2",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-relay": "^21.0.1",
     "relay-runtime": "^21.0.1"
+  },
+  "peerDependenciesMeta": {
+    "@xyflow/react": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
@@ -92,6 +104,7 @@
     "@types/relay-runtime": "^20.1.1",
     "@vitejs/plugin-react": "^6.0.0",
     "@vitest/coverage-v8": "^5.0.0",
+    "@xyflow/react": "^12.11.2",
     "axe-core": "^4.11.1",
     "copyfiles": "^2.4.1",
     "graphql": "^17.0.0",

@@ -122,6 +122,11 @@ export async function startServer(
     GRAPH_READY_MS: String(Math.floor(timeoutMs / 2)),
   };
   delete childEnv.VITE_GRAPHQL_URL;
+  // Vitest sets NODE_ENV=test in its own process. Inherited by a script's
+  // `vite build`, it makes Vite compile React's development JSX runtime,
+  // whose `jsxDEV` the production server then cannot find: each script sets
+  // the NODE_ENV it means to run with, so none is passed down.
+  delete childEnv.NODE_ENV;
   // Capture stderr so a boot crash surfaces the real cause instead of an opaque
   // readiness timeout, and stdout too for request-log assertions (`logs()`).
   const child: ChildProcess = spawn("bun", ["run", script], {
