@@ -23,7 +23,7 @@
   <span class="text">
     {#if heading != null}
       <span class="heading">
-        {#if typeof heading === "string"}{heading}{:else}{@render heading()}{/if}
+        {heading}
       </span>
     {/if}
     <span class="content">
@@ -46,15 +46,6 @@ warnings, or upcoming deadlines.
 <Announcement severity="information" heading="System Maintenance">
   Maintenance is scheduled for tonight from 11 PM - 2 AM PST.
   Some services may be unavailable.
-</Announcement>
-```
-
-### Rich content in the heading
-For markup inside the heading, pass a snippet:
-```svelte
-<Announcement severity="information">
-  {#snippet heading()}<strong>Important</strong> notice{/snippet}
-  Body content.
 </Announcement>
 ```
 
