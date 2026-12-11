@@ -1,4 +1,5 @@
 import type {
+  DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
   RowRecord,
@@ -40,6 +41,8 @@ export type RecordListOwnProps<TRow extends object = RowRecord> = {
   readonly sortBy?: RecordListSort;
   /** The words the list says, over English. */
   readonly messages?: Partial<DataViewsMessages>;
+  /** The names of the collection's data, over the collection's own. */
+  readonly labels?: DataViewsLabels;
 };
 
 type OwnProps<

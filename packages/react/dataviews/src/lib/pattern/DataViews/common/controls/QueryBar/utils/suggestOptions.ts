@@ -7,6 +7,7 @@ import type {
   SchemaFieldDefinition,
   SourceCapabilities,
 } from "@canonical/dataviews-core";
+import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
 import { listOfferedOperators } from "@canonical/dataviews-core/bindings";
 import type { UseFacetsResult } from "../../../../../../hooks/index.js";
 import { listFacetOptions } from "../../../utils/index.js";
@@ -14,7 +15,6 @@ import { OPERATOR_SYMBOLS } from "../constants.js";
 import type {
   DataViewsQueryBarPreset,
   QueryBarDraft,
-  QueryBarLabelsStandIn,
   QueryBarOption,
   QueryBarPart,
 } from "../types.js";
@@ -31,7 +31,7 @@ type SuggestOptionsConfig = {
   readonly schema: Schema<readonly SchemaFieldDefinition[]>;
   readonly capabilities: SourceCapabilities;
   readonly messages: DataViewsMessages;
-  readonly labels: QueryBarLabelsStandIn;
+  readonly names: ResolvedLabels;
   readonly facets: UseFacetsResult;
   /** The draft's field's presets, offered first among its values. */
   readonly presets: readonly DataViewsQueryBarPreset[];
@@ -49,7 +49,7 @@ const suggestFields = ({
   typed,
   schema,
   capabilities,
-  labels,
+  names,
 }: SuggestOptionsConfig): QueryBarOption[] =>
   schema.fields
     .filter(
@@ -58,7 +58,7 @@ const suggestFields = ({
     .map(
       ({ field }): QueryBarOption => ({
         id: field,
-        label: labels.readFieldLabel(field),
+        label: names.readFieldLabel(field),
         current: draft?.kind === "predicate" && draft.field === field,
         choice: { kind: "field", field },
       }),
@@ -123,29 +123,36 @@ const readCounts = (
 const suggestValues = (
   definition: Extract<SchemaFieldDefinition, { readonly kind: "choices" }>,
   draft: Extract<QueryBarDraft, { readonly kind: "predicate" }>,
-  { typed, messages, labels, facets }: SuggestOptionsConfig,
+  { typed, messages, names, facets }: SuggestOptionsConfig,
 ): QueryBarOption[] => {
   const { field } = definition;
   const options: readonly PredicateOperand[] =
     definition.options ?? listFacetOptions(facets.latest?.[field]);
   const counts = readCounts(facets.answered?.[field]);
   const held = new Set(draft.operands.map(String));
-  return options
-    .map((operand): QueryBarOption => {
-      const text = String(operand);
-      const count = counts?.get(text);
-      return {
-        id: text,
-        label: text,
-        hint:
-          count === undefined || count.kind === "unknown"
-            ? undefined
-            : messages.recordCount({ count, noun: labels.recordNoun }),
-        current: held.has(text),
-        choice: { kind: "value", operand },
-      };
-    })
-    .filter(({ label }) => isTyped(label, typed));
+  return (
+    options
+      // Typed text finds an option by its label or by its value.
+      .filter(
+        (operand) =>
+          isTyped(names.readOptionLabel(field, operand), typed) ||
+          isTyped(String(operand), typed),
+      )
+      .map((operand): QueryBarOption => {
+        const text = String(operand);
+        const count = counts?.get(text);
+        return {
+          id: text,
+          label: names.readOptionLabel(field, operand),
+          hint:
+            count === undefined || count.kind === "unknown"
+              ? undefined
+              : messages.recordCount({ count, noun: names.noun }),
+          current: held.has(text),
+          choice: { kind: "value", operand },
+        };
+      })
+  );
 };
 
 /**

@@ -36,7 +36,7 @@ export default function ServerBackedMachines({
   return (
     <DataViews provider={provider} {...words}>
       <DataViews.Search label={SERVER_BACKED_PARTS.searchLabel} />
-      <DataViews.Filters labels={SERVER_BACKED_PARTS.labels} />
+      <DataViews.Filters />
       <DataViews.DataTable
         columns={SERVER_BACKED_COLUMNS}
         label={SERVER_BACKED_PARTS.tableLabel}

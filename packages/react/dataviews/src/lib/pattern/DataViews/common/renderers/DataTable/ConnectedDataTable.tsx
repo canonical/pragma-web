@@ -27,12 +27,13 @@ import type { DataViewsDataTableProps } from "./types.js";
 export default function ConnectedDataTable<TRow extends object = RowRecord>(
   props: DataViewsDataTableProps<TRow>,
 ): ReactElement {
-  const { provider, messages, announce } = useDataViewsRoot("DataTable");
+  const { provider, messages, names, announce } = useDataViewsRoot("DataTable");
   return (
     <ScopedDataTable
       {...props}
       provider={narrowRootRecords(provider, props.columns, "DataTable")}
       messages={messages}
+      names={names}
       announce={announce}
     />
   );

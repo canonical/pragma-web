@@ -86,7 +86,7 @@ function MachineChart({
 }: StoryWords & {
   readonly type: DataChartType;
   readonly field: string;
-  readonly label: string;
+  readonly label?: string | undefined;
   readonly options?: MachineProviderConfig | undefined;
 }): ReactElement {
   const provider = useMachineProvider({
@@ -170,7 +170,7 @@ export const CoresRange: Story = {
 function CountsBesideFiltersMachines({
   label,
 }: {
-  readonly label: string;
+  readonly label?: string | undefined;
 }): ReactElement {
   return (
     <>
@@ -224,13 +224,13 @@ export const CountsBesideFilters: Story = {
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–5 out of 12 rows",
+        "Showing 1–5 out of 12 machines",
       ),
     );
     await userEvent.click(canvas.getByRole("checkbox", { name: /^failed/ }));
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
-        "Showing 1–3 out of 3 rows",
+        "Showing 1–3 out of 3 machines",
       ),
     );
     const table = canvas.getByRole("table", {
@@ -247,7 +247,7 @@ export const CountsBesideFilters: Story = {
 function RangeBesideFiltersMachines({
   label,
 }: {
-  readonly label: string;
+  readonly label?: string | undefined;
 }): ReactElement {
   return (
     <>

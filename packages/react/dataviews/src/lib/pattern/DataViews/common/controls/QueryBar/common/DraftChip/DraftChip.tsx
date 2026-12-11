@@ -6,9 +6,8 @@ import type { QueryBarPart } from "../../types.js";
 import {
   entryFormat,
   listParts,
-  readLabelsStandIn,
+  showOperand,
   speakClause,
-  spellOperand,
   spellOperator,
 } from "../../utils/index.js";
 import type { DraftChipProps } from "./types.js";
@@ -33,14 +32,13 @@ export default function DraftChip({
   onEntryKeyDown,
   ...rest
 }: DraftChipProps): ReactElement {
-  const { provider, messages } = useDataViewsRoot("QueryBar");
+  const { provider, messages, names } = useDataViewsRoot("QueryBar");
   const { schema } = provider.collection;
-  const labels = readLabelsStandIn();
-  const spoken = speakClause(draft, schema, labels, messages);
+  const spoken = speakClause(draft, schema, names, messages);
   const definition =
     draft.kind === "predicate" ? schema.findField(draft.field) : undefined;
   const label =
-    draft.kind === "predicate" ? labels.readFieldLabel(draft.field) : "";
+    draft.kind === "predicate" ? names.readFieldLabel(draft.field) : "";
   // A choice's values are listed beside the Entry that adds to them.
   const isListed = definition?.kind === "choices";
 
@@ -114,7 +112,7 @@ export default function DraftChip({
       <QueryChip.Segment key={at} data-part={at} onActivate={activate}>
         {operands
           .map((operand) =>
-            spellOperand(definition, operand, messages.decimalSeparator),
+            showOperand(definition, operand, names, messages.decimalSeparator),
           )
           .join(", ")}
       </QueryChip.Segment>

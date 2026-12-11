@@ -67,23 +67,23 @@ export default function SortPanel({
   ref,
   ...rest
 }: DataViewsSortPanelProps): ReactElement {
-  const { provider, messages, announce } = useDataViewsRoot("SortPanel");
+  const { provider, messages, names, announce } = useDataViewsRoot("SortPanel");
   // The terms alone: a result arriving re-renders no panel.
   const sort = useAppliedSort(provider);
   // Its buttons work only once scripts run: the server and the hydrating
   // render offer links instead.
   const hydrated = useIsHydrated();
   const baseId = useId();
-  /** A term as the panel names it: by its field, with its direction. */
+  /** A term as the panel names it: by its field's label, with its direction. */
   const describe = ({ field, direction }: SortTerm): string =>
-    messages.sortTerm({ name: field, direction });
+    messages.sortTerm({ name: names.readFieldLabel(field), direction });
   /**
    * Apply an ordering one of the panel's controls leads to, and say what it
    * did through the root's announcer, under the ordering's topic: the
    * ordering now in force — the source's own once the reader states none — or
    * why the source refused it, under the refusal's topic, since a refusal is
-   * not an ordering. Each term is named by its field, as the panel lists it;
-   * a heading names it where a table's own heading changed it.
+   * not an ordering. Each term is named by its field's label, as the panel
+   * lists it and as a heading's change says it.
    *
    * @note Impure: sets the collection's ordering and speaks through the
    * root's announcer.
@@ -102,7 +102,7 @@ export default function SortPanel({
       describeOrdering(
         provider.store.query.state.get().slice.sort,
         provider.capabilities.sort.default,
-        (field) => field,
+        names.readFieldLabel,
         messages,
       ),
       ORDERING_TOPIC,

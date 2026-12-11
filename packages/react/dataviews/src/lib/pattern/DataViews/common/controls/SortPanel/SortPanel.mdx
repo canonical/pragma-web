@@ -5,9 +5,9 @@ import * as Stories from "./SortPanel.stories";
 
 # DataViews.SortPanel recipes
 
-`DataViews.SortPanel` is the collection's ordering as a list: the reader's own sort terms in precedence order, each named by its field and its direction, with a way to move each up or down and to remove it. It takes no ordering and no callback — every change goes through the store's `query.setSort`, as a table header's does, so the panel and the headers always show one ordering. It is the discoverable path to an ordering of several terms, and one that needs no Shift key.
+`DataViews.SortPanel` is the collection's ordering as a list: the reader's own sort terms in precedence order, each named by its field's label and its direction, with a way to move each up or down and to remove it. It takes no ordering and no callback — every change goes through the store's `query.setSort`, as a table header's does, so the panel and the headers always show one ordering. It is the discoverable path to an ordering of several terms, and one that needs no Shift key.
 
-Without scripts, each move and removal is a real link to the ordering it leads to, from the first page; once scripts run, a button. It is deliberately rough: its design comes later. Until the root owns field labels, each term is named by its field.
+Without scripts, each move and removal is a real link to the ordering it leads to, from the first page; once scripts run, a button. It is deliberately rough: its design comes later.
 
 ## The ordering beside the table it orders
 

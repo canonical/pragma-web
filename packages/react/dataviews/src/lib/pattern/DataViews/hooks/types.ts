@@ -20,13 +20,19 @@ import type {
 import type { RefCallback, RefObject, ToggleEvent } from "react";
 import type { ContextOptions, DataViewsProps } from "../types.js";
 
-/** What the root's state hook takes: the root's provider, then its messages. */
+/**
+ * What the root's state hook takes: the root's provider, then its words
+ * and names.
+ */
 export type UseProviderStateProps<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 > = readonly [
   provider: DataViewsProvider<TFields, TRow>,
-  options?: Pick<DataViewsProps<TFields, TRow>, "messages">,
+  options?: {
+    readonly messages?: DataViewsProps<TFields, TRow>["messages"] | undefined;
+    readonly labels?: DataViewsProps<TFields, TRow>["labels"] | undefined;
+  },
 ];
 
 /** What the root's state hook hands the root: the value its context carries. */

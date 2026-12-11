@@ -1,10 +1,12 @@
-import { resolveMessages } from "@canonical/dataviews-core/bindings";
+import {
+  resolveLabels,
+  resolveMessages,
+} from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
 import { machines } from "../../../../../../../../testing/index.js";
-import readLabelsStandIn from "./readLabelsStandIn.js";
 import speakChip from "./speakChip.js";
 
-const labels = readLabelsStandIn();
+const names = resolveLabels(machines);
 const messages = resolveMessages();
 const { schema } = machines;
 
@@ -25,7 +27,7 @@ describe("speakChip", () => {
           condition: "inclusion",
         },
         schema,
-        labels,
+        names,
         messages,
       ),
     ).toBe("status is running");
@@ -44,7 +46,7 @@ describe("speakChip", () => {
           condition: "range",
         },
         schema,
-        labels,
+        names,
         messages,
       ),
     ).toBe("cores at least 2 and at most 8");
@@ -52,7 +54,7 @@ describe("speakChip", () => {
       speakChip(
         { kind: "search", id: "search", refs: [], search: "alder" },
         schema,
-        labels,
+        names,
         messages,
       ),
     ).toBe("Search for alder");
@@ -69,7 +71,7 @@ describe("speakChip", () => {
           } as never,
         },
         schema,
-        labels,
+        names,
         messages,
       ),
     ).toBe("status");

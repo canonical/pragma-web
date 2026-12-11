@@ -8,14 +8,15 @@ import {
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
 import { useEffect, useMemo } from "react";
-import { useAnnouncer, useMessages } from "../../../hooks/index.js";
+import { useAnnouncer, useLabels, useMessages } from "../../../hooks/index.js";
 import { widenRootProvider } from "../common/utils/index.js";
 import type { UseProviderStateProps, UseProviderStateResult } from "./types.js";
 
 /**
  * The state of one DataViews root: it observes the provider for as long
  * as the root is mounted, owns the root's filter records, resolves the
- * words its parts speak, and holds the one announcer they speak through.
+ * words its parts speak and the names they give the data, and holds the
+ * one announcer they speak through.
  *
  * Observing is ref-counted on the provider, so the standalone parts inside
  * the root observing it too costs nothing, and a rehearsal mount and
@@ -30,7 +31,7 @@ export default function useProviderState<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 >(
-  ...[provider, { messages } = {}]: UseProviderStateProps<TFields, TRow>
+  ...[provider, { messages, labels } = {}]: UseProviderStateProps<TFields, TRow>
 ): UseProviderStateResult {
   if (!isDataViewsProvider(provider)) {
     throw new Error(
@@ -43,6 +44,7 @@ export default function useProviderState<
     [widest],
   );
   const words = useMessages({ messages });
+  const names = useLabels(provider.collection, { labels });
   const { ref, announce } = useAnnouncer();
   useEffect(() => provider.observe(), [provider]);
   useEffect(() => inputs.observe(), [inputs]);
@@ -52,9 +54,10 @@ export default function useProviderState<
       filters: inputs.handles,
       endSessions: inputs.endSessions,
       messages: words,
+      names,
       announce,
       announcer: ref,
     }),
-    [widest, inputs, words, announce, ref],
+    [widest, inputs, words, names, announce, ref],
   );
 }

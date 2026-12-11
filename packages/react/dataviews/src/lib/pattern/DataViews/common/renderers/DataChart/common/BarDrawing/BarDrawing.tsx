@@ -1,6 +1,9 @@
 import type { FacetValue } from "@canonical/dataviews-core";
 import { memo, type ReactElement, useContext } from "react";
-import { MessagesContext } from "../../../../../../../common/index.js";
+import {
+  DataLabelsContext,
+  MessagesContext,
+} from "../../../../../../../common/index.js";
 import { listNiceTicks, spellCount } from "../../../../../../../utils/index.js";
 import type { BarDrawingProps } from "./types.js";
 
@@ -66,11 +69,13 @@ const readDrawnCount = (entry: FacetValue): number | null =>
  */
 const BarDrawing = ({
   label,
+  field,
   values,
   className,
   ...rest
 }: BarDrawingProps): ReactElement => {
   const messages = useContext(MessagesContext);
+  const { readOptionLabel } = useContext(DataLabelsContext);
   const largest = Math.max(
     0,
     ...values.map((entry) => readDrawnCount(entry) ?? 0),
@@ -136,7 +141,7 @@ const BarDrawing = ({
                 textAnchor="end"
                 dominantBaseline="middle"
               >
-                {String(entry.value)}
+                {readOptionLabel(field, entry.value)}
               </text>
               {drawn === null || drawn === 0 ? null : (
                 <path className="bar" d={spellBarPath(LABEL_WIDTH, end, top)} />
@@ -165,7 +170,7 @@ const BarDrawing = ({
         <tbody>
           {values.map((entry) => (
             <tr key={String(entry.value)}>
-              <th scope="row">{String(entry.value)}</th>
+              <th scope="row">{readOptionLabel(field, entry.value)}</th>
               <td>
                 {spellCount(entry.count, messages) ?? messages.countUnknown}
               </td>

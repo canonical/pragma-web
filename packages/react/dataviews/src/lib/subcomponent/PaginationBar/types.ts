@@ -1,9 +1,11 @@
 import type {
+  DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
 import type { LinkComponent } from "@canonical/react-ds-global";
 import type { ComponentProps } from "react";
 
@@ -19,6 +21,8 @@ type OwnProps<
    * worded message once: a new function on every render re-renders the bar.
    */
   readonly messages?: Partial<DataViewsMessages>;
+  /** The names of the collection's data, in the reader's language. */
+  readonly labels?: DataViewsLabels<TFields>;
   /** The navigation's accessible name. Defaults to the messages' `pagination`. */
   readonly label?: string;
   /**
@@ -59,3 +63,17 @@ export type PaginationBarProps<
     | "aria-label"
     | "aria-labelledby"
   >;
+
+/**
+ * Props of the bar's body within its UI scope: the bar's own, with its
+ * words and names resolved. Never exported from the package.
+ */
+export type ScopedPaginationBarProps<
+  TFields extends readonly SchemaFieldDefinition[],
+  TRow extends object = RowRecord,
+> = Omit<PaginationBarProps<TFields, TRow>, "messages" | "labels"> & {
+  /** Every message the bar renders, resolved. */
+  readonly messages: DataViewsMessages;
+  /** The names the bar gives the data, resolved. */
+  readonly names: ResolvedLabels;
+};

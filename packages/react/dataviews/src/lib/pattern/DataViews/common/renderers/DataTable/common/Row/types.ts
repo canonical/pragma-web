@@ -21,8 +21,11 @@ type OwnProps<TRow extends object> = {
   readonly columns: readonly DataTableColumn<TRow>[];
   /** Offer the row's selection checkbox. */
   readonly selectable: boolean;
-  /** Names the record for its checkbox. */
-  readonly getRowLabel: (row: TRow, rowId: string) => string;
+  /**
+   * Names the record's checkbox, and its row where a column heads it; left
+   * out, the header's text or the identity does.
+   */
+  readonly getRowLabel?: ((row: TRow, rowId: string) => string) | undefined;
   /** Whether a field applies to a record, from the provider's host. */
   readonly readApplicability: ProviderHost<
     readonly SchemaFieldDefinition[],

@@ -1,6 +1,7 @@
 import type {
   DataViewsMessages,
   DisplayStatus,
+  RecordNoun,
 } from "@canonical/dataviews-core";
 import type { ComponentProps } from "react";
 
@@ -9,6 +10,8 @@ type OwnProps = {
   readonly status: DisplayStatus;
   /** The words the status is said in. */
   readonly messages: DataViewsMessages;
+  /** What the records are called; left out, the messages' own word. */
+  readonly noun?: RecordNoun | undefined;
 };
 
 /**

@@ -24,7 +24,7 @@ describe("useMessages", () => {
   it("speaks English where it is given nothing", () => {
     const { result } = mount();
     expect(result.current.search).toBe("Search");
-    expect(result.current.rowsPerPage).toBe("Rows per page");
+    expect(result.current.rowsPerPage({})).toBe("Items per page");
   });
 
   it("keeps English for every message the application leaves out", () => {

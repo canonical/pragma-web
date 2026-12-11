@@ -57,7 +57,7 @@ describe("regression 0063 — a refusal replaced the ordering it met", () => {
     // One announcement of that moment, carrying both: what the rows are
     // ordered by, and why they are not ordered by more.
     expect(await readAnnouncements()).toEqual([
-      "Sorted by Name, ascending. Sort unchanged: this source orders by at most 1 term.",
+      "Sorted by name, ascending. Sort unchanged: this source orders by at most 1 term.",
     ]);
   });
 });

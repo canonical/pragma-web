@@ -4,7 +4,7 @@ import type {
   Schema,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import type { QueryBarLabelsStandIn } from "../types.js";
+import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
 import spellOperand from "./spellOperand.js";
 
 /**
@@ -15,7 +15,7 @@ import spellOperand from "./spellOperand.js";
  * @param lower - The `gte` conjunct.
  * @param upper - The `lte` conjunct.
  * @param schema - The collection's schema, which spells the values.
- * @param labels - The words the data is named by.
+ * @param names - The words the data is named by.
  * @param messages - The root's messages.
  * @returns The range in words.
  */
@@ -23,7 +23,7 @@ export default function speakRange(
   lower: Predicate,
   upper: Predicate,
   schema: Schema<readonly SchemaFieldDefinition[]>,
-  labels: QueryBarLabelsStandIn,
+  names: ResolvedLabels,
   messages: DataViewsMessages,
 ): string {
   const definition = schema.findField(lower.field);
@@ -39,7 +39,7 @@ export default function speakRange(
       ),
     });
   return messages.rangeClause({
-    lower: speakBound(lower, labels.readFieldLabel(lower.field)),
+    lower: speakBound(lower, names.readFieldLabel(lower.field)),
     upper: speakBound(upper),
   });
 }

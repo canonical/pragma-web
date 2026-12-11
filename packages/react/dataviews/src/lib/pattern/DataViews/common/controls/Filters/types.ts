@@ -4,13 +4,6 @@ type OwnProps = {
   /** The group's legend, which names it. Defaults to the messages' `filters`. */
   readonly label?: string;
   /**
-   * Visible names for fields, keyed by field name. A field with no entry is
-   * named by its own field name. Presentation only: the fields on offer and
-   * the operators they accept come from the provider's schema and its
-   * source's declared capabilities.
-   */
-  readonly labels?: Readonly<Record<string, string>> | undefined;
-  /**
    * The fields whose controls show by default, in the order given. Every
    * other field the source declares filterable stays reachable in the disclosure
    * the messages' `moreFilters` names, and a field carrying a restriction always shows its control,

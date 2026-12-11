@@ -50,7 +50,7 @@ export default function ChoicesPanel({
   className,
   ...rest
 }: ChoicesPanelProps): ReactElement {
-  const { provider, messages } = useDataViewsRoot("QueryBar");
+  const { provider, messages, names } = useDataViewsRoot("QueryBar");
   const optionId = useId();
   const { field } = definition;
   const facets = useFieldFacets(provider, field);
@@ -99,8 +99,11 @@ export default function ChoicesPanel({
   if (isLoading && !hadPending) setHadPending(true);
   const isSearched = hydrated && listed.length > SEARCH_PAST;
   const wanted = search.trim().toLocaleLowerCase();
+  // Typed text finds an option by its label or by its value.
   const shown = listed.filter((option) =>
-    String(option).toLocaleLowerCase().includes(wanted),
+    [names.readOptionLabel(field, option), String(option)].some((word) =>
+      word.toLocaleLowerCase().includes(wanted),
+    ),
   );
 
   /** Tick or untick one option, as one transition. */
@@ -204,7 +207,7 @@ export default function ChoicesPanel({
                   onChange={() => toggle(option)}
                   onKeyDown={handleKeyDown}
                 />
-                {text}
+                {names.readOptionLabel(field, option)}
                 {count !== null && (
                   <>
                     <AssistiveText>, </AssistiveText>

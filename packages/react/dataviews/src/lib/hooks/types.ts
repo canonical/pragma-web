@@ -2,6 +2,7 @@
 
 import type {
   Collection,
+  DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
   DataViewsStore,
@@ -12,7 +13,10 @@ import type {
   SchemaFieldDefinition,
   VisitGroup,
 } from "@canonical/dataviews-core";
-import type { RowScopes } from "@canonical/dataviews-core/bindings";
+import type {
+  ResolvedLabels,
+  RowScopes,
+} from "@canonical/dataviews-core/bindings";
 import type { FocusEvent, ReactNode, Ref, RefObject } from "react";
 import type { AnnouncerHandle, AnnouncerTopic } from "../common/index.js";
 
@@ -202,6 +206,21 @@ export type UseFacetsResult = {
    */
   readonly latest: Readonly<Record<string, Facet>> | null;
 };
+
+/** What `useLabels` takes: the collection, then the application's labels. */
+export type UseLabelsProps<
+  TFields extends readonly SchemaFieldDefinition[],
+  TRow extends object = RowRecord,
+> = readonly [
+  collection: Collection<TFields, TRow>,
+  options?: {
+    /** The application's labels, over what the collection declares. */
+    readonly labels?: DataViewsLabels<TFields> | undefined;
+  },
+];
+
+/** What `useLabels` returns: the names every part gives the data. */
+export type UseLabelsResult = ResolvedLabels;
 
 /** What `useMessages` takes: the application's messages, if any. */
 export type UseMessagesProps = readonly [

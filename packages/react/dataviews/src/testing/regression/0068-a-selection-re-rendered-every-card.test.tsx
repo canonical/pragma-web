@@ -46,7 +46,7 @@ describe("regression 0068 — a selection re-rendered every card", () => {
     // The page's own control follows the selection it makes.
     expect(
       screen.getByRole<HTMLInputElement>("checkbox", {
-        name: "Select all displayed rows",
+        name: "Select all displayed items",
       }).indeterminate,
     ).toBe(true);
 
@@ -56,7 +56,7 @@ describe("regression 0068 — a selection re-rendered every card", () => {
     expect(renders).toEqual([]);
     expect(
       screen.getByRole<HTMLInputElement>("checkbox", {
-        name: "Select all displayed rows",
+        name: "Select all displayed items",
       }).checked,
     ).toBe(true);
   });

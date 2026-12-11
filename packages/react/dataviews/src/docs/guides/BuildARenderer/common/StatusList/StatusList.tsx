@@ -5,6 +5,7 @@ import type {
 import {
   listDisplayEntries,
   resolveDisplayStatus,
+  resolveLabels,
   resolveMessages,
 } from "@canonical/dataviews-core/bindings";
 import { type ReactElement, useEffect, useMemo } from "react";
@@ -30,10 +31,16 @@ export default function StatusList<
   label,
   nameRecord,
   messages,
+  labels,
 }: StatusListProps<TFields, TRow>): ReactElement {
   useEffect(() => provider.observe(), [provider]);
   // English, with the application's messages over it.
   const words = useMemo(() => resolveMessages(messages), [messages]);
+  // The collection's names, with the application's labels over them.
+  const { noun } = useMemo(
+    () => resolveLabels(provider.collection, labels),
+    [provider.collection, labels],
+  );
   const query = useDataViewsValue(provider.store.query.state);
   const answer = useDataViewsValue(provider.store.answer.state);
   const { rows } = answer;
@@ -46,7 +53,9 @@ export default function StatusList<
   );
   return (
     <section aria-label={label} aria-busy={answer.pendingRequestId !== null}>
-      {status === null ? null : <ListStatus status={status} messages={words} />}
+      {status === null ? null : (
+        <ListStatus status={status} messages={words} noun={noun} />
+      )}
       <ul>
         {rows.entries
           .filter((row) => kept.has(row.id))
