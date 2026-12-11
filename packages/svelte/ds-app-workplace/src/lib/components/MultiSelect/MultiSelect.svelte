@@ -274,10 +274,11 @@
       <span id={instructionsId} hidden>{keyboardInstructions}</span>
       <div class="options" role="group" aria-labelledby={labelId} tabindex="-1">
         {#each visibleOptions as option, index (option.value)}
+          {@const countId = option.count !== undefined ? `${componentId}-count-${index}` : undefined}
           <label class="option">
             <input
               type="checkbox"
-              aria-describedby={index === 0 ? instructionsId : undefined}
+              aria-describedby={[index === 0 && instructionsId, countId].filter(Boolean).join(" ") || undefined}
               checked={checkedValues.has(option.value)}
               tabindex={option.value === tabStop ? 0 : -1}
               onfocus={() => (focusedValue = option.value)}
@@ -285,6 +286,9 @@
               onkeydown={handlePanelKeydown}
             />
             <span>{option.label}</span>
+            {#if countId}
+              <span class="count" id={countId} aria-hidden="true">{option.count?.toLocaleString()}</span>
+            {/if}
           </label>
         {/each}
       </div>
@@ -318,7 +322,8 @@ and the consumer's current value. Closing without edits preserves external
 selection updates. Filtered-out selections are
 preserved. Selected options are listed first. The trigger shows the empty label,
 the single choice, or the formatted count. Supply translated labels and a unique
-value for each option.
+value for each option. An option's `count`, when supplied, appears beside its
+label. A count of zero is displayed and does not hide the option.
 
 Open the panel with the trigger or Down Arrow. Tab moves between the search
 field, the list (one tab stop), and Clear selection when available. Up and Down

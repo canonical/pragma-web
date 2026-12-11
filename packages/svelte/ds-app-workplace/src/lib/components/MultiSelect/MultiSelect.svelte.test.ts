@@ -11,6 +11,29 @@ const longOptions = Array.from({ length: 60 }, (_, i) => ({
 }));
 
 describe("MultiSelect", () => {
+  it("shows supplied counts as descriptions without renaming choices", async () => {
+    const page = await render(MultiSelect, {
+      ...props,
+      options: [
+        { value: "design", label: "Design", count: 42 },
+        { value: "engineering", label: "Engineering", count: 1 },
+        { value: "product", label: "Product" },
+      ],
+    });
+    await page.getByRole("button", { name: "Discipline All" }).click();
+    await expect.element(page.getByText("42", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("1", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole("checkbox", { name: "Design", exact: true }))
+      .toHaveAccessibleDescription(`${props.keyboardInstructions} 42`);
+    await expect
+      .element(page.getByRole("checkbox", { name: "Engineering", exact: true }))
+      .toHaveAccessibleDescription("1");
+    await expect
+      .element(page.getByRole("checkbox", { name: "Product", exact: true }))
+      .toHaveAccessibleDescription("");
+  });
+
   it("preserves hidden selections while filtering and applies them on close", async () => {
     const onchange = vi.fn();
     const page = await render(Fixture, {

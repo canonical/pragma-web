@@ -4,7 +4,7 @@
   import type { ComponentProps } from "svelte";
   import { DropdownButton } from "../DropdownButton/index.js";
   import MultiSelect from "./MultiSelect.svelte";
-  import { products } from "./story.fixtures.js";
+  import { products, productsWithCounts } from "./story.fixtures.js";
   import Interactive from "./story.fixtures.svelte";
 
   const productArgs = {
@@ -70,6 +70,11 @@
   template={interactive}
 />
 <Story name="Many options" args={productArgs} template={interactive} />
+<Story
+  name="Many options with counts"
+  args={{ ...productArgs, options: productsWithCounts }}
+  template={interactive}
+/>
 <Story
   name="Many options with selections"
   args={{ ...productArgs, selected: ["juju", "lxd", "maas", "workplace"] }}

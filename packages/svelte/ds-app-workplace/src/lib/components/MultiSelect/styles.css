@@ -126,6 +126,12 @@
           overflow-wrap: anywhere;
         }
 
+        > .count {
+          margin-inline-start: auto;
+          color: var(--color-text-muted, currentColor);
+          font-variant-numeric: tabular-nums;
+        }
+
         &:hover,
         &:has(> input:focus-visible) {
           background: var(

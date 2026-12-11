@@ -4,6 +4,8 @@ export interface MultiSelectOption {
   /** Unique within this MultiSelect. */
   value: string;
   label: string;
+  /** Number of items represented by this option, when known. */
+  count?: number;
 }
 
 export interface MultiSelectProps

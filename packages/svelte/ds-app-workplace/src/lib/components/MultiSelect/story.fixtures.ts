@@ -125,3 +125,10 @@ export const products: MultiSelectOption[] = productNames.map((label) => ({
   value: label.toLowerCase().replaceAll(" ", "-"),
   label,
 }));
+
+const sampleCounts = [42, 7, 86, 23, 61, 4, 95, 38, 12, 73, 56, 19, 88];
+
+export const productsWithCounts = products.map((product, index) => ({
+  ...product,
+  count: sampleCounts[index % sampleCounts.length],
+}));
