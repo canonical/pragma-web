@@ -35,34 +35,30 @@ export const Default: Story = {
 };
 
 /**
- * Timeline events with criticality levels for status indication.
+ * Timeline events with severity levels for status indication.
  */
-export const WithCriticality: Story = {
+export const WithSeverity: Story = {
   args: {
     children: (
       <Timeline.Content>
         <Timeline.Event
           actor="System"
           datetime="10:00 AM"
-          criticality="information"
+          severity="information"
         >
           Deployment started
         </Timeline.Event>
         <Timeline.Event
           actor="System"
           datetime="10:05 AM"
-          criticality="success"
+          className="completed"
         >
           Build completed successfully
         </Timeline.Event>
-        <Timeline.Event
-          actor="System"
-          datetime="10:10 AM"
-          criticality="warning"
-        >
+        <Timeline.Event actor="System" datetime="10:10 AM" severity="warning">
           Performance degradation detected
         </Timeline.Event>
-        <Timeline.Event actor="System" datetime="10:15 AM" criticality="error">
+        <Timeline.Event actor="System" datetime="10:15 AM" severity="error">
           Service unavailable - rollback initiated
         </Timeline.Event>
       </Timeline.Content>

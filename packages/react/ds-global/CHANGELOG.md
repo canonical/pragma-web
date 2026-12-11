@@ -3,6 +3,27 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.51.0](https://github.com/canonical/pragma-web/compare/v0.50.0...v0.51.0) (2026-12-06)
+
+### Bug Fixes
+
+* **monorepo:** declares packages that published code imports ([#1870](https://github.com/canonical/pragma-web/issues/1870)) ([c84f481](https://github.com/canonical/pragma-web/commit/c84f481f64d6ae7490a98501672c2379399e4e42))
+
+
+# [0.50.0](https://github.com/canonical/pragma-web/compare/v0.49.0...v0.50.0) (2026-12-05)
+
+### Features
+
+* **react-ds-global:** align Tooltip with the design spec ([#1799](https://github.com/canonical/pragma-web/issues/1799)) ([80a0a6d](https://github.com/canonical/pragma-web/commit/80a0a6df87128d2f7d586d237aa94d258bc5660c))
+
+
+# [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
+
+### Bug Fixes
+
+* **react-ds-global:** keeps the loading Button borderless and focusable ([#1439](https://github.com/canonical/pragma-web/issues/1439)) ([a9efcf7](https://github.com/canonical/pragma-web/commit/a9efcf71a4bf7b9e821c4f266b5b7a948d6e5796)), closes [#1438](https://github.com/canonical/pragma-web/issues/1438)
+
+
 # [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
 
 ### Bug Fixes

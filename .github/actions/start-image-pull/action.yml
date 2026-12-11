@@ -1,0 +1,16 @@
+name: Start pulling the Playwright image
+description: Starts pulling the image a file names in the background, so the pull overlaps the job's setup; bun run test:browser waits for it before starting the container.
+inputs:
+  image-file:
+    description: "The JSON file whose `image` field names the image by tag and digest, such as `scripts/playwright-image.json`."
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Start the pull in the background
+      shell: bash
+      # The input goes through the environment, not the command line, so no
+      # expression is expanded into the shell script.
+      env:
+        IMAGE_FILE: ${{ inputs.image-file }}
+      run: '"$GITHUB_ACTION_PATH/start-image-pull.sh" "$IMAGE_FILE"'

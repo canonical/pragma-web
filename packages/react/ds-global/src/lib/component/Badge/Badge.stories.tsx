@@ -7,8 +7,8 @@ const meta = {
   component: Component,
   argTypes: {
     value: { control: { type: "number" } },
-    criticality: {
-      options: [undefined, ...MODIFIER_FAMILIES.criticality],
+    severity: {
+      options: [undefined, ...MODIFIER_FAMILIES.severity],
       control: { type: "radio" },
     },
   },
@@ -24,16 +24,16 @@ export const Default: Story = {
 };
 
 /**
- * Criticality modifiers reflect status: success, error, warning, information.
+ * Severity modifiers reflect a condition: information, warning, error.
  */
-export const Criticality: Story = {
+export const Severity: Story = {
   render: (args) => (
     <div
       style={{ display: "inline-flex", gap: "var(--spacing-horizontal-small)" }}
     >
       <Component {...args} />
-      {MODIFIER_FAMILIES.criticality.map((value) => (
-        <Component key={value} {...args} criticality={value} />
+      {MODIFIER_FAMILIES.severity.map((value) => (
+        <Component key={value} {...args} severity={value} />
       ))}
     </div>
   ),

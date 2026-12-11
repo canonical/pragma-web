@@ -4,7 +4,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # How to support modifiers in a component
 
-This guide shows you how to make a component respond to modifier classes (`.error`, `.success`, `.warning`, etc.) through the token channel variable system. No JavaScript is involved.
+This guide shows you how to make a component respond to modifier classes (`.error`, `.completed`, `.warning`, etc.) through the token channel variable system. No JavaScript is involved.
 
 ## Prerequisites
 
@@ -117,8 +117,8 @@ Wrap your component in modifier containers to verify:
   <MyComponent />
 </div>
 
-<!-- Success context -->
-<div class="success">
+<!-- Completed context -->
+<div class="completed">
   <MyComponent />
 </div>
 
@@ -174,7 +174,7 @@ Verify you are using the modifier channel `var(--modifier-color-text, ...)` and 
 
 ### Colors look wrong in nested modifiers
 
-If a component is inside both `.error` and an inner `.success`, the inner modifier wins because CSS custom properties inherit to the closest ancestor. This is expected behavior. If you need to prevent nesting, that is a layout concern, not a token concern.
+If a component is inside both `.error` and an inner `.completed`, the inner modifier wins because CSS custom properties inherit to the closest ancestor. This is expected behavior. If you need to prevent nesting, that is a layout concern, not a token concern.
 
 ### Focus ring doesn't change
 

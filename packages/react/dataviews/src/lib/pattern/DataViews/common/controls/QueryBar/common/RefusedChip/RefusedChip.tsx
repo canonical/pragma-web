@@ -65,7 +65,7 @@ const RefusedChip = ({
           ...(href === null ? {} : { removeHref: `?${href.toString()}` }),
         };
   return (
-    <QueryChip id={clause.id} label={name} criticality="error" {...clearProps}>
+    <QueryChip id={clause.id} label={name} severity="error" {...clearProps}>
       <QueryChip.Segment
         data-part="field"
         description={messages.clauseRefused({ name, reason: issue.reason })}

@@ -18,9 +18,9 @@ import { RelayEnvironmentProvider } from "react-relay";
 import type { FetchFunction } from "relay-runtime";
 import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
 import { createStaticRouter } from "#lib/router";
-import { createEnvironment } from "#relay";
+import { createTestEnvironment } from "#testing";
 import formatDocumentTitle from "../../../../formatDocumentTitle.js";
-import { appRoutes, middleware, notFoundRoute } from "../../../../routes.js";
+import { appRoutes, notFoundRoute } from "../../../../routes.js";
 import { StandardReadingPage } from "../StandardReadingPage/index.js";
 import { StandardsPage } from "../StandardsPage/index.js";
 
@@ -56,11 +56,10 @@ const providerStack = (
 ): ReactElement => (
   <HeadProvider titleTemplate={formatDocumentTitle}>
     <RelayEnvironmentProvider
-      environment={createEnvironment({ records, fetchFn })}
+      environment={createTestEnvironment({ records, fetchFn })}
     >
       <RouterProvider
         router={createStaticRouter(appRoutes, url, {
-          middleware: [...middleware],
           notFound: notFoundRoute,
         })}
       >

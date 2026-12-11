@@ -21,6 +21,7 @@ const packages = [
   { dir: "ds-app-lxd", title: "App LXD" },
   { dir: "ds-app-portal", title: "App Portal" },
   { dir: "dataviews", title: "DataViews" },
+  { dir: "markdown", title: "Markdown" },
 ] as const;
 
 const config = createConfig("react", {

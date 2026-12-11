@@ -1,0 +1,10 @@
+/* The text keeps the design system's own typography; only the last block
+ * gives up its space after, so the text ends where its container does. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-prose > :last-child {
+    margin-block-end: 0;
+  }
+}

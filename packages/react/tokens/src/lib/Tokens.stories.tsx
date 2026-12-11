@@ -81,7 +81,7 @@ const previewCoverageTokens: TokenEntry[] = [
     type: "gradient",
     tier: "semantic",
     stability: "experimental",
-    cssOutputFile: "modifiers.theme.css",
+    cssOutputFile: "modifiers.color.css",
     isPaired: false,
     valueLight: "linear-gradient(90deg, #e95420, #77216f)",
     cssType: DTCG_TOKEN_TYPE_TO_CSS.gradient,
@@ -92,7 +92,7 @@ const previewCoverageTokens: TokenEntry[] = [
     type: "border",
     tier: "semantic",
     stability: "wip",
-    cssOutputFile: "modifiers.theme.css",
+    cssOutputFile: "modifiers.color.css",
     isPaired: false,
     valueLight: "2px solid currentColor",
     cssType: DTCG_TOKEN_TYPE_TO_CSS.border,
@@ -103,7 +103,7 @@ const previewCoverageTokens: TokenEntry[] = [
     type: "shadow",
     tier: "semantic",
     stability: "experimental",
-    cssOutputFile: "modifiers.theme.css",
+    cssOutputFile: "modifiers.color.css",
     isPaired: false,
     valueLight: "0 8px 24px rgb(0 0 0 / 0.16)",
     cssType: DTCG_TOKEN_TYPE_TO_CSS.shadow,
@@ -136,7 +136,7 @@ const previewCoverageTokens: TokenEntry[] = [
     type: "strokeStyle",
     tier: "semantic",
     stability: "experimental",
-    cssOutputFile: "modifiers.theme.css",
+    cssOutputFile: "modifiers.color.css",
     isPaired: false,
     valueLight: "dashed",
     cssType: DTCG_TOKEN_TYPE_TO_CSS.strokeStyle,
@@ -433,7 +433,7 @@ export const Modifiers = {
     docs: {
       description: {
         story:
-          "Demonstrates how ancestor modifier classes (.error, .success, .warning) rebind channel variables used by descendants, changing semantic output without changing component code.",
+          "Demonstrates how ancestor modifier classes (.error, .completed, .warning) rebind channel variables used by descendants, changing semantic output without changing component code.",
       },
     },
   },
@@ -460,9 +460,9 @@ export const Modifiers = {
               Text and emphasis are rebound through modifier channel variables.
             </p>
           </div>
-          <div className="preview-card sample success">
-            <span className="eyebrow">.success</span>
-            <strong className="title">Success context</strong>
+          <div className="preview-card sample completed">
+            <span className="eyebrow">.completed</span>
+            <strong className="title">Completed context</strong>
             <p>
               The same component code resolves to a different semantic outcome.
             </p>

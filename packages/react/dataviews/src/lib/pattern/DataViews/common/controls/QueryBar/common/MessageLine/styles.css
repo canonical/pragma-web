@@ -21,11 +21,11 @@
       min-block-size: var(--dimension-300);
     }
 
-    & > .message[data-criticality="error"] {
+    & > .message[data-severity="error"] {
       color: var(--color-text-error);
     }
 
-    & > .message[data-criticality="warning"] {
+    & > .message[data-severity="warning"] {
       color: var(--color-text-warning);
     }
   }

@@ -1,0 +1,31 @@
+# The link check every trigger runs: check-links.pull-request.yml (internal
+# links and anchors, offline), check-links.weekly.yml and
+# check-links.manual.yml (external URLs too).
+name: Link check
+
+on:
+  workflow_call:
+    inputs:
+      external:
+        description: "true checks external URLs too; false checks internal links and anchors offline."
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  check-links:
+    name: Links resolve
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing in this job pushes, so the checkout keeps no credentials.
+          persist-credentials: false
+      - name: Check the Markdown links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config ./lychee.toml ${{ !inputs.external && '--offline' || '' }} --include-fragments --no-progress './**/*.md' './.kb/**/*.md'
+          fail: true

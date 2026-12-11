@@ -186,11 +186,11 @@
 
     /* Correct the inability to style clickable types in iOS and Safari. */
     :where(:scope, :scope *):is(
-        button,
-        [type="button"],
-        [type="reset"],
-        [type="submit"]
-      ) {
+      button,
+      [type="button"],
+      [type="reset"],
+      [type="submit"]
+    ) {
       -webkit-appearance: button;
     }
 
@@ -290,15 +290,15 @@
        included, which also keep their own text selection. On a document element every list is
        inert; on an island root, which can be any element, they are not. */
     :where(
-        :scope:not(
-          .ds *,
-          hr,
-          button,
-          [type="button"],
-          [type="submit"],
-          [type="reset"]
-        )
-      ) {
+      :scope:not(
+        .ds *,
+        hr,
+        button,
+        [type="button"],
+        [type="submit"],
+        [type="reset"]
+      )
+    ) {
       /* A `light-dark()` token, resolved against the root's own colour scheme
          (see the theme modifiers), so this one declaration is correct in both. */
       color: var(--color-text);
@@ -313,17 +313,17 @@
     }
 
     :where(
-        :scope:not(
-          .ds *,
-          th,
-          caption,
-          button,
-          center,
-          [type="button"],
-          [type="submit"],
-          [type="reset"]
-        )
-      ) {
+      :scope:not(
+        .ds *,
+        th,
+        caption,
+        button,
+        center,
+        [type="button"],
+        [type="submit"],
+        [type="reset"]
+      )
+    ) {
       text-align: start;
       user-select: auto;
     }
@@ -361,8 +361,8 @@
     }
 
     :where(
-        :scope:not(.ds *, sub, sup, button, input, optgroup, select, textarea)
-      ) {
+      :scope:not(.ds *, sub, sup, button, input, optgroup, select, textarea)
+    ) {
       line-height: normal;
     }
 
@@ -394,18 +394,18 @@
        they are, for the case where such an element IS the island root: a
        `<select class="ds …">` or a `<pre class="ds">` dropped into a host page. */
     :where(
-        :scope:not(
-          .ds *,
-          pre,
-          textarea,
-          select,
-          [type="button"],
-          [type="submit"],
-          [type="reset"],
-          [type="file"],
-          [contenteditable]
-        )
-      ) {
+      :scope:not(
+        .ds *,
+        pre,
+        textarea,
+        select,
+        [type="button"],
+        [type="submit"],
+        [type="reset"],
+        [type="file"],
+        [contenteditable]
+      )
+    ) {
       white-space: normal;
     }
   }

@@ -123,6 +123,59 @@ const userRoute = route({
 
 Throwing from `warm()` is meaningful control flow: `redirect(to, status)` redirects, `throw new StatusResponse(404)` sets the location status. Both work from sync and async hooks — an async throw is applied late (after the route rendered) and only while the navigation is still current; any other async rejection is deliberately ignored, because a failed cache warm must never break navigation.
 
+### Warm context
+
+A data layer usually needs an application value in `warm()`: a Relay environment, a query client, the current request. Pass it once as `createRouter`'s `context` option. Every route and wrapper `warm()` receives it, unchanged, as `context` beside `signal`, on every path that warms: navigation, `router.warm()`, redirects, and server loads. On the server, build one router per request with that request's value, so nothing is shared through a module-level singleton.
+
+Declare its type on `RouterRegister`. Once declared, `createRouter` requires the option (unless the declared type admits `undefined`). Without a declaration, `context` is optional and typed `unknown`. The declaration covers the whole program: every `createRouter` call must then pass `context`, including test routers, a server-side matcher router and Storybook routers. To keep the option optional, declare `context: AppContext | undefined`.
+
+```ts
+declare module "@canonical/router-core" {
+  interface RouterRegister {
+    context: { readonly environment: Environment };
+  }
+}
+
+const entityRoute = route({
+  url: "/entities/:uri",
+  // Resolve when the data is in the store, so the server's warmRoute can
+  // wait for it; end the subscription when `signal` aborts, which cancels
+  // the request.
+  warm: ({ uri }, _search, { signal, context }) =>
+    new Promise<void>((resolve, reject) => {
+      if (signal.aborted) return resolve();
+      let subscription: { unsubscribe(): void } | undefined;
+      const stop = () => {
+        subscription?.unsubscribe();
+        resolve();
+      };
+      // Listen first: a query the store already holds completes during
+      // subscribe, and its completion must remove the listener.
+      signal.addEventListener("abort", stop, { once: true });
+      subscription = fetchQuery(
+        context.environment,
+        EntityPageQuery,
+        { uri },
+        { fetchPolicy: "store-or-network" },
+      ).subscribe({
+        complete: () => {
+          signal.removeEventListener("abort", stop);
+          resolve();
+        },
+        error: (error: Error) => {
+          signal.removeEventListener("abort", stop);
+          reject(error);
+        },
+      });
+    }),
+  content: EntityPage,
+});
+
+const router = createRouter(routes, { adapter, context: { environment } });
+```
+
+The value reaches `warm()` only. Components read their data from the cache the value fills, so the router gives `content()` no access to it.
+
 ### Schema validation for URL params
 
 Routes accept [Standard Schema](https://standardschema.dev) validators for both kinds of URL parameters. Any spec-compliant library schema (Zod ≥3.24, Valibot, ArkType) can be passed directly; raw values always arrive as strings, so use coercion.
@@ -175,11 +228,13 @@ const appShell = wrapper({
   component: ({ children }) => `<main>${String(children)}</main>`,
 });
 
-const [dashboardRoute, reportsRoute] = group(appShell, [
-  route({ url: "/dashboard", content: () => "Dashboard" }),
-  route({ url: "/reports", content: () => "Reports" }),
-] as const);
+const appRoutes = group(appShell, {
+  dashboard: route({ url: "/dashboard", content: () => "Dashboard" }),
+  reports: route({ url: "/reports", content: () => "Reports" }),
+});
 ```
+
+`render()` nests the content in its wrappers afresh on every call. Keeping a shared wrapper mounted across navigation is the view binding's job: in React, `Outlet` does it.
 
 ### Error signalling
 
@@ -281,23 +336,21 @@ Blockers intercept `router.navigate()` only — `setSearchParams()` and adapter-
 
 ## Middleware
 
-Middleware is a route-to-route transformation (`<TRoute extends AnyRoute>(route: TRoute) => TRoute`), applied once before the router exists. Pass it through `RouterOptions.middleware` — the first entry in the array is the outermost transformation (applied last):
+Middleware is a route-to-route transformation (`(route: AnyRoute) => AnyRoute`), applied once before the router exists. Pass it through `RouterOptions.middleware` — the first entry in the array is the outermost transformation (applied last). `createRouter` keeps the route map's own types, so a middleware works on `AnyRoute` and can replace `url`, `warm` or `content` without a type assertion:
 
 ```ts
 import {
-  type AnyRoute,
   createBrowserAdapter,
   createRouter,
+  type RouteMiddleware,
   route,
 } from "@canonical/router-core";
 
-function withBasePath(basePath: string) {
-  return <TRoute extends AnyRoute>(currentRoute: TRoute): TRoute => {
-    return {
-      ...currentRoute,
-      url: `${basePath}${currentRoute.url}`,
-    } as TRoute;
-  };
+function withBasePath(basePath: string): RouteMiddleware {
+  return (currentRoute) => ({
+    ...currentRoute,
+    url: `${basePath}${currentRoute.url}`,
+  });
 }
 
 const routes = {
@@ -357,30 +410,29 @@ Host values are normalized at the boundary: `getLocation` reads and subscription
 
 ## SSR and hydration
 
-On the server, create the router with a server adapter, match the URL for the response status, and hydrate the store synchronously so rendering works without awaiting `load()`:
+On the server, a request goes through two steps before rendering. Create the router per request without an adapter (one with an adapter starts loading, and running every `warm`, as soon as it is created), with that request's `context`:
+
+1. `resolveRoute(router, url)` decides from the router's match alone: a static redirect, or a document with its status (200; 404 for no match or the not-found route; the schema's status for a rejected search) and the dehydrated state the client resumes from.
+2. `warmRoute(answer, { signal, context })` runs the matched route's `warm`, and its wrappers', with the arguments the router passes, and waits for them, so the data is fetched before the page renders. The hooks run through the same code as navigation. The first redirect or status a hook throws, as it happens, decides the answer at once; any other failure goes to `onError` and the page renders; `signal` bounds the wait.
 
 ```ts
-import { createRouter, createServerAdapter } from "@canonical/router-core";
+import { createRouter, resolveRoute, warmRoute } from "@canonical/router-core";
 
-const router = createRouter(routes, {
-  adapter: createServerAdapter(url),
-  notFound: notFoundRoute,
+const router = createRouter(routes, { notFound: notFoundRoute, context });
+const answer = await warmRoute(resolveRoute(router, url), {
+  signal: AbortSignal.timeout(5_000),
+  context,
+  onError: (error) => console.warn("Data for the page failed", error),
 });
-const serverMatch = router.match(url);
 
-if (serverMatch?.kind === "redirect") {
+if (answer.kind === "redirect") {
   // Answer with a real HTTP redirect before rendering anything.
-  return respondRedirect(serverMatch.status, serverMatch.redirectTo);
+  return respondRedirect(answer.status, answer.location);
 }
 
-if (serverMatch?.kind === "route" || serverMatch?.kind === "not-found") {
-  router.hydrate({
-    href: url,
-    kind: serverMatch.kind,
-    routeId: serverMatch.kind === "route" ? serverMatch.name : null,
-    status: serverMatch.status, // 200, or 404 for the matched not-found route
-  });
-}
+// Hydrate the store synchronously so rendering works without awaiting load().
+if (answer.state) router.hydrate(answer.state);
+// Render with answer.status, and embed answer.state for the client.
 ```
 
 The router dehydrates navigation state only (`router.dehydrate()` → `{ href, kind, routeId, status }`). Data dehydration is the cache library's responsibility. On the client, pass the serialized state back as `hydratedState`:
@@ -424,7 +476,9 @@ They run for navigations — `navigate()`, back/forward, and redirects — and n
 - `createTrackedLocation()`
 - `group()`
 - `redirect()`
+- `resolveRoute()`
 - `route()`
+- `warmRoute()`
 - `wrapper()`
 - `FocusManager`
 - `RouteAnnouncer`
@@ -433,7 +487,7 @@ They run for navigations — `navigate()`, back/forward, and redirects — and n
 - `Redirect`
 - `StatusResponse`
 
-All supporting types (`Router`, `RouterOptions`, `RouterBlockerHandle`, `PlatformAdapter`, `MemoryAdapterOptions`, `StandardSchemaV1`, …) are exported from the package root.
+All supporting types (`Router`, `RouterOptions`, `RouterRegister`, `RouteMeta`, `RouterContext`, `NavigationContext`, `RouterBlockerHandle`, `PlatformAdapter`, `MemoryAdapterOptions`, `StandardSchemaV1`, …) are exported from the package root.
 
 ### Reference docs
 

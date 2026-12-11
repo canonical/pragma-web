@@ -5,7 +5,7 @@
   align-items: center;
   font: var(--ds-typography-text-secondary);
   color: var(
-    --modifier-color-text-onForegroundSecondary,
+    --modifier-color-text-on-foreground-secondary,
     var(--color-text-onForegroundSecondary)
   );
   border-radius: var(--dimension-radius-full);
@@ -67,7 +67,7 @@
     justify-content: center;
     background-color: transparent;
     color: var(
-      --modifier-color-text-onForegroundSecondary,
+      --modifier-color-text-on-foreground-secondary,
       var(--color-text-onForegroundSecondary)
     );
     cursor: pointer;

@@ -1,6 +1,6 @@
 import type { FocusEvent, ReactNode, Ref } from "react";
 import type { QueryChipPartContextValue } from "../common/types.js";
-import type { QueryChipCriticality, QueryChipRemoveEvent } from "../types.js";
+import type { QueryChipRemoveEvent, QueryChipSeverity } from "../types.js";
 
 /** What the hook works from: the chip's parts, then its options. */
 export type UseQueryChipProps = readonly [
@@ -12,8 +12,8 @@ export type UseQueryChipProps = readonly [
     id?: string | undefined;
     /** The whole clause, spoken. */
     label?: string | undefined;
-    /** The chip's Criticality value. */
-    criticality?: QueryChipCriticality | undefined;
+    /** The chip's Severity value. */
+    severity?: QueryChipSeverity | undefined;
     /** Called by the remove control. */
     onRemove?: ((event: QueryChipRemoveEvent) => void) | undefined;
     /** The remove link's address. */

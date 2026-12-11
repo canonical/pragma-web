@@ -18,6 +18,9 @@ const meta = {
     scene: REMOVE,
     profile: PROFILE,
     children: frames,
+    // A story is drawn and plays wherever it stands on the page, so a snapshot or a docs page never shows a
+    // scene waiting to come near the viewport.
+    lazy: false,
     width: 3840,
     height: 2400,
     mode: "framed",

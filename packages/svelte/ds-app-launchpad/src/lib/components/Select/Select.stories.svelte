@@ -1,6 +1,6 @@
 <script module lang="ts">
+  import { MODIFIER_FAMILIES } from "@canonical/ds-types";
   import { defineMeta } from "@storybook/addon-svelte-csf";
-  import { MODIFIER_FAMILIES } from "../../modifier-families/index.js";
   import Select from "./Select.svelte";
 
   const { Story } = defineMeta({
@@ -64,14 +64,14 @@
   {/snippet}
 </Story>
 
-<Story name="Criticalities" args={{ value: ""}} argTypes={{ criticality: { control: false } }}>
-  {#snippet template({ children: _, criticality: __, ...args })}
+<Story name="Severities" args={{ value: ""}} argTypes={{ severity: { control: false } }}>
+  {#snippet template({ children: _, severity: __, ...args })}
     <div
       style="display: grid; grid-template-columns: min-content; gap: 0.5rem;"
     >
-      {#each [...MODIFIER_FAMILIES.criticality] as const as criticality (criticality)}
-      <Select {...args} {criticality}>
-          <option value="" disabled>{criticality}</option>
+      {#each [...MODIFIER_FAMILIES.severity] as const as severity (severity)}
+      <Select {...args} {severity}>
+          <option value="" disabled>{severity}</option>
           <option value="cosmic-cuttlefish">Cosmic Cuttlefish</option>
           <option value="bionic-beaver">Bionic Beaver</option>
           <option value="xenial-xerus">Xenial Xerus</option>

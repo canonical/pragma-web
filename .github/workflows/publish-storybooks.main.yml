@@ -1,0 +1,25 @@
+name: Storybook publishing (main)
+
+on:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+jobs:
+  publish-storybooks:
+    name: Storybooks
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/_publish-storybooks.yml
+    # Each Storybook package names its token secret in its package.json, read
+    # at run time, so the called workflow needs the repository's secrets: a
+    # named list would need a workflow change for every new Storybook. The
+    # called workflow is this repository's own, at the same commit.
+    secrets: inherit # zizmor: ignore[secrets-inherit]
+    with:
+      base: ${{ github.event.before }}
+      # Visual changes on main become the new baselines.
+      auto-accept-changes: true

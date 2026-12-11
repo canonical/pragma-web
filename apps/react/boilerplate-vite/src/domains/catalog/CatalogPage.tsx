@@ -1,23 +1,33 @@
 import { useTranslation } from "@canonical/i18n-react";
 import { Head } from "@canonical/react-head";
-import { type ReactElement, Suspense } from "react";
+import { type ReactElement, Suspense, useSyncExternalStore } from "react";
 import { useRelayEnvironment } from "react-relay";
-import { createOperationDescriptor, getRequest } from "relay-runtime";
-import { CodeMessage } from "#lib/index.js";
+import { CodeMessage } from "#lib";
+import { hasServerAnswer } from "#relay";
 import ErrorBoundary from "./ErrorBoundary.js";
 import ProductList, { PAGE_SIZE, productListQuery } from "./ProductList.js";
+
+const subscribeToNothing = () => () => {};
+
+/**
+ * `true` on the server and during the browser's hydration pass, `false`
+ * once the page has hydrated (React re-renders when it flips).
+ */
+function useIsHydrating(): boolean {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    () => false,
+    () => true,
+  );
+}
 
 export default function CatalogPage(): ReactElement {
   const { t } = useTranslation();
 
   const environment = useRelayEnvironment();
   const canRenderQuery =
-    typeof document !== "undefined" ||
-    environment.check(
-      createOperationDescriptor(getRequest(productListQuery), {
-        count: PAGE_SIZE,
-      }),
-    ).status === "available";
+    !useIsHydrating() ||
+    hasServerAnswer(environment, productListQuery, { count: PAGE_SIZE });
 
   return (
     <section aria-labelledby="catalog-title">
@@ -25,13 +35,10 @@ export default function CatalogPage(): ReactElement {
       <h1 id="catalog-title">{t("catalog.heading")}</h1>
       <CodeMessage message={t("catalog.intro")} />
       {/*
-        SSR: the server prefetches this route's declared query (see
-        `serverQueries` in src/routes.tsx) and seeds both render environments
-        from the captured payloads, so `useLazyLoadQuery` (store-or-network)
-        renders synchronously on the server and on first client render — the
-        product list is real server-rendered HTML and the client issues no
-        second fetch. If the prefetch failed, the query suspends and fetches
-        through the active environment instead.
+        SSR: the server waits for the route's `warm` (see `routes.ts`) and
+        renders from the store it filled; the same records reach the browser
+        with the page, so `useLazyLoadQuery` (store-or-network) renders
+        synchronously on both sides and the client fetches nothing again.
       */}
       {/*
         The canonical Relay pairing: Suspense renders the pending state while
@@ -41,12 +48,13 @@ export default function CatalogPage(): ReactElement {
         unmount the whole tree to a blank page.
       */}
       {/*
-        On the server, the query renders only when the SSR prefetch already
-        seeded the store — after a failed or timed-out prefetch, querying here
-        would re-issue the same doomed request mid-stream. The loading
-        fallback is rendered instead and the client fetches after hydration;
-        markup matches, since a client without payloads paints the same
-        fallback via Suspense first.
+        On the server, the query renders only when the route's warm already
+        filled the store — after a failed, partial or timed-out answer,
+        querying here would re-issue the same doomed request mid-stream. The
+        loading text is rendered instead. The browser's hydration pass makes
+        the same choice, rendering the query only when the server sent its
+        answer, so the markup matches. Once hydrated, the browser renders the
+        query, which fetches what the server did not send.
       */}
       {canRenderQuery ? (
         <ErrorBoundary fallback={<p role="alert">{t("catalog.error")}</p>}>

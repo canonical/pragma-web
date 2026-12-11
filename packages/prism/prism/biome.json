@@ -1,0 +1,15 @@
+{
+  "extends": ["@canonical/biome-config"],
+  "files": {
+    "includes": [
+      "src",
+      "scripts",
+      ".storybook",
+      "*.json",
+      "vitest.config.ts",
+      "vitest.setup.ts",
+      "!**/__generated__",
+      "!.relay"
+    ]
+  }
+}

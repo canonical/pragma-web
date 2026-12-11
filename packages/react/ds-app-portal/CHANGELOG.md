@@ -3,6 +3,30 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.51.0](https://github.com/canonical/pragma-web/compare/v0.50.0...v0.51.0) (2026-12-06)
+
+**Note:** Version bump only for package @canonical/react-ds-app-portal
+
+
+
+
+
+# [0.50.0](https://github.com/canonical/pragma-web/compare/v0.49.0...v0.50.0) (2026-12-05)
+
+**Note:** Version bump only for package @canonical/react-ds-app-portal
+
+
+
+
+
+# [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
+
+**Note:** Version bump only for package @canonical/react-ds-app-portal
+
+
+
+
+
 # [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
 
 * refactor(react-ds-app-portal)!: extends the Button's native button props (#1702) ([57d019a](https://github.com/canonical/pragma-web/commit/57d019a017f4282e6991e256566c0866b3f11742)), closes [#1702](https://github.com/canonical/pragma-web/issues/1702)

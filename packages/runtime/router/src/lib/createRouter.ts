@@ -5,6 +5,7 @@ import ViewTransitionManager from "../a11y/ViewTransitionManager.js";
 import buildUrl from "./buildUrl.js";
 import createRouterStore from "./createRouterStore.js";
 import createSubject from "./createSubject.js";
+import dispatchWarm from "./dispatchWarm.js";
 import {
   createRouteCodec,
   matchPath,
@@ -33,6 +34,7 @@ import type {
   Router,
   RouterAccessibilityContext,
   RouterAccessibilityDocumentLike,
+  RouterContext,
   RouterDehydratedState,
   RouterLoadResult,
   RouterMatch,
@@ -580,14 +582,24 @@ function createIdleSignal(): AbortSignal {
   return new AbortController().signal;
 }
 
+/**
+ * The `options` argument of `createRouter()`: optional, unless a declared
+ * {@link RouterContext} excludes `undefined` and so makes `context` required.
+ */
+type RouterOptionsArgs<TNotFound extends AnyRoute | undefined> =
+  undefined extends RouterContext
+    ? [options?: RouterOptions<TNotFound>]
+    : [options: RouterOptions<TNotFound>];
+
 /** Create a typed router view over a complete flat route map. */
 export default function createRouter<
   const TRoutes extends RouteMap,
   const TNotFound extends AnyRoute | undefined = undefined,
 >(
   routes: TRoutes,
-  options?: RouterOptions<TNotFound>,
+  ...[options]: RouterOptionsArgs<TNotFound>
 ): Router<TRoutes, TNotFound> {
+  const context = options?.context;
   const middleware = options?.middleware ?? [];
   const resolvedRoutes = applyRouteMapMiddleware(routes, middleware);
 
@@ -761,34 +773,14 @@ export default function createRouter<
       }
     };
 
-    // Fire warm hooks as fire-and-forget side effects.
-    // Wrapper warms run for all wrappers (no caching/reuse).
-    // Route warm runs if defined. None block rendering.
+    // Fire warm hooks as fire-and-forget side effects: none blocks
+    // rendering. A synchronous throw propagates from here.
     if (currentMatch) {
-      const nextRoute = currentMatch.route;
-      // Wrappers are shared across routes and typed as RouteParamValues, so
-      // they receive the raw string params extracted from the URL — a route's
-      // params schema only transforms what the route's own hooks receive.
-      // A not-found match may carry a pattern the URL cannot re-match, in
-      // which case wrappers receive empty params.
-      const rawWrapperParams = (matchPath(nextRoute.url, currentMatch.url) ??
-        {}) as RouteParamValues;
-
-      for (const currentWrapper of nextRoute.wrappers) {
-        if (currentWrapper.warm) {
-          void Promise.resolve(
-            currentWrapper.warm(rawWrapperParams, { signal }),
-          ).catch(handleScheduledRejection);
-        }
-      }
-
-      if (nextRoute.warm) {
-        void Promise.resolve(
-          nextRoute.warm(currentMatch.params, currentMatch.search, {
-            signal,
-          }),
-        ).catch(handleScheduledRejection);
-      }
+      void dispatchWarm(
+        currentMatch,
+        { signal, context },
+        handleScheduledRejection,
+      );
     }
 
     await preloadMatchedContent(

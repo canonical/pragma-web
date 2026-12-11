@@ -1,6 +1,6 @@
 {
   "name": "@canonical/storybook-addon-msw",
-  "version": "0.48.0",
+  "version": "0.51.0",
   "type": "module",
   "files": [
     "dist",
@@ -52,15 +52,15 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@canonical/styles-debug": "^0.48.0",
+    "@canonical/styles-debug": "^0.51.0",
     "@storybook/icons": "^2.0.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "@canonical/biome-config": "0.47.0",
-    "@canonical/storybook-config": "^0.48.0",
-    "@canonical/typescript-config-react": "^0.48.0",
-    "@canonical/webarchitect": "0.46.0",
+    "@biomejs/biome": "2.6.10",
+    "@canonical/biome-config": "^0.51.0",
+    "@canonical/storybook-config": "^0.51.0",
+    "@canonical/typescript-config-react": "^0.51.0",
+    "@canonical/webarchitect": "^0.51.0",
     "@storybook/addon-docs": "^10.6.0",
     "@storybook/react-vite": "^10.6.0",
     "@testing-library/react": "^16.3.2",
@@ -79,6 +79,7 @@
     "vitest": "^5.0.0"
   },
   "peerDependencies": {
+    "msw": "^3.0.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
     "storybook": "^10.6.0"

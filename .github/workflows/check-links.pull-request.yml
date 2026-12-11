@@ -1,0 +1,19 @@
+name: Link check (pull request)
+
+on:
+  pull_request:
+    paths:
+      - "**/*.md"
+      - "lychee.toml"
+      - ".github/workflows/check-links.pull-request.yml"
+      - ".github/workflows/_check-links.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check-links:
+    name: Internal links and anchors
+    uses: ./.github/workflows/_check-links.yml
+    with:
+      external: false

@@ -8,13 +8,12 @@ import type { ComponentProps, MouseEventHandler } from "react";
  */
 type OwnProps = {
   /**
-   * Criticality modifier for status indication.
-   * - "success": Positive status
-   * - "error": Negative status
-   * - "warning": Cautionary status
-   * - "information": Informative status
+   * Severity modifier, for a condition.
+   * - "information": Informative
+   * - "warning": Cautionary
+   * - "error": Negative
    */
-  criticality?: ModifierFamily<"criticality">;
+  severity?: ModifierFamily<"severity">;
 
   /**
    * Release stage modifier.

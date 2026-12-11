@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 /**
- * End-to-end test of the build: boot each of the 2×3 server scripts and assert
+ * End-to-end test of the build: boot each of the four server scripts and assert
  * it serves correctly over HTTP. The defects this guards against live at the
  * HTTP/content-type layer (assets served as text/html; a 500 page), so
  * fetch-level assertions catch them — no browser needed.
@@ -37,16 +37,14 @@ interface Cell {
   timeoutMs: number;
   /**
    * Whether this cell server-renders. The plain `dev`/`preview` cells are the
-   * Vite SPA path (no SSR), so they have no `/sitemap.xml` route; the four
-   * `*:bun`/`*:express` cells render it from the sitemap renderer.
+   * Vite SPA path (no SSR), so they have no `/sitemap.xml` route; the two
+   * `*:bun` cells render it from the sitemap renderer.
    */
   ssr: boolean;
   /**
    * Whether this cell serves its routes with server-executed Relay data.
-   * ALL FOUR SSR cells do since the PRD-3 process split: the prepare step is
-   * an HTTP client now, so the preview bricks can run it too (the
-   * Oxigraph-bundle spike that used to gate them is closed — nothing WASM
-   * enters `dist/server`). Requires the pragma refs cache (`pragma sources
+   * Both SSR cells do: the page step waits for each route's `warm`, which
+   * posts to the graph server. Requires the pragma refs cache (`pragma sources
    * update`), which is what the graph server compiles its schema from.
    */
   probe?: boolean;
@@ -55,16 +53,9 @@ interface Cell {
 const MATRIX: Cell[] = [
   { script: "dev", timeoutMs: DEV_READY_MS, ssr: false },
   { script: "dev:bun", timeoutMs: DEV_READY_MS, ssr: true, probe: true },
-  { script: "dev:express", timeoutMs: DEV_READY_MS, ssr: true, probe: true },
   { script: "preview", timeoutMs: PREVIEW_READY_MS, ssr: false },
   {
     script: "preview:bun",
-    timeoutMs: PREVIEW_READY_MS,
-    ssr: true,
-    probe: true,
-  },
-  {
-    script: "preview:express",
     timeoutMs: PREVIEW_READY_MS,
     ssr: true,
     probe: true,
@@ -142,7 +133,7 @@ async function waitForHits(
   }
 }
 
-describe("server matrix (2×3) serves correctly", () => {
+describe("server matrix (2×2) serves correctly", () => {
   for (const cell of MATRIX) {
     it(
       `${cell.script} serves an HTML page and JS assets (not HTML)`,
@@ -222,7 +213,7 @@ describe("server matrix (2×3) serves correctly", () => {
             //    without a graph they all fail for the same uninformative
             //    reason ("expected … to contain <h2>Button</h2>"). Asserting
             //    the graph is up first makes the failure self-diagnosing.
-            //    Deliberately NOT a `skipIf`: a machine with no refs cache
+            //    Deliberately NOT a `skipIf`: a machine with no ref packages
             //    must see red, not a quietly green suite that proved
             //    nothing.
             const graphUp = await fetch(`${server.graphBase}/graphql`, {
@@ -235,7 +226,7 @@ describe("server matrix (2×3) serves correctly", () => {
             }).catch(() => undefined);
             expect(
               graphUp?.status,
-              `graph server must be serving at ${server.graphBase}/graphql — populate ~/.cache/pragma/refs with \`pragma sources update\` (or point PRAGMA_REFS_DIR at a cache), then re-run`,
+              `graph server must be serving at ${server.graphBase}/graphql — run \`bun install\` so the provider's ref packages are installed (or point PRAGMA_REFS_DIR at a pragma refs cache), then re-run`,
             ).toBe(200);
             expect(graphUp?.headers.get("content-type")).toMatch(
               /application\/json/,

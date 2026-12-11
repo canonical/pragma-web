@@ -21,9 +21,10 @@
  *
  * Remove once the generated modifiers expose state channels upstream.
  *
- * Layer: ds.modifiers. The file it extends is the anticipation / emphasis
- * modifier family (`modifiers.anticipation.css`, `modifiers.emphasis.css`),
- * both of which open `@layer ds.modifiers`, and this shim re-points the same
+ * Layer: ds.modifiers. The files it extends are the anticipation, emphasis
+ * and severity modifier families (`modifiers.anticipation.css`,
+ * `modifiers.emphasis.css`, `modifiers.severity.css`), which open
+ * `@layer ds.modifiers`, and this shim re-points the same
  * modifier classes at more channels. It is not `ds.states`: that layer holds
  * the generated file that DERIVES a state from a channel, and this one supplies
  * the channel it derives from. Nothing here selects an element.
@@ -182,5 +183,25 @@
     --modifier-color-text-disabled: var(--color-text-branded-disabled);
     --modifier-color-icon-disabled: var(--color-icon-branded-disabled);
     --modifier-color-border-disabled: var(--color-border-branded-disabled);
+  }
+
+  /* Severity: only the primary disabled fill, which a disabled severity
+     component (the Badge) reads. */
+  .information {
+    --modifier-color-foreground-primary-disabled: var(
+      --color-foreground-primary-information-disabled
+    );
+  }
+
+  .warning {
+    --modifier-color-foreground-primary-disabled: var(
+      --color-foreground-primary-warning-disabled
+    );
+  }
+
+  .error {
+    --modifier-color-foreground-primary-disabled: var(
+      --color-foreground-primary-error-disabled
+    );
   }
 }

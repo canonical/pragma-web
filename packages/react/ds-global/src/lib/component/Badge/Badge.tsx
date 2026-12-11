@@ -12,7 +12,7 @@ const componentCssClassName = "ds badge";
 const Badge = ({
   value,
   className,
-  criticality,
+  severity,
   humanizeOptions,
   pluralizeOptions,
   ...props
@@ -26,7 +26,7 @@ const Badge = ({
   return (
     <span
       title={title}
-      className={[componentCssClassName, criticality, className]
+      className={[componentCssClassName, severity, className]
         .filter(Boolean)
         .join(" ")}
       {...props}

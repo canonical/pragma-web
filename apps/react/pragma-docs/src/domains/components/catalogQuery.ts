@@ -1,14 +1,17 @@
 /**
  * The catalog route's query contract (the `entityQuery.ts` sibling): the
  * compiled `ComponentsCatalogQuery` operation plus the one variables
- * builder, shared by the server prepare step, the client prefetch seam,
- * and the page's hook. Artifact-only imports — this module rides the
- * server bricks' native import chain; the tag lives in
+ * builder, shared by the route's `warm` and the page's hook. Artifact-only imports — this module rides the
+ * server's import chain; the tag lives in
  * `ComponentsCatalogPage.tsx`.
  */
 
-import type { RouteQueryEntry } from "#relay";
-import type { ComponentsCatalogQuery$variables } from "#relay/__generated__/ComponentsCatalogQuery.graphql.js";
+import { warmQuery } from "@canonical/prism";
+import type { NavigationContext } from "@canonical/router-core";
+import type {
+  ComponentsCatalogQuery,
+  ComponentsCatalogQuery$variables,
+} from "#relay/__generated__/ComponentsCatalogQuery.graphql.js";
 import componentsCatalogQueryNode from "#relay/__generated__/ComponentsCatalogQuery.graphql.js";
 
 /**
@@ -34,10 +37,19 @@ export const componentsCatalogVariables =
   });
 
 /**
- * The route's one query entry — parked under BOTH `meta` (the P-2 server
- * prepare contract) and `prefetch` (the P-5 warm-up seam) by `routes.ts`.
+ * The route's `warm`: fetches the query into the page's Relay environment
+ * ahead of the page, and does nothing when the store already holds it.
  */
-export const componentsCatalogRouteEntry: RouteQueryEntry = {
-  query: componentsCatalogQueryNode,
-  variables: componentsCatalogVariables,
-};
+export const warmComponentsCatalog = (
+  _params: Readonly<Record<string, unknown>>,
+  _search: unknown,
+  { context, signal }: NavigationContext,
+): Promise<void> =>
+  warmQuery<ComponentsCatalogQuery>(
+    context.environment,
+    componentsCatalogQueryNode,
+    componentsCatalogVariables(),
+    {
+      signal,
+    },
+  );

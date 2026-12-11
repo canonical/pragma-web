@@ -3,6 +3,30 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.51.0](https://github.com/canonical/pragma-web/compare/v0.50.0...v0.51.0) (2026-12-06)
+
+**Note:** Version bump only for package @canonical/i18n-react
+
+
+
+
+
+# [0.50.0](https://github.com/canonical/pragma-web/compare/v0.49.0...v0.50.0) (2026-12-05)
+
+**Note:** Version bump only for package @canonical/i18n-react
+
+
+
+
+
+# [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
+
+**Note:** Version bump only for package @canonical/i18n-react
+
+
+
+
+
 # [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
 
 * feat(i18n-core,i18n-react)!: matches a locale source's set by language (#1540) ([df3fb85](https://github.com/canonical/pragma-web/commit/df3fb852f2068441aadd9fcfb5d0fa77ebbe81ca)), closes [#1540](https://github.com/canonical/pragma-web/issues/1540)

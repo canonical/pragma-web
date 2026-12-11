@@ -1,5 +1,5 @@
 import type { Option } from "../../subcomponent/types.js";
-import type { FieldValidator } from "../owner/types.js";
+import type { FieldValidator } from "../owner/index.js";
 
 /** A control whose value `validateRemotely` checks. */
 export type ValidatedControl =

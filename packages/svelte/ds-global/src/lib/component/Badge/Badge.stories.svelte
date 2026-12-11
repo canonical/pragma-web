@@ -62,15 +62,15 @@
 </Story>
 
 <Story
-  name="Criticalities"
-  argTypes={{ criticality: { table: { disable: true } } }}
+  name="Severities"
+  argTypes={{ severity: { table: { disable: true } } }}
   args={{ value: 42 }}
 >
   {#snippet template(args)}
-    {#each [undefined, ...MODIFIER_FAMILIES.criticality] as criticality (criticality)}
+    {#each [undefined, ...MODIFIER_FAMILIES.severity] as severity (severity)}
       <div class="row">
-        <Badge {...args} {criticality} />
-        {criticality ?? "default"}
+        <Badge {...args} {severity} />
+        {severity ?? "default"}
       </div>
     {/each}
   {/snippet}

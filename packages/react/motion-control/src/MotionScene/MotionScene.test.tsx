@@ -6,13 +6,20 @@ import {
   screen,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { MotionProvider } from "../MotionProvider/index.js";
 import { ADD, frames, PROFILE, REMOVE } from "../testing/fixtures.js";
 import MotionScene from "./MotionScene.js";
 import type { MotionSceneProps } from "./types.js";
 
 const mount = (props: Partial<MotionSceneProps> = {}) =>
   render(
-    <MotionScene scene={REMOVE} profile={PROFILE} autoPlay={false} {...props}>
+    <MotionScene
+      scene={REMOVE}
+      profile={PROFILE}
+      autoPlay={false}
+      lazy={false}
+      {...props}
+    >
       {frames}
     </MotionScene>,
   );
@@ -111,6 +118,47 @@ describe("MotionScene", () => {
   it("hides what the application asked not to show", () => {
     mount({ show: { timeline: false, caption: { code: false } } });
     expect(figure().className).toContain("mo-no-code mo-no-timeline");
+  });
+  it("shows what a provider round it says when it says nothing itself, and keeps its own choice when it does", () => {
+    const { rerender } = render(
+      <MotionProvider show={{ timeline: false }}>
+        <MotionScene scene={REMOVE} autoPlay={false} lazy={false}>
+          {frames}
+        </MotionScene>
+      </MotionProvider>,
+    );
+    expect(figure().className).toContain("mo-no-timeline");
+    rerender(
+      <MotionProvider show={{ timeline: false }}>
+        <MotionScene
+          scene={REMOVE}
+          autoPlay={false}
+          lazy={false}
+          show={{ caption: false }}
+        >
+          {frames}
+        </MotionScene>
+      </MotionProvider>,
+    );
+    expect(figure().className).toContain("mo-no-caption");
+    expect(figure().className).not.toContain("mo-no-timeline");
+  });
+  it("hides what a forcing provider hides as well as what it hides itself, once each", () => {
+    render(
+      <MotionProvider force show={{ title: { menu: false }, timeline: false }}>
+        <MotionScene
+          scene={REMOVE}
+          autoPlay={false}
+          lazy={false}
+          show={{ caption: false, timeline: false }}
+        >
+          {frames}
+        </MotionScene>
+      </MotionProvider>,
+    );
+    expect(figure().className).toBe(
+      "motion-figure mo-phone mo-title-above mo-no-caption mo-no-timeline mo-no-menu",
+    );
   });
   it("opens a menu behind three dots", () => {
     mount();

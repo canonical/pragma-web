@@ -79,7 +79,7 @@ describe("FileUploadField", () => {
     expect(button).toHaveAttribute("aria-errormessage", alert.id);
     // The field's ref focuses the Choose file button.
     expect(button).toHaveFocus();
-    // The drop area takes the error Criticality class; the button does not.
+    // The drop area takes the error Severity class; the button does not.
     expect(container.querySelector(".drop-area")).toHaveClass("error");
     expect(button).not.toHaveClass("error");
   });

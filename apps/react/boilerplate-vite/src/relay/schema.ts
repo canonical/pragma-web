@@ -1,7 +1,7 @@
 /**
  * Executable mock schema for the Relay data layer.
  *
- * Builds the SDL in ./schema.graphql into a graphql-js schema backed by a
+ * Builds the SDL in the project root's schema.graphql into a graphql-js schema backed by a
  * small, deterministic in-memory catalog, so the app (and its tests and
  * Storybook) can execute real GraphQL operations without a backend. The
  * dataset is static — no randomness, no clocks — which keeps unit tests and
@@ -14,7 +14,7 @@
  */
 
 import { buildSchema, GraphQLError, graphql } from "graphql";
-import schemaSource from "./schema.graphql?raw";
+import schemaSource from "../../schema.graphql?raw";
 
 /** A product row in the in-memory catalog. */
 export interface ProductRecord {
@@ -185,7 +185,7 @@ export interface LocalOperationResult {
  * Executes a GraphQL operation against the in-memory catalog schema.
  *
  * This is the execution half of the mock backend: `relay.config.json` points
- * the compiler at ./schema.graphql for validation and codegen, and the Relay
+ * the compiler at the root schema.graphql for validation and codegen, and the Relay
  * environment's local executor calls this function at runtime.
  */
 export const executeLocalOperation = async (

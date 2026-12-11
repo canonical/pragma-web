@@ -44,6 +44,10 @@
                   "description": "Type the frame's line in, letter by letter."
                 },
                 "cps": { "type": "number" },
+                "cut": {
+                  "enum": ["none"],
+                  "description": "How the frame comes in. Left out, the screen dips and comes back to full strength. none: at full strength, for a movement drawn as in-between frames."
+                },
                 "say": { "type": "string" },
                 "chapter": { "type": "string" }
               }

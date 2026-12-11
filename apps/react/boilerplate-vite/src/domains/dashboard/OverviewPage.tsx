@@ -35,7 +35,8 @@ export default function OverviewPage(): ReactElement {
               actor={
                 "name" in event.actor ? event.actor.name : t(event.actor.key)
               }
-              criticality={event.criticality}
+              severity={event.severity}
+              className={event.lifecycle}
               datetime={formatRelative(event.minutesAgo)}
               key={event.key}
             >

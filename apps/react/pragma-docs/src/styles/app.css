@@ -1,7 +1,7 @@
 /*
- * App-level global styles. The DocsShell owns the viewport (its grid,
- * layout tokens, and z-axis live in src/lib/Shell/styles.css); this file
- * only prepares the page for a full-viewport frame.
+ * App-level global styles. The site frame owns the viewport (Prism's layout,
+ * with the site's tokens in src/lib/SiteFrame/styles.css); this file only
+ * prepares the page for a full-viewport frame.
  */
 
 @layer app {

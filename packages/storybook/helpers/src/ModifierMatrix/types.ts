@@ -116,7 +116,6 @@ function createAxis<K extends keyof typeof MODIFIER_FAMILIES>(
  */
 export const MODIFIER_AXES = {
   anticipation: createAxis("anticipation", "Anticipation"),
-  criticality: createAxis("criticality", "Criticality"),
   density: createAxis("density", "Density"),
   emphasis: createAxis("emphasis", "Emphasis"),
   importance: createAxis("importance", "Importance"),

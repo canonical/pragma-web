@@ -3,6 +3,165 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.51.0](https://github.com/canonical/pragma-web/compare/v0.50.0...v0.51.0) (2026-12-06)
+
+* feat(dataviews-core,dataviews-react)!: types the table by collection (#1782) ([545663b](https://github.com/canonical/pragma-web/commit/545663b214f118339a6901006d928fe6ccea7f3a)), closes [#1782](https://github.com/canonical/pragma-web/issues/1782)
+
+### Bug Fixes
+
+* **dataviews-react:** seats the sheet's close button at 24 px ([#1781](https://github.com/canonical/pragma-web/issues/1781)) ([4cea917](https://github.com/canonical/pragma-web/commit/4cea91786e2c76de9618d51c34b43645dcf4bf1d)), closes [#1659](https://github.com/canonical/pragma-web/issues/1659)
+
+### BREAKING CHANGES
+
+* `setSort`, `sort.default` and `defaultSort` refuse
+  undeclared fields at compile time. `ArraySourceConfig<TRow>` is now
+  `ArraySourceConfig<TFields, TRow>`, and `createArraySource<TRow>` no
+  longer takes the record type alone. A provider over typed fields no
+  longer assigns to `DataViewsProvider` over the widest field list.
+
+  * test(dataviews-core): pins reading and spelling a field by its dot path
+
+  A dot path reads one own property per segment and reads nothing where a
+  segment is absent. Each segment keeps the delimiter rule, and the whole
+  path keeps the reserved rule. A filter, a search, an ordering, a facet
+  and a row scope each read a nested field by its path. The rows a path
+  does not yet satisfy are marked as expected failures.
+
+  * feat(dataviews-core)!: reads a nested field by its dot path
+
+  A field of a nested record is named by its dot path, `config.region`,
+  and read one own property per segment. An absent segment reads as
+  empty. Each read is compiled once per filter, search, ordering, facet
+  or row scope.
+
+  On the wire, the reserved rule holds for the whole path and the
+  delimiter rule for each segment; an empty segment is refused.
+* a collection, and a provider over it, no longer assign
+  to a collection or a provider over a narrower record type.
+
+  * feat(dataviews-react): declares a table's columns over its collection
+
+  `createColumns({ collection, columns })` returns frozen columns. A
+  column names one of the collection's fields, and its own content is
+  handed that field's value at its type, with `undefined` where the
+  field's definition scopes it, and the record. `id` defaults to the
+  field; two columns sharing an id throw. A column with an `id` and a
+  `cell` and no field draws its record, and throws where its id names a
+  field. A name holding a dot types as the path it is read as; a name no
+  record type declares reads `unknown`, and a key only an index signature
+  matches may read `undefined`.
+
+  The list is registered against its collection. A table or cards over
+  another collection throw at mount, naming it. Columns written by hand
+  are not checked.
+
+  * feat(dataviews-react): infers connected records from their columns
+
+  `createColumns` brands its list with the record type; the root exports
+  the branded type as `DeclaredColumns`. The connected `DataTable`, cards
+  and chart with its table take the record type from that brand alone;
+  plain columns read `RowRecord`. Over branded columns, `getRowLabel`
+  reads a typed record with no cast. One bridge narrows the root's
+  provider after the collection check.
+
+  * docs(dataviews-react): says an unorderable sortable column is plain
+
+  A `sortable` column on a field the source cannot order draws a plain
+  heading and never throws. The README, the table and recipe pages, the
+  `sortable` TSDoc and the stories' helper say so.
+
+  * docs(dataviews-react): declares story columns through createColumns
+
+  Every story declares its columns over its collection through
+  `createColumns`, and its "Show code" text says the same. The
+  server-backed columns and their source text follow. Each `getRowLabel`
+  reads a typed record, so the `String(row["name"])` casts go, and each
+  shown `nameMachine` stays at module scope over a `Machine`. Custom
+  cells read the record they are handed. The query bar's pooled
+  stories declare the same columns over the pooled machines.
+
+  * docs(dataviews-react): shows records of several types in one table
+
+  A story lists LXD containers and virtual machines in one table. Image
+  and Cores draw a dash read as "Not applicable" where they do not apply,
+  each heading names the types it applies to, Region reads a nested field
+  by its dot path, and the Runs cell narrows on the record's type.
+
+  * docs(dataviews-react): writes the recipes with typed columns
+
+  The recipe pages and the README declare columns through `createColumns`
+  and name rows from a typed record. The cell recipe reads its record from
+  its props, and a recipe shows records of several types in one table.
+  Each snippet imports what it uses.
+* a column's `cell` is a function component, no longer
+  a class. A cell is handed undefined where its field does not apply;
+  `DisplayFieldCellProps` requires `record` and `applicability`.
+  Columns and fields take the provider's record type: a list annotated
+  over `RowRecord` no longer passes for an `interface` record type;
+  annotate `DataTableColumn<TRow>`.
+
+  * feat(dataviews-core,dataviews-react)!: dashes inapplicable fields
+
+  The default text draws a dash, read as "Not applicable", where its field
+  does not apply to the record's type, in a table and on a card. The
+  words are cellNotApplicable, in English and in the French story locale.
+* a field name holding a dot is read as a path, so an
+  own key with a literal dot no longer reads; a name with an empty
+  segment is refused.
+
+  * test(dataviews-react): shapes the workload fixture as LXD records
+
+  The workload fixture becomes an LXD-shaped list under src/storybook:
+  containers run from an image, virtual machines take cores, both on a
+  host in a region. createWorkloadProvider takes the records, these by
+  default, and hands back the provider and its source; the card rows
+  read the new records.
+
+  * test(dataviews-react): pins the cells of a field a record's type lacks
+
+  A cell whose field does not apply to its record's type is named "Not
+  applicable", in a table and on a card, and redraws when its record
+  returns as another type. Both are marked as expected failures.
+
+  * feat(dataviews-react)!: hands cells their record and applicability
+
+  `DisplayFieldCellProps<TValue, TRow>` gains `record` and
+  `applicability`, and `DisplayField` and `DataTableColumn` take the
+  record type. A field's own content draws again whenever a field of its
+  record moves; the default text stays on its own field.
+* a whole DataViewsMessages record needs
+  columnAppliesTo.
+
+  * fix(dataviews-core)!: holds a collection to its own record type
+
+  `Collection` is invariant in its record type. A collection identifying
+  `Machine` no longer passes as one over a narrower record, so whatever
+  is declared over it reads `Machine` and nothing narrower.
+* the default text draws a dash where its field does not
+  apply, and a whole DataViewsMessages record needs cellNotApplicable.
+
+  * feat(dataviews-core,dataviews-react)!: names a scoped heading's types
+
+  A scoped column's heading is described by the record types its field
+  applies to, worded by columnAppliesTo({ types }), in English and in the
+  French story locale.
+
+
+# [0.50.0](https://github.com/canonical/pragma-web/compare/v0.49.0...v0.50.0) (2026-12-05)
+
+**Note:** Version bump only for package @canonical/dataviews-react
+
+
+
+
+
+# [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
+
+### Bug Fixes
+
+* **dataviews-react:** expect a loading button to stay focusable ([#1815](https://github.com/canonical/pragma-web/issues/1815)) ([c4ad5e5](https://github.com/canonical/pragma-web/commit/c4ad5e5707b590e137d183e6dc76631efd63ccc2))
+
+
 # [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
 
 * feat(dataviews-core,dataviews-react)!: marks loading parts busy (#1687) ([2390c52](https://github.com/canonical/pragma-web/commit/2390c52668e60aacc5c9757f8775d3d995beedc9)), closes [#1687](https://github.com/canonical/pragma-web/issues/1687)

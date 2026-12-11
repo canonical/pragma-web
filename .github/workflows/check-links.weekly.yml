@@ -1,0 +1,16 @@
+name: Link check (weekly)
+
+on:
+  schedule:
+    # Monday 06:00 UTC.
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  check-links:
+    name: All links, external included
+    uses: ./.github/workflows/_check-links.yml
+    with:
+      external: true

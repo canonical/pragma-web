@@ -7,8 +7,8 @@ const meta = {
   title: "_work_in_progress/component/Announcement",
   component: Component,
   argTypes: {
-    criticality: {
-      options: [undefined, ...MODIFIER_FAMILIES.criticality],
+    severity: {
+      options: [undefined, ...MODIFIER_FAMILIES.severity],
       control: { type: "radio" },
     },
   },
@@ -19,7 +19,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
-    criticality: "information",
+    severity: "information",
     heading: "System Maintenance",
     children:
       "Maintenance is scheduled for tonight, Nov 12, from 11 PM - 2 AM PST. Some services may be unavailable.",
@@ -31,21 +31,21 @@ export const Default: Story = {
  */
 export const WithoutHeading: Story = {
   args: {
-    criticality: "information",
+    severity: "information",
     children:
       "Maintenance is scheduled for tonight, Nov 12, from 11 PM - 2 AM PST.",
   },
 };
 
 /**
- * Criticality reflects the type of announcement, driving the icon, side-bar
+ * Severity reflects the type of announcement, driving the icon, side-bar
  * colour, background, and text.
  */
-export const Criticality: Story = {
+export const Severity: Story = {
   render: (args) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-      {MODIFIER_FAMILIES.criticality.map((value) => (
-        <Component key={value} {...args} criticality={value} heading={value}>
+      {MODIFIER_FAMILIES.severity.map((value) => (
+        <Component key={value} {...args} severity={value} heading={value}>
           Maintenance is scheduled for tonight, Nov 12, from 11 PM - 2 AM PST.
         </Component>
       ))}
@@ -60,7 +60,7 @@ export const Criticality: Story = {
  */
 export const LongMessage: Story = {
   args: {
-    criticality: "information",
+    severity: "information",
     heading: "Scheduled maintenance and service migration",
     children:
       "Over the coming weekend we will migrate several backend services to a new region to improve latency and resilience. During the migration window — Saturday 22:00 through Sunday 06:00 UTC — dashboards may load slowly, exports may be delayed, and some automated jobs will be queued rather than run immediately. No data will be lost, and any queued work will complete once the migration finishes. We recommend avoiding large bulk operations during this window. If you notice anything unexpected after the migration completes, please contact support with the details.",
@@ -74,7 +74,7 @@ export const LongMessage: Story = {
 export const RightToLeft: Story = {
   decorators: [decorators.rtl()],
   args: {
-    criticality: "information",
+    severity: "information",
     heading: "صيانة النظام",
     children:
       "من المقرر إجراء صيانة الليلة، 12 نوفمبر، من الساعة 11 مساءً حتى 2 صباحًا بتوقيت المحيط الهادئ. قد تكون بعض الخدمات غير متوفرة.",

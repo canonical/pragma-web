@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { page as browserPage, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import MultipleSelection from "../../../../testing/MultipleSelection.fixtures.svelte";
+import { MultipleSelection } from "../../../../testing/index.js";
 
 const fruits = [
   { value: "apple", label: "Apple" },

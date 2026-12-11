@@ -30,7 +30,7 @@ export default function QueryChip({
   children,
   id,
   label,
-  criticality,
+  severity,
   unity = DEFAULT_UNITY,
   disabled = false,
   onRemove,
@@ -53,7 +53,7 @@ export default function QueryChip({
     ref,
     id,
     label,
-    criticality,
+    severity,
     onRemove,
     removeHref,
     removeLabel,
@@ -66,7 +66,7 @@ export default function QueryChip({
       ref={rootRef}
       id={id}
       data-disabled={disabled || undefined}
-      className={[componentCssClassName, criticality, unity, className]
+      className={[componentCssClassName, severity, unity, className]
         .filter(Boolean)
         .join(" ")}
     >

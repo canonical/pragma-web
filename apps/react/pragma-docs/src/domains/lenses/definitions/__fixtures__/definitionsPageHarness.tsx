@@ -18,9 +18,9 @@ import { RelayEnvironmentProvider } from "react-relay";
 import type { FetchFunction } from "relay-runtime";
 import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
 import { createStaticRouter } from "#lib/router";
-import { createEnvironment } from "#relay";
+import { createTestEnvironment } from "#testing";
 import formatDocumentTitle from "../../../../formatDocumentTitle.js";
-import { appRoutes, middleware, notFoundRoute } from "../../../../routes.js";
+import { appRoutes, notFoundRoute } from "../../../../routes.js";
 import { DefinitionsPage } from "../DefinitionsPage/index.js";
 import { LensFilterProvider } from "../lensFilterContext.js";
 
@@ -57,7 +57,7 @@ export const definitionsPageAt = (
 ): ReactElement => (
   <HeadProvider titleTemplate={formatDocumentTitle}>
     <RelayEnvironmentProvider
-      environment={createEnvironment({ records, fetchFn })}
+      environment={createTestEnvironment({ records, fetchFn })}
     >
       <RouterProvider
         router={createStaticRouter(
@@ -66,7 +66,6 @@ export const definitionsPageAt = (
             ? "/definitions"
             : appRoutes.definitionsTerm.render({ term }),
           {
-            middleware: [...middleware],
             notFound: notFoundRoute,
           },
         )}

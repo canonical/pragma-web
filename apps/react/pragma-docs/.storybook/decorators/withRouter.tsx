@@ -8,6 +8,7 @@ import {
 import { Outlet, RouterProvider } from "@canonical/router-react";
 import type { ElementType } from "react";
 import formatDocumentTitle from "../../src/formatDocumentTitle.js";
+import { offlineContext } from "../../src/lib/router/index.js";
 
 const defaultRoutes = {
   story: route({
@@ -37,7 +38,10 @@ const withRouter =
   (Story: ElementType) => {
     // `createHashRouter` is not part of main's public router surface; the
     // adapter it wrapped is. Same behaviour, one layer less indirection.
-    const router = createRouter(routes, { adapter: createHashAdapter() });
+    const router = createRouter(routes, {
+      adapter: createHashAdapter(),
+      context: offlineContext,
+    });
 
     return (
       <HeadProvider titleTemplate={formatDocumentTitle}>

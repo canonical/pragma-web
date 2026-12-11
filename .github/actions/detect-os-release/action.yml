@@ -1,0 +1,13 @@
+name: Detect the operating system release
+description: Gives the runner's OS release (VERSION_ID of /etc/os-release) as an output, for a cache key a workflow writes itself, matching the keys setup-env writes.
+outputs:
+  version:
+    description: "The release, such as 24.04."
+    value: ${{ steps.os.outputs.version }}
+runs:
+  using: composite
+  steps:
+    - name: Read the release
+      id: os
+      shell: bash
+      run: '"$GITHUB_ACTION_PATH/detect-os-release.sh"'

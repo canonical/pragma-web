@@ -1,12 +1,11 @@
-name: Apply issue form labels
+name: Apply the issue form labels
 description: Adds the labels a newly opened issue's form answers imply.
 inputs:
   github-token:
     description: >-
-      Token used to write the issue's labels. Defaults to the job's own token,
-      which is all the labelling needs.
-    required: false
-    default: ${{ github.token }}
+      Token used to write the issue's labels. The job's own token
+      (`github.token`) is all the labelling needs.
+    required: true
 runs:
   using: composite
   steps:
@@ -16,7 +15,7 @@ runs:
     # the environment rather than from a `${{ }}` expression, so a Windows
     # runner's backslashes never land inside a JavaScript string literal.
     - name: Add the labels the form answers imply
-      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       with:
         github-token: ${{ inputs.github-token }}
         script: |

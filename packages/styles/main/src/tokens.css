@@ -81,14 +81,17 @@
  * Each generated file opens its own `@layer` block, so none of these imports
  * carries a `layer()` keyword: that would nest the file's layer inside another. */
 @import url("@canonical/design-tokens/dist/sets.primitive.css");
-@import url("@canonical/design-tokens/dist/modifiers.theme.css");
-@import url("@canonical/design-tokens/dist/modifiers.surfaces.css");
+@import url("@canonical/design-tokens/dist/modifiers.color.css");
+@import url("@canonical/design-tokens/dist/modifiers.surface.css");
 @import url("@canonical/design-tokens/dist/modifiers.anticipation.css");
-@import url("@canonical/design-tokens/dist/modifiers.criticality.css");
+@import url("@canonical/design-tokens/dist/modifiers.severity.css");
 @import url("@canonical/design-tokens/dist/modifiers.emphasis.css");
 @import url("@canonical/design-tokens/dist/modifiers.importance.css");
 @import url("@canonical/design-tokens/dist/modifiers.spacing.css");
 @import url("@canonical/design-tokens/dist/modifiers.lifecycle.css");
+/* Severity's icon channel (--modifier-icon): the glyph each severity class
+   shows, which no token carries. */
+@import url("./modifiers.severity.icon.css");
 /* TEMP shims (remove once generated upstream):
    - states: writes the explicit per-state colour tokens into the modifier
      channel (the generated modifiers only expose root), so hover/active/
@@ -96,15 +99,11 @@
      emphasis modifiers so the anticipation-class overrides win.
    - importance: maps the (currently empty) importance modifiers to channel
      hints so importance-driven components can render their hierarchy.
-   - criticality: adds an icon channel (--modifier-icon) mapping each
-     criticality class to its glyph, so criticality components render the icon
-     from the modifier rather than hard-coding it.
    - controls-hover: adds the missing selected-state (and switch unselected)
      `--hover--color-foreground-*` shades so checkbox/radio/switch hover shifts
      only the fill/track, not the masked glyph/knob. */
 @import url("./modifiers.states.shim.css");
 @import url("./modifiers.importance.shim.css");
-@import url("./modifiers.criticality.shim.css");
 @import url("./controls.hover.shim.css");
 @import url("@canonical/design-tokens/dist/states.css");
 

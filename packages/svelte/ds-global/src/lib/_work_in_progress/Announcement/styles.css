@@ -2,10 +2,10 @@
  * Announcement styles
  * @implements ds:global.component.announcement
  *
- * The `criticality` prop applies a modifier class from the criticality modifier
+ * The `severity` prop applies a modifier class from the severity modifier
  * family, which remaps the `--modifier-color-*` channels. These channels drive
  * the side bar colour, background, and icon glyph. Text colour is always the
- * root `--color-text` regardless of criticality.
+ * root `--color-text` regardless of severity.
  */
 
 .ds.announcement {
@@ -14,18 +14,18 @@
   align-items: flex-start;
   gap: var(--dimension-100);
 
-  /* Side bar: leading rule carrying the criticality colour. */
+  /* Side bar: leading rule carrying the severity colour. */
   border-inline-start-style: solid;
   border-inline-start-width: var(--dimension-stroke-thickness-large);
   border-inline-start-color: var(--modifier-color-border);
 
   padding: var(--dimension-100);
 
-  /* Text stays the neutral root colour on every criticality level. */
+  /* Text stays the neutral root colour on every severity level. */
   color: var(--color-text);
   background-color: var(--modifier-color-foreground-secondary);
 
-  /* Icon — masked box; glyph and fill driven by the criticality modifier channels. */
+  /* Icon — masked box; glyph and fill driven by the severity modifier channels. */
   & > .icon {
     flex: 0 0 auto;
     inline-size: var(--dimension-200);

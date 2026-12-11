@@ -60,9 +60,9 @@ describe("Select SSR", () => {
       expect(wrapper.classList).toContain("select");
     });
 
-    it("applies the criticality class", () => {
+    it("applies the severity class", () => {
       const page = render(Component, {
-        props: { ...baseProps, criticality: "warning" },
+        props: { ...baseProps, severity: "warning" },
       });
       expect(componentLocator(page).classList).toContain("warning");
     });

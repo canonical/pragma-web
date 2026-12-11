@@ -8,16 +8,16 @@ export * from "./ComponentsCatalogPage/index.js";
 export {
   CATALOG_PAGE_SIZE,
   componentsCatalogQueryNode,
-  componentsCatalogRouteEntry,
   componentsCatalogVariables,
+  warmComponentsCatalog,
 } from "./catalogQuery.js";
 export * from "./EntityAside/index.js";
 export * from "./EntityHeader/index.js";
 export {
   componentEntityQueryNode,
-  componentEntityRouteEntry,
   componentEntityVariables,
   RELATION_PAGE_SIZE,
+  warmComponentEntity,
 } from "./entityQuery.js";
 export * from "./PropertiesSection/index.js";
 export * from "./RelationsSection/index.js";

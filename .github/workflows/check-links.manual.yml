@@ -1,0 +1,14 @@
+name: Link check (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-links:
+    name: All links, external included
+    uses: ./.github/workflows/_check-links.yml
+    with:
+      external: true

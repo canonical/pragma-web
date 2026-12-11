@@ -5,13 +5,8 @@
    * Breadcrumbs styles
    * @implements ds:global.component.breadcrumbs
    *
-   * DSL anatomy mapping:
-   * - layout.type: flow -> display: flex
-   * - layout.direction: horizontal -> flex-direction: row
-   * - layout.align: center -> align-items: center
-   *
-   * Typography and baseline alignment come from the `.p` class on the list
-   * (the typography-text-primary tier, per the Figma spec).
+   * A centred row that wraps. Typography and baseline alignment come from the
+   * `.p` class on the list (the typography-text-primary tier).
    */
   .ds.breadcrumbs {
     /* Component token — a pure alias to a semantic token, component-scoped
@@ -20,7 +15,6 @@
     --breadcrumbs-item-separator-margin: var(--dimension-100);
 
     & > .list {
-      /* layout.type: flow, layout.direction: horizontal */
       display: flex;
       flex-direction: row;
       flex-wrap: wrap;
@@ -33,7 +27,6 @@
          opens a wrapped row aligns flush with the container edge. */
       column-gap: var(--breadcrumbs-item-separator-margin);
 
-      /* layout.align: center */
       align-items: center;
 
       /* Reset list styles */

@@ -14,7 +14,7 @@ const componentCssClassName = "ds canonical-logo";
  * which the package does not export. The mark is inline SVG rather than an
  * image URL, so it renders on the server and needs no asset route.
  *
- * `import { CanonicalLogo } from "#lib/index.js";`
+ * `import { CanonicalLogo } from "#lib";`
  */
 export default function CanonicalLogo({
   className,

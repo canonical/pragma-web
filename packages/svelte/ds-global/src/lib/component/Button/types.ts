@@ -24,7 +24,7 @@ export interface ButtonProps extends BaseProps {
    * actions and calls to action in an editorial setting, such as the sites
    * or documentation tiers.
    */
-  emphasis?: "branded";
+  emphasis?: Extract<ModifierFamily<"emphasis">, "branded">;
   /**
    * Makes the button denser for use nested inside another component, such as
    * a table cell. Outside nested contexts, use the default size.

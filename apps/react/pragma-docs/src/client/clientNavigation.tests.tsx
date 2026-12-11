@@ -16,31 +16,27 @@
  * Outlet hook-attribution bug (a route wired `content: PageComponent` ran
  * the page's hooks in OUTLET's hook list, throwing "Rendered fewer hooks
  * than expected" on the first navigation between pages of differing hook
- * counts). Since AV-340 / PR #880 the router renders routes as real
+ * counts). The router now renders routes as real
  * fibers, and BOTH wiring styles are now safe — rewiring a route back to
  * the old crashing form leaves this file GREEN. The hook-ownership
  * regression is therefore pinned where it can still fail, upstream:
  * `packages/react/router/src/lib/Outlet/Outlet.test.tsx`, "Outlet hook
- * ownership (AV-340)". Do not read this file as that guard.
+ * ownership". Do not read this file as that guard.
  */
 
-import { HeadProvider } from "@canonical/react-head";
-import { Outlet, RouterProvider } from "@canonical/router-react";
+import { createBrowserAdapter, createRouter } from "@canonical/router-core";
 import { act } from "react";
-import type { Root } from "react-dom/client";
+import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { RelayEnvironmentProvider } from "react-relay";
 import type { FetchFunction } from "relay-runtime";
 import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createStaticRouter } from "#lib/router";
-import { createEnvironment, setPrefetchEnvironment } from "#relay";
-import type { InitialData } from "#server";
+import { createTestEnvironment } from "#testing";
 import catalogRecords from "../domains/components/__fixtures__/catalogRecords.js";
 import componentEntityRecordsButton from "../domains/components/__fixtures__/componentEntityRecordsButton.js";
-import formatDocumentTitle from "../formatDocumentTitle.js";
-import { appRoutes, middleware, notFoundRoute } from "../routes.js";
-import { hydrateApp } from "./hydrateApp.js";
+import { appRoutes, notFoundRoute } from "../routes.js";
+import Shell from "../Shell.js";
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -84,23 +80,41 @@ const renderSeededServerHtml = (
   records: RecordMap,
 ): string =>
   renderToString(
-    <HeadProvider titleTemplate={formatDocumentTitle}>
-      <RelayEnvironmentProvider
-        environment={createEnvironment({ records, fetchFn })}
-      >
-        <RouterProvider
-          router={createStaticRouter(appRoutes, url, {
-            middleware: [...middleware],
-            notFound: notFoundRoute,
-          })}
-        >
-          <Outlet fallback={<p>Loading…</p>} />
-        </RouterProvider>
-      </RelayEnvironmentProvider>
-    </HeadProvider>,
+    <Shell
+      context={{ environment: createTestEnvironment({ records, fetchFn }) }}
+      router={createStaticRouter(appRoutes, url, {
+        notFound: notFoundRoute,
+      })}
+    />,
   );
 
-type TestWindow = Window & { __INITIAL_DATA__?: InitialData };
+/** What the browser entry does with the page the server embedded. */
+const hydrate = (
+  container: Element,
+  records: RecordMap,
+  onRecoverableError: () => void,
+): Root => {
+  // The store starts from the records, as the server's did; a browser that
+  // replays the server's answers instead is covered by entry.tests.tsx.
+  const environment = createTestEnvironment({ records });
+  const router = createRouter(appRoutes, {
+    adapter: createBrowserAdapter(),
+    notFound: notFoundRoute,
+    hydratedState: {
+      href: CATALOG_URL,
+      kind: "route",
+      routeId: "components",
+      status: 200,
+    },
+    context: { environment },
+  });
+
+  return hydrateRoot(
+    container,
+    <Shell context={{ environment }} router={router} />,
+    { onRecoverableError },
+  );
+};
 
 describe("client-side navigation over a hydrated app", () => {
   const roots: Root[] = [];
@@ -135,9 +149,7 @@ describe("client-side navigation over a hydrated app", () => {
     for (const container of containers.splice(0)) {
       container.remove();
     }
-    delete (window as TestWindow).__INITIAL_DATA__;
     window.history.pushState({}, "", "/");
-    setPrefetchEnvironment(undefined);
     vi.unstubAllGlobals();
   });
 
@@ -153,10 +165,6 @@ describe("client-side navigation over a hydrated app", () => {
     expect(serverHtml).toContain("<title>Components — Pragma docs</title>");
 
     window.history.pushState({}, "", CATALOG_URL);
-    (window as TestWindow).__INITIAL_DATA__ = {
-      url: CATALOG_URL,
-      relay: { records: journeyRecords },
-    };
 
     const container = document.createElement("div");
     container.innerHTML = serverHtml;
@@ -164,9 +172,15 @@ describe("client-side navigation over a hydrated app", () => {
     containers.push(container);
     const onRecoverableError = vi.fn();
     await act(async () => {
-      roots.push(hydrateApp(container, { onRecoverableError }));
+      roots.push(hydrate(container, journeyRecords, onRecoverableError));
     });
     expect(onRecoverableError).not.toHaveBeenCalled();
+    const navigation = container.querySelector('nav[aria-label="Lenses"]');
+    const lensLink = () =>
+      container.querySelector<HTMLAnchorElement>(
+        `nav[aria-label="Lenses"] a[href="${CATALOG_URL}"]`,
+      );
+    expect(lensLink()?.getAttribute("aria-current")).toBe("page");
 
     // Forward: click through to the entity page. The click drives the real
     // router (pushState → performLoad → store publish → Outlet re-render);
@@ -187,12 +201,16 @@ describe("client-side navigation over a hydrated app", () => {
     expect(window.location.pathname).toBe(
       "/components/ds%3Aglobal.component.button",
     );
-
-    // Back: the rail's Components lens entry returns to the catalog —
-    // the reverse hook-count transition, which must be just as silent.
-    const catalogLink = container.querySelector<HTMLAnchorElement>(
-      `nav[aria-label="Primary"] a[href="${CATALOG_URL}"]`,
+    // The frame stayed mounted, and the lens is still marked: the entity
+    // page names the catalog in `meta.lensOf`.
+    expect(container.querySelector('nav[aria-label="Lenses"]')).toBe(
+      navigation,
     );
+    expect(lensLink()?.getAttribute("aria-current")).toBe("true");
+
+    // Back: the navigation's Components entry returns to the catalog —
+    // the reverse hook-count transition, which must be just as silent.
+    const catalogLink = lensLink();
     expect(catalogLink).toBeTruthy();
     await act(async () => {
       catalogLink?.click();

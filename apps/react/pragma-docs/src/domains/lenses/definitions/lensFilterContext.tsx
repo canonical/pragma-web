@@ -17,7 +17,7 @@ import { DEFAULT_LENS_FILTER, type LensFilter } from "./lensFilter.js";
  * The mode strip is rendered by `Shell`, which reads the active route's
  * static `meta` and mounts the claimed `Controls`/`Status` components
  * itself. The strip therefore lives OUTSIDE the page's React subtree — a
- * sibling of the canvas, not a descendant. `StripSlotsEntry` is plain
+ * sibling of the canvas, not a descendant. `StripSlots` is plain
  * route data (component TYPES, never elements), so there is no prop path
  * from `DefinitionsExplorer` up to the chips: the toolbar is mounted by
  * the frame, above the state it needs to read and write.

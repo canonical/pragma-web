@@ -104,11 +104,17 @@ All hooks and `Link` default to `RegisteredRouteMap`. Register your route map on
 declare module "@canonical/router-react" {
   interface RouterRegister {
     routes: typeof routes;
+    meta: AppRouteMeta; // optional: types every route's `meta`
+    context: AppContext; // optional: types the value every `warm` receives
   }
 }
 ```
 
-Explicit generics (`<typeof routes>`) still work as an escape hatch for multi-router apps or library code.
+A declared `meta` is checked at each `route()` call and typed wherever a route is read (`router.routes[name].meta`, `match.route.meta`). Without it, `meta` is `Readonly<Record<string, unknown>>`.
+
+A declared `context` types the `context` option of `createRouter` and the `context` every `warm` receives (see [Data ownership](#data-ownership)). Once declared, `createRouter` requires the option. Without it, `context` is optional and typed `unknown`. The declaration covers the whole program: every `createRouter` call must then pass `context`, including test routers, a server-side matcher router and Storybook routers. To keep the option optional, declare `context: AppContext | undefined`.
+
+Explicit generics (`<typeof routes>`) still work as an escape hatch for multi-router apps or library code. They cover the route map only: `meta` and `context` come from the declaration alone.
 
 Important distinction:
 
@@ -139,6 +145,49 @@ function UserProfile({ id }: { id: string }) {
   return <h1>{data.name}</h1>;
 }
 ```
+
+When `warm()` needs an application value, such as a Relay environment or the query client, pass it as `createRouter`'s `context` option rather than importing a module-level singleton. On the server, each request builds its router with its own value:
+
+```tsx
+const entityRoute = route({
+  url: "/entities/:uri",
+  // Resolve when the data is in the store, so the server's warmRoute can
+  // wait for it; end the subscription when `signal` aborts, which cancels
+  // the request.
+  warm: ({ uri }, _search, { signal, context }) =>
+    new Promise<void>((resolve, reject) => {
+      if (signal.aborted) return resolve();
+      let subscription: { unsubscribe(): void } | undefined;
+      const stop = () => {
+        subscription?.unsubscribe();
+        resolve();
+      };
+      // Listen first: a query the store already holds completes during
+      // subscribe, and its completion must remove the listener.
+      signal.addEventListener("abort", stop, { once: true });
+      subscription = fetchQuery(
+        context.environment,
+        EntityPageQuery,
+        { uri },
+        { fetchPolicy: "store-or-network" },
+      ).subscribe({
+        complete: () => {
+          signal.removeEventListener("abort", stop);
+          resolve();
+        },
+        error: (error: Error) => {
+          signal.removeEventListener("abort", stop);
+          reject(error);
+        },
+      });
+    }),
+  content: ({ params }) => <EntityPage uri={params.uri} />,
+});
+
+const router = createRouter({ entity: entityRoute }, { adapter, context: { environment } });
+```
+
+The value reaches `warm()` only: there is no hook for it, and components get their environment from their data library's own provider.
 
 ## Error handling
 
@@ -182,17 +231,28 @@ import { Component, type ReactNode } from "react";
 interface ErrorBoundaryProps {
   readonly children: ReactNode;
   readonly fallback: (error: unknown) => ReactNode;
+  readonly resetKey: string;
 }
 
 interface ErrorBoundaryState {
   readonly error: unknown | null;
+  readonly resetKey: string;
 }
 
 class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  state: ErrorBoundaryState = { error: null };
+  state: ErrorBoundaryState = { error: null, resetKey: this.props.resetKey };
 
-  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+  static getDerivedStateFromError(error: unknown): Partial<ErrorBoundaryState> {
     return { error };
+  }
+
+  static getDerivedStateFromProps(
+    props: ErrorBoundaryProps,
+    state: ErrorBoundaryState,
+  ): ErrorBoundaryState | null {
+    return props.resetKey === state.resetKey
+      ? null
+      : { error: null, resetKey: props.resetKey };
   }
 
   render(): ReactNode {
@@ -203,14 +263,30 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 }
 
 // A plain boundary sticks in its error state after the user navigates away.
-// Key it by the location so navigation remounts it fresh:
+// Reset it when the location changes. Do not key it by the location: a key
+// remounts its whole subtree, kept wrappers included, on every navigation.
 function RouteErrorGate({ children }: { children: ReactNode }) {
   const { href } = useRoute();
 
   return (
-    <ErrorBoundary key={href} fallback={(error) => <CrashPage error={error} />}>
+    <ErrorBoundary resetKey={href} fallback={(error) => <CrashPage error={error} />}>
       {children}
     </ErrorBoundary>
+  );
+}
+```
+
+The same applies inside a wrapper. `Outlet` keeps a wrapper mounted while you move between routes that share it, so an error boundary or a mount effect placed in a wrapper no longer resets per route. Reset it on `href`, as `RouteErrorGate` does:
+
+```tsx
+import type { WrapperComponentProps } from "@canonical/router-core";
+
+function SectionLayout({ children }: WrapperComponentProps<ReactNode>) {
+  return (
+    <section>
+      <SectionNav />
+      <RouteErrorGate>{children}</RouteErrorGate>
+    </section>
   );
 }
 ```
@@ -427,7 +503,9 @@ hydrateRoot(
 
 ### `Outlet`
 
-`Outlet` subscribes to router state, builds the matched subtree with `createElement`, and wraps it in `Suspense`.
+`Outlet` subscribes to router state, builds the matched subtree with `createElement`, and wraps each layer in its own `Suspense`: every wrapper keyed by its `id`, the route content keyed by the route name.
+
+A wrapper stays mounted across a navigation, with its state, effects and DOM, when it sits at the same position in both routes' `wrappers` chains, with the same `id` (a router rejects two wrapper definitions that share an id, so the same id always means the same component), and every wrapper outside it does too. Any other wrapper remounts. The content remounts when the route name changes; a navigation within one route (new params or search) updates it in place. Something inside a kept wrapper that must reset per route, such as an error boundary, resets on `href` (see [Error handling](#error-handling)). A layer that suspends shows `fallback` in its place; the wrappers outside it stay rendered.
 
 It does **not** call `router.render()`. Core `render()` invokes the route's content and each wrapper as plain functions, which gives them no fiber of their own — every hook they declare would attach to `Outlet`'s hook list, and navigating between routes whose components declare different numbers of hooks would throw *"Rendered fewer hooks than expected"*. Constructing elements instead gives each component its own fiber, so its hooks belong to it. `render()` remains the correct shape for a non-React consumer.
 
@@ -463,7 +541,7 @@ The reference integration lives in [apps/react/boilerplate-vite](../../../apps/r
 
 - domain-colocated route modules assembled into one flat map
 - a shell-as-layout wrapper applied with `group()`
-- SSR with real HTTP statuses and redirects (`resolveRouteDisposition` in its server entry) and hydration via `readDehydratedState()`
+- SSR with real HTTP statuses and redirects (`resolveRoute` and `warmRoute` in `src/server/renderPage.tsx`) and hydration from the embedded router state
 - a route-level `warm` hook priming the Relay store, read by the component's own query hook
 - an auth middleware redirect flow
 - a static redirect route answering 301

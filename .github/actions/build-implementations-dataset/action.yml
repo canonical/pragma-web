@@ -1,0 +1,20 @@
+name: Build the implementations dataset
+description: Concatenates the implementation graph's Turtle files into one release file, in sorted order, for knowledge-graph ingestion.
+inputs:
+  source:
+    description: "The folder whose `.ttl` files make up the dataset, searched recursively."
+    required: true
+  file:
+    description: "The dataset file to write, relative to the repository root."
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Concatenate the Turtle files
+      shell: bash
+      # The inputs go through the environment, not the command line, so no
+      # expression is expanded into the shell script.
+      env:
+        SOURCE: ${{ inputs.source }}
+        FILE: ${{ inputs.file }}
+      run: '"$GITHUB_ACTION_PATH/build-implementations-dataset.sh" "$SOURCE" "$FILE"'

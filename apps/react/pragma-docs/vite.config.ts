@@ -9,8 +9,8 @@ import { assertReleaseGraphqlUrl } from "./src/relay/graphqlBuild.js";
 
 // Path aliases are declared as Node subpath imports in package.json "imports",
 // resolved natively by Vite — no resolver plugin. There is one per domain and
-// each names that domain's barrel (#lib/Shell, #domains/lenses, #relay,
-// #server). Two declared exceptions: #relay/__generated__/* is the sole
+// each names that domain's barrel (#lib/SiteFrame, #domains/lenses, #relay).
+// Two declared exceptions: #relay/__generated__/* is the sole
 // wildcard, because relay-compiler owns that directory and writes no barrel
 // for it; and #graphql-endpoint points at a FILE, because graphqlEndpoint.ts
 // must keep its zero imports — the graph process pins graphql v17, and routing
@@ -18,10 +18,9 @@ import { assertReleaseGraphqlUrl } from "./src/relay/graphqlBuild.js";
 const PORT = Number(process.env.PORT) || undefined;
 
 // `build:server` runs `vite build --mode server` to compile the two server
-// renderers in a single pass. Each is a separate, individually-instantiated
-// Lego brick, so they are named Rollup inputs — the build emits
-// `dist/server/renderer.js` (the JSX app) + `dist/server/sitemap.js` (the XML
-// sitemap), which the preview servers import directly. Client builds require an
+// renderers in a single pass, as named Rollup inputs — the build emits
+// `dist/server/page.js` (the page step) + `dist/server/sitemap.js` (the XML
+// sitemap), which the preview server imports directly. Client builds require an
 // explicit GraphQL endpoint unless they opt into `preview` mode for local use.
 export default defineConfig(({ mode }) => ({
   // Relay's `graphql\`...\`` tags must be rewritten into imports of the
@@ -77,7 +76,7 @@ export default defineConfig(({ mode }) => ({
           outDir: "dist/server",
           rollupOptions: {
             input: {
-              renderer: "src/server/renderer.tsx",
+              page: "src/server/page.tsx",
               sitemap: "src/sitemap/renderer.ts",
             },
           },
@@ -95,12 +94,13 @@ export default defineConfig(({ mode }) => ({
     // future @canonical dependency is handled.
     //
     // The Relay packages (react-relay, relay-runtime, relay-runtime-network,
-    // graphql) stay externalised like react itself. Two packaging defects
-    // made that possible and are fixed via `patchedDependencies` (see
-    // patches/): react-relay's CJS exports are member expressions
-    // cjs-module-lexer cannot detect (breaking named imports under Node SSR
-    // and Vite's dev module runner), and relay-runtime-network@0.1.0 ships an
-    // `imports` map pointing at its unpublished src/ directory.
+    // graphql) stay externalised like react itself. One packaging defect
+    // stood in the way and is fixed via `patchedDependencies` (see patches/):
+    // react-relay's CJS exports are member expressions cjs-module-lexer
+    // cannot detect (breaking named imports under Node SSR and Vite's dev
+    // module runner). relay-runtime-network 0.1.2 resolves its own modules;
+    // the `imports` map 0.1.0 shipped, which pointed at its unpublished src/,
+    // is gone.
     noExternal: [/^@canonical\//],
   },
 }));
