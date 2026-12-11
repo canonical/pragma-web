@@ -306,6 +306,32 @@ MAAS and LXD trees mirror those apps' real navigation.
             label: "Maintenance window",
             icon: "warning",
           },
+          {
+            key: "project-settings",
+            label: "Settings",
+            icon: "settings",
+            secondary: {
+              title: "Project settings",
+              items: [
+                {
+                  key: "general",
+                  label: "General",
+                  items: [
+                    { url: "/project/settings/profile", label: "Profile" },
+                    { url: "/project/settings/quotas", label: "Quotas" },
+                  ],
+                },
+                {
+                  key: "access",
+                  label: "Access",
+                  items: [
+                    { url: "/project/settings/members", label: "Members" },
+                    { url: "/project/settings/tokens", label: "API tokens" },
+                  ],
+                },
+              ],
+            },
+          },
         ],
       },
       {

@@ -54,6 +54,12 @@
       padding-block: var(--dimension-050);
       padding-inline: var(--dimension-025);
       background: var(--color-background-logo);
+
+      /* Shift the brand glyph 1px down visually (3px bottom inset) without
+        moving .logo-mark's flex baseline, keeping .title baselined 1px above. */
+      & > * {
+        translate: 0 1px;
+      }
     }
 
     /* The application name, single-line and truncating. */
@@ -94,6 +100,10 @@
         margin-inline-end: 0;
       }
 
+      & > .tooltip-area {
+        margin-block-start: var(--dimension-050);
+      }
+
       /* Visually hidden, not removed: it still names the logo link. */
       .title {
         position: absolute;
@@ -129,6 +139,10 @@
 
         & > .logo {
           margin-inline-end: auto;
+        }
+
+        & > .tooltip-area {
+          margin-block-start: 0;
         }
 
         .title {
