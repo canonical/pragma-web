@@ -33,11 +33,11 @@
 
       & > .trigger {
         height: 100%;
-        display: grid;
-        grid-template-columns: 1fr auto;
+        display: flex;
         align-items: center;
         width: 100%;
-        padding: var(--dimension-100);
+        padding-block: 0;
+        padding-inline: var(--dimension-100);
         box-sizing: border-box;
         color: var(--color-text);
         font-family: var(--typography-text-primary-font-family);
@@ -45,14 +45,14 @@
         font-weight: var(--typography-text-primary-font-weight);
         line-height: var(--typography-text-primary-line-height);
         letter-spacing: var(--typography-text-primary-letter-spacing);
-        background: var(--color-foreground-input);
+        background: var(--color-foreground-input-layer2);
         border: none;
         border-block-end: var(--dimension-stroke-thickness-medium) solid
           var(--color-border);
         cursor: pointer;
 
         &:hover {
-          background: var(--color-foreground-input-hover);
+          background: var(--color-foreground-input-layer2-hover);
         }
 
         & > .row {
@@ -61,6 +61,7 @@
           justify-content: space-between;
           gap: var(--sidenav-icon-gap);
           width: 100%;
+          min-width: 0;
         }
       }
     }
