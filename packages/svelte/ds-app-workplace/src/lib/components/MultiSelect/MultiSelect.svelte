@@ -43,6 +43,7 @@
   let selectionCleared = $state(false);
   // Choices made while open, applied once on close so the page and trigger update together.
   let draft = $state<string[]>();
+  let selectionAtOpen: ReadonlySet<string> = new Set();
 
   const { triggerAttachment, targetAttachment, targetStyle } = usePositionArea(
     () => "block-end span-inline-end",
@@ -148,11 +149,22 @@
     controls[next]?.focus();
   }
 
+  function matchesSelection(
+    choices: readonly string[],
+    selection: ReadonlySet<string>,
+  ): boolean {
+    return (
+      choices.length === selection.size &&
+      choices.every((value) => selection.has(value))
+    );
+  }
+
   function handleBeforeToggle(event: ToggleEvent): void {
     open = event.newState === "open";
     if (open) {
       focusedValue = undefined;
-      draft = [...selectedValues];
+      selectionAtOpen = selectedValues;
+      draft = [...selectionAtOpen];
       return;
     }
     const choices = draft;
@@ -163,8 +175,8 @@
       choices &&
       !disabled &&
       !loading &&
-      (choices.length !== selectedValues.size ||
-        choices.some((value) => !selectedValues.has(value)))
+      !matchesSelection(choices, selectionAtOpen) &&
+      !matchesSelection(choices, selectedValues)
     )
       onchange(choices);
   }
@@ -301,7 +313,9 @@
 <!-- @component
 `MultiSelect` is a searchable filter with native checkboxes. Pass the selected
 values as `selected` and update them in `onchange`, which fires once when the
-panel closes, and only if the selection changed. Filtered-out selections are
+panel closes, and only if the draft differs from both the opening selection
+and the consumer's current value. Closing without edits preserves external
+selection updates. Filtered-out selections are
 preserved. Selected options are listed first. The trigger shows the empty label,
 the single choice, or the formatted count. Supply translated labels and a unique
 value for each option.

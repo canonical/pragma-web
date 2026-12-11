@@ -280,6 +280,29 @@ describe("MultiSelect", () => {
     await expect.element(design).not.toBeChecked();
   });
 
+  it("preserves an external selection when the panel closes without edits", async () => {
+    const onchange = vi.fn();
+    const page = await render(Fixture, { ...props, onchange });
+    await page.getByRole("button", { name: "Discipline All" }).click();
+    await page.rerender({ selected: ["design"] });
+    await expect
+      .element(
+        page.getByRole("button", { name: "Discipline Design", expanded: true }),
+      )
+      .toBeVisible();
+
+    await userEvent.keyboard("{Escape}");
+    expect(onchange).not.toHaveBeenCalled();
+    await expect
+      .element(
+        page.getByRole("button", {
+          name: "Discipline Design",
+          expanded: false,
+        }),
+      )
+      .toHaveFocus();
+  });
+
   it("does not open when disabled or loading", async () => {
     const disabledPage = await render(MultiSelect, {
       ...props,
