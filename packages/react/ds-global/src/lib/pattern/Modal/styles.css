@@ -94,6 +94,8 @@
     border: none;
     border-radius: var(--modal-border-radius);
 
+    margin: auto;
+
     /*
       A closed <dialog> is `display: none` by user-agent rule. Declaring display
       unconditionally here would beat that and leave the modal permanently
