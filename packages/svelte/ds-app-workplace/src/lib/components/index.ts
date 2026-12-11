@@ -1,5 +1,6 @@
 export * from "./Button/index.js";
 export * from "./Card/index.js";
+export * from "./ContextualMenu/index.js";
 export * from "./DropdownButton/index.js";
 export * from "./Example/index.js";
 export * from "./KeyboardKey/index.js";

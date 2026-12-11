@@ -1,0 +1,109 @@
+@layer ds.components.apps-workplace {
+  .ds.contextual-menu {
+    display: inline-flex;
+
+    > .trigger:not(:has(> .label)) {
+      --button-padding-inline-end: var(--dimension-100);
+
+      box-sizing: border-box;
+      block-size: var(--density-line-height-effective, var(--dimension-400));
+      align-items: center;
+      padding-block: 0;
+    }
+
+    .contextual-menu-surface {
+      position: fixed;
+      inset: auto;
+      box-sizing: border-box;
+      inline-size: max-content;
+      min-inline-size: min(12rem, calc(100vw - var(--dimension-200)));
+      max-inline-size: min(24rem, calc(100vw - var(--dimension-200)));
+      max-block-size: calc(100dvh - var(--dimension-200));
+      margin: var(--dimension-050) 0;
+      padding: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      color: var(--surface-color-text, var(--color-text));
+      background: var(--surface-color-background, var(--color-background));
+      border: var(--dimension-stroke-thickness-medium) solid
+        var(--color-border-muted);
+      box-shadow: var(--contextual-menu-shadow, 0 2px 8px rgb(0 0 0 / 15%));
+      font: inherit;
+
+      /* A submenu sits flush with the item that opened it. */
+      &.submenu {
+        margin: 0;
+      }
+
+      > hr {
+        margin: 0;
+        border: 0;
+        border-block-start: var(--dimension-stroke-thickness-medium) solid
+          var(--color-border-muted);
+      }
+
+      /* Spacing follows the React global ContextualMenu item. */
+      > [role="menuitem"],
+      > [role="none"] > [role="menuitem"] {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--dimension-050);
+        inline-size: 100%;
+        padding: var(--dimension-050) var(--dimension-200);
+        color: inherit;
+        background: transparent;
+        border: 0;
+        font: inherit;
+        line-height: var(--dimension-300);
+        text-align: start;
+        cursor: pointer;
+        overflow-wrap: anywhere;
+
+        &:hover,
+        &[aria-expanded="true"] {
+          background: var(
+            --hover--color-foreground-ghost,
+            var(--color-background-active)
+          );
+        }
+
+        &:focus-visible {
+          outline: var(--focus-outline-width, 2px) solid
+            var(--color-focus-ring, currentColor);
+          outline-offset: -2px;
+        }
+
+        &[aria-disabled="true"] {
+          color: var(--color-text-disabled, GrayText);
+          cursor: not-allowed;
+        }
+
+        .submenu-chevron {
+          flex: none;
+          inline-size: var(--dimension-200);
+          block-size: var(--dimension-200);
+
+          &:dir(rtl) {
+            transform: scaleX(-1);
+          }
+        }
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ds.contextual-menu .contextual-menu-surface {
+      border-color: CanvasText;
+      box-shadow: none;
+
+      > hr {
+        border-color: CanvasText;
+      }
+
+      [role="menuitem"]:focus-visible {
+        outline-color: Highlight;
+      }
+    }
+  }
+}
