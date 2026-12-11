@@ -53,11 +53,7 @@
     --accordion-item-header-padding-inline: var(--dimension-200);
 
     --accordion-item-content-padding-inline: var(--dimension-200);
-    /* Split block padding in baseline multiples (dimension-100 = 1 bU): one
-       rung on top (header -> content), a wider gap at the bottom (content ->
-       divider). The [open] rule below subtracts the divider's thickness from
-       the bottom pad, so painted padding + divider stays a whole baseline
-       multiple. */
+    /* Vertical content padding in baseline multiples (dimension-100 = 1 bU). */
     --accordion-item-content-padding-block: var(--dimension-100);
     --accordion-item-content-padding-block-end: var(--dimension-200);
 
@@ -250,10 +246,6 @@
     box-sizing: border-box;
     color: var(--accordion-item-color-text);
 
-    /* Split block padding: the start (header -> content) is one density rung;
-       the end (content -> divider) is TWO of the same rung (design review:
-       16px — the comfortable rung doubled) — see the tokens above and the
-       density block below. */
     padding-block: var(--accordion-item-content-padding-block)
       var(--accordion-item-content-padding-block-end);
     padding-inline-start: var(--accordion-item-content-indent);
@@ -308,15 +300,8 @@
    * the h6-in-header case is owned by a later pass. The default (body-tier)
    * heading is exact. */
   :is(.comfortable, .dense, .app, .site, .docs) .ds.accordion-item {
-    /* The CONTENT panel's TOP gap (header -> content) consumes the density
-       system's semantic spacing rung — space-md — instead of the fixed 1 bU,
-       so it follows the density cell. The BOTTOM gap is re-declared HERE as
-       two of the same rung (a var() substituted at :root would capture the
-       :root rung and never follow this override): 16px comfy — the value the
-       design review asked for — 8px apps-dense. Every rung is a whole
-       baseline multiple, so the rhythm holds; the [open] divider
-       compensation reads the end token, so it follows automatically.
-       Outside a density scope the :root defaults stand. */
+    /* Follow the density spacing rung; re-declare block-end here so it resolves
+       against the overridden start value instead of the :root default. */
     --accordion-item-content-padding-block: var(
       --density-space-md,
       var(--dimension-100)
