@@ -32,6 +32,11 @@ export interface BindFieldOptions {
   additionalRegisterProps?:
     | RegisterOptions
     | ((props: Record<string, unknown>) => RegisterOptions);
+  /**
+   * The input always has a value (a range), so the field's `required` rule is
+   * not registered: it could never fail.
+   */
+  isAlwaysFilled?: boolean;
 }
 
 export type FieldBindingProps = {

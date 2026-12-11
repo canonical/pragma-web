@@ -157,7 +157,9 @@ posts it.
   a rule only the server can check.
 - **Make the owner agree with `enhance`'s reset.** After a successful post,
   `enhance` resets the form's fields, then replaces `form` with the answer,
-  which seeds a fresh derived owner. To empty the form, answer a success
+  which seeds a fresh derived owner. Each field writes the value the reset
+  restores to its binding: a text field empties, a range returns to its
+  default, and a multiple select to the selection it was first rendered with. To empty the form, answer a success
   without values, as above. To keep the values on screen, answer with them
   and stop the reset with `update({ reset: false })`:
 

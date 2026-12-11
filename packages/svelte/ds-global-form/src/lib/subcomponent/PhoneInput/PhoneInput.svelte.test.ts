@@ -161,10 +161,45 @@ describe("PhoneInput", () => {
       "+1 🇺🇸",
     ]);
     expect(select.name).toBe("tel-country");
+    expect(numberInput(page.container).name).toBe("tel-national");
     expect(select.getAttribute("aria-label")).toBe("Country");
     expect(numberInput(page.container).getAttribute("aria-label")).toBe(
       "Number",
     );
+  });
+
+  it("posts the E.164 number as its name once it runs in the browser", async () => {
+    const form = document.body.appendChild(document.createElement("form"));
+    onTestFinished(() => form.remove());
+    const page = await render(Bound, {
+      target: form,
+      props: { of: PhoneInput, countries, name: "tel", value: "" },
+    });
+    await userEvent.selectOptions(countrySelect(page.container), "CA");
+    await userEvent.type(numberInput(page.container), "4165550123");
+    await expect.poll(() => readBound(page.container)).toBe("+14165550123");
+    expect(Object.fromEntries(new FormData(form))).toEqual({
+      "tel-country": "CA",
+      "tel-national": "4165550123",
+      tel: "+14165550123",
+    });
+  });
+
+  it("posts nothing while disabled or unnamed", async () => {
+    const form = document.body.appendChild(document.createElement("form"));
+    onTestFinished(() => form.remove());
+    await render(PhoneInput, {
+      target: form,
+      props: { countries, name: "tel", value: "+15551234", disabled: true },
+    });
+    await render(PhoneInput, {
+      target: form,
+      props: { countries, value: "+15551234" },
+    });
+    await expect
+      .poll(() => form.querySelectorAll('input[type="hidden"]').length)
+      .toBe(1);
+    expect([...new FormData(form).keys()]).toEqual([]);
   });
 
   it("uses the bundled country dataset by default", async () => {

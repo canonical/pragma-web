@@ -15,9 +15,10 @@ export type PhoneInputProps = Omit<
   "type" | "value" | "name"
 > & {
   /**
-   * Name of the national-number input. The country selector is named
-   * `<name>-country`, so a form posted without JavaScript can be decoded with
-   * `decodePhone`.
+   * Name of the field. The national-number input posts as `<name>-national`
+   * and the country selector as `<name>-country`, with or without JavaScript,
+   * so `decodePhone` can rebuild the number on the server. A hidden input posts
+   * the E.164 number as `<name>`, empty without JavaScript.
    */
   name?: string;
   /**

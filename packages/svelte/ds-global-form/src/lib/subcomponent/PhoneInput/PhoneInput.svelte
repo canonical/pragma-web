@@ -66,6 +66,16 @@
   const display = $derived(
     formatPhone(digits, mask ? country.format : undefined),
   );
+  const e164 = $derived(digits ? `${country.dialCode}${digits}` : "");
+
+  // The hidden input holds the E.164 number only in the browser: without
+  // JavaScript it could not follow the edits, so the server renders it empty
+  // and the posted parts decide the number.
+  let mounted = $state(false);
+  // Marks the component mounted once it runs in the browser.
+  $effect(() => {
+    mounted = true;
+  });
 
   /** Writes the value for a country and national number, if it changed. */
   function emit(target: PhoneCountry, number: string) {
@@ -181,7 +191,7 @@
     {id}
     type="tel"
     class="number-input p"
-    {name}
+    name={name ? `${name}-national` : undefined}
     inputmode="tel"
     autocomplete="tel-national"
     pattern={ALLOWED_NUMBER_CHARACTERS}
@@ -194,7 +204,7 @@
     aria-label={ariaLabelledBy ? undefined : numberLabel}
     aria-labelledby={ariaLabelledBy}
     {...rest}
-  /></div>
+  />{#if name}<input type="hidden" {name} value={mounted ? e164 : ""} {disabled} />{/if}</div>
 
 <!-- @component
 Presentational phone input combining a country selector with a national-number
@@ -205,8 +215,9 @@ is always raw digits; `mask` only groups the display.
 The `id` and the field's ARIA wiring go on the number input, so the field label
 names it; the country `<select>` keeps its own "Country code" label. Without
 `aria-labelledby` the number input falls back to `numberLabel`. With a `name`,
-both controls post without JavaScript: the number as `<name>` and the country
-code as `<name>-country`, which `decodePhone` reads.
+the number posts as `<name>-national` and the country code as `<name>-country`,
+with or without JavaScript, and `decodePhone` rebuilds the number from them.
+A hidden input posts the E.164 number as `<name>`, empty without JavaScript.
 
 `import { PhoneInput } from "@canonical/svelte-ds-global-form";`
 

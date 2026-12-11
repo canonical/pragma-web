@@ -15,8 +15,9 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * The label names the number input; the country select keeps its own
- * "Country code" label. In a plain HTML submission the number posts as `phone`
- * and the selected country code as `phone-country`.
+ * "Country code" label. The number posts as `phone-national` and the selected
+ * country code as `phone-country`; a hidden `phone` carries the E.164 number,
+ * empty without JavaScript.
  */
 export const Default: Story = {
   args: { name: "phone", label: "Phone number" },
