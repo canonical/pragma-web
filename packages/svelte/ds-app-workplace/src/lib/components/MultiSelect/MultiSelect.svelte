@@ -2,6 +2,7 @@
   import { Button } from "@canonical/svelte-ds-global";
   import { ChevronDownIcon } from "@canonical/svelte-icons";
   import { usePositionArea } from "../../hooks/index.js";
+  import { Button as ClearButton } from "../Button/index.js";
   import type { MultiSelectProps } from "./types.js";
   import "./styles.css";
 
@@ -9,6 +10,9 @@
     label,
     allLabel,
     searchLabel,
+    clearLabel,
+    selectionClearedLabel,
+    keyboardInstructions,
     noMatchesLabel,
     resultCountLabel,
     selectedCountLabel,
@@ -27,13 +31,16 @@
   const labelId = `${componentId}-label`;
   const summaryId = `${componentId}-summary`;
   const panelId = `${componentId}-panel`;
+  const instructionsId = `${componentId}-instructions`;
   const anchorName = `--multi-select-${componentId}`;
 
   let root = $state<HTMLDivElement>();
   let panel = $state<HTMLDivElement>();
   let search = $state<HTMLInputElement>();
   let query = $state("");
+  let focusedValue = $state<string>();
   let open = $state(false);
+  let selectionCleared = $state(false);
   // Choices made while open, applied once on close so the page and trigger update together.
   let draft = $state<string[]>();
 
@@ -73,6 +80,11 @@
         )
       : orderedOptions;
   });
+  const tabStop = $derived(
+    visibleOptions.some((option) => option.value === focusedValue)
+      ? focusedValue
+      : visibleOptions[0]?.value,
+  );
 
   function close(restoreFocus = false): void {
     panel?.hidePopover();
@@ -125,21 +137,27 @@
     )
       return;
 
-    const inputs = Array.from(panel.querySelectorAll("input"));
-    const current = inputs.findIndex((input) => input === event.currentTarget);
+    const controls = Array.from(
+      panel.querySelectorAll<HTMLElement>("input, button"),
+    );
+    const current = controls.findIndex(
+      (control) => control === event.currentTarget,
+    );
     const next = current + (event.key === "ArrowDown" ? 1 : -1);
     event.preventDefault();
-    inputs[next]?.focus();
+    controls[next]?.focus();
   }
 
   function handleBeforeToggle(event: ToggleEvent): void {
     open = event.newState === "open";
     if (open) {
+      focusedValue = undefined;
       draft = [...selectedValues];
       return;
     }
     const choices = draft;
     draft = undefined;
+    selectionCleared = false;
     query = "";
     if (
       choices &&
@@ -176,9 +194,16 @@
 
   function toggle(value: string, checked: boolean): void {
     if (!draft || disabled || loading) return;
+    selectionCleared = false;
     draft = checked
       ? [...draft, value]
       : draft.filter((item) => item !== value);
+  }
+
+  function clearSelection(): void {
+    search?.focus();
+    draft = [];
+    selectionCleared = true;
   }
 
   $effect(() => {
@@ -229,18 +254,22 @@
       type="search"
       class="search"
       aria-label={searchLabel}
+      placeholder={searchLabel}
       autocomplete="off"
       onkeydown={handlePanelKeydown}
     />
     {#if visibleOptions.length}
-      <div class="options" tabindex="-1">
-        {#each visibleOptions as option (option.value)}
+      <span id={instructionsId} hidden>{keyboardInstructions}</span>
+      <div class="options" role="group" aria-labelledby={labelId} tabindex="-1">
+        {#each visibleOptions as option, index (option.value)}
           <label class="option">
             <input
               type="checkbox"
+              aria-describedby={index === 0 ? instructionsId : undefined}
               checked={checkedValues.has(option.value)}
-              onchange={(event) =>
-                toggle(option.value, event.currentTarget.checked)}
+              tabindex={option.value === tabStop ? 0 : -1}
+              onfocus={() => (focusedValue = option.value)}
+              onchange={(event) => toggle(option.value, event.currentTarget.checked)}
               onkeydown={handlePanelKeydown}
             />
             <span>{option.label}</span>
@@ -254,6 +283,18 @@
     >
       {status}
     </div>
+    <div aria-live="polite" class="visually-hidden">{selectionCleared ? selectionClearedLabel : ""}</div>
+    {#if checkedValues.size > 0}
+      <div class="footer">
+        <ClearButton
+          type="button"
+          importance="tertiary"
+          variant="link"
+          onclick={clearSelection}
+          onkeydown={handlePanelKeydown}
+        >{clearLabel}</ClearButton>
+      </div>
+    {/if}
   </div>
 </div>
 
@@ -265,9 +306,11 @@ preserved. Selected options are listed first. The trigger shows the empty label,
 the single choice, or the formatted count. Supply translated labels and a unique
 value for each option.
 
-Open the panel with the trigger or Down Arrow. Tab and the arrow keys move
-between the search field and the options. Space toggles a focused option without
-closing the panel. Tab from the last input applies the selection and moves to
+Open the panel with the trigger or Down Arrow. Tab moves between the search
+field, the list (one tab stop), and Clear selection when available. Up and Down
+move focus between options without selecting them. Space toggles a focused option without
+closing the panel. Clear selection removes even filtered-out choices and returns
+focus to the search field without changing the search. Tab from the last control applies the selection and moves to
 the next control. Shift+Tab from the search field and Escape both apply the
 selection and return focus to the trigger. Clicking outside also applies it.
 
@@ -276,6 +319,9 @@ selection and return focus to the trigger. Clicking outside also applies it.
   label="Discipline"
   allLabel="All"
   searchLabel="Search disciplines"
+  clearLabel="Clear selection"
+  selectionClearedLabel="Selection cleared."
+  keyboardInstructions="Use Up and Down to move between options and Space to select or deselect."
   noMatchesLabel="No matching disciplines"
   resultCountLabel={(count) => (count === 1 ? "1 result" : `${count} results`)}
   selectedCountLabel={(count) => `${count} selected`}

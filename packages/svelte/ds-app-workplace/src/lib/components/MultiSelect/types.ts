@@ -25,8 +25,14 @@ export interface MultiSelectProps
   label: string;
   /** Summary shown when there is no selection. */
   allLabel: string;
-  /** Accessible name of the search input. */
+  /** Accessible name and placeholder of the search input. */
   searchLabel: string;
+  /** Label for the button that clears all choices in this filter. */
+  clearLabel: string;
+  /** Announcement after the user clears the draft selection. */
+  selectionClearedLabel: string;
+  /** Accessible description of how to navigate and toggle the choices. */
+  keyboardInstructions: string;
   /** Message shown when there are no options matching the search. */
   noMatchesLabel: string;
   /** Formats the announcement of how many options match, including its plural form. */

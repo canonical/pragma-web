@@ -5,6 +5,11 @@ import MultiSelect from "./MultiSelect.svelte";
 import { props } from "./test.fixtures.js";
 import Fixture from "./test.fixtures.svelte";
 
+const longOptions = Array.from({ length: 60 }, (_, i) => ({
+  value: String(i),
+  label: `Choice ${i}`,
+}));
+
 describe("MultiSelect", () => {
   it("preserves hidden selections while filtering and applies them on close", async () => {
     const onchange = vi.fn();
@@ -124,27 +129,57 @@ describe("MultiSelect", () => {
     expect(onchange).not.toHaveBeenCalled();
     await userEvent.tab();
     await expect
+      .element(page.getByRole("button", { name: props.clearLabel }))
+      .toHaveFocus();
+    await userEvent.tab();
+    await expect
       .element(page.getByRole("button", { name: "Next control" }))
       .toHaveFocus();
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
     expect(onchange).toHaveBeenCalledExactlyOnceWith(["engineering"]);
   });
 
-  it("tabs directly from search to the first checkbox in a scrolling list", async () => {
-    const options = Array.from({ length: 60 }, (_, i) => ({
-      value: String(i),
-      label: `Choice ${i}`,
-    }));
-    const page = await render(Fixture, { ...props, options });
-    await page.getByRole("button", { name: "Discipline All" }).click();
-    const search = page.getByRole("searchbox");
-    await expect.element(search).toHaveFocus();
-    const first = page.getByRole("checkbox", { name: "Choice 0" });
-    await userEvent.tab();
-    await expect.element(first).toHaveFocus();
+  it("tabs directly into a scrolling list and back to the active choice from Clear", async () => {
+    const page = await render(Fixture, {
+      ...props,
+      options: longOptions,
+      selected: ["0"],
+    });
+    await page.getByRole("button", { name: "Discipline Choice 0" }).click();
+    await expect.element(page.getByRole("searchbox")).toHaveFocus();
     await userEvent.tab();
     await expect
-      .element(page.getByRole("checkbox", { name: "Choice 1", exact: true }))
+      .element(page.getByRole("checkbox", { name: "Choice 0" }))
+      .toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    const second = page.getByRole("checkbox", {
+      name: "Choice 1",
+      exact: true,
+    });
+    await expect.element(second).toHaveFocus();
+    await userEvent.tab();
+    await expect
+      .element(page.getByRole("button", { name: props.clearLabel }))
+      .toHaveFocus();
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    await expect.element(second).toHaveFocus();
+  });
+
+  it("tabs into the first visible match when search hides the active option", async () => {
+    const page = await render(Fixture, props);
+    await page.getByRole("button", { name: "Discipline All" }).click();
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}{Shift>}{Tab}{/Shift}");
+    const search = page.getByRole("searchbox");
+    await expect.element(search).toHaveFocus();
+    await search.fill("product");
+    await userEvent.tab();
+    await expect
+      .element(page.getByRole("checkbox", { name: "Product" }))
+      .toHaveFocus();
+    await userEvent.tab();
+    await expect
+      .element(page.getByRole("button", { name: "Next control" }))
       .toHaveFocus();
   });
 

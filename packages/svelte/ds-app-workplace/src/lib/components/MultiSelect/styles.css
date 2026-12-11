@@ -46,7 +46,7 @@
       box-sizing: border-box;
       min-inline-size: min(16rem, calc(100vw - 16px));
       max-inline-size: min(24rem, calc(100vw - 16px));
-      max-block-size: min(24rem, calc(100dvh - 16px));
+      max-block-size: calc(100dvh - 16px);
       margin: var(--dimension-050, 4px) 0;
       padding: 0;
       color: var(--surface-color-text, var(--color-text, #000));
@@ -79,18 +79,34 @@
         border: 0;
         border-block-end: 1px solid var(--color-border-muted, currentColor);
         border-radius: 0;
+      }
 
-        &:focus-visible {
-          outline: var(--focus-outline-width, 2px) solid
-            var(--color-focus-ring, currentColor);
-          outline-offset: -2px;
-        }
+      > .search:focus-visible,
+      .option:has(> input:focus-visible) {
+        outline: var(--focus-outline-width, 2px) solid
+          var(--color-focus-ring, currentColor);
+        outline-offset: -2px;
       }
 
       > .options {
         min-block-size: 0;
+        max-block-size: calc(24rem - var(--dimension-400, 32px));
         overflow-y: auto;
         overscroll-behavior: contain;
+      }
+
+      > .footer {
+        display: flex;
+        flex: none;
+        justify-content: flex-end;
+        padding: var(--dimension-050, 4px) var(--dimension-150, 12px);
+        border-block-start: var(--dimension-stroke-thickness-medium, 1px) solid
+          var(--color-border-muted, rgb(0 0 0 / 20%));
+
+        > button {
+          min-block-size: var(--dimension-400, 32px);
+          align-items: center;
+        }
       }
 
       .option {
@@ -119,13 +135,12 @@
         }
       }
 
-      > [role="status"]:not(:empty) {
+      > .status:not(.visually-hidden):not(:empty) {
         padding: var(--dimension-050, 4px) var(--dimension-200, 16px);
         line-height: var(--dimension-300, 24px);
       }
 
-      /* Announced but not shown while there are matches to look at. */
-      > .status.visually-hidden {
+      > .visually-hidden {
         position: absolute;
         inline-size: 1px;
         block-size: 1px;
