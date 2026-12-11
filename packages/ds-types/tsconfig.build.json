@@ -6,8 +6,7 @@
     "types": [],
     "declaration": true,
     "declarationDir": "dist/types",
-    "declarationMap": true,
-    "sourceMap": true
+    "declarationMap": true
   },
   "include": ["src/**/*.ts"]
 }

@@ -209,7 +209,6 @@ Create `tsconfig.build.json`:
     "declaration": true,
     "declarationDir": "dist/types",
     "declarationMap": true,
-    "sourceMap": true,
     "types": ["node"]
   },
   "include": ["src/**/*.ts"],
