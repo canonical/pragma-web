@@ -98,7 +98,7 @@ describe("Choices Option", () => {
         onChange={() => {}}
       />,
     );
-    expect(container.querySelector(".ds.option-description")).toBeNull();
+    expect(container.querySelector(".ds.field-description")).toBeNull();
     // No dangling reference to a description that is not rendered.
     expect(screen.getByRole("radio")).not.toHaveAttribute("aria-describedby");
   });

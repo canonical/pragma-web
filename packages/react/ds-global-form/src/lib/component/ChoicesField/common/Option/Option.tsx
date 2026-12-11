@@ -62,7 +62,10 @@ const Option = ({
         {option.label}
       </Label>
       {option.description ? (
-        <p className="ds option-description" {...ariaProps.description}>
+        <p
+          className={["ds field-description", "p"].filter(Boolean).join(" ")}
+          {...ariaProps.description}
+        >
           {option.description}
         </p>
       ) : null}
