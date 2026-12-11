@@ -133,9 +133,14 @@ describe("findAutolinks", () => {
       `/a@${"b.".repeat(size / 2)}c1 /a@b.c1`.repeat(1),
     ];
     for (const text of texts) {
-      const start = performance.now();
-      findAutolinks(text);
-      expect(performance.now() - start).toBeLessThan(2_000);
+      // The least of three runs: load on the machine only ever adds time.
+      let least = Number.POSITIVE_INFINITY;
+      for (let run = 0; run < 3; run += 1) {
+        const start = performance.now();
+        findAutolinks(text);
+        least = Math.min(least, performance.now() - start);
+      }
+      expect(least).toBeLessThan(2_000);
     }
   });
 });

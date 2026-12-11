@@ -191,83 +191,78 @@ declare module "vitest" {
 
 const TAGS = ["Callout", "Icon", "Link"];
 
-/** How long a call takes, in milliseconds: the median of three runs. */
-function medianTime(call: () => unknown): number {
-  const times = Array.from({ length: 3 }, () => {
+/** The two sizes growth is compared at: 8 and 64 KiB, eight times apart. */
+const SMALL = 8_192;
+const LARGE = DEFAULT_LIMITS.maxLength;
+
+/**
+ * The most a family's time may grow from `SMALL` to `LARGE`: halfway, on a
+ * log scale, between linear growth (8 times) and quadratic growth (64
+ * times), so about 22.6 times.
+ */
+const GROWTH_LIMIT = Math.sqrt(8 * 64);
+
+/**
+ * Below this many milliseconds at `LARGE`, a family is never judged on its
+ * growth: its times are mostly noise, and nothing that fast can be slow
+ * enough to matter, however it grows. At `SMALL`, a time is counted as at
+ * least what linear growth would give at the floor, so a family that reads
+ * a small text in a fraction of a millisecond is not judged on a ratio a
+ * single preempted run at `LARGE` can inflate.
+ */
+const GROWTH_FLOOR = 20;
+
+/**
+ * How long a call takes, in milliseconds: the least of `runs` runs. Load on
+ * the machine only ever adds time, so the least is the run least disturbed.
+ */
+function leastTime(call: () => unknown, runs: number): number {
+  let least = Number.POSITIVE_INFINITY;
+  for (let run = 0; run < runs; run += 1) {
     const start = performance.now();
     call();
-    return performance.now() - start;
-  }).sort((a, b) => a - b);
-  return times[1] as number;
-}
-
-/** The text sizes growth is measured over: 16 to 128 KiB. */
-const GROWTH_SIZES = [16_384, 32_768, 65_536, 131_072];
-
-/**
- * The growth exponent between a linear routine (1) and a quadratic one (2):
- * a measured exponent below it is linear.
- */
-const GROWTH_THRESHOLD = 1.5;
-
-/** How many times a growth is measured before a verdict. */
-const GROWTH_ATTEMPTS = 3;
-
-/**
- * Measure how a routine's time grows with its input: the least-squares
- * slope of log time over log size across `GROWTH_SIZES`. A linear routine
- * measures about 1, a quadratic one about 2.
- */
-function measureGrowth(
-  calls: readonly (readonly [number, () => unknown])[],
-): number {
-  const points = calls.map(([size, call]) => [
-    Math.log(size),
-    Math.log(Math.max(0.05, medianTime(call))),
-  ]);
-  const mean = (values: number[]) =>
-    values.reduce((sum, value) => sum + value, 0) / values.length;
-  const meanX = mean(points.map(([x]) => x as number));
-  const meanY = mean(points.map(([, y]) => y as number));
-  let covariance = 0;
-  let variance = 0;
-  for (const [x, y] of points) {
-    covariance += ((x as number) - meanX) * ((y as number) - meanY);
-    variance += ((x as number) - meanX) ** 2;
+    least = Math.min(least, performance.now() - start);
   }
-  return covariance / variance;
+  return least;
 }
 
 /**
- * Measure a routine's growth up to `GROWTH_ATTEMPTS` times, after running
- * it once at every size so the engine has compiled it, and tell whether any
- * measure meets a verdict. Load on the machine makes a single measure stray
- * either way, so a verdict needs only one measure that shows it.
+ * Measure a routine at `SMALL` and `LARGE`, after one run of each so the
+ * engine has compiled it: the least time at each size, over `runs` runs.
  */
-function someGrowth(
+function measure(prepare: (size: number) => () => unknown, runs: number) {
+  const small = prepare(SMALL);
+  const large = prepare(LARGE);
+  small();
+  large();
+  return { small: leastTime(small, runs), large: leastTime(large, runs) };
+}
+
+/**
+ * Tell whether a routine's time grows faster than linearly: more than
+ * `GROWTH_LIMIT` times from `SMALL` to `LARGE`, over at least
+ * `GROWTH_FLOOR` milliseconds at `LARGE`, measured again with more runs
+ * before the verdict, so one disturbed measure cannot give it.
+ */
+function growsTooFast(
   prepare: (size: number) => () => unknown,
-  verdict: (exponent: number) => boolean,
+  first = measure(prepare, 3),
 ): boolean {
-  const calls = GROWTH_SIZES.map((size) => [size, prepare(size)] as const);
-  for (const [, call] of calls) {
-    call();
-  }
-  for (let attempt = 0; attempt < GROWTH_ATTEMPTS; attempt += 1) {
-    if (verdict(measureGrowth(calls))) {
-      return true;
-    }
-  }
-  return false;
+  const tooFast = ({ small, large }: { small: number; large: number }) =>
+    large >= GROWTH_FLOOR &&
+    large / Math.max(small, GROWTH_FLOOR / 8) > GROWTH_LIMIT;
+  return tooFast(first) && tooFast(measure(prepare, 9));
 }
 
 /**
- * A routine known to take quadratic time: it compares every 32nd character
- * of a text with every other 32nd one.
+ * A routine known to take quadratic time: it compares every 16th character
+ * of a text with every other 16th one: about a millisecond for the small
+ * size, under the floor's share, and about 80 at the large one.
  */
 function quadraticReference(text: string): number {
   let matches = 0;
-  for (let i = 0; i < text.length; i += 32) {
-    for (let j = 0; j < text.length; j += 32) {
+  for (let i = 0; i < text.length; i += 16) {
+    for (let j = 0; j < text.length; j += 16) {
       if (text.charCodeAt(i) === text.charCodeAt(j)) {
         matches += 1;
       }
@@ -276,70 +271,73 @@ function quadraticReference(text: string): number {
   return matches;
 }
 
+/**
+ * A routine known to take linear time, tens of milliseconds at the large
+ * size, past the floor, so the measure judges it.
+ */
+function linearReference(text: string): number {
+  let matches = 0;
+  for (let round = 0; round < 512; round += 1) {
+    for (let i = 0; i < text.length; i += 1) {
+      matches += text.charCodeAt(i) === 97 ? 1 : 0;
+    }
+  }
+  return matches;
+}
+
 describe("the time reading takes", () => {
+  it("tells a quadratic routine from a linear one on this machine", () => {
+    // A check of the measure itself, so its verdicts on the families mean
+    // something here: each verdict needs one of three measures to show it,
+    // since a preempted run of a few milliseconds can blur any one.
+    const quadratic = (size: number) => {
+      const text = "a".repeat(size * 2);
+      return () => quadraticReference(text);
+    };
+    const linear = (size: number) => {
+      const text = "a".repeat(size);
+      return () => linearReference(text);
+    };
+    const attempts = [0, 1, 2];
+
+    expect(attempts.some(() => growsTooFast(quadratic))).toBe(true);
+    expect(attempts.some(() => !growsTooFast(linear))).toBe(true);
+  }, 120_000);
+
   /**
-   * The bound on reading 64 KiB of any family: two seconds, or 30 times
-   * as long as reading 64 KiB of an ordinary document takes now, whichever
-   * is longer, so a machine loaded by other work does not fail the test
-   * while a slow family, hundreds of times slower, still does.
+   * The bound on reading 64 KiB of any family: two seconds, or 30 times as
+   * long as reading 64 KiB of an ordinary document takes now, whichever is
+   * longer, so a loaded machine does not fail the test while a slow family,
+   * hundreds of times slower, still does.
    */
-  const bound = () => {
-    const ordinary = (families[0] as (typeof families)[number])[1](
-      DEFAULT_LIMITS.maxLength,
-    ).slice(0, DEFAULT_LIMITS.maxLength);
-    readMarkdown(ordinary, { tags: TAGS });
-    return Math.max(
-      2_000,
-      30 * medianTime(() => readMarkdown(ordinary, { tags: TAGS })),
-    );
-  };
+  const ordinary = (families[0] as (typeof families)[number])[1](LARGE).slice(
+    0,
+    LARGE,
+  );
+  readMarkdown(ordinary, { tags: TAGS });
+  const bound = Math.max(
+    2_000,
+    30 * leastTime(() => readMarkdown(ordinary, { tags: TAGS }), 3),
+  );
+  const limits = { maxLength: Number.POSITIVE_INFINITY };
 
   it.each(families)(
-    "reads %s at 64 KiB in bounded time",
+    "reads %s at 64 KiB in bounded time, growing linearly",
     (_name, generate) => {
-      const text = generate(DEFAULT_LIMITS.maxLength).slice(
-        0,
-        DEFAULT_LIMITS.maxLength,
-      );
-      readMarkdown(text, { tags: TAGS });
+      const prepare = (size: number) => {
+        const text = generate(size).slice(0, size);
+        return () => readMarkdown(text, { tags: TAGS, limits });
+      };
+      const first = measure(prepare, 3);
 
-      // About 0.1 s on an idle machine.
-      expect(medianTime(() => readMarkdown(text, { tags: TAGS }))).toBeLessThan(
-        bound(),
-      );
+      // About 0.1 s at most on an idle machine.
+      expect(first.large).toBeLessThan(bound);
+      // Coverage instruments every branch and slows families unevenly, so
+      // growth is judged only on runs without it.
+      if (!inject("coverage")) {
+        expect(growsTooFast(prepare, first)).toBe(false);
+      }
     },
     60_000,
-  );
-
-  // Coverage instruments every branch, which slows some families more than
-  // others under load, so growth is measured only on runs without it.
-  it.skipIf(inject("coverage"))(
-    "grows linearly with the text in every family",
-    () => {
-      const limits = { maxLength: Number.POSITIVE_INFINITY };
-      // The measure must tell a quadratic routine from a linear one on this
-      // machine, under its current load, or its verdict means nothing.
-      expect(
-        someGrowth(
-          (size) => {
-            const text = "a".repeat(size);
-            return () => quadraticReference(text);
-          },
-          (exponent) => exponent >= GROWTH_THRESHOLD,
-        ),
-      ).toBe(true);
-      const superlinear = families.filter(
-        ([, generate]) =>
-          !someGrowth(
-            (size) => {
-              const text = generate(size).slice(0, size);
-              return () => readMarkdown(text, { tags: TAGS, limits });
-            },
-            (exponent) => exponent < GROWTH_THRESHOLD,
-          ),
-      );
-      expect(superlinear.map(([name]) => name)).toEqual([]);
-    },
-    300_000,
   );
 });
