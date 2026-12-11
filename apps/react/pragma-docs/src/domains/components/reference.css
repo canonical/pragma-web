@@ -1,0 +1,97 @@
+@layer app {
+  .site-frame:has(.component-reference, .components-catalog) {
+    --reference-gutter: 1rem;
+    --reference-body: var(--dimension-size-fontSize-350);
+    --reference-heading: var(--dimension-size-fontSize-700);
+    --reference-line: var(--space-300);
+    --reference-group: var(--ds-spacing-group, var(--space-300));
+    --reference-section: var(--ds-spacing-section, var(--dimension-900));
+    --reference-rule-inset: calc(
+      var(--ds-spacing-baseline, var(--baseline-height)) -
+      1px
+    );
+    /* Section rules: about 3:1 against the page in both themes, stronger
+       than the muted rules inside sections without reading as full ink. */
+    --reference-rule: color-mix(
+      in oklab,
+      var(--color-border) 75%,
+      var(--color-background)
+    );
+  }
+
+  .site-frame:has(.component-reference, .components-catalog)
+    > .prism-site-layout-page {
+    display: block;
+    padding: 0;
+    container: component-page / inline-size;
+  }
+
+  .component-reference,
+  .components-catalog {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 var(--reference-gutter);
+    padding: var(--reference-group) var(--reference-gutter)
+      var(--reference-section);
+    font-size: var(--reference-body);
+    line-height: var(--reference-line);
+    min-inline-size: 0;
+  }
+
+  /* Every heading but the catalog's group heading, which takes all of
+   * Pragma's h6 for the active context (Spec 027 FR-014). The exclusion adds
+   * no specificity. */
+  :is(.component-reference, .components-catalog)
+    :is(p, li, dt, dd, code, pre, th, td, h3, h4, h5, h6):not(
+      :where(.catalog-group-title)
+    ) {
+    --font-size: var(--reference-body);
+    --line-height: var(--reference-line);
+    font-size: var(--reference-body);
+    line-height: var(--reference-line);
+  }
+
+  :is(.component-reference, .components-catalog) :is(h1, h2) {
+    --font-size: var(--reference-heading);
+    --line-height: var(--space-600);
+    font-size: var(--reference-heading);
+    line-height: var(--space-600);
+    margin: 0;
+  }
+
+  :is(.component-reference, .components-catalog) h1 {
+    font-weight: 500;
+  }
+  :is(.component-reference, .components-catalog) h2 {
+    font-weight: 300;
+  }
+  :is(.component-reference, .components-catalog)
+    :is(h3, h4, h5, h6):not(:where(.catalog-group-title)) {
+    font-weight: 600;
+    margin: 0;
+  }
+  .reference-reading {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .reference-reading > :first-child {
+    margin-block-start: 0;
+  }
+
+  @media (width >= 620px) {
+    .site-frame:has(.component-reference, .components-catalog) {
+      --reference-gutter: 1.5rem;
+    }
+  }
+  @media (width >= 1036px) {
+    .site-frame:has(.component-reference, .components-catalog) {
+      --reference-gutter: 2rem;
+    }
+  }
+  @container component-page (width >= 620px) {
+    .component-reference,
+    .components-catalog {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+  }
+}

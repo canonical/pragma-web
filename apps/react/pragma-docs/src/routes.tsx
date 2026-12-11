@@ -17,7 +17,9 @@ import { marketingRoutes } from "#domains/marketing";
 import { playgroundRoutes } from "#domains/playground";
 import { searchRoutes } from "#domains/search";
 import type { StripSlots } from "#lib/ModeStrip";
+import type { PageVariant } from "#lib/ShellToolbar";
 import { SiteFrame } from "#lib/SiteFrame";
+import type { PageContents } from "#lib/SiteNavigation";
 
 /**
  * Every page but the 404 sits in the site frame. The Definitions lens's
@@ -83,6 +85,13 @@ export type AppRoutes = typeof appRoutes;
 export interface SiteRouteMeta extends PrismRouteMeta {
   /** What the route puts in the mode strip. */
   readonly strip?: StripSlots;
+  /**
+   * The ways the page can be shown, for the toolbar's Version menu. Absent
+   * on a page with one view.
+   */
+  readonly variants?: readonly PageVariant[];
+  /** The page's in-page index, which the side navigation lists under it. */
+  readonly contents?: PageContents;
 }
 
 declare module "@canonical/router-react" {

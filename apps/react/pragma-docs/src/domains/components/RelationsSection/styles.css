@@ -6,6 +6,7 @@
 @layer app {
   .ds.relations-section ul {
     padding-inline-start: var(--space-300, 1.5rem);
+    overflow-wrap: anywhere;
   }
 
   .ds.relations-section code {

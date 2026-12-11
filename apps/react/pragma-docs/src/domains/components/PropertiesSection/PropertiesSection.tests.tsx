@@ -24,6 +24,7 @@ const bareRecords = {
     'component(uri:"ds:global.component.bare")': {
       __ref: BARE_URI,
     },
+    'subcomponent(uri:"ds:global.component.bare")': null,
   },
   [BARE_URI]: {
     __id: BARE_URI,
@@ -34,6 +35,14 @@ const bareRecords = {
     summary: null,
     tier: null,
     version: null,
+    usage: null,
+    guidelines: null,
+    anatomyDsl: null,
+    anatomyClassic: null,
+    decisionLog: null,
+    "documentationStages(first:1)": {
+      __ref: "client:bare:documentationStages",
+    },
     properties: { __refs: [] },
     _meta: { __ref: "client:bare:meta" },
     "subcomponents(first:24)": {
@@ -69,6 +78,7 @@ const bareRecords = {
         ["variantOfs", "UIBlockConnection"],
         ["inheritsFroms", "UIBlockConnection"],
         ["specializedBies", "UIBlockConnection"],
+        ["documentationStages", "TagConnection"],
       ] as const
     ).flatMap(([field, typename]) => [
       [

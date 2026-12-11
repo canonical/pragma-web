@@ -12,4 +12,10 @@
   body {
     margin: 0;
   }
+
+  /* Tracking for small caps: 5%, the owner's value. Every small-caps
+   * treatment in the app reads this one property. */
+  :root {
+    --small-caps-tracking: 0.05em;
+  }
 }

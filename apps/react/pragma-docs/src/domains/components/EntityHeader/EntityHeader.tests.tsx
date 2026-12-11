@@ -4,7 +4,7 @@
  * captured fixture, never the network.
  */
 
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { FetchFunction } from "relay-runtime";
 import { describe, expect, it, vi } from "vitest";
 import componentEntityRecordsButton from "../__fixtures__/componentEntityRecordsButton.js";
@@ -26,10 +26,37 @@ describe("EntityHeader", () => {
     const header = container.querySelector(".ds.entity-header");
     expect(header).not.toBeNull();
     expect(header?.querySelector("code")?.textContent).toBe(BUTTON_URI);
-    expect(header?.textContent).toContain("tier: Global");
+    expect(header?.querySelector("dt")?.textContent).toBe("Tier");
+    expect(header?.querySelector("dd")?.textContent).toBe("Global");
     expect(header?.textContent).toContain(
       "Buttons trigger actions within an interface",
     );
     expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it("copies the compact identifier and reports clipboard failures", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    try {
+      render(
+        entityPageAt(
+          BUTTON_URI,
+          componentEntityRecordsButton,
+          createFetchSpy(),
+        ),
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+      await waitFor(() =>
+        expect(screen.getByRole("status")).toHaveTextContent("Copied"),
+      );
+      expect(writeText).toHaveBeenCalledWith(BUTTON_URI);
+      writeText.mockRejectedValueOnce(new Error("Clipboard denied"));
+      fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+      await waitFor(() =>
+        expect(screen.getByRole("status")).toHaveTextContent("Could not copy"),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

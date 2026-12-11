@@ -61,6 +61,37 @@ bun run relay:watch    # the same, re-running on change — pair with dev:*
 (`bun run build` in `packages/prism/pragma-provider`), because the script
 imports its built output.
 
+## Component reference preview
+
+The component detail and catalog use an eight-column content grid, collapsing
+to four columns below 620px of available content width. Detail headings and
+body text use two sizes; the metadata, prose, and native Button examples share
+the same reading keylines. The on-page index moves beside the article on wide
+screens. Graph data and Relay pagination remain the source of the content.
+
+For a local preview with the private spacing implementation, set
+`PRISM_SPACING_WORKTREE` to a checkout of the spacing branch whose
+dependencies are installed. Vite then resolves `@canonical/react-ds-global`,
+`@canonical/react-ds-app` and `@canonical/react-ds-global-form`, including
+files inside their builds such as stylesheets, to that checkout's sources, so
+every Pragma component on a page – the Button specimens, the side navigation,
+the toolbar controls – comes from the same branch. It also adds the branch's
+private spacing and typography sheets. React and React DOM stay single
+copies, and the server build resolves the same sources, so server rendering
+and hydration agree.
+
+The variable applies to `dev`, `build:client:preview` and `build:server`
+only. Any other build with it set fails instead of shipping private spacing
+source. Without the variable, every build uses the regular package
+dependencies. This is a preview integration, not a merge of the spacing
+branch.
+
+Catalog previews come from a verified screenshot atlas keyed by the graph's
+exact compact component identifiers. The atlas contains 70 React, Svelte, and
+Lit specimens; unmapped entries say "Preview unavailable". Captures show the
+light theme, not interactive or theme-switching specimens. Preserve that
+association when replacing or adding captures.
+
 ## Adding routes
 
 `summon` scaffolds the building blocks of the app so new features follow the

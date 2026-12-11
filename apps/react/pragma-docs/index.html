@@ -5,6 +5,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Native controls, scrollbars and the canvas follow the system until
+         the stylesheet loads; Pragma's tokens then set color-scheme on :root
+         and the .light or .dark class the theme choice adds. -->
+    <meta name="color-scheme" content="light dark" />
     <meta name="description" content="pragma-docs — a React application built with the Canonical design system, router, and SSR packages." />
     <link rel="icon" type="image/png" sizes="32x32" href="https://assets.ubuntu.com/v1/be7e4cc6-COF-favicon-32x32.png">
     <!-- No <title> here. The route page owns it, through <Head> from
