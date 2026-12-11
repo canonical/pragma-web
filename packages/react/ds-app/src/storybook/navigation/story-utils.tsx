@@ -6,13 +6,13 @@ import {
 } from "@canonical/storybook-addon-utils";
 import type { Decorator } from "@storybook/react-vite";
 import type { ReactNode } from "react";
-import type { LinkComponentProps } from "../../lib/SideNavigation/types.js";
+import type { LinkComponentProps } from "../../lib/component/SideNavigation/types.js";
 // The SideNavigation architecture tokens (--sidenav-*) used to ship globally
 // via @canonical/styles/navigation.css; they now live on SideNavigation's own
 // stylesheet. Import it here so standalone subcomponent stories (Header,
 // Footer, Item, CanonicalLogo, …) resolve them without mounting the whole
 // component.
-import "../../lib/SideNavigation/styles.css";
+import "../../lib/component/SideNavigation/styles.css";
 
 /**
  * Shared Storybook helpers for SideNavigation stories — the brand asset, the
@@ -27,9 +27,7 @@ import "../../lib/SideNavigation/styles.css";
 const CANONICAL_LOGO = "https://assets.ubuntu.com/v1/82818827-CoF_white.svg";
 
 export const Brand = (): ReactNode => (
-  <a href="/" aria-label="Home">
-    <img src={CANONICAL_LOGO} alt="Canonical" width={24} height={24} />
-  </a>
+  <img src={CANONICAL_LOGO} alt="" width={16} height={16} />
 );
 
 // CanonicalLogo is generated (component/react) and re-exported here so stories
