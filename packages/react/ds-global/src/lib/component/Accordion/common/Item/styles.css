@@ -69,9 +69,10 @@
       var(--accordion-item-header-gap)
     );
 
-    /* Keeps content lines readable: 40em of text, plus the inline padding. */
+    /* The longest readable line of content, and the panel that holds it. */
+    --accordion-item-content-measure: 40em;
     --accordion-item-content-max-width: calc(
-      40em +
+      var(--accordion-item-content-measure) +
       var(--accordion-item-content-indent) +
       var(--accordion-item-content-padding-inline)
     );
