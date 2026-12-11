@@ -13,6 +13,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { buildMachine, createMachineProvider } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 
 describe("regression 0056 — settings links spelled the query once per link", () => {
   it("spells the query once for every link the menu offers", () => {
@@ -35,7 +36,7 @@ describe("regression 0056 — settings links spelled the query once per link", (
           { id: "cores", header: "Cores" },
         ]}
         label="Machines"
-        settings={<DataTable.SettingsMenu />}
+        settings={<DataTableSettingsMenu />}
       />,
     );
     expect(markup.match(/<a [^>]*href=/g)?.length).toBeGreaterThan(3);

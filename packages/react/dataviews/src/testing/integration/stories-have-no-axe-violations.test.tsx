@@ -22,11 +22,11 @@ import * as filterOptionsStories from "../../lib/component/FilterOptions/FilterO
 import * as queryChipStories from "../../lib/component/QueryChip/QueryChip.stories.js";
 import * as queryInputStories from "../../lib/component/QueryInput/QueryInput.stories.js";
 import * as queryChipsStories from "../../lib/group/QueryChips/QueryChips.stories.js";
-import * as filtersStories from "../../lib/pattern/DataViews/common/controls/Filters/Filters.stories.js";
-import * as queryBarNarrowStories from "../../lib/pattern/DataViews/common/controls/QueryBar/QueryBar.narrow.stories.js";
-import * as queryBarQuickStories from "../../lib/pattern/DataViews/common/controls/QueryBar/QueryBar.quick.stories.js";
-import * as queryBarStories from "../../lib/pattern/DataViews/common/controls/QueryBar/QueryBar.stories.js";
-import * as panelStories from "../../lib/pattern/DataViews/common/controls/SortPanel/SortPanel.stories.js";
+import * as filtersStories from "../../lib/pattern/DataViews/common/controls/DataViewsFilters/DataViewsFilters.stories.js";
+import * as queryBarNarrowStories from "../../lib/pattern/DataViews/common/controls/DataViewsQueryBar/DataViewsQueryBar.narrow.stories.js";
+import * as queryBarQuickStories from "../../lib/pattern/DataViews/common/controls/DataViewsQueryBar/DataViewsQueryBar.quick.stories.js";
+import * as queryBarStories from "../../lib/pattern/DataViews/common/controls/DataViewsQueryBar/DataViewsQueryBar.stories.js";
+import * as panelStories from "../../lib/pattern/DataViews/common/controls/DataViewsSortPanel/DataViewsSortPanel.stories.js";
 import * as dataCardsStories from "../../lib/pattern/DataViews/common/renderers/DataCards/DataCards.stories.js";
 import * as dataChartStories from "../../lib/pattern/DataViews/common/renderers/DataChart/DataChart.stories.js";
 import * as dataChartWithTableStories from "../../lib/pattern/DataViews/common/renderers/DataChartWithTable/DataChartWithTable.stories.js";

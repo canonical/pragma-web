@@ -6,6 +6,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import {
+  DataViewsActionBar,
+  DataViewsFilters,
+  DataViewsPagination,
+  DataViewsSavedViews,
+  DataViewsSearch,
+  DataViewsTable,
+} from "../../lib/pattern/DataViews/index.js";
 import Component from "../../lib/pattern/DataViews/Provider.js";
 import { withAppScope } from "../../storybook/decorators/index.js";
 import type { MachineProvider } from "../../storybook/machines/index.js";
@@ -75,18 +83,18 @@ function Collection({
 }): ReactElement {
   return (
     <Component provider={provider} {...words}>
-      {provider.views === null ? null : <Component.SavedViews />}
-      <Component.Search label="Search machines" />
-      <Component.Filters />
+      {provider.views === null ? null : <DataViewsSavedViews />}
+      <DataViewsSearch label="Search machines" />
+      <DataViewsFilters />
       {children}
-      <Component.DataTable
+      <DataViewsTable
         columns={columns}
         label="Machines"
         selectable
         getRowLabel={(row) => row.name}
-        footer={<Component.Pagination sizes={[5, 10, 25]} />}
+        footer={<DataViewsPagination sizes={[5, 10, 25]} />}
       />
-      <Component.ActionBar />
+      <DataViewsActionBar />
     </Component>
   );
 }
@@ -125,17 +133,17 @@ ${nameMachineCode}`,
     store: true,
     query: "page=1&size=5",
     render: `<DataViews provider={provider}>
-  <DataViews.SavedViews />
-  <DataViews.Search label="Search machines" />
-  <DataViews.Filters />
-  <DataViews.DataTable
+  <DataViewsSavedViews />
+  <DataViewsSearch label="Search machines" />
+  <DataViewsFilters />
+  <DataViewsTable
     columns={columns}
     label="Machines"
     selectable
     getRowLabel={nameMachine}
-    footer={<DataViews.Pagination sizes={[5, 10, 25]} />}
+    footer={<DataViewsPagination sizes={[5, 10, 25]} />}
   />
-  <DataViews.ActionBar />
+  <DataViewsActionBar />
 </DataViews>`,
   }),
   render: function RenderConnectedParts(args) {
@@ -180,16 +188,16 @@ ${nameMachineCode}`,
   // every edit back.
   navigation: "createWindowNavigation({ platform })",
   render: `<DataViews provider={provider}>
-  <DataViews.Search label="Search machines" />
-  <DataViews.Filters />
-  <DataViews.DataTable
+  <DataViewsSearch label="Search machines" />
+  <DataViewsFilters />
+  <DataViewsTable
     columns={columns}
     label="Machines"
     selectable
     getRowLabel={nameMachine}
-    footer={<DataViews.Pagination sizes={[5, 10, 25]} />}
+    footer={<DataViewsPagination sizes={[5, 10, 25]} />}
   />
-  <DataViews.ActionBar />
+  <DataViewsActionBar />
 </DataViews>`,
 });
 

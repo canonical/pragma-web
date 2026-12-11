@@ -16,6 +16,13 @@ import {
   createColumns,
   DataTable,
 } from "../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import {
+  DataViewsActionBar,
+  DataViewsFilters,
+  DataViewsPagination,
+  DataViewsSearch,
+  DataViewsTable,
+} from "../lib/pattern/DataViews/index.js";
 import Component from "../lib/pattern/DataViews/Provider.js";
 import { PaginationBar } from "../lib/subcomponent/PaginationBar/index.js";
 import { withAppScope } from "../storybook/decorators/index.js";
@@ -144,11 +151,11 @@ export const PartialOverride: Story = {
     const provider = useMachineProvider({ query: "q=nothing&page=1&size=5" });
     return (
       <Component provider={provider} messages={OWN_WORDS}>
-        <Component.Search />
-        <Component.DataTable
+        <DataViewsSearch />
+        <DataViewsTable
           columns={columns}
           label="Machines"
-          footer={<Component.Pagination sizes={[5, 10]} />}
+          footer={<DataViewsPagination sizes={[5, 10]} />}
         />
       </Component>
     );
@@ -176,16 +183,16 @@ export const FrenchLocale: Story = {
     return (
       <div lang="fr">
         <Component provider={provider} messages={fr} labels={FRENCH_LABELS}>
-          <Component.Search />
-          <Component.Filters />
-          <Component.DataTable
+          <DataViewsSearch />
+          <DataViewsFilters />
+          <DataViewsTable
             columns={labelledColumns}
             label="Machines"
             selectable
             getRowLabel={readHostName}
-            footer={<Component.Pagination sizes={[5, 10]} />}
+            footer={<DataViewsPagination sizes={[5, 10]} />}
           />
-          <Component.ActionBar />
+          <DataViewsActionBar />
         </Component>
       </div>
     );
@@ -257,14 +264,14 @@ export const ArabicLocale: Story = {
     return (
       <div lang="ar" dir={getDirection(LOCALE_CONFIG, "ar")}>
         <Component provider={provider} messages={ar} labels={ARABIC_LABELS}>
-          <Component.Search />
-          <Component.DataTable
+          <DataViewsSearch />
+          <DataViewsTable
             columns={headedColumns}
             label="الأجهزة"
             selectable
-            footer={<Component.Pagination sizes={[5, 100]} />}
+            footer={<DataViewsPagination sizes={[5, 100]} />}
           />
-          <Component.ActionBar />
+          <DataViewsActionBar />
         </Component>
       </div>
     );
@@ -367,12 +374,12 @@ function LocalizedMachines(): ReactElement {
         ))}
       </fieldset>
       <Component provider={provider} messages={messages} labels={labels}>
-        <Component.Search />
-        <Component.DataTable
+        <DataViewsSearch />
+        <DataViewsTable
           columns={headedColumns}
           label={own.table}
           selectable
-          footer={<Component.Pagination sizes={[5, 10]} />}
+          footer={<DataViewsPagination sizes={[5, 10]} />}
         />
       </Component>
     </div>

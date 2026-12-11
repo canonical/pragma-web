@@ -26,7 +26,11 @@ import {
 import { createRestMachineSource } from "../../../../../../storybook/machines/sources/index.js";
 import pickStoryWords from "../../../../../../storybook/pickStoryWords.js";
 import type { StoryWords } from "../../../../../../storybook/types.js";
-import { DataViews } from "../../../index.js";
+import {
+  DataViewsFilters,
+  DataViewsPagination,
+  DataViewsTable,
+} from "../../../index.js";
 import { createColumns } from "../DataTable/index.js";
 import Component from "./DataChart.js";
 import { ConnectedDataChart as ConnectedChart } from "./index.js";
@@ -174,13 +178,13 @@ function CountsBesideFiltersMachines({
 }): ReactElement {
   return (
     <>
-      <DataViews.Filters />
+      <DataViewsFilters />
       <ConnectedChart type="bar" field="status" label={label} />
-      <DataViews.DataTable
+      <DataViewsTable
         columns={columns}
         label="Machines"
         getRowLabel={(row) => row.name}
-        footer={<DataViews.Pagination sizes={[5, 10]} />}
+        footer={<DataViewsPagination sizes={[5, 10]} />}
       />
     </>
   );
@@ -212,12 +216,12 @@ export const CountsBesideFilters: Story = {
   ],
 });`,
     render: `<DataViews provider={provider}>
-  <DataViews.Filters />
+  <DataViewsFilters />
   <DataChart type="bar" field="status" label="Machines by status" />
-  <DataViews.DataTable
+  <DataViewsTable
     columns={columns}
     label="Machines"
-    footer={<DataViews.Pagination sizes={[5, 10]} />}
+    footer={<DataViewsPagination sizes={[5, 10]} />}
   />
 </DataViews>`,
   }),
@@ -251,7 +255,7 @@ function RangeBesideFiltersMachines({
 }): ReactElement {
   return (
     <>
-      <DataViews.Filters />
+      <DataViewsFilters />
       <ConnectedChart type="range" field="cores" label={label} />
     </>
   );
@@ -272,7 +276,7 @@ export const RangeBesideFilters: Story = {
     imports: connectedImports,
     facets: ["status", "cores"],
     render: `<DataViews provider={provider}>
-  <DataViews.Filters />
+  <DataViewsFilters />
   <DataChart type="range" field="cores" label="Cores" />
 </DataViews>`,
   }),
@@ -335,7 +339,7 @@ export const Refreshing: Story = {
   ],
   render: ({ label }) => (
     <>
-      <DataViews.Filters />
+      <DataViewsFilters />
       <ConnectedChart type="bar" field="status" label={label} />
     </>
   ),

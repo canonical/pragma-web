@@ -1,4 +1,4 @@
-/** The patterns the package exports: the DataViews root and its exported renderer. */
+/** The patterns the package exports: the DataViews root, its parts and its exported renderer. */
 
 export type {
   DataTableColumn,
@@ -11,7 +11,6 @@ export {
 } from "./DataViews/common/renderers/DataTable/index.js";
 export type {
   DataViewsActionBarProps,
-  DataViewsDataTableProps,
   DataViewsFiltersProps,
   DataViewsPaginationProps,
   DataViewsProps,
@@ -22,6 +21,7 @@ export type {
   DataViewsSavedViewsProps,
   DataViewsSearchProps,
   DataViewsSortPanelProps,
+  DataViewsTableProps,
   UseDataViewsFilterProps,
   UseDataViewsFilterResult,
   UseDataViewsProps,
@@ -29,6 +29,14 @@ export type {
 } from "./DataViews/index.js";
 export {
   DataViews,
+  DataViewsActionBar,
+  DataViewsFilters,
+  DataViewsPagination,
+  DataViewsQueryBar,
+  DataViewsSavedViews,
+  DataViewsSearch,
+  DataViewsSortPanel,
+  DataViewsTable,
   useDataViews,
   useDataViewsFilter,
 } from "./DataViews/index.js";

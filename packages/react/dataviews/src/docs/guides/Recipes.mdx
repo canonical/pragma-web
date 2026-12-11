@@ -11,7 +11,7 @@ A `DataViews` root mounts one provider for the parts inside it. The parts read t
 
 Three declarations at module scope, one provider in state, and the parts. The **collection** is the schema and the record identity, declared once and named by every hook as its witness. The **provider** is built once over the collection, a source, and the ports it drives — a navigation adapter for the URL, a store for saved views, a store for the viewer's arrangement — and it starts nothing until something reads it: the first part to mount observes it, and that adopts the URL, runs the source and asks for the first page. Your own children read the root through `useDataViews(collection)`, at module scope, and take no provider prop.
 
-Each part comes in one of two forms. A **connected** part — every `DataViews.*` — reads the enclosing root and throws outside one. A **standalone** part — `DataTable`, `PaginationBar` — takes its provider explicitly and never reads context, so it behaves the same alone as it does here. Each standalone part has a connected twin taking its props less the provider: `DataViews.DataTable` and `DataViews.Pagination` below are exactly that. Use the connected form inside a root, and the standalone form when there is no root to read.
+Each part comes in one of two forms. A **connected** part — every `DataViews*` part — reads the enclosing root and throws outside one. A **standalone** part — `DataTable`, `PaginationBar` — takes its provider explicitly and never reads context, so it behaves the same alone as it does here. Each standalone part has a connected twin taking its props less the provider: `DataViewsTable` and `DataViewsPagination` below are exactly that. Use the connected form inside a root, and the standalone form when there is no root to read.
 
 ```tsx
 import {
@@ -24,6 +24,12 @@ import { createIndexedDBViewStore } from "@canonical/dataviews-core/indexeddb";
 import {
   createColumns,
   DataViews,
+  DataViewsActionBar,
+  DataViewsFilters,
+  DataViewsPagination,
+  DataViewsSavedViews,
+  DataViewsSearch,
+  DataViewsTable,
 } from "@canonical/dataviews-react";
 import { useState } from "react";
 import { type Machine, machineCollection, machines } from "./machines.js";
@@ -70,17 +76,17 @@ export function Machines() {
   );
   return (
     <DataViews provider={provider}>
-      <DataViews.SavedViews />
-      <DataViews.Search label="Search machines" />
-      <DataViews.Filters />
-      <DataViews.DataTable
+      <DataViewsSavedViews />
+      <DataViewsSearch label="Search machines" />
+      <DataViewsFilters />
+      <DataViewsTable
         columns={columns}
         label="Machines"
         selectable
         getRowLabel={nameMachine}
-        footer={<DataViews.Pagination sizes={[5, 10, 25]} />}
+        footer={<DataViewsPagination sizes={[5, 10, 25]} />}
       />
-      <DataViews.ActionBar />
+      <DataViewsActionBar />
     </DataViews>
   );
 }
@@ -124,23 +130,24 @@ Wrap the part to set `settings` and `footer` once:
 
 ```tsx
 import {
-  DataTable,
-  DataViews,
-  type DataViewsDataTableProps,
+  DataTableSettingsMenu,
+  DataViewsPagination,
+  DataViewsTable,
+  type DataViewsTableProps,
 } from "@canonical/dataviews-react";
 import type { ReactElement } from "react";
 
 /** Every table in the app: column settings in its header, pages in its footer. */
 export default function AppTable<TRow extends object>(
-  props: Omit<DataViewsDataTableProps<TRow>, "settings" | "footer" | "id"> & {
+  props: Omit<DataViewsTableProps<TRow>, "settings" | "footer" | "id"> & {
     readonly id: string;
   },
 ): ReactElement {
   return (
-    <DataViews.DataTable
+    <DataViewsTable
       {...props}
-      settings={<DataTable.SettingsMenu />}
-      footer={<DataViews.Pagination sizes={[25, 50, 100]} />}
+      settings={<DataTableSettingsMenu />}
+      footer={<DataViewsPagination sizes={[25, 50, 100]} />}
     />
   );
 }
@@ -155,7 +162,11 @@ import type {
   DataViewsMessages,
   DataViewsProvider,
 } from "@canonical/dataviews-core";
-import { DataViews, type DeclaredColumns } from "@canonical/dataviews-react";
+import {
+  DataViews,
+  DataViewsTable,
+  type DeclaredColumns,
+} from "@canonical/dataviews-react";
 import { useMemo } from "react";
 import type { Machine, machineCollection } from "./machines.js";
 
@@ -195,7 +206,7 @@ export function Machines({
       provider={provider}
       messages={locale === "fr" ? FRENCH : {}}
     >
-      <DataViews.DataTable
+      <DataViewsTable
         columns={columns}
         label="Machines"
         selectable
@@ -236,7 +247,14 @@ The server hands the client its `initialState` and `provider.store.readSnapshot(
 
 ```tsx
 import type { DataViewsProvider } from "@canonical/dataviews-core";
-import { createColumns, DataViews } from "@canonical/dataviews-react";
+import {
+  createColumns,
+  DataViews,
+  DataViewsFilters,
+  DataViewsPagination,
+  DataViewsSearch,
+  DataViewsTable,
+} from "@canonical/dataviews-react";
 import { type Machine, machineCollection } from "./machines.js";
 
 type MachineProvider = DataViewsProvider<
@@ -260,12 +278,12 @@ export function MachinesPage({
 }) {
   return (
     <DataViews provider={provider}>
-      <DataViews.Search label="Search machines" />
-      <DataViews.Filters />
-      <DataViews.DataTable
+      <DataViewsSearch label="Search machines" />
+      <DataViewsFilters />
+      <DataViewsTable
         columns={columns}
         label="Machines"
-        footer={<DataViews.Pagination sizes={[5, 10, 25]} />}
+        footer={<DataViewsPagination sizes={[5, 10, 25]} />}
       />
     </DataViews>
   );

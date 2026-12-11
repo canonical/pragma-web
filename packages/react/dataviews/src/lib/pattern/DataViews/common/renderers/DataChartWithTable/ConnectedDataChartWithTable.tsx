@@ -23,7 +23,9 @@ import type { DataViewsDataChartWithTableProps } from "./types.js";
 export default function ConnectedDataChartWithTable<
   TRow extends object = RowRecord,
 >(props: DataViewsDataChartWithTableProps<TRow>): ReactElement {
-  const { provider, messages, names } = useDataViewsRoot("DataChartWithTable");
+  const { provider, messages, names } = useDataViewsRoot(
+    "DataViews.DataChartWithTable",
+  );
   return (
     <ScopedDataChartWithTable
       {...props}

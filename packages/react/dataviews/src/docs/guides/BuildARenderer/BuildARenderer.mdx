@@ -60,7 +60,7 @@ The bindings entry is for code that binds DataViews to a UI, as a renderer does.
 
 ## Standalone and connected
 
-Each renderer comes in two forms. The **standalone** form takes `provider` as a prop and never reads context, so it behaves the same alone as inside a root. The **connected** twin takes the same props less `provider`, reads the enclosing `DataViews` root, and throws outside one. `DataTable` and `DataViews.DataTable` are such a pair. Step 4 builds one.
+Each renderer comes in two forms. The **standalone** form takes `provider` as a prop and never reads context, so it behaves the same alone as inside a root. The **connected** twin takes the same props less `provider`, reads the enclosing `DataViews` root, and throws outside one. `DataTable` and `DataViewsTable` are such a pair. Step 4 builds one.
 
 ## Step 1: a plain list
 
@@ -144,7 +144,7 @@ The server's markup and a browser without scripts see the list and its status. A
 
 <Source code={spellPublicImports(useIsScriptedSource)} language="ts" />
 
-The package's own parts work before scripts run: the search and the filters are GET forms, and, where the navigation adapter spells hrefs, the pagination bar's pages are links. Place `DataViews.Search` and `DataViews.Pagination` beside your renderer, give the provider a navigation adapter with `spellHref`, and the page can be searched and paged without scripts.
+The package's own parts work before scripts run: the search and the filters are GET forms, and, where the navigation adapter spells hrefs, the pagination bar's pages are links. Place `DataViewsSearch` and `DataViewsPagination` beside your renderer, give the provider a navigation adapter with `spellHref`, and the page can be searched and paged without scripts.
 
 The list body, with all of step 3:
 
@@ -177,7 +177,7 @@ Two things the package's own connected parts read from the root are not public: 
 - Pass the same `messages` and `labels` to your connected renderer as to the root. Hold the record at module scope, so its identity stays the same.
 - Say an outcome where it happens, as the list says a refused sort in its own `role="status"` element. The root's live region carries only what its own parts say.
 
-Here the twin sits in a root beside `DataViews.DataTable`. The search and the pagination move both. A record selected in one is selected in the other.
+Here the twin sits in a root beside `DataViewsTable`. The search and the pagination move both. A record selected in one is selected in the other.
 
 <Canvas of={Stories.ConnectedTwin} sourceState="none" />
 

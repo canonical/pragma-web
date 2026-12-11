@@ -40,11 +40,18 @@ import {
   type MachineProvider,
   openMenuFrom,
 } from "../../../testing/index.js";
+import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
-  DataTable,
-  type DataTableColumn,
-} from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+  DataViews,
+  DataViewsActionBar,
+  DataViewsFilters,
+  DataViewsPagination,
+  DataViewsSavedViews,
+  DataViewsSearch,
+  DataViewsSortPanel,
+  DataViewsTable,
+} from "../../lib/pattern/DataViews/index.js";
+import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 import ar from "../../storybook/locales/ar.js";
 
 const english = resolveMessages();
@@ -92,18 +99,18 @@ const Composition = ({
   readonly shown?: readonly DataTableColumn[];
 }): ReactElement => (
   <DataViews provider={provider} messages={messages}>
-    <DataViews.Search />
-    <DataViews.Filters />
-    <DataViews.SortPanel />
-    <DataViews.SavedViews />
-    <DataViews.ActionBar />
-    <DataViews.DataTable
+    <DataViewsSearch />
+    <DataViewsFilters />
+    <DataViewsSortPanel />
+    <DataViewsSavedViews />
+    <DataViewsActionBar />
+    <DataViewsTable
       id="t"
       columns={shown}
       label="Machines"
       selectable
-      settings={<DataTable.SettingsMenu />}
-      footer={<DataViews.Pagination />}
+      settings={<DataTableSettingsMenu />}
+      footer={<DataViewsPagination />}
     />
   </DataViews>
 );

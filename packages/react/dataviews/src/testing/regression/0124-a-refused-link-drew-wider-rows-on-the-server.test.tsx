@@ -26,6 +26,11 @@ import {
   MACHINE_CAPABILITIES,
   machines,
 } from "../../../testing/index.js";
+import {
+  DataViewsFilters,
+  DataViewsSearch,
+  DataViewsTable,
+} from "../../lib/pattern/DataViews/index.js";
 import DataViews from "../../lib/pattern/DataViews/Provider.js";
 
 describe("regression 0124 — a refused link drew wider rows on the server", () => {
@@ -44,9 +49,9 @@ describe("regression 0124 — a refused link drew wider rows on the server", () 
     provider.refresh();
     const html = renderToString(
       <DataViews provider={provider}>
-        <DataViews.Search label="Search machines" />
-        <DataViews.Filters />
-        <DataViews.DataTable
+        <DataViewsSearch label="Search machines" />
+        <DataViewsFilters />
+        <DataViewsTable
           id="t"
           columns={[{ id: "name", header: "Name", sortable: true }]}
           label="Machines"

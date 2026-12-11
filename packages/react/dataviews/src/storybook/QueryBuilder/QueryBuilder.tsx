@@ -5,7 +5,7 @@ import {
 } from "@canonical/dataviews-core";
 import type { ReactElement } from "react";
 import { useState } from "react";
-import { QueryBar } from "../../lib/pattern/DataViews/common/controls/QueryBar/index.js";
+import { DataViewsQueryBar } from "../../lib/pattern/DataViews/common/controls/DataViewsQueryBar/index.js";
 import DataViews from "../../lib/pattern/DataViews/Provider.js";
 import type { QueryBuilderProps } from "./types.js";
 
@@ -60,7 +60,7 @@ export default function QueryBuilder({
   return (
     <DataViews provider={provider}>
       <div style={inlineSize === undefined ? undefined : { inlineSize }}>
-        <QueryBar label="Filter machines" />
+        <DataViewsQueryBar label="Filter machines" />
       </div>
     </DataViews>
   );

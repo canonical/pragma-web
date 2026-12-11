@@ -13,13 +13,13 @@ import { Meta } from "@storybook/addon-docs/blocks";
 ```
 createDataViewsProvider   @canonical/dataviews-core: the collection, a source, and its ports
   └─ DataViews            the root: mounts the provider for the parts inside it
-       ├─ controls        QueryBar · Search · Filters · SortPanel · Settings · SavedViews · Pagination · ActionBar
-       └─ renderers       DataTable
+       ├─ controls        DataViewsQueryBar · DataViewsSearch · DataViewsFilters · DataViewsSortPanel · DataViewsSavedViews · DataViewsPagination · DataViewsActionBar
+       └─ renderers       DataViewsTable, with DataTableSettingsMenu as its settings
 ```
 
 - The **root**, `DataViews`, takes the provider once. Every part inside it reads the root and takes no provider of its own.
 - The **controls** edit the query, the ordering, the arrangement and the selection, through the provider.
-- The **renderers** show the records. `DataTable` is exported. `DataCards`, `DataChart` and `DataChartWithTable` are prototypes and are not exported from the package root.
+- The **renderers** show the records. `DataViewsTable` is exported. `DataCards`, `DataChart` and `DataChartWithTable` are prototypes and are not exported from the package root.
 - The **standalone blocks** work without a root: `PaginationBar` and `DataTable` take a provider, and `QueryInput`, `QueryChip`, `QueryChips`, `FilterButton` and `FilterOptions` take their values from the host.
 
 ## The sidebar
@@ -29,7 +29,7 @@ The sidebar follows the source folders:
 - **patterns / DataViews**: the root, with its controls and renderers.
 - **components**: `QueryInput`, `QueryChip`, `FilterButton` and `FilterOptions`.
 - **groups**: `QueryChips`.
-- **subcomponents**: `PaginationBar`.
+- **subcomponents**: `PaginationBar` and `DataTableSettingsMenu`.
 - **Documentation**: this page, a first DataViews, guides, the data sources and the messages.
 
 Each part renders a baseline before scripts run. **Guides / Without JavaScript** links the stories that show a part without scripts.

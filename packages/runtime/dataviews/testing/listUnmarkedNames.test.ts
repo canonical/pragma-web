@@ -39,4 +39,29 @@ describe("listUnmarkedNames", () => {
       "Shape",
     ]);
   });
+
+  it("follows a re-export alias to the declaration it names", () => {
+    writeFile(
+      "alias/Provider.tsx",
+      "/** Mounts.\n * @experimental Soon. */\nexport default function Provider() {}",
+    );
+    writeFile(
+      "alias/readInner.ts",
+      "/** Reads.\n * @experimental Soon. */\nexport const readInner = 1;",
+    );
+    writeFile("alias/bare.ts", "export const bare = 1;");
+    writeFile(
+      "alias/index.ts",
+      [
+        'export { default as Root } from "./Provider.js";',
+        'export { readInner as readOuter } from "./readInner.js";',
+        'export { default as Bare } from "./bare.js";',
+        'export { default as Gone } from "./gone.js";',
+        'export { Self as Self } from "./self.js";',
+      ].join("\n"),
+    );
+    expect(
+      listUnmarkedNames(join(root, "alias/index.ts"), join(root, "alias")),
+    ).toEqual(["Bare", "Gone", "Self"]);
+  });
 });
