@@ -25,6 +25,9 @@ const config: StorybookConfig = {
   ],
   framework: "@storybook/react-vite",
   core: { disableTelemetry: true },
+  // As in `@canonical/storybook-config`: light and dark come from this addon's
+  // scheme control, not from Storybook's canvas backgrounds.
+  features: { backgrounds: false },
 };
 
 export default config;

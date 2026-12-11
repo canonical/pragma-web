@@ -1,6 +1,6 @@
 import { THEME } from "@canonical/storybook-addon-shell-theme";
 import type { DocsContainerProps } from "@storybook/addon-docs/blocks";
-import { act, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import type { ThemeVars } from "storybook/theming";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -57,6 +57,10 @@ function stubMatchMedia(matches: boolean) {
 const context = {} as DocsContainerProps["context"];
 
 afterEach(() => {
+  // Unmount first, so no mounted container's observer sees the class removal
+  // after matchMedia has been unstubbed.
+  cleanup();
+  document.documentElement.classList.remove("light", "dark");
   vi.unstubAllGlobals();
 });
 
@@ -87,6 +91,33 @@ describe("DocsContainer", () => {
     act(() => media.emit(true));
 
     expect(screen.getByTestId("base")).toHaveAttribute("data-base", "dark");
+  });
+
+  it("uses the scheme class on the root over the OS preference", () => {
+    stubMatchMedia(true);
+    document.documentElement.classList.add("light");
+
+    render(<DocsContainer context={context} />);
+
+    expect(screen.getByTestId("base")).toHaveAttribute("data-base", "light");
+  });
+
+  it("follows a scheme class change, and the OS again once it is removed", async () => {
+    stubMatchMedia(false);
+
+    render(<DocsContainer context={context} />);
+    expect(screen.getByTestId("base")).toHaveAttribute("data-base", "light");
+
+    // Async `act`: MutationObserver callbacks run as microtasks.
+    await act(async () => {
+      document.documentElement.classList.add("dark");
+    });
+    expect(screen.getByTestId("base")).toHaveAttribute("data-base", "dark");
+
+    await act(async () => {
+      document.documentElement.classList.remove("dark");
+    });
+    expect(screen.getByTestId("base")).toHaveAttribute("data-base", "light");
   });
 
   it("lets an explicitly supplied theme win over the OS preference", () => {

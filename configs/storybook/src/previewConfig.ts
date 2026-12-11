@@ -55,9 +55,10 @@ export const previewConfig: Partial<Preview> = {
     },
     docs: {
       codePanel: true,
-      // Themes the documentation page chrome and keeps it following the OS
-      // light/dark preference. Without this, docs pages fall back to
-      // Storybook's stock light theme — see DocsContainer.tsx.
+      // Themes the documentation page chrome and keeps it on the chosen colour
+      // scheme, or the OS light/dark preference when none is chosen. Without
+      // this, docs pages fall back to Storybook's stock light theme — see
+      // DocsContainer.tsx.
       container: DocsContainer,
     },
   },

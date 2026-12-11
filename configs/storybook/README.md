@@ -48,12 +48,22 @@ that most theming confusion here reduces to.
   [#962](https://github.com/canonical/pragma-web/issues/962).
 
 This package closes that gap: `previewConfig` sets `parameters.docs.container`
-to `src/DocsContainer.tsx`, which passes the Canonical theme into the docs page
-and follows the reader's OS light/dark preference.
+to `src/DocsContainer.tsx`, which passes the Canonical theme into the docs page.
+The page follows the `.light` / `.dark` class on the preview document's root
+when one is set, and the reader's OS light/dark preference otherwise, so the
+chrome and the story blocks it paints always match the story content.
 
 Story **content** theming is not part of this — that belongs to
 `@canonical/storybook-addon-utils`, which owns the scheme toolbar and the
 `.light` / `.dark` classes.
+
+### Scheme, not backgrounds
+
+`createConfig` turns off Storybook's backgrounds feature. That toolbar only
+repaints the canvas: the design tokens resolve against the colour scheme, which
+it leaves alone, so choosing "light" on a dark OS painted dark-scheme content on
+a light canvas. Light and dark are switched with the scheme control instead,
+which is available in both story and docs views.
 
 ### Why a container rather than `parameters.docs.theme`
 

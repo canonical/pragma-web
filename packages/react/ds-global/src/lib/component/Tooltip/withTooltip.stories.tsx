@@ -123,11 +123,6 @@ const meta = {
   parameters: {
     layout: "centered",
   },
-  globals: {
-    backgrounds: {
-      value: "dark",
-    },
-  },
   // No `autodocs` tag: the docs page is supplied by withTooltip.mdx
   // (`<Meta of={Stories} />`). Having both creates two docs pages for the same
   // component, which Storybook refuses to index.
