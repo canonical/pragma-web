@@ -458,4 +458,22 @@ describe("fr", () => {
     expect(fr.optionsShown({ count: 1 })).toBe("1 option");
     expect(fr.optionsShown({ count: 4 })).toBe("4 options");
   });
+
+  it("words a timeline's events", () => {
+    expect(fr.eventsHidden({ kind: "unknown" })).toBe(
+      "D’autres ne sont pas encore affichés",
+    );
+    expect(fr.eventsHidden({ kind: "exact", value: 1 })).toBe("1 masqué");
+    expect(fr.eventsHidden({ kind: "at-least", value: 4 })).toBe(
+      "Au moins 4 masqués",
+    );
+    expect(fr.showMoreEvents(4)).toBe("Afficher 4 de plus");
+    expect(fr.showAllEvents).toBe("Tout afficher");
+    expect(fr.eventsShown({ shown: 1, total: { kind: "unknown" } })).toBe(
+      "1 événement affiché",
+    );
+    expect(
+      fr.eventsShown({ shown: 3, total: { kind: "exact", value: 12 } }),
+    ).toContain("3 événements affichés sur ");
+  });
 });

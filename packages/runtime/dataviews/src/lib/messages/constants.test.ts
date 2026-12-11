@@ -212,8 +212,9 @@ describe("constants", () => {
         m.sortPanel,
         m.moveSortTermUp,
         m.moveSortTermDown,
+        m.reverseSortTerm,
         m.removeSortTerm,
-      ]).toEqual(["Sort", "Move up", "Move down", "Remove"]);
+      ]).toEqual(["Sort", "Move up", "Move down", "Reverse", "Remove"]);
     });
 
     it("words the filters' controls and hints", () => {
@@ -822,5 +823,34 @@ describe("constants", () => {
     expect(m.optionsShown({ count: 1 })).toBe("1 option");
     expect(m.optionsShown({ count: 1_200 })).toBe("1,200 options");
     expect(m.submitQuickFilter).toBe("Apply");
+  });
+
+  it("words the timeline's collapsed events", () => {
+    const exactly = (value: number) => ({ kind: "exact", value }) as const;
+    expect(m.eventsShown({ shown: 8, total: exactly(20) })).toBe(
+      "Showing 8 of 20 events",
+    );
+    expect(m.eventsShown({ shown: 1, total: exactly(1) })).toBe(
+      "Showing 1 of 1 event",
+    );
+    expect(m.eventsShown({ shown: 0, total: exactly(0) })).toBe(
+      "Showing 0 of 0 events",
+    );
+    expect(
+      m.eventsShown({ shown: 8, total: { kind: "at-least", value: 21 } }),
+    ).toBe("Showing 8 of at least 21 events");
+    expect(m.eventsShown({ shown: 8, total: { kind: "unknown" } })).toBe(
+      "Showing 8 events",
+    );
+    expect(m.eventsShown({ shown: 1, total: { kind: "unknown" } })).toBe(
+      "Showing 1 event",
+    );
+    expect(m.eventsHidden(exactly(1200))).toBe("1,200 hidden");
+    expect(m.eventsHidden({ kind: "at-least", value: 12 })).toBe(
+      "At least 12 hidden",
+    );
+    expect(m.eventsHidden({ kind: "unknown" })).toBe("More not yet shown");
+    expect(m.showMoreEvents(4)).toBe("Show 4 more");
+    expect(m.showAllEvents).toBe("Show all");
   });
 });
