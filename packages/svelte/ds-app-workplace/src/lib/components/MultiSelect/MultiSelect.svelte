@@ -8,14 +8,17 @@
 
   let {
     label,
-    allLabel,
-    searchLabel,
-    clearLabel,
-    selectionClearedLabel,
-    keyboardInstructions,
-    noMatchesLabel,
-    resultCountLabel,
-    selectedCountLabel,
+    allLabel = "All",
+    searchLabel = "Search options",
+    clearLabel = "Clear selection",
+    selectionClearedLabel = "Selection cleared.",
+    keyboardInstructions = "When options are available, press Tab to reach them. In the list, use Up and Down to navigate and Space to select or deselect.",
+    noMatchesLabel = "No matching options",
+    resultCountLabel = (count) =>
+      count === 1 ? "1 result" : `${count} results`,
+    selectedCountLabel = (count) => `${count} selected`,
+    optionCountLabel = (count) =>
+      count === 1 ? "1 item" : `${count.toLocaleString()} items`,
     options,
     selected,
     onchange,
@@ -252,6 +255,7 @@
     class="panel"
     role="dialog"
     aria-labelledby={labelId}
+    aria-describedby={instructionsId}
     tabindex="-1"
     popover="auto"
     style={targetStyle()}
@@ -270,15 +274,15 @@
       autocomplete="off"
       onkeydown={handlePanelKeydown}
     />
+    <span id={instructionsId} hidden>{keyboardInstructions}</span>
     {#if visibleOptions.length}
-      <span id={instructionsId} hidden>{keyboardInstructions}</span>
       <div class="options" role="group" aria-labelledby={labelId} tabindex="-1">
         {#each visibleOptions as option, index (option.value)}
           {@const countId = option.count !== undefined ? `${componentId}-count-${index}` : undefined}
           <label class="option">
             <input
               type="checkbox"
-              aria-describedby={[index === 0 && instructionsId, countId].filter(Boolean).join(" ") || undefined}
+              aria-describedby={countId}
               checked={checkedValues.has(option.value)}
               tabindex={option.value === tabStop ? 0 : -1}
               onfocus={() => (focusedValue = option.value)}
@@ -286,8 +290,9 @@
               onkeydown={handlePanelKeydown}
             />
             <span>{option.label}</span>
-            {#if countId}
-              <span class="count" id={countId} aria-hidden="true">{option.count?.toLocaleString()}</span>
+            {#if option.count !== undefined}
+              <span class="count" aria-hidden="true">{option.count.toLocaleString()}</span>
+              <span id={countId} hidden>{optionCountLabel(option.count)}</span>
             {/if}
           </label>
         {/each}
@@ -321,9 +326,11 @@ panel closes, and only if the draft differs from both the opening selection
 and the consumer's current value. Closing without edits preserves external
 selection updates. Filtered-out selections are
 preserved. Selected options are listed first. The trigger shows the empty label,
-the single choice, or the formatted count. Supply translated labels and a unique
-value for each option. An option's `count`, when supplied, appears beside its
-label. A count of zero is displayed and does not hide the option.
+the single choice, or the formatted count. Only `label`, `options`, `selected`
+and `onchange` are required. The other labels default to English and can be
+overridden. Supply a unique value for each option. An option's `count`, when supplied, appears beside its
+label. A count of zero is displayed and does not hide the option. Use
+`optionCountLabel` to translate the count description (for example, "42 items").
 
 Open the panel with the trigger or Down Arrow. Tab moves between the search
 field, the list (one tab stop), and Clear selection when available. Up and Down
@@ -336,14 +343,6 @@ selection and return focus to the trigger. Clicking outside also applies it.
 ```svelte
 <MultiSelect
   label="Discipline"
-  allLabel="All"
-  searchLabel="Search disciplines"
-  clearLabel="Clear selection"
-  selectionClearedLabel="Selection cleared."
-  keyboardInstructions="Use Up and Down to move between options and Space to select or deselect."
-  noMatchesLabel="No matching disciplines"
-  resultCountLabel={(count) => (count === 1 ? "1 result" : `${count} results`)}
-  selectedCountLabel={(count) => `${count} selected`}
   options={[{ value: "design", label: "Design" }]}
   {selected}
   onchange={(values) => (selected = values)}

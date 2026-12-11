@@ -32,16 +32,8 @@
     tags: ["autodocs"],
     args: {
       label: "Discipline",
-      allLabel: "All",
       searchLabel: "Search disciplines",
-      clearLabel: "Clear selection",
-      selectionClearedLabel: "Selection cleared.",
-      keyboardInstructions:
-        "Use Up and Down to move between options and Space to select or deselect.",
       noMatchesLabel: "No matching disciplines",
-      selectedCountLabel: (count: number) => `${count} selected`,
-      resultCountLabel: (count: number) =>
-        count === 1 ? "1 result" : `${count} results`,
       options: [
         { value: "design", label: "Design" },
         { value: "engineering", label: "Engineering" },

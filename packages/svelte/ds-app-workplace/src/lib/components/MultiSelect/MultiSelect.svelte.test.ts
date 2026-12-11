@@ -25,10 +25,10 @@ describe("MultiSelect", () => {
     await expect.element(page.getByText("1", { exact: true })).toBeVisible();
     await expect
       .element(page.getByRole("checkbox", { name: "Design", exact: true }))
-      .toHaveAccessibleDescription(`${props.keyboardInstructions} 42`);
+      .toHaveAccessibleDescription("42 items");
     await expect
       .element(page.getByRole("checkbox", { name: "Engineering", exact: true }))
-      .toHaveAccessibleDescription("1");
+      .toHaveAccessibleDescription("1 item");
     await expect
       .element(page.getByRole("checkbox", { name: "Product", exact: true }))
       .toHaveAccessibleDescription("");
@@ -44,7 +44,7 @@ describe("MultiSelect", () => {
     await page
       .getByRole("button", { name: "Discipline Design", exact: true })
       .click();
-    const search = page.getByRole("searchbox", { name: props.searchLabel });
+    const search = page.getByRole("searchbox");
     await expect.element(search).toHaveFocus();
     await search.fill(" GIN ");
     await expect
@@ -89,7 +89,7 @@ describe("MultiSelect", () => {
     await userEvent.tab();
     await expect.element(trigger).toHaveFocus();
     await userEvent.keyboard("{ArrowDown}");
-    const search = page.getByRole("searchbox", { name: props.searchLabel });
+    const search = page.getByRole("searchbox");
     await expect.element(search).toHaveFocus();
 
     await search.fill("Eng");
@@ -119,7 +119,7 @@ describe("MultiSelect", () => {
     await search.fill("unknown");
     await expect
       .element(page.getByRole("status"))
-      .toHaveTextContent(props.noMatchesLabel);
+      .toHaveTextContent("No matching options");
     await userEvent.tab();
     await expect
       .element(page.getByRole("button", { name: "Next control" }))
@@ -152,7 +152,7 @@ describe("MultiSelect", () => {
     expect(onchange).not.toHaveBeenCalled();
     await userEvent.tab();
     await expect
-      .element(page.getByRole("button", { name: props.clearLabel }))
+      .element(page.getByRole("button", { name: "Clear selection" }))
       .toHaveFocus();
     await userEvent.tab();
     await expect
@@ -182,7 +182,7 @@ describe("MultiSelect", () => {
     await expect.element(second).toHaveFocus();
     await userEvent.tab();
     await expect
-      .element(page.getByRole("button", { name: props.clearLabel }))
+      .element(page.getByRole("button", { name: "Clear selection" }))
       .toHaveFocus();
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
     await expect.element(second).toHaveFocus();
@@ -253,14 +253,36 @@ describe("MultiSelect", () => {
     expect(onchange).not.toHaveBeenCalled();
   });
 
-  it("announces the match count while searching", async () => {
-    const page = await render(Fixture, props);
+  it("returns focus to search after clearing without repeating the panel description on the field", async () => {
+    const page = await render(Fixture, { ...props, selected: ["design"] });
+    await page.getByRole("button", { name: "Discipline Design" }).click();
+    await page.getByRole("button", { name: "Clear selection" }).click();
+    const search = page.getByRole("searchbox", { name: "Search options" });
+    await expect.element(search).toHaveFocus();
+    await expect.element(search).toHaveAccessibleDescription("");
+    await expect
+      .element(page.getByText("Selection cleared."))
+      .toBeInTheDocument();
+  });
+
+  it("updates the match count without changing the panel instructions", async () => {
+    const keyboardInstructions = "Press Tab to reach the options.";
+    const page = await render(Fixture, { ...props, keyboardInstructions });
     await page.getByRole("button", { name: "Discipline All" }).click();
     const search = page.getByRole("searchbox");
     const status = page.getByRole("status");
+    const panel = page.getByRole("dialog");
 
+    await search.fill("unknown");
+    await expect.element(status).toHaveTextContent("No matching options");
+    await expect
+      .element(panel)
+      .toHaveAccessibleDescription(keyboardInstructions);
     await search.fill("eng");
     await expect.element(status).toHaveTextContent("1 result");
+    await expect
+      .element(panel)
+      .toHaveAccessibleDescription(keyboardInstructions);
     await search.fill("");
     await expect.element(status).toHaveTextContent("");
   });
