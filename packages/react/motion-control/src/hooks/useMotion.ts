@@ -3,9 +3,12 @@ import {
   applyMoment,
   assertPresent,
   drawSprites,
+  IN_VIEW,
   installStateRules,
   mergeProfile,
+  NEAR,
   PRACTICE_AT,
+  REDUCED_MOTION,
   readLayerBox,
   SPEEDS,
 } from "@canonical/motion-control/dom";
@@ -25,12 +28,15 @@ import {
 } from "@canonical/motion-control/timeline";
 import {
   useCallback,
+  useContext,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
+import Context from "../MotionProvider/Context.js";
 import type { UseMotionProps, UseMotionResult } from "./types.js";
 
 /** Finds a frame among the children of the screen by its name. */
@@ -41,6 +47,37 @@ const findFrame = (screen: HTMLElement, name: string): HTMLElement | null =>
   ) ?? null;
 
 /**
+ * Watches for a screen to come near the viewport, once. Near is measured against the screen's own document:
+ * against the browser's viewport, a scene in a frame of the page, as a story in Storybook's canvas, is cut off
+ * at that frame's edge and comes near only once in view. A browser that cannot measure against a document
+ * measures against its viewport.
+ */
+const watchNear = (
+  screen: HTMLElement,
+  onNear: () => void,
+): IntersectionObserver => {
+  const watch = (within: IntersectionObserverInit): IntersectionObserver => {
+    const nearing = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        onNear();
+        nearing.disconnect();
+      },
+      { ...within, rootMargin: NEAR },
+    );
+    return nearing;
+  };
+  let nearing: IntersectionObserver;
+  try {
+    nearing = watch({ root: screen.ownerDocument });
+  } catch {
+    nearing = watch({});
+  }
+  nearing.observe(screen);
+  return nearing;
+};
+
+/**
  * Plays a scene over frames that are living parts of the page.
  *
  * The hook holds where the scene is and runs its clock. After every change of position it works out what the
@@ -49,7 +86,8 @@ const findFrame = (screen: HTMLElement, name: string): HTMLElement | null =>
  *
  * @param scene - The scene to play. Its first step must show a frame.
  * @param options - The application's profile, the speeds, whether to wait for the reader at steps marked for
- * practice, how keys are shown, whether to play while in view, and what to call when the step changes or the scene ends.
+ * practice, how keys are shown, whether to start by itself, whether to work only near the viewport, whether to
+ * show each step as a cut for reduced motion, and what to call when the step changes or the scene ends.
  * @returns Refs for the screen and the layer, where the scene is, what it shows, and the ways to move it.
  */
 const useMotion = (
@@ -57,6 +95,8 @@ const useMotion = (
 ): UseMotionResult => {
   const screenRef = useRef<HTMLDivElement | null>(null);
   const layerRef = useRef<HTMLDivElement | null>(null);
+  // What a provider round the scene says, for what the scene itself leaves out.
+  const defaults = useContext(Context);
   const profile = useMemo(
     () => mergeProfile(options.profile),
     [options.profile],
@@ -84,8 +124,34 @@ const useMotion = (
   const clock = useRef(0);
   const pace = useRef(1);
   const practised = useRef(-1);
+  // Whether the scene, playing once, has reached its end and still stands there.
+  const ended = useRef(false);
   const callbacks = useRef(options);
   callbacks.current = options;
+  // Near the viewport only, where the browser can say what is near it; everywhere at once otherwise. Until the
+  // screen comes near, the frames show as they are and nothing is measured or described.
+  const lazy =
+    (defaults.forced.lazy ?? options.lazy ?? defaults.lazy) !== false &&
+    typeof IntersectionObserver !== "undefined";
+  const [near, setNear] = useState(false);
+  // Once drawn, a scene stays drawn: watching the viewport again later does not lay it out afresh.
+  const drawnOnce = useRef(false);
+  const ready = drawnOnce.current || near || !lazy;
+  drawnOnce.current = ready;
+  // Whether the clock was stopped by the screen leaving the viewport, rather than by the reader.
+  const suspended = useRef(false);
+  const running = useRef(playing);
+  running.current = playing;
+  // For a reader who asked for reduced motion, every step is shown as a cut to its end state.
+  const [prefersReduced] = useState(
+    () =>
+      typeof matchMedia === "function" && matchMedia(REDUCED_MOTION).matches,
+  );
+  const reduced =
+    defaults.forced.reducedMotion ??
+    options.reducedMotion ??
+    defaults.reducedMotion ??
+    prefersReduced;
 
   // The frame in view is known from the scene alone, so the first paint already shows the right one.
   // A scene starts with a frame, so every step has one before it.
@@ -101,6 +167,7 @@ const useMotion = (
 
   // How long typing lasts depends on the words a frame shows, and those are only on the page once it is drawn.
   useLayoutEffect(() => {
+    if (!ready) return;
     const screen = assertPresent(screenRef.current, "the screen");
     installStateRules(screen.ownerDocument);
     setTimeline(
@@ -113,8 +180,9 @@ const useMotion = (
     );
     clock.current = 0;
     practised.current = -1;
+    ended.current = false;
     setPosition({ index: 0, progress: 0 });
-  }, [scene, profile]);
+  }, [scene, profile, ready]);
 
   // Draw the position: describe the moment, make the frame show it, draw the symbols. Undo it before the next.
   useLayoutEffect(() => {
@@ -143,6 +211,7 @@ const useMotion = (
       measure,
       rightToLeft: getComputedStyle(shown).direction === "rtl",
       scroll: profile.scroll,
+      reduced,
       label: (name) => ({
         code: findFrame(screen, name)?.dataset.code ?? "",
         name,
@@ -162,7 +231,7 @@ const useMotion = (
       applied.undo();
       shown.style.opacity = "";
     };
-  }, [position, timeline, profile, keys, outline]);
+  }, [position, timeline, profile, keys, outline, reduced]);
 
   const step = position.index;
   useEffect(() => {
@@ -173,6 +242,7 @@ const useMotion = (
     (time: number): void => {
       const laid = assertPresent(timeline, "the scene's timeline");
       const next = locateTime(laid, time);
+      ended.current = false;
       clock.current =
         (laid.starts[next.index] as number) +
         next.progress * (laid.durations[next.index] as number);
@@ -181,8 +251,15 @@ const useMotion = (
     [timeline],
   );
 
-  const pause = useCallback((): void => setPlaying(false), []);
-  const play = useCallback((): void => setPlaying(true), []);
+  // The reader's play and pause are theirs: the viewport no longer starts the clock again after either.
+  const pause = useCallback((): void => {
+    suspended.current = false;
+    setPlaying(false);
+  }, []);
+  const play = useCallback((): void => {
+    suspended.current = false;
+    setPlaying(true);
+  }, []);
   const seek = useCallback(
     (time: number): void => {
       setAwaiting(undefined);
@@ -210,6 +287,7 @@ const useMotion = (
       }
       if (ticked.ended) {
         show(ticked.clock);
+        ended.current = true;
         setPlaying(false);
         return;
       }
@@ -238,25 +316,55 @@ const useMotion = (
     return () => cancelAnimationFrame(request);
   }, [playing, timeline, show]);
 
-  // Play while in view, unless the reader asked for less motion or the application said not to.
-  const autoPlay = options.autoPlay;
+  // The clock runs while the screen is in view: it starts by itself the first time, unless the application said
+  // not to, and after that goes on only if leaving the viewport stopped it, so a scene the reader paused stays
+  // paused. Without watching the viewport, it starts at once.
+  // Whether the scene has taken its chance to start by itself. Only a scene that may start by itself takes it,
+  // so one told to later, as a slide of a deck is when it comes up, starts then; and one told not to gets the
+  // chance back, so the slide plays again when the deck comes back to it. A change of whether it watches the
+  // viewport does not give it again.
+  const autoPlay = options.autoPlay !== false;
+  const started = useRef(false);
   useEffect(() => {
-    const screen = screenRef.current;
-    if (
-      autoPlay === false ||
-      screen === null ||
-      typeof IntersectionObserver === "undefined" ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (!autoPlay) started.current = false;
+    // A scene that played once and still stands at its end starts from its beginning, so it plays again and
+    // says it ended once, at its end.
+    const start = (): void => {
+      if (ended.current) {
+        ended.current = false;
+        clock.current = 0;
+        setPosition({ index: 0, progress: 0 });
+      }
+      suspended.current = false;
+      setPlaying(true);
+    };
+    if (!lazy) {
+      if ((autoPlay && !started.current) || suspended.current) start();
+      if (autoPlay) started.current = true;
       return;
     }
+    const screen = assertPresent(screenRef.current, "the screen");
+    const nearing = watchNear(screen, () => setNear(true));
     const watcher = new IntersectionObserver(
-      (entries) => setPlaying(entries.some((entry) => entry.isIntersecting)),
-      { threshold: 0.3 },
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) {
+          if (running.current) {
+            suspended.current = true;
+            setPlaying(false);
+          }
+          return;
+        }
+        if ((autoPlay && !started.current) || suspended.current) start();
+        if (autoPlay) started.current = true;
+      },
+      { threshold: IN_VIEW },
     );
     watcher.observe(screen);
-    return () => watcher.disconnect();
-  }, [autoPlay]);
+    return () => {
+      nearing.disconnect();
+      watcher.disconnect();
+    };
+  }, [lazy, autoPlay]);
 
   const stepKeyframe = useCallback(
     (direction: 1 | -1): void => {
@@ -264,6 +372,7 @@ const useMotion = (
       const index = findStep(laid, position.index, direction);
       setPlaying(false);
       setAwaiting(undefined);
+      ended.current = false;
       clock.current =
         (laid.starts[index] as number) +
         (laid.durations[index] as number) * 0.999;
@@ -293,27 +402,63 @@ const useMotion = (
     [awaiting, timeline],
   );
 
-  return {
-    screenRef,
-    layerRef,
-    frame,
-    timeline,
-    position,
-    moment,
-    profile,
-    playing,
-    speed,
-    speeds,
-    loop,
-    awaiting,
-    play,
-    pause,
-    seek,
-    stepKeyframe,
-    cycleSpeed,
-    setLoop,
-    press,
-  };
+  const motion = useMemo(
+    () => ({
+      screenRef,
+      layerRef,
+      frame,
+      timeline,
+      position,
+      moment,
+      profile,
+      playing,
+      speed,
+      speeds,
+      loop,
+      reducedMotion: reduced,
+      awaiting,
+      play,
+      pause,
+      seek,
+      stepKeyframe,
+      cycleSpeed,
+      setLoop,
+      press,
+    }),
+    [
+      frame,
+      timeline,
+      position,
+      moment,
+      profile,
+      playing,
+      speed,
+      speeds,
+      loop,
+      reduced,
+      awaiting,
+      play,
+      pause,
+      seek,
+      stepKeyframe,
+      cycleSpeed,
+      press,
+    ],
+  );
+
+  // The providers round the scene are told of it, under a name of its own use, once it is laid out, again
+  // whenever it changes, and once it is gone. What tells them is read when it is needed, like the callbacks.
+  const id = useId();
+  const tell = useRef(defaults.dispatch);
+  tell.current = defaults.dispatch;
+  const cast = useRef(scene);
+  cast.current = scene;
+  useEffect(() => {
+    if (motion.timeline !== undefined) tell.current(id, scene, motion);
+  }, [id, scene, motion]);
+  useEffect(() => () => tell.current(id, cast.current, null), [id]);
+
+  return motion;
 };
 
 export default useMotion;

@@ -1,7 +1,7 @@
 {
   "name": "@canonical/styles",
   "description": "Canonical Design System global stylesheet. The reset, typography, and design tokens, in named cascade layers.",
-  "version": "0.48.0",
+  "version": "0.51.0",
   "type": "module",
   "exports": {
     ".": "./src/index.css",
@@ -12,7 +12,7 @@
     "./fonts": "./src/fonts.css",
     "./modifiers.states.shim.css": "./src/modifiers.states.shim.css",
     "./modifiers.importance.shim.css": "./src/modifiers.importance.shim.css",
-    "./modifiers.criticality.shim.css": "./src/modifiers.criticality.shim.css",
+    "./modifiers.severity.icon.css": "./src/modifiers.severity.icon.css",
     "./modifiers.density.css": "./src/modifiers.density.css",
     "./spacing.css": "./src/spacing.css",
     "./package.json": "./package.json"
@@ -40,13 +40,13 @@
     "check:webarchitect": "webarchitect assets"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "@canonical/biome-config": "0.47.0",
-    "@canonical/webarchitect": "0.46.0"
+    "@biomejs/biome": "2.6.10",
+    "@canonical/biome-config": "^0.51.0",
+    "@canonical/webarchitect": "^0.51.0"
   },
   "dependencies": {
-    "@canonical/design-tokens": "0.46.0",
-    "@canonical/styles-typography": "^0.48.0"
+    "@canonical/design-tokens": "^0.51.0",
+    "@canonical/styles-typography": "^0.51.0"
   },
   "peerDependencies": {
     "@canonical/ds-assets": ">=0.18.0"

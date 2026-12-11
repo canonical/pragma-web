@@ -5,7 +5,7 @@ import type { LensRouteName } from "./types.js";
 
 /**
  * Build a lens's mode-strip `Context` tenant: the breadcrumb trail to the
- * current page, parked on the lens's routes under `SHELL_STRIP_META_KEY`
+ * current page, parked on the lens's routes as `meta.strip.Context`
  * and mounted by the Shell into the strip's `context` socket.
  *
  * One factory serves every lens (M-STRUCT: one component, parameterised,

@@ -46,7 +46,7 @@ Consider a component that sets `color: var(--color-text)`. When a parent element
 color: var(--modifier-color-text, var(--color-text));
 ```
 
-The `.error` class sets `--modifier-color-text` to the error text color. The component reads the channel first and falls back to the base semantic token. This indirection means any modifier — `.error`, `.success`, `.warning`, `.branded` — works without the component knowing about any of them.
+The `.error` class sets `--modifier-color-text` to the error text color. The component reads the channel first and falls back to the base semantic token. This indirection means any modifier — `.error`, `.completed`, `.warning`, `.branded` — works without the component knowing about any of them.
 
 The same pattern extends to surfaces (`--surface-color-background`) and states (`--hover--*`, `--active--*`, `--disabled--*`), creating a uniform fallback chain: state → modifier → surface → base.
 

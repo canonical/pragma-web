@@ -44,7 +44,7 @@ describe("useQueryChip", () => {
       () =>
         useQueryChip(<Segment description="Refused: no">cpu</Segment>, {
           id: "chip",
-          criticality: "error",
+          severity: "error",
           removeLabel: "Remove",
         }),
       { wrapper },

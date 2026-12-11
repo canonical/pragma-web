@@ -21,19 +21,21 @@ type OwnProps = {
    */
   importance?: ModifierFamily<"importance">;
   /**
-   * Visual criticality modifier - indicates status/severity
-   * - success: Positive status
-   * - error: Error status
-   * - warning: Warning status
-   * - information: Informational status
+   * Severity modifier - indicates a condition
+   * - information: Informational
+   * - warning: Warning
+   * - error: Error
    */
-  criticality?: ModifierFamily<"criticality">;
+  severity?: ModifierFamily<"severity">;
   /**
    * Lifecycle modifier - indicates temporal state
    * - planned: Future/upcoming
    * - in_progress: Active/ongoing
    * - completed: Finished successfully
    * - failed: Terminal failure
+   *
+   * The value is applied as its kebab-case class: `in_progress` becomes
+   * `in-progress`.
    */
   lifecycle?: ModifierFamily<"lifecycle">;
 };
@@ -51,7 +53,8 @@ type OwnProps = {
  * Modifier families (from DSL):
  * - anticipation: constructive, caution, destructive
  * - importance: primary, secondary, tertiary
- * - criticality: success, error, warning, information
+ * - severity: information, warning, error
+ * - lifecycle: planned, in_progress, completed, failed
  */
 export type LabelProps = OwnProps &
   Omit<ComponentProps<"span">, keyof OwnProps>;

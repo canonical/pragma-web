@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
+import createRouter from "./createRouter.js";
 import route from "./route.js";
-import type { StandardSchemaV1 } from "./types.js";
+import type { RouteMeta, StandardSchemaV1 } from "./types.js";
 import wrapper from "./wrapper.js";
 
 describe("route", () => {
@@ -121,5 +122,48 @@ describe("route", () => {
 
     // render serializes the schema's output values back into the pattern.
     expect(userRoute.render({ id: 42 })).toBe("/users/42");
+  });
+
+  describe("meta", () => {
+    it("carries meta verbatim on data and redirect routes", () => {
+      const meta = { label: "Docs", order: 1 };
+      const docsRoute = route({ url: "/docs", content: () => "docs", meta });
+      const legacyRoute = route({
+        url: "/old-docs",
+        redirect: "/docs",
+        status: 301,
+        meta,
+      });
+
+      expect(docsRoute.meta).toBe(meta);
+      expect(legacyRoute.meta).toBe(meta);
+    });
+
+    it("types meta as a readonly record when no shape is registered", () => {
+      const docsRoute = route({
+        url: "/docs",
+        content: () => "docs",
+        meta: { label: "Docs", anything: [1, 2] },
+      });
+      const legacyRoute = route({
+        url: "/old-docs",
+        redirect: "/docs",
+        status: 301,
+        meta: { label: "Legacy" },
+      });
+      const router = createRouter({ docs: docsRoute, legacy: legacyRoute });
+      const match = router.match("/docs");
+
+      expectTypeOf<RouteMeta>().toEqualTypeOf<
+        Readonly<Record<string, unknown>>
+      >();
+      expectTypeOf(docsRoute.meta).toEqualTypeOf<RouteMeta | undefined>();
+      expectTypeOf(legacyRoute.meta).toEqualTypeOf<RouteMeta | undefined>();
+      expectTypeOf(router.routes.docs.meta).toEqualTypeOf<
+        RouteMeta | undefined
+      >();
+      expectTypeOf(match?.route.meta).toEqualTypeOf<RouteMeta | undefined>();
+      expect(match?.route.meta).toEqual({ label: "Docs", anything: [1, 2] });
+    });
   });
 });

@@ -1,3 +1,4 @@
+import { modifierClass } from "@canonical/ds-utils";
 import type React from "react";
 import type { LabelProps } from "./types.js";
 import "./styles.css";
@@ -16,7 +17,7 @@ const Label = ({
   children,
   anticipation,
   importance,
-  criticality,
+  severity,
   lifecycle,
   className,
   ...props
@@ -26,8 +27,8 @@ const Label = ({
       componentCssClassName,
       anticipation,
       importance,
-      criticality,
-      lifecycle,
+      severity,
+      modifierClass(lifecycle),
       className,
     ]
       .filter(Boolean)

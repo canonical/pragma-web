@@ -1,0 +1,31 @@
+# Keeps the repository's Actions cache under its limit: every cache of a closed
+# pull request, and every cache superseded on its ref, is deleted. It runs when
+# a pull request closes (prune-caches.pull-request.yml), daily for the ones the
+# closing run could not reach, as a fork's pull request gets a read-only token
+# (prune-caches.daily.yml), and on dispatch (prune-caches.manual.yml).
+name: Cache pruning
+
+on:
+  workflow_call:
+
+jobs:
+  prune:
+    name: Unused caches deleted
+    runs-on: ubuntu-latest
+    concurrency:
+      group: prune-caches-${{ github.repository }}
+      cancel-in-progress: false
+    # No checkout: the action is fetched from pragma-core at its pinned commit
+    # and works through the API only.
+    permissions:
+      # Listing and deleting caches.
+      actions: write
+      # Listing the open pull requests.
+      pull-requests: read
+    steps:
+      - name: Delete the caches nothing will restore
+        uses: canonical/pragma-core/ci/actions/prune-caches@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          dry-run: "false"

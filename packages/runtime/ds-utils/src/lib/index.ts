@@ -3,6 +3,7 @@ export type * from "./humanizeNumber/index.js";
 export { default as humanizeNumber } from "./humanizeNumber/index.js";
 
 export * from "./location/index.js";
+export { default as modifierClass } from "./modifierClass/index.js";
 export * from "./navigation/index.js";
 export { default as phoneCountries } from "./phone/countries/countries.js";
 export type { PhoneCountry } from "./phone/countries/types.js";

@@ -5,12 +5,9 @@
    * Timeline.Event styles
    * @implements ds:global.subcomponent.timeline-event
    *
-   * DSL anatomy mapping:
-   * - layout.type: flow -> display: flex
-   * - layout.direction: horizontal -> flex-direction: row
+   * Places the marker beside the event content.
    */
   .ds.timeline-event {
-    /* layout.type: flow, layout.direction: horizontal */
     display: flex;
     flex-direction: row;
     gap: var(--timeline-event-gap, var(--spacing-medium, 1rem));
@@ -68,15 +65,14 @@
 
   /**
    * Event content container
-   * DSL: layout.type: flow, layout.direction: horizontal
-   * The edges (actor, datetime, payload) flow horizontally per DSL spec
+   * The actor, datetime and payload flow horizontally, in that order.
    */
   .ds.timeline-event > .content {
     flex: 1;
     min-width: 0;
     padding-bottom: var(--timeline-event-spacing, var(--spacing-large, 1.5rem));
 
-    /* DSL edges flow horizontally: actor → datetime → payload */
+    /* Actor, then datetime, then payload */
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -85,8 +81,7 @@
   }
 
   /**
-   * Actor element
-   * DSL: role: actor (cardinality: 0..1)
+   * Actor element, optional
    */
   .ds.timeline-event > .content > .actor {
     font-weight: var(
@@ -97,8 +92,7 @@
   }
 
   /**
-   * Datetime element
-   * DSL: role: datetime (cardinality: 0..1)
+   * Datetime element, optional
    */
   .ds.timeline-event > .content > .datetime {
     font-size: var(
@@ -109,8 +103,7 @@
   }
 
   /**
-   * Payload element
-   * DSL: role: payload (cardinality: 1, slotName: default)
+   * Payload element, always present: the event's children
    */
   .ds.timeline-event > .content > .payload {
     color: var(--timeline-payload-color, var(--color-text-primary, inherit));
@@ -122,7 +115,7 @@
     flex-basis: 100%;
   }
 
-  /* Criticality styling is handled by the modifier system:
-     .success, .error, .warning, .information classes set
+  /* Severity and Lifecycle styling is handled by the modifier system:
+     .information, .warning, .error and .completed classes set
      --modifier-color-foreground-primary via design-tokens. */
 }

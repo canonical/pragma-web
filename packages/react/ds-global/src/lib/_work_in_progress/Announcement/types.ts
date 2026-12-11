@@ -3,18 +3,17 @@ import type { ComponentProps, ReactNode } from "react";
 
 type OwnProps = {
   /**
-   * Criticality modifier — the type of announcement. Drives the icon,
-   * side-bar colour, background, and text treatment via the criticality
+   * Severity modifier — the type of announcement. Drives the icon,
+   * side-bar colour, background, and text treatment via the severity
    * modifier family. Defaults to `"information"`.
    * - `"information"`: neutral, informative (default)
-   * - `"success"`: positive status
    * - `"warning"`: cautionary status
    * - `"error"`: negative status
    */
-  criticality?: ModifierFamily<"criticality">;
+  severity?: ModifierFamily<"severity">;
 
-  /** Optional heading — the subject of the announcement. */
-  heading?: ReactNode;
+  /** Optional heading — the subject of the announcement, as plain text. */
+  heading?: string;
 
   /** The announcement body — its detailed content. */
   children: ReactNode;

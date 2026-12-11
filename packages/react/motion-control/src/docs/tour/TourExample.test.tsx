@@ -11,6 +11,7 @@ const tour = (open: boolean, onClose = vi.fn()) =>
       scene={ADD}
       profile={PROFILE}
       autoPlay={false}
+      lazy={false}
       open={open}
       onClose={onClose}
     >

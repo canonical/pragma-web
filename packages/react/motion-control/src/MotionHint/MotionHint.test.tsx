@@ -8,7 +8,12 @@ afterEach(cleanup);
 describe("MotionHint", () => {
   it("shows the screen and the words of the caption, and nothing else beside them", () => {
     render(
-      <MotionHint scene={REMOVE} profile={PROFILE} autoPlay={false}>
+      <MotionHint
+        scene={REMOVE}
+        profile={PROFILE}
+        autoPlay={false}
+        lazy={false}
+      >
         {frames}
       </MotionHint>,
     );

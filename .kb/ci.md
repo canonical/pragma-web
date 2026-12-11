@@ -13,7 +13,7 @@ The CI domain is global, always, without exception. If one package-scoped concer
 
 # Important
 
-- **Shared workflows (`pr.yml` and the others) are global infrastructure.** Do not add a job or step for a single package's concern. This is not a style preference: a new required check applies to every pull request in the repository, including other teams' and outside contributors'.
+- **Shared workflows (the pull request checks and the others) are global infrastructure.** Do not add a job or step for a single package's concern. This is not a style preference: a new required check applies to every pull request in the repository, including other teams' and outside contributors'.
 - **A package-scoped check rides the package's own `check` and `test` targets.** Root `check` is `lerna run check`, which fans out to every package, and the build matrix already runs it, so a package target is covered everywhere and runs only when Nx says the package is affected. That is cheaper and more correctly scoped than a dedicated job.
 - **The bar for a shared job is a genuine repository-wide invariant**, not merely something that happens to run from the root. `scripts/check-workspace-ranges.ts` earns its shared step because it asserts something true of every workspace sibling. One package's data provenance does not, however important that package is.
 - **If you believe you need a workflow change, say why in the pull request body** and expect it to be challenged.

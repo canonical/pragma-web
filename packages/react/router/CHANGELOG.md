@@ -3,6 +3,69 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.51.0](https://github.com/canonical/pragma-web/compare/v0.50.0...v0.51.0) (2026-12-06)
+
+**Note:** Version bump only for package @canonical/router-react
+
+
+
+
+
+# [0.50.0](https://github.com/canonical/pragma-web/compare/v0.49.0...v0.50.0) (2026-12-05)
+
+* feat(router-core)!: groups a record of routes (#1494), closes [#1494](https://github.com/canonical/pragma-web/issues/1494)
+* feat(router-core)!: passes an application context to warm and types middleware without a cast (#1831) ([5a71ff9](https://github.com/canonical/pragma-web/commit/5a71ff946a3bac21e84e8d568170cf04557e565e)), closes [#1831](https://github.com/canonical/pragma-web/issues/1831)
+
+### BREAKING CHANGES
+
+* calling a RouteMiddleware directly returns AnyRoute,
+  not the route type passed in. A warm that a middleware wraps receives
+  params typed Readonly<Record<string, unknown>> instead of unknown.
+
+  * refactor(boilerplate-vite,pragma-docs): writes withAuth without type assertions
+
+  * docs(router): documents warm context and middleware typed over AnyRoute
+
+  * test(router-core): drops the separate type-test program for warm context
+
+  Types carry no test files. The undeclared context type stays checked inline in createRouter.test.ts, and the parameter labels now read navigation rather than context.
+
+  * docs(router): notes that a context declaration covers the whole program
+
+  Every createRouter call must then pass context; declaring T | undefined keeps it optional. Samples use a real Relay call, and the cookbook notes that router types describe routes as declared.
+* group no longer accepts a list of routes. Pass a record
+  and spread the result into the route map:
+
+    // before
+    const [account, login] = group(publicLayout, [routes.account, routes.login] as const);
+    const appRoutes = { account, login };
+
+    // after
+    const appRoutes = { ...group(publicLayout, { account: routes.account, login: routes.login }) };
+
+  ---------
+* NavigationContext now has a required context field.
+  Code that builds a NavigationContext by hand, for example to call a
+  warm in a test, must add it.
+
+  * feat(router-core)!: types middleware over AnyRoute
+
+  RouteMiddleware is now (route: AnyRoute) => AnyRoute. The router already
+  erases routes to AnyRoute while applying middleware and keeps the route
+  map's own types for its result, so a middleware can replace warm or
+  content without a type assertion.
+
+  AnyRoute's warm takes its params as a readonly record, the same type
+  render() accepts, so a wrapped warm can build a path from them.
+
+
+# [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
+
+### Features
+
+* **router-core,router-react:** types route meta through a RouterRegister declaration ([#1829](https://github.com/canonical/pragma-web/issues/1829)) ([db3d817](https://github.com/canonical/pragma-web/commit/db3d817b9351f24ab4c4adae0f5d3c7a21211f80))
+
+
 # [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
 
 ### Bug Fixes

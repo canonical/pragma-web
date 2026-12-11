@@ -9,7 +9,7 @@
 
   const {
     class: className,
-    criticality,
+    severity,
     readonly,
     lead,
     value,
@@ -30,7 +30,7 @@
 
 <svelte:element
   this={rootElement}
-  class={[componentCssClassName, className, criticality, { readonly }]}
+  class={[componentCssClassName, className, severity, { readonly }]}
   type={rootElement === "button" ? "button" : undefined}
   {onclick}
   {...rest}
@@ -72,12 +72,12 @@
 ```svelte
 <Chip value="Value"/>
 <Chip lead="Lead" value="Value" />
-<Chip lead="Lead" value="Value" criticality="warning" />
+<Chip lead="Lead" value="Value" severity="warning" />
 <Chip
   lead="Lead"
   value="Value"
   readonly
-  criticality="warning"
+  severity="warning"
 />
 ```
 -->

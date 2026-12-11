@@ -12,15 +12,13 @@ These goals require certain infrastructure to be in place.
 
 ### Secrets
 
-- `CHROMATIC_TOKEN_DS_GLOBAL` - Project token from Chromatic for ds-global
-- `CHROMATIC_TOKEN_DS_APP` - Project token for ds-app
-- `CHROMATIC_TOKEN_DS_APP_LAUNCHPAD` - Project token for ds-app-launchpad
+- One Chromatic project token per Storybook package, as a repository secret. Each package names its secret in the `chromatic.secret` field of its `package.json` (for example `CHROMATIC_TOKEN_CANONICAL_REACT_DS_GLOBAL`).
 
 npm publishing requires **no token secret**. It uses [OIDC trusted publishing](https://docs.npmjs.com/trusted-publishers): the publish job has `id-token: write` permission and GitHub mints a short-lived npm token at publish time. Each package must have a trusted publisher configured once on npmjs.com (repo `canonical/pragma-web`, workflow `tag.yml`). See [How to publish a package](./how-to-guides/PUBLISH_A_PACKAGE.md#authentication-oidc-trusted-publishing).
 
 ### Repository Settings
 
-- Branch protection requiring `build-gate` as status check
+- The `build-gate` job, shown as "Pull request checks pass", is the check to require; the rulesets require no status check today
 - Actions permissions for creating tags and pushing version commits
 - Trusted publisher configured per package on npmjs.com (enables OIDC publishing)
 
@@ -54,76 +52,82 @@ The pipeline uses several tools, each chosen for specific reasons.
 
 **Bun** handles package management. It resolves workspace dependencies, installs packages, and runs scripts. Bun is significantly faster than npm or yarn for these operations. However, Bun does not yet fully support all Node.js APIs that Storybook and Lerna require.
 
-**Node.js** runs Storybook and Lerna. The pipeline installs both Bun and Node, using Bun for package management and Node for tools that require fuller Node.js compatibility. The build matrix tests against Node 22 (LTS) and Node 24 (current) to catch compatibility issues.
+**Node.js** runs Storybook and Lerna. The pipeline installs both Bun and Node, using Bun for package management and Node for tools that require fuller Node.js compatibility. The build matrix tests against Node 24 (LTS) and Node 26 (current) to catch compatibility issues.
 
-The supported range is `^22.13.0 || ^24.0.0 || ^26.0.0`, declared in the root `package.json` and set by Lerna, which supports no others. **The matrix tests two of the three majors in that range: Node 26 is supported but never exercised in CI.** That is a deliberate trade — a third matrix leg runs on every PR in the repository, including outside contributors', and the cost of one job is not one job. If a Node 26 regression is ever reported, this is the gap it came through.
+The supported range is `^24.0.0 || ^26.0.0`, declared in the root `package.json` and in every package that states `engines.node`. **The matrix tests every major in that range**, so no package claims support for a Node line the CI does not run. Node 22 left the range and the matrix together.
 
-**Chromatic** provides visual regression testing. It captures screenshots of Storybook stories, stores baselines, and highlights visual differences between builds. Chromatic runs as a separate workflow with path filtering, so changes to `react-ds-global` only trigger visual tests for that package. This conserves snapshot credits while ensuring visual changes are reviewed. Chromatic workflows are focused solely on visual baselines — they do not run code quality checks or tests. Correctness is owned by `pr.yml` (on PRs) and `push.yml` (on main).
+**Chromatic** provides visual regression testing. It captures screenshots of Storybook stories, stores baselines, and highlights visual differences between builds. The Storybook publishing workflows publish only the Storybooks a change affects, as Nx's project graph decides, so changes to `react-ds-global` only trigger visual tests for that package and its dependents. This conserves snapshot credits while ensuring visual changes are reviewed. They are focused solely on visual baselines — they do not run code quality checks or tests. Correctness is owned by `verify.pull-request.yml` (on pull requests) and `verify.main.yml` (on main).
 
 ## Caching
 
 CI uses `actions/cache` in the `setup-env` composite action to persist three things across jobs and runs:
 
-- **`node_modules/`** — keyed on `bun.lock` hash and Node version. Eliminates redundant dependency downloads.
+- **`node_modules/`** — keyed on the runner's OS release, the Node version and the hash of `bun.lock` and `.bun-version`. Eliminates redundant dependency downloads.
 - **`~/.bun/install/cache/`** — Bun's global download cache. Speeds up `bun install` even when `node_modules` misses.
-- **`.nx/cache/`** — Nx's local computation cache. Allows Nx to skip rebuilding or re-checking packages whose inputs haven't changed, even on fresh CI runners.
+- **`/tmp/nx-remote-cache/`** — the task outputs the local Nx cache server stores. It is restored from the exact commit if saved, else from the newest entry of the branch, then of `main`; Nx uses a restored result only when the task's inputs hash to it. It is saved only by `verify.pull-request.yml`'s unit-test and browser-suite jobs (the newest commit of a pull request, since a push cancels the run before it; the browser-suite job under its own `-browser-` key family) and by `verify.main.yml`'s build job, dropping the entries no job has used for more than seven days.
 
-The `setup-env` action is responsible only for toolchain setup (Node, Bun), cache restoration, and dependency installation. It does not build, check, or test. In CI, `bun install` runs with `--ignore-scripts` to prevent the `prepare` lifecycle hook from triggering a full monorepo build. Workflows that need a build invoke it explicitly (e.g. `lerna run build:all` in `pr.yml`) or rely on Nx's transitive `dependsOn` configuration (e.g. `test` depends on `^build`).
+The cache pruning workflows (`prune-caches.pull-request.yml`, `prune-caches.daily.yml` and `prune-caches.manual.yml`, calling `_prune-caches.yml`) delete every cache of a closed pull request, and every cache superseded by a newer one of the same family on the same ref, when a pull request closes and daily, so the repository's Actions cache stays under GitHub's 10 GB limit.
+
+The `setup-env` action sets up the toolchain (Node, Bun), restores the caches, installs the dependencies, starts the Nx cache server and runs the `build-command` each workflow writes; it never checks or tests. In CI, `bun install` runs with `--ignore-scripts` to prevent the `prepare` lifecycle hook from triggering a full monorepo build. Workflows that need a build invoke it explicitly (e.g. `nx affected -t build:all` in `verify.pull-request.yml`) or rely on Nx's transitive `dependsOn` configuration (e.g. `test` depends on `^build`).
 
 Locally, `bun install` still triggers the `prepare` hook and builds the workspace automatically. This divergence is intentional: local development prioritises convenience, while CI prioritises explicit, cacheable steps.
 
+## Shared actions
+
+The steps every Pragma monorepo runs the same way are composite actions shared from canonical/pragma-core's `ci/actions/` folder: `setup-env`, `save-nx-cache`, `prune-caches`, `setup-git`, `bump-versions`, `publish-packages`, `create-release`, `apply-type-label` and `compute-title-scopes`. Each has a README there stating its inputs, outputs, what it changes and what it never does; every input is required and written in the workflow that calls it. This repository's workflows pin each one to a full pragma-core commit SHA, with the core release of that commit in a comment:
+
+```yaml
+uses: canonical/pragma-core/ci/actions/setup-env@<full sha> # <core tag>
+```
+
+Renovate's shared preset groups the bumps of these pins into one pull request when pragma-core tags a release, so the whole pipeline runs against the new commit before it merges.
+
+`.github/actions/` keeps only this repository's own steps: `build-implementations-dataset`, `detect-browser-suites`, `detect-os-release`, `start-image-pull`, `select-storybooks`, `apply-issue-form-labels`, `check-patch-applies` and `require-branch`.
+
+Workflow files are named `<purpose>.<trigger>.yml`; a purpose with several triggers has one thin file per trigger calling a local `_<purpose>.yml` that holds the jobs. `tag.yml` keeps its name, as npm's trusted publishers name that file. `.github/zizmor.yml` configures zizmor, the workflow security audit. pragma-core runs actionlint, shellcheck and zizmor on its own CI files in every pull request; this repository does not run them in CI yet, so a change under `.github/` is linted by hand with the same pinned versions.
+
 ## Workflows
 
-### Pull Request Workflow (pr.yml)
+### Pull request checks (verify.pull-request.yml)
 
-The pull request workflow runs on every PR. It uses a build matrix to test against multiple Node versions.
+The pull request workflow runs on every PR. Its test jobs are written out in the workflow, so a reader sees which suites run where:
+
+- **Build, check and unit tests**, one job per Node version in the matrix below. Each builds the affected packages, runs their `check`, and runs their `test` except for the projects tagged `playwright`.
+- **Browser suites**, one job on the newest LTS (Node 24), in parallel with the unit tests. It runs the `test` task of every affected project tagged `playwright` (the Svelte libraries, the vanilla adapter and the Svelte boilerplate), whose suites launch real browsers. Browsers do not vary with Node, so these suites run once instead of once per Node version. The job runs `bun run test:browser affected`, the same root script a contributor runs locally: it starts Playwright's container image (`mcr.microsoft.com/playwright:v<version>-noble`, the version read from `bun.lock` and the digest from `scripts/playwright-image.json`) with Podman, which the runner image ships, and runs those `test` tasks through Nx inside it. The image carries the browsers, their system libraries and Node 24, so the job installs no browsers. A first step starts pulling the image in the background, so the pull overlaps the job's setup, and the script waits for it. After setup, a step asks Nx whether any project tagged `playwright` is affected; when none is, the browser step is skipped. That step fails open: if its query fails or finds no tagged project at all, the browser suites run. The README's "Running the browser suites" section explains the script.
 
 ```yaml
 strategy:
   matrix:
-    node-version: ['22', '24']
+    node-version: ['24', '26']
 ```
 
 Bun is not a matrix axis. It is pinned once in `.bun-version` at the repository root, which every `setup-bun` step reads through `bun-version-file`, so a bump moves every job at once.
 
-Each matrix job performs three steps:
+Build outputs are shared between jobs and commits through the Nx cache (see [Caching](#caching)), so a job reuses what an earlier run already built.
 
-1. `lerna run build:all` builds all packages and their Storybook configurations
-2. `bun run check` runs Biome, TypeScript, and webarchitect checks
-3. `bun run test` runs Vitest for all packages
+A separate `build-gate` job, shown as "Pull request checks pass", waits for the unit-test, browser-suite, implementation graph and workspace range jobs, and fails unless every one of them succeeded: a failed, cancelled or skipped job fails it. It is the check to require in branch protection; the rulesets require no status check today (see [Repository Settings](#repository-settings)).
 
-A separate `build-gate` job waits for all matrix jobs to complete. This gate job is the required status check for branch protection; PRs cannot merge until all matrix combinations pass.
+`verify.main.yml` and `tag.yml` split their tests the same way: a "Unit tests pass" job (`nx run-many -t test --exclude=tag:playwright`) and a "Browser suites pass" job (`bun run test:browser`, every project tagged `playwright`, in the same image), both after the build job.
 
-### Tag Workflow (tag.yml)
+### Release (tag.yml)
 
 The tag workflow creates releases. It runs manually from GitHub Actions and only works from the main branch.
 
 The workflow accepts a release type input with five options: `experimental`, `alpha`, `beta`, `rc`, and `stable`. This determines how versions are bumped. Pre-release types append an identifier and increment a pre-release number (e.g., `0.11.0` → `0.12.0-beta.0` → `0.12.0-beta.1`). The stable type graduates the current pre-release to a stable version (e.g., `0.12.0-rc.0` → `0.12.0`).
 
-The workflow has three jobs:
+The workflow has these jobs:
 
-1. **build** runs checks and tests to verify the release candidate
-2. **version** bumps version numbers, generates changelogs, commits, and creates a git tag
-3. **publish** checks out the tagged commit, builds all packages, and publishes them to npm via OIDC trusted publishing (`id-token: write`; no `NODE_AUTH_TOKEN`)
+1. **build** builds every package; **check**, **test** and **browser-suites** then run the checks, the unit tests and the browser suites on the release candidate
+2. **version** bumps version numbers, regenerates the implementation graph data, generates changelogs, commits, and creates a git tag. It runs in the `release` environment, the only place its `DEPLOY_KEY` secret is readable
+3. **publish** checks out the tagged commit, builds all packages, publishes them to npm via OIDC trusted publishing (`id-token: write`; no `NODE_AUTH_TOKEN`), builds the implementations dataset and attaches it to the GitHub Release
 
-The version job uses Lerna's conventional commit analysis to determine version bumps. A `feat:` commit triggers a minor bump, a `fix:` commit triggers a patch bump, and a `BREAKING CHANGE:` footer triggers a major bump.
+The version job uses Lerna's conventional commit analysis to determine version bumps. A `feat:` commit triggers a minor bump and a `fix:` commit a patch bump. Before 1.0.0 a `BREAKING CHANGE:` footer bumps the minor version, never the major.
 
-### Chromatic Workflows
+### Storybook publishing (publish-storybooks.pull-request.yml, publish-storybooks.main.yml)
 
-Each Storybook package has a dedicated Chromatic workflow. These workflows use path filtering to run only when relevant files change.
+Each Storybook package declares a top-level `chromatic` key in its `package.json`, naming its token secret and its externals, the paths outside the package whose change rebuilds every story. Both workflows call `_publish-storybooks.yml`, whose first job asks Nx which projects the change affects and keeps those with the key (`.github/actions/select-storybooks`); a matrix job then publishes each selected Storybook. A draft pull request, or one labelled `Chromatic: skip`, publishes nothing.
 
-```yaml
-on:
-  pull_request:
-    paths:
-      - configs/storybook/**
-      - packages/styles/**
-      - packages/react/ds-global/**
-```
-
-The path list includes both the package itself and its dependencies. Changes to `styles` packages trigger Chromatic for all component packages because style changes affect visual output.
-
-Chromatic workflows use a shared template (`.github/workflows/chromatic._template.yml`) that defines the publish step. Each package workflow passes its working directory and external dependencies to the template. The template does not run `check` or `test` — correctness is enforced by `pr.yml`'s `build-gate` status check, which is required by branch protection.
+The publishing workflows do not run `check` or `test` — correctness is enforced by the pull request checks.
 
 On pull requests, Chromatic requires manual approval for visual changes. On pushes to main, changes are automatically accepted as new baselines. This allows reviewing visual changes during PR review while keeping baselines current after merge.
 
@@ -139,12 +143,12 @@ Before starting a release, verify that:
 To create a release:
 
 1. Navigate to Actions in the GitHub repository
-2. Select "Update package versions" from the workflow list
+2. Select "Release" from the workflow list
 3. Click "Run workflow"
 4. Select the release type from the dropdown
 5. Click "Run workflow" to start
 
-The workflow takes approximately 5-10 minutes to complete. You can monitor progress in the Actions tab. When finished, the workflow will have:
+The workflow takes about 15 to 25 minutes to complete. You can monitor progress in the Actions tab. When finished, the workflow will have:
 
 - Committed version bumps to all package.json files
 - Updated CHANGELOG.md files with entries from conventional commits
@@ -189,27 +193,11 @@ For font issues, ensure Storybook loads fonts consistently. For animation issues
 
 ### NPM publish fails with "version already exists"
 
-This happens when a previous release attempt partially succeeded. The git tag was created and pushed, but publishing failed partway through. Some packages may have published while others did not.
+This happens when a previous release attempt partially succeeded: the version commit and tag are on `main`, but publishing failed partway through, so some packages are on npm and others are not. The publish step uses `lerna publish from-package`, which publishes only the versions the registry lacks, so re-running it is safe.
 
-To recover:
+To recover, run the Release workflow again with **publish_version** set to the stranded version (for example `0.12.0`, without `v`). It skips the build and the bump, checks out that tag, publishes what is missing and creates or updates the GitHub Release. Never delete a release tag or force-push `main`.
 
-1. Delete the git tag locally and remotely:
-   ```bash
-   git tag -d v0.12.0
-   git push origin :refs/tags/v0.12.0
-   ```
-
-2. Reset the version commits:
-   ```bash
-   git reset --hard HEAD~1
-   git push --force-with-lease
-   ```
-
-3. Identify which packages did publish and manually bump their versions in package.json to avoid conflicts
-
-4. Re-run the release workflow
-
-For partial publish failures, consider publishing the remaining packages manually with `lerna publish from-package --yes --no-private` after fixing the underlying issue.
+To release again after a failed publish when nothing has changed since the stranded tag, run the workflow with **force_publish** ticked, which bumps and publishes every package.
 
 ### npm publish fails with E404 / authentication errors
 

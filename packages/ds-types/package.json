@@ -1,7 +1,7 @@
 {
   "name": "@canonical/ds-types",
   "description": "Types and related type utilities for Pragma.",
-  "version": "0.48.0",
+  "version": "0.51.0",
   "type": "module",
   "main": "dist/esm/index.js",
   "module": "dist/esm/index.js",
@@ -36,19 +36,27 @@
     "build:all": "bun run build:package",
     "build:package": "bun run build:package:tsc",
     "build:package:tsc": "tsc -p tsconfig.build.json",
-    "check": "bun run check:biome && bun run check:ts && bun run check:webarchitect",
+    "check": "bun run check:biome && bun run check:ts && bun run check:webarchitect && bun run check:modifier-families",
     "check:webarchitect": "webarchitect library",
     "check:fix": "bun run check:biome:fix && bun run check:ts",
     "check:biome": "biome check",
     "check:biome:fix": "biome check --write",
     "check:ts": "tsc --noEmit",
-    "test": "echo 'Type-only package — no runtime tests'"
+    "check:modifier-families": "bun scripts/generateModifierFamilies.ts --check",
+    "generate:modifier-families": "bun scripts/generateModifierFamilies.ts",
+    "test": "bun run test:vitest",
+    "test:vitest": "vitest run"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "@canonical/biome-config": "0.47.0",
-    "@canonical/typescript-config": "0.46.0",
-    "@canonical/webarchitect": "0.46.0",
-    "typescript": "^7.0.2"
+    "@biomejs/biome": "2.6.10",
+    "@canonical/biome-config": "^0.51.0",
+    "@canonical/design-system": "^0.51.0",
+    "@canonical/typescript-config": "^0.51.0",
+    "@canonical/webarchitect": "^0.51.0",
+    "@types/n3": "^1.26.1",
+    "@types/node": "^26.0.0",
+    "n3": "^2.0.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.0"
   }
 }

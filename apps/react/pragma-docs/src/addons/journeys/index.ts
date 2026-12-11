@@ -20,10 +20,10 @@
 // WHY IT MOVED HERE. An owner decision, recorded verbatim: "keep it on side
 // for now, it will be an add-on plugin not a core view." The relocation
 // follows the RECLASSIFICATION; it is not a way of getting a red gate to look
-// green. Read `packages/prism/graph-example/src/testing/integration/
-// lensOperations.test.ts` before concluding otherwise — moving any operation
-// that is still meant to be core out of the lens tree is expressly forbidden
-// there, and remains so.
+// green. Moving any operation that is still meant to be core out of the lens
+// tree is forbidden; the core lens operations run against a hand-written
+// provider in canonical/pragma-core (`packages/engine/prism-graph-example/
+// src/testing/integration/lensOperations.test.ts`).
 //
 // WHAT HAPPENS NEXT. This is expected to become a PLUGIN once the docsite has
 // a plugin mechanism: an add-on that registers its own routes, rail entry and
@@ -43,9 +43,9 @@ export {
   JOB_PAGE_SIZE,
   journeysExplorerQueryNode,
   journeysExplorerVariables,
-  journeysRouteEntry,
   PAIRING_PAGE_SIZE,
   readJobParam,
+  warmJourneys,
 } from "./journeysQuery.js";
 export type {
   JourneyViewProviderProps,

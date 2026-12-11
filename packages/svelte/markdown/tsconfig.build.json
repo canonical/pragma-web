@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": [
+    "src/**/*.stories.svelte",
+    "src/**/*.test.ts",
+    "src/**/*.fixtures.svelte",
+    "src/**/*.fixtures.ts",
+    "scripts",
+    "vite.config.ts",
+    "vitest-setup-client.ts",
+    ".storybook"
+  ]
+}

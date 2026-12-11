@@ -1,0 +1,8 @@
+# The search field the command palette and the search page query: a
+# test-only extension of the contract, which has no search field yet. It goes
+# when the contract has one.
+
+extend type Query {
+  "Nodes whose label, compact name or description contains `text`, ignoring case, best match first. Text that is empty or only whitespace matches nothing."
+  search(text: String!, first: Int, after: String): NodeConnection!
+}

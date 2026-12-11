@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { RelayEnvironmentProvider } from "react-relay";
 import { createMockEnvironment } from "relay-test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { catalogs, i18nConfig } from "#i18n/index.js";
+import { catalogs, i18nConfig } from "#i18n";
 import ErrorBoundary from "./ErrorBoundary.js";
 import ProductList from "./ProductList.js";
 

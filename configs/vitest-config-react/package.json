@@ -1,6 +1,6 @@
 {
   "name": "@canonical/vitest-config-react",
-  "version": "0.48.0",
+  "version": "0.51.0",
   "type": "module",
   "description": "Canonical's standard Vitest configuration factory for React packages",
   "main": "dist/esm/index.js",
@@ -42,9 +42,9 @@
     "vitest": "^5.0.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "@canonical/biome-config": "0.47.0",
-    "@canonical/typescript-config": "0.46.0",
+    "@biomejs/biome": "2.6.10",
+    "@canonical/biome-config": "^0.51.0",
+    "@canonical/typescript-config": "^0.51.0",
     "@types/node": "^26.0.0",
     "typescript": "^7.0.2",
     "vite": "^8.0.1",

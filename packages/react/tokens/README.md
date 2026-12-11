@@ -27,7 +27,7 @@ const tokens: TokenEntry[] = [
     type: "color",
     tier: "semantic",
     stability: "wip",
-    cssOutputFile: "modifiers.theme.css",
+    cssOutputFile: "modifiers.color.css",
     isPaired: true,
     valueLight: "oklch(12.2% 0 0)",
     valueDark: "oklch(93.5% 0 0)",
@@ -165,7 +165,7 @@ interface TokenEntry {
   stability: Stability;       // "stable" | "wip" | "experimental"
 
   // CSS output
-  cssOutputFile: string;      // "modifiers.theme.css"
+  cssOutputFile: string;      // "modifiers.color.css"
   cssSelector?: string;       // ".surface" (where token is declared)
   cssType?: string;           // "<color>" (CSS syntax descriptor)
 
@@ -245,12 +245,12 @@ The design token system currently comprises 730 tokens across 7 CSS output files
 | Output file | Token count | Content |
 |-------------|-------------|---------|
 | `sets.primitive.css` | 202 | Palette colors, spacing dimensions. |
-| `modifiers.theme.css` | 332 | Semantic colors (light/dark paired). |
+| `modifiers.color.css` | 332 | Semantic colors (light/dark paired). |
 | `modifiers.typography.css` | 143 | Font families, weights, and typographic scales. |
 | `states.css` | 30 | Hover, active, disabled interaction states. |
-| `modifiers.surfaces.css` | 15 | Surface depth channels. |
+| `modifiers.surface.css` | 15 | Surface depth channels. |
 | `modifiers.emphasis.css` | 6 | Emphasis modifier channels. |
-| `modifiers.criticality.css` | 2 | Criticality modifier channels. |
+| `modifiers.severity.css` | 2 | Severity modifier channels. |
 
 By DTCG type: 488 color, 135 typography, 79 dimension, 16 number, 8 fontWeight, 4 fontFamily.
 

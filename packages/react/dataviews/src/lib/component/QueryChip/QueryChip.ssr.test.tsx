@@ -48,7 +48,7 @@ describe("QueryChip SSR", () => {
 
   it("sends a refused read-only chip's reason on its remove link", () => {
     const html = renderToString(
-      <Component criticality="error" removeHref="?" removeLabel="Remove cpu">
+      <Component severity="error" removeHref="?" removeLabel="Remove cpu">
         <Component.Segment description="Refused: not indexed">
           cpu
         </Component.Segment>
@@ -64,7 +64,7 @@ describe("QueryChip SSR", () => {
       <RovingProvider activeItem="other" onActiveItemChange={vi.fn()}>
         <Component
           id="chip"
-          criticality="error"
+          severity="error"
           label="cpu"
           removeHref="?"
           removeLabel="Remove cpu"
@@ -85,7 +85,7 @@ describe("QueryChip SSR", () => {
 
   it("sends a reason inline when its only reference is an inert button", () => {
     const html = renderToString(
-      <Component criticality="error" onRemove={vi.fn()} removeLabel="Remove">
+      <Component severity="error" onRemove={vi.fn()} removeLabel="Remove">
         <Component.Segment description="Refused: not indexed">
           cpu
         </Component.Segment>
@@ -95,7 +95,7 @@ describe("QueryChip SSR", () => {
   });
 
   it("sends the root's id and classes", () => {
-    expect(renderRoving({ criticality: "error", unity: "joined" })).toMatch(
+    expect(renderRoving({ severity: "error", unity: "joined" })).toMatch(
       /^<span id="chip" class="ds query-chip error joined">/,
     );
   });

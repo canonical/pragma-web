@@ -114,8 +114,8 @@ const meta = {
   tags: ["experimental"],
   component: Component,
   argTypes: {
-    criticality: {
-      options: [undefined, "error", "warning", "success", "information"],
+    severity: {
+      options: [undefined, "information", "warning", "error"],
       control: { type: "radio" },
     },
     unity: {
@@ -137,7 +137,7 @@ export const Default: Story = {};
 /**
  * Each Condition value on the operator segment, with its tone and its mark.
  * Exclusion takes a negation tone of its own, apart from the other values'
- * and from every Criticality value.
+ * and from every Severity value.
  */
 export const Operators: Story = {
   render: () => (
@@ -346,7 +346,7 @@ export const States: Story = {
           <Component
             id={`${unity}-refused`}
             unity={unity}
-            criticality="error"
+            severity="error"
             label="cpu is 4"
           >
             <Segment

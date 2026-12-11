@@ -21,22 +21,12 @@ describe("Announcement component", () => {
       .toBeInTheDocument();
   });
 
-  it("renders an optional heading as string", async () => {
+  it("renders an optional heading", async () => {
     const page = await render(Component, {
       ...baseProps,
       heading: "System Maintenance",
     });
     await expect.element(page.getByText("System Maintenance")).toBeVisible();
-  });
-
-  it("renders an optional heading as snippet", async () => {
-    const page = await render(Component, {
-      ...baseProps,
-      heading: createRawSnippet(() => ({
-        render: () => `<strong>Bold Heading</strong>`,
-      })),
-    });
-    await expect.element(page.getByText("Bold Heading")).toBeVisible();
   });
 
   it("omits the heading element when heading is not provided", async () => {
@@ -45,15 +35,30 @@ describe("Announcement component", () => {
     expect(root.querySelector(".heading")).toBeNull();
   });
 
-  it("applies the criticality modifier class", async () => {
+  it("keeps the severity's channels off the content", async () => {
     const page = await render(Component, {
       ...baseProps,
-      criticality: "error",
+      style: "--modifier-color-text: red;",
+    });
+    const root = componentLocator(page).element();
+    const content = root.querySelector(".content") as Element;
+    expect(
+      getComputedStyle(root).getPropertyValue("--modifier-color-text"),
+    ).toBe("red");
+    expect(
+      getComputedStyle(content).getPropertyValue("--modifier-color-text"),
+    ).toBe("");
+  });
+
+  it("applies the severity modifier class", async () => {
+    const page = await render(Component, {
+      ...baseProps,
+      severity: "error",
     });
     await expect.element(componentLocator(page)).toHaveClass("error");
   });
 
-  it("defaults criticality to information", async () => {
+  it("defaults severity to information", async () => {
     const page = await render(Component, { ...baseProps });
     await expect.element(componentLocator(page)).toHaveClass("information");
   });

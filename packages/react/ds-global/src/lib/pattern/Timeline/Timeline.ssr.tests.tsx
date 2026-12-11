@@ -34,11 +34,11 @@ describe("Timeline SSR", () => {
     expect(html).toContain('class="ds timeline-event"');
   });
 
-  it("renders Event with criticality on server", () => {
+  it("renders Event with severity on server", () => {
     const html = renderToString(
       <Timeline>
         <Timeline.Content>
-          <Timeline.Event criticality="error">Error event</Timeline.Event>
+          <Timeline.Event severity="error">Error event</Timeline.Event>
         </Timeline.Content>
       </Timeline>,
     );

@@ -199,6 +199,34 @@ describe("Player", () => {
     });
   });
 
+  describe("prepare", () => {
+    const defer = (): Player =>
+      new Player(TOUCH_SCENE, into, {
+        frames: FRAMES,
+        profile,
+        deferred: true,
+      });
+    it("draws the frames as the player is made, unless it is deferred", () => {
+      expect(make().prepared).toBe(true);
+      const player = defer();
+      expect(player.prepared).toBe(false);
+      expect(player.screen.style.height).toBe("");
+      expect(line(player)).not.toBeNull();
+      expect(find(player, ".mo-say").textContent).toBe("");
+    });
+    it("draws a deferred player's frames once, when prepared or first shown", () => {
+      const prepared = defer();
+      const fit = vi.spyOn(prepared, "fit");
+      prepared.prepare();
+      prepared.prepare();
+      expect(fit).toHaveBeenCalledOnce();
+      expect(find(prepared, ".mo-say").textContent).not.toBe("");
+      const posed = defer();
+      posed.pose(1, 0.5);
+      expect(posed).toMatchObject({ prepared: true, at: 1 });
+    });
+  });
+
   describe("fit", () => {
     it("gives the screen the height of its tallest frame, skipping frames that do not exist", () => {
       const player = make();
@@ -675,6 +703,27 @@ describe("Player", () => {
       expect(find(player, ".mo-pp").innerHTML).not.toBe(shownPlaying);
       vi.advanceTimersByTime(160);
       expect(player.clock).toBe(stopped);
+    });
+    it("suspends a scene that plays and resumes it from where it stopped, and leaves a paused one alone", () => {
+      const player = make();
+      player.resume();
+      expect(player.playing).toBe(false);
+      player.suspend();
+      expect(player.suspended).toBe(false);
+      player.play();
+      vi.advanceTimersByTime(160);
+      player.suspend();
+      const stopped = player.clock;
+      expect(player).toMatchObject({ playing: false, suspended: true });
+      vi.advanceTimersByTime(160);
+      expect(player.clock).toBe(stopped);
+      player.resume();
+      expect(player).toMatchObject({ playing: true, suspended: false });
+      expect(player.clock).toBe(stopped);
+      player.suspend();
+      player.pause();
+      player.resume();
+      expect(player.playing).toBe(false);
     });
     it("runs faster at a higher speed", () => {
       const slow = make();

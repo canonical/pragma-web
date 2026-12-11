@@ -14,26 +14,26 @@ const componentCssClassName = "ds announcement";
  * @implements ds:global.component.announcement
  */
 const Announcement = ({
-  criticality = "information",
+  severity = "information",
   heading,
   children,
   className,
   ...props
 }: AnnouncementProps): React.ReactElement => (
   <div
-    className={[componentCssClassName, criticality, className]
+    className={[componentCssClassName, severity, className]
       .filter(Boolean)
       .join(" ")}
     {...props}
   >
     {/* Icon — signals the type of announcement. Rendered as a masked glyph from
-        the criticality modifier's `--modifier-icon` channel (see styles.css),
-        so the type drives the icon with no per-criticality markup. Decorative:
+        the severity modifier's `--modifier-icon` channel (see styles.css),
+        so the type drives the icon with no per-severity markup. Decorative:
         the type is also conveyed by the heading/content text, not by icon
         alone, so it is aria-hidden. */}
     <span className="icon" aria-hidden="true" />
     <div className="text">
-      {heading != null && <div className="heading">{heading}</div>}
+      {heading != null && <p className="heading">{heading}</p>}
       <div className="content">{children}</div>
     </div>
   </div>

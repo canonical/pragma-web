@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.51.0](https://github.com/canonical/pragma-web/compare/v0.50.0...v0.51.0) (2026-12-06)
+
+**Note:** Version bump only for package @canonical/svelte-boilerplate
+
+
+
+
+
+# [0.50.0](https://github.com/canonical/pragma-web/compare/v0.49.0...v0.50.0) (2026-12-05)
+
+**Note:** Version bump only for package @canonical/svelte-boilerplate
+
+
+
+
+
+# [0.49.0](https://github.com/canonical/pragma-web/compare/v0.48.0...v0.49.0) (2026-12-03)
+
+### Features
+
+* **svelte-boilerplate,svelte-ds-global-form:** validates the contact form before it posts, and documents progressive enhancement ([#1819](https://github.com/canonical/pragma-web/issues/1819)) ([14e3aa7](https://github.com/canonical/pragma-web/commit/14e3aa75ed8f8d762f2f30c48c179f135d6e3093))
+
+
 # [0.48.0](https://github.com/canonical/pragma-web/compare/v0.47.0...v0.48.0) (2026-12-02)
 
 ### Bug Fixes

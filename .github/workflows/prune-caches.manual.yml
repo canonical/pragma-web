@@ -1,0 +1,14 @@
+name: Cache pruning (manual)
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  prune:
+    name: Repository cache
+    permissions:
+      actions: write
+      pull-requests: read
+    uses: ./.github/workflows/_prune-caches.yml

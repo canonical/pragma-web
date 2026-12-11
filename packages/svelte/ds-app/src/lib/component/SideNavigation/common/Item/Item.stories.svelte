@@ -43,7 +43,7 @@
 <Story name="WithSlot" asChild>
 	<SideNavShell list>
 		<Item url="/machines" icon="machines" children="Machines">
-			{#snippet slot()}<Badge value={42} criticality="warning" />{/snippet}
+			{#snippet slot()}<Badge value={42} severity="warning" />{/snippet}
 		</Item>
 	</SideNavShell>
 </Story>

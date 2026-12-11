@@ -1,8 +1,7 @@
 import { Head } from "@canonical/react-head";
 import type React from "react";
-import { Suspense } from "react";
 import { graphql, useLazyLoadQuery } from "react-relay";
-import ErrorBoundary from "#lib/ErrorBoundary";
+import { QueryBoundary } from "#lib/QueryBoundary";
 import type { ComponentEntityQuery } from "#relay/__generated__/ComponentEntityQuery.graphql.js";
 import componentEntityQueryNode from "#relay/__generated__/ComponentEntityQuery.graphql.js";
 import { EntityAside } from "../EntityAside/index.js";
@@ -118,18 +117,18 @@ const ComponentEntityPage = ({
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       data-view="component-entity"
     >
-      <ErrorBoundary
-        fallback={
+      <QueryBoundary
+        error={
           <p role="alert">
             The graph query failed. Is the dev backend up? Reload to retry.
           </p>
         }
-        resetKey={uri}
+        loading={<p>Loading the component…</p>}
+        query={componentEntityQueryNode}
+        variables={{ uri, count: RELATION_PAGE_SIZE }}
       >
-        <Suspense fallback={<p>Loading the component…</p>}>
-          <EntityContent uri={uri} />
-        </Suspense>
-      </ErrorBoundary>
+        <EntityContent uri={uri} />
+      </QueryBoundary>
     </section>
   );
 };

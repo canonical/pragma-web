@@ -51,6 +51,9 @@ export default function checkStep(
     if (step.hold != null && !(Number(step.hold) >= 0)) {
       errors.push(`${where}: hold must be a number of milliseconds.`);
     }
+    if (step.cut != null && step.cut !== "none") {
+      errors.push(`${where}: a frame's cut is none, or left out.`);
+    }
     return { errors, warnings };
   }
   const kind = String(step.do);

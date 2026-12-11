@@ -93,7 +93,7 @@ describe("Chip component", () => {
         ...baseProps,
         value: "Styled Chip",
         class: "extra-class",
-        criticality: "warning",
+        severity: "warning",
       });
 
       await expect.element(componentLocator(page)).toHaveClass("extra-class");

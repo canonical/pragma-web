@@ -1,11 +1,8 @@
-import type {
-  ModifierFamily,
-  ModifierFamilyValues,
-} from "../../modifier-families/index.js";
+import type { ModifierFamily } from "@canonical/ds-types";
 import type { NumberInputPrimitiveProps } from "../common/index.js";
 
 export interface NumberInputProps
-  extends Omit<NumberInputPrimitiveProps, "type">,
-    ModifierFamily<"criticality"> {
-  density?: Extract<ModifierFamilyValues["density"], "comfortable" | "dense">;
+  extends Omit<NumberInputPrimitiveProps, "type"> {
+  severity?: ModifierFamily<"severity">;
+  density?: ModifierFamily<"density">;
 }

@@ -28,7 +28,7 @@ See [Storybook](#storybook) below for how to run a package's Storybook server an
 
 - **React 19 or later** for component packages (Svelte 5 for Svelte packages).
 
-- **Node.js 22.13+, 24 or 26** using nvm for Storybook and Lerna.
+- **Node.js 24 or 26** using nvm for Storybook and Lerna.
 
   ```bash
   curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.4/install.sh | bash
@@ -70,7 +70,7 @@ See [Storybook](#storybook) below for how to run a package's Storybook server an
 
 **Notes:**
 
-- Node 22.x earlier than 22.13 is not supported by Lerna, and versions before 22.12 also have module resolution issues.
+- Node 22 and earlier are not supported: the CI does not test them.
 - Node 23 has a [known compatibility issue](https://github.com/canonical/pragma-web/issues/226) and should be avoided; Lerna does not support it, nor Node 25.
 - Installing Node via the snap package is not recommended as it may cause build issues.
 - Installing Bun via the snap package is not recommended as it may cause permission issues. This is a known [issue](https://github.com/shakeelansari63/snap-packages/issues/79). Use the official installation script instead.
@@ -203,11 +203,31 @@ For focused development on a single package, navigate to that package and use it
 
 > **Hint:** Use `bunx` instead of `npx` to run package binaries. This ensures the locally installed versions are used rather than potentially stale global npm caches.
 
+## Running the browser suites
+
+The browser suites are the `test` tasks of the projects tagged `playwright` (the Svelte libraries, the vanilla adapter and the Svelte boilerplate). They launch Chromium, Firefox and WebKit. `bun run test:browser` runs them inside Playwright's official container image, the same way CI does, so no browser or system library needs installing on your machine:
+
+```bash
+bun run test:browser                                        # every project tagged playwright
+bun run test:browser --projects=@canonical/svelte-ds-global  # one project (any nx --projects value)
+bun run test:browser affected --base=origin/main --head=HEAD  # only the affected ones, as CI does
+```
+
+Any other argument is passed to Nx unchanged.
+
+- **Install Podman** (the default engine): `sudo apt install podman` on Ubuntu; on macOS `brew install podman`, then `podman machine init` and `podman machine start` once; otherwise see [podman.io](https://podman.io/docs/installation). Rootless Podman works as is. To use Docker instead, set `CONTAINER_ENGINE=docker`.
+- **The first run pulls the image**, about 1.5 GB, once per Playwright version, and installs the Bun version from `.bun-version` inside it, into `~/.cache/pragma-web/test-browser`. Later runs start in seconds.
+- **The image is chosen from the lockfile.** Its version is the one Playwright version in `bun.lock`, and its digest is recorded in `scripts/playwright-image.json`. Renovate moves both in one pull request; if they disagree, the script fails and names both versions.
+- **The workspace is mounted** at its own path. On Linux the container uses the `node_modules` you installed with `bun install`. On macOS (or any other system) those are builds for your system, so the script installs the dependencies again inside the image, into a named volume (`pragma-web-node-modules-arm64` or `-amd64`) mounted over `node_modules`; your own `node_modules` is untouched. The first run on macOS takes a few minutes for that install, later ones a few seconds. `TEST_BROWSER_DEPENDENCIES=volume` or `=host` overrides the choice; `podman volume rm pragma-web-node-modules-arm64` starts the volume afresh.
+- **Files stay yours.** Podman runs as your user inside the container (`--userns=keep-id`), and Docker runs with your user and group ids, so build outputs, caches and reports written by the suites belong to you, not root.
+
+`bun run test` still runs every suite on your machine directly, once the browsers are installed through a suite's own Playwright: `bun packages/svelte/ds-global/node_modules/playwright/cli.js install --with-deps chromium firefox webkit`.
+
 ## CI/CD
 
-Pull requests trigger a build matrix that tests against Node 22 and Node 24. The workflow builds all packages, runs checks, and executes tests. All matrix jobs must pass before merge.
+Pull requests trigger a build matrix that tests against Node 24 and Node 26: it builds the affected packages, runs their checks, and runs their tests except the browser suites. The browser suites (the projects tagged `playwright`) run once, in a separate job on Node 24, in parallel with the matrix. All jobs must pass before merge.
 
-Chromatic workflows run visual regression tests for component packages. Each Storybook package has a dedicated Chromatic workflow filtered by path, so changes to `react-ds-global` only trigger visual tests for that package. This conserves Chromatic snapshots while ensuring visual changes are reviewed.
+The Storybook publishing workflows run visual regression tests in Chromatic for component packages. Only the Storybooks a change affects, as Nx's project graph decides, are published, so changes to `react-ds-global` only trigger visual tests for that package and its dependents. This conserves Chromatic snapshots while ensuring visual changes are reviewed.
 
 The release workflow runs manually from GitHub Actions. It prompts for a release type (experimental, alpha, beta, rc, or stable), runs the full test suite, bumps versions using Lerna's conventional commit analysis, and publishes to npm. See the [versioning guide](docs/VERSIONING.md) for commit message format and release process details.
 
@@ -255,6 +275,7 @@ The following tables list all workspace packages with their location and purpose
 | `@canonical/ssr-adapter-deno` | `packages/react/ssr-adapter-deno` | Deno Deploy adapter for `@canonical/react-ssr` (**internal**) |
 | `@canonical/ssr-adapter-vercel` | `packages/react/ssr-adapter-vercel` | Vercel deployment adapter for `@canonical/react-ssr` (**internal**) |
 | `@canonical/react-head` | `packages/react/head` | Declarative head management for React that renders head tags on the server and the client |
+| `@canonical/markdown-react` | `packages/react/markdown` | React bindings for `@canonical/markdown-core`: renders Markdown and MDX through design-system elements, with one components map for both |
 | `@canonical/react-hooks` | `packages/react/hooks` | Shared React hooks: preferences, navigation tree |
 | `@canonical/i18n-react` | `packages/react/i18n` | React bindings for `@canonical/i18n-core`: I18nProvider plus the useLocalized, useLocale, useFormatters and (deprecated) useTranslation hooks |
 | `@canonical/router-react` | `packages/react/router` | React bindings for `@canonical/router-core` |
@@ -268,6 +289,7 @@ The following tables list all workspace packages with their location and purpose
 | `@canonical/svelte-ds-app` | `packages/svelte/ds-app` | App components for Svelte 5 |
 | `@canonical/svelte-ds-app-launchpad` | `packages/svelte/ds-app-launchpad` | Launchpad-specific Svelte components |
 | `@canonical/svelte-ds-app-workplace` | `packages/svelte/ds-app-workplace` | Workplace-specific Svelte components |
+| `@canonical/markdown-svelte` | `packages/svelte/markdown` | Svelte bindings for `@canonical/markdown-core` (experimental): renders Markdown and stored trees through design-system elements |
 | `@canonical/svelte-ssr-test` | `packages/svelte/ssr-test` | Test package for Svelte SSR testing |
 
 ### Web Components
@@ -289,6 +311,7 @@ The following tables list all workspace packages with their location and purpose
 | Package | Path | Description |
 |---------|------|-------------|
 | `@canonical/router-core` | `packages/runtime/router` | Framework-agnostic router core built on flat route triplets |
+| `@canonical/markdown-core` | `packages/runtime/markdown` | Framework-agnostic Markdown reading: a plain, sanitised HTML syntax tree with heading ids, the guard and drawing rules every drawer applies, and the corpus drawers are tested against |
 | `@canonical/i18n-core` | `packages/runtime/i18n` | Framework-agnostic internationalization core built on native Intl |
 | `@canonical/ds-utils` | `packages/runtime/ds-utils` | Framework-agnostic design system helpers: navigation trees, debounce, throttle, humanizeNumber, pluralize |
 
@@ -298,9 +321,9 @@ The documentation-site layer. The dependency arrow points one way — see "The d
 
 | Package | Path | Description |
 |---------|------|-------------|
-| `@canonical/prism-contract` | `packages/prism/contract` | The minimal GraphQL surface a documentation-site provider must offer, plus a subsumption check that a provider satisfies it |
 | `@canonical/prism-pragma-provider` | `packages/prism/pragma-provider` | **internal** — pragma's own provider: the repository's TTL corpus compiled into a conformant GraphQL schema |
-| `@canonical/prism-graph-example` | `packages/prism/graph-example` | **internal** — a hand-written provider that satisfies the same contract without the compiler, so the site's neutrality is measured rather than asserted |
+
+The contract a provider must satisfy, `@canonical/prism-contract`, and its hand-written example provider, `@canonical/prism-graph-example`, live in [canonical/pragma-core](https://github.com/canonical/pragma-core/tree/main/packages/engine); this repository installs the contract from npm.
 
 ### Core Infrastructure
 

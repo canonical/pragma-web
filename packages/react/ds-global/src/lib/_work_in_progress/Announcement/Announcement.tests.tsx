@@ -1,17 +1,16 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { Button } from "../../component/Button/index.js";
 import Announcement from "./Announcement.js";
 
 describe("Announcement", () => {
   it("renders content", () => {
-    render(<Announcement criticality="information">Test content</Announcement>);
+    render(<Announcement severity="information">Test content</Announcement>);
     expect(screen.getByText("Test content")).toBeInTheDocument();
   });
 
   it("renders an optional heading", () => {
     render(
-      <Announcement criticality="information" heading="Subject">
+      <Announcement severity="information" heading="Subject">
         Body
       </Announcement>,
     );
@@ -21,66 +20,31 @@ describe("Announcement", () => {
 
   it("omits the heading when not provided", () => {
     const { container } = render(
-      <Announcement criticality="information">Body</Announcement>,
+      <Announcement severity="information">Body</Announcement>,
     );
     expect(container.querySelector(".heading")).toBeNull();
   });
 
-  it("renders the slots in flow-content elements", () => {
-    const { container } = render(
-      <Announcement criticality="information" heading="Subject">
-        Body
-      </Announcement>,
-    );
-    expect(container.querySelector(".text")?.tagName).toBe("DIV");
-    expect(container.querySelector(".heading")?.tagName).toBe("DIV");
-    expect(container.querySelector(".content")?.tagName).toBe("DIV");
-  });
-
-  it("accepts a heading element in the heading slot", () => {
+  it("holds paragraphs in the content", () => {
     render(
-      <Announcement criticality="information" heading={<h2>Subject</h2>}>
-        Body
-      </Announcement>,
-    );
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
-      "Subject",
-    );
-  });
-
-  it("accepts flow content in the content slot", () => {
-    render(
-      <Announcement criticality="information">
+      <Announcement severity="information" heading="Subject">
         <p>Body</p>
       </Announcement>,
     );
-    expect(screen.getByText("Body").tagName).toBe("P");
+    expect(screen.getByText("Subject").tagName).toBe("P");
+    expect(screen.getByText("Body").parentElement?.tagName).toBe("DIV");
   });
 
-  it("renders a control nested in the content", () => {
-    render(
-      <Announcement criticality="error" heading="Something went wrong">
-        <p>Usage request failed (500)</p>
-        <Button type="button" importance="tertiary">
-          Try again
-        </Button>
-      </Announcement>,
-    );
-    expect(
-      screen.getByRole("button", { name: "Try again" }),
-    ).toBeInTheDocument();
-  });
-
-  it("applies the criticality modifier class", () => {
+  it("applies the severity modifier class", () => {
     const { container } = render(
-      <Announcement criticality="error">Body</Announcement>,
+      <Announcement severity="error">Body</Announcement>,
     );
     expect(container.querySelector(".ds.announcement")).toHaveClass("error");
   });
 
   it("renders a decorative icon element", () => {
     const { container } = render(
-      <Announcement criticality="information">Body</Announcement>,
+      <Announcement severity="information">Body</Announcement>,
     );
     const icon = container.querySelector(".icon");
     expect(icon).toBeInTheDocument();
@@ -89,7 +53,7 @@ describe("Announcement", () => {
 
   it("applies custom className", () => {
     const { container } = render(
-      <Announcement criticality="information" className="custom-class">
+      <Announcement severity="information" className="custom-class">
         Content
       </Announcement>,
     );
@@ -99,7 +63,7 @@ describe("Announcement", () => {
 
   it("passes through additional props", () => {
     render(
-      <Announcement criticality="information" data-testid="test-component">
+      <Announcement severity="information" data-testid="test-component">
         Content
       </Announcement>,
     );

@@ -47,6 +47,7 @@ const scene = {
 | `MotionScene` | A scene or a clip in the page, with its panel and controls. `show` hides the title's row, the caption's rows or the controls' row, whole or part by part; `titlePlace="below"` puts the title in the panel. |
 | `MotionHint` | A small scene that shows the screen and the words of its caption, and nothing else. |
 | `MotionSlide` | A scene on a slide of a deck, at the slide's full size: the whole figure or the screen alone, centred and scaled to fill it, with a title over it and a caption under it. |
+| `MotionProvider` | What every scene below it takes when it leaves it out (or, with `force`, whatever it says), and a way for a tool beside the page to watch each scene and move it. |
 | `useMotion` | What they are made of: the scene's position, what it shows there, and the ways to move it, for a figure of another shape. |
 
 Every frame of a scene is on the page at once, laid on top of the others, so each has its data and its size from the start; only the frame in view shows and can be reached.
@@ -77,6 +78,42 @@ A scene starts again at its end unless its cast says `"loop": false`. `loop` set
 
 ```tsx
 <MotionScene scene={scene} loop={false}>…</MotionScene>
+```
+
+### Only near the viewport
+
+A page can hold dozens of scenes. Each is described and drawn only once its screen comes near the viewport, and until then its frames show as they are. Its clock runs only while it is in view: it starts by itself the first time, pauses when it leaves, and goes on from where it was when it comes back. A scene the reader paused stays paused; `autoPlay={false}` keeps a scene from starting by itself; turned on later, as for a slide of a deck when it comes up (`autoPlay={isActive}`), the scene starts then, and each time it is turned on again after it was off; a scene that played once and still stands at its end then plays from its start.
+
+A story, a visual snapshot test, or any host that needs every scene live at once turns this off; each scene is then drawn at once and plays wherever it stands. Where the browser has no `IntersectionObserver`, it is off already.
+
+```tsx
+<MotionScene scene={scene} lazy={false}>…</MotionScene>
+```
+
+This package's own stories turn it off.
+
+### Reduced motion
+
+For a reader who asks for reduced motion, a scene still plays, and every movement becomes a cut to where it ends: a frame comes in at full strength, words arrive whole, and each interaction shows its end at once, its symbol standing still where it acts. `reducedMotion` sets it whatever the reader's system says, `true` to see what such a reader sees and `false` for full motion. To let such a reader start each scene themselves instead, pass `autoPlay={!matchMedia("(prefers-reduced-motion: reduce)").matches}`.
+
+### Defaults for every scene, and a tool beside the page
+
+`MotionProvider` sets `reducedMotion`, `lazy` and `show` for every scene below it, so a whole page sets them once; a scene's own prop wins over it. With `force`, the provider's settings win over the scenes' own props instead (for `show`, what it hides is hidden on top of what the scene hides), as a tool that shows every scene one way needs; under several forcing providers the outermost wins, so a tool round the page beats a provider a story puts inside it.
+
+Its `onMotion` is called with an id, the scene and what `useMotion` gives for it: once the scene is laid out in time, again whenever it moves on, and with `null` once the scene is gone. The id names one use of the scene, so two figures of one cast are two entries, and a tool keeps a map by id and deletes an entry on `null`. What it is handed moves the scene with `play`, `pause`, `seek`, `stepKeyframe`, `cycleSpeed` and `setLoop`. It also says how the scene plays, among which `reducedMotion`: whether it plays as cuts, whoever decided it. A provider inside another tells both, its own listener first. A listener may be written inline or set state: the scenes do not draw again when it changes. `@canonical/storybook-addon-motion-control` is such a tool.
+
+```tsx
+const scenes = new Map();
+
+<MotionProvider
+  reducedMotion
+  lazy={false}
+  onMotion={(id, scene, motion) =>
+    motion ? scenes.set(id, { scene, motion }) : scenes.delete(id)
+  }
+>
+  <MotionScene scene={scene}>…</MotionScene>
+</MotionProvider>;
 ```
 
 ### Practice

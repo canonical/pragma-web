@@ -1,5 +1,6 @@
+import { warmQuery } from "@canonical/prism";
 import { route } from "@canonical/router-core";
-import { ROUTE_QUERY_META_KEY, type RouteQueryEntry } from "#relay";
+import type { ComponentProbeQuery } from "#relay/__generated__/ComponentProbeQuery.graphql.js";
 import PlaygroundPage from "./PlaygroundPage.js";
 import {
   componentProbeQueryNode,
@@ -10,16 +11,15 @@ const routes = {
   playground: route({
     url: "/playground",
     content: PlaygroundPage,
-    // The server bricks POST this entry to the graph server before rendering
-    // and serialise the resulting store into `__INITIAL_DATA__.relay.records`
-    // (see src/server/prepareRelayData.ts). The route has no params and no
-    // search schema, so the variables builder is a degenerate constant.
-    meta: {
-      [ROUTE_QUERY_META_KEY]: {
-        query: componentProbeQueryNode,
-        variables: componentProbeVariables,
-      } satisfies RouteQueryEntry,
-    },
+    // The probe's query is fetched ahead, so the server renders the page with
+    // its data and the browser's first render fetches nothing.
+    warm: (_params, _search, { context, signal }) =>
+      warmQuery<ComponentProbeQuery>(
+        context.environment,
+        componentProbeQueryNode,
+        componentProbeVariables(),
+        { signal },
+      ),
   }),
 } as const;
 

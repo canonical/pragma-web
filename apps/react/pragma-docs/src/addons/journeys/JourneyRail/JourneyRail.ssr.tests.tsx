@@ -7,7 +7,7 @@ import { RouterProvider } from "@canonical/router-react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createStaticRouter } from "#lib/router";
-import { appRoutes, middleware, notFoundRoute } from "../../../routes.js";
+import { appRoutes, notFoundRoute } from "../../../routes.js";
 import {
   JOURNEY_MODEL,
   PERSONAS,
@@ -21,7 +21,6 @@ describe("JourneyRail SSR", () => {
     const html = renderToString(
       <RouterProvider
         router={createStaticRouter(appRoutes, "/journeys", {
-          middleware: [...middleware],
           notFound: notFoundRoute,
         })}
       >

@@ -2,22 +2,22 @@
  * Announcement styles
  * @implements ds:global.component.announcement
  *
- * Criticality-wired (this pass). The `criticality` prop applies a modifier
- * class (.information | .success | .warning | .error) from the criticality
- * modifier family (@canonical/design-tokens → modifiers.criticality.css), which
- * remaps the --modifier-color-* channels. The criticality tints the SURFACE —
+ * Severity-wired (this pass). The `severity` prop applies a modifier
+ * class (.information | .warning | .error) from the severity
+ * modifier family (@canonical/design-tokens → modifiers.severity.css), which
+ * remaps the --modifier-color-* channels. The severity tints the SURFACE —
  * background, side bar, and icon — via those channels; the text stays the
- * neutral root colour (`--color-text`) on every criticality, per Figma. The
- * component restates no criticality token; it only reads channels. The default
- * look comes from the `criticality="information"` prop default, which applies
+ * neutral root colour (`--color-text`) on every severity. The
+ * component restates no severity token; it only reads channels. The default
+ * look comes from the `severity="information"` prop default, which applies
  * `.information` and supplies the channel values; no class ⇒ no tint, by design.
  *
  * The icon is driven the same way: `--modifier-icon` (a mask-image, supplied by
- * @canonical/styles' criticality shim) picks the glyph for the type, and
- * `--modifier-color-icon` fills it. No per-criticality markup in the component.
+ * @canonical/styles' modifiers.severity.icon.css) picks the glyph for the type, and
+ * `--modifier-color-icon` fills it. No per-severity markup in the component.
  *
  * NOTE: full token pairing (spacing, typography, radius) is deferred to ADR-Q02.
- * The values below cover layout + the criticality colour surface + the side bar.
+ * The values below cover layout + the severity colour surface + the side bar.
  *
  * Layer: ds.components.global (@canonical/styles README, "Cascade layers").
  */
@@ -29,20 +29,20 @@
     align-items: flex-start;
     gap: var(--dimension-100);
 
-    /* Side bar (Figma part 4): leading rule carrying the criticality colour. */
+    /* Side bar: leading rule carrying the severity colour. */
     border-inline-start-style: solid;
     border-inline-start-width: var(--dimension-stroke-thickness-large);
     border-inline-start-color: var(--modifier-color-border);
 
     padding: var(--dimension-100);
 
-    /* Text is always the root text colour — the criticality tints the icon,
-       side bar and background, but the copy stays neutral (Figma: color/text/root
-       on every criticality). Only the icon reads the criticality colour channel. */
+    /* Text is always the root text colour — the severity tints the icon,
+       side bar and background, but the copy stays neutral on every
+       severity. Only the icon reads the severity colour channel. */
     color: var(--color-text);
     background-color: var(--modifier-color-foreground-secondary);
 
-    /* Icon — a masked box. The glyph shape comes from the criticality modifier's
+    /* Icon — a masked box. The glyph shape comes from the severity modifier's
        --modifier-icon channel; the fill from --modifier-color-icon. Masking (not
        background-image) so the glyph takes the theme colour — same technique as
        Accordion's chevron and the form CheckboxInput checkmark. */
@@ -67,35 +67,37 @@
       flex-direction: column;
       gap: 0;
       min-width: 0;
-
-      /* The content column is not a criticality surface: only the block's own
-         background, side bar and icon take the criticality colour. Unsetting
-         the criticality channels here means a control nested in the copy (a
-         Button, for example) reads its own neutral fallbacks for text, border,
-         focus ring, fills and icon instead of the criticality's. */
-      --modifier-color-border: initial;
-      --modifier-color-focus-ring: initial;
-      --modifier-color-foreground-checkbox-unselected: initial;
-      --modifier-color-foreground-input: initial;
-      --modifier-color-foreground-primary: initial;
-      --modifier-color-foreground-primary-disabled: initial;
-      --modifier-color-foreground-radio-unselected: initial;
-      --modifier-color-foreground-secondary: initial;
-      --modifier-color-icon: initial;
-      --modifier-color-icon-on-foreground-secondary: initial;
-      --modifier-color-text: initial;
-      --modifier-color-text-on-foreground-secondary: initial;
-      --modifier-color-text-onForegroundSecondary: initial;
-      --modifier-icon: initial;
     }
 
-    & .heading {
+    & > .text > .heading {
+      /* A paragraph, without the block spacing and type of running text. */
+      margin-block: 0;
+      padding-block: 0;
+      font: inherit;
+      letter-spacing: inherit;
       font-weight: var(--typography-heading-6-font-weight);
       /* 
         TODO: Uncomment after line-height bug in typography tokens is addressed 
         See https://github.com/canonical/pragma-web/pull/961#issuecomment-5421532811
       */
       /* line-height: var(--typography-heading-6-line-height); */
+    }
+
+    & > .text > .content {
+      /* The severity describes the announcement, not what is placed in it: unset
+         its channels so a control in the content keeps its own colours. */
+      --modifier-color-border: initial;
+      --modifier-color-focus-ring: initial;
+      --modifier-color-foreground-checkbox-unselected: initial;
+      --modifier-color-foreground-input: initial;
+      --modifier-color-foreground-primary: initial;
+      --modifier-color-foreground-radio-unselected: initial;
+      --modifier-color-foreground-secondary: initial;
+      --modifier-color-icon: initial;
+      --modifier-color-icon-on-foreground-secondary: initial;
+      --modifier-color-text: initial;
+      --modifier-color-text-on-foreground-secondary: initial;
+      --modifier-icon: initial;
     }
   }
 }

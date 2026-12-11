@@ -7,8 +7,8 @@ const meta = {
   title: "_work_in_progress/component/Chip",
   component: Component,
   argTypes: {
-    criticality: {
-      options: [undefined, ...MODIFIER_FAMILIES.criticality],
+    severity: {
+      options: [undefined, ...MODIFIER_FAMILIES.severity],
       control: { type: "radio" },
     },
     release: {
@@ -28,14 +28,14 @@ export const Default: Story = {
 };
 
 /**
- * Criticality modifiers reflect status of the chip's subject.
+ * Severity modifiers reflect status of the chip's subject.
  */
-export const Criticality: Story = {
+export const Severity: Story = {
   render: (args) => (
     <div>
       <Component lead="LTS" value="20.04" {...args} />
-      {MODIFIER_FAMILIES.criticality.map((value) => (
-        <Component key={value} {...args} value={value} criticality={value} />
+      {MODIFIER_FAMILIES.severity.map((value) => (
+        <Component key={value} {...args} value={value} severity={value} />
       ))}
     </div>
   ),

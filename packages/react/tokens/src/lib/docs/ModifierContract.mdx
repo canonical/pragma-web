@@ -47,7 +47,7 @@ Components read the channel variable first, with a fallback to the base semantic
 }
 ```
 
-Outside any modifier context, `--modifier-color-text` is unset, and the component falls through to `--color-text`. Inside `.error`, the channel variable resolves to the error text color. Inside `.success`, it resolves to the success text color. The component code is identical in every case.
+Outside any modifier context, `--modifier-color-text` is unset, and the component falls through to `--color-text`. Inside `.error`, the channel variable resolves to the error text color. Inside `.completed`, it resolves to the success text color. The component code is identical in every case.
 
 ## Modifier families
 
@@ -55,7 +55,7 @@ The system defines several modifier families, each setting the same channel vari
 
 | Family | Classes | Purpose |
 |--------|---------|---------|
-| **Criticality** | `.error`, `.warning`, `.success`, `.information` | Feedback states for forms and alerts |
+| **Severity** | `.information`, `.warning`, `.error` | Conditions in forms and alerts |
 | **Emphasis** | `.muted`, `.branded` | Visual prominence adjustment |
 | **Anticipation** | `.constructive`, `.destructive`, `.caution` | Expected outcome of an action |
 
@@ -75,27 +75,27 @@ The channel variable indirection is what makes modifiers compositional. Consider
 
 The label, input, and helper text all read `--modifier-color-text`. None of them know about `.error`. If you replace `.error` with `.warning`, every descendant's color shifts. If you add a new component inside the form, it automatically participates in the modifier context as long as it reads the channel variable.
 
-This compositionality breaks if a component references `--color-text-error` directly. That hard-codes the intent and prevents the component from working inside `.warning` or `.success` contexts. The contract is: **components reference channels, not intents**.
+This compositionality breaks if a component references `--color-text-error` directly. That hard-codes the intent and prevents the component from working inside `.warning` or `.completed` contexts. The contract is: **components reference channels, not intents**.
 
 ## Nesting and override behavior
 
-Modifiers can nest. An `.error` form might contain a `.success` badge:
+Modifiers can nest. An `.error` form might contain a `.completed` badge:
 
 ```html
 <form class="error">
-  <div class="success">
+  <div class="completed">
     <span>Verified</span>
   </div>
 </form>
 ```
 
-The inner `.success` sets `--modifier-color-text` to the success text color, overriding the `.error` value for its descendants. CSS custom property inheritance handles this automatically — the closest ancestor setting a channel variable wins.
+The inner `.completed` sets `--modifier-color-text` to the success text color, overriding the `.error` value for its descendants. CSS custom property inheritance handles this automatically — the closest ancestor setting a channel variable wins.
 
 This means modifiers compose without special logic: the last modifier in the DOM tree determines the visual output.
 
 ## What modifiers do not do
 
-Modifiers **do not** change layout, spacing, or typography. They only affect color-related channel variables. This is a deliberate constraint — color is the visual property most affected by context (error, success, brand emphasis), while layout is determined by the component's own specifications.
+Modifiers **do not** change layout, spacing, or typography. They only affect color-related channel variables. This is a deliberate constraint — color is the visual property most affected by context (error, completion, brand emphasis), while layout is determined by the component's own specifications.
 
 Modifiers also do not affect primitive tokens. A palette color like `--color-palette-red-600` is the same everywhere. Only semantic tokens participate in the modifier system, because only semantic tokens carry intent.
 

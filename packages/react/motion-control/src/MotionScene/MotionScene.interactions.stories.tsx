@@ -5,7 +5,14 @@ import MotionScene from "./MotionScene.js";
 const meta = {
   title: "components/MotionScene/Interactions",
   component: MotionScene,
-  args: { scene: INTERACTIONS.tap, profile: PROFILE, children: frames },
+  // A story is drawn and plays wherever it stands on the page, so a snapshot or a docs page never shows a
+  // scene waiting to come near the viewport.
+  args: {
+    scene: INTERACTIONS.tap,
+    profile: PROFILE,
+    children: frames,
+    lazy: false,
+  },
 } satisfies Meta<typeof MotionScene>;
 
 export default meta;

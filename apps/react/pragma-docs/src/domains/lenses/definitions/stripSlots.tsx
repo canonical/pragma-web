@@ -1,9 +1,8 @@
 import { useRouterState } from "@canonical/router-react";
 import type React from "react";
-import { Suspense } from "react";
 import { useLazyLoadQuery } from "react-relay";
-import ErrorBoundary from "#lib/ErrorBoundary";
 import { makeLensContext } from "#lib/LensBreadcrumbs";
+import { QueryBoundary } from "#lib/QueryBoundary";
 import type { DefinitionsExplorerQuery } from "#relay/__generated__/DefinitionsExplorerQuery.graphql.js";
 import definitionsExplorerQueryNode from "#relay/__generated__/DefinitionsExplorerQuery.graphql.js";
 import {
@@ -16,11 +15,11 @@ import { useLensFilter } from "./lensFilterContext.js";
 
 /**
  * The Definitions lens's mode-strip tenants — the components the routes
- * park on their `meta` under `SHELL_STRIP_META_KEY`, which the Shell
+ * park on their `meta.strip`, which the site frame
  * mounts into the strip's `controls` and `status` sockets (the P-5
  * handshake).
  *
- * They take NO props: `StripSlotsEntry` carries component types, not
+ * They take NO props: `StripSlots` carries component types, not
  * elements, so the frame constructs them with nothing. The FILTER reaches
  * them through `lensFilterContext` (see that module for why a context is
  * the smallest mechanism that crosses the frame boundary).
@@ -65,11 +64,14 @@ const useCurrentTerm = (): string | undefined => {
  */
 const guarded = (Content: React.ComponentType): (() => React.ReactElement) => {
   const Guarded = (): React.ReactElement => (
-    <ErrorBoundary fallback={null}>
-      <Suspense fallback={null}>
-        <Content />
-      </Suspense>
-    </ErrorBoundary>
+    <QueryBoundary
+      error={null}
+      loading={null}
+      query={definitionsExplorerQueryNode}
+      variables={definitionsExplorerVariables(useCurrentTerm())}
+    >
+      <Content />
+    </QueryBoundary>
   );
   return Guarded;
 };

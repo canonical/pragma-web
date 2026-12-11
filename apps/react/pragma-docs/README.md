@@ -19,17 +19,16 @@ locally, run `bun run preview:bun` instead.
 
 ## Running the app
 
-The server scripts form a **2×3 matrix** — two modes (development and preview)
-across three targets (a client-only SPA, SSR on Bun, SSR on Node/Express):
+The server scripts form a **2×2 matrix** — two modes (development and preview)
+across two targets (a client-only SPA, and SSR on Bun):
 
 |                  | `dev` — transform, HMR | `preview` — compiled, production-faithful |
 | ---------------- | ---------------------- | ----------------------------------------- |
 | **SPA** (no SSR) | `bun run dev`          | `bun run preview`                         |
 | **SSR · Bun**    | `bun run dev:bun`      | `bun run preview:bun`                     |
-| **SSR · Node**   | `bun run dev:express`  | `bun run preview:express`                 |
 
-The naming is systematic: the bare name is the **SPA**, the `:bun` / `:express`
-suffix selects the **SSR runtime**, and the `dev` / `preview` prefix selects the
+The naming is systematic: the bare name is the **SPA**, the `:bun`
+suffix selects **server rendering**, and the `dev` / `preview` prefix selects the
 **mode**. Reach for `dev:*` while building — it is the fast inner loop, with HMR
 and no build step — and for `preview:*` when testing optimized assets locally.
 The preview commands compile the client in `preview` mode, which allows the
@@ -49,12 +48,18 @@ server to compete with.
 bun run storybook    # component workshop
 ```
 
-Relay's compiler artifacts are committed, not rebuilt on the fly:
+The Relay schema and the compiler artifacts are committed, not rebuilt on the fly:
 
 ```bash
+bun run schema         # regenerate src/relay/schema.graphql from the provider's ref packages
 bun run relay          # regenerate src/relay/__generated__ after schema/query edits
 bun run relay:watch    # the same, re-running on change — pair with dev:*
 ```
+
+`bun run check` fails with a message when `schema.graphql` is stale: run
+`bun run schema` and commit the result. Outside nx, build the provider first
+(`bun run build` in `packages/prism/pragma-provider`), because the script
+imports its built output.
 
 ## Adding routes
 
@@ -72,10 +77,10 @@ summon wrapper sidebar           # a layout wrapper
 ```bash
 bun run test          # unit + component tests (Vitest, jsdom)
 bun run test:coverage # the same, with a coverage report
-bun run test:e2e      # boots all six matrix servers and asserts each serves
+bun run test:e2e      # boots all four matrix servers and asserts each serves
 ```
 
-`test:e2e` is an end-to-end test *of the build*: it runs each of the six server
+`test:e2e` is an end-to-end test *of the build*: it runs each of the four server
 scripts — including the compiled builds that `preview:*` performs — and asserts
 that every server returns a rendered document and serves its client assets with
 the correct content type.
@@ -84,8 +89,10 @@ the correct content type.
 
 ```
 src/
-├── client/         Client entry (hydration)
-├── server/         Server entry, compiled renderer, dev servers, sitemap, and
+├── client/         The browser entry, written out: it reads the page data,
+│                   creates the Relay environment and router, and hydrates
+├── server/         The page step (Prism's renderPage with this site's
+│                   routes, Shell and environment), the Bun servers, and
 │                   `graph.ts` — TRANSPORT ONLY. The graph is not assembled
 │                   here; it comes from @canonical/prism-pragma-provider.
 ├── domains/        Feature domains (each owns its routes and pages).
@@ -104,9 +111,11 @@ src/
 │                   and generated artifacts (__generated__/)
 ├── styles/         Application CSS
 ├── assets/         Assets imported in code (bundled and hashed by Vite)
-└── routes.tsx      Root route map
+├── Shell.tsx       The providers around the router's outlet
+└── routes.tsx      Root route map: a lens is its routes (`meta.lens` on the
+                    list route, `meta.lensOf` on the others)
 public/             Files served verbatim at a fixed URL (favicon, robots.txt)
-test/e2e/           The 2×3 server-matrix end-to-end suite
+test/e2e/           The 2×2 server-matrix end-to-end suite
 ```
 
 Domains are the unit of feature organisation: each owns its routes and pages, so
@@ -127,8 +136,8 @@ spreads it.
 ([`@canonical/prism-pragma-provider`](../../../packages/prism/pragma-provider))
 and serves its compiled schema at `http://127.0.0.1:5175/graphql` — nothing
 else, no HTML. **The app assembles no provider of its own**: the ref-package
-list, the ontology exclusions, the custom field mapping and the compiler
-options all live in that package, and this app depends on no knowledge engine
+list, the ontology exclusions and the compiler options all live in that
+package, and this app depends on no knowledge engine
 (no `@canonical/ke`, no `@canonical/ke-graphql`). `graph.ts` is transport plus
 one factory call. Every `dev*` / `preview*` script starts one for you via the
 launcher (`src/server/withGraph.ts`), so in normal use you never run it by
@@ -153,29 +162,39 @@ The repository-root `bun run build`, the CI `build:all` target, and the local
 `preview*` commands explicitly opt into preview mode so they can build without
 a deployed endpoint. Do not deploy their client artifacts.
 
-**Prerequisite:** the *default* provider compiles from the pragma CLI's refs
-cache, so `~/.cache/pragma/refs/@canonical` must be populated (`pragma sources
-update`, or point `PRAGMA_REFS_DIR` at a cache) before any server script serves
-data. See
+**Prerequisite:** the *default* provider compiles from the ref packages it
+installs as npm dependencies, so `bun install` is the only setup before a
+server script serves data (`PRAGMA_REFS_DIR` can point it at a pragma refs
+cache instead, for unpublished ontology work). See
 [the provider's README](../../../packages/prism/pragma-provider/README.md)
 for the source layout it expects. This is a prerequisite of *that provider*,
 not of this app: any provider implementing `@canonical/prism-contract` can take
-its place — `@canonical/prism-graph-example` is a second one, written by
-hand without the compiler — and set `VITE_GRAPHQL_URL`.
+its place — `@canonical/prism-graph-example`, in canonical/pragma-core, is a
+second one, written by hand without the compiler — and set `VITE_GRAPHQL_URL`.
+
+**The schema is generated, and gated.** `src/relay/schema.graphql` is what
+relay-compiler validates every operation against. `bun run schema`
+(`src/server/schema.ts`) writes it from two halves: the SDL the pragma provider
+emits over the ref packages it declares as dependencies, at the exact versions
+in its `package.json` and with no semantics tree, plus the authored extensions
+under `src/relay/extensions/` (today the journeys add-on's types, which have no
+published source yet). `bun run check` runs `schema:check`, which regenerates
+and fails on a diff, so a schema change is always a visible diff with a cause:
+a bumped ref package, a changed extension, or a changed compiler. The graph
+server never writes this file; what it serves may be a superset of it.
 
 **Generated artifacts are committed.** The Vite plugin runs with
 `codegen: false`, so `src/relay/__generated__/` is not rebuilt on the fly:
 after editing a `graphql` tag or the schema, run `bun run relay` (or keep
 `bun run relay:watch` running) to regenerate the artifacts, and commit them.
 
-**Patched dependencies.** `patches/` carries two package patches applied via
-`patchedDependencies` in `package.json` (a bun feature — with another package
-manager, apply the equivalent mechanism): `react-relay@18.2.0` needs a
-cjs-module-lexer export hint so named imports survive Node SSR, and
-`relay-runtime-network@0.1.0` ships a broken `imports` map. The latter patch
-is temporary until the fixed upstream release lands; drop it and its
-`patchedDependencies` entry once a fixed version is published.
+**Patched dependencies.** `patches/` carries package patches applied via
+`patchedDependencies` in the root `package.json` (a bun feature — with another
+package manager, apply the equivalent mechanism): `react-relay` needs a
+cjs-module-lexer export hint so named imports survive Node SSR.
+`relay-runtime-network` needs none: its `^0.1.0` range resolves to 0.1.2,
+which fixed the `imports` map 0.1.0 shipped.
 
-**Not yet on npm.** `@canonical/storybook-addon-relay` and the fixed
-`relay-runtime-network` release have not been published yet, so a fresh
-install of this app will not fully resolve until they land on npm.
+**Not yet on npm.** `@canonical/storybook-addon-relay` has not been published
+yet, so a fresh install of this app will not fully resolve until it lands on
+npm.

@@ -1,6 +1,6 @@
 import { useTranslation } from "@canonical/i18n-react";
 import { type ReactElement, use } from "react";
-import type { MessageKey } from "#i18n/en.js";
+import type { MessageKey } from "#i18n";
 
 /**
  * Demonstrates streaming SSR with Suspense.

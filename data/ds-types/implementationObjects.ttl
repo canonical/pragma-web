@@ -3,44 +3,64 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#>.
 @prefix ds: <https://ds.canonical.com/>.
 
-ds:implementation.library.ds-types ds:hasImplementation ds:implementation.ds-types.global.modifier_family.anticipation, ds:implementation.ds-types.global.modifier_family.criticality, ds:implementation.ds-types.global.modifier_family.density, ds:implementation.ds-types.global.modifier_family.emphasis, ds:implementation.ds-types.global.modifier_family.importance, ds:implementation.ds-types.global.modifier_family.lifecycle, ds:implementation.ds-types.global.modifier_family.release, ds:implementation.ds-types.global.modifier_family.severity.
+ds:implementation.library.ds-types ds:hasImplementation ds:implementation.ds-types.global.modifier_family.anticipation, ds:implementation.ds-types.global.modifier_family.color, ds:implementation.ds-types.global.modifier_family.color_vision, ds:implementation.ds-types.global.modifier_family.contrast, ds:implementation.ds-types.global.modifier_family.density, ds:implementation.ds-types.global.modifier_family.emphasis, ds:implementation.ds-types.global.modifier_family.importance, ds:implementation.ds-types.global.modifier_family.lifecycle, ds:implementation.ds-types.global.modifier_family.release, ds:implementation.ds-types.global.modifier_family.severity, ds:implementation.ds-types.global.modifier_family.support, ds:implementation.ds-types.global.modifier_family.surface.
 ds:implementation.ds-types.global.modifier_family.anticipation a ds:ImplementationObject;
     ds:implementsBlock ds:global.modifier_family.anticipation;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/ds-types/src/modifierFamilies/constants.ts";
     ds:importStatement "import { MODIFIER_FAMILIES } from \"@canonical/ds-types\";";
-    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.48.0/packages/ds-types/src/modifierFamilies/constants.ts".
-ds:implementation.ds-types.global.modifier_family.criticality a ds:ImplementationObject;
-    ds:implementsBlock ds:global.modifier_family.criticality;
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.51.0/packages/ds-types/src/modifierFamilies/constants.ts".
+ds:implementation.ds-types.global.modifier_family.color a ds:ImplementationObject;
+    ds:implementsBlock ds:global.modifier_family.color;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/ds-types/src/modifierFamilies/constants.ts";
     ds:importStatement "import { MODIFIER_FAMILIES } from \"@canonical/ds-types\";";
-    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.48.0/packages/ds-types/src/modifierFamilies/constants.ts".
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.51.0/packages/ds-types/src/modifierFamilies/constants.ts".
+ds:implementation.ds-types.global.modifier_family.color_vision a ds:ImplementationObject;
+    ds:implementsBlock ds:global.modifier_family.color_vision;
+    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/ds-types/src/modifierFamilies/constants.ts";
+    ds:importStatement "import { MODIFIER_FAMILIES } from \"@canonical/ds-types\";";
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.51.0/packages/ds-types/src/modifierFamilies/constants.ts".
+ds:implementation.ds-types.global.modifier_family.contrast a ds:ImplementationObject;
+    ds:implementsBlock ds:global.modifier_family.contrast;
+    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/ds-types/src/modifierFamilies/constants.ts";
+    ds:importStatement "import { MODIFIER_FAMILIES } from \"@canonical/ds-types\";";
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.51.0/packages/ds-types/src/modifierFamilies/constants.ts".
 ds:implementation.ds-types.global.modifier_family.density a ds:ImplementationObject;
     ds:implementsBlock ds:global.modifier_family.density;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/ds-types/src/modifierFamilies/constants.ts";
     ds:importStatement "import { MODIFIER_FAMILIES } from \"@canonical/ds-types\";";
-    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.48.0/packages/ds-types/src/modifierFamilies/constants.ts".
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.51.0/packages/ds-types/src/modifierFamilies/constants.ts".
 ds:implementation.ds-types.global.modifier_family.emphasis a ds:ImplementationObject;
     ds:implementsBlock ds:global.modifier_family.emphasis;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/ds-types/src/modifierFamilies/constants.ts";
     ds:importStatement "import { MODIFIER_FAMILIES } from \"@canonical/ds-types\";";
-    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.48.0/packages/ds-types/src/modifierFamilies/constants.ts".
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.51.0/packages/ds-types/src/modifierFamilies/constants.ts".
 ds:implementation.ds-types.global.modifier_family.importance a ds:ImplementationObject;
     ds:implementsBlock ds:global.modifier_family.importance;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/ds-types/src/modifierFamilies/constants.ts";
     ds:importStatement "import { MODIFIER_FAMILIES } from \"@canonical/ds-types\";";
-    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.48.0/packages/ds-types/src/modifierFamilies/constants.ts".
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.51.0/packages/ds-types/src/modifierFamilies/constants.ts".
 ds:implementation.ds-types.global.modifier_family.lifecycle a ds:ImplementationObject;
     ds:implementsBlock ds:global.modifier_family.lifecycle;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/ds-types/src/modifierFamilies/constants.ts";
     ds:importStatement "import { MODIFIER_FAMILIES } from \"@canonical/ds-types\";";
-    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.48.0/packages/ds-types/src/modifierFamilies/constants.ts".
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.51.0/packages/ds-types/src/modifierFamilies/constants.ts".
 ds:implementation.ds-types.global.modifier_family.release a ds:ImplementationObject;
     ds:implementsBlock ds:global.modifier_family.release;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/ds-types/src/modifierFamilies/constants.ts";
     ds:importStatement "import { MODIFIER_FAMILIES } from \"@canonical/ds-types\";";
-    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.48.0/packages/ds-types/src/modifierFamilies/constants.ts".
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.51.0/packages/ds-types/src/modifierFamilies/constants.ts".
 ds:implementation.ds-types.global.modifier_family.severity a ds:ImplementationObject;
     ds:implementsBlock ds:global.modifier_family.severity;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/ds-types/src/modifierFamilies/constants.ts";
     ds:importStatement "import { MODIFIER_FAMILIES } from \"@canonical/ds-types\";";
-    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.48.0/packages/ds-types/src/modifierFamilies/constants.ts".
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.51.0/packages/ds-types/src/modifierFamilies/constants.ts".
+ds:implementation.ds-types.global.modifier_family.support a ds:ImplementationObject;
+    ds:implementsBlock ds:global.modifier_family.support;
+    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/ds-types/src/modifierFamilies/constants.ts";
+    ds:importStatement "import { MODIFIER_FAMILIES } from \"@canonical/ds-types\";";
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.51.0/packages/ds-types/src/modifierFamilies/constants.ts".
+ds:implementation.ds-types.global.modifier_family.surface a ds:ImplementationObject;
+    ds:implementsBlock ds:global.modifier_family.surface;
+    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/ds-types/src/modifierFamilies/constants.ts";
+    ds:importStatement "import { MODIFIER_FAMILIES } from \"@canonical/ds-types\";";
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.51.0/packages/ds-types/src/modifierFamilies/constants.ts".

@@ -8,8 +8,10 @@ import route from "./route.js";
 import StatusResponse from "./StatusResponse.js";
 import type {
   AnyRoute,
+  NavigationContext,
   RouteMap,
   RouteMiddleware,
+  RouterContext,
   RouterStore,
   StandardSchemaResult,
   StandardSchemaV1,
@@ -152,19 +154,19 @@ describe("createRouter", () => {
       component: ({ children }) => children,
     });
 
-    const homeRoute = group(appLayout, [
-      route({
+    const { home: homeRoute } = group(appLayout, {
+      home: route({
         url: "/",
         content: () => "home",
       }),
-    ] as const)[0];
+    });
 
-    const notFoundRoute = group(conflictingLayout, [
-      route({
+    const { notFound: notFoundRoute } = group(conflictingLayout, {
+      notFound: route({
         url: "/*",
         content: () => "not-found",
       }),
-    ] as const)[0];
+    });
 
     expect(() => {
       createRouter(
@@ -514,19 +516,19 @@ describe("createRouter", () => {
       component: ({ children }) => children,
     });
 
-    const homeRoute = group(firstLayout, [
-      route({
+    const { home: homeRoute } = group(firstLayout, {
+      home: route({
         url: "/",
         content: () => "home",
       }),
-    ] as const)[0];
+    });
 
-    const dashboardRoute = group(secondLayout, [
-      route({
+    const { dashboard: dashboardRoute } = group(secondLayout, {
+      dashboard: route({
         url: "/dashboard",
         content: () => "dashboard",
       }),
-    ] as const)[0];
+    });
 
     expect(() => {
       createRouter({
@@ -544,19 +546,19 @@ describe("createRouter", () => {
       component: ({ children }) => children,
     });
 
-    const homeRoute = group(appLayout, [
-      route({
+    const { home: homeRoute } = group(appLayout, {
+      home: route({
         url: "/",
         content: () => "home",
       }),
-    ] as const)[0];
+    });
 
-    const dashboardRoute = group(appLayout, [
-      route({
+    const { dashboard: dashboardRoute } = group(appLayout, {
+      dashboard: route({
         url: "/dashboard",
         content: () => "dashboard",
       }),
-    ] as const)[0];
+    });
 
     expect(() => {
       createRouter({
@@ -632,7 +634,7 @@ describe("createRouter", () => {
         ...currentRoute,
         url: `/app${currentRoute.url}`,
       };
-    }) as RouteMiddleware;
+    });
     const router = createRouter(
       {
         dashboard: route({
@@ -658,6 +660,50 @@ describe("createRouter", () => {
 
     expect(middleware).toHaveBeenCalledTimes(1);
     expect(router.render(result)).toBe("dashboard");
+  });
+
+  it("lets a middleware replace warm without a type assertion", async () => {
+    const calls: string[] = [];
+    const withLog: RouteMiddleware = (currentRoute) => {
+      const currentWarm = currentRoute.warm;
+
+      return {
+        ...currentRoute,
+        warm: (params, search, navigation) => {
+          calls.push(currentRoute.url);
+
+          return currentWarm?.(params, search, navigation);
+        },
+      };
+    };
+    const userWarm = vi.fn();
+    const router = createRouter(
+      {
+        user: route({
+          url: "/users/:id",
+          content: ({ params }) => params.id,
+          warm: userWarm,
+        }),
+      },
+      { middleware: [withLog] },
+    );
+
+    await router.load("/users/42");
+
+    expect(calls).toEqual(["/users/:id"]);
+    expect(userWarm).toHaveBeenCalledWith(
+      { id: "42" },
+      {},
+      expect.objectContaining({ context: undefined }),
+    );
+    expect(router.buildPath("user", { params: { id: "7" } })).toBe("/users/7");
+    void (() => {
+      // @ts-expect-error unknown route name
+      router.buildPath("users");
+    });
+    expectTypeOf(router.routes.user.parse("/users/42")).toEqualTypeOf<{
+      readonly id: string;
+    } | null>();
   });
 
   it("dehydrates and hydrates successful route results without re-running loaders", async () => {
@@ -1170,17 +1216,14 @@ describe("createRouter", () => {
       component: ({ children }) => `section(${String(children)})`,
     });
 
-    const sectionRoutes = group(sectionLayout, [
-      route({
+    const sectionRoutes = group(sectionLayout, {
+      details: route({
         url: "/users/:userId",
         content: ({ params }) => `content(user:${params.userId})`,
       }),
-    ] as const);
-    const [detailsRoute] = group(appLayout, sectionRoutes);
-
-    const router = createRouter({
-      details: detailsRoute,
     });
+
+    const router = createRouter(group(appLayout, sectionRoutes));
 
     const result = await router.load("/users/42");
 
@@ -1859,6 +1902,55 @@ describe("createRouter", () => {
     expect(result.status).toBe(403);
   });
 
+  it("follows a redirect Response thrown from warm, as the server does", async () => {
+    const router = createRouter(
+      {
+        home: route({ url: "/", content: () => "home" }),
+        moved: route({
+          url: "/moved",
+          content: () => "moved",
+          warm: () => {
+            throw new Response(null, {
+              status: 302,
+              headers: { location: "/" },
+            });
+          },
+        }),
+      },
+      { adapter: createMemoryAdapter("/") },
+    );
+
+    const result = await router.load("/moved");
+
+    expect(result.location.pathname).toBe("/");
+    expect(result.status).toBe(200);
+  });
+
+  it("follows a redirect Response an async warm rejects with", async () => {
+    const adapter = createMemoryAdapter("/");
+    const router = createRouter(
+      {
+        home: route({ url: "/", content: () => "home" }),
+        moved: route({
+          url: "/moved",
+          content: () => "moved",
+          warm: async () => {
+            throw new Response(null, {
+              status: 308,
+              headers: { location: "/" },
+            });
+          },
+        }),
+      },
+      { adapter },
+    );
+
+    router.navigate("moved");
+    await vi.waitFor(() => {
+      expect(router.getState().location.pathname).toBe("/");
+    });
+  });
+
   it("defaults to 500 for unknown error types", async () => {
     const router = createRouter(
       {
@@ -1887,12 +1979,8 @@ describe("createRouter", () => {
       warm: wrapperWarm,
     });
 
-    const [home] = group(layout, [
-      route({ url: "/", content: () => "home" }),
-    ] as const);
-
     const router = createRouter(
-      { home },
+      group(layout, { home: route({ url: "/", content: () => "home" }) }),
       { adapter: createMemoryAdapter("/") },
     );
 
@@ -2171,18 +2259,18 @@ describe("createRouter", () => {
         },
       });
 
-      const [userRoute] = group(shell, [
-        route({
-          url: "/users/:id",
-          params: numericIdSchema,
-          warm: (params) => {
-            routeSpy(params);
-          },
-          content: ({ params }) => String(params.id),
+      const router = createRouter(
+        group(shell, {
+          user: route({
+            url: "/users/:id",
+            params: numericIdSchema,
+            warm: (params) => {
+              routeSpy(params);
+            },
+            content: ({ params }) => String(params.id),
+          }),
         }),
-      ] as const);
-
-      const router = createRouter({ user: userRoute });
+      );
 
       await router.load("/users/42");
 
@@ -3003,9 +3091,9 @@ describe("createRouter", () => {
         component: ({ children }) => children,
         warm: notFoundWarm,
       });
-      const [notFoundRoute] = group(notFoundWrapper, [
-        route({ url: "/not-found", content: () => "not-found" }),
-      ] as const);
+      const { notFound: notFoundRoute } = group(notFoundWrapper, {
+        notFound: route({ url: "/not-found", content: () => "not-found" }),
+      });
 
       const router = createRouter(
         { home: route({ url: "/", content: () => "home" }) },
@@ -3016,6 +3104,105 @@ describe("createRouter", () => {
 
       expect(result.status).toBe(404);
       expect(notFoundWarm).toHaveBeenCalledWith({}, expect.anything());
+    });
+  });
+
+  describe("warm context", () => {
+    const appContext = { environment: "request-1" };
+
+    it("passes the context option to route and wrapper warm on a server load", async () => {
+      const layoutWarm = vi.fn();
+      const pageWarm = vi.fn();
+      const layout = wrapper({
+        id: "ctx:layout",
+        component: ({ children }) => children,
+        warm: layoutWarm,
+      });
+      const { page } = group(layout, {
+        page: route({ url: "/page", content: () => "page", warm: pageWarm }),
+      });
+
+      const router = createRouter(
+        { page },
+        { adapter: createServerAdapter("/page"), context: appContext },
+      );
+
+      await router.load("/page");
+
+      expect(layoutWarm).toHaveBeenCalledWith(
+        {},
+        { signal: expect.any(AbortSignal), context: appContext },
+      );
+      expect(pageWarm.mock.calls[0]?.[2].context).toBe(appContext);
+    });
+
+    it("passes the same context to router.warm(), navigate() and redirects", async () => {
+      const contexts: unknown[] = [];
+      const record = (
+        _params: unknown,
+        _search: unknown,
+        navigation: NavigationContext,
+      ) => {
+        contexts.push(navigation.context);
+      };
+
+      const router = createRouter(
+        {
+          home: route({ url: "/", content: () => "home" }),
+          about: route({ url: "/about", content: () => "about", warm: record }),
+          legacy: route({ url: "/legacy", redirect: "/about", status: 301 }),
+          guarded: route({
+            url: "/guarded",
+            content: () => "guarded",
+            warm: () => {
+              redirect("/target");
+            },
+          }),
+          target: route({
+            url: "/target",
+            content: () => "target",
+            warm: record,
+          }),
+        },
+        { adapter: createMemoryAdapter("/"), context: appContext },
+      );
+
+      // A static redirect warms its target.
+      await router.warm("legacy");
+      expect(contexts).toHaveLength(1);
+
+      router.navigate("target");
+      await vi.waitFor(() => {
+        expect(router.getState().location.href).toBe("/target");
+      });
+      expect(contexts).toHaveLength(2);
+
+      // A runtime redirect thrown from warm loads its target again.
+      router.navigate("guarded");
+      await vi.waitFor(() => {
+        expect(contexts).toHaveLength(3);
+      });
+
+      expect(contexts.every((context) => context === appContext)).toBe(true);
+    });
+
+    it("passes undefined, typed unknown, when no context is given", async () => {
+      const pageWarm = vi.fn(
+        (_params: unknown, _search: unknown, navigation: NavigationContext) => {
+          expectTypeOf(navigation.context).toEqualTypeOf<RouterContext>();
+        },
+      );
+      const router = createRouter({
+        page: route({ url: "/page", content: () => "page", warm: pageWarm }),
+      });
+
+      await router.load("/page");
+
+      expectTypeOf<RouterContext>().toEqualTypeOf<unknown>();
+      expect(pageWarm.mock.calls[0]?.[2]).toEqual({
+        signal: expect.any(AbortSignal),
+        context: undefined,
+      });
     });
   });
 });

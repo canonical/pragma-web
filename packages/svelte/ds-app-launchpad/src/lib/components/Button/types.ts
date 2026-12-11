@@ -1,13 +1,14 @@
+import type { ModifierFamily } from "@canonical/ds-types";
 import type { Snippet } from "svelte";
-import type { ModifierFamilyValues } from "../../modifier-families/index.js";
 import type { ButtonPrimitiveProps } from "../common/ButtonPrimitive/index.js";
 
 export type ButtonProps = ButtonPrimitiveProps & {
   iconLeft?: Snippet;
   iconRight?: Snippet;
   loading?: boolean;
-  importance?: ModifierFamilyValues["importance"];
-  anticipation?: ModifierFamilyValues["anticipation"];
-  emphasis?: Extract<ModifierFamilyValues["emphasis"], "branded">;
-  density?: ModifierFamilyValues["density"];
+  importance?: ModifierFamily<"importance">;
+  anticipation?: ModifierFamily<"anticipation">;
+  emphasis?: Extract<ModifierFamily<"emphasis">, "branded">;
+  /** The global Density family, and `compact`, which only Launchpad has. */
+  density?: ModifierFamily<"density"> | "compact";
 };

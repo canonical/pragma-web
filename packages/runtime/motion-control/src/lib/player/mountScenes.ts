@@ -1,6 +1,6 @@
 import announceHeight from "./announceHeight.js";
 import collectFrames from "./collectFrames.js";
-import { IN_VIEW, REFIT_DELAY } from "./constants.js";
+import { IN_VIEW, NEAR, REDUCED_MOTION, REFIT_DELAY } from "./constants.js";
 import installStateRules from "./installStateRules.js";
 import mergeProfile from "./mergeProfile.js";
 import Player from "./Player.js";
@@ -17,7 +17,7 @@ export interface Mounted {
   pose: (sceneId: string, step: number, progress: number) => void;
   /** Lists every frame a scene names that does not exist, and every target that matches nothing. */
   audit: () => string[];
-  /** Stops every scene, takes the figures off the page, and stops listening to the window. */
+  /** Stops every scene, takes the figures off the page, and stops listening to the window and the viewport. */
   destroy: () => void;
 }
 
@@ -35,6 +35,12 @@ export default function mountScenes(options: MountOptions): Mounted {
   if (options.legend) renderLegend(options.legend);
   installStateRules(document);
   options.into.classList.add("mo-out");
+  // Near the viewport only, where the browser can say what is near it; everywhere at once otherwise.
+  const lazy =
+    options.lazy !== false && typeof IntersectionObserver === "function";
+  const reducedMotion =
+    options.reducedMotion ??
+    (typeof matchMedia === "function" && matchMedia(REDUCED_MOTION).matches);
   const players = options.scenes.map(
     (scene) =>
       new Player(scene, options.into, {
@@ -47,6 +53,8 @@ export default function mountScenes(options: MountOptions): Mounted {
         outline: options.outline,
         practice: options.practice,
         loop: options.loop,
+        reducedMotion,
+        deferred: lazy,
         onStep: (index) => options.onStep?.(scene.id, index),
         onEnd: () => options.onEnd?.(scene.id),
       }),
@@ -63,7 +71,8 @@ export default function mountScenes(options: MountOptions): Mounted {
   addEventListener("hashchange", choose);
   choose();
   const refit = (): void => {
-    for (const player of players) {
+    // A figure not yet prepared fits when it is.
+    for (const player of players.filter((one) => one.prepared)) {
       player.fit();
       player.poseAt(player.clock);
     }
@@ -76,20 +85,61 @@ export default function mountScenes(options: MountOptions): Mounted {
   };
   addEventListener("resize", resized);
   if (options.embedded) announceHeight(document.documentElement);
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let watcher: IntersectionObserver | undefined;
-  if (options.autoplay !== false && !still) {
-    watcher = new IntersectionObserver(
+  const autoplay = options.autoplay !== false;
+  const observers: IntersectionObserver[] = [];
+  if (lazy) {
+    const playerOf = (entry: IntersectionObserverEntry): Player | undefined =>
+      players.find((one) => one.root === entry.target);
+    // A figure draws its frames once it comes near the viewport, and is not watched for that again.
+    const watchNear = (
+      within: IntersectionObserverInit,
+    ): IntersectionObserver => {
+      const watching = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries.filter((one) => one.isIntersecting)) {
+            playerOf(entry)?.prepare();
+            watching.unobserve(entry.target);
+          }
+        },
+        { ...within, rootMargin: NEAR },
+      );
+      return watching;
+    };
+    // Near is measured against the figure's own document: against the browser's viewport, a page in a frame of
+    // another is cut off at that frame's edge, and a figure comes near only once it is in view. An embedded
+    // page is as tall as its content, so all of it is in its own frame at once: there, and where the browser
+    // cannot measure against a document, near is measured against the browser's viewport.
+    let near: IntersectionObserver;
+    try {
+      near = watchNear(
+        options.embedded ? {} : { root: options.into.ownerDocument },
+      );
+    } catch {
+      near = watchNear({});
+    }
+    // Its clock runs while it is in view: it starts by itself the first time, and after that goes on only if
+    // leaving the viewport stopped it, so a scene the reader paused stays paused.
+    const started = new Set<Player>();
+    const view = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          const player = players.find((one) => one.root === entry.target);
-          if (entry.isIntersecting) player?.play();
-          else player?.pause();
+          const player = playerOf(entry);
+          if (player === undefined) continue;
+          if (!entry.isIntersecting) player.suspend();
+          else if (autoplay && !started.has(player)) player.play();
+          else player.resume();
+          if (entry.isIntersecting) started.add(player);
         }
       },
       { threshold: IN_VIEW },
     );
-    for (const player of players) watcher.observe(player.root);
+    for (const player of players) {
+      near.observe(player.root);
+      view.observe(player.root);
+    }
+    observers.push(near, view);
+  } else if (autoplay) {
+    for (const player of players) player.play();
   }
   return {
     players,
@@ -107,7 +157,7 @@ export default function mountScenes(options: MountOptions): Mounted {
       removeEventListener("hashchange", choose);
       removeEventListener("resize", resized);
       clearTimeout(waiting);
-      watcher?.disconnect();
+      for (const observer of observers) observer.disconnect();
       for (const player of players) player.destroy();
       players.length = 0;
     },

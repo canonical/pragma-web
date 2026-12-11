@@ -1,0 +1,483 @@
+/* A small mail and projects application the addon's stories play their scenes over: plain HTML and CSS standing
+   for an application's own components. Its pointer, press and focus rules are the browser's own (:hover,
+   :active, :focus); the scenes' player mirrors them onto the marks it sets, so they answer in a clip too. */
+
+.demo-app {
+  --demo-ink: #1b1b1f;
+  --demo-muted: #66666e;
+  --demo-rule: #e3e3e8;
+  --demo-paper: #ffffff;
+  --demo-ground: #f6f6f8;
+  --demo-accent: #0b63ce;
+  --demo-good: #0e8420;
+  --demo-bad: #c7162b;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 440px;
+  overflow: hidden;
+  background: var(--demo-paper);
+  color: var(--demo-ink);
+  font:
+    14px / 1.45 system-ui,
+    sans-serif;
+}
+.demo-app * {
+  box-sizing: border-box;
+}
+.demo-app button,
+.demo-app input,
+.demo-app textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* The bar at the top of a screen. */
+.demo-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--demo-rule);
+  background: var(--demo-paper);
+}
+.demo-bar h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+}
+.demo-count {
+  color: var(--demo-muted);
+  font-size: 13px;
+}
+.demo-back {
+  border: 0;
+  background: none;
+  color: var(--demo-accent);
+  padding: 4px 0;
+}
+
+/* A list that rolls under its bar. */
+.demo-scroll {
+  position: relative;
+  overflow: hidden;
+}
+.demo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.demo-row-wrap {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--demo-rule);
+}
+.demo-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: center;
+  padding: 10px 16px;
+  background: var(--demo-paper);
+}
+.demo-row:active {
+  background: #e8f0fb;
+}
+.demo-row.is-held {
+  background: #e8f0fb;
+}
+.demo-avatar {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--demo-ground);
+  color: var(--demo-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.demo-from {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.demo-row.is-unread .demo-from {
+  font-weight: 700;
+}
+.demo-time {
+  color: var(--demo-muted);
+  font-size: 12px;
+}
+.demo-subject {
+  grid-column: 2 / span 2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--demo-muted);
+}
+/* What a short slide to the start uncovers behind a row. */
+.demo-actions {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+}
+.demo-actions button {
+  width: 76px;
+  border: 0;
+  color: #fff;
+  font-size: 13px;
+}
+.demo-action-archive {
+  background: var(--demo-accent);
+}
+.demo-action-delete {
+  background: var(--demo-bad);
+}
+.demo-row.is-revealed {
+  transform: translateX(-152px);
+}
+
+/* A notice at the foot of the screen. */
+.demo-notice {
+  position: absolute;
+  inset: auto 12px 12px;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #26262b;
+  color: #fff;
+}
+.demo-notice b {
+  color: #9cc4ff;
+}
+
+/* A sheet of choices over a dimmed screen. */
+.demo-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgb(0 0 0 / 0.35);
+}
+.demo-sheet {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  display: grid;
+  padding: 8px 0 12px;
+  border-radius: 12px 12px 0 0;
+  background: var(--demo-paper);
+}
+.demo-sheet p {
+  margin: 4px 16px 8px;
+  color: var(--demo-muted);
+  font-size: 13px;
+}
+.demo-sheet button {
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  text-align: start;
+}
+.demo-sheet button:hover,
+.demo-sheet button:active {
+  background: var(--demo-ground);
+}
+
+/* A message, read. */
+.demo-message {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 16px;
+}
+.demo-message h4 {
+  margin: 0;
+  font-size: 18px;
+}
+.demo-message p {
+  margin: 0;
+}
+.demo-meta {
+  color: var(--demo-muted);
+  font-size: 13px;
+}
+.demo-reply {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.demo-reply textarea {
+  min-height: 72px;
+  padding: 8px 10px;
+  border: 1px solid var(--demo-rule);
+  border-radius: 6px;
+  resize: none;
+}
+.demo-reply textarea:focus {
+  outline: 2px solid var(--demo-accent);
+  outline-offset: 1px;
+}
+
+/* Buttons. */
+.demo-button {
+  justify-self: start;
+  padding: 7px 14px;
+  border: 1px solid var(--demo-rule);
+  border-radius: 6px;
+  background: var(--demo-paper);
+}
+.demo-button:hover {
+  background: var(--demo-ground);
+}
+.demo-button.is-primary {
+  border-color: var(--demo-accent);
+  background: var(--demo-accent);
+  color: #fff;
+}
+.demo-button.is-primary:hover {
+  background: #0a55b0;
+}
+.demo-button:active {
+  transform: translateY(1px);
+}
+.demo-button:disabled {
+  opacity: 0.6;
+}
+
+/* Signing in. */
+.demo-form {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 24px 16px;
+}
+.demo-form h4 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+.demo-field {
+  display: grid;
+  gap: 4px;
+}
+.demo-field label {
+  color: var(--demo-muted);
+  font-size: 13px;
+}
+.demo-field input {
+  padding: 8px 10px;
+  border: 1px solid var(--demo-rule);
+  border-radius: 6px;
+  background: var(--demo-paper);
+}
+.demo-field input:focus {
+  outline: 2px solid var(--demo-accent);
+  outline-offset: 1px;
+}
+.demo-field.is-wrong input {
+  border-color: var(--demo-bad);
+}
+.demo-error {
+  color: var(--demo-bad);
+  font-size: 13px;
+}
+
+/* A progress bar, drawn in steps. */
+.demo-progress {
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--demo-ground);
+}
+.demo-progress i {
+  display: block;
+  height: 100%;
+  background: var(--demo-accent);
+}
+.demo-done {
+  color: var(--demo-good);
+  font-weight: 600;
+}
+
+/* The wide screen: a side with the sections, and the projects. */
+.demo-desk {
+  grid-template-columns: 180px minmax(0, 1fr);
+  grid-template-rows: none;
+  height: 420px;
+}
+.demo-nav {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 16px 8px;
+  border-right: 1px solid var(--demo-rule);
+  background: var(--demo-ground);
+}
+.demo-nav strong {
+  padding: 0 10px 12px;
+}
+.demo-nav a {
+  padding: 7px 10px;
+  border-radius: 6px;
+  color: var(--demo-ink);
+  text-decoration: none;
+}
+.demo-nav a:hover {
+  background: #e6e6ec;
+}
+.demo-nav a.is-current {
+  background: var(--demo-paper);
+  font-weight: 600;
+}
+.demo-main {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-width: 0;
+}
+.demo-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px 12px;
+}
+.demo-head h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+}
+.demo-search {
+  width: 220px;
+  padding: 6px 10px;
+  border: 1px solid var(--demo-rule);
+  border-radius: 6px;
+}
+.demo-search:focus {
+  outline: 2px solid var(--demo-accent);
+  outline-offset: 1px;
+}
+.demo-table-scroll {
+  min-height: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--demo-rule);
+}
+.demo-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.demo-table th {
+  position: relative;
+  z-index: 1;
+  padding: 8px 20px;
+  background: var(--demo-paper);
+  color: var(--demo-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: start;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.demo-table td {
+  padding: 9px 20px;
+  border-top: 1px solid var(--demo-rule);
+}
+.demo-table tbody tr:hover {
+  background: #eef4fd;
+}
+.demo-table tr.is-new {
+  background: #edf8ef;
+}
+.demo-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--demo-ground);
+  font-size: 12px;
+}
+.demo-pill.is-live {
+  background: #e1f3e4;
+  color: var(--demo-good);
+}
+.demo-pill.is-late {
+  background: #fbe6e8;
+  color: var(--demo-bad);
+}
+.demo-results {
+  padding: 0 20px;
+  color: var(--demo-muted);
+}
+
+/* A dialog over the projects. */
+.demo-dialog {
+  position: absolute;
+  inset: 60px 0 auto;
+  z-index: 3;
+  display: grid;
+  gap: 12px;
+  width: min(360px, 90%);
+  margin: auto;
+  padding: 20px;
+  border-radius: 10px;
+  background: var(--demo-paper);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
+}
+.demo-dialog h4 {
+  margin: 0;
+  font-size: 17px;
+}
+.demo-dialog-actions {
+  display: flex;
+  justify-content: end;
+  gap: 8px;
+}
+.demo-spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-inline-end: 6px;
+  border: 2px solid rgb(255 255 255 / 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+/* A hint beside the thing it explains. */
+.demo-hinted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  font:
+    14px / 1.45 system-ui,
+    sans-serif;
+}
+.demo-hinted p {
+  max-width: 280px;
+  margin: 0;
+}
+
+/* Several scenes side by side, to see a setting change each kind of interaction at once. */
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.demo-grid .mo-wide {
+  grid-column: span 2;
+}
+.demo-slide-holder {
+  width: 960px;
+  height: 600px;
+  overflow: hidden;
+}
+.demo-slide-holder > * {
+  transform: scale(0.25);
+  transform-origin: 0 0;
+}

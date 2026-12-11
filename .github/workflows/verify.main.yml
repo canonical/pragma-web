@@ -1,0 +1,121 @@
+name: Main branch checks
+
+on:
+  push:
+    branches:
+      - main
+
+# Every job states the access it needs; none is granted by default.
+permissions: {}
+
+jobs:
+  build:
+    name: Packages build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing in this job pushes, so the checkout keeps no credentials.
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up the environment
+        id: setup
+        uses: canonical/pragma-core/ci/actions/setup-env@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
+        with:
+          node-version: "24"
+          build-command: bunx lerna run build:all
+
+        # Main's cache is the one every pull request falls back to. The check
+        # and test jobs restore this exact key, so only this job saves it.
+      - name: Save the task cache
+        if: ${{ steps.setup.outputs.nx-cache-hit != 'true' }}
+        uses: canonical/pragma-core/ci/actions/save-nx-cache@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
+        with:
+          key: ${{ steps.setup.outputs.nx-cache-key }}
+          max-age-days: 7
+
+  check:
+    name: Code quality checks pass
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing in this job pushes, so the checkout keeps no credentials.
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up the environment
+        uses: canonical/pragma-core/ci/actions/setup-env@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
+        with:
+          node-version: "24"
+          build-command: bunx lerna run build:all
+
+      - name: Run the code quality checks
+        run: bun run check
+
+    # Every test except the browser suites (the projects tagged `playwright`),
+    # which run in the browser-suites job beside it.
+  test:
+    name: Unit tests pass
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing in this job pushes, so the checkout keeps no credentials.
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up the environment
+        uses: canonical/pragma-core/ci/actions/setup-env@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
+        with:
+          node-version: "24"
+          build-command: bunx lerna run build:all
+
+      - name: Run the unit tests
+        run: bunx nx run-many -t test --exclude=tag:playwright
+
+    # The browser suites, every project tagged `playwright`, inside
+    # Playwright's container image (bun run test:browser; see
+    # verify.pull-request.yml).
+  browser-suites:
+    name: Browser suites pass
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing in this job pushes, so the checkout keeps no credentials.
+          persist-credentials: false
+          fetch-depth: 1
+
+        # The pull overlaps setup; bun run test:browser waits for it.
+      - name: Start pulling the Playwright image
+        uses: ./.github/actions/start-image-pull
+        with:
+          image-file: scripts/playwright-image.json
+
+      - name: Set up the environment
+        uses: canonical/pragma-core/ci/actions/setup-env@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
+        with:
+          node-version: "24"
+          build-command: bunx lerna run build:all
+
+        # Inside Playwright's container image, as in verify.pull-request.yml;
+        # no browser install.
+      - name: Run the browser suites
+        run: bun run test:browser

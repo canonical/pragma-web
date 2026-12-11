@@ -10,10 +10,10 @@ import { Card } from "../../lib/component/Card/index.js";
  *    count Badge, e.g. number of related integrations).
  *  - `maasFixtures` — a fleet of MAAS machines (a single system — we don't mix
  *    MAAS / LXD / Landscape in one grid): hostname, lifecycle status, OS/spec and
- *    a criticality-coloured Badge for open alerts. Useful for the larger (up to
+ *    a severity-coloured Badge for open alerts. Useful for the larger (up to
  *    15) card grids.
  *
- * Footers use `Badge` (a numeric, criticality-aware count) as-is, with no label.
+ * Footers use `Badge` (a numeric, severity-aware count) as-is, with no label.
  * All copy is illustrative. A neutral 16:9 grey placeholder stands in for card
  * media (no external asset fetches).
  */
@@ -107,12 +107,15 @@ type MaasStatus =
   | "Commissioning"
   | "Failed";
 
-/** Map a MAAS status to a Badge criticality colour. */
-const statusCriticality: Record<
+/**
+ * Map a MAAS status to a Badge severity colour. A finished deployment takes
+ * Lifecycle's Completed class instead, as it reports an operation.
+ */
+const statusSeverity: Record<
   MaasStatus,
-  "success" | "information" | "warning" | "error" | undefined
+  "information" | "warning" | "error" | undefined
 > = {
-  Deployed: "success",
+  Deployed: undefined,
   Ready: "information",
   Allocated: "information",
   Deploying: "warning",
@@ -126,7 +129,7 @@ interface MaasFixture {
   os: string;
   /** Cores / RAM summary. */
   spec: string;
-  /** Open alerts — shown as a criticality-coloured Badge. */
+  /** Open alerts — shown as a severity-coloured Badge. */
   alerts: number;
 }
 
@@ -263,7 +266,11 @@ export const maasCard = ({
       </p>
     </Card.Content>
     <Card.Footer>
-      <Badge value={alerts} criticality={statusCriticality[status]} />
+      <Badge
+        value={alerts}
+        severity={statusSeverity[status]}
+        className={status === "Deployed" ? "completed" : undefined}
+      />
     </Card.Footer>
   </Card>
 );

@@ -3,6 +3,7 @@
 <script lang="ts" module>
   import { MODIFIER_FAMILIES } from "@canonical/ds-types";
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { Button } from "../../component/Button/index.js";
   import Announcement from "./Announcement.svelte";
 
   const { Story } = defineMeta({
@@ -10,9 +11,9 @@
     component: Announcement,
     tags: ["autodocs"],
     argTypes: {
-      criticality: {
+      severity: {
         control: { type: "radio" },
-        options: [undefined, ...MODIFIER_FAMILIES.criticality],
+        options: [undefined, ...MODIFIER_FAMILIES.severity],
       },
     },
     parameters: {
@@ -29,7 +30,7 @@
 <Story
   name="Default"
   args={{
-    criticality: "information",
+    severity: "information",
     heading: "System Maintenance",
   }}
 >
@@ -39,7 +40,7 @@
 <Story
   name="WithoutHeading"
   args={{
-    criticality: "information",
+    severity: "information",
   }}
   parameters={{
     docs: {
@@ -53,19 +54,9 @@
 </Story>
 
 <Story
-  name="Success"
-  args={{
-    criticality: "success",
-    heading: "Deployment complete",
-  }}
->
-  Your changes have been successfully deployed to production.
-</Story>
-
-<Story
   name="Warning"
   args={{
-    criticality: "warning",
+    severity: "warning",
     heading: "Approaching quota limit",
   }}
 >
@@ -75,7 +66,7 @@
 <Story
   name="Error"
   args={{
-    criticality: "error",
+    severity: "error",
     heading: "Service disruption",
   }}
 >
@@ -85,7 +76,7 @@
 <Story
   name="LongMessage"
   args={{
-    criticality: "information",
+    severity: "information",
     heading: "Scheduled maintenance and service migration",
   }}
   parameters={{
@@ -101,9 +92,26 @@
 </Story>
 
 <Story
+  name="WithAction"
+  args={{
+    severity: "error",
+    heading: "Something went wrong",
+  }}
+  parameters={{
+    docs: {
+      description: {
+        story: "A control in the content keeps its own colours, whatever the severity.",
+      },
+    },
+  }}
+>
+  Usage request failed (500). <Button type="button" importance="tertiary">Try again</Button>
+</Story>
+
+<Story
   name="RightToLeft"
   args={{
-    criticality: "information",
+    severity: "information",
     heading: "صيانة النظام",
   }}
   parameters={{
@@ -117,7 +125,7 @@
   asChild
 >
   <div dir="rtl" lang="ar">
-    <Announcement criticality="information" heading="صيانة النظام">
+    <Announcement severity="information" heading="صيانة النظام">
       من المقرر إجراء صيانة الليلة، 12 نوفمبر، من الساعة 11 مساءً حتى 2 صباحًا بتوقيت المحيط الهادئ. قد تكون بعض الخدمات غير متوفرة.
     </Announcement>
   </div>

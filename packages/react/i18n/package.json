@@ -1,7 +1,7 @@
 {
   "name": "@canonical/i18n-react",
   "description": "React bindings for @canonical/i18n-core: I18nProvider and the useLocalized, useLocale, useFormatters and useTranslation hooks.",
-  "version": "0.48.0",
+  "version": "0.51.0",
   "type": "module",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
@@ -32,7 +32,7 @@
     "access": "public"
   },
   "engines": {
-    "node": "^22.13.0 || ^24.0.0 || ^26.0.0"
+    "node": "^24.0.0 || ^26.0.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -48,15 +48,15 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@canonical/i18n-core": "^0.48.0",
+    "@canonical/i18n-core": "^0.51.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "@canonical/biome-config": "0.47.0",
-    "@canonical/typescript-config-react": "^0.48.0",
-    "@canonical/webarchitect": "0.46.0",
+    "@biomejs/biome": "2.6.10",
+    "@canonical/biome-config": "^0.51.0",
+    "@canonical/typescript-config-react": "^0.51.0",
+    "@canonical/webarchitect": "^0.51.0",
     "@testing-library/jest-dom": "^7.0.0",
     "@testing-library/react": "^16.3.2",
     "@types/node": "^26.0.0",

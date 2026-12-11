@@ -23,8 +23,8 @@ export default function MessageLine({
       {...rest}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
     >
-      {entries.map(({ id, text, criticality, action }) => (
-        <p key={id} className="message" data-criticality={criticality}>
+      {entries.map(({ id, text, severity, action }) => (
+        <p key={id} className="message" data-severity={severity}>
           <span className="text">{text}</span>
           {action === undefined ? null : "href" in action ? (
             <a className="action" href={action.href}>
