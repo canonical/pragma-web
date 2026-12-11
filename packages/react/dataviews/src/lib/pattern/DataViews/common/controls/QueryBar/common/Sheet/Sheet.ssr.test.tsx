@@ -1,26 +1,32 @@
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createDataViewsProvider } from "@canonical/dataviews-core";
+import {
+  createManualSource,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createMachineProvider } from "../../../../../../../../../testing/index.js";
+import {
+  createMachineProvider,
+  MACHINE_CAPABILITIES,
+  type Machine,
+  machines,
+} from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
-import { useQueryGroup, useSheetAnnouncer } from "../../hooks/index.js";
+import { useSheetAnnouncer } from "../../hooks/index.js";
 import Sheet from "./Sheet.js";
 
-/** The sheet's server markup over the machines, in memory or at an address. */
-const renderSheet = (query: string, href?: string): string => {
-  const { provider } = createMachineProvider(
-    href === undefined
-      ? { snapshot: { query, presentation: {} } }
-      : { location: createMemoryLocation({ href }) },
-  );
+type MachineProvider = ReturnType<typeof createMachineProvider>["provider"];
+
+/** The sheet's server markup over a provider, linked when it has an href. */
+const renderOver = (provider: MachineProvider, hasHref: boolean): string => {
   function Connected(): React.ReactElement {
-    const group = useQueryGroup(provider as never);
+    const group = provider.store.query;
     const { regionRef, announce } = useSheetAnnouncer(() => {});
     return (
       <Sheet
         id="sheet"
         group={group}
-        hasHref={href !== undefined}
+        hasHref={hasHref}
         isOpen={false}
         onOpenChange={() => {}}
         regionRef={regionRef}
@@ -34,6 +40,17 @@ const renderSheet = (query: string, href?: string): string => {
     </DataViews>,
   );
 };
+
+/** The sheet's server markup over the machines, in memory or at an address. */
+const renderSheet = (query: string, href?: string): string =>
+  renderOver(
+    createMachineProvider(
+      href === undefined
+        ? { initialState: { query } }
+        : { navigation: createRecordingNavigation({ href }).navigation },
+    ).provider,
+    href !== undefined,
+  );
 
 describe("Sheet SSR", () => {
   it("sends a closed dialog, its close buttons invokers, its chips inert", () => {
@@ -70,19 +87,54 @@ describe("Sheet SSR", () => {
     expect(html).not.toContain("Show results");
     // The range's removal keeps the search, and carries the refusal on.
     expect(html).toContain(
-      'aria-label="Remove cores at least 2 and at most 8" href="?status=melted&amp;q=a&amp;page=1&amp;size=50"',
+      'aria-label="Remove cores at least 2 and at most 8" href="/m?status=melted&amp;q=a&amp;page=1&amp;size=50"',
     );
     // The search's removal keeps the filters.
     expect(html).toContain(
-      'aria-label="Remove Search for a" href="?status=melted&amp;cores__gte=2&amp;cores__lte=8&amp;page=1&amp;size=50"',
+      'aria-label="Remove Search for a" href="/m?status=melted&amp;cores__gte=2&amp;cores__lte=8&amp;page=1&amp;size=50"',
     );
     // The refused clause's clear drops it alone.
     expect(html).toMatch(
-      /aria-label="Clear status" aria-describedby="[^"]+" href="\?cores__gte=2&amp;cores__lte=8&amp;q=a"/,
+      /aria-label="Clear status" aria-describedby="[^"]+" href="\/m\?cores__gte=2&amp;cores__lte=8&amp;q=a"/,
     );
     // Clear all drops every filter, the refused one too, and keeps the search.
     expect(html).toContain(
-      '<a class="ds button tertiary" href="?q=a&amp;page=1&amp;size=50">Clear all</a>',
+      '<a class="ds button tertiary" href="/m?q=a&amp;page=1&amp;size=50">Clear all</a>',
     );
+  });
+
+  it("spells the refused clause's clear through the navigation adapter", () => {
+    const provider = createDataViewsProvider({
+      collection: machines,
+      source: createManualSource<Machine>({
+        capabilities: MACHINE_CAPABILITIES,
+      }).source,
+      navigation: {
+        read: () => new URLSearchParams("status=melted&q=a"),
+        navigate: () => {},
+        subscribe: () => () => {},
+        spellHref: (params) => `/#/machines?${params.toString()}`,
+      },
+    });
+    expect(renderOver(provider, true)).toMatch(
+      /aria-label="Clear status" aria-describedby="[^"]+" href="\/#\/machines\?q=a"/,
+    );
+  });
+
+  it("links no refused clear over an adapter that spells no href", () => {
+    const provider = createDataViewsProvider({
+      collection: machines,
+      source: createManualSource<Machine>({
+        capabilities: MACHINE_CAPABILITIES,
+      }).source,
+      navigation: {
+        read: () => new URLSearchParams("status=melted&q=a"),
+        navigate: () => {},
+        subscribe: () => () => {},
+      },
+    });
+    const html = renderOver(provider, true);
+    expect(html).toContain('aria-label="Clear status"');
+    expect(html).not.toMatch(/aria-label="Clear status"[^>]*href=/);
   });
 });

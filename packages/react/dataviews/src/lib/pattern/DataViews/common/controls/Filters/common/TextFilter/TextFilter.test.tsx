@@ -9,13 +9,13 @@ import {
   createDataViewsProvider,
   DEFAULT_WINDOW,
   declareCapabilities,
+  type NavigationAdapter,
   type Predicate,
-  type QueryLocation,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -35,7 +35,7 @@ const collection = createCollection({
   fields: [{ field: "name", kind: "text" }],
 });
 
-const makeProvider = (location?: QueryLocation) =>
+const makeProvider = (navigation?: NavigationAdapter) =>
   createDataViewsProvider({
     collection,
     source: createManualSource<Row>({
@@ -44,7 +44,7 @@ const makeProvider = (location?: QueryLocation) =>
         counts: COUNTED_EXACTLY,
       }),
     }).source,
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
   });
 
 type Provider = ReturnType<typeof makeProvider>;
@@ -109,14 +109,16 @@ const nameOf = (operator: TextFilterOperator, text: string): Predicate => ({
 
 describe("TextFilter", () => {
   it("starts on contains, its input named as the wire spells it", () => {
-    mount(makeProvider());
+    mount(makeProvider(createRecordingNavigation({ href: "/m" }).navigation));
     expect(
       screen.getByRole("textbox", { name: "name contains" }),
     ).toHaveAttribute("name", "name__contains");
   });
 
   it("starts on the first declared operator where contains is not one", () => {
-    mount(makeProvider(), { offered: ["is", "endsWith"] });
+    mount(makeProvider(createRecordingNavigation({ href: "/m" }).navigation), {
+      offered: ["is", "endsWith"],
+    });
     expect(screen.getByRole("textbox", { name: "name is" })).toHaveAttribute(
       "name",
       "name__is",
@@ -132,7 +134,9 @@ describe("TextFilter", () => {
   });
 
   it("chooses how the text matches among the declared operators", () => {
-    const provider = makeProvider();
+    const provider = makeProvider(
+      createRecordingNavigation({ href: "/m" }).navigation,
+    );
     mount(provider);
     const select = screen.getByRole("combobox", { name: "How name matches" });
     expect(
@@ -142,7 +146,7 @@ describe("TextFilter", () => {
     expect(
       screen.getByRole("textbox", { name: "name ends with" }),
     ).toHaveAttribute("name", "name__endsWith");
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
   });
 
   it("matches typed text by the operator last chosen", () => {
@@ -154,12 +158,14 @@ describe("TextFilter", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "name is" }), {
       target: { value: "web" },
     });
-    expect(provider.state.get().slice.filter).toEqual([nameOf("is", "web")]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([
+      nameOf("is", "web"),
+    ]);
   });
 
   it("moves standing text to the operator chosen, as one step", () => {
-    const recorded = createRecordingLocation({ href: "/m?name__is=web" });
-    const provider = makeProvider(recorded.location);
+    const recorded = createRecordingNavigation({ params: "name__is=web" });
+    const provider = makeProvider(recorded.navigation);
     const { rerender } = mount(provider, {
       standing: "is",
       taken: ["endsWith"],
@@ -173,7 +179,7 @@ describe("TextFilter", () => {
     expect(endsWith).toHaveProperty("disabled", true);
     const before = recorded.writes.length;
     fireEvent.change(select, { target: { value: "contains" } });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       nameOf("endsWith", "01"),
       nameOf("contains", "web"),
     ]);
@@ -204,11 +210,11 @@ describe("TextFilter", () => {
     mount(provider);
     const input = screen.getByRole("textbox", { name: "name contains" });
     fireEvent.change(input, { target: { value: "web" } });
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       nameOf("contains", "web"),
     ]);
     fireEvent.change(input, { target: { value: "" } });
-    expect(provider.state.get().slice.filter).toHaveLength(1);
+    expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
     expect(input).toHaveAccessibleDescription(/Enter a value/);
   });
 
@@ -219,7 +225,7 @@ describe("TextFilter", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Clear name contains" }),
     );
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(
       screen.getByRole("textbox", { name: "name contains" }),
     ).toHaveFocus();
@@ -236,7 +242,7 @@ describe("TextFilter", () => {
     expect(screen.queryByRole("combobox")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Clear name is not" }));
     expect(onLeave).toHaveBeenCalledTimes(1);
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
   });
 
   it("refuses to render with no operator to edit", () => {
@@ -258,8 +264,8 @@ describe("TextFilter", () => {
   });
 
   it("types text as one history step, until the input is left", () => {
-    const recorded = createRecordingLocation({ href: "/machines" });
-    mount(makeProvider(recorded.location));
+    const recorded = createRecordingNavigation();
+    mount(makeProvider(recorded.navigation));
     const input = screen.getByRole("textbox", { name: "name contains" });
     const before = recorded.writes.length;
     fireEvent.change(input, { target: { value: "w" } });

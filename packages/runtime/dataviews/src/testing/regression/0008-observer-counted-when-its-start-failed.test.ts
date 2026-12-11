@@ -16,8 +16,9 @@ import {
   readId,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
-import { createMemoryLocation } from "../../lib/location/index.js";
+import { createMemoryNavigation } from "../../lib/navigation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const machines = createCollection({
   identify: readId,
@@ -35,12 +36,12 @@ describe("regression 0008 — an observer whose start failed holds nothing", () 
       },
     });
     const source = createManualSource({ capabilities: declare({}) });
-    const location = createMemoryLocation({ href: "/machines" });
+    const navigation = createMemoryNavigation();
     const provider = createDataViewsProvider({
       collection: machines,
       source: source.source,
-      location,
-      views: store,
+      navigation,
+      views: createSavedViews(store),
     });
     expect(() => provider.observe()).toThrow("storage is unavailable");
     // The location and the source were started before the store refused;

@@ -5,7 +5,7 @@
  * Before the fix, a transition was read as moving the view alone only when
  * the view differed from the location's. Opening or reverting to the view
  * already open, with a group collapsed, moves only what has no spelling:
- * yet the loop rewrote the whole location, erasing a refused clause and its
+ * yet the loop respelled the whole location, erasing a refused clause and its
  * report.
  */
 
@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   createStandInViewStore,
   declare,
   observeUntilFinished,
@@ -24,6 +24,7 @@ import {
   createDataViewsProvider,
   readProviderHost,
 } from "../../lib/provider/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -34,8 +35,8 @@ const collection = createCollection({
 
 describe("regression 0048 — a collapse over the open view erased a refused clause", () => {
   it("writes nothing and keeps the refused clause and its report", () => {
-    const { location, writes } = createRecordingLocation({
-      href: "/machines?view=v1&status=melted",
+    const { navigation, writes } = createRecordingNavigation({
+      params: "view=v1&status=melted",
     });
     const provider = createDataViewsProvider({
       collection,
@@ -43,22 +44,26 @@ describe("regression 0048 — a collapse over the open view erased a refused cla
         capabilities: declare({ filter: { status: ["isAny"] } }),
         answer: answerWith([]),
       }).source,
-      location,
+      navigation,
       // The listing still loading: the view stays named.
-      views: createStandInViewStore({ list: () => new Promise(() => {}) }),
+      views: createSavedViews(
+        createStandInViewStore({ list: () => new Promise(() => {}) }),
+      ),
     });
     observeUntilFinished(provider);
     writes.length = 0;
-    const { slice, window } = provider.state.get();
+    const { slice, window } = provider.store.query.state.get();
     readProviderHost(provider).adopt(
       { slice, window: { ...window, collapsed: [["failed"]] } },
       "view",
       "v1",
     );
     expect(writes).toEqual([]);
-    expect(location.read().get("status")).toBe("melted");
-    expect(provider.issues.get().map(({ parameter }) => parameter)).toEqual([
-      "status",
-    ]);
+    expect(navigation.read().get("status")).toBe("melted");
+    expect(
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
+    ).toEqual(["status"]);
   });
 });

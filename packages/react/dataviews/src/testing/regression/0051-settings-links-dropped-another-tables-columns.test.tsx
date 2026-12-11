@@ -9,7 +9,7 @@
  * table's parameters as they were.
  */
 
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { buildMachine, createMachineProvider } from "../../../testing/index.js";
@@ -19,9 +19,9 @@ describe("regression 0051 — settings links dropped another table's columns", (
   it("keeps another table's hidden and ordered ids in every link", () => {
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "alpha")],
-      location: createMemoryLocation({
+      navigation: createRecordingNavigation({
         href: "/machines?table.t.order=owner&table.t.order=name&table.t.hidden=owner&table.other.hidden=name",
-      }),
+      }).navigation,
     });
     const container = document.createElement("div");
     container.innerHTML = renderToString(
@@ -39,7 +39,10 @@ describe("regression 0051 — settings links dropped another table's columns", (
     const hide = [...container.querySelectorAll("[popover] a[href]")].find(
       (link) => link.textContent === "Hide Status",
     );
-    const params = new URLSearchParams(hide?.getAttribute("href") ?? "");
+    const { searchParams: params } = new URL(
+      hide?.getAttribute("href") ?? "",
+      "https://example.com",
+    );
     expect(params.getAll("table.t.hidden")).toEqual(["owner", "status"]);
     expect(params.getAll("table.t.order")).toEqual(["owner", "name"]);
     expect(params.getAll("table.other.hidden")).toEqual(["name"]);

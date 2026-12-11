@@ -18,9 +18,9 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import {
-  createMemoryLocation,
-  type QueryLocation,
-} from "../../lib/location/index.js";
+  createMemoryNavigation,
+  type NavigationAdapter,
+} from "../../lib/navigation/index.js";
 import {
   createDataViewsProvider,
   readProviderHost,
@@ -43,11 +43,11 @@ const collection = createCollection({
  * filter after another.
  */
 const buildLagging = () => {
-  const memory = createMemoryLocation({ href: "/machines?page=1&size=50" });
+  const memory = createMemoryNavigation({ params: "page=1&size=50" });
   const pending: URLSearchParams[] = [];
-  const location: QueryLocation = {
+  const navigation: NavigationAdapter = {
     ...memory,
-    write(next) {
+    navigate(next) {
       pending.push(next);
     },
   };
@@ -57,7 +57,7 @@ const buildLagging = () => {
       capabilities: declare({ filter: { status: ["isAny"] } }),
       answer: answerWith([]),
     }).source,
-    location,
+    navigation,
   });
   observeUntilFinished(provider);
   const host = readProviderHost(provider);
@@ -76,7 +76,7 @@ const buildLagging = () => {
     },
     landAll: () => {
       for (const next of pending.splice(0)) {
-        memory.write(next);
+        memory.navigate(next, { history: "replace" });
       }
     },
   };
@@ -88,12 +88,12 @@ describe("regression 0057 — queued writes landing jumped the query back", () =
     filterBy(["failed", "running", "ready"]);
     expect(pending).toHaveLength(3);
     let published = 0;
-    provider.state.subscribe(() => {
+    readProviderHost(provider).state.subscribe(() => {
       published += 1;
     });
     landAll();
     expect(published).toBe(0);
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["ready"] },
     ]);
   });
@@ -104,7 +104,7 @@ describe("regression 0057 — queued writes landing jumped the query back", () =
     expect(pending).toHaveLength(3);
     landAll();
     expect(memory.read().get("status")).toBe("failed");
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
   });

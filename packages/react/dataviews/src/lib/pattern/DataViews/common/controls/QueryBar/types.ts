@@ -5,28 +5,12 @@ import type {
   PredicateOperand,
   PredicateOperator,
   PredicateRef,
-  Query,
-  QueryClearPath,
   QueryIssue,
-  ReadonlyChannel,
   RecordNoun,
-  SourceRefusal,
 } from "@canonical/dataviews-core";
 import type { ComponentProps } from "react";
 import type { QueryInputOption } from "../../../../../component/QueryInput/index.js";
 import type { QuickFilterArrangement } from "./common/QuickFilter/index.js";
-
-/**
- * The query state the bar reads: the query, the saved view open beside it,
- * and the parameters a followed link carried that were refused. It stands
- * in for the store's query state until that lands, with the same shape.
- */
-export type QueryStateStandIn = Query & {
-  /** The saved view open beside the query, or null. */
-  readonly view: string | null;
-  /** The parameters the link carried that were refused; empty when clean. */
-  readonly refused: readonly QueryIssue[];
-};
 
 /** One conjunct of a slice, with its place among those at its address. */
 export type PlacedConjunct = {
@@ -140,38 +124,6 @@ export type TypedSymbol = {
 export type TypedSymbolReading = {
   readonly operator: PredicateOperator;
   readonly widened: boolean;
-};
-
-/** What `spellHref` spells: a query, and the view open beside it. */
-export type QueryDestinationStandIn = Query & {
-  readonly view?: string | null;
-};
-
-/**
- * The store's query group, as the bar reads and writes it: the query
- * state, and the commands that move it, each answering with the refusals
- * of the query it would make, empty when applied. It stands in for
- * `store.query` until the store lands, with the same members.
- */
-export type QueryGroupStandIn = {
-  /** The query state, at one identity until the query, view or refusals move. */
-  readonly state: ReadonlyChannel<QueryStateStandIn>;
-  readonly setSearch: (search: string) => readonly SourceRefusal[];
-  readonly setPredicate: (
-    predicate: Predicate,
-    nth?: number,
-  ) => readonly SourceRefusal[];
-  readonly addPredicate: (predicate: Predicate) => readonly SourceRefusal[];
-  readonly removePredicate: (ref: PredicateRef) => readonly SourceRefusal[];
-  readonly editPredicates: (edit: PredicateEdit) => readonly SourceRefusal[];
-  /** Empty the named parts of the query in one commit. */
-  readonly clear: (
-    paths: readonly [QueryClearPath, ...QueryClearPath[]],
-  ) => readonly SourceRefusal[];
-  /** Every refusal a query would incur; empty means it can run. */
-  readonly listRefusals: (query: Query) => readonly SourceRefusal[];
-  /** A destination as the location's address, or null without one. */
-  readonly spellHref: (destination: QueryDestinationStandIn) => string | null;
 };
 
 /**

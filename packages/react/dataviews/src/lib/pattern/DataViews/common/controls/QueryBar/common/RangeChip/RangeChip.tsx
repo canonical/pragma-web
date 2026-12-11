@@ -1,4 +1,4 @@
-import type { Predicate } from "@canonical/dataviews-core";
+import type { Predicate, QueryState } from "@canonical/dataviews-core";
 import { listConjuncts } from "@canonical/dataviews-core/bindings";
 import { memo, type ReactElement, useMemo } from "react";
 import { QueryChip } from "../../../../../../../component/QueryChip/index.js";
@@ -7,13 +7,12 @@ import {
   useIsHydrated,
 } from "../../../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
-import type { QueryStateStandIn } from "../../types.js";
+import { spellCommandHref } from "../../../../utils/index.js";
 import {
   entryFormat,
   readLabelsStandIn,
   readRangeBound,
   speakRange,
-  spellCommandHref,
   spellOperand,
   spellOperator,
 } from "../../utils/index.js";
@@ -44,13 +43,14 @@ const RangeChip = ({
   onRemove,
   onTypedChange,
   onEntryKeyDown,
+  ...rest
 }: RangeChipProps): ReactElement | null => {
   const { provider, messages } = useDataViewsRoot("QueryBar");
   const { schema } = provider.collection;
   const labels = readLabelsStandIn();
   const read = useMemo(() => {
     const [lowerRef, upperRef] = clause.refs;
-    return (state: QueryStateStandIn): Bounds => {
+    return (state: QueryState): Bounds => {
       const lower = listConjuncts(
         state.slice,
         lowerRef.field,
@@ -135,6 +135,7 @@ const RangeChip = ({
 
   return (
     <QueryChip
+      {...rest}
       id={clause.id}
       label={spoken}
       onRemove={() => onRemove(clause)}

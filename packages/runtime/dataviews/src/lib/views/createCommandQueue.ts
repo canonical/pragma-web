@@ -20,7 +20,7 @@ import type {
 export default function createCommandQueue(
   config: ViewCommandQueueConfig,
 ): ViewCommandQueue {
-  const { publish } = config;
+  const { publish, batch } = config;
   let queue: Promise<unknown> = Promise.resolve();
   /** Bumped when the provider resets, so a command in flight answers nothing. */
   let generation = 0;
@@ -29,25 +29,39 @@ export default function createCommandQueue(
     run(command, prepare) {
       const ran = queue.then(async (): Promise<ViewOutcome> => {
         const at = generation;
-        const prepared = prepare();
-        if (typeof prepared !== "function") {
-          if (prepared.status !== "invalid") {
-            publish({
-              command: { command, status: "settled", outcome: prepared },
-            });
+        const prepared = batch.run(() => {
+          const ready = prepare();
+          if (typeof ready !== "function") {
+            if (ready.status !== "invalid") {
+              publish({
+                command: { command, status: "settled", outcome: ready },
+              });
+            }
+          } else {
+            publish({ command: { command, status: "pending" } });
           }
+          return ready;
+        });
+        if (typeof prepared !== "function") {
           return prepared;
         }
-        publish({ command: { command, status: "pending" } });
         const settled = await prepared().catch(
           (error: unknown): ViewSettlement => ({
             outcome: { status: "failed", reason: describeError(error) },
           }),
         );
         if (generation === at) {
-          publish({
-            ...settled.apply?.(),
-            command: { command, status: "settled", outcome: settled.outcome },
+          // The store's answer applied and the outcome published as one
+          // commit.
+          batch.run(() => {
+            publish({
+              ...settled.apply?.(),
+              command: {
+                command,
+                status: "settled",
+                outcome: settled.outcome,
+              },
+            });
           });
         }
         return settled.outcome;

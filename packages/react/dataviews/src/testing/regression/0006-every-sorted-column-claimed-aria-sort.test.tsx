@@ -41,7 +41,7 @@ describe("regression 0006 — every sorted column claimed aria-sort", () => {
         .filter((header) => header.hasAttribute("aria-sort"));
     expect(listClaimed()).toEqual([]);
     act(() => {
-      provider.setSort([
+      provider.store.query.setSort([
         { field: "status", direction: "desc" },
         { field: "name", direction: "asc" },
       ]);

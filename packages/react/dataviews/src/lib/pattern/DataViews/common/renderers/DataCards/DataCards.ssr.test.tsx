@@ -8,7 +8,7 @@
 import {
   createArraySource,
   createDataViewsProvider,
-  createMemoryLocation,
+  createMemoryNavigation,
 } from "@canonical/dataviews-core";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -31,7 +31,7 @@ describe("DataCards on the server", () => {
     const provider = createDataViewsProvider({
       collection: machines,
       source: createArraySource({ rows: fleet, collection: machines }),
-      location: createMemoryLocation({ href: "/machines?status=failed" }),
+      navigation: createMemoryNavigation({ params: "status=failed" }),
     });
     provider.refresh();
     const markup = renderToString(

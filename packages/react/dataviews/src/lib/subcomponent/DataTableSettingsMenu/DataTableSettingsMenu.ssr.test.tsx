@@ -5,8 +5,8 @@
  * a provider standing on it.
  */
 
-import { createMemoryLocation } from "@canonical/dataviews-core";
 import { resolveColumnArrangement } from "@canonical/dataviews-core/bindings";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
@@ -29,7 +29,9 @@ const columns: readonly DataTableColumn[] = [
 const createProvider = (href: string | null) =>
   createMachineProvider({
     rows: [buildMachine("m-1", "alpha")],
-    ...(href === null ? {} : { location: createMemoryLocation({ href }) }),
+    ...(href === null
+      ? {}
+      : { navigation: createRecordingNavigation({ href }).navigation }),
   }).provider;
 
 /** Server markup of a root, its table and the settings in it. */
@@ -48,7 +50,7 @@ const renderSettings = (href: string | null): string =>
 /** The destination of each link in server markup, by its text. */
 const listLinks = (markup: string): ReadonlyMap<string, URLSearchParams> =>
   new Map(
-    [...markup.matchAll(/<a [^>]*href="\?([^"]*)"[^>]*>(.*?)<\/a>/g)].map(
+    [...markup.matchAll(/<a [^>]*href="[^"?]*\?([^"]*)"[^>]*>(.*?)<\/a>/g)].map(
       (match) => [
         (match.at(2) ?? "").replaceAll(/<[^>]*>/g, ""),
         new URLSearchParams((match.at(1) ?? "").replaceAll("&amp;", "&")),
@@ -61,7 +63,8 @@ const listShownAt = (params: URLSearchParams): readonly string[] =>
   resolveColumnArrangement(
     "t",
     columns,
-    createProvider(`/machines?${params}`).presentation.state.get().presentation,
+    createProvider(`/machines?${params}`).store.preferences.state.get()
+      .presentation,
   )
     .filter((placed) => !placed.hidden)
     .map((placed) => String(placed.column.header));

@@ -16,6 +16,7 @@ export type {
   ActionRequest,
   ActionRun,
 } from "./action/index.js";
+export { createActionRunner } from "./action/index.js";
 export type {
   Collection,
   CollectionConfig,
@@ -23,7 +24,6 @@ export type {
 } from "./collection/index.js";
 export { createCollection } from "./collection/index.js";
 export type {
-  DataViewsState,
   ResultState,
   ResultStatus,
 } from "./coordinator/index.js";
@@ -36,28 +36,34 @@ export type {
   FurtherConjunct,
 } from "./filter/index.js";
 export type {
-  HistoryMode,
-  MemoryLocationConfig,
-  PlatformLocation,
-  QueryLocation,
-} from "./location/index.js";
-export {
-  createMemoryLocation,
-  createPlatformLocation,
-} from "./location/index.js";
-export type {
   DataViewsMessages,
   FacetCountWords,
   RecordNoun,
 } from "./messages/index.js";
+export type {
+  HistoryMode,
+  MemoryNavigation,
+  MemoryNavigationConfig,
+  NavigateOptions,
+  NavigationAdapter,
+  PlatformLocation,
+  RequestNavigationConfig,
+  WindowNavigationConfig,
+} from "./navigation/index.js";
+export {
+  createMemoryNavigation,
+  createRequestNavigation,
+  createWindowNavigation,
+} from "./navigation/index.js";
 export type { ReadonlyChannel } from "./observable/index.js";
 export type {
   JsonValue,
+  Persistor,
+  PreferenceKey,
+  PreferencePatch,
   PreferenceResult,
-  Presentation,
-  PresentationPatch,
-  PresentationState,
-  PresentationStore,
+  PreferenceScope,
+  PreferencesState,
   PresentationTarget,
   ViewPresentation,
 } from "./presentation/index.js";
@@ -134,8 +140,7 @@ export type {
   TextField,
 } from "./schema/index.js";
 export { createSchema } from "./schema/index.js";
-export type { Selection, SelectionState } from "./selection/index.js";
-export type { DataViewsSnapshot } from "./snapshot/index.js";
+export type { SelectionState } from "./selection/index.js";
 export type {
   ActionCapabilities,
   ActionTargets,
@@ -168,8 +173,25 @@ export {
   readSlice,
 } from "./source/index.js";
 export type {
+  AnswerGroup,
+  AnswerState,
+  DataViewsStore,
+  InitialState,
+  PreferencePath,
+  PreferencesGroup,
+  QueryDestination,
+  QueryGroup,
+  QueryState,
+  ResetConfig,
+  ResetPath,
+  ResetRefusal,
+  VisitGroup,
+  VisitState,
+} from "./store/index.js";
+export type {
   SavedView,
   SavedViews,
+  SavedViewsPort,
   UnreadableView,
   ViewChanges,
   ViewCommand,
@@ -186,6 +208,7 @@ export type {
   ViewsState,
   ViewUpdateResult,
 } from "./views/index.js";
+export { createSavedViews } from "./views/index.js";
 export type {
   DecodedQuery,
   DecodeQueryConfig,

@@ -1,4 +1,4 @@
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createMachineProvider } from "../../../../../../../../../testing/index.js";
@@ -8,7 +8,7 @@ import SearchForm from "./SearchForm.js";
 describe("SearchForm", () => {
   it("wraps the field in a GET form whose submission is held once scripts run", () => {
     const { provider } = createMachineProvider({
-      location: createMemoryLocation({ href: "/m?status=failed" }),
+      navigation: createMemoryNavigation({ params: "status=failed" }),
     });
     render(
       <DataViews provider={provider}>
@@ -17,7 +17,13 @@ describe("SearchForm", () => {
         </SearchForm>
       </DataViews>,
     );
-    const form = screen.getByRole("search");
+    const { form } = screen.getByRole<HTMLInputElement>("searchbox", {
+      name: "Filter",
+    });
+    if (form === null) {
+      throw new Error("the field sits in no form");
+    }
+    expect(form.parentElement?.tagName).toBe("SEARCH");
     expect(form).toHaveAttribute("method", "get");
     expect(fireEvent.submit(form)).toBe(false);
   });
@@ -31,7 +37,7 @@ describe("SearchForm", () => {
         </SearchForm>
       </DataViews>,
     );
-    expect(screen.queryByRole("search")).toBeNull();
+    expect(document.querySelector("search")).toBeNull();
     expect(screen.getByRole("searchbox", { name: "Filter" })).toBeVisible();
   });
 });

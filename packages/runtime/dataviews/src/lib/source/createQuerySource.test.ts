@@ -5,7 +5,10 @@ import {
 import { describe, expect, it, vi } from "vitest";
 import { declare, declareSort, readId } from "../../../testing/index.js";
 import { createCollection } from "../collection/index.js";
-import { createDataViewsProvider } from "../provider/index.js";
+import {
+  createDataViewsProvider,
+  readProviderHost,
+} from "../provider/index.js";
 import { DEFAULT_WINDOW, type Slice } from "../query/index.js";
 import type { SourceDelivery, SourcePage } from "../result/index.js";
 import type { RowRecord } from "../rows/index.js";
@@ -358,23 +361,25 @@ describe("createQuerySource", () => {
         source: createSource(queryClient, () => Promise.resolve(served)),
       });
       // The first observer issues the first request; nothing ran before.
-      expect(provider.state.get().pendingRequestId).toBeNull();
+      expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
       const release = provider.observe();
-      const first = provider.state.get().pendingRequestId;
+      const first = provider.store.answer.state.get().pendingRequestId;
       expect(first).not.toBeNull();
       await vi.waitFor(() =>
-        expect(provider.state.get().result.status).toBe("ready"),
+        expect(provider.store.answer.state.get().result.status).toBe("ready"),
       );
-      expect(provider.state.get().result.provenance?.requestId).toBe(first);
+      expect(
+        provider.store.answer.state.get().result.provenance?.requestId,
+      ).toBe(first);
 
       served = buildSourcePage([{ id: "a" }, { id: "b" }], 2);
       await queryClient.invalidateQueries();
       await vi.waitFor(() =>
-        expect(provider.state.get().result.counts?.matched).toEqual(
-          buildExact(2),
-        ),
+        expect(
+          provider.store.answer.state.get().result.counts?.matched,
+        ).toEqual(buildExact(2)),
       );
-      const state = provider.state.get();
+      const state = readProviderHost(provider).state.get();
       expect(state.result.provenance).not.toBeNull();
       expect(state.result.provenance?.requestId).not.toBe(first);
       expect(state.resultMatchesQuery).toBe(true);

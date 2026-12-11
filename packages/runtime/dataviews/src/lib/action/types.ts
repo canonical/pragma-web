@@ -4,6 +4,8 @@
  * and the immutable record the run settles into.
  */
 
+import type { Selection } from "../selection/index.js";
+
 /**
  * Per-target outcome a source reports for one action run.
  *
@@ -96,4 +98,31 @@ export type ActionRunRecord = {
    * targets are ignored.
    */
   readonly recordOutcomes: (outcomes: readonly ActionOutcome[]) => void;
+};
+
+/**
+ * The selection a run takes its targets from and leaves its successes:
+ * the provider's, handed to the runner at each run.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type ActionSelection = Pick<Selection, "state" | "remove">;
+
+/**
+ * The action runner a provider is given as its `actions` port, built over
+ * a source by `createActionRunner`: what `provider.runAction` runs.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type ActionRunner = {
+  /**
+   * Run a declared action over the identities the request names, or the
+   * selection when it names none, and settle every target.
+   */
+  readonly run: (
+    request: ActionRequest,
+    selection: ActionSelection,
+  ) => Promise<ActionRun>;
 };

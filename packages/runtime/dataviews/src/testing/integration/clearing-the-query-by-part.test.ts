@@ -16,8 +16,11 @@ import {
   readId,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
-import { createPlatformLocation } from "../../lib/location/index.js";
-import { createDataViewsProvider } from "../../lib/provider/index.js";
+import { createWindowNavigation } from "../../lib/navigation/index.js";
+import {
+  createDataViewsProvider,
+  readProviderHost,
+} from "../../lib/provider/index.js";
 
 const machines = createCollection({
   identify: readId,
@@ -53,7 +56,7 @@ const harness = () => {
         sort: declareSort(["cpu"]),
       }),
     }).source,
-    location: createPlatformLocation(recorded),
+    navigation: createWindowNavigation({ platform: recorded }),
   });
   const release = provider.observe();
   navigations.length = 0;
@@ -63,22 +66,22 @@ const harness = () => {
 describe("clearing the query by part", () => {
   it("empties the filter and its refused clauses in one entry Back undoes", () => {
     const { adapter, navigations, provider, release } = harness();
-    expect(provider.issues.get()).toEqual([
+    expect(provider.store.query.state.get().refused).toEqual([
       expect.objectContaining({ parameter: "cpu__lte" }),
     ]);
-    expect(provider.clear(["filter"])).toEqual([]);
+    expect(provider.store.query.clear(["filter"])).toEqual([]);
     expect(navigations).toEqual([
       ["/machines?tab=overview&q=alder&sort=cpu__asc&page=1&size=25", false],
     ]);
-    expect(provider.issues.get()).toEqual([]);
-    expect(provider.state.get().result.status).toBe("pending");
+    expect(provider.store.query.state.get().refused).toEqual([]);
+    expect(provider.store.answer.state.get().result.status).toBe("pending");
     adapter.back();
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "tags", operator: "isAny", operands: ["ex-gpu"] },
       { field: "tags", operator: "isAny", operands: ["ex-nvme"] },
     ]);
     // The refused clause came back with the link, and is refused again.
-    expect(provider.issues.get()).toEqual([
+    expect(provider.store.query.state.get().refused).toEqual([
       expect.objectContaining({ parameter: "cpu__lte" }),
     ]);
     release();
@@ -86,7 +89,7 @@ describe("clearing the query by part", () => {
 
   it("empties the search in an entry that replaces", () => {
     const { navigations, provider, release } = harness();
-    expect(provider.clear(["search"])).toEqual([]);
+    expect(provider.store.query.clear(["search"])).toEqual([]);
     // The refused filter clause stays, carried as it was spelled.
     expect(navigations).toEqual([
       [
@@ -94,7 +97,7 @@ describe("clearing the query by part", () => {
         true,
       ],
     ]);
-    expect(provider.issues.get()).toEqual([
+    expect(provider.store.query.state.get().refused).toEqual([
       expect.objectContaining({ parameter: "cpu__lte" }),
     ]);
     release();
@@ -102,7 +105,9 @@ describe("clearing the query by part", () => {
 
   it("empties both at once as one filter entry, whatever order they are named in", () => {
     const { navigations, provider, release } = harness();
-    expect(provider.clear(["search", "filter", "search"])).toEqual([]);
+    expect(provider.store.query.clear(["search", "filter", "search"])).toEqual(
+      [],
+    );
     expect(navigations).toEqual([
       ["/machines?tab=overview&sort=cpu__asc&page=1&size=25", false],
     ]);
@@ -111,21 +116,21 @@ describe("clearing the query by part", () => {
 
   it("commits nothing and enters no history when the parts are empty", () => {
     const { navigations, provider, release } = harness();
-    provider.clear(["filter", "search"]);
+    provider.store.query.clear(["filter", "search"]);
     navigations.length = 0;
-    const before = provider.state.get();
-    expect(provider.clear(["filter"])).toEqual([]);
-    expect(provider.clear(["search", "filter"])).toEqual([]);
-    expect(provider.state.get()).toBe(before);
+    const before = readProviderHost(provider).state.get();
+    expect(provider.store.query.clear(["filter"])).toEqual([]);
+    expect(provider.store.query.clear(["search", "filter"])).toEqual([]);
+    expect(readProviderHost(provider).state.get()).toBe(before);
     expect(navigations).toEqual([]);
     release();
   });
 
   it("throws on a clear naming no part of the query", () => {
     const { provider, release } = harness();
-    expect(() => provider.clear([] as unknown as ["filter"])).toThrow(
-      "a clear must name at least one part of the query",
-    );
+    expect(() =>
+      provider.store.query.clear([] as unknown as ["filter"]),
+    ).toThrow("a clear must name at least one part of the query");
     release();
   });
 });

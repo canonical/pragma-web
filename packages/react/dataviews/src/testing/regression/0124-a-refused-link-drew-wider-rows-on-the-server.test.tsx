@@ -13,13 +13,11 @@
  * reader's removal.
  */
 
-import {
-  createDataViewsProvider,
-  createMemoryLocation,
-} from "@canonical/dataviews-core";
+import { createDataViewsProvider } from "@canonical/dataviews-core";
 import {
   buildPage,
   createManualSource,
+  createRecordingNavigation,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -39,7 +37,8 @@ describe("regression 0124 — a refused link drew wider rows on the server", () 
     const provider = createDataViewsProvider({
       collection: machines,
       source,
-      location: createMemoryLocation({ href: "/machines?status=melted" }),
+      navigation: createRecordingNavigation({ href: "/machines?status=melted" })
+        .navigation,
     });
     // What a server render does before rendering.
     provider.refresh();
@@ -60,10 +59,12 @@ describe("regression 0124 — a refused link drew wider rows on the server", () 
       "This link could not be followed: &quot;melted&quot; is not an option of &quot;status&quot;.",
     );
     expect(html).toContain("Not applied from the link");
-    expect(html).toContain('href="?"');
+    expect(html).toContain('href="/machines"');
     expect(html).not.toContain("alpha");
     // The heading's sort link keeps the refused clause.
-    expect(html).toMatch(/href="\?status=melted&amp;sort=name__asc[^"]*"/);
+    expect(html).toMatch(
+      /href="\/machines\?status=melted&amp;sort=name__asc[^"]*"/,
+    );
     // So does the search form; the filters' form leaves it out.
     const forms = html.split("<form").slice(1);
     const [search = "", filters = ""] = forms;

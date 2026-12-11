@@ -1,12 +1,12 @@
+import type { QueryGroup } from "@canonical/dataviews-core";
 import type { ComponentProps } from "react";
-import type { QueryGroupStandIn } from "../../types.js";
 
 /** SummaryButton's own props. */
 type OwnProps = {
   /** The id of the sheet's dialog, which the button shows. */
   readonly sheetId: string;
   /** The query group whose applied filters it counts. */
-  readonly group: QueryGroupStandIn;
+  readonly group: QueryGroup;
   /** Called by a click once scripts run, before the sheet shows. */
   readonly onShow: () => void;
 };

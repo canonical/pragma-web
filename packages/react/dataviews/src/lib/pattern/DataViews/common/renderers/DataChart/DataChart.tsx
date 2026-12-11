@@ -97,10 +97,11 @@ export default function DataChart<
   const words = useMessages({ messages });
   useEffect(() => provider.observe(), [provider]);
   const answered = useAnsweredFacets(provider);
-  const state = useDataViewsValue(provider.state);
-  const pending = state.pendingRequestId !== null;
+  const query = useDataViewsValue(provider.store.query.state);
+  const answer = useDataViewsValue(provider.store.answer.state);
+  const pending = answer.pendingRequestId !== null;
   const shown = useStableValue(
-    resolveDisplayStatus(state),
+    resolveDisplayStatus(query, answer),
     areDisplayStatusesEqual,
   );
   const status = resolveChartStatus(shown, answered !== null, pending);

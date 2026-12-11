@@ -6,13 +6,15 @@
 import {
   createCollection,
   createDataViewsProvider,
-  createMemoryLocation,
   declareCapabilities,
   type FurtherConjunct,
   type PredicateOperator,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+import {
+  createManualSource,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
@@ -48,7 +50,7 @@ const follow = (href: string) =>
   createDataViewsProvider({
     collection,
     source: createManualSource<IdentifiedRecord>({ capabilities }).source,
-    location: createMemoryLocation({ href }),
+    navigation: createRecordingNavigation({ href }).navigation,
   });
 
 const mount = (href: string) => {

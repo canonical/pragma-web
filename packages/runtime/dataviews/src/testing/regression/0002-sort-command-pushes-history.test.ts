@@ -11,7 +11,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   declareSort,
   readId,
@@ -29,7 +29,7 @@ const machines = createCollection({
 
 describe("regression 0002 — a sort command pushes a history entry", () => {
   it("pushes for the sort and replaces for the search that follows it", () => {
-    const { location, writes } = createRecordingLocation({ href: "/machines" });
+    const { navigation, writes } = createRecordingNavigation();
     const provider = createDataViewsProvider({
       collection: machines,
       source: createManualSource({
@@ -38,17 +38,17 @@ describe("regression 0002 — a sort command pushes a history entry", () => {
           sort: declareSort(["cpu"]),
         }),
       }).source,
-      location,
+      navigation,
     });
     const release = provider.observe();
-    provider.setSort([{ field: "cpu", direction: "desc" }]);
-    provider.setSearch("web");
+    provider.store.query.setSort([{ field: "cpu", direction: "desc" }]);
+    provider.store.query.setSearch("web");
     expect(writes.map(([, mode]) => mode)).toEqual([
       "replace",
       "push",
       "replace",
     ]);
-    expect(location.read().getAll("sort")).toEqual(["cpu__desc"]);
+    expect(navigation.read().getAll("sort")).toEqual(["cpu__desc"]);
     release();
   });
 });

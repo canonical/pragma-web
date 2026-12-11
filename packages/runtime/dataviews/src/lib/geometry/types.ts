@@ -103,7 +103,7 @@ export type ColumnLayoutConfig = {
   /** The id of the table whose widths are read and written. */
   readonly table: string;
   readonly columns: readonly ColumnToSize[];
-  readonly presentation: Presentation;
+  readonly presentation: Pick<Presentation, "state" | "arrange">;
 };
 
 /**

@@ -16,7 +16,7 @@ describe("regression 0011 — a stale refusal outlived its ordering", () => {
     fireEvent.click(status, { shiftKey: true });
     expect(findReason()).not.toBeEmptyDOMElement();
     act(() => {
-      provider.setSort([{ field: "status", direction: "desc" }]);
+      provider.store.query.setSort([{ field: "status", direction: "desc" }]);
     });
     expect(findReason()).toBeEmptyDOMElement();
   });

@@ -12,7 +12,7 @@
 
 import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { flushPresentation, installFakeClock } from "../../../testing/index.js";
+import { flushPreferences, installFakeClock } from "../../../testing/index.js";
 import { createIndexedDBViewStore } from "../../lib/indexeddb/index.js";
 import {
   createPresentation,
@@ -46,7 +46,7 @@ describe("regression 0023 — a missing view's write retried forever", () => {
     // Another tab deletes the view; this tab's resize is still gathering.
     await store.remove(created.view);
     presentation.arrange({ "table.t.width.name": 120 });
-    await flushPresentation(patchPresentation);
+    await flushPreferences(patchPresentation);
     expect(patchPresentation).toHaveBeenCalledTimes(1);
     // The session hears of the deletion and leaves the view.
     presentation.show(null);

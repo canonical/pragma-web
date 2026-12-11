@@ -1,5 +1,13 @@
+import {
+  createArraySource,
+  createDataViewsProvider,
+  createMemoryNavigation,
+  createRequestNavigation,
+  type NavigationAdapter,
+} from "@canonical/dataviews-core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { ReactElement } from "react";
+import { type ReactElement, useCallback, useState } from "react";
+import { renderToString } from "react-dom/server";
 import { expect, waitFor } from "storybook/test";
 import {
   withAppScope,
@@ -8,7 +16,11 @@ import {
 import {
   machineCollection,
   showConsumerCode,
+  storyMachines,
 } from "../../../../../../storybook/machines/index.js";
+import "../../../../../../storybook/noScripts.css";
+import pickStoryWords from "../../../../../../storybook/pickStoryWords.js";
+import type { StoryWords } from "../../../../../../storybook/types.js";
 import DataViews from "../../../Provider.js";
 import { createColumns } from "../../renderers/DataTable/index.js";
 import Component from "./Pagination.js";
@@ -117,5 +129,98 @@ export const AFilteredTotal: Story = {
     await expect(
       canvas.getByRole("button", { name: "Next page" }),
     ).toBeDisabled();
+  },
+};
+
+/** The query the server-rendered stories stand on: page two of three. */
+const pageTwo = "page=2&size=5";
+
+/**
+ * The composed table and its pagination as a server renders them over an
+ * adapter, never hydrated, shown as a page with scripting disabled shows it.
+ */
+function ServerRenderedPagination({
+  navigation,
+  messages,
+  ...args
+}: DataViewsPaginationProps &
+  StoryWords & {
+    readonly navigation: () => NavigationAdapter;
+  }): ReactElement {
+  const [markup] = useState(() => {
+    const provider = createDataViewsProvider({
+      collection: machineCollection,
+      source: createArraySource({
+        rows: storyMachines,
+        collection: machineCollection,
+      }),
+      navigation: navigation(),
+    });
+    provider.refresh();
+    return renderToString(
+      <DataViews provider={provider} {...pickStoryWords({ messages })}>
+        <ComposedMachines {...args} />
+      </DataViews>,
+    );
+  });
+  // The server's markup, placed as a browser parses it: React keeps no
+  // children here, so it never touches them.
+  const place = useCallback(
+    (element: HTMLDivElement) => {
+      element.innerHTML = markup;
+      return () => {
+        element.replaceChildren();
+      };
+    },
+    [markup],
+  );
+  return <div ref={place} className="no-scripts" />;
+}
+
+/**
+ * No JavaScript, with an address: the server stands on the request. Each
+ * reachable page is a link, and the page size and the page sit in GET forms
+ * with their submits.
+ */
+export const NoJavaScriptHref: Story = {
+  name: "No JavaScript, with an address",
+  render: (args) => (
+    <ServerRenderedPagination
+      {...args}
+      navigation={() =>
+        createRequestNavigation({
+          url: `https://example.test/machines?${pageTwo}`,
+        })
+      }
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "Next page" }),
+    ).toHaveAttribute("href", "/machines?page=3&size=5");
+    await expect(
+      canvas.getByRole("combobox", { name: "Page" }),
+    ).toHaveAttribute("name", "page");
+  },
+};
+
+/**
+ * No JavaScript, in memory: nothing to lead to. The selects show the page
+ * and the size with no name and no submit, and the page buttons wait for
+ * scripting.
+ */
+export const NoJavaScriptMemory: Story = {
+  name: "No JavaScript, memory",
+  render: (args) => (
+    <ServerRenderedPagination
+      {...args}
+      navigation={() => createMemoryNavigation({ params: pageTwo })}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.queryAllByRole("link")).toHaveLength(0);
+    const page = canvas.getByRole("combobox", { name: "Page" });
+    await expect(page).toHaveValue("2");
+    await expect(page).not.toHaveAttribute("name");
   },
 };

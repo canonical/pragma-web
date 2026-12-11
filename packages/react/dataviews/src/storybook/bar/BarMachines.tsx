@@ -2,10 +2,9 @@ import {
   type ArraySource,
   createArraySource,
   createDataViewsProvider,
-  createMemoryLocation,
-  createPlatformLocation,
+  createMemoryNavigation,
+  createWindowNavigation,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import { type ReactElement, useState } from "react";
 import { ActionBar } from "../../lib/pattern/DataViews/common/controls/ActionBar/index.js";
 import QueryBar from "../../lib/pattern/DataViews/common/controls/QueryBar/QueryBar.js";
@@ -19,7 +18,7 @@ import {
   pooledMachines,
 } from "../machines/index.js";
 import pickStoryWords from "../pickStoryWords.js";
-import { BAR_COLUMNS, POOLED_COLUMNS, WINDOW_PLATFORM } from "./fixtures.js";
+import { BAR_COLUMNS, POOLED_COLUMNS } from "./fixtures.js";
 import startFrameAt from "./startFrameAt.js";
 import type { BarConfig, BarProvider, BarStoryArgs } from "./types.js";
 
@@ -29,7 +28,7 @@ export default function BarMachines({
   inlineSize,
   withOutsideChange = false,
   withHistory = false,
-  href,
+  params,
   withPools = false,
   messages,
   selected,
@@ -65,15 +64,13 @@ export default function BarMachines({
     };
     const built = createDataViewsProvider({
       ...data,
-      ...(withHistory
-        ? { location: createPlatformLocation(WINDOW_PLATFORM) }
-        : {}),
-      ...(href === undefined
+      ...(withHistory ? { navigation: createWindowNavigation() } : {}),
+      ...(params === undefined
         ? {}
-        : { location: createMemoryLocation({ href }) }),
-      ...(query === undefined ? {} : { snapshot: { query, presentation: {} } }),
+        : { navigation: createMemoryNavigation({ params }) }),
+      ...(query === undefined ? {} : { initialState: { query } }),
     });
-    if (selected !== undefined) built.selection.add(selected);
+    if (selected !== undefined) built.store.visit.selection.add(selected);
     return built;
   });
   return (
@@ -91,7 +88,7 @@ export default function BarMachines({
           onPointerDown={(event) => event.preventDefault()}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() =>
-            readProviderHost(provider).setPredicate({
+            provider.store.query.setPredicate({
               field: "tags",
               operator: "isAny",
               operands: ["ex-ssd"],

@@ -11,7 +11,6 @@ import {
 import { QueryInput } from "../../../../../../../component/QueryInput/index.js";
 import { QueryChips } from "../../../../../../../group/QueryChips/index.js";
 import DataViews from "../../../../../Provider.js";
-import useQueryGroup from "../../hooks/useQueryGroup.js";
 import type { QueryRangeClause } from "../../types.js";
 import RangeChip from "./RangeChip.js";
 import type { RangeChipProps } from "./types.js";
@@ -38,7 +37,10 @@ const cores: QueryRangeClause = {
 };
 
 /** The chip over a provider standing on a query, inside a field. */
-const mount = (props: Partial<RangeChipProps> = {}) => {
+const mount = (
+  props: Partial<RangeChipProps> = {},
+  native: Readonly<Record<string, string>> = {},
+) => {
   const handlers = {
     onActivate: vi.fn(),
     onRemove: vi.fn(),
@@ -46,10 +48,10 @@ const mount = (props: Partial<RangeChipProps> = {}) => {
     onEntryKeyDown: vi.fn(),
   };
   const fixture = createMachineProvider({
-    snapshot: { query: "cores__gte=2&cores__lte=8", presentation: {} },
+    initialState: { query: "cores__gte=2&cores__lte=8" },
   });
   const Chip = (extra: Partial<RangeChipProps>) => {
-    const group = useQueryGroup(fixture.provider as never);
+    const group = fixture.provider.store.query;
     return (
       <QueryInput
         label="Filter"
@@ -64,6 +66,7 @@ const mount = (props: Partial<RangeChipProps> = {}) => {
             edit={null}
             {...handlers}
             {...props}
+            {...native}
             {...extra}
           />
         </QueryChips>
@@ -85,6 +88,13 @@ const mount = (props: Partial<RangeChipProps> = {}) => {
 };
 
 describe("RangeChip", () => {
+  it("takes a caller's native props on its chip", () => {
+    mount({}, { title: "Mine", className: "mine" });
+    const chip = document.querySelector(".ds.query-chip");
+    expect(chip).toHaveAttribute("title", "Mine");
+    expect(chip).toHaveClass("mine");
+  });
+
   it("shows both bounds in one chip, and hands each bound to the bar", () => {
     const { handlers } = mount();
     expect(
@@ -162,11 +172,11 @@ describe("RangeChip", () => {
   it("follows its bounds, and shows nothing once either is gone", () => {
     const { provider } = mount();
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     expect(screen.getByRole("group")).toBeInTheDocument();
     act(() => {
-      provider.clear(["filter"]);
+      provider.store.query.clear(["filter"]);
     });
     expect(screen.queryByRole("group")).toBeNull();
   });

@@ -1,7 +1,7 @@
 import { spellArrangementKey } from "../wire/index.js";
 import listStoredIds from "./listStoredIds.js";
 import resolveColumnArrangement from "./resolveColumnArrangement.js";
-import type { ColumnCommandConfig, PresentationPatch } from "./types.js";
+import type { ColumnCommandConfig, PreferencePatch } from "./types.js";
 
 /**
  * The change that shows one hidden column again, or null where the column
@@ -19,7 +19,7 @@ export default function showColumn({
   columns,
   presentation,
   id,
-}: ColumnCommandConfig): PresentationPatch | null {
+}: ColumnCommandConfig): PreferencePatch | null {
   const arranged = resolveColumnArrangement(table, columns, presentation);
   const target = arranged.find(({ column }) => column.id === id);
   if (target === undefined || !target.hidden) {

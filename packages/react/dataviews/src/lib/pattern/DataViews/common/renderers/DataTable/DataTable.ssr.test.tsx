@@ -5,13 +5,12 @@
  * observe the provider: a server render starts no request.
  */
 
-import {
-  createMemoryLocation,
-  decodeQuery,
-  type PresentationStore,
-} from "@canonical/dataviews-core";
+import { decodeQuery, type Persistor } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import { createStandInPresentationStore } from "@canonical/dataviews-core/testing";
+import {
+  createRecordingNavigation,
+  createStandInPersistor,
+} from "@canonical/dataviews-core/testing";
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -46,12 +45,12 @@ describe("DataTable SSR", () => {
     // Rows the server already holds, fed to the provider by hand: nothing
     // observes it, so nothing else would ask the source.
     // A stored width the server never reads: the tracks stay declarative.
-    const readPresentation = vi.fn<PresentationStore["readPresentation"]>(
-      async () => ({ "table.t.width.name": 300 }),
-    );
-    const heard = vi.fn<PresentationStore["subscribe"]>();
+    const readPresentation = vi.fn<Persistor["readPresentation"]>(async () => ({
+      "table.t.width.name": 300,
+    }));
+    const heard = vi.fn<Persistor["subscribe"]>();
     const { provider } = createMachineProvider({
-      presentation: createStandInPresentationStore({
+      persistor: createStandInPersistor({
         readPresentation,
         subscribe: heard,
       }),
@@ -138,7 +137,7 @@ describe("DataTable SSR", () => {
   }): string => {
     const { provider } = createMachineProvider({
       capabilities: declareMachineOrdering(3, []),
-      location: createMemoryLocation({ href: "/machines" }),
+      navigation: createRecordingNavigation({ href: "/machines" }).navigation,
     });
     return renderToString(
       <DataTable
@@ -208,7 +207,7 @@ describe("DataTable SSR", () => {
       />,
     );
     expect(source.calls).toHaveLength(0);
-    expect(provider.state.get().result.status).toBe("idle");
+    expect(provider.store.answer.state.get().result.status).toBe("idle");
     expect(html).toContain("Loading…");
     expect(html).not.toContain("alpha");
     // Deterministic: the same idle provider renders the same markup.
@@ -224,9 +223,9 @@ describe("DataTable SSR", () => {
     ).toBe(html);
   });
 
-  /** Every sort link's destination in server markup, entities decoded. */
+  /** Every sort link's query in server markup, on the adapter's path, entities decoded. */
   const listSortLinks = (markup: string): readonly URLSearchParams[] =>
-    [...markup.matchAll(/<a href="\?([^"]*)"[^>]*class="sort"/g)].map(
+    [...markup.matchAll(/<a href="\/machines\?([^"]*)"[^>]*class="sort"/g)].map(
       (match) =>
         new URLSearchParams((match.at(1) ?? "").replaceAll("&amp;", "&")),
     );
@@ -235,11 +234,11 @@ describe("DataTable SSR", () => {
     // The page the reader is on, a host parameter the grammar does not own,
     // and the query the request carries, which the provider reads when it
     // is built.
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?tab=inventory&status=failed&q=al&sort=name__asc&page=3&size=25",
-    });
+    }).navigation;
     const { provider } = createMachineProvider({
-      location,
+      navigation,
       capabilities: declareMachineOrdering(3),
     });
     const markup = renderToString(
@@ -291,7 +290,7 @@ describe("DataTable SSR", () => {
     // The default is not a term of the reader's: the header shows it, and
     // its link starts the column's own cycle rather than stepping past it.
     const { provider } = createMachineProvider({
-      location: createMemoryLocation({ href: "/machines" }),
+      navigation: createRecordingNavigation({ href: "/machines" }).navigation,
       capabilities: declareMachineOrdering(3, [
         { field: "name", direction: "asc" },
       ]),
@@ -331,5 +330,31 @@ describe("DataTable SSR", () => {
     expect(markup).not.toContain("<a ");
     expect(markup).not.toContain("<button");
     expect(markup).toContain('class="label">Name</span>');
+  });
+
+  it("draws the column order and hidden columns a followed link carries", () => {
+    const { provider } = createMachineProvider({
+      navigation: createRecordingNavigation({
+        href: "/machines?table.t.order=status&table.t.order=name&table.t.hidden=cores",
+      }).navigation,
+    });
+    const markup = renderToString(
+      <DataTable
+        id="t"
+        provider={provider}
+        columns={[
+          { id: "name", header: "Name" },
+          { id: "status", header: "Status" },
+          { id: "cores", header: "Cores" },
+        ]}
+        label="Machines"
+      />,
+    );
+    // Each header's label, in the order the link named, Cores hidden.
+    expect(
+      [...markup.matchAll(/<th [^>]*><span [^>]*class="label">([^<]*)</g)].map(
+        (match) => match.at(1),
+      ),
+    ).toEqual(["Status", "Name"]);
   });
 });

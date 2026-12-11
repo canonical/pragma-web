@@ -11,7 +11,6 @@ import {
 import { QueryInput } from "../../../../../../../component/QueryInput/index.js";
 import { QueryChips } from "../../../../../../../group/QueryChips/index.js";
 import DataViews from "../../../../../Provider.js";
-import useQueryGroup from "../../hooks/useQueryGroup.js";
 import type { QueryPredicateClause, QuerySearchClause } from "../../types.js";
 import QueryBarChip from "./QueryBarChip.js";
 import type { QueryBarChipProps } from "./types.js";
@@ -42,6 +41,7 @@ const mount = (
   clause: QueryPredicateClause | QuerySearchClause,
   query: string,
   props: Partial<QueryBarChipProps> = {},
+  native: Readonly<Record<string, string>> = {},
 ) => {
   const handlers = {
     onActivate: vi.fn(),
@@ -50,10 +50,10 @@ const mount = (
     onEntryKeyDown: vi.fn(),
   };
   const fixture = createMachineProvider({
-    snapshot: { query, presentation: {} },
+    initialState: { query },
   });
   const Chip = () => {
-    const group = useQueryGroup(fixture.provider as never);
+    const group = fixture.provider.store.query;
     return (
       <QueryInput
         label="Filter"
@@ -68,6 +68,7 @@ const mount = (
             edit={null}
             {...handlers}
             {...props}
+            {...native}
           />
         </QueryChips>
       </QueryInput>
@@ -82,6 +83,13 @@ const mount = (
 };
 
 describe("QueryBarChip", () => {
+  it("takes a caller's native props on its chip", () => {
+    mount(running, "status=running", {}, { title: "Mine", className: "mine" });
+    const chip = document.querySelector(".ds.query-chip");
+    expect(chip).toHaveAttribute("title", "Mine");
+    expect(chip).toHaveClass("mine");
+  });
+
   it("shows its conjunct as it applies, and hands it to the bar", () => {
     const { handlers } = mount(running, "status=running");
     expect(
@@ -109,13 +117,13 @@ describe("QueryBarChip", () => {
   it("follows its conjunct, and shows nothing once it is gone", () => {
     const { provider } = mount(running, "status=running");
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     expect(
       screen.getByRole("group", { name: "status is running" }),
     ).toBeInTheDocument();
     act(() => {
-      provider.clear(["filter"]);
+      provider.store.query.clear(["filter"]);
     });
     expect(screen.queryByRole("group")).toBeNull();
   });
@@ -126,13 +134,13 @@ describe("QueryBarChip", () => {
       screen.getByRole("group", { name: "Search for web" }),
     ).toBeInTheDocument();
     act(() => {
-      provider.setSearch("db");
+      provider.store.query.setSearch("db");
     });
     expect(
       screen.getByRole("group", { name: "Search for db" }),
     ).toBeInTheDocument();
     act(() => {
-      provider.setSearch("");
+      provider.store.query.setSearch("");
     });
     expect(
       screen.getByRole("group", { name: "Search for" }),

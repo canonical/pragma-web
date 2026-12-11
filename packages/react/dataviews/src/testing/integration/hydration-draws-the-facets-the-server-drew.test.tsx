@@ -9,8 +9,8 @@ import {
   createArraySource,
   createCollection,
   createDataViewsProvider,
-  createMemoryLocation,
-  type DataViewsSnapshot,
+  createMemoryNavigation,
+  type InitialState,
 } from "@canonical/dataviews-core";
 import { act } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
@@ -34,13 +34,13 @@ const rows: readonly Row[] = [
 ];
 
 /** A provider over the rows, at a URL keeping the failed machines. */
-const createFaceted = (snapshot?: DataViewsSnapshot) =>
+const createFaceted = (initialState?: InitialState) =>
   createDataViewsProvider({
     collection,
     source: createArraySource({ rows, collection }),
-    location: createMemoryLocation({ href: "/machines?status=failed" }),
+    navigation: createMemoryNavigation({ params: "status=failed" }),
     facets: ["status", "cpu"],
-    ...(snapshot === undefined ? {} : { snapshot }),
+    ...(initialState === undefined ? {} : { initialState }),
   });
 
 /** The counts and hints a node's filters show, in document order. */
@@ -73,7 +73,7 @@ describe("hydrating filters drawn with facets", () => {
     expect(drawn).toEqual(["2", "1", "Lowest: 4", "Highest: 8"]);
 
     const client = createFaceted(
-      JSON.parse(JSON.stringify(server.readSnapshot())),
+      JSON.parse(JSON.stringify(server.store.readSnapshot())),
     );
     client.refresh();
     const recovered = vi.fn();

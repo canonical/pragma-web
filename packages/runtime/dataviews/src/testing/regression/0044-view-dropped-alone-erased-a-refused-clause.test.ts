@@ -3,28 +3,30 @@
  *
  * Before the fix, the location loop spelled every move it wrote from the
  * host's query. Dropping a view the store did not have moves the view alone,
- * yet the loop rewrote the whole location: a refused clause the location
+ * yet the loop respelled the whole location: a refused clause the location
  * carried vanished from it and from the report, and a snapshot's kept
  * refusals were cleared — a reload showed a broader query nobody asked for.
  */
 
 import { IDBFactory } from "fake-indexeddb";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   observeUntilFinished,
   openIndexedDBTab,
   readId,
+  waitForState,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import {
   createDataViewsProvider,
   readProviderHost,
 } from "../../lib/provider/index.js";
-import type { DataViewsSnapshot } from "../../lib/snapshot/index.js";
+import type { InitialState } from "../../lib/store/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -36,56 +38,57 @@ const collection = createCollection({
 
 /** A provider keeping views in an empty store, observed until they are listed. */
 const observeWithViewsAt = async (
-  href: string,
-  snapshot?: DataViewsSnapshot,
+  params: string,
+  initialState?: InitialState,
 ) => {
-  const { location } = createRecordingLocation({ href });
+  const { navigation } = createRecordingNavigation({ params });
   const provider = createDataViewsProvider({
     collection,
     source: createManualSource({
       capabilities: declare({ filter: { status: ["isAny"] } }),
       answer: answerWith([]),
     }).source,
-    location,
-    views: openIndexedDBTab(new IDBFactory()),
-    ...(snapshot === undefined ? {} : { snapshot }),
+    navigation,
+    views: createSavedViews(openIndexedDBTab(new IDBFactory())),
+    initialState,
   });
   const views = provider.views;
   if (views === null) {
     throw new Error("expected views over the store given");
   }
   observeUntilFinished(provider);
-  await vi.waitFor(() => {
-    expect(views.state.get().listing.status).toBe("ready");
-  });
+  await waitForState(
+    views.state.subscribe,
+    () => views.state.get().listing.status === "ready",
+    "the views listed",
+  );
   return {
-    location,
+    navigation,
     provider,
-    readRefused: () => provider.issues.get().map(({ parameter }) => parameter),
+    readRefused: () =>
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
   };
 };
 
 describe("regression 0044 — a view dropped alone erased a refused clause", () => {
   it("keeps a refused clause the location carries, and its report", async () => {
-    const { location, provider, readRefused } = await observeWithViewsAt(
-      "/machines?view=gone&status=melted",
+    const { navigation, provider, readRefused } = await observeWithViewsAt(
+      "view=gone&status=melted",
     );
     expect(readProviderHost(provider).view.get()).toBeNull();
-    expect(location.read().has("view")).toBe(false);
-    expect(location.read().get("status")).toBe("melted");
+    expect(navigation.read().has("view")).toBe(false);
+    expect(navigation.read().get("status")).toBe("melted");
     expect(readRefused()).toEqual(["status"]);
   });
 
-  it("keeps reporting what the snapshot's query was refused for", async () => {
-    const { location, provider, readRefused } = await observeWithViewsAt(
-      "/machines",
-      {
-        query: "view=gone&status=failed&owner__isSet=1",
-        presentation: {},
-      },
-    );
+  it("keeps reporting what the initial state's query was refused for", async () => {
+    const { navigation, provider, readRefused } = await observeWithViewsAt("", {
+      query: "view=gone&status=failed&owner__isSet=1",
+    });
     expect(readProviderHost(provider).view.get()).toBeNull();
-    expect(location.read().has("view")).toBe(false);
+    expect(navigation.read().has("view")).toBe(false);
     expect(readRefused()).toEqual(["owner__isSet"]);
   });
 });

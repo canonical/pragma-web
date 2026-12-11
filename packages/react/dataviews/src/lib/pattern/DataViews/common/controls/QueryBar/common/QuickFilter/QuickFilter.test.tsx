@@ -5,10 +5,10 @@
  */
 import {
   createDataViewsProvider,
-  createMemoryLocation,
+  createMemoryNavigation,
   type DataViewsProvider,
   declareCapabilities,
-  type QueryLocation,
+  type NavigationAdapter,
   type SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
@@ -34,7 +34,6 @@ import {
   quickHosts,
 } from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
-import { useQueryGroup } from "../../hooks/index.js";
 import QuickFilter from "./QuickFilter.js";
 import type { QuickFilterArrangement } from "./types.js";
 
@@ -63,7 +62,7 @@ function Bar({
   readonly onRefused: () => void;
   readonly onCommitted: () => void;
 }) {
-  const group = useQueryGroup(provider);
+  const group = provider.store.query;
   return (
     <>
       {filters.map(([field, arrangement]) => (
@@ -82,6 +81,7 @@ function Bar({
             onRefused={onRefused}
             onCommitted={onCommitted}
             onInvalid={vi.fn()}
+            title={`${field} filter`}
           />
         </Profiler>
       ))}
@@ -93,14 +93,14 @@ const mount = (
   filters: readonly (readonly [string, QuickFilterArrangement])[],
   {
     query,
-    location,
+    navigation,
     provider = createQuickFilterProvider({
       ...(query === undefined ? {} : { query }),
-      ...(location === undefined ? {} : { location }),
+      ...(navigation === undefined ? {} : { navigation }),
     }) as unknown as Provider,
   }: {
     readonly query?: string;
-    readonly location?: QueryLocation;
+    readonly navigation?: NavigationAdapter;
     readonly provider?: Provider;
   } = {},
 ) => {
@@ -111,7 +111,7 @@ const mount = (
       <Bar
         provider={provider}
         filters={filters}
-        hasHref={location !== undefined}
+        hasHref={navigation !== undefined}
         onRefused={onRefused}
         onCommitted={onCommitted}
       />
@@ -120,9 +120,19 @@ const mount = (
   return { provider, onRefused, onCommitted };
 };
 
-const readFilter = (provider: Provider) => provider.state.get().slice.filter;
+const readFilter = (provider: Provider) =>
+  provider.store.query.state.get().slice.filter;
 
 describe("QuickFilter", () => {
+  it("passes a caller's native props to its words and to its button", () => {
+    mount([
+      ["status", "words"],
+      ["pool", "button"],
+    ]);
+    expect(screen.getByTitle("status filter")).toBeInTheDocument();
+    expect(screen.getByTitle("pool filter")).toBeInTheDocument();
+  });
+
   describe("as words", () => {
     it("commits a word, moves the mark, and clears with All", () => {
       const { provider, onCommitted } = mount([["status", "words"]]);
@@ -198,7 +208,7 @@ describe("QuickFilter", () => {
 
     it("draws buttons, not links, once scripts run, at an address too", () => {
       mount([["status", "words"]], {
-        location: createMemoryLocation({ href: "/hosts" }),
+        navigation: createMemoryNavigation(),
       });
       expect(screen.queryAllByRole("link")).toHaveLength(0);
       expect(screen.getByRole("button", { name: "ready" })).toBeInTheDocument();
@@ -308,7 +318,7 @@ describe("QuickFilter", () => {
 
     it("puts its panel in a form at an address", () => {
       mount([["status", "button"]], {
-        location: createMemoryLocation({ href: "/hosts" }),
+        navigation: createMemoryNavigation(),
       });
       expect(
         document.querySelector(".ds.filter-button-panel form[method=get]"),

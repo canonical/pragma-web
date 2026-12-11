@@ -14,7 +14,7 @@ import {
 } from "@canonical/router-core";
 import { describe, expect, it } from "vitest";
 import { waitForState } from "../../../testing/index.js";
-import { createPlatformLocation } from "../../lib/location/index.js";
+import { createWindowNavigation } from "../../lib/navigation/index.js";
 
 const routes = {
   machines: route({
@@ -32,8 +32,8 @@ const createHarness = () => {
   // writes run against the matched /machines route, not the router's base.
   adapter.navigate("/machines");
   const router = createRouter(routes as unknown as RouteMap, { adapter });
-  const location = createPlatformLocation(adapter);
-  return { adapter, router, location };
+  const navigation = createWindowNavigation({ platform: adapter });
+  return { adapter, router, navigation };
 };
 
 /** Resolve once the router's state satisfies `check`. */
@@ -57,8 +57,10 @@ describe("query transport through the router", () => {
   });
 
   it("lets the router see adapter-driven writes through its own state", async () => {
-    const { router, location } = createHarness();
-    location.write(new URLSearchParams("status=failed&status=cancelled"));
+    const { router, navigation } = createHarness();
+    navigation.navigate(new URLSearchParams("status=failed&status=cancelled"), {
+      history: "replace",
+    });
     await waitForRouter(
       router,
       () => router.getState().location.searchParams.getAll("status").length > 0,
@@ -73,8 +75,10 @@ describe("query transport through the router", () => {
 
 describe("the router's scalar search helpers", () => {
   it("collapses repeated values on read — the documented lossy path", async () => {
-    const { router, location } = createHarness();
-    location.write(new URLSearchParams("status=failed&status=cancelled"));
+    const { router, navigation } = createHarness();
+    navigation.navigate(new URLSearchParams("status=failed&status=cancelled"), {
+      history: "replace",
+    });
     await waitForRouter(
       router,
       () => router.getState().location.searchParams.getAll("status").length > 0,
@@ -86,8 +90,10 @@ describe("the router's scalar search helpers", () => {
   });
 
   it("collapses repeated values through setSearchParams — the documented lossy write", async () => {
-    const { router, location } = createHarness();
-    location.write(new URLSearchParams("status=failed&status=cancelled"));
+    const { router, navigation } = createHarness();
+    navigation.navigate(new URLSearchParams("status=failed&status=cancelled"), {
+      history: "replace",
+    });
     // The adapter's own state is synchronous; the router's store settles
     // through its async load pipeline.
     await waitForRouter(
@@ -97,7 +103,7 @@ describe("the router's scalar search helpers", () => {
     );
     router.setSearchParams({ page: "2" });
     // The adapter commits synchronously; the collapsed write is immediate.
-    expect(location.read().getAll("status")).toEqual(["cancelled"]);
-    expect(location.read().get("page")).toBe("2");
+    expect(navigation.read().getAll("status")).toEqual(["cancelled"]);
+    expect(navigation.read().get("page")).toBe("2");
   });
 });

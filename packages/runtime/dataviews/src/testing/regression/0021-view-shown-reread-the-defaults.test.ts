@@ -8,14 +8,14 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
-import { createStandInPresentationStore } from "../../../testing/index.js";
+import { createStandInPersistor } from "../../../testing/index.js";
 import { createPresentation } from "../../lib/presentation/index.js";
 
 describe("regression 0021 — a view shown re-read the defaults", () => {
   it("reads the shown view's target alone, and nothing on leaving it", () => {
     const readPresentation = vi.fn(async () => ({}));
     const presentation = createPresentation({
-      store: createStandInPresentationStore({
+      store: createStandInPersistor({
         readPresentation,
       }),
     });

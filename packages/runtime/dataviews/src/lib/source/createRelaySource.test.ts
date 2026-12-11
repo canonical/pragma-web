@@ -383,13 +383,12 @@ const machinesCollection = createCollection({
 });
 
 /** A window as the snapshot a provider starts from spells it. */
-const buildSnapshotAt = (window: ResultWindow) => ({
+const buildInitialStateAt = (window: ResultWindow) => ({
   query: new URLSearchParams({
     page: String(window.page),
     size: String(window.size),
     ...(window.cursor === null ? {} : { cursor: window.cursor }),
   }).toString(),
-  presentation: {},
 });
 
 /**
@@ -404,11 +403,11 @@ const createBound = (
   const provider = createDataViewsProvider({
     collection: machinesCollection,
     source: createSource(environment),
-    snapshot: buildSnapshotAt(window),
+    initialState: buildInitialStateAt(window),
   });
   const release = provider.observe();
   const readShown = () => {
-    const state = provider.state.get();
+    const state = readProviderHost(provider).state.get();
     return {
       ids: (state.result.rows ?? []).map((row) => (row as Machine).id),
       status: state.result.status,
@@ -1427,13 +1426,13 @@ describe("createRelaySource", () => {
       const provider = createDataViewsProvider({
         collection: machinesCollection,
         source: createSource(environment),
-        snapshot: buildSnapshotAt(buildPaged()),
+        initialState: buildInitialStateAt(buildPaged()),
       });
       expect(fetches).toHaveLength(0);
-      expect(provider.state.get().result.status).toBe("idle");
+      expect(provider.store.answer.state.get().result.status).toBe("idle");
       const release = provider.observe();
       expect(fetches).toHaveLength(1);
-      expect(provider.state.get().result.status).toBe("pending");
+      expect(provider.store.answer.state.get().result.status).toBe("pending");
       release();
     });
 
@@ -1448,7 +1447,7 @@ describe("createRelaySource", () => {
         matches: true,
       });
 
-      provider.navigateWindow({ page: 2 });
+      provider.store.query.navigateWindow({ page: 2 });
       expect(shown().status).toBe("pending");
       fetchAt(1).respond();
       expect(shown()).toMatchObject({ ids: ["m3", "m4"], status: "ready" });
@@ -1489,19 +1488,22 @@ describe("createRelaySource", () => {
       const { environment, fetches, fetchAt } = createRelay();
       const { provider, shown, release } = createBound(environment);
       fetchAt(0).respond();
-      const before = provider.state.get().result.provenance;
+      const before = provider.store.answer.state.get().result.provenance;
 
       commitLocalUpdate(environment, (store) => {
         store.get("m2")?.setValue("failed", "status");
         store.get("m2")?.setValue("beta-renamed", "name");
       });
-      const rows = provider.state.get().result.rows as readonly Machine[];
+      const rows = provider.store.answer.state.get().result
+        .rows as readonly Machine[];
       expect(rows.at(1)).toEqual({
         id: "m2",
         name: "beta-renamed",
         status: "failed",
       });
-      expect(provider.state.get().result.provenance).not.toEqual(before);
+      expect(provider.store.answer.state.get().result.provenance).not.toEqual(
+        before,
+      );
       expect(shown().matches).toBe(true);
       expect(fetches).toHaveLength(1);
       release();
@@ -1513,7 +1515,7 @@ describe("createRelaySource", () => {
         environment,
         buildPaged({ page: 3 }),
       );
-      expect(provider.state.get().result).toMatchObject({
+      expect(provider.store.answer.state.get().result).toMatchObject({
         status: "failed",
         rows: null,
         problem: { status: "refused", refusals: [buildUnreachable(3)] },
@@ -1542,12 +1544,12 @@ describe("createRelaySource", () => {
       const { environment, fetches, fetchAt } = createRelay();
       const { released, wrapped } = countReleases(environment);
       const { provider, release } = createBound(wrapped);
-      provider.reset();
+      provider.store.reset();
       expect(released).toEqual({ retentions: 1, subscriptions: 1, fetches: 1 });
       expect(fetchAt(0).cancelled).toBe(true);
       // Still observed, the provider asks for the new generation's first page.
       expect(fetches).toHaveLength(2);
-      expect(provider.state.get().result.status).toBe("pending");
+      expect(provider.store.answer.state.get().result.status).toBe("pending");
       release();
       expect(released).toEqual({ retentions: 2, subscriptions: 2, fetches: 2 });
     });

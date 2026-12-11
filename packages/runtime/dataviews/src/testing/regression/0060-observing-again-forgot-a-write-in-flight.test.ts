@@ -21,12 +21,15 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import {
-  createMemoryLocation,
-  type QueryLocation,
-} from "../../lib/location/index.js";
-import { createDataViewsProvider } from "../../lib/provider/index.js";
+  createMemoryNavigation,
+  type NavigationAdapter,
+} from "../../lib/navigation/index.js";
+import {
+  createDataViewsProvider,
+  readProviderHost,
+} from "../../lib/provider/index.js";
 import type { Predicate } from "../../lib/query/index.js";
-import type { DataViewsSnapshot } from "../../lib/snapshot/index.js";
+import type { InitialState } from "../../lib/store/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -37,12 +40,12 @@ const collection = createCollection({
 });
 
 /** A provider over a location at `href` whose writes wait in `pending`. */
-const buildLagging = (href: string, snapshot?: DataViewsSnapshot) => {
-  const memory = createMemoryLocation({ href });
+const buildLagging = (params: string, initialState?: InitialState) => {
+  const memory = createMemoryNavigation({ params });
   const pending: URLSearchParams[] = [];
-  const location: QueryLocation = {
+  const navigation: NavigationAdapter = {
     ...memory,
-    write(next) {
+    navigate(next) {
       pending.push(next);
     },
   };
@@ -52,8 +55,8 @@ const buildLagging = (href: string, snapshot?: DataViewsSnapshot) => {
       capabilities: declare({ filter: { status: ["isAny"] } }),
       answer: answerWith([]),
     }).source,
-    location,
-    snapshot,
+    navigation,
+    initialState,
   });
   return {
     memory,
@@ -61,7 +64,7 @@ const buildLagging = (href: string, snapshot?: DataViewsSnapshot) => {
     provider,
     landAll: () => {
       for (const next of pending.splice(0)) {
-        memory.write(next);
+        memory.navigate(next, { history: "replace" });
       }
     },
   };
@@ -69,28 +72,27 @@ const buildLagging = (href: string, snapshot?: DataViewsSnapshot) => {
 
 describe("regression 0060 — observing again forgot a write in flight", () => {
   it("writes once, and keeps reporting the snapshot's refusals when it lands", () => {
-    const { pending, provider, landAll } = buildLagging("/machines", {
+    const { pending, provider, landAll } = buildLagging("", {
       query: "status=failed&owner__isSet=1",
-      presentation: {},
     });
     const release = provider.observe();
     release();
     observeUntilFinished(provider);
     expect(pending).toHaveLength(1);
     landAll();
-    expect(provider.issues.get().map(({ parameter }) => parameter)).toEqual([
-      "owner__isSet",
-    ]);
+    expect(
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
+    ).toEqual(["owner__isSet"]);
   });
 
   it("keeps a reset made before observing, adopting nothing it wrote over", () => {
-    const { memory, provider, landAll } = buildLagging(
-      "/machines?status=running",
-    );
-    provider.reset();
+    const { memory, provider, landAll } = buildLagging("status=running");
+    provider.store.reset();
     const filters: (readonly Predicate[])[] = [];
-    const stop = provider.state.subscribe(() => {
-      filters.push(provider.state.get().slice.filter);
+    const stop = readProviderHost(provider).state.subscribe(() => {
+      filters.push(provider.store.query.state.get().slice.filter);
     });
     const release = provider.observe();
     release();
@@ -100,7 +102,7 @@ describe("regression 0060 — observing again forgot a write in flight", () => {
     expect(filters.flat().flatMap(({ operands }) => operands)).not.toContain(
       "running",
     );
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(memory.read().toString()).toBe("page=1&size=50");
   });
 });

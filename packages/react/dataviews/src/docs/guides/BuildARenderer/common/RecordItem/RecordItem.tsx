@@ -13,7 +13,7 @@ import type { RecordItemProps } from "./types.js";
  */
 const RecordItem = <TRow extends object>({
   channels,
-  selection,
+  visit,
   nameRecord,
   selectable,
   messages,
@@ -32,7 +32,7 @@ const RecordItem = <TRow extends object>({
           aria-label={messages.selectRow(name)}
           checked={selected}
           onChange={() => {
-            selection.toggle(channels.id);
+            visit.selection.toggle(channels.id);
           }}
         />
       ) : null}

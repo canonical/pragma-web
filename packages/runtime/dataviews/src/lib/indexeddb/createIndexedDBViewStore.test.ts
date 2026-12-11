@@ -5,8 +5,12 @@ import {
   IDBObjectStore,
 } from "fake-indexeddb";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { installFakeClock } from "../../../testing/index.js";
-import type { JsonValue, PresentationStore } from "../presentation/index.js";
+import {
+  installFakeClock,
+  openIndexedDBTab,
+  waitForState,
+} from "../../../testing/index.js";
+import type { JsonValue, Persistor } from "../presentation/index.js";
 import type { SavedView, ViewStore } from "../views/index.js";
 import createIndexedDBViewStore from "./createIndexedDBViewStore.js";
 import type { IndexedDBFactory, IndexedDBViewStoreConfig } from "./types.js";
@@ -25,7 +29,7 @@ import type { IndexedDBFactory, IndexedDBViewStoreConfig } from "./types.js";
 /** A fake-indexeddb factory, driven directly as another client would. */
 type Factory = InstanceType<typeof IDBFactory>;
 
-const opened: (ViewStore & PresentationStore)[] = [];
+const opened: (ViewStore & Persistor)[] = [];
 
 afterEach(() => {
   for (const store of opened.splice(0)) {
@@ -38,7 +42,7 @@ afterEach(() => {
 const openStoreOver = (
   indexedDB: IndexedDBFactory,
   overrides: Partial<IndexedDBViewStoreConfig> = {},
-): ViewStore & PresentationStore => {
+): ViewStore & Persistor => {
   const store = createIndexedDBViewStore({
     indexedDB,
     database: "operations-console",
@@ -471,7 +475,7 @@ describe("createIndexedDBViewStore", () => {
       await store.pin("ready");
       await store.patchPresentation(
         { view: "failed" },
-        { "table.t.width.name": 1, zoom: 2 },
+        { "table.t.width.name": 1, "table.t.zoom": 2 },
       );
       await store.patchPresentation(
         { view: "ready" },
@@ -549,6 +553,136 @@ describe("createIndexedDBViewStore", () => {
     });
   });
 
+  describe("clearing preferences", () => {
+    const stored = {
+      "table.t.width.owner": 120,
+      "table.t.width.owner.name": 80,
+      "table.t.order": ["owner", "name"],
+      "table.tt.hidden": ["cpu"],
+      "table.u.hidden": ["name"],
+    };
+
+    it.each([
+      {
+        scopes: ["table.t.width.owner"],
+        left: [
+          "table.t.order",
+          "table.t.width.owner.name",
+          "table.tt.hidden",
+          "table.u.hidden",
+        ],
+      },
+      { scopes: ["table.t"], left: ["table.tt.hidden", "table.u.hidden"] },
+      {
+        scopes: ["table.t.width.owner", "table.u"],
+        left: ["table.t.order", "table.t.width.owner.name", "table.tt.hidden"],
+      },
+      { scopes: ["table"], left: [] },
+      { scopes: undefined, left: [] },
+    ] as const)("clears $scopes and leaves $left", async ({ scopes, left }) => {
+      const store = openStoreOver(new IDBFactory());
+      await store.create(failed);
+      await store.patchPresentation("default", stored);
+      await store.patchPresentation({ view: "failed" }, stored);
+      expect(await store.clearPresentation({ view: "failed" }, scopes)).toEqual(
+        {
+          status: "saved",
+        },
+      );
+      expect(
+        Object.keys(await store.readPresentation({ view: "failed" })).sort(),
+      ).toEqual(left);
+      // Another target keeps every key.
+      expect(await store.readPresentation("default")).toEqual(stored);
+    });
+
+    it("clears in one transaction, locking the preferences alone for the default arrangement", async () => {
+      const store = openStoreOver(new IDBFactory());
+      await store.create(failed);
+      const transaction = vi.spyOn(IDBDatabase.prototype, "transaction");
+      await store.clearPresentation("default", ["table.t", "table.u"]);
+      await store.clearPresentation({ view: "failed" });
+      expect(
+        transaction.mock.calls.map((call: readonly unknown[]) =>
+          call.slice(0, 2),
+        ),
+      ).toEqual([
+        [["preferences"], "readwrite"],
+        [["views", "preferences"], "readwrite"],
+      ]);
+    });
+
+    it("clears nothing for a view that does not exist", async () => {
+      const store = openStoreOver(new IDBFactory());
+      expect(await store.clearPresentation({ view: "gone" })).toEqual({
+        status: "missing",
+      });
+    });
+
+    it("announces a clear that removed keys, and only that", async () => {
+      const store = openStoreOver(new IDBFactory());
+      await store.patchPresentation("default", stored);
+      const listener = vi.fn();
+      store.subscribe(listener);
+      await store.clearPresentation("default", ["table.v"]);
+      expect(listener).not.toHaveBeenCalled();
+      await store.clearPresentation("default", ["table.t"]);
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+
+    it("reaches another tab, and a later patch there wins for its key", async () => {
+      const indexedDB = new IDBFactory();
+      const first = openIndexedDBTab(indexedDB);
+      const second = openIndexedDBTab(indexedDB);
+      await first.patchPresentation("default", stored);
+      let heard = false;
+      second.subscribe(() => {
+        heard = true;
+      });
+      await first.clearPresentation("default", ["table.t"]);
+      await waitForState(second.subscribe, () => heard, "the clear heard");
+      expect(await second.readPresentation("default")).toEqual({
+        "table.tt.hidden": ["cpu"],
+        "table.u.hidden": ["name"],
+      });
+      await second.patchPresentation("default", { "table.t.order": ["name"] });
+      expect(await first.readPresentation("default")).toEqual({
+        "table.t.order": ["name"],
+        "table.tt.hidden": ["cpu"],
+        "table.u.hidden": ["name"],
+      });
+    });
+
+    it("rejects a clear storage fails mid-way, leaving every key in place", async () => {
+      const store = openStoreOver(new IDBFactory());
+      await store.patchPresentation("default", stored);
+      const remove = IDBObjectStore.prototype.delete;
+      let deletes = 0;
+      vi.spyOn(IDBObjectStore.prototype, "delete").mockImplementation(function (
+        this: InstanceType<typeof IDBObjectStore>,
+        key: unknown,
+      ) {
+        deletes += 1;
+        if (deletes === 2) {
+          throw new DOMException("the disk is full", "UnknownError");
+        }
+        return remove.call(this, key);
+      });
+      await expect(store.clearPresentation("default")).rejects.toThrow(
+        "view storage failed: the disk is full",
+      );
+      vi.restoreAllMocks();
+      expect(await store.readPresentation("default")).toEqual(stored);
+    });
+
+    it("rejects a clear when storage is unavailable", async () => {
+      const store = openStoreOver(createRefusingFactory());
+      await expect(store.clearPresentation("default")).rejects.toThrow(
+        /^view storage is unavailable: /,
+      );
+    });
+  });
+
   describe("across tabs", () => {
     it("makes two tabs editing one view conflict instead of clobbering", async () => {
       const indexedDB = new IDBFactory();
@@ -579,12 +713,12 @@ describe("createIndexedDBViewStore", () => {
       const first = openStoreOver(indexedDB);
       const second = openStoreOver(indexedDB);
       await Promise.all([
-        first.patchPresentation("default", { "width:name": 240 }),
-        second.patchPresentation("default", { "width:cpu": 80 }),
+        first.patchPresentation("default", { "table.t.width.name": 240 }),
+        second.patchPresentation("default", { "table.t.width.cpu": 80 }),
       ]);
       expect(await first.readPresentation("default")).toEqual({
-        "width:name": 240,
-        "width:cpu": 80,
+        "table.t.width.name": 240,
+        "table.t.width.cpu": 80,
       });
     });
 

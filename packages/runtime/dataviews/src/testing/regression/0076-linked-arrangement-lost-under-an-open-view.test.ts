@@ -12,13 +12,13 @@
 
 import { describe, expect, it, vi } from "vitest";
 import {
-  createStandInPresentationStore,
+  createStandInPersistor,
   installFakeClock,
 } from "../../../testing/index.js";
 import {
   createPresentation,
   type JsonValue,
-  type PresentationStore,
+  type Persistor,
   type ViewPresentation,
   WRITE_DEADLINE,
 } from "../../lib/presentation/index.js";
@@ -62,7 +62,7 @@ describe("regression 0076 — a linked arrangement lost under an open view", () 
       "table.t.width.name": 80,
     };
     const readPresentation = vi.fn(async () => stored);
-    const patchPresentation = vi.fn<PresentationStore["patchPresentation"]>(
+    const patchPresentation = vi.fn<Persistor["patchPresentation"]>(
       async (_target, patch) => {
         stored = Object.fromEntries(
           Object.entries({ ...stored, ...patch }).filter(
@@ -73,7 +73,7 @@ describe("regression 0076 — a linked arrangement lost under an open view", () 
       },
     );
     const presentation = createPresentation({
-      store: createStandInPresentationStore({
+      store: createStandInPersistor({
         readPresentation,
         patchPresentation,
       }),

@@ -21,8 +21,8 @@ type OwnProps = {
   readonly operands: readonly PredicateOperand[];
   /** How the control above it reads, which the row reads as too. */
   readonly phrase: string;
-  /** The provider's host, which removes the conjunct and spells where that leads. */
-  readonly host: Pick<ProviderHost, "state" | "spellQuery" | "removePredicate">;
+  /** The provider's host, which removes the conjunct. */
+  readonly host: Pick<ProviderHost, "removePredicate">;
   /** Move focus to the filters' group, where the row's Clear hands it. */
   readonly onLeave: () => void;
 };

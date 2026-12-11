@@ -17,8 +17,11 @@ import {
   readId,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
-import { createMemoryLocation } from "../../lib/location/index.js";
-import { createDataViewsProvider } from "../../lib/provider/index.js";
+import { createMemoryNavigation } from "../../lib/navigation/index.js";
+import {
+  createDataViewsProvider,
+  readProviderHost,
+} from "../../lib/provider/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -29,27 +32,29 @@ const collection = createCollection({
 
 describe("regression 0049 — a second move during the first pass went unheard", () => {
   it("reads each move a listener makes while the pass adopts", () => {
-    const location = createMemoryLocation({ href: "/machines?status=running" });
+    const navigation = createMemoryNavigation({ params: "status=running" });
     const provider = createDataViewsProvider({
       collection,
       source: createManualSource({
         capabilities: declare({ filter: { status: ["isAny"] } }),
         answer: answerWith([]),
       }).source,
-      location,
+      navigation,
     });
     // Moved while nothing observed, so the first pass adopts.
-    location.write(new URLSearchParams("status=failed"));
+    navigation.navigate(new URLSearchParams("status=failed"), {
+      history: "replace",
+    });
     // The first move already canonical, the second respelled when read.
     const moves = ["page=1&size=25", "size=10"];
-    provider.state.subscribe(() => {
+    readProviderHost(provider).state.subscribe(() => {
       const next = moves.shift();
       if (next !== undefined) {
-        location.write(new URLSearchParams(next));
+        navigation.navigate(new URLSearchParams(next), { history: "replace" });
       }
     });
     observeUntilFinished(provider);
-    expect(provider.state.get().window.size).toBe(10);
-    expect(location.read().toString()).toBe("page=1&size=10");
+    expect(provider.store.query.state.get().window.size).toBe(10);
+    expect(navigation.read().toString()).toBe("page=1&size=10");
   });
 });

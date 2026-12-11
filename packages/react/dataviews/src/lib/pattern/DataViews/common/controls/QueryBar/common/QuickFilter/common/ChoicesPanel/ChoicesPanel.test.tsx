@@ -4,6 +4,7 @@
  * the other set operator, and what it says while options load or none are
  * left.
  */
+import type { QueryState } from "@canonical/dataviews-core";
 import {
   createDataViewsProvider,
   type DataViewsProvider,
@@ -26,10 +27,9 @@ import {
 } from "../../../../../../../../../../../testing/index.js";
 import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { useQueryGroup } from "../../../../hooks/index.js";
-import type { QueryStateStandIn } from "../../../../types.js";
 import { isSameConjuncts, listFieldConjuncts } from "../../utils/index.js";
 import ChoicesPanel from "./ChoicesPanel.js";
+import type { ChoicesPanelProps } from "./types.js";
 
 type Provider = DataViewsProvider<readonly SchemaFieldDefinition[]>;
 
@@ -39,15 +39,18 @@ function Host({
   field,
   named,
   onCommit,
+  root,
 }: {
   readonly provider: Provider;
   readonly field: string;
   readonly named: boolean;
   readonly onCommit: (refusals: readonly SourceRefusal[]) => void;
+  /** What a caller hands the panel's root. */
+  readonly root?: Partial<ChoicesPanelProps>;
 }) {
-  const group = useQueryGroup(provider);
+  const group = provider.store.query;
   const select = useMemo(
-    () => (state: QueryStateStandIn) => listFieldConjuncts(state, field),
+    () => (state: QueryState) => listFieldConjuncts(state, field),
     [field],
   );
   const conjuncts = useDataViewsValue(group.state, {
@@ -60,6 +63,7 @@ function Host({
   >;
   return (
     <ChoicesPanel
+      {...root}
       definition={definition}
       label={field}
       conjuncts={conjuncts}
@@ -79,11 +83,13 @@ const mount = ({
     facets: ["status"],
     ...(query === undefined ? {} : { query }),
   }) as unknown as Provider,
+  root = {},
 }: {
   readonly field?: string;
   readonly query?: string;
   readonly named?: boolean;
   readonly provider?: Provider;
+  readonly root?: Partial<ChoicesPanelProps>;
 } = {}) => {
   const onCommit = vi.fn();
   render(
@@ -93,13 +99,15 @@ const mount = ({
         field={field}
         named={named}
         onCommit={onCommit}
+        root={root}
       />
     </DataViews>,
   );
   return { provider, onCommit };
 };
 
-const readFilter = (provider: Provider) => provider.state.get().slice.filter;
+const readFilter = (provider: Provider) =>
+  provider.store.query.state.get().slice.filter;
 const findBox = (name: RegExp | string) =>
   screen.getByRole("checkbox", { name });
 
@@ -356,7 +364,7 @@ describe("ChoicesPanel", () => {
         collection: quickHostCollection,
         source: source.source,
         facets: ["zone"],
-        snapshot: { query: "zone=north", presentation: {} },
+        initialState: { query: "zone=north" },
       }) as unknown as Provider;
       mount({ field: "zone", provider });
       expect(screen.queryByText("Loading options")).toBeNull();
@@ -429,6 +437,43 @@ describe("ChoicesPanel", () => {
       expect(screen.getByRole("status")).toBe(said);
       expect(said).toHaveTextContent("2 options");
       expect(screen.getAllByRole("checkbox")).toHaveLength(2);
+    });
+  });
+
+  describe("its root", () => {
+    it("is the fieldset grouping the options, and takes a caller's native props", () => {
+      mount({ root: { id: "panel", className: "mine", title: "Status" } });
+      const panel = screen.getByRole("group", { name: "status is any of" });
+      expect(panel.tagName).toBe("FIELDSET");
+      expect(panel).toHaveAttribute("id", "panel");
+      expect(panel).toHaveClass(
+        "ds",
+        "data-views-quick-filter-choices",
+        "mine",
+      );
+      expect(panel).toHaveAttribute("title", "Status");
+      // One group: the options sit in the root, not in a fieldset of their own.
+      expect(panel.querySelector("fieldset")).toBeNull();
+    });
+
+    it("hands a caller's key handler each key, Up and Down already handled", () => {
+      const onKeyDown = vi.fn((event: { isDefaultPrevented: () => boolean }) =>
+        event.isDefaultPrevented(),
+      );
+      mount({ field: "pool", root: { onKeyDown } });
+      const search = screen.getByRole("searchbox");
+      const [first] = screen.getAllByRole("checkbox");
+      act(() => search.focus());
+      fireEvent.keyDown(search, { key: "ArrowDown" });
+      expect(first).toHaveFocus();
+      fireEvent.keyDown(first as HTMLElement, { key: "ArrowUp" });
+      expect(search).toHaveFocus();
+      fireEvent.keyDown(search, { key: "Tab" });
+      expect(onKeyDown.mock.results.map(({ value }) => value)).toEqual([
+        true,
+        true,
+        false,
+      ]);
     });
   });
 });

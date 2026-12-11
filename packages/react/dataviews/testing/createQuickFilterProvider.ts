@@ -15,7 +15,7 @@ import type { QuickFilterProviderConfig } from "./types.js";
  */
 export default function createQuickFilterProvider({
   query,
-  location,
+  navigation,
   facets = [],
 }: QuickFilterProviderConfig = {}) {
   return createDataViewsProvider({
@@ -27,7 +27,7 @@ export default function createQuickFilterProvider({
     }),
     // The server's options of `zone` are listed from its facet.
     facets: [...new Set<(typeof facets)[number]>(["zone", ...facets])],
-    ...(location === undefined ? {} : { location }),
-    ...(query === undefined ? {} : { snapshot: { query, presentation: {} } }),
+    ...(navigation === undefined ? {} : { navigation }),
+    ...(query === undefined ? {} : { initialState: { query } }),
   });
 }

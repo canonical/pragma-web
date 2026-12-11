@@ -50,7 +50,7 @@ describe("useAnsweredFacets", () => {
     const { provider, source, hook } = mountAnswered();
     deliverFacets(source, { status: STATUS });
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     expect(hook.result.current).toBeNull();
   });
@@ -59,9 +59,9 @@ describe("useAnsweredFacets", () => {
     const { provider, source, hook } = mountAnswered();
     deliverFacets(source, { status: STATUS });
     act(() => {
-      provider.setSort([{ field: "name", direction: "desc" }]);
+      provider.store.query.setSort([{ field: "name", direction: "desc" }]);
     });
-    expect(provider.state.get().pendingRequestId).not.toBeNull();
+    expect(provider.store.answer.state.get().pendingRequestId).not.toBeNull();
     expect(hook.result.current).toEqual({ status: STATUS });
   });
 });

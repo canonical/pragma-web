@@ -1,16 +1,13 @@
 import type {
   PredicateOperator,
+  QueryGroup,
   SchemaFieldDefinition,
   SourceRefusal,
 } from "@canonical/dataviews-core";
-import type { PlacedConjunct, QueryGroupStandIn } from "../../../../types.js";
+import type { ComponentProps } from "react";
+import type { PlacedConjunct } from "../../../../types.js";
 
-/**
- * The props of one typed value of a quick filter's panel. Exempt from the
- * native-prop extension: a private part of the panels, whose root takes
- * only what a panel hands it.
- */
-export type TypedInputProps = {
+type OwnProps = {
   readonly definition: Extract<
     SchemaFieldDefinition,
     { readonly kind: "number" | "date" | "text" }
@@ -23,7 +20,7 @@ export type TypedInputProps = {
   readonly standing: PlacedConjunct | undefined;
   /** The id of a hint the input is described by, if any. */
   readonly hintId?: string | undefined;
-  readonly group: QueryGroupStandIn;
+  readonly group: QueryGroup;
   /** Whether the input carries the name the wire spells its clause by. */
   readonly named: boolean;
   /**
@@ -34,3 +31,7 @@ export type TypedInputProps = {
   /** Say why a typed value cannot apply. */
   readonly onInvalid: (message: string) => void;
 };
+
+/** The props of one typed value of a quick filter's panel. */
+export type TypedInputProps = OwnProps &
+  Omit<ComponentProps<"div">, keyof OwnProps | "children">;

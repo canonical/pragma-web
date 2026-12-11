@@ -1,4 +1,4 @@
-import type { QueryLocation, Source } from "@canonical/dataviews-core";
+import type { NavigationAdapter, Source } from "@canonical/dataviews-core";
 import type { ReactElement } from "react";
 import { DataViews } from "../../lib/pattern/DataViews/index.js";
 import type { StoryWords } from "../types.js";
@@ -12,7 +12,7 @@ type ServerBackedMachinesProps = StoryWords & {
   /** The source reaching the endpoint, built once for the screen. */
   readonly source: () => Source<Machine>;
   /** Where the applied query lives; in the provider alone by default. */
-  readonly location?: QueryLocation | undefined;
+  readonly navigation?: NavigationAdapter | undefined;
 };
 
 /**
@@ -24,13 +24,13 @@ type ServerBackedMachinesProps = StoryWords & {
  */
 export default function ServerBackedMachines({
   source,
-  location,
+  navigation,
   ...words
 }: ServerBackedMachinesProps): ReactElement {
   const provider = useMachineProvider({
     source,
     query: "page=1&size=5",
-    location,
+    navigation,
     facets: SERVER_BACKED_FACETS,
   });
   return (

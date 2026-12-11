@@ -1,4 +1,4 @@
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createMachineProvider } from "../../../../../../../../../testing/index.js";
@@ -7,10 +7,10 @@ import FiltersDisclosure from "./FiltersDisclosure.js";
 
 describe("FiltersDisclosure SSR", () => {
   it("sends a closed disclosure around a GET form that keeps the search", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?status=failed&q=alder",
-    });
-    const { provider } = createMachineProvider({ location });
+    }).navigation;
+    const { provider } = createMachineProvider({ navigation });
     const html = renderToString(
       <DataViews provider={provider}>
         <FiltersDisclosure applied={1} />

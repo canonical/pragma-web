@@ -52,7 +52,6 @@ export {
   createMemoryPresentation,
   hideColumn,
   moveColumn,
-  resetColumnArrangement,
   resolveColumnArrangement,
   showColumn,
   spellColumnArrangement,
@@ -85,6 +84,7 @@ export {
 export {
   isNarrowingIssue,
   QUERY_KEYS,
+  spellTableId,
   spellWireKey,
   spellWireValues,
 } from "../wire/index.js";

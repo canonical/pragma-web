@@ -1,27 +1,33 @@
+import type { ActionRequest, ActionRun } from "../action/index.js";
 import {
   createQueryCoordinator,
   type DataViewsState,
   readWithheld,
 } from "../coordinator/index.js";
-import type { HistoryMode, QueryLocation } from "../location/index.js";
 import {
+  createMemoryNavigation,
+  type HistoryMode,
+  type NavigationAdapter,
+} from "../navigation/index.js";
+import {
+  createBatch,
   createChannel,
   protectChannel,
-  type ReadonlyChannel,
 } from "../observable/index.js";
-import { createPresentation } from "../presentation/index.js";
-import type {
-  GroupPath,
-  GroupTerm,
-  Predicate,
-  PredicateOperator,
-  PredicateRef,
-  Query,
-  QueryClearPath,
-  SortTerm,
-  WindowNavigation,
+import {
+  createPresentation,
+  isInPreferenceScope,
+  type PreferenceScope,
+} from "../presentation/index.js";
+import {
+  DEFAULT_WINDOW,
+  EMPTY_SLICE,
+  type Predicate,
+  type PredicateOperator,
+  type PredicateRef,
+  type Query,
+  spellQueryKey,
 } from "../query/index.js";
-import type { QueryIssue } from "../result/index.js";
 import {
   type Applicability,
   EMPTY_ROW_MODEL,
@@ -30,15 +36,29 @@ import {
 } from "../rows/index.js";
 import type { SchemaFieldDefinition } from "../schema/index.js";
 import { createSelection } from "../selection/index.js";
-import { createSnapshot, type DataViewsSnapshot } from "../snapshot/index.js";
 import { copyCapabilities } from "../source/index.js";
-import { createSavedViews } from "../views/index.js";
-import createActionRunner from "./createActionRunner.js";
+import type {
+  InitialState,
+  QueryDestination,
+  ResetConfig,
+  ResetPath,
+  ResetRefusal,
+} from "../store/index.js";
+import { openSavedViews } from "../views/index.js";
+import {
+  decodeQuery,
+  omitArrangementParams,
+  readOpenView,
+  readTableKey,
+  spellArrangementKey,
+} from "../wire/index.js";
+import createProviderStore from "./createProviderStore.js";
 import createQueryCommands from "./createQueryCommands.js";
 import createRecordTyping from "./createRecordTyping.js";
 import createRequestCompleter from "./createRequestCompleter.js";
 import listCarriedIssues from "./listCarriedIssues.js";
 import observePorts from "./observePorts.js";
+import planReset from "./planReset.js";
 import readStartingPoint from "./readStartingPoint.js";
 import registerProviderHost from "./registerProviderHost.js";
 import resolveHistoryPolicy from "./resolveHistoryPolicy.js";
@@ -50,49 +70,69 @@ import type {
   DataViewsProviderConfig,
   PortRun,
   ProviderHost,
+  ResetPlan,
   Transition,
 } from "./types.js";
 
+/** Where a reset lands: a query, the view beside it, and what was refused. */
+type Landing = {
+  readonly query: Query;
+  readonly view: string | null;
+  /** Why the declaration or the source refuses `to`; empty when it runs. */
+  readonly refusals: readonly ResetRefusal[];
+};
+
+/** What a reset with nothing to change lists. */
+const NO_CHANGES: readonly ResetPath[] = Object.freeze([]);
+
+/** What a reset that would run is refused for. */
+const NO_REFUSALS: readonly ResetRefusal[] = Object.freeze([]);
+
 /**
- * The read side of a location, called through rather than unbound: an
- * adapter may reach its own state through `this`. Null without a location.
+ * The read side of a navigation adapter, its `spellHref` included when it has
+ * one, called through rather than unbound: an adapter may reach its own
+ * state through `this`.
  */
 const readSideOf = (
-  location: QueryLocation | undefined,
-): ProviderHost["location"] =>
-  location === undefined
-    ? null
-    : {
-        read: () => location.read(),
-        subscribe: (listener) => location.subscribe(listener),
-      };
-
-/** The issues a provider with no location and nothing refused publishes: none, ever. */
-const NO_ISSUES: ReadonlyChannel<readonly QueryIssue[]> = protectChannel(
-  createChannel<readonly QueryIssue[]>(Object.freeze([])),
-);
+  navigation: NavigationAdapter,
+): ProviderHost["navigation"] => {
+  const { spellHref } = navigation;
+  return {
+    read: () => navigation.read(),
+    subscribe: (listener) => navigation.subscribe(listener),
+    ...(spellHref === undefined
+      ? {}
+      : {
+          spellHref: (params: URLSearchParams) =>
+            spellHref.call(navigation, params),
+        }),
+  };
+};
 
 /**
- * Create the DataViews provider: the one owner of a collection's state and
- * of the ports that feed it. It assembles the query coordinator, the
- * selection, the row model and the record typing over the collection it is
- * given, reads the source's capabilities once, and drives the source, the
- * location, the presentation and the saved views itself — an application
- * hands it the ports and mounts.
+ * Parameters without the tables' order or hidden columns a clear of the
+ * scopes removes; every other parameter stays, in its place.
+ */
+const omitScopedArrangement = (
+  params: URLSearchParams,
+  scopes: readonly PreferenceScope[] | undefined,
+): URLSearchParams =>
+  new URLSearchParams(
+    [...params].filter(([key]) => {
+      const read = readTableKey(key);
+      return (
+        read === null ||
+        !isInPreferenceScope(spellArrangementKey(read.table, read.part), scopes)
+      );
+    }),
+  );
+
+/**
+ * Create the provider that owns a collection's state in one store;
+ * construction starts nothing, and `observe()` starts its ports.
  *
- * Construction reads the location once — the query it carries, decoded as the
- * location loop decodes it, is where the provider stands and what it refused is
- * on `issues` — and starts nothing: no subscription and no request, so a server
- * render carries the URL's query and stays quiet. `observe()` is ref-counted:
- * the first observer adopts the location, starts source execution, the location
- * loop, the presentation and the views, and asks for a page when nothing is
- * pending after that — the first page from idle, the current one again after a
- * problem, while ready rows nothing ran are taken up; the last release stops
- * all of it, and the next observer starts it again.
- *
- * @note Impure by design: the provider is the one place the collection's
- * state lives, and observing it starts its ports — subscriptions on the
- * location, the store and the source's client.
+ * @note Impure by design: observing subscribes to the navigation adapter,
+ * the persistor and the source's client.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -130,27 +170,22 @@ export default function createDataViewsProvider<
       );
     }
   }
-  // Where the provider starts: the snapshot and the location read once, with
-  // nothing subscribed and nothing requested, so a server render carries the
-  // URL's query.
+  // Where the query is projected: the adapter given, or memory.
+  const navigation: NavigationAdapter =
+    config.navigation ?? createMemoryNavigation();
+  // Where the provider starts: the initial state and the location read once,
+  // with nothing subscribed and nothing requested, so a server render
+  // carries the URL's query.
   const keepsViews = config.views !== undefined;
   const starting = readStartingPoint({
     collection,
     capabilities,
-    location: config.location,
-    snapshot: config.snapshot,
+    navigation,
+    initialState: config.initialState,
     keepsViews,
   });
-  // What the query the provider stands on was refused for: the channel a
-  // provider without a location reports, the location sync's otherwise.
-  const snapshotIssues: ReadonlyChannel<readonly QueryIssue[]> =
-    starting.issues.length === 0
-      ? NO_ISSUES
-      : protectChannel(
-          createChannel<readonly QueryIssue[]>(
-            Object.freeze([...starting.issues]),
-          ),
-        );
+  // One commit per move: what every group of the store belongs to.
+  const batch = createBatch();
   const coordinator = createQueryCoordinator<TRow>({
     start: starting.start,
     initial: starting.initial,
@@ -202,62 +237,57 @@ export default function createDataViewsProvider<
     publish: publishState,
   });
 
+  // Every command the ports and the bindings call commits once, as the
+  // store's own commands do.
   const host: ProviderHost<TFields, TRow> = {
     collection,
     capabilities,
     state: protectChannel(state),
     listRefusals,
     setPredicate: (predicate: Predicate, nth?: number, history?: HistoryMode) =>
-      applyCommand({ kind: "setPredicate", predicate, nth }, history),
+      batch.run(() =>
+        applyCommand({ kind: "setPredicate", predicate, nth }, history),
+      ),
     addPredicate: (predicate: Predicate, history?: HistoryMode) =>
-      applyCommand({ kind: "addPredicate", predicate }, history),
+      batch.run(() =>
+        applyCommand({ kind: "addPredicate", predicate }, history),
+      ),
     removePredicate: (
       field: string,
       operator: PredicateOperator,
       nth?: number,
-    ) => applyCommand({ kind: "removePredicate", field, operator, nth }),
+    ) =>
+      batch.run(() =>
+        applyCommand({ kind: "removePredicate", field, operator, nth }),
+      ),
     editPredicates: (
       remove: readonly PredicateRef[],
       add: readonly Predicate[],
-    ) => applyCommand({ kind: "editPredicates", remove, add }),
-    refresh: issueRefresh,
-    adopt,
+    ) => batch.run(() => applyCommand({ kind: "editPredicates", remove, add })),
+    refresh: () => batch.run(issueRefresh),
+    adopt: (query, cause, view, withheld) =>
+      batch.run(() => adopt(query, cause, view, withheld)),
     view: protectChannel(openView),
     transitions: protectChannel(transitions),
-    location: readSideOf(config.location),
-    spellQuery(query: Query): URLSearchParams | null {
-      return config.location === undefined
-        ? null
-        : spellLocation({
-            schema: collection.schema,
-            query,
-            view: openView.get(),
-            preserve: config.location.read(),
-            // A destination drawn over a withheld query keeps the refused
-            // clauses it does not replace, so following it widens nothing.
-            carry: {
-              keys: listCarriedIssues(
-                readWithheld(coordinator.state),
-                coordinator.state.slice,
-                query.slice,
-              ).map((issue) => issue.parameter),
-              applied: coordinator.state.slice,
-            },
-          });
-    },
+    navigation: readSideOf(navigation),
     clearRefused(parameter: string): void {
-      const issue = location?.issues
+      const issue = sync.issues
         .get()
         .find((refused) => refused.parameter === parameter);
-      if (location === null || issue === undefined) {
+      if (issue === undefined) {
         return;
       }
-      location.clearRefused(
-        parameter,
-        issue.field === null ? history.search : history.filter,
-      );
+      batch.run(() => {
+        sync.clearRefused(
+          parameter,
+          issue.field === null ? history.search : history.filter,
+        );
+      });
     },
-    complete,
+    // Read by `useReset`, through the store's registration.
+    spellResetHref: (config) => spellResetHref(config),
+    complete: (requestId, completion) =>
+      batch.run(() => complete(requestId, completion)),
     readApplicability(field: string, row: TRow): Applicability {
       return recordTyping?.readApplicability(field, row) ?? "applies";
     },
@@ -267,16 +297,15 @@ export default function createDataViewsProvider<
   };
 
   const presentation = createPresentation({
-    store: config.presentation,
-    // The snapshot's arrangement, with the view it was drawn under, or none.
-    restored: starting.restored,
+    store: config.persistor,
     // The arrangement a followed link carries, with the view it named.
     linked: starting.linked,
+    opening: starting.view,
   });
   const views =
     config.views === undefined
       ? null
-      : createSavedViews({
+      : openSavedViews(config.views, {
           host: {
             schema: collection.schema,
             capabilities,
@@ -286,21 +315,36 @@ export default function createDataViewsProvider<
             // A view's query is the view's authority, moved with its name.
             adopt,
           },
-          store: config.views,
           presentation,
+          batch,
         });
-  const location =
-    config.location === undefined
-      ? null
-      : syncLocation({
-          host,
-          location: config.location,
-          keepsViews,
-          issues: starting.issues,
-        });
+  const sync = syncLocation({
+    host,
+    // Each move the adapter announces is adopted as one commit.
+    navigation: {
+      read: () => navigation.read(),
+      navigate: (params, options) => navigation.navigate(params, options),
+      subscribe: (listener) =>
+        navigation.subscribe(() => {
+          batch.run(listener);
+        }),
+    },
+    keepsViews,
+    // Frozen, as every report the channel publishes is.
+    issues: Object.freeze([...starting.issues]),
+    arrange: (arranged) => {
+      presentation.adoptLink(arranged);
+    },
+  });
   const run = runSource({ host, source, facets });
 
-  const runAction = createActionRunner({ source, capabilities, selection });
+  // Bound to this provider's source, so the runner can run no other.
+  const actions = config.actions?.(source);
+  const runAction =
+    actions === undefined
+      ? null
+      : (request: ActionRequest): Promise<ActionRun> =>
+          actions.run(request, selection);
 
   /**
    * The ports, the location first: adopting it issues the request the source
@@ -314,11 +358,7 @@ export default function createDataViewsProvider<
    * one the source refused at once, has already answered for the observation
    * and is not asked again.
    */
-  const ports: PortRun[] = [];
-  if (location !== null) {
-    ports.push(location);
-  }
-  ports.push(run, presentation);
+  const ports: PortRun[] = [sync, run, presentation];
   if (views !== null) {
     ports.push(views);
   }
@@ -340,68 +380,192 @@ export default function createDataViewsProvider<
     },
   });
 
-  const provider: DataViewsProvider<TFields, TRow> = {
-    collection,
-    capabilities,
-    state: host.state,
-    rows: rowsView,
-    issues: location?.issues ?? snapshotIssues,
-    selection,
-    views,
-    presentation,
-    readSnapshot(): DataViewsSnapshot {
-      const { slice, window } = coordinator.state;
-      return createSnapshot({
-        // What the URL carries, spelled as the location spells it.
-        query: spellLocation({
-          schema: collection.schema,
-          query: { slice, window },
-          view: openView.get(),
-          preserve: new URLSearchParams(),
-        }),
-        presentation: presentation.state.get().presentation,
-      });
-    },
-    navigateWindow: (window: WindowNavigation) =>
-      applyCommand({ kind: "navigateWindow", ...window }),
-    setSort: (sort: readonly SortTerm[]) =>
-      applyCommand({ kind: "setSort", sort }),
-    setSearch: (search: string) => applyCommand({ kind: "setSearch", search }),
-    clear: (paths: readonly [QueryClearPath, ...QueryClearPath[]]) =>
-      applyCommand({ kind: "clear", paths }),
-    setGroup: (group: readonly GroupTerm[]) =>
-      applyCommand({ kind: "setGroup", group }),
-    setCollapsed: (collapsed: readonly GroupPath[]) =>
-      applyCommand({ kind: "setCollapsed", collapsed }),
-    refresh(): void {
-      // A withheld query is never asked for: its rows would be wider than
-      // the link asked for.
-      if (readWithheld(coordinator.state).length > 0) {
-        return;
-      }
-      issueRefresh();
-      // Unobserved, the source is read here: one that answers from what it
-      // holds has published before this returns.
-      run.completePending();
-    },
-    listRefusals,
-    runAction,
-    observe(): () => void {
-      // What the state was before the ports started, for `runAfterStart`.
-      before = coordinator.state;
-      return observation.observe();
-    },
-    reset(): void {
-      coordinator.reset();
-      rows.set(EMPTY_ROW_MODEL);
-      selection.clear();
-      recordTyping?.forget();
-      views?.forget();
-      openView.set(null);
-      publishState();
+  /**
+   * A destination spelled as the adapter would carry it, the adapter's
+   * other parameters preserved, or null without an href.
+   */
+  const spellHref = (destination: QueryDestination): string | null => {
+    const { spellHref: href } = navigation;
+    // Without an href there is nowhere for a destination to lead.
+    if (href === undefined) {
+      return null;
+    }
+    const params = navigation.read();
+    const spelled = spellLocation({
+      schema: collection.schema,
+      query: { slice: destination.slice, window: destination.window },
+      view: destination.view === undefined ? openView.get() : destination.view,
+      // A table's arrangement is the server's alone to carry, for a reader
+      // without scripts: observed, it lives in the preferences.
+      preserve:
+        observation.observers > 0 ? omitArrangementParams(params) : params,
+      // A destination drawn over a withheld query keeps the refused clauses
+      // it does not replace, so following it widens nothing.
+      carry: {
+        keys: listCarriedIssues(
+          readWithheld(coordinator.state),
+          coordinator.state.slice,
+          destination.slice,
+        ).map((issue) => issue.parameter),
+        applied: coordinator.state.slice,
+      },
+    });
+    return href.call(navigation, spelled);
+  };
+
+  /** Where a reset lands without a `to`: the initial state's query and view. */
+  const start: Landing = {
+    query: starting.start ?? { slice: EMPTY_SLICE, window: DEFAULT_WINDOW },
+    view: starting.startView,
+    refusals: NO_REFUSALS,
+  };
+
+  /** Where a reset lands: `to` read as the adapter's parameters are, or the start. */
+  const readLanding = (to: InitialState | undefined): Landing => {
+    if (to === undefined) {
+      return start;
+    }
+    const params = new URLSearchParams(to.query ?? "");
+    const decoded = decodeQuery({
+      schema: collection.schema,
+      params,
+      capabilities,
+    });
+    const query = { slice: decoded.slice, window: decoded.window };
+    return {
+      query,
+      view: keepsViews ? readOpenView(params) : null,
+      // The source's own check too, as a command's.
+      refusals: Object.freeze([...decoded.issues, ...listRefusals(query)]),
+    };
+  };
+
+  /**
+   * Whether landing would move the query: its canonical spelling, the open
+   * view, or a refused clause the query carries or is withheld for.
+   */
+  const isQueryMoved = (landing: Landing): boolean => {
+    const { slice, window } = coordinator.state;
+    return (
+      spellQueryKey({ slice, window }) !== spellQueryKey(landing.query) ||
+      openView.get() !== landing.view ||
+      readWithheld(coordinator.state).length > 0 ||
+      sync.issues.get().length > 0
+    );
+  };
+
+  /**
+   * The paths a plan would change, over where it lands: the query, then the
+   * preference paths holding keys at the target in force once it has landed.
+   */
+  const listPlanned = (
+    plan: ResetPlan,
+    landing: Landing,
+  ): readonly ResetPath[] => {
+    const view = plan.query ? landing.view : undefined;
+    return Object.freeze([
+      ...(plan.query && isQueryMoved(landing) ? ["query" as const] : []),
+      ...plan.preferences
+        .filter(
+          ({ scope }) =>
+            presentation.listOwnKeys(
+              scope === undefined ? undefined : [scope],
+              view,
+            ).length > 0,
+        )
+        .map(({ path }) => path),
+    ]);
+  };
+
+  const listChanges = (config?: ResetConfig): readonly ResetPath[] => {
+    const plan = planReset(config);
+    const landing = readLanding(config?.to);
+    return plan.query && landing.refusals.length > 0
+      ? NO_CHANGES
+      : listPlanned(plan, landing);
+  };
+
+  const listResetRefusals = (config?: ResetConfig): readonly ResetRefusal[] =>
+    planReset(config).query ? readLanding(config?.to).refusals : NO_REFUSALS;
+
+  const spellResetHref = (config?: ResetConfig): string | null => {
+    const { spellHref: href } = navigation;
+    const plan = planReset(config);
+    if (href === undefined || !plan.query) {
+      return null;
+    }
+    const landing = readLanding(config?.to);
+    if (landing.refusals.length > 0) {
+      return null;
+    }
+    const params = navigation.read();
+    return href.call(
+      navigation,
+      spellLocation({
+        schema: collection.schema,
+        query: landing.query,
+        view: landing.view,
+        // The arrangement a reset clears is cleared from its link too.
+        preserve:
+          observation.observers > 0
+            ? omitArrangementParams(params)
+            : omitScopedArrangement(params, plan.scopes),
+      }),
+    );
+  };
+
+  /** Land the query where a reset does, keeping the generation. */
+  const landQuery = (landing: Landing): void => {
+    coordinator.adopt(landing.query, []);
+    publishState();
+    openView.set(landing.view);
+  };
+
+  /** Land the query on the next generation, every visit's part emptied. */
+  const startOver = (landing: Landing): void => {
+    coordinator.reset(landing.query);
+    rows.set(EMPTY_ROW_MODEL);
+    selection.clear();
+    recordTyping?.forget();
+    views?.forget();
+    openView.set(landing.view);
+    publishState();
+  };
+
+  /**
+   * Clear every path's keys in one persistor call, at the target in force
+   * once the query has landed.
+   */
+  const clearPreferences = (plan: ResetPlan, landing: Landing): void => {
+    if (plan.preferences.length > 0) {
+      presentation.clear(plan.scopes, plan.query ? landing.view : undefined);
+    }
+  };
+
+  function reset(config?: ResetConfig): boolean {
+    const plan = planReset(config);
+    const landing = readLanding(config?.to);
+    // Its reason is read with `listResetRefusals`, never reported as the
+    // adapter's: a Clear of it would drop what the adapter holds.
+    if (plan.query && landing.refusals.length > 0) {
+      return false;
+    }
+    const changes = listPlanned(plan, landing);
+    if (!plan.bare && changes.length === 0) {
+      // Nothing held moves, but a target no read has settled may hold keys.
+      clearPreferences(plan, landing);
+      return false;
+    }
+    if (plan.bare) {
+      startOver(landing);
+    } else if (changes.includes("query")) {
+      landQuery(landing);
+    }
+    if (plan.bare || changes.includes("query")) {
+      sync.forgetRefused();
       // Announced whether or not anything observes: the next observation
-      // reads that the last move was a reset, and writes where the provider
-      // started over a location still carrying the query from before.
+      // reads that the last move was a reset, and writes where it landed
+      // over a location still carrying the query from before.
       const { slice, window } = coordinator.state;
       transitions.set({
         query: { slice, window },
@@ -409,11 +573,81 @@ export default function createDataViewsProvider<
         history: history.reset,
       });
       // An observed provider is asked for the new generation's first page
-      // as it was for the first one; an unobserved one waits for its
-      // first observer, which asks then.
-      if (observation.observers > 0) {
+      // as it was for the first one; an unobserved one waits for its first
+      // observer, which asks then.
+      if (plan.bare && observation.observers > 0) {
         issueRefresh();
       }
+    }
+    clearPreferences(plan, landing);
+    return true;
+  }
+
+  const store = createProviderStore({
+    batch,
+    state: host.state,
+    view: host.view,
+    refused: sync.issues,
+    rows: rowsView,
+    selection,
+    presentation,
+    commands: {
+      setSearch: (search) => applyCommand({ kind: "setSearch", search }),
+      setSort: (sort) => applyCommand({ kind: "setSort", sort }),
+      setGroup: (group) => applyCommand({ kind: "setGroup", group }),
+      setCollapsed: (collapsed) =>
+        applyCommand({ kind: "setCollapsed", collapsed }),
+      navigateWindow: (window) =>
+        applyCommand({ kind: "navigateWindow", ...window }),
+      setPredicate: (predicate, nth) => host.setPredicate(predicate, nth),
+      addPredicate: (predicate) => host.addPredicate(predicate),
+      removePredicate: ({ field, operator, nth }) =>
+        host.removePredicate(field, operator, nth),
+      editPredicates: ({ remove, add }) => host.editPredicates(remove, add),
+      clear: (paths) => applyCommand({ kind: "clear", paths }),
+      listRefusals,
+      spellHref,
+    },
+    reset,
+    listChanges,
+    listResetRefusals,
+    readSnapshot: () => {
+      const { slice, window } = coordinator.state;
+      return Object.freeze({
+        // What the URL carries, spelled as the location spells it.
+        query: spellLocation({
+          schema: collection.schema,
+          query: { slice, window },
+          view: openView.get(),
+          preserve: new URLSearchParams(),
+        }).toString(),
+      });
+    },
+  });
+
+  const provider: DataViewsProvider<TFields, TRow> = {
+    collection,
+    capabilities,
+    store,
+    views,
+    refresh(): void {
+      // A withheld query is never asked for: its rows would be wider than
+      // the link asked for.
+      if (readWithheld(coordinator.state).length > 0) {
+        return;
+      }
+      batch.run(() => {
+        issueRefresh();
+        // Unobserved, the source is read here: one that answers from what
+        // it holds has published before this returns.
+        run.completePending();
+      });
+    },
+    runAction,
+    observe(): () => void {
+      // What the state was before the ports started, for `runAfterStart`.
+      before = coordinator.state;
+      return batch.run(() => observation.observe());
     },
   };
   registerProviderHost(provider, host);

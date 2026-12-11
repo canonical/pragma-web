@@ -33,8 +33,8 @@ const mount = (props: Partial<SelectionCellProps<Machine>> = {}) => {
   const host = readProviderHost(provider);
   host.complete(host.refresh(), deliverRows([buildMachine("m-1", "alpha")]));
   const scopes = createRowScopes({
-    rows: provider.rows,
-    selection: provider.selection,
+    answer: provider.store.answer.state,
+    visit: provider.store.visit.state,
     fields: ["name"],
   });
   const view = render(
@@ -67,7 +67,9 @@ describe("SelectionCell", () => {
   it("toggles the row's identity in the provider's selection", () => {
     const { provider } = mount();
     fireEvent.click(screen.getByRole("checkbox"));
-    expect([...provider.selection.state.get().ids]).toEqual(["m-1"]);
+    expect([...provider.store.visit.state.get().selection.ids]).toEqual([
+      "m-1",
+    ]);
   });
 
   it("carries the class named for its own part", () => {
