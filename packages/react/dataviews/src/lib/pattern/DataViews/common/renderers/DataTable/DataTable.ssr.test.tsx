@@ -23,6 +23,7 @@ import {
   machines,
 } from "../../../../../../../testing/index.js";
 import type { DisplayFieldCellProps } from "../../../../../common/index.js";
+import { PaginationBar } from "../../../../../subcomponent/PaginationBar/index.js";
 import DataTable from "./DataTable.js";
 import type { DataTableColumn } from "./index.js";
 
@@ -71,13 +72,28 @@ describe("DataTable SSR", () => {
     expect(html).toContain("--data-table-columns:minmax(120px, 2fr) 80px");
     expect(readPresentation).not.toHaveBeenCalled();
     expect(heard).not.toHaveBeenCalled();
-    expect(html).toContain('class="ds data-table dense"');
-    expect(html).toMatch(/<table[^>]* class="ds data-table dense"/);
+    expect(html).toContain('class="table dense"');
+    expect(html).toMatch(/<table[^>]* class="table dense"/);
     expect(html).toContain('aria-label="Machines"');
     // A resize handle's keys work only once scripts run, so none is sent.
     expect(html).not.toContain('role="separator"');
     expect(html).toContain('aria-label="Select all displayed rows"');
     expect(html).toContain("alpha");
+  });
+
+  it("sends the frame: the table, then the footer, then the announcer", () => {
+    const { provider } = createMachineProvider();
+    const html = renderToString(
+      <DataTable
+        provider={provider}
+        label="Machines"
+        columns={columns}
+        footer={<PaginationBar provider={provider} />}
+      />,
+    );
+    expect(html).toMatch(
+      /^<div class="ds data-table"><table[^>]*>.*<\/table><div class="footer"><nav[^>]*class="ds data-table-pagination-bar[^"]*".*<\/nav><\/div><div class="ds data-views-announcer"[^>]*><\/div><\/div>$/s,
+    );
   });
 
   it("draws the selection column disabled and unselected until scripts run", () => {

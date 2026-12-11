@@ -79,6 +79,8 @@ import {
   useDataViewsCell,
   useDataViewsValue,
 } from "../../../../../hooks/index.js";
+import { PaginationBar } from "../../../../../subcomponent/PaginationBar/index.js";
+import { virtualizeRows } from "../../../../../virtualization/index.js";
 import { DataViews } from "../../../index.js";
 import createColumns from "./createColumns.js";
 import DataTable from "./DataTable.js";
@@ -261,7 +263,9 @@ describe("DataTable", () => {
     expect(table.style.getPropertyValue("--data-table-columns")).not.toBe("");
     for (const row of screen.getAllByRole("row")) {
       expect(
-        row.matches(".ds.data-table-row, .ds.data-table > .header > .row"),
+        row.matches(
+          ".ds.data-table-row, .ds.data-table > .table > .header > .row",
+        ),
       ).toBe(true);
       expect(row.getAttribute("style")).toBeNull();
     }
@@ -275,12 +279,117 @@ describe("DataTable", () => {
       id: "machines",
     });
     const table = screen.getByRole("table", { name: "Machines" });
-    expect(table.className).toBe("ds data-table dense host");
-    expect(table.style.opacity).toBe("0.5");
+    const frame = table.parentElement;
+    if (!(frame instanceof HTMLElement)) {
+      throw new Error("expected the frame");
+    }
+    expect(frame.className).toBe("ds data-table host");
+    expect(frame.style.opacity).toBe("0.5");
+    expect(table.className).toBe("table dense");
     expect(table.id).toBe("machines");
   });
 
-  it("hands the root to a caller's callback ref without losing its own", () => {
+  it("puts the caller's props on the frame, and tableProps on the table", () => {
+    const seen: (Element | null)[] = [];
+    renderLoadedTable([buildMachine("m-1", "alpha")], {
+      className: "host",
+      style: { opacity: 0.5 },
+      title: "All machines",
+      ref: (node: Element | null) => {
+        seen.push(node);
+      },
+      tableProps: {
+        className: "rows",
+        style: { maxBlockSize: "20rem" },
+        title: "Machines table",
+      },
+    });
+    const table = screen.getByRole("table", { name: "Machines" });
+    const frame = table.parentElement;
+    if (!(frame instanceof HTMLElement)) {
+      throw new Error("expected the frame");
+    }
+    expect(frame).toHaveClass("ds", "data-table", "host");
+    expect(frame.style.opacity).toBe("0.5");
+    expect(frame).toHaveAttribute("title", "All machines");
+    expect(seen).toEqual([frame]);
+    expect(table).toHaveClass("table", "dense", "rows");
+    expect(table.style.maxBlockSize).toBe("20rem");
+    expect(table).toHaveAttribute("title", "Machines table");
+    // The table keeps its own geometry beside the caller's style.
+    expect(table.style.getPropertyValue("--data-table-columns")).not.toBe("");
+  });
+
+  it("frames the table, then its footer, then its announcer", () => {
+    const { view } = renderLoadedTable([buildMachine("m-1", "alpha")], {
+      footer: <nav aria-label="Pages">1 of 1</nav>,
+      className: "host",
+      id: "machines",
+    });
+    const table = screen.getByRole("table", { name: "Machines" });
+    const parts = Array.from(view.container.children);
+    expect(parts).toHaveLength(1);
+    const frame = elementAt(parts, 0);
+    // The frame is the root: the caller's class name lands on it.
+    expect(frame.outerHTML).toMatch(/^<div class="ds data-table host">/);
+    expect(Array.from(frame.children, (part) => part.className)).toEqual([
+      "table dense",
+      "footer",
+      "ds data-views-announcer",
+    ]);
+    expect(frame.firstElementChild).toBe(table);
+    const footer = frame.querySelector(":scope > .footer");
+    if (!(footer instanceof HTMLElement)) {
+      throw new Error("expected a footer in the frame");
+    }
+    expect(footer.tagName).toBe("DIV");
+    expect(footer).not.toHaveAttribute("role");
+    expect(within(footer).getByRole("navigation", { name: "Pages" })).toBe(
+      screen.getByRole("navigation", { name: "Pages" }),
+    );
+  });
+
+  it.each([
+    ["undefined", undefined],
+    ["null", null],
+    ["an empty string", ""],
+    ["whitespace", " "],
+    ["false", false],
+    ["true", true],
+  ])("draws no footer for %s", (_, footer) => {
+    const { view } = renderLoadedTable([buildMachine("m-1", "alpha")], {
+      footer,
+    });
+    const frame = view.container.querySelector(".ds.data-table");
+    if (!(frame instanceof HTMLElement)) {
+      throw new Error("expected the frame");
+    }
+    expect(Array.from(frame.children, (part) => part.className)).toEqual([
+      "table dense",
+      "ds data-views-announcer",
+    ]);
+  });
+
+  it("keeps its footer out of the table and out of a virtualized row count", () => {
+    const { provider } = createMachineProvider({
+      rows: [buildMachine("m-1", "alpha"), buildMachine("m-2", "beta")],
+    });
+    render(
+      <DataTable
+        provider={provider}
+        columns={columns}
+        label="Machines"
+        virtualization={virtualizeRows({ estimatedRowHeight: 10 })}
+        footer={<PaginationBar provider={provider} />}
+      />,
+    );
+    const table = screen.getByRole("table", { name: "Machines" });
+    expect(table).toHaveAttribute("aria-rowcount", "3");
+    expect(within(table).queryByRole("navigation")).toBeNull();
+    expect(screen.getByRole("navigation")).toBeInTheDocument();
+  });
+
+  it("hands the root to a caller's callback ref, the table keeping its own", () => {
     const { provider } = createMachineProvider();
     const seen: (HTMLDivElement | null)[] = [];
     const { unmount } = render(
@@ -295,11 +404,12 @@ describe("DataTable", () => {
       />,
     );
     const table = screen.getByRole("table", { name: "Machines" });
-    expect(seen).toEqual([table]);
+    const frame = table.parentElement;
+    expect(seen).toEqual([frame]);
     // The table still measured its own container: its geometry ref survived.
     expect(table.style.getPropertyValue("--data-table-columns")).not.toBe("");
     unmount();
-    expect(seen).toEqual([table, null]);
+    expect(seen).toEqual([frame, null]);
   });
 
   it("honours the cleanup a React 19 callback ref returns", () => {
@@ -321,11 +431,12 @@ describe("DataTable", () => {
       />,
     );
     const table = screen.getByRole("table", { name: "Machines" });
-    expect(seen).toEqual([table]);
+    const frame = table.parentElement;
+    expect(seen).toEqual([frame]);
     unmount();
     // The cleanup ran, and it replaced the null call rather than joining it.
     expect(cleanups).toBe(1);
-    expect(seen).toEqual([table]);
+    expect(seen).toEqual([frame]);
   });
 
   it("keeps one attachment across renders that rebuild the caller's ref", () => {
@@ -362,7 +473,7 @@ describe("DataTable", () => {
 
   it("fills and clears a caller's ref object", () => {
     const { provider } = createMachineProvider();
-    const ref = createRef<HTMLTableElement>();
+    const ref = createRef<HTMLDivElement>();
     const { unmount } = render(
       <DataTable
         id="t"
@@ -372,7 +483,9 @@ describe("DataTable", () => {
         ref={ref}
       />,
     );
-    expect(ref.current).toBe(screen.getByRole("table", { name: "Machines" }));
+    expect(ref.current).toBe(
+      screen.getByRole("table", { name: "Machines" }).parentElement,
+    );
     unmount();
     expect(ref.current).toBeNull();
   });
@@ -566,7 +679,7 @@ describe("DataTable", () => {
    */
   const findHeaderRow = (): HTMLElement => {
     const [row, ...rest] = document.querySelectorAll<HTMLElement>(
-      ".ds.data-table > .header tr",
+      ".ds.data-table > .table > .header tr",
     );
     if (row === undefined || rest.length > 0) {
       throw new Error("expected one table's header row");
@@ -3295,6 +3408,22 @@ describe("DataTable", () => {
       expect(
         view.container.querySelector('[data-status="refused"]'),
       ).toHaveTextContent("This link could not be followed");
+      await expectNoAxeViolations(view.container);
+    });
+
+    it("has no axe violation with a pagination bar in its footer", async () => {
+      const { provider } = createMachineProvider({
+        rows: [buildMachine("m-1", "alpha")],
+      });
+      const view = render(
+        <DataTable
+          provider={provider}
+          columns={columns}
+          label="Machines"
+          footer={<PaginationBar provider={provider} />}
+        />,
+      );
+      expect(view.container.querySelector(".footer > nav")).not.toBeNull();
       await expectNoAxeViolations(view.container);
     });
 

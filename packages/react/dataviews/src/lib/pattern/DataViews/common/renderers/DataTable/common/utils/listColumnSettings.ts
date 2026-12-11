@@ -1,6 +1,7 @@
 import type { ViewPresentation } from "@canonical/dataviews-core";
 import { resolveColumnArrangement } from "@canonical/dataviews-core/bindings";
-import type { AnyDataTableColumn, ColumnSetting } from "../types.js";
+import type { ColumnSetting } from "../../../../../../../subcomponent/DataTableSettingsMenu/index.js";
+import type { AnyDataTableColumn } from "../types.js";
 import areColumnOffersEqual from "./areColumnOffersEqual.js";
 
 /**
