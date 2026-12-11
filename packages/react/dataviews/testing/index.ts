@@ -41,7 +41,6 @@ export {
   WORKLOAD_RECORDS,
   WORKLOAD_RETYPED,
 } from "./fixtures.js";
-export { default as installPopoverStandIn } from "./installPopoverStandIn.js";
 export { default as installResizeObserverStandIn } from "./installResizeObserverStandIn.js";
 export { default as listIds } from "./listIds.js";
 export { default as MachineComposition } from "./MachineComposition.js";

@@ -31,6 +31,7 @@ import {
   createStandInPresentationStore,
   createStandInViewStore,
 } from "@canonical/dataviews-core/testing";
+import { installPopoverStandIn } from "@canonical/react-ds-global/testing";
 import {
   act,
   cleanup,
@@ -60,7 +61,6 @@ import {
   elementAt,
   expectNoAxeViolations,
   fakeAnnouncerClock,
-  installPopoverStandIn,
   MACHINE_CAPABILITIES,
   type Machine,
   type MachineFieldName,
@@ -1267,7 +1267,7 @@ describe("DataTable", () => {
     ).toEqual(["Move column left", "Move column right"]);
     expect(
       screen.getByRole("menuitem", { name: "Move column right" }),
-    ).toHaveClass("disabled");
+    ).toHaveAttribute("aria-disabled", "true");
   });
 
   /** Columns that offer no control of their own, and alone no header menu. */
@@ -1465,7 +1465,7 @@ describe("DataTable", () => {
     await openMenuOf("Name");
     expect(
       screen.getByRole("menuitem", { name: "Move column left" }),
-    ).toHaveClass("disabled");
+    ).toHaveAttribute("aria-disabled", "true");
   });
 
   it("hides a column from its header menu, announces it, and hands focus to the heading now in its place", async () => {
@@ -1511,7 +1511,7 @@ describe("DataTable", () => {
     });
     await openMenuOf("Name");
     const hide = screen.getByRole("menuitem", { name: "Hide column" });
-    expect(hide).toHaveClass("disabled");
+    expect(hide).toHaveAttribute("aria-disabled", "true");
     fireEvent.click(hide);
     expect(provider.presentation.state.get().presentation).toEqual({
       "table.t.hidden": ["status"],
@@ -1535,7 +1535,7 @@ describe("DataTable", () => {
     await openMenuFrom(screen.getByRole("button", { name: "Table settings" }));
     expect(
       screen.getByRole("menuitem", { name: "Reset table settings" }),
-    ).toHaveClass("disabled");
+    ).toHaveAttribute("aria-disabled", "true");
   });
 
   it("moves a column from its header menu, announcing where it stands, focus kept on its trigger, asking the source for nothing", async () => {
