@@ -53,9 +53,13 @@ export const PinnedProps: Story = {
   args: { lazy: true, reducedMotion: false },
 };
 
-/** A story that switches the addon off: its panels and the toolbar's control are gone, and its scene is left alone. */
+/**
+ * A story that switches the addon off: its panels and the toolbar's control are gone, and its scene is left
+ * alone. Left alone, the scene plays, so no two snapshots of it are alike: the story is left out of Chromatic.
+ */
 export const Off: Story = {
   parameters: {
     motionControl: { disable: true },
+    chromatic: { disableSnapshot: true },
   } satisfies MotionControlParameters,
 };

@@ -323,7 +323,10 @@ const useMotion = (
   // so one told to later, as a slide of a deck is when it comes up, starts then; and one told not to gets the
   // chance back, so the slide plays again when the deck comes back to it. A change of whether it watches the
   // viewport does not give it again.
-  const autoPlay = options.autoPlay !== false;
+  // As a provider that forces it says, else the scene's own option, else a provider's default.
+  const autoPlay =
+    (defaults.forced.autoPlay ?? options.autoPlay ?? defaults.autoPlay) !==
+    false;
   const started = useRef(false);
   useEffect(() => {
     if (!autoPlay) started.current = false;
