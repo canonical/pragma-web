@@ -76,6 +76,10 @@ function applyDifferences(root: Element, props: Record<string, unknown>) {
   // collapse toggle's description.
   const target = root.querySelector(".tooltip-area > .target");
   if (target) {
+    // React's interactive tooltip also describes the focusable button.
+    target
+      .querySelector(".collapse-toggle")
+      ?.removeAttribute("aria-describedby");
     const description = document.createElement("span");
     description.id = target.getAttribute("aria-describedby") ?? "";
     description.hidden = true;

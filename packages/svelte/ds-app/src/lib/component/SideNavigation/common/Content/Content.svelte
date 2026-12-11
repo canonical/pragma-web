@@ -13,7 +13,8 @@ the landmark renders empty.
 
 <script lang="ts">
   import { ContextSwitcher } from "../ContextSwitcher/index.js";
-  import { NavTree } from "../NavTree/index.js";
+  import { Group } from "./common/Group/index.js";
+  import { NavTree } from "./common/NavTree/index.js";
   import type { ContentProps } from "./types.js";
   import "./styles.css";
 
@@ -26,6 +27,11 @@ the landmark renders empty.
     link,
     currentUrl,
     "aria-label": ariaLabel,
+    secondaryKey,
+    secondaryId,
+    onsecondarytoggle,
+    ondrilldown,
+    childRows,
     ...rest
   }: ContentProps = $props();
 </script>
@@ -33,6 +39,10 @@ the landmark renders empty.
 <div class={[componentCssClassName, className]} {...rest}>
 	{#if contextSwitcher}<ContextSwitcher {...contextSwitcher} />{/if}
 	<nav aria-label={ariaLabel}>
-		{#if root}<NavTree {root} {currentUrl} {link} />{/if}
+		{#if root}
+			<NavTree {root} {currentUrl} {link} {secondaryKey} {secondaryId} {onsecondarytoggle} {ondrilldown} />
+		{:else if childRows}
+			<Group children={childRows} />
+		{/if}
 	</nav>
 </div>

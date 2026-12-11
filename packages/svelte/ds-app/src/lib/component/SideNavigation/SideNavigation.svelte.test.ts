@@ -2,11 +2,11 @@
 
 import { tick } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { page as browser } from "vitest/browser";
+import { page as browser, userEvent } from "vitest/browser";
 import type { RenderResult } from "vitest-browser-svelte";
 import { render } from "vitest-browser-svelte";
 import SideNavigation from "./SideNavigation.svelte";
-import { brand, brandLink, fixtureText } from "./test.fixtures.svelte";
+import { brand, fixtureText } from "./test.fixtures.svelte";
 import type { FooterRoot, NavRoot } from "./types.js";
 
 // root.items are groups; navigable links live in a group's own items. Here a
@@ -47,7 +47,7 @@ function componentRoot(page: RenderResult<typeof SideNavigation>): HTMLElement {
 }
 
 describe("SideNavigation", () => {
-  // A desktop viewport: below 620px the rail collapses after mount and the
+  // A desktop viewport: at 620px and below the rail collapses after mount and the
   // content region is hidden.
   beforeEach(async () => {
     await browser.viewport(1024, 768);
@@ -170,7 +170,7 @@ describe("SideNavigation", () => {
     // The anatomy gives the Footer cardinality 1.
     const page = await render(SideNavigation, { root });
     const footer = componentRoot(page).querySelector(
-      ":scope > footer.ds.side-navigation-footer",
+      ":scope > .ds.side-navigation-primary > footer.ds.side-navigation-footer",
     );
     expect(footer).not.toBeNull();
     expect(footer?.querySelector("li")).toBeNull();
@@ -303,9 +303,7 @@ describe("SideNavigation", () => {
     // The expanded state renders as a fullscreen overlay below the small
     // breakpoint, so the unset default must not ship as a first-paint
     // takeover on a phone.
-    vi.spyOn(window, "matchMedia").mockReturnValue({
-      matches: true,
-    } as MediaQueryList);
+    await browser.viewport(620, 800);
     const page = await render(SideNavigation, { root });
     await expect
       .element(componentRoot(page))
@@ -313,12 +311,52 @@ describe("SideNavigation", () => {
   });
 
   it("keeps an explicit defaultExpanded on every viewport", async () => {
-    vi.spyOn(window, "matchMedia").mockReturnValue({
-      matches: true,
-    } as MediaQueryList);
+    await browser.viewport(620, 800);
     const page = await render(SideNavigation, { root, defaultExpanded: true });
     await tick();
     expect(componentRoot(page).dataset.expanded).toBe("true");
+  });
+
+  it("fills the mobile header corner and highlights it only on hover in both states", async () => {
+    await browser.viewport(400, 800);
+    const primary = "rgb(248, 248, 248)";
+    const hover = "rgb(255, 255, 255)";
+    const page = await render(SideNavigation, {
+      root,
+      brand,
+      defaultExpanded: false,
+      style: `--sidenav-pane-background:${primary};--color-foreground-navigation-primary-layer2:${hover};--dimension-600:48px;--dimension-200:16px;--sidenav-row-inset-inline:16px`,
+    });
+    const logo = page.container.querySelector(".logo-mark");
+    if (!logo) throw new Error("Missing header logo");
+
+    for (const name of ["Expand navigation", "Collapse navigation"]) {
+      const toggle = page.getByRole("button", { name });
+      const element = toggle.element();
+      const header = element.closest("header");
+      if (!header) throw new Error("Missing menu header");
+
+      await userEvent.hover(logo, { force: true });
+      expect(getComputedStyle(header).backgroundColor).toBe(primary);
+      expect(getComputedStyle(element).backgroundColor).toBe(
+        "rgba(0, 0, 0, 0)",
+      );
+      expect(
+        getComputedStyle(element.closest(".tooltip-area") ?? element)
+          .backgroundColor,
+      ).toBe("rgba(0, 0, 0, 0)");
+
+      const bounds = element.getBoundingClientRect();
+      const headerBounds = header.getBoundingClientRect();
+      expect(bounds.top).toBeCloseTo(headerBounds.top);
+      expect(bounds.right).toBeCloseTo(headerBounds.right);
+      expect(bounds.bottom).toBeCloseTo(headerBounds.bottom);
+
+      await toggle.hover({ position: { x: bounds.width - 2, y: 2 } });
+      expect(getComputedStyle(element).backgroundColor).toBe(hover);
+      await toggle.click({ position: { x: bounds.width - 2, y: 2 } });
+    }
+    expect(componentRoot(page).dataset.expanded).toBe("false");
   });
 
   it("stays expanded on a wide viewport when defaultExpanded is left unset", async () => {
@@ -338,11 +376,77 @@ describe("SideNavigation", () => {
       .toHaveAttribute("data-expanded", "false");
   });
 
+  it("links the logo to the first item that links to a page by default", async () => {
+    const page = await render(SideNavigation, {
+      root,
+      applicationName: "Acme",
+    });
+    await expect
+      .element(page.getByRole("link", { name: "Acme" }))
+      .toHaveAttribute("href", "/machines");
+  });
+
+  it("links the logo to logoUrl when given", async () => {
+    const page = await render(SideNavigation, {
+      root,
+      applicationName: "Acme",
+      logoUrl: "/home",
+    });
+    await expect
+      .element(page.getByRole("link", { name: "Acme" }))
+      .toHaveAttribute("href", "/home");
+  });
+
+  it("wraps both the logo mark and title in the logo link", async () => {
+    const page = await render(SideNavigation, {
+      root,
+      applicationName: "App",
+      brand,
+    });
+    const link = page.getByRole("link", { name: `${fixtureText.brand} App` });
+    await expect.element(link).toHaveAttribute("href", "/machines");
+    expect(link.element().querySelector(".logo-mark")?.textContent).toBe(
+      fixtureText.brand,
+    );
+    expect(link.element().querySelector(".title")?.textContent).toBe("App");
+  });
+
+  it("names the logo link from messages.home without an application name", async () => {
+    const page = await render(SideNavigation, {
+      root,
+      messages: { home: () => "Accueil" },
+    });
+    await expect
+      .element(page.getByRole("link", { name: "Accueil" }))
+      .toHaveAttribute("href", "/machines");
+  });
+
+  it("renders the logo without a link when nothing links to a page", async () => {
+    const page = await render(SideNavigation, { applicationName: "Acme" });
+    const logo = page.container.querySelector(
+      ".ds.side-navigation-header > .logo",
+    );
+    expect(logo?.tagName).toBe("DIV");
+  });
+
+  it("names collapsed footer rows in tooltips, and expanded ones not", async () => {
+    const page = await render(SideNavigation, { root, footerRoot });
+    const footer = page.container.querySelector(
+      ".ds.side-navigation-footer",
+    ) as HTMLElement;
+    expect(footer.querySelector(".tooltip-area")).toBeNull();
+
+    await page.getByRole("button", { name: "Collapse navigation" }).click();
+    await expect
+      .poll(() => footer.querySelector(".tooltip-area"))
+      .not.toBeNull();
+  });
+
   it("orders focusable elements logo → collapse toggle → content → footer", async () => {
     const page = await render(SideNavigation, {
       root,
       footerRoot,
-      brand: brandLink,
+      applicationName: "Home",
     });
     const focusable = Array.from(
       page.container.querySelectorAll("a, button"),
@@ -353,7 +457,7 @@ describe("SideNavigation", () => {
     );
     expect(labels).toEqual([
       "Skip to main content", // skip navigation, first in DOM order
-      fixtureText.brandLink, // brand/logo
+      "Home", // logo
       "Collapse navigation", // collapse toggle
       "Machines", // content, top-to-bottom
       "Devices",
@@ -369,8 +473,11 @@ describe("SideNavigation", () => {
       ".ds.side-navigation-context-switcher",
     ) as HTMLElement;
     expect(switcher).not.toBeNull();
-    // Skip link, header, content region, footer.
-    expect(componentRoot(page).children).toHaveLength(4);
+    // Header, content region, footer.
+    const pane = componentRoot(page).querySelector(
+      ":scope > .ds.side-navigation-primary",
+    ) as HTMLElement;
+    expect(pane.children).toHaveLength(3);
     const region = switcher.parentElement as HTMLElement;
     expect(region.classList.contains("side-navigation-content")).toBe(true);
     const nav = page
@@ -380,8 +487,54 @@ describe("SideNavigation", () => {
     expect(switcher.nextElementSibling).toBe(nav);
   });
 
+  it("centres muted primary group headings and aligns the context field with their text", async () => {
+    const page = await render(SideNavigation, {
+      root: {
+        key: "root",
+        items: [
+          { key: "hardware", label: "Hardware", items: root.items?.[0]?.items },
+        ],
+      },
+      contextSwitcher: { ...contextSwitcher, title: "Context" },
+      style: [
+        "--dimension-050:4px",
+        "--dimension-100:8px",
+        "--dimension-200:16px",
+        "--dimension-400:32px",
+        "--sidenav-row-inset-inline:16px",
+        "--sidenav-row-inset-block:4px",
+        "--sidenav-row-min-block-size:32px",
+        "--sidenav-icon-size:16px",
+        "--sidenav-icon-gap:8px",
+        "--sidenav-label-inset:40px",
+        "--typography-text-primary-font-size:14px",
+        "--typography-text-primary-font-weight:400",
+        "--typography-text-primary-line-height:20px",
+        "--color-text-muted:rgb(100, 100, 100)",
+      ].join(";"),
+    });
+    const heading = page.getByText("Hardware", { exact: true }).element();
+    const caption = page.getByText("Context", { exact: true }).element();
+    const trigger = page.container.querySelector(
+      ".side-navigation-context-switcher .trigger",
+    );
+    if (!trigger) throw new Error("Missing context trigger");
+
+    const styles = getComputedStyle(heading);
+    expect(styles.color).toBe("rgb(100, 100, 100)");
+    expect(styles.fontSize).toBe("14px");
+    expect(styles.fontWeight).toBe("400");
+    expect(styles.textTransform).toBe("none");
+    expect(styles.paddingBlockStart).toBe(styles.paddingBlockEnd);
+    const bounds = heading.getBoundingClientRect();
+    expect(bounds.height).toBeCloseTo(32);
+    const textLeft = bounds.left + 40;
+    expect(caption.getBoundingClientRect().left).toBeCloseTo(textLeft);
+    expect(trigger.getBoundingClientRect().left).toBeCloseTo(textLeft);
+  });
+
   it("hides the ContextSwitcher when collapsed", async () => {
-    // Collapsed, the root's data-expanded hides the whole content region,
+    // Collapsed, the primary pane's data-expanded hides the whole content region,
     // the switcher with it.
     const page = await render(SideNavigation, {
       root,
@@ -409,5 +562,353 @@ describe("SideNavigation", () => {
     await expect
       .element(page.getByRole("link", { name: "Settings" }))
       .toHaveAttribute("href", "#/settings");
+  });
+
+  describe("secondary navigation", () => {
+    const withSecondary: NavRoot = {
+      key: "root",
+      items: [
+        {
+          key: "main",
+          items: [
+            { url: "/machines", label: "Machines" },
+            {
+              key: "settings",
+              label: "Settings",
+              icon: "settings",
+              secondary: {
+                items: [
+                  {
+                    key: "general",
+                    label: "General",
+                    items: [
+                      { url: "/settings/security", label: "Security" },
+                      { url: "/settings/storage", label: "Storage" },
+                    ],
+                  },
+                ],
+              },
+            },
+            {
+              key: "account",
+              label: "ada",
+              secondary: {
+                title: "Account settings",
+                items: [
+                  {
+                    key: "profile",
+                    items: [{ url: "/account/profile", label: "Profile" }],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    };
+
+    it("renders an opener as a collapsed disclosure button", async () => {
+      const page = await render(SideNavigation, { root: withSecondary });
+      const opener = page.getByRole("button", { name: "Settings" });
+      await expect.element(opener).toHaveAttribute("aria-expanded", "false");
+      expect(opener.element().hasAttribute("aria-controls")).toBe(false);
+      expect(
+        page.container.querySelector(".ds.side-navigation-secondary"),
+      ).toBeNull();
+    });
+
+    it("opens the pane titled after the opener, beside the primary pane", async () => {
+      const page = await render(SideNavigation, { root: withSecondary });
+      const opener = page.getByRole("button", { name: "Settings" });
+      await opener.click();
+
+      await expect.element(opener).toHaveAttribute("aria-expanded", "true");
+      const pane = page.container.querySelector(
+        ".ds.side-navigation-secondary",
+      ) as HTMLElement;
+      await expect.element(opener).toHaveAttribute("aria-controls", pane.id);
+      expect(
+        pane.previousElementSibling?.classList.contains(
+          "side-navigation-primary",
+        ),
+      ).toBe(true);
+      await expect
+        .element(page.getByRole("heading", { level: 2, name: "Settings" }))
+        .toBeInTheDocument();
+      await expect
+        .element(
+          page
+            .getByRole("navigation", { name: "Settings" })
+            .getByRole("link", { name: "Security" }),
+        )
+        .toHaveAttribute("href", "/settings/security");
+    });
+
+    it("closes the pane when its opener is activated again", async () => {
+      const page = await render(SideNavigation, { root: withSecondary });
+      const opener = page.getByRole("button", { name: "Settings" });
+      await opener.click();
+      await opener.click();
+      await expect.element(opener).toHaveAttribute("aria-expanded", "false");
+      expect(
+        page.container.querySelector(".ds.side-navigation-secondary"),
+      ).toBeNull();
+    });
+
+    it("titles the pane with secondary.title when given", async () => {
+      const page = await render(SideNavigation, { root: withSecondary });
+      await page.getByRole("button", { name: "ada" }).click();
+      await expect
+        .element(page.getByRole("navigation", { name: "Account settings" }))
+        .toBeInTheDocument();
+    });
+
+    it("hides the pane when another primary row is activated", async () => {
+      const page = await render(SideNavigation, { root: withSecondary });
+      await page.getByRole("button", { name: "Settings" }).click();
+      const machines = page
+        .getByRole("link", { name: "Machines" })
+        .element() as HTMLAnchorElement;
+      machines.addEventListener("click", (event) => event.preventDefault());
+      machines.click();
+      await tick();
+      expect(
+        page.container.querySelector(".ds.side-navigation-secondary"),
+      ).toBeNull();
+    });
+
+    it("closes the pane when the rail collapses", async () => {
+      const page = await render(SideNavigation, { root: withSecondary });
+      await page.getByRole("button", { name: "Settings" }).click();
+      await page.getByRole("button", { name: "Collapse navigation" }).click();
+      await expect
+        .poll(() =>
+          page.container.querySelector(".ds.side-navigation-secondary"),
+        )
+        .toBeNull();
+    });
+
+    it("reopens the pane holding the current page when the rail expands", async () => {
+      const page = await render(SideNavigation, {
+        root: withSecondary,
+        currentUrl: "/settings/storage",
+      });
+      await page.getByRole("button", { name: "Collapse navigation" }).click();
+      await expect
+        .poll(() =>
+          page.container.querySelector(".ds.side-navigation-secondary"),
+        )
+        .toBeNull();
+      await page.getByRole("button", { name: "Expand navigation" }).click();
+      await expect
+        .element(page.getByRole("navigation", { name: "Settings" }))
+        .toBeInTheDocument();
+    });
+
+    it("opens the pane holding the current page and marks its opener", async () => {
+      const page = await render(SideNavigation, {
+        root: withSecondary,
+        currentUrl: "/settings/storage",
+      });
+      await expect
+        .element(
+          page
+            .getByRole("navigation", { name: "Settings" })
+            .getByRole("link", { name: "Storage" }),
+        )
+        .toHaveAttribute("aria-current", "page");
+      expect(
+        page.container
+          .querySelector('.ds.side-navigation-item[data-variant="secondary"]')
+          ?.getAttribute("data-active"),
+      ).toBe("true");
+
+      await page.rerender({ root: withSecondary, currentUrl: "/machines" });
+      await expect
+        .poll(() =>
+          page.container.querySelector(".ds.side-navigation-secondary"),
+        )
+        .toBeNull();
+    });
+    it("closes the pane from its back button", async () => {
+      const page = await render(SideNavigation, {
+        root: withSecondary,
+        messages: { back: () => "Retour" },
+      });
+      await page.getByRole("button", { name: "Settings" }).click();
+      // The back button only shows at the small breakpoint and below.
+      const back = page.container.querySelector(
+        ".ds.side-navigation-secondary > .back",
+      ) as HTMLButtonElement;
+      expect(back.textContent).toContain("Retour");
+      back.click();
+      await expect
+        .poll(() =>
+          page.container.querySelector(".ds.side-navigation-secondary"),
+        )
+        .toBeNull();
+    });
+
+    it("moves focus through the drill-down on a small viewport", async () => {
+      await browser.viewport(620, 800);
+      const page = await render(SideNavigation, {
+        root: withSecondary,
+        defaultExpanded: true,
+      });
+      await page.getByRole("button", { name: "Settings" }).click();
+      await expect
+        .element(page.getByRole("navigation", { name: "Settings" }))
+        .toBeVisible();
+      expect(
+        page.container.querySelector(".side-navigation-secondary .pane-title"),
+      ).not.toBeVisible();
+      await expect
+        .element(
+          page.getByRole("navigation", {
+            name: "Main navigation",
+            includeHidden: true,
+          }),
+        )
+        .not.toBeVisible();
+      await expect
+        .element(page.getByRole("button", { name: "Back" }))
+        .toHaveFocus();
+
+      await page.getByRole("button", { name: "Back" }).click();
+      await expect
+        .element(page.getByRole("button", { name: "Settings" }))
+        .toHaveFocus();
+
+      await page.getByRole("button", { name: "Settings" }).click();
+      await browser.viewport(621, 800);
+      await expect
+        .element(page.getByRole("heading", { name: "Settings" }))
+        .toBeVisible();
+      expect(
+        page.container.querySelector(".side-navigation-secondary > .back"),
+      ).not.toBeVisible();
+    });
+
+    it("shares the primary surface and normal Back background on mobile only", async () => {
+      await browser.viewport(620, 800);
+      const primary = "rgb(248, 248, 248)";
+      const secondary = "rgb(241, 241, 241)";
+      const page = await render(SideNavigation, {
+        root: withSecondary,
+        defaultExpanded: true,
+        style: `--sidenav-pane-background:${primary};--sidenav-row-background:${primary};--sidenav-row-background-hover:rgb(235, 235, 235);--color-foreground-navigation-secondary:${secondary}`,
+      });
+
+      const background = (selector: string) => {
+        const element = page.container.querySelector(selector);
+        return element && getComputedStyle(element).backgroundColor;
+      };
+
+      expect(background(".side-navigation-primary")).toBe(primary);
+      const opener = page.getByRole("button", { name: "Settings" });
+      (opener.element() as HTMLElement).focus();
+      await userEvent.keyboard("{Enter}");
+      expect(background(".side-navigation-secondary")).toBe(primary);
+      expect(background(".side-navigation-secondary nav .row")).toBe(primary);
+      expect(background(".side-navigation-secondary > .back")).toBe(primary);
+
+      await browser.viewport(621, 800);
+      const primaryPane = page.container.querySelector(
+        ".side-navigation-primary",
+      );
+      if (!primaryPane) throw new Error("Missing primary navigation");
+      await userEvent.hover(primaryPane, {
+        position: { x: 5, y: 5 },
+        force: true,
+      });
+      expect(background(".side-navigation-secondary")).toBe(secondary);
+      expect(background(".side-navigation-secondary nav .row")).toBe(secondary);
+    });
+
+    it("keeps focus on the opener on a wide viewport", async () => {
+      const page = await render(SideNavigation, { root: withSecondary });
+      const opener = page.getByRole("button", { name: "Settings" });
+      await opener.click();
+      await expect.element(opener).toHaveFocus();
+    });
+  });
+
+  it("opens content and footer disclosures as mobile child pages", async () => {
+    await browser.viewport(390, 844);
+    const page = await render(SideNavigation, {
+      defaultExpanded: true,
+      root: {
+        key: "root",
+        items: [
+          {
+            key: "main",
+            items: [
+              {
+                key: "help",
+                label: "Help",
+                items: [{ label: "Docs", url: "/docs" }],
+              },
+            ],
+          },
+        ],
+      },
+      footerRoot: {
+        key: "footer",
+        items: [
+          {
+            label: "Account",
+            items: [{ label: "Sign out", control: "button" }],
+          },
+        ],
+      },
+    });
+
+    const help = page
+      .getByText("Help", { exact: true })
+      .element()
+      .closest("summary");
+    expect(help).not.toBeNull();
+    help?.focus();
+    await userEvent.keyboard("{Enter}");
+    const childNav = page.getByRole("navigation", { name: "Help" });
+    await expect
+      .element(childNav.getByRole("link", { name: "Docs" }))
+      .toHaveFocus();
+    await expect.element(page.getByRole("separator")).toBeVisible();
+
+    const back = page.getByRole("button", { name: "Back" });
+    await back.click();
+    await expect.element(help).toHaveFocus();
+
+    const account = page.getByText("Account", { exact: true });
+    const accountSummary = account.element().closest("summary");
+    expect(accountSummary).not.toBeNull();
+    await account.click();
+    await expect.element(back).toHaveFocus();
+    await expect
+      .element(
+        page
+          .getByRole("navigation", { name: "Account" })
+          .getByRole("button", { name: "Sign out" }),
+      )
+      .toBeVisible();
+    await back.click();
+    await expect.element(accountSummary).toHaveFocus();
+  });
+
+  it("closes the menu on a context switch on a small viewport", async () => {
+    await browser.viewport(400, 800);
+    const oncontextchange = vi.fn();
+    const page = await render(SideNavigation, {
+      root,
+      defaultExpanded: true,
+      contextSwitcher: { ...contextSwitcher, oncontextchange },
+    });
+    await page.getByRole("button", { name: "default" }).click();
+    await page.getByRole("menuitem", { name: /staging/ }).click();
+    expect(oncontextchange).toHaveBeenCalledWith(contextSwitcher.contexts[1]);
+    await expect
+      .poll(() => componentRoot(page).getAttribute("data-expanded"))
+      .toBe("false");
   });
 });

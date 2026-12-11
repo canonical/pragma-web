@@ -82,6 +82,86 @@ MAAS and LXD trees mirror those apps' real navigation.
   };
 
   /**
+   * MAAS main navigation with its settings in the secondary navigation pane:
+   * the "Settings" row opens a pane of grouped settings pages, which have no
+   * icons and do not expand.
+   */
+  export const secondaryContentRoot: NavRoot = {
+    key: "secondary-content-root",
+    items: [
+      {
+        key: "hardware",
+        label: "Hardware",
+        items: [
+          { url: "/machines", label: "Machines", icon: "machines" },
+          { url: "/devices", label: "Devices", icon: "units" },
+          { url: "/controllers", label: "Controllers", icon: "controllers" },
+        ],
+      },
+      {
+        key: "administration",
+        label: "Administration",
+        items: [
+          {
+            key: "settings",
+            label: "Settings",
+            icon: "settings",
+            secondary: {
+              items: [
+                {
+                  key: "configuration",
+                  label: "Configuration",
+                  items: [
+                    {
+                      url: "/settings/configuration/general",
+                      label: "General",
+                    },
+                    {
+                      url: "/settings/configuration/commissioning",
+                      label: "Commissioning",
+                    },
+                    {
+                      url: "/settings/configuration/deploy",
+                      label: "Deploy",
+                    },
+                    {
+                      url: "/settings/configuration/kernel-parameters",
+                      label: "Kernel parameters",
+                    },
+                  ],
+                },
+                {
+                  key: "security",
+                  label: "Security",
+                  items: [
+                    {
+                      url: "/settings/security/ssl",
+                      label: "Security protocols",
+                    },
+                    {
+                      url: "/settings/security/secret-storage",
+                      label: "Secret storage",
+                    },
+                    {
+                      url: "/settings/security/session-timeout",
+                      label: "Session timeout",
+                    },
+                  ],
+                },
+                {
+                  key: "storage",
+                  label: "Storage",
+                  items: [{ url: "/settings/storage", label: "Storage" }],
+                },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  };
+
+  /**
    * MAAS footer — admin settings and the logged-in user. Flat
    * `FooterRoot`: the "Log out" row demonstrates the Footer-only button
    * vocabulary flowing through data (`control`/`onClick`).
@@ -91,6 +171,12 @@ MAAS and LXD trees mirror those apps' real navigation.
     items: [
       { url: "/settings", label: "Settings", icon: "settings" },
       { url: "/account/prefs", label: "Ada Lovelace", icon: "user" },
+      {
+        url: "/notifications",
+        label: "Notifications",
+        icon: "notifications",
+        slot: badge3,
+      },
       { label: "Log out", icon: "log-out", control: "button" },
     ],
   };
@@ -202,7 +288,7 @@ MAAS and LXD trees mirror those apps' real navigation.
 
   /**
    * A content root exercising every content-row shape neither MAAS nor LXD's
-   * fixtures carry: a plain-label row (non-navigable), an `ItemExpandable`
+   * fixtures carry: a plain-label row (non-navigable), an `Expandable`
    * whose children are url links (external documentation), and a second whose
    * children are plain labels (a non-navigable theme picker) — both
    * disclosure flavors side by side.
@@ -219,6 +305,32 @@ MAAS and LXD trees mirror those apps' real navigation.
             url: "/maintenance",
             label: "Maintenance window",
             icon: "warning",
+          },
+          {
+            key: "project-settings",
+            label: "Settings",
+            icon: "settings",
+            secondary: {
+              title: "Project settings",
+              items: [
+                {
+                  key: "general",
+                  label: "General",
+                  items: [
+                    { url: "/project/settings/profile", label: "Profile" },
+                    { url: "/project/settings/quotas", label: "Quotas" },
+                  ],
+                },
+                {
+                  key: "access",
+                  label: "Access",
+                  items: [
+                    { url: "/project/settings/members", label: "Members" },
+                    { url: "/project/settings/tokens", label: "API tokens" },
+                  ],
+                },
+              ],
+            },
           },
         ],
       },
@@ -252,17 +364,9 @@ MAAS and LXD trees mirror those apps' real navigation.
             label: "Policies",
             icon: "clipboard-list",
             items: [
-              {
-                url: "/legal/privacy",
-                label: "Privacy Policy",
-                icon: "locked",
-              },
-              { url: "/legal/terms", label: "Terms of Service", icon: "file" },
-              {
-                url: "/legal/cookie",
-                label: "Cookie Policy",
-                icon: "information",
-              },
+              { url: "/legal/privacy", label: "Privacy Policy" },
+              { url: "/legal/terms", label: "Terms of Service" },
+              { url: "/legal/cookie", label: "Cookie Policy" },
             ],
           },
         ],
@@ -288,9 +392,9 @@ MAAS and LXD trees mirror those apps' real navigation.
         label: "Theme",
         icon: "dark-theme",
         items: [
-          { label: "Light", icon: "light-theme", control: "button" },
-          { label: "Dark", icon: "dark-theme", control: "button" },
-          { label: "System", icon: "system-theme", control: "button" },
+          { label: "Light", control: "button" },
+          { label: "Dark", control: "button" },
+          { label: "System", control: "button" },
         ],
       },
       { label: "Log out", icon: "log-out", control: "button" },

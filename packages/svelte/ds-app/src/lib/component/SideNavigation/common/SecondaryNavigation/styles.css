@@ -1,0 +1,145 @@
+/* Ported from @canonical/react-ds-app SideNavigation
+ * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
+@layer ds.components.apps {
+  /* Desktop uses a distinct secondary surface. On mobile the child page
+    inherits the same navigation colours as the main menu. */
+  .ds.side-navigation-secondary {
+    @media (width > 620px) {
+      --sidenav-pane-background: var(--color-foreground-navigation-secondary);
+      --sidenav-row-background: var(--color-foreground-navigation-secondary);
+      --sidenav-row-background-hover: var(
+        --color-foreground-navigation-secondary-hover
+      );
+      --sidenav-row-background-active: var(
+        --color-foreground-navigation-secondary-active
+      );
+      --sidenav-row-background-disabled: var(
+        --color-foreground-navigation-secondary-disabled
+      );
+    }
+
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+    inline-size: var(--sidenav-rail-inline-size);
+    block-size: 100%;
+    background: var(--sidenav-pane-background);
+
+    &[data-mobile-only] {
+      display: none;
+    }
+
+    & > .ds.side-navigation-header {
+      flex-direction: column;
+      flex-shrink: 0;
+      padding-block: var(--dimension-225) var(--dimension-175);
+      padding-inline: var(--sidenav-row-inset-inline);
+
+      & > .pane-title {
+        min-width: 0;
+        max-inline-size: 100%;
+        margin: 0;
+        padding: 0;
+        color: var(--color-text);
+        font-family: var(--typography-heading-4-font-family);
+        font-size: var(--typography-heading-4-font-size);
+        font-weight: var(--typography-heading-4-font-weight);
+        line-height: var(--typography-heading-4-line-height);
+        letter-spacing: var(--typography-heading-4-letter-spacing);
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+    }
+
+    /* Secondary rows carry no icons, so group headers align with row inset
+      rather than primary's icon-offset label inset. */
+    & > .ds.side-navigation-content .group-header {
+      padding-inline: var(--sidenav-row-inset-inline);
+    }
+
+    /* No bottom overflow line: the content scrolls past the viewport. */
+    & > .ds.side-navigation-content > nav::after {
+      display: none;
+    }
+
+    /* The way back to the primary navigation: a row with a left-pointing
+      chevron, shown at the small breakpoint and below only. */
+    & > .back {
+      display: none;
+      flex-direction: row;
+      flex-shrink: 0;
+      align-items: center;
+      gap: var(--sidenav-icon-gap);
+      min-block-size: var(--sidenav-row-min-block-size);
+      padding-block: var(--sidenav-row-inset-block);
+      padding-inline: var(--sidenav-row-inset-inline);
+      box-sizing: border-box;
+      border: none;
+      background: var(--sidenav-pane-background);
+      color: var(--color-text);
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--typography-text-primary-font-size);
+      font-weight: var(--typography-text-primary-font-weight);
+      line-height: var(--typography-text-primary-line-height);
+      letter-spacing: var(--typography-text-primary-letter-spacing);
+      text-align: start;
+      cursor: pointer;
+
+      @media (hover: hover) {
+        &:hover {
+          background: var(--sidenav-row-background-hover);
+        }
+      }
+
+      &:active {
+        background: var(--sidenav-row-background-active);
+      }
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -2px;
+      }
+
+      & > .caret {
+        flex-shrink: 0;
+        color: var(--color-icon);
+
+        &:dir(rtl) {
+          transform: scaleX(-1);
+        }
+      }
+    }
+
+    & > .child-divider {
+      display: none;
+    }
+
+    /* At the small breakpoint and below the pane is a page of the menu,
+      under the primary header, in place of its content and footer. */
+    @media (width <= 620px) {
+      flex: 1;
+      min-block-size: 0;
+      inline-size: 100%;
+      block-size: auto;
+
+      &[data-mobile-only] {
+        display: flex;
+      }
+
+      & > .ds.side-navigation-header {
+        display: none;
+      }
+
+      & > .child-divider {
+        display: block;
+      }
+
+      & > .back {
+        display: flex;
+      }
+    }
+  }
+}
