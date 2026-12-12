@@ -36,31 +36,29 @@ type BaselineGrid = Box & {
   step: number;
 };
 
-const BandsContext = createContext(true);
-const BucketGridContext = createContext(false);
-const TierContext = createContext<Tier | "all">("app");
+const BucketContext = createContext({
+  tier: "app" as Tier | "all",
+  bands: true,
+  grid: false,
+});
 
 export const bucketStory = {
   parameters: { layout: "fullscreen", spacingBucketBaseline: true },
   decorators: [
     (Story, { globals }) => {
       const currentTier = tiers.find(({ tier }) => tier === globals.context);
+      const settings = {
+        tier:
+          globals.spacingBucketAllTiers === true
+            ? ("all" as const)
+            : (currentTier?.tier ?? "app"),
+        bands: globals.spacingBucketBands !== false,
+        grid: globals.spacingBucketBaseline === true,
+      };
       return (
-        <TierContext.Provider
-          value={
-            globals.spacingBucketAllTiers === true
-              ? "all"
-              : (currentTier?.tier ?? "app")
-          }
-        >
-          <BandsContext.Provider value={globals.spacingBucketBands !== false}>
-            <BucketGridContext.Provider
-              value={globals.spacingBucketBaseline === true}
-            >
-              <Story />
-            </BucketGridContext.Provider>
-          </BandsContext.Provider>
-        </TierContext.Provider>
+        <BucketContext.Provider value={settings}>
+          <Story />
+        </BucketContext.Provider>
       );
     },
   ],
@@ -346,39 +344,35 @@ const clipOf = (
  * relative to the frame) and the area its bands may cover.
  */
 const targetsOf = (peer: HTMLElement, selector = peer.dataset.target) => {
-  if (!selector)
-    return [peer.firstElementChild]
-      .filter((node): node is Element => !!node && isRendered(node))
-      .map((element) => ({
-        element,
-        dx: 0,
-        dy: 0,
-        clip: clipOf(element, peer),
-      }));
-  const own = [...peer.querySelectorAll(selector)]
-    .filter(isRendered)
-    .map((element) => ({
-      element,
-      dx: 0,
-      dy: 0,
-      clip: clipOf(element, peer),
-    }));
-  const framed = [...peer.querySelectorAll("iframe")].flatMap((frame) => {
-    const r = frame.getBoundingClientRect();
+  const first = peer.firstElementChild;
+  const own = selector
+    ? [...peer.querySelectorAll(selector)]
+    : first
+      ? [first]
+      : [];
+  const targets = own.filter(isRendered).map((element) => ({
+    element,
+    dx: 0,
+    dy: 0,
+    clip: clipOf(element, peer),
+  }));
+  if (!selector) return targets;
+  for (const frame of peer.querySelectorAll("iframe")) {
+    const bounds = frame.getBoundingClientRect();
     const port = clipOf(frame, peer);
-    return [...(frame.contentDocument?.querySelectorAll(selector) ?? [])]
-      .filter(isRendered)
-      .map((element) => {
-        const clip = clipOf(element, null, r);
-        return {
-          element,
-          dx: r.left,
-          dy: r.top,
-          clip: port && clip ? intersect(port, clip) : clip,
-        };
+    for (const element of frame.contentDocument?.querySelectorAll(selector) ??
+      []) {
+      if (!isRendered(element)) continue;
+      const clip = clipOf(element, null, bounds);
+      targets.push({
+        element,
+        dx: bounds.left,
+        dy: bounds.top,
+        clip: port && clip ? intersect(port, clip) : clip,
       });
-  });
-  return [...own, ...framed];
+    }
+  }
+  return targets;
 };
 
 /** Adds a shape cut to `clip`; a shape cut away entirely is dropped. */
@@ -575,7 +569,7 @@ export function BucketPage({
   readonly controls?: ReactNode;
   readonly children: (tier: Tier, label: string) => ReactNode;
 }): ReactElement {
-  const context = useContext(TierContext);
+  const { tier: context } = useContext(BucketContext);
   return (
     <main
       style={{
@@ -625,8 +619,7 @@ export function Row({
   readonly useBodyBaseline?: boolean;
 }): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
-  const bands = useContext(BandsContext);
-  const grid = useContext(BucketGridContext);
+  const { bands, grid } = useContext(BucketContext);
   const [shapes, setShapes] = useState<Shape[]>([]);
   const [grids, setGrids] = useState<BaselineGrid[]>([]);
   const [lines, setLines] = useState<number[]>([]);
@@ -645,6 +638,9 @@ export function Row({
         ...row.querySelectorAll<HTMLElement>(":scope > [data-peer]"),
       ];
       const next = bands ? peers.flatMap(measurePeer) : [];
+      const guide = (x: number, y: number, w: number, h: number) => {
+        next.push({ x, y, w, h, kind: "guide" });
+      };
       const body = row.querySelector("[data-body-reference]");
       const reference = body ?? peers[0]?.firstElementChild;
       const rowTops = body
@@ -671,36 +667,16 @@ export function Row({
               : [textStart(target.element)];
           for (const x of edges) {
             if (x !== undefined)
-              next.push({
-                x: x + target.dx - 0.5,
-                y: origin.top,
-                w: 1,
-                h: origin.height,
-                kind: "guide",
-              });
+              guide(x + target.dx - 0.5, origin.top, 1, origin.height);
           }
         }
       }
       if (bands && reference && layout !== "stack") {
         const r = reference.getBoundingClientRect();
         const base = baselineOf(reference);
-        if (!body)
-          next.push({
-            x: r.left,
-            y: origin.top,
-            w: 1,
-            h: origin.height,
-            kind: "guide",
-          });
-        const horizontalGuide = (y: number): void => {
-          next.push({
-            x: origin.left,
-            y,
-            w: origin.width,
-            h: 1,
-            kind: "guide",
-          });
-        };
+        if (!body) guide(r.left, origin.top, 1, origin.height);
+        const horizontalGuide = (y: number) =>
+          guide(origin.left, y, origin.width, 1);
         const margin = px(styleOf(reference).marginBottom);
         for (const top of rowTops) {
           if (body) horizontalGuide(top + origin.top);
@@ -738,13 +714,18 @@ export function Row({
     observer.observe(row);
     for (const peer of row.querySelectorAll(":scope > [data-peer]"))
       observer.observe(peer);
-    row.addEventListener("toggle", schedule, true);
+    const controller = new AbortController();
+    const { signal } = controller;
+    const capture = { signal, capture: true };
+    row.addEventListener("toggle", schedule, capture);
     const scrollport = row.parentElement;
     if (grid && scrollport) {
       observer.observe(scrollport);
-      scrollport.addEventListener("scroll", schedule);
+      scrollport.addEventListener("scroll", schedule, { signal });
     }
-    row.ownerDocument.fonts.addEventListener("loadingdone", schedule);
+    row.ownerDocument.fonts.addEventListener("loadingdone", schedule, {
+      signal,
+    });
     // Content in a frame can move, scroll or hide without resizing the row.
     const docs = [...row.querySelectorAll("iframe")].flatMap((iframe) =>
       iframe.contentDocument ? [iframe.contentDocument] : [],
@@ -757,26 +738,18 @@ export function Row({
         attributes: true,
         characterData: true,
       });
-      doc.addEventListener("scroll", schedule, true);
-      doc.addEventListener("transitionend", schedule, true);
+      doc.addEventListener("scroll", schedule, capture);
+      doc.addEventListener("transitionend", schedule, capture);
       // DesktopFrame clones stylesheets that can finish loading after the portal renders.
-      doc.head.addEventListener("load", schedule, true);
-      doc.fonts.addEventListener("loadingdone", schedule);
+      doc.head.addEventListener("load", schedule, capture);
+      doc.fonts.addEventListener("loadingdone", schedule, { signal });
       return mutations;
     });
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      row.removeEventListener("toggle", schedule, true);
-      scrollport?.removeEventListener("scroll", schedule);
-      row.ownerDocument.fonts.removeEventListener("loadingdone", schedule);
+      controller.abort();
       for (const mutations of watched) mutations.disconnect();
-      for (const doc of docs) {
-        doc.removeEventListener("scroll", schedule, true);
-        doc.removeEventListener("transitionend", schedule, true);
-        doc.head.removeEventListener("load", schedule, true);
-        doc.fonts.removeEventListener("loadingdone", schedule);
-      }
     };
   }, [bands, grid, layout, dir, useBodyBaseline]);
   return (
@@ -802,18 +775,14 @@ export function Row({
             Body text
           </p>
         )}
-        {layout === "control" && (
-          <p className="bucket-body-reference" data-body-reference="">
-            Body text
-          </p>
-        )}
         {layout === "control" &&
-          lines.map((top) => (
+          [undefined, ...lines].map((top) => (
             <p
-              aria-hidden="true"
+              key={top ?? "first"}
               className="bucket-body-reference"
-              key={top}
-              style={{ top }}
+              data-body-reference={top === undefined ? "" : undefined}
+              aria-hidden={top !== undefined || undefined}
+              style={top === undefined ? undefined : { top }}
             >
               Body text
             </p>
@@ -962,20 +931,18 @@ export function singleGroupNavigation(
  * Renders `children` in a frame 40rem wide, so a component that switches to
  * its mobile layout below a viewport width (SideNavigation's full-screen
  * menu) keeps its desktop layout in a narrow story. The frame clones the
- * page's stylesheets and theme classes and carries the tier and direction.
+ * page's stylesheets and theme classes and applies the specimen's tier.
  * Its block size is fixed, because a desktop rail fills its viewport's height.
  */
 export function DesktopFrame({
   title,
   className,
-  dir,
   rail,
   blockSize = "20rem",
   children,
 }: {
   readonly title: string;
   readonly className: string;
-  readonly dir?: "ltr" | "rtl";
   readonly rail?: boolean;
   readonly blockSize?: string;
   readonly children: ReactNode;
@@ -994,24 +961,14 @@ export function DesktopFrame({
     doc.body.style.margin = "0";
     setBody(doc.body);
   }, []);
-  useLayoutEffect(() => {
-    const root = ref.current?.contentDocument?.documentElement;
-    if (root && dir) root.dir = dir;
-  }, [dir]);
   return (
-    <div className={rail ? "spacing-bucket-rail" : undefined} dir={dir}>
+    <div className={rail ? "spacing-bucket-rail" : undefined}>
       <iframe
         ref={ref}
         title={title}
         style={{ display: "block", border: 0, inlineSize: "40rem", blockSize }}
       />
-      {body &&
-        createPortal(
-          <div className={className} dir={dir}>
-            {children}
-          </div>,
-          body,
-        )}
+      {body && createPortal(<div className={className}>{children}</div>, body)}
     </div>
   );
 }

@@ -14,19 +14,20 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const submit = (): void => undefined;
+const blockGaps = { measure: "gaps", axis: "block" } as const;
 
 function LabelAndHelp() {
   const field = useId();
   const help = useId();
   return (
-    <div className="bucket-control-field">
+    <>
       <p>
         <label htmlFor={field}>Project name</label>
         <br />
         <span id={help}>Shown on your profile.</span>
       </p>
       <TextInput id={field} aria-describedby={help} defaultValue="Atlas" />
-    </div>
+    </>
   );
 }
 
@@ -97,7 +98,7 @@ export const Gaps: Story = {
             title="Abut · 0px between body lines"
             why={`The lines share one text box. Their baselines are ${tier === "site" ? 24 : 20}px apart.`}
           >
-            <Peer measure="lines" target="p">
+            <Peer measure="lines" target="p" controlField>
               <LabelAndHelp />
             </Peer>
           </GapExample>
@@ -105,17 +106,15 @@ export const Gaps: Story = {
             title="Abut · 0px between field parts"
             why={`The field adds no gap between its label, control and help. The separate label and help baselines are ${tier === "site" ? 40 : 32}px apart.`}
           >
-            <Peer measure="gaps" axis="block" target=".field, .field .payload">
-              <div className="bucket-control-field">
-                <Form onSubmit={submit} defaultValues={{ name: "Atlas" }}>
-                  <Field
-                    name="name"
-                    inputType="text"
-                    label="Project name"
-                    description="Shown on your profile."
-                  />
-                </Form>
-              </div>
+            <Peer {...blockGaps} target=".field, .field .payload" controlField>
+              <Form onSubmit={submit} defaultValues={{ name: "Atlas" }}>
+                <Field
+                  name="name"
+                  inputType="text"
+                  label="Project name"
+                  description="Shown on your profile."
+                />
+              </Form>
             </Peer>
           </GapExample>
           <GapExample
@@ -123,7 +122,7 @@ export const Gaps: Story = {
             token="spacing.gap.item.block"
             why="The stack separates related items."
           >
-            <Peer measure="gaps" axis="block">
+            <Peer {...blockGaps}>
               <div
                 style={{ display: "grid", gap: "var(--ds-spacing-item-block)" }}
               >
@@ -137,16 +136,14 @@ export const Gaps: Story = {
             token="spacing.gap.group.block"
             why="The form separates complete fields. Parts within each field still abut."
           >
-            <Peer measure="gaps" axis="block" target="form, .field">
-              <div className="bucket-control-field">
-                <Form
-                  onSubmit={submit}
-                  defaultValues={{ first: "Ada", last: "Lovelace" }}
-                >
-                  <Field name="first" inputType="text" label="First name" />
-                  <Field name="last" inputType="text" label="Last name" />
-                </Form>
-              </div>
+            <Peer {...blockGaps} target="form, .field" controlField>
+              <Form
+                onSubmit={submit}
+                defaultValues={{ first: "Ada", last: "Lovelace" }}
+              >
+                <Field name="first" inputType="text" label="First name" />
+                <Field name="last" inputType="text" label="Last name" />
+              </Form>
             </Peer>
           </GapExample>
           <GapExample
@@ -154,7 +151,7 @@ export const Gaps: Story = {
             token="spacing.gap.section.block"
             why="The page separates complete sections."
           >
-            <Peer measure="gaps" axis="block">
+            <Peer {...blockGaps}>
               <div
                 style={{ display: "grid", gap: "var(--ds-spacing-section)" }}
               >

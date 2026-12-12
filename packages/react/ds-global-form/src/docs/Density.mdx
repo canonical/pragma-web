@@ -5,18 +5,8 @@ import * as Examples from "./examples/DensityExamples.stories";
 
 # Density & the Form Channel
 
-Density is a small, composable model — two class families on an ancestor —
-that resolves to a set of generic spacing primitives. Everything it produces is
-a whole baseline multiple. Density does not size the form's controls: every
-single-line control sits on the shared control seat, which occupies 40/32/32px
-in Site/Docs/App (painted 36.91/30.31/30.31px) with either density class, and a
-multiline control keeps its configured content height. A field's label,
-control, help and validation message abut, and complete fields are one group
-gap apart. The matrix below records the legacy channels.
-
-For the underlying grid and how text seats on it, read
-[The Baseline Grid](?path=/docs/documentation-guides-the-baseline-grid--docs)
-first.
+Context and density classes expose a legacy spacing matrix to their descendants.
+Standalone forms use the product tier's spacing roles.
 
 ## The 2×3 matrix
 
@@ -47,37 +37,12 @@ Context sets the `*-comfy` / `*-dense` pair for every value; density picks withi
 it. Every cell is a whole baseline multiple, so vertical rhythm holds in all four
 combinations.
 
-### Reading one cell
-
-Take **site / dense**. The context is `.site`, so it runs one baseline looser
-than an app; the density is `.dense`, so it picks the `*-dense` half of each of
-the site's pairs. Read straight down that column:
-
-- **line-height** — 28px, the cell's legacy line (`--baseline-height * 7`). The
-  form's controls do not size from it. The product tier seats them: a
-  single-line control occupies one 40/32/32px seat in Site/Docs/App, and a
-  multiline control keeps its configured content height, with either density
-  class.
-- **padding-inline** — 12px = 3 bU, the cell's legacy inline channel. The form
-  reads it nowhere: a control's text takes the field inset (16px on Sites,
-  12px in Docs and Apps) and the
-  horizontal label↔input gap the item-inline role (8px), with either class.
-- **space-lg, space-md, space-sm, space-xs** — 36, 8, 8 and 4px, the cell's
-  legacy vertical rungs. The form reads none of them: complete fields are one
-  group gap apart (`--ds-spacing-group`), and a field's label, control, help
-  and validation message abut, each text part on its own seat, with either
-  class.
-
-**app / dense** is one baseline tighter in every legacy channel, but a form
-renders the same under it as under `.app .comfortable`: the App tier seats a
-single-line control at 32px, and a multiline control keeps its configured
-content height.
+Field insets stay at 16px on Sites and 12px in Apps and Docs at either density.
 
 ## How to apply density
 
-Density is two classes on an **ancestor**, not on each control. Put one context
-class and one density class on a wrapper; the product tier, not the density
-class, sizes the controls beneath it:
+Apply both classes to a common ancestor. In this example, `.site` selects
+Sites form spacing and `.dense` selects the legacy density values.
 
 ```jsx
 // site / dense — a moderately loose surface, packed tight.
@@ -94,42 +59,28 @@ class, sizes the controls beneath it:
 </div>
 ```
 
-The wrapper carries `.site .dense`; the `Form`, `Field`s and `Button` inside it
-inherit the cell through the cascade. Swap the two classes on the wrapper and the
-whole form retunes — nothing on the controls changes. In this workspace the
-Storybook toolbar sets the two classes globally so an unwrapped story still has a
-cell; the examples below instead wrap each row in an explicit `.app .comfortable`
-(etc.) so they pin one named cell regardless of the toolbar.
+The Storybook toolbar sets those classes globally. Each example sets its own
+context and density so the comparison stays fixed when the toolbar changes.
 
 <Canvas of={Examples.AppsComfortableVsDense} />
 
 Both rows render the same: in an app, a control occupies 32px (painted 30.31px)
 with either class, and the label text lands on a grid line in both.
 
-## Context: one baseline looser
+## Form layout across contexts
 
-The **context** axis is the surface, and its whole job is to run a site or docs
-surface looser than an app. Here the product tier does the work, not the
-density class: an app control occupies 32px and a site control 40px, the
-control seat at each tier's body line and baseline unit, with either density
-class.
+Single-line controls occupy 40px on Sites and 32px in Apps and Docs.
 
 <Canvas of={Examples.AppsVsSites} />
 
-## How density flows to the form
+## Spacing roles used by the form
 
-The model is layered so each layer knows only about the one below it:
+Context classes still set the legacy `--density-*-comfy` and `--density-*-dense`
+pairs. Density classes resolve them into values such as `--density-line-height`
+and `--density-padding-inline`. Aliases such as `--lh-comfy` remain available.
+The density layer has no form dependencies and can serve other patterns.
 
-1. **Context classes** set raw pairs — `--density-lh-comfy` / `--density-lh-dense`,
-   `--density-pad-inline-comfy` / `--density-pad-inline-dense`, and the three
-   vertical rungs `--density-space-{sm,md,lg}-comfy` / `-dense`. (The pre-namespace
-   bare names — `--lh-comfy` etc. — remain as back-compat aliases.)
-2. **Density classes** pick within each pair and expose _generic, domain-neutral_
-   primitives: `--density-line-height`, `--density-padding-inline`, and
-   `--density-space-{sm,md,lg}`. This layer knows nothing about "form" or
-   "field".
-3. **The form** maps its own tokens onto those primitives — this is the only
-   place a field concept meets a density value:
+The standalone form binds its own layout tokens to the shared spacing roles.
 
 ```css
 --form-input-padding-inline:       var(--ds-spacing-field); /* inline */
@@ -137,27 +88,9 @@ The model is layered so each layer knows only about the one below it:
 --form-field-block-gap:            var(--ds-spacing-group); /* between fields */
 ```
 
-### Why the layering direction matters
-
-Density is the lower layer and must **never** reference a `--form-*` token; the
-form reaches _down_ to density, never the reverse. This is not a style
-preference — it is what keeps density reusable and keeps the two layers from
-deadlocking.
-
-Concretely, imagine the arrow reversed: the density layer setting
-`--density-space-lg: var(--form-field-block-gap)`. Now density is defined in terms
-of a form concept, so density can no longer size anything that is not a form —
-and the form maps `--form-field-block-gap` back onto `--density-space-lg`, so the
-two tokens each resolve to the other and the value collapses to nothing. Keeping
-density domain-neutral (it only ever emits `--density-*` primitives) means the
-same layer can one day seat a toolbar, a list row or an Accordion header with no
-form in sight. If a new density-driven spacing is needed, add a primitive to the
-density layer and map it in the form — do not reach upward from density.
-
 ## Gaps are split by axis
 
-The form's gap tokens are separated by direction so a density tier can tune each
-axis independently, and so a token's name never lies about its axis:
+The form assigns separate tokens to each axis.
 
 - **Block (vertical):** `--form-field-block-gap` separates complete fields.
   Fields and choice legends have a default row gap of 0. Set
@@ -174,16 +107,13 @@ between choices belong to their respective containers.
 
 ## Control height
 
-A single-line control's height is **intrinsic**: no `block-size` anywhere. It
-sits on the shared control seat: one body line and the seat's block padding,
-which lands its baseline on the grid. The painted box is 36.91/30.31/30.31px
-and its closing margin brings what it occupies to **40/32/32px** in
-Site/Docs/App, in every density. The height is a result, not an input. A
-multiline control keeps its configured content height (October 14): the
-default Textarea paints 132.91/110.31/110.31px and occupies 136/112/112px,
-again with either density class.
-See [The Baseline Grid](?path=/docs/documentation-guides-the-baseline-grid--docs)
-for the full formula.
+A single-line control uses one body line and block padding set by the tier.
+Its painted height is 36.91/30.31/30.31px in Sites/Docs/Apps, and its closing
+margin brings its occupied height to **40/32/32px**. Multiline controls keep
+their configured content height. The default Textarea paints
+132.91/110.31/110.31px and occupies 136/112/112px in the same tiers.
+See [The Baseline Grid](?path=/docs/global-form-documentation-guides-the-baseline-grid--docs)
+for the calculation.
 
 <Canvas of={Examples.ButtonAndInput} />
 
@@ -194,29 +124,10 @@ depends on whether it draws one.
 
 ## Composition: density and running prose
 
-The product tier sets the control seat. Running prose follows the tier's
-typography in either density: bare `p`, `h1`–`h6`, and anything in an
-`.editorial` context keep their engine-owned snapped line-height and
-inter-block margins.
-
-This is the rule that lets a density scope and `.editorial` prose _nest_ without
-conflict — for example a control-seated header above an `.editorial` content
-panel (the future Accordion case). Because density and the typography engine
-write to disjoint element sets, there is no specificity war and no override: each
-system owns its own elements. An earlier attempt to have density crush prose to
-`line-height: 1` fought the engine and only ever landed the _first_ line on the
-grid — wrapped lines drifted. Partitioning prose out removed that fight entirely.
-
-Practically:
-
-- Put controls (buttons, inputs, field labels) inside a product tier — they size
-  and seat to the tier's control seat, whatever the density class.
-- Let running prose be plain `p` / `h*` or wrap it in `.editorial` — it keeps its
-  reading rhythm and stays on the grid, whether or not it sits inside a density
-  scope.
-- Do **not** try to make density seat a paragraph. If a text reference must line
-  up with controls (as the spike testbed does for its measuring lead), seat that
-  one element explicitly; do not change how prose ships.
+The product tier sets control geometry. Running prose keeps its own
+typographic line heights and grid closure in either density setting.
+A paragraph used to measure against a control may use the same explicit
+text layout as the control, while ordinary prose retains its own rhythm.
 
 ## A former rough edge, resolved
 
@@ -229,5 +140,5 @@ silently clamped — the "drift" was the clamp's extra half-leading. With a real
 line box the input renders exactly like a `<span>`; where the interior line
 would dip below the floor (dense cells) the seat computes with the floored
 value (`max(--control-seat-line, 1.2em)`). The knob is deleted. See
-[Seating by Element Type](?path=/docs/documentation-guides-seating-by-element-type--docs)
+[Seating by Element Type](?path=/docs/global-form-documentation-guides-seating-by-element-type--docs)
 for the full account.

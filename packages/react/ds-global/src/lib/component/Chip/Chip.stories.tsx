@@ -1,5 +1,6 @@
 import { MODIFIER_FAMILIES } from "@canonical/ds-types";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { CSSProperties } from "react";
 import { fn } from "storybook/test";
 import Component from "./Chip.js";
 
@@ -18,6 +19,13 @@ const meta = {
   },
 } satisfies Meta<typeof Component>;
 
+const chipGroupStyle = {
+  display: "flex",
+  flexWrap: "wrap",
+  rowGap: "var(--ds-spacing-item-block)",
+  columnGap: "var(--ds-spacing-item-inline)",
+} satisfies CSSProperties;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -32,14 +40,7 @@ export const Default: Story = {
  */
 export const Criticality: Story = {
   render: (args) => (
-    <div
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        rowGap: "var(--ds-spacing-item-block)",
-        columnGap: "var(--ds-spacing-item-inline)",
-      }}
-    >
+    <div style={chipGroupStyle}>
       <Component lead="LTS" value="20.04" {...args} />
       {MODIFIER_FAMILIES.criticality.map((value) => (
         <Component key={value} {...args} value={value} criticality={value} />
@@ -54,14 +55,7 @@ export const Criticality: Story = {
  */
 export const Release: Story = {
   render: (args) => (
-    <div
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        rowGap: "var(--ds-spacing-item-block)",
-        columnGap: "var(--ds-spacing-item-inline)",
-      }}
-    >
+    <div style={chipGroupStyle}>
       {MODIFIER_FAMILIES.release.map((value) => (
         <Component key={value} {...args} value={value} release={value} />
       ))}

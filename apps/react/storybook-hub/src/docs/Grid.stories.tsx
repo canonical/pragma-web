@@ -55,20 +55,17 @@ export const IntrinsicBasic: Story = {
   ),
 };
 
+// A card collection keeps one grid gutter between cards on both axes;
+// the bare grid's rows abut.
+const cardGridStyle = {
+  padding: "1rem",
+  "--grid-row-gap": "var(--grid-gutter)",
+} as CSSProperties;
+
 export const IntrinsicCardGrid: Story = {
   name: "Intrinsic — card grid",
   render: () => (
-    // A card collection keeps one grid gutter between cards on both axes;
-    // the bare grid's rows abut.
-    <div
-      className="grid intrinsic"
-      style={
-        {
-          padding: "1rem",
-          "--grid-row-gap": "var(--grid-gutter)",
-        } as CSSProperties
-      }
-    >
+    <div className="grid intrinsic" style={cardGridStyle}>
       {["Services", "Alerts", "Deploys", "Logs", "Metrics", "Config"].map(
         (title) => (
           <div
