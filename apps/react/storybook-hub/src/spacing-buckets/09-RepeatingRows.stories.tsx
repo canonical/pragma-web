@@ -159,12 +159,13 @@ function ProseListComparison() {
             <div style={{ maxInlineSize: "14rem" }}>
               <List
                 className="ds spacing-text-seat"
+                data-prose-markers=""
                 start={List === "ol" ? 9 : undefined}
               >
                 <li>Check the installed release.</li>
                 <li>
                   Review the release notes and confirm each host is ready.
-                  <ul>
+                  <ul data-prose-markers="">
                     <li>Ubuntu LTS</li>
                   </ul>
                 </li>

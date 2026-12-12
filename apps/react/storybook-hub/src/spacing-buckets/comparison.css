@@ -16,11 +16,9 @@
     transparent 1px
   );
 }
-
 .spacing-bucket-row > [data-measurement="inset"] {
   background-color: rgb(0 102 204 / 0.22);
 }
-
 .spacing-bucket-row > [data-measurement="gap"] {
   background-color: rgb(204 102 0 / 0.3);
 }
@@ -29,11 +27,9 @@
   > :is([data-measurement="keyline"], [data-measurement="tick"]) {
   background-color: var(--bucket-keyline-color);
 }
-
 .spacing-bucket-row > [data-measurement="guide"] {
   background-color: rgb(204 0 102 / 0.45);
 }
-
 .spacing-bucket-row > [data-measurement] > small {
   color: var(--bucket-keyline-color);
 }
@@ -77,7 +73,6 @@
   inline-size: 100%;
   padding-inline-start: var(--body-reference-width);
 }
-
 .bucket-body-reference {
   position: absolute;
   inset-block-start: 0;
@@ -174,4 +169,8 @@
 
 .bucket-color-sample .color-popover:not(:popover-open) {
   display: none;
+}
+
+.spacing-bucket-row :is(ul, ol)[data-prose-markers] > li::marker {
+  line-height: 0;
 }
