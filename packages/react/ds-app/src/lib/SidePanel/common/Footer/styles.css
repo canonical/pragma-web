@@ -23,7 +23,7 @@
     align-items: center;
     gap: var(
       --side-panel-footer-gap,
-      var(--ds-spacing-item-block) var(--ds-spacing-item-inline)
+      var(--dimension-200) var(--ds-spacing-item-inline)
     );
     flex-wrap: wrap;
 
