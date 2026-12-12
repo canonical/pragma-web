@@ -11,6 +11,7 @@ import {
   TimeInput,
 } from "@canonical/react-ds-global-form";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { ReactNode } from "react";
 import { BucketPage, bucketStory, inlineInset, Peer, Row } from "./measure.js";
 
 const meta = {
@@ -27,6 +28,16 @@ const releases = [
   { value: "noble", label: "24.04" },
 ];
 
+type FieldPeerProps = { name: string; children: ReactNode; target?: string };
+
+function FieldPeer({ name, children, target = "input" }: FieldPeerProps) {
+  return (
+    <Peer {...inlineInset} name={name} target={target}>
+      <div className="bucket-control-field">{children}</div>
+    </Peer>
+  );
+}
+
 export const FieldInline: Story = {
   name: "Examples",
   render: () => (
@@ -41,66 +52,44 @@ export const FieldInline: Story = {
             {tier === "site" ? 16 : 12}px
           </h3>
           <Row layout="stack" useBodyBaseline>
-            <Peer {...inlineInset} name="Text input" target="input">
-              <div className="bucket-control-field">
-                <TextInput aria-label="Name" defaultValue="Ada Lovelace" />
-              </div>
-            </Peer>
-            <Peer {...inlineInset} name="Select" target="select">
-              <div className="bucket-control-field">
-                <SelectInput aria-label="Release" options={releases} />
-              </div>
-            </Peer>
-            <Peer {...inlineInset} name="Number input" target="input">
-              <div className="bucket-control-field">
-                <NumberInput aria-label="Count" defaultValue={3} />
-              </div>
-            </Peer>
-            <Peer {...inlineInset} name="Password input" target="input">
-              <div className="bucket-control-field">
-                <PasswordInput aria-label="Password" defaultValue="secret" />
-              </div>
-            </Peer>
-            <Peer
-              {...inlineInset}
-              name="Combobox input"
-              target='input[role="combobox"]'
-            >
-              <div className="bucket-control-field">
-                <ComboboxInput
-                  aria-label="Release codename"
-                  options={releases}
-                  value="noble"
-                />
-              </div>
-            </Peer>
-            <Peer {...inlineInset} name="Date" target="input">
-              <div className="bucket-control-field">
-                <DateInput aria-label="Start date" defaultValue="2026-12-11" />
-              </div>
-            </Peer>
-            <Peer {...inlineInset} name="Time" target="input">
-              <div className="bucket-control-field">
-                <TimeInput aria-label="Start time" defaultValue="09:30" />
-              </div>
-            </Peer>
-            <Peer {...inlineInset} name="Date and time" target="input">
-              <div className="bucket-control-field">
-                <DateTimeInput
-                  aria-label="Meeting"
-                  defaultValue="2026-12-11T09:30"
-                />
-              </div>
-            </Peer>
-            <Peer {...inlineInset} name="Textarea" target="textarea">
-              <div className="bucket-control-field">
-                <TextareaInput
-                  aria-label="Notes"
-                  rows={2}
-                  defaultValue={"Ubuntu\nSummit"}
-                />
-              </div>
-            </Peer>
+            <FieldPeer name="Text input">
+              <TextInput aria-label="Name" defaultValue="Ada Lovelace" />
+            </FieldPeer>
+            <FieldPeer name="Select" target="select">
+              <SelectInput aria-label="Release" options={releases} />
+            </FieldPeer>
+            <FieldPeer name="Number input">
+              <NumberInput aria-label="Count" defaultValue={3} />
+            </FieldPeer>
+            <FieldPeer name="Password input">
+              <PasswordInput aria-label="Password" defaultValue="secret" />
+            </FieldPeer>
+            <FieldPeer name="Combobox input" target='input[role="combobox"]'>
+              <ComboboxInput
+                aria-label="Release codename"
+                options={releases}
+                value="noble"
+              />
+            </FieldPeer>
+            <FieldPeer name="Date">
+              <DateInput aria-label="Start date" defaultValue="2026-12-11" />
+            </FieldPeer>
+            <FieldPeer name="Time">
+              <TimeInput aria-label="Start time" defaultValue="09:30" />
+            </FieldPeer>
+            <FieldPeer name="Date and time">
+              <DateTimeInput
+                aria-label="Meeting"
+                defaultValue="2026-12-11T09:30"
+              />
+            </FieldPeer>
+            <FieldPeer name="Textarea" target="textarea">
+              <TextareaInput
+                aria-label="Notes"
+                rows={2}
+                defaultValue={"Ubuntu\nSummit"}
+              />
+            </FieldPeer>
             <Peer
               {...inlineInset}
               name="Keyboard key"

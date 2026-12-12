@@ -14,6 +14,13 @@ type Story = StoryObj<typeof meta>;
 const keepChip = () => undefined;
 const row = { flexWrap: "wrap", inlineSize: "100%" } as const;
 
+const pillInsets = {
+  axis: "inline",
+  measure: "inline",
+  target: ".chip > .pill",
+} as const;
+const badgeInsets = { ...pillInsets, target: ".badge" };
+
 export const PillInline: Story = {
   name: "Examples",
   render: () => (
@@ -24,28 +31,13 @@ export const PillInline: Story = {
       {() => (
         <>
           <Row style={row} useBodyBaseline>
-            <Peer
-              axis="inline"
-              measure="inline"
-              name="Chip"
-              target=".chip > .pill"
-            >
+            <Peer {...pillInsets} name="Chip">
               <Chip value="24.04" />
             </Peer>
-            <Peer
-              axis="inline"
-              measure="inline"
-              name="With trailing Badge"
-              target=".chip > .pill"
-            >
+            <Peer {...pillInsets} name="With trailing Badge">
               <Chip value="VM" badge={<Badge value={1} />} />
             </Peer>
-            <Peer
-              axis="inline"
-              measure="inline"
-              name="With Badge and dismiss"
-              target=".chip > .pill"
-            >
+            <Peer {...pillInsets} name="With Badge and dismiss">
               <Chip
                 value="VM"
                 badge={<Badge value={1} />}
@@ -55,20 +47,10 @@ export const PillInline: Story = {
           </Row>
           <h3 className="h5">Standalone Badge</h3>
           <Row style={row} useBodyBaseline>
-            <Peer
-              axis="inline"
-              measure="inline"
-              name="Multi-character count"
-              target=".badge"
-            >
+            <Peer {...badgeInsets} name="Multi-character count">
               <Badge value={42} />
             </Peer>
-            <Peer
-              axis="inline"
-              measure="inline"
-              name="Single character"
-              target=".badge"
-            >
+            <Peer {...badgeInsets} name="Single character">
               <Badge value={1} />
             </Peer>
           </Row>
