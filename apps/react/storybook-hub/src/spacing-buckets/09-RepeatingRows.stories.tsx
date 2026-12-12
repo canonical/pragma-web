@@ -1,18 +1,22 @@
-import { DataTable, type DataTableColumn } from "@canonical/dataviews-react";
 import { SideNavigation } from "@canonical/react-ds-app";
 import { Button, ContextualMenuItem } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import createMachineSource from "../../../../../packages/react/dataviews/src/storybook/machines/createMachineSource.js";
-import { storyMachines } from "../../../../../packages/react/dataviews/src/storybook/machines/fixtures.js";
-import useMachineProvider from "../../../../../packages/react/dataviews/src/storybook/machines/hooks/useMachineProvider.js";
 import {
   endPhase,
+  MachineTablePeer,
   MixedDataTable,
   rowPadding,
   startPhase,
 } from "./MixedDataTable.js";
-import { BucketPage, bucketStory, Peer, Row, type Tier } from "./measure.js";
+import {
+  BucketPage,
+  bucketStory,
+  Peer,
+  Row,
+  singleGroupNavigation,
+  type Tier,
+} from "./measure.js";
 
 const meta = {
   id: "spacing-buckets-09-repeating-rows",
@@ -31,19 +35,6 @@ const menuLabels = [
   "Restart",
   "Delete",
 ];
-const machineColumns = [
-  {
-    id: "name",
-    header: "Machine",
-    sizing: { kind: "flex", weight: 7, minPx: 140 },
-  },
-  {
-    id: "status",
-    header: "Status",
-    sizing: { kind: "flex", weight: 4, minPx: 80 },
-  },
-] satisfies DataTableColumn[];
-
 function MenuRows() {
   const [active, setActive] = useState(0);
   return (
@@ -81,9 +72,6 @@ function MenuRows() {
 }
 
 function RowComparison({ tier }: { readonly tier: Tier }) {
-  const provider = useMachineProvider({
-    source: () => createMachineSource({ rows: storyMachines.slice(0, 5) }),
-  });
   return (
     <section
       aria-labelledby={`repeating-rows-${tier}`}
@@ -130,45 +118,18 @@ function RowComparison({ tier }: { readonly tier: Tier }) {
             defaultExpanded
             keyboardShortcut={false}
             currentUrl="#machines"
-            root={{
-              key: "root",
-              items: [
-                {
-                  key: "group",
-                  items: rowLabels.map((label) => ({
-                    label,
-                    url: `#${label.toLowerCase()}`,
-                  })),
-                },
-              ],
-            }}
+            root={singleGroupNavigation(
+              rowLabels.map((label) => ({
+                label,
+                url: `#${label.toLowerCase()}`,
+              })),
+            )}
           />
         </Peer>
         <Peer name="ContextualMenu" target=".label" measure="lines">
           <MenuRows />
         </Peer>
-        <Peer
-          name="DataTable"
-          target=".data-table-body-cell, .data-table-header-cell .label"
-          measure="lines"
-        >
-          <div
-            className="ds spacing-control-group"
-            data-repeating-table=""
-            style={{
-              fontSize: "var(--ds-typography-body-font-size)",
-              paddingBlockStart: startPhase,
-              paddingBlockEnd: endPhase,
-            }}
-          >
-            <DataTable
-              label="Machines"
-              provider={provider}
-              columns={machineColumns}
-              style={{ inlineSize: "22rem" }}
-            />
-          </div>
-        </Peer>
+        <MachineTablePeer kind="repeating" />
         <Peer name="Standalone button" target="button">
           <Button importance="secondary">Edit</Button>
         </Peer>

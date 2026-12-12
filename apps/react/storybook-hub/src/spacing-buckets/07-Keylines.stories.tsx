@@ -9,7 +9,13 @@ import {
   useMemo,
   useState,
 } from "react";
-import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
+import {
+  BucketPage,
+  bucketStory,
+  Peer,
+  Row,
+  singleGroupNavigation,
+} from "./measure.js";
 
 const meta = {
   id: "spacing-buckets-07-keylines",
@@ -62,27 +68,21 @@ function Navigation({
       keyboardShortcut={false}
       currentUrl={currentUrl}
       LinkComponent={Link}
-      root={{
-        key: "root",
-        items: [
+      root={singleGroupNavigation(
+        [
           {
-            key: "group",
-            label: "Navigation",
+            key: "project",
+            label: "Project",
+            icon: "folder",
             items: [
-              {
-                key: "project",
-                label: "Project",
-                icon: "folder",
-                items: [
-                  { url: "#overview", label: "Overview" },
-                  { url: "#releases", label: "Releases" },
-                ],
-              },
-              { key: "markless", label: "Settings" },
+              { url: "#overview", label: "Overview" },
+              { url: "#releases", label: "Releases" },
             ],
           },
+          { key: "markless", label: "Settings" },
         ],
-      }}
+        "Navigation",
+      )}
       contextSwitcher={
         showContext
           ? {

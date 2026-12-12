@@ -897,6 +897,7 @@ export function Peer({
   edge,
   axis,
   aside,
+  controlField,
   gridReference,
   children,
 }: {
@@ -914,10 +915,14 @@ export function Peer({
   readonly edge?: string;
   readonly axis?: "inline" | "block";
   readonly aside?: boolean;
+  /** Use the shared control field width, or set a specimen-specific width. */
+  readonly controlField?: boolean | string;
   /** Measured text in an embedded frame, which supplies the frame's grid. */
   readonly gridReference?: string;
   readonly children: ReactNode;
 }): ReactElement {
+  const fieldWidth =
+    typeof controlField === "string" ? controlField : undefined;
   return (
     <div
       data-peer=""
@@ -928,7 +933,16 @@ export function Peer({
       data-grid-reference={gridReference}
       className={aside ? "bucket-peer bucket-peer-aside" : "bucket-peer"}
     >
-      {children}
+      {controlField ? (
+        <div
+          className="bucket-control-field"
+          style={{ inlineSize: fieldWidth }}
+        >
+          {children}
+        </div>
+      ) : (
+        children
+      )}
       {name && <small style={{ maxInlineSize: "20rem" }}>{name}</small>}
     </div>
   );

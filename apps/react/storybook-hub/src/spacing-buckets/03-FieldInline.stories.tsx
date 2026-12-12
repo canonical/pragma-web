@@ -32,8 +32,8 @@ type FieldPeerProps = { name: string; children: ReactNode; target?: string };
 
 function FieldPeer({ name, children, target = "input" }: FieldPeerProps) {
   return (
-    <Peer {...inlineInset} name={name} target={target}>
-      <div className="bucket-control-field">{children}</div>
+    <Peer {...inlineInset} name={name} target={target} controlField>
+      {children}
     </Peer>
   );
 }
