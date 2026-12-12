@@ -51,13 +51,8 @@ function MenuRows() {
       aria-hidden="false"
       aria-label="Contextual menu"
       role="menu"
-      className="ds contextual-menu__surface spacing-control-group"
-      style={{
-        position: "static",
-        fontSize: "var(--ds-typography-body-font-size)",
-        paddingBlockStart: startPhase,
-        paddingBlockEnd: endPhase,
-      }}
+      className="ds contextual-menu__surface"
+      style={{ position: "static" }}
       onKeyDown={(event) => {
         if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
         const step = event.key === "ArrowUp" ? -1 : 1;

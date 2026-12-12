@@ -1,5 +1,3 @@
-@import url("@canonical/styles/spacing-seat.css");
-
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -33,6 +31,64 @@
     );
   }
 
+  /* An exported item can stand alone. The popup supplies the row inset and
+     group closure for its immediate items and submenu triggers. */
+  :where(.ds.contextual-menu-item) {
+    --_contextual-menu-item-offset: calc(
+      (var(--ds-typography-body-line-height) + 1cap) /
+      2
+    );
+    --_contextual-menu-item-nudge: round(
+      nearest,
+      calc(
+        round(
+          up,
+          var(--_contextual-menu-item-offset),
+          var(--ds-spacing-baseline)
+        ) -
+        var(--_contextual-menu-item-offset)
+      ),
+      0.015625px
+    );
+    --_contextual-menu-default-inset: calc(
+      var(--ds-spacing-control-inset) +
+      var(--_contextual-menu-item-nudge)
+    );
+    --_contextual-menu-item-size: calc(
+      var(--ds-typography-body-line-height) +
+      2 *
+      var(--_contextual-menu-default-inset)
+    );
+    --_contextual-menu-item-closure: calc(
+      round(up, var(--_contextual-menu-item-size), var(--ds-spacing-baseline)) -
+      var(--_contextual-menu-item-size)
+    );
+    /* The shared seat override takes precedence over the existing component
+       padding token. Both fall back to the inset for this placement. */
+    --_contextual-menu-seat-inset: var(
+      --ds-control-seat-padding-block,
+      var(
+        --contextual-menu-item-padding-block,
+        var(--_contextual-menu-default-inset)
+      )
+    );
+    border-width: var(--ds-control-seat-border-width, 0);
+    font-size: var(
+      --ds-control-seat-font-size,
+      var(--ds-typography-body-font-size)
+    );
+    line-height: var(
+      --ds-control-seat-line-height,
+      var(--ds-typography-body-line-height)
+    );
+    margin-block: var(--ds-control-seat-margin-block-start, 0)
+      var(
+        --ds-control-seat-margin-block-end,
+        var(--_contextual-menu-item-closure)
+      );
+    padding-block: var(--_contextual-menu-seat-inset);
+  }
+
   .ds.contextual-menu-item {
     --contextual-menu-item-padding-inline: var(--ds-spacing-action);
     display: flex;
@@ -44,8 +100,6 @@
     padding-inline: var(--contextual-menu-item-padding-inline);
     color: var(--contextual-menu-item-color-text);
     background-color: var(--contextual-menu-item-color-background);
-    /* The --dimension-300 (24px) fallback is load-bearing: the typography var's
-       --number-line-height-* reference is unresolved in the built tokens. */
     cursor: pointer;
     user-select: none;
 

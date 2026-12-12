@@ -1,5 +1,3 @@
-@import url("@canonical/styles/spacing-seat.css");
-
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -27,6 +25,29 @@
     }
   }
 
+  /* A portalled surface starts a new group in its trigger’s tier. */
+  :where(.ds.contextual-menu__surface) {
+    /* Custom item renderers and slots can contain shared controls. Their
+       inherited end margin closes with the popup. */
+    --ds-control-seat-margin-block-end: 0px;
+    --_contextual-menu-group-offset: calc(
+      (var(--ds-typography-body-line-height) + 1cap) /
+      2
+    );
+    --_contextual-menu-group-nudge: round(
+      nearest,
+      calc(
+        round(
+          up,
+          var(--_contextual-menu-group-offset),
+          var(--ds-spacing-baseline)
+        ) -
+        var(--_contextual-menu-group-offset)
+      ),
+      0.015625px
+    );
+  }
+
   .ds.contextual-menu__surface {
     position: fixed;
     z-index: var(--z-index-overlay, 100);
@@ -45,89 +66,77 @@
     background-color: var(--color-background);
     box-shadow: var(--contextual-menu-shadow);
 
-    &.spacing-control-group {
-      --_contextual-menu-row-inset: var(--dimension-050, 0.25rem);
-      --_contextual-menu-start: mod(
-        calc(
-          var(--ds-control-group-baseline-nudge) -
-          var(--_contextual-menu-row-inset)
-        ),
-        var(--ds-spacing-baseline)
+    --_contextual-menu-row-inset: var(--dimension-050, 0.25rem);
+    --_contextual-menu-start: mod(
+      calc(
+        var(--_contextual-menu-group-nudge) -
+        var(--_contextual-menu-row-inset)
+      ),
+      var(--ds-spacing-baseline)
+    );
+
+    /* The popup edge stays attached to its anchor. Its own body metrics
+       set the phase inside that edge, and whole-step rows close once. */
+    font-size: var(--ds-typography-body-font-size);
+    block-size: auto;
+    padding-block: var(--_contextual-menu-start)
+      mod(calc(-1 * var(--_contextual-menu-start)), var(--ds-spacing-baseline));
+
+    > .contextual-menu-item,
+    > :where(.submenu-anchor) > .contextual-menu-item {
+      --_contextual-menu-default-inset: var(--_contextual-menu-row-inset);
+      --_contextual-menu-seat-edges: calc(
+        2 *
+        var(--_contextual-menu-seat-inset)
       );
+      align-items: start;
+      box-sizing: border-box;
+      /* The declared body line height retains its fraction even when a
+         browser rounds the rendered line box to a whole pixel. */
+      min-block-size: calc(
+        var(--ds-typography-body-line-height) +
+        var(--_contextual-menu-seat-edges)
+      );
+      block-size: calc-size(auto, round(up, size, var(--ds-spacing-baseline)));
 
-      /* The popup edge stays attached to its anchor. Its own body metrics
-         set the phase inside that edge, and whole-step rows close once. */
-      font-size: var(--ds-typography-body-font-size);
-      block-size: auto;
-      padding-block: var(--_contextual-menu-start)
-        mod(
-          calc(-1 * var(--_contextual-menu-start)),
-          var(--ds-spacing-baseline)
-        );
-
-      > :where(.contextual-menu-item),
-      > :where(.submenu-anchor) > :where(.contextual-menu-item) {
-        --_control-seat-inset: var(--_contextual-menu-row-inset);
-        --_contextual-menu-seat-inset: var(
-          --ds-control-seat-padding-block,
-          var(--ds-control-padding-block)
-        );
-        --_contextual-menu-seat-edges: calc(
-          2 *
-          var(--_contextual-menu-seat-inset)
-        );
-        align-items: start;
-        box-sizing: border-box;
-        /* The declared body line height retains its fraction even when a
-           browser rounds the rendered line box to a whole pixel. */
-        min-block-size: calc(
-          var(--_control-seat-metric-line-height) +
+      @supports not (block-size: calc-size(auto, round(up, size, 1px))) {
+        --_contextual-menu-natural-size: calc(
+          var(
+            --_contextual-menu-content-size,
+            var(--ds-typography-body-line-height)
+          ) +
           var(--_contextual-menu-seat-edges)
         );
-        block-size: calc-size(
-          auto,
-          round(up, size, var(--ds-spacing-baseline))
+
+        /* The line box and both insets can round separately. Allow for
+           their combined subpixel error before adding another grid step.
+           Extra padding stays outside the observed content box. */
+        padding-block-end: calc(
+          var(--_contextual-menu-seat-inset) +
+          max(
+            0px,
+            round(
+              up,
+              calc(var(--_contextual-menu-natural-size) - 0.04px),
+              var(--ds-spacing-baseline)
+            ) -
+            var(--_contextual-menu-natural-size)
+          )
         );
+      }
 
-        @supports not (block-size: calc-size(auto, round(up, size, 1px))) {
-          --_contextual-menu-natural-size: calc(
-            var(
-              --_contextual-menu-content-size,
-              var(--_control-seat-metric-line-height)
-            ) +
-            var(--_contextual-menu-seat-edges)
-          );
+      /* Keep the marks centred on the first body line as the label wraps. */
+      > .icon,
+      > .slot {
+        min-block-size: 1lh;
+        align-content: center;
+      }
 
-          /* The line box and both insets can round separately. Allow for
-             their combined subpixel error before adding another grid step.
-             Extra padding stays outside the observed content box. */
-          padding-block-end: calc(
-            var(--_contextual-menu-seat-inset) +
-            max(
-              0px,
-              round(
-                up,
-                calc(var(--_contextual-menu-natural-size) - 0.04px),
-                var(--ds-spacing-baseline)
-              ) -
-              var(--_contextual-menu-natural-size)
-            )
-          );
-        }
-
-        /* Keep the marks centred on the first body line as the label wraps. */
-        > .icon,
-        > .slot {
-          min-block-size: 1lh;
-          align-content: center;
-        }
-
-        > .caret {
-          margin-block-start: calc(
-            (1lh - var(--ds-typography-body-font-size)) /
-            2
-          );
-        }
+      > .caret {
+        margin-block-start: calc(
+          (1lh - var(--ds-typography-body-font-size)) /
+          2
+        );
       }
     }
 
