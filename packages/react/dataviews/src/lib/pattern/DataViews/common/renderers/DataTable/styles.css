@@ -235,10 +235,18 @@
   .ds.data-table:where(
     :has(> .header > .row > .ds.data-table-select-all-cell)
   ) {
+    /* The default track fits the tier-sized checkbox and both field insets. */
     /* shim: design-tokens size */
     --data-table-selection-track: var(
       --data-table-control-track,
-      var(--size-control-track, var(--dimension-400))
+      max(
+        var(--size-control-track, var(--dimension-400)),
+        calc(
+          var(--ds-typography-body-font-size, 0px) +
+          2 *
+          var(--ds-spacing-field, 0px)
+        )
+      )
     );
   }
 
