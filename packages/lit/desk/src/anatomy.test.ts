@@ -5,6 +5,12 @@ import "./index.js";
 
 const selectors: Record<string, string> = {
   plan: "section",
+  "journey graph": ".network",
+  persona: ".person",
+  "journey choice": ".route",
+  "job choice": ".job",
+  "visit number": ".order",
+  "journey connection": "path",
   "acceptance criterion": ".criteria li",
   "period heading": ".period",
   "period toggle": ".period-toggle",
@@ -153,7 +159,7 @@ describe("Anatomy contracts", () => {
                 },
               ],
             },
-            "article",
+            ".route",
             1,
           ],
           RequestStack: [

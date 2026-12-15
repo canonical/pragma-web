@@ -16,7 +16,7 @@ export interface Journey {
   proposed?: boolean;
 }
 
-export type JourneyView = "lines" | "grid";
+export type JourneyView = "graph" | "lines" | "grid";
 export interface JourneyMapProps {
   label?: string;
   journeys?: readonly Journey[];

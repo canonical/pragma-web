@@ -1,5 +1,7 @@
-import { html, LitElement, nothing, unsafeCSS } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { html, LitElement, nothing, svg, unsafeCSS } from "lit";
+import { customElement, property, state } from "lit/decorators.js";
+import { styleMap } from "lit/directives/style-map.js";
+import { journeyGraph } from "./graph.js";
 import styles from "./styles.css?inline";
 import type {
   Journey,
@@ -32,10 +34,12 @@ export default class JourneyMap extends LitElement implements JourneyMapProps {
   @property() label = "Journeys";
   @property({ attribute: false }) journeys: readonly Journey[] = [];
   @property({ attribute: false }) jobs: readonly string[] = [];
-  @property({ reflect: true }) view: JourneyView = "lines";
+  @property({ reflect: true }) view: JourneyView = "graph";
   @property({ reflect: true }) selected?: string;
 
   private select(job: string) {
+    this.person = undefined;
+    this.route = undefined;
     this.selected = this.selected === job ? undefined : job;
     this.dispatchEvent(
       new CustomEvent("job-select", {
@@ -67,6 +71,83 @@ export default class JourneyMap extends LitElement implements JourneyMapProps {
       </div>
       ${journey.steps.length ? html`<ol>${journey.steps.map((step, index) => this.step(step, index))}</ol>` : html`<p>No steps mapped yet.</p>`}
     </article>`;
+  }
+
+  @state() private person?: string;
+  @state() private route?: string;
+
+  protected willUpdate(changed: Map<PropertyKey, unknown>) {
+    if (changed.has("journeys") || (changed.has("selected") && this.selected)) {
+      this.person = undefined;
+      this.route = undefined;
+    }
+  }
+
+  private trace(person?: string, route?: string) {
+    if (this.selected) this.select(this.selected);
+    this.person = person;
+    this.route = route;
+  }
+
+  private network(jobs: string[], selected?: string) {
+    const { height, endpoints, routeY, personY } = journeyGraph(
+      this.journeys,
+      jobs,
+    );
+    const person = personY.has(this.person ?? "") ? this.person : undefined;
+    const route = this.journeys.find((j) => j.id === this.route);
+    const focused = !!(selected || person || route);
+    const matches = (j: Journey) =>
+      selected
+        ? j.steps.some((s) => s.job === selected)
+        : person
+          ? j.persona === person
+          : !route || j === route;
+    const edge = (
+      x: number,
+      y: number,
+      u: number,
+      v: number,
+      j: Journey,
+      job?: string,
+    ) => {
+      const mid = (x + u) / 2;
+      return svg`<path data-hit=${matches(j) && (!job || !selected || selected === job)} data-proposed=${!!j.proposed} d=${"M" + x + " " + y + "C" + mid + " " + y + " " + mid + " " + v + " " + u + " " + v}/>`;
+    };
+    return html`<div class="scroll" tabindex="0" role="region" aria-label="Personas, journeys and jobs">
+      <div class="network" data-focused=${focused}>
+        <div class="headings"><strong>Personas</strong><strong>Journeys</strong><strong>Jobs</strong></div>
+        <div class="routes" style=${styleMap({ height: height + "px" })}>
+          <svg aria-hidden="true" viewBox=${"0 0 1000 " + height} preserveAspectRatio="none">
+            ${Array.from(routeY, ([j, y]) => edge(160, personY.get(j.persona) ?? 0, 250, y, j))}
+            ${endpoints.map((t) => t.ports.map((port) => edge(550, routeY.get(port.route) ?? 0, 730, port.y, port.route, t.job)))}
+          </svg>
+          ${Array.from(personY, ([name, y]) => html`<button type="button" class="person" style=${styleMap({ top: y + "px" })} data-hit=${this.journeys.some((j) => j.persona === name && matches(j))} aria-pressed=${name === person} @click=${() => this.trace(person === name ? undefined : name)}><span>${name}</span></button>`)}
+          ${Array.from(
+            routeY,
+            ([
+              j,
+              y,
+            ]) => html`<button type="button" class="route" style=${styleMap({ top: y + "px" })} title=${j.label} data-hit=${matches(j)} data-proposed=${!!j.proposed} aria-pressed=${route === j} @click=${() => this.trace(undefined, route === j ? undefined : j.id)}>
+            <small><code>${j.id}</code>${j.proposed ? "Proposed · " : ""}${j.steps.length ? j.steps.length + (j.steps.length === 1 ? " step" : " steps") : "No steps"}</small>
+            <span>${j.label}</span>
+          </button>`,
+          )}
+          ${endpoints.map(
+            ({ job, center, ports }) => html`
+            ${ports.map((port) => html`<span class="order" aria-hidden="true" title=${port.route.id + " · " + job} style=${styleMap({ top: port.y + "px" })} data-hit=${matches(port.route) && (!selected || job === selected)}>${port.order}</span>`)}
+            <button type="button" class="job" title=${job} style=${styleMap({ top: center + "px", height: Math.max(42, ports.length * 24) + "px" })}
+              data-hit=${selected ? job === selected : ports.some((port) => matches(port.route))}
+              data-proposed=${!ports.length} aria-pressed=${job === selected}
+              aria-description=${ports.length ? ports.map((p) => p.route.id + ", step " + p.order).join(". ") : "Unmapped"}
+              @click=${() => this.select(job)}><span>${job}</span>${ports.length ? nothing : html`<em>Unmapped</em>`}</button>
+          `,
+          )}
+        </div>
+      </div>
+    </div>
+    <p class="key">Numbers show step order. Dashed lines mark proposed journeys.</p>
+    ${focused ? this.journeys.filter(matches).map((j) => this.line(j)) : nothing}`;
   }
 
   private matrix(jobs: string[], unmapped: Set<string>) {
@@ -127,9 +208,12 @@ export default class JourneyMap extends LitElement implements JourneyMapProps {
       <header>
         <h2>${this.label}</h2>
         <nav aria-label="Journey views">
+          <button type="button" aria-pressed=${this.view === "graph"} @click=${() => {
+            this.view = "graph";
+          }}>Graph</button>
           <button type="button" aria-pressed=${this.view === "lines"} @click=${() => {
             this.view = "lines";
-          }}>Journeys</button>
+          }}>Sequences</button>
           <button type="button" aria-pressed=${this.view === "grid"} @click=${() => {
             this.view = "grid";
           }}>Job coverage</button>
@@ -141,14 +225,18 @@ export default class JourneyMap extends LitElement implements JourneyMapProps {
             ? html`<strong>${selected}</strong>
           <span>${matches.length ? `In ${matches.map((j) => j.id).join(", ")}` : "No journey yet"}</span>
           <button type="button" @click=${() => this.select(selected)}>Clear</button>`
-            : html`<span>${this.journeys.length} journeys · ${jobs.length} jobs · ${unmapped.size} unmapped</span>
-            <span>Choose a job to trace it.</span>`
+            : this.view === "graph" && (this.person || this.route)
+              ? html`<strong>${this.person ?? this.route}</strong><button type="button" @click=${() => this.trace()}>Clear</button>`
+              : html`<span>${this.journeys.length} journeys · ${jobs.length} jobs · ${unmapped.size} unmapped</span>
+            <span>${this.view === "graph" ? "Choose a persona, journey or job to trace its connections." : "Choose a job to trace it."}</span>`
         }
       </div>
       ${
-        this.view === "grid"
-          ? this.matrix(jobs, unmapped)
-          : html`
+        this.view === "graph" && this.journeys.length
+          ? this.network(jobs, selected)
+          : this.view === "grid"
+            ? this.matrix(jobs, unmapped)
+            : html`
         ${this.journeys.map((journey) => this.line(journey))}
         ${
           unmapped.size

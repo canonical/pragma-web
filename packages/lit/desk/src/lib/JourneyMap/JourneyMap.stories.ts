@@ -61,10 +61,10 @@ const meta = {
     label: "Saturday errands",
     journeys,
     jobs: ["Share a task list"],
-    view: "lines",
+    view: "graph",
   },
   argTypes: {
-    view: { control: "inline-radio", options: ["lines", "grid"] },
+    view: { control: "inline-radio", options: ["graph", "lines", "grid"] },
     journeys: { control: "object" },
     jobs: { control: "object" },
   },
@@ -80,12 +80,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<JourneyMapProps>;
 
-export const Default: Story = {
+export const Default: Story = {};
+export const Sequences: Story = { args: { view: "lines" } };
+export const SharedJob: Story = {
   play: async ({ canvasElement }) => {
     const map = canvasElement.querySelector("desk-journey-map");
     if (!map) throw new Error("Missing journey map");
     await map.updateComplete;
-    const job = map.shadowRoot?.querySelector("li button");
+    const job = map.shadowRoot?.querySelector('.job[title="Find a task"]');
     if (!job) throw new Error("Missing job");
     await userEvent.click(job);
     await expect(
@@ -98,5 +100,72 @@ export const Unmapped: Story = {
   args: {
     journeys: [],
     jobs: ["Create a task", "Export a list", "Review completed tasks"],
+  },
+};
+
+/** A larger shared list with handoffs, repeated visits and uncovered jobs. */
+export const SharedWorkspace: Story = {
+  args: {
+    label: "Planning a neighbourhood dinner",
+    jobs: ["Print a shopping list", "Archive the event"],
+    journeys: [
+      ...journeys,
+      {
+        id: "J4",
+        persona: "Organiser",
+        label: "Is anything still unclaimed?",
+        steps: [
+          { job: "Open the shared list" },
+          { job: "Filter unassigned tasks" },
+          { job: "Open task details" },
+          { job: "Reassign the task" },
+          { job: "Filter unassigned tasks" },
+        ],
+      },
+      {
+        id: "J5",
+        persona: "Helper",
+        label: "What can I do on the way home?",
+        steps: [
+          { job: "Filter unassigned tasks" },
+          { job: "Claim an errand" },
+          { job: "Set a reminder" },
+        ],
+      },
+      {
+        id: "J6",
+        persona: "Helper",
+        label: "How do I show the shopping is done?",
+        steps: [
+          { job: "Find a task" },
+          { job: "Attach the receipt" },
+          { job: "Complete the task" },
+          { job: "Return to the list" },
+        ],
+      },
+      {
+        id: "J7",
+        persona: "Treasurer",
+        label: "Which expenses can I reimburse?",
+        steps: [
+          { job: "Open the shared list" },
+          { job: "Review completed tasks" },
+          { job: "Check receipts" },
+          { job: "Record a payment" },
+        ],
+      },
+      {
+        id: "J8",
+        persona: "Treasurer",
+        label: "What if a receipt is missing?",
+        proposed: true,
+        steps: [
+          { job: "Review completed tasks" },
+          { job: "Check receipts" },
+          { job: "Add a note" },
+          { job: "Set a reminder" },
+        ],
+      },
+    ],
   },
 };

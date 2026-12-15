@@ -23,6 +23,7 @@ async function mount() {
     },
   ];
   map.jobs = ["Find", "Share"];
+  map.view = "lines";
   document.body.append(map);
   await map.updateComplete;
   return map;
@@ -30,6 +31,32 @@ async function mount() {
 
 describe("desk-journey-map", () => {
   afterEach(() => document.body.replaceChildren());
+  it("traces people, journeys and individual visits to a shared job", async () => {
+    const map = await mount();
+    map.view = "graph";
+    await map.updateComplete;
+    const root = map.shadowRoot!;
+    expect(root.querySelectorAll(".person")).toHaveLength(2);
+    expect(root.querySelectorAll(".route")).toHaveLength(2);
+    expect(root.querySelectorAll(".job")).toHaveLength(4);
+    expect(root.querySelectorAll(".order")).toHaveLength(5);
+    expect(root.querySelectorAll("path")).toHaveLength(7);
+    expect(root.querySelectorAll("path[data-proposed=true]")).toHaveLength(3);
+    const click = async (selector: string) => {
+      root.querySelector<HTMLButtonElement>(selector)!.click();
+      await map.updateComplete;
+    };
+    await click(".person");
+    expect(root.querySelectorAll("article")).toHaveLength(1);
+    await click('.job[title="Open"]');
+    expect(root.querySelectorAll("article")).toHaveLength(2);
+    expect(root.querySelectorAll("path[data-hit=true]")).toHaveLength(4);
+    await click(".route");
+    expect(map.selected).toBeUndefined();
+    expect(root.querySelectorAll(".order[data-hit=true]")).toHaveLength(3);
+    await click(".summary button");
+    expect(root.querySelectorAll("article")).toHaveLength(0);
+  });
   it("counts unique jobs and identifies a gap", async () => {
     const map = await mount();
     expect(map.shadowRoot?.querySelector(".summary")?.textContent).toContain(

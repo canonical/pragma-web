@@ -17,4 +17,6 @@ Import `@canonical/lit-desk/JourneyMap`. Each journey gives a persona a goal and
 </script>
 ```
 
+The default `view="graph"` connects personas to their journeys and jobs. Select any node to trace connections and read the matching sequences below. Each visit has its own number, so returning to a job keeps both positions. Dashed connectors mark proposed journeys. Unmapped jobs stay visible without edges.
+
 Use view="lines" for order or view="grid" for coverage. Select a job to locate other occurrences. The optional frame is an ordinary link. A step can include a note. Replace arrays to publish updates.
