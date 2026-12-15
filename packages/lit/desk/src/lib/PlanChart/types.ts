@@ -1,0 +1,58 @@
+/** A task's state is independent of its kind. Unknown states stay visible for review. */
+export type TaskState =
+  | "planned"
+  | "doing"
+  | "done"
+  | "owner"
+  | "apart"
+  | "unknown";
+
+export interface PlanTask {
+  /** Stable identifier, unique within this plan. */
+  id: string;
+  label: string;
+  /** IDs of prerequisites. */
+  needs?: readonly string[];
+  /** A key in the chart's kinds dictionary. */
+  kind?: string;
+  band?: string;
+  /** Target release or calendar period, e.g. "0.10" or "2027 Q1". */
+  period?: string;
+  state?: TaskState;
+  description?: string;
+  /** Observable outcomes displayed in the task inspector. */
+  acceptanceCriteria?: readonly string[];
+  /** Optional link back to the full task. */
+  href?: string;
+  /** Positive remaining effort in a common unit. Every unfinished task defaults to one. */
+  duration?: number;
+}
+
+export interface TaskKind {
+  label: string;
+  /** A short, decorative text mark. The label is always read aloud. */
+  symbol: string;
+  /** CSS color for the task stripe and kind label. */
+  color?: string;
+}
+
+export type PlanView = "graph" | "now" | "table";
+
+export interface PlanChartProps {
+  label?: string;
+  /** ID of the source table or application/json script. */
+  source?: string;
+  /** Explicit tasks take precedence over a table. Replace the array when editing it. */
+  tasks?: readonly PlanTask[];
+  /** Extend or replace individual default kinds, leaving the rest unchanged. */
+  kinds?: Readonly<Record<string, TaskKind>>;
+  view?: PlanView;
+  /** Hide completed tasks in all views, keeping them available in the inspector. */
+  hideDone?: boolean;
+  /** Expand the canvas without losing the selection. */
+  hideInspector?: boolean;
+  /** Group graph columns by period. */
+  byPeriod?: boolean;
+  /** Select a task without changing the URL. */
+  selected?: string;
+}

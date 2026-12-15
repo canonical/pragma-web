@@ -132,7 +132,8 @@
     desk-gallery,
     desk-plan-chart,
     desk-journey-map,
-    desk-request-stack
+    desk-request-stack,
+    desk-grammar-table
   ) {
   grid-column: 1 / -1;
 }

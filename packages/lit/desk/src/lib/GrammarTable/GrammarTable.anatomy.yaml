@@ -1,0 +1,46 @@
+node:
+  uri: apps.component.desk_grammar_table
+  edges:
+    - node:
+        role: fallback
+      relation: { slotName: default, cardinality: "0..*" }
+    - node:
+        role: controls
+        edges:
+          - node:
+              role: search input
+            relation: { cardinality: "1" }
+          - node:
+              role: force selector
+            relation: { cardinality: "1" }
+          - node:
+              role: reset
+            relation: { cardinality: "1" }
+          - node:
+              role: summary
+            relation: { cardinality: "1" }
+      relation: { cardinality: "0..1" }
+    - node:
+        role: matrix
+        edges:
+          - node:
+              role: table
+              edges:
+                - node:
+                    role: entity heading
+                  relation: { cardinality: "0..*" }
+                - node:
+                    role: verb row
+                    edges:
+                      - node:
+                          role: verb heading
+                        relation: { cardinality: "1" }
+                      - node:
+                          role: binding
+                        relation: { cardinality: "1..*" }
+                  relation: { cardinality: "1..*" }
+            relation: { cardinality: "1" }
+          - node:
+              role: selection
+            relation: { cardinality: "1" }
+      relation: { cardinality: "0..1" }

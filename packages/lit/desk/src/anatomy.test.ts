@@ -4,6 +4,43 @@ import { components, readSpec, validate } from "../check-anatomy.mjs";
 import "./index.js";
 
 const selectors: Record<string, string> = {
+  plan: "section",
+  "acceptance criterion": ".criteria li",
+  "period heading": ".period",
+  "period toggle": ".period-toggle",
+  validation: "[role=alert]",
+  canvas: ".canvas",
+  diagram: ".diagram",
+  connections: "svg",
+  dependency: ".edge",
+  task: ".node",
+  lane: ".band",
+  priorities: ".priorities",
+  inspector: "aside",
+  table: "table",
+  "inspector toggle": ".inspector-toggle",
+  "filter toggle": ".hide-done,.critical-toggle",
+  "view choice": "nav > button",
+  journeys: "section",
+  summary: "[role=status]",
+  journey: "article",
+  goal: ".goal",
+  step: "li",
+  requests: "section",
+  "message key": ".key",
+  sequence: ".sequence",
+  actors: ".headings",
+  message: "li",
+  transcript: ".transcript",
+  controls: "[part=controls]",
+  "force selector": "select",
+  reset: "button",
+  matrix: "[part=body]",
+  "entity heading": "thead th:not(:first-child)",
+  "verb row": "tbody tr",
+  "verb heading": "th",
+  binding: ".pick",
+  selection: "aside",
   header: "header",
   "collapse button": "button",
   "search field": "label",
@@ -28,6 +65,7 @@ function match(node: Node, root: Element | ShadowRoot) {
           ? "slot:not([name])"
           : 'slot[name="' + relation.slotName + '"]',
       );
+      if (!slot && relation.cardinality.startsWith("0")) continue;
       expect(slot, relation.slotName).toBeTruthy();
       const assigned = slot?.assignedElements() ?? [];
       if (relation.cardinality.startsWith("1"))
@@ -86,6 +124,65 @@ describe("Anatomy contracts", () => {
           (slot) => slot.name || "default",
         );
         expect(actual.sort()).toEqual(expectedSlots(spec).sort());
+        const fixtures: Record<string, [object, string, number]> = {
+          PlanChart: [
+            {
+              view: "graph",
+              byPeriod: true,
+              tasks: [
+                {
+                  id: "A",
+                  label: "Build",
+                  acceptanceCriteria: ["Works offline"],
+                  period: "0.1",
+                },
+                { id: "B", label: "Test", needs: ["A"] },
+              ],
+            },
+            ".node",
+            2,
+          ],
+          JourneyMap: [
+            {
+              journeys: [
+                {
+                  id: "A",
+                  label: "Learn",
+                  persona: "Reader",
+                  steps: [{ job: "Read" }],
+                },
+              ],
+            },
+            "article",
+            1,
+          ],
+          RequestStack: [
+            {
+              steps: [
+                { kind: "call", from: "User", to: "Desk", label: "Read" },
+              ],
+            },
+            "li",
+            1,
+          ],
+          GrammarTable: [
+            {
+              entities: [{ name: "Page" }],
+              verbs: [{ name: "Read", on: ["Page"] }],
+            },
+            ".pick",
+            1,
+          ],
+        };
+        if (fixtures[component]) {
+          const [data, selector, count] = fixtures[component];
+          Object.assign(host, data);
+          await (host as import("lit").LitElement).updateComplete;
+          match(spec, root);
+          expect(root.querySelectorAll(selector)).toHaveLength(count);
+          if (component === "PlanChart")
+            expect(root.querySelectorAll(".edge")).toHaveLength(1);
+        }
       } finally {
         host.remove();
       }

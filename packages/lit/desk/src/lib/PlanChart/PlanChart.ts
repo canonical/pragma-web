@@ -1,0 +1,525 @@
+import {
+  html,
+  LitElement,
+  nothing,
+  type PropertyValues,
+  svg,
+  unsafeCSS,
+} from "lit";
+import { customElement, property, state } from "lit/decorators.js";
+import { guard } from "lit/directives/guard.js";
+import { styleMap } from "lit/directives/style-map.js";
+import defaultTaskKinds from "./kinds.js";
+import layout from "./layout.js";
+import {
+  analysePlan,
+  type PlanGraph,
+  type Progress,
+  progressLabels,
+  type Task,
+  tasksFromTable,
+} from "./plan.js";
+import styles from "./styles.css?inline";
+import type { PlanChartProps, PlanTask, PlanView, TaskKind } from "./types.js";
+
+const views = { graph: "Graph", now: "What now", table: "Table" } as const;
+
+function linkTo(source?: string) {
+  if (!source) return;
+  try {
+    const url = new URL(source, document.baseURI);
+    if (["https:", "http:", "file:"].includes(url.protocol)) return source;
+  } catch {
+    // An invalid source link must not prevent inspection of the rest of the task.
+  }
+}
+
+/**
+ * Explore a plan as a dependency graph, prioritised work or a table.
+ * Set an element ID to enable links to individual tasks.
+ */
+@customElement("desk-plan-chart")
+export default class PlanChart extends LitElement implements PlanChartProps {
+  static styles = unsafeCSS(styles);
+  @property() label = "Plan";
+  @property({ attribute: "for" }) source?: string;
+  @property({ attribute: false }) tasks?: readonly PlanTask[];
+  @property({ attribute: false }) kinds: Readonly<Record<string, TaskKind>> =
+    {};
+  @property({ reflect: true }) view: PlanView = "graph";
+  @property({ attribute: "hide-done", type: Boolean, reflect: true }) hideDone =
+    false;
+  @property({ attribute: "by-period", type: Boolean, reflect: true }) byPeriod =
+    false;
+  @property({ attribute: "hide-inspector", type: Boolean, reflect: true })
+  hideInspector = false;
+  @property({ reflect: true }) selected?: string;
+  @state() private criticalOnly = false;
+  @state() private sourceTasks: readonly PlanTask[] = [];
+  private plan = analysePlan([]);
+  private sourceObserver?: MutationObserver;
+
+  connectedCallback() {
+    super.connectedCallback();
+    window.addEventListener("hashchange", this.followHash);
+    this.followHash();
+    this.observeSource();
+  }
+
+  disconnectedCallback() {
+    this.drag = undefined;
+    this.sourceObserver?.disconnect();
+    window.removeEventListener("hashchange", this.followHash);
+    super.disconnectedCallback();
+  }
+
+  protected willUpdate(changed: PropertyValues) {
+    if (changed.has("source") || changed.has("tasks")) this.observeSource();
+    if (
+      changed.has("tasks") ||
+      changed.has("source") ||
+      changed.has("sourceTasks")
+    ) {
+      this.plan = analysePlan(this.tasks ?? this.sourceTasks);
+    }
+    const selected = this.selected
+      ? this.plan.graph?.byId.get(this.selected)
+      : undefined;
+    if (
+      selected &&
+      (changed.has("selected") ||
+        changed.has("tasks") ||
+        changed.has("sourceTasks"))
+    ) {
+      if (selected.state === "done") this.hideDone = false;
+      if (!this.plan.graph?.critical.has(selected.id))
+        this.criticalOnly = false;
+    }
+  }
+
+  @state() private sourceError = "";
+  private readSource(root: Element | null) {
+    this.sourceError = "";
+    if (root?.matches('script[type="application/json"]')) {
+      try {
+        this.sourceTasks = JSON.parse(root.textContent || "");
+      } catch {
+        this.sourceError =
+          "Invalid plan JSON. Check the syntax of the task array.";
+        this.sourceTasks = [];
+      }
+    } else this.sourceTasks = root ? tasksFromTable(root) : [];
+  }
+  private observeSource() {
+    this.sourceObserver?.disconnect();
+    this.sourceError = "";
+    if (!this.isConnected || this.tasks !== undefined) return;
+    if (!this.source) {
+      this.sourceTasks = [];
+      return;
+    }
+    const scope = this.getRootNode() as Document | ShadowRoot;
+    const root = scope.getElementById(this.source);
+    this.readSource(root);
+    this.sourceObserver = new MutationObserver((mutations) => {
+      if (root !== scope.getElementById(this.source ?? "")) {
+        this.observeSource();
+        return;
+      }
+      if (root && mutations.some((m) => root.contains(m.target)))
+        this.readSource(root);
+    });
+    this.sourceObserver.observe(scope, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["id"],
+    });
+    if (root)
+      this.sourceObserver.observe(root, {
+        attributes: true,
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributeFilter: [
+          "id",
+          "data-needs",
+          "data-kind",
+          "data-label",
+          "class",
+          "data-title",
+          "data-band",
+          "data-period",
+          "data-release",
+          "data-state",
+          "data-duration",
+          "type",
+          "data-criteria",
+        ],
+      });
+  }
+
+  private get hashPrefix() {
+    return `#${encodeURIComponent(this.id)}/`;
+  }
+
+  private followHash = () => {
+    if (!this.id || !location.hash.startsWith(this.hashPrefix)) return;
+    try {
+      this.selectTask(
+        decodeURIComponent(location.hash.slice(this.hashPrefix.length)),
+      );
+      this.reveal(true);
+    } catch {
+      // Ignore malformed external fragments.
+    }
+  };
+
+  private selectTask(id: string) {
+    this.selected = id;
+    if (this.plan.graph?.byId.get(id)?.state === "done") this.hideDone = false;
+    if (!this.plan.graph?.critical.has(id)) this.criticalOnly = false;
+  }
+  protected updated(changed: PropertyValues) {
+    // Start at the content origin, leaving half a viewport of travel on every side.
+    const viewport = this.renderRoot.querySelector<HTMLElement>(".viewport");
+    const canvas = viewport?.parentElement;
+    if (
+      viewport &&
+      canvas &&
+      (!viewport.hasAttribute("data-ready") ||
+        changed.has("tasks") ||
+        changed.has("byPeriod") ||
+        changed.has("hideDone") ||
+        changed.has("criticalOnly"))
+    ) {
+      canvas.scrollLeft = viewport.clientWidth / 2;
+      canvas.scrollTop = viewport.clientHeight / 2;
+      viewport.setAttribute("data-ready", "");
+    }
+    this.reveal();
+  }
+  private async reveal(scrollPage = false) {
+    await this.updateComplete;
+    const container = this.renderRoot.querySelector(".canvas");
+    const active = this.renderRoot.querySelector<HTMLButtonElement>(
+      '.canvas button[aria-pressed="true"]',
+    );
+    if (!active || !container) return;
+    if (scrollPage && this.selected && this.plan.graph?.byId.has(this.selected))
+      active.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    const box = container.getBoundingClientRect();
+    const item = active.getBoundingClientRect();
+    if (
+      item.top < box.top + (this.byPeriod ? 40 : 0) ||
+      item.bottom > box.bottom
+    )
+      container.scrollTop += item.top - box.top - 48;
+    if (item.left < box.left || item.right > box.right)
+      container.scrollLeft += item.left - box.left - 18;
+  }
+
+  private choose(id: string) {
+    this.selectTask(id);
+    if (this.id) {
+      const hash = this.hashPrefix + encodeURIComponent(id);
+      if (location.hash !== hash) location.hash = hash;
+    }
+    this.reveal();
+    this.dispatchEvent(
+      new CustomEvent("task-select", {
+        detail: { id },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
+  private kind(task: PlanTask): TaskKind {
+    const name = task.kind || "code";
+    const defaults: Readonly<Record<string, TaskKind>> = defaultTaskKinds;
+    if (Object.hasOwn(this.kinds, name))
+      return { color: defaults[name]?.color, ...this.kinds[name] };
+    if (Object.hasOwn(defaults, name)) return defaults[name];
+    return { label: name, symbol: "·" };
+  }
+
+  private badge(progress: Progress) {
+    return html`<span class="status" data-state=${progress}><span aria-hidden="true"></span>${progressLabels[progress]}</span>`;
+  }
+
+  private toggle(
+    name: string,
+    label: string,
+    pressed: boolean,
+    action: () => void,
+    disabled = false,
+  ) {
+    return html`<button type="button" class=${name} aria-pressed=${pressed} ?disabled=${disabled} @click=${action}>${label}</button>`;
+  }
+
+  private toolbar(graph: PlanGraph, done: number) {
+    return html`<header>
+      <h2>${this.label}</h2>
+      <div class="summary">
+        <progress aria-label="Completed tasks" value=${done} max=${this.plan.tasks.length}></progress>
+        <span>${done} of ${this.plan.tasks.length} done</span>
+      </div>
+    </header>
+    <nav aria-label="Plan views">
+      ${(Object.keys(views) as PlanView[]).map(
+        (view) =>
+          html`<button type="button" aria-pressed=${this.view === view} @click=${() => {
+            this.view = view;
+            this.reveal();
+          }}>${views[view]}</button>`,
+      )}
+      <div class="tools">
+        ${this.toggle("hide-done", "Hide done", this.hideDone, () => {
+          this.hideDone = !this.hideDone;
+        })}
+        ${this.toggle(
+          "critical-toggle",
+          "Critical path",
+          this.criticalOnly,
+          () => {
+            this.criticalOnly = !this.criticalOnly;
+          },
+          !graph.critical.size && !this.criticalOnly,
+        )}
+        ${
+          this.view === "graph" && this.plan.tasks.some((t) => t.period)
+            ? this.toggle("period-toggle", "By period", this.byPeriod, () => {
+                this.byPeriod = !this.byPeriod;
+              })
+            : nothing
+        }
+        ${this.toggle(
+          "inspector-toggle",
+          "Details",
+          !this.hideInspector,
+          () => {
+            this.hideInspector = !this.hideInspector;
+          },
+        )}
+      </div>
+    </nav>`;
+  }
+
+  // Keep taps and keyboard activation native. Capture only after intentional movement.
+  private drag?: {
+    id: number;
+    x: number;
+    y: number;
+    left: number;
+    top: number;
+  };
+  private startPan(event: PointerEvent) {
+    if (event.pointerType === "touch" || !event.isPrimary || event.button !== 0)
+      return;
+    const canvas = event.currentTarget as HTMLElement;
+    if (
+      canvas.scrollWidth <= canvas.clientWidth &&
+      canvas.scrollHeight <= canvas.clientHeight
+    )
+      return;
+    this.drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      left: canvas.scrollLeft,
+      top: canvas.scrollTop,
+    };
+  }
+  private pan(event: PointerEvent) {
+    const drag = this.drag;
+    if (!drag || drag.id !== event.pointerId) return;
+    const canvas = event.currentTarget as HTMLElement;
+    if (!(event.buttons & 1)) {
+      this.endPan(event);
+      return;
+    }
+    const dx = event.clientX - drag.x,
+      dy = event.clientY - drag.y;
+    if (!canvas.hasPointerCapture(event.pointerId)) {
+      if (Math.hypot(dx, dy) < 5) return;
+      canvas.setPointerCapture(event.pointerId);
+      canvas.classList.add("panning");
+    }
+    canvas.scrollLeft = drag.left - dx;
+    canvas.scrollTop = drag.top - dy;
+  }
+  private endPan(event: PointerEvent) {
+    if (this.drag?.id !== event.pointerId) return;
+    this.drag = undefined;
+    (event.currentTarget as HTMLElement).classList.remove("panning");
+  }
+
+  private geometry?: {
+    graph: PlanGraph;
+    grouped: boolean;
+    hidden: boolean;
+    critical: boolean;
+    result: ReturnType<typeof layout>;
+  };
+  private diagram(graph: PlanGraph, tasks: Task[], active: string) {
+    const cache = this.geometry;
+    if (
+      !cache ||
+      cache.graph !== graph ||
+      cache.grouped !== this.byPeriod ||
+      cache.hidden !== this.hideDone ||
+      cache.critical !== this.criticalOnly
+    ) {
+      this.geometry = {
+        graph,
+        grouped: this.byPeriod,
+        hidden: this.hideDone,
+        critical: this.criticalOnly,
+        result: layout(graph, tasks, this.byPeriod),
+      };
+    }
+    const { nodes, lanes, links, width, height, groups } =
+      this.geometry!.result;
+    return html`<div class="viewport" style=${styleMap({ height: height + "px" })}><div class="surface"><div class="diagram" style=${styleMap({ width: `${width}px`, height: `${height}px` })}>
+      ${groups.length ? html`<div class="periods">${groups.map((group) => html`<div class="period" style=${styleMap({ width: group.width + "px" })} title=${group.period}><span><strong>${group.period}</strong> · ${group.count}</span></div>`)}</div>` : nothing}
+      ${groups.slice(1).map((group) => html`<div class="divider" aria-hidden="true" style=${styleMap({ left: group.left + "px" })}></div>`)}
+      ${lanes.map((lane) => html`<div class="band" style=${styleMap({ top: `${lane.top}px` })}><span><strong>${lane.band}</strong> · ${lane.tasks.length}</span></div>`)}
+      <svg width=${width} height=${height} aria-hidden="true">
+        <defs>
+          <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L6 3 L0 6Z" /></marker>
+        </defs>
+        ${links.map((link) => svg`<path class="edge" data-near=${link.from === active || link.to === active} marker-end="url(#arrow)" d=${link.d}/>`)}
+      </svg>
+      ${Array.from(nodes.values(), (position) =>
+        guard([position, this.kinds, active === position.task.id], () => {
+          const { x, y, task } = position;
+          const kind = this.kind(task);
+          const progress = graph.progress(task);
+          return html`<button type="button" class="node" data-state=${progress} aria-pressed=${active === task.id}
+          aria-description=${task.period ? "Period " + task.period : nothing} title=${task.label} style=${styleMap({ left: `${x}px`, top: `${y}px`, "--kind": kind.color })} @click=${() => this.choose(task.id)}>
+          <span class="node-top"><code>${task.id}</code><span class="kind"><span aria-hidden="true">${kind.symbol}</span> ${kind.label}</span></span>
+          <span class="node-name">${task.label}</span>
+          ${this.badge(progress)}
+        </button>`;
+        }),
+      )}
+    </div></div></div>`;
+  }
+
+  private priorities(graph: PlanGraph, tasks: Task[], active: string) {
+    return html`<div class="priorities">
+    ${(Object.keys(progressLabels) as Progress[]).map((progress) => {
+      const group = tasks
+        .filter((task) => graph.progress(task) === progress)
+        .sort(
+          (a, b) =>
+            (graph.impact.get(b.id)?.size ?? 0) -
+            (graph.impact.get(a.id)?.size ?? 0),
+        );
+      if (!group.length) return nothing;
+      return html`<details ?open=${progress !== "done" || group.some((t) => t.id === active)}>
+        <summary>${this.badge(progress)} · ${group.length}</summary>
+        <ul>${group.map(
+          (
+            task,
+          ) => html`<li><button type="button" aria-pressed=${active === task.id} @click=${() => this.choose(task.id)}>
+          <code>${task.id}</code> ${task.label}
+          <small>${progress === "waiting" ? `Needs ${task.needs.filter((id) => graph.byId.get(id)?.state !== "done").join(", ")}` : task.band}
+          ${progress !== "done" && graph.impact.get(task.id)?.size ? ` · Holds up ${graph.impact.get(task.id)?.size}` : nothing}</small>
+        </button></li>`,
+        )}</ul>
+      </details>`;
+    })}
+    </div>`;
+  }
+
+  private table(tasks: Task[], graph?: PlanGraph, active?: string) {
+    const periods = tasks.some((t) => t.period);
+    return html`<table>
+      <thead><tr><th>Task</th><th>Workstream</th>${periods ? html`<th>Period</th>` : nothing}<th>Kind</th><th>Status</th><th>Needs</th></tr></thead>
+      <tbody>${tasks.map(
+        (task) => html`<tr>
+        <th scope="row">${graph ? html`<button type="button" aria-pressed=${active === task.id} @click=${() => this.choose(task.id)}><code>${task.id}</code> ${task.label}</button>` : html`${task.id} ${task.label}`}</th>
+        <td>${task.band}</td>${periods ? html`<td>${task.period ?? "Unscheduled"}</td>` : nothing}<td>${this.kind(task).label}</td>
+        <td>${graph ? this.badge(graph.progress(task)) : task.state}</td><td>${task.needs.join(", ") || "—"}</td>
+      </tr>`,
+      )}</tbody>
+    </table>`;
+  }
+
+  private inspector(graph: PlanGraph, task: Task) {
+    const source = linkTo(task.href);
+    const links = (ids: readonly string[]) =>
+      ids.length
+        ? html`<ul>${ids.map((id) => {
+            const related = graph.byId.get(id);
+            if (!related) return nothing;
+            return html`<li><button type="button" @click=${() => this.choose(id)}><code>${id}</code> ${related.label} ${this.badge(graph.progress(related))}</button></li>`;
+          })}</ul>`
+        : "None";
+    const count = graph.impact.get(task.id)?.size;
+    return html`<aside aria-label="Task inspector" aria-live="polite">
+      <div class="node-top"><code>${task.id}</code>${this.badge(graph.progress(task))}</div>
+      <h3>${task.label}</h3>
+      <small>${this.kind(task).label} · ${task.band}${task.period ? " · " + task.period : ""}</small>
+      ${task.description ? html`<p>${task.description}</p>` : nothing}
+      ${count && task.state !== "done" ? html`<p>Holds up <strong>${count}</strong> unfinished ${count === 1 ? "task" : "tasks"}.</p>` : nothing}
+      ${graph.critical.has(task.id) ? html`<p class="critical">On the critical path</p>` : nothing}
+      <dl>
+        ${task.acceptanceCriteria?.length ? html`<dt>Acceptance criteria</dt><dd><ul class="criteria">${task.acceptanceCriteria.map((criterion) => html`<li>${criterion}</li>`)}</ul></dd>` : nothing}
+        <dt>Prerequisites</dt><dd>${links(task.needs)}</dd>
+        <dt>Direct dependents</dt><dd>${links(graph.children.get(task.id) ?? [])}</dd>
+      </dl>
+      <footer>
+        ${source ? html`<a href=${source}>Source row ↗</a>` : nothing}
+        ${this.id ? html`<a href=${this.hashPrefix + encodeURIComponent(task.id)}>Permalink</a>` : nothing}
+      </footer>
+    </aside>`;
+  }
+
+  protected render() {
+    const { tasks, graph, issues } = this.plan;
+    if (this.sourceError || (!tasks.length && issues.length))
+      return html`<p role="alert">${this.sourceError || issues[0]}</p><slot></slot>`;
+    if (!tasks.length)
+      return html`<slot><p role="status">No tasks found. Supply tasks or name a table with data-needs rows.</p></slot>`;
+    if (!graph)
+      return html`<section aria-label=${this.label}>
+      <div role="alert">${issues.map((issue) => html`<p>${issue}</p>`)}</div>
+      <div class="canvas" tabindex="0" role="region" aria-label="Unordered tasks">${this.table(tasks)}</div>
+    </section>`;
+    const done = tasks.filter((t) => t.state === "done").length;
+    const visible = tasks.filter(
+      (t) =>
+        (!this.hideDone || t.state !== "done") &&
+        (!this.criticalOnly || graph.critical.has(t.id)),
+    );
+    const task =
+      visible.find((t) => t.id === this.selected) ??
+      visible.find((t) => t.state === "owner") ??
+      visible.find((t) => t.state === "doing") ??
+      visible.find((t) => graph.progress(t) === "planned") ??
+      visible[0];
+    return html`<section aria-label=${this.label}>
+      ${this.toolbar(graph, done)}
+      ${this.criticalOnly ? html`<p class="trail">${[...graph.critical].join(" → ")} · ${graph.total} remaining units</p>` : nothing}
+      ${
+        task
+          ? html`<div class="workspace">
+        <div class="canvas" tabindex="0" role="region" @pointerdown=${this.view === "graph" ? this.startPan : nothing} @pointermove=${this.pan} @pointerup=${this.endPan} @pointercancel=${this.endPan} @lostpointercapture=${this.endPan} aria-label=${`${this.label} tasks`}>
+          ${this.view === "now" ? this.priorities(graph, visible, task.id) : this.view === "table" ? this.table(visible, graph, task.id) : this.diagram(graph, visible, task.id)}
+        </div>
+        ${this.hideInspector ? nothing : this.inspector(graph, task)}
+      </div>`
+          : html`<p role="status">No tasks match the current view.</p>`
+      }
+    </section>`;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "desk-plan-chart": PlanChart;
+  }
+}

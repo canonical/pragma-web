@@ -31,6 +31,22 @@
       "types": "./dist/types/lib/Gallery/index.d.ts",
       "import": "./dist/esm/Gallery.js"
     },
+    "./PlanChart": {
+      "types": "./dist/types/lib/PlanChart/index.d.ts",
+      "import": "./dist/esm/PlanChart.js"
+    },
+    "./JourneyMap": {
+      "types": "./dist/types/lib/JourneyMap/index.d.ts",
+      "import": "./dist/esm/JourneyMap.js"
+    },
+    "./RequestStack": {
+      "types": "./dist/types/lib/RequestStack/index.d.ts",
+      "import": "./dist/esm/RequestStack.js"
+    },
+    "./GrammarTable": {
+      "types": "./dist/types/lib/GrammarTable/index.d.ts",
+      "import": "./dist/esm/GrammarTable.js"
+    },
     "./desk.css": "./dist/desk.css"
   },
   "files": [
