@@ -102,8 +102,8 @@ nav button {
   font-weight: 550;
 }
 .summary {
-  padding-block: 14px;
-  min-height: 64px;
+  padding-block: 8px;
+  min-height: 48px;
 }
 div:where(.summary) button {
   text-decoration: underline;
@@ -244,7 +244,7 @@ td a {
   grid-template-columns: 25% 48% 27%;
   color: var(--quiet);
   font-size: 0.8125rem;
-  padding-block: 10px;
+  padding-block: 7px;
   border-block: 1px solid var(--line);
 }
 .headings strong {
@@ -276,7 +276,7 @@ td a {
   transform: translateY(-50%);
   background: var(--paper);
   border: 1px solid color-mix(in srgb, var(--quiet) 65%, var(--line));
-  padding: 7px 12px;
+  padding: 5px 10px;
 }
 .routes button span {
   display: -webkit-box;
@@ -288,12 +288,12 @@ td a {
   left: 0;
   width: 16%;
   font-weight: 550;
-  min-height: 44px;
+  min-height: 38px;
 }
 .routes .route {
   left: 25%;
   width: 30%;
-  min-height: 68px;
+  min-height: 56px;
 }
 .route small {
   margin: 0 0 3px;
@@ -302,7 +302,8 @@ td a {
 .routes .job {
   left: 73%;
   width: 27%;
-  padding-block: 2px;
+  padding-block: 0;
+  line-height: 1.17;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -318,9 +319,9 @@ td a {
 .routes .order {
   right: 28%;
   padding: 0 3px;
-  min-width: 21px;
-  height: 21px;
-  line-height: 19px;
+  min-width: 18px;
+  height: 18px;
+  line-height: 16px;
   border-radius: 12px;
   text-align: center;
   color: var(--quiet);
@@ -349,6 +350,6 @@ td a {
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 .key {
-  padding-block: 12px;
+  padding-block: 8px;
   border-top: 1px solid var(--line);
 }

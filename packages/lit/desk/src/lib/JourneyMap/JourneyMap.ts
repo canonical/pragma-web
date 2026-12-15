@@ -134,9 +134,9 @@ export default class JourneyMap extends LitElement implements JourneyMapProps {
           </button>`,
           )}
           ${endpoints.map(
-            ({ job, center, ports }) => html`
+            ({ job, center, ports, jobHeight }) => html`
             ${ports.map((port) => html`<span class="order" aria-hidden="true" title=${port.route.id + " · " + job} style=${styleMap({ top: port.y + "px" })} data-hit=${matches(port.route) && (!selected || job === selected)}>${port.order}</span>`)}
-            <button type="button" class="job" title=${job} style=${styleMap({ top: center + "px", height: Math.max(42, ports.length * 24) + "px" })}
+            <button type="button" class="job" title=${job} style=${styleMap({ top: center + "px", height: jobHeight + "px" })}
               data-hit=${selected ? job === selected : ports.some((port) => matches(port.route))}
               data-proposed=${!ports.length} aria-pressed=${job === selected}
               aria-description=${ports.length ? ports.map((p) => p.route.id + ", step " + p.order).join(". ") : "Unmapped"}

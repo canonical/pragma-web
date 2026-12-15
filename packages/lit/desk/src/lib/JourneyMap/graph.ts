@@ -34,9 +34,11 @@ export function journeyGraph(
       };
     })
     .sort((a, b) => a.rank - b.rank);
-  const size = (n: number) => Math.max(52, n * 24 + 12);
+  const visitPitch = 21;
+  const jobHeight = (n: number) => Math.max(36, n * visitPitch);
+  const size = (n: number) => jobHeight(n) + 7;
   const total = targets.reduce((sum, t) => sum + size(t.ports.length), 0);
-  const height = Math.max(total, 96 * routes.length, 80 * people.length);
+  const height = Math.max(total, 78 * routes.length);
   const gap = targets.length ? (height - total) / targets.length : 0;
   let y = 0;
   const endpoints = targets.map(({ job, ports }) => {
@@ -46,9 +48,10 @@ export function journeyGraph(
     return {
       job,
       center,
+      jobHeight: jobHeight(ports.length),
       ports: ports.map((visit, i) => ({
         ...visit,
-        y: center + (i - (ports.length - 1) / 2) * 24,
+        y: center + (i - (ports.length - 1) / 2) * visitPitch,
       })),
     };
   });
