@@ -205,6 +205,9 @@ footer {
   width: max-content;
   padding: 50cqh 50cqw;
 }
+.plot {
+  position: relative;
+}
 .diagram {
   position: relative;
   isolation: isolate;
@@ -245,6 +248,7 @@ svg {
   position: absolute;
   display: grid;
   contain: layout paint;
+  content-visibility: auto;
   grid-template-rows: 16px 1fr 16px;
   padding: 6px 9px;
   border: 1px solid var(--line);
@@ -491,7 +495,6 @@ tbody th {
   overflow-anchor: none;
   overscroll-behavior-inline: contain;
 }
-.canvas.panning,
-.canvas.panning * {
+.canvas.panning {
   cursor: grabbing;
 }

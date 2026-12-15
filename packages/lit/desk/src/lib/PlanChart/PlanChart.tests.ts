@@ -349,3 +349,27 @@ it("keeps every dependency in both large plans across layouts", () => {
     }
   }
 });
+
+it("keeps task buttons stable when regrouping and filtering large plans", async () => {
+  const chart = document.createElement("desk-plan-chart");
+  chart.tasks = componentReleases();
+  document.body.append(chart);
+  try {
+    await chart.updateComplete;
+    const root = chart.shadowRoot!;
+    const first = root.querySelector<HTMLButtonElement>(".node")!;
+    expect(root.querySelectorAll(".node")).toHaveLength(255);
+    chart.hideDone = true;
+    await chart.updateComplete;
+    expect(first.hidden).toBe(true);
+    expect(root.querySelectorAll(".node")).toHaveLength(149);
+    chart.hideDone = false;
+    chart.byPeriod = true;
+    await chart.updateComplete;
+    expect(first.hidden).toBe(false);
+    expect(root.querySelector(".node")).toBe(first);
+    expect(root.querySelectorAll(".period")).toHaveLength(3);
+  } finally {
+    chart.remove();
+  }
+});

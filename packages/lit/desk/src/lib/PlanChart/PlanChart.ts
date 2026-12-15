@@ -346,8 +346,11 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       canvas.setPointerCapture(event.pointerId);
       canvas.classList.add("panning");
     }
-    canvas.scrollLeft = drag.left - dx;
-    canvas.scrollTop = drag.top - dy;
+    canvas.scrollTo({
+      left: drag.left - dx,
+      top: drag.top - dy,
+      behavior: "instant",
+    });
   }
   private endPan(event: PointerEvent) {
     if (this.drag?.id !== event.pointerId) return;
@@ -379,10 +382,11 @@ export default class PlanChart extends LitElement implements PlanChartProps {
         result: layout(graph, tasks, this.byPeriod),
       };
     }
-    const { nodes, lanes, links, width, height, groups } =
+    const { nodes, lanes, links, width, height, groups, headerHeight } =
       this.geometry!.result;
-    return html`<div class="viewport" style=${styleMap({ height: height + "px" })}><div class="surface"><div class="diagram" style=${styleMap({ width: `${width}px`, height: `${height}px` })}>
+    return html`<div class="viewport" style=${styleMap({ height: height + headerHeight + "px" })}><div class="surface"><div class="diagram" style=${styleMap({ width: `${width}px` })}>
       ${groups.length ? html`<div class="periods">${groups.map((group) => html`<div class="period" style=${styleMap({ width: group.width + "px" })} title=${group.period}><span><strong>${group.period}</strong> · ${group.count}</span></div>`)}</div>` : nothing}
+      <div class="plot" style=${styleMap({ height: height + "px" })}>
       ${groups.slice(1).map((group) => html`<div class="divider" aria-hidden="true" style=${styleMap({ left: group.left + "px" })}></div>`)}
       ${lanes.map((lane) => html`<div class="band" style=${styleMap({ top: `${lane.top}px` })}><span><strong>${lane.band}</strong> · ${lane.tasks.length}</span></div>`)}
       <svg width=${width} height=${height} aria-hidden="true">
@@ -391,20 +395,25 @@ export default class PlanChart extends LitElement implements PlanChartProps {
         </defs>
         ${links.map((link) => svg`<path class="edge" data-near=${link.from === active || link.to === active} marker-end="url(#arrow)" d=${link.d}/>`)}
       </svg>
-      ${Array.from(nodes.values(), (position) =>
-        guard([position, this.kinds, active === position.task.id], () => {
-          const { x, y, task } = position;
+      ${this.plan.tasks.map((task) => {
+        // Keep a stable button per task across filter changes. Moving a task
+        // only changes its coordinates, leaving the label and status intact.
+        const position = nodes.get(task.id);
+        const x = position?.x,
+          y = position?.y;
+        return guard([task, x, y, this.kinds, active === task.id], () => {
+          const visible = !!position;
           const kind = this.kind(task);
           const progress = graph.progress(task);
-          return html`<button type="button" class="node" data-state=${progress} aria-pressed=${active === task.id}
-          aria-description=${task.period ? "Period " + task.period : nothing} title=${task.label} style=${styleMap({ left: `${x}px`, top: `${y}px`, "--kind": kind.color })} @click=${() => this.choose(task.id)}>
+          return html`<button type="button" class=${visible ? "node" : nothing} ?hidden=${!visible} data-state=${progress} aria-pressed=${active === task.id}
+          aria-description=${task.period ? "Period " + task.period : nothing} title=${task.label} style=${styleMap({ left: x === undefined ? undefined : `${x}px`, top: y === undefined ? undefined : `${y}px`, "--kind": kind.color })} @click=${() => this.choose(task.id)}>
           <span class="node-top"><code>${task.id}</code><span class="kind"><span aria-hidden="true">${kind.symbol}</span> ${kind.label}</span></span>
           <span class="node-name">${task.label}</span>
           ${this.badge(progress)}
         </button>`;
-        }),
-      )}
-    </div></div></div>`;
+        });
+      })}
+    </div></div></div></div>`;
   }
 
   private priorities(graph: PlanGraph, tasks: Task[], active: string) {

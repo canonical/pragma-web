@@ -53,7 +53,10 @@ export default function layout(
       count: tasks.length,
     };
   });
-  let height = grouped ? heading : 0;
+  // Keep the period row outside the node coordinate system. Toggling a
+  // heading alone should never invalidate every node and dependency path.
+  const headerHeight = grouped ? heading : 0;
+  let height = 0;
   const nodes = new Map<string, Position>();
   const lanes = [...new Set(visible.map((t) => t.band))].map((band) => {
     const counts = new Map<number, number>();
@@ -116,5 +119,5 @@ export default function layout(
       links.push({ from: id, to: target.task.id, d });
     }
   }
-  return { nodes, lanes, links, width, height, groups };
+  return { nodes, lanes, links, width, height, groups, headerHeight };
 }
