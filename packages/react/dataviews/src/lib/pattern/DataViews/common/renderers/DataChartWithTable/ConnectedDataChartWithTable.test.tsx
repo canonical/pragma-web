@@ -34,6 +34,21 @@ describe("DataViews DataChartWithTable", () => {
     ).toBeInTheDocument();
   });
 
+  it("names the chart and the table's data by the root's labels", () => {
+    render(
+      <DataViews
+        provider={createFacetedFleet()}
+        labels={{ fields: { status: "State", name: "Host name" } }}
+      >
+        <DataChartWithTable
+          chartProps={{ type: "bar", field: "status" }}
+          tableProps={{ columns: [{ id: "name" }], label: "Machines" }}
+        />
+      </DataViews>,
+    );
+    expect(screen.getByRole("figure", { name: "State" })).toBeInTheDocument();
+  });
+
   it("names each table row from a record typed by its columns", () => {
     render(
       <DataViews provider={createFacetedFleet({ count: 1 })}>

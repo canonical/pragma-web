@@ -67,7 +67,13 @@ export default function SummaryButton({
           {messages.filters}, {messages.filtersApplied({ applied })}
         </span>
       )}
-      {applied > 0 && <Badge value={applied} aria-hidden="true" />}
+      {applied > 0 && (
+        <Badge
+          value={applied}
+          title={messages.filtersApplied({ applied })}
+          aria-hidden="true"
+        />
+      )}
     </Button>
   );
 }

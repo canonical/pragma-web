@@ -44,7 +44,7 @@ Three hooks from `@canonical/dataviews-react` read them in React:
 - `useDataViews(collection)` returns the enclosing root's scope: the provider's collection, capabilities, store and commands, less `observe`. It throws outside a root, and throws when the collection is not the one the root's provider was built over.
 - `useDataViewsCell(collection)` reads the scope of one cell. `DataTable` and `DataCards` install that scope around a field's `cell`. A renderer of your own cannot install it, so it hands each row's channels to its own components instead, as step 3 does.
 
-The entry `@canonical/dataviews-core/bindings` holds what the package's renderers share, so that every renderer gives the same answer for the same state. This tutorial uses six of its names:
+The entry `@canonical/dataviews-core/bindings` holds what the package's renderers share, so that every renderer gives the same answer for the same state. This tutorial uses seven of its names:
 
 | Name | What it does |
 | --- | --- |
@@ -53,6 +53,7 @@ The entry `@canonical/dataviews-core/bindings` holds what the package's renderer
 | `DISPLAY_STATUS_PHASES` | Whether each status is `terminal` (a settled outcome) or `transient` (a passing state). |
 | `createRowScopes({ answer, visit, fields })` | One set of channels per row, so a change to one row re-renders that row alone. |
 | `resolveMessages(messages)` | The words a renderer says: English, with the application's messages over it. |
+| `resolveLabels(collection, labels)` | The names a renderer gives the data, and its records' `noun`. |
 | `isDataViewsProvider(value)` | Whether a value is a provider made by `createDataViewsProvider`. |
 
 The bindings entry is for code that binds DataViews to a UI, as a renderer does. An application screen that only places parts does not need it.
@@ -171,9 +172,9 @@ The connected twin takes the collection instead, as the witness `useDataViews` c
 
 <Source code={spellPublicImports(connectedSource)} language="tsx" />
 
-Two things the package's own connected parts read from the root are not public: the root's words and its announcer. So:
+Two things the package's own connected parts read from the root are not public: the root's words, its labels and its announcer. So:
 
-- Pass the same `messages` to your connected renderer as to the root. Hold the record at module scope, so its identity stays the same.
+- Pass the same `messages` and `labels` to your connected renderer as to the root. Hold the record at module scope, so its identity stays the same.
 - Say an outcome where it happens, as the list says a refused sort in its own `role="status"` element. The root's live region carries only what its own parts say.
 
 Here the twin sits in a root beside `DataViews.DataTable`. The search and the pagination move both. A record selected in one is selected in the other.
@@ -186,6 +187,6 @@ Here the twin sits in a root beside `DataViews.DataTable`. The search and the pa
 - The status comes from `resolveDisplayStatus`, and what to draw from `listDisplayEntries`. A terminal status has `role="status"`; a transient one is not announced.
 - Items are keyed by identity, never by position.
 - Row channels come from `createRowScopes`, observed from an effect, with a stable `fields` array.
-- Every word comes from the messages, through `resolveMessages`.
+- Every word comes from the messages, every name from `resolveLabels`.
 - A control is offered only where the source's capabilities allow it, and every refusal's reason is shown.
 - Nothing that needs scripts is drawn before scripts run.

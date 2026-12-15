@@ -84,7 +84,9 @@ export default function FilterButton({
             {label}, {appliedLabel}
           </AssistiveText>
         )}
-        {isApplied && <Badge value={applied} aria-hidden="true" />}
+        {isApplied && (
+          <Badge value={applied} title={appliedLabel} aria-hidden="true" />
+        )}
         <span className="chevron">
           <Icon icon="chevron-down" />
         </span>

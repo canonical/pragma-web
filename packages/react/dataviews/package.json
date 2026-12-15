@@ -76,6 +76,8 @@
     "@biomejs/biome": "2.6.10",
     "@canonical/biome-config": "^0.51.0",
     "@canonical/design-tokens": "^0.51.0",
+    "@canonical/i18n-core": "^0.51.0",
+    "@canonical/i18n-react": "^0.51.0",
     "@canonical/storybook-addon-msw": "^0.51.0",
     "@canonical/storybook-config": "^0.51.0",
     "@canonical/typescript-config": "^0.51.0",

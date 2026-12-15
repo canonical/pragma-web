@@ -8,18 +8,24 @@ const english = resolveMessages();
 
 describe("ListStatus", () => {
   it.each<[DisplayStatus, string]>([
-    [{ status: "failed", reason: "offline" }, english.statusFailed("offline")],
+    [
+      { status: "failed", reason: "offline" },
+      english.statusFailed({ reason: "offline" }),
+    ],
     [
       { status: "refused", reason: "melted is not a status" },
       english.statusRefused("melted is not a status"),
     ],
     [
       { status: "refresh-failed", reason: "offline" },
-      english.statusRefreshFailed("offline"),
+      english.statusRefreshFailed({ reason: "offline" }),
     ],
-    [{ status: "stale", reason: "offline" }, english.statusStale("offline")],
-    [{ status: "no-access" }, english.statusNoAccess],
-    [{ status: "no-results" }, english.statusNoResults],
+    [
+      { status: "stale", reason: "offline" },
+      english.statusStale({ reason: "offline" }),
+    ],
+    [{ status: "no-access" }, english.statusNoAccess({})],
+    [{ status: "no-results" }, english.statusNoResults({})],
     [{ status: "no-data" }, english.statusNoData],
   ])("says a settled %o as a status message", (status, text) => {
     render(<ListStatus status={status} messages={english} />);

@@ -845,7 +845,7 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
     await expect(birch).toBeChecked();
     await expect(birch).toBeFocused();
     const all = page.getByRole("checkbox", {
-      name: "Select all displayed rows",
+      name: "Select all displayed machines",
     });
     await tabTo(page, all);
     await page.keyboard.press("Space");
@@ -906,12 +906,12 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
       await page.keyboard.press("Space");
     }
     await expect(failed).not.toBeChecked();
-    await expect(summary).toHaveText("Showing 1–5 out of 12 rows");
+    await expect(summary).toHaveText("Showing 1–5 out of 12 machines");
     // Space keeps only the failed machines, and the focus where it was.
     await page.keyboard.press("Space");
     await expect(failed).toBeChecked();
     await expect(failed).toBeFocused();
-    await expect(summary).toHaveText("Showing 1–3 out of 3 rows");
+    await expect(summary).toHaveText("Showing 1–3 out of 3 machines");
     // The chart still counts every machine, filtered or not.
     await expect(running).toContainText("6");
   });
@@ -951,17 +951,17 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
     const panel = page.getByRole("region", { name: "Sort" });
     const terms = panel.getByRole("listitem");
     // The story's own play function moves Host up first; start from there.
-    await expect(terms.nth(1)).toHaveText(/^name, ascending/);
-    const coresTerm = terms.filter({ hasText: /^cores/ });
+    await expect(terms.nth(1)).toHaveText(/^Host, ascending/);
+    const coresTerm = terms.filter({ hasText: /^Cores/ });
     const moveUp = coresTerm.getByRole("button", { name: "Move up" });
 
     await tabTo(page, moveUp);
     await page.keyboard.press("Enter");
-    await expect(terms.nth(1)).toHaveText(/^cores, descending/);
+    await expect(terms.nth(1)).toHaveText(/^Cores, descending/);
     await expect(moveUp).toBeFocused();
 
     await page.keyboard.press("Space");
-    await expect(terms.first()).toHaveText(/^cores, descending/);
+    await expect(terms.first()).toHaveText(/^Cores, descending/);
     // Cores is first: its Move up disabled under the focus, which moved on.
     await expect(moveUp).toBeDisabled();
     await expect(
@@ -973,7 +973,7 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
     await page.keyboard.press("Shift+Tab");
     await expect(moveDown).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(terms.nth(1)).toHaveText(/^cores, descending/);
+    await expect(terms.nth(1)).toHaveText(/^Cores, descending/);
     await expect(moveDown).toBeFocused();
   });
 
@@ -989,7 +989,7 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
     await page.keyboard.press("Enter");
     await expect(
       page.getByRole("navigation", { name: "Pagination" }).getByRole("status"),
-    ).toHaveText("Showing 1–12 out of 12 rows");
+    ).toHaveText("Showing 1–12 out of 12 machines");
     // The list empties with the clause, so focus goes to the filters' group.
     await expect(clear).toHaveCount(0);
     await expect(page.getByRole("group", { name: "Filters" })).toBeFocused();
@@ -1003,18 +1003,18 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
       .getByRole("navigation", { name: "Pagination" })
       .getByRole("status");
     // The story's own play function has already kept the failed machines.
-    await expect(summary).toHaveText("Showing 1–3 out of 3 rows");
+    await expect(summary).toHaveText("Showing 1–3 out of 3 machines");
     const host = page.getByRole("textbox", { name: "Host contains" });
     await tabTo(page, host);
     // Characters, not a shortcut: the input's own text is the query.
     await page.keyboard.type("fir");
-    await expect(summary).toHaveText("Showing row 1 out of 1");
+    await expect(summary).toHaveText("Showing machine 1 out of 1");
     await expect(host).toBeFocused();
     await page.keyboard.press("Tab");
     const clear = page.getByRole("button", { name: "Clear Host contains" });
     await expect(clear).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(summary).toHaveText("Showing 1–3 out of 3 rows");
+    await expect(summary).toHaveText("Showing 1–3 out of 3 machines");
     await expect(host).toHaveValue("");
     // The clear control leaves with the text; focus moves to the input.
     await expect(clear).toHaveCount(0);
@@ -1029,11 +1029,11 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
       .getByRole("navigation", { name: "Pagination" })
       .getByRole("status");
     // The story's own play function has already moved failed to none-of.
-    await expect(summary).toHaveText("Showing 1–5 out of 9 rows");
+    await expect(summary).toHaveText("Showing 1–5 out of 9 machines");
     const excluded = page.getByRole("group", { name: "Status is none of" });
     await tabTo(page, excluded.getByRole("checkbox", { name: "failed" }));
     await page.keyboard.press("Space");
-    await expect(summary).toHaveText("Showing 1–5 out of 12 rows");
+    await expect(summary).toHaveText("Showing 1–5 out of 12 machines");
     // The none-of group leaves with its last option; focus is the filters'.
     await expect(excluded).toHaveCount(0);
     await expect(page.getByRole("group", { name: "Filters" })).toBeFocused();
@@ -1041,13 +1041,13 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
     const failed = included.getByRole("checkbox", { name: "failed" });
     await tabTo(page, failed);
     await page.keyboard.press("Space");
-    await expect(summary).toHaveText("Showing 1–3 out of 3 rows");
+    await expect(summary).toHaveText("Showing 1–3 out of 3 machines");
     const move = page.getByRole("button", {
       name: "Match none of these instead",
     });
     await tabTo(page, move);
     await page.keyboard.press("Enter");
-    await expect(summary).toHaveText("Showing 1–5 out of 9 rows");
+    await expect(summary).toHaveText("Showing 1–5 out of 9 machines");
     await expect(page.getByRole("group", { name: "Filters" })).toBeFocused();
   });
 
@@ -1058,7 +1058,7 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
     const summary = page
       .getByRole("navigation", { name: "Pagination" })
       .getByRole("status");
-    await expect(summary).toHaveText("Showing 1–3 out of 3 rows");
+    await expect(summary).toHaveText("Showing 1–3 out of 3 machines");
     // The select beside the input chooses how it matches: from contains,
     // two steps down is starts with.
     const how = page.getByRole("combobox", { name: "How Host matches" });
@@ -1070,7 +1070,7 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
     await page.keyboard.press("Tab");
     await expect(host).toBeFocused();
     await page.keyboard.type("b");
-    await expect(summary).toHaveText("Showing row 1 out of 1");
+    await expect(summary).toHaveText("Showing machine 1 out of 1");
     await expect(host).toBeFocused();
     await page.keyboard.press("Tab");
     const clear = page.getByRole("button", {
@@ -1078,7 +1078,7 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
     });
     await expect(clear).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(summary).toHaveText("Showing 1–3 out of 3 rows");
+    await expect(summary).toHaveText("Showing 1–3 out of 3 machines");
     await expect(host).toBeFocused();
   });
 

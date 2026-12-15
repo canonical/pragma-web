@@ -10,11 +10,11 @@ describe("constants", () => {
       expect(SERVER_BACKED_COLUMNS_CODE).toBe(`const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host", sortable: true },
-    { field: "status", header: "Status", sortable: true },
-    { field: "cores", header: "Cores", sortable: true },
-    { field: "region", header: "Region", sortable: true },
-    { field: "owner", header: "Owner", sortable: true },
+    { field: "name", sortable: true },
+    { field: "status", sortable: true },
+    { field: "cores", sortable: true },
+    { field: "region", sortable: true },
+    { field: "owner", sortable: true },
   ],
 });`);
     });
@@ -24,15 +24,7 @@ describe("constants", () => {
     it("spells the composition the server-backed screen renders", () => {
       expect(SERVER_BACKED_RENDER_CODE).toBe(`<DataViews provider={provider}>
   <DataViews.Search label="Search machines" />
-  <DataViews.Filters
-    labels={{
-      status: "Status",
-      cores: "Cores",
-      name: "Host",
-      region: "Region",
-      owner: "Owner",
-    }}
-  />
+  <DataViews.Filters />
   <DataViews.DataTable
     columns={columns}
     label="Machines"

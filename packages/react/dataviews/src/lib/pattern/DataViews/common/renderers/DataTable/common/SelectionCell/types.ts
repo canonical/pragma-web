@@ -11,12 +11,12 @@ type OwnProps<TRow extends object> = {
     DataViewsProvider<readonly SchemaFieldDefinition[], TRow>,
     "store"
   >;
-  /** The row's channels: its record, for the name, and its identity. */
+  /** The row's channels: its identity, which the checkbox toggles. */
   readonly channels: RowChannels<TRow>;
   /** Whether the row is selected, as the row itself reads it. */
   readonly selected: boolean;
-  /** The record's name, which the checkbox's name is built from. */
-  readonly getRowLabel: (row: TRow, rowId: string) => string;
+  /** The record's name, as its row works it out. */
+  readonly name: string;
 };
 
 /**

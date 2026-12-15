@@ -5,6 +5,7 @@
  * object serves every request and every root.
  */
 
+import type { RecordNoun } from "../messages/index.js";
 import type { RowIdentifier, RowRecord } from "../rows/index.js";
 import type { Schema, SchemaFieldDefinition } from "../schema/index.js";
 
@@ -92,6 +93,12 @@ export type CollectionConfig<
    * inert, since there is only the one type for it to apply to.
    */
   readonly discriminator?: DiscriminatorField<TFields, TRow> | undefined;
+  /**
+   * What the records are called by default, in one language: "machine",
+   * "machines". A root's `labels` overrides it per locale; left out, each
+   * message uses its own word.
+   */
+  readonly noun?: RecordNoun | undefined;
 };
 
 /**
@@ -117,4 +124,6 @@ export type Collection<
    * collection's — it is the `appliesTo` of that field's own definition.
    */
   readonly types: RecordTypes | null;
+  /** What the records are called by default; undefined says nothing. */
+  readonly noun: RecordNoun | undefined;
 };

@@ -1,6 +1,9 @@
 import { CheckboxInput } from "@canonical/react-ds-global-form";
 import { type ReactElement, useContext, useId } from "react";
-import { MessagesContext } from "../../../../../../../common/index.js";
+import {
+  DataLabelsContext,
+  MessagesContext,
+} from "../../../../../../../common/index.js";
 import {
   useDataViewsValue,
   useSelectAllOnPage,
@@ -26,6 +29,7 @@ export default function SelectAllOnPage({
   ...rest
 }: SelectAllOnPageProps): ReactElement {
   const messages = useContext(MessagesContext);
+  const { noun } = useContext(DataLabelsContext);
   const ids = useDataViewsValue(displayed);
   const { checked, mixed, toggle } = useSelectAllOnPage(visit, ids);
   const inputId = useId();
@@ -50,7 +54,7 @@ export default function SelectAllOnPage({
         checked={checked}
         onChange={toggle}
       />
-      <label htmlFor={inputId}>{messages.selectAllRows}</label>
+      <label htmlFor={inputId}>{messages.selectAllRows({ noun })}</label>
     </div>
   );
 }

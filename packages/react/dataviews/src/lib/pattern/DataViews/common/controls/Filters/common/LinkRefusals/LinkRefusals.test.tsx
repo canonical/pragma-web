@@ -59,8 +59,11 @@ const follow = (params: string) => {
 const mount = (params: string) => {
   const followed = follow(params);
   const view = render(
-    <DataViews provider={followed.provider}>
-      <Filters labels={{ status: "Status", cpu: "Cores" }} />
+    <DataViews
+      provider={followed.provider}
+      labels={{ fields: { status: "Status", cpu: "Cores" } }}
+    >
+      <Filters />
     </DataViews>,
   );
   const release = followed.provider.observe();
@@ -93,7 +96,7 @@ describe("LinkRefusals", () => {
     const items = within(findRefusalList()).getAllByRole("listitem");
     expect(items.map((item) => item.firstChild?.textContent)).toEqual([
       'Page: "0" is not a positive integer.',
-      'Rows per page: "0" is not a positive integer.',
+      'Items per page: "0" is not a positive integer.',
       "Status: this source cannot group.",
     ]);
     expect(within(findRefusalList()).queryByRole("button")).toBeNull();
@@ -141,8 +144,11 @@ describe("LinkRefusals", () => {
 
   it("hands a focused Clear link's focus to its button once scripts take over", async () => {
     const tree = (
-      <DataViews provider={follow("status=melted&cpu__gte=lots").provider}>
-        <Filters labels={{ status: "Status", cpu: "Cores" }} />
+      <DataViews
+        provider={follow("status=melted&cpu__gte=lots").provider}
+        labels={{ fields: { status: "Status", cpu: "Cores" } }}
+      >
+        <Filters />
       </DataViews>
     );
     const container = document.createElement("div");

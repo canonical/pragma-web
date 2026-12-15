@@ -11,7 +11,7 @@
 import { createCollection } from "@canonical/dataviews-core";
 import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import buildBarMachines from "./buildBarMachines.js";
-import { SERVER_BACKED_DECLARATIONS } from "./constants.js";
+import { MACHINE_NOUN, SERVER_BACKED_DECLARATIONS } from "./constants.js";
 import type {
   BarMachine,
   Machine,
@@ -135,21 +135,24 @@ export const storyMachines = [
  * The machine collection, declared once at module scope: its schema —
  * every field with its kind, which decides both the filter control a field
  * offers (text is filtered by what it contains) and how an ordered term over
- * it compares — and the identity every machine carries. It is the witness
- * every story's provider is built over and every custom child names.
+ * it compares — its default labels, and the identity every machine
+ * carries. It is the witness every story's provider is built over and
+ * every custom child names.
  */
 export const machineCollection = createCollection({
   identify: (machine: Machine) => machine.id,
+  noun: MACHINE_NOUN,
   fields: [
     {
       field: "status",
       kind: "choices",
+      label: "Status",
       options: ["running", "failed", "pending"],
     },
-    { field: "cores", kind: "number", min: 1 },
-    { field: "name", kind: "text" },
-    { field: "region", kind: "text" },
-    { field: "owner", kind: "text" },
+    { field: "cores", kind: "number", label: "Cores", min: 1 },
+    { field: "name", kind: "text", label: "Host" },
+    { field: "region", kind: "text", label: "Region" },
+    { field: "owner", kind: "text", label: "Owner" },
   ],
 });
 
@@ -186,15 +189,18 @@ export const spareMachines = [
 
 /**
  * The spare machines' collection: a text name, memory measured in MiB and
- * typed in MiB or GiB, whether an owner is set, and a list of tags.
+ * typed in MiB or GiB, whether an owner is set, and a list of tags, each
+ * with its label.
  */
 export const spareMachineCollection = createCollection({
   identify: (machine: SpareMachine) => machine.id,
+  noun: MACHINE_NOUN,
   fields: [
-    { field: "name", kind: "text" },
+    { field: "name", kind: "text", label: "Host" },
     {
       field: "memory",
       kind: "number",
+      label: "Memory",
       min: 0,
       units: {
         base: "MiB",
@@ -204,10 +210,11 @@ export const spareMachineCollection = createCollection({
         ],
       },
     },
-    { field: "owner", kind: "presence" },
+    { field: "owner", kind: "presence", label: "Owner" },
     {
       field: "tags",
       kind: "choices",
+      label: "Tags",
       options: ["ex-gpu", "ex-nvme"],
       multiple: true,
     },
@@ -224,6 +231,7 @@ export const barMachines: readonly BarMachine[] = buildBarMachines();
  */
 export const barMachineCollection = createCollection({
   identify: (machine: BarMachine) => machine.id,
+  noun: MACHINE_NOUN,
   fields: [
     {
       field: "status",
@@ -274,6 +282,7 @@ export const pooledMachines: readonly PooledMachine[] = barMachines.map(
  */
 export const pooledMachineCollection = createCollection({
   identify: (machine: PooledMachine) => machine.id,
+  noun: MACHINE_NOUN,
   fields: [
     ...barMachineCollection.schema.fields,
     { field: "pool", kind: "choices", options: POOLS },

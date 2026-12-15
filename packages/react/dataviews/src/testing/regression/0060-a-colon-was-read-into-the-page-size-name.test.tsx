@@ -16,9 +16,9 @@ describe("regression 0060 — a colon was read into the page size name", () => {
     const { provider } = createMachineProvider();
     render(<PaginationBar provider={provider} />);
     const size = screen.getByRole<HTMLSelectElement>("combobox", {
-      name: "Rows per page",
+      name: "Items per page",
     });
-    expect(size).toHaveAccessibleName("Rows per page");
+    expect(size).toHaveAccessibleName("Items per page");
     // The label's own words: what a reader hears is the name above, and a
     // colon anywhere else in the bar is not this case's business.
     expect(size.labels?.item(0)?.textContent ?? "").not.toContain(":");

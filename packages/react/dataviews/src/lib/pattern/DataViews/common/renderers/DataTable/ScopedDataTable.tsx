@@ -26,7 +26,10 @@ import {
   useMemo,
   useRef,
 } from "react";
-import { MessagesContext } from "../../../../../common/index.js";
+import {
+  DataLabelsContext,
+  MessagesContext,
+} from "../../../../../common/index.js";
 import {
   useDataViewsValue,
   useIsHydrated,
@@ -42,6 +45,7 @@ import {
 import {
   assertColumnsOver,
   describeStatus,
+  headFields,
   readFieldName,
 } from "../../../../../utils/index.js";
 import { VIRTUALIZED } from "../../../../../virtualization/constants.js";
@@ -59,7 +63,11 @@ import {
   StatusRow,
   TableBody,
 } from "./common/index.js";
-import { areColumnModelsEqual, readSizing } from "./common/utils/index.js";
+import {
+  areColumnModelsEqual,
+  pinRowHeader,
+  readSizing,
+} from "./common/utils/index.js";
 import {
   useColumnArrangement,
   useColumnManagement,
@@ -91,9 +99,6 @@ const isDrawn = (node: ReactNode): boolean =>
 
 /** One identity for a source that orders by nothing. */
 const NO_SORTABLE_FIELDS: readonly string[] = Object.freeze([]);
-
-/** A record answers to its own identity until the caller names it better. */
-const labelRowById = (_row: object, rowId: string): string => rowId;
 
 /**
  * The body a virtualization descriptor carries, given what a virtualized body
@@ -129,15 +134,16 @@ export default function ScopedDataTable<
   TRow extends object = RowRecord,
 >({
   provider,
-  columns,
+  columns: declaredColumns,
   label,
   selectable = false,
-  getRowLabel = labelRowById,
+  getRowLabel,
   renderStatus,
   virtualization,
   settings,
   footer,
   messages,
+  names,
   announce,
   announcer,
   id,
@@ -160,19 +166,31 @@ export default function ScopedDataTable<
     hasSettings,
     { id },
   );
-  assertColumnsOver(columns, provider.collection, "DataTable");
+  assertColumnsOver(declaredColumns, provider.collection, "DataTable");
+  // Each column headed, its own header or its field's label, and the row
+  // header never hidden.
+  const columns = useMemo(
+    () => pinRowHeader(headFields(declaredColumns, names)),
+    [declaredColumns, names],
+  );
   // Observed for as long as the table is mounted: a standalone table is a
   // mount that reads the provider, and the ref-count makes a table inside
   // a root that already observes cost nothing.
   useEffect(() => provider.observe(), [provider]);
   const { readApplicability } = readProviderHost(provider);
   const { collection } = provider;
-  // The types a field applies to, read with its heading; null on a
-  // collection of one type, where every field applies.
-  const readScope = (field: string): readonly string[] | null =>
-    collection.types === null
+  // The types a field applies to, each by its option label, read with its
+  // heading; null on a collection of one type, where every field applies.
+  const readScope = (field: string): readonly string[] | null => {
+    const { types } = collection;
+    if (types === null) {
+      return null;
+    }
+    const scope = collection.schema.findField(field)?.appliesTo;
+    return scope === undefined
       ? null
-      : (collection.schema.findField(field)?.appliesTo ?? null);
+      : scope.map((type) => names.readOptionLabel(types.field, type));
+  };
   // Sorting is offered from the same declaration Filters reads.
   const declared = provider.capabilities;
   const sortableFields =
@@ -262,6 +280,7 @@ export default function ScopedDataTable<
     query.slice,
     query.window,
     messages,
+    names,
     announce,
   );
 
@@ -326,8 +345,9 @@ export default function ScopedDataTable<
 
   // The messages' words for a status, unless the caller renders its own.
   const describe = useCallback(
-    (shown: DisplayStatus) => describeStatus(shown, messages),
-    [messages],
+    (shown: DisplayStatus) =>
+      describeStatus(shown, messages, { noun: names.noun }),
+    [messages, names],
   );
   const statusRenderer = renderStatus ?? describe;
   // Held behind one identity: a status renderer written inline must not
@@ -409,117 +429,121 @@ export default function ScopedDataTable<
 
   return (
     <MessagesContext value={messages}>
-      <div
-        {...rest}
-        ref={attachFrame}
-        className={[componentCssClassName, className].filter(Boolean).join(" ")}
-        style={style}
-      >
-        {/* A native table, drawn on one shared track list: its stylesheet
-            lays rows out as grids, so no row sizes itself by its content. */}
-        <table
-          {...tableRest}
-          tabIndex={tabIndex}
-          id={id}
-          ref={attachTable}
-          className={[
-            tableCssClassName,
-            // A virtualized table is its own bounded scroll viewport.
-            virtualization === undefined ? null : "bounded",
-            tableClassName,
-          ]
+      <DataLabelsContext value={names}>
+        <div
+          {...rest}
+          ref={attachFrame}
+          className={[componentCssClassName, className]
             .filter(Boolean)
             .join(" ")}
-          style={geometryStyle}
-          aria-label={label}
-          aria-busy={busy}
-          // Every logical row, the header's included, so a row a virtualized
-          // table has not mounted is still counted.
-          aria-rowcount={
-            virtualization === undefined ? undefined : entries.length + 1
-          }
+          style={style}
         >
-          <thead className="header">
-            <tr
-              ref={headerRow}
-              className="row"
-              aria-rowindex={virtualization === undefined ? undefined : 1}
-            >
-              {selectable ? (
-                <SelectAllCell
-                  visit={provider.store.visit}
-                  ids={scopes.ids}
-                  reserve={geometry.reserve}
-                />
-              ) : null}
-              {rendered.map((column, position) => {
-                const field = readFieldName(column);
-                const sortable = isSortable(column);
-                return (
-                  <HeaderCell
-                    key={column.id}
-                    column={column}
-                    sortable={sortable}
-                    scope={readScope(field)}
-                    precedence={headerSort.precedences.get(field) ?? null}
-                    primary={column.id === headerSort.primaryColumnId}
-                    // Spelled only while it is rendered: once scripts take over
-                    // the header is a button, and nothing reads a destination.
-                    destination={
-                      sortable && !hydrated
-                        ? headerSort.spellDestination(column.id)
-                        : null
-                    }
-                    hydrated={hydrated}
-                    reason={headerSort.readReason(column.id)}
-                    onClearRefusal={headerSort.clearRefusal}
-                    onSort={headerSort.sortColumn}
-                    removable={headerSort.stated.has(field)}
-                    onPlace={headerSort.placeColumn}
-                    onRemoveFromSort={headerSort.removeFromSort}
-                    offers={readOffers(column.id)}
-                    columnsReason={reason}
-                    onChangeColumn={changeColumn}
-                    interaction={interaction}
-                    resizable={isResizable(column, position)}
-                    bounds={readSizingBounds(layout.readDeclared(column.id))}
-                    // Solved for every rendered column, in the same order.
-                    width={assertInvariant(
-                      geometry.widths.at(position),
-                      "a solved width for every rendered column",
-                    )}
-                    labelId={`${baseId}-${column.id}`}
-                    announce={announce}
+          {/* A native table, drawn on one shared track list: its stylesheet
+            lays rows out as grids, so no row sizes itself by its content. */}
+          <table
+            {...tableRest}
+            tabIndex={tabIndex}
+            id={id}
+            ref={attachTable}
+            className={[
+              tableCssClassName,
+              // A virtualized table is its own bounded scroll viewport.
+              virtualization === undefined ? null : "bounded",
+              tableClassName,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            style={geometryStyle}
+            aria-label={label}
+            aria-busy={busy}
+            // Every logical row, the header's included, so a row a virtualized
+            // table has not mounted is still counted.
+            aria-rowcount={
+              virtualization === undefined ? undefined : entries.length + 1
+            }
+          >
+            <thead className="header">
+              <tr
+                ref={headerRow}
+                className="row"
+                aria-rowindex={virtualization === undefined ? undefined : 1}
+              >
+                {selectable ? (
+                  <SelectAllCell
+                    visit={provider.store.visit}
+                    ids={scopes.ids}
+                    reserve={geometry.reserve}
                   />
-                );
-              })}
-              {hasSettings ? (
-                <SettingsCell
-                  settings={settings}
-                  menu={menu}
-                  reserve={geometry.reserve}
-                />
-              ) : null}
-            </tr>
-          </thead>
-          {virtualization === undefined ? (
-            <TableBody entries={entries} renderEntry={renderEntry} />
-          ) : (
-            renderVirtualizedBody(virtualization, {
-              entries,
-              renderEntry,
-              answer: provider.store.answer.state,
-              tracks: geometry.template,
-            })
-          )}
-        </table>
-        {footerDrawn ? (
-          <div ref={footerBox} className="footer">
-            {footer}
-          </div>
-        ) : null}
-        {announcer}
-      </div>
+                ) : null}
+                {rendered.map((column, position) => {
+                  const field = readFieldName(column);
+                  const sortable = isSortable(column);
+                  return (
+                    <HeaderCell
+                      key={column.id}
+                      column={column}
+                      sortable={sortable}
+                      scope={readScope(field)}
+                      precedence={headerSort.precedences.get(field) ?? null}
+                      primary={column.id === headerSort.primaryColumnId}
+                      // Spelled only while it is rendered: once scripts take over
+                      // the header is a button, and nothing reads a destination.
+                      destination={
+                        sortable && !hydrated
+                          ? headerSort.spellDestination(column.id)
+                          : null
+                      }
+                      hydrated={hydrated}
+                      reason={headerSort.readReason(column.id)}
+                      onClearRefusal={headerSort.clearRefusal}
+                      onSort={headerSort.sortColumn}
+                      removable={headerSort.stated.has(field)}
+                      onPlace={headerSort.placeColumn}
+                      onRemoveFromSort={headerSort.removeFromSort}
+                      offers={readOffers(column.id)}
+                      columnsReason={reason}
+                      onChangeColumn={changeColumn}
+                      interaction={interaction}
+                      resizable={isResizable(column, position)}
+                      bounds={readSizingBounds(layout.readDeclared(column.id))}
+                      // Solved for every rendered column, in the same order.
+                      width={assertInvariant(
+                        geometry.widths.at(position),
+                        "a solved width for every rendered column",
+                      )}
+                      labelId={`${baseId}-${column.id}`}
+                      announce={announce}
+                    />
+                  );
+                })}
+                {hasSettings ? (
+                  <SettingsCell
+                    settings={settings}
+                    menu={menu}
+                    reserve={geometry.reserve}
+                  />
+                ) : null}
+              </tr>
+            </thead>
+            {virtualization === undefined ? (
+              <TableBody entries={entries} renderEntry={renderEntry} />
+            ) : (
+              renderVirtualizedBody(virtualization, {
+                entries,
+                renderEntry,
+                answer: provider.store.answer.state,
+                tracks: geometry.template,
+              })
+            )}
+          </table>
+          {footerDrawn ? (
+            <div ref={footerBox} className="footer">
+              {footer}
+            </div>
+          ) : null}
+          {announcer}
+        </div>
+      </DataLabelsContext>
     </MessagesContext>
   );
 }

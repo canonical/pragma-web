@@ -45,7 +45,7 @@ const mount = (
 
 const getCheckbox = (): HTMLInputElement =>
   screen.getByRole<HTMLInputElement>("checkbox", {
-    name: "Select all displayed rows",
+    name: "Select all displayed items",
   });
 
 describe("SelectAllCell", () => {

@@ -19,7 +19,7 @@ const renderControl = (ids: readonly string[] = ["m-1", "m-2"]) => {
 /** The control's checkbox, named for its scope. */
 const readCheckbox = (): HTMLInputElement =>
   screen.getByRole<HTMLInputElement>("checkbox", {
-    name: "Select all displayed rows",
+    name: "Select all displayed items",
   });
 
 describe("SelectAllOnPage", () => {
@@ -61,7 +61,7 @@ describe("SelectAllOnPage", () => {
       empty.provider.store.visit.selection.add(["elsewhere"]);
     });
     const boxes = screen.getAllByRole<HTMLInputElement>("checkbox", {
-      name: "Select all displayed rows",
+      name: "Select all displayed items",
     });
     expect(boxes.at(1)?.checked).toBe(false);
     expect(boxes.at(1)?.indeterminate).toBe(false);
