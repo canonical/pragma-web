@@ -20,16 +20,16 @@
   {...rest}
 >
   <span class="icon" aria-hidden="true"></span>
-  <span class="text">
+  <div class="text">
     {#if heading != null}
-      <span class="heading">
+      <p class="heading">
         {heading}
-      </span>
+      </p>
     {/if}
-    <span class="content">
+    <div class="content">
       {@render children()}
-    </span>
-  </span>
+    </div>
+  </div>
 </div>
 
 <!-- @component

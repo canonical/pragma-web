@@ -3,6 +3,7 @@
 <script lang="ts" module>
   import { MODIFIER_FAMILIES } from "@canonical/ds-types";
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { Button } from "../../component/Button/index.js";
   import Announcement from "./Announcement.svelte";
 
   const { Story } = defineMeta({
@@ -88,6 +89,23 @@
   }}
 >
   Over the coming weekend we will migrate several backend services to a new region to improve latency and resilience. During the migration window — Saturday 22:00 through Sunday 06:00 UTC — dashboards may load slowly, exports may be delayed, and some automated jobs will be queued rather than run immediately. No data will be lost, and any queued work will complete once the migration finishes.
+</Story>
+
+<Story
+  name="WithAction"
+  args={{
+    severity: "error",
+    heading: "Something went wrong",
+  }}
+  parameters={{
+    docs: {
+      description: {
+        story: "A control in the content keeps its own colours, whatever the severity.",
+      },
+    },
+  }}
+>
+  Usage request failed (500). <Button type="button" importance="tertiary">Try again</Button>
 </Story>
 
 <Story

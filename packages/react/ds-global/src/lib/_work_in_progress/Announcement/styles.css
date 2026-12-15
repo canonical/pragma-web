@@ -69,13 +69,35 @@
       min-width: 0;
     }
 
-    & .heading {
+    & > .text > .heading {
+      /* A paragraph, without the block spacing and type of running text. */
+      margin-block: 0;
+      padding-block: 0;
+      font: inherit;
+      letter-spacing: inherit;
       font-weight: var(--typography-heading-6-font-weight);
       /* 
         TODO: Uncomment after line-height bug in typography tokens is addressed 
         See https://github.com/canonical/pragma-web/pull/961#issuecomment-5421532811
       */
       /* line-height: var(--typography-heading-6-line-height); */
+    }
+
+    & > .text > .content {
+      /* The severity describes the announcement, not what is placed in it: unset
+         its channels so a control in the content keeps its own colours. */
+      --modifier-color-border: initial;
+      --modifier-color-focus-ring: initial;
+      --modifier-color-foreground-checkbox-unselected: initial;
+      --modifier-color-foreground-input: initial;
+      --modifier-color-foreground-primary: initial;
+      --modifier-color-foreground-radio-unselected: initial;
+      --modifier-color-foreground-secondary: initial;
+      --modifier-color-icon: initial;
+      --modifier-color-icon-on-foreground-secondary: initial;
+      --modifier-color-text: initial;
+      --modifier-color-text-on-foreground-secondary: initial;
+      --modifier-icon: initial;
     }
   }
 }

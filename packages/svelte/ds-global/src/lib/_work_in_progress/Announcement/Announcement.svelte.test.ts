@@ -35,6 +35,21 @@ describe("Announcement component", () => {
     expect(root.querySelector(".heading")).toBeNull();
   });
 
+  it("keeps the severity's channels off the content", async () => {
+    const page = await render(Component, {
+      ...baseProps,
+      style: "--modifier-color-text: red;",
+    });
+    const root = componentLocator(page).element();
+    const content = root.querySelector(".content") as Element;
+    expect(
+      getComputedStyle(root).getPropertyValue("--modifier-color-text"),
+    ).toBe("red");
+    expect(
+      getComputedStyle(content).getPropertyValue("--modifier-color-text"),
+    ).toBe("");
+  });
+
   it("applies the severity modifier class", async () => {
     const page = await render(Component, {
       ...baseProps,

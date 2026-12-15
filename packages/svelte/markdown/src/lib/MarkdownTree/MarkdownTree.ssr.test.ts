@@ -153,7 +153,7 @@ describe("MarkdownTree", () => {
     expect(markup).toContain('<th align="right">Count</th>');
     expect(markup).toContain('<pre class="ds markdown-code-block p code">');
     expect(markup).toContain('<div class="ds announcement warning">');
-    expect(markup).toContain('<span class="heading">Warning</span>');
+    expect(markup).toContain('<p class="heading">Warning</p>');
     expect(markup).toContain(
       "<blockquote>\n<p>Just a quote.</p>\n</blockquote>",
     );

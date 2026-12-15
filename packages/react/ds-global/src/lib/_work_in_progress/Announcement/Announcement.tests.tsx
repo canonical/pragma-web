@@ -25,6 +25,16 @@ describe("Announcement", () => {
     expect(container.querySelector(".heading")).toBeNull();
   });
 
+  it("holds paragraphs in the content", () => {
+    render(
+      <Announcement severity="information" heading="Subject">
+        <p>Body</p>
+      </Announcement>,
+    );
+    expect(screen.getByText("Subject").tagName).toBe("P");
+    expect(screen.getByText("Body").parentElement?.tagName).toBe("DIV");
+  });
+
   it("applies the severity modifier class", () => {
     const { container } = render(
       <Announcement severity="error">Body</Announcement>,
