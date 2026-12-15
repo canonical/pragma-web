@@ -37,7 +37,7 @@ describe("useFieldFacets", () => {
     const before = result.current;
     // Searching every host answers the same counts.
     act(() => {
-      provider.setSearch("ex-host");
+      provider.store.query.setSearch("ex-host");
     });
     expect(result.current).toBe(before);
   });

@@ -6,10 +6,10 @@ import type { RowChannels } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps } from "react";
 
 type OwnProps<TRow extends object> = {
-  /** The provider's selection, which the checkbox toggles. */
+  /** The provider, whose store's selection the checkbox toggles. */
   readonly provider: Pick<
     DataViewsProvider<readonly SchemaFieldDefinition[], TRow>,
-    "selection"
+    "store"
   >;
   /** The row's channels: its record, for the name, and its identity. */
   readonly channels: RowChannels<TRow>;

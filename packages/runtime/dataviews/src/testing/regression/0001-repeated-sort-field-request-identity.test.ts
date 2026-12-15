@@ -17,7 +17,7 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import { createQueryCoordinator } from "../../lib/coordinator/index.js";
-import { createMemoryLocation } from "../../lib/location/index.js";
+import { createMemoryNavigation } from "../../lib/navigation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
 import {
   DEFAULT_WINDOW,
@@ -71,19 +71,19 @@ describe("regression 0001 — a repeated sort field keeps one request identity",
   });
 
   it("adopts a respelled location as the ordering it means and writes it back once", () => {
-    const location = createMemoryLocation({
-      href: "/machines?sort=cpu__asc&sort=cpu__desc",
+    const navigation = createMemoryNavigation({
+      params: "sort=cpu__asc&sort=cpu__desc",
     });
     const provider = createDataViewsProvider({
       collection: machines,
       source: createManualSource({
         capabilities: declare({ sort: declareSort(["cpu"], 1) }),
       }).source,
-      location,
+      navigation,
     });
     const release = provider.observe();
-    expect(provider.state.get().slice.sort).toEqual(once);
-    expect(location.read().getAll("sort")).toEqual(["cpu__asc"]);
+    expect(provider.store.query.state.get().slice.sort).toEqual(once);
+    expect(navigation.read().getAll("sort")).toEqual(["cpu__asc"]);
     release();
   });
 });

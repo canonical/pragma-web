@@ -2,6 +2,7 @@
  * A presence's panel over the quick filters' hosts: three radios, each
  * committing at once.
  */
+import type { QueryState } from "@canonical/dataviews-core";
 import {
   createDataViewsProvider,
   type DataViewsProvider,
@@ -24,10 +25,9 @@ import {
 } from "../../../../../../../../../../../testing/index.js";
 import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { useQueryGroup } from "../../../../hooks/index.js";
-import type { QueryStateStandIn } from "../../../../types.js";
 import { isSameConjuncts, listFieldConjuncts } from "../../utils/index.js";
 import PresencePanel from "./PresencePanel.js";
+import type { PresencePanelProps } from "./types.js";
 
 type Provider = DataViewsProvider<readonly SchemaFieldDefinition[]>;
 
@@ -35,14 +35,17 @@ function Host({
   provider,
   named,
   onCommit,
+  root,
 }: {
   readonly provider: Provider;
   readonly named: boolean;
   readonly onCommit: () => void;
+  /** What a caller hands the panel's root. */
+  readonly root?: Partial<PresencePanelProps>;
 }) {
-  const group = useQueryGroup(provider);
+  const group = provider.store.query;
   const select = useMemo(
-    () => (state: QueryStateStandIn) => listFieldConjuncts(state, "owner"),
+    () => (state: QueryState) => listFieldConjuncts(state, "owner"),
     [],
   );
   const conjuncts = useDataViewsValue(group.state, {
@@ -51,6 +54,7 @@ function Host({
   });
   return (
     <PresencePanel
+      {...root}
       definition={{ field: "owner", kind: "presence" }}
       label="owner"
       conjuncts={conjuncts}
@@ -62,9 +66,14 @@ function Host({
   );
 }
 
-const tree = (provider: Provider, named = false, onCommit = vi.fn()) => (
+const tree = (
+  provider: Provider,
+  named = false,
+  onCommit = vi.fn(),
+  root: Partial<PresencePanelProps> = {},
+) => (
   <DataViews provider={provider}>
-    <Host provider={provider} named={named} onCommit={onCommit} />
+    <Host provider={provider} named={named} onCommit={onCommit} root={root} />
   </DataViews>
 );
 
@@ -77,11 +86,11 @@ describe("PresencePanel", () => {
     expect(screen.getByRole("group", { name: "owner" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Has no value" })).toBeChecked();
     fireEvent.click(screen.getByRole("radio", { name: "Has a value" }));
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "owner", operator: "isSet", operands: [true] },
     ]);
     fireEvent.click(screen.getByRole("radio", { name: "Any" }));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     // Once scripts run, the radios share a name of the panel's own.
     const names = screen
       .getAllByRole("radio")
@@ -174,5 +183,20 @@ describe("PresencePanel", () => {
     // Any, already chosen, commits nothing.
     fireEvent.click(screen.getByRole("radio", { name: "Any" }));
     expect(onCommit).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes a caller's native props on its root fieldset", () => {
+    const provider = createQuickFilterProvider({}) as unknown as Provider;
+    render(
+      tree(provider, false, vi.fn(), {
+        id: "panel",
+        className: "mine",
+        title: "Owner",
+      }),
+    );
+    const panel = screen.getByRole("group", { name: "owner" });
+    expect(panel).toHaveAttribute("id", "panel");
+    expect(panel).toHaveClass("ds", "data-views-quick-filter-presence", "mine");
+    expect(panel).toHaveAttribute("title", "Owner");
   });
 });

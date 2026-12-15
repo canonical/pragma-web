@@ -1,4 +1,8 @@
-import { createDataViewsProvider } from "@canonical/dataviews-core";
+import {
+  createActionRunner,
+  createDataViewsProvider,
+  createSavedViews,
+} from "@canonical/dataviews-core";
 import {
   buildPage,
   createManualSource,
@@ -19,10 +23,10 @@ import type {
 export default function createMachineProvider({
   rows,
   capabilities = MACHINE_CAPABILITIES,
-  location,
+  navigation,
   views,
-  presentation,
-  snapshot,
+  persistor,
+  initialState,
   ...rest
 }: MachineProviderConfig = {}): MachineFixture {
   const source = createManualSource<Machine>({
@@ -33,10 +37,12 @@ export default function createMachineProvider({
   const provider = createDataViewsProvider({
     collection: machines,
     source: source.source,
-    ...(location === undefined ? {} : { location }),
-    ...(views === undefined ? {} : { views }),
-    ...(presentation === undefined ? {} : { presentation }),
-    ...(snapshot === undefined ? {} : { snapshot }),
+    ...(navigation === undefined ? {} : { navigation }),
+    ...(views === undefined ? {} : { views: createSavedViews(views) }),
+    // A source that runs actions is given the runner that calls it.
+    ...(rest.runAction === undefined ? {} : { actions: createActionRunner }),
+    ...(persistor === undefined ? {} : { persistor }),
+    ...(initialState === undefined ? {} : { initialState }),
   });
   return { provider, collection: machines, source };
 }

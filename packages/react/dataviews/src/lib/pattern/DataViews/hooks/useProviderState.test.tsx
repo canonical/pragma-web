@@ -8,11 +8,11 @@ import {
   createCollection,
   createDataViewsProvider,
   declareCapabilities,
-  type QueryLocation,
+  type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import {
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
 } from "@canonical/dataviews-core/testing";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -28,7 +28,7 @@ const collection = createCollection({
   fields: [{ field: "cpu", kind: "number", min: 0 }],
 });
 
-const makeFixture = (location?: QueryLocation) => {
+const makeFixture = (navigation?: NavigationAdapter) => {
   const source = createManualSource<Row>({
     capabilities: declareCapabilities(collection, {
       filter: { cpu: true },
@@ -38,7 +38,7 @@ const makeFixture = (location?: QueryLocation) => {
   const provider = createDataViewsProvider({
     collection,
     source: source.source,
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
   });
   return { source, provider };
 };
@@ -82,8 +82,8 @@ describe("useProviderState", () => {
   });
 
   it("ends the typing session of every filter record at once", () => {
-    const recorded = createRecordingLocation({ href: "/machines" });
-    const { provider } = makeFixture(recorded.location);
+    const recorded = createRecordingNavigation();
+    const { provider } = makeFixture(recorded.navigation);
     const hook = renderHook(() => useProviderState(provider));
     const { filters, endSessions } = hook.result.current;
     const from = findFilterHandle<number>(filters, "cpu", "gte");

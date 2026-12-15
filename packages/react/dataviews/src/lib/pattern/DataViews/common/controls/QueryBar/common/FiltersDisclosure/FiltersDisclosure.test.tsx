@@ -1,3 +1,4 @@
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createMachineProvider } from "../../../../../../../../../testing/index.js";
@@ -6,7 +7,9 @@ import FiltersDisclosure from "./FiltersDisclosure.js";
 
 describe("FiltersDisclosure", () => {
   it("counts the filters that apply, and discloses the filters form", () => {
-    const { provider } = createMachineProvider();
+    const { provider } = createMachineProvider({
+      navigation: createRecordingNavigation({ href: "/machines" }).navigation,
+    });
     const { container } = render(
       <DataViews provider={provider}>
         <FiltersDisclosure applied={2} className="extra" />

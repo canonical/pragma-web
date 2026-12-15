@@ -1,12 +1,13 @@
 import type { PredicateOperand } from "@canonical/dataviews-core";
 import {
+  assertInvariant,
   listOfferedOperators,
   spellWireKey,
 } from "@canonical/dataviews-core/bindings";
 import { Button, Icon } from "@canonical/react-ds-global";
 import { CheckboxInput, TextInput } from "@canonical/react-ds-global-form";
 import type { KeyboardEvent, ReactElement } from "react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { AssistiveText } from "../../../../../../../../../common/index.js";
 import { useIsHydrated } from "../../../../../../../../../hooks/index.js";
 import { spellCount } from "../../../../../../../../../utils/index.js";
@@ -44,8 +45,13 @@ export default function ChoicesPanel({
   group,
   named,
   onCommit,
+  // A tick types nothing, so nothing it takes is invalid.
+  onInvalid,
+  className,
+  ...rest
 }: ChoicesPanelProps): ReactElement {
   const { provider, messages } = useDataViewsRoot("QueryBar");
+  const optionId = useId();
   const { field } = definition;
   const facets = useFieldFacets(provider, field);
   const hydrated = useIsHydrated();
@@ -117,15 +123,18 @@ export default function ChoicesPanel({
 
   /** Up and Down move between the search and the checkboxes, and stop at either end. */
   // @note Impure: moves focus.
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const panel = assertInvariant(
+      event.currentTarget.closest("fieldset"),
+      "the search and the checkboxes sit in the panel's fieldset",
+    );
     const stops = [
-      ...event.currentTarget.querySelectorAll<HTMLInputElement>(
+      ...panel.querySelectorAll<HTMLInputElement>(
         'input[role="searchbox"], input[type="checkbox"]:not(:disabled)',
       ),
     ];
-    const at = stops.indexOf(event.target as HTMLInputElement);
-    if (at === -1) return;
+    const at = stops.indexOf(event.currentTarget);
     event.preventDefault();
     stops.at(event.key === "ArrowDown" ? at + 1 : Math.max(at - 1, 0))?.focus();
   };
@@ -169,29 +178,31 @@ export default function ChoicesPanel({
       return <p className="status">{messages.optionsPending}</p>;
     }
     return (
-      <fieldset className="options">
-        <legend className="legend">
-          {messages.operatorPhrase({ operator, operands: [], label })}
-        </legend>
+      <div className="options">
         {shown.length === 0 ? (
           <p className="status">{messages.optionsNone}</p>
         ) : (
-          shown.map((option) => {
+          shown.map((option, index) => {
             const text = String(option);
             const count =
               counts === null
                 ? null
                 : spellCount(counts.get(text) ?? NO_RECORDS, messages);
             return (
-              // biome-ignore lint/a11y/noLabelWithoutControl: the label wraps CheckboxInput, a native checkbox the rule cannot see through
-              <label key={text} className="option">
+              <label
+                key={text}
+                htmlFor={`${optionId}${index}`}
+                className="option"
+              >
                 <CheckboxInput
+                  id={`${optionId}${index}`}
                   {...(named ? { name: spellWireKey(field, operator) } : {})}
                   value={text}
                   checked={held.includes(option)}
                   // Undeclared, the set may only shrink.
                   disabled={!declared && !held.includes(option)}
                   onChange={() => toggle(option)}
+                  onKeyDown={handleKeyDown}
                 />
                 {text}
                 {count !== null && (
@@ -204,13 +215,18 @@ export default function ChoicesPanel({
             );
           })
         )}
-      </fieldset>
+      </div>
     );
   };
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: the panel hears the arrow keys that bubble from its search and checkboxes
-    <div className={componentCssClassName} onKeyDown={handleKeyDown}>
+    <fieldset
+      {...rest}
+      className={[componentCssClassName, className].filter(Boolean).join(" ")}
+    >
+      <legend className="legend">
+        {messages.operatorPhrase({ operator, operands: [], label })}
+      </legend>
       {/* The search filters only once scripts run, so it waits for them. */}
       {isSearched && (
         <div className="search">
@@ -223,6 +239,7 @@ export default function ChoicesPanel({
             placeholder={messages.searchOptions({ label })}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
+            onKeyDown={handleKeyDown}
           />
         </div>
       )}
@@ -231,6 +248,6 @@ export default function ChoicesPanel({
       <AssistiveText role="status">{readStatus()}</AssistiveText>
       {renderOptions()}
       {renderSwitch()}
-    </div>
+    </fieldset>
   );
 }

@@ -8,8 +8,8 @@
 import type {
   DataViewsProvider,
   DataViewsProviderConfig,
-  PresentationStore,
-  QueryLocation,
+  NavigationAdapter,
+  Persistor,
   SortTerm,
   Source,
   ViewDraft,
@@ -82,18 +82,18 @@ export type MachineProviderConfig = {
   /** The source the table reads; every machine by default. */
   readonly source?: (() => Source<Machine>) | undefined;
   /**
-   * The query the provider starts on, as the canonical text a snapshot
-   * carries; nothing filtered or ordered, on the first page, otherwise.
+   * The query the provider starts on, as the canonical text an initial
+   * state carries; nothing filtered or ordered, on the first page, otherwise.
    */
   readonly query?: string | undefined;
   /** Commands issued once the provider is built: a sort, a search, a selection. */
   readonly prepare?: ((provider: MachineProvider) => void) | undefined;
   /** Where the applied query lives; in the provider alone by default. */
-  readonly location?: QueryLocation | undefined;
+  readonly navigation?: NavigationAdapter | undefined;
   /** Where the collection's saved views live; none by default. */
   readonly views?: ViewStore | undefined;
   /** Where the viewer's arrangement lives; in memory for the session by default. */
-  readonly presentation?: PresentationStore | undefined;
+  readonly persistor?: Persistor | undefined;
   /** The fields whose facets every request asks for; none by default. */
   readonly facets?: DataViewsProviderConfig<MachineFields, Machine>["facets"];
 };
@@ -103,8 +103,8 @@ export type MachineProviderConfig = {
  * and a way to open another tab over it.
  */
 export type StoryViewStore = {
-  readonly store: ViewStore & PresentationStore;
-  readonly openAnotherTab: () => ViewStore & PresentationStore;
+  readonly store: ViewStore & Persistor;
+  readonly openAnotherTab: () => ViewStore & Persistor;
 };
 
 /** How one story's saved-view store is set up. Read once, when it mounts. */

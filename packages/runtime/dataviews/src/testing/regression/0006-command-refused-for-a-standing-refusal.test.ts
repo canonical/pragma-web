@@ -49,16 +49,16 @@ describe("regression 0006 — a command is refused only for what it incurs", () 
       null,
     );
     expect(host.removePredicate("status", "isAny")).toEqual([]);
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [4] },
     ]);
     // A command adding to the query's trouble is still refused, for the
     // clause it adds and not for the one already standing.
     expect(
-      provider
+      provider.store.query
         .setSort([{ field: "cpu", direction: "asc" }])
         .map((refusal) => refusal.part),
     ).toEqual(["sort"]);
-    expect(provider.state.get().slice.sort).toEqual([]);
+    expect(provider.store.query.state.get().slice.sort).toEqual([]);
   });
 });

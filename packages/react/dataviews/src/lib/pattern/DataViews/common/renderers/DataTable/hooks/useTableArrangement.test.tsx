@@ -11,14 +11,16 @@ import {
 import useTableArrangement from "./useTableArrangement.js";
 
 describe("useTableArrangement", () => {
-  it("keeps a table with an id in the provider's presentation, under its id", () => {
+  it("keeps a table with an id in the store's preferences, under its id", () => {
     const { provider } = createMachineProvider();
     const { result } = renderHook(() =>
-      useTableArrangement(provider, true, { id: "machines.list" }),
+      useTableArrangement(provider.store.preferences, true, {
+        id: "machines.list",
+      }),
     );
     expect(result.current).toEqual({
       table: "machines.list",
-      presentation: provider.presentation,
+      preferences: provider.store.preferences,
       shared: true,
     });
   });
@@ -26,11 +28,11 @@ describe("useTableArrangement", () => {
   it("names a table by a whitespace id", () => {
     const { provider } = createMachineProvider();
     const { result } = renderHook(() =>
-      useTableArrangement(provider, true, { id: " " }),
+      useTableArrangement(provider.store.preferences, true, { id: " " }),
     );
     expect(result.current).toEqual({
       table: " ",
-      presentation: provider.presentation,
+      preferences: provider.store.preferences,
       shared: true,
     });
   });
@@ -38,23 +40,25 @@ describe("useTableArrangement", () => {
   it("keeps a table without an id in one presentation of its own for the mount", () => {
     const { provider } = createMachineProvider();
     const { result, rerender } = renderHook(() =>
-      useTableArrangement(provider, false, { id: "" }),
+      useTableArrangement(provider.store.preferences, false, { id: "" }),
     );
-    const first = result.current.presentation;
-    expect(first).not.toBe(provider.presentation);
+    const first = result.current.preferences;
+    expect(first).not.toBe(provider.store.preferences);
     expect(result.current.shared).toBe(false);
     rerender();
-    expect(result.current.presentation).toBe(first);
+    expect(result.current.preferences).toBe(first);
   });
 
   it("throws for settings without an id", () => {
     silenceRenderErrors();
     const { provider } = createMachineProvider();
-    expect(() => renderHook(() => useTableArrangement(provider, true))).toThrow(
-      "DataTable takes an id with settings",
-    );
     expect(() =>
-      renderHook(() => useTableArrangement(provider, true, { id: "" })),
+      renderHook(() => useTableArrangement(provider.store.preferences, true)),
+    ).toThrow("DataTable takes an id with settings");
+    expect(() =>
+      renderHook(() =>
+        useTableArrangement(provider.store.preferences, true, { id: "" }),
+      ),
     ).toThrow("DataTable takes an id with settings");
   });
 
@@ -62,10 +66,16 @@ describe("useTableArrangement", () => {
     silenceRenderErrors();
     const { provider } = createMachineProvider();
     expect(() =>
-      renderHook(() => useTableArrangement(provider, false, { id: "a\uD800" })),
+      renderHook(() =>
+        useTableArrangement(provider.store.preferences, false, {
+          id: "a\uD800",
+        }),
+      ),
     ).toThrow("DataTable takes a well-formed id");
     const { result } = renderHook(() =>
-      useTableArrangement(provider, false, { id: "a\uD83D\uDE00" }),
+      useTableArrangement(provider.store.preferences, false, {
+        id: "a\uD83D\uDE00",
+      }),
     );
     expect(result.current.table).toBe("a\uD83D\uDE00");
   });

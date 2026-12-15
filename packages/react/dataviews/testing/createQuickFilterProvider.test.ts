@@ -1,5 +1,4 @@
-import { createMemoryLocation } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { describe, expect, it, onTestFinished } from "vitest";
 import createQuickFilterProvider from "./createQuickFilterProvider.js";
 import { quickHostCollection, quickHosts } from "./fixtures.js";
@@ -9,7 +8,7 @@ describe("createQuickFilterProvider", () => {
     const provider = createQuickFilterProvider();
     onTestFinished(provider.observe());
     expect(provider.collection).toBe(quickHostCollection);
-    expect(provider.rows.get().ids).toHaveLength(12);
+    expect(provider.store.answer.state.get().rows.ids).toHaveLength(12);
     expect(quickHosts.filter((host) => host.owner !== undefined)).toHaveLength(
       4,
     );
@@ -18,14 +17,22 @@ describe("createQuickFilterProvider", () => {
   it("starts on a query, at a location, counting the fields asked for", () => {
     const provider = createQuickFilterProvider({
       query: "status=ready",
-      location: createMemoryLocation({ href: "/hosts?status=ready" }),
+      navigation: createRecordingNavigation({ href: "/machines?status=ready" })
+        .navigation,
       facets: ["status"],
     });
     onTestFinished(provider.observe());
-    expect(provider.rows.get().ids).toEqual(["h2", "h6", "h10"]);
-    expect(provider.state.get().result.facets?.["status"]).toBeDefined();
+    expect(provider.store.answer.state.get().rows.ids).toEqual([
+      "h2",
+      "h6",
+      "h10",
+    ]);
     expect(
-      readProviderHost(provider).spellQuery(provider.state.get())?.toString(),
-    ).toContain("status=ready");
+      provider.store.answer.state.get().result.facets?.["status"],
+    ).toBeDefined();
+    const { slice, window } = provider.store.query.state.get();
+    expect(provider.store.query.spellHref({ slice, window })).toContain(
+      "status=ready",
+    );
   });
 });

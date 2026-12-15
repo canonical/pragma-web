@@ -6,10 +6,19 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
+/** The bar's search form, inside its search landmark. */
+const findSearchForm = (): HTMLFormElement => {
+  const form = document.querySelector("search > form");
+  if (!(form instanceof HTMLFormElement)) {
+    throw new Error("the bar draws no search form");
+  }
+  return form;
+};
+
 describe("ServerRenderedBar", () => {
   it("draws the bar's markup in memory, with nothing to lead to", () => {
     render(<ServerRenderedBar />);
-    expect(screen.queryByRole("search")).toBeNull();
+    expect(document.querySelector("search")).toBeNull();
     expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 
@@ -20,7 +29,7 @@ describe("ServerRenderedBar", () => {
         inlineSize="22.5rem"
       />,
     );
-    expect(screen.getByRole("search")).toHaveAttribute("method", "get");
+    expect(findSearchForm()).toHaveAttribute("method", "get");
     expect(
       screen.getByRole("link", { name: "Remove status is deployed" }),
     ).toBeInTheDocument();
@@ -42,7 +51,7 @@ describe("ServerRenderedBar", () => {
 
   it("leaves a press outside a link to the page", () => {
     render(<ServerRenderedBar href="/machines?status=deployed" />);
-    expect(fireEvent.click(screen.getByRole("search"))).toBe(true);
+    expect(fireEvent.click(findSearchForm())).toBe(true);
   });
 
   it("follows a link and a submitted form within the frame", () => {
@@ -52,6 +61,6 @@ describe("ServerRenderedBar", () => {
         screen.getByRole("link", { name: "Remove status is deployed" }),
       ),
     ).toBe(false);
-    expect(fireEvent.submit(screen.getByRole("search"))).toBe(false);
+    expect(fireEvent.submit(findSearchForm())).toBe(false);
   });
 });

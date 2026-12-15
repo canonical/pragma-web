@@ -1,3 +1,4 @@
+import { assertInvariant } from "@canonical/dataviews-core/bindings";
 import { useLayoutEffect, useRef } from "react";
 import type {
   UseLinkFocusHandoffProps,
@@ -39,9 +40,10 @@ export default function useLinkFocusHandoff(
     readonly panelId: string | null;
   } | null>(null);
   useLayoutEffect(() => {
-    const root = rootRef.current;
-    /* v8 ignore next -- unreachable: the root renders before its effects run */
-    if (root === null) return;
+    const root = assertInvariant(
+      rootRef.current,
+      "the root renders before its effects run",
+    );
     const active = root.ownerDocument.activeElement;
     if (!hydrated) {
       handed.current = null;
@@ -97,4 +99,5 @@ export default function useLinkFocusHandoff(
       )?.focus();
     }
   }, [hydrated, rootRef]);
+  return undefined;
 }

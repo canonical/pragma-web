@@ -807,7 +807,7 @@ describe("virtualized DataTable", () => {
     it("counts and places a stale status among the rows it stands above", () => {
       const { provider, source, table } = renderVirtualizedTable();
       act(() => {
-        provider.setSearch("host-1");
+        provider.store.query.setSearch("host-1");
       });
       fail(source, "unreachable");
       expect(table).toHaveAttribute("aria-rowcount", "1002");
@@ -825,7 +825,7 @@ describe("virtualized DataTable", () => {
         },
       );
       act(() => {
-        provider.setSearch("host-1");
+        provider.store.query.setSearch("host-1");
       });
       fail(source, "unreachable");
       const calls = renderStatus.mock.calls.length;
@@ -851,7 +851,7 @@ describe("virtualized DataTable", () => {
     fireEvent.click(
       screen.getByRole("checkbox", { name: "Select all displayed rows" }),
     );
-    expect(provider.selection.state.get().ids.size).toBe(1000);
+    expect(provider.store.visit.state.get().selection.ids.size).toBe(1000);
   });
 
   it("resizes a column across the rows it mounts", () => {
@@ -1014,9 +1014,9 @@ describe("virtualized DataTable", () => {
     // so the table never turns busy.
     expect(source.calls).toHaveLength(1);
     expect(source.readLatest().request.requestId).toBe(
-      provider.state.get().result.provenance?.requestId,
+      provider.store.answer.state.get().result.provenance?.requestId,
     );
-    expect(provider.state.get().result.status).toBe("ready");
+    expect(provider.store.answer.state.get().result.status).toBe("ready");
     expect(container.querySelectorAll("tr")).toHaveLength(16);
     // A row hydrated from the server's markup is measured like any other.
     const hydrated = container.querySelector('[aria-rowindex="4"]');

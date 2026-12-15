@@ -1,22 +1,16 @@
-/**
- * Hook domain types for the hooks every part shares: the value hook that
- * observes one channel, the cell hook a column's own renderer reads, whether
- * scripts have taken over, the focus a server's link hands to the button
- * replacing it, the focus a disabled control strands, and the words a root
- * speaks. Each hook declares its result type here, and its props type where
- * it takes arguments, as a labelled tuple: required inputs positional,
- * optional ones in a trailing options object.
- */
+/** Hook domain types for the hooks every part shares. */
 
 import type {
   Collection,
   DataViewsMessages,
   DataViewsProvider,
+  DataViewsStore,
   Facet,
   ReadonlyChannel,
+  ResetConfig,
   RowRecord,
   SchemaFieldDefinition,
-  Selection,
+  VisitGroup,
 } from "@canonical/dataviews-core";
 import type { RowScopes } from "@canonical/dataviews-core/bindings";
 import type { FocusEvent, ReactNode, Ref, RefObject } from "react";
@@ -101,11 +95,11 @@ export type UseDataViewsCellResult<TRow extends object = RowRecord> = {
 };
 
 /**
- * What `useSelectAllOnPage` takes: the selection, and the page's identities it
- * acts on.
+ * What `useSelectAllOnPage` takes: the store's visit, whose selection it
+ * edits, and the page's identities it acts on.
  */
 export type UseSelectAllOnPageProps = readonly [
-  selection: Selection,
+  visit: VisitGroup,
   ids: readonly string[],
 ];
 
@@ -274,3 +268,43 @@ export type UseStableValueProps<TValue> = readonly [
 
 /** What `useStableValue` answers: the value held at one reference while it says the same. */
 export type UseStableValueResult<TValue> = TValue;
+
+/** What the redraw hook takes: the provider whose destinations a render spells. */
+export type UseRedrawOnDestinationInputsProps<
+  TFields extends readonly SchemaFieldDefinition[],
+  TRow extends object = RowRecord,
+> = readonly [provider: DataViewsProvider<TFields, TRow>];
+
+/** What the redraw hook returns: nothing, since it only redraws. */
+export type UseRedrawOnDestinationInputsResult = undefined;
+
+/**
+ * What `useReset` takes: the store, then the reset's config; a bare reset
+ * when left out.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type UseResetProps<TRow extends object = RowRecord> = readonly [
+  store: DataViewsStore<TRow>,
+  options?: ResetConfig,
+];
+
+/**
+ * What `useReset` returns: whether the reset would change anything, the
+ * reset, and where it leads without scripts.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type UseResetResult = {
+  /** Whether a reset would change anything; a boolean, so React compares it by value. */
+  readonly resettable: boolean;
+  /** The reset; one identity while the config is spelled the same. */
+  readonly reset: () => boolean;
+  /**
+   * Where the reset lands as the adapter's href; null without `spellHref`,
+   * a query path, or a runnable `to`.
+   */
+  readonly href: string | null;
+};

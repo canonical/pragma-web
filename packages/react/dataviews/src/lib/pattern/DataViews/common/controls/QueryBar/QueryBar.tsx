@@ -2,20 +2,16 @@ import type {
   Predicate,
   PredicateOperand,
   QueryIssue,
+  QueryState,
   SourceRefusal,
 } from "@canonical/dataviews-core";
 import {
-  isNarrowingIssue,
+  assertInvariant,
   listOfferedOperators,
   QUERY_KEYS,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
-import type {
-  FocusEvent,
-  KeyboardEvent,
-  PointerEvent,
-  ReactElement,
-} from "react";
+import type { KeyboardEvent, ReactElement } from "react";
 import {
   useEffect,
   useId,
@@ -58,7 +54,6 @@ import {
   useLinkFocusHandoff,
   useNarrowMode,
   useQueryBarSession,
-  useQueryGroup,
   useQuickFilterPanels,
   useSheetAnnouncer,
   useSuggestedFacets,
@@ -76,7 +71,6 @@ import type {
   QueryRangeClause,
   QueryRefusedClause,
   QuerySearchClause,
-  QueryStateStandIn,
   TypedSymbolReading,
 } from "./types.js";
 import {
@@ -89,19 +83,23 @@ import {
   isRangeBound,
   listChipClauses,
   nameRefused,
+  readChoiceField,
   readDraftId,
+  readDraftOperator,
   readLabelsStandIn,
+  readOpenEntry,
+  readPredicateDraft,
   readRangeBound,
   readTypedOperator,
   resolveTypedSymbol,
   speakClause,
   speakRange,
-  spellCommandHref,
   spellOperand,
   suggestOptions,
   writeChoice,
 } from "./utils/index.js";
 import "./styles.css";
+import { dropRefusedParams, spellCommandHref } from "../../utils/index.js";
 
 const componentCssClassName = "ds data-views-query-bar";
 
@@ -168,12 +166,12 @@ const findNextPartOf = (
   isRangeBound(draft) ? null : findNextPart(draft, part, backward);
 
 /** The search that applies, empty for none. */
-const readAppliedSearch = (state: QueryStateStandIn): string =>
+const readAppliedSearch = (state: QueryState): string =>
   state.slice.search ?? "";
 
 /** Each refused filter or search, by its chip's id. */
 const readRefusedIssues = (
-  state: QueryStateStandIn,
+  state: QueryState,
 ): readonly { readonly id: string; readonly issue: QueryIssue }[] =>
   listChipClauses(state).flatMap((clause) =>
     clause.kind === "refused" ? [{ id: clause.id, issue: clause.issue }] : [],
@@ -256,9 +254,6 @@ export default function QueryBar({
   quickFilters,
   presets,
   className,
-  onKeyDown,
-  onBlur,
-  onPointerDownCapture,
   ...rest
 }: DataViewsQueryBarProps): ReactElement {
   const {
@@ -306,9 +301,9 @@ export default function QueryBar({
     }
   }
   const labels = readLabelsStandIn();
-  const group = useQueryGroup(provider);
+  const group = provider.store.query;
   const hydrated = useIsHydrated();
-  // Whether the location spells addresses, which every baseline link needs.
+  // Whether the navigation adapter spells hrefs, as baseline links need.
   const hasHref = useMemo(
     () => group.spellHref(group.state.get()) !== null,
     [group],
@@ -323,7 +318,7 @@ export default function QueryBar({
   const { session, dispatch } = useQueryBarSession(provider, rootRef);
   const clauses = useClauseIds(group);
   const readContradictions = useMemo(
-    () => (state: QueryStateStandIn) => findContradictions(state.slice, schema),
+    () => (state: QueryState) => findContradictions(state.slice, schema),
     [schema],
   );
   const refusedIssues = useDataViewsValue(group.state, {
@@ -388,9 +383,10 @@ export default function QueryBar({
   // What was typed in the plain input before scripts ran is kept.
   // @note Impure: reads the entry as the server drew it.
   useLayoutEffect(() => {
-    const entry = entryRef.current;
-    /* v8 ignore next -- unreachable: the entry renders before its effects run */
-    if (entry === null) return;
+    const entry = assertInvariant(
+      entryRef.current,
+      "the entry renders before its effects run",
+    );
     if (entry.value !== (group.state.get().slice.search ?? "")) {
       dispatch({ type: "typeText", text: entry.value });
     }
@@ -562,12 +558,12 @@ export default function QueryBar({
    */
   const cancel = (way: CommitWay = "enter"): void => {
     const current = sessionRef.current;
-    /* v8 ignore next -- unreachable: only an open Entry or draft is cancelled */
-    if (current.draft === null) return;
-    const { draft: open } = current;
+    const open = assertInvariant(
+      current.draft,
+      "only an open Entry or draft is cancelled",
+    );
     const { origin } = open;
-    /* v8 ignore next -- unreachable: the search is edited in the free-text entry, never in an Entry */
-    const operator = open.kind === "predicate" ? open.operator : null;
+    const operator = readDraftOperator(open);
     dispatch(
       origin === null
         ? { type: "close", item: ENTRY, focus: null }
@@ -648,9 +644,10 @@ export default function QueryBar({
 
   /** Write a clause to the query group: the one place the bar commits. */
   const write = (next: PredicateDraft): readonly SourceRefusal[] => {
-    const { operator } = next;
-    /* v8 ignore next -- unreachable: a clause is complete before it is written */
-    if (operator === null) return [];
+    const operator = assertInvariant(
+      next.operator,
+      "a clause is complete before it is written",
+    );
     const predicate = { field: next.field, operator, operands: next.operands };
     const { origin } = next;
     if (origin === null) return group.addPredicate(predicate);
@@ -685,9 +682,12 @@ export default function QueryBar({
 
   /** The id the clause stands under once it applies. */
   const findAppliedId = (next: PredicateDraft): string => {
-    const found = findStanding(next)?.origin?.id;
-    /* v8 ignore next -- unreachable: a clause that applied is in the query */
-    return found ?? ENTRY;
+    const standing = assertInvariant(
+      findStanding(next),
+      "a clause that applied is in the query",
+    );
+    return assertInvariant(standing.origin, "an applied clause has its place")
+      .id;
   };
 
   /**
@@ -849,9 +849,10 @@ export default function QueryBar({
     current: PredicateDraft,
     entered: string,
   ): PredicateDraft | null => {
-    const definition = schema.findField(current.field);
-    /* v8 ignore next -- unreachable: a clause is built on a field of the schema */
-    if (definition === undefined) return null;
+    const definition = assertInvariant(
+      schema.findField(current.field),
+      "a clause is built on a field of the schema",
+    );
     const reading = resolveTypedSymbol(
       entered.trim(),
       listOfferedOperators(definition, capabilities),
@@ -886,13 +887,15 @@ export default function QueryBar({
     const current = sessionRef.current;
     if (current.draft === null || current.part === null) {
       // In the free-text entry, a field starts a clause.
-      /* v8 ignore next -- unreachable: the free-text entry offers fields alone */
-      if (choice.kind !== "field") return;
+      const field = assertInvariant(
+        readChoiceField(choice),
+        "the free-text entry offers fields alone",
+      );
       openPart(
         {
           kind: "predicate",
           origin: null,
-          field: choice.field,
+          field,
           operator: null,
           operands: [],
         },
@@ -900,9 +903,11 @@ export default function QueryBar({
       );
       return;
     }
-    /* v8 ignore next -- unreachable: the search's Entry offers nothing */
-    if (current.draft.kind !== "predicate") return;
-    const next = writeChoice(current.draft, choice, schema, capabilities);
+    const draft = assertInvariant(
+      readPredicateDraft(current.draft),
+      "the search's Entry offers nothing",
+    );
+    const next = writeChoice(draft, choice, schema, capabilities);
     if (choice.kind === "value") {
       // Several values take two Enters: the Entry stays to add another,
       // and the clause as it now reads is said.
@@ -919,22 +924,24 @@ export default function QueryBar({
 
   /** QueryInput chose an option, by Enter on it or a click. */
   const handleOptionSelect = (optionId: string): void => {
-    const option = options.find(({ id }) => id === optionId);
-    /* v8 ignore next -- unreachable: QueryInput chooses among these options */
-    if (option !== undefined) choose(option.choice);
+    const option = assertInvariant(
+      options.find(({ id }) => id === optionId),
+      "QueryInput chooses among these options",
+    );
+    choose(option.choice);
   };
 
   /** What is typed in a chip's Entry; a typed symbol settles an operator. */
   const handleTypedChange = useStableCallback((entered: string): void => {
     const current = sessionRef.current;
     if (current.part === "operator" && current.draft?.kind === "predicate") {
-      const definition = schema.findField(current.draft.field);
+      const definition = assertInvariant(
+        schema.findField(current.draft.field),
+        "a clause is built on a field of the schema",
+      );
       const reading = readTypedOperator(
         entered,
-        /* v8 ignore next -- unreachable: a clause is built on a field of the schema */
-        definition === undefined
-          ? []
-          : listOfferedOperators(definition, capabilities),
+        listOfferedOperators(definition, capabilities),
       );
       if (reading !== null) {
         const next = writeChoice(
@@ -953,9 +960,7 @@ export default function QueryBar({
 
   /** Enter in a chip's Entry, with nothing highlighted. */
   const enterPart = (): void => {
-    const current = sessionRef.current;
-    /* v8 ignore next -- unreachable: only an open Entry on a field's clause hears its keys */
-    if (current.draft?.kind !== "predicate" || current.part === null) return;
+    const current = readOpenEntry(sessionRef.current);
     const at = current.part;
     const isTyped = current.typed.trim() !== "";
     if (at === "operator" && isTyped) {
@@ -1009,9 +1014,7 @@ export default function QueryBar({
    * free-text entry as text before it.
    */
   const moveAcross = (backward: boolean): void => {
-    const current = sessionRef.current;
-    /* v8 ignore next -- unreachable: only an open Entry on a field's clause hears its keys */
-    if (current.draft?.kind !== "predicate" || current.part === null) return;
+    const current = readOpenEntry(sessionRef.current);
     const at = current.part;
     const isTyped = current.typed.trim() !== "";
     const option = options.find(({ id }) => id === highlighted);
@@ -1065,9 +1068,10 @@ export default function QueryBar({
     let written = "reason" in read ? current.draft : read;
     if (at === "operator" && written.operator === null && !backward) {
       // A draft's operator takes the first offered, as Enter does.
-      const first = options.find(isSelectable);
-      /* v8 ignore next -- unreachable: a field is offered only with an operator */
-      if (first === undefined) return;
+      const first = assertInvariant(
+        options.find(isSelectable),
+        "a field is offered only with an operator",
+      );
       written = writeChoice(written, first.choice, schema, capabilities);
     }
     const target = findNextPartOf(written, at, backward);
@@ -1094,14 +1098,16 @@ export default function QueryBar({
     written: PredicateDraft,
     toUpper: boolean,
   ): void => {
-    const { origin } = written;
-    /* v8 ignore next -- unreachable: a range's bound edits an applied clause */
-    if (origin === null) return;
-    const range = listChipClauses(group.state.get()).find(
-      (clause): clause is QueryRangeClause => clause.id === origin.id,
+    const origin = assertInvariant(
+      written.origin,
+      "a range's bound edits an applied clause",
     );
-    /* v8 ignore next -- unreachable: an open bound's range stands until it is written */
-    if (range === undefined) return;
+    const range = assertInvariant(
+      listChipClauses(group.state.get()).find(
+        (clause): clause is QueryRangeClause => clause.id === origin.id,
+      ),
+      "an open bound's range stands until it is written",
+    );
     const other = toUpper ? range.upper : range.lower;
     if (!isSameConjunct(origin.held, written)) {
       const refusals = write(written);
@@ -1118,9 +1124,10 @@ export default function QueryBar({
         }),
       );
     }
-    const standing = findStanding(other);
-    /* v8 ignore next -- unreachable: writing one bound leaves the other standing */
-    if (standing === undefined || standing.kind !== "predicate") return;
+    const standing = assertInvariant(
+      readPredicateDraft(findStanding(other)),
+      "writing one bound leaves the other standing",
+    );
     openPart(standing, "value");
   };
 
@@ -1237,19 +1244,19 @@ export default function QueryBar({
     if (open === null || isSameClause(open, pressed)) return pressed;
     leave(highlighted, true);
     if (pressed.kind === "search") return pressed;
-    /* v8 ignore next -- unreachable: an applied clause is pressed, never the draft */
-    const standing = pressed.origin && findStanding(pressed.origin.held);
-    /* v8 ignore next -- unreachable: ending one clause leaves every other standing */
-    return standing ?? pressed;
+    const origin = assertInvariant(
+      pressed.origin,
+      "an applied clause is pressed, never the draft",
+    );
+    return assertInvariant(
+      findStanding(origin.held),
+      "ending one clause leaves every other standing",
+    );
   };
 
-  // A refused chip holds a stop only where its parameter can be cleared.
-  const isClearable = readProviderHost(provider).location !== null;
-  const hasStop = (clause: QueryClause): boolean =>
-    clause.kind !== "refused" || isClearable;
   /** The chips that hold a stop, in order, as the query now stands. */
   const listStops = (): readonly QueryClause[] =>
-    listChipClauses(group.state.get()).filter(hasStop);
+    listChipClauses(group.state.get());
 
   /**
    * Remove a chip's clause by a write, and move the stop to the next chip,
@@ -1287,9 +1294,10 @@ export default function QueryBar({
   /** Remove a clause, a complete open one applying first. */
   const remove = useStableCallback((pressed: QueryBarDraft): void => {
     const applied = endOtherClause(pressed);
-    const { origin } = applied;
-    /* v8 ignore next -- unreachable: an applied clause has its place, and a draft is cancelled instead */
-    if (origin === null) return;
+    const origin = assertInvariant(
+      applied.origin,
+      "an applied clause has its place, and a draft is cancelled instead",
+    );
     removeChip(origin.id, speakClause(applied, schema, labels, messages), () =>
       origin.ref === null
         ? group.setSearch("")
@@ -1390,8 +1398,10 @@ export default function QueryBar({
   );
 
   /** The bar's keys: arrows between items, Backspace and Delete on chips. */
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    onKeyDown?.(event);
+  const handleKeyDown = (
+    root: HTMLElement,
+    event: globalThis.KeyboardEvent,
+  ): void => {
     if (event.defaultPrevented) return;
     const target = event.target as HTMLElement;
     const item = target
@@ -1404,7 +1414,7 @@ export default function QueryBar({
         ? null
         : target.closest<HTMLElement>(".ds.query-chip");
     const chipId = chip?.id;
-    const last = clauses.filter(hasStop).at(-1);
+    const last = clauses.at(-1);
     if (
       item === ENTRY &&
       event.key === "Backspace" &&
@@ -1426,11 +1436,10 @@ export default function QueryBar({
         cancel();
         return;
       }
-      const reading = listChipClauses(group.state.get()).find(
-        ({ id }) => id === chipId,
+      const reading = assertInvariant(
+        listChipClauses(group.state.get()).find(({ id }) => id === chipId),
+        "every chip but the draft is a clause",
       );
-      /* v8 ignore next -- unreachable: every chip but the draft is a clause */
-      if (reading === undefined) return;
       if (reading.kind === "range") removeRange(reading);
       else if (reading.kind === "refused") clearRefused(reading);
       else remove(readAppliedDraft(reading));
@@ -1468,11 +1477,9 @@ export default function QueryBar({
     }
     const items = [
       ...new Set(
-        [
-          ...event.currentTarget.querySelectorAll<HTMLElement>(
-            "[data-roving-item]",
-          ),
-        ].map((element) => String(element.dataset["rovingItem"])),
+        [...root.querySelectorAll<HTMLElement>("[data-roving-item]")].map(
+          (element) => String(element.dataset["rovingItem"]),
+        ),
       ),
     ];
     const index =
@@ -1537,9 +1544,10 @@ export default function QueryBar({
    * a focused Entry moves in the DOM, is checked again after a task, once
    * it has been given back.
    */
-  const handleBlur = (event: FocusEvent<HTMLDivElement>): void => {
-    onBlur?.(event);
-    const root = event.currentTarget;
+  const handleBlur = (
+    root: HTMLElement,
+    event: globalThis.FocusEvent,
+  ): void => {
     const next = event.relatedTarget as Node | null;
     // What the Entry that lost focus commits, read while it is there.
     const optionId =
@@ -1564,10 +1572,7 @@ export default function QueryBar({
    * Heard as it goes down, before the pressed item takes the stop.
    */
   // @note Impure: listens to the document for the press's end.
-  const handlePointerDownCapture = (
-    event: PointerEvent<HTMLDivElement>,
-  ): void => {
-    onPointerDownCapture?.(event);
+  const handlePointerDownCapture = (): void => {
     pressRef.current = {};
     const end = (): void => {
       document.removeEventListener("pointerup", end);
@@ -1590,16 +1595,11 @@ export default function QueryBar({
    * carries dropped too, as clearing them with scripts does.
    */
   function spellClearHref(): string | null {
-    const href = spellCommandHref(group, {
-      kind: "clear",
-      paths: ["filter", "search"],
-    });
-    if (href === null) return null;
-    const params = new URLSearchParams(href);
-    for (const issue of group.state.get().refused) {
-      if (isNarrowingIssue(issue)) params.delete(issue.parameter);
-    }
-    return `?${params.toString()}`;
+    return dropRefusedParams(
+      spellCommandHref(group, { kind: "clear", paths: ["filter", "search"] }),
+      group.state.get().refused,
+      [],
+    );
   }
   // The clear control shows only while there is something to clear.
   const clearProps =
@@ -1654,10 +1654,16 @@ export default function QueryBar({
       messages.clausesMerged({ label, count, noun: labels.recordNoun }),
     );
     const [merged] = edit.add;
-    /* v8 ignore next -- unreachable: a merge adds the clause it becomes */
-    const id = merged && findStanding(merged)?.origin?.id;
-    /* v8 ignore next -- unreachable: the clause a merge adds applies */
-    if (id === undefined) return;
+    const standing = assertInvariant(
+      findStanding(
+        assertInvariant(merged, "a merge adds the clause it becomes"),
+      ),
+      "the clause a merge adds applies",
+    );
+    const { id } = assertInvariant(
+      standing.origin,
+      "an applied clause has its place",
+    );
     dispatch({ type: "close", item: id, focus: "field" });
   };
 
@@ -1821,9 +1827,39 @@ export default function QueryBar({
 
   const search = <SearchForm hasHref={hasHref}>{field}</SearchForm>;
 
+  // The bar hears the keys, blurs and presses of its items from the
+  // document, after React has dispatched them, as a root handler would:
+  // a caller's own handlers on the root, or an item's, run first.
+  // @note Impure: listens to the document while the bar is mounted.
+  useLayoutEffect(() => {
+    const root = assertInvariant(
+      rootRef.current,
+      "the root renders before its effects run",
+    );
+    const document = root.ownerDocument;
+    const isInBar = (event: Event): boolean =>
+      event.target instanceof Node && root.contains(event.target);
+    const hearKeyDown = (event: globalThis.KeyboardEvent): void => {
+      if (isInBar(event)) handleKeyDown(root, event);
+    };
+    const hearFocusOut = (event: globalThis.FocusEvent): void => {
+      if (isInBar(event)) handleBlur(root, event);
+    };
+    const hearPointerDown = (event: Event): void => {
+      if (isInBar(event)) handlePointerDownCapture();
+    };
+    document.addEventListener("keydown", hearKeyDown);
+    document.addEventListener("focusout", hearFocusOut);
+    document.addEventListener("pointerdown", hearPointerDown, true);
+    return () => {
+      document.removeEventListener("keydown", hearKeyDown);
+      document.removeEventListener("focusout", hearFocusOut);
+      document.removeEventListener("pointerdown", hearPointerDown, true);
+    };
+  });
+
   return (
     <>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: the bar hears the keys that bubble from the toolbar's items */}
       <div
         {...rest}
         ref={rootRef}
@@ -1831,9 +1867,6 @@ export default function QueryBar({
         // Until scripts run, nothing moves the rows below the field, so the
         // field stays in flow.
         data-hydrated={hydrated || undefined}
-        onKeyDown={handleKeyDown}
-        onBlur={handleBlur}
-        onPointerDownCapture={handlePointerDownCapture}
       >
         {quick.length === 0 ? (
           search

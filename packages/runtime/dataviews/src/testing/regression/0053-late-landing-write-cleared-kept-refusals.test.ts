@@ -15,16 +15,16 @@ import { describe, expect, it } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   observeUntilFinished,
   readId,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import {
-  createMemoryLocation,
-  type QueryLocation,
-} from "../../lib/location/index.js";
+  createMemoryNavigation,
+  type NavigationAdapter,
+} from "../../lib/navigation/index.js";
 import {
   createDataViewsProvider,
   readProviderHost,
@@ -46,11 +46,11 @@ const SNAPSHOT_SPELLING = "status=failed&page=1&size=50";
  * whose writes wait in `pending` until landed — or, with `drops`, never land.
  */
 const buildLagging = (drops = false) => {
-  const memory = createMemoryLocation({ href: "/machines" });
+  const memory = createMemoryNavigation();
   const pending: URLSearchParams[] = [];
-  const location: QueryLocation = {
+  const navigation: NavigationAdapter = {
     ...memory,
-    write(next) {
+    navigate(next) {
       if (!drops) {
         pending.push(next);
       }
@@ -62,8 +62,8 @@ const buildLagging = (drops = false) => {
       capabilities: declare({ filter: { status: ["isAny"] } }),
       answer: answerWith([]),
     }).source,
-    location,
-    snapshot: { query: "status=failed&owner__isSet=1", presentation: {} },
+    navigation,
+    initialState: { query: "status=failed&owner__isSet=1" },
   });
   return {
     memory,
@@ -73,12 +73,17 @@ const buildLagging = (drops = false) => {
     landNext: () => {
       const next = pending.shift();
       if (next !== undefined) {
-        memory.write(next);
+        memory.navigate(next, { history: "replace" });
       }
     },
-    readRefused: () => provider.issues.get().map(({ parameter }) => parameter),
+    readRefused: () =>
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
     readFilter: () =>
-      provider.state.get().slice.filter.map(({ operands }) => operands),
+      provider.store.query.state
+        .get()
+        .slice.filter.map(({ operands }) => operands),
   };
 };
 
@@ -93,7 +98,9 @@ describe("regression 0053 — a late-landing write cleared kept refusals", () =>
     }
     expect(readRefused()).toEqual(["owner__isSet"]);
     // And a later move of the reader's own is read as one.
-    memory.write(new URLSearchParams("status=running"));
+    memory.navigate(new URLSearchParams("status=running"), {
+      history: "replace",
+    });
     expect(readRefused()).toEqual([]);
     expect(readFilter()).toEqual([["running"]]);
   });
@@ -102,7 +109,7 @@ describe("regression 0053 — a late-landing write cleared kept refusals", () =>
     const { memory, provider, landNext, readFilter } = buildLagging();
     observeUntilFinished(provider);
     landNext();
-    memory.write(new URLSearchParams(""));
+    memory.navigate(new URLSearchParams(""), { history: "replace" });
     expect(readFilter()).toEqual([]);
   });
 
@@ -129,7 +136,9 @@ describe("regression 0053 — a late-landing write cleared kept refusals", () =>
     const { memory, pending, provider, landNext, readFilter } = buildLagging();
     observeUntilFinished(provider);
     expect(pending.at(0)?.toString()).toBe(SNAPSHOT_SPELLING);
-    memory.write(new URLSearchParams("status=running"));
+    memory.navigate(new URLSearchParams("status=running"), {
+      history: "replace",
+    });
     expect(readFilter()).toEqual([["running"]]);
     landNext();
     expect(readFilter()).toEqual([["failed"]]);
@@ -139,16 +148,20 @@ describe("regression 0053 — a late-landing write cleared kept refusals", () =>
     const { memory, provider, readFilter } = buildLagging(true);
     const release = provider.observe();
     release();
-    memory.write(new URLSearchParams("status=running"));
+    memory.navigate(new URLSearchParams("status=running"), {
+      history: "replace",
+    });
     observeUntilFinished(provider);
     expect(readFilter()).toEqual([["running"]]);
-    memory.write(new URLSearchParams(SNAPSHOT_SPELLING));
+    memory.navigate(new URLSearchParams(SNAPSHOT_SPELLING), {
+      history: "replace",
+    });
     expect(readFilter()).toEqual([["failed"]]);
   });
 
   it("writes nothing when the location already carries what a reset returns to", () => {
-    const { location, writes } = createRecordingLocation({
-      href: "/machines?page=1&size=50",
+    const { navigation, writes } = createRecordingNavigation({
+      params: "page=1&size=50",
     });
     const provider = createDataViewsProvider({
       collection,
@@ -156,9 +169,9 @@ describe("regression 0053 — a late-landing write cleared kept refusals", () =>
         capabilities: declare({ filter: { status: ["isAny"] } }),
         answer: answerWith([]),
       }).source,
-      location,
+      navigation,
     });
-    provider.reset();
+    provider.store.reset();
     observeUntilFinished(provider);
     expect(writes).toEqual([]);
   });

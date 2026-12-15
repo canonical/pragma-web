@@ -29,7 +29,7 @@ const mount = (columns: readonly ColumnToSize[]) => {
   const layout = createColumnLayout({
     table: "t",
     columns,
-    presentation: createMachineProvider().provider.presentation,
+    presentation: createMachineProvider().provider.store.preferences,
   });
   const interaction = createGridInteraction(layout);
   const ids = columns.map((column) => column.id);

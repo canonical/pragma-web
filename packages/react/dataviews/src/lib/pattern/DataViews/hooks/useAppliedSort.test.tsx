@@ -5,8 +5,8 @@
  */
 
 import {
-  createMemoryLocation,
-  type QueryLocation,
+  createMemoryNavigation,
+  type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import { buildPage } from "@canonical/dataviews-core/testing";
 import { act } from "@testing-library/react";
@@ -15,11 +15,11 @@ import { buildMachine, renderInRoot } from "../../../../../testing/index.js";
 import useAppliedSort from "./useAppliedSort.js";
 
 /** A root over the machine provider, and a hook reading its sort through it. */
-const mount = (location?: QueryLocation) =>
+const mount = (navigation?: NavigationAdapter) =>
   renderInRoot(
     "SortPanel",
     (provider) => useAppliedSort(provider),
-    location === undefined ? {} : { location },
+    navigation === undefined ? {} : { navigation },
   );
 
 describe("useAppliedSort", () => {
@@ -27,7 +27,7 @@ describe("useAppliedSort", () => {
     const { provider, hook } = mount();
     expect(hook.result.current).toEqual([]);
     act(() => {
-      provider.setSort([{ field: "name", direction: "asc" }]);
+      provider.store.query.setSort([{ field: "name", direction: "asc" }]);
     });
     expect(hook.result.current).toEqual([{ field: "name", direction: "asc" }]);
   });
@@ -35,7 +35,7 @@ describe("useAppliedSort", () => {
   it("keeps the terms' reference when a result lands or the search changes", () => {
     const { provider, source, hook, readRenders } = mount();
     act(() => {
-      provider.setSort([{ field: "name", direction: "asc" }]);
+      provider.store.query.setSort([{ field: "name", direction: "asc" }]);
     });
     const terms = hook.result.current;
     const renders = readRenders();
@@ -46,29 +46,29 @@ describe("useAppliedSort", () => {
       });
     });
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     expect(hook.result.current).toBe(terms);
     expect(readRenders()).toBe(renders);
   });
 
   it("keeps the terms' reference when a new state carries an equal ordering", () => {
-    const location = createMemoryLocation({ href: "/machines" });
-    const { provider, hook, readRenders } = mount(location);
+    const navigation = createMemoryNavigation();
+    const { provider, hook, readRenders } = mount(navigation);
     act(() => {
-      provider.setSort([{ field: "name", direction: "asc" }]);
+      provider.store.query.setSort([{ field: "name", direction: "asc" }]);
     });
     const terms = hook.result.current;
     const renders = readRenders();
     // The location moves to a new search under the same ordering: the
     // provider reads the query back from it, with a new array of equal terms.
-    const moved = location.read();
+    const moved = navigation.read();
     moved.set("q", "beta");
     act(() => {
-      location.write(moved);
+      navigation.navigate(moved, { history: "replace" });
     });
-    expect(provider.state.get().slice.search).toBe("beta");
-    expect(provider.state.get().slice.sort).not.toBe(terms);
+    expect(provider.store.query.state.get().slice.search).toBe("beta");
+    expect(provider.store.query.state.get().slice.sort).not.toBe(terms);
     expect(hook.result.current).toBe(terms);
     expect(readRenders()).toBe(renders);
   });
@@ -76,12 +76,12 @@ describe("useAppliedSort", () => {
   it("re-renders nothing when the same sort is set again", () => {
     const { provider, hook, readRenders } = mount();
     act(() => {
-      provider.setSort([{ field: "name", direction: "asc" }]);
+      provider.store.query.setSort([{ field: "name", direction: "asc" }]);
     });
     const terms = hook.result.current;
     const renders = readRenders();
     act(() => {
-      provider.setSort([{ field: "name", direction: "asc" }]);
+      provider.store.query.setSort([{ field: "name", direction: "asc" }]);
     });
     expect(hook.result.current).toBe(terms);
     expect(readRenders()).toBe(renders);
@@ -90,11 +90,11 @@ describe("useAppliedSort", () => {
   it("returns the new terms when the sort changes", () => {
     const { provider, hook } = mount();
     act(() => {
-      provider.setSort([{ field: "name", direction: "asc" }]);
+      provider.store.query.setSort([{ field: "name", direction: "asc" }]);
     });
     const terms = hook.result.current;
     act(() => {
-      provider.setSort([{ field: "name", direction: "desc" }]);
+      provider.store.query.setSort([{ field: "name", direction: "desc" }]);
     });
     expect(hook.result.current).not.toBe(terms);
     expect(hook.result.current).toEqual([{ field: "name", direction: "desc" }]);

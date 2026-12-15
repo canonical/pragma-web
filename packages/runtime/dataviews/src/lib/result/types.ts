@@ -214,7 +214,7 @@ export type QueryIssue = {
 
 /**
  * One structured refusal. A source reports what it cannot execute; it never
- * rewrites the query, truncates an ordering or answers with broader rows.
+ * alters the query, truncates an ordering or answers with broader rows.
  * `field` and `operator` are null when the refusal addresses neither.
  *
  * @experimental Pre-release: the whole surface is still settling, and this

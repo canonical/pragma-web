@@ -2,13 +2,17 @@
 
 @layer ds.components.global {
   /**
-   * The quick filter's choices panel: the search above a column of options,
-   * each a label around its checkbox, its text and its count, at least a
-   * 24 px target.
+   * The quick filter's choices panel, a group under the set's phrase: the
+   * search above a column of options, each a label around its checkbox,
+   * its text and its count, at least a 24 px target.
    */
   .ds.data-views-quick-filter-choices {
     display: grid;
     gap: var(--dimension-100);
+    margin: 0;
+    padding: 0;
+    border: none;
+    min-inline-size: 0;
 
     /* The search icon before the search, which takes the rest. */
     & > .search {
@@ -23,13 +27,9 @@
 
     & > .options {
       display: grid;
-      margin: 0;
-      padding: 0;
-      border: none;
-      min-inline-size: 0;
     }
 
-    & .legend {
+    & > .legend {
       padding: 0;
       margin-block-end: var(--dimension-050);
       color: var(--color-text-muted);

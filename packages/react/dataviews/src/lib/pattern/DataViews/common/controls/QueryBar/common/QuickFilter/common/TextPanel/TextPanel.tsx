@@ -20,11 +20,16 @@ export default function TextPanel({
   named,
   onCommit,
   onInvalid,
+  className,
+  ...rest
 }: TextPanelProps): ReactElement {
   const { provider, messages } = useDataViewsRoot("QueryBar");
   const offered = listOfferedOperators(definition, provider.capabilities);
   return (
-    <div className={componentCssClassName}>
+    <div
+      {...rest}
+      className={[componentCssClassName, className].filter(Boolean).join(" ")}
+    >
       {offered.map((operator) => (
         <TypedInput
           key={operator}

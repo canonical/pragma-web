@@ -19,9 +19,9 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import {
-  createMemoryLocation,
-  type QueryLocation,
-} from "../../lib/location/index.js";
+  createMemoryNavigation,
+  type NavigationAdapter,
+} from "../../lib/navigation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const collection = createCollection({
@@ -37,13 +37,13 @@ const collection = createCollection({
  * write at once and notifies of it in a later task.
  */
 const buildLateNotifying = () => {
-  const memory = createMemoryLocation({ href: "/machines" });
+  const memory = createMemoryNavigation();
   const listeners = new Set<() => void>();
   let delivered = 0;
-  const location: QueryLocation = {
+  const navigation: NavigationAdapter = {
     read: memory.read,
-    write(next, options) {
-      memory.write(next, options);
+    navigate(next, options) {
+      memory.navigate(next, options);
       queueMicrotask(() => {
         for (const listener of listeners) {
           delivered += 1;
@@ -64,12 +64,15 @@ const buildLateNotifying = () => {
       capabilities: declare({ filter: { status: ["isAny"] } }),
       answer: answerWith([]),
     }).source,
-    location,
-    snapshot: { query: "status=failed&owner__isSet=1", presentation: {} },
+    navigation,
+    initialState: { query: "status=failed&owner__isSet=1" },
   });
   return {
     provider,
-    readRefused: () => provider.issues.get().map(({ parameter }) => parameter),
+    readRefused: () =>
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
     readDelivered: () => delivered,
   };
 };

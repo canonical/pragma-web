@@ -36,7 +36,7 @@ describe("createCollection", () => {
       field: "type",
       names: ["container", "virtual-machine"],
     });
-    // Handed to every consumer of the collection, so nothing can rewrite
+    // Handed to every consumer of the collection, so nothing can change
     // the collection's own type list through it.
     expect(Object.isFrozen(types)).toBe(true);
     expect(Object.isFrozen(types?.names)).toBe(true);

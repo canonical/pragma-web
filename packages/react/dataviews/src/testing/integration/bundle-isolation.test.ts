@@ -5,7 +5,9 @@
  * virtualization and none of the composition, one importing the
  * virtualization ships the implementation over a single copy of the core
  * both share, and the virtualized body loads no part of the table it is
- * rendered into. React and the design system's own packages stay external;
+ * rendered into. A bare provider ships neither the saved views nor the
+ * action runner, and one given them ships both. React and the design
+ * system's own packages stay external;
  * the DataViews core is bundled, so its modules are in the graph to be
  * counted.
  */
@@ -21,10 +23,14 @@ const lib = path.resolve(
   "../../lib",
 );
 
-/** Bundle one consumer module; return its module graph and its CSS. */
+/** Bundle one consumer module; return its module graph, its code and its CSS. */
 const bundle = async (
   source: string,
-): Promise<{ readonly modules: string[]; readonly css: string }> => {
+): Promise<{
+  readonly modules: string[];
+  readonly code: string;
+  readonly css: string;
+}> => {
   const result = (await build({
     configFile: false,
     logLevel: "silent",
@@ -57,6 +63,9 @@ const bundle = async (
     modules: files.flatMap((file) =>
       file.type === "chunk" ? file.moduleIds : [],
     ),
+    code: files
+      .flatMap((file) => (file.type === "chunk" ? [file.code] : []))
+      .join(""),
     css: files
       .flatMap((file) =>
         file.type === "asset" && file.fileName.endsWith(".css")
@@ -69,6 +78,21 @@ const bundle = async (
 
 const quotePath = (module: string): string =>
   JSON.stringify(path.join(lib, module));
+
+/** A message only the saved views' commands carry. */
+const SAVED_VIEWS =
+  "the saved views are not listed, so the name cannot be checked";
+
+/** A message only the action runner carries. */
+const ACTION_RUNNER = "this source runs no actions";
+
+/** A consumer mounting a table over an array source, given the provider's other ports. */
+const tableOver = (ports: string, imports = ""): string =>
+  `import { createArraySource, createCollection, createDataViewsProvider${imports} } from "@canonical/dataviews-core";
+export { DataTable } from ${quotePath("index.ts")};
+const collection = createCollection({ identify: (row) => row.id, fields: [{ field: "name", kind: "text" }] });
+const source = createArraySource({ rows: [{ id: "m1", name: "alder" }], collection });
+export const provider = createDataViewsProvider({ collection, source${ports} });`;
 
 describe("bundle isolation", () => {
   it("stands the table alone: no virtualization, no composition", async () => {
@@ -105,6 +129,24 @@ describe("bundle isolation", () => {
     expect(modules.filter((id) => id.includes("/PaginationBar/"))).toEqual([]);
     expect(css).toContain("data-table");
     expect(css).not.toContain("virtual");
+  });
+
+  it("ships a bare provider without saved views or actions", async () => {
+    const { code } = await bundle(tableOver(""));
+    expect(code).toContain("createDataViewsProvider");
+    expect(code).not.toContain(SAVED_VIEWS);
+    expect(code).not.toContain(ACTION_RUNNER);
+  });
+
+  it("ships saved views and actions to a provider given them", async () => {
+    const { code } = await bundle(
+      tableOver(
+        `, views: createSavedViews({ list: async () => ({ views: [], unreadable: [] }) }), actions: createActionRunner`,
+        ", createActionRunner, createSavedViews",
+      ),
+    );
+    expect(code).toContain(SAVED_VIEWS);
+    expect(code).toContain(ACTION_RUNNER);
   });
 
   it("ships no mock endpoint, query client or story code from the root", async () => {

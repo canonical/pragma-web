@@ -10,9 +10,10 @@
 import {
   createArraySource,
   createDataViewsProvider,
-  createMemoryLocation,
-  type QueryLocation,
+  createRequestNavigation,
+  type NavigationAdapter,
 } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -36,10 +37,14 @@ const readSelect = (markup: string, name: string): string =>
 describe("a server render of the connected composition", () => {
   it("carries the URL's query and the rows of its page, subscribing to nothing", () => {
     const fleet = buildFleet(130);
-    const memory = createMemoryLocation({ href: SERVER_RENDER_HREF });
-    const subscribe = vi.fn(memory.subscribe);
-    const write = vi.fn(memory.write);
-    const location: QueryLocation = { read: memory.read, subscribe, write };
+    const request = createRequestNavigation({ url: SERVER_RENDER_HREF });
+    const subscribe = vi.fn(request.subscribe);
+    const write = vi.fn(request.navigate);
+    const navigation: NavigationAdapter = {
+      ...request,
+      subscribe,
+      navigate: write,
+    };
     const provider = createDataViewsProvider({
       collection: machines,
       source: createArraySource({
@@ -47,7 +52,7 @@ describe("a server render of the connected composition", () => {
         collection: machines,
         searchFields: ["name"],
       }),
-      location,
+      navigation,
     });
     provider.refresh();
     // Asked for within the call, subscribing to nothing.
@@ -85,7 +90,7 @@ describe("a server render of the connected composition", () => {
     );
     // Its links lead where the location loop would write, without scripts.
     expect(pagination).toContain(
-      'href="?status=running&amp;sort=cores__desc&amp;page=1&amp;size=50"',
+      'href="/machines?status=running&amp;sort=cores__desc&amp;page=1&amp;size=50"',
     );
 
     // Read, never subscribed to or written.
@@ -95,7 +100,8 @@ describe("a server render of the connected composition", () => {
 
   it("renders pending when the source cannot answer within the call", () => {
     const { provider, source } = createMachineProvider({
-      location: createMemoryLocation({ href: SERVER_RENDER_HREF }),
+      navigation: createRecordingNavigation({ href: SERVER_RENDER_HREF })
+        .navigation,
     });
     provider.refresh();
     const markup = renderToString(<MachineComposition provider={provider} />);
@@ -103,6 +109,6 @@ describe("a server render of the connected composition", () => {
     expect(markup).not.toMatch(/host-\d{3}/);
     // Nothing started: only an execution could answer it.
     expect(source.calls).toHaveLength(0);
-    expect(provider.state.get().result.status).toBe("pending");
+    expect(provider.store.answer.state.get().result.status).toBe("pending");
   });
 });

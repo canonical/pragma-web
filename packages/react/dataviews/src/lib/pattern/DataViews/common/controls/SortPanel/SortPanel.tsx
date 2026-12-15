@@ -1,5 +1,4 @@
 import type { SortTerm } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import {
   type FocusEvent,
@@ -16,6 +15,7 @@ import {
 import { useIsHydrated, useMergedRef } from "../../../../../hooks/index.js";
 import { describeOrdering } from "../../../../../utils/index.js";
 import { useAppliedSort, useDataViewsRoot } from "../../../hooks/index.js";
+import { spellCommandHref } from "../../utils/index.js";
 import chooseFocusFallback from "./chooseFocusFallback.js";
 import type { DataViewsSortPanelProps } from "./types.js";
 
@@ -46,9 +46,9 @@ const moveTerm = (
  * sorted column's sort is still seen and changed.
  *
  * Before scripts run, each move and removal is a real link to the ordering
- * it leads to, spelled by the provider's encoder from the first page, where
- * the provider has a location to lead to; once they run, a button, and a
- * reader already on a link keeps focus on the button that replaces it.
+ * it leads to from the first page, where the navigation adapter spells
+ * hrefs; once they run, a button, and a reader already on a link keeps
+ * focus on the button that replaces it.
  * Deliberately rough: its design comes later.
  *
  * @note Impure: moves the focus in layout effects, as a term leaves or
@@ -89,7 +89,7 @@ export default function SortPanel({
    * root's announcer.
    */
   const applyOrdering = (next: readonly SortTerm[]): void => {
-    const refusals = provider.setSort(next);
+    const refusals = provider.store.query.setSort(next);
     if (refusals.length > 0) {
       // Every reason the source gave, as a refused filter reports them.
       announce(
@@ -100,27 +100,13 @@ export default function SortPanel({
     }
     announce(
       describeOrdering(
-        provider.state.get().slice.sort,
+        provider.store.query.state.get().slice.sort,
         provider.capabilities.sort.default,
         (field) => field,
         messages,
       ),
       ORDERING_TOPIC,
     );
-  };
-  const { spellQuery } = readProviderHost(provider);
-  /**
-   * Where a changed ordering leads without scripts: the same query from its
-   * first page, as `?query`, or null where there is no location to lead to.
-   */
-  const spellOrdering = (next: readonly SortTerm[]): string | null => {
-    const { slice, window: queryWindow } = provider.state.get();
-    const params = spellQuery({
-      slice: { ...slice, sort: next },
-      // A new ordering is a new window: the page counted rows in the old one.
-      window: { ...queryWindow, page: 1, cursor: null },
-    });
-    return params === null ? null : `?${params}`;
   };
 
   // The control last focused inside the list, until focus leaves it. A
@@ -268,8 +254,15 @@ export default function SortPanel({
                       </Button>
                     );
                   }
+                  // Where the ordering leads without scripts, from its first
+                  // page; none where there is no location to lead to.
                   const destination =
-                    next === null ? null : spellOrdering(next);
+                    next === null
+                      ? null
+                      : spellCommandHref(provider.store.query, {
+                          kind: "setSort",
+                          sort: next,
+                        });
                   return destination === null ? null : (
                     <a
                       key={action}

@@ -140,7 +140,9 @@ describe("DataChart", () => {
         />,
       );
       // Five to a page, while the counts cover all twelve.
-      expect(provider.state.get().window).toMatchObject({ size: 5 });
+      expect(provider.store.query.state.get().window).toMatchObject({
+        size: 5,
+      });
       expect(readTable()).toEqual([
         ["failed", "4"],
         ["running", "8"],
@@ -166,10 +168,10 @@ describe("DataChart", () => {
         />,
       );
       // The filter is in force — four of the twelve match it …
-      expect(provider.state.get().slice.filter).toEqual([
+      expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "status", operator: "isAny", operands: ["failed"] },
       ]);
-      expect(provider.state.get().result.counts?.matched).toEqual({
+      expect(provider.store.answer.state.get().result.counts?.matched).toEqual({
         kind: "exact",
         value: 4,
       });
@@ -340,7 +342,7 @@ describe("DataChart", () => {
       });
       expect(screen.getByRole("img", { name: NAME })).toBeInTheDocument();
       act(() => {
-        provider.setSearch("alp");
+        provider.store.query.setSearch("alp");
       });
       act(() => {
         source.readLatest().deliver({
@@ -372,7 +374,7 @@ describe("DataChart", () => {
         cores: { kind: "range", min: 1, max: 1 },
       });
       act(() => {
-        provider.setSearch("alp");
+        provider.store.query.setSearch("alp");
       });
       const status = assertInvariant(
         container.querySelector("[data-status='pending']"),
@@ -404,7 +406,7 @@ describe("DataChart", () => {
         cores: { kind: "range", min: 1, max: 1 },
       });
       act(() => {
-        provider.setSearch("alp");
+        provider.store.query.setSearch("alp");
       });
       expect(
         screen
@@ -505,7 +507,7 @@ describe("DataChart", () => {
         cores: { kind: "range", min: 1, max: 1 },
       });
       act(() => {
-        provider.setSort([{ field: "name", direction: "desc" }]);
+        provider.store.query.setSort([{ field: "name", direction: "desc" }]);
       });
       act(() => {
         source.readLatest().deliver({
@@ -515,7 +517,7 @@ describe("DataChart", () => {
       });
       // The rows answer the earlier ordering, so the core settles as stale,
       // while the facets still answer the same filter and search.
-      expect(provider.state.get().result.status).toBe("stale");
+      expect(provider.store.answer.state.get().result.status).toBe("stale");
       expect(screen.getByRole("status")).toHaveTextContent(
         "This chart could not be refreshed: offline.",
       );
@@ -551,7 +553,7 @@ describe("DataChart", () => {
         });
       });
       act(() => {
-        provider.setSort([{ field: "name", direction: "desc" }]);
+        provider.store.query.setSort([{ field: "name", direction: "desc" }]);
       });
       act(() => {
         source.readLatest().deliver({
@@ -561,7 +563,12 @@ describe("DataChart", () => {
       });
       // No row stands, so the core shows a failure, while the facets still
       // answer the same filter and search.
-      expect(resolveDisplayStatus(provider.state.get())).toEqual({
+      expect(
+        resolveDisplayStatus(
+          provider.store.query.state.get(),
+          provider.store.answer.state.get(),
+        ),
+      ).toEqual({
         status: "failed",
         reason: "offline",
       });
@@ -651,7 +658,9 @@ describe("DataChart", () => {
         />,
       );
       // Five on the page, while the range covers all twelve.
-      expect(provider.state.get().window).toMatchObject({ size: 5 });
+      expect(provider.store.query.state.get().window).toMatchObject({
+        size: 5,
+      });
       expect(readRange()).toEqual([
         ["Lowest", "1"],
         ["Highest", "12"],

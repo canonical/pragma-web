@@ -18,9 +18,9 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import {
-  createMemoryLocation,
-  type QueryLocation,
-} from "../../lib/location/index.js";
+  createMemoryNavigation,
+  type NavigationAdapter,
+} from "../../lib/navigation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const collection = createCollection({
@@ -32,8 +32,8 @@ const collection = createCollection({
 });
 
 /** A location whose subscription calls the listener at once. */
-const createNotifyingLocation = (href: string): QueryLocation => {
-  const memory = createMemoryLocation({ href });
+const createNotifyingLocation = (params: string): NavigationAdapter => {
+  const memory = createMemoryNavigation({ params });
   return {
     ...memory,
     subscribe(listener) {
@@ -52,14 +52,16 @@ describe("regression 0045 — a subscribe notification cleared kept refusals", (
         capabilities: declare({ filter: { status: ["isAny"] } }),
         answer: answerWith([]),
       }).source,
-      location: createNotifyingLocation("/machines"),
-      snapshot: { query: "status=failed&owner__isSet=1", presentation: {} },
+      navigation: createNotifyingLocation(""),
+      initialState: { query: "status=failed&owner__isSet=1" },
     });
     const release = provider.observe();
     release();
     observeUntilFinished(provider);
-    expect(provider.issues.get().map(({ parameter }) => parameter)).toEqual([
-      "owner__isSet",
-    ]);
+    expect(
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
+    ).toEqual(["owner__isSet"]);
   });
 });

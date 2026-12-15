@@ -81,9 +81,9 @@ describe("regression 0040 — server-owned number option drawn unchecked", () =>
     });
     expect(screen.getByRole("checkbox", { name: "42" })).toBeChecked();
     fireEvent.click(screen.getByRole("checkbox", { name: "42" }));
-    expect(host.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     fireEvent.click(screen.getByRole("checkbox", { name: "42" }));
-    expect(host.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "region", operator: "isAny", operands: ["42"] },
     ]);
   });

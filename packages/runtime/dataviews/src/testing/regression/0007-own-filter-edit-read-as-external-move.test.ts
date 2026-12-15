@@ -5,7 +5,7 @@
  * Before the fix, the record applied its predicate through the host, which
  * published before returning; the root's sync then compared the canonical
  * copy against the record's still-previous predicate, took it for an
- * external move, and adopted it — rewriting the text under the cursor
+ * external move, and adopted it — replacing the text under the cursor
  * (`4.0` became `4`) and, after a direct `set`, showing the first sorted
  * operand in an input the control had just emptied.
  */

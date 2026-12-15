@@ -19,10 +19,10 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import {
-  createMemoryLocation,
+  createMemoryNavigation,
   type HistoryMode,
-  type QueryLocation,
-} from "../../lib/location/index.js";
+  type NavigationAdapter,
+} from "../../lib/navigation/index.js";
 import {
   createDataViewsProvider,
   readProviderHost,
@@ -40,12 +40,12 @@ const collection = createCollection({
  * `/machines` whose writes wait in `pending` until landed.
  */
 const buildLagging = () => {
-  const memory = createMemoryLocation({ href: "/machines" });
+  const memory = createMemoryNavigation();
   const pending: URLSearchParams[] = [];
   const histories: (HistoryMode | undefined)[] = [];
-  const location: QueryLocation = {
+  const navigation: NavigationAdapter = {
     ...memory,
-    write(next, options) {
+    navigate(next, options) {
       pending.push(next);
       histories.push(options?.history);
     },
@@ -56,8 +56,8 @@ const buildLagging = () => {
       capabilities: declare({ filter: { status: ["isAny"] } }),
       answer: answerWith([]),
     }).source,
-    location,
-    snapshot: { query: "status=failed", presentation: {} },
+    navigation,
+    initialState: { query: "status=failed" },
   });
   return {
     memory,
@@ -66,7 +66,9 @@ const buildLagging = () => {
     provider,
     host: readProviderHost(provider),
     readFilter: () =>
-      provider.state.get().slice.filter.map(({ operands }) => operands),
+      provider.store.query.state
+        .get()
+        .slice.filter.map(({ operands }) => operands),
   };
 };
 
@@ -79,7 +81,7 @@ describe("regression 0056 — a transition before the first write landed was spe
     // A step the reader took: it enters history as a filter change does.
     expect(histories.at(-1)).toBe("push");
     for (const next of pending.splice(0)) {
-      memory.write(next);
+      memory.navigate(next, { history: "replace" });
     }
     expect(readFilter()).toEqual([]);
     expect(memory.read().toString()).toBe("page=1&size=50");
@@ -94,7 +96,7 @@ describe("regression 0056 — a transition before the first write landed was spe
       operands: ["running"],
     });
     for (const next of pending.splice(0).reverse()) {
-      memory.write(next);
+      memory.navigate(next, { history: "replace" });
     }
     expect(memory.read().get("status")).toBe("failed");
     expect(readFilter()).toEqual([["failed"]]);

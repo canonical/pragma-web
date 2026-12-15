@@ -161,7 +161,7 @@ describe("the announcer speaks once per root", () => {
 
   it("says a sort panel's move in its own root, and nothing in the other", async () => {
     const provider = createProvider();
-    provider.setSort([
+    provider.store.query.setSort([
       { field: "name", direction: "asc" },
       { field: "status", direction: "desc" },
     ]);

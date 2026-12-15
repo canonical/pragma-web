@@ -9,14 +9,14 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
-import { createStandInPresentationStore } from "../../../testing/index.js";
+import { createStandInPersistor } from "../../../testing/index.js";
 import { createPresentation } from "../../lib/presentation/index.js";
 
 describe("regression 0019 — a view shown read the store unobserved", () => {
   it("reads nothing until observed, then reads the shown view with the defaults", async () => {
     const readPresentation = vi.fn(async () => ({}));
     const presentation = createPresentation({
-      store: createStandInPresentationStore({
+      store: createStandInPersistor({
         readPresentation,
       }),
     });

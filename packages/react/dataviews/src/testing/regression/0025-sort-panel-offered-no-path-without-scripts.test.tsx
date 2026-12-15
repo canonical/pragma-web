@@ -7,7 +7,8 @@
  * later term first, or take one out, anywhere on the page.
  */
 
-import { createMemoryLocation, decodeQuery } from "@canonical/dataviews-core";
+import { decodeQuery } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
@@ -23,9 +24,9 @@ describe("regression 0025 — the sort panel offered no path without scripts", (
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "alpha")],
       capabilities: declareMachineOrdering(null),
-      location: createMemoryLocation({ href: "/machines" }),
+      navigation: createRecordingNavigation({ href: "/machines" }).navigation,
     });
-    provider.setSort([
+    provider.store.query.setSort([
       { field: "status", direction: "asc" },
       { field: "cores", direction: "desc" },
     ]);
@@ -35,7 +36,7 @@ describe("regression 0025 — the sort panel offered no path without scripts", (
       </DataViews>,
     );
     const href = markup
-      .match(/<a href="\?([^"]*)"[^>]*data-control="cores:up"/)
+      .match(/<a href="\/machines\?([^"]*)"[^>]*data-control="cores:up"/)
       ?.at(1);
     expect(href).toBeDefined();
     const params = new URLSearchParams((href ?? "").replaceAll("&amp;", "&"));

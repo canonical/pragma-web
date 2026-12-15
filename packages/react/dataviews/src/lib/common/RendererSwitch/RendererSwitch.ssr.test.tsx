@@ -7,8 +7,8 @@
 import {
   createArraySource,
   createDataViewsProvider,
-  createMemoryLocation,
 } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { buildFleet, machines } from "../../../../testing/index.js";
@@ -53,7 +53,9 @@ describe("RendererSwitch SSR", () => {
           rows: buildFleet(9),
           collection: machines,
         }),
-        location: createMemoryLocation({ href: "/machines?status=failed" }),
+        navigation: createRecordingNavigation({
+          href: "/machines?status=failed",
+        }).navigation,
       });
       provider.refresh();
       const markup = renderToString(

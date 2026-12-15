@@ -4,7 +4,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Without JavaScript
 
-Each part renders a baseline before scripts run, and works once they do. What a part can do before scripts depends on its location: under a location that spells addresses, its controls are links and GET forms. In memory, with no address to lead to, a control that would lead somewhere renders inert until scripts run; a form that needs no address, such as the filters' form, still submits.
+Each part renders a baseline before scripts run. Under an adapter that spells addresses, its controls are links and GET forms; in memory, the default, they render inert, with no href, no submit and no name, until scripts run.
 
 The stories below show that baseline.
 
@@ -15,7 +15,10 @@ The stories below show that baseline.
 - [QueryBar, narrow](?path=/story/patterns-dataviews-controls-querybar-narrow--no-java-script-href): the summary button opens the sheet through its invoker command. Inside, the remove controls and Clear all are links, and Apply submits the filters' GET form.
 - [QueryBar quick filters, with an address](?path=/story/patterns-dataviews-controls-querybar-quick-filters--no-java-script-href): each word is a link, and each panel is a GET form.
 - [QueryBar quick filters, in memory](?path=/story/patterns-dataviews-controls-querybar-quick-filters--no-java-script-memory): the words are text, with the current one still marked.
-- [Filters, in memory](?path=/story/patterns-dataviews-controls-filters--no-java-script-memory-filters): the controls show the state the provider started on, and Apply filters submits the form.
+- [Filters, with an address](?path=/story/patterns-dataviews-controls-filters--no-java-script-href-filters): a GET form of named controls, a Clear link for the further tag, and Apply filters.
+- [Filters, in memory](?path=/story/patterns-dataviews-controls-filters--no-java-script-memory-filters): the controls show the state the provider started on, with no name and no Apply filters.
+- [Pagination, with an address](?path=/story/patterns-dataviews-controls-pagination--no-java-script-href): each reachable page is a link, and the page size and the page sit in GET forms.
+- [Pagination, in memory](?path=/story/patterns-dataviews-controls-pagination--no-java-script-memory): the selects show the page and size, with no name; the page buttons wait for scripting.
 
 ## The standalone blocks
 

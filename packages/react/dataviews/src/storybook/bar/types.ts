@@ -22,8 +22,8 @@ export type BarConfig = {
   readonly withOutsideChange?: boolean;
   /** Keeps the query in the frame's address, so Back and Forward move it. */
   readonly withHistory?: boolean;
-  /** A location at this address, which spells addresses for links. */
-  readonly href?: string;
+  /** The parameters the provider's memory adapter starts on. */
+  readonly params?: string;
   /** Rows selected as the story starts, with the action bar over them. */
   readonly selected?: readonly string[];
   /** Puts each machine in one of twelve pools, a field to search in a panel. */

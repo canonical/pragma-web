@@ -41,7 +41,7 @@ export function Machines() {
         collection: machineCollection,
         searchFields: ["name", "owner"],
       }),
-      snapshot: { query: "page=1&size=5", presentation: {} },
+      initialState: { query: "page=1&size=5" },
     }),
   );
   return (
@@ -65,7 +65,7 @@ export function Machines() {
 
 ## A filtered total
 
-The summary and the page total describe the current query. Filter the collection and both follow the source's new count; while the new count is on its way, they say nothing rather than repeat the old one. A query the collection should open on is in the provider's `snapshot`: the story below starts on failed machines only.
+The summary and the page total describe the current query. Filter the collection and both follow the source's new count; while the new count is on its way, they say nothing rather than repeat the old one. A query the collection should open on is in the provider's `initialState`: the story below starts on failed machines only.
 
 ```tsx
 import {
@@ -83,7 +83,7 @@ const [provider] = useState(() =>
       collection: machineCollection,
       searchFields: ["name", "owner"],
     }),
-    snapshot: { query: "status=failed&size=5", presentation: {} },
+    initialState: { query: "status=failed&size=5" },
   }),
 );
 ```

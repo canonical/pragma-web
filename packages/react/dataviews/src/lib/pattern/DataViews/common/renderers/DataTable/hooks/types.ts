@@ -6,7 +6,7 @@
 import type {
   DataViewsMessages,
   DataViewsProvider,
-  Presentation,
+  PreferencesGroup,
   ResultWindow,
   RowRecord,
   SchemaFieldDefinition,
@@ -70,7 +70,7 @@ export type UseColumnManagementResult = {
   readonly resetColumns: () => void;
   /**
    * Where every change and the reset lead without scripting, spelled over
-   * one reading of the query, or null without a location.
+   * one reading of the query, or null where the navigation adapter spells none.
    */
   readonly listDestinations: () => SettingsDestinations | null;
 };
@@ -110,13 +110,13 @@ export type UseTableGeometryResult = {
 };
 
 /**
- * What the arrangement hook takes: the table's name, the presentation, then
+ * What the arrangement hook takes: the table's name, the preferences, then
  * the declared columns.
  */
 export type UseColumnArrangementProps<TRow extends object = RowRecord> =
   readonly [
     table: string,
-    presentation: Presentation,
+    preferences: PreferencesGroup,
     columns: readonly DataTableColumn<TRow>[],
   ];
 
@@ -189,11 +189,11 @@ export type UseTabStopProps<
 export type UseTabStopResult = 0 | -1;
 
 /**
- * What the arrangement hook reads: the provider, whether the table has
- * settings, and its id.
+ * What the arrangement hook reads: the store's preferences, whether the
+ * table has settings, and its id.
  */
 export type UseTableArrangementProps = readonly [
-  provider: Pick<DataViewsProvider<never, never>, "presentation">,
+  preferences: PreferencesGroup,
   hasSettings: boolean,
   options?: {
     /** The table's id. */
@@ -205,8 +205,8 @@ export type UseTableArrangementProps = readonly [
 export type UseTableArrangementResult = {
   /** The name the table's keys are spelled under. */
   readonly table: string;
-  /** The presentation they are read from and written to. */
-  readonly presentation: Presentation;
+  /** The preferences they are read from and written to. */
+  readonly preferences: PreferencesGroup;
   /** Whether that is the provider's, which saved views and links carry. */
   readonly shared: boolean;
 };

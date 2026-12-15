@@ -9,15 +9,16 @@ import {
   createArraySource,
   createCollection,
   createDataViewsProvider,
+  createSavedViews,
   type DataViewsProvider,
-  type PresentationStore,
+  type Persistor,
   type SavedView,
   type ViewStore,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   buildStoredView,
-  createStandInPresentationStore,
+  createStandInPersistor,
 } from "@canonical/dataviews-core/testing";
 import {
   act,
@@ -36,6 +37,7 @@ import {
 } from "../../../../../../../testing/index.js";
 import DataViews from "../../../Provider.js";
 import SavedViews from "./SavedViews.js";
+import type { DataViewsSavedViewsProps } from "./types.js";
 
 const collection = createCollection({
   identify: (row: Row) => row.id,
@@ -73,23 +75,23 @@ const running = buildStoredView({
 
 /**
  * A provider over an empty local source, with its views in `store` and its
- * arrangement in `presentation`, or in memory.
+ * arrangement in `persistor`, or in memory.
  */
 const createProviderOver = (
   store: ViewStore,
-  presentation?: PresentationStore,
+  persistor?: Persistor,
 ): DataViewsProvider<Fields, Row> =>
   createDataViewsProvider({
     collection,
     source: createArraySource({ rows: [], collection }),
-    views: store,
-    ...(presentation === undefined ? {} : { presentation }),
+    views: createSavedViews(store),
+    ...(persistor === undefined ? {} : { persistor }),
   });
 
 /** The control over `provider`, in StrictMode as an application mounts it. */
 const composeControl = (
   provider: DataViewsProvider<Fields, Row>,
-  props: { label?: string } = {},
+  props: DataViewsSavedViewsProps = {},
 ) => (
   <StrictMode>
     <DataViews provider={provider}>
@@ -100,8 +102,8 @@ const composeControl = (
 
 const mount = (
   store: ViewStore,
-  props: { label?: string } = {},
-  presentation?: PresentationStore,
+  props: DataViewsSavedViewsProps = {},
+  presentation?: Persistor,
 ) => {
   const provider = createProviderOver(store, presentation);
   const rendered = render(composeControl(provider, props));
@@ -109,10 +111,7 @@ const mount = (
 };
 
 /** The control once it is no longer busy: its views are listed. */
-const mountListed = async (
-  store: ViewStore,
-  presentation?: PresentationStore,
-) => {
+const mountListed = async (store: ViewStore, presentation?: Persistor) => {
   const provider = createProviderOver(store, presentation);
   const rendered = await renderAtRest(composeControl(provider));
   return { provider, ...rendered };
@@ -176,7 +175,7 @@ describe("DataViews.SavedViews", () => {
         </DataViews>,
       ),
     ).toThrow(
-      "DataViews.SavedViews requires a provider given a view store; pass one to createDataViewsProvider",
+      "DataViews.SavedViews requires the views port; pass views: createSavedViews(store) to createDataViewsProvider",
     );
   });
 
@@ -197,6 +196,7 @@ describe("DataViews.SavedViews", () => {
       </DataViews>,
     );
     const root = screen.getByRole("group", { name: "Machine views" });
+    expect(root.tagName).toBe("FIELDSET");
     expect(root).toHaveClass("ds", "data-views-saved-views", "toolbar");
     expect(root).toHaveAttribute("data-testid", "views");
     expect(root).toHaveStyle({ order: "1" });
@@ -210,6 +210,14 @@ describe("DataViews.SavedViews", () => {
     });
     expect(onFocus).toHaveBeenCalledTimes(1);
     expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables every control it groups when disabled", async () => {
+    mount(createMemoryViewStore([failed]).store, { disabled: true });
+    await waitFor(() => {
+      expect(queryNotices()).toHaveTextContent("");
+    });
+    expect(getSelect()).toBeDisabled();
   });
   it("says it is loading until the views are listed", async () => {
     mount(createMemoryViewStore([failed]).store);
@@ -262,7 +270,7 @@ describe("DataViews.SavedViews", () => {
       createMemoryViewStore([failed, running]).store,
     );
     await choose(failed);
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
     await waitFor(() => {
@@ -536,7 +544,7 @@ describe("DataViews.SavedViews", () => {
     });
     expect(getSelect()).toHaveValue("");
     expect(getSelect()).toHaveFocus();
-    expect(provider.state.get().slice.filter).toHaveLength(1);
+    expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
   });
 
   it("returns the focus to Delete when the deletion fails", async () => {
@@ -590,9 +598,9 @@ describe("DataViews.SavedViews", () => {
       expect(getButton("Discard changes")).toBeEnabled();
     });
     fireEvent.click(getButton("Discard changes"));
-    expect(provider.state.get().slice.filter.at(0)?.operands).toEqual([
-      "running",
-    ]);
+    expect(
+      provider.store.query.state.get().slice.filter.at(0)?.operands,
+    ).toEqual(["running"]);
     expect(screen.queryByText("Modified")).toBeNull();
     expect(queryStatus()).toHaveTextContent("");
     expect(getButton("Save")).toBeDisabled();
@@ -684,9 +692,9 @@ describe("DataViews.SavedViews", () => {
           ],
         }),
       },
-      createStandInPresentationStore({
+      createStandInPersistor({
         patchPresentation: vi
-          .fn<PresentationStore["patchPresentation"]>()
+          .fn<Persistor["patchPresentation"]>()
           .mockRejectedValueOnce(
             new Error("view storage failed: quota exceeded"),
           )
@@ -695,7 +703,7 @@ describe("DataViews.SavedViews", () => {
     );
     expect(queryNotices()).toHaveTextContent("1 saved view cannot be read.");
     act(() => {
-      provider.presentation.arrange({ "table.t.width.name": 120 });
+      provider.store.preferences.arrange({ "table.t.width.name": 120 });
     });
     await waitFor(() => {
       expect(queryNotices()).toHaveTextContent(

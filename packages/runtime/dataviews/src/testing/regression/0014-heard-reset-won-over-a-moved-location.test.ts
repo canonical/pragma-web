@@ -17,7 +17,7 @@ import {
   readId,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
-import { createMemoryLocation } from "../../lib/location/index.js";
+import { createMemoryNavigation } from "../../lib/navigation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const machines = createCollection({
@@ -27,27 +27,29 @@ const machines = createCollection({
 
 describe("regression 0014 — a reset the loop heard leaves a moved location to the reader", () => {
   it("adopts the location the reader moved to after an observed reset", () => {
-    const location = createMemoryLocation({ href: "/machines" });
+    const navigation = createMemoryNavigation();
     const provider = createDataViewsProvider({
       collection: machines,
       source: createManualSource({
         capabilities: declare({ sort: declareSort(["cpu"]) }),
       }).source,
-      location,
+      navigation,
     });
     const first = provider.observe();
-    provider.setSort([{ field: "cpu", direction: "desc" }]);
-    provider.reset();
-    expect(location.read().getAll("sort")).toEqual([]);
+    provider.store.query.setSort([{ field: "cpu", direction: "desc" }]);
+    provider.store.reset();
+    expect(navigation.read().getAll("sort")).toEqual([]);
     first();
 
     // Back, while nothing observes.
-    location.write(new URLSearchParams("sort=cpu__desc&page=1&size=50"));
+    navigation.navigate(new URLSearchParams("sort=cpu__desc&page=1&size=50"), {
+      history: "replace",
+    });
     const second = provider.observe();
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "cpu", direction: "desc" },
     ]);
-    expect(location.read().getAll("sort")).toEqual(["cpu__desc"]);
+    expect(navigation.read().getAll("sort")).toEqual(["cpu__desc"]);
     second();
   });
 });

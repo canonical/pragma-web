@@ -12,9 +12,9 @@ import { describe, expect, it } from "vitest";
 import { createManualSource, declare, readId } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import {
-  createMemoryLocation,
-  type QueryLocation,
-} from "../../lib/location/index.js";
+  createMemoryNavigation,
+  type NavigationAdapter,
+} from "../../lib/navigation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const machines = createCollection({
@@ -23,8 +23,8 @@ const machines = createCollection({
 });
 
 /** A location whose subscription calls the listener at once, as some adapters do. */
-const createNotifyingLocation = (href: string): QueryLocation => {
-  const memory = createMemoryLocation({ href });
+const createNotifyingLocation = (params: string): NavigationAdapter => {
+  const memory = createMemoryNavigation({ params });
   return {
     ...memory,
     subscribe(listener) {
@@ -37,20 +37,20 @@ const createNotifyingLocation = (href: string): QueryLocation => {
 
 describe("regression 0010 — a location notifying on subscribe erased the snapshot's query", () => {
   it("writes the snapshot's query and adopts nothing from the notification", () => {
-    const location = createNotifyingLocation("/machines");
+    const navigation = createNotifyingLocation("");
     const provider = createDataViewsProvider({
       collection: machines,
       source: createManualSource({
         capabilities: declare({ filter: { status: ["isAny"] } }),
       }).source,
-      location,
-      snapshot: { query: "status=failed", presentation: {} },
+      navigation,
+      initialState: { query: "status=failed" },
     });
     const release = provider.observe();
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
-    expect(location.read().getAll("status")).toEqual(["failed"]);
+    expect(navigation.read().getAll("status")).toEqual(["failed"]);
     release();
   });
 });

@@ -8,7 +8,7 @@ import spellFrameAddress from "./spellFrameAddress.js";
  */
 export default function followInFrame(
   search: string,
-  location: Pick<Location, "href" | "assign"> = window.location,
+  navigation: Pick<Location, "href" | "assign"> = window.location,
 ): void {
-  location.assign(spellFrameAddress(location.href, search));
+  navigation.assign(spellFrameAddress(navigation.href, search));
 }
