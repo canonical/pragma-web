@@ -12,7 +12,7 @@ export default function useDataViewsRoot(
 ): UseDataViewsRootResult {
   const root = useContext(Context);
   if (root === undefined) {
-    throw new Error(`DataViews.${part} must be used inside a DataViews root`);
+    throw new Error(`${part} must be used inside a DataViews root`);
   }
   return root;
 }

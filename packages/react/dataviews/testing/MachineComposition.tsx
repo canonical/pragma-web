@@ -1,6 +1,12 @@
 import type { ReactElement } from "react";
 import type { DataTableColumn } from "../src/lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../src/lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+  DataViewsPagination,
+  DataViewsSearch,
+  DataViewsTable,
+} from "../src/lib/pattern/DataViews/index.js";
 import type { MachineProvider } from "./types.js";
 
 /** The table's columns: cores alone sort, so one header claims an ordering. */
@@ -22,13 +28,13 @@ export default function MachineComposition({
 }): ReactElement {
   return (
     <DataViews provider={provider}>
-      <DataViews.Search label="Search machines" />
-      <DataViews.Filters />
-      <DataViews.DataTable
+      <DataViewsSearch label="Search machines" />
+      <DataViewsFilters />
+      <DataViewsTable
         id="t"
         columns={columns}
         label="Machines"
-        footer={<DataViews.Pagination sizes={[25, 50, 100]} />}
+        footer={<DataViewsPagination sizes={[25, 50, 100]} />}
       />
     </DataViews>
   );

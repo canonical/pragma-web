@@ -22,7 +22,10 @@ import { createManualSource } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { IdentifiedRecord as Placed } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+} from "../../lib/pattern/DataViews/index.js";
 
 const places = createCollection({
   identify: (row: Placed) => row.id,
@@ -59,7 +62,7 @@ describe("regression 0046 — held server-owned option left with focus inside", 
       });
       render(
         <DataViews provider={provider}>
-          <DataViews.Filters />
+          <DataViewsFilters />
         </DataViews>,
       );
       act(() => {

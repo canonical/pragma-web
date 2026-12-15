@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
 import { buildFleet, machines } from "../../../../testing/index.js";
 import { ConnectedDataCards as DataCards } from "../../pattern/DataViews/common/renderers/DataCards/index.js";
 import type { DataTableColumn } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../pattern/DataViews/index.js";
+import { DataViews, DataViewsTable } from "../../pattern/DataViews/index.js";
 import type { DisplayField } from "../DisplayField/index.js";
 import RendererSwitch from "./RendererSwitch.js";
 import type { RendererChoice } from "./types.js";
@@ -67,7 +67,7 @@ describe("RendererSwitch SSR", () => {
                 id: "table",
                 label: "Table",
                 content: (
-                  <DataViews.DataTable
+                  <DataViewsTable
                     id="t"
                     columns={columns}
                     label="Machines"

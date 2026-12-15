@@ -14,7 +14,10 @@ import {
   createMachineProvider,
   declareMachineOrdering,
 } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsSortPanel,
+} from "../../lib/pattern/DataViews/index.js";
 
 describe("regression 0015 — the sort panel dropped a caller's ref", () => {
   it("hands the section to a caller's ref and keeps its own", () => {
@@ -26,7 +29,7 @@ describe("regression 0015 — the sort panel dropped a caller's ref", () => {
     const ref = createRef<HTMLElement>();
     render(
       <DataViews provider={provider}>
-        <DataViews.SortPanel ref={ref} />
+        <DataViewsSortPanel ref={ref} />
       </DataViews>,
     );
     expect(ref.current).toBe(screen.getByRole("region", { name: "Sort" }));

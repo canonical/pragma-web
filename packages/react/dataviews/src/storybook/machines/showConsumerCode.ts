@@ -8,7 +8,10 @@
  */
 
 type ConsumerCode = {
-  /** Named imports from `@canonical/dataviews-react`. */
+  /**
+   * Named imports from `@canonical/dataviews-react`, beside the parts the
+   * render and the declarations place, which are imported as well.
+   */
   readonly parts: readonly string[];
   /** Functions from `@canonical/dataviews-core` the declarations use. */
   readonly core?: readonly string[] | undefined;
@@ -113,6 +116,17 @@ ${config.map((line) => indent(line, 6)).join("\n")}
   });`;
 };
 
+/** A connected part placed as an element, by the name it is imported under. */
+const PLACED_PART = /<(DataViews[A-Z]\w*|DataTableSettingsMenu)\b/g;
+
+/** The parts, then each part the text places that they do not name. */
+const listImports = (parts: readonly string[], text: string): string[] => [
+  ...new Set([
+    ...parts,
+    ...[...text.matchAll(PLACED_PART)].map(([, name = ""]) => name),
+  ]),
+];
+
 /** The story parameters that show the consumer code for one story. */
 export default function showConsumerCode({
   parts,
@@ -145,7 +159,7 @@ export default function showConsumerCode({
           `import {
 ${core.map((name) => `  ${name},`).join("\n")}
 } from "@canonical/dataviews-core";${store ? `\nimport { createIndexedDBViewStore } from "@canonical/dataviews-core/indexeddb";` : ""}
-import { ${parts.join(", ")} } from "@canonical/dataviews-react";
+import { ${listImports(parts, `${declarations ?? ""}\n${render}`).join(", ")} } from "@canonical/dataviews-react";
 import { ${["useState", ...hooks].join(", ")} } from "react";
 ${imports ?? `import { machineCollection, machines } from "./machines.js";`}`,
           store ? viewStore : undefined,

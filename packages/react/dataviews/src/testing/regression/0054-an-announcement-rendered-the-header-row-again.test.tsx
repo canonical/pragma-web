@@ -32,6 +32,7 @@ import {
 } from "../../../testing/index.js";
 import HeaderCell from "../../lib/pattern/DataViews/common/renderers/DataTable/common/HeaderCell/HeaderCell.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 
 vi.mock(
   "../../lib/pattern/DataViews/common/renderers/DataTable/common/HeaderCell/HeaderCell.js",
@@ -72,7 +73,7 @@ describe("regression 0054 — an announcement rendered the header row again", ()
           { id: "status", header: "Status" },
         ]}
         label="Machines"
-        settings={<DataTable.SettingsMenu />}
+        settings={<DataTableSettingsMenu />}
       />,
     );
     await openMenuFrom(screen.getByRole("button", { name: "Table settings" }));

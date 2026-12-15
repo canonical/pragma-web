@@ -13,11 +13,9 @@ import {
   buildMachine,
   createMachineProvider,
 } from "../../../../testing/index.js";
-import {
-  DataTable,
-  type DataTableColumn,
-} from "../../pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../pattern/DataViews/index.js";
+import type { DataTableColumn } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViews, DataViewsTable } from "../../pattern/DataViews/index.js";
+import { DataTableSettingsMenu } from "./index.js";
 
 const columns: readonly DataTableColumn[] = [
   { id: "name", header: "Name", hideable: false },
@@ -38,11 +36,11 @@ const createProvider = (href: string | null) =>
 const renderSettings = (href: string | null): string =>
   renderToString(
     <DataViews provider={createProvider(href)}>
-      <DataViews.DataTable
+      <DataViewsTable
         id="t"
         columns={columns}
         label="Machines"
-        settings={<DataTable.SettingsMenu />}
+        settings={<DataTableSettingsMenu />}
       />
     </DataViews>,
   );
@@ -69,7 +67,7 @@ const listShownAt = (params: URLSearchParams): readonly string[] =>
     .filter((placed) => !placed.hidden)
     .map((placed) => String(placed.column.header));
 
-describe("DataTable.SettingsMenu SSR", () => {
+describe("DataTableSettingsMenu SSR", () => {
   it("renders a closed popover of links keeping the query, before the menu's roles", () => {
     const markup = renderSettings("/machines?status=running&page=1&tab=a");
     expect(markup).toContain('popover="auto"');

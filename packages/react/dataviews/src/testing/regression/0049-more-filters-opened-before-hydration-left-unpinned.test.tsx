@@ -26,7 +26,10 @@ import {
   type IdentifiedRecord as Row,
   toggleDisclosure,
 } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+} from "../../lib/pattern/DataViews/index.js";
 
 const collection = createCollection({
   identify: (row: Row) => row.id,
@@ -49,7 +52,7 @@ const buildFilters = () => (
       navigation: createMemoryNavigation(),
     })}
   >
-    <DataViews.Filters primary={["status"]} />
+    <DataViewsFilters primary={["status"]} />
   </DataViews>
 );
 

@@ -22,7 +22,10 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, onTestFinished } from "vitest";
 import type { IdentifiedRecord as Row } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+} from "../../lib/pattern/DataViews/index.js";
 
 const collection = createCollection({
   identify: (row: Row) => row.id,
@@ -43,7 +46,7 @@ const buildFilters = () => (
         .navigation,
     })}
   >
-    <DataViews.Filters />
+    <DataViewsFilters />
   </DataViews>
 );
 

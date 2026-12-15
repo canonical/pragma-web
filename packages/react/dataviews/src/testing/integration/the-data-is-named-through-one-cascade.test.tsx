@@ -23,7 +23,7 @@ import {
   renderAtRest,
   type TypedWorkload,
 } from "../../../testing/index.js";
-import { QueryBar } from "../../lib/pattern/DataViews/common/controls/QueryBar/index.js";
+import { DataViewsQueryBar } from "../../lib/pattern/DataViews/common/controls/DataViewsQueryBar/index.js";
 import {
   ConnectedDataCards,
   DataCards,
@@ -37,7 +37,14 @@ import {
   createColumns,
   DataTable,
 } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsActionBar,
+  DataViewsFilters,
+  DataViewsPagination,
+  DataViewsSortPanel,
+  DataViewsTable,
+} from "../../lib/pattern/DataViews/index.js";
 import { PaginationBar } from "../../lib/subcomponent/PaginationBar/index.js";
 
 const fields = [
@@ -136,7 +143,7 @@ const mountKinds = async () => {
   });
   await renderAtRest(
     <DataViews provider={provider}>
-      <QueryBar />
+      <DataViewsQueryBar />
       <button type="button">Elsewhere</button>
     </DataViews>,
   );
@@ -189,7 +196,7 @@ describe("the data is named through one cascade", () => {
   it("heads a column by its header, else by its field's label", async () => {
     await renderAtRest(
       <DataViews provider={provide()}>
-        <DataViews.DataTable columns={columns} label="Machines" />
+        <DataViewsTable columns={columns} label="Machines" />
       </DataViews>,
     );
     const headings = screen
@@ -203,8 +210,8 @@ describe("the data is named through one cascade", () => {
   it("shows each option by its label in a cell and in Filters", async () => {
     await renderAtRest(
       <DataViews provider={provide()}>
-        <DataViews.Filters />
-        <DataViews.DataTable columns={columns} label="Machines" />
+        <DataViewsFilters />
+        <DataViewsTable columns={columns} label="Machines" />
       </DataViews>,
     );
     expect(screen.getAllByRole("cell", { name: "Running" })).toHaveLength(2);
@@ -217,14 +224,14 @@ describe("the data is named through one cascade", () => {
   it("names the records by the collection's noun", async () => {
     await renderAtRest(
       <DataViews provider={provide()}>
-        <QueryBar />
-        <DataViews.DataTable
+        <DataViewsQueryBar />
+        <DataViewsTable
           columns={columns}
           label="Machines"
           selectable
-          footer={<DataViews.Pagination sizes={[2]} />}
+          footer={<DataViewsPagination sizes={[2]} />}
         />
-        <DataViews.ActionBar />
+        <DataViewsActionBar />
       </DataViews>,
     );
     expect(
@@ -252,7 +259,7 @@ describe("the data is named through one cascade", () => {
     });
     await renderAtRest(
       <DataViews provider={provider}>
-        <QueryBar />
+        <DataViewsQueryBar />
       </DataViews>,
     );
     expect(
@@ -263,8 +270,8 @@ describe("the data is named through one cascade", () => {
   it("lets the root's labels override the collection's", async () => {
     await renderAtRest(
       <DataViews provider={provide()} labels={FRENCH}>
-        <DataViews.Filters />
-        <DataViews.DataTable columns={columns} label="Machines" />
+        <DataViewsFilters />
+        <DataViewsTable columns={columns} label="Machines" />
       </DataViews>,
     );
     expect(screen.getByRole("group", { name: /^État / })).toBeVisible();
@@ -298,7 +305,7 @@ describe("the data is named through one cascade", () => {
     const provider = provide();
     await renderAtRest(
       <DataViews provider={provider}>
-        <DataViews.SortPanel />
+        <DataViewsSortPanel />
       </DataViews>,
     );
     act(() => {
@@ -321,7 +328,7 @@ describe("the data is named through one cascade", () => {
     });
     await renderAtRest(
       <DataViews provider={provider}>
-        <DataViews.DataTable columns={columns} label="Machines" />
+        <DataViewsTable columns={columns} label="Machines" />
       </DataViews>,
     );
     expect(
@@ -347,7 +354,7 @@ describe("the data is named through one cascade", () => {
   it("announces a header's sort by its field's label", async () => {
     await renderAtRest(
       <DataViews provider={provide()}>
-        <DataViews.DataTable columns={columns} label="Machines" />
+        <DataViewsTable columns={columns} label="Machines" />
       </DataViews>,
     );
     fakeAnnouncerClock();
@@ -452,7 +459,7 @@ describe("the data is named through one cascade", () => {
     });
     await renderAtRest(
       <DataViews provider={provider}>
-        <QueryBar quickFilters={["status"]} />
+        <DataViewsQueryBar quickFilters={["status"]} />
       </DataViews>,
     );
     const bar = screen.getByRole("toolbar", { name: "Filter machines" });

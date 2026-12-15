@@ -13,7 +13,10 @@ import {
   createMachineProvider,
   declareMachineOrdering,
 } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsSortPanel,
+} from "../../lib/pattern/DataViews/index.js";
 
 describe("regression 0017 — the sort panel sent dead buttons before hydration", () => {
   it("lists the terms without their buttons on the server", () => {
@@ -24,7 +27,7 @@ describe("regression 0017 — the sort panel sent dead buttons before hydration"
     provider.store.query.setSort([{ field: "name", direction: "asc" }]);
     const markup = renderToString(
       <DataViews provider={provider}>
-        <DataViews.SortPanel />
+        <DataViewsSortPanel />
       </DataViews>,
     );
     expect(markup).toContain("name, ascending");

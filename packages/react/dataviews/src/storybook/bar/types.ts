@@ -1,5 +1,5 @@
 import type { DataViewsProvider } from "@canonical/dataviews-core";
-import type { DataViewsQueryBarProps } from "../../lib/pattern/DataViews/common/controls/QueryBar/types.js";
+import type { DataViewsQueryBarProps } from "../../lib/pattern/DataViews/common/controls/DataViewsQueryBar/types.js";
 import type { BarMachine, barMachineCollection } from "../machines/index.js";
 import type { StoryWords } from "../types.js";
 

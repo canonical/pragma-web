@@ -10,7 +10,6 @@ import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import type { AnnouncerTopic } from "../../../../../common/index.js";
 import type { DataTableVirtualization } from "../../../../../virtualization/types.js";
-import type { ConnectedColumns } from "../../../types.js";
 import type { DataTableColumn } from "./common/index.js";
 
 type OwnProps<
@@ -38,7 +37,7 @@ type OwnProps<
   /** Mounts only the rows near the viewport, from `virtualizeRows`. */
   readonly virtualization?: DataTableVirtualization;
   /**
-   * `<DataTable.SettingsMenu />`, the table's column settings, or another
+   * `<DataTableSettingsMenu />`, the table's column settings, or another
    * element drawn in the settings cell as given. Requires `id`.
    */
   readonly settings?: ReactElement | undefined;
@@ -130,19 +129,3 @@ declare const declaredOver: unique symbol;
  */
 export type DeclaredColumns<TRow extends object> =
   readonly DataTableColumn<TRow>[] & { readonly [declaredOver]: TRow };
-
-/**
- * Props of the connected table: the table's own, less what the enclosing
- * root supplies — the provider, and the words its parts speak. Columns from
- * `createColumns` type `TRow`; plain columns read `RowRecord`.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
- */
-export type DataViewsDataTableProps<TRow extends object = RowRecord> = Omit<
-  DataTableProps<readonly SchemaFieldDefinition[], NoInfer<TRow>>,
-  "provider" | "messages" | "labels" | "columns"
-> & {
-  /** The columns, in declared order. */
-  readonly columns: ConnectedColumns<TRow, DataTableColumn<NoInfer<TRow>>>;
-};

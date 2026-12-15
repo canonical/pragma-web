@@ -6,8 +6,8 @@ import {
   createWindowNavigation,
 } from "@canonical/dataviews-core";
 import { type ReactElement, useState } from "react";
-import { ActionBar } from "../../lib/pattern/DataViews/common/controls/ActionBar/index.js";
-import QueryBar from "../../lib/pattern/DataViews/common/controls/QueryBar/QueryBar.js";
+import { DataViewsActionBar } from "../../lib/pattern/DataViews/common/controls/DataViewsActionBar/index.js";
+import DataViewsQueryBar from "../../lib/pattern/DataViews/common/controls/DataViewsQueryBar/DataViewsQueryBar.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import DataViews from "../../lib/pattern/DataViews/Provider.js";
 import type { BarMachine } from "../machines/index.js";
@@ -76,9 +76,9 @@ export default function BarMachines({
   return (
     <DataViews provider={provider} {...words}>
       {selected !== undefined && (
-        <ActionBar>
+        <DataViewsActionBar>
           <button type="button">Tag</button>
-        </ActionBar>
+        </DataViewsActionBar>
       )}
       {withOutsideChange && (
         <button
@@ -99,7 +99,7 @@ export default function BarMachines({
         </button>
       )}
       <div style={inlineSize === undefined ? undefined : { inlineSize }}>
-        <QueryBar {...args} />
+        <DataViewsQueryBar {...args} />
       </div>
       <DataTable
         provider={provider}

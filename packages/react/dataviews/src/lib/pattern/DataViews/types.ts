@@ -7,17 +7,8 @@ import type {
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
-import type { ReactElement, ReactNode, RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import type { AnnouncerHandle, AnnouncerTopic } from "../../common/index.js";
-import type {
-  ActionBar,
-  ConnectedDataTable,
-  Filters,
-  Pagination,
-  SavedViews,
-  Search,
-  SortPanel,
-} from "./common/index.js";
 import type { DeclaredColumns } from "./common/renderers/DataTable/index.js";
 
 type OwnProps<
@@ -96,70 +87,6 @@ export type ContextOptions = {
   readonly endSessions: () => void;
   /** The ref the root renders its announcer's region with; no part reads it. */
   readonly announcer: RefObject<AnnouncerHandle | null>;
-};
-
-/**
- * The DataViews root and its connected parts, each a member: the type
- * `Provider.tsx` casts the root to.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
- */
-export type DataViewsComponent = (<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
->(
-  props: DataViewsProps<TFields, TRow>,
-) => ReactElement) & {
-  /**
-   * The connected action bar, over the current selection.
-   *
-   * @experimental Pre-release: the whole surface is still settling, and this
-   * name may change or move before the first release.
-   */
-  readonly ActionBar: typeof ActionBar;
-  /**
-   * The collection's rows, bound to this root.
-   *
-   * @experimental Pre-release: the whole surface is still settling, and this
-   * name may change or move before the first release.
-   */
-  readonly DataTable: typeof ConnectedDataTable;
-  /**
-   * The connected query-editing part of the composition.
-   *
-   * @experimental Pre-release: the whole surface is still settling, and this
-   * name may change or move before the first release.
-   */
-  readonly Filters: typeof Filters;
-  /**
-   * The connected window-navigation part of the composition.
-   *
-   * @experimental Pre-release: the whole surface is still settling, and this
-   * name may change or move before the first release.
-   */
-  readonly Pagination: typeof Pagination;
-  /**
-   * The connected saved-view control, over the store the provider was given.
-   *
-   * @experimental Pre-release: the whole surface is still settling, and this
-   * name may change or move before the first release.
-   */
-  readonly SavedViews: typeof SavedViews;
-  /**
-   * The connected search part, over the applied search.
-   *
-   * @experimental Pre-release: the whole surface is still settling, and this
-   * name may change or move before the first release.
-   */
-  readonly Search: typeof Search;
-  /**
-   * The connected sort panel, over the applied ordering.
-   *
-   * @experimental Pre-release: the whole surface is still settling, and this
-   * name may change or move before the first release.
-   */
-  readonly SortPanel: typeof SortPanel;
 };
 
 /**

@@ -5,7 +5,7 @@ import {
 } from "@canonical/dataviews-core";
 import { type ReactElement, useCallback, useState } from "react";
 import { renderToString } from "react-dom/server";
-import QueryBar from "../../lib/pattern/DataViews/common/controls/QueryBar/QueryBar.js";
+import DataViewsQueryBar from "../../lib/pattern/DataViews/common/controls/DataViewsQueryBar/DataViewsQueryBar.js";
 import DataViews from "../../lib/pattern/DataViews/Provider.js";
 import { barMachineCollection, barMachines } from "../machines/index.js";
 import pickStoryWords from "../pickStoryWords.js";
@@ -69,7 +69,7 @@ export default function ServerRenderedBar({
     });
     return renderToString(
       <DataViews provider={provider} {...words}>
-        <QueryBar {...args} />
+        <DataViewsQueryBar {...args} />
       </DataViews>,
     );
   });

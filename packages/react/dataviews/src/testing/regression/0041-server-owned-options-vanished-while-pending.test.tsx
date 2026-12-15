@@ -24,7 +24,10 @@ import {
   answerFacetValues,
   type IdentifiedRecord as Placed,
 } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+} from "../../lib/pattern/DataViews/index.js";
 
 const places = createCollection({
   identify: (row: Placed) => row.id,
@@ -46,7 +49,7 @@ const mountManual = () => {
   });
   render(
     <DataViews provider={provider}>
-      <DataViews.Filters />
+      <DataViewsFilters />
     </DataViews>,
   );
   return { manual };
@@ -92,7 +95,7 @@ describe("regression 0041 — server-owned options vanished while pending", () =
           facets: ["region"],
         })}
       >
-        <DataViews.Filters primary={["status"]} />
+        <DataViewsFilters primary={["status"]} />
       </DataViews>,
     );
     act(() => {
