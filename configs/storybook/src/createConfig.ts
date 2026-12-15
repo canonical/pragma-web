@@ -1,6 +1,7 @@
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { StorybookConfig } from "storybook/internal/types";
+import normalizeFrameworkPath from "./normalizeFrameworkPath.js";
 
 function getAbsolutePath(value: string): string {
   return dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)));
@@ -10,6 +11,10 @@ function getAddonPath(value: string): string {
   return dirname(fileURLToPath(import.meta.resolve(`${value}/manager`)));
 }
 
+function getFrameworkPath(value: string): string {
+  return normalizeFrameworkPath(getAbsolutePath(value));
+}
+
 type StorybookFrameworkConfig = {
   framework: string;
   addons: StorybookConfig["addons"];
@@ -17,19 +22,19 @@ type StorybookFrameworkConfig = {
 
 const frameworks = {
   react: {
-    framework: getAbsolutePath("@storybook/react-vite"),
+    framework: getFrameworkPath("@storybook/react-vite"),
     addons: [],
   },
   svelte: {
-    framework: getAbsolutePath("@storybook/svelte-vite"),
+    framework: getFrameworkPath("@storybook/svelte-vite"),
     addons: [getAbsolutePath("@storybook/addon-svelte-csf")],
   },
   sveltekit: {
-    framework: getAbsolutePath("@storybook/sveltekit"),
+    framework: getFrameworkPath("@storybook/sveltekit"),
     addons: [getAbsolutePath("@storybook/addon-svelte-csf")],
   },
   lit: {
-    framework: getAbsolutePath("@storybook/web-components-vite"),
+    framework: getFrameworkPath("@storybook/web-components-vite"),
     addons: [],
   },
 } as const satisfies Record<string, StorybookFrameworkConfig>;

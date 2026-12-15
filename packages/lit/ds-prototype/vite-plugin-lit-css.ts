@@ -6,15 +6,19 @@ import { createFilter } from "vite";
  */
 export interface LitCssOptions {
   /**
-   * File pattern(s) to include for transformation.
-   * Defaults to all CSS files if not specified.
+   * File pattern(s) to include for transformation, or a predicate over the
+   * module id. Defaults to all CSS files if not specified.
+   *
+   * Patterns go through Vite's `createFilter`, which turns every backslash in
+   * the id into a slash, so a pattern cannot tell a POSIX directory name with
+   * a backslash from a separator. A predicate sees the id as Vite resolved it.
    *
    * @example
    * ```ts
    * include: /\/src\// // Only transform CSS files inside src/
    * ```
    */
-  include?: string | RegExp | (string | RegExp)[];
+  include?: string | RegExp | (string | RegExp)[] | ((id: string) => boolean);
 
   /**
    * File pattern(s) to exclude from transformation.
@@ -56,7 +60,11 @@ export function litCss(options: LitCssOptions = {}): VitePlugin {
 
   // Create a filter function for .css files only, respecting include/exclude patterns
   const cssFileRE = /\.css$/;
-  const filter = createFilter(include ?? cssFileRE, exclude);
+  const notExcluded = createFilter(null, exclude);
+  const filter =
+    typeof include === "function"
+      ? (id: string) => include(id) && notExcluded(id)
+      : createFilter(include ?? cssFileRE, exclude);
 
   const log = (...args: unknown[]) => {
     if (verbose) {
