@@ -370,7 +370,7 @@ export const ICON_METADATA: Readonly<Record<BuiltInIconName, IconMetadata>> = {
     ],
     categories: ["navigation", "object"],
     description:
-      "Outlined calendar with two top rings representing dates, scheduling, or a planner.",
+      "Outlined calendar icon with two top rings representing dates, scheduling, or a planner",
   },
   "calendar-event": {
     tags: [
@@ -386,7 +386,7 @@ export const ICON_METADATA: Readonly<Record<BuiltInIconName, IconMetadata>> = {
     ],
     categories: ["action", "status", "object"],
     description:
-      "Calendar with a highlighted dot representing a scheduled event or appointment.",
+      "Calendar icon featuring a highlighted dot representing a scheduled event or appointment",
   },
   canvas: {
     tags: [
@@ -3143,7 +3143,7 @@ export const ICON_METADATA: Readonly<Record<BuiltInIconName, IconMetadata>> = {
     ],
     categories: ["object", "product"],
     description:
-      "Admission ticket representing an event pass, voucher, or support ticket.",
+      "Admission ticket icon representing an event pass, voucher, or support ticket",
   },
   tidy: {
     tags: [
