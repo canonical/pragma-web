@@ -69,10 +69,12 @@ describe("DataViewsSortPanel SSR", () => {
         "/machines?tab=inventory&sort=status__asc&sort=cores__desc&page=3&size=25",
       ),
     );
-    // The first term cannot move up, nor the last down.
+    // Each term reverses first; the first cannot move up, nor the last down.
     expect([...links.keys()]).toEqual([
+      "status:reverse",
       "status:down",
       "status:remove",
+      "cores:reverse",
       "cores:up",
       "cores:remove",
     ]);
@@ -101,6 +103,26 @@ describe("DataViewsSortPanel SSR", () => {
       expect(decode(control).window.page).toBe(1);
       expect(decode(control).window.size).toBe(25);
     }
+  });
+
+  it("links each term's reversal to the ordering it leads to, from page one", () => {
+    const links = listPanelLinks(renderPanel("/machines"));
+    const reverse = (control: string) => {
+      const params = links.get(control);
+      if (params === undefined) {
+        throw new Error(`no link for ${control}`);
+      }
+      return decodeQuery({ schema: machines.schema, params });
+    };
+    expect(reverse("status:reverse").slice.sort).toEqual([
+      { field: "status", direction: "desc" },
+      { field: "cores", direction: "desc" },
+    ]);
+    expect(reverse("cores:reverse").slice.sort).toEqual([
+      { field: "status", direction: "asc" },
+      { field: "cores", direction: "asc" },
+    ]);
+    expect(reverse("cores:reverse").window.page).toBe(1);
   });
 
   it("offers no link without a location to lead to", () => {

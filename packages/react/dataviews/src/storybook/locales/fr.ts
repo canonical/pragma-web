@@ -222,6 +222,7 @@ const fr: DataViewsMessages = {
   sortTerm: ({ name, direction }) => `${name}, ${DIRECTIONS[direction]}`,
   moveSortTermUp: "Monter",
   moveSortTermDown: "Descendre",
+  reverseSortTerm: "Inverser",
   removeSortTerm: "Retirer",
 
   filters: "Filtres",
@@ -463,6 +464,17 @@ const fr: DataViewsMessages = {
 
   chartRenderer: "Graphique",
   tableRenderer: "Tableau",
+
+  eventsHidden: (events) =>
+    events.kind === "unknown"
+      ? "D’autres ne sont pas encore affichés"
+      : `${events.kind === "at-least" ? "Au moins " : ""}${count(events.value)} ${choosePlural(events.value, "masqué", "masqués")}`,
+  showMoreEvents: (events) => `Afficher ${count(events)} de plus`,
+  showAllEvents: "Tout afficher",
+  eventsShown: ({ shown, total: events }) =>
+    events.kind === "unknown"
+      ? `${count(shown)} ${choosePlural(shown, "événement affiché", "événements affichés")}`
+      : `${count(shown)} ${choosePlural(shown, "événement affiché", "événements affichés")} sur ${spellTotal(events)}`,
 };
 
 /** The record, frozen: a story cannot change it for the next. */

@@ -16,6 +16,7 @@ import {
 import * as graphqlStories from "../../docs/data-sources/Graphql.stories.js";
 import * as restStories from "../../docs/data-sources/Rest.stories.js";
 import * as compositionStories from "../../docs/guides/Composition.stories.js";
+import * as timelineStories from "../../lib/_work_in_progress/DataTimeline/DataTimeline.stories.js";
 import * as filterButtonStories from "../../lib/component/FilterButton/FilterButton.stories.js";
 import * as filterOptionsGridStories from "../../lib/component/FilterOptions/common/Grid/Grid.stories.js";
 import * as filterOptionsStories from "../../lib/component/FilterOptions/FilterOptions.stories.js";
@@ -85,6 +86,7 @@ const played = {
   DataChartWithTable: composeStories(dataChartWithTableStories),
   FilterOptions: composeStories(filterOptionsStories),
   "FilterOptions Grid": composeStories(filterOptionsGridStories),
+  DataTimeline: composeStories(timelineStories),
   // The links with a refused clause, on a memory location and no mock API.
   Composition: Object.fromEntries(
     Object.entries(composeStories(compositionStories)).filter(([name]) =>

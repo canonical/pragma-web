@@ -1,6 +1,6 @@
 /**
  * The rough sort panel: the reader's terms in precedence order, each moved
- * or removed through `setSort`, focus never stranded on a control that
+ * reversed or removed through `setSort`, focus never stranded on a control that
  * disables or disappears, and what orders the rows said when the reader
  * states no term.
  */
@@ -191,6 +191,22 @@ describe("DataViewsSortPanel", () => {
       "name, ascending",
       "status, ascending",
       "cores, descending",
+    ]);
+  });
+
+  it("reverses one term's direction in place, every other term as it was", () => {
+    const { provider } = mount(statusFirst);
+    fireEvent.click(findControl("cores", "Reverse"));
+    expect(provider.store.query.state.get().slice.sort).toEqual([
+      { field: "status", direction: "asc" },
+      { field: "cores", direction: "asc" },
+      { field: "name", direction: "asc" },
+    ]);
+    fireEvent.click(findControl("cores", "Reverse"));
+    expect(listTerms()).toEqual([
+      "status, ascending",
+      "cores, descending",
+      "name, ascending",
     ]);
   });
 

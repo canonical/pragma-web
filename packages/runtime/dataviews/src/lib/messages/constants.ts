@@ -220,6 +220,7 @@ export const DEFAULT_MESSAGES: DataViewsMessages = Object.freeze({
   sortTerm: ({ name, direction }) => formatSortTerm(name, direction),
   moveSortTermUp: "Move up",
   moveSortTermDown: "Move down",
+  reverseSortTerm: "Reverse",
   removeSortTerm: "Remove",
 
   filters: "Filters",
@@ -463,4 +464,15 @@ export const DEFAULT_MESSAGES: DataViewsMessages = Object.freeze({
 
   chartRenderer: "Chart",
   tableRenderer: "Table",
+
+  eventsHidden: (count) =>
+    count.kind === "unknown"
+      ? "More not yet shown"
+      : `${count.kind === "at-least" ? "At least " : ""}${formatCount(count.value)} hidden`,
+  showMoreEvents: (count) => `Show ${formatCount(count)} more`,
+  showAllEvents: "Show all",
+  eventsShown: ({ shown, total }) =>
+    total.kind === "unknown"
+      ? `Showing ${formatCount(shown)} ${choosePlural(shown, "event", "events")}`
+      : `Showing ${formatCount(shown)} of ${total.kind === "at-least" ? "at least " : ""}${formatCount(total.value)} ${choosePlural(total.value, "event", "events")}`,
 } satisfies DataViewsMessages) satisfies MessageRecord;

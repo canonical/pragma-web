@@ -195,4 +195,25 @@ describe("ar", () => {
     );
     expect(ar.chartFailed({ reason: "" })).toBe("تعذّر تحميل هذا المخطط.");
   });
+
+  it("words a timeline's events", () => {
+    expect(ar.eventsHidden({ kind: "unknown" })).toBe("لم يُعرض المزيد بعد");
+    expect(ar.eventsHidden({ kind: "at-least", value: 4 })).toContain(
+      "على الأقل ",
+    );
+    expect(ar.eventsHidden({ kind: "exact", value: 4 })).not.toContain(
+      "على الأقل",
+    );
+    expect(ar.showMoreEvents(4)).toContain("عرض");
+    expect(ar.showAllEvents).toBe("عرض الكل");
+    expect(ar.eventsShown({ shown: 1, total: { kind: "unknown" } })).toContain(
+      "عرض",
+    );
+    expect(
+      ar.eventsShown({ shown: 1, total: { kind: "at-least", value: 4 } }),
+    ).toContain("على الأقل ");
+    expect(
+      ar.eventsShown({ shown: 1, total: { kind: "exact", value: 4 } }),
+    ).not.toContain("على الأقل");
+  });
 });

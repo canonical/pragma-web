@@ -208,6 +208,8 @@ export type DataViewsMessages = {
   }) => string;
   readonly moveSortTermUp: string;
   readonly moveSortTermDown: string;
+  /** The control turning one term's direction the other way. */
+  readonly reverseSortTerm: string;
   readonly removeSortTerm: string;
 
   // The filters.
@@ -666,4 +668,23 @@ export type DataViewsMessages = {
   readonly chartRenderer: string;
   /** The name of the table a switch offers beside its chart. */
   readonly tableRenderer: string;
+
+  // The timeline.
+  /**
+   * How many events a timeline shows, said politely as it changes, out of
+   * how many the collection holds, as exactly as the source counts them.
+   */
+  readonly eventsShown: (facts: {
+    readonly shown: number;
+    readonly total: Count;
+  }) => string;
+  /**
+   * How many events a timeline hides — collapsed on the page, or past it —
+   * as exactly as the source counts them.
+   */
+  readonly eventsHidden: (count: Count) => string;
+  /** The command revealing the next events, by how many it reveals. */
+  readonly showMoreEvents: (count: number) => string;
+  /** The command revealing every hidden event. */
+  readonly showAllEvents: string;
 };

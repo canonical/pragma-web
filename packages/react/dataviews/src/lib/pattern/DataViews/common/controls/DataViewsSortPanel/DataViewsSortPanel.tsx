@@ -31,10 +31,21 @@ const moveTerm = (
     .filter((other) => other !== term)
     .toSpliced(sort.indexOf(term) + offset, 0, term);
 
+/** The ordering with one term's direction turned the other way, in place. */
+const reverseTerm = (
+  sort: readonly SortTerm[],
+  term: SortTerm,
+): readonly SortTerm[] =>
+  sort.map((other) =>
+    other === term
+      ? { ...other, direction: other.direction === "asc" ? "desc" : "asc" }
+      : other,
+  );
+
 /**
  * The collection's ordering as a list: each of the reader's terms in precedence
- * order, moved up, moved down or removed through `setSort`. Before scripts run,
- * each change is a link to the ordering it leads to.
+ * order, reversed, moved up, moved down or removed through `setSort`. Before
+ * scripts run, each change is a link to the ordering it leads to.
  *
  * @note Impure: moves the focus in layout effects, as a term leaves or
  * scripts take over.
@@ -192,6 +203,11 @@ export default function DataViewsSortPanel({
             // Each control and the ordering it leads to; none where the
             // term cannot move that way.
             const controls = [
+              {
+                action: "reverse",
+                text: messages.reverseSortTerm,
+                next: reverseTerm(sort, term),
+              },
               {
                 action: "up",
                 text: messages.moveSortTermUp,

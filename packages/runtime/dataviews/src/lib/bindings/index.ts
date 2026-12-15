@@ -77,6 +77,7 @@ export type {
   RowScopesConfig,
 } from "../rows/index.js";
 export { createRowScopes } from "../rows/index.js";
+export { readInstant } from "../schema/index.js";
 export type { EffectiveOrdering } from "../source/index.js";
 export {
   foldText,

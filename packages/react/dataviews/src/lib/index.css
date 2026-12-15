@@ -51,6 +51,12 @@
 @import url("./component/QueryInput/common/Entry/styles.css");
 @import url("./component/QueryInput/common/Suggestions/styles.css");
 @import url("./component/QueryInput/styles.css");
+@import url("./_work_in_progress/DataTimeline/common/DateTime/styles.css");
+@import url("./_work_in_progress/DataTimeline/common/Event/styles.css");
+@import url("./_work_in_progress/DataTimeline/common/ExpansionIndicator/styles.css");
+@import url("./_work_in_progress/DataTimeline/common/Header/styles.css");
+@import url("./_work_in_progress/DataTimeline/common/Marker/styles.css");
+@import url("./_work_in_progress/DataTimeline/styles.css");
 @import url("./common/Announcer/styles.css");
 @import url("./common/AssistiveText/styles.css");
 @import url("./common/ConditionMark/styles.css");

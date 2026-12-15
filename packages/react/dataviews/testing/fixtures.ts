@@ -733,6 +733,7 @@ export const MESSAGE_SAMPLES: {
   ],
   moveSortTermUp: null,
   moveSortTermDown: null,
+  reverseSortTerm: null,
   removeSortTerm: null,
   filters: null,
   moreFilters: null,
@@ -1057,6 +1058,18 @@ export const MESSAGE_SAMPLES: {
   countUnknown: null,
   chartLowest: null,
   chartHighest: null,
+  eventsShown: [
+    [{ shown: 1, total: { kind: "exact", value: 1 } }],
+    [{ shown: 8, total: { kind: "at-least", value: 20 } }],
+    [{ shown: 8, total: { kind: "unknown" } }],
+  ],
+  eventsHidden: [
+    [{ kind: "exact", value: 1 }],
+    [{ kind: "at-least", value: 12 }],
+    [{ kind: "unknown" }],
+  ],
+  showMoreEvents: [[1], [4]],
+  showAllEvents: null,
 };
 
 /** Twelve pools: more than a filter's panel lists without a search. */
