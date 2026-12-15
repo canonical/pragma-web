@@ -43,6 +43,10 @@
       "types": "./dist/types/lib/RequestStack/index.d.ts",
       "import": "./dist/esm/RequestStack.js"
     },
+    "./LayerStack": {
+      "types": "./dist/types/lib/LayerStack/index.d.ts",
+      "import": "./dist/esm/LayerStack.js"
+    },
     "./GrammarTable": {
       "types": "./dist/types/lib/GrammarTable/index.d.ts",
       "import": "./dist/esm/GrammarTable.js"

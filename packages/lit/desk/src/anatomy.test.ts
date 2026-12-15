@@ -4,6 +4,17 @@ import { components, readSpec, validate } from "../check-anatomy.mjs";
 import "./index.js";
 
 const selectors: Record<string, string> = {
+  "layer model": "section",
+  "layer diagram": ".stack",
+  "layer level": ".level",
+  plate: ".plate",
+  "downward relation": ".down",
+  "upward relation": ".up",
+  "layer notes": "ol",
+  "layer explanation": "li",
+  "layer heading": ".heading",
+  "layer metadata": ".meta",
+  "layer description": "p:not(.meta)",
   plan: "section",
   "journey graph": ".network",
   persona: ".person",
@@ -170,6 +181,23 @@ describe("Anatomy contracts", () => {
             },
             "li",
             1,
+          ],
+          LayerStack: [
+            {
+              layers: [
+                {
+                  id: "a",
+                  label: "Promise",
+                  description: "Goal",
+                  meta: "Scope",
+                  down: "refined by",
+                  up: "refines",
+                },
+                { id: "b", label: "Criterion", description: "Evidence" },
+              ],
+            },
+            ".plate",
+            2,
           ],
           GrammarTable: [
             {

@@ -45,6 +45,7 @@ Run bun run storybook for the shared Pragma Lit preview, including its theme, la
 | --- | --- |
 | What work can proceed and what blocks it? | [Plan chart](src/lib/PlanChart/README.md) |
 | What does each person need to do, and where do journeys overlap? | [Journey map](src/lib/JourneyMap/README.md) |
+| How do adjacent layers of a model relate? | [Layer stack](src/lib/LayerStack/README.md) |
 | Which layer handles each message? | [Request stack](src/lib/RequestStack/README.md) |
 | Which verbs apply to each entity and how are they invoked? | [Grammar table](src/lib/GrammarTable/README.md) |
 
