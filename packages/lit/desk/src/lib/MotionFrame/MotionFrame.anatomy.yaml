@@ -1,0 +1,27 @@
+node:
+  uri: apps.component.desk_motion_frame
+  styles:
+    layout.type: grid
+  edges:
+    - node:
+        role: artwork
+        edges:
+          - node: { role: player }
+            relation: { cardinality: "1" }
+          - node: { role: error message }
+            relation: { cardinality: "0..1" }
+          - node: { role: snapshots }
+            relation: { slotName: default, cardinality: "1..*" }
+      relation: { cardinality: "1" }
+    - node:
+        role: legend
+        edges:
+          - node: { role: reference }
+            relation: { cardinality: "0..1" }
+          - node: { role: caption }
+            relation: { slotName: caption, cardinality: "0..1" }
+          - node: { role: notes }
+            relation: { slotName: notes, cardinality: "0..*" }
+          - node: { role: full size link }
+            relation: { cardinality: "0..1" }
+      relation: { cardinality: "1" }
