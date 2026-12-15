@@ -6,7 +6,6 @@ export * from "./Row/index.js";
 export * from "./SelectAllCell/index.js";
 export * from "./SelectionCell/index.js";
 export * from "./SettingsCell/index.js";
-export * from "./SettingsMenu/index.js";
 export * from "./StatusRow/index.js";
 export * from "./TableBody/index.js";
 export type * from "./types.js";

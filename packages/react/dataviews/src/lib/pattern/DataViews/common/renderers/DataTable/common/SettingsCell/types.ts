@@ -1,17 +1,11 @@
-import type {
-  ComponentProps,
-  JSXElementConstructor,
-  ReactElement,
-} from "react";
-import type { SettingsMenuProps } from "../SettingsMenu/index.js";
+import type { ComponentProps, ReactElement } from "react";
+import type { SettingsMenuFacts } from "../../../../../../../subcomponent/DataTableSettingsMenu/index.js";
 
 type OwnProps = {
   /** What the table was given as its `settings`. */
   readonly settings: ReactElement;
-  /** `DataTable.SettingsMenu`, drawn as the menu when given as `settings`. */
-  readonly settingsMenu: JSXElementConstructor<never>;
   /** The menu's facts and commands. */
-  readonly menu: SettingsMenuProps;
+  readonly menu: SettingsMenuFacts;
   /**
    * Attaches this cell to the table's geometry. The stylesheet sizes the
    * settings track, and the columns share whatever width it leaves.

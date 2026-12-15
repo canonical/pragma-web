@@ -1,4 +1,4 @@
-import type { ColumnOffers } from "../types.js";
+import type { ColumnOffers } from "../../../../../../../subcomponent/DataTableSettingsMenu/index.js";
 
 /** Whether two columns take the same changes, change by change. */
 export default function areColumnOffersEqual(
