@@ -1,11 +1,12 @@
 /**
- * The catalog's warm-store proof: the trimmed capture renders the tier
- * groups, the cards, and the pagination affordance WITHOUT the network
- * being consulted — with teeth, because the same render against an empty
- * store does hit the network.
+ * The catalog's warm-store proof: a complete capture renders the filter and
+ * the entries WITHOUT the network being consulted — with teeth, because
+ * the same render against an empty store does hit the network. And a
+ * capture that still has a next page never shows a partial, filterable
+ * list: it says it is loading and reads the next page on its own.
  */
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import type { FetchFunction, GraphQLResponse } from "relay-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -13,6 +14,7 @@ import {
   HARNESS_TEST_TIMEOUT_MS,
 } from "../__fixtures__/catalogPageHarness.js";
 import catalogRecords from "../__fixtures__/catalogRecords.js";
+import completeCatalogRecords from "../__fixtures__/completeCatalogRecords.js";
 import { CATALOG_PAGE_SIZE } from "../catalogQuery.js";
 
 /** A fetch spy that never settles: any call means "the network was hit". */
@@ -39,7 +41,8 @@ const pageOneEndCursor = (() => {
  * A minimal valid page 2 for `CatalogListPaginationQuery` — the wire shape
  * (data.components.edges[].node + cursor, pageInfo) mirrors the live
  * capture recipe in the fixture header; node fields match the operation's
- * selections. Two nodes, `hasNextPage: false` so the affordance retires.
+ * selections. One shown tier (Global) and one left out (Apps/Workplace),
+ * `hasNextPage: false` so the list settles.
  */
 const pageTwoResponse = {
   data: {
@@ -52,7 +55,8 @@ const pageTwoResponse = {
             uri: "ds:global.component.tooltip",
             _meta: { curie: "ds:global.component.tooltip" },
             name: "Tooltip",
-            summary: "",
+            subcomponents: { edges: [] },
+            inheritsFroms: { edges: [] },
           },
           cursor: "ZHM6Z2xvYmFsLmNvbXBvbmVudC50b29sdGlw",
         },
@@ -68,7 +72,8 @@ const pageTwoResponse = {
               curie: "ds:apps_workplace.component.theme_switcher",
             },
             name: "ThemeSwitcher",
-            summary: "",
+            subcomponents: { edges: [] },
+            inheritsFroms: { edges: [] },
           },
           cursor: pageOneEndCursor,
         },
@@ -80,48 +85,47 @@ const pageTwoResponse = {
 
 describe("ComponentsCatalogPage against a warm store", () => {
   it(
-    "renders tier groups in R7 order with the fixture's cards, no fetch",
+    "renders the filter and the shown tiers' entries, no fetch",
     () => {
       const fetchFn = createFetchSpy();
-      render(catalogPage(catalogRecords, fetchFn));
+      render(catalogPage(completeCatalogRecords, fetchFn));
 
-      // The static lens marker (outside the boundaries).
+      // The lens title stays in the outline (visually hidden by CSS).
       expect(
         screen.getByRole("heading", { level: 1, name: "Components" }),
       ).toBeInTheDocument();
-      // Tier order, ruling R7: Global first, the rest alphabetical.
+      // The chips filter, in the allow-list's order, all selected.
+      const filter = screen.getByRole("group", { name: "Filter by tier" });
+      const chips = within(filter)
+        .getAllByRole("button")
+        .filter((button) => button.hasAttribute("aria-pressed"));
+      expect(chips.map((chip) => chip.textContent)).toEqual([
+        "Global",
+        "Apps",
+        "Data Views",
+        "Sites",
+      ]);
+      // One plain list by default, in tier order: Global, then Sites;
+      // Apps/LXD is not a catalog tier.
       expect(
         screen
           .getAllByRole("heading", { level: 2 })
           .map((heading) => heading.textContent),
-      ).toEqual(["Global", "Apps/LXD", "Sites"]);
-      // The jump-link secondary nav mirrors the same order.
-      const tierNav = screen.getByRole("navigation", { name: "Tiers" });
-      expect(tierNav.getAttribute("data-region")).toBe("secondary-nav");
+      ).toEqual(["Accordion", "Button", "Card", "BlogCard", "Quote", "Rule"]);
       expect(
-        [...tierNav.querySelectorAll("a")].map((anchor) =>
-          anchor.getAttribute("href"),
-        ),
-      ).toEqual([
-        "#catalog-tier-global",
-        "#catalog-tier-apps-lxd",
-        "#catalog-tier-sites",
-      ]);
-      // Cards: all eight fixture nodes, with the entity link round-tripping
-      // the D31 address (percent-encoded URI segment).
-      expect(screen.getAllByRole("listitem").length).toBeGreaterThanOrEqual(8);
-      const accordion = screen.getByRole("link", { name: "Accordion" });
-      expect(accordion.getAttribute("href")).toBe(
-        "/components/ds%3Aglobal.component.accordion",
-      );
-      expect(screen.getByRole("link", { name: "Meter" })).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "Quote" })).toBeInTheDocument();
-      // The captured pageInfo says the live graph has more than one page —
-      // the cap surfaces as an explicit affordance (ruling R1).
+        screen.queryByRole("link", { name: "BackLink" }),
+      ).not.toBeInTheDocument();
+      // The entry link round-trips the D31 address (encoded URI segment).
       expect(
-        screen.getByRole("button", { name: "Load more" }),
-      ).toBeInTheDocument();
-      // …and the network was NEVER consulted.
+        screen.getByRole("link", { name: "Accordion" }).getAttribute("href"),
+      ).toBe("/components/ds%3Aglobal.component.accordion");
+      // No tier headings, no jump links, no Load more.
+      expect(
+        screen.queryByRole("navigation", { name: "Tiers" }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Load more" }),
+      ).not.toBeInTheDocument();
       expect(fetchFn).not.toHaveBeenCalled();
     },
     HARNESS_TEST_TIMEOUT_MS,
@@ -144,21 +148,23 @@ describe("ComponentsCatalogPage against a warm store", () => {
   );
 
   it(
-    "Load more dispatches ONE pagination fetch after the cursor and appends page 2",
+    "never filters a partial catalog: it loads the next page, then settles",
     async () => {
-      // A resolving fetch — unlike the never-settling spy above, this one
-      // exercises the click→fetch→append action, not just button presence.
       const fetchFn = vi.fn(() =>
         Promise.resolve(pageTwoResponse),
       ) as ReturnType<typeof vi.fn> & FetchFunction;
       render(catalogPage(catalogRecords, fetchFn));
-      expect(fetchFn).not.toHaveBeenCalled();
 
-      fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+      // The first page alone is not shown, and no filter is offered.
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Loading the catalog…",
+      );
+      expect(
+        screen.queryByRole("group", { name: "Filter by tier" }),
+      ).not.toBeInTheDocument();
 
-      // (a) Exactly one network dispatch: the generated pagination query,
-      // resuming from the fixture's captured endCursor (`cursor` feeds the
-      // operation's `after` argument).
+      // Exactly one dispatch: the generated pagination query, resuming from
+      // the fixture's captured endCursor.
       expect(fetchFn).toHaveBeenCalledTimes(1);
       const [requestParams, variables] = fetchFn.mock.calls.at(0) as [
         { name: string },
@@ -170,19 +176,24 @@ describe("ComponentsCatalogPage against a warm store", () => {
         cursor: pageOneEndCursor,
       });
 
-      // (b) The resolved page-2 payload's cards APPEND to the list…
+      // Settled: page 2's Global entry joins page 1's; its Apps/Workplace
+      // entry is outside the catalog's tiers.
       expect(
-        await screen.findByRole("link", { name: "ThemeSwitcher" }),
+        await screen.findByRole("link", { name: "Tooltip" }),
       ).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "Tooltip" })).toBeInTheDocument();
-      // …page 1 stays on the page…
       expect(
         screen.getByRole("link", { name: "Accordion" }),
       ).toBeInTheDocument();
-      // …and page 2's hasNextPage: false retires the affordance.
+      expect(
+        screen.queryByRole("link", { name: "ThemeSwitcher" }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("group", { name: "Filter by tier" }),
+      ).toBeInTheDocument();
       expect(
         screen.queryByRole("button", { name: "Load more" }),
       ).not.toBeInTheDocument();
+      expect(fetchFn).toHaveBeenCalledTimes(1);
     },
     HARNESS_TEST_TIMEOUT_MS,
   );

@@ -24,6 +24,7 @@
  */
 
 import type { RecordMap } from "relay-runtime/store/RelayStoreTypes.js";
+import withCatalogStructure from "./withCatalogStructure.js";
 
 const catalogRecords = {
   "client:https://ds.canonical.com/apps_lxd.component.back_link:_meta": {
@@ -397,4 +398,8 @@ const catalogRecords = {
   },
 } as unknown as RecordMap;
 
-export default catalogRecords;
+/**
+ * The capture predates the catalog's structure fields (`subcomponents`,
+ * `inheritsFroms`), which `withCatalogStructure` adds as empty connections.
+ */
+export default withCatalogStructure(catalogRecords);

@@ -1,67 +1,532 @@
-/* The navigation column around the engine's lens list: the brand, the
- * utilities and the colophon, on the same 48px atoms and 24px lines. */
+/* The navigation column around Pragma's SideNavigation. The rows keep the
+ * component's own styles; the column only supplies the repeating-row inputs
+ * (SP-19: the tier's body line with 0.25rem block padding on each edge,
+ * touching rows, the row container owning the first-baseline correction and
+ * the closing remainder), as the Bucket 09 comparison in Storybook does,
+ * takes the frame's navigation surface through SideNavigation's color channels,
+ * and sizes the brand slot for a wordmark and the command palette. */
 @layer app {
   .site-navigation {
     display: flex;
     flex-direction: column;
-    min-block-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
   }
 
-  .site-navigation-brand {
-    display: block;
-    padding: var(--space-150) var(--space-200);
-    border-inline-start: var(--space-050) solid transparent;
-    line-height: var(--space-300);
-    font-weight: 700;
-    color: var(--color-text);
-    text-decoration: none;
+  .site-navigation-rail {
+    --site-navigation-row-padding: 0.25rem;
+    --site-navigation-row-start: mod(
+      calc(
+        var(--ds-control-group-baseline-nudge) -
+        var(--site-navigation-row-padding)
+      ),
+      var(--ds-spacing-baseline)
+    );
+    --site-navigation-row-end: mod(
+      calc(-1 * var(--site-navigation-row-start)),
+      var(--ds-spacing-baseline)
+    );
+    flex: 1 1 auto;
+    min-block-size: 0;
   }
 
-  .site-navigation-brand small {
-    display: block;
-    font-weight: 400;
-    color: var(--color-text-muted);
+  .site-navigation-rail
+    :is(.side-navigation-group, .side-navigation-footer)
+    > .list {
+    padding-block: var(--site-navigation-row-start)
+      var(--site-navigation-row-end);
   }
 
-  .site-navigation-utilities {
-    margin-block-start: auto;
+  .site-navigation-rail .side-navigation-label {
+    --ds-control-seat-padding-block: var(--site-navigation-row-padding);
+    --ds-control-seat-margin-block-end: 0px;
   }
 
-  .site-navigation-utilities ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  /* The header spans whole grid steps, so the rows below start on the grid. */
+  .site-navigation-rail > .side-navigation-header {
+    block-size: calc-size(
+      auto,
+      round(up, size, var(--ds-spacing-baseline, 1px))
+    );
   }
 
-  .site-navigation-link {
-    display: flex;
-    align-items: center;
-    gap: var(--space-100);
-    min-block-size: var(--space-600);
-    padding-block: var(--space-150);
-    padding-inline: var(--space-200);
-    border-inline-start: var(--space-050) solid transparent;
-    line-height: var(--space-300);
-    color: var(--color-text-muted);
-    text-decoration: none;
+  /* The brand slot holds a wordmark and the palette, not a logo. */
+  .site-navigation-rail .brand-container {
+    flex: 1 1 auto;
+    min-inline-size: 0;
   }
 
-  .site-navigation-link:hover {
-    text-decoration: underline;
-  }
-
-  .site-navigation-theme {
-    padding: var(--space-150) var(--space-200);
-  }
-
-  .site-navigation-theme select {
+  .site-navigation-rail .brand-container > .brand {
+    block-size: auto;
     inline-size: 100%;
   }
 
-  .site-navigation-colophon {
-    margin: 0;
-    padding: var(--space-150) var(--space-200);
-    line-height: var(--space-300);
+  .site-navigation-brand {
+    display: grid;
+    gap: var(--ds-spacing-item-block, var(--space-100));
+  }
+
+  .site-navigation-wordmark {
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .site-navigation-brand .prism-command-palette-trigger {
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    line-height: var(--ds-typography-body-line-height, var(--space-300));
+  }
+
+  /* No key hints are drawn: the trigger keeps its key in
+   * `aria-keyshortcuts`, as the lens links do. */
+  .site-navigation-brand .prism-command-palette-shortcut {
+    display: none;
+  }
+
+  /* The column's surface, through SideNavigation's own channels: the
+   * navigation background its root and overflow fades read, and the row
+   * channel every row reads. */
+  .site-navigation-rail {
+    --color-foreground-navigation-primary: var(--site-frame-navigation-surface);
+    --sidenav-row-background: var(--site-frame-navigation-surface);
+    --sidenav-row-background-hover: var(--site-frame-navigation-surface-hover);
+    --sidenav-row-background-active: var(
+      --site-frame-navigation-surface-active
+    );
+  }
+
+  /* Rows span the rail from edge to edge in both builds, and their labels
+   * keep the panel inset on the row, so the current-page bar sits at the
+   * window edge and the current-section dot is centered between that edge
+   * and the label. The spacing build already lays the expanded rail out this
+   * way (the panel inset as the expanded-row content inset); the regular
+   * build insets the rail and each row by the rail inset, so the content
+   * inset there is the two together, the label's keyline either way. */
+  .site-navigation-rail {
+    padding-inline: 0;
+  }
+
+  .site-navigation-rail > .side-navigation-header {
+    padding-inline: var(
+      --sidenav-surface-inset-inline,
+      var(--sidenav-inset-inline)
+    );
+  }
+
+  .site-navigation-rail:not([data-expanded="false"])
+    > :is(.side-navigation-content, .side-navigation-footer) {
+    --sidenav-expanded-content-inset: var(
+      --sidenav-surface-inset-inline,
+      calc(2 * var(--sidenav-inset-inline))
+    );
+    padding-inline: 0;
+  }
+
+  .site-navigation-rail
+    :is(
+      .side-navigation-item > .row,
+      .side-navigation-item-expandable > .details > .row
+    ) {
+    padding-inline: var(--sidenav-expanded-content-inset);
+  }
+
+  /* No row draws an icon: the navigation is text, ordered by the
+   * documentation type hierarchy, so the reserved mark column goes and every
+   * label starts at the panel's inline inset. Nested rows keep that keyline
+   * too; their level shows in their type. Components' chevron turns while
+   * its section is open. */
+  .site-navigation-rail
+    :is(
+      .side-navigation-item > .row,
+      .side-navigation-item-expandable > .details > .row
+    ) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .site-navigation-rail
+    :is(
+      .side-navigation-item > .row,
+      .side-navigation-item-expandable > .details > .row
+    )
+    > .start {
+    display: none;
+  }
+
+  .site-navigation-rail .side-navigation-item-expandable .children .row {
+    margin-inline-start: 0;
+  }
+
+  .site-navigation-rail .site-navigation-chevron {
+    color: var(--color-icon);
+  }
+
+  /* The Components header's disclosure: a button beside its link, over the
+   * row's end, centered on the row (a button cannot sit inside the link).
+   * Its chevron turns while the section is open. */
+  .site-navigation-rail .side-navigation-item.site-navigation-section {
+    position: relative;
+  }
+
+  .site-navigation-rail .site-navigation-toggle {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: calc(
+      var(--sidenav-expanded-content-inset, 1.5rem) -
+      0.5rem
+    );
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: var(--dimension-400, 2rem);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-icon);
+    cursor: pointer;
+  }
+
+  .site-navigation-rail .site-navigation-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+
+  /* The chevron sits on its label's line, as Pragma's disclosure caret does
+   * in the spacing build (SideNavigation density.css: the control padding
+   * plus half the line left beside the icon). That padding is a custom
+   * property of the control seat, which the row owns, so the button takes
+   * the same seat class (it only defines those properties) to read it. The
+   * regular build centers the icon on the row. Only the icon moves: the
+   * button keeps the row's full height as its hit area, so a tap beside the
+   * icon does not reach the link. */
+  .site-navigation-rail
+    .row.spacing-control-seat-metrics
+    + .site-navigation-toggle {
+    align-content: start;
+    padding-block-start: calc(
+      var(--ds-control-padding-block) +
+      (
+        var(--ds-typography-body-line-height) -
+        var(--sidenav-icon-column-inline-size)
+      ) /
+      2
+    );
+  }
+
+  .site-navigation-rail
+    .site-navigation-toggle[aria-expanded="true"]
+    .site-navigation-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* A folded section keeps its tiers in the page, hidden, for the
+   * disclosure button's `aria-controls`; the class's own display must not
+   * override the attribute. */
+  .site-navigation-rail .site-navigation-tier[hidden] {
+    display: none;
+  }
+
+  /* A rule above every row of every level (section, tier, component) but
+   * the very first row, and none above the "On this page" contents rows, so
+   * that block sits unruled under its component and the component row after
+   * it is ruled again. The rules are drawn out of flow, so they add no
+   * height: rows stay 32px and on the baseline rhythm, whichever side of the
+   * open section they fall on. Each rule starts at the labels' keyline (the
+   * rows' content inset, the same x the label starts at) and runs to the
+   * navigation's right edge; it never extends left of the text. Colour is
+   * the catalog's group-rule colour at 1px. */
+  .site-navigation-rail
+    :is(
+      .side-navigation-item.site-navigation-ruled,
+      .side-navigation-item-expandable.site-navigation-tier,
+      .site-navigation-tier
+        .children
+        > .side-navigation-item:not(.site-navigation-contents)
+    ) {
+    position: relative;
+  }
+
+  .site-navigation-rail
+    :is(
+      .side-navigation-item.site-navigation-ruled,
+      .side-navigation-item-expandable.site-navigation-tier,
+      .site-navigation-tier
+        .children
+        > .side-navigation-item:not(.site-navigation-contents)
+    )::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: var(
+      --sidenav-expanded-content-inset,
+      var(--sidenav-inset-inline, 0px)
+    );
+    inset-inline-end: 0;
+    inset-block-start: 0;
+    block-size: var(--dimension-stroke-thickness-medium, 1px);
+    background: var(--color-border-muted);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* First level, the lenses and the utilities beside them: Pragma's h5 for
+   * the active context, from its heading tokens (font size and weight), in
+   * true small caps from the mixed-case names. The h5 rule's own `small-caps`
+   * variant keeps capitals full size, and its tracking differs by context
+   * (none in Documentation), so the variant and the shared small-caps
+   * tracking are set here. The size goes on the label, where a row has one,
+   * and the row keeps its control layout line height, which is the h5 line
+   * height in Sites, so the row geometry and the chevron seat do not move. */
+  .site-navigation-rail
+    :is(
+      :is(
+          .site-navigation-section,
+          .side-navigation-footer .side-navigation-item
+        )
+        > .row,
+      :is(
+          .site-navigation-section,
+          .side-navigation-footer .side-navigation-item
+        )
+        > .row
+        .side-navigation-label
+    ) {
+    font-weight: var(--typography-heading-5-font-weight);
+    font-variant-caps: all-small-caps;
+    letter-spacing: var(--small-caps-tracking);
+  }
+  .site-navigation-rail
+    :is(
+      :is(
+          .site-navigation-section,
+          .side-navigation-footer .side-navigation-item
+        )
+        > .row
+        .side-navigation-label,
+      :is(
+          .site-navigation-section,
+          .side-navigation-footer .side-navigation-item
+        )
+        > .row:not(:has(.side-navigation-label))
+    ) {
+    font-size: var(--typography-heading-5-font-size);
+  }
+
+  /* Second level, the tiers: Pragma's h6 for the active context, from its
+   * heading tokens, set the same way. */
+  .site-navigation-rail
+    :is(
+      .site-navigation-tier > .details > .row,
+      .site-navigation-tier > .details > .row .side-navigation-label
+    ) {
+    font-weight: var(--typography-heading-6-font-weight);
+    letter-spacing: var(--typography-heading-6-letter-spacing);
+  }
+  .site-navigation-rail
+    :is(
+      .site-navigation-tier > .details > .row .side-navigation-label,
+      .site-navigation-tier > .details > .row:not(:has(.side-navigation-label))
+    ) {
+    font-size: var(--typography-heading-6-font-size);
+  }
+
+  /* Third level, the components: plain body text. The current page's
+   * sections follow its row on the same keyline, all in the muted text
+   * color, so the four levels differ by type alone. The section the reader
+   * is in is marked by a dot alone, in that same muted color, centered in
+   * the gutter between the panel edge and the labels; its text keeps the
+   * color, weight, size and line height of the others. The dot is drawn
+   * outside the row's flow, so nothing moves when it moves. The gutter is
+   * the rows' content inset: the row spans from the window edge to the
+   * label. */
+  .site-navigation-rail .side-navigation-item.site-navigation-contents > .row {
+    --site-navigation-contents-gutter: var(--sidenav-expanded-content-inset);
+    --site-navigation-contents-dot: 0.375rem;
+    position: relative;
     color: var(--color-text-muted);
+  }
+
+  .site-navigation-rail
+    .side-navigation-item.site-navigation-contents
+    > .row[aria-current]::before {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(50% - var(--site-navigation-contents-dot) / 2);
+    inset-inline-start: calc(
+      (
+        var(--site-navigation-contents-gutter) -
+        var(--site-navigation-contents-dot)
+      ) /
+      2
+    );
+    inline-size: var(--site-navigation-contents-dot);
+    block-size: var(--site-navigation-contents-dot);
+    border-radius: 50%;
+    background: currentColor;
+    pointer-events: none;
+  }
+
+  /* PROTOTYPE accordion (Spec 027 FR-008a, FR-008b, FR-008d; an upstream
+   * candidate for SideNavigation). The sections keep their fixed order and
+   * flow: the sections above the open one and its header, the open
+   * section's items, then the sections below it straight after its last
+   * row. The navigation region is only as tall as its rows and does not
+   * grow; the footer's auto margin keeps Playground and Demo sign-in at the
+   * panel's bottom. When the open section is taller than the room left, the
+   * region shrinks to fit and scrolls: the header group sticks to its top,
+   * the sections below stick to its bottom, and only the open section's
+   * items move. Sticky positioning does nothing until the region
+   * overflows, so no script measures anything. */
+  .site-navigation-rail .side-navigation-content {
+    flex: 0 1 auto;
+    overscroll-behavior: contain;
+  }
+
+  .site-navigation-rail .side-navigation-content > nav {
+    flex: none;
+    gap: 0;
+  }
+
+  /* The region's groups read as one run of touching rows: the first-baseline
+   * correction opens the run and the closing remainder ends it, but no
+   * group boundary inside the run adds either. Rows are whole grid steps
+   * tall, so every label stays on the grid. */
+  .site-navigation-rail
+    .side-navigation-content
+    .side-navigation-group:has(+ .side-navigation-group)
+    > .list {
+    padding-block-end: 0;
+  }
+
+  .site-navigation-rail
+    .side-navigation-content
+    .side-navigation-group
+    + .side-navigation-group
+    > .list {
+    padding-block-start: 0;
+  }
+
+  .site-navigation-rail > .side-navigation-footer {
+    margin-block-start: auto;
+  }
+
+  /* Only the region gives up room when the open section overflows. */
+  .site-navigation-rail
+    > :is(.side-navigation-header, .side-navigation-footer) {
+    flex-shrink: 0;
+  }
+
+  /* The pinned groups sit above the rows' rules (z-index 1), so a rule of a
+   * row scrolled under a pinned section never draws over it. */
+  .site-navigation-rail
+    .side-navigation-group:has(> .list > .site-navigation-open) {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--sidenav-row-background);
+  }
+
+  .site-navigation-rail
+    .side-navigation-group:has(> .list > .site-navigation-below) {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    background: var(--sidenav-row-background);
+  }
+  /* Where the region overflows, the open section's rows fade into the pinned
+   * sections instead of ending on a hard edge: two rows tall (the band's
+   * edges are 64px of fade), in the rail's own surface colour so both
+   * themes match. Each fade shows only when content is hidden in its
+   * direction (scroll-state of the region), is drawn out of flow so nothing
+   * shifts, and is absent on the server and the first render, which start at
+   * the top of the list. */
+  .site-navigation-rail {
+    --site-navigation-fade: calc(2 * var(--dimension-400, 2rem));
+  }
+
+  /* Bottom: above the sections pinned to the bottom. */
+  @container scroll-state(scrollable: bottom) {
+    .site-navigation-rail
+      .side-navigation-group:has(> .list > .site-navigation-below)::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 100%;
+      block-size: var(--site-navigation-fade);
+      background: linear-gradient(
+        to bottom,
+        transparent,
+        var(--sidenav-row-background)
+      );
+      pointer-events: none;
+    }
+  }
+
+  /* Top: below the sections pinned to the top, once the list is scrolled. */
+  @container scroll-state(scrollable: top) {
+    .site-navigation-rail
+      .side-navigation-group:has(> .list > .site-navigation-open)::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 100%;
+      block-size: var(--site-navigation-fade);
+      background: linear-gradient(
+        to top,
+        transparent,
+        var(--sidenav-row-background)
+      );
+      pointer-events: none;
+    }
+  }
+  @media (width >= 620px) {
+    /* The footer sits on the grid too: the rail is whole grid steps tall. */
+    .site-navigation-rail {
+      flex-grow: 0;
+      block-size: round(down, 100%, var(--ds-spacing-baseline, 1px));
+    }
+
+    .site-navigation-rail[data-expanded="false"] .site-navigation-brand {
+      display: none;
+    }
+
+    /* With no icons, a collapsed rail has no rows to show: it keeps only
+     * its header and the toggle that expands it again. */
+    .site-navigation-rail[data-expanded="false"]
+      > :is(.side-navigation-content, .side-navigation-footer) {
+      display: none;
+    }
+
+    .site-frame:has(.site-navigation-rail[data-expanded="false"]) {
+      --prism-navigation-width: auto;
+    }
+  }
+
+  /* Between SideNavigation's phone breakpoint and the frame's, keep the
+   * navigation beside the page: the rail is not a phone menu yet. */
+  @media (38.75rem <= width < 45rem) {
+    .site-frame {
+      grid-template-columns: var(--prism-navigation-width) minmax(0, 1fr);
+      grid-template-rows: min-content minmax(0, 1fr);
+      grid-template-areas:
+        "navigation header"
+        "navigation page";
+      block-size: 100dvh;
+      overflow: clip;
+    }
+
+    .site-frame > .prism-site-layout-navigation {
+      overflow: auto;
+    }
+
+    .site-frame > .prism-site-layout-page {
+      overflow: auto;
+    }
+  }
+
+  @media (width < 620px) {
+    .site-navigation {
+      block-size: auto;
+    }
   }
 }

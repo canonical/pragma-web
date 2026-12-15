@@ -1,4 +1,9 @@
-import { type ReactElement, Suspense, useSyncExternalStore } from "react";
+import {
+  type ReactElement,
+  Suspense,
+  useMemo,
+  useSyncExternalStore,
+} from "react";
 import { useRelayEnvironment } from "react-relay";
 import ErrorBoundary from "#lib/ErrorBoundary";
 import { hasServerAnswer } from "#relay";
@@ -37,12 +42,19 @@ export default function QueryBoundary({
   const environment = useRelayEnvironment();
   const canRenderQuery =
     !useIsHydrating() || hasServerAnswer(environment, query, variables);
+  const resetKey = JSON.stringify(variables);
 
-  if (!canRenderQuery) return <>{loading}</>;
+  // The same element while the choice holds: when hydration ends, React
+  // renders this boundary again, and new props on a Suspense boundary that
+  // has not finished hydrating make React discard its server HTML and render
+  // it anew from the loading state.
+  return useMemo(() => {
+    if (!canRenderQuery) return <>{loading}</>;
 
-  return (
-    <ErrorBoundary fallback={error} resetKey={JSON.stringify(variables)}>
-      <Suspense fallback={loading}>{children}</Suspense>
-    </ErrorBoundary>
-  );
+    return (
+      <ErrorBoundary fallback={error} resetKey={resetKey}>
+        <Suspense fallback={loading}>{children}</Suspense>
+      </ErrorBoundary>
+    );
+  }, [canRenderQuery, children, error, loading, resetKey]);
 }

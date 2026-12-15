@@ -1,0 +1,285 @@
+{
+  "columns": 6,
+  "rows": 12,
+  "placements": {
+    "ds:apps.component.file_tree": [
+      0,
+      0
+    ],
+    "ds:apps.component.side_navigation": [
+      1,
+      0
+    ],
+    "ds:apps_launchpad.component.avatar": [
+      2,
+      0
+    ],
+    "ds:apps_launchpad.component.badge": [
+      3,
+      0
+    ],
+    "ds:apps_launchpad.component.breadcrumbs": [
+      4,
+      0
+    ],
+    "ds:apps_launchpad.component.button": [
+      5,
+      0
+    ],
+    "ds:apps_launchpad.component.checkbox_input": [
+      0,
+      1
+    ],
+    "ds:apps_launchpad.component.chip": [
+      1,
+      1
+    ],
+    "ds:apps_launchpad.component.description_list": [
+      2,
+      1
+    ],
+    "ds:apps_launchpad.component.link": [
+      3,
+      1
+    ],
+    "ds:apps_launchpad.component.log": [
+      4,
+      1
+    ],
+    "ds:apps_launchpad.component.modal": [
+      0,
+      2
+    ],
+    "ds:apps_launchpad.component.popover": [
+      1,
+      2
+    ],
+    "ds:apps_launchpad.component.radio_input": [
+      2,
+      2
+    ],
+    "ds:apps_launchpad.component.relative_timestamp": [
+      3,
+      2
+    ],
+    "ds:apps_launchpad.component.select_input": [
+      4,
+      2
+    ],
+    "ds:apps_launchpad.component.spinner": [
+      5,
+      2
+    ],
+    "ds:apps_launchpad.component.switch": [
+      0,
+      3
+    ],
+    "ds:apps_launchpad.component.table": [
+      1,
+      3
+    ],
+    "ds:apps_launchpad.component.text_input": [
+      2,
+      3
+    ],
+    "ds:apps_launchpad.component.textarea_input": [
+      3,
+      3
+    ],
+    "ds:apps_launchpad.component.timestamp": [
+      4,
+      3
+    ],
+    "ds:apps_launchpad.component.tooltip": [
+      5,
+      3
+    ],
+    "ds:global.component.accordion": [
+      0,
+      4
+    ],
+    "ds:global.component.announcement": [
+      1,
+      4
+    ],
+    "ds:global.component.avatar": [
+      2,
+      4
+    ],
+    "ds:global.component.badge": [
+      3,
+      4
+    ],
+    "ds:global.component.breadcrumbs": [
+      4,
+      4
+    ],
+    "ds:global.component.button": [
+      5,
+      4
+    ],
+    "ds:global.component.card": [
+      0,
+      5
+    ],
+    "ds:global.component.checkbox_field": [
+      1,
+      5
+    ],
+    "ds:global.component.chip": [
+      2,
+      5
+    ],
+    "ds:global.component.choices_field": [
+      3,
+      5
+    ],
+    "ds:global.component.color_field": [
+      4,
+      5
+    ],
+    "ds:global.component.combobox_field": [
+      5,
+      5
+    ],
+    "ds:global.component.contextual_menu": [
+      0,
+      6
+    ],
+    "ds:global.component.date_field": [
+      1,
+      6
+    ],
+    "ds:global.component.date_time_field": [
+      2,
+      6
+    ],
+    "ds:global.component.dropdown_button": [
+      3,
+      6
+    ],
+    "ds:global.component.file_upload_field": [
+      4,
+      6
+    ],
+    "ds:global.component.heading": [
+      5,
+      6
+    ],
+    "ds:global.component.icon": [
+      0,
+      7
+    ],
+    "ds:global.component.inline_code": [
+      1,
+      7
+    ],
+    "ds:global.component.keyboard_key": [
+      2,
+      7
+    ],
+    "ds:global.component.link": [
+      3,
+      7
+    ],
+    "ds:global.component.number_field": [
+      4,
+      7
+    ],
+    "ds:global.component.password_field": [
+      5,
+      7
+    ],
+    "ds:global.component.phone_field": [
+      0,
+      8
+    ],
+    "ds:global.component.popover": [
+      1,
+      8
+    ],
+    "ds:global.component.range_field": [
+      2,
+      8
+    ],
+    "ds:global.component.rating_field": [
+      3,
+      8
+    ],
+    "ds:global.component.rich_choices_field": [
+      4,
+      8
+    ],
+    "ds:global.component.segmented_control": [
+      5,
+      8
+    ],
+    "ds:global.component.select_field": [
+      0,
+      9
+    ],
+    "ds:global.component.switch_field": [
+      1,
+      9
+    ],
+    "ds:global.component.tabs": [
+      2,
+      9
+    ],
+    "ds:global.component.text_field": [
+      3,
+      9
+    ],
+    "ds:global.component.textarea_field": [
+      4,
+      9
+    ],
+    "ds:global.component.tile": [
+      5,
+      9
+    ],
+    "ds:global.component.time_field": [
+      0,
+      10
+    ],
+    "ds:global.component.tooltip": [
+      1,
+      10
+    ],
+    "ds:global.component.wrapper_tooltip": [
+      2,
+      10
+    ],
+    "ds:global_dataviews.component.filter_button": [
+      3,
+      10
+    ],
+    "ds:global_dataviews.component.query_bar": [
+      4,
+      10
+    ],
+    "ds:global_dataviews.component.query_chip": [
+      5,
+      10
+    ],
+    "ds:sites.component.rule": [
+      0,
+      11
+    ],
+    "ds:sites.component.section": [
+      1,
+      11
+    ],
+    "ds:sites_webcomponentsprototype.component.ctablock": [
+      2,
+      11
+    ],
+    "ds:sites_webcomponentsprototype.component.list": [
+      3,
+      11
+    ]
+  },
+  "unavailable": [
+    "ds:apps_launchpad.component.markdown_editor"
+  ]
+}

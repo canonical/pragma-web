@@ -33,6 +33,48 @@ if (typeof window !== "undefined" && typeof window.matchMedia === "undefined") {
   window.matchMedia = matchMediaStub;
 }
 
+// jsdom implements no `ResizeObserver` either; the navigation's collapse
+// toggle positions its tooltip with one. Nothing in these tests resizes.
+if (
+  typeof window !== "undefined" &&
+  typeof window.ResizeObserver === "undefined"
+) {
+  window.ResizeObserver = class {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  };
+}
+
+// …nor `IntersectionObserver`, which the navigation's in-page index uses to
+// follow the reader through the page.
+if (
+  typeof window !== "undefined" &&
+  typeof window.IntersectionObserver === "undefined"
+) {
+  window.IntersectionObserver = class {
+    readonly root = null;
+    readonly rootMargin = "0px";
+    readonly scrollMargin = "0px";
+    readonly thresholds = [0];
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+    takeRecords(): IntersectionObserverEntry[] {
+      return [];
+    }
+  };
+}
+
+// …nor `scrollIntoView`, which Pragma's contextual menu calls as the keyboard
+// moves through the toolbar's menus. Nothing in jsdom scrolls.
+if (
+  typeof window !== "undefined" &&
+  typeof window.HTMLElement.prototype.scrollIntoView === "undefined"
+) {
+  window.HTMLElement.prototype.scrollIntoView = () => undefined;
+}
+
 afterEach(() => {
   cleanup();
 });

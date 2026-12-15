@@ -4,11 +4,8 @@ import type { ComponentType, HTMLAttributes, ReactNode } from "react";
 
 export interface ModeStripProps
   extends Omit<HTMLAttributes<HTMLElement>, "children"> {
-  /** The mode's context region, west slot: the breadcrumb trail to the
-   * current page (the DS Breadcrumbs pattern). A ReactNode rather than a
-   * bare string since P-6 moved the page title into the strip — the socket
-   * now holds navigation markup, not a label. Empty until a layout claims
-   * it. */
+  /** The strip's west slot. The site frame puts its display toolbar here
+   * (baseline grid, theme and context); no page fills it. */
   context?: ReactNode;
   /** The composed layout's controls region content (`ControlsRegion`). */
   controls?: ReactNode;
@@ -23,8 +20,6 @@ export interface ModeStripProps
  * empty band, which never comes or goes.
  */
 export interface StripSlots {
-  /** The breadcrumb trail to the current page. */
-  readonly Context?: ComponentType;
   /** The layout's controls, such as a lens's filters. */
   readonly Controls?: ComponentType;
   /** The layout's status line. */

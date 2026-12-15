@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ed44ac24118b7114faed06ffd5536cdf>>
+ * @generated SignedSource<<5af2780819f1d4de010dd72f9b3c6725>>
  * @lightSyntaxTransform
  */
 
@@ -14,11 +14,6 @@ export type CatalogItem_component$data = {
     readonly curie: string;
   };
   readonly name: string | null | undefined;
-  readonly summary: string | null | undefined;
-  readonly tier: {
-    readonly name: string | null | undefined;
-    readonly uri: string;
-  } | null | undefined;
   readonly uri: string;
   readonly " $fragmentType": "CatalogItem_component";
 };
@@ -27,28 +22,19 @@ export type CatalogItem_component$key = {
   readonly " $fragmentSpreads": FragmentRefs<"CatalogItem_component">;
 };
 
-const node: ReaderFragment = (function(){
-var v0 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "uri",
-  "storageKey": null
-},
-v1 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "name",
-  "storageKey": null
-};
-return {
+const node: ReaderFragment = {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
   "name": "CatalogItem_component",
   "selections": [
-    (v0/*:: as any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "uri",
+      "storageKey": null
+    },
     {
       "alias": null,
       "args": null,
@@ -67,33 +53,18 @@ return {
       ],
       "storageKey": null
     },
-    (v1/*:: as any*/),
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "summary",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "Tier",
-      "kind": "LinkedField",
-      "name": "tier",
-      "plural": false,
-      "selections": [
-        (v0/*:: as any*/),
-        (v1/*:: as any*/)
-      ],
+      "name": "name",
       "storageKey": null
     }
   ],
   "type": "Component",
   "abstractKey": null
 };
-})();
 
-(node as any).hash = "a51c5e09ff13b4c1e3b6a9df65b671e8";
+(node as any).hash = "990f41b755120859bbadaacd7c185537";
 
 export default node;

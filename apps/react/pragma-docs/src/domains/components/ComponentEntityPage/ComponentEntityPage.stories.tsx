@@ -1,5 +1,13 @@
+import { route } from "@canonical/router-core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { withRouter } from "../../../../.storybook/decorators/index.js";
 import ComponentEntityPage from "./ComponentEntityPage.js";
+
+/** Name-compatible bare route so part and family links resolve without
+ * mounting the app's real pages. */
+const bareRoutes = {
+  componentEntity: route({ url: "/components/:uri", content: () => null }),
+} as const;
 
 /**
  * The full entity view under the addon's mock Relay environment
@@ -10,6 +18,7 @@ import ComponentEntityPage from "./ComponentEntityPage.js";
 const meta: Meta<typeof ComponentEntityPage> = {
   title: "Components/ComponentEntityPage",
   component: ComponentEntityPage,
+  decorators: [withRouter({ routes: bareRoutes })],
   tags: ["autodocs"],
 };
 

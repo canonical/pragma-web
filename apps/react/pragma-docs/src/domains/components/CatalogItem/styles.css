@@ -1,46 +1,146 @@
-/*
- * CatalogItem — one card in the catalog's intrinsic grid. The card's
- * whole size comes from the grid track (auto-fill minmax in
- * CatalogList/styles.css); here only the card's own voice: bordered
- * panel, name as the link, muted tier tag, clamped summary teaser.
- */
-
 @layer app {
+  /* The screenshot tile's own surface, a step off the page in each theme.
+   * Literals, because Pragma has no dark surface lighter than the page
+   * background: its layer tokens get darker in dark mode. The atlases are
+   * captured on these same colours, so a tile shows no edge. */
+  .ds.catalog-list {
+    --catalog-tile-surface-light: #f3f3f3;
+    --catalog-tile-surface-dark: #262626;
+    --catalog-tile-surface: var(--catalog-tile-surface-light);
+  }
+  :root.dark .ds.catalog-list {
+    --catalog-tile-surface: var(--catalog-tile-surface-dark);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .ds.catalog-list {
+      --catalog-tile-surface: var(--catalog-tile-surface-dark);
+    }
+  }
+
+  /* An entry. Thumbnails (`?layout=thumbnails`, the default): no card,
+   * border or rule; the shaded tile marks where an entry starts and the row
+   * gap separates entries. Screenshot and name sit close together. The
+   * name's link stretches over the whole entry, so the entry is one hit
+   * area holding one link. */
   .ds.catalog-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-inline-size: 0;
     list-style: none;
-    border: 1px solid var(--color-border-muted, #ddd);
-    border-radius: 0.5rem;
-    padding: var(--space-200, 1rem);
-    background: var(--color-background, #fff);
   }
 
+  /* Cards (`?layout=cards`): the original card catalog's padding, layer
+   * background and hairline edge. */
+  .catalog-layout-cards .ds.catalog-item {
+    box-shadow: inset 0 0 0 1px var(--color-border-muted);
+    padding: var(--ds-spacing-inset-surface-standard-block, var(--space-200))
+      var(--ds-spacing-inset-surface-standard-inline, var(--space-200));
+    background: var(--color-background-layer2);
+  }
+
+  .catalog-item-preview {
+    aspect-ratio: 336 / 156;
+    background-color: var(--catalog-tile-surface);
+    background-repeat: no-repeat;
+    margin-block-end: var(--space-100);
+  }
+  .catalog-layout-cards .catalog-item-preview {
+    margin-block-end: var(--reference-group);
+  }
+
+  /* One tile per theme; CSS shows the one matching `<html>`'s theme class,
+   * or the system preference before the class is set. */
+  .catalog-item-preview-dark {
+    display: none;
+  }
+  :root.dark .catalog-item-preview-light {
+    display: none;
+  }
+  :root.dark .catalog-item-preview-dark {
+    display: grid;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .catalog-item-preview-light {
+      display: none;
+    }
+    :root:not(.light) .catalog-item-preview-dark {
+      display: grid;
+    }
+  }
+
+  .catalog-item-preview.catalog-item-unavailable {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+  .catalog-item-preview-dark.catalog-item-unavailable {
+    display: none;
+  }
+  :root.dark .catalog-item-preview-light.catalog-item-unavailable {
+    display: none;
+  }
+  :root.dark .catalog-item-preview-dark.catalog-item-unavailable {
+    display: grid;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .catalog-item-preview-light.catalog-item-unavailable {
+      display: none;
+    }
+    :root:not(.light) .catalog-item-preview-dark.catalog-item-unavailable {
+      display: grid;
+    }
+  }
+
+  /* The name is a heading for the outline but reads at the body size: the
+   * catalog uses two type sizes, the 42px title size and the 16px body. */
   .ds.catalog-item .catalog-item-name {
-    margin-block: 0 var(--space-100, 0.5rem);
-    font-size: 1rem;
+    --font-size: var(--reference-body);
+    --line-height: var(--reference-line);
+    font-size: var(--reference-body);
+    line-height: var(--reference-line);
+    font-weight: 600;
+    margin: 0;
+    overflow-wrap: anywhere;
   }
-
-  .ds.catalog-item .catalog-item-name a {
+  /* Links read as links without an underline at rest (the user agent's
+   * default; Pragma sets none). Hover underlines the name; keyboard focus
+   * rings the whole entry. */
+  .catalog-item-name a {
     color: inherit;
+    text-decoration: none;
+  }
+  .catalog-item-name a:focus-visible {
+    outline: none;
+    text-decoration: underline;
+  }
+  .catalog-item-name a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .catalog-item-name a:focus-visible::after {
+    outline: 2px solid var(--color-focus-ring, currentColor);
+    outline-offset: 2px;
+  }
+  .ds.catalog-item:hover .catalog-item-name a {
+    text-decoration: underline;
   }
 
-  .ds.catalog-item .catalog-item-tier {
-    margin-block: 0 var(--space-100, 0.5rem);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--color-text-muted, #666);
+  /* List (`?layout=list`): the name only, a link in a column of names. */
+  .ds.catalog-item.catalog-item-link {
+    display: block;
+    break-inside: avoid;
+    overflow-wrap: anywhere;
   }
-
-  .ds.catalog-item .catalog-item-summary {
-    margin-block: 0;
-    font-size: 0.875rem;
-    color: var(--color-text-muted, #666);
-    /* Teaser, not the whole paragraph: clamp to three lines. The -webkit-
-     * spelling IS the interoperable one (all engines ship it; the unprefixed
-     * property is still being specified). */
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
+  .catalog-item-link a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .catalog-item-link a:is(:hover, :focus-visible) {
+    text-decoration: underline;
   }
 }
