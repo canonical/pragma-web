@@ -14,7 +14,7 @@
  * @note Impure — reads the environment, spawns a process, and exits.
  */
 import { spawnSync } from "node:child_process";
-import { buildClientArgs } from "./buildClientArgs.js";
+import buildClientArgs from "./buildClientArgs.js";
 
 const result = spawnSync(
   process.execPath,

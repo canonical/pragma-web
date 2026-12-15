@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import { buildClientArgs } from "./buildClientArgs.js";
+import buildClientArgs from "./buildClientArgs.js";
 
 describe("buildClientArgs", () => {
   it.each([

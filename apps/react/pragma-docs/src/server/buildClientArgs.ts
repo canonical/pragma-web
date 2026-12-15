@@ -3,10 +3,10 @@
  * `--mode` with the environment's mode, else `production`, unless the caller's
  * arguments already name a mode in any form Vite's CLI accepts.
  */
-export const buildClientArgs = (
+export default function buildClientArgs(
   args: readonly string[],
   environmentMode: string | undefined,
-): string[] => {
+): string[] {
   const namesMode = args.some(
     (arg) =>
       arg === "--mode" ||
@@ -20,4 +20,4 @@ export const buildClientArgs = (
     ...(namesMode ? [] : ["--mode", environmentMode || "production"]),
     ...args,
   ];
-};
+}
