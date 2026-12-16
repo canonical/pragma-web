@@ -10,6 +10,7 @@ export const storyFilePairs: ReadonlyArray<readonly [string, string]> = [
   ],
   ...[
     "CheckboxInput",
+    "ComboboxInput",
     "ComboboxPopover",
     "DateInput",
     "DateTimeInput",
@@ -42,6 +43,7 @@ export const storyFilePairs: ReadonlyArray<readonly [string, string]> = [
   ...[
     "CheckboxField",
     "ChoicesField",
+    "ComboboxField",
     "DateField",
     "DateTimeField",
     "FileUploadField",

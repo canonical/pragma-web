@@ -2,6 +2,7 @@
 // composes these through its input-type switch.
 export * from "./CheckboxField/index.js";
 export * from "./ChoicesField/index.js";
+export * from "./ComboboxField/index.js";
 export * from "./DateField/index.js";
 export * from "./DateTimeField/index.js";
 export * from "./FileUploadField/index.js";

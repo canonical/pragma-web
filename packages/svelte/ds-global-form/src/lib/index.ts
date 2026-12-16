@@ -9,14 +9,12 @@
  */
 export type {
   ColorInputProps,
-  ComboboxInputProps,
   HexFormat,
   RatingInputProps,
   RatingScale,
 } from "./_work_in_progress/index.js";
 export {
   ColorInput,
-  ComboboxInput,
   RatingInput,
 } from "./_work_in_progress/index.js";
 export { VALIDITY_EVENT } from "./common/constants.js";
@@ -24,6 +22,8 @@ export * from "./pattern/index.js";
 export type {
   CheckboxInputProps,
   ComboboxGroupSelectionState,
+  ComboboxInputMessages,
+  ComboboxInputProps,
   ComboboxItem,
   ComboboxOption,
   ComboboxOptionGroup,
@@ -55,6 +55,7 @@ export type {
 } from "./subcomponent/index.js";
 export {
   CheckboxInput,
+  ComboboxInput,
   ComboboxPopover,
   DateInput,
   DateTimeInput,

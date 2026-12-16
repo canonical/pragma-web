@@ -1,6 +1,6 @@
 <script lang="ts">
-  import splitChromeProps from "../../../common/splitChromeProps.js";
-  import Wrapper from "../../../common/Wrapper/Wrapper.svelte";
+  import splitChromeProps from "../../common/splitChromeProps.js";
+  import Wrapper from "../../common/Wrapper/Wrapper.svelte";
   import { ComboboxInput } from "../../subcomponent/ComboboxInput/index.js";
   import type { ComboboxFieldProps } from "./types.js";
 
@@ -13,9 +13,10 @@
 
 <!-- @component
 ComboboxInput wrapped with field chrome. Bind `value` for two-way binding. The
-field `name` names the combobox's hidden input, so the value posts without
-JavaScript. The field's label, description and error are wired to the text
-input; `required` is not, since the visible text is not the value.
+field `name` names the combobox's hidden input(s), so selected values post
+without JavaScript. The field's label, description, and error are wired to the
+text input; `required` is not set natively, since the visible text is a filter
+query rather than the committed value.
 
 `import { ComboboxField } from "@canonical/svelte-ds-global-form";`
 
