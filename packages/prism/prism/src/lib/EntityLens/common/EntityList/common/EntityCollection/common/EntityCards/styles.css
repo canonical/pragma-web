@@ -1,0 +1,20 @@
+/* The cards are a subgrid of the page's columns, so each card takes its own
+ * span of them. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-entity-cards {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    row-gap: var(--space-300);
+    margin: 0;
+    padding: 0 var(--grid-margin);
+    list-style: none;
+  }
+
+  .prism-entity-cards > li {
+    display: contents;
+  }
+}

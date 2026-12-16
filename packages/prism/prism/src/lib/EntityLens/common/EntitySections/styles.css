@@ -1,0 +1,20 @@
+/* A view in sections: the list of sections as a row of links, then each
+ * section on the 8px rhythm. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-entity-sections {
+    display: grid;
+    row-gap: var(--space-300);
+  }
+
+  .prism-entity-sections > .contents > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-200);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

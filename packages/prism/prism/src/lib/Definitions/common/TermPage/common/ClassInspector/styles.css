@@ -1,0 +1,43 @@
+/* A class's inspector: its parts stacked on the 8px rhythm, its facts as
+ * rows of a name and a value, its properties as a table across the page. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-class-inspector {
+    display: grid;
+    row-gap: var(--space-200);
+  }
+
+  .prism-class-inspector > * {
+    margin: 0;
+  }
+
+  .prism-class-inspector > header > .kind {
+    color: var(--color-text-muted);
+  }
+
+  .prism-class-inspector > .facts {
+    display: grid;
+    row-gap: var(--space-100);
+  }
+
+  .prism-class-inspector > .facts > div {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) 3fr;
+    column-gap: var(--space-200);
+  }
+
+  .prism-class-inspector > .facts dt {
+    color: var(--color-text-muted);
+  }
+
+  .prism-class-inspector > .facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .prism-class-inspector .properties {
+    inline-size: 100%;
+  }
+}

@@ -1,0 +1,36 @@
+/* A class's neighbourhood: each kind of connection as a row of its name and
+ * the classes it reaches, stacked on the 8px rhythm. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-neighbourhood {
+    display: grid;
+    row-gap: var(--space-200);
+  }
+
+  .prism-neighbourhood > * {
+    margin: 0;
+  }
+
+  .prism-neighbourhood > dl {
+    display: grid;
+    row-gap: var(--space-100);
+  }
+
+  .prism-neighbourhood > dl > div {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) 3fr;
+    column-gap: var(--space-200);
+  }
+
+  .prism-neighbourhood dt {
+    color: var(--color-text-muted);
+  }
+
+  .prism-neighbourhood dd {
+    grid-column: 2;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}

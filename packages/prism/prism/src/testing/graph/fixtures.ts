@@ -28,6 +28,8 @@ export interface TestThing {
     readonly curie: string;
     readonly title: string;
     readonly type: TestClass;
+    /** The thing's long text, which its article view draws. */
+    readonly definition: string | null;
     readonly slots: {
       readonly label: string;
       readonly category: string;
@@ -78,6 +80,7 @@ interface ThingInput {
   readonly label: string;
   readonly category?: string;
   readonly description?: string;
+  readonly definition?: string;
   readonly facts?: readonly TestFact[];
   readonly location?: TestFact;
   readonly parent?: () => TestFact;
@@ -85,12 +88,13 @@ interface ThingInput {
   readonly version?: string;
 }
 
-function defineThing({
+export function defineThing({
   local,
   type,
   label,
   category = type._meta.title,
   description,
+  definition,
   facts = [],
   location,
   parent,
@@ -107,6 +111,7 @@ function defineThing({
       curie: `${prefix}:${local}`,
       title: label,
       type,
+      definition: definition ?? null,
       slots: {
         label,
         category,
@@ -153,6 +158,8 @@ export const link = defineThing({
   type: component,
   label: "Link",
   description: "Takes the reader to another page.",
+  definition:
+    "Takes the reader to another page.\n\nIn running text, it reads as part of the sentence.",
 });
 
 export const button = defineThing({
@@ -160,6 +167,9 @@ export const button = defineThing({
   type: component,
   label: "Button",
   description:
+    "Starts an action. To go to another page, use a [link](ds:Link); ds:Link in a sentence stays text.",
+  // A definition that only repeats the description.
+  definition:
     "Starts an action. To go to another page, use a [link](ds:Link); ds:Link in a sentence stays text.",
   location: pointer("tier", globalTier),
   status: "Documented",

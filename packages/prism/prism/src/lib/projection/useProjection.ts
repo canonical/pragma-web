@@ -11,6 +11,7 @@ import type {
   ProjectionViewProps,
 } from "../Prism/index.js";
 import { PrismContext } from "../Prism/index.js";
+import assertOneHome from "./assertOneHome.js";
 import findNearest from "./findNearest.js";
 import orderClasses from "./orderClasses.js";
 import readHomes from "./readHomes.js";
@@ -31,17 +32,8 @@ export default function useProjection<TKey extends keyof ProjectionOverride>(
   const homes = readHomes(router.routes);
   const chain = orderClasses(_meta.type);
 
-  // The route table names each class once; the graph is what knows that an
-  // IRI and a compact name are the same class.
   for (const { uri: classUri, curie } of chain) {
-    const byIri = homes.get(classUri);
-    const byName = homes.get(curie);
-
-    if (byIri !== undefined && byName !== undefined && byIri !== byName) {
-      throw new Error(
-        `class "${curie}" is claimed by both "${byName}" and "${byIri}", once by its IRI`,
-      );
-    }
+    assertOneHome(homes, classUri, curie);
   }
 
   return {

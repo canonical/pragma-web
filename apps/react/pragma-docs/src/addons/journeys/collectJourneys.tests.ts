@@ -232,7 +232,6 @@ describe("ROUTE_BY_SURFACE", () => {
       "components/routes.ts",
       "marketing/routes.ts",
       "lenses/routes.tsx",
-      "lenses/definitions/routes.ts",
       "lenses/standards/routes.ts",
     ].map((file) => readFileSync(`${routesDir}${file}`, "utf-8"));
     const declared = new Set(

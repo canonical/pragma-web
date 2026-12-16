@@ -1,0 +1,24 @@
+/* The tree of terms: nested lists indented by one step of the 8px rhythm
+ * under each ontology's heading, the term on show marked by its weight. */
+
+/* Layer: lib, the layer @canonical/styles keeps for a library outside the
+ * design system, above every design-system layer and below the site's app. */
+@layer lib {
+  .prism-definitions-tree ul {
+    margin: 0;
+    padding-inline-start: var(--space-200);
+    list-style: none;
+  }
+
+  .prism-definitions-tree > section > ul {
+    padding-inline-start: 0;
+  }
+
+  .prism-definitions-tree [aria-current="page"] {
+    font-weight: 600;
+  }
+
+  .prism-definitions-tree > section > .heading {
+    margin-block: var(--space-200) var(--space-100);
+  }
+}

@@ -19,11 +19,9 @@ describe("resolveChipHref", () => {
     );
   });
 
-  it("lands term mentions on the Definitions lens (D31: the noun's home)", () => {
-    // The glossary's home is the ontology explorer's term route
-    // (`/definitions/:term`). The route-side half of this pin —
-    // `appRoutes.definitionsTerm.render({ term }) === resolveChipHref(term,
-    // "term")` — lives in `routeQueries.tests.ts` beside the component pin.
+  it("lands term mentions on the Definitions lens, a term's home", () => {
+    // A term's home is the Definitions lens's term route, `definitions:term`
+    // at `/definitions/:term`, which the engine's `definitionsLens` declares.
     expect(resolveChipHref("ds:UIBlock", "term")).toBe(
       "/definitions/ds%3AUIBlock",
     );
