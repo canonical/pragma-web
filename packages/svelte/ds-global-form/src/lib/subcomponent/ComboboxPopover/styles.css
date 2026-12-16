@@ -1,0 +1,620 @@
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+@layer ds.components.global {
+  :root {
+    --combobox-popover-color-background: var(--color-foreground-input);
+    --combobox-popover-color-background-hover: var(
+      --color-foreground-input-hover
+    );
+    --combobox-popover-color-background-active: var(
+      --color-foreground-input-active
+    );
+    --combobox-popover-color-background-disabled: var(
+      --color-foreground-input-disabled
+    );
+    --combobox-popover-color-border: var(--color-border-muted);
+    --combobox-popover-color-text: var(--color-text);
+    --combobox-popover-color-text-muted: var(--color-text-muted);
+    --combobox-popover-color-text-disabled: var(--color-text-disabled);
+    --combobox-popover-color-text-muted-disabled: var(
+      --color-text-muted-disabled
+    );
+    --combobox-popover-color-link: var(--color-text-link);
+    --combobox-popover-color-icon: var(--color-icon);
+    --combobox-popover-color-icon-disabled: var(--color-icon-disabled);
+    --combobox-popover-color-focus-ring: var(--color-focus-ring);
+
+    --combobox-popover-border-width: var(--dimension-stroke-thickness-medium);
+    --combobox-popover-focus-ring-width: var(
+      --dimension-stroke-thickness-large
+    );
+    /* 6px block padding derived from existing dimension tokens until a dedicated
+       6px dimension token is published. */
+    --combobox-popover-padding-block: calc(
+      var(--dimension-050) +
+      var(--dimension-025)
+    );
+    --combobox-popover-padding-inline: var(--dimension-150);
+    --combobox-popover-gap: var(--dimension-100);
+    /* Aligns an indented option's checkbox directly beneath its category header's
+       checkbox (12px inline padding + 16px chevron + 8px gap = 36px). */
+    --combobox-popover-group-indent: calc(
+      var(--dimension-400) +
+      var(--dimension-050)
+    );
+    --combobox-popover-footer-gap-inline: var(--dimension-200);
+    --combobox-popover-footer-gap-block: var(--dimension-050);
+
+    --combobox-popover-item-line-height: var(
+      --typography-text-primary-line-height-dimension
+    );
+    --combobox-popover-list-max-rows: 8;
+    --combobox-popover-list-max-height: calc(
+      var(--combobox-popover-list-max-rows) *
+      (
+        var(--combobox-popover-item-line-height) +
+        2 *
+        var(--combobox-popover-padding-block)
+      )
+    );
+  }
+
+  .ds.combobox-popover {
+    box-sizing: border-box;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--combobox-popover-color-background);
+    border: var(--combobox-popover-border-width) solid
+      var(--combobox-popover-color-border);
+    color: var(--combobox-popover-color-text);
+    font-family: var(--typography-text-primary-font-family);
+    font-size: var(--typography-text-primary-font-size);
+    font-weight: var(--typography-text-primary-font-weight);
+    line-height: var(--combobox-popover-item-line-height);
+    letter-spacing: var(--typography-text-primary-letter-spacing);
+
+    &[hidden] {
+      display: none;
+    }
+
+    &[popover] {
+      margin: 0;
+      padding: 0;
+      inset: unset;
+      position-area: block-end span-inline-end;
+      inline-size: anchor-size(inline);
+      opacity: 0;
+      transition:
+        opacity var(--motion-duration-fast) var(--motion-easing-standard),
+        display var(--motion-duration-fast) allow-discrete,
+        overlay var(--motion-duration-fast) allow-discrete;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    &:not([popover]),
+    &[popover]:popover-open {
+      display: flex;
+    }
+
+    &[popover]:popover-open {
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    /* Local .ds.icon and .ds.badge base styles keep ComboboxPopover standalone
+       while @canonical/svelte-ds-global is not a runtime dependency and Svelte
+       Icon is not yet on main. Drop the base rules (keeping only the size and
+       primary-foreground overrides) once Badge and Icon are adopted from
+       @canonical/svelte-ds-global. */
+    & .ds.icon {
+      --icon-size: var(--dimension-200);
+      display: inline-block;
+      vertical-align: middle;
+      inline-size: var(--icon-size);
+      block-size: var(--icon-size);
+    }
+
+    /* Group header badges use high-contrast primary foreground tokens rather
+       than Badge's default muted secondary surface. */
+    & .ds.badge {
+      --badge-color-background: var(--color-foreground-primary);
+      --badge-color-text: var(--color-text-on-foreground-primary);
+      --badge-line-height: var(--typography-text-tertiary-bold-line-height);
+
+      box-sizing: border-box;
+      display: inline-block;
+      flex-shrink: 0;
+      min-inline-size: calc(var(--badge-line-height) * 1em);
+      padding-block: 0;
+      padding-inline: var(--dimension-050);
+      border-radius: var(--dimension-radius-full);
+      background-color: var(--badge-color-background);
+      color: var(--badge-color-text);
+      font-family: var(--typography-text-tertiary-bold-font-family);
+      font-size: var(--typography-text-tertiary-bold-font-size);
+      font-weight: var(--typography-text-tertiary-bold-font-weight);
+      line-height: var(--badge-line-height);
+      letter-spacing: var(--typography-text-tertiary-bold-letter-spacing);
+      text-align: center;
+    }
+
+    & .label {
+      flex: 1 1 0%;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &.selected {
+        font-weight: var(--typography-text-primary-bold-font-weight);
+      }
+    }
+
+    & .count {
+      flex-shrink: 0;
+      color: var(--combobox-popover-color-text-muted);
+      font-weight: var(--typography-text-primary-font-weight);
+    }
+
+    & .chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      inline-size: var(--dimension-200);
+      block-size: var(--dimension-200);
+      color: var(--combobox-popover-color-icon);
+    }
+
+    & .group-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      inline-size: var(--dimension-200);
+      block-size: var(--dimension-200);
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--combobox-popover-color-icon);
+      cursor: pointer;
+      outline: none;
+
+      &:disabled {
+        color: var(--combobox-popover-color-icon-disabled);
+        cursor: not-allowed;
+      }
+    }
+
+    & .group-checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: var(--combobox-popover-gap);
+      flex: 1 1 0%;
+      min-inline-size: 0;
+      cursor: pointer;
+    }
+
+    & > .search {
+      display: flex;
+      align-items: center;
+      gap: var(--combobox-popover-gap);
+      flex-shrink: 0;
+      padding-block: var(--combobox-popover-padding-block);
+      padding-inline-start: var(--combobox-popover-padding-inline);
+      padding-inline-end: var(--combobox-popover-gap);
+      background-color: var(--combobox-popover-color-background);
+      border-block-end: var(--combobox-popover-border-width) solid
+        var(--combobox-popover-color-border);
+
+      &:focus-within {
+        background-color: var(--combobox-popover-color-background-active);
+        outline: var(--combobox-popover-focus-ring-width) solid
+          var(--combobox-popover-color-focus-ring);
+        outline-offset: calc(-1 * var(--combobox-popover-focus-ring-width));
+      }
+
+      & > .search-input {
+        flex: 1 1 0%;
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: var(--combobox-popover-color-text);
+        font: inherit;
+        letter-spacing: inherit;
+        outline: none;
+
+        &::placeholder {
+          color: var(--combobox-popover-color-text-muted);
+        }
+      }
+
+      & > .search-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        inline-size: var(--dimension-300);
+        block-size: var(--dimension-300);
+        color: var(--combobox-popover-color-icon);
+      }
+    }
+
+    & > .list {
+      display: flex;
+      flex-direction: column;
+      max-block-size: var(--combobox-popover-list-max-height);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & .group {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      min-inline-size: 0;
+    }
+
+    & .group-options,
+    & .ungrouped-options {
+      display: flex;
+      flex-direction: column;
+    }
+
+    & .group-header,
+    & .group-header-button,
+    & .option {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: var(--combobox-popover-gap);
+      inline-size: 100%;
+      padding-block: var(--combobox-popover-padding-block);
+      padding-inline: var(--combobox-popover-padding-inline);
+      background-color: var(--combobox-popover-color-background);
+      color: var(--combobox-popover-color-text);
+      font: inherit;
+      letter-spacing: inherit;
+      text-align: start;
+      user-select: none;
+      transition: background-color var(--motion-duration-fast)
+        var(--motion-easing-standard);
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    & .group-header-button {
+      margin: 0;
+      border: none;
+      cursor: pointer;
+
+      &:focus-visible {
+        background-color: var(--combobox-popover-color-background-active);
+        outline: var(--combobox-popover-focus-ring-width) solid
+          var(--combobox-popover-color-focus-ring);
+        outline-offset: calc(-1 * var(--combobox-popover-focus-ring-width));
+      }
+
+      &:disabled {
+        background-color: var(--combobox-popover-color-background-disabled);
+        color: var(--combobox-popover-color-text-disabled);
+        cursor: not-allowed;
+
+        & .chevron {
+          color: var(--combobox-popover-color-icon-disabled);
+        }
+
+        & .ds.badge {
+          --badge-color-background: var(--color-foreground-primary-disabled);
+          --badge-color-text: var(--color-text-on-foreground-primary-disabled);
+        }
+      }
+
+      &:hover:not(:disabled) {
+        background-color: var(--combobox-popover-color-background-hover);
+      }
+
+      &:active:not(:disabled) {
+        background-color: var(--combobox-popover-color-background-active);
+      }
+    }
+
+    & .group-header {
+      &:has(.group-toggle:focus-visible, .checkbox-input:focus-visible) {
+        background-color: var(--combobox-popover-color-background-active);
+        outline: var(--combobox-popover-focus-ring-width) solid
+          var(--combobox-popover-color-focus-ring);
+        outline-offset: calc(-1 * var(--combobox-popover-focus-ring-width));
+      }
+
+      &[aria-disabled="true"] {
+        background-color: var(--combobox-popover-color-background-disabled);
+        color: var(--combobox-popover-color-text-disabled);
+        cursor: not-allowed;
+
+        & .group-toggle,
+        & .group-checkbox-label {
+          cursor: not-allowed;
+        }
+
+        & .chevron {
+          color: var(--combobox-popover-color-icon-disabled);
+        }
+
+        & .ds.badge {
+          --badge-color-background: var(--color-foreground-primary-disabled);
+          --badge-color-text: var(--color-text-on-foreground-primary-disabled);
+        }
+      }
+
+      &:hover:not([aria-disabled="true"]) {
+        background-color: var(--combobox-popover-color-background-hover);
+      }
+    }
+
+    & .option {
+      cursor: pointer;
+
+      &.indented {
+        padding-inline-start: var(--combobox-popover-group-indent);
+      }
+
+      &.highlighted,
+      &:focus-visible {
+        background-color: var(--combobox-popover-color-background-active);
+        outline: var(--combobox-popover-focus-ring-width) solid
+          var(--combobox-popover-color-focus-ring);
+        outline-offset: calc(-1 * var(--combobox-popover-focus-ring-width));
+      }
+
+      /* Decorative checkbox rendered inside multi-select option rows. */
+      & > .checkbox {
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        inline-size: var(--dimension-200);
+        block-size: var(--dimension-200);
+        border: var(--combobox-popover-border-width) solid var(--color-border);
+        border-radius: var(--dimension-radius-small);
+        background-color: var(
+          --surface-color-foreground-checkbox-unselected,
+          var(--color-foreground-checkbox-unselected)
+        );
+        color: var(
+          --surface-color-foreground-checkbox-checkmark,
+          var(--color-foreground-checkbox-checkmark)
+        );
+      }
+
+      &[aria-selected="true"] > .label {
+        font-weight: var(--typography-text-primary-bold-font-weight);
+      }
+
+      &[aria-selected="true"] > .checkbox {
+        border-color: var(
+          --surface-color-foreground-checkbox-selected,
+          var(--color-foreground-checkbox-selected)
+        );
+        background-color: var(
+          --surface-color-foreground-checkbox-selected,
+          var(--color-foreground-checkbox-selected)
+        );
+      }
+
+      &[aria-disabled="true"] {
+        background-color: var(--combobox-popover-color-background-disabled);
+        color: var(--combobox-popover-color-text-disabled);
+        cursor: not-allowed;
+
+        & > .count {
+          color: var(--combobox-popover-color-text-muted-disabled);
+        }
+
+        & > .checkbox {
+          border-color: var(--color-border-disabled);
+          background-color: var(
+            --color-foreground-checkbox-unselected-disabled
+          );
+        }
+
+        &[aria-selected="true"] > .checkbox {
+          border-color: var(--color-foreground-checkbox-selected-disabled);
+          background-color: var(--color-foreground-checkbox-selected-disabled);
+          color: var(--color-foreground-checkbox-checkmark-disabled);
+        }
+      }
+
+      &:hover:not([aria-disabled="true"]) {
+        background-color: var(--combobox-popover-color-background-hover);
+      }
+
+      &:active:not([aria-disabled="true"]) {
+        background-color: var(--combobox-popover-color-background-active);
+      }
+
+      &:hover:not([aria-disabled="true"]):not([aria-selected="true"])
+        > .checkbox {
+        background-color: var(--color-foreground-checkbox-unselected-hover);
+      }
+
+      &[aria-selected="true"]:hover:not([aria-disabled="true"]) > .checkbox {
+        border-color: var(
+          --hover--color-foreground-checkbox-selected,
+          var(--color-foreground-checkbox-selected)
+        );
+        background-color: var(
+          --hover--color-foreground-checkbox-selected,
+          var(--color-foreground-checkbox-selected)
+        );
+      }
+    }
+
+    /* Real tri-state checkbox rendered inside selectable category group headers. */
+    & .checkbox-control {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      inline-size: var(--dimension-200);
+      block-size: var(--dimension-200);
+
+      & > .checkbox-input {
+        appearance: none;
+        box-sizing: border-box;
+        margin: 0;
+        inline-size: var(--dimension-200);
+        block-size: var(--dimension-200);
+        border: var(--combobox-popover-border-width) solid var(--color-border);
+        border-radius: var(--dimension-radius-small);
+        background-color: var(
+          --surface-color-foreground-checkbox-unselected,
+          var(--color-foreground-checkbox-unselected)
+        );
+        cursor: pointer;
+        outline: none;
+
+        &:checked,
+        &:indeterminate {
+          border-color: var(
+            --surface-color-foreground-checkbox-selected,
+            var(--color-foreground-checkbox-selected)
+          );
+          background-color: var(
+            --surface-color-foreground-checkbox-selected,
+            var(--color-foreground-checkbox-selected)
+          );
+        }
+
+        &:disabled {
+          border-color: var(--color-border-disabled);
+          background-color: var(
+            --color-foreground-checkbox-unselected-disabled
+          );
+          cursor: not-allowed;
+
+          &:checked,
+          &:indeterminate {
+            border-color: var(--color-foreground-checkbox-selected-disabled);
+            background-color: var(
+              --color-foreground-checkbox-selected-disabled
+            );
+          }
+        }
+
+        &:hover:not(:disabled, :checked, :indeterminate) {
+          background-color: var(--color-foreground-checkbox-unselected-hover);
+        }
+
+        &:checked:hover:not(:disabled),
+        &:indeterminate:hover:not(:disabled) {
+          border-color: var(
+            --hover--color-foreground-checkbox-selected,
+            var(--color-foreground-checkbox-selected)
+          );
+          background-color: var(
+            --hover--color-foreground-checkbox-selected,
+            var(--color-foreground-checkbox-selected)
+          );
+        }
+      }
+
+      & > .checkbox-glyph {
+        position: absolute;
+        inset: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        color: var(
+          --surface-color-foreground-checkbox-checkmark,
+          var(--color-foreground-checkbox-checkmark)
+        );
+      }
+
+      &:has(> .checkbox-input:disabled) > .checkbox-glyph {
+        color: var(--color-foreground-checkbox-checkmark-disabled);
+      }
+    }
+
+    & > .empty {
+      margin: 0;
+      padding-block: var(--dimension-200);
+      padding-inline: var(--combobox-popover-padding-inline);
+      color: var(--combobox-popover-color-text-muted);
+    }
+
+    & > .footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      row-gap: var(--combobox-popover-footer-gap-block);
+      column-gap: var(--combobox-popover-footer-gap-inline);
+      flex-shrink: 0;
+      padding-block: var(--combobox-popover-padding-block);
+      padding-inline: var(--combobox-popover-padding-inline);
+      background-color: var(--combobox-popover-color-background);
+      border-block-start: var(--combobox-popover-border-width) solid
+        var(--combobox-popover-color-border);
+
+      & > .actions-start,
+      & > .actions-end {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        row-gap: var(--combobox-popover-footer-gap-block);
+        column-gap: var(--combobox-popover-footer-gap-inline);
+      }
+
+      & .action {
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: var(--combobox-popover-color-link);
+        font: inherit;
+        letter-spacing: inherit;
+        white-space: nowrap;
+        cursor: pointer;
+
+        &:focus-visible {
+          outline: var(--combobox-popover-focus-ring-width) solid
+            var(--combobox-popover-color-focus-ring);
+          outline-offset: var(--dimension-025);
+        }
+
+        &:disabled {
+          color: var(--combobox-popover-color-text-disabled);
+          cursor: not-allowed;
+        }
+
+        &:hover:not(:disabled) {
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+
+  [dir="rtl"] .ds.combobox-popover .chevron.collapsed {
+    transform: scaleX(-1);
+  }
+}
