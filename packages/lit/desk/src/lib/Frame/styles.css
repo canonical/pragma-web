@@ -1,0 +1,106 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  container: work / inline-size;
+  scroll-margin-block-start: var(--space-300, 1.5rem);
+  color: var(--color-text, inherit);
+  font-family: var(--typography-font-family-default, inherit);
+}
+[part="frame"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  --gap: var(--space-300, 1.5rem);
+  --legend-space: calc(100% - var(--frame-width, 0px) - var(--gap));
+  gap: var(--gap);
+  align-items: start;
+}
+[part="artwork"],
+[part="legend"] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--frame-width, 100%);
+  min-width: 0;
+  margin-inline: auto;
+}
+[part="surface"] {
+  display: flow-root;
+}
+.fixed {
+  position: relative;
+  aspect-ratio: var(--frame-aspect);
+  overflow: clip;
+}
+.fixed > [part="surface"] {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--frame-width);
+  height: var(--frame-height);
+  transform: scale(var(--frame-scale, 1));
+  transform-origin: top left;
+}
+::slotted(:is(img, iframe, canvas, video)) {
+  display: block;
+  max-width: 100%;
+  border: 0;
+}
+::slotted(img) {
+  height: auto;
+}
+.fixed ::slotted(:is(img, iframe, canvas, video)) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+[part="legend"]:not([hidden]) {
+  display: grid;
+  gap: var(--space-100, 0.5rem);
+  border-block-start: 1px solid var(--color-border-muted, #8888);
+  padding-block-start: var(--space-150, 0.75rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+:host(:target) [part="legend"] {
+  border-color: var(--color-text-link, currentColor);
+}
+[part="reference"],
+[part="open"] {
+  width: fit-content;
+  max-width: 100%;
+  font-size: 0.875em;
+  color: var(--color-text-link, inherit);
+  text-underline-offset: 0.2em;
+}
+[part="reference"] {
+  font-family: var(--typography-font-family-code, monospace);
+}
+::slotted([slot="caption"]),
+::slotted([slot="notes"]) {
+  margin: 0;
+}
+::slotted([slot="notes"]) {
+  font-size: 0.875em;
+  color: var(--color-text-muted, inherit);
+}
+/* Give the drawing its full width before growing a side legend past its minimum. */
+@container work (min-width: 39rem) {
+  :host(:not([data-landscape]))
+    [part="frame"]:has([part="legend"]:not([hidden])) {
+    grid-template-columns: minmax(0, var(--frame-width, 1fr)) clamp(
+        12rem,
+        var(--legend-space),
+        22rem
+      );
+    justify-content: center;
+  }
+}
+@container work (min-width: 84rem) {
+  :host([data-landscape]) [part="frame"]:has([part="legend"]:not([hidden])) {
+    grid-template-columns: minmax(0, var(--frame-width, 1fr)) clamp(
+        14rem,
+        var(--legend-space),
+        22rem
+      );
+    justify-content: center;
+  }
+}

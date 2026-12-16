@@ -1,0 +1,58 @@
+[part="player"] {
+  --mo: var(--color-text-link, #6848d6);
+  --mo-paper: var(--color-background, light-dark(#fff, #15171b));
+  --mo-fg: var(--color-text-contrasted, light-dark(#fff, #15171b));
+  --mo-bg: var(--color-background-contrasted, light-dark(#15171b, #fff));
+  --mo-edge: var(--color-border-muted, #8888);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.motion-figure {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.mo-screen {
+  min-height: var(--frame-height, 0);
+  display: flow-root;
+}
+.mo-meta {
+  --mo-first: 5rem;
+  align-items: center;
+}
+.mo-meta button {
+  min-height: 2rem;
+}
+.mo-nav {
+  gap: 0;
+  justify-content: space-between;
+}
+.mo-nav button {
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+}
+.mo-meta button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.mo-meta .mo-say {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+.mo-meta .mo-frame {
+  display: none;
+}
+[role="status"] {
+  color: var(--color-text-error, currentColor);
+}
+@container work (width < 16rem) {
+  .mo-meta {
+    column-gap: 0.25rem;
+    padding-inline: 0.25rem;
+  }
+  .mo-meta .mo-tl {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+}

@@ -1,0 +1,11 @@
+node:
+  uri: apps.component.desk_gallery
+  styles:
+    layout.type: grid
+  edges:
+    - switch:
+        on: override
+        cases:
+          - uri: apps.component.desk_frame
+          - uri: apps.component.desk_motion_frame
+      relation: { slotName: default, cardinality: "1..*" }
