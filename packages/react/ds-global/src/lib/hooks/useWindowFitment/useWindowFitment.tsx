@@ -11,78 +11,17 @@ import { useWindowDimensions } from "../useWindowDimensions/index.js";
 import type {
   ArrowOffset,
   BestPosition,
-  RelativePosition,
   UseWindowFitmentProps,
   UseWindowFitmentResult,
-  WindowFitmentAlign,
-  WindowFitmentDirection,
   WindowFitmentPlacement,
   WindowFitmentSide,
 } from "./types.js";
-
-/** A resolved PHYSICAL placement — what the fitment core consumes internally. */
-type PhysicalPlacement = {
-  direction: WindowFitmentDirection;
-  align: WindowFitmentAlign;
-};
-
-/** Coerce a bare logical side or a placement into a full logical placement. */
-export const toPlacement = (
-  entry: WindowFitmentSide | WindowFitmentPlacement,
-): WindowFitmentPlacement =>
-  typeof entry === "string" ? { side: entry, align: "center" } : entry;
-
-/**
- * Map a LOGICAL placement to a PHYSICAL one for a writing direction. The inline
- * axis follows `dir` (mirrors in RTL); the block axis is dir-invariant.
- *
- * `align` positions the popup along its side's CROSS axis, so whether it is
- * dir-dependent follows from the side:
- *
- * - An `inline-*` side has a block (vertical) cross-axis. `start` is the top
- *   edge in every writing direction, so align passes through UNMODIFIED.
- * - A `block-*` side has an INLINE (horizontal) cross-axis — the reading axis.
- *   There `start` means the LEADING edge: the left edge in LTR, the RIGHT edge
- *   in RTL. So `start`/`end` are mirrored here for RTL, which is what makes a
- *   leading-aligned dropdown (`MENU_ROOT_PLACEMENT`) open from the trigger's
- *   right edge in RTL instead of its left. `center` is its own mirror.
- */
-export const resolveLogicalPlacement = (
-  placement: WindowFitmentPlacement,
-  dir: "ltr" | "rtl",
-): PhysicalPlacement => {
-  let direction: WindowFitmentDirection;
-  // Whether this side's cross-axis is the inline (reading) axis, making its
-  // `start`/`end` alignment dir-dependent.
-  let crossAxisIsInline: boolean;
-  switch (placement.side) {
-    case "inline-start":
-      direction = dir === "rtl" ? "right" : "left";
-      crossAxisIsInline = false;
-      break;
-    case "inline-end":
-      direction = dir === "rtl" ? "left" : "right";
-      crossAxisIsInline = false;
-      break;
-    case "block-start":
-      direction = "top";
-      crossAxisIsInline = true;
-      break;
-    default:
-      direction = "bottom";
-      crossAxisIsInline = true;
-      break;
-  }
-
-  const mirrorAlign = dir === "rtl" && crossAxisIsInline;
-  let align: WindowFitmentAlign = placement.align;
-  if (mirrorAlign) {
-    if (align === "start") align = "end";
-    else if (align === "end") align = "start";
-  }
-
-  return { direction, align };
-};
+import {
+  coercePlacement,
+  computeArrowOffset,
+  findBestPosition,
+  resolveLogicalPlacement,
+} from "./utils/index.js";
 
 /**
  * Read the document's writing direction from the root `<html>` element — the
@@ -96,273 +35,6 @@ const readHtmlDirection = (): "ltr" | "rtl" => {
   return document.documentElement.dir === "rtl" ? "rtl" : "ltr";
 };
 
-/**
- * Compute the cross-axis displacement needed to keep an arrow pointing at the
- * target's centre for a given placement. The arrow sits at the popup edge
- * centre by default; this returns how far to shift it so it aligns with the
- * target centre, clamped to the popup's half-extent so it never leaves the edge.
- * @param direction The side of the target the popup is placed on.
- * @param targetRect The bounding client rect of the target element.
- * @param popupRect The bounding client rect of the popup element.
- * @returns The arrow axis and offset in pixels.
- */
-export const computeArrowOffset = (
-  direction: WindowFitmentDirection,
-  targetRect: DOMRect,
-  popupRect: DOMRect,
-  /**
-   * The authoritative popup position (top-left, viewport coordinates) as just
-   * computed by fitment. The popup's live `getBoundingClientRect()` lags one
-   * frame behind `bestPosition` (it still reflects the previous placement while
-   * the new `left`/`top` are applied), so measuring the centre from the live
-   * rect yields a stale offset and the arrow drifts off the anchor. Passing the
-   * authoritative position removes that lag; the rect is still used for the
-   * popup's stable width/height. Defaults to the rect's own top-left.
-   */
-  popupPosition: { top: number; left: number } = {
-    top: popupRect.top,
-    left: popupRect.left,
-  },
-): ArrowOffset => {
-  const isVerticalPlacement = direction === "top" || direction === "bottom";
-  const axis = isVerticalPlacement ? "x" : "y";
-
-  const targetCentre = isVerticalPlacement
-    ? targetRect.left + targetRect.width / 2
-    : targetRect.top + targetRect.height / 2;
-  const popupCentre = isVerticalPlacement
-    ? popupPosition.left + popupRect.width / 2
-    : popupPosition.top + popupRect.height / 2;
-
-  const halfExtent = isVerticalPlacement
-    ? popupRect.width / 2
-    : popupRect.height / 2;
-
-  const rawOffset = targetCentre - popupCentre;
-  const clampedOffset = Math.max(-halfExtent, Math.min(halfExtent, rawOffset));
-
-  return { axis, offset: clampedOffset };
-};
-
-/** The usable bounds of the window, after the `gutter` prop. */
-type FitmentBounds = {
-  top: number;
-  left: number;
-  right: number;
-  bottom: number;
-};
-
-/**
- * Calculate the relative position of the popup when oriented in a given direction.
- * @param direction The side of the target element to position the popup on.
- * @param align Where the popup sits along that side's cross-axis.
- * @param targetRect The bounding client rect of the target element.
- * @param popupRect The bounding client rect of the popup element.
- * @param distance The distance, in pixels, between the target and the popup.
- * @returns The calculated relative position of the popup.
- */
-const calculateRelativePosition = (
-  direction: WindowFitmentDirection,
-  align: WindowFitmentAlign,
-  targetRect: DOMRect,
-  popupRect: DOMRect,
-  distance: number,
-): RelativePosition => {
-  let left = 0;
-  let top = 0;
-
-  /*
-    We use left and top offsets to position the popup relative to the target element.
-    Then, we apply a margin on the opposite side of the popup to create a buffer zone between the target and the popup, to prevent a mouseleave event when moving from the target to the popup.
-    The fake margin is already included in `targetRect` dimensions, as it is rendered hidden at least once before the popup is shown.
-    In cases where `targetRect` is not included in the calculation, we add `distance` to account for the fake margin.
-   */
-
-  // Cross-axis offset along a side's cross-axis:
-  //   start  → target's leading edge (offset 0)
-  //   end    → target's trailing edge
-  //   center → centred
-  const computeCrossAxisOffset = (
-    targetExtent: number,
-    popupExtent: number,
-  ): number => {
-    switch (align) {
-      case "start":
-        return 0;
-      case "end":
-        return targetExtent - popupExtent;
-      default:
-        return (targetExtent - popupExtent) / 2;
-    }
-  };
-
-  // horizontal offset
-  switch (direction) {
-    case "top":
-    case "bottom":
-      // horizontal is the CROSS axis here → align applies
-      left = computeCrossAxisOffset(targetRect.width, popupRect.width);
-      break;
-    case "right":
-      left = targetRect.width;
-      break;
-    case "left":
-      left = -(popupRect.width + distance);
-      break;
-  }
-
-  // vertical offset
-  switch (direction) {
-    case "top":
-      top = -(popupRect.height + distance);
-      break;
-    case "bottom":
-      top = targetRect.height;
-      break;
-    case "right":
-    case "left":
-      // vertical is the CROSS axis here → align applies
-      top = computeCrossAxisOffset(targetRect.height, popupRect.height);
-      break;
-  }
-
-  return { left, top };
-};
-
-/**
- * Check if the popup fits within the bounds.
- * @param candidatePosition The absolute position of the popup
- * @param popupRect The bounding client rect of the popup element.
- * @param bounds The usable bounds of the window.
- * @returns Whether the popup fits within the window.
- */
-const fitsInWindow = (
-  candidatePosition: RelativePosition,
-  popupRect: DOMRect,
-  bounds: FitmentBounds,
-): boolean => {
-  // Absolute position of the popup's vertices, relative to the viewport
-  const vertices = {
-    top: candidatePosition.top,
-    right: candidatePosition.left + popupRect.width,
-    bottom: candidatePosition.top + popupRect.height,
-    left: candidatePosition.left,
-  };
-
-  return (
-    vertices.top >= bounds.top &&
-    vertices.right <= bounds.right &&
-    vertices.bottom <= bounds.bottom &&
-    vertices.left >= bounds.left
-  );
-};
-
-/**
- * Find the best position for the popup based on the preferred directions.
- * @param targetRect The bounding client rect of the target element.
- * @param popupRect The bounding client rect of the popup element.
- * @param placements The physical placements to try, in order.
- * @param options The distance, the usable bounds, and whether to auto-fit.
- * @returns The best absolute position for the popup.
- * @throws When `placements` is empty.
- */
-export const findBestPosition = (
-  targetRect: DOMRect,
-  popupRect: DOMRect,
-  placements: PhysicalPlacement[],
-  {
-    distance,
-    bounds,
-    autoFit,
-  }: { distance: number; bounds: FitmentBounds; autoFit: boolean },
-): BestPosition => {
-  const [firstPlacement, ...otherPlacements] = placements;
-  if (!firstPlacement) {
-    throw new Error("Preferred directions must not be empty.");
-  }
-
-  /** Resolve one placement into a candidate position. */
-  const evaluate = ({ direction, align }: PhysicalPlacement): BestPosition => {
-    const relativePosition = calculateRelativePosition(
-      direction,
-      align,
-      targetRect,
-      popupRect,
-      distance,
-    );
-
-    // The natural (unclamped) placement for this side.
-    const naturalPosition = {
-      top: targetRect.top + relativePosition.top,
-      left: targetRect.left + relativePosition.left,
-    };
-
-    // Whether this side fits WITHOUT auto-fit clamping. This must be tested
-    // on the natural position — testing a clamped position would always
-    // report `fits: true`, so the search would keep the first placement and
-    // never flip to a side that actually has room.
-    if (fitsInWindow(naturalPosition, popupRect, bounds)) {
-      return {
-        positionName: direction,
-        align,
-        position: naturalPosition,
-        fits: true,
-        autoFitOffset: { top: 0, left: 0 },
-      };
-    }
-
-    // Auto-fit produces a clamped variant (nudged back into bounds) used
-    // only as the fallback when no side fits naturally.
-    const absolutePosition = { ...naturalPosition };
-    const autoFitOffset = { top: 0, left: 0 };
-    if (autoFit) {
-      if (absolutePosition.top < bounds.top) {
-        autoFitOffset.top = bounds.top - absolutePosition.top;
-        absolutePosition.top = bounds.top;
-      } else if (absolutePosition.top + popupRect.height > bounds.bottom) {
-        autoFitOffset.top =
-          bounds.bottom - (absolutePosition.top + popupRect.height);
-        absolutePosition.top = bounds.bottom - popupRect.height;
-      }
-
-      if (absolutePosition.left < bounds.left) {
-        autoFitOffset.left = -1 * (bounds.left - absolutePosition.left);
-        absolutePosition.left = bounds.left;
-      } else if (absolutePosition.left + popupRect.width > bounds.right) {
-        autoFitOffset.left =
-          -1 * (bounds.right - (absolutePosition.left + popupRect.width));
-        absolutePosition.left = bounds.right - popupRect.width;
-      }
-    }
-
-    return {
-      positionName: direction,
-      align,
-      position: absolutePosition,
-      fits: false,
-      autoFitOffset,
-    };
-  };
-
-  /** The total distance auto-fit moved a candidate to keep it in bounds. */
-  const clampCost = ({ autoFitOffset }: BestPosition): number =>
-    Math.abs(autoFitOffset.top) + Math.abs(autoFitOffset.left);
-
-  // The first side that naturally fits wins, at its exact position. Until one
-  // does, keep the LEAST-clamped candidate (smallest total auto-fit offset),
-  // the earlier one on a tie: the placement that overflows the viewport least
-  // sits closest to its ideal spot.
-  let best = evaluate(firstPlacement);
-  for (const placement of otherPlacements) {
-    if (best.fits) break;
-    const candidate = evaluate(placement);
-    if (candidate.fits || clampCost(candidate) < clampCost(best)) {
-      best = candidate;
-    }
-  }
-  return best;
-};
-
 const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -371,21 +43,33 @@ const DEFAULT_PREFERRED_DIRECTIONS: readonly (
   | WindowFitmentPlacement
 )[] = ["block-start", "block-end", "inline-start", "inline-end"];
 
-const useWindowFitment = <
+/**
+ * Places a popup beside its target, in the first preferred direction that
+ * fits the viewport.
+ *
+ * @param options The fitment options.
+ * @returns The refs to attach, the best position, the popup's style, its
+ *   arrow offset and the resolved direction.
+ * @note Impure: measures the DOM and observes `<html dir>`.
+ */
+export default function useWindowFitment<
   TTarget extends HTMLElement = HTMLElement,
   TPopup extends HTMLElement = HTMLDivElement,
->({
-  preferredDirections = DEFAULT_PREFERRED_DIRECTIONS,
-  distance = "0px",
-  gutter = "0px",
-  maxWidth = "350px",
-  resizeDelay = 150,
-  scrollDelay = 150,
-  isOpen,
-  onBestPositionChange,
-  autoFit = false,
-  direction: directionProp,
-}: UseWindowFitmentProps): UseWindowFitmentResult<TTarget, TPopup> => {
+>(
+  ...[options = {}]: UseWindowFitmentProps
+): UseWindowFitmentResult<TTarget, TPopup> {
+  const {
+    preferredDirections = DEFAULT_PREFERRED_DIRECTIONS,
+    distance = "0px",
+    gutter = "0px",
+    maxWidth = "350px",
+    resizeDelay = 150,
+    scrollDelay = 150,
+    isOpen,
+    onBestPositionChange,
+    autoFit = false,
+    direction: directionProp,
+  } = options;
   const isServer = typeof window === "undefined";
   // Refs are created as the concrete `TTarget`/`TPopup` the caller asks for
   // (default `HTMLElement`/`HTMLDivElement`); internally they are only read via
@@ -423,7 +107,6 @@ const useWindowFitment = <
 
   /** The bounds of the window, accounting for the `gutter` prop. */
   const bounds = useMemo(() => {
-    if (isServer) return;
     const gutterValues = gutter
       .split(" ")
       .map((val) => Number.parseInt(val, 10));
@@ -439,11 +122,11 @@ const useWindowFitment = <
       right: windowDimensions.windowWidth - rightGutter,
       bottom: windowDimensions.windowHeight - bottomGutter,
     };
-  }, [gutter, windowDimensions, isServer]);
+  }, [gutter, windowDimensions]);
 
   /** Normalise the mixed side/placement list once (bare side → centred). */
   const placements = useMemo(
-    () => preferredDirections.map(toPlacement),
+    () => preferredDirections.map(coercePlacement),
     [preferredDirections],
   );
 
@@ -452,7 +135,6 @@ const useWindowFitment = <
   const bestPosition: BestPosition | undefined = useMemo(() => {
     if (
       !isServer &&
-      bounds &&
       targetElement &&
       popupElement &&
       windowDimensions &&
@@ -492,14 +174,15 @@ const useWindowFitment = <
   // Re-resolve when the document's <html dir> flips (a language toggle) with no
   // size/scroll change. A single observer on the root — the one source of truth.
   useEffect(() => {
-    if (isServer || directionProp) return;
+    // Effects never run on the server.
+    if (directionProp) return;
     const observer = new MutationObserver(() => setDirVersion((v) => v + 1));
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["dir"],
     });
     return () => observer.disconnect();
-  }, [isServer, directionProp]);
+  }, [directionProp]);
 
   /**
    * The arrow offset that keeps an arrow pointing at the target centre, computed
@@ -600,6 +283,4 @@ const useWindowFitment = <
     arrowOffset,
     direction,
   };
-};
-
-export default useWindowFitment;
+}
