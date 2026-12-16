@@ -656,6 +656,9 @@ export const FACET_CASES: readonly FacetCase[] = [
  */
 export const MESSAGE_MARK = "\u0001";
 
+/** A noun whose every form is marked, so no English of its own shows. */
+const MARKED_NOUN = { singular: MESSAGE_MARK, plural: MESSAGE_MARK } as const;
+
 /**
  * Arguments to call every worded message with, each set reaching another of
  * its wordings — a singular and a plural, each direction, each command — and
@@ -671,14 +674,23 @@ export const MESSAGE_SAMPLES: {
     : null;
 } = {
   statusPending: null,
-  statusFailed: [[MESSAGE_MARK]],
+  statusFailed: [
+    [{ reason: MESSAGE_MARK }],
+    [{ reason: MESSAGE_MARK, noun: MARKED_NOUN }],
+  ],
   statusRefused: [[MESSAGE_MARK]],
-  statusRefreshFailed: [[MESSAGE_MARK]],
-  statusStale: [[MESSAGE_MARK]],
-  statusNoAccess: null,
-  statusNoResults: null,
+  statusRefreshFailed: [
+    [{ reason: MESSAGE_MARK }],
+    [{ reason: MESSAGE_MARK, noun: MARKED_NOUN }],
+  ],
+  statusStale: [
+    [{ reason: MESSAGE_MARK }],
+    [{ reason: MESSAGE_MARK, noun: MARKED_NOUN }],
+  ],
+  statusNoAccess: [[{}], [{ noun: MARKED_NOUN }]],
+  statusNoResults: [[{}], [{ noun: MARKED_NOUN }]],
   statusNoData: null,
-  selectAllRows: null,
+  selectAllRows: [[{}], [{ noun: MARKED_NOUN }]],
   selectRow: [[MESSAGE_MARK]],
   columnWidth: [[1], [7]],
   columnEndPlacement: [[MESSAGE_MARK]],
@@ -776,22 +788,23 @@ export const MESSAGE_SAMPLES: {
     [{ operator: "isSet", operands: [true], label: MESSAGE_MARK }],
     [{ operator: "isSet", operands: [false], label: MESSAGE_MARK }],
   ],
-  queryBar: [[{ singular: MESSAGE_MARK, plural: MESSAGE_MARK }]],
+  queryBar: [[{}], [{ noun: MARKED_NOUN }]],
   queryBarDescription: null,
   queryBarPlaceholder: null,
   appliedFilters: null,
   clearFiltersAndSearch: null,
   queryCleared: [
+    [{ count: { kind: "exact", value: 7 } }],
     [
       {
         count: { kind: "exact", value: 7 },
-        noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK },
+        noun: MARKED_NOUN,
       },
     ],
     [
       {
         count: { kind: "unknown" },
-        noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK },
+        noun: MARKED_NOUN,
       },
     ],
   ],
@@ -813,16 +826,17 @@ export const MESSAGE_SAMPLES: {
   clauseOperator: [[MESSAGE_MARK]],
   clauseValue: [[MESSAGE_MARK]],
   recordCount: [
+    [{ count: { kind: "exact", value: 7 } }],
     [
       {
         count: { kind: "exact", value: 7 },
-        noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK },
+        noun: MARKED_NOUN,
       },
     ],
     [
       {
         count: { kind: "at-least", value: 7 },
-        noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK },
+        noun: MARKED_NOUN,
       },
     ],
   ],
@@ -831,21 +845,21 @@ export const MESSAGE_SAMPLES: {
       {
         clause: MESSAGE_MARK,
         count: { kind: "exact", value: 7 },
-        noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK },
+        noun: MARKED_NOUN,
       },
     ],
     [
       {
         clause: MESSAGE_MARK,
         count: { kind: "at-least", value: 7 },
-        noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK },
+        noun: MARKED_NOUN,
       },
     ],
     [
       {
         clause: MESSAGE_MARK,
         count: { kind: "unknown" },
-        noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK },
+        noun: MARKED_NOUN,
       },
     ],
   ],
@@ -854,7 +868,7 @@ export const MESSAGE_SAMPLES: {
       {
         clause: MESSAGE_MARK,
         count: { kind: "unknown" },
-        noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK },
+        noun: MARKED_NOUN,
       },
     ],
   ],
@@ -866,14 +880,14 @@ export const MESSAGE_SAMPLES: {
       {
         label: MESSAGE_MARK,
         count: { kind: "exact", value: 7 },
-        noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK },
+        noun: MARKED_NOUN,
       },
     ],
     [
       {
         label: MESSAGE_MARK,
         count: { kind: "unknown" },
-        noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK },
+        noun: MARKED_NOUN,
       },
     ],
   ],
@@ -882,7 +896,7 @@ export const MESSAGE_SAMPLES: {
       {
         clause: MESSAGE_MARK,
         count: { kind: "unknown" },
-        noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK },
+        noun: MARKED_NOUN,
       },
     ],
   ],
@@ -895,9 +909,9 @@ export const MESSAGE_SAMPLES: {
   clauseInvalid: [[MESSAGE_MARK]],
   decimalSeparator: null,
   filtersApplied: [[{ applied: 1 }], [{ applied: 3 }]],
-  searchEntry: [[{ noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK } }]],
+  searchEntry: [[{ noun: MARKED_NOUN }]],
   searchEntryPlaceholder: null,
-  filterSheet: [[{ noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK } }]],
+  filterSheet: [[{ noun: MARKED_NOUN }]],
   closeFilters: null,
   addFilter: null,
   chooseField: null,
@@ -910,13 +924,13 @@ export const MESSAGE_SAMPLES: {
     [
       {
         count: { kind: "exact", value: 7 },
-        noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK },
+        noun: MARKED_NOUN,
       },
     ],
     [
       {
         count: { kind: "unknown" },
-        noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK },
+        noun: MARKED_NOUN,
       },
     ],
   ],
@@ -924,7 +938,7 @@ export const MESSAGE_SAMPLES: {
     [
       {
         count: { kind: "exact", value: 7 },
-        noun: { singular: MESSAGE_MARK, plural: MESSAGE_MARK },
+        noun: MARKED_NOUN,
       },
     ],
   ],
@@ -944,13 +958,21 @@ export const MESSAGE_SAMPLES: {
   optionsShown: [[{ count: 1 }], [{ count: 3 }]],
   submitQuickFilter: null,
   pagination: null,
-  rowsPerPage: null,
+  rowsPerPage: [[{}], [{ noun: MARKED_NOUN }]],
   submitPageSize: null,
   rowsShown: [
     [{ first: 1, shown: 1, total: { kind: "exact", value: 7 } }],
     [{ first: 1, shown: 7, total: { kind: "at-least", value: 7 } }],
     [{ first: 1, shown: 0, total: { kind: "unknown" } }],
     [{ first: 1, shown: 1, total: { kind: "unknown" } }],
+    [
+      {
+        first: 1,
+        shown: 7,
+        total: { kind: "exact", value: 7 },
+        noun: MARKED_NOUN,
+      },
+    ],
   ],
   page: null,
   pageCount: [[1], [7]],
@@ -1012,8 +1034,12 @@ export const MESSAGE_SAMPLES: {
     [{ command: "remove", reason: MESSAGE_MARK }],
   ],
   actionBar: null,
-  rowsSelected: [[7]],
-  clearSelection: [[1], [7]],
+  rowsSelected: [[{ count: 1 }], [{ count: 7, noun: MARKED_NOUN }]],
+  clearSelection: [
+    [{ count: 1 }],
+    [{ count: 7 }],
+    [{ count: 7, noun: MARKED_NOUN }],
+  ],
   renderer: null,
   chartRenderer: null,
   tableRenderer: null,

@@ -2,14 +2,11 @@ import type {
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import { isDataViewsProvider } from "@canonical/dataviews-core/bindings";
 import type { ReactElement } from "react";
-import { RendererSwitch } from "../../../../../common/RendererSwitch/index.js";
-import { useMessages } from "../../../../../hooks/index.js";
-import { DataChart } from "../DataChart/index.js";
-import { DataTable } from "../DataTable/index.js";
+import { useLabels, useMessages } from "../../../../../hooks/index.js";
+import ScopedDataChartWithTable from "./ScopedDataChartWithTable.js";
 import type { DataChartWithTableProps } from "./types.js";
-
-const componentCssClassName = "ds data-chart-with-table";
 
 /**
  * A chart and the table of its records, behind one switch: the chart shown
@@ -34,39 +31,17 @@ export default function DataChartWithTable<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 >({
-  provider,
-  chartProps,
-  tableProps,
-  label,
   messages,
-  className,
-  ...rest
+  labels,
+  ...props
 }: DataChartWithTableProps<TFields, TRow>): ReactElement {
-  // Resolved once here and handed down whole, so the chart, the table and
-  // the switch speak one set of words.
+  if (!isDataViewsProvider(props.provider)) {
+    throw new Error(
+      "DataChartWithTable requires a provider created by createDataViewsProvider",
+    );
+  }
+  // Resolved once here and handed down whole.
   const words = useMessages({ messages });
-  return (
-    <RendererSwitch
-      {...rest}
-      label={label ?? words.renderer}
-      messages={words}
-      className={[componentCssClassName, className].filter(Boolean).join(" ")}
-      renderers={[
-        {
-          id: "chart",
-          label: words.chartRenderer,
-          content: (
-            <DataChart {...chartProps} provider={provider} messages={words} />
-          ),
-        },
-        {
-          id: "table",
-          label: words.tableRenderer,
-          content: (
-            <DataTable {...tableProps} provider={provider} messages={words} />
-          ),
-        },
-      ]}
-    />
-  );
+  const names = useLabels(props.provider.collection, { labels });
+  return <ScopedDataChartWithTable {...props} messages={words} names={names} />;
 }

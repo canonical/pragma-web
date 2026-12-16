@@ -1,7 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createRef } from "react";
 import { describe, expect, it } from "vitest";
-import { createFacetedFleet } from "../../../../../../../testing/index.js";
+import {
+  createFacetedFleet,
+  silenceRenderErrors,
+} from "../../../../../../../testing/index.js";
 import type { DataTableColumn } from "../DataTable/index.js";
 import DataChartWithTable from "./DataChartWithTable.js";
 
@@ -21,6 +24,37 @@ const mount = () =>
   );
 
 describe("DataChartWithTable", () => {
+  it("refuses a value that is not a provider", () => {
+    silenceRenderErrors();
+    expect(() =>
+      render(
+        <DataChartWithTable
+          provider={{} as ReturnType<typeof createFacetedFleet>}
+          chartProps={{ type: "bar", field: "status" }}
+          tableProps={{ columns, label: "Machines" }}
+        />,
+      ),
+    ).toThrow(
+      "DataChartWithTable requires a provider created by createDataViewsProvider",
+    );
+  });
+
+  it("hands its labels to the chart and the table", () => {
+    render(
+      <DataChartWithTable
+        provider={createFacetedFleet()}
+        labels={{ fields: { status: "State", name: "Host name" } }}
+        chartProps={{ type: "bar", field: "status" }}
+        tableProps={{ columns: [{ id: "name" }], label: "Machines" }}
+      />,
+    );
+    expect(screen.getByRole("figure", { name: "State" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Table" }));
+    expect(
+      screen.getByRole("columnheader", { name: /Host name/ }),
+    ).toBeInTheDocument();
+  });
+
   it("shows the chart by default, its button pressed", () => {
     mount();
     expect(

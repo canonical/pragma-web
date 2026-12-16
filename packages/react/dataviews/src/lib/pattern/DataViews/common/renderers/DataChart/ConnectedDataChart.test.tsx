@@ -30,6 +30,18 @@ describe("DataViews DataChart", () => {
     expect(screen.getByRole("img")).toBeInTheDocument();
   });
 
+  it("captions a chart by the root's label for its field", () => {
+    render(
+      <DataViews
+        provider={createFacetedFleet()}
+        labels={{ fields: { status: "State" } }}
+      >
+        <DataChart type="bar" field="status" />
+      </DataViews>,
+    );
+    expect(screen.getByRole("figure", { name: "State" })).toBeInTheDocument();
+  });
+
   it("throws outside a DataViews root, naming the part", () => {
     silenceRenderErrors();
     expect(() =>

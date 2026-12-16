@@ -5,7 +5,7 @@ import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
 import type { QueryClause } from "../../../../types.js";
 import {
   nameRefused,
-  readLabelsStandIn,
+  showOperand,
   speakChip,
   spellOperand,
   spellOperator,
@@ -27,10 +27,9 @@ export default function SheetChip({
   onRemove,
   removeHref,
 }: SheetChipProps): ReactElement {
-  const { provider, messages } = useDataViewsRoot("QueryBar");
+  const { provider, messages, names } = useDataViewsRoot("QueryBar");
   const { schema } = provider.collection;
-  const labels = readLabelsStandIn();
-  const spoken = speakChip(clause, schema, labels, messages);
+  const spoken = speakChip(clause, schema, names, messages);
   const removeProps = {
     onRemove: () => onRemove(clause),
     ...(removeHref == null ? {} : { removeHref }),
@@ -50,7 +49,7 @@ export default function SheetChip({
           </QueryChip.Segment>
         );
       case "refused": {
-        const name = nameRefused(shown.issue, labels, messages);
+        const name = nameRefused(shown.issue, names, messages);
         return (
           <QueryChip.Segment
             data-part="field"
@@ -67,7 +66,7 @@ export default function SheetChip({
         const definition = schema.findField(shown.field);
         return [
           <QueryChip.Segment key="field" data-part="field">
-            {labels.readFieldLabel(shown.field)}
+            {names.readFieldLabel(shown.field)}
           </QueryChip.Segment>,
           ...[shown.lower, shown.upper].map((bound) => {
             const { shown: symbol, spoken: words } = spellOperator(
@@ -101,7 +100,7 @@ export default function SheetChip({
         );
         return [
           <QueryChip.Segment key="field" data-part="field">
-            {labels.readFieldLabel(predicate.field)}
+            {names.readFieldLabel(predicate.field)}
           </QueryChip.Segment>,
           <QueryChip.Segment
             key="operator"
@@ -118,9 +117,10 @@ export default function SheetChip({
                 <QueryChip.Segment key="value" data-part="value">
                   {predicate.operands
                     .map((operand) =>
-                      spellOperand(
+                      showOperand(
                         definition,
                         operand,
+                        names,
                         messages.decimalSeparator,
                       ),
                     )

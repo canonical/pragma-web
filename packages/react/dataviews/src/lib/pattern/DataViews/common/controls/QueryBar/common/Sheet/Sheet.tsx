@@ -28,7 +28,6 @@ import type { QueryClause } from "../../types.js";
 import {
   findFirstControl,
   listChipClauses,
-  readLabelsStandIn,
   runInvokerFallback,
   speakChip,
   spellInvoker,
@@ -107,7 +106,7 @@ export default function Sheet({
   const root = useDataViewsRoot("QueryBar");
   const { provider, messages } = root;
   const { schema } = provider.collection;
-  const labels = readLabelsStandIn();
+  const names = root.names;
   const hydrated = useIsHydrated();
   const titleId = useId();
   const formId = useId();
@@ -136,7 +135,7 @@ export default function Sheet({
   // While open, a commit the sheet did not write itself, as the filters
   // form's, says the count it brings, coalesced with the next.
   // @note Impure: subscribes to the query state.
-  const { recordNoun } = labels;
+  const { noun: recordNoun } = names;
   useEffect(() => {
     if (!isOpen || !hydrated) return;
     let { slice } = group.state.get();
@@ -199,7 +198,7 @@ export default function Sheet({
   /** Remove a chip's clause, and move focus on from where it stood. */
   const remove = (clause: QueryClause): void => {
     const index = chips.findIndex(({ id: chip }) => chip === clause.id);
-    const spoken = speakChip(clause, schema, labels, messages);
+    const spoken = speakChip(clause, schema, names, messages);
     const refusals = writeOwn(() => removeClause(clause));
     if (refusals.length > 0) {
       announceRefusals(refusals);
@@ -209,7 +208,7 @@ export default function Sheet({
       messages.clauseRemoved({
         clause: spoken,
         count: counted,
-        noun: labels.recordNoun,
+        noun: names.noun,
       }),
     );
     setFocusTarget({ kind: "removed", index });
@@ -247,7 +246,7 @@ export default function Sheet({
       return;
     }
     announceOutcome((counted) =>
-      messages.filtersCleared({ count: counted, noun: labels.recordNoun }),
+      messages.filtersCleared({ count: counted, noun: names.noun }),
     );
     setFocusTarget({ kind: "filters" });
   };
@@ -317,7 +316,7 @@ export default function Sheet({
         <div className="frame modal">
           <header className="header">
             <h2 id={titleId} className="title">
-              {messages.filterSheet({ noun: labels.recordNoun })}
+              {messages.filterSheet({ noun: names.noun })}
             </h2>
             <Button
               {...spellInvoker("close", id)}

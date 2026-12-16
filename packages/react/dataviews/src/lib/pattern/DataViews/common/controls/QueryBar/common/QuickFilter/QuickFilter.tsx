@@ -18,7 +18,6 @@ import {
 } from "../../../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import { spellCommandHref } from "../../../../utils/index.js";
-import { readLabelsStandIn } from "../../utils/index.js";
 import { BoundsPanel } from "./common/BoundsPanel/index.js";
 import { ChoicesPanel } from "./common/ChoicesPanel/index.js";
 import { PanelForm } from "./common/PanelForm/index.js";
@@ -73,7 +72,7 @@ const QuickFilter = ({
   onInvalid,
   ...rest
 }: QuickFilterProps): ReactElement => {
-  const { provider, messages } = useDataViewsRoot("QueryBar");
+  const { provider, messages, names } = useDataViewsRoot("QueryBar");
   const hydrated = useIsHydrated();
   const wordsId = useId();
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -90,7 +89,7 @@ const QuickFilter = ({
     provider.collection.schema.findField(field),
     "the bar refuses a field the schema lacks",
   );
-  const label = readLabelsStandIn().readFieldLabel(field);
+  const label = names.readFieldLabel(field);
 
   /** Where a word leads before scripts: the query its edit makes. */
   const spellWordHref = (edit: PredicateEdit): string =>
@@ -131,6 +130,7 @@ const QuickFilter = ({
       multiple: definition.multiple === true,
       conjuncts,
       allLabel: messages.allOptions,
+      names,
     });
     // Links only before scripts: read once, as rendered, when nothing
     // moves the query under them.

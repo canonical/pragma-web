@@ -65,7 +65,7 @@ test.describe("QueryBar's quick filters, in Chromium", () => {
     // Said as a commit in the bar is, with the count.
     await expect(
       page.locator(".ds.data-views-announcer", {
-        hasText: "Added status is ready. 12 records.",
+        hasText: "Added status is ready. 12 machines.",
       }),
     ).toHaveCount(1);
     expect(new URL(page.url()).searchParams.getAll("status")).toEqual([
@@ -191,7 +191,7 @@ test.describe("QueryBar's quick filters, in Chromium", () => {
     page,
   }) => {
     await openStory(page, `${QUERY_BAR_QUICK}--quick-filters`);
-    const entry = page.getByRole("combobox", { name: "Filter records" });
+    const entry = page.getByRole("combobox", { name: "Filter machines" });
     await entry.click();
     await page.keyboard.type("status");
     await page.keyboard.press("Enter");
@@ -246,7 +246,7 @@ test.describe("QueryBar's quick filters, in Chromium", () => {
     await expect(panel).toBeVisible();
     await page.keyboard.press("Enter");
     await expect(
-      page.getByRole("dialog", { name: "Filter records" }),
+      page.getByRole("dialog", { name: "Filter machines" }),
     ).toBeVisible();
     await expect(panel).toBeHidden();
   });

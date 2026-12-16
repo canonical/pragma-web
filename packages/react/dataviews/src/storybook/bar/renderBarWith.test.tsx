@@ -20,7 +20,7 @@ describe("renderBarWith", () => {
   it("renders the machines unconfigured", () => {
     render(renderBarWith()({}));
     expect(
-      screen.getByRole("combobox", { name: "Filter records" }),
+      screen.getByRole("combobox", { name: "Filter machines" }),
     ).toBeInTheDocument();
   });
 });

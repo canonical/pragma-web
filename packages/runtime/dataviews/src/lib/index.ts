@@ -35,6 +35,7 @@ export type {
   FilterInputState,
   FurtherConjunct,
 } from "./filter/index.js";
+export type { DataViewsLabels } from "./labels/index.js";
 export type {
   DataViewsMessages,
   FacetCountWords,

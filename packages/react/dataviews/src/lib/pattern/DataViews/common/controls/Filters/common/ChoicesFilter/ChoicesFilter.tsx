@@ -55,7 +55,7 @@ export default function ChoicesFilter({
   className,
   ...rest
 }: ChoicesFilterProps): ReactElement | null {
-  const { provider, messages } = useDataViewsRoot("Filters");
+  const { provider, messages, names } = useDataViewsRoot("Filters");
   const field = useFilterHandle(handle);
   const alternativeField = useFilterHandle(alternativeHandle);
   // The set the control shows may be any conjunct at its address, so the
@@ -194,7 +194,7 @@ export default function ChoicesFilter({
                   }
                 }}
               />
-              {String(option)}
+              {names.readOptionLabel(fieldName, option)}
             </label>
             {count === null ? null : (
               <span id={countId} className="count">

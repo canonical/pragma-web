@@ -1,10 +1,12 @@
 import type {
+  DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
   DisplayStatus,
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import type { AnnouncerTopic } from "../../../../../common/index.js";
 import type { DataTableVirtualization } from "../../../../../virtualization/types.js";
@@ -26,7 +28,10 @@ type OwnProps<
   readonly label: string;
   /** Render a leading selection column backed by the provider's selection. */
   readonly selectable?: boolean;
-  /** Names a record for its selection checkbox; defaults to its id. Read by identity. */
+  /**
+   * Names a record's checkbox, and its row where a column heads it, over
+   * the row header's text. Read by identity.
+   */
   readonly getRowLabel?: (row: TRow, rowId: string) => string;
   /** Replaces a status's message text. */
   readonly renderStatus?: (status: DisplayStatus) => ReactNode;
@@ -84,6 +89,8 @@ export type ScopedDataTableProps<
   > & {
     /** Every message the table renders and announces, resolved. */
     readonly messages: DataViewsMessages;
+    /** The names the table gives the data, resolved. */
+    readonly names: ResolvedLabels;
     /** Say an outcome through the announcer of the table's UI scope. */
     readonly announce: (message: ReactNode, topic?: AnnouncerTopic) => void;
     /** A standalone table's own live region. */
@@ -103,10 +110,12 @@ export type DataTableProps<
   TRow extends object = RowRecord,
 > = Omit<
   ScopedDataTableProps<TFields, TRow>,
-  "messages" | "announce" | "announcer"
+  "messages" | "names" | "announce" | "announcer"
 > & {
   /** The words the table renders and announces, over the English record. */
   readonly messages?: Partial<DataViewsMessages>;
+  /** The names of the collection's data, in the reader's language. */
+  readonly labels?: DataViewsLabels<TFields>;
 };
 
 /** The brand of a column list `createColumns` returned; never exported. */
@@ -132,7 +141,7 @@ export type DeclaredColumns<TRow extends object> =
  */
 export type DataViewsDataTableProps<TRow extends object = RowRecord> = Omit<
   DataTableProps<readonly SchemaFieldDefinition[], NoInfer<TRow>>,
-  "provider" | "messages" | "columns"
+  "provider" | "messages" | "labels" | "columns"
 > & {
   /** The columns, in declared order. */
   readonly columns: ConnectedColumns<TRow, DataTableColumn<NoInfer<TRow>>>;

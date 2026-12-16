@@ -366,12 +366,11 @@ const renderControl = (
  */
 export default function Filters({
   label,
-  labels,
   primary,
   className,
   ...rest
 }: DataViewsFiltersProps): ReactElement {
-  const { provider, filters, messages, endSessions } =
+  const { provider, filters, messages, names, endSessions } =
     useDataViewsRoot("Filters");
   const facets = useFacets(provider);
   const listSeenOptions = useSeenServerOptions(facets.latest);
@@ -463,7 +462,7 @@ export default function Filters({
       groupRef.current?.focus();
     },
   };
-  const nameField = (field: string): string => labels?.[field] ?? field;
+  const nameField = names.readFieldLabel;
   const renderField = (definition: SchemaFieldDefinition) =>
     renderControl(context, definition, nameField(definition.field));
   const outside = [
