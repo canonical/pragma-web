@@ -7,5 +7,6 @@
     "declarationDir": "dist/types",
     "declarationMap": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/**/*.tests.ts"]
 }

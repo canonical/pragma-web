@@ -207,6 +207,12 @@ jobs:
       - name: Check workspace sibling version ranges
         run: bun run check:ranges
 
+      - name: Test the test-type-check guard
+        run: bun run check:test-exclusions:test
+
+      - name: Check that every package type-checks its test files
+        run: bun run check:test-exclusions
+
   # The check to require in branch protection. It runs whatever happened above and
   # passes only when every job it needs succeeded: a failed, cancelled or
   # skipped need fails it, as GitHub would otherwise count a gate skipped
