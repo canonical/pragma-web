@@ -150,11 +150,7 @@ export type SourcePage<TRow extends object = RowRecord> = {
  * name may change or move before the first release.
  */
 export type SourceRefusalPart =
-  | "filter"
-  | "search"
-  | "sort"
-  | "group"
-  | "window";
+  "filter" | "search" | "sort" | "group" | "window";
 
 /**
  * Machine-readable cause, so a control can react without reading text.
@@ -184,10 +180,7 @@ export type SourceRefusalCode =
  * name may change or move before the first release.
  */
 export type QueryIssueCode =
-  | SourceRefusalCode
-  | "malformed"
-  | "invalid"
-  | "unknown-field";
+  SourceRefusalCode | "malformed" | "invalid" | "unknown-field";
 
 /**
  * One refusal of an owned parameter — by the grammar, the schema or the

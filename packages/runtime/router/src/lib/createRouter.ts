@@ -522,9 +522,7 @@ function ignoreScheduledLoadError(_error: unknown): void {}
  * the same meaning as their synchronous counterparts, applied late.
  */
 type ScheduledControlFlowError =
-  | RouteRedirect
-  | StatusResponse<unknown>
-  | Response;
+  RouteRedirect | StatusResponse<unknown> | Response;
 
 interface ScheduledControlFlow {
   /** Latch — only the first control-flow signal of a load is applied. */

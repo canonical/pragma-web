@@ -33,11 +33,7 @@ export type PredicateOperator =
  * name may change or move before the first release.
  */
 export type PredicateCondition =
-  | "inclusion"
-  | "exclusion"
-  | "match"
-  | "range"
-  | "presence";
+  "inclusion" | "exclusion" | "match" | "range" | "presence";
 
 /**
  * A semantic operand value. Field metadata owns coercion; core never guesses.

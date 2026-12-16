@@ -21,5 +21,4 @@ export interface GroupControlledSwitchProps<T> extends BaseProps {
 }
 
 export type SwitchProps<T = BaseProps["value"]> =
-  | CheckedControlledSwitchProps<T>
-  | GroupControlledSwitchProps<T>;
+  CheckedControlledSwitchProps<T> | GroupControlledSwitchProps<T>;

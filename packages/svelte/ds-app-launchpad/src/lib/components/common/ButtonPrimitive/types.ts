@@ -24,5 +24,4 @@ interface ButtonPrimitiveButtonAttributes
 }
 
 export type ButtonPrimitiveProps =
-  | ButtonPrimitiveButtonAttributes
-  | ButtonPrimitiveAnchorAttributes;
+  ButtonPrimitiveButtonAttributes | ButtonPrimitiveAnchorAttributes;

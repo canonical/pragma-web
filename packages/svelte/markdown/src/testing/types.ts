@@ -1,11 +1,6 @@
 /** The tag sets a hydration fixture can draw a text with. */
 export type FixtureTags =
-  | "none"
-  | "corpus"
-  | "spreading"
-  | "counter"
-  | "fuzz"
-  | "fuzz-spreading";
+  "none" | "corpus" | "spreading" | "counter" | "fuzz" | "fuzz-spreading";
 
 /** Props of the hydration fixture: plain data, so a server can render it. */
 export type HydrationFixtureProps = {

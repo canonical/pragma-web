@@ -290,12 +290,7 @@ export type DataViewsProviderConfig<
  * name may change or move before the first release.
  */
 export type QueryTransition =
-  | "filter"
-  | "search"
-  | "sort"
-  | "group"
-  | "window"
-  | "view";
+  "filter" | "search" | "sort" | "group" | "window" | "view";
 
 /**
  * How query transitions enter the location's history: one mode for every
@@ -306,8 +301,7 @@ export type QueryTransition =
  * name may change or move before the first release.
  */
 export type HistoryPolicy =
-  | HistoryMode
-  | Readonly<Partial<Record<QueryTransition, HistoryMode>>>;
+  HistoryMode | Readonly<Partial<Record<QueryTransition, HistoryMode>>>;
 
 /**
  * What moved the query: a transition that enters history, a collapse —
@@ -316,10 +310,7 @@ export type HistoryPolicy =
  * which respell the entry in place.
  */
 export type TransitionCause =
-  | QueryTransition
-  | "collapse"
-  | "reset"
-  | AdoptionCause;
+  QueryTransition | "collapse" | "reset" | AdoptionCause;
 
 /**
  * Whose authority an adoption takes: the location's, or a saved view's —
