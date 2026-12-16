@@ -1,0 +1,91 @@
+# Plan chart
+
+Give the chart an ID to enable links such as `#launch/B`. Keep an ordinary HTML table alongside it so the plan remains readable without JavaScript.
+
+```html
+<desk-plan-chart id="launch" for="work" label="Publish the guide"></desk-plan-chart>
+<table id="work">
+  <thead><tr><th>Task</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr id="A" data-needs="" data-period="0.1" data-kind="design" data-state="doing">
+      <td><strong>Draw the cover</strong></td><td>In progress</td>
+    </tr>
+    <tr id="B" data-needs="A" data-period="0.2" data-kind="editorial">
+      <td><strong>Approve the guide</strong></td><td>Planned</td>
+    </tr>
+  </tbody>
+</table>
+```
+
+Rows need a unique ID and a `data-needs` attribute listing prerequisite IDs separated by spaces. Use an empty string for independent work. The chart watches the table for changes. A short `data-label` overrides the first strong text. Use `data-band` for a workstream and `data-duration` for remaining effort. If the state is omitted, the chart reads the opening words in `td.s`. Prefer explicit states when the status column contains prose.
+
+## Task kinds
+
+The continuous 1px border and label identify the kind by colour. Code is blue, infrastructure teal, design purple, decisions amber, experiments pink and pull requests green. A symbol and a readable name repeat that information. Override the CSS colour using the optional `color` field. The kind describes the work and has no effect on readiness, dependencies or priority.
+
+| Key | Label | Example |
+| --- | --- | --- |
+| `code` (default) | ‹› Code | Implement a feature |
+| `infra` or `infrastructure` | ▦ Infrastructure | Provision a build worker |
+| `design` | △ Design | Draw a flow |
+| `decision` | ◇ Decision | Choose a direction |
+| `experiment` | ○ Experiment | Test an assumption |
+| `pull-request` | ↗ Pull request | Review a change |
+
+Set the `kinds` property after registration. Each entry replaces one key. Unspecified defaults remain available. Unrecognised keys display their original name and a dot.
+
+```js
+const chart = document.querySelector("#launch");
+chart.kinds = {
+  editorial: { label: "Editorial", symbol: "¶", color: "light-dark(#854717, #ffbe91)" },
+  design: { label: "Illustration", symbol: "△" },
+};
+```
+
+To supply data directly, set `chart.tasks` to an array of `PlanTask` records. Replace the array after edits. It takes precedence over the table until set to `undefined`.
+
+```js
+chart.tasks = [
+  { id: "A", label: "Draw the cover", kind: "design", state: "doing", duration: 2 },
+  { id: "B", label: "Approve the guide", kind: "editorial", needs: ["A"], href: "#B" },
+];
+```
+
+## Reading a plan
+
+- `doing` displays **In progress** and a solid dot. A short ripple plays only when motion is allowed. Work already started keeps its state even with unfinished prerequisites.
+- `planned` is the default. It displays **Ready** when every prerequisite is done and **Waiting** otherwise.
+- `owner` marks a task waiting on the owner. `apart` marks work set aside. `done` satisfies a prerequisite. `unknown` flags a state for review.
+- `view="now"` groups tasks by status and ranks each group by how many unique unfinished tasks depend on it. Counting stops at completed work. `view="table"` lists prerequisites explicitly. The default `view="graph"` shows dependencies from left to right.
+- The critical path is one longest chain of remaining work. Each duration defaults to one. Use the same positive unit throughout. Completed and set-aside work are excluded. Ties follow traversal order.
+- Use `hide-done` to fold completed work. Set `selected` to inspect a task without changing the address. User selections emit a bubbling `task-select` event with `detail.id`.
+- Missing references, cycles, duplicate IDs, empty titles and invalid durations produce a diagnostic and leave the records readable in a table. These checks are independent of anatomy validation.
+
+## Graph controls
+
+A green wash and check mark indicate completion. In-progress work has a stronger accent fill and a solid dot. Ready tasks use plain paper, waiting tasks a grey wash and dashed circle, and owner decisions an amber wash and diamond. Selection adds an outer ring.
+
+Use the zoom slider to scale the graph from 25% to 175% around the centre of the viewport. Click the percentage to reset. Drag anywhere in the graph to pan, including over a task. You can drag a corner task to the centre of the canvas. Click a task to select it. Touch scrolling and keyboard navigation remain native.
+
+Use **Details** to close the inspector and give the canvas the full width. Select another task and reopen Details to read its description and links. Set `hide-inspector` (`hideInspector` in JavaScript) to start closed.
+
+**By period** appears when at least one task has a `period` string such as `"0.10"` or `"2027 Q1"`. Table rows accept `data-period` and fall back to `data-release`. Use `by-period` or `byPeriod` to start grouped. Numeric versions sort by segment, so 0.2 precedes 0.10. Other labels follow their first appearance. Unscheduled work comes last.
+
+Each period can span several dependency levels. **Hide done** and **Critical path** narrow the visible tasks without changing the underlying dependency model. The table and inspector show period labels even when grouping is off.
+
+## JSON and acceptance criteria
+
+Use the same task array in a local data block or assign a parsed array to `chart.tasks`. An explicit array takes precedence. The chart observes changes to the data block. No network request is needed.
+
+```html
+<desk-plan-chart for="plan-data" by-period></desk-plan-chart>
+<script id="plan-data" type="application/json">
+[
+  {"id":"A","label":"Build the guide","period":"0.1","state":"doing",
+   "acceptanceCriteria":["The guide opens offline.","All examples have captions."]},
+  {"id":"B","label":"Review","kind":"decision","period":"0.2","needs":["A"]}
+]
+</script>
+```
+
+Criteria describe observable outcomes in the inspector. They do not change status or dependencies. In an HTML row, put them in `<ul data-criteria><li>…</li></ul>`. When generating data blocks from arbitrary text, escape less-than signs as `\u003c` in the serialized JSON.

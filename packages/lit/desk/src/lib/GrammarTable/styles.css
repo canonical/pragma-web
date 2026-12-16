@@ -1,0 +1,210 @@
+:host {
+  --paper: var(--color-background, light-dark(#fff, #17191d));
+  --ink: var(--color-text, light-dark(#191d22, #f2f3f5));
+  --quiet: var(--color-text-muted, light-dark(#58616b, #acb5bf));
+  --edge: var(--color-border-muted, #8886);
+  --action: var(--color-text-link, light-dark(#154dbc, #a9c5ff));
+  --tint: color-mix(in srgb, var(--action) 8%, var(--paper));
+  display: block;
+  min-inline-size: 0;
+  container: grammar / inline-size;
+  color: var(--ink);
+  font-family: var(--typography-font-family-default, inherit);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+* {
+  box-sizing: border-box;
+}
+[part="controls"] {
+  display: flex;
+  align-items: end;
+  gap: var(--space-200, 1rem);
+  flex-wrap: wrap;
+  font-size: 0.9375rem;
+}
+label {
+  display: grid;
+  gap: 0.25rem;
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+label:first-child {
+  flex: 2 1 18rem;
+}
+button,
+input,
+select {
+  color: inherit;
+  background: var(--paper);
+  font: inherit;
+  border: 1px solid var(--edge);
+  min-height: 2.75rem;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:hover {
+  background: var(--tint);
+}
+:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: -3px;
+}
+[role="status"] {
+  line-height: 2.75rem;
+  font-variant-numeric: tabular-nums;
+}
+[role="status"],
+.guide,
+small,
+dt {
+  color: var(--quiet);
+  font-weight: 400;
+}
+.guide {
+  font-size: 0.875rem;
+  margin: 1rem 0;
+}
+[part="body"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gutter, 1rem);
+  align-items: start;
+}
+[part="scroll"] {
+  overflow: auto;
+  max-height: max(15rem, 52dvh);
+  scroll-padding-inline-start: var(--row-width);
+  scroll-padding-block-start: var(--head-height);
+  --row-width: clamp(7rem, 30cqi, 13rem);
+  --head-height: 8rem;
+}
+table {
+  border-spacing: 0;
+  width: 100%;
+  font-size: 0.9375rem;
+  color: inherit;
+}
+td,
+th {
+  border-bottom: 1px solid var(--edge);
+  padding: 0;
+}
+th {
+  text-align: start;
+  background: var(--paper);
+  position: sticky;
+  z-index: 1;
+  font-weight: 500;
+}
+thead th {
+  top: 0;
+  vertical-align: bottom;
+  height: var(--head-height);
+  border-block: 1px solid var(--edge);
+}
+tr > th:first-child {
+  inset-inline-start: 0;
+  min-width: var(--row-width);
+  width: var(--row-width);
+  padding: 0.5rem 0.5rem 0.5rem 0;
+}
+thead th:only-child {
+  height: auto;
+}
+thead th:first-child {
+  z-index: 2;
+}
+thead th span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  display: block;
+  margin: auto;
+  padding: 0.5rem 0;
+  max-height: var(--head-height);
+}
+th.active {
+  background: var(--tint);
+  box-shadow: inset 0 -2px var(--action);
+}
+td {
+  min-width: 2.75rem;
+  text-align: center;
+  border-inline-start: 1px solid var(--edge);
+}
+small {
+  font-size: 0.8125rem;
+  display: block;
+}
+kbd {
+  font-family: var(--typography-font-family-code, monospace);
+  color: var(--ink);
+  font-size: 0.95em;
+}
+.pick {
+  background: transparent;
+  border: 0;
+  color: var(--action);
+  padding: 0;
+  width: 100%;
+}
+th .pick {
+  text-decoration: underline;
+  text-align: start;
+}
+td .pick span {
+  display: inline-grid;
+  place-items: center;
+  line-height: 1;
+  width: 1em;
+  height: 1em;
+}
+td .pick[aria-pressed="true"] span {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+tbody tr:hover,
+tbody tr:focus-within {
+  background: var(--tint);
+}
+[part="detail"] {
+  border-top: 1px solid var(--ink);
+  font-size: 0.9375rem;
+}
+h3,
+h4 {
+  font-weight: 550;
+  margin: 1rem 0 0.5rem;
+  font-size: 1.25rem;
+}
+h4 {
+  border-top: 1px solid var(--edge);
+  padding-top: 1rem;
+  font-size: 1rem;
+}
+p,
+dl {
+  margin: 0.75rem 0;
+}
+dl {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+}
+dd {
+  margin: 0;
+}
+@container grammar (min-width: 56rem) {
+  [part="body"] {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--space-400, 2rem);
+  }
+  [part="scroll"] {
+    max-height: max(15rem, 70dvh);
+  }
+}

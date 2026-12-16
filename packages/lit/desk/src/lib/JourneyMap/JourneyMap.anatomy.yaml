@@ -1,0 +1,56 @@
+node:
+  uri: apps.component.desk_journey_map
+  edges:
+    - node:
+        role: fallback
+      relation: { slotName: default, cardinality: "0..*" }
+    - node:
+        role: journeys
+        edges:
+          - node:
+              role: header
+              edges:
+                - node:
+                    role: navigation
+                    edges:
+                      - node:
+                          role: view choice
+                        relation: { cardinality: "1..*" }
+                  relation: { cardinality: "1" }
+            relation: { cardinality: "1" }
+          - node:
+              role: summary
+            relation: { cardinality: "1" }
+          - node:
+              role: journey graph
+              edges:
+                - node:
+                    role: persona
+                  relation: { cardinality: "0..*" }
+                - node:
+                    role: journey choice
+                  relation: { cardinality: "0..*" }
+                - node:
+                    role: job choice
+                  relation: { cardinality: "0..*" }
+                - node:
+                    role: visit number
+                  relation: { cardinality: "0..*" }
+                - node:
+                    role: journey connection
+                  relation: { cardinality: "0..*" }
+            relation: { cardinality: "0..1" }
+          - node:
+              role: journey
+              edges:
+                - node:
+                    role: goal
+                  relation: { cardinality: "1" }
+                - node:
+                    role: step
+                  relation: { cardinality: "0..*" }
+            relation: { cardinality: "0..*" }
+          - node:
+              role: table
+            relation: { cardinality: "0..1" }
+      relation: { cardinality: "0..1" }
