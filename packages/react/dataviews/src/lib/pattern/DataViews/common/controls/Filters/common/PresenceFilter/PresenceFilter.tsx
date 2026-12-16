@@ -1,9 +1,14 @@
 import {
+  readProviderHost,
   spellWireKey,
   spellWireValues,
 } from "@canonical/dataviews-core/bindings";
 import { type ReactElement, useId, useState } from "react";
-import { spellCount } from "../../../../../../../utils/index.js";
+import { useIsHydrated } from "../../../../../../../hooks/index.js";
+import {
+  hasDestinations,
+  spellCount,
+} from "../../../../../../../utils/index.js";
 import {
   useDataViewsRoot,
   useFilterHandle,
@@ -41,7 +46,12 @@ export default function PresenceFilter({
   className,
   ...rest
 }: PresenceFilterProps): ReactElement | null {
-  const { messages } = useDataViewsRoot("Filters");
+  const { provider, messages } = useDataViewsRoot("Filters");
+  // Named for the wire only where a GET form submits it; radios group by
+  // their name, so once scripts run they take one of the control's own.
+  const named = hasDestinations(readProviderHost(provider));
+  const hydrated = useIsHydrated();
+  const groupName = useId();
   const field = useFilterHandle(handle);
   const countId = useId();
   // Whether focus is inside the group, which keeps it while it is.
@@ -74,7 +84,13 @@ export default function PresenceFilter({
           <label>
             <input
               type="radio"
-              name={spellWireKey(fieldName, "isSet")}
+              name={
+                named
+                  ? spellWireKey(fieldName, "isSet")
+                  : hydrated
+                    ? groupName
+                    : undefined
+              }
               value={
                 choice.applied === null
                   ? ""

@@ -1,6 +1,5 @@
-/** The query bar stories' columns and the frame's own location. */
+/** The query bar stories' columns. */
 
-import type { PlatformLocation } from "@canonical/dataviews-core";
 import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   barMachineCollection,
@@ -19,20 +18,3 @@ export const POOLED_COLUMNS = createColumns({
   collection: pooledMachineCollection,
   columns: BAR_COLUMN_DECLARATIONS,
 });
-
-/**
- * The frame's own address and history as a platform the location reads
- * and writes, so a story's query moves with Back and Forward. Story-only.
- */
-export const WINDOW_PLATFORM: PlatformLocation = {
-  getLocation: () => window.location.href,
-  navigate: (url, options) => {
-    if (options?.replace === true) window.history.replaceState(null, "", url);
-    else window.history.pushState(null, "", url);
-  },
-  subscribe: (listener) => {
-    const handlePopState = (): void => listener(window.location.href);
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  },
-};

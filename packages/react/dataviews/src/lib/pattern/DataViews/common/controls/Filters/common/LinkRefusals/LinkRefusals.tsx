@@ -44,21 +44,27 @@ const nameParameter = (
 const spellClauseKey = (issue: QueryIssue): string =>
   JSON.stringify([issue.parameter, issue.code, issue.reason]);
 
-/** Where clearing one parameter leads without scripts: the URL less it. */
+/**
+ * Where clearing one parameter leads without scripts: the adapter's href of
+ * its parameters less that one, or null when it spells none.
+ */
 const spellClearDestination = (
   params: URLSearchParams,
   parameter: string,
-): string => {
+  spellHref: ((params: URLSearchParams) => string) | null,
+): string | null => {
+  if (spellHref === null) {
+    return null;
+  }
   const next = new URLSearchParams(params);
   next.delete(parameter);
-  const query = next.toString();
-  return query === "" ? "?" : `?${query}`;
+  return spellHref(next);
 };
 
 /**
  * The clauses a followed link carried and the provider refused, each with
  * its reason: what the link asked for and did not get. A refused filter or
- * search withheld the query, so where the location still carries it, it has
+ * search withheld the query, so where the URL still carries it, it has
  * a Clear control, which removes that one parameter; any other refused
  * parameter fell back to its default and is listed only.
  *
@@ -75,6 +81,7 @@ export default function LinkRefusals({
   issues,
   nameField,
   params,
+  spellHref,
   onClear,
   focusGroup,
   className,
@@ -131,15 +138,14 @@ export default function LinkRefusals({
   }
 
   // Where each clause's Clear leads: the URL less its parameter, for a
-  // clause that withheld the query and that the location still carries.
-  const destinations = new Map<QueryIssue, string>();
+  // clause that withheld the query and that the URL still carries.
+  const destinations = new Map<QueryIssue, string | null>();
   for (const issue of issues) {
-    if (
-      params !== null &&
-      isNarrowingIssue(issue) &&
-      params.has(issue.parameter)
-    ) {
-      destinations.set(issue, spellClearDestination(params, issue.parameter));
+    if (isNarrowingIssue(issue) && params.has(issue.parameter)) {
+      destinations.set(
+        issue,
+        spellClearDestination(params, issue.parameter, spellHref),
+      );
     }
   }
   const offered = [...destinations.keys()];
@@ -152,7 +158,7 @@ export default function LinkRefusals({
     onClear(issue);
   };
   const nameGrouping = (): string => {
-    const grouped = params?.getAll(QUERY_KEYS.group) ?? [];
+    const grouped = params.getAll(QUERY_KEYS.group);
     return grouped.length === 0
       ? messages.grouping
       : grouped.map((field) => nameField(field)).join(", ");
@@ -200,7 +206,7 @@ export default function LinkRefusals({
                   {messages.clearFilter(name)}
                 </Button>
               ) : null}
-              {destination !== undefined && !hydrated ? (
+              {typeof destination === "string" && !hydrated ? (
                 <a className="clear" data-control={key} href={destination}>
                   {messages.clearFilter(name)}
                 </a>

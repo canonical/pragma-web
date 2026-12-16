@@ -3,6 +3,7 @@
  * committed on Enter or on leaving its input, removed when emptied, and a
  * value that does not read keeping the bound that applied.
  */
+import type { QueryState } from "@canonical/dataviews-core";
 import {
   createDataViewsProvider,
   type DataViewsProvider,
@@ -25,10 +26,9 @@ import {
 } from "../../../../../../../../../../../testing/index.js";
 import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { useQueryGroup } from "../../../../hooks/index.js";
-import type { QueryStateStandIn } from "../../../../types.js";
 import { isSameConjuncts, listFieldConjuncts } from "../../utils/index.js";
 import BoundsPanel from "./BoundsPanel.js";
+import type { BoundsPanelProps } from "./types.js";
 
 type Provider = DataViewsProvider<readonly SchemaFieldDefinition[]>;
 
@@ -39,16 +39,19 @@ function Host({
   named,
   onCommit,
   onInvalid,
+  root,
 }: {
   readonly provider: Provider;
   readonly field: string;
   readonly named: boolean;
   readonly onCommit: (refusals: readonly SourceRefusal[]) => void;
   readonly onInvalid: (message: string) => void;
+  /** What a caller hands the panel's root. */
+  readonly root?: Partial<BoundsPanelProps>;
 }) {
-  const group = useQueryGroup(provider);
+  const group = provider.store.query;
   const select = useMemo(
-    () => (state: QueryStateStandIn) => listFieldConjuncts(state, field),
+    () => (state: QueryState) => listFieldConjuncts(state, field),
     [field],
   );
   const conjuncts = useDataViewsValue(group.state, {
@@ -61,6 +64,7 @@ function Host({
   >;
   return (
     <BoundsPanel
+      {...root}
       definition={definition}
       label={field}
       conjuncts={conjuncts}
@@ -101,7 +105,8 @@ const mount = ({
   return { provider, onCommit, onInvalid };
 };
 
-const readFilter = (provider: Provider) => provider.state.get().slice.filter;
+const readFilter = (provider: Provider) =>
+  provider.store.query.state.get().slice.filter;
 const findInput = (name: string) =>
   screen.getByRole<HTMLInputElement>("textbox", { name });
 const type = (input: HTMLInputElement, value: string) =>
@@ -292,5 +297,24 @@ describe("BoundsPanel", () => {
       expect(readFilter(provider)).toEqual([]);
       expect(findInput("memory from")).toHaveValue("");
     });
+  });
+
+  it("takes a caller's native props on its root", () => {
+    const provider = createQuickFilterProvider({}) as unknown as Provider;
+    render(
+      <DataViews provider={provider}>
+        <Host
+          provider={provider}
+          field="memory"
+          named={false}
+          onCommit={vi.fn()}
+          onInvalid={vi.fn()}
+          root={{ id: "panel", className: "mine", title: "Memory" }}
+        />
+      </DataViews>,
+    );
+    const panel = document.getElementById("panel");
+    expect(panel).toHaveClass("ds", "data-views-quick-filter-bounds", "mine");
+    expect(panel).toHaveAttribute("title", "Memory");
   });
 });

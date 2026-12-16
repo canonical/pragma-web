@@ -22,7 +22,7 @@ describe("regression 0015 — the sort panel dropped a caller's ref", () => {
       rows: [buildMachine("m-1", "alpha")],
       capabilities: declareMachineOrdering(null),
     });
-    provider.setSort([{ field: "status", direction: "asc" }]);
+    provider.store.query.setSort([{ field: "status", direction: "asc" }]);
     const ref = createRef<HTMLElement>();
     render(
       <DataViews provider={provider}>

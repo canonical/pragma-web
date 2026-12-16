@@ -17,3 +17,23 @@ standInDialogs();
 if (typeof Element !== "undefined") {
   Element.prototype.scrollIntoView = () => {};
 }
+
+// jsdom builds `<search>` as an HTMLUnknownElement, which React warns about;
+// the element's interface is HTMLElement, as browsers build it.
+if (typeof Document !== "undefined") {
+  const { createElement } = Document.prototype;
+  Document.prototype.createElement = function createKnownElement(
+    this: Document,
+    tagName: string,
+    options?: ElementCreationOptions,
+  ): HTMLElement {
+    const element = createElement.call(this, tagName, options);
+    if (
+      element instanceof HTMLUnknownElement &&
+      element.localName === "search"
+    ) {
+      Object.setPrototypeOf(element, HTMLElement.prototype);
+    }
+    return element;
+  } as Document["createElement"];
+}

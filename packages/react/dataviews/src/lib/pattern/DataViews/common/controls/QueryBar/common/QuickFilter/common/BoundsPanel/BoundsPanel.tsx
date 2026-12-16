@@ -25,6 +25,8 @@ export default function BoundsPanel({
   named,
   onCommit,
   onInvalid,
+  className,
+  ...rest
 }: BoundsPanelProps): ReactElement {
   const { provider, messages } = useDataViewsRoot("QueryBar");
   // Only the bounds the source offers on the field have an input.
@@ -37,7 +39,10 @@ export default function BoundsPanel({
       ? null
       : messages.numberFormat(units.display.map(({ symbol }) => symbol));
   return (
-    <div className={componentCssClassName}>
+    <div
+      {...rest}
+      className={[componentCssClassName, className].filter(Boolean).join(" ")}
+    >
       {hint !== null && (
         <p id={hintId} className="hint">
           {hint}

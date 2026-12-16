@@ -14,7 +14,7 @@ describe("useHeaderSort", () => {
       rows: [buildMachine("m-1", "alpha")],
       capabilities: declareMachineOrdering(1),
     });
-    const { slice, window } = provider.state.get();
+    const { slice, window } = provider.store.query.state.get();
     const before = slice.sort;
     const announce = vi.fn();
     const { result } = renderHook(() =>
@@ -30,7 +30,7 @@ describe("useHeaderSort", () => {
     result.current.sortColumn("gone", true);
     result.current.placeColumn("gone", "desc");
     result.current.removeFromSort("gone");
-    expect(provider.state.get().slice.sort).toBe(before);
+    expect(provider.store.query.state.get().slice.sort).toBe(before);
     expect(result.current.readReason("gone")).toBeNull();
     expect(result.current.spellDestination("gone")).toBeNull();
     expect(announce).not.toHaveBeenCalled();

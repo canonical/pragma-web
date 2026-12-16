@@ -1,9 +1,13 @@
 import type {
   PredicateEdit,
+  QueryState,
   SchemaFieldDefinition,
   SourceRefusal,
 } from "@canonical/dataviews-core";
-import { listOfferedOperators } from "@canonical/dataviews-core/bindings";
+import {
+  assertInvariant,
+  listOfferedOperators,
+} from "@canonical/dataviews-core/bindings";
 import type { ReactElement } from "react";
 import { memo, useId, useMemo, useRef } from "react";
 import { FilterButton } from "../../../../../../../component/FilterButton/index.js";
@@ -13,8 +17,8 @@ import {
   useIsHydrated,
 } from "../../../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
-import type { QueryStateStandIn } from "../../types.js";
-import { readLabelsStandIn, spellCommandHref } from "../../utils/index.js";
+import { spellCommandHref } from "../../../../utils/index.js";
+import { readLabelsStandIn } from "../../utils/index.js";
 import { BoundsPanel } from "./common/BoundsPanel/index.js";
 import { ChoicesPanel } from "./common/ChoicesPanel/index.js";
 import { PanelForm } from "./common/PanelForm/index.js";
@@ -55,7 +59,7 @@ const PANELS: {
  * from them on each read. While something applies, the words' name says
  * so with its Condition's mark, and an excluded value shows the Exclusion
  * mark. Each choice commits at once, and says what it did. Before scripts
- * run, where the location spells addresses, each word is a link to the
+ * run, where the navigation adapter spells hrefs, each word is a link to the
  * query with its condition set or removed, and the panel is a GET form.
  */
 const QuickFilter = ({
@@ -67,6 +71,7 @@ const QuickFilter = ({
   onRefused,
   onCommitted,
   onInvalid,
+  ...rest
 }: QuickFilterProps): ReactElement => {
   const { provider, messages } = useDataViewsRoot("QueryBar");
   const hydrated = useIsHydrated();
@@ -74,26 +79,25 @@ const QuickFilter = ({
   const bodyRef = useRef<HTMLDivElement>(null);
   useFocusRescue(bodyRef);
   const select = useMemo(
-    () => (state: QueryStateStandIn) => listFieldConjuncts(state, field),
+    () => (state: QueryState) => listFieldConjuncts(state, field),
     [field],
   );
   const conjuncts = useDataViewsValue(group.state, {
     select: select,
     isEqual: isSameConjuncts,
   });
-  const definition = provider.collection.schema.findField(field);
-  /* v8 ignore next 3 -- unreachable: the bar refuses a field the schema lacks */
-  if (definition === undefined) {
-    throw new Error(`DataViews.QueryBar: the schema has no field "${field}"`);
-  }
+  const definition = assertInvariant(
+    provider.collection.schema.findField(field),
+    "the bar refuses a field the schema lacks",
+  );
   const label = readLabelsStandIn().readFieldLabel(field);
 
   /** Where a word leads before scripts: the query its edit makes. */
-  const spellWordHref = (edit: PredicateEdit): string | undefined => {
-    const href = spellCommandHref(group, { kind: "editPredicates", ...edit });
-    /* v8 ignore next -- unreachable: a location that spells the query spells every edit of it */
-    return href ?? undefined;
-  };
+  const spellWordHref = (edit: PredicateEdit): string =>
+    assertInvariant(
+      spellCommandHref(group, { kind: "editPredicates", ...edit }),
+      "an adapter that spells the query spells every edit of it",
+    );
 
   /** Say how a commit went: why it was refused, or what it did. */
   const settle = (refusals: readonly SourceRefusal[]): void => {
@@ -133,6 +137,7 @@ const QuickFilter = ({
     const isLinked = hasHref && !hydrated;
     return (
       <FilterOptions
+        {...rest}
         id={wordsId}
         label={label}
         multiple={definition.multiple === true}
@@ -167,6 +172,7 @@ const QuickFilter = ({
     appliedLabel === undefined ? {} : { applied: count, appliedLabel };
   return (
     <FilterButton
+      {...rest}
       label={label}
       condition={condition}
       {...appliedProps}

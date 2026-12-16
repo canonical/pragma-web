@@ -191,14 +191,16 @@ describe("virtualized DataTable, bounded work", () => {
     cellRenders = 0;
     scrollTo(table, 16_005);
     act(() => {
-      provider.selection.toggle("m-505");
+      provider.store.visit.selection.toggle("m-505");
     });
     fireEvent.click(
       screen.getByRole("checkbox", { name: "Select all displayed rows" }),
     );
     fireEvent.keyDown(screen.getByRole("separator"), { key: "ArrowRight" });
     expect(cellRenders).toBe(0);
-    expect(provider.selection.state.get().ids.size).toBe(rows.length);
+    expect(provider.store.visit.state.get().selection.ids.size).toBe(
+      rows.length,
+    );
   });
 
   it("keeps its gaps equal to the rows they stand for, however tall each is", () => {

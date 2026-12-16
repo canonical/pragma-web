@@ -1,11 +1,11 @@
 import {
-  type MouseEvent,
   type ToggleEvent,
+  useCallback,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
-import { useIsHydrated } from "../../../hooks/index.js";
+import { useIsHydrated, useStableCallback } from "../../../hooks/index.js";
 import type {
   UseMoreFiltersPinProps,
   UseMoreFiltersPinResult,
@@ -26,9 +26,8 @@ import type {
  * toggles, and one a reader opened before scripts took over, where no toggle
  * was heard, in the commit where the filters hydrate.
  *
- * @note Impure: reads the disclosure's open state from the document.
- *
- * @note Impure: reads the disclosure's open state in a layout effect.
+ * @note Impure: listens for the summary's clicks, and reads the
+ * disclosure's open state in a layout effect.
  */
 export default function useMoreFiltersPin(
   ...[marks, listShownFields]: UseMoreFiltersPinProps
@@ -42,11 +41,22 @@ export default function useMoreFiltersPin(
   const pinned = pin?.marks === marks ? pin.fields : null;
   /** The pin an opening places: the fields shown by default as it opens. */
   const pinShownFields = () => ({ marks, fields: new Set(listShownFields()) });
-  const handleSummaryClick = (event: MouseEvent<HTMLElement>): void => {
+  const handleSummaryClick = useStableCallback((event: Event): void => {
     // The pin opens it, not the platform, which would toggle it again.
     event.preventDefault();
     setPin(pinned === null ? pinShownFields() : null);
-  };
+  });
+  // Heard on the element itself: the summary is its disclosure's own
+  // control, focusable, and activated as a click by Enter and Space alike.
+  const summaryRef = useCallback(
+    (summary: HTMLElement) => {
+      summary.addEventListener("click", handleSummaryClick);
+      return () => {
+        summary.removeEventListener("click", handleSummaryClick);
+      };
+    },
+    [handleSummaryClick],
+  );
   const handleToggle = (event: ToggleEvent<HTMLDetailsElement>): void => {
     const { open } = event.currentTarget;
     // A pin the opening already placed stays: the fields shown now may
@@ -58,11 +68,16 @@ export default function useMoreFiltersPin(
   // Opened before scripts took over, the disclosure's toggle had no listener
   // to place its pin: in the commit where the filters hydrate, an open
   // disclosure with no pin is pinned as its opening would have pinned it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: hydrated is the trigger; later pins are the activation's and the toggle's to place
+  // Once only: later pins are the activation's and the toggle's to place.
+  const handedOff = useRef(false);
   useLayoutEffect(() => {
-    if (hydrated && pin === null && detailsRef.current?.open === true) {
+    if (!hydrated || handedOff.current) {
+      return;
+    }
+    handedOff.current = true;
+    if (pin === null && detailsRef.current?.open === true) {
       setPin(pinShownFields());
     }
-  }, [hydrated]);
-  return { pinned, detailsRef, handleSummaryClick, handleToggle };
+  });
+  return { pinned, detailsRef, summaryRef, handleToggle };
 }

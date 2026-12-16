@@ -1,9 +1,9 @@
-import type { ReadonlyChannel, Selection } from "@canonical/dataviews-core";
+import type { ReadonlyChannel, VisitGroup } from "@canonical/dataviews-core";
 import type { ComponentProps } from "react";
 
 type OwnProps = {
-  /** The collection's selection, which the checkbox changes. */
-  readonly selection: Selection;
+  /** The store's visit, whose selection the checkbox adds to and removes from. */
+  readonly visit: VisitGroup;
   /**
    * The displayed identities — the scope this control acts on. Passed as the
    * channel, not its value: this control is mounted only where cards are

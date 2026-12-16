@@ -28,7 +28,7 @@ describe("DataViews.Pagination", () => {
 
   it("pages the root's provider and takes the bar's props", () => {
     const { provider, source } = createMachineProvider({
-      snapshot: { query: "page=1&size=2", presentation: {} },
+      initialState: { query: "page=1&size=2" },
     });
     render(
       <DataViews provider={provider}>
@@ -52,7 +52,7 @@ describe("DataViews.Pagination", () => {
       "Showing 1–2 out of 5 rows",
     );
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
-    expect(provider.state.get().window).toEqual({
+    expect(provider.store.query.state.get().window).toEqual({
       ...firstOfTwo,
       page: 2,
     });
@@ -66,7 +66,7 @@ describe("DataViews.Pagination", () => {
 
   it("speaks its root's words, which a bar given none would not", () => {
     const { provider, source } = createMachineProvider({
-      snapshot: { query: "page=1&size=2", presentation: {} },
+      initialState: { query: "page=1&size=2" },
     });
     render(
       <DataViews

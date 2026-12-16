@@ -1,10 +1,11 @@
 import type {
-  DataViewsState,
   FieldKind,
   FilterHandles,
   PredicateOperand,
   PredicateOperator,
-  Query,
+  QueryDestination,
+  QueryIssue,
+  QueryState,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import {
@@ -20,7 +21,10 @@ import {
   useDataViewsValue,
   useFacets,
 } from "../../../../../hooks/index.js";
-import { interceptSubmit } from "../../../../../utils/index.js";
+import {
+  hasDestinations,
+  interceptSubmit,
+} from "../../../../../utils/index.js";
 import type { UseStandingOperatorsResult } from "../../../hooks/index.js";
 import {
   useDataViewsRoot,
@@ -51,10 +55,13 @@ const componentCssClassName = "ds data-views-filters";
  * filter, which the controls submit themselves, from the first page, as a
  * filter command would leave it.
  */
-const readDestination = ({ slice, window }: DataViewsState<object>): Query => ({
+const readDestination = ({ slice, window }: QueryState): QueryDestination => ({
   slice: { ...slice, filter: [] },
   window: { ...window, page: 1, cursor: null },
 });
+
+/** The refused parameters, as the query state reports them. */
+const readRefused = (query: QueryState): readonly QueryIssue[] => query.refused;
 
 /**
  * What every control is built against: the root's records, the provider's
@@ -288,13 +295,16 @@ const controls: {
       .filter((operator) => held.includes(operator)) as TextFilterOperator[];
     const rows: readonly (TextFilterOperator | null)[] =
       standing.length > 0 ? standing : offered.length > 0 ? [null] : [];
+    // Each row's identity is its place, so the control a reader types into
+    // keeps its input as the text comes to stand.
+    const slots = rows.map((operator, place) => ({
+      operator,
+      slot: `row-${place}`,
+    }));
     return (
       <Fragment key={field}>
-        {rows.map((operator, place) => (
-          // Keyed by place, so the control a reader types into keeps its
-          // input as the text comes to stand.
-          // biome-ignore lint/suspicious/noArrayIndexKey: the place is the control's identity
-          <Fragment key={place}>
+        {slots.map(({ operator, slot }) => (
+          <Fragment key={slot}>
             <TextFilter
               standing={operator}
               offered={offered}
@@ -367,7 +377,9 @@ export default function Filters({
   const listSeenOptions = useSeenServerOptions(facets.latest);
   const restricted = useRestrictedFields(provider);
   const standing = useStandingOperators(provider);
-  const issues = useDataViewsValue(provider.issues);
+  const issues = useDataViewsValue(provider.store.query.state, {
+    select: readRefused,
+  });
   // The controls submit every filter themselves, and the refused clauses
   // the query is withheld for are left out: submitting the form removes
   // them, as their Clear does.
@@ -401,10 +413,11 @@ export default function Filters({
   /** Whether a field's control shows by default as things stand now. */
   const isShown = (field: string): boolean =>
     marked.includes(field) || restricted.has(field) || held === field;
-  const { pinned, detailsRef, handleSummaryClick, handleToggle } =
-    useMoreFiltersPin(marks, () =>
+  const { pinned, detailsRef, summaryRef, handleToggle } = useMoreFiltersPin(
+    marks,
+    () =>
       schema.fields.map(({ field }) => field).filter((field) => isShown(field)),
-    );
+  );
   const isOutside = (field: string): boolean =>
     !hasPrimary || (pinned === null ? isShown(field) : pinned.has(field));
   // Each field's server options listed once a render, for its placement and
@@ -486,11 +499,15 @@ export default function Filters({
       !isOutside(definition.field) &&
       hasControl(definition),
   );
+  // The GET form needs a destination; without one, scripts alone filter.
+  const linked = hasDestinations(context.host);
   return (
     <form
       {...rest}
-      method="get"
-      className={[componentCssClassName, className].filter(Boolean).join(" ")}
+      method={linked ? "get" : undefined}
+      className={[componentCssClassName, !linked && "scripted", className]
+        .filter(Boolean)
+        .join(" ")}
       onSubmit={(event) => {
         interceptSubmit(event);
         // Submitting ends every input session, as leaving an input does.
@@ -515,8 +532,7 @@ export default function Filters({
             open={pinned !== null}
             onToggle={handleToggle}
           >
-            {/* biome-ignore lint/a11y/noStaticElementInteractions: a <summary> is its disclosure's own control, focusable, and activated as a click by Enter and Space alike */}
-            <summary className="summary" onClick={handleSummaryClick}>
+            <summary ref={summaryRef} className="summary">
               {messages.moreFilters}
             </summary>
             {inside.map(renderField)}
@@ -526,20 +542,25 @@ export default function Filters({
       <LinkRefusals
         issues={issues}
         nameField={nameField}
-        params={context.host.location?.read() ?? null}
+        params={context.host.navigation.read()}
+        spellHref={context.host.navigation.spellHref ?? null}
         onClear={(issue) => {
           context.host.clearRefused(issue.parameter);
         }}
         focusGroup={context.focusGroup}
       />
-      <HiddenQueryFields
-        provider={provider}
-        readDestination={readDestination}
-        omit={refused}
-      />
-      <Button type="submit" importance="secondary" className="submit">
-        {messages.submitFilters}
-      </Button>
+      {linked && (
+        <>
+          <HiddenQueryFields
+            provider={provider}
+            readDestination={readDestination}
+            omit={refused}
+          />
+          <Button type="submit" importance="secondary" className="submit">
+            {messages.submitFilters}
+          </Button>
+        </>
+      )}
     </form>
   );
 }

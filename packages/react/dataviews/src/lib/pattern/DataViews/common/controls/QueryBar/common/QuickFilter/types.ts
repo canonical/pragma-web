@@ -4,12 +4,13 @@ import type {
   PredicateCondition,
   PredicateEdit,
   PredicateOperand,
+  QueryGroup,
   SchemaFieldDefinition,
   SourceRefusal,
 } from "@canonical/dataviews-core";
-import type { Ref } from "react";
+import type { ComponentProps, Ref } from "react";
 import type { FilterButtonPanelHandle } from "../../../../../../../component/FilterButton/index.js";
-import type { PlacedConjunct, QueryGroupStandIn } from "../../types.js";
+import type { PlacedConjunct } from "../../types.js";
 
 /**
  * How a quick filter shows its field: its values as words beside its name,
@@ -45,8 +46,6 @@ export type QuickFilterApplied = {
  * What every panel of a quick filter's button is drawn from: its field,
  * the field's conjuncts as the quick filter reads them, the query group it
  * commits to, and whether its controls carry the wire's names for a form.
- * Exempt from the native-prop extension: a private part of the quick
- * filter, whose root takes only what the quick filter hands it.
  */
 export type QuickFilterPanelProps<TKind extends FieldKind> = {
   readonly definition: Extract<SchemaFieldDefinition, { readonly kind: TKind }>;
@@ -54,7 +53,7 @@ export type QuickFilterPanelProps<TKind extends FieldKind> = {
   readonly label: string;
   /** The field's conjuncts, each with its place. */
   readonly conjuncts: readonly PlacedConjunct[];
-  readonly group: QueryGroupStandIn;
+  readonly group: QueryGroup;
   /** Whether each control carries the name the wire spells its clause by. */
   readonly named: boolean;
   /**
@@ -66,17 +65,13 @@ export type QuickFilterPanelProps<TKind extends FieldKind> = {
   readonly onInvalid: (message: string) => void;
 };
 
-/**
- * The props of one quick filter. Exempt from the native-prop extension: a
- * private part of the query bar, which renders it whole.
- */
-export type QuickFilterProps = {
+type OwnProps = {
   /** The field it filters, which the schema declares. */
   readonly field: string;
   /** How it shows the field. */
   readonly arrangement: QuickFilterArrangement;
-  readonly group: QueryGroupStandIn;
-  /** Whether the location spells addresses, which its links and form need. */
+  readonly group: QueryGroup;
+  /** Whether the navigation adapter spells hrefs, for its links and form. */
   readonly hasHref: boolean;
   /** Takes its filter button's panel handle, for a host that takes it over. */
   readonly panelRef?: Ref<FilterButtonPanelHandle> | undefined;
@@ -90,3 +85,13 @@ export type QuickFilterProps = {
   /** Say why a typed value cannot apply. */
   readonly onInvalid: (message: string) => void;
 };
+
+/**
+ * The props of one quick filter: its own, and the native props both its
+ * roots take, the words' group and the filter button.
+ */
+export type QuickFilterProps = OwnProps &
+  Omit<
+    ComponentProps<"div"> & ComponentProps<"button">,
+    keyof OwnProps | "children"
+  >;

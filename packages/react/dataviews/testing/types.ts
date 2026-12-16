@@ -3,8 +3,8 @@ import type {
   DataViewsProvider,
   DataViewsProviderConfig,
   FieldKindOperators,
-  PresentationStore,
-  QueryLocation,
+  NavigationAdapter,
+  Persistor,
   ReadonlyChannel,
   SavedView,
   Source,
@@ -128,13 +128,13 @@ export type MachineProviderConfig = Omit<
   readonly capabilities?: SourceCapabilities | undefined;
   /** The rows every request is answered with at once; by hand when left out. */
   readonly rows?: readonly Machine[] | undefined;
-  readonly location?: QueryLocation | undefined;
+  readonly navigation?: NavigationAdapter | undefined;
   readonly views?: ViewStore | undefined;
-  readonly presentation?: PresentationStore | undefined;
-  readonly snapshot?: DataViewsProviderConfig<
+  readonly persistor?: Persistor | undefined;
+  readonly initialState?: DataViewsProviderConfig<
     MachineFields,
     Machine
-  >["snapshot"];
+  >["initialState"];
 };
 
 /** The provider every test drives, over the machine collection. */
@@ -153,7 +153,7 @@ export type FacetedFleetConfig = {
   readonly count?: number | undefined;
   /** The URL the provider stands on; none by default. */
   readonly href?: string | undefined;
-  /** The query it starts on, as a snapshot carries it; none by default. */
+  /** The query it starts on, as an initial state carries it; none by default. */
   readonly query?: string | undefined;
   /** The fields it asks facets for; the status and the cores by default. */
   readonly facets?: readonly ("status" | "cores")[] | undefined;
@@ -226,7 +226,11 @@ export type HeaderCellCaseProps = Partial<HeaderCellProps>;
 /** What a bundle of one consumer module writes: its chunks and assets. */
 export type BundleOutput = {
   readonly output: readonly (
-    | { readonly type: "chunk"; readonly moduleIds: readonly string[] }
+    | {
+        readonly type: "chunk";
+        readonly moduleIds: readonly string[];
+        readonly code: string;
+      }
     | {
         readonly type: "asset";
         readonly fileName: string;
@@ -297,7 +301,7 @@ export type QuickFilterProviderConfig = {
   /** The query the provider starts on, as canonical text. */
   readonly query?: string | undefined;
   /** A location, which spells addresses for links. */
-  readonly location?: QueryLocation | undefined;
+  readonly navigation?: NavigationAdapter | undefined;
   /** The fields the source counts beside `zone`, which it always counts. */
   readonly facets?:
     | readonly Exclude<keyof QuickHost, "id" | "name">[]

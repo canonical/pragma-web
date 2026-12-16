@@ -17,7 +17,7 @@ import {
   readId,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
-import { createMemoryLocation } from "../../lib/location/index.js";
+import { createMemoryNavigation } from "../../lib/navigation/index.js";
 import {
   createDataViewsProvider,
   readProviderHost,
@@ -38,17 +38,19 @@ const createSource = () =>
 
 describe("regression 0055 — a write was read back over a listener's move", () => {
   it("keeps a move a location listener makes within the write", () => {
-    const location = createMemoryLocation({ href: "/machines?status=failed" });
+    const navigation = createMemoryNavigation({ params: "status=failed" });
     const provider = createDataViewsProvider({
       collection,
       source: createSource(),
-      location,
+      navigation,
     });
     observeUntilFinished(provider);
-    const stop = location.subscribe(() => {
-      if (location.read().get("status") === "running") {
+    const stop = navigation.subscribe(() => {
+      if (navigation.read().get("status") === "running") {
         stop();
-        location.write(new URLSearchParams("status=failed&size=25"));
+        navigation.navigate(new URLSearchParams("status=failed&size=25"), {
+          history: "replace",
+        });
       }
     });
     readProviderHost(provider).setPredicate({
@@ -57,9 +59,11 @@ describe("regression 0055 — a write was read back over a listener's move", () 
       operands: ["running"],
     });
     expect(
-      provider.state.get().slice.filter.map(({ operands }) => operands),
+      provider.store.query.state
+        .get()
+        .slice.filter.map(({ operands }) => operands),
     ).toEqual([["failed"]]);
-    expect(provider.state.get().window.size).toBe(25);
-    expect(location.read().toString()).toBe("status=failed&page=1&size=25");
+    expect(provider.store.query.state.get().window.size).toBe(25);
+    expect(navigation.read().toString()).toBe("status=failed&page=1&size=25");
   });
 });

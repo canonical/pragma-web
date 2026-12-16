@@ -20,7 +20,8 @@ export type SelectionState = {
 };
 
 /**
- * Handle of one selection record.
+ * Handle of one selection record. Each edit publishes once, and answers
+ * true when it changed the selection.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -29,13 +30,13 @@ export type Selection = {
   /** The selection's snapshots; immutable between publications. */
   readonly state: ReadonlyChannel<SelectionState>;
   /** Toggle one identity. */
-  readonly toggle: (id: string) => void;
+  readonly toggle: (id: string) => boolean;
   /** Replace the selection with the given identities. */
-  readonly set: (ids: readonly string[]) => void;
+  readonly set: (ids: readonly string[]) => boolean;
   /** Add identities to the current selection. */
-  readonly add: (ids: readonly string[]) => void;
+  readonly add: (ids: readonly string[]) => boolean;
   /** Remove identities from the current selection. */
-  readonly remove: (ids: readonly string[]) => void;
+  readonly remove: (ids: readonly string[]) => boolean;
   /** Clear the selection to the documented zero-selection state. */
-  readonly clear: () => void;
+  readonly clear: () => boolean;
 };

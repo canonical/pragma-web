@@ -1,7 +1,7 @@
-import type { DataViewsState } from "../coordinator/index.js";
-import { areSlicesEqual } from "../query/index.js";
+import { areSlicesEqual, type Query } from "../query/index.js";
 import { type Count, UNKNOWN_COUNT } from "../result/index.js";
 import type { PaginationCapabilities } from "../source/index.js";
+import type { AnswerState } from "../store/index.js";
 import type { DisplayPagination } from "./types.js";
 
 /** Count the pages a number of rows makes, at least one: an empty collection has a page. */
@@ -9,8 +9,9 @@ const countPages = (total: number, size: number): number =>
   Math.max(1, Math.ceil(total / size));
 
 /**
- * What a pagination bar shows and offers for one published state, given how
- * the source addresses its pages and the page sizes the bar offers.
+ * What a pagination bar shows and offers for the query and the answer of one
+ * commit, given how the source addresses its pages and the page sizes the
+ * bar offers.
  *
  * The destinations are the ones the collection can actually reach. A source
  * that publishes an exact pageable count gets a last page; one that
@@ -25,35 +26,35 @@ const countPages = (total: number, size: number): number =>
  * name may change or move before the first release.
  */
 export default function resolvePagination(
-  state: DataViewsState<object>,
+  query: Query,
+  answer: Pick<AnswerState<object>, "result" | "resultMatchesQuery">,
   pagination: PaginationCapabilities,
   sizes: readonly number[],
 ): DisplayPagination {
-  const { page, size } = state.window;
-  const { provenance, rows } = state.result;
-  const current = state.resultMatchesQuery;
+  const { page, size } = query.window;
+  const { result } = answer;
+  const { provenance, rows } = result;
+  const current = answer.resultMatchesQuery;
   // The pageable count outlives a page move: what it counts is the rows the
   // query and page size page over, which another page of them still are.
   const counted =
     provenance !== null &&
     provenance.window.size === size &&
-    (provenance.slice === state.slice ||
-      areSlicesEqual(provenance.slice, state.slice));
+    (provenance.slice === query.slice ||
+      areSlicesEqual(provenance.slice, query.slice));
   // A page is addressable by number unless the source says it reaches its
   // pages only through the tokens an adjacent page hands back.
   const byNumber = pagination.kind === "offset";
   const total: Count =
-    counted && state.result.counts !== null
-      ? state.result.counts.pageable
-      : UNKNOWN_COUNT;
+    counted && result.counts !== null ? result.counts.pageable : UNKNOWN_COUNT;
   // A count is still worth showing where no page can be jumped to; a page
   // total is not, because it would name destinations nothing reaches.
   const pages =
     total.kind === "exact" && byNumber ? countPages(total.value, size) : null;
   // Only where pages are reached by token: an offset source may hand
   // cursors back, and sending one back to it is a page it refuses.
-  const cursors = current && !byNumber ? state.result.cursors : null;
-  const more = current ? state.result.more : null;
+  const cursors = current && !byNumber ? result.cursors : null;
+  const more = current ? result.more : null;
   const pageIsFull = current && rows !== null && rows.length === size;
   const offered = [...new Set(sizes)];
   // Whether a later page exists, by the strongest authority that answers:

@@ -47,7 +47,7 @@ const mount = (props: CaseProps = {}) => {
   const layout = createColumnLayout({
     table: "t",
     columns: [{ id: "name", sizing: { kind: "flex", weight: 1, minPx: 50 } }],
-    presentation: createMachineProvider().provider.presentation,
+    presentation: createMachineProvider().provider.store.preferences,
   });
   const callbacks = {
     onSort: vi.fn(),
@@ -279,7 +279,8 @@ describe("HeaderCell", () => {
               createColumnLayout({
                 table: "t",
                 columns: [],
-                presentation: createMachineProvider().provider.presentation,
+                presentation:
+                  createMachineProvider().provider.store.preferences,
               }),
             )}
             resizable={false}

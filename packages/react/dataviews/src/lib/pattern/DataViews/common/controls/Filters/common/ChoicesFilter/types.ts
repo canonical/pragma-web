@@ -42,8 +42,8 @@ type OwnProps = {
    * never overwrites a restriction in force.
    */
   readonly alternativeHandle: FilterHandle<ReadonlySet<PredicateOperand>>;
-  /** The provider's host, which moves a set and spells where a move leads. */
-  readonly host: Pick<ProviderHost, "state" | "editPredicates" | "spellQuery">;
+  /** The provider's host, which moves a set. */
+  readonly host: Pick<ProviderHost, "editPredicates">;
   /** The field's visible name; the group's legend. */
   readonly label: string;
   /** The field the control addresses, which names its checkboxes. */

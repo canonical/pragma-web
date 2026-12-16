@@ -84,7 +84,9 @@ describe("ScopedRecordList", () => {
     fireEvent.click(
       getRegion().getByRole("checkbox", { name: "Select alpha" }),
     );
-    expect([...provider.selection.state.get().ids]).toEqual(["m-1"]);
+    expect([...provider.store.visit.state.get().selection.ids]).toEqual([
+      "m-1",
+    ]);
   });
 
   it("sorts by the field it offers, and shows the direction applied", () => {
@@ -96,7 +98,7 @@ describe("ScopedRecordList", () => {
     const descending = group.getByRole("button", { name: "Sort descending" });
     expect(ascending).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(descending);
-    expect(provider.state.get().slice.sort).toEqual([
+    expect(provider.store.query.state.get().slice.sort).toEqual([
       { field: "name", direction: "desc" },
     ]);
     expect(descending).toHaveAttribute("aria-pressed", "true");
@@ -123,7 +125,7 @@ describe("ScopedRecordList", () => {
     expect(group.getByRole("status")).toHaveTextContent(
       "Sort unchanged: the index is rebuilding.",
     );
-    expect(provider.state.get().slice.sort).toEqual([]);
+    expect(provider.store.query.state.get().slice.sort).toEqual([]);
     refusing = false;
     fireEvent.click(group.getByRole("button", { name: "Sort ascending" }));
     expect(group.getByRole("status")).toBeEmptyDOMElement();

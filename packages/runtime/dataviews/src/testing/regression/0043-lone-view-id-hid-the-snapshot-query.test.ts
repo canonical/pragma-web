@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   observeUntilFinished,
   readId,
@@ -28,22 +28,24 @@ const collection = createCollection({
 
 describe("regression 0043 — a lone view id hid the snapshot's query", () => {
   it("stands on the snapshot's query, and spells the id out of the location", () => {
-    const { location } = createRecordingLocation({ href: "/machines?view=x" });
+    const { navigation } = createRecordingNavigation({ params: "view=x" });
     const provider = createDataViewsProvider({
       collection,
       source: createManualSource({
         capabilities: declare({ filter: { status: ["isAny"] } }),
         answer: answerWith([]),
       }).source,
-      location,
-      snapshot: { query: "status=failed", presentation: {} },
+      navigation,
+      initialState: { query: "status=failed" },
     });
     const readStatus = () =>
-      provider.state.get().slice.filter.map(({ operands }) => operands);
+      provider.store.query.state
+        .get()
+        .slice.filter.map(({ operands }) => operands);
     expect(readStatus()).toEqual([["failed"]]);
     observeUntilFinished(provider);
     expect(readStatus()).toEqual([["failed"]]);
-    expect(location.read().get("status")).toBe("failed");
-    expect(location.read().has("view")).toBe(false);
+    expect(navigation.read().get("status")).toBe("failed");
+    expect(navigation.read().has("view")).toBe(false);
   });
 });

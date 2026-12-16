@@ -16,6 +16,7 @@ import {
 } from "../../../testing/index.js";
 import {
   createQueryCoordinator,
+  type DataViewsState,
   type QueryCoordinator,
 } from "../coordinator/index.js";
 import {
@@ -24,6 +25,7 @@ import {
   type ResultWindow,
 } from "../query/index.js";
 import { UNKNOWN_COUNT } from "../result/index.js";
+import type { PaginationCapabilities } from "../source/index.js";
 import resolvePagination from "./resolvePagination.js";
 
 const buildWindow = (page: number, size: number): ResultWindow => ({
@@ -47,10 +49,17 @@ const createSettledCoordinator = (
   return coordinator;
 };
 
+/** The facts of one coordinator state, read as its query and its answer. */
+const resolveState = (
+  state: DataViewsState<SettledRow>,
+  pagination: PaginationCapabilities,
+  sizes: readonly number[],
+) => resolvePagination(state, state, pagination, sizes);
+
 describe("resolvePagination", () => {
   it("claims nothing before the first results", () => {
     expect(
-      resolvePagination(
+      resolveState(
         createSettledCoordinator(buildWindow(1, 5)).state,
         BY_NUMBER,
         [5],
@@ -70,7 +79,7 @@ describe("resolvePagination", () => {
   });
 
   it("counts the pages an exact pageable count makes", () => {
-    const facts = resolvePagination(
+    const facts = resolveState(
       createSettledCoordinator(buildWindow(2, 5), {
         rows: 5,
         pageable: countExactly(12),
@@ -88,7 +97,7 @@ describe("resolvePagination", () => {
   });
 
   it("offers no Next from the last page a count declares", () => {
-    const facts = resolvePagination(
+    const facts = resolveState(
       createSettledCoordinator(buildWindow(3, 5), {
         rows: 2,
         pageable: countExactly(12),
@@ -104,7 +113,7 @@ describe("resolvePagination", () => {
     // Counting to "at least 40" is not counting the result: the bound is
     // shown for what it is, and no last page is invented from it.
     expect(
-      resolvePagination(
+      resolveState(
         createSettledCoordinator(buildWindow(1, 5), {
           rows: 5,
           pageable: countAtLeast(40),
@@ -120,7 +129,7 @@ describe("resolvePagination", () => {
     // source's word on a further page. Page eight is the bound's edge, so
     // it proves nothing there and the weaker authorities answer.
     expect(
-      resolvePagination(
+      resolveState(
         createSettledCoordinator(buildWindow(1, 5), {
           rows: 5,
           pageable: countAtLeast(40),
@@ -131,7 +140,7 @@ describe("resolvePagination", () => {
       ).hasNext,
     ).toBe(true);
     expect(
-      resolvePagination(
+      resolveState(
         createSettledCoordinator(buildWindow(8, 5), {
           rows: 5,
           pageable: countAtLeast(40),
@@ -146,7 +155,7 @@ describe("resolvePagination", () => {
   it("lets the token outrank a lower bound on a cursor source", () => {
     // Forty at least, five to a page, and the page handed back no token:
     // the bound promises a page nothing can reach, so Next is not offered.
-    const facts = resolvePagination(
+    const facts = resolveState(
       createSettledCoordinator(buildWindow(1, 5), {
         rows: 5,
         pageable: countAtLeast(40),
@@ -163,7 +172,7 @@ describe("resolvePagination", () => {
 
   it("takes an unknown count for no total", () => {
     expect(
-      resolvePagination(
+      resolveState(
         createSettledCoordinator(buildWindow(1, 5), {
           rows: 5,
           pageable: UNKNOWN_COUNT,
@@ -176,7 +185,7 @@ describe("resolvePagination", () => {
 
   it("keeps one page for an empty collection", () => {
     expect(
-      resolvePagination(
+      resolveState(
         createSettledCoordinator(buildWindow(1, 5), {
           rows: 0,
           pageable: countExactly(0),
@@ -189,7 +198,7 @@ describe("resolvePagination", () => {
 
   it("takes the page's own word on a further page over a full page", () => {
     expect(
-      resolvePagination(
+      resolveState(
         createSettledCoordinator(buildWindow(1, 5), { rows: 5, more: false })
           .state,
         BY_NUMBER,
@@ -197,7 +206,7 @@ describe("resolvePagination", () => {
       ).hasNext,
     ).toBe(false);
     expect(
-      resolvePagination(
+      resolveState(
         createSettledCoordinator(buildWindow(1, 5), { rows: 4, more: true })
           .state,
         BY_NUMBER,
@@ -208,7 +217,7 @@ describe("resolvePagination", () => {
 
   it("guesses from a full page only where the source says nothing", () => {
     expect(
-      resolvePagination(
+      resolveState(
         createSettledCoordinator(buildWindow(1, 5), { rows: 5, more: null })
           .state,
         BY_NUMBER,
@@ -216,7 +225,7 @@ describe("resolvePagination", () => {
       ).hasNext,
     ).toBe(true);
     expect(
-      resolvePagination(
+      resolveState(
         createSettledCoordinator(buildWindow(1, 5), { rows: 4, more: null })
           .state,
         BY_NUMBER,
@@ -227,7 +236,7 @@ describe("resolvePagination", () => {
 
   it("steps back from past the last page to the last one there is", () => {
     expect(
-      resolvePagination(
+      resolveState(
         createSettledCoordinator(buildWindow(9, 5), {
           rows: 0,
           pageable: countExactly(12),
@@ -248,7 +257,7 @@ describe("resolvePagination", () => {
       more: true,
     });
     coordinator.dispatch({ kind: "navigateWindow", page: 2 });
-    const facts = resolvePagination(coordinator.state, BY_NUMBER, [5]);
+    const facts = resolveState(coordinator.state, BY_NUMBER, [5]);
     expect(facts).toMatchObject({
       page: 2,
       shown: null,
@@ -268,7 +277,7 @@ describe("resolvePagination", () => {
       pageable: countExactly(12),
     });
     coordinator.adopt({ slice: { ...EMPTY_SLICE }, window: buildWindow(2, 5) });
-    expect(resolvePagination(coordinator.state, BY_NUMBER, [5])).toMatchObject({
+    expect(resolveState(coordinator.state, BY_NUMBER, [5])).toMatchObject({
       page: 2,
       shown: null,
       total: countExactly(12),
@@ -284,9 +293,9 @@ describe("resolvePagination", () => {
       cursors: { next: "c:m4", previous: null },
     });
     coordinator.dispatch({ kind: "navigateWindow", page: 2, cursor: "c:m4" });
-    expect(
-      resolvePagination(coordinator.state, FORWARD_CURSORS, [5]),
-    ).toMatchObject({ hasNext: false, nextCursor: null, backCursor: null });
+    expect(resolveState(coordinator.state, FORWARD_CURSORS, [5])).toMatchObject(
+      { hasNext: false, nextCursor: null, backCursor: null },
+    );
   });
 
   it("guesses nothing from the page that left while its replacement loads", () => {
@@ -295,9 +304,7 @@ describe("resolvePagination", () => {
       more: true,
     });
     coordinator.dispatch({ kind: "navigateWindow", page: 2 });
-    expect(resolvePagination(coordinator.state, BY_NUMBER, [5]).hasNext).toBe(
-      false,
-    );
+    expect(resolveState(coordinator.state, BY_NUMBER, [5]).hasNext).toBe(false);
   });
 
   it("drops the count when the query moves", () => {
@@ -306,7 +313,7 @@ describe("resolvePagination", () => {
       pageable: countExactly(12),
     });
     coordinator.dispatch({ kind: "setSearch", search: "alpha" });
-    expect(resolvePagination(coordinator.state, BY_NUMBER, [5])).toMatchObject({
+    expect(resolveState(coordinator.state, BY_NUMBER, [5])).toMatchObject({
       shown: null,
       total: UNKNOWN_COUNT,
       pages: null,
@@ -322,9 +329,11 @@ describe("resolvePagination", () => {
       pageable: countExactly(12),
     });
     coordinator.dispatch({ kind: "navigateWindow", page: 1, size: 10 });
-    expect(
-      resolvePagination(coordinator.state, BY_NUMBER, [5, 10]),
-    ).toMatchObject({ size: 10, total: UNKNOWN_COUNT, pages: null });
+    expect(resolveState(coordinator.state, BY_NUMBER, [5, 10])).toMatchObject({
+      size: 10,
+      total: UNKNOWN_COUNT,
+      pages: null,
+    });
   });
 
   it("keeps the count over rows a failed page move left in view", () => {
@@ -342,7 +351,7 @@ describe("resolvePagination", () => {
       status: "failed",
       failure: { reason: "offline", cause: null, transient: true },
     });
-    expect(resolvePagination(coordinator.state, BY_NUMBER, [5])).toMatchObject({
+    expect(resolveState(coordinator.state, BY_NUMBER, [5])).toMatchObject({
       page: 2,
       shown: null,
       total: countExactly(12),
@@ -354,7 +363,7 @@ describe("resolvePagination", () => {
     // A forward cursor source may know exactly how many rows it has and
     // still reach no page but the next one, so the count is shown and the
     // page total, which would name destinations, is not.
-    const facts = resolvePagination(
+    const facts = resolveState(
       createSettledCoordinator(buildWindow(1, 5), {
         rows: 5,
         pageable: countExactly(12),
@@ -368,7 +377,7 @@ describe("resolvePagination", () => {
   });
 
   it("takes Next from the token the page handed back, before any guess", () => {
-    const withToken = resolvePagination(
+    const withToken = resolveState(
       createSettledCoordinator(buildWindow(1, 5), {
         rows: 5,
         more: false,
@@ -383,7 +392,7 @@ describe("resolvePagination", () => {
     expect(withToken.nextCursor).toBe("c:m4");
     expect(withToken.backCursor).toBe(null);
 
-    const spent = resolvePagination(
+    const spent = resolveState(
       createSettledCoordinator(buildWindow(1, 5), {
         rows: 5,
         more: true,
@@ -400,7 +409,7 @@ describe("resolvePagination", () => {
   it("carries no token for a source that pages by number", () => {
     // The page may hand tokens back all the same; an offset source reaches
     // its pages by number, and would refuse one of its own tokens.
-    const facts = resolvePagination(
+    const facts = resolveState(
       createSettledCoordinator(buildWindow(1, 5), {
         rows: 5,
         pageable: countExactly(12),
@@ -418,14 +427,14 @@ describe("resolvePagination", () => {
 
   it("offers each size once, the applied one always among them", () => {
     expect(
-      resolvePagination(
+      resolveState(
         createSettledCoordinator(buildWindow(1, 25)).state,
         BY_NUMBER,
         [50, 10, 50],
       ).sizes,
     ).toEqual([10, 25, 50]);
     expect(
-      resolvePagination(
+      resolveState(
         createSettledCoordinator(buildWindow(1, 25)).state,
         BY_NUMBER,
         [25, 50, 25],

@@ -12,11 +12,11 @@ const UNNAMED_TABLE = "table";
 const LONE_SURROGATE = /\p{Surrogate}/u;
 
 /**
- * Where one table keeps its arrangement: under its id in the provider's
- * presentation, or, without one, in its own for the mount.
+ * Where one table keeps its arrangement: under its id in the store's
+ * preferences, or, without one, in its own for the mount.
  */
 export default function useTableArrangement(
-  ...[provider, hasSettings, { id } = {}]: UseTableArrangementProps
+  ...[preferences, hasSettings, { id } = {}]: UseTableArrangementProps
 ): UseTableArrangementResult {
   // Any well-formed id is spelled into the keys; an empty one names nothing.
   const named = id === "" ? undefined : id;
@@ -34,6 +34,6 @@ export default function useTableArrangement(
   // Built once per mount, and read only while the table has no id.
   const [own] = useState(createMemoryPresentation);
   return named === undefined
-    ? { table: UNNAMED_TABLE, presentation: own, shared: false }
-    : { table: named, presentation: provider.presentation, shared: true };
+    ? { table: UNNAMED_TABLE, preferences: own, shared: false }
+    : { table: named, preferences, shared: true };
 }

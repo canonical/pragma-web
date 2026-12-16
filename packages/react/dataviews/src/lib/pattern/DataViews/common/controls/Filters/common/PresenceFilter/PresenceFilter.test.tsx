@@ -10,12 +10,16 @@ import {
   createDataViewsProvider,
   DEFAULT_WINDOW,
   declareCapabilities,
+  type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import {
   readProviderHost,
   spellWireValues,
 } from "@canonical/dataviews-core/bindings";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+import {
+  createManualSource,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -33,9 +37,10 @@ const collection = createCollection({
   fields: [{ field: "owner", kind: "presence" }],
 });
 
-const makeProvider = () =>
+const makeProvider = (navigation?: NavigationAdapter) =>
   createDataViewsProvider({
     collection,
+    ...(navigation === undefined ? {} : { navigation }),
     source: createManualSource<Row>({
       capabilities: declareCapabilities(collection, {
         filter: { owner: true },
@@ -111,23 +116,35 @@ describe("PresenceFilter", () => {
     const provider = makeProvider();
     mount(provider);
     fireEvent.click(findRadio("Has a value"));
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "owner", operator: "isSet", operands: [true] },
     ]);
     expect(findRadio("Has a value")).toBeChecked();
     fireEvent.click(findRadio("Has no value"));
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "owner", operator: "isSet", operands: [false] },
     ]);
     expect(findRadio("Has no value")).toBeChecked();
     fireEvent.click(findRadio("Any"));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(findRadio("Any")).toBeChecked();
+  });
+
+  it("groups its radios under one name of its own in memory, once scripts run", () => {
+    // Radios group by their name: without one, Tab stops on each radio.
+    mount(makeProvider());
+    const names = screen
+      .getAllByRole("radio")
+      .map((radio) => radio.getAttribute("name"));
+    expect(names).toHaveLength(3);
+    expect(new Set(names).size).toBe(1);
+    expect(names.at(0)).toBeTruthy();
+    expect(names.at(0)).not.toBe("owner__isSet");
   });
 
   it("names each radio as the wire spells presence, with the encoder's value", () => {
     // The values the encoder writes for each operand, and none for Any.
-    mount(makeProvider());
+    mount(makeProvider(createRecordingNavigation({ href: "/m" }).navigation));
     for (const radio of screen.getAllByRole("radio")) {
       expect(radio).toHaveAttribute("name", "owner__isSet");
     }
@@ -177,7 +194,7 @@ describe("PresenceFilter", () => {
     expect(findRadio("Has a value")).toBeDisabled();
     expect(findRadio("Has no value")).toBeEnabled();
     fireEvent.click(findRadio("Any"));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     // Nothing held focus inside it, so it leaves with the restriction.
     expect(screen.queryByRole("radio")).toBeNull();
   });
@@ -197,7 +214,7 @@ describe("PresenceFilter", () => {
       findRadio("Any").focus();
     });
     fireEvent.click(findRadio("Any"));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(findRadio("Any")).toHaveFocus();
     expect(findRadio("Any")).toBeChecked();
     expect(onHold).not.toHaveBeenCalledWith(false);

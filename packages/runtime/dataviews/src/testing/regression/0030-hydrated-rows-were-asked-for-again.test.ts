@@ -11,7 +11,10 @@
 import { describe, expect, it } from "vitest";
 import { readId } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
-import { createDataViewsProvider } from "../../lib/provider/index.js";
+import {
+  createDataViewsProvider,
+  readProviderHost,
+} from "../../lib/provider/index.js";
 import { createArraySource } from "../../lib/source/index.js";
 
 const machines = createCollection({
@@ -27,23 +30,23 @@ describe("regression 0030 — hydrated rows were asked for again", () => {
     });
     const provider = createDataViewsProvider({ collection: machines, source });
     provider.refresh();
-    const drawn = provider.state.get();
+    const drawn = readProviderHost(provider).state.get();
     expect(drawn.result.status).toBe("ready");
     const published: string[] = [];
-    provider.state.subscribe(() => {
-      published.push(provider.state.get().result.status);
+    readProviderHost(provider).state.subscribe(() => {
+      published.push(provider.store.answer.state.get().result.status);
     });
 
     const release = provider.observe();
     expect(published).toEqual([]);
-    expect(provider.state.get()).toBe(drawn);
+    expect(readProviderHost(provider).state.get()).toBe(drawn);
 
     // Live: a change to the rows reaches the provider.
     source.setRows([
       { id: "a", cpu: 1 },
       { id: "b", cpu: 2 },
     ]);
-    expect(provider.rows.get().ids).toEqual(["a", "b"]);
+    expect(provider.store.answer.state.get().rows.ids).toEqual(["a", "b"]);
     release();
   });
 });

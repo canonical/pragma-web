@@ -2,13 +2,14 @@ import {
   createArraySource,
   createCollection,
   createDataViewsProvider,
+  createRequestNavigation,
+  createWindowNavigation,
 } from "@canonical/dataviews-core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type ReactElement, useState } from "react";
+import { type ReactElement, useCallback, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { withAppScope } from "../../../../../../storybook/decorators/index.js";
-import getHiddenButton from "../../../../../../storybook/getHiddenButton.js";
 import type {
   Machine,
   MachineProviderConfig,
@@ -172,11 +173,46 @@ export const BoundApplied: Story = {
     await expect(canvas.getByLabelText("Cores from")).toHaveValue(16);
     await waitFor(() => expect(recordRows(canvas)).toBe(4));
     // Scripting is enabled here: the clear control the enhancement drives
-    // shows, and the baseline's submit control does not.
+    // shows. In memory there is nowhere to submit to, so no submit is drawn.
     await expect(
       canvas.getByRole("button", { name: "Clear Cores from" }),
     ).toBeVisible();
-    await expect(getHiddenButton(canvas, "Apply filters")).not.toBeVisible();
+    // By text: a hidden button has no accessible name to query by.
+    await expect(
+      canvas.queryByText("Apply filters", { selector: "button" }),
+    ).toBeNull();
+  },
+};
+
+/**
+ * Scripted, at an address: the GET form's Apply filters is drawn and
+ * hidden, since every edit applies as it is made.
+ */
+export const ScriptedWithAnAddress: Story = {
+  name: "Scripted, with an address",
+  render: function RenderScriptedWithAnAddress(args) {
+    // A platform standing at the address, so the story never moves the
+    // page's own.
+    const [navigation] = useState(() => {
+      let location = `https://example.test/machines?${atLeastSixteenCores}`;
+      return createWindowNavigation({
+        platform: {
+          getLocation: () => location,
+          navigate: (url) => {
+            location = new URL(url, location).href;
+          },
+          subscribe: () => () => {},
+        },
+      });
+    });
+    return <FilteredMachines {...args} options={{ navigation }} />;
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByLabelText("Cores from")).toHaveValue(16);
+    // Hidden, so it has no accessible name to query by.
+    const submit = canvasElement.querySelector("button[type=submit]");
+    await expect(submit).toHaveTextContent("Apply filters");
+    await expect(submit).not.toBeVisible();
   },
 };
 
@@ -411,7 +447,7 @@ function FilteredSpareMachines({
         rows: spareMachines,
         collection: spareMachineCollection,
       }),
-      snapshot: { query, presentation: {} },
+      initialState: { query },
     }),
   );
   return (
@@ -517,13 +553,17 @@ export const PresenceOutsideThePrimaryFilters: Story = {
 
 /**
  * The spare machines' filters as a server renders them, never hydrated, in
- * the story's words.
+ * the story's words: in memory, or at `href` over request navigation.
  */
 function ServerRenderedSpareFilters({
   query,
+  href,
   messages,
   ...args
-}: StoryArgs & { readonly query: string }): ReactElement {
+}: StoryArgs & {
+  readonly query: string;
+  readonly href?: string;
+}): ReactElement {
   const words = pickStoryWords({ messages });
   const [markup] = useState(() => {
     const provider = createDataViewsProvider({
@@ -532,7 +572,9 @@ function ServerRenderedSpareFilters({
         rows: spareMachines,
         collection: spareMachineCollection,
       }),
-      snapshot: { query, presentation: {} },
+      ...(href === undefined
+        ? { initialState: { query } }
+        : { navigation: createRequestNavigation({ url: href }) }),
     });
     return renderToString(
       <DataViews provider={provider} {...words}>
@@ -540,16 +582,29 @@ function ServerRenderedSpareFilters({
       </DataViews>,
     );
   });
+  // The server's markup, placed as a browser parses it: React keeps no
+  // children here, so it never touches them.
+  const place = useCallback(
+    (element: HTMLDivElement) => {
+      element.innerHTML = markup;
+      return () => {
+        element.replaceChildren();
+      };
+    },
+    [markup],
+  );
   // Shown as a page with scripting disabled shows it: the enhancement's
   // controls hidden, the baseline's submit shown.
-  return (
-    <div
-      className="no-scripts"
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: the story shows the server's own markup, before any script takes it over
-      dangerouslySetInnerHTML={{ __html: markup }}
-    />
-  );
+  return <div ref={place} className="no-scripts" />;
 }
+
+/** The spare machines' fields, as the no-JavaScript stories name them. */
+const spareLabels = {
+  name: "Host",
+  memory: "Memory",
+  owner: "Owner",
+  tags: "Tags",
+};
 
 /** The query the no-JavaScript story starts on: a clause on each new operator. */
 const newOperatorsWithoutScripts =
@@ -561,15 +616,13 @@ const newOperatorsWithoutScripts =
  * started on — the text the host must not contain, Has no value chosen,
  * the bound read in MiB, the second tag read-only after the set — and none
  * offers what needs a script: there is no select of how text matches and
- * no Clear button, the form's Apply filters submits it, and, with no
- * location to lead to, the further tag has no Clear link. The page is shown
- * as one with scripting disabled shows it.
+ * no Clear button, and, with no address to lead to, the form has no
+ * method, no names and no Apply filters, and the further tag has no Clear
+ * link. The page is shown as one with scripting disabled shows it.
  */
 export const NoJavaScriptMemoryFilters: Story = {
   name: "No JavaScript, memory",
-  args: {
-    labels: { name: "Host", memory: "Memory", owner: "Owner", tags: "Tags" },
-  },
+  args: { labels: spareLabels },
   render: (args) => (
     <ServerRenderedSpareFilters {...args} query={newOperatorsWithoutScripts} />
   ),
@@ -593,6 +646,35 @@ export const NoJavaScriptMemoryFilters: Story = {
       .filter((button) => button.textContent?.startsWith("Clear"))) {
       await expect(clear).not.toBeVisible();
     }
+    await expect(
+      canvas.queryByRole("button", { name: "Apply filters" }),
+    ).toBeNull();
+    await expect(
+      canvas.getByRole("textbox", { name: "Host does not contain" }),
+    ).not.toHaveAttribute("name");
+  },
+};
+
+/**
+ * Before any script runs, at an address: the same controls in a GET form.
+ * Each is named for its parameter, the further tag's Clear is a link, and
+ * Apply filters submits the form.
+ */
+export const NoJavaScriptHrefFilters: Story = {
+  name: "No JavaScript, with an address",
+  args: { labels: spareLabels },
+  render: (args) => (
+    <ServerRenderedSpareFilters
+      {...args}
+      query=""
+      href={`https://example.test/machines?${newOperatorsWithoutScripts}`}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("textbox", { name: "Host does not contain" }),
+    ).toHaveAttribute("name", "name__notContains");
+    await expect(canvas.getByRole("link", { name: /^Clear/ })).toBeVisible();
     await expect(
       canvas.getByRole("button", { name: "Apply filters" }),
     ).toBeVisible();

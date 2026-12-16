@@ -1,7 +1,5 @@
-import {
-  createMemoryLocation,
-  type DataViewsState,
-} from "@canonical/dataviews-core";
+import type { QueryState } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createMachineProvider } from "../../../../../../../testing/index.js";
@@ -10,7 +8,7 @@ import DataViews from "../../../Provider.js";
 import HiddenQueryFields from "./HiddenQueryFields.js";
 
 /** The applied query less its search, from the first page. */
-const leadToSearch = ({ slice, window }: DataViewsState<object>) => ({
+const leadToSearch = ({ slice, window }: QueryState) => ({
   slice: { ...slice, search: null },
   window: { ...window, page: 1, cursor: null },
 });
@@ -58,10 +56,10 @@ describe("HiddenQueryFields", () => {
   });
 
   it("carries the destination's parameters, less those omitted", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?tab=overview&q=alder",
-    });
-    const { provider } = createMachineProvider({ rows: [], location });
+    }).navigation;
+    const { provider } = createMachineProvider({ rows: [], navigation });
     mountFields(provider);
     const hidden = listHidden();
     expect(hidden).toContainEqual(["tab", "overview"]);
@@ -69,11 +67,15 @@ describe("HiddenQueryFields", () => {
   });
 
   it("follows the destination as it moves", () => {
-    const location = createMemoryLocation({ href: "/machines?tab=overview" });
-    const { provider } = createMachineProvider({ rows: [], location });
+    const navigation = createRecordingNavigation({
+      href: "/machines?tab=overview",
+    }).navigation;
+    const { provider } = createMachineProvider({ rows: [], navigation });
     mountFields(provider);
     act(() => {
-      location.write(new URLSearchParams("tab=details"));
+      navigation.navigate(new URLSearchParams("tab=details"), {
+        history: "replace",
+      });
     });
     expect(listHidden()).toContainEqual(["tab", "details"]);
     expect(listHidden()).not.toContainEqual(["tab", "overview"]);

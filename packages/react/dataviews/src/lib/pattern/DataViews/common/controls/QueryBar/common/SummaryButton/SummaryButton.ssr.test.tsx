@@ -2,16 +2,15 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createMachineProvider } from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
-import { useQueryGroup } from "../../hooks/index.js";
 import SummaryButton from "./SummaryButton.js";
 
 describe("SummaryButton SSR", () => {
   it("sends a native invoker of the sheet, named with its count", () => {
     const { provider } = createMachineProvider({
-      snapshot: { query: "status=running", presentation: {} },
+      initialState: { query: "status=running" },
     });
     function Connected(): React.ReactElement {
-      const group = useQueryGroup(provider as never);
+      const group = provider.store.query;
       return <SummaryButton group={group} sheetId="sheet" onShow={() => {}} />;
     }
     const html = renderToString(

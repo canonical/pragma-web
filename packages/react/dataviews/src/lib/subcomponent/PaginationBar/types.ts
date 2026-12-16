@@ -31,7 +31,7 @@ type OwnProps<
    * Router integration for the page links, against the design system's
    * shared link contract. Defaults to `"a"`, where a plain click is
    * intercepted and pages in place; a router's `Link` navigates itself, and
-   * the provider hears the move through its location port — the router's
+   * the provider hears the move through its navigation adapter — the router's
    * own navigation then decides how the move enters history.
    */
   readonly LinkComponent?: LinkComponent;

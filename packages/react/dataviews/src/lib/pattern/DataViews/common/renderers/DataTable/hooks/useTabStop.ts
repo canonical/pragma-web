@@ -7,6 +7,7 @@ import {
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
 import { useLayoutEffect, useState } from "react";
+import { hasDestinations } from "../../../../../../utils/index.js";
 import { TABBABLE_ATTRIBUTES } from "../common/constants.js";
 import { hasTabbableDescendant } from "../common/utils/index.js";
 import type { UseTabStopProps, UseTabStopResult } from "./types.js";
@@ -26,10 +27,11 @@ export default function useTabStop<
   >
 ): UseTabStopResult {
   // Before scripts run only links take focus: a sort's and the settings',
-  // which lead somewhere only with a location. A column's own content is
-  // not guessed: a wrong guess there costs one tab stop, not the scroll.
+  // which lead somewhere only over an adapter with an href. A column's own
+  // content is not guessed: a wrong guess there costs one tab stop, not
+  // the scroll.
   const hasLinksBeforeScripts = (): boolean =>
-    readProviderHost(provider).location !== null &&
+    hasDestinations(readProviderHost(provider)) &&
     (arranged || columns.some(isSortable));
   const [measured, setMeasured] = useState<boolean | null>(null);
   useLayoutEffect(() => {

@@ -1,4 +1,4 @@
-import type { ViewOutcome } from "@canonical/dataviews-core";
+import type { PreferencesState, ViewOutcome } from "@canonical/dataviews-core";
 import { Button } from "@canonical/react-ds-global";
 import { SelectInput } from "@canonical/react-ds-global-form";
 import { type ReactElement, useEffect, useId, useRef } from "react";
@@ -11,6 +11,12 @@ import type { DataViewsSavedViewsProps } from "./types.js";
 import "./styles.css";
 
 const componentCssClassName = "ds data-views-saved-views";
+
+/** Why the arrangement is not being saved, or null while it is. */
+const readPresentationReason = ({
+  presentationReason,
+}: PreferencesState): PreferencesState["presentationReason"] =>
+  presentationReason;
 
 /**
  * The collection's saved views: which view is open, whether the query has
@@ -28,8 +34,8 @@ const componentCssClassName = "ds data-views-saved-views";
  * a dialog, and Delete asks first in one; each command opens its dialog
  * natively. A name that is empty, only spaces or another view's is refused
  * before anything is written, beside the input. The notices also say when
- * the arrangement is not being saved, which the provider's presentation
- * reports. Its controls are busy while the views first load or a command
+ * the arrangement is not being saved, which the provider's preferences
+ * report. Its controls are busy while the views first load or a command
  * waits on the store.
  *
  * @note Impure: observes the provider's views from an effect.
@@ -49,18 +55,19 @@ export default function SavedViews({
   ...rest
 }: DataViewsSavedViewsProps): ReactElement {
   const { provider, messages } = useDataViewsRoot("SavedViews");
-  const { views, presentation } = provider;
+  const { views } = provider;
   if (views === null) {
     throw new Error(
-      "DataViews.SavedViews requires a provider given a view store; pass one to createDataViewsProvider",
+      "DataViews.SavedViews requires the views port; pass views: createSavedViews(store) to createDataViewsProvider",
     );
   }
   useEffect(() => views.observe(), [views]);
   const state = useDataViewsValue(views.state);
   // The reason alone: a width commit re-renders no saved-views control.
-  const presentationReason = useDataViewsValue(presentation.state, {
-    select: (shown) => shown.presentationReason,
-  });
+  const presentationReason = useDataViewsValue(
+    provider.store.preferences.state,
+    { select: readPresentationReason },
+  );
   const { listing, current, modified, command } = state;
   const pending = command?.status === "pending";
   const { select, retry, recordOpener, restoreFocus, recordFocus, recordBlur } =
@@ -113,10 +120,10 @@ export default function SavedViews({
   };
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset groups form controls under a legend; this groups a control's parts under the name its label gives it
-    <div
+    // The fieldset is the group: its controls under the name the label
+    // gives it, with no legend drawn.
+    <fieldset
       {...rest}
-      role="group"
       aria-label={label ?? messages.savedViews}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       onFocus={(event) => {
@@ -217,7 +224,7 @@ export default function SavedViews({
                   type="button"
                   onClick={() => {
                     views.refresh();
-                    presentation.refresh();
+                    provider.store.preferences.refresh();
                   }}
                 >
                   {messages.refreshViews}
@@ -284,6 +291,6 @@ export default function SavedViews({
           </div>
         </>
       )}
-    </div>
+    </fieldset>
   );
 }

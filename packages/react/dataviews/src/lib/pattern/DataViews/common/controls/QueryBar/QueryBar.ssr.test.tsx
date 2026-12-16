@@ -4,7 +4,8 @@
  * clear control as links, and a refused filter's clear as a link; under
  * the in-memory default, the same controls, inert.
  */
-import { createMemoryLocation } from "@canonical/dataviews-core";
+
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createMachineProvider } from "../../../../../../../testing/index.js";
@@ -35,19 +36,19 @@ const readHref = (html: string, name: string): string | undefined =>
 
 describe("DataViews.QueryBar SSR", () => {
   it("renders a search form and links where the location spells addresses", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?status=failed&cores__gte=2&cores__lte=8&q=alder&status__isNone=melted",
-    });
-    const { provider, source } = createMachineProvider({ location });
+    }).navigation;
+    const { provider, source } = createMachineProvider({ navigation });
     const html = renderBar(provider);
     expect(html).toContain('method="get"');
-    expect(html).toContain('role="search"');
+    expect(html).toContain('<search class="search"><form method="get">');
     // The field stays in flow until scripts run.
     expect(html).toMatch(/^<div class="ds data-views-query-bar">/);
     expect(html).toContain('name="q"');
     expect(html).toContain('value="alder"');
     expect(html).toContain('type="hidden" name="status" value="failed"');
-    const searchForm = html.match(/<form role="search".*?<\/form>/)?.at(0);
+    const searchForm = html.match(/<search.*?<\/search>/)?.at(0);
     expect(searchForm).not.toContain('type="hidden" name="q"');
     // The refused clause rides on, so a search never widens the query.
     expect(searchForm).toContain(
@@ -57,7 +58,7 @@ describe("DataViews.QueryBar SSR", () => {
     const readKeys = (name: string) => {
       const href = readHref(html, name);
       expect(href, name).toBeDefined();
-      return [...new URLSearchParams(href).keys()];
+      return [...new URL(href ?? "", "http://localhost").searchParams.keys()];
     };
     // Each removal leads to the query without its clause. A refused clause
     // rides on, but for one on the field a link changes, which it replaces.
@@ -80,22 +81,25 @@ describe("DataViews.QueryBar SSR", () => {
     expect(html).toContain("Filters (2)");
     // Only the refused chip's own clear removes its parameter.
     expect(readHref(html, "Clear status")).toBe(
-      "?status=failed&cores__gte=2&cores__lte=8&q=alder",
+      "/machines?status=failed&cores__gte=2&cores__lte=8&q=alder",
     );
     expect(source.calls).toHaveLength(0);
   });
 
   it("renders Merge as a link to the merged query, or not at all without an address", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?cores__gte=8&cores__lte=2",
-    });
-    const html = renderBar(createMachineProvider({ location }).provider);
-    const keys = new URLSearchParams(readHref(html, "Merge the cores filters"));
+    }).navigation;
+    const html = renderBar(createMachineProvider({ navigation }).provider);
+    const keys = new URL(
+      readHref(html, "Merge the cores filters") ?? "",
+      "http://localhost",
+    ).searchParams;
     expect(keys.get("cores__gte")).toBe("2");
     expect(keys.get("cores__lte")).toBe("8");
     const memory = renderBar(
       createMachineProvider({
-        snapshot: { query: "cores__gte=8&cores__lte=2", presentation: {} },
+        initialState: { query: "cores__gte=8&cores__lte=2" },
       }).provider,
     );
     expect(memory).toContain("The cores filters cannot all hold");
@@ -104,7 +108,7 @@ describe("DataViews.QueryBar SSR", () => {
 
   it("renders the controls inert under the in-memory default", () => {
     const { provider } = createMachineProvider({
-      snapshot: { query: "status=failed&q=alder", presentation: {} },
+      initialState: { query: "status=failed&q=alder" },
     });
     const html = renderBar(provider);
     expect(html).not.toContain("<form");

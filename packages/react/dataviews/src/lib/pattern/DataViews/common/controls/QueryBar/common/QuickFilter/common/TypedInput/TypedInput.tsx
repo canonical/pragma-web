@@ -33,6 +33,8 @@ export default function TypedInput({
   named,
   onCommit,
   onInvalid,
+  className,
+  ...rest
 }: TypedInputProps): ReactElement {
   const { provider, messages } = useDataViewsRoot("QueryBar");
   const { field } = definition;
@@ -143,7 +145,10 @@ export default function TypedInput({
   };
 
   return (
-    <div className={componentCssClassName}>
+    <div
+      {...rest}
+      className={[componentCssClassName, className].filter(Boolean).join(" ")}
+    >
       {/* A text input's id goes to its wrapper, so the input is named by
           the label's id. */}
       <div className="field">

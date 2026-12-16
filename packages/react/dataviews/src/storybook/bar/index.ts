@@ -10,7 +10,7 @@ export {
   PHONE_SIZE,
 } from "./constants.js";
 export { default as countRows } from "./countRows.js";
-export { BAR_COLUMNS, POOLED_COLUMNS, WINDOW_PLATFORM } from "./fixtures.js";
+export { BAR_COLUMNS, POOLED_COLUMNS } from "./fixtures.js";
 export { default as followInFrame } from "./followInFrame.js";
 export { default as readFrameQuery } from "./readFrameQuery.js";
 export { default as renderBarWith } from "./renderBarWith.js";

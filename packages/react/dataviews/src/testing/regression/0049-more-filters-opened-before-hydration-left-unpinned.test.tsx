@@ -14,7 +14,7 @@
 import {
   createCollection,
   createDataViewsProvider,
-  createMemoryLocation,
+  createMemoryNavigation,
   declareCapabilities,
 } from "@canonical/dataviews-core";
 import { createManualSource } from "@canonical/dataviews-core/testing";
@@ -46,7 +46,7 @@ const buildFilters = () => (
     provider={createDataViewsProvider({
       collection,
       source: createManualSource<Row>({ capabilities }).source,
-      location: createMemoryLocation({ href: "/machines" }),
+      navigation: createMemoryNavigation(),
     })}
   >
     <DataViews.Filters primary={["status"]} />

@@ -1,5 +1,6 @@
-import type { DataViewsState } from "../coordinator/index.js";
+import type { Query } from "../query/index.js";
 import type { ResultProblem } from "../result/index.js";
+import type { AnswerState } from "../store/index.js";
 import type { DisplayStatus } from "./types.js";
 
 /** A problem that carries a reason to show; a forbidden request carries none. */
@@ -19,8 +20,8 @@ const describeProblem = (problem: ReasonedProblem): string => {
 
 /**
  * What the table says instead of its rows or above them, or null when the
- * rows speak for themselves. Decided once, from the published state, so
- * every binding says the same thing.
+ * rows speak for themselves. Decided once, from the query and the answer
+ * of one commit, so every binding says the same thing.
  *
  * The cases stay distinct so the table never says "no results" about a
  * collection it failed to read, or "no data" about a query that simply
@@ -40,9 +41,10 @@ const describeProblem = (problem: ReasonedProblem): string => {
  * name may change or move before the first release.
  */
 export default function resolveDisplayStatus(
-  state: DataViewsState<object>,
+  query: Pick<Query, "slice">,
+  answer: Pick<AnswerState<object>, "result" | "resultMatchesQuery">,
 ): DisplayStatus | null {
-  const { result } = state;
+  const { result } = answer;
   // No access withdraws every row, even rows kept from before: saying "you
   // do not have permission" over rows would contradict itself.
   if (result.problem?.status === "forbidden") {
@@ -66,11 +68,11 @@ export default function resolveDisplayStatus(
   // No rows yet, or an earlier query's empty page: neither says anything
   // about the query now asked, so nothing is claimed until the source
   // answers it.
-  if (result.rows === null || !state.resultMatchesQuery) {
+  if (result.rows === null || !answer.resultMatchesQuery) {
     return { status: "pending" };
   }
   const filtered =
-    state.slice.filter.length > 0 ||
-    (state.slice.search !== null && state.slice.search !== "");
+    query.slice.filter.length > 0 ||
+    (query.slice.search !== null && query.slice.search !== "");
   return { status: filtered ? "no-results" : "no-data" };
 }

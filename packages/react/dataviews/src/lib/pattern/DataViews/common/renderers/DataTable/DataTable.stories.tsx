@@ -192,7 +192,7 @@ const markResizable = (
 const sortBy =
   (field: SortableField, direction: "asc" | "desc") =>
   (provider: MachineProvider): void => {
-    provider.setSort([{ field, direction }]);
+    provider.store.query.setSort([{ field, direction }]);
   };
 
 const sortByStatus = sortBy("status", "asc");
@@ -200,11 +200,11 @@ const sortByStatus = sortBy("status", "asc");
 const sortByCoresDescending = sortBy("cores", "desc");
 
 const selectOnAndOffThePage = (provider: MachineProvider): void => {
-  provider.selection.add(["m-02", "m-09"]);
+  provider.store.visit.selection.add(["m-02", "m-09"]);
 };
 
 const searchForNothing = (provider: MachineProvider): void => {
-  provider.setSearch("quartz");
+  provider.store.query.setSearch("quartz");
 };
 
 /** What every table story imports from the package. */
@@ -865,7 +865,7 @@ export const SortedAscending: Story = {
   parameters: showConsumerCode({
     parts: tableParts,
     declarations: sortableColumnsCode,
-    prepare: `provider.setSort([{ field: "status", direction: "asc" }]);`,
+    prepare: `provider.store.query.setSort([{ field: "status", direction: "asc" }]);`,
     render: tableCode,
   }),
   render: renderMachines(sortableColumns, { prepare: sortByStatus }),
@@ -919,7 +919,7 @@ export const SortedDescending: Story = {
   parameters: showConsumerCode({
     parts: tableParts,
     declarations: sortableColumnsCode,
-    prepare: `provider.setSort([{ field: "cores", direction: "desc" }]);`,
+    prepare: `provider.store.query.setSort([{ field: "cores", direction: "desc" }]);`,
     render: tableCode,
   }),
   render: renderMachines(sortableColumns, { prepare: sortByCoresDescending }),
@@ -984,7 +984,7 @@ export const SortLimitedToOneTerm: Story = {
  * @note Impure: sets the provider's ordering.
  */
 const sortByStatusThenCores = (provider: MachineProvider): void => {
-  provider.setSort([
+  provider.store.query.setSort([
     { field: "status", direction: "asc" },
     { field: "cores", direction: "desc" },
   ]);
@@ -1002,7 +1002,7 @@ export const SortedByTwoTerms: Story = {
   parameters: showConsumerCode({
     parts: tableParts,
     declarations: sortableColumnsCode,
-    prepare: `provider.setSort([
+    prepare: `provider.store.query.setSort([
   { field: "status", direction: "asc" },
   { field: "cores", direction: "desc" },
 ]);`,
@@ -1121,7 +1121,7 @@ export const SelectAllActsOnDisplayedRows: Story = {
 
 ${nameMachineCode}`,
     query: "page=1&size=5",
-    prepare: `provider.selection.add(["m-02", "m-09"]);`,
+    prepare: `provider.store.visit.selection.add(["m-02", "m-09"]);`,
     render: selectableTableCode,
   }),
   args: { selectable: true },
@@ -1805,7 +1805,7 @@ export const NoMatch: Story = {
   parameters: showConsumerCode({
     parts: tableParts,
     declarations: plainColumnsCode,
-    prepare: `provider.setSearch("quartz");`,
+    prepare: `provider.store.query.setSearch("quartz");`,
     render: tableCode,
   }),
   render: renderMachines(plainColumns, { prepare: searchForNothing }),

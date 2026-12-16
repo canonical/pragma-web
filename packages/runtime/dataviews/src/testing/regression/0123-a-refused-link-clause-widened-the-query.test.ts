@@ -19,7 +19,7 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import { resolveDisplayStatus } from "../../lib/display/index.js";
-import { createMemoryLocation } from "../../lib/location/index.js";
+import { createMemoryNavigation } from "../../lib/navigation/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const machines = createCollection({
@@ -31,28 +31,33 @@ const machines = createCollection({
 });
 
 /** A provider over a link, with the calls its source receives. */
-const follow = (href: string) => {
+const follow = (params: string) => {
   const { source, calls } = createManualSource({
     capabilities: declare({
       filter: { status: ["isAny"], cpu: ["gte"] },
       sort: declareSort(["cpu"]),
     }),
   });
-  const location = createMemoryLocation({ href });
+  const navigation = createMemoryNavigation({ params });
   const provider = createDataViewsProvider({
     collection: machines,
     source,
-    location,
+    navigation,
   });
-  return { provider, location, calls };
+  return { provider, navigation, calls };
 };
 
 describe("regression 0123 — a refused link clause widened the query", () => {
   it("asks the source for nothing, and says why", () => {
-    const { provider, calls } = follow("/machines?status=melted");
+    const { provider, calls } = follow("status=melted");
     const release = provider.observe();
     expect(calls).toHaveLength(0);
-    expect(resolveDisplayStatus(provider.state.get())).toEqual({
+    expect(
+      resolveDisplayStatus(
+        provider.store.query.state.get(),
+        provider.store.answer.state.get(),
+      ),
+    ).toEqual({
       status: "refused",
       reason: '"melted" is not an option of "status"',
     });
@@ -60,10 +65,10 @@ describe("regression 0123 — a refused link clause widened the query", () => {
   });
 
   it("withholds a filter on a field the collection no longer declares", () => {
-    const { provider, calls } = follow("/machines?memory__gte=4");
+    const { provider, calls } = follow("memory__gte=4");
     const release = provider.observe();
     expect(calls).toHaveLength(0);
-    expect(provider.issues.get()).toEqual([
+    expect(provider.store.query.state.get().refused).toEqual([
       {
         parameter: "memory__gte",
         field: "memory",
@@ -75,14 +80,14 @@ describe("regression 0123 — a refused link clause widened the query", () => {
   });
 
   it("carries the refused clause through a sort, and runs once it is cleared", () => {
-    const { provider, location, calls } = follow("/machines?status=melted");
+    const { provider, navigation, calls } = follow("status=melted");
     const release = provider.observe();
-    provider.setSort([{ field: "cpu", direction: "desc" }]);
+    provider.store.query.setSort([{ field: "cpu", direction: "desc" }]);
     // Changing the sort does not quietly drop what was refused.
-    expect(location.read().get("status")).toBe("melted");
+    expect(navigation.read().get("status")).toBe("melted");
     expect(calls).toHaveLength(0);
-    provider.reset();
-    expect(location.read().has("status")).toBe(false);
+    provider.store.reset();
+    expect(navigation.read().has("status")).toBe(false);
     expect(calls).toHaveLength(1);
     expect(calls.at(0)?.request.slice.filter).toEqual([]);
     release();

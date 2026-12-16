@@ -1,4 +1,4 @@
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createQuickFilterProvider } from "../../../../../../../../../../../testing/index.js";
@@ -34,7 +34,7 @@ const renderForm = (
   const provider = createQuickFilterProvider(
     href === null
       ? { query: "status=ready&q=web" }
-      : { location: createMemoryLocation({ href }) },
+      : { navigation: createRecordingNavigation({ href }).navigation },
   );
   return renderToString(
     <DataViews provider={provider}>

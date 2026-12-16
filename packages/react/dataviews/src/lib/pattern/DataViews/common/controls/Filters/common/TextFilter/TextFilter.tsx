@@ -5,6 +5,7 @@ import {
   useDataViewsValue,
   useIsHydrated,
 } from "../../../../../../../hooks/index.js";
+import { hasDestinations } from "../../../../../../../utils/index.js";
 import {
   useDataViewsRoot,
   useFilterHandle,
@@ -136,7 +137,10 @@ export default function TextFilter({
         id={inputId}
         className="input"
         type="text"
-        name={spellWireKey(fieldName, operator)}
+        // Named only where a GET form submits it.
+        name={
+          hasDestinations(host) ? spellWireKey(fieldName, operator) : undefined
+        }
         value={field.input}
         // Undeclared, the text can only be cleared, never replaced.
         readOnly={!declared}

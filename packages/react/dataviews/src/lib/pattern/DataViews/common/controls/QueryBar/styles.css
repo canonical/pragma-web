@@ -51,9 +51,10 @@
     position: relative;
   }
 
-  /* With an address, the field sits in its search form. */
-  .ds.data-views-query-bar > .search {
-    margin: 0;
+  /* With an address, the field sits in its search form, which lays out
+     nothing of its own. */
+  .ds.data-views-query-bar .search > form {
+    display: contents;
   }
 
   /* With quick filters, they sit beside the field and wrap below it, in

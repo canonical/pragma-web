@@ -8,14 +8,16 @@
 import {
   createCollection,
   createDataViewsProvider,
-  createMemoryLocation,
   DEFAULT_WINDOW,
   declareCapabilities,
   EMPTY_SLICE,
   type SourceCapabilities,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+import {
+  createManualSource,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
@@ -61,6 +63,7 @@ const renderWithTextApplied = (capabilities: SourceCapabilities): string => {
   const provider = createDataViewsProvider({
     collection,
     source: createManualSource<Row>({ capabilities }).source,
+    navigation: createRecordingNavigation({ href: "/machines" }).navigation,
   });
   readProviderHost(provider).adopt(
     {
@@ -94,14 +97,14 @@ const readTextInput = (html: string): string => {
 
 describe("DataViews.Filters SSR", () => {
   it("renders the form on the server, its controls and destination from the query the location carries", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?status=failed&cpu__gte=4&q=yak&page=2&size=50",
-    });
+    }).navigation;
     const source = createManualSource<Row>({ capabilities: everything });
     const provider = createDataViewsProvider({
       collection,
       source: source.source,
-      location,
+      navigation,
     });
     const html = renderToString(
       <DataViews provider={provider}>
@@ -124,7 +127,9 @@ describe("DataViews.Filters SSR", () => {
     const provider = createDataViewsProvider({
       collection,
       source: createManualSource<Row>({ capabilities: everything }).source,
-      location: createMemoryLocation({ href: "/machines?owner__isSet=false" }),
+      navigation: createRecordingNavigation({
+        href: "/machines?owner__isSet=false",
+      }).navigation,
     });
     const html = renderToString(
       <DataViews provider={provider}>
@@ -153,15 +158,15 @@ describe("DataViews.Filters SSR", () => {
   });
 
   it("renders a standing set's move to none-of as a real link before any script runs", () => {
-    const location = createMemoryLocation({
+    const navigation = createRecordingNavigation({
       href: "/machines?tab=overview&status=failed&cpu__gte=4",
-    });
+    }).navigation;
     const html = renderToString(
       <DataViews
         provider={createDataViewsProvider({
           collection,
           source: createManualSource<Row>({ capabilities: everything }).source,
-          location,
+          navigation,
         })}
       >
         <Filters />
@@ -173,7 +178,7 @@ describe("DataViews.Filters SSR", () => {
       );
     const href = link?.at(1)?.replaceAll("&amp;", "&");
     expect(href).toBeDefined();
-    const params = new URLSearchParams(href?.slice(1));
+    const params = new URL(href ?? "", "http://localhost").searchParams;
     // The set moved, the host's own parameter kept, from the first page.
     expect(params.getAll("status__isNone")).toEqual(["failed"]);
     expect(params.has("status")).toBe(false);
@@ -208,7 +213,9 @@ describe("DataViews.Filters SSR", () => {
         <Filters />
       </DataViews>,
     );
-    expect(html).toContain('name="status" checked="" value="failed"');
+    // Inert: the standing set shows, with no name and no link.
+    expect(html).toMatch(/<input type="checkbox" checked="" value="failed"/);
+    expect(html).not.toContain(' name="');
     expect(html).not.toContain("Match none of these instead");
   });
 
@@ -216,7 +223,8 @@ describe("DataViews.Filters SSR", () => {
     const provider = createDataViewsProvider({
       collection,
       source: createManualSource<Row>({ capabilities: everything }).source,
-      location: createMemoryLocation({ href: "/machines?status=failed" }),
+      navigation: createRecordingNavigation({ href: "/machines?status=failed" })
+        .navigation,
     });
     // Adopted as it stands, never checked against the schema: a link leads
     // on from what is in force, and moves only the set it names.
@@ -243,7 +251,7 @@ describe("DataViews.Filters SSR", () => {
       .exec(html)
       ?.at(1)
       ?.replaceAll("&amp;", "&");
-    const params = new URLSearchParams(href?.slice(1));
+    const params = new URL(href ?? "", "http://localhost").searchParams;
     expect(params.getAll("status__isNone")).toEqual(["failed"]);
     expect(params.get("status__contains")).toBe("fail");
   });
@@ -254,7 +262,9 @@ describe("DataViews.Filters SSR", () => {
         provider={createDataViewsProvider({
           collection,
           source: createManualSource<Row>({ capabilities: everything }).source,
-          location: createMemoryLocation({ href: "/machines?cpu__gte=4" }),
+          navigation: createRecordingNavigation({
+            href: "/machines?cpu__gte=4",
+          }).navigation,
         })}
       >
         <Filters primary={["status"]} />
@@ -277,9 +287,9 @@ describe("DataViews.Filters SSR", () => {
         provider={createDataViewsProvider({
           collection,
           source: createManualSource<Row>({ capabilities: withText }).source,
-          location: createMemoryLocation({
+          navigation: createRecordingNavigation({
             href: "/machines?status__isNone=failed&name__startsWith=we",
-          }),
+          }).navigation,
         })}
       >
         <Filters />
