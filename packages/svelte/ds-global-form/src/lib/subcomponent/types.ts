@@ -30,12 +30,7 @@ export type GroupAriaProps = {
 
 /** Native text-like input types associated with a text input. */
 export type NativeInputType =
-  | "text"
-  | "password"
-  | "email"
-  | "number"
-  | "tel"
-  | "url";
+  "text" | "password" | "email" | "number" | "tel" | "url";
 
 /** Text or a snippet rendered as a decoration beside a control. */
 export type Adornment = string | Snippet;

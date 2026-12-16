@@ -13,10 +13,7 @@ import type { ComponentProps } from "react";
  * hoisted tag is a real element in `<head>` that a ref resolves to.
  */
 type ExcludedTagProps =
-  | "key"
-  | "children"
-  | "dangerouslySetInnerHTML"
-  | "itemProp";
+  "key" | "children" | "dangerouslySetInnerHTML" | "itemProp";
 
 /**
  * Attributes of a `<meta>` tag declared through `Head` — the element's own, so

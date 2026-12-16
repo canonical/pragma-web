@@ -157,5 +157,4 @@ export type DataViewsComponent = (<
  * `createColumns`, or plain columns over `RowRecord`.
  */
 export type ConnectedColumns<TRow extends object, TColumn> =
-  | DeclaredColumns<TRow>
-  | (RowRecord extends TRow ? readonly TColumn[] : never);
+  DeclaredColumns<TRow> | (RowRecord extends TRow ? readonly TColumn[] : never);

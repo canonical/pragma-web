@@ -63,8 +63,7 @@ export type PresentationPatch = {
  * name may change or move before the first release.
  */
 export type PreferenceResult =
-  | { readonly status: "saved" }
-  | { readonly status: "missing" };
+  { readonly status: "saved" } | { readonly status: "missing" };
 
 /**
  * A scoped presentation store: one record per key, per target. Its scope —

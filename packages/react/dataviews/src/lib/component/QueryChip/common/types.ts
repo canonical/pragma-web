@@ -10,11 +10,7 @@
  * @experimental Local until @canonical/ds-types lists the Condition family.
  */
 export type Condition =
-  | "inclusion"
-  | "exclusion"
-  | "match"
-  | "range"
-  | "presence";
+  "inclusion" | "exclusion" | "match" | "range" | "presence";
 
 /**
  * A part's fault and its accessible description.

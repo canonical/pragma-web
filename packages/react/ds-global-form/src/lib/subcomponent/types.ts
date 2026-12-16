@@ -38,9 +38,4 @@ export type OptionsProps = {
 
 /** Native text-like input types associated with a text input. */
 export type NativeInputType =
-  | "text"
-  | "password"
-  | "email"
-  | "number"
-  | "tel"
-  | "url";
+  "text" | "password" | "email" | "number" | "tel" | "url";

@@ -8,11 +8,7 @@ import type { HTMLAttributes } from "react";
  * pass `to={lensRouteName}` with no params, the way every index route wants.
  */
 export type LensRouteName =
-  | "home"
-  | "components"
-  | "definitions"
-  | "standards"
-  | "journeys";
+  "home" | "components" | "definitions" | "standards" | "journeys";
 
 /**
  * The static index path for each lens route — the `url` the linked lens

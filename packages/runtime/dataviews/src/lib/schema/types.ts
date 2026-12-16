@@ -228,8 +228,7 @@ export type AppliedOf<TField extends SchemaFieldDefinition> = TField extends {
  * name may change or move before the first release.
  */
 export type EmptyOr<T> =
-  | { readonly kind: "empty" }
-  | { readonly kind: "value"; readonly value: T };
+  { readonly kind: "empty" } | { readonly kind: "value"; readonly value: T };
 
 /**
  * The kinds a schema field may be.

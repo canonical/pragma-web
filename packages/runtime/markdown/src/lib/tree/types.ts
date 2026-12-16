@@ -3,12 +3,7 @@
  * list of strings or numbers (a class list), or absent.
  */
 export type MarkdownPropertyValue =
-  | string
-  | number
-  | boolean
-  | (string | number)[]
-  | null
-  | undefined;
+  string | number | boolean | (string | number)[] | null | undefined;
 
 /** The properties of an element, by hast property name (`className`). */
 export type MarkdownProperties = {

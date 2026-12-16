@@ -35,13 +35,7 @@ import type {
 
 /** The columns the table can be ordered by. */
 export type JourneySortKey =
-  | "job"
-  | "coordinate"
-  | "role"
-  | "fluency"
-  | "pairings"
-  | "surface"
-  | "served";
+  "job" | "coordinate" | "role" | "fluency" | "pairings" | "surface" | "served";
 
 /** The arrangements the table can be grouped into. */
 export type JourneyGroupKey = "coordinate" | "role" | "served" | "none";

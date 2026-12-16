@@ -16,5 +16,4 @@ export interface NumberInputPrimitiveProps extends BaseProps {
 }
 
 export type InputPrimitiveProps =
-  | TextInputPrimitiveProps
-  | NumberInputPrimitiveProps;
+  TextInputPrimitiveProps | NumberInputPrimitiveProps;

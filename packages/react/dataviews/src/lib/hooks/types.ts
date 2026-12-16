@@ -57,8 +57,7 @@ export type UseDataViewsValueSelectedProps<T, TSelected> = readonly [
  * name may change or move before the first release.
  */
 export type UseDataViewsValueProps<T, TSelected = T> =
-  | UseDataViewsValueWholeProps<T>
-  | UseDataViewsValueSelectedProps<T, TSelected>;
+  UseDataViewsValueWholeProps<T> | UseDataViewsValueSelectedProps<T, TSelected>;
 
 /**
  * What `useDataViewsValue` returns: the channel's current value, or the part

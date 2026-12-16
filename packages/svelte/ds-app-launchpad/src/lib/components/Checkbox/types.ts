@@ -17,5 +17,4 @@ export interface GroupControlledCheckboxProps<T> extends BaseProps {
 }
 
 export type CheckboxProps<T = BaseProps["value"]> =
-  | CheckedControlledCheckboxProps<T>
-  | GroupControlledCheckboxProps<T>;
+  CheckedControlledCheckboxProps<T> | GroupControlledCheckboxProps<T>;

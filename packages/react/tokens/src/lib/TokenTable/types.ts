@@ -52,11 +52,7 @@ export type TokenColumnId =
   | "derivation";
 
 export type TokenGroupBy =
-  | "type"
-  | "tier"
-  | "cssOutputFile"
-  | "derivation"
-  | "prefix";
+  "type" | "tier" | "cssOutputFile" | "derivation" | "prefix";
 
 type TokenTableOwnProps = {
   tokens: TokenEntry[];

@@ -56,9 +56,7 @@ const DEFAULT_ERROR_MESSAGE = "Validation failed";
  * nothing, when the request failed or a newer value replaced it.
  */
 type Answer =
-  | { kind: "valid" }
-  | { kind: "invalid"; message: string }
-  | { kind: "none" };
+  { kind: "valid" } | { kind: "invalid"; message: string } | { kind: "none" };
 
 const VALID: Answer = { kind: "valid" };
 const NO_ANSWER: Answer = { kind: "none" };
