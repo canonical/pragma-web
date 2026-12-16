@@ -1,4 +1,4 @@
-import type { ColumnSetting } from "../types.js";
+import type { ColumnSetting } from "../../../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import areColumnOffersEqual from "./areColumnOffersEqual.js";
 
 /**

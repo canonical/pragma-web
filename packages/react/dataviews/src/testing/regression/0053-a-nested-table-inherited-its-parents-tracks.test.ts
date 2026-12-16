@@ -24,7 +24,7 @@ const sheet = readFileSync(
 describe("regression 0053 — a nested table inherited its parent's tracks", () => {
   it("resets both tracks on every table root", () => {
     const root = sheet
-      .match(/(?:^|[;{}])\s*\.ds\.data-table\s*\{([^{}]*)/)
+      .match(/(?:^|[;{}])\s*\.ds\.data-table > \.table\s*\{([^{}]*)/)
       ?.at(1);
     expect(root).toMatch(/--data-table-selection-track:\s*initial;/);
     expect(root).toMatch(/--data-table-settings-track:\s*initial;/);

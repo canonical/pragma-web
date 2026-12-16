@@ -6,4 +6,3 @@ export { default as areTracksEqual } from "./areTracksEqual.js";
 export { default as hasTabbableDescendant } from "./hasTabbableDescendant.js";
 export { default as listColumnSettings } from "./listColumnSettings.js";
 export { default as readSizing } from "./readSizing.js";
-export { default as spellDestinationKey } from "./spellDestinationKey.js";

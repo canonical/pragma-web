@@ -7,8 +7,8 @@
 # the table's settings menu. It is the design system's DropdownButton with
 # no chevron: an IconButton opening a menu in a native popover, referenced
 # rather than re-specified. The menu's surface, items, separators, keyboard
-# model and focus return are its own. The public part
-# that renders this menu is `DataTable.SettingsMenu`.
+# model and focus return are its own. `DataTable.SettingsMenu` is this
+# menu: the table's settings cell hands it its facts.
 #
 # Names — one per part, the same in the design, the DOM and here:
 #   settings menu   design "DataTable.SettingsMenu"
