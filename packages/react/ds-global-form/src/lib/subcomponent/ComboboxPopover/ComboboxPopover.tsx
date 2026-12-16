@@ -637,7 +637,7 @@ const ComboboxPopover = ({
       ) : null}
 
       {isEmpty ? (
-        <div className="empty" role="status">
+        <div id={resolvedListId} className="empty" role="status">
           {emptyState ?? messages.emptyState}
         </div>
       ) : hasGroups ? (

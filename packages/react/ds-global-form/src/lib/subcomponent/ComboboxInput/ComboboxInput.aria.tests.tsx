@@ -1,16 +1,9 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { renderWithForm } from "../../../../testing/renderWithForm.js";
-import type { Option } from "../../../subcomponent/types.js";
+import { renderWithForm } from "../../../testing/renderWithForm.js";
 import { ComboboxField } from "../../component/ComboboxField/index.js";
+import type { Option } from "../types.js";
 import { ComboboxInput } from "./ComboboxInput.js";
-
-/**
- * The WAI-ARIA combobox pattern: the roles and states the pattern asks for,
- * the names of the chips, focus after a removal, and the keys of the list.
- * The Svelte form package checks the same rows in a browser. Where the
- * pattern and downshift differ, the pattern wins; each such row says so.
- */
 
 const fruits: Option[] = [
   { value: "apple", label: "Apple" },
@@ -18,19 +11,15 @@ const fruits: Option[] = [
   { value: "cherry", label: "Cherry" },
 ];
 
-/** Enough options for a page move not to reach an end. */
 const manyFruits: Option[] = Array.from({ length: 25 }, (_, index) => ({
   value: `fruit-${index}`,
   label: `Fruit ${index}`,
 }));
 
 const getInput = () => screen.getByRole("combobox") as HTMLInputElement;
-
 const getList = () => screen.getByRole("listbox", { hidden: true });
-
 const getOptions = () => screen.getAllByRole("option", { hidden: true });
 
-/** The index of the option `aria-activedescendant` points at, or -1. */
 const readActiveIndex = () =>
   getOptions().findIndex(
     (option) => option.id === getInput().getAttribute("aria-activedescendant"),
@@ -74,22 +63,22 @@ describe("ComboboxInput roles and states", () => {
     expect(getInput()).toHaveAttribute("aria-activedescendant", "");
   });
 
-  it("marks the highlighted option selected in a single combobox", () => {
-    render(<ComboboxInput aria-label="Fruit" options={fruits} />);
+  it("marks the chosen option selected in a single combobox and tracks highlight separately", () => {
+    render(
+      <ComboboxInput aria-label="Fruit" options={fruits} value="banana" />,
+    );
     expect(getList()).not.toHaveAttribute("aria-multiselectable");
+    expect(readSelected()).toEqual(["false", "true", "false"]);
     press("ArrowDown");
-    press("ArrowDown");
+    expect(readActiveIndex()).toBe(0);
     expect(readSelected()).toEqual(["false", "true", "false"]);
   });
 
-  // The pattern and downshift differ here: downshift marks the highlight
-  // selected in a multiple combobox too, so a screen reader cannot tell the
-  // chosen options from the rest. The list is multi-selectable instead.
   it("marks the chosen options selected in a multiple combobox", () => {
     render(
       <ComboboxInput
         aria-label="Fruits"
-        isMultiple
+        multiple
         options={fruits}
         value={["cherry"]}
       />,
@@ -127,7 +116,7 @@ describe("ComboboxInput names", () => {
     expect(getList()).toHaveAttribute("aria-labelledby", "fruit-heading");
   });
 
-  it("describes the input by the field description and error", () => {
+  it("describes the input by the field description and error without setting native required", () => {
     renderWithForm(
       <ComboboxField
         name="fruit"
@@ -146,15 +135,14 @@ describe("ComboboxInput names", () => {
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input.getAttribute("aria-errormessage")).toMatch(/-error$/);
     expect(input).toHaveAttribute("aria-required", "true");
-    // The visible text is not the value, so it is not natively required.
     expect(input.required).toBe(false);
   });
 
-  it("names each chip by the removal it performs", () => {
+  it("names each chip by the removal it performs and keeps suffix decorative", () => {
     const { container } = render(
       <ComboboxInput
         aria-label="Fruits"
-        isMultiple
+        multiple
         options={fruits}
         value={["apple", "banana"]}
       />,
@@ -165,41 +153,24 @@ describe("ComboboxInput names", () => {
     expect(
       screen.getByRole("button", { name: "Remove Banana" }),
     ).toBeInTheDocument();
-    for (const icon of container.querySelectorAll(".chip .remove-icon")) {
-      expect(icon).toHaveAttribute("aria-hidden", "true");
-    }
-    expect(
-      screen.getByRole("button", { name: "Clear selection" }),
-    ).toBeInTheDocument();
-  });
-
-  // No status message is passed to downshift, so neither combobox announces
-  // a pick or a removal through a live region.
-  it("announces nothing through a live region", () => {
-    render(
-      <ComboboxInput
-        aria-label="Fruits"
-        isMultiple
-        options={fruits}
-        value={["apple"]}
-      />,
+    expect(container.querySelector(".suffix")).toHaveAttribute(
+      "aria-hidden",
+      "true",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Remove Apple" }));
-    expect(document.querySelector("[aria-live]")).toBeNull();
   });
 });
 
-describe("ComboboxInput focus order", () => {
-  it("keeps the chips out of the tab order until one is reached", () => {
+describe("ComboboxInput chip focus order", () => {
+  it("keeps chips out of the tab order until reached with ArrowLeft", () => {
     const { container } = render(
       <ComboboxInput
         aria-label="Fruits"
-        isMultiple
+        multiple
         options={fruits}
-        value={["apple", "banana"]}
+        defaultValue={["apple", "banana"]}
       />,
     );
-    const chips = [...container.querySelectorAll(".chip")];
+    const chips = [...container.querySelectorAll(".ds.chip")];
     expect(chips.map((chip) => chip.getAttribute("tabindex"))).toEqual([
       "-1",
       "-1",
@@ -211,24 +182,11 @@ describe("ComboboxInput focus order", () => {
       "-1",
       "0",
     ]);
+
+    press("ArrowRight", document.activeElement as Element);
+    expect(document.activeElement).toBe(getInput());
   });
 
-  it("leaves a disabled combobox, its chips and its clear button out", () => {
-    const { container } = render(
-      <ComboboxInput
-        aria-label="Fruits"
-        isMultiple
-        disabled
-        options={fruits}
-        value={["apple"]}
-      />,
-    );
-    for (const control of container.querySelectorAll("input, button")) {
-      expect(control).toBeDisabled();
-    }
-  });
-
-  /** Focuses a chip by keyboard, from the input, making it the active one. */
   const arrowToChip = (steps: number) => {
     act(() => getInput().focus());
     for (let step = 0; step < steps; step++) {
@@ -236,11 +194,9 @@ describe("ComboboxInput focus order", () => {
     }
   };
 
-  /** Focuses a chip directly, as a click does, leaving no chip active. */
   const focusChip = (name: string) =>
     act(() => screen.getByRole("button", { name }).focus());
 
-  /** Removes the focused chip: by its key, or by activating it. */
   const removeFocused = (key: string) => {
     const chip = document.activeElement as HTMLElement;
     if (key === "Enter") fireEvent.click(chip);
@@ -276,14 +232,14 @@ describe("ComboboxInput focus order", () => {
     const { container } = render(
       <ComboboxInput
         aria-label="Fruits"
-        isMultiple
+        multiple
         options={fruits}
-        value={["apple", "banana", "cherry"]}
+        defaultValue={["apple", "banana", "cherry"]}
       />,
     );
     reach();
     removeFocused(key);
-    expect(container.querySelectorAll(".chip")).toHaveLength(2);
+    expect(container.querySelectorAll(".ds.chip")).toHaveLength(2);
     expect(readFocusedName()).toBe(focused);
   });
 
@@ -300,9 +256,9 @@ describe("ComboboxInput focus order", () => {
       render(
         <ComboboxInput
           aria-label="Fruits"
-          isMultiple
+          multiple
           options={fruits}
-          value={["apple"]}
+          defaultValue={["apple"]}
         />,
       );
       reach();
@@ -312,40 +268,22 @@ describe("ComboboxInput focus order", () => {
     },
   );
 
-  it("leaves focus alone when a chip that does not hold it is removed", () => {
+  it("leaves focus on the input when an unfocused chip is clicked", () => {
     const { container } = render(
       <ComboboxInput
         aria-label="Fruits"
-        isMultiple
+        multiple
         options={fruits}
-        value={["apple", "banana"]}
+        defaultValue={["apple", "banana"]}
       />,
     );
     act(() => getInput().focus());
     fireEvent.click(screen.getByRole("button", { name: "Remove Apple" }));
-    expect(container.querySelectorAll(".chip")).toHaveLength(1);
-    expect(document.activeElement).toBe(getInput());
-  });
-
-  it("returns focus to the input on reset", () => {
-    render(
-      <ComboboxInput
-        aria-label="Fruits"
-        isMultiple
-        options={fruits}
-        value={["apple"]}
-      />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Clear selection" }));
+    expect(container.querySelectorAll(".ds.chip")).toHaveLength(1);
     expect(document.activeElement).toBe(getInput());
   });
 });
 
-/**
- * The list keys in the whole combobox, single and multiple. Each row opens
- * the list with ArrowDown, presses `keys` and expects the highlight and
- * whether the list is open.
- */
 const listKeys: {
   name: string;
   keys: string[];
@@ -376,8 +314,6 @@ const listKeys: {
     highlight: 10,
     open: true,
   },
-  // The pattern and downshift differ here: downshift wraps a page move past
-  // an end to the other end; the WAI-ARIA listbox pattern stops it there.
   {
     name: "PageDown stops at the last option",
     keys: ["End", "ArrowUp", "PageDown"],
@@ -399,16 +335,16 @@ const listKeys: {
 ];
 
 describe.each([
-  { mode: "single", isMultiple: false },
-  { mode: "multiple", isMultiple: true },
-])("ComboboxInput list keys ($mode)", ({ isMultiple }) => {
+  { mode: "single", multiple: false },
+  { mode: "multiple", multiple: true },
+])("ComboboxInput list keys ($mode)", ({ multiple }) => {
   it.each(listKeys)("$name", ({ keys, highlight, open }) => {
     render(
       <ComboboxInput
         aria-label="Fruit"
-        isMultiple={isMultiple}
+        multiple={multiple}
         options={manyFruits}
-        value={isMultiple ? [] : undefined}
+        defaultValue={multiple ? [] : undefined}
       />,
     );
     press("ArrowDown");
@@ -417,11 +353,30 @@ describe.each([
     expect(getInput()).toHaveAttribute("aria-expanded", String(open));
   });
 
-  it("Home and End leave a closed list closed", () => {
+  it("opens on ArrowUp highlighting the last option and wraps on ArrowUp/ArrowDown", () => {
     render(
       <ComboboxInput
         aria-label="Fruit"
-        isMultiple={isMultiple}
+        multiple={multiple}
+        options={fruits}
+        defaultValue={multiple ? [] : undefined}
+      />,
+    );
+    press("ArrowUp");
+    expect(readActiveIndex()).toBe(2);
+    press("ArrowDown");
+    expect(readActiveIndex()).toBe(0);
+    press("ArrowUp");
+    expect(readActiveIndex()).toBe(2);
+    press("Enter");
+    expect(getInput()).toHaveAttribute("aria-expanded", String(multiple));
+  });
+
+  it("Home, End, PageUp, and PageDown leave a closed list closed", () => {
+    render(
+      <ComboboxInput
+        aria-label="Fruit"
+        multiple={multiple}
         options={manyFruits}
       />,
     );
@@ -429,11 +384,11 @@ describe.each([
     expect(getInput()).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("Escape on a closed list clears the text", () => {
+  it("Escape on a closed list clears typed text", () => {
     render(
       <ComboboxInput
         aria-label="Fruit"
-        isMultiple={isMultiple}
+        multiple={multiple}
         options={manyFruits}
       />,
     );
@@ -447,7 +402,11 @@ describe.each([
 describe("ComboboxInput Escape with a selection", () => {
   it("clears a single selection on a closed list", () => {
     render(
-      <ComboboxInput aria-label="Fruit" options={fruits} value="banana" />,
+      <ComboboxInput
+        aria-label="Fruit"
+        options={fruits}
+        defaultValue="banana"
+      />,
     );
     press("Escape");
     expect(getInput()).toHaveValue("");
@@ -457,12 +416,12 @@ describe("ComboboxInput Escape with a selection", () => {
     const { container } = render(
       <ComboboxInput
         aria-label="Fruits"
-        isMultiple
+        multiple
         options={fruits}
-        value={["banana"]}
+        defaultValue={["banana"]}
       />,
     );
     press("Escape");
-    expect(container.querySelectorAll(".chip")).toHaveLength(1);
+    expect(container.querySelectorAll(".ds.chip")).toHaveLength(1);
   });
 });

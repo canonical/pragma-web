@@ -78,25 +78,18 @@ export const storyFilePairs: ReadonlyArray<readonly [string, string]> = [
     "lib/utils/middleware/middleware.stories.tsx",
     "lib/utils/middleware/middleware.stories.svelte",
   ],
-  ...["ColorField", "ComboboxField", "RatingField"].map(
+  ...["ColorField", "RatingField"].map(
     (name) =>
       [
         `lib/_work_in_progress/component/${name}/${name}.stories.tsx`,
         `lib/_work_in_progress/component/${name}/${name}.stories.svelte`,
       ] as const,
   ),
-  ...["ColorInput", "ComboboxInput", "RatingInput"].map(
+  ...["ColorInput", "RatingInput"].map(
     (name) =>
       [
         `lib/_work_in_progress/subcomponent/${name}/${name}.stories.tsx`,
         `lib/_work_in_progress/subcomponent/${name}/${name}.stories.svelte`,
-      ] as const,
-  ),
-  ...["List", "ResetButton"].map(
-    (name) =>
-      [
-        `lib/_work_in_progress/subcomponent/ComboboxInput/common/${name}/${name}.stories.tsx`,
-        `lib/_work_in_progress/subcomponent/ComboboxInput/common/${name}/${name}.stories.svelte`,
       ] as const,
   ),
   [

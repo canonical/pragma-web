@@ -2,21 +2,29 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type React from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { describe, it } from "vitest";
-import expectNoAxeViolations from "../../../../testing/expectNoAxeViolations.js";
-import type { Option } from "../../../subcomponent/types.js";
+import expectNoAxeViolations from "../../../testing/expectNoAxeViolations.js";
 import { ComboboxField } from "../../component/ComboboxField/index.js";
+import type { ComboboxItem } from "../ComboboxPopover/index.js";
 import { ComboboxInput } from "./ComboboxInput.js";
 
-const fruits: Option[] = [
-  { value: "apple", label: "Apple" },
-  { value: "banana", label: "Banana" },
-  { value: "cherry", label: "Cherry" },
+const fruits: ComboboxItem[] = [
+  { value: "apple", label: "Apple", count: 5 },
+  { value: "banana", label: "Banana", count: 12 },
+  { value: "cherry", label: "Cherry", count: 8 },
 ];
 
-/** A lookup that never answers, so the combobox stays pending. */
-const pendingLookup = () => new Promise<Option | null>(() => {});
+const groupedFruits: ComboboxItem[] = [
+  {
+    id: "orchard",
+    label: "Orchard",
+    options: [
+      { value: "apple", label: "Apple", count: 5 },
+      { value: "pear", label: "Pear", count: 3 },
+    ],
+  },
+  { value: "banana", label: "Banana", count: 12 },
+];
 
-/** A field in a form whose value, and error, the case sets. */
 function FieldForm({
   value,
   error,
@@ -40,23 +48,16 @@ function FieldForm({
   );
 }
 
-/** Opens the list from the text input and highlights the second option. */
 const openWithHighlight = () => {
   const input = screen.getByRole("combobox");
   fireEvent.keyDown(input, { key: "ArrowDown" });
   fireEvent.keyDown(input, { key: "ArrowDown" });
 };
 
-/** Opens the list on text that matches no option. */
 const openWithoutMatch = () => {
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "zzz" } });
 };
 
-/**
- * Every state the combobox stories show, and the ones a user reaches from
- * them: each is rendered, optionally driven, then checked with axe. The
- * same states are checked in the Svelte form package.
- */
 const states: {
   name: string;
   element: React.ReactElement;
@@ -69,12 +70,7 @@ const states: {
   {
     name: "a multiple combobox named by aria-label",
     element: (
-      <ComboboxInput
-        aria-label="Fruits"
-        isMultiple
-        options={fruits}
-        value={[]}
-      />
+      <ComboboxInput aria-label="Fruits" multiple options={fruits} value={[]} />
     ),
   },
   {
@@ -84,12 +80,13 @@ const states: {
     ),
   },
   {
-    name: "a multiple field with chips",
+    name: "a multiple field with chips and badge",
     element: (
       <FieldForm
         name="fruits"
         label="Fruits"
-        isMultiple
+        multiple
+        showFooter
         options={fruits}
         value={["apple", "banana"]}
       />
@@ -108,7 +105,8 @@ const states: {
       <FieldForm
         name="fruits"
         label="Fruits"
-        isMultiple
+        multiple
+        showFooter
         options={fruits}
         value={["apple"]}
       />
@@ -116,12 +114,22 @@ const states: {
     drive: openWithHighlight,
   },
   {
-    name: "a standalone combobox with its list open on a highlight",
-    element: <ComboboxInput aria-label="Fruit" options={fruits} />,
-    drive: openWithHighlight,
+    name: "a grouped multiple field with its popover open",
+    element: (
+      <FieldForm
+        name="produce"
+        label="Produce"
+        multiple
+        showGroupCounts
+        showFooter
+        options={groupedFruits}
+        value={["apple"]}
+      />
+    ),
+    drive: () => fireEvent.click(screen.getByRole("combobox")),
   },
   {
-    name: "a field with its list open on text that matches nothing",
+    name: "a field with its popover open on text that matches nothing",
     element: <FieldForm name="fruit" label="Fruit" options={fruits} />,
     drive: openWithoutMatch,
   },
@@ -143,8 +151,21 @@ const states: {
       <FieldForm
         name="fruits"
         label="Fruits"
-        isMultiple
+        multiple
         error="Pick fewer fruits"
+        options={fruits}
+        value={["apple", "banana"]}
+      />
+    ),
+  },
+  {
+    name: "a read-only multiple field",
+    element: (
+      <FieldForm
+        name="fruits"
+        label="Fruits"
+        multiple
+        readOnly
         options={fruits}
         value={["apple", "banana"]}
       />
@@ -168,35 +189,10 @@ const states: {
       <FieldForm
         name="fruits"
         label="Fruits"
-        isMultiple
+        multiple
         disabled
         options={fruits}
         value={["apple", "banana"]}
-      />
-    ),
-  },
-  {
-    name: "a single field whose value lookup is pending",
-    element: (
-      <FieldForm
-        name="fruit"
-        label="Fruit"
-        options={fruits}
-        value="apple"
-        convertValueToItem={pendingLookup}
-      />
-    ),
-  },
-  {
-    name: "a multiple field whose value lookups are pending",
-    element: (
-      <FieldForm
-        name="fruits"
-        label="Fruits"
-        isMultiple
-        options={fruits}
-        value={["apple", "banana"]}
-        convertValueToItem={pendingLookup}
       />
     ),
   },
