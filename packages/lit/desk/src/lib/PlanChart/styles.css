@@ -8,6 +8,7 @@
   --line: var(--color-border-muted, light-dark(#d5d9de, #444950));
   --accent: var(--color-text-link, light-dark(#174bbb, #a9c5ff));
   --tint: color-mix(in srgb, var(--accent) 8%, var(--paper));
+  --positive: var(--color-text-positive, light-dark(#176941, #85d9b3));
   --warning: var(--color-text-warning, light-dark(#845200, #ffcb88));
   --gap: var(--grid-gutter, 1rem);
   color: var(--ink);
@@ -116,7 +117,23 @@ nav button[aria-pressed="true"] {
   margin-inline-start: auto;
   padding-block: 4px;
 }
-.tools button {
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 6px;
+  font-size: 13px;
+  color: var(--quiet);
+}
+.zoom input {
+  width: 6rem;
+  accent-color: var(--accent);
+}
+.zoom button {
+  min-width: 5ch;
+  font-variant-numeric: tabular-nums;
+}
+.tools > button {
   padding: 5px 10px;
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -209,6 +226,7 @@ footer {
   position: relative;
 }
 .diagram {
+  zoom: var(--graph-zoom, 1);
   position: relative;
   isolation: isolate;
   direction: ltr;
@@ -251,7 +269,7 @@ svg {
   content-visibility: auto;
   grid-template-rows: 16px 1fr 16px;
   padding: 6px 9px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--kind, var(--quiet));
   background: var(--paper);
   width: 172px;
   height: 86px;
@@ -271,13 +289,6 @@ svg {
 }
 .node-top code {
   max-width: 50%;
-}
-.node::before {
-  content: "";
-  position: absolute;
-  inset: 1px auto 1px 1px;
-  width: 3px;
-  background: var(--kind, var(--quiet));
 }
 .criteria {
   list-style: disc;
@@ -303,14 +314,30 @@ svg {
 }
 .node[data-state="done"] {
   color: var(--quiet);
-  background: transparent;
+  background: color-mix(in srgb, var(--positive) 10%, var(--paper));
 }
-.node:is([aria-pressed="true"], :hover) {
-  background: var(--tint);
-  border-color: var(--accent);
+.status[data-state="done"] {
+  color: var(--positive);
+}
+.node[data-state="waiting"] {
+  background: color-mix(in srgb, var(--quiet) 8%, var(--paper));
+}
+.node[data-state="owner"] {
+  background: color-mix(in srgb, var(--warning) 12%, var(--paper));
+}
+.node[data-state="doing"] {
+  background: color-mix(in srgb, var(--accent) 19%, var(--paper));
+}
+.node[data-state="doing"] .node-name {
+  font-weight: 700;
+}
+.node:hover {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
 }
 .node[aria-pressed="true"] {
-  box-shadow: inset 0 0 0 1px var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .node:focus-visible {
   outline-offset: 3px;

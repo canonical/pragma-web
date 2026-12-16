@@ -21,7 +21,7 @@ Rows need a unique ID and a `data-needs` attribute listing prerequisite IDs sepa
 
 ## Task kinds
 
-The edge and label identify the kind by colour. Code is blue, infrastructure teal, design purple, decisions amber, experiments pink and pull requests green. A symbol and a readable name repeat that information. Override the CSS colour using the optional `color` field. The kind describes the work and has no effect on readiness, dependencies or priority.
+The continuous 1px border and label identify the kind by colour. Code is blue, infrastructure teal, design purple, decisions amber, experiments pink and pull requests green. A symbol and a readable name repeat that information. Override the CSS colour using the optional `color` field. The kind describes the work and has no effect on readiness, dependencies or priority.
 
 | Key | Label | Example |
 | --- | --- | --- |
@@ -63,7 +63,9 @@ chart.tasks = [
 
 ## Graph controls
 
-Drag anywhere in the graph to pan, including over a task. You can drag a corner task to the centre of the canvas. Click a task to select it. Touch scrolling and keyboard navigation remain native.
+A green wash and check mark indicate completion. In-progress work has a stronger accent fill and a solid dot. Ready tasks use plain paper, waiting tasks a grey wash and dashed circle, and owner decisions an amber wash and diamond. Selection adds an outer ring.
+
+Use the zoom slider to scale the graph from 25% to 175% around the centre of the viewport. Click the percentage to reset. Drag anywhere in the graph to pan, including over a task. You can drag a corner task to the centre of the canvas. Click a task to select it. Touch scrolling and keyboard navigation remain native.
 
 Use **Details** to close the inspector and give the canvas the full width. Select another task and reopen Details to read its description and links. Set `hide-inspector` (`hideInspector` in JavaScript) to start closed.
 

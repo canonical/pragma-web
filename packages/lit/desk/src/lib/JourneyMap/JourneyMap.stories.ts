@@ -8,7 +8,7 @@ const journeys: Journey[] = [
   {
     id: "J1",
     label: "Where do I collect the cake?",
-    persona: "Organiser",
+    personas: ["Organiser", "Helper"],
     steps: [
       { job: "Find a task", note: "Start with Saturday’s errands." },
       {

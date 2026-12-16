@@ -32,7 +32,7 @@ export interface TaskKind {
   label: string;
   /** A short, decorative text mark. The label is always read aloud. */
   symbol: string;
-  /** CSS color for the task stripe and kind label. */
+  /** CSS color for the task border and kind label. */
   color?: string;
 }
 

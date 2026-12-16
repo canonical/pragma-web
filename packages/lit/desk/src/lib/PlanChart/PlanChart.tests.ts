@@ -90,6 +90,23 @@ describe("desk-plan-chart", () => {
     await chart.updateComplete;
     return chart;
   }
+  it("zooms the graph in place and resets to actual size", async () => {
+    const chart = await mount(tasks);
+    const root = chart.shadowRoot!;
+    const range = root.querySelector<HTMLInputElement>(".zoom input")!;
+    const node = root.querySelector(".node")!;
+    const scale = () =>
+      node
+        .closest<HTMLElement>(".canvas")
+        ?.style.getPropertyValue("--graph-zoom");
+    range.value = "50";
+    range.dispatchEvent(new Event("input"));
+    expect(scale()).toBe("0.5");
+    expect(range.getAttribute("aria-valuetext")).toBe("50%");
+    root.querySelector<HTMLButtonElement>(".zoom button")!.click();
+    expect(range.value).toBe("100");
+    expect(scale()).toBe("1");
+  });
   it("keeps the selection while the inspector is closed and combines toggles", async () => {
     const chart = await mount(
       tasks.map((task, i) => ({ ...task, period: i < 2 ? "0.1" : "0.2" })),

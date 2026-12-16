@@ -25,6 +25,8 @@ const selectors: Record<string, string> = {
   "acceptance criterion": ".criteria li",
   "period heading": ".period",
   "period toggle": ".period-toggle",
+  "zoom range": ".zoom input",
+  "zoom reset": ".zoom button",
   validation: "[role=alert]",
   canvas: ".canvas",
   diagram: ".diagram",

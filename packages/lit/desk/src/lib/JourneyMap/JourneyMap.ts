@@ -1,7 +1,7 @@
 import { html, LitElement, nothing, svg, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { styleMap } from "lit/directives/style-map.js";
-import { journeyGraph } from "./graph.js";
+import { journeyGraph, peopleFor } from "./graph.js";
 import styles from "./styles.css?inline";
 import type {
   Journey,
@@ -65,7 +65,7 @@ export default class JourneyMap extends LitElement implements JourneyMapProps {
   private line(journey: Journey) {
     return html`<article>
       <div class="goal">
-        <p><code>${journey.id}</code> ${journey.persona}</p>
+        <p><code>${journey.id}</code> ${peopleFor(journey).join(", ")}</p>
         <h3>${journey.label}</h3>
         ${journey.proposed ? html`<small>Proposed order</small>` : nothing}
       </div>
@@ -90,7 +90,7 @@ export default class JourneyMap extends LitElement implements JourneyMapProps {
   }
 
   private network(jobs: string[], selected?: string) {
-    const { height, endpoints, routeY, personY } = journeyGraph(
+    const { height, endpoints, routeY, personY, participants } = journeyGraph(
       this.journeys,
       jobs,
     );
@@ -101,7 +101,7 @@ export default class JourneyMap extends LitElement implements JourneyMapProps {
       selected
         ? j.steps.some((s) => s.job === selected)
         : person
-          ? j.persona === person
+          ? (participants.get(j)?.includes(person) ?? false)
           : !route || j === route;
     const edge = (
       x: number,
@@ -110,19 +110,20 @@ export default class JourneyMap extends LitElement implements JourneyMapProps {
       v: number,
       j: Journey,
       job?: string,
+      actor?: string,
     ) => {
       const mid = (x + u) / 2;
-      return svg`<path data-hit=${matches(j) && (!job || !selected || selected === job)} data-proposed=${!!j.proposed} d=${"M" + x + " " + y + "C" + mid + " " + y + " " + mid + " " + v + " " + u + " " + v}/>`;
+      return svg`<path data-hit=${(!person || !actor || actor === person) && matches(j) && (!job || !selected || selected === job)} data-proposed=${!!j.proposed} d=${"M" + x + " " + y + "C" + mid + " " + y + " " + mid + " " + v + " " + u + " " + v}/>`;
     };
     return html`<div class="scroll" tabindex="0" role="region" aria-label="Personas, journeys and jobs">
       <div class="network" data-focused=${focused}>
         <div class="headings"><strong>Personas</strong><strong>Journeys</strong><strong>Jobs</strong></div>
         <div class="routes" style=${styleMap({ height: height + "px" })}>
           <svg aria-hidden="true" viewBox=${"0 0 1000 " + height} preserveAspectRatio="none">
-            ${Array.from(routeY, ([j, y]) => edge(160, personY.get(j.persona) ?? 0, 250, y, j))}
+            ${Array.from(routeY, ([j, y]) => participants.get(j)?.map((name) => edge(160, personY.get(name) ?? 0, 250, y, j, undefined, name)))}
             ${endpoints.map((t) => t.ports.map((port) => edge(550, routeY.get(port.route) ?? 0, 730, port.y, port.route, t.job)))}
           </svg>
-          ${Array.from(personY, ([name, y]) => html`<button type="button" class="person" style=${styleMap({ top: y + "px" })} data-hit=${this.journeys.some((j) => j.persona === name && matches(j))} aria-pressed=${name === person} @click=${() => this.trace(person === name ? undefined : name)}><span>${name}</span></button>`)}
+          ${Array.from(personY, ([name, y]) => html`<button type="button" class="person" style=${styleMap({ top: y + "px" })} data-hit=${person ? name === person : this.journeys.some((j) => participants.get(j)?.includes(name) && matches(j))} aria-pressed=${name === person} @click=${() => this.trace(person === name ? undefined : name)}><span>${name}</span></button>`)}
           ${Array.from(
             routeY,
             ([
@@ -159,7 +160,7 @@ export default class JourneyMap extends LitElement implements JourneyMapProps {
           ${this.journeys.map(
             (
               journey,
-            ) => html`<th scope="col"><code>${journey.id}</code> ${journey.persona}
+            ) => html`<th scope="col"><code>${journey.id}</code> ${peopleFor(journey).join(", ")}
             <small>${journey.label}</small>
             ${journey.proposed ? html`<small>Proposed order</small>` : nothing}
           </th>`,

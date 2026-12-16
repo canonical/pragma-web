@@ -6,15 +6,17 @@ export interface JourneyStep {
   note?: string;
 }
 
-export interface Journey {
+export type Journey = {
   id: string;
   /** A question or goal in the person's own words. */
   label: string;
-  persona: string;
   steps: readonly JourneyStep[];
   /** Display the order as a hypothesis until it has been confirmed. */
   proposed?: boolean;
-}
+} & (
+  | { persona: string; personas?: never }
+  | { personas: readonly string[]; persona?: never }
+);
 
 export type JourneyView = "graph" | "lines" | "grid";
 export interface JourneyMapProps {

@@ -14,6 +14,12 @@ node:
               role: navigation
               edges:
                 - node:
+                    role: zoom range
+                  relation: { cardinality: "0..1" }
+                - node:
+                    role: zoom reset
+                  relation: { cardinality: "0..1" }
+                - node:
                     role: inspector toggle
                   relation: { cardinality: "1" }
                 - node:

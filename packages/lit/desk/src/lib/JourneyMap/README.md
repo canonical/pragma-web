@@ -1,6 +1,6 @@
 # Journey map
 
-Import `@canonical/lit-desk/JourneyMap`. Each journey gives a persona a goal and an ordered sequence of jobs. Reusing the same job name connects journeys. Supply jobs separately to include uncovered work. The default slot stays visible without data.
+Import `@canonical/lit-desk/JourneyMap`. Each journey has a goal and an ordered sequence of jobs. Use `persona: "Reviewer"` for one person or `personas: ["Reviewer", "Editor"]` for a shared goal. Each name has its own connection to the same journey. Reusing the same job name connects journeys. Supply jobs separately to include uncovered work. The default slot stays visible without data.
 
 ```html
 <desk-journey-map label="Find a decision">
@@ -10,7 +10,7 @@ Import `@canonical/lit-desk/JourneyMap`. Each journey gives a persona a goal and
   const map = document.querySelector("desk-journey-map");
   map.jobs = ["Search", "Read", "Respond"];
   map.journeys = [{
-    id: "J1", label: "Check what changed", persona: "Reviewer",
+    id: "J1", label: "Check what changed", personas: ["Reviewer", "Editor"],
     proposed: true,
     steps: [{job:"Search"}, {job:"Read", frame:"plan.html#review"}]
   }];

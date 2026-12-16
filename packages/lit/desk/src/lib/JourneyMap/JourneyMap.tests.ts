@@ -57,6 +57,44 @@ describe("desk-journey-map", () => {
     await click(".summary button");
     expect(root.querySelectorAll("article")).toHaveLength(0);
   });
+  it("connects several people to one journey without repeating visits", async () => {
+    const map = await mount();
+    map.view = "graph";
+    map.journeys = [
+      {
+        id: "J",
+        label: "Publish",
+        personas: ["Author", "Reviewer", "Author"],
+        steps: [{ job: "Open" }],
+      },
+    ];
+    await map.updateComplete;
+    const root = map.shadowRoot!;
+    const people = root.querySelectorAll<HTMLButtonElement>(".person");
+    expect(people).toHaveLength(2);
+    expect(
+      Number.parseFloat(people[1].style.top) -
+        Number.parseFloat(people[0].style.top),
+    ).toBeGreaterThanOrEqual(64);
+    expect(root.querySelectorAll(".route")).toHaveLength(1);
+    expect(root.querySelectorAll(".order")).toHaveLength(1);
+    expect(root.querySelectorAll("path")).toHaveLength(3);
+    for (const person of people) {
+      person.click();
+      await map.updateComplete;
+      expect(root.querySelectorAll("article")).toHaveLength(1);
+      expect(root.querySelectorAll("path[data-hit=true]")).toHaveLength(2);
+    }
+    root.querySelector<HTMLButtonElement>(".route")!.click();
+    await map.updateComplete;
+    expect(root.querySelectorAll(".person[data-hit=true]")).toHaveLength(2);
+    expect(root.querySelectorAll("path[data-hit=true]")).toHaveLength(3);
+    map.view = "grid";
+    await map.updateComplete;
+    expect(root.querySelector("thead")?.textContent).toContain(
+      "Author, Reviewer",
+    );
+  });
   it("counts unique jobs and identifies a gap", async () => {
     const map = await mount();
     expect(map.shadowRoot?.querySelector(".summary")?.textContent).toContain(

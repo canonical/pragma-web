@@ -258,6 +258,28 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     return html`<button type="button" class=${name} aria-pressed=${pressed} ?disabled=${disabled} @click=${action}>${label}</button>`;
   }
 
+  // Scale the existing diagram without rendering every task on each input.
+  private zoom = 100;
+  private scaleGraph(value: number) {
+    const canvas = this.renderRoot.querySelector<HTMLElement>(".canvas");
+    if (!canvas) return;
+    // The half-viewport gutters put the diagram origin at the canvas centre.
+    const ratio = value / this.zoom;
+    const left = canvas.scrollLeft * ratio;
+    const top = canvas.scrollTop * ratio;
+    this.zoom = value;
+    canvas.style.setProperty("--graph-zoom", String(value / 100));
+    canvas.scrollTo({ left, top });
+    const slider =
+      this.renderRoot.querySelector<HTMLInputElement>(".zoom input");
+    const reset = this.renderRoot.querySelector(".zoom button");
+    if (slider) {
+      slider.value = String(value);
+      slider.setAttribute("aria-valuetext", value + "%");
+    }
+    if (reset?.lastChild) reset.lastChild.nodeValue = value + "%";
+  }
+
   private toolbar(graph: PlanGraph, done: number) {
     return html`<header>
       <h2>${this.label}</h2>
@@ -275,6 +297,15 @@ export default class PlanChart extends LitElement implements PlanChartProps {
           }}>${views[view]}</button>`,
       )}
       <div class="tools">
+        ${
+          this.view === "graph"
+            ? html`<div class="zoom">
+          <input type="range" min="25" max="175" step="5" aria-label="Graph zoom" aria-valuetext=${this.zoom + "%"} .value=${String(this.zoom)}
+            @input=${(event: Event) => this.scaleGraph((event.currentTarget as HTMLInputElement).valueAsNumber)}>
+          <button type="button" aria-label="Reset zoom to 100%" title="Reset zoom" @click=${() => this.scaleGraph(100)}>${this.zoom + "%"}</button>
+        </div>`
+            : nothing
+        }
         ${this.toggle("hide-done", "Hide done", this.hideDone, () => {
           this.hideDone = !this.hideDone;
         })}
@@ -496,7 +527,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     if (!graph)
       return html`<section aria-label=${this.label}>
       <div role="alert">${issues.map((issue) => html`<p>${issue}</p>`)}</div>
-      <div class="canvas" tabindex="0" role="region" aria-label="Unordered tasks">${this.table(tasks)}</div>
+      <div class="canvas" style=${styleMap({ "--graph-zoom": String(this.zoom / 100) })} tabindex="0" role="region" aria-label="Unordered tasks">${this.table(tasks)}</div>
     </section>`;
     const done = tasks.filter((t) => t.state === "done").length;
     const visible = tasks.filter(
