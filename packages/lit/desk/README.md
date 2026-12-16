@@ -38,3 +38,15 @@ The menu and page canvas scroll separately. Breadcrumbs, the grid switch, color 
 Run bun run build before bun link in this package. In a consumer project run bun link @canonical/lit-desk and copy the two files from node_modules/@canonical/lit-desk/dist. Refresh both files together after rebuilding. Keep attribution with redistributed copies.
 
 Run bun run storybook for the shared Pragma Lit preview, including its theme, layout, density and accessibility controls. The host selector defaults to Pragma. Choose Standalone or Custom host to exercise the same elements without the Pragma stylesheet. The published desk bundle never imports that stylesheet. Run bun run check and bun run test for syntax, types, strict anatomy validation and rendered contracts. Anatomy URIs are local identifiers pending catalog registration. A repeated node represents any number of rows, irrespective of how a data algorithm computes their positions.
+
+## Data views
+
+| Question | Component |
+| --- | --- |
+| What work can proceed and what blocks it? | [Plan chart](src/lib/PlanChart/README.md) |
+| What does each person need to do, and where do journeys overlap? | [Journey map](src/lib/JourneyMap/README.md) |
+| How do adjacent layers of a model relate? | [Layer stack](src/lib/LayerStack/README.md) |
+| Which layer handles each message? | [Request stack](src/lib/RequestStack/README.md) |
+| Which verbs apply to each entity and how are they invoked? | [Grammar table](src/lib/GrammarTable/README.md) |
+
+Keep the underlying account of the work in ordinary markup where possible. Each view accepts a fallback in its default slot. With valid data the rendered view replaces that slot.

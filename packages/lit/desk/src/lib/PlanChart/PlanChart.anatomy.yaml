@@ -1,0 +1,75 @@
+node:
+  uri: apps.component.desk_plan_chart
+  edges:
+    - node:
+        role: fallback
+      relation: { slotName: default, cardinality: "0..*" }
+    - node:
+        role: plan
+        edges:
+          - node:
+              role: header
+            relation: { cardinality: "0..1" }
+          - node:
+              role: navigation
+              edges:
+                - node:
+                    role: zoom range
+                  relation: { cardinality: "0..1" }
+                - node:
+                    role: zoom reset
+                  relation: { cardinality: "0..1" }
+                - node:
+                    role: inspector toggle
+                  relation: { cardinality: "1" }
+                - node:
+                    role: filter toggle
+                  relation: { cardinality: "1..*" }
+                - node:
+                    role: period toggle
+                  relation: { cardinality: "0..1" }
+                - node:
+                    role: view choice
+                  relation: { cardinality: "1..*" }
+            relation: { cardinality: "0..1" }
+          - node:
+              role: validation
+            relation: { cardinality: "0..1" }
+          - node:
+              role: canvas
+              edges:
+                - node:
+                    role: diagram
+                    edges:
+                      - node:
+                          role: period heading
+                        relation: { cardinality: "0..*" }
+                      - node:
+                          role: lane
+                        relation: { cardinality: "0..*" }
+                      - node:
+                          role: connections
+                          edges:
+                            - node:
+                                role: dependency
+                              relation: { cardinality: "0..*" }
+                        relation: { cardinality: "1" }
+                      - node:
+                          role: task
+                        relation: { cardinality: "1..*" }
+                  relation: { cardinality: "0..1" }
+                - node:
+                    role: priorities
+                  relation: { cardinality: "0..1" }
+                - node:
+                    role: table
+                  relation: { cardinality: "0..1" }
+            relation: { cardinality: "0..1" }
+          - node:
+              role: inspector
+              edges:
+                - node:
+                    role: acceptance criterion
+                  relation: { cardinality: "0..*" }
+            relation: { cardinality: "0..1" }
+      relation: { cardinality: "0..1" }
