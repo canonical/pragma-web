@@ -1,0 +1,23 @@
+node:
+  uri: apps.component.desk_frame
+  styles:
+    layout.type: grid
+  edges:
+    - node:
+        role: artwork
+        edges:
+          - node: { role: surface }
+            relation: { slotName: default, cardinality: "1..*" }
+      relation: { cardinality: "1" }
+    - node:
+        role: legend
+        edges:
+          - node: { role: reference }
+            relation: { cardinality: "0..1" }
+          - node: { role: caption }
+            relation: { slotName: caption, cardinality: "0..1" }
+          - node: { role: notes }
+            relation: { slotName: notes, cardinality: "0..*" }
+          - node: { role: full size link }
+            relation: { cardinality: "0..1" }
+      relation: { cardinality: "1" }

@@ -18,5 +18,4 @@ export interface GroupControlledRadioProps<T> extends BaseProps {
 }
 
 export type RadioProps<T = BaseProps["value"]> =
-  | CheckedControlledRadioProps<T>
-  | GroupControlledRadioProps<T>;
+  CheckedControlledRadioProps<T> | GroupControlledRadioProps<T>;

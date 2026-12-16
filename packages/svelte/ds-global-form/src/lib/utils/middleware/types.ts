@@ -3,9 +3,7 @@ import type { FieldValidator } from "../owner/index.js";
 
 /** A control whose value `validateRemotely` checks. */
 export type ValidatedControl =
-  | HTMLInputElement
-  | HTMLTextAreaElement
-  | HTMLSelectElement;
+  HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
 /** When `validateRemotely` checks a value, and how long it waits for an answer. */
 export type RemoteValidationOptions = {

@@ -586,8 +586,7 @@ export interface SubjectObserver<TValue> {
 }
 
 export type SubjectSubscriber<TValue> =
-  | SubjectObserver<TValue>
-  | ((value: TValue) => void);
+  SubjectObserver<TValue> | ((value: TValue) => void);
 
 export interface Subject<TValue> {
   next(value: TValue): void;

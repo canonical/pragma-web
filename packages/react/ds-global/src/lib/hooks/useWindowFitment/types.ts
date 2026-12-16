@@ -75,10 +75,7 @@ export type WindowFitmentDirection = "top" | "bottom" | "left" | "right";
  * dir-invariant (`block-start` = top, `block-end` = bottom).
  */
 export type WindowFitmentSide =
-  | "inline-start"
-  | "inline-end"
-  | "block-start"
-  | "block-end";
+  "inline-start" | "inline-end" | "block-start" | "block-end";
 
 /**
  * Where the popup sits along the cross-axis of its side (Floating-UI's alignment

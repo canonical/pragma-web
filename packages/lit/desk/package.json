@@ -1,0 +1,97 @@
+{
+  "name": "@canonical/lit-desk",
+  "description": "Composable Lit components for hand-written desks",
+  "version": "0.51.0",
+  "type": "module",
+  "main": "dist/esm/index.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js"
+    },
+    "./page": {
+      "types": "./dist/types/utilities/page.d.ts",
+      "import": "./dist/esm/page.js"
+    },
+    "./Menu": {
+      "types": "./dist/types/lib/Menu/index.d.ts",
+      "import": "./dist/esm/Menu.js"
+    },
+    "./Frame": {
+      "types": "./dist/types/lib/Frame/index.d.ts",
+      "import": "./dist/esm/Frame.js"
+    },
+    "./MotionFrame": {
+      "types": "./dist/types/lib/MotionFrame/index.d.ts",
+      "import": "./dist/esm/MotionFrame.js"
+    },
+    "./Gallery": {
+      "types": "./dist/types/lib/Gallery/index.d.ts",
+      "import": "./dist/esm/Gallery.js"
+    },
+    "./desk.css": "./dist/desk.css"
+  },
+  "files": [
+    "dist",
+    "src/lib/**/*.anatomy.yaml",
+    "src/lib/**/*.md"
+  ],
+  "author": {
+    "email": "webteam@canonical.com",
+    "name": "Canonical Webteam"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/canonical/pragma-web"
+  },
+  "license": "LGPL-3.0",
+  "bugs": {
+    "url": "https://github.com/canonical/pragma-web/issues"
+  },
+  "homepage": "https://github.com/canonical/pragma-web#readme",
+  "scripts": {
+    "build": "vite build && tsc --emitDeclarationOnly -p tsconfig.build.json && node bundle.mjs",
+    "build:all": "bun run build && bun run build:storybook",
+    "build:storybook": "storybook build",
+    "check": "bun run check:biome && bun run check:ts && bun run check:anatomy && bun run check:webarchitect",
+    "check:fix": "bun run check:biome:fix && bun run check:ts",
+    "check:biome": "biome check",
+    "check:biome:fix": "biome check --write",
+    "check:ts": "tsc --noEmit",
+    "check:webarchitect": "webarchitect library",
+    "storybook": "storybook dev -p 6011 --no-open --host 127.0.0.1",
+    "test": "vitest run",
+    "test:all": "bun run test",
+    "test:watch": "vitest",
+    "check:anatomy": "node check-anatomy.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@canonical/anatomy-dsl": "^0.51.0",
+    "@canonical/biome-config": "^0.51.0",
+    "@canonical/storybook-config": "^0.51.0",
+    "@canonical/styles": "^0.51.0",
+    "@canonical/typescript-config-lit": "^0.51.0",
+    "@canonical/webarchitect": "^0.51.0",
+    "@chromatic-com/storybook": "^5.0.1",
+    "@storybook/web-components-vite": "^10.6.0",
+    "@types/node": "^26.0.0",
+    "happy-dom": "^21.0.0",
+    "storybook": "^10.6.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.0.1",
+    "vitest": "^5.0.0",
+    "yaml": "^2.8.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": true,
+  "dependencies": {
+    "lit": "^3.3.2",
+    "@canonical/motion-control": "^0.51.0",
+    "@canonical/ds-types": "^0.51.0"
+  }
+}

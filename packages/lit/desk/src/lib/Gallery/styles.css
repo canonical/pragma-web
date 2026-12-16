@@ -1,0 +1,36 @@
+:host {
+  --art-gap: var(--grid-gutter, 1rem);
+  --art-min: calc(4 * var(--grid-col-min, 100px) + 3 * var(--art-gap));
+  --pair-width: max(var(--art-min), (100% - var(--art-gap)) / 2);
+  display: grid;
+  grid-column: 1 / -1;
+  min-width: 0;
+  column-gap: var(--art-gap);
+  grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, var(--pair-width)), 1fr)
+    );
+}
+:host([layout="wall"]) {
+  grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, var(--art-min)), 1fr)
+    );
+}
+:host([layout="study"]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* A subgrid clamps a two-track landscape to one track on a small canvas. */
+slot {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
+  row-gap: var(--space-600, 3rem);
+}
+::slotted([data-landscape]) {
+  grid-column: 1 / -1;
+}
+:host([layout="wall"]) ::slotted([data-landscape]) {
+  grid-column: span 2;
+}

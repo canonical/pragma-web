@@ -103,10 +103,7 @@ export type QueryClause =
  * - `set-and-unset`: a field asked both to hold a value and to hold none.
  */
 export type QueryContradictionKind =
-  | "disjoint-options"
-  | "different-text"
-  | "crossed-bounds"
-  | "set-and-unset";
+  "disjoint-options" | "different-text" | "crossed-bounds" | "set-and-unset";
 
 /**
  * Conjuncts on one field that cannot all hold, so the query matches

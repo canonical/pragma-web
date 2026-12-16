@@ -176,12 +176,7 @@ export type FileRole =
 
 /** What one export carries: a type, a function, a value, a class or a re-export. */
 export type ExportKind =
-  | "type"
-  | "function"
-  | "value"
-  | "class"
-  | "reexport"
-  | "unknown";
+  "type" | "function" | "value" | "class" | "reexport" | "unknown";
 
 /** How a local binding is declared, as the declaration rule tells them apart. */
 export type BindingForm =

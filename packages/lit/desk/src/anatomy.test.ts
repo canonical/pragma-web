@@ -1,0 +1,103 @@
+import type { Node } from "@canonical/anatomy-dsl";
+import { describe, expect, it } from "vitest";
+import { components, readSpec, validate } from "../check-anatomy.mjs";
+import "./index.js";
+
+const selectors: Record<string, string> = {
+  header: "header",
+  "collapse button": "button",
+  "search field": "label",
+  "search input": "input",
+  "clear button": "button",
+  navigation: "nav",
+  "back button": ".back",
+  "search result count": "[role=status]",
+  item: "li",
+  artwork: "[part=artwork]",
+  player: "[part=player]",
+  "error message": "[role=status]",
+  legend: "[part=legend]",
+  reference: "[part=reference]",
+  "full size link": "[part=open]",
+};
+function match(node: Node, root: Element | ShadowRoot) {
+  for (const { target, relation } of node.edges ?? []) {
+    if (relation.slotName) {
+      const slot = root.querySelector<HTMLSlotElement>(
+        relation.slotName === "default"
+          ? "slot:not([name])"
+          : 'slot[name="' + relation.slotName + '"]',
+      );
+      expect(slot, relation.slotName).toBeTruthy();
+      const assigned = slot?.assignedElements() ?? [];
+      if (relation.cardinality.startsWith("1"))
+        expect(assigned.length).toBeGreaterThan(0);
+      if (relation.cardinality.endsWith("1"))
+        expect(assigned.length).toBeLessThanOrEqual(1);
+      if ("discriminator" in target) {
+        const allowed = target.cases.map((c) =>
+          c.value.split(".").at(-1)?.replaceAll("_", "-"),
+        );
+        expect(assigned.map((e) => e.localName).sort()).toEqual(allowed.sort());
+      }
+      continue;
+    }
+    if ("discriminator" in target) throw new Error("Unmapped switch");
+    const role = target.type === "anonymous" ? target.role : target.uri;
+    const selector = selectors[role];
+
+    expect(selector, role).toBeTruthy();
+    const hits = Array.from(root.querySelectorAll(selector));
+    if (relation.cardinality.startsWith("1"))
+      expect(hits.length, role).toBeGreaterThan(0);
+    if (relation.cardinality.endsWith("1"))
+      expect(hits.length, role).toBeLessThanOrEqual(1);
+    for (const hit of hits) match(target, hit);
+  }
+}
+
+function expectedSlots(node: Node): string[] {
+  return (node.edges ?? []).flatMap(({ relation, target }) => [
+    ...(relation.slotName ? [relation.slotName] : []),
+    ...("discriminator" in target ? [] : expectedSlots(target)),
+  ]);
+}
+
+describe("Anatomy contracts", () => {
+  for (const component of components)
+    it(component + " matches its published tree", async () => {
+      const spec = readSpec(component);
+      const tag = spec.uri.split(".").at(-1)?.replaceAll("_", "-") ?? "";
+      const host = document.createElement(tag);
+      if (tag === "desk-gallery")
+        host.innerHTML =
+          "<desk-frame></desk-frame><desk-motion-frame></desk-motion-frame>";
+      if (tag.endsWith("-frame"))
+        host.innerHTML = '<div>Drawing</div><span slot="caption">Study</span>';
+      document.body.append(host);
+      try {
+        if (tag === "desk-menu") host.setAttribute("searchable", "");
+        await (host as import("lit").LitElement).updateComplete;
+        const root = host.shadowRoot!;
+        expect(root).toBeTruthy();
+        match(spec, root);
+        const actual = Array.from(
+          root.querySelectorAll("slot"),
+          (slot) => slot.name || "default",
+        );
+        expect(actual.sort()).toEqual(expectedSlots(spec).sort());
+      } finally {
+        host.remove();
+      }
+    });
+  it.each([
+    "typo: 1",
+    "edges: [{node: {role: item}, relation: {cardinality: maybe}}]",
+    "styles: {layout.typo: grid}",
+    "uri: duplicate",
+  ])("rejects invalid YAML or structure (%s)", (field) => {
+    expect(() =>
+      validate("Menu", "node:\n  uri: apps.component.desk_menu\n  " + field),
+    ).toThrow();
+  });
+});

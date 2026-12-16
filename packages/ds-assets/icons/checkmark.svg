@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-    <g id="checkmark">
-        <path d="M11.9191 3.524L13.1261 4.414L6.65414 13.2L2.99414 9.32L4.08614 8.29L6.51214 10.861L11.9191 3.524Z" fill="currentColor"/>
-    </g>
+  <g id="checkmark">
+    <path d="M14.5303 4.53027L6.00977 13.0508L1.47949 8.69043L2.52051 7.60938L5.98926 10.9492L13.4697 3.46973L14.5303 4.53027Z" fill="currentColor"/>
+  </g>
 </svg>

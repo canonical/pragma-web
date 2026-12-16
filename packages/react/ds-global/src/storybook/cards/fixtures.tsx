@@ -100,12 +100,7 @@ export const fixtureCards = (
 
 /** MAAS machine life-cycle states. */
 type MaasStatus =
-  | "Deployed"
-  | "Ready"
-  | "Allocated"
-  | "Deploying"
-  | "Commissioning"
-  | "Failed";
+  "Deployed" | "Ready" | "Allocated" | "Deploying" | "Commissioning" | "Failed";
 
 /**
  * Map a MAAS status to a Badge severity colour. A finished deployment takes
