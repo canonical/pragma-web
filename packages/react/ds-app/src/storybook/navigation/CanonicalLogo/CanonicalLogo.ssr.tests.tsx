@@ -6,6 +6,6 @@ describe("CanonicalLogo SSR", () => {
   it("renders without hydration errors", () => {
     const html = renderToString(<CanonicalLogo />);
     expect(html).toContain("ds canonical-logo");
-    expect(html).toContain("Canonical");
+    expect(html).toContain("mark");
   });
 });

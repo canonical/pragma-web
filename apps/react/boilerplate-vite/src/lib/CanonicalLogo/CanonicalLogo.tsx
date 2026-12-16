@@ -1,5 +1,3 @@
-import { useTranslation } from "@canonical/i18n-react";
-import { Link } from "@canonical/router-react";
 import type { ReactElement } from "react";
 import type { CanonicalLogoProps } from "./types.js";
 import "./styles.css";
@@ -7,8 +5,10 @@ import "./styles.css";
 const componentCssClassName = "ds canonical-logo";
 
 /**
- * The brand of the dashboard's side navigation: the brand-orange rectangle
- * with the circle-of-friends mark, linking to the dashboard's overview.
+ * The brand of the dashboard's side navigation: the circle-of-friends glyph
+ * the side navigation seats in its brand-orange logo tag. Decorative — the
+ * application name beside it names the logo link, which the side navigation
+ * renders.
  *
  * It mirrors the `CanonicalLogo` story helper of `@canonical/react-ds-app`,
  * which the package does not export. The mark is inline SVG rather than an
@@ -20,14 +20,10 @@ export default function CanonicalLogo({
   className,
   ...props
 }: CanonicalLogoProps): ReactElement {
-  const { t } = useTranslation();
-
   return (
-    <Link
+    <span
       {...props}
-      aria-label={t("dashboard.nav.home")}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
-      to="dashboard"
     >
       <svg
         aria-hidden="true"
@@ -42,6 +38,6 @@ export default function CanonicalLogo({
         <path d="M48.9,39.31a11.58,11.58,0,0,1,4,6.25,26.64,26.64,0,0,0,1.36-31.63,11.47,11.47,0,0,1-4.7,5.54A19.73,19.73,0,0,1,48.9,39.31Z" />
         <path d="M9.68,15.85a11.44,11.44,0,0,1,2.4.25,11.72,11.72,0,0,1,3.77,1.54,19.73,19.73,0,0,1,16-8.56,12.15,12.15,0,0,1,.22-1.9h0a11.75,11.75,0,0,1,2.34-4.89A26.9,26.9,0,0,0,8.82,15.88C9.11,15.86,9.39,15.85,9.68,15.85Z" />
       </svg>
-    </Link>
+    </span>
   );
 }

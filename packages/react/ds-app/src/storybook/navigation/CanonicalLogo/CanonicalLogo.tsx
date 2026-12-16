@@ -6,26 +6,22 @@ import "./styles.css";
 const componentCssClassName = "ds canonical-logo";
 
 /**
- * Canonical logo placeholder for story brand slots: a portrait brand-orange
- * rectangle (`--color-background-logo`) that fills the start column and the full
- * header height (flush to the top, extending to the bottom), with the
- * circle-of-friends mark seated on the baseline grid inside it. A stand-in for
- * the real Canonical logo while app-shell rhythm is aligned.
+ * Canonical logo placeholder for story brand slots: the circle-of-friends
+ * glyph the SideNavigation header seats at the foot of its brand-coloured
+ * logo tag. Decorative — the application name beside it names the logo
+ * link. A stand-in for the real Canonical logo.
  */
 const CanonicalLogo = ({
-  href = "/",
   className,
   ...props
 }: CanonicalLogoProps): React.ReactElement => {
   return (
-    <a
+    <span
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
-      href={href}
-      aria-label="Home"
       {...props}
     >
-      <img src={CANONICAL_LOGO} alt="Canonical" className="mark" />
-    </a>
+      <img src={CANONICAL_LOGO} alt="" className="mark" />
+    </span>
   );
 };
 
