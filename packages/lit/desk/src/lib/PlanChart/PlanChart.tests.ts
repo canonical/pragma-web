@@ -1,0 +1,392 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { componentReleases, instrument } from "./portfolios.example.js";
+import "./PlanChart.js";
+import layout from "./layout.js";
+import { analysePlan, tasksFromTable } from "./plan.js";
+import type { PlanTask } from "./types.js";
+
+const tasks: PlanTask[] = [
+  { id: "A", label: "Agree", band: "Design", kind: "decision", state: "done" },
+  {
+    id: "B",
+    label: "Prototype",
+    band: "Design",
+    kind: "design",
+    needs: ["A"],
+    state: "doing",
+  },
+  { id: "C", label: "Show the flow", band: "Product", needs: ["B"] },
+  {
+    id: "D",
+    label: "Publish notes",
+    band: "Product",
+    kind: "docs",
+    needs: ["B"],
+    duration: 4,
+  },
+  {
+    id: "E",
+    label: "Launch",
+    band: "Release",
+    kind: "infra",
+    needs: ["C", "D"],
+  },
+];
+
+describe("dependency model", () => {
+  it("finds the weighted remaining path and counts a downstream join once", () => {
+    const { graph } = analysePlan([...tasks].reverse());
+    expect([...(graph?.critical ?? [])]).toEqual(["B", "D", "E"]);
+    expect(graph?.total).toBe(6);
+    expect(graph?.impact.get("B")?.size).toBe(3);
+    const task = graph?.byId.get("E");
+    if (!task) throw new Error("Missing launch task");
+    expect(graph?.progress(task)).toBe("waiting");
+    expect(tasks[2]).not.toHaveProperty("state");
+  });
+  it("relayouts from the visible subset without disconnecting unfinished tasks", () => {
+    const { graph, tasks: rows } = analysePlan(tasks);
+    if (!graph) throw new Error("Missing graph");
+    const all = layout(graph, rows);
+    const folded = layout(graph, rows.slice(1));
+    expect(folded.width).toBeLessThan(all.width);
+    expect(folded.links).toHaveLength(4);
+    for (const node of folded.nodes.values()) {
+      for (const other of folded.nodes.values()) {
+        if (node.task.id !== other.task.id)
+          expect(node.x !== other.x || node.y !== other.y).toBeTruthy();
+      }
+    }
+  });
+  it("diagnoses missing IDs, duplicate nodes, cycles and invalid durations separately", () => {
+    expect(analysePlan([tasks[2]]).issues.join()).toContain("missing task B");
+    expect(analysePlan([tasks[0], tasks[0]]).issues.join()).toContain(
+      "Duplicate",
+    );
+    expect(
+      analysePlan([{ ...tasks[0], needs: ["A"] }]).issues.join(),
+    ).toContain("cycle");
+    expect(
+      analysePlan([{ ...tasks[0], duration: -2 }]).issues.join(),
+    ).toContain("positive");
+  });
+  it("does not mark unfamiliar states ready", () => {
+    const root = document.createElement("table");
+    root.innerHTML =
+      '<tr id="Q" data-needs=""><td class="s">Awaiting a review</td></tr>';
+    expect(tasksFromTable(root)[0].state).toBe("unknown");
+  });
+});
+
+describe("desk-plan-chart", () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+    location.hash = "";
+  });
+  async function mount(input?: PlanTask[]) {
+    const chart = document.createElement("desk-plan-chart");
+    chart.tasks = input;
+    document.body.append(chart);
+    await chart.updateComplete;
+    return chart;
+  }
+  it("zooms the graph in place and resets to actual size", async () => {
+    const chart = await mount(tasks);
+    const root = chart.shadowRoot!;
+    const range = root.querySelector<HTMLInputElement>(".zoom input")!;
+    const node = root.querySelector(".node")!;
+    const scale = () =>
+      node
+        .closest<HTMLElement>(".canvas")
+        ?.style.getPropertyValue("--graph-zoom");
+    range.value = "50";
+    range.dispatchEvent(new Event("input"));
+    expect(scale()).toBe("0.5");
+    expect(range.getAttribute("aria-valuetext")).toBe("50%");
+    root.querySelector<HTMLButtonElement>(".zoom button")!.click();
+    expect(range.value).toBe("100");
+    expect(scale()).toBe("1");
+  });
+  it("keeps the selection while the inspector is closed and combines toggles", async () => {
+    const chart = await mount(
+      tasks.map((task, i) => ({ ...task, period: i < 2 ? "0.1" : "0.2" })),
+    );
+    const root = chart.shadowRoot!;
+    async function click(selector: string) {
+      root.querySelector<HTMLButtonElement>(selector)!.click();
+      await chart.updateComplete;
+    }
+    await click(".inspector-toggle");
+    expect(root.querySelector("aside")).toBeNull();
+    await click('[title="Publish notes"]');
+    for (const selector of [
+      ".hide-done",
+      ".critical-toggle",
+      ".period-toggle",
+      ".inspector-toggle",
+    ]) {
+      await click(selector);
+      expect(root.querySelector(selector)?.getAttribute("aria-pressed")).toBe(
+        "true",
+      );
+    }
+    expect(root.querySelectorAll(".node")).toHaveLength(3);
+    expect(root.querySelectorAll(".period")).toHaveLength(2);
+    expect(root.querySelector("aside h3")?.textContent).toBe("Publish notes");
+  });
+  it("orders releases, preserves dependencies and places unscheduled tasks last", () => {
+    for (const [values, expected] of [
+      [
+        ["0.10", "0.2", "0.2"],
+        ["0.2", "0.10", "Unscheduled"],
+      ],
+      [
+        ["Spring", "Autumn", "Autumn"],
+        ["Spring", "Autumn", "Unscheduled"],
+      ],
+    ]) {
+      const plan = analysePlan(
+        tasks.map((t, i) => ({ ...t, period: values[i] })),
+      );
+      const diagram = layout(plan.graph!, plan.tasks, true);
+      expect(diagram.groups.map((g) => g.period)).toEqual(expected);
+      expect(diagram.nodes.get("C")!.x).toBeGreaterThan(
+        diagram.nodes.get("B")!.x,
+      );
+      expect(diagram.links).toHaveLength(5);
+    }
+  });
+  it("recovers from invalid JSON and shows criteria without changing progress", async () => {
+    const script = document.createElement("script");
+    script.type = "application/json";
+    script.id = "records";
+    document.body.append(script);
+    const chart = await mount();
+    chart.source = "records";
+    await chart.updateComplete;
+    const root = chart.shadowRoot!;
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain(
+      "Invalid plan JSON",
+    );
+    async function set(value: unknown) {
+      script.textContent = JSON.stringify(value);
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      await chart.updateComplete;
+    }
+    for (const bad of [
+      {},
+      null,
+      [null],
+      [{ id: "A", label: "Build", needs: "B" }],
+      [{ id: "A", label: "Build", acceptanceCriteria: [1] }],
+    ]) {
+      await set(bad);
+      expect(root.querySelector('[role="alert"]')).toBeTruthy();
+    }
+    await set([
+      {
+        id: "A",
+        label: "Build",
+        acceptanceCriteria: ["Open offline", "Allow keyboard navigation"],
+      },
+    ]);
+    expect(root.querySelectorAll(".criteria li")).toHaveLength(2);
+    expect(root.querySelector(".node")?.textContent).toContain("Ready");
+    chart.tasks = tasks;
+    await chart.updateComplete;
+    expect(root.querySelectorAll(".node")).toHaveLength(tasks.length);
+  });
+  it("extracts criteria once from source markup", () => {
+    const table = document.createElement("table");
+    table.innerHTML =
+      '<tr id="A" data-needs=""><td>Build<ul data-criteria><li>Opens offline</li></ul></td></tr>';
+    const [task] = tasksFromTable(table);
+    expect(task.acceptanceCriteria).toEqual(["Opens offline"]);
+    expect(task.description).not.toContain("Opens offline");
+  });
+  it("shares one selected task across graph, priorities, and table", async () => {
+    const chart = await mount(tasks);
+    const root = chart.shadowRoot;
+    root?.querySelector<HTMLButtonElement>('[title="Publish notes"]')?.click();
+    await chart.updateComplete;
+    expect(chart.selected).toBe("D");
+    for (const view of ["now", "table", "graph"] as const) {
+      chart.view = view;
+      await chart.updateComplete;
+      expect(root?.querySelector("aside h3")?.textContent).toBe(
+        "Publish notes",
+      );
+      expect(
+        root?.querySelector('.canvas [aria-pressed="true"]')?.textContent,
+      ).toContain("Publish notes");
+    }
+  });
+  it("keeps an explicit in-progress state when kind defaults change", async () => {
+    const chart = await mount(tasks);
+    chart.kinds = {
+      design: { label: "Research", symbol: "R" },
+      docs: { label: "Writing", symbol: "¶" },
+    };
+    await chart.updateComplete;
+    const root = chart.shadowRoot;
+    expect(root?.querySelector('[title="Prototype"]')?.textContent).toContain(
+      "Research",
+    );
+    expect(root?.querySelector('[title="Prototype"]')?.textContent).toContain(
+      "In progress",
+    );
+    expect(root?.querySelector('[title="Launch"]')?.textContent).toContain(
+      "Infrastructure",
+    );
+    expect(
+      root?.querySelector('[title="Publish notes"]')?.textContent,
+    ).toContain("Writing");
+  });
+  it("opens shared links, including folded tasks, without replacing source anchors", async () => {
+    location.hash = "#alpha/A";
+    const chart = document.createElement("desk-plan-chart");
+    chart.id = "alpha";
+    chart.hideDone = true;
+    chart.tasks = tasks;
+    document.body.append(chart);
+    await chart.updateComplete;
+    expect(chart.selected).toBe("A");
+    expect(chart.hideDone).toBe(false);
+    chart.shadowRoot
+      ?.querySelector<HTMLButtonElement>('[title="Launch"]')
+      ?.click();
+    expect(location.hash).toBe("#alpha/E");
+    location.hash = "#B";
+    window.dispatchEvent(new Event("hashchange"));
+    expect(chart.selected).toBe("E");
+  });
+  it("recalculates after table edits and never modifies the source rows", async () => {
+    const table = document.createElement("table");
+    table.id = "rungs";
+    table.innerHTML =
+      '<tr id="B1" data-needs="" data-label="Build"><td class="s">Under way</td></tr>';
+    document.body.append(table);
+    const chart = await mount();
+    chart.source = "rungs";
+    await chart.updateComplete;
+    expect(chart.shadowRoot?.querySelector(".node")?.textContent).toContain(
+      "In progress",
+    );
+    chart.byPeriod = true;
+    for (const [field, value] of [
+      ["release", "0.1"],
+      ["period", "0.2"],
+    ]) {
+      table.rows[0].dataset[field] = value;
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(
+        chart.shadowRoot?.querySelector(".period strong")?.textContent,
+      ).toBe(value);
+    }
+    table.rows[0].cells[0].textContent = "Done";
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await chart.updateComplete;
+    expect(chart.shadowRoot?.querySelector(".node")?.textContent).toContain(
+      "Done",
+    );
+    expect(table.rows.length).toBe(1);
+    expect(table.rows[0].id).toBe("B1");
+  });
+  it("keeps invalid records readable and provides an empty-data fallback", async () => {
+    const chart = await mount([tasks[4]]);
+    expect(
+      chart.shadowRoot?.querySelector('[role="alert"]')?.textContent,
+    ).toContain("missing");
+    expect(chart.shadowRoot?.querySelector("table")?.textContent).toContain(
+      "Launch",
+    );
+    chart.tasks = [];
+    chart.textContent = "A written alternative";
+    await chart.updateComplete;
+    expect(chart.shadowRoot?.querySelector("slot")).toBeTruthy();
+    expect(chart.textContent).toBe("A written alternative");
+  });
+});
+it("observes a late and replaced source inside the same shadow root", async () => {
+  const holder = document.createElement("div");
+  document.body.append(holder);
+  const root = holder.attachShadow({ mode: "open" });
+  const chart = document.createElement("desk-plan-chart");
+  chart.source = "tasks";
+  root.append(chart);
+  await chart.updateComplete;
+  const table = document.createElement("table");
+  table.id = "tasks";
+  table.innerHTML =
+    '<tbody><tr id="a" data-needs=""><td><strong>First</strong></td></tr></tbody>';
+  root.append(table);
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  expect(chart.shadowRoot?.querySelector(".node")?.textContent).toContain(
+    "First",
+  );
+  const replacement = table.cloneNode(true) as HTMLTableElement;
+  replacement.querySelector("strong")!.textContent = "Second";
+  table.replaceWith(replacement);
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  expect(chart.shadowRoot?.querySelector(".node")?.textContent).toContain(
+    "Second",
+  );
+  holder.remove();
+});
+it("reveals the same selected prerequisite after hiding completed tasks", async () => {
+  const chart = document.createElement("desk-plan-chart");
+  chart.tasks = tasks;
+  chart.selected = "A";
+  document.body.append(chart);
+  await chart.updateComplete;
+  chart.hideDone = true;
+  await chart.updateComplete;
+  const link =
+    chart.shadowRoot?.querySelector<HTMLButtonElement>("aside li button");
+  expect(link?.textContent).toContain("Agree");
+  link?.click();
+  await chart.updateComplete;
+  expect(chart.hideDone).toBe(false);
+  expect(chart.shadowRoot?.querySelector("aside")?.textContent).toContain(
+    "Agree",
+  );
+  chart.remove();
+});
+it("keeps every dependency in both large plans across layouts", () => {
+  for (const tasks of [instrument(), componentReleases()]) {
+    const plan = analysePlan(tasks);
+    expect(plan.issues).toEqual([]);
+    expect(plan.tasks.length).toBeGreaterThanOrEqual(100);
+    for (const grouped of [true, false]) {
+      const diagram = layout(plan.graph!, plan.tasks, grouped);
+      expect(diagram.nodes.size).toBe(tasks.length);
+      expect(diagram.links).toHaveLength(
+        plan.tasks.reduce((n, t) => n + t.needs.length, 0),
+      );
+    }
+  }
+});
+
+it("keeps task buttons stable when regrouping and filtering large plans", async () => {
+  const chart = document.createElement("desk-plan-chart");
+  chart.tasks = componentReleases();
+  document.body.append(chart);
+  try {
+    await chart.updateComplete;
+    const root = chart.shadowRoot!;
+    const first = root.querySelector<HTMLButtonElement>(".node")!;
+    expect(root.querySelectorAll(".node")).toHaveLength(255);
+    chart.hideDone = true;
+    await chart.updateComplete;
+    expect(first.hidden).toBe(true);
+    expect(root.querySelectorAll(".node")).toHaveLength(149);
+    chart.hideDone = false;
+    chart.byPeriod = true;
+    await chart.updateComplete;
+    expect(first.hidden).toBe(false);
+    expect(root.querySelector(".node")).toBe(first);
+    expect(root.querySelectorAll(".period")).toHaveLength(3);
+  } finally {
+    chart.remove();
+  }
+});

@@ -1,0 +1,230 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  container-type: inline-size;
+  --ink: var(--color-text, light-dark(#191d22, #f2f3f5));
+  --paper: var(--color-background, light-dark(white, #17191d));
+  --quiet: color-mix(
+    in srgb,
+    var(--color-text-muted, light-dark(#535e69, #bec6cf)) 67%,
+    var(--ink)
+  );
+  --line: var(--color-border-muted, light-dark(#d5d9de, #444950));
+  --accent: var(--color-text-link, light-dark(#174bbb, #a9c5ff));
+  font:
+    1rem / 1.45 var(--typography-font-family-default, system-ui, sans-serif);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+* {
+  box-sizing: border-box;
+}
+li small,
+.meta {
+  color: var(--quiet);
+  font-size: 0.8125rem;
+}
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 4cqw, 4rem);
+}
+button {
+  display: block;
+  cursor: pointer;
+  background: none;
+  color: inherit;
+  font: inherit;
+  border: none;
+  padding: 0;
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.stack {
+  width: min(100%, 27rem);
+  justify-self: center;
+  padding-block: 1.55rem 2rem;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.level {
+  position: relative;
+  height: 6.25rem;
+}
+.level:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset: 50% 12% -50%;
+  border-inline: 1px dashed var(--quiet);
+}
+.level::after {
+  content: "";
+  position: absolute;
+  inset: 50% 12% auto;
+  border-top: 1px solid var(--line);
+  z-index: -1;
+}
+.plate {
+  position: absolute;
+  left: 19%;
+  top: 50%;
+  width: 62%;
+  height: 4.5rem;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+}
+svg {
+  position: absolute;
+  width: 100%;
+  height: 9rem;
+  top: 50%;
+  transform: translateY(-46%);
+  overflow: visible;
+  pointer-events: none;
+}
+path {
+  pointer-events: visiblePainted;
+  stroke: color-mix(in srgb, var(--tone) 65%, var(--line));
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.level,
+li {
+  --tone: var(--quiet);
+}
+:is(.level, li):nth-child(4n + 2) {
+  --tone: var(--accent);
+}
+:is(.level, li):nth-child(4n + 3) {
+  --tone: light-dark(#087463, #65d8c8);
+}
+:is(.level, li):nth-child(4n + 4) {
+  --tone: light-dark(#985113, #efbf77);
+}
+.left {
+  fill: color-mix(in srgb, var(--tone) 36%, var(--paper));
+}
+.right {
+  fill: color-mix(in srgb, var(--tone) 57%, var(--paper));
+}
+.face {
+  fill: color-mix(in srgb, var(--tone) 11%, var(--paper));
+}
+.inset {
+  fill: none;
+  stroke-dasharray: 3 4;
+  opacity: 0.5;
+}
+.caption {
+  position: relative;
+  display: grid;
+  max-width: 76%;
+  min-width: 0;
+  gap: 2px;
+}
+.caption strong,
+.caption small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.caption small {
+  color: var(--quiet);
+  font-size: 0.75rem;
+}
+.down,
+.up {
+  position: absolute;
+  top: 100%;
+  transform: translate(-50%, -50%);
+  background: var(--paper);
+  font-size: 0.78rem;
+  color: var(--quiet);
+  width: 29%;
+  padding: 3px;
+  text-align: center;
+  line-height: 1.25;
+}
+.down {
+  left: 15%;
+}
+.up {
+  left: 85%;
+}
+ol,
+p {
+  margin: 0;
+  padding: 0;
+}
+ol {
+  list-style: none;
+}
+li {
+  padding: 1rem 0.85rem;
+  border-top: 1px solid var(--line);
+  position: relative;
+}
+li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem 1rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.heading button {
+  font-weight: 600;
+  min-height: 1.75rem;
+  text-align: start;
+}
+p {
+  margin-top: 0.4rem;
+  max-width: 70ch;
+}
+.meta {
+  margin-top: 0.1rem;
+}
+li[data-active="true"],
+li:focus-within {
+  box-shadow: inset 3px 0 var(--tone);
+  background: color-mix(in srgb, var(--tone) 7%, var(--paper));
+}
+.plate:is(:hover, :focus-visible, [aria-pressed="true"]) .face {
+  fill: color-mix(in srgb, var(--tone) 22%, var(--paper));
+  stroke-width: 2;
+}
+.heading button:hover {
+  color: var(--accent);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@container (max-width: 50rem) {
+  section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+@container (max-width: 23rem) {
+  .caption {
+    font-size: 0.875rem;
+    max-width: 82%;
+  }
+  .caption small {
+    font-size: 0.6875rem;
+  }
+  .down,
+  .up {
+    font-size: 0.75rem;
+  }
+}

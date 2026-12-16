@@ -1,0 +1,44 @@
+node:
+  uri: apps.component.desk_layer_stack
+  edges:
+    - node:
+        role: fallback
+      relation: { slotName: default, cardinality: "0..*" }
+    - node:
+        role: layer model
+        edges:
+          - node:
+              role: layer diagram
+              edges:
+                - node:
+                    role: layer level
+                    edges:
+                      - node:
+                          role: plate
+                        relation: { cardinality: "1" }
+                      - node:
+                          role: downward relation
+                        relation: { cardinality: "0..1" }
+                      - node:
+                          role: upward relation
+                        relation: { cardinality: "0..1" }
+                  relation: { cardinality: "1..*" }
+            relation: { cardinality: "1" }
+          - node:
+              role: layer notes
+              edges:
+                - node:
+                    role: layer explanation
+                    edges:
+                      - node:
+                          role: layer heading
+                        relation: { cardinality: "1" }
+                      - node:
+                          role: layer metadata
+                        relation: { cardinality: "0..1" }
+                      - node:
+                          role: layer description
+                        relation: { cardinality: "1" }
+                  relation: { cardinality: "1..*" }
+            relation: { cardinality: "1" }
+      relation: { cardinality: "0..1" }

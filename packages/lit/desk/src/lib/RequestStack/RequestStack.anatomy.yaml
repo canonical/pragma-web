@@ -1,0 +1,41 @@
+node:
+  uri: apps.component.desk_request_stack
+  edges:
+    - node:
+        role: fallback
+      relation: { slotName: default, cardinality: "0..*" }
+    - node:
+        role: requests
+        edges:
+          - node:
+              role: header
+              edges:
+                - node:
+                    role: navigation
+                    edges:
+                      - node:
+                          role: view choice
+                        relation: { cardinality: "1..*" }
+                  relation: { cardinality: "1" }
+            relation: { cardinality: "1" }
+          - node:
+              role: message key
+            relation: { cardinality: "0..1" }
+          - node:
+              role: sequence
+              edges:
+                - node:
+                    role: actors
+                  relation: { cardinality: "1" }
+                - node:
+                    role: message
+                  relation: { cardinality: "1..*" }
+            relation: { cardinality: "0..1" }
+          - node:
+              role: transcript
+              edges:
+                - node:
+                    role: message
+                  relation: { cardinality: "1..*" }
+            relation: { cardinality: "0..1" }
+      relation: { cardinality: "0..1" }
