@@ -22,6 +22,12 @@ describe("reportScene", () => {
     const motion = { ...findMotion(TURN_ON.id), reducedMotion: true };
     expect(reportScene("one", TURN_ON, motion).reduced).toBe(true);
   });
+  it("tells of the pose the story holds its scenes at, only when it holds them at one", () => {
+    const { findMotion } = renderScenes(TURN_ON);
+    const motion = findMotion(TURN_ON.id);
+    expect(reportScene("one", TURN_ON, motion)).not.toHaveProperty("pose");
+    expect(reportScene("one", TURN_ON, motion, "end").pose).toBe("end");
+  });
   it("can be carried by a channel: it holds data, not elements or functions", () => {
     const { findMotion } = renderScenes(TURN_ON);
     const report = reportScene("one", TURN_ON, findMotion(TURN_ON.id));

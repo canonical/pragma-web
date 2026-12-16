@@ -12,11 +12,22 @@ export interface MotionControlSetting {
    * out.
    */
   reducedMotion?: ReducedMotionSetting;
+  /**
+   * The moment every motion-control scene of the story is drawn at and held, so the story is the same picture
+   * every time: `"start"`, each scene's first frame; `"end"`, each scene's last moment; or the name of a
+   * frame, as the scenes' steps call it, which every scene of the story must show. A frame a scene shows more
+   * than once is its first showing by its name, and `"name#2"` its second. Never a time, and never the middle
+   * of an interaction: a frame is drawn settled, after its typed words have arrived, without the symbol of any
+   * interaction. The story opens paused there, and plays on from there when the reader plays it. Left out,
+   * the scenes play, and Chromatic's snapshot is taken at `"end"`.
+   */
+  pose?: string;
 }
 
 /**
  * The addon's global, as a story's `globals` or a preview's `initialGlobals` sets it:
- * `globals: { motionControl: { reducedMotion: "always" } }`. Other addons' globals go beside it.
+ * `globals: { motionControl: { reducedMotion: "always" } }`, or `globals: { motionControl: { pose: "reply" } }`
+ * for a story held at one moment. Other addons' globals go beside it.
  */
 export interface MotionControlGlobals {
   /** The addon's setting. A story that sets it shows its scenes that way, and locks the toolbar's control. */
@@ -56,7 +67,15 @@ export interface SceneReport {
   reduced: boolean;
   /** The scene laid out in time. */
   timeline: Timeline;
+  /** The pose the story holds its scenes at, when it holds them at one. */
+  pose?: string;
 }
+
+/** What the check of a story's casts reads of each scene. */
+export type LintedScene = Pick<
+  SceneReport,
+  "scene" | "frames" | "timeline" | "pose"
+>;
 
 /** Where a scene is and how it plays, as the preview tells the manager whenever it changes. */
 export interface SceneTick {
