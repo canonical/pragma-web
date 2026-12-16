@@ -17,6 +17,22 @@ export type {
 export { RatingInput } from "../_work_in_progress/subcomponent/RatingInput/index.js";
 export type { CheckboxInputProps } from "./CheckboxInput/index.js";
 export { CheckboxInput } from "./CheckboxInput/index.js";
+export type {
+  ComboboxGroupSelectionState,
+  ComboboxItem,
+  ComboboxOption,
+  ComboboxOptionGroup,
+  ComboboxPopoverMessages,
+  ComboboxPopoverProps,
+} from "./ComboboxPopover/index.js";
+export {
+  ComboboxPopover,
+  DEFAULT_COMBOBOX_POPOVER_MESSAGES,
+  filterComboboxItems,
+  flattenComboboxOptions,
+  getComboboxOptionId,
+  isComboboxOptionGroup,
+} from "./ComboboxPopover/index.js";
 export type { DateInputProps } from "./DateInput/index.js";
 export { DateInput } from "./DateInput/index.js";
 export type { DateTimeInputProps } from "./DateTimeInput/index.js";
