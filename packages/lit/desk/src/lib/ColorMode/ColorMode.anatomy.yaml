@@ -1,0 +1,7 @@
+node:
+  uri: apps.component.desk_color_mode
+  edges:
+    - node: { role: preference }
+      relation: { cardinality: "1" }
+    - node: { role: choice }
+      relation: { cardinality: "1..*" }

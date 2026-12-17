@@ -1,0 +1,9 @@
+node:
+  uri: apps.component.desk_outline
+  edges:
+    - node: { role: disclosure }
+      relation: { cardinality: "0..1" }
+    - node: { role: navigation }
+      relation: { cardinality: "0..1" }
+    - node: { role: item link }
+      relation: { cardinality: "0..*" }

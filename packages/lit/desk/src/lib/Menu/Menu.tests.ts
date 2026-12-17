@@ -90,3 +90,26 @@ it("handles invalid local preferences and allows a presentational heading", asyn
   await menu.updateComplete;
   expect(menu.shadowRoot?.querySelector(".heading")?.textContent).toBe("Work");
 });
+it("resolves navigation icons and links against one explicit base", async () => {
+  const menu = await setup();
+  menu.base = "https://example.org/notes/";
+  menu.items = [{ label: "Home", url: "index.html", icon: "favicon.svg" }];
+  await menu.updateComplete;
+  expect(menu.shadowRoot?.querySelector("img")?.src).toBe(
+    "https://example.org/notes/favicon.svg",
+  );
+  expect(menu.shadowRoot?.querySelector("a")?.href).toBe(
+    "https://example.org/notes/index.html",
+  );
+});
+it("restores scroll when a deferred descriptor supplies the rows", async () => {
+  const menu = document.createElement("desk-menu");
+  document.body.append(menu);
+  await menu.updateComplete;
+  sessionStorage.setItem("late:scroll", "52");
+  menu.storageKey = "late";
+  menu.items = items;
+  await menu.updateComplete;
+  expect(menu.shadowRoot?.querySelector("nav")?.scrollTop).toBe(52);
+  sessionStorage.removeItem("late:scroll");
+});

@@ -82,6 +82,7 @@ dt {
   scroll-padding-block-start: var(--head-height);
   --row-width: clamp(7rem, 30cqi, 13rem);
   --head-height: 8rem;
+  padding-inline-end: 4.5rem;
 }
 table {
   border-spacing: 0;
@@ -101,8 +102,15 @@ th {
   z-index: 1;
   font-weight: 500;
 }
-thead th {
+/* Stick the row as one layer so a tilted name can cross the next cell. */
+thead {
+  position: sticky;
   top: 0;
+  z-index: 2;
+}
+thead th {
+  position: relative;
+  z-index: auto;
   vertical-align: bottom;
   height: var(--head-height);
   border-block: 1px solid var(--edge);
@@ -117,15 +125,45 @@ thead th:only-child {
   height: auto;
 }
 thead th:first-child {
+  position: sticky;
   z-index: 2;
 }
-thead th span {
+/* Measure the unbroken name vertically, then tilt the visible label.
+   The bottom anchor stays over the centre of its column. */
+thead th[data-name]::before {
+  content: attr(data-name);
   writing-mode: vertical-rl;
-  transform: rotate(180deg);
+  white-space: nowrap;
+  visibility: hidden;
   display: block;
-  margin: auto;
-  padding: 0.5rem 0;
-  max-height: var(--head-height);
+  padding-block: 0;
+  padding-inline: 0.5rem;
+}
+thead th span {
+  position: absolute;
+  bottom: 0.1rem;
+  left: calc(50% - 0.35rem);
+  z-index: 1;
+  white-space: nowrap;
+  transform-origin: left center;
+  transform: rotate(-60deg);
+  line-height: 1.2;
+}
+.details-toggle[aria-pressed="true"],
+tr[data-whole="true"] td {
+  background: var(--tint);
+}
+.group-start > * {
+  border-top: 1px solid var(--ink);
+}
+.force {
+  display: none;
+}
+.group-start .force {
+  display: block;
+  color: var(--quiet);
+  font-weight: 600;
+  padding-top: 0.35rem;
 }
 th.active {
   background: var(--tint);
@@ -153,6 +191,8 @@ kbd {
   width: 100%;
 }
 th .pick {
+  width: auto;
+  min-height: 1.8rem;
   text-decoration: underline;
   text-align: start;
 }
@@ -200,7 +240,7 @@ dd {
   margin: 0;
 }
 @container grammar (min-width: 56rem) {
-  [part="body"] {
+  [part="body"]:has(aside) {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: var(--space-400, 2rem);
   }

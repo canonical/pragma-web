@@ -22,6 +22,8 @@ export interface PlanTask {
   description?: string;
   /** Observable outcomes displayed in the task inspector. */
   acceptanceCriteria?: readonly string[];
+  /** Absolute HTTP(S) URL of the pull request for this task. */
+  pullRequest?: string;
   /** Optional link back to the full task. */
   href?: string;
   /** Positive remaining effort in a common unit. Every unfinished task defaults to one. */

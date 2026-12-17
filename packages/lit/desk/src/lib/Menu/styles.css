@@ -164,3 +164,7 @@ footer {
   border-block-start: 1px solid var(--line);
   font-size: 0.8rem;
 }
+img {
+  vertical-align: middle;
+  margin-inline-end: 0.45rem;
+}

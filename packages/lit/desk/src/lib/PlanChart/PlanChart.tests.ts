@@ -90,6 +90,22 @@ describe("desk-plan-chart", () => {
     await chart.updateComplete;
     return chart;
   }
+  it("hides completed work and its edges in place", async () => {
+    const chart = await mount(
+      tasks.map((task, i) => ({ ...task, period: i ? "0.2" : "0.1" })),
+    );
+    chart.byPeriod = true;
+    await chart.updateComplete;
+    const root = chart.shadowRoot!;
+    const node = root.querySelector<HTMLElement>('[title="Prototype"]')!;
+    const before = node.style.cssText;
+    const edges = root.querySelectorAll(".edge").length;
+    chart.hideDone = true;
+    await chart.updateComplete;
+    expect(root.querySelectorAll(".period")).toHaveLength(2);
+    expect(root.querySelectorAll(".edge")).toHaveLength(edges - 1);
+    expect(node.style.cssText).toBe(before);
+  });
   it("zooms the graph in place and resets to actual size", async () => {
     const chart = await mount(tasks);
     const root = chart.shadowRoot!;
@@ -196,11 +212,30 @@ describe("desk-plan-chart", () => {
     await chart.updateComplete;
     expect(root.querySelectorAll(".node")).toHaveLength(tasks.length);
   });
+  it("shows a review alongside the source and rejects unsafe protocols", async () => {
+    const task = {
+      id: "R",
+      label: "Review",
+      href: "#R",
+      pullRequest: "https://github.com/canonical/pragma-web/pull/1927",
+    };
+    const chart = await mount([task]);
+    const root = chart.shadowRoot!;
+    expect(root.querySelector("a.pull-request")?.textContent).toBe(
+      "canonical/pragma-web#1927",
+    );
+    expect(root.querySelector('a[href="#R"]')).toBeTruthy();
+    chart.tasks = [{ ...task, pullRequest: "javascript:alert(1)" }];
+    await chart.updateComplete;
+    expect(root.querySelector("a.pull-request")).toBeNull();
+  });
   it("extracts criteria once from source markup", () => {
     const table = document.createElement("table");
     table.innerHTML =
-      '<tr id="A" data-needs=""><td>Build<ul data-criteria><li>Opens offline</li></ul></td></tr>';
+      '<tr id="A" data-needs=""><td>Build<a data-pr href="https://example.org/pull/7">PR #7</a><ul data-criteria><li>Opens offline</li></ul></td></tr>';
     const [task] = tasksFromTable(table);
+    expect(task.pullRequest).toBe("https://example.org/pull/7");
+    expect(task.description).not.toContain("PR #7");
     expect(task.acceptanceCriteria).toEqual(["Opens offline"]);
     expect(task.description).not.toContain("Opens offline");
   });

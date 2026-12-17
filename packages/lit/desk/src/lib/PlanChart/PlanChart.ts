@@ -61,6 +61,8 @@ export default class PlanChart extends LitElement implements PlanChartProps {
 
   connectedCallback() {
     super.connectedCallback();
+    this.addEventListener("toggle", this.syncPopover);
+    document.addEventListener("fullscreenchange", this.syncFullscreen);
     window.addEventListener("hashchange", this.followHash);
     this.followHash();
     this.observeSource();
@@ -70,6 +72,8 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     this.drag = undefined;
     this.sourceObserver?.disconnect();
     window.removeEventListener("hashchange", this.followHash);
+    document.removeEventListener("fullscreenchange", this.syncFullscreen);
+    this.removeEventListener("toggle", this.syncPopover);
     super.disconnectedCallback();
   }
 
@@ -155,6 +159,8 @@ export default class PlanChart extends LitElement implements PlanChartProps {
           "data-duration",
           "type",
           "data-criteria",
+          "data-pr",
+          "href",
         ],
       });
   }
@@ -190,14 +196,18 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       (!viewport.hasAttribute("data-ready") ||
         changed.has("tasks") ||
         changed.has("byPeriod") ||
-        changed.has("hideDone") ||
         changed.has("criticalOnly"))
     ) {
       canvas.scrollLeft = viewport.clientWidth / 2;
       canvas.scrollTop = viewport.clientHeight / 2;
       viewport.setAttribute("data-ready", "");
     }
-    this.reveal();
+    if (
+      !changed.has("hideDone") ||
+      changed.has("selected") ||
+      changed.has("tasks")
+    )
+      this.reveal();
   }
   private async reveal(scrollPage = false) {
     await this.updateComplete;
@@ -260,13 +270,36 @@ export default class PlanChart extends LitElement implements PlanChartProps {
 
   // Scale the existing diagram without rendering every task on each input.
   private zoom = 100;
-  private scaleGraph(value: number) {
+  private wheelZoom(event: WheelEvent) {
+    if (!event.deltaY || event.ctrlKey || event.metaKey || !event.cancelable)
+      return;
+    event.preventDefault();
+    const canvas = event.currentTarget as HTMLElement;
+    const rect = canvas.getBoundingClientRect();
+    const units = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? 300 : 1;
+    const step = Math.max(
+      1,
+      Math.min(20, Math.round((Math.abs(event.deltaY) * units) / 10)),
+    );
+    const value = Math.max(
+      25,
+      Math.min(175, this.zoom - Math.sign(event.deltaY) * step),
+    );
+    if (value !== this.zoom)
+      this.scaleGraph(
+        value,
+        event.clientX - rect.left - canvas.clientWidth / 2,
+        event.clientY - rect.top - canvas.clientHeight / 2,
+      );
+  }
+
+  private scaleGraph(value: number, x = 0, y = 0) {
     const canvas = this.renderRoot.querySelector<HTMLElement>(".canvas");
     if (!canvas) return;
     // The half-viewport gutters put the diagram origin at the canvas centre.
     const ratio = value / this.zoom;
-    const left = canvas.scrollLeft * ratio;
-    const top = canvas.scrollTop * ratio;
+    const left = (canvas.scrollLeft + x) * ratio - x;
+    const top = (canvas.scrollTop + y) * ratio - y;
     this.zoom = value;
     canvas.style.setProperty("--graph-zoom", String(value / 100));
     canvas.scrollTo({ left, top });
@@ -280,6 +313,33 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     if (reset?.lastChild) reset.lastChild.nodeValue = value + "%";
   }
 
+  @state() private fullscreen = false;
+  private syncFullscreen = () => {
+    this.fullscreen = this.matches(":fullscreen");
+  };
+  private async toggleFullscreen() {
+    if (this.fullscreen) {
+      if (this.matches(":fullscreen")) await document.exitFullscreen();
+      else this.hidePopover();
+      this.fullscreen = false;
+      return;
+    }
+    try {
+      await this.requestFullscreen();
+    } catch {
+      // Embedded previews may forbid the Fullscreen API.
+      this.popover = "auto";
+      this.showPopover();
+      this.fullscreen = true;
+    }
+  }
+
+  private syncPopover = () => {
+    if (this.popover && !this.matches(":popover-open")) {
+      this.removeAttribute("popover");
+      this.fullscreen = false;
+    }
+  };
   private toolbar(graph: PlanGraph, done: number) {
     return html`<header>
       <h2>${this.label}</h2>
@@ -300,7 +360,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
         ${
           this.view === "graph"
             ? html`<div class="zoom">
-          <input type="range" min="25" max="175" step="5" aria-label="Graph zoom" aria-valuetext=${this.zoom + "%"} .value=${String(this.zoom)}
+          <input type="range" min="25" max="175" step="1" aria-label="Graph zoom" aria-valuetext=${this.zoom + "%"} .value=${String(this.zoom)}
             @input=${(event: Event) => this.scaleGraph((event.currentTarget as HTMLInputElement).valueAsNumber)}>
           <button type="button" aria-label="Reset zoom to 100%" title="Reset zoom" @click=${() => this.scaleGraph(100)}>${this.zoom + "%"}</button>
         </div>`
@@ -333,6 +393,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
             this.hideInspector = !this.hideInspector;
           },
         )}
+        ${this.toggle("fullscreen-toggle", this.fullscreen ? "Exit fullscreen" : "Fullscreen", this.fullscreen, () => this.toggleFullscreen())}
       </div>
     </nav>`;
   }
@@ -392,7 +453,6 @@ export default class PlanChart extends LitElement implements PlanChartProps {
   private geometry?: {
     graph: PlanGraph;
     grouped: boolean;
-    hidden: boolean;
     critical: boolean;
     result: ReturnType<typeof layout>;
   };
@@ -402,20 +462,32 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       !cache ||
       cache.graph !== graph ||
       cache.grouped !== this.byPeriod ||
-      cache.hidden !== this.hideDone ||
       cache.critical !== this.criticalOnly
     ) {
       this.geometry = {
         graph,
         grouped: this.byPeriod,
-        hidden: this.hideDone,
         critical: this.criticalOnly,
-        result: layout(graph, tasks, this.byPeriod),
+        result: layout(
+          graph,
+          this.criticalOnly ? tasks : this.plan.tasks,
+          this.byPeriod,
+        ),
       };
     }
-    const { nodes, lanes, links, width, height, groups, headerHeight } =
-      this.geometry!.result;
-    return html`<div class="viewport" style=${styleMap({ height: height + headerHeight + "px" })}><div class="surface"><div class="diagram" style=${styleMap({ width: `${width}px` })}>
+    const visibleIds = new Set(tasks.map((task) => task.id));
+    const {
+      nodes,
+      lanes,
+      links,
+      width,
+      height,
+      groups,
+      headerHeight,
+      nodeWidth,
+      nodeHeight,
+    } = this.geometry!.result;
+    return html`<div class="viewport" style=${styleMap({ height: height + headerHeight + "px" })}><div class="surface"><div class="diagram" style=${styleMap({ width: `${width}px`, "--node-width": nodeWidth + "px", "--node-height": nodeHeight + "px" })}>
       ${groups.length ? html`<div class="periods">${groups.map((group) => html`<div class="period" style=${styleMap({ width: group.width + "px" })} title=${group.period}><span><strong>${group.period}</strong> · ${group.count}</span></div>`)}</div>` : nothing}
       <div class="plot" style=${styleMap({ height: height + "px" })}>
       ${groups.slice(1).map((group) => html`<div class="divider" aria-hidden="true" style=${styleMap({ left: group.left + "px" })}></div>`)}
@@ -424,12 +496,14 @@ export default class PlanChart extends LitElement implements PlanChartProps {
         <defs>
           <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L6 3 L0 6Z" /></marker>
         </defs>
-        ${links.map((link) => svg`<path class="edge" data-near=${link.from === active || link.to === active} marker-end="url(#arrow)" d=${link.d}/>`)}
+        ${links.map((link) => (!visibleIds.has(link.from) || !visibleIds.has(link.to) ? nothing : svg`<path class="edge" data-near=${link.from === active || link.to === active} marker-end="url(#arrow)" d=${link.d}/>`))}
       </svg>
       ${this.plan.tasks.map((task) => {
         // Keep a stable button per task across filter changes. Moving a task
         // only changes its coordinates, leaving the label and status intact.
-        const position = nodes.get(task.id);
+        const position = visibleIds.has(task.id)
+          ? nodes.get(task.id)
+          : undefined;
         const x = position?.x,
           y = position?.y;
         return guard([task, x, y, this.kinds, active === task.id], () => {
@@ -488,8 +562,62 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     </table>`;
   }
 
+  private detailsWidth = 28;
+  private resizeDetails(handle: HTMLElement, width: number) {
+    const panel = handle.parentElement;
+    if (!panel?.clientWidth) return;
+    const min = Math.ceil(24000 / panel.clientWidth);
+    this.detailsWidth = Math.max(min, Math.min(55, Math.round(width)));
+    panel.style.setProperty("--details-width", this.detailsWidth + "%");
+    handle.setAttribute("aria-valuenow", String(this.detailsWidth));
+    handle.setAttribute("aria-valuemin", String(min));
+  }
+
+  private divider() {
+    return html`<div class="divider-handle" role="separator" tabindex="0"
+      aria-label="Task details width" aria-orientation="vertical"
+      aria-controls="details" aria-valuemin="0" aria-valuemax="55" aria-valuenow=${this.detailsWidth}
+      title="Drag or use arrow keys to resize. Double-click to reset."
+      @pointerdown=${(e: PointerEvent) => {
+        if (e.button === 0)
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      }}
+      @pointermove=${(e: PointerEvent) => {
+        const handle = e.currentTarget as HTMLElement;
+        if (!handle.hasPointerCapture(e.pointerId)) return;
+        const box = handle.parentElement!.getBoundingClientRect();
+        const width =
+          getComputedStyle(handle).direction === "rtl"
+            ? e.clientX - box.left
+            : box.right - e.clientX;
+        this.resizeDetails(
+          handle,
+          (100 * (width - handle.clientWidth / 2)) / box.width,
+        );
+      }}
+      @dblclick=${(e: MouseEvent) => this.resizeDetails(e.currentTarget as HTMLElement, 28)}
+      @keydown=${(e: KeyboardEvent) => {
+        const handle = e.currentTarget as HTMLElement;
+        const step = getComputedStyle(handle).direction === "rtl" ? -2 : 2;
+        const widths: Record<string, number> = {
+          ArrowLeft: this.detailsWidth + step,
+          ArrowRight: this.detailsWidth - step,
+          Home: 0,
+          End: 55,
+          Enter: 28,
+        };
+        if (!Object.hasOwn(widths, e.key)) return;
+        e.preventDefault();
+        this.resizeDetails(handle, widths[e.key]);
+      }}></div>`;
+  }
+
   private inspector(graph: PlanGraph, task: Task) {
     const source = linkTo(task.href);
+    const url = task.pullRequest ? URL.parse(task.pullRequest) : null;
+    const review =
+      url && ["http:", "https:"].includes(url.protocol) ? url : null;
+    const number = review && review.pathname.match(/^\/(.+)\/pull\/(\d+)\/?$/);
     const links = (ids: readonly string[]) =>
       ids.length
         ? html`<ul>${ids.map((id) => {
@@ -499,7 +627,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
           })}</ul>`
         : "None";
     const count = graph.impact.get(task.id)?.size;
-    return html`<aside aria-label="Task inspector" aria-live="polite">
+    return html`<aside id="details" aria-label="Task inspector" aria-live="polite">
       <div class="node-top"><code>${task.id}</code>${this.badge(graph.progress(task))}</div>
       <h3>${task.label}</h3>
       <small>${this.kind(task).label} · ${task.band}${task.period ? " · " + task.period : ""}</small>
@@ -507,6 +635,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       ${count && task.state !== "done" ? html`<p>Holds up <strong>${count}</strong> unfinished ${count === 1 ? "task" : "tasks"}.</p>` : nothing}
       ${graph.critical.has(task.id) ? html`<p class="critical">On the critical path</p>` : nothing}
       <dl>
+        ${review ? html`<dt>Pull request</dt><dd><a class="pull-request" href=${review.href}>${number ? number[1] + "#" + number[2] : review.host + review.pathname}</a></dd>` : nothing}
         ${task.acceptanceCriteria?.length ? html`<dt>Acceptance criteria</dt><dd><ul class="criteria">${task.acceptanceCriteria.map((criterion) => html`<li>${criterion}</li>`)}</ul></dd>` : nothing}
         <dt>Prerequisites</dt><dd>${links(task.needs)}</dd>
         <dt>Direct dependents</dt><dd>${links(graph.children.get(task.id) ?? [])}</dd>
@@ -546,11 +675,11 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       ${this.criticalOnly ? html`<p class="trail">${[...graph.critical].join(" → ")} · ${graph.total} remaining units</p>` : nothing}
       ${
         task
-          ? html`<div class="workspace">
-        <div class="canvas" tabindex="0" role="region" @pointerdown=${this.view === "graph" ? this.startPan : nothing} @pointermove=${this.pan} @pointerup=${this.endPan} @pointercancel=${this.endPan} @lostpointercapture=${this.endPan} aria-label=${`${this.label} tasks`}>
+          ? html`<div class="workspace" style=${styleMap({ "--details-width": this.detailsWidth + "%" })}>
+        <div class="canvas" style=${styleMap({ "--graph-zoom": String(this.zoom / 100) })} tabindex="0" role="region" @wheel=${this.view === "graph" ? this.wheelZoom : nothing} @pointerdown=${this.view === "graph" ? this.startPan : nothing} @pointermove=${this.pan} @pointerup=${this.endPan} @pointercancel=${this.endPan} @lostpointercapture=${this.endPan} aria-label=${`${this.label} tasks`}>
           ${this.view === "now" ? this.priorities(graph, visible, task.id) : this.view === "table" ? this.table(visible, graph, task.id) : this.diagram(graph, visible, task.id)}
         </div>
-        ${this.hideInspector ? nothing : this.inspector(graph, task)}
+        ${this.hideInspector ? nothing : html`${this.divider()}${this.inspector(graph, task)}`}
       </div>`
           : html`<p role="status">No tasks match the current view.</p>`
       }

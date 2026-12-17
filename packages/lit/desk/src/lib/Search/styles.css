@@ -1,0 +1,38 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+input {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--color-background, Canvas);
+  padding: 0.6rem;
+  border: 1px solid var(--color-border-muted, #8888);
+}
+ul {
+  list-style: none;
+  padding: 0;
+  max-height: 60dvh;
+  overflow: auto;
+}
+a {
+  display: block;
+  color: var(--color-text-link, LinkText);
+  padding: 0.5rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+a:hover {
+  text-decoration: underline;
+}
+a:focus-visible {
+  outline-offset: -2px;
+}
+p,
+small,
+span {
+  display: block;
+  color: var(--color-text-muted, GrayText);
+}

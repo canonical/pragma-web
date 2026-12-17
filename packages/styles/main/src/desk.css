@@ -1,0 +1,340 @@
+/* A standalone document. Every region except main is optional. */
+@layer desk {
+  :where(html) {
+    color-scheme: light dark;
+  }
+  :where(body) {
+    --desk-border: 1px solid
+      var(--color-border-muted, light-dark(#d5d9de, #444950));
+    --desk-pad: var(--grid-margin, clamp(1rem, 3vw, 2rem));
+    --desk-space: var(--space-200, 1rem);
+    margin: 0;
+    color: var(--color-text, light-dark(#191d22, #f2f3f5));
+    background: var(--color-background, light-dark(#fff, #17191d));
+    font-family: var(--typography-font-family-default, system-ui, sans-serif);
+    font-size: var(--typography-text-primary-font-size, 1rem);
+    line-height: var(--typography-text-primary-line-height, 1.5);
+    overflow-wrap: anywhere;
+  }
+
+  /* Keep the same grid before the menu is registered. */
+  :where(body:has(> main)) {
+    display: grid;
+    block-size: 100dvh;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  :where(body > :is(nav, desk-menu, aside, desk-outline)) {
+    box-sizing: border-box;
+    grid-area: 1 / 1 / -1 / 2;
+    min-block-size: 0;
+    inline-size: min(17rem, 85vw);
+    overflow: auto;
+  }
+  :where(body > :is(nav, desk-menu:not(:defined), aside, desk-outline)) {
+    padding: var(--desk-pad);
+    border-inline-end: var(--desk-border);
+  }
+  :where(body > desk-menu[collapsed]) {
+    inline-size: 3rem;
+  }
+  :where(body > :is(nav, desk-menu:not(:defined)) > *) {
+    display: block;
+    padding-block: var(--space-100, 0.5rem);
+  }
+  :where(body > :is(aside, desk-outline)) {
+    grid-column: 3;
+    border-inline-start: var(--desk-border);
+    border-inline-end: none;
+  }
+  :where(body > header) {
+    grid-area: 1 / 2;
+    display: flex;
+    align-items: center;
+    gap: var(--space-100, 0.5rem);
+    padding-inline: var(--desk-pad);
+    min-block-size: 3.5rem;
+    border-block-end: var(--desk-border);
+    overflow: auto;
+  }
+  :where(
+    body
+      > header
+      > :is(desk-font-selector, desk-color-mode, desk-grid-toggle):not(:defined)
+  ) {
+    display: inline-block;
+    min-inline-size: 2rem;
+  }
+  :where(body > header > :first-child) {
+    margin-inline-end: auto;
+  }
+  :where(body > header > desk-breadcrumbs) {
+    min-inline-size: 8rem;
+  }
+  :where(body > header > :not(desk-breadcrumbs)) {
+    flex-shrink: 0;
+  }
+
+  /* Repeat groups of four. At the narrowest size, shrink the tracks together. */
+  :where(body > main) {
+    --gap: var(--grid-gutter, 1rem);
+    --track: minmax(
+      min(var(--grid-col-min, 100px), calc((100% - 3 * var(--gap)) / 4)),
+      1fr
+    );
+    grid-area: 2 / 2;
+    container: canvas / inline-size;
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        var(--track) var(--track) var(--track) var(--track)
+      );
+    align-content: start;
+    gap: var(--desk-space) var(--gap);
+    padding: var(--desk-pad);
+    overflow: auto;
+    scroll-padding-block: var(--desk-space);
+  }
+  :where(main > *, main > header > *) {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+  :where(main > header, main > section:has(> article)) {
+    display: grid;
+    grid-template-columns: subgrid;
+    row-gap: var(--desk-space);
+    align-content: start;
+  }
+  :where(main > section > article) {
+    grid-column: span 4;
+    min-inline-size: 0;
+    border-block-start: var(--desk-border);
+    padding-block-start: var(--desk-space);
+  }
+  :where(main > header) {
+    align-items: start;
+  }
+  :where(hgroup) {
+    margin: 0;
+  }
+  :where(hgroup > * + *) {
+    margin-block-start: var(--desk-space);
+  }
+  :where(main > header > :is(dl, aside)) {
+    font-size: var(--typography-text-secondary-font-size, 0.875rem);
+    line-height: 1.5;
+    border-block-start: var(--desk-border);
+    padding-block-start: var(--space-100, 0.5rem);
+    font-variant-numeric: tabular-nums;
+  }
+  :where(main > header > dl > div) {
+    display: flex;
+    gap: var(--space-100, 0.5rem);
+    min-inline-size: 0;
+  }
+  :where(main > header dt) {
+    flex-shrink: 0;
+  }
+  :where(main > header dd) {
+    min-inline-size: 0;
+  }
+  :where(main > header dd > strong) {
+    font-weight: 550;
+    border: var(--desk-border);
+    padding-inline: 0.4em;
+    display: inline-block;
+  }
+  :where(main > header > dl) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-100, 0.5rem);
+  }
+  :where(main > header > dl > :is(dd, div)) {
+    margin-inline-end: var(--desk-space);
+  }
+  @container canvas (min-width: 86rem) {
+    :where(main > header > dl:has(> div)) {
+      display: grid;
+    }
+    :where(main > header > dl > div) {
+      display: grid;
+      grid-template-columns: 5rem minmax(0, 1fr);
+    }
+  }
+  :where(body > desk-outline[empty]) {
+    display: none;
+  }
+  /* Use the actual track count even when the host changes the minimum or gutter. */
+  @supports (width: calc(1px / 1px * 1px)) {
+    :where(main > *, main > header > *) {
+      --groups: max(
+        1,
+        round(
+          down,
+          (100cqi + var(--gap)) /
+          (4 * (var(--grid-col-min, 100px) + var(--gap))),
+          1
+        )
+      );
+      grid-column: 1 / span min(8, calc(4 * var(--groups)));
+    }
+    :where(main > header > :is(dl, aside)) {
+      --side: clamp(0, calc(var(--groups) - 2), 1);
+      grid-column: calc(1 + var(--side) * (4 * var(--groups) - 4)) / -1;
+      grid-row: auto / span 2;
+    }
+    :where(main > header) {
+      grid-auto-flow: row dense;
+    }
+  }
+  @supports not (width: calc(1px / 1px * 1px)) {
+    @container canvas (min-width: 86rem) {
+      :where(main > *, main > header > *) {
+        grid-column: 1 / span 8;
+      }
+      :where(main > header > :is(dl, aside)) {
+        grid-column: -5 / -1;
+        grid-row: 1 / span 2;
+        display: block;
+      }
+    }
+  }
+  :where(
+    main
+      > :is(
+        header,
+        section:has(> article),
+        figure,
+        table,
+        .wide,
+        desk-gallery,
+        desk-plan-chart,
+        desk-journey-map,
+        desk-grammar-table,
+        desk-layer-stack,
+        desk-request-stack
+      )
+  ) {
+    grid-column: 1 / -1;
+  }
+  :where(main > section:has(> article) > :not(article)) {
+    grid-column: 1 / -1;
+  }
+
+  :where(h1, h2, h3, p, dl, dd, figure, pre, blockquote) {
+    margin: 0;
+  }
+  :where(h1, h2, h3) {
+    line-height: 1.2;
+    font-weight: var(--typography-weight-medium, 550);
+  }
+  :where(h1) {
+    font-size: var(--typography-heading-1-font-size, clamp(2rem, 4vw, 3.5rem));
+    letter-spacing: -0.03em;
+  }
+  :where(h2) {
+    font-size: var(--typography-heading-3-font-size, 1.5rem);
+  }
+  :where(p, li, blockquote) {
+    max-inline-size: 68ch;
+  }
+  :where(main > section, main > article) {
+    margin-block-start: var(--desk-space);
+  }
+  :where(section:not(:has(> article)), article, details, figure)
+    > :where(* + *) {
+    margin-block-start: var(--desk-space);
+  }
+  :where(dt, small, figcaption) {
+    color: var(--color-text-muted, light-dark(#58616b, #b6bdc5));
+  }
+  :where(a) {
+    color: var(--color-text-link, light-dark(#154dbc, #a9c5ff));
+    text-underline-offset: 0.2em;
+  }
+  :where(a[aria-current="page"]) {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  :where(summary) {
+    cursor: pointer;
+  }
+  :where(button, input, select, textarea) {
+    font: inherit;
+    max-inline-size: 100%;
+  }
+  :where(img, video) {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+  :where(code, pre) {
+    font-family: var(--typography-font-family-code, ui-monospace, monospace);
+  }
+  :where(pre, blockquote) {
+    padding: var(--desk-space);
+    background: var(--color-background-container, light-dark(#f6f7f8, #101215));
+  }
+  :where(table, pre, figure) {
+    overflow: auto;
+    max-inline-size: 100%;
+  }
+  :where(table) {
+    border-collapse: collapse;
+    text-align: start;
+  }
+  :where(th, td) {
+    padding: var(--space-100, 0.5rem);
+    border-block-end: var(--desk-border);
+    vertical-align: top;
+    text-align: start;
+  }
+
+  @media (max-width: 68rem) {
+    :where(body > desk-outline:not(:defined)) {
+      min-block-size: calc(1lh + 2 * var(--space-100, 0.5rem));
+    }
+    :where(body:has(> :is(aside, desk-outline:not([empty])))) {
+      grid-template-rows: auto auto minmax(0, 1fr);
+    }
+    :where(body > :is(aside, desk-outline)) {
+      grid-area: 2 / 2;
+      inline-size: auto;
+      max-block-size: 35dvh;
+      padding-block: var(--space-100, 0.5rem);
+      border: none;
+    }
+    :where(body:has(> :is(aside, desk-outline:not([empty]))) > main) {
+      grid-row: 3;
+    }
+  }
+  @media (max-width: 45rem) {
+    :where(body:has(> nav)) {
+      display: block;
+      block-size: auto;
+    }
+    :where(body > nav) {
+      display: flex;
+      gap: var(--desk-space);
+      flex-wrap: wrap;
+      inline-size: auto;
+      border: none;
+      border-block-end: var(--desk-border);
+      padding-block: var(--space-100, 0.5rem);
+    }
+    :where(body > desk-menu:not(:defined)) {
+      inline-size: 3rem;
+      padding: var(--space-050, 0.25rem);
+      font-size: 0.75rem;
+    }
+    :where(body > desk-menu:defined:not([collapsed])) {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: 5;
+    }
+    :where(body:has(> desk-menu)) {
+      grid-template-columns: 3rem minmax(0, 1fr) auto;
+    }
+  }
+}

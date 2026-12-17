@@ -22,20 +22,82 @@ document.querySelector("desk-menu").items = [
 </desk-menu>
 ```
 
-Use the individual modules with a bundler. For a folder of plain pages copy dist/desk.js and dist/desk.css beside your pages, keeping the script separate from your own desk.js. Load them as a classic script and a stylesheet. The script registers all elements and exposes window.PragmaDesk. The existing tab list still works if no upgrade is requested.
+## Serve an ordinary folder
 
-## Page layout
+Load **one** classic browser bundle. Use `dist/reading.js` for the seven reading elements. Use `dist/desk.js` when you also need diagrams, charts or frames. Both register their elements and expose `window.PragmaDesk`. Use individual package imports instead when bundling your own application.
 
-Import @canonical/lit-desk/desk.css once for a hand-written shell. See src/Page.stories.ts for the markup and call enhancePage(root, key) once after rendering. Its return value removes listeners and observers. Alternatively call PragmaDesk.mountDesk(window.desk, baseURL) after parsing a generated desk with a top-level data-desk-nav and main. baseURL is the absolute URL of its manifest script. The scaffold can set navigationItems and presentation on window.desk to customize the menu independently of the tabs.
+The following example assumes the local reading bundle and `@canonical/styles/desk.css` are available beside the HTML. The syntax works when opened directly from disk. For CDN delivery, use pinned versions of the same files and keep local links accessible when requests fail.
 
-The menu and page canvas scroll separately. Breadcrumbs, the grid switch, color mode and font selectors are ordinary HTML. Place main inside .desk-grid. Tracks grow in groups of four. Direct children span up to eight, .desk-wide spans all, and .desk-cards children span four. A .desk-header contains a title block and a dl in the final four tracks when twelve fit. Token overrides inherit from the host. See src/styles/desk.css for defaults.
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Studio notes</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="desk.css">
+  <script defer src="reading.js"></script>
+  <script defer src="pages.js"></script>
+</head>
+<body>
+  <desk-menu id="navigation" searchable storage-key="studio">
+    <strong slot="title">Studio notes</strong>
+    <a href="index.html">Overview</a>
+    <a href="research.html">Research</a>
+  </desk-menu>
+  <header>
+    <desk-breadcrumbs for="navigation"></desk-breadcrumbs>
+    <desk-grid-toggle for="canvas"></desk-grid-toggle>
+    <desk-font-selector local></desk-font-selector>
+    <desk-color-mode></desk-color-mode>
+  </header>
+  <main id="canvas">
+    <h1>Studio notes</h1>
+    <h2 id="scope">Scope</h2>
+    <p>Read the notes from this week's session.</p>
+  </main>
+  <desk-outline for="canvas"></desk-outline>
+</body>
+</html>
+```
+
+In `pages.js`, supply the menu's own data. Relative links can share a descriptor across folders.
+
+```js
+const menu = document.getElementById("navigation");
+menu.base = new URL(".", document.currentScript.src).href;
+menu.items = [
+  { label: "Overview", url: "index.html", icon: "favicon.svg" },
+  { label: "Research", url: "research.html" }
+];
+```
+
+The navigation stays in place. Fallback links remain readable before registration. To migrate from earlier releases, remove calls to `mountDesk` and `enhancePage`, author the regions directly and replace the old Lit stylesheet with the separate classless entry from `@canonical/styles`.
+
+## Reading tools
+
+- **Breadcrumbs** accepts authored children or a menu ID through `for`. Set `.ancestors` to an array of extra parent links, resolved against the menu base.
+- **GridToggle** takes a CSS grid ID through `for`. Its button reports the current column count. Give it a `storage-key` to remember the overlay.
+- **ColorMode** and **FontSelector** set the document color scheme and `--typography-font-family-default`. They share preferences by `storage-key` (default `pragma-desk`). Browser storage is best effort, particularly on file URLs. The font control requests only the chosen family from Google Fonts. Set `local` to rely on installed fonts or your own font faces.
+- **Outline** takes the article ID through `for`. It reads nonempty h2 and h3 elements with IDs. Set `.hrefFor = id => "#/article~" + encodeURIComponent(id)` for a custom hash route. The outline follows article replacements and hides itself when there are no anchors.
+- **Search** accepts the same `.items` as the menu, or a menu ID through `for`. Choose either a searchable menu or a standalone search field so the page has one keyboard destination. The first active control handles slash or Ctrl/Command K. Escape clears a query. Use `PragmaDesk.matcher(query)` to score a title, key and list of ancestor names yourself. Lower finite scores win.
+
+For full-text search, supply the additional corpus in your application. Document results are appended to the immediately available navigation results. Duplicate destinations are omitted. Each new query aborts the previous request and a failed provider leaves the local results available.
+
+```js
+document.getElementById("search").provider = async (query, { signal }) => {
+  const matches = await findInDocuments(query, { signal });
+  return matches.map(({ title, url, excerpt }) => ({
+    label: title, url, description: excerpt
+  }));
+};
+```
 
 ## Components and maintenance
 
 - [Menu](src/lib/Menu/README.md) and [search ranking](src/lib/Menu/Search.md)
 - [Frame](src/lib/Frame/README.md), [Motion frame](src/lib/MotionFrame/README.md) and [Gallery](src/lib/Gallery/README.md)
 
-Run bun run build before bun link in this package. In a consumer project run bun link @canonical/lit-desk and copy the two files from node_modules/@canonical/lit-desk/dist. Refresh both files together after rebuilding. Keep attribution with redistributed copies.
+Run bun run build before bun link in this package. In a consumer project run bun link @canonical/lit-desk and copy the selected bundle from node_modules/@canonical/lit-desk/dist. Refresh the file after rebuilding. Keep attribution with redistributed copies.
 
 Run bun run storybook for the shared Pragma Lit preview, including its theme, layout, density and accessibility controls. The host selector defaults to Pragma. Choose Standalone or Custom host to exercise the same elements without the Pragma stylesheet. The published desk bundle never imports that stylesheet. Run bun run check and bun run test for syntax, types, strict anatomy validation and rendered contracts. Anatomy URIs are local identifiers pending catalog registration. A repeated node represents any number of rows, irrespective of how a data algorithm computes their positions.
 

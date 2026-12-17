@@ -12,7 +12,8 @@ const meta = {
   render: ({
     entities,
     verbs,
-  }) => html`<desk-grammar-table .entities=${entities} .verbs=${verbs}>
+    hideDetails = false,
+  }) => html`<desk-grammar-table .entities=${entities} .verbs=${verbs} .hideDetails=${hideDetails}>
     <p>Open Saturday’s list, complete a task or undo the last change.</p>
   </desk-grammar-table>`,
 } satisfies Meta<GrammarTableProps>;

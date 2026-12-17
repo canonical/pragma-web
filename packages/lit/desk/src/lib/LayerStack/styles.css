@@ -46,7 +46,7 @@ button:focus-visible {
 .stack {
   width: min(100%, 27rem);
   justify-self: center;
-  padding-block: 1.55rem 2rem;
+  padding-block: 2.8rem;
   isolation: isolate;
   container-type: inline-size;
 }
@@ -68,29 +68,59 @@ button:focus-visible {
   z-index: -1;
 }
 .plate {
+  --edge: color-mix(in srgb, var(--tone) 36%, var(--paper));
+  --rim: color-mix(in srgb, var(--tone) 70%, var(--paper));
+  --lift: 0px;
   position: absolute;
-  left: 19%;
+  left: 50%;
   top: 50%;
-  width: 62%;
-  height: 4.5rem;
-  transform: translateY(-50%);
-  display: grid;
-  place-items: center;
+  width: min(46%, 12rem);
+  aspect-ratio: 1;
+  background: var(--paper);
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone) 8%, var(--paper)),
+    color-mix(in srgb, var(--tone) 18%, var(--paper))
+  );
+  border: 1.5px solid var(--rim);
+  border-radius: 0.75rem;
+  transform: translate(-50%, calc(-50% - var(--lift))) rotateX(52deg)
+    rotateZ(-45deg);
+  box-shadow:
+    -2px 2px var(--edge),
+    -4px 4px var(--edge),
+    -6px 6px var(--edge),
+    -7px 7px var(--rim),
+    -12px 12px 15px -4px #0003;
 }
-svg {
+.level:first-child .plate {
+  border-style: dashed;
+}
+.plate::before {
+  content: "";
   position: absolute;
-  width: 100%;
-  height: 9rem;
-  top: 50%;
-  transform: translateY(-46%);
-  overflow: visible;
-  pointer-events: none;
+  inset: 6%;
+  border: 1px dashed color-mix(in srgb, var(--tone) 35%, transparent);
+  border-radius: 0.35rem;
 }
-path {
-  pointer-events: visiblePainted;
-  stroke: color-mix(in srgb, var(--tone) 65%, var(--line));
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
+@media (prefers-reduced-motion: no-preference) {
+  .plate {
+    transition:
+      transform 220ms ease,
+      box-shadow 220ms ease,
+      border-color 220ms ease;
+  }
+}
+.level[data-preview="true"] .plate,
+.plate:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  --rim: var(--tone);
+  --lift: 10px;
+  box-shadow:
+    -2px 2px var(--edge),
+    -4px 4px var(--edge),
+    -6px 6px var(--edge),
+    -7px 7px var(--rim),
+    -30px 30px 34px -10px #0005;
 }
 .level,
 li {
@@ -105,26 +135,13 @@ li {
 :is(.level, li):nth-child(4n + 4) {
   --tone: light-dark(#985113, #efbf77);
 }
-.left {
-  fill: color-mix(in srgb, var(--tone) 36%, var(--paper));
-}
-.right {
-  fill: color-mix(in srgb, var(--tone) 57%, var(--paper));
-}
-.face {
-  fill: color-mix(in srgb, var(--tone) 11%, var(--paper));
-}
-.inset {
-  fill: none;
-  stroke-dasharray: 3 4;
-  opacity: 0.5;
-}
 .caption {
-  position: relative;
+  position: absolute;
   display: grid;
-  max-width: 76%;
-  min-width: 0;
+  inset: auto 9% 10%;
+  text-align: start;
   gap: 2px;
+  line-height: 1.15;
 }
 .caption strong,
 .caption small {
@@ -133,7 +150,7 @@ li {
   text-overflow: ellipsis;
 }
 .caption small {
-  color: var(--quiet);
+  color: var(--ink);
   font-size: 0.75rem;
 }
 .down,
@@ -195,10 +212,7 @@ li:focus-within {
   box-shadow: inset 3px 0 var(--tone);
   background: color-mix(in srgb, var(--tone) 7%, var(--paper));
 }
-.plate:is(:hover, :focus-visible, [aria-pressed="true"]) .face {
-  fill: color-mix(in srgb, var(--tone) 22%, var(--paper));
-  stroke-width: 2;
-}
+
 .heading button:hover {
   color: var(--accent);
 }
@@ -218,7 +232,6 @@ li:focus-within {
 @container (max-width: 23rem) {
   .caption {
     font-size: 0.875rem;
-    max-width: 82%;
   }
   .caption small {
     font-size: 0.6875rem;

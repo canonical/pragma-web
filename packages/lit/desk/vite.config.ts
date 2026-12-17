@@ -6,21 +6,19 @@ const pkg = JSON.parse(
 );
 const entry = Object.fromEntries(
   Object.keys(pkg.exports)
-    .filter((key) => !key.endsWith(".css"))
+    .filter((key) => !key.endsWith(".js"))
     .map((key) => {
       const name = key === "." ? "index" : key.slice(2);
       return [
         name,
-        name === "index"
-          ? "src/index.ts"
-          : name === "page"
-            ? "src/utilities/page.ts"
-            : `src/lib/${name}/index.ts`,
+        name === "index" ? "src/index.ts" : `src/lib/${name}/index.ts`,
       ];
     }),
 );
 export default defineConfig({
   build: {
+    // Keep light-dark() native in styles adopted into shadow roots.
+    cssTarget: "esnext",
     lib: { entry, formats: ["es"] },
     outDir: "dist/esm",
     minify: false,

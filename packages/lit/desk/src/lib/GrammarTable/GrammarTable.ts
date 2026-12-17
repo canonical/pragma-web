@@ -22,6 +22,8 @@ export default class GrammarTable
   static styles = unsafeCSS(styles);
   @property({ attribute: false }) entities: readonly GrammarEntity[] = [];
   @property({ attribute: false }) verbs: readonly GrammarVerb[] = [];
+  @property({ attribute: "hide-details", type: Boolean, reflect: true })
+  hideDetails = false;
   @state() private query = "";
   @state() private force = "";
   @state() private choice?: { verb: string; entity?: string };
@@ -138,18 +140,27 @@ export default class GrammarTable
       this.query,
       force,
     );
+    const ranks = new Map(forces.map((name, i) => [name, i]));
+    rows.sort(
+      (a, b) => ranks.get(forceOf(a.verb))! - ranks.get(forceOf(b.verb))!,
+    );
     const chosen = this.choice;
     // Hosts may replace every object on refresh. Resolve the saved keys against
     // the visible data so the pressed cell and its detail still agree.
     const active =
       rows.find(({ verb }) => (verb.id ?? verb.name) === chosen?.verb) ??
       rows[0];
-    const entity =
-      columns.find(
-        (item) =>
-          (item.id ?? item.name) === chosen?.entity &&
-          active?.targets.has(item),
-      ) ?? active?.targets.values().next().value;
+    const wholeVerb =
+      chosen &&
+      chosen.verb === (active?.verb.id ?? active?.verb.name) &&
+      chosen.entity === undefined;
+    const entity = wholeVerb
+      ? undefined
+      : (columns.find(
+          (item) =>
+            (item.id ?? item.name) === chosen?.entity &&
+            active?.targets.has(item),
+        ) ?? active?.targets.values().next().value);
     const control = (
       verb: GrammarVerb,
       column: number,
@@ -182,34 +193,41 @@ export default class GrammarTable
         <option value="" .selected=${!force}>${registersOnly ? "All registers" : "All forces"}</option>
         ${forces.map((name) => html`<option value=${name} .selected=${name === force}>${name}</option>`)}
       </select></label>
-      <button type="button" @click=${this.reset}>Reset</button>
+      <button type="button" class="reset" @click=${this.reset}>Reset</button>
+      <button type="button" class="details-toggle" aria-pressed=${!this.hideDetails} @click=${() => {
+        this.hideDetails = !this.hideDetails;
+      }}>Details</button>
       <span role="status">${rows.length} of ${this.verbs.length} ${this.verbs.length === 1 ? "verb" : "verbs"}</span>
     </div>
     ${
       !active
         ? html`<p>No matches. Change the search or reset the filters.</p>`
         : html`
-      <p class="guide" id="guide">${columns.length ? "A dot means the verb applies. Select a dot or use arrow keys to inspect it." : "Select a verb to inspect it."}</p>
+      <p class="guide" id="guide">${columns.length ? "Select a verb to trace all its entities, or a dot to inspect one pair. Use the arrow keys to move." : "Select a verb to inspect it."}</p>
       <div part="body">
         <div part="scroll">
           <table aria-label="Verbs by entity" aria-describedby="guide">
             <thead><tr><th scope="col">Verb</th>
-            ${columns.map((e) => html`<th scope="col" class=${entity === e ? "active" : ""}><span>${e.name}</span></th>`)}
+            ${columns.map((e) => html`<th scope="col" data-name=${e.name} class=${entity === e || (wholeVerb && active.targets.has(e)) ? "active" : ""}><span>${e.name}</span></th>`)}
             </tr></thead>
             <tbody @keydown=${this.move}>
             ${rows.map(
-              ({ verb, targets }) => html`<tr>
+              (
+                { verb },
+                i,
+              ) => html`<tr class=${i === 0 || forceOf(verb) !== forceOf(rows[i - 1].verb) ? "group-start" : ""} data-whole=${wholeVerb && verb === active.verb}>
               <th scope="row" class=${verb === active.verb ? "active" : ""}>
-                ${targets.size ? verb.name : control(verb, -1)}
-                <small>${forceOf(verb)} ${verb.key ? html`<kbd>${verb.key}</kbd>` : nothing}</small>
+                <small class="force">${forceOf(verb)}</small>
+                ${control(verb, -1)}
+                ${verb.key ? html`<kbd>${verb.key}</kbd>` : nothing}
               </th>
-              ${columns.map((e, i) => html`<td>${targets.has(e) ? control(verb, i, e) : nothing}</td>`)}
+              ${columns.map((e, col) => html`<td>${rows[i].targets.has(e) ? control(verb, col, e) : nothing}</td>`)}
             </tr>`,
             )}
             </tbody>
           </table>
         </div>
-        ${this.details(active.verb, entity)}
+        ${this.hideDetails ? nothing : this.details(active.verb, entity)}
       </div>`
     }
     `;

@@ -4,7 +4,6 @@ import previewConfig from "@canonical/storybook-config/preview";
 
 import type { Preview } from "@storybook/web-components-vite";
 import canonical from "./styles.css?inline";
-import "../src/styles/desk.css";
 
 // The root declaration: one context (`app` | `site` | `docs`) and one density
 // (`comfortable` | `dense`), which together choose the spacing and

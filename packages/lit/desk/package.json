@@ -11,10 +11,6 @@
       "types": "./dist/types/index.d.ts",
       "import": "./dist/esm/index.js"
     },
-    "./page": {
-      "types": "./dist/types/utilities/page.d.ts",
-      "import": "./dist/esm/page.js"
-    },
     "./Menu": {
       "types": "./dist/types/lib/Menu/index.d.ts",
       "import": "./dist/esm/Menu.js"
@@ -51,7 +47,32 @@
       "types": "./dist/types/lib/GrammarTable/index.d.ts",
       "import": "./dist/esm/GrammarTable.js"
     },
-    "./desk.css": "./dist/desk.css"
+    "./Breadcrumbs": {
+      "types": "./dist/types/lib/Breadcrumbs/index.d.ts",
+      "import": "./dist/esm/Breadcrumbs.js"
+    },
+    "./Search": {
+      "types": "./dist/types/lib/Search/index.d.ts",
+      "import": "./dist/esm/Search.js"
+    },
+    "./GridToggle": {
+      "types": "./dist/types/lib/GridToggle/index.d.ts",
+      "import": "./dist/esm/GridToggle.js"
+    },
+    "./FontSelector": {
+      "types": "./dist/types/lib/FontSelector/index.d.ts",
+      "import": "./dist/esm/FontSelector.js"
+    },
+    "./ColorMode": {
+      "types": "./dist/types/lib/ColorMode/index.d.ts",
+      "import": "./dist/esm/ColorMode.js"
+    },
+    "./Outline": {
+      "types": "./dist/types/lib/Outline/index.d.ts",
+      "import": "./dist/esm/Outline.js"
+    },
+    "./desk.js": "./dist/desk.js",
+    "./reading.js": "./dist/reading.js"
   },
   "files": [
     "dist",

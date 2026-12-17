@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  min-width: 0;
+  flex: 1;
+}
+nav {
+  display: flex;
+  align-items: center;
+  overflow: auto;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+a,
+::slotted(a) {
+  color: var(--color-text-link, LinkText);
+  text-underline-offset: 0.2em;
+}
+nav > * + *::before {
+  display: inline-block;
+  content: "/";
+  margin-inline: 0.65rem;
+  color: var(--color-text-muted, GrayText);
+}
+::slotted(*) {
+  margin-inline-end: 0.65rem;
+}

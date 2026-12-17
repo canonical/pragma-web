@@ -46,6 +46,9 @@ export function tasksFromTable(root: ParentNode): PlanTask[] {
       return {
         id,
         href: `#${encodeURIComponent(id)}`,
+        pullRequest:
+          row.querySelector("a[data-pr][href]")?.getAttribute("href") ??
+          undefined,
         label:
           dataset.label ??
           row.querySelector("strong")?.textContent.trim() ??
@@ -68,7 +71,9 @@ export function tasksFromTable(root: ParentNode): PlanTask[] {
           )
           .map((cell) => {
             const copy = cell.cloneNode(true) as Element;
-            for (const list of copy.querySelectorAll("[data-criteria]"))
+            for (const list of copy.querySelectorAll(
+              "[data-criteria], a[data-pr]",
+            ))
               list.remove();
             for (const br of copy.querySelectorAll("br")) br.replaceWith(" ");
             const title = copy.querySelector("strong");
@@ -108,6 +113,7 @@ export function analysePlan(input: readonly PlanTask[]) {
       "period",
       "description",
       "href",
+      "pullRequest",
       "state",
     ]) {
       if (entry[key] !== undefined && typeof entry[key] !== "string")

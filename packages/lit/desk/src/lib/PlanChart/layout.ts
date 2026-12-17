@@ -1,9 +1,11 @@
 import type { PlanGraph, Task } from "./plan.js";
 
-const column = 204;
-const row = 102;
-const heading = 34;
-const inset = 16;
+const nodeWidth = 196;
+const nodeHeight = 48;
+const inset = 24;
+const column = nodeWidth + 2 * inset;
+const row = nodeHeight + 16;
+const heading = 30;
 
 interface Position {
   x: number;
@@ -81,10 +83,10 @@ export default function layout(
     for (const id of target.task.needs) {
       const source = nodes.get(id);
       if (!source) continue;
-      const x = source.x + column - 2 * inset;
-      const y = source.y + 43;
+      const x = source.x + nodeWidth;
+      const y = source.y + nodeHeight / 2;
       const tx = target.x;
-      const ty = target.y + 43;
+      const ty = target.y + nodeHeight / 2;
       // Long edges travel in the gutter beneath their source row, clear of intervening tasks.
       const d =
         tx > x && tx - x <= inset * 2
@@ -109,7 +111,7 @@ export default function layout(
             " " +
             y +
             " h12 V" +
-            (source.y + 94) +
+            (source.y + (row + nodeHeight) / 2) +
             " H" +
             (tx - 12) +
             " V" +
@@ -119,5 +121,15 @@ export default function layout(
       links.push({ from: id, to: target.task.id, d });
     }
   }
-  return { nodes, lanes, links, width, height, groups, headerHeight };
+  return {
+    nodes,
+    lanes,
+    links,
+    width,
+    height,
+    groups,
+    headerHeight,
+    nodeWidth,
+    nodeHeight,
+  };
 }
