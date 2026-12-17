@@ -43,8 +43,16 @@ const meta = {
     disabled: { control: { type: "boolean" } },
     badge: { control: false },
     onClick: { control: false },
-    onDismiss: { control: false },
-    dismissProps: { control: false },
+    onDismiss: {
+      control: false,
+      description:
+        "Called when the dismiss button is clicked. Makes the chip dismissible; cannot be combined with `onClick`.",
+    },
+    dismissProps: {
+      control: false,
+      description:
+        "Props forwarded to the dismiss button, for example `{ disabled: true }` or a custom `aria-label`. By default the button is named after the chip's text: \"Dismiss Owner: Bob\".",
+    },
   },
 } satisfies Meta<typeof Component>;
 
@@ -203,6 +211,35 @@ export const DismissibleDisabled: Story = {
       onDismiss={fn()}
       dismissProps={{ disabled: true }}
     />
+  ),
+};
+
+/**
+ * **Customizing the dismiss control.** `dismissProps` forwards native button
+ * props to the control. Left: a custom `aria-label` gives the ✕ an accessible
+ * name of its own, for when the chip's text is not context enough. Right: any
+ * other native prop works the same way, here a `title` tooltip. The control's
+ * default name is derived from the chip's own `lead: value` text.
+ */
+export const DismissProps: Story = {
+  parameters: { controls: { exclude: ["onClick", "disabled"] } },
+  render: (args) => (
+    <div style={{ display: "flex", gap: "var(--dimension-100)" }}>
+      <Component
+        {...pickSharedArgs(args)}
+        lead="Owner"
+        value="Bob"
+        onDismiss={fn()}
+        dismissProps={{ "aria-label": "Remove the Owner filter" }}
+      />
+      <Component
+        {...pickSharedArgs(args)}
+        lead="Stage"
+        value="Beta"
+        onDismiss={fn()}
+        dismissProps={{ title: "Remove this filter" }}
+      />
+    </div>
   ),
 };
 
