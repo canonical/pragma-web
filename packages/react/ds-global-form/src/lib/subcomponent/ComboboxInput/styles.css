@@ -1,0 +1,304 @@
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+@layer ds.components.global {
+  :root {
+    --combobox-input-color-background: var(--color-foreground-input);
+    --combobox-input-color-background-hover: var(
+      --color-foreground-input-hover
+    );
+    --combobox-input-color-background-active: var(
+      --color-foreground-input-active
+    );
+    --combobox-input-color-background-disabled: var(
+      --color-foreground-input-disabled
+    );
+    --combobox-input-color-border: var(--color-border);
+    --combobox-input-color-border-hover: var(--color-border-highlighted);
+    --combobox-input-color-border-disabled: var(--color-border-disabled);
+    --combobox-input-color-border-error: var(--color-border-error);
+    --combobox-input-color-focus-ring: var(--color-focus-ring);
+    --combobox-input-color-focus-ring-error: var(--color-focus-ring-error);
+    --combobox-input-color-text: var(--color-text);
+    --combobox-input-color-text-muted: var(--color-text-muted);
+    --combobox-input-color-text-disabled: var(--color-text-disabled);
+    --combobox-input-color-icon: var(--color-icon);
+    --combobox-input-color-icon-disabled: var(--color-icon-disabled);
+
+    --combobox-input-border-width: var(--dimension-stroke-thickness-medium);
+    --combobox-input-focus-ring-width: var(--dimension-stroke-thickness-large);
+    /* 6px block padding and chip gap derived from existing dimension tokens
+       until a dedicated 6px dimension token is published. */
+    --combobox-input-padding-block: calc(
+      var(--dimension-050) +
+      var(--dimension-025)
+    );
+    --combobox-input-padding-inline: var(--dimension-150);
+    --combobox-input-gap: var(--dimension-150);
+    --combobox-input-chip-gap: calc(
+      var(--dimension-050) +
+      var(--dimension-025)
+    );
+    --combobox-input-line-height: var(
+      --typography-text-primary-line-height-dimension
+    );
+    --combobox-input-max-chip-rows: 3;
+    --combobox-input-content-max-height: calc(
+      var(--combobox-input-max-chip-rows) *
+      var(--combobox-input-line-height) +
+      (var(--combobox-input-max-chip-rows) - 1) *
+      var(--combobox-input-chip-gap)
+    );
+  }
+
+  .ds.combobox-input {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    min-inline-size: 0;
+
+    & > .trigger {
+      box-sizing: border-box;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--combobox-input-gap);
+      inline-size: 100%;
+      min-inline-size: 0;
+      padding-block-start: var(--combobox-input-padding-block);
+      padding-block-end: calc(
+        var(--combobox-input-padding-block) -
+        var(--combobox-input-border-width)
+      );
+      padding-inline: var(--combobox-input-padding-inline);
+      background-color: var(--combobox-input-color-background);
+      border: 0;
+      border-block-end: var(--combobox-input-border-width) solid
+        var(--combobox-input-color-border);
+      color: var(--combobox-input-color-text);
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--typography-text-primary-font-size);
+      font-weight: var(--typography-text-primary-font-weight);
+      line-height: var(--combobox-input-line-height);
+      letter-spacing: var(--typography-text-primary-letter-spacing);
+      cursor: text;
+      transition:
+        background-color var(--motion-duration-fast)
+        var(--motion-easing-standard),
+        border-color var(--motion-duration-fast) var(--motion-easing-standard);
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+
+      & > .content {
+        display: flex;
+        flex: 1 1 0%;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: var(--combobox-input-chip-gap);
+        min-inline-size: 0;
+        min-block-size: var(--combobox-input-line-height);
+        overflow: hidden;
+      }
+
+      & > .content > .entry {
+        flex: 1 1 6ch;
+        min-inline-size: 6ch;
+        block-size: var(--combobox-input-line-height);
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        outline: none;
+
+        &::placeholder {
+          color: var(--combobox-input-color-text-muted);
+        }
+
+        &:disabled {
+          color: var(--combobox-input-color-text-disabled);
+          cursor: not-allowed;
+
+          &::placeholder {
+            color: var(--combobox-input-color-text-disabled);
+          }
+        }
+      }
+
+      /* Scoped Chip geometry and information-severity colors matching the
+         combobox trigger's 24px row height and pill chips. Simplify these
+         overrides once @canonical/react-ds-global's Chip migrates off legacy
+         --spacing-* / --font-size-* tokens on main. */
+      & > .content > .ds.chip {
+        box-sizing: border-box;
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--dimension-050);
+        block-size: var(--combobox-input-line-height);
+        max-inline-size: 100%;
+        margin: 0;
+        padding-block: 0;
+        padding-inline-start: var(--dimension-100);
+        padding-inline-end: var(--dimension-050);
+        border-width: var(--combobox-input-border-width);
+        border-radius: var(--dimension-radius-full);
+        font-family: var(--typography-text-secondary-font-family);
+        font-size: var(--typography-text-secondary-font-size);
+        font-weight: var(--typography-text-secondary-font-weight);
+        line-height: var(--typography-text-secondary-line-height-dimension);
+        letter-spacing: var(--typography-text-secondary-letter-spacing);
+        color: var(
+          --modifier-color-text-on-foreground-secondary,
+          var(--color-text-on-foreground-secondary-information)
+        );
+        background-color: var(
+          --modifier-color-foreground-secondary,
+          var(--color-foreground-secondary-information)
+        );
+        border-color: var(
+          --modifier-color-border,
+          var(--color-border-information)
+        );
+
+        &:is(span) {
+          padding-inline-end: var(--dimension-100);
+        }
+
+        &:is(button)::after {
+          content: "";
+          display: inline-block;
+          flex-shrink: 0;
+          inline-size: var(--dimension-200);
+          block-size: var(--dimension-200);
+          background-color: currentColor;
+          mask-image: url("/icons/close.svg#close");
+          mask-repeat: no-repeat;
+          mask-position: center;
+          mask-size: 75%;
+          -webkit-mask-image: url("/icons/close.svg#close");
+          -webkit-mask-repeat: no-repeat;
+          -webkit-mask-position: center;
+          -webkit-mask-size: 75%;
+        }
+
+        &:is(button):focus-visible {
+          outline: var(--dimension-stroke-thickness-large) solid
+            var(--combobox-input-color-focus-ring);
+          outline-offset: calc(-1 * var(--dimension-stroke-thickness-medium));
+        }
+
+        &:is(button):disabled {
+          color: var(--color-text-on-foreground-secondary-information-disabled);
+          background-color: var(
+            --color-foreground-secondary-information-disabled
+          );
+          border-color: var(--color-border-information-disabled);
+          cursor: not-allowed;
+        }
+
+        &:is(button):hover:not(:disabled) {
+          background-color: var(--color-foreground-secondary-information-hover);
+        }
+
+        &:is(button):active:not(:disabled) {
+          background-color: var(
+            --color-foreground-secondary-information-active
+          );
+        }
+      }
+
+      & > .suffix {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        block-size: var(--combobox-input-line-height);
+        min-inline-size: var(--dimension-200);
+        color: var(--combobox-input-color-icon);
+
+        & > .ds.icon {
+          --icon-size: var(--dimension-200);
+        }
+
+        & > .ds.badge {
+          --badge-color-background: var(--color-foreground-primary);
+          --badge-color-text: var(--color-text-on-foreground-primary);
+        }
+      }
+
+      &:focus-within {
+        background-color: var(--combobox-input-color-background-active);
+        outline: var(--combobox-input-focus-ring-width) solid
+          var(--combobox-input-color-focus-ring);
+        outline-offset: calc(-1 * var(--combobox-input-focus-ring-width));
+
+        & > .content {
+          flex-wrap: wrap;
+          max-block-size: var(--combobox-input-content-max-height);
+          overflow-y: auto;
+          overscroll-behavior: contain;
+        }
+      }
+    }
+
+    &[data-open="true"] > .trigger {
+      background-color: var(--combobox-input-color-background-active);
+      outline: var(--combobox-input-focus-ring-width) solid
+        var(--combobox-input-color-focus-ring);
+      outline-offset: calc(-1 * var(--combobox-input-focus-ring-width));
+
+      & > .content {
+        flex-wrap: wrap;
+        max-block-size: var(--combobox-input-content-max-height);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+    }
+
+    /* While closed with selected chips and no typed query, let the empty text
+       input shrink to remaining inline space so chips stay on one row. */
+    & > .trigger:has(> .content > .ds.chip) > .content > .entry.collapsed {
+      flex: 1 1 0;
+      min-inline-size: 1px;
+    }
+
+    & > .trigger:has(> .content > .entry[aria-invalid="true"]) {
+      border-block-end-color: var(--combobox-input-color-border-error);
+    }
+
+    & > .trigger:has(> .content > .entry:disabled) {
+      background-color: var(--combobox-input-color-background-disabled);
+      border-block-end-color: var(--combobox-input-color-border-disabled);
+      color: var(--combobox-input-color-text-disabled);
+      cursor: not-allowed;
+
+      & > .suffix {
+        color: var(--combobox-input-color-icon-disabled);
+
+        & > .ds.badge {
+          --badge-color-background: var(--color-foreground-primary-disabled);
+          --badge-color-text: var(--color-text-on-foreground-primary-disabled);
+        }
+      }
+    }
+
+    & > .trigger:focus-within:has(> .content > .entry[aria-invalid="true"]),
+    &[data-open="true"]
+      > .trigger:has(> .content > .entry[aria-invalid="true"]) {
+      outline-color: var(--combobox-input-color-focus-ring-error);
+    }
+
+    &:not([data-open="true"])
+      > .trigger:hover:not(
+        :focus-within,
+        :has(> .content > .entry:disabled),
+        :has(> .content > .entry[readonly])
+      ) {
+      background-color: var(--combobox-input-color-background-hover);
+      border-block-end-color: var(--combobox-input-color-border-hover);
+    }
+  }
+}

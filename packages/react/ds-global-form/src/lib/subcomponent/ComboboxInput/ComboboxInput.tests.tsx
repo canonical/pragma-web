@@ -1,0 +1,309 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { createRef } from "react";
+import { describe, expect, it, vi } from "vitest";
+import type { ComboboxItem } from "../ComboboxPopover/index.js";
+import Component from "./ComboboxInput.js";
+
+const fruits: ComboboxItem[] = [
+  { value: "apple", label: "Apple", count: 5 },
+  { value: "banana", label: "Banana", count: 12 },
+  { value: "cherry", label: "Cherry", count: 8 },
+  { value: "fig", label: "Fig", disabled: true },
+];
+
+const groupedOptions: ComboboxItem[] = [
+  {
+    id: "citrus",
+    label: "Citrus",
+    options: [
+      { value: "lemon", label: "Lemon", count: 4 },
+      { value: "orange", label: "Orange", count: 9 },
+    ],
+  },
+  {
+    id: "berries",
+    label: "Berries",
+    defaultExpanded: false,
+    options: [{ value: "strawberry", label: "Strawberry", count: 15 }],
+  },
+];
+
+describe("ComboboxInput", () => {
+  describe("single-select behavior", () => {
+    it("opens on click, filters options as the user types, and commits a selection", () => {
+      const onChange = vi.fn();
+      const { container } = render(
+        <Component
+          aria-label="Fruit"
+          name="fruit"
+          options={fruits}
+          placeholder="Select a fruit"
+          onChange={onChange}
+        />,
+      );
+
+      const input = screen.getByRole("combobox", { name: "Fruit" });
+      expect(input).toHaveAttribute("aria-expanded", "false");
+      expect(container.querySelector(".suffix use")).toHaveAttribute(
+        "href",
+        "/icons/chevron-down.svg#chevron-down",
+      );
+
+      fireEvent.click(input);
+      expect(input).toHaveAttribute("aria-expanded", "true");
+      expect(container.querySelector(".suffix use")).toHaveAttribute(
+        "href",
+        "/icons/chevron-up.svg#chevron-up",
+      );
+
+      fireEvent.change(input, { target: { value: "ban" } });
+      expect(screen.getAllByRole("option", { hidden: true })).toHaveLength(1);
+
+      fireEvent.click(
+        screen.getByRole("option", { name: /Banana/, hidden: true }),
+      );
+      expect(onChange).toHaveBeenCalledWith("banana");
+      expect(input).toHaveValue("Banana");
+      expect(input).toHaveAttribute("aria-expanded", "false");
+
+      const hidden = container.querySelector(
+        'input[type="hidden"][name="fruit"]',
+      ) as HTMLInputElement;
+      expect(hidden).not.toBeNull();
+      expect(hidden.value).toBe("banana");
+    });
+
+    it("restores the selected label when blurring after typing an uncommitted query", () => {
+      render(
+        <Component
+          aria-label="Fruit"
+          options={fruits}
+          value="apple"
+          onChange={vi.fn()}
+        />,
+      );
+      const input = screen.getByRole("combobox", { name: "Fruit" });
+      expect(input).toHaveValue("Apple");
+
+      fireEvent.change(input, { target: { value: "partial" } });
+      expect(input).toHaveValue("partial");
+
+      fireEvent.blur(input);
+      expect(input).toHaveValue("Apple");
+      expect(input).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("closes when clicking outside and toggles when clicking the trigger suffix", () => {
+      const { container } = render(
+        <div>
+          <Component aria-label="Fruit" options={fruits} />
+          <button type="button">Outside</button>
+        </div>,
+      );
+      const input = screen.getByRole("combobox", { name: "Fruit" });
+      const trigger = container.querySelector(".trigger") as HTMLElement;
+
+      fireEvent.mouseDown(trigger);
+      expect(input).toHaveAttribute("aria-expanded", "true");
+
+      fireEvent.mouseDown(trigger);
+      expect(input).toHaveAttribute("aria-expanded", "false");
+
+      fireEvent.mouseDown(trigger);
+      expect(input).toHaveAttribute("aria-expanded", "true");
+
+      fireEvent.pointerDown(screen.getByRole("button", { name: "Outside" }));
+      expect(input).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("forwards object and callback refs to the native input and supports resolveOptionLabel", () => {
+      const objRef = createRef<HTMLInputElement>();
+      render(
+        <Component
+          ref={objRef}
+          aria-label="Fruit"
+          options={fruits}
+          value="custom-id"
+          resolveOptionLabel={(val) => `Resolved: ${val}`}
+        />,
+      );
+      expect(objRef.current).toBe(screen.getByRole("combobox"));
+      expect(objRef.current).toHaveValue("Resolved: custom-id");
+
+      const cbRef = vi.fn();
+      render(<Component ref={cbRef} aria-label="Second" options={fruits} />);
+      expect(cbRef).toHaveBeenCalledWith(expect.any(HTMLInputElement));
+    });
+  });
+
+  describe("multi-select behavior", () => {
+    it("renders inline chips, shows a count badge suffix, posts hidden inputs, and supports footer actions", () => {
+      const onChange = vi.fn();
+      const onReset = vi.fn();
+      const { container } = render(
+        <Component
+          aria-label="Fruits"
+          name="fruits"
+          multiple
+          showFooter
+          options={fruits}
+          defaultValue={["apple"]}
+          initialSelectedValues={["apple"]}
+          onChange={onChange}
+          onReset={onReset}
+        />,
+      );
+
+      expect(
+        screen.getByRole("button", { name: "Remove Apple" }),
+      ).toBeInTheDocument();
+      expect(container.querySelector(".suffix .ds.badge")).toHaveTextContent(
+        "1",
+      );
+
+      const input = screen.getByRole("combobox", { name: "Fruits" });
+      fireEvent.click(input);
+      fireEvent.click(
+        screen.getByRole("option", { name: /Banana/, hidden: true }),
+      );
+      expect(onChange).toHaveBeenLastCalledWith(["apple", "banana"]);
+      expect(container.querySelector(".suffix .ds.badge")).toHaveTextContent(
+        "2",
+      );
+
+      const hiddenValues = [
+        ...container.querySelectorAll<HTMLInputElement>(
+          'input[type="hidden"][name="fruits"]',
+        ),
+      ].map((el) => el.value);
+      expect(hiddenValues).toEqual(["apple", "banana"]);
+
+      // Select all enabled options via footer.
+      fireEvent.click(
+        screen.getByRole("button", { name: "Select all", hidden: true }),
+      );
+      expect(onChange).toHaveBeenLastCalledWith(["apple", "banana", "cherry"]);
+
+      // Reset restores initialSelectedValues.
+      fireEvent.click(
+        screen.getByRole("button", { name: "Reset", hidden: true }),
+      );
+      expect(onChange).toHaveBeenLastCalledWith(["apple"]);
+      expect(onReset).toHaveBeenCalledTimes(1);
+
+      // Clear removes all selectable selections and reverts suffix to chevron.
+      fireEvent.click(
+        screen.getByRole("button", { name: "Clear", hidden: true }),
+      );
+      expect(onChange).toHaveBeenLastCalledWith([]);
+      expect(container.querySelector(".suffix .ds.badge")).toBeNull();
+    });
+
+    it("removes the last chip when Backspace is pressed on an empty input", () => {
+      const onChange = vi.fn();
+      render(
+        <Component
+          aria-label="Fruits"
+          multiple
+          options={fruits}
+          value={["apple", "banana"]}
+          onChange={onChange}
+        />,
+      );
+
+      const input = screen.getByRole("combobox", { name: "Fruits" });
+      fireEvent.keyDown(input, { key: "Backspace" });
+      expect(onChange).toHaveBeenCalledWith(["apple"]);
+    });
+
+    it("supports grouped options with group count badges and Escape from inside the popover", () => {
+      const onChange = vi.fn();
+      render(
+        <Component
+          aria-label="Produce"
+          multiple
+          showGroupCounts
+          showFooter
+          options={groupedOptions}
+          value={["lemon"]}
+          onChange={onChange}
+        />,
+      );
+
+      const input = screen.getByRole("combobox", { name: "Produce" });
+      fireEvent.click(input);
+      expect(input).toHaveAttribute("aria-expanded", "true");
+
+      const citrusCheckbox = screen.getByRole("checkbox", {
+        name: "Select all in Citrus",
+        hidden: true,
+      });
+      fireEvent.click(citrusCheckbox);
+      expect(onChange).toHaveBeenCalledWith(["lemon", "orange"]);
+
+      // Escape pressed while focus is on a popover button closes popover and restores focus to input.
+      act(() => {
+        citrusCheckbox.focus();
+      });
+      fireEvent.keyDown(citrusCheckbox, { key: "Escape" });
+      expect(input).toHaveAttribute("aria-expanded", "false");
+      expect(document.activeElement).toBe(input);
+    });
+  });
+
+  describe("readOnly and disabled states", () => {
+    it("renders a lock icon suffix and non-removable static chips when readOnly", () => {
+      const onChange = vi.fn();
+      const { container } = render(
+        <Component
+          aria-label="Locked"
+          name="locked"
+          multiple
+          readOnly
+          options={fruits}
+          value={["apple", "banana"]}
+          onChange={onChange}
+        />,
+      );
+
+      const input = screen.getByRole("combobox", { name: "Locked" });
+      expect(input).toHaveAttribute("readonly");
+      expect(container.querySelector(".suffix use")).toHaveAttribute(
+        "href",
+        "/icons/locked.svg#locked",
+      );
+      expect(screen.queryByRole("button", { name: /Remove/ })).toBeNull();
+      expect(container.querySelectorAll("span.ds.chip")).toHaveLength(2);
+
+      fireEvent.click(input);
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      expect(input).toHaveAttribute("aria-expanded", "false");
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("blocks interaction and disables chips when disabled", () => {
+      const onChange = vi.fn();
+      const { container } = render(
+        <Component
+          aria-label="Disabled"
+          multiple
+          disabled
+          options={fruits}
+          value={["apple"]}
+          onChange={onChange}
+        />,
+      );
+
+      const input = screen.getByRole("combobox", { name: "Disabled" });
+      expect(input).toBeDisabled();
+      expect(
+        screen.getByRole("button", { name: "Remove Apple" }),
+      ).toBeDisabled();
+
+      fireEvent.mouseDown(container.querySelector(".trigger") as HTMLElement);
+      fireEvent.click(input);
+      expect(input).toHaveAttribute("aria-expanded", "false");
+      expect(onChange).not.toHaveBeenCalled();
+    });
+  });
+});
