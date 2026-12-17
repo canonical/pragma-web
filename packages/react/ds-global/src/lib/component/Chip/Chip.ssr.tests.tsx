@@ -17,9 +17,7 @@ describe("Chip SSR", () => {
 
   it("renders a dismissible chip as a span holding its dismiss control", () => {
     const html = renderToString(
-      <Component value="Bob" criticality="warning">
-        <Component.Dismiss onClick={() => {}} />
-      </Component>,
+      <Component value="Bob" criticality="warning" onDismiss={() => {}} />,
     );
 
     expect(html).toMatch(/^<span title="Bob" class="ds chip warning">/);
