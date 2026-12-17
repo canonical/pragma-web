@@ -82,6 +82,7 @@ Use the same task array in a local data block or assign a parsed array to `chart
 <script id="plan-data" type="application/json">
 [
   {"id":"A","label":"Build the guide","period":"0.1","state":"doing",
+   "pullRequest":"https://github.com/canonical/pragma-web/pull/1927",
    "acceptanceCriteria":["The guide opens offline.","All examples have captions."]},
   {"id":"B","label":"Review","kind":"decision","period":"0.2","needs":["A"]}
 ]
@@ -89,3 +90,5 @@ Use the same task array in a local data block or assign a parsed array to `chart
 ```
 
 Criteria describe observable outcomes in the inspector. They do not change status or dependencies. In an HTML row, put them in `<ul data-criteria><li>…</li></ul>`. When generating data blocks from arbitrary text, escape less-than signs as `\u003c` in the serialized JSON.
+
+Use an absolute HTTP or HTTPS URL in `pullRequest` to show a review link alongside the task details. In a source table, include a visible link such as `<a data-pr href="https://github.com/canonical/pragma-web/pull/1927">PR #1927</a>` in the task row. The original source link remains available separately. The chart makes no API requests.

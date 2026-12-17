@@ -75,6 +75,9 @@ node:
               role: inspector
               edges:
                 - node:
+                    role: pull request link
+                  relation: { cardinality: "0..1" }
+                - node:
                     role: acceptance criterion
                   relation: { cardinality: "0..*" }
             relation: { cardinality: "0..1" }

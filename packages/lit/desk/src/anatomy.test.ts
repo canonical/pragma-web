@@ -30,6 +30,7 @@ const selectors: Record<string, string> = {
   "job choice": ".job",
   "visit number": ".order",
   "journey connection": "path",
+  "pull request link": "a.pull-request",
   "acceptance criterion": ".criteria li",
   "period heading": ".period",
   "period toggle": ".period-toggle",

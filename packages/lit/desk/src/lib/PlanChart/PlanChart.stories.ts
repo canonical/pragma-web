@@ -18,6 +18,7 @@ const tasks: PlanTask[] = [
     id: "D2",
     period: "0.2",
     label: "Choose a compact legend",
+    pullRequest: "https://github.com/canonical/pragma-web/pull/1927",
     kind: "design",
     band: "Design",
     needs: ["D1"],

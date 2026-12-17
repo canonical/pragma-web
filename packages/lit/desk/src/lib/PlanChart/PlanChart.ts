@@ -159,6 +159,8 @@ export default class PlanChart extends LitElement implements PlanChartProps {
           "data-duration",
           "type",
           "data-criteria",
+          "data-pr",
+          "href",
         ],
       });
   }
@@ -612,6 +614,10 @@ export default class PlanChart extends LitElement implements PlanChartProps {
 
   private inspector(graph: PlanGraph, task: Task) {
     const source = linkTo(task.href);
+    const url = task.pullRequest ? URL.parse(task.pullRequest) : null;
+    const review =
+      url && ["http:", "https:"].includes(url.protocol) ? url : null;
+    const number = review && review.pathname.match(/^\/(.+)\/pull\/(\d+)\/?$/);
     const links = (ids: readonly string[]) =>
       ids.length
         ? html`<ul>${ids.map((id) => {
@@ -629,6 +635,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       ${count && task.state !== "done" ? html`<p>Holds up <strong>${count}</strong> unfinished ${count === 1 ? "task" : "tasks"}.</p>` : nothing}
       ${graph.critical.has(task.id) ? html`<p class="critical">On the critical path</p>` : nothing}
       <dl>
+        ${review ? html`<dt>Pull request</dt><dd><a class="pull-request" href=${review.href}>${number ? number[1] + "#" + number[2] : review.host + review.pathname}</a></dd>` : nothing}
         ${task.acceptanceCriteria?.length ? html`<dt>Acceptance criteria</dt><dd><ul class="criteria">${task.acceptanceCriteria.map((criterion) => html`<li>${criterion}</li>`)}</ul></dd>` : nothing}
         <dt>Prerequisites</dt><dd>${links(task.needs)}</dd>
         <dt>Direct dependents</dt><dd>${links(graph.children.get(task.id) ?? [])}</dd>
