@@ -58,9 +58,12 @@ describe("Chip component", () => {
   describe("dismissible chip", () => {
     it("renders as a span whose only action is the dismiss control", () => {
       render(
-        <Component lead="Owner" value="Bob" data-testid="chip">
-          <Component.Dismiss onClick={vi.fn()} />
-        </Component>,
+        <Component
+          lead="Owner"
+          value="Bob"
+          onDismiss={vi.fn()}
+          data-testid="chip"
+        />,
       );
       const chip = screen.getByTestId("chip");
 
@@ -72,9 +75,12 @@ describe("Chip component", () => {
 
     it("forwards native props to the span root", () => {
       render(
-        <Component value="Bob" data-testid="chip" aria-describedby="hint">
-          <Component.Dismiss onClick={vi.fn()} />
-        </Component>,
+        <Component
+          value="Bob"
+          onDismiss={vi.fn()}
+          data-testid="chip"
+          aria-describedby="hint"
+        />,
       );
 
       expect(screen.getByTestId("chip")).toHaveAttribute(
@@ -82,15 +88,26 @@ describe("Chip component", () => {
         "hint",
       );
     });
+
+    it("does not leak onDismiss or dismissProps to the DOM", () => {
+      render(
+        <Component
+          value="Bob"
+          onDismiss={vi.fn()}
+          dismissProps={{ disabled: true }}
+          data-testid="chip"
+        />,
+      );
+      const chip = screen.getByTestId("chip");
+
+      expect(chip).not.toHaveAttribute("ondismiss");
+      expect(chip).not.toHaveAttribute("dismissprops");
+    });
   });
 
   describe("dismiss control", () => {
     it("names it after the lead and value", () => {
-      render(
-        <Component lead="Owner" value="Bob">
-          <Component.Dismiss onClick={vi.fn()} />
-        </Component>,
-      );
+      render(<Component lead="Owner" value="Bob" onDismiss={vi.fn()} />);
 
       expect(
         screen.getByRole("button", { name: "Dismiss Owner: Bob" }),
@@ -98,11 +115,7 @@ describe("Chip component", () => {
     });
 
     it("names it after the value alone without a lead", () => {
-      render(
-        <Component value="Ubuntu">
-          <Component.Dismiss onClick={vi.fn()} />
-        </Component>,
-      );
+      render(<Component value="Ubuntu" onDismiss={vi.fn()} />);
 
       expect(
         screen.getByRole("button", { name: "Dismiss Ubuntu" }),
@@ -111,19 +124,104 @@ describe("Chip component", () => {
 
     it("renames it when the chip's text changes", () => {
       const { rerender } = render(
-        <Component value="Bob">
-          <Component.Dismiss onClick={vi.fn()} />
-        </Component>,
+        <Component value="Bob" onDismiss={vi.fn()} />,
       );
-      rerender(
-        <Component value="Alice">
-          <Component.Dismiss onClick={vi.fn()} />
-        </Component>,
-      );
+      rerender(<Component value="Alice" onDismiss={vi.fn()} />);
 
       expect(
         screen.getByRole("button", { name: "Dismiss Alice" }),
       ).toBeInTheDocument();
+    });
+
+    it("accepts an aria-label override through dismissProps", () => {
+      render(
+        <Component
+          lead="Owner"
+          value="Bob"
+          onDismiss={vi.fn()}
+          dismissProps={{ "aria-label": "Remove Bob" }}
+        />,
+      );
+
+      expect(
+        screen.getByRole("button", { name: "Remove Bob" }),
+      ).toBeInTheDocument();
+    });
+
+    it("calls onDismiss when activated", () => {
+      const onDismiss = vi.fn();
+      render(<Component value="Ubuntu" onDismiss={onDismiss} />);
+      fireEvent.click(screen.getByRole("button"));
+
+      expect(onDismiss).toHaveBeenCalledOnce();
+    });
+
+    it("does not call onDismiss when disabled", () => {
+      const onDismiss = vi.fn();
+      render(
+        <Component
+          value="Ubuntu"
+          onDismiss={onDismiss}
+          dismissProps={{ disabled: true }}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button"));
+
+      expect(screen.getByRole("button")).toBeDisabled();
+      expect(onDismiss).not.toHaveBeenCalled();
+    });
+
+    it("defaults to a non-submitting button", () => {
+      render(<Component value="Ubuntu" onDismiss={vi.fn()} />);
+
+      expect(screen.getByRole("button")).toHaveAttribute("type", "button");
+    });
+
+    it("accepts a native type override through dismissProps", () => {
+      render(
+        <Component
+          value="Ubuntu"
+          onDismiss={vi.fn()}
+          dismissProps={{ type: "submit" }}
+        />,
+      );
+
+      expect(screen.getByRole("button")).toHaveAttribute("type", "submit");
+    });
+
+    it("orders the base and consumer classes", () => {
+      render(
+        <Component
+          value="Ubuntu"
+          onDismiss={vi.fn()}
+          dismissProps={{ className: "custom" }}
+        />,
+      );
+
+      expect(screen.getByRole("button").className).toBe(
+        "ds chip-dismiss custom",
+      );
+    });
+
+    it("forwards native props through dismissProps", () => {
+      render(
+        <Component
+          value="Ubuntu"
+          onDismiss={vi.fn()}
+          dismissProps={{ title: "Remove" }}
+        />,
+      );
+
+      expect(screen.getByRole("button")).toHaveAttribute("title", "Remove");
+    });
+
+    it("renders the close icon", () => {
+      render(<Component value="Ubuntu" onDismiss={vi.fn()} />);
+
+      expect(screen.getByRole("button").querySelector("use")).toHaveAttribute(
+        "href",
+        "/icons/close.svg#close",
+      );
     });
   });
 
@@ -208,7 +306,7 @@ describe("Chip component", () => {
   describe("design-system props", () => {
     it.each([
       ["button", { onClick: vi.fn() }],
-      ["span", { children: <Component.Dismiss onClick={vi.fn()} /> }],
+      ["span", { onDismiss: vi.fn() }],
     ] as const)("do not leak to the DOM from the %s root", (_, action) => {
       const props = {
         lead: "Owner",
