@@ -9,6 +9,7 @@
   interface Props {
     id: string;
     triggerId: string;
+    anchorName: string;
     label?: string;
     items: readonly ContextualMenuEntry[];
     submenu?: boolean;
@@ -25,6 +26,7 @@
   let {
     id,
     triggerId,
+    anchorName,
     label,
     items,
     submenu = false,
@@ -38,8 +40,6 @@
     propagateOpen,
   }: Props = $props();
 
-  const menuId = $props.id();
-  const anchorName = `--contextual-menu-${menuId}`;
   let direction = $state("ltr");
   let childOpen = $state<string>();
   let hoverOpenedChild: string | undefined;
@@ -65,21 +65,19 @@
     () => open,
     () =>
       submenu
-        ? "flip-inline"
+        ? "flip-inline, flip-block, flip-inline flip-block"
         : "flip-block, flip-inline, flip-inline flip-block",
   );
 
-  // The trigger is rendered by the parent, so it is anchored here by id.
+  // Attach the parent's trigger for Floating UI once the menu and trigger ID are available.
   $effect(() => {
-    const trigger = menuRef?.ownerDocument.getElementById(triggerId);
-    if (!trigger) return;
-    trigger.style.setProperty("anchor-name", anchorName);
-    const detach = triggerAttachment(trigger);
-    return () => {
-      detach?.();
-      trigger.style.removeProperty("anchor-name");
-    };
+    const trigger = getTrigger();
+    if (trigger) return triggerAttachment(trigger);
   });
+
+  function getTrigger(): HTMLElement | null | undefined {
+    return menuRef?.ownerDocument.getElementById(triggerId);
+  }
 
   function getChild(itemId: string): HTMLElement | null | undefined {
     return menuRef?.ownerDocument.getElementById(`${itemId}:menu`);
@@ -151,13 +149,13 @@
 
   function close(): void {
     menuRef?.hidePopover();
-    menuRef?.ownerDocument.getElementById(triggerId)?.focus();
+    getTrigger()?.focus();
   }
 
   // Set before the menu shows, so a Floating UI fallback positions it before it paints.
   function handleBeforeToggle(event: ToggleEvent): void {
     open = event.newState === "open";
-    const trigger = menuRef?.ownerDocument.getElementById(triggerId);
+    const trigger = getTrigger();
     if (open && trigger) direction = getComputedStyle(trigger).direction;
   }
 
@@ -178,19 +176,49 @@
     onClose?.();
   }
 
+  function enterSubmenu(button: HTMLButtonElement): void {
+    if (button.getAttribute("aria-disabled") === "true") return;
+    const child = getChild(button.id);
+    if (!child?.matches(":popover-open")) {
+      button.click();
+      return;
+    }
+    cancelHoverClose();
+    hoverOpenedChild = undefined;
+    child.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }
+
+  function findMatchingItem(
+    key: string,
+    entries: HTMLButtonElement[],
+    index: number,
+  ): HTMLButtonElement | undefined {
+    const now = performance.now();
+    search = now - lastTyped < 500 ? search + key : key;
+    lastTyped = now;
+    const query = [...search].every((letter) => letter === search[0])
+      ? search[0]
+      : search;
+    return entries
+      .slice(index + 1)
+      .concat(entries.slice(0, index + 1))
+      .find((entry) =>
+        entry.textContent
+          ?.trim()
+          .toLocaleLowerCase()
+          .startsWith(query.toLocaleLowerCase()),
+      );
+  }
+
   function handleKey(event: KeyboardEvent, button: HTMLButtonElement): void {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const entries = menuItems();
-    const index = entries.indexOf(button);
-    const rtl = direction === "rtl";
-    const forward = rtl ? "ArrowLeft" : "ArrowRight";
-    const back = rtl ? "ArrowRight" : "ArrowLeft";
-    let next: HTMLElement | undefined;
-
     if (event.key === "Tab") {
       onTab();
       return;
     }
+    const rtl = direction === "rtl";
+    const forward = rtl ? "ArrowLeft" : "ArrowRight";
+    const back = rtl ? "ArrowRight" : "ArrowLeft";
     if (event.key === "Escape" || (submenu && event.key === back)) {
       event.preventDefault();
       event.stopPropagation();
@@ -202,19 +230,13 @@
       button.getAttribute("aria-haspopup") === "menu"
     ) {
       event.preventDefault();
-      if (button.getAttribute("aria-disabled") !== "true") {
-        const child = getChild(button.id);
-        if (child?.matches(":popover-open")) {
-          cancelHoverClose();
-          hoverOpenedChild = undefined;
-          child?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-        } else {
-          button.click();
-        }
-      }
+      enterSubmenu(button);
       return;
     }
 
+    const entries = menuItems();
+    const index = entries.indexOf(button);
+    let next: HTMLElement | undefined;
     switch (event.key) {
       case "ArrowDown":
         next = entries[(index + 1) % entries.length];
@@ -228,24 +250,9 @@
       case "End":
         next = entries.at(-1);
         break;
-      default: {
+      default:
         if (event.key.length !== 1 || event.key === " ") return;
-        const now = performance.now();
-        search = now - lastTyped < 500 ? search + event.key : event.key;
-        lastTyped = now;
-        const query = [...search].every((letter) => letter === search[0])
-          ? search[0]
-          : search;
-        next = entries
-          .slice(index + 1)
-          .concat(entries.slice(0, index + 1))
-          .find((entry) =>
-            entry.textContent
-              ?.trim()
-              .toLocaleLowerCase()
-              .startsWith(query.toLocaleLowerCase()),
-          );
-      }
+        next = findMatchingItem(event.key, entries, index);
     }
 
     event.preventDefault();
@@ -260,7 +267,7 @@
 <div
   bind:this={menuRef}
   {id}
-  class={["contextual-menu-surface", submenu && "submenu"]}
+  class={["menu", submenu && "submenu"]}
   role="menu"
   aria-label={label}
   aria-labelledby={label ? undefined : triggerId}
@@ -271,12 +278,13 @@
   style:position-anchor={anchorName}
   {@attach targetAttachment}
 >
-  {#each items as item (item.key)}
+  {#each items as item, index (item.key)}
     {@const itemId = `${id}:${encodeURIComponent(item.key)}`}
     {#if item.type === "separator"}
       <hr />
     {:else if item.type === "submenu"}
       {@const disabled = item.disabled || !hasAction(item.items)}
+      {@const childAnchorName = `${anchorName}-${index}`}
       <div
         role="none"
         onpointerenter={(event) => handleSubmenuEnter(event, itemId, disabled)}
@@ -292,6 +300,7 @@
           aria-expanded={childOpen === itemId}
           aria-controls={`${itemId}:menu`}
           popovertarget={`${itemId}:menu`}
+          style:anchor-name={childAnchorName}
           onclick={(event) => activateSubmenu(event, itemId, disabled)}
           onkeydown={(event) => handleKey(event, event.currentTarget)}
         >
@@ -301,6 +310,7 @@
         <Menu
           id={`${itemId}:menu`}
           triggerId={itemId}
+          anchorName={childAnchorName}
           items={item.items}
           submenu
           shouldFocusOnOpen={() => hoverOpenedChild !== itemId}

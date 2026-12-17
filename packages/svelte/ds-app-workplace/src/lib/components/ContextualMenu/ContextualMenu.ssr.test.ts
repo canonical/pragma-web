@@ -41,6 +41,36 @@ describe("ContextualMenu SSR", () => {
     expect(menu.getAttribute("aria-labelledby")).toBe(trigger.id);
   });
 
+  it("pairs each menu with a distinct trigger anchor before hydration", () => {
+    const page = render(Component, {
+      props: {
+        children: reportActions,
+        items,
+        style: "color: red",
+        onSelect: () => {},
+      },
+    });
+    const trigger = page.getByRole("button", { name: "Report actions" });
+    const menus = page.getAllByRole("menu", { hidden: true });
+    const anchors = new Set<string>();
+
+    expect(trigger.getAttribute("style")).toContain("color: red");
+    for (const menu of menus) {
+      const button = menu.ownerDocument.getElementById(
+        menu.getAttribute("aria-labelledby") ?? "",
+      );
+      const anchor = button
+        ?.getAttribute("style")
+        ?.match(/anchor-name:\s*(--[\w-]+)/)?.[1];
+      if (!anchor) throw new Error(`Missing anchor for ${menu.id}`);
+      expect(menu.getAttribute("style")).toContain(
+        `position-anchor: ${anchor}`,
+      );
+      anchors.add(anchor);
+    }
+    expect(anchors.size).toBe(menus.length);
+  });
+
   it("names the menu with label instead of the trigger", () => {
     const page = render(Component, {
       props: {

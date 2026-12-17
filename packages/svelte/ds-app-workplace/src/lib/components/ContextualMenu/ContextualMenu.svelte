@@ -21,6 +21,7 @@
   const componentId = $props.id();
   const triggerId = $derived(id ?? `${componentId}-trigger`);
   const menuId = `${componentId}-menu`;
+  const anchorName = `--contextual-menu-${componentId}`;
   const hasActions = $derived(hasAction(items));
   let menuRef = $state<HTMLDivElement>();
   let open = $state(false);
@@ -65,6 +66,7 @@
     menuRef?.showPopover({ source: event.currentTarget });
   }
 
+  // Close an open popover if the trigger becomes disabled or loses all actions.
   $effect(() => {
     if (disabled || !hasActions) close(false);
   });
@@ -82,11 +84,15 @@
     aria-expanded={open}
     aria-controls={menuId}
     popovertarget={menuId}
+    style={[rest.style, `anchor-name: ${anchorName}`]
+      .filter(Boolean)
+      .join("; ")}
     onkeydown={handleTriggerKeydown}
   />
   <Menu
     id={menuId}
     {triggerId}
+    {anchorName}
     {label}
     {items}
     {initialFocus}

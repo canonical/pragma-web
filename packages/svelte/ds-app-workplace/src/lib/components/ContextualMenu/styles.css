@@ -11,7 +11,7 @@
       padding-block: 0;
     }
 
-    .contextual-menu-surface {
+    .menu {
       position: fixed;
       inset: auto;
       box-sizing: border-box;
@@ -93,7 +93,7 @@
   }
 
   @media (forced-colors: active) {
-    .ds.contextual-menu .contextual-menu-surface {
+    .ds.contextual-menu .menu {
       border-color: CanvasText;
       box-shadow: none;
 

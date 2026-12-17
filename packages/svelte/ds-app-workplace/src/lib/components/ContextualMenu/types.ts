@@ -40,6 +40,7 @@ export interface ContextualMenuProps
   > {
   /** Accessible name of the menu. Defaults to the trigger's accessible name. */
   label?: string;
+  /** Actions, separators and nested submenus in display order. */
   items: readonly ContextualMenuEntry[];
   /** Called on every activation of an enabled action, not when opening a submenu. */
   onSelect: (item: ContextualMenuAction) => void;

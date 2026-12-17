@@ -214,6 +214,47 @@ describe("ContextualMenu", () => {
     },
   );
 
+  it("keeps a tall submenu on screen near the bottom edge", async () => {
+    const page = await render(Component, {
+      children: reportActions,
+      style: "position: fixed; bottom: 8px; left: 64px",
+      items: [
+        {
+          type: "submenu",
+          key: "export",
+          label: "Export",
+          items: Array.from({ length: 6 }, (_, index) => ({
+            type: "action" as const,
+            key: `format-${index}`,
+            label: `Format ${index}`,
+          })),
+        },
+      ],
+      onSelect: vi.fn(),
+    });
+    const trigger = page.getByRole("button", { name: "Report actions" });
+    const parent = page.getByRole("menuitem", { name: "Export" });
+    const child = page.getByRole("menu", { name: "Export" });
+
+    await trigger.click();
+    await expect.element(parent).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.element(child).toBeVisible();
+    await expect
+      .poll(() => {
+        const button = trigger.element().getBoundingClientRect();
+        const row = parent.element().getBoundingClientRect();
+        const menu = child.element().getBoundingClientRect();
+        return {
+          anchored:
+            Math.abs(row.left - button.left) < 2 && row.bottom <= button.top,
+          above: menu.top < row.top && Math.abs(menu.bottom - row.bottom) < 1,
+          visible: menu.top >= 0 && menu.bottom <= window.innerHeight,
+        };
+      })
+      .toEqual({ anchored: true, above: true, visible: true });
+  });
+
   it("activates an action each time and returns focus to the trigger", async () => {
     const onSelect = vi.fn();
     const page = await render(Component, {
