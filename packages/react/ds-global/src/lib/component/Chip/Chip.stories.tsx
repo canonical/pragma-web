@@ -42,8 +42,9 @@ const meta = {
     },
     disabled: { control: { type: "boolean" } },
     badge: { control: false },
-    children: { control: false },
     onClick: { control: false },
+    onDismiss: { control: false },
+    dismissProps: { control: false },
   },
 } satisfies Meta<typeof Component>;
 
@@ -53,15 +54,15 @@ type Story = StoryObj<typeof meta>;
 /**
  * **Action chip.** `onClick` is the chip's one action: the whole chip is a
  * `<button>` that takes focus, and activating it runs the action, such as
- * applying a filter. A chip has exactly one action — either `onClick` or a
- * single `Chip.Dismiss` child. Both, or neither, is a type error; read-only
- * metadata belongs on a `Tag`.
+ * applying a filter. A chip has exactly one action — either `onClick` or
+ * `onDismiss`. Both, or neither, is a type error; read-only metadata belongs
+ * on a `Tag`.
  */
 export const Default: Story = {};
 
 /**
  * **A chip has exactly one action — either/or.** Left: `onClick` makes the
- * chip itself the action. Right: a single `Chip.Dismiss` child makes only its
+ * chip itself the action. Right: `onDismiss` makes only the chip's dismiss
  * control the action. Passing both, or neither, is a type error.
  */
 export const ActionOrDismiss: Story = {
@@ -74,25 +75,31 @@ export const ActionOrDismiss: Story = {
         value="Bob"
         onClick={args.onClick ?? fn()}
       />
-      <Component {...pickSharedArgs(args)} lead="Owner" value="Bob">
-        <Component.Dismiss onClick={fn()} />
-      </Component>
+      <Component
+        {...pickSharedArgs(args)}
+        lead="Owner"
+        value="Bob"
+        onDismiss={fn()}
+      />
     </div>
   ),
 };
 
 /**
- * **Dismissible chip.** A single `Chip.Dismiss` child is the chip's one
- * action: the chip itself is a `<span>`, and only the dismiss control takes
- * focus, for example to remove an applied filter. `Chip.Dismiss` takes native
- * button props.
+ * **Dismissible chip.** `onDismiss` is the chip's one action: the chip itself
+ * is a `<span>`, and only its dismiss control takes focus, for example to
+ * remove an applied filter. Native props for the control go through
+ * `dismissProps`.
  */
 export const Dismissible: Story = {
   parameters: { controls: { exclude: ["onClick", "disabled"] } },
   render: (args) => (
-    <Component {...pickSharedArgs(args)} lead="Owner" value="Bob">
-      <Component.Dismiss onClick={fn()} />
-    </Component>
+    <Component
+      {...pickSharedArgs(args)}
+      lead="Owner"
+      value="Bob"
+      onDismiss={fn()}
+    />
   ),
 };
 
@@ -189,9 +196,13 @@ export const Disabled: Story = {
 export const DismissibleDisabled: Story = {
   parameters: { controls: { exclude: ["onClick", "disabled"] } },
   render: (args) => (
-    <Component {...pickSharedArgs(args)} lead="Owner" value="Bob">
-      <Component.Dismiss onClick={fn()} disabled />
-    </Component>
+    <Component
+      {...pickSharedArgs(args)}
+      lead="Owner"
+      value="Bob"
+      onDismiss={fn()}
+      dismissProps={{ disabled: true }}
+    />
   ),
 };
 
