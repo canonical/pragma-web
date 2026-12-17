@@ -1,0 +1,9 @@
+node:
+  uri: apps.component.desk_search
+  edges:
+    - node: { role: search input }
+      relation: { cardinality: "1" }
+    - node: { role: search result count }
+      relation: { cardinality: "0..1" }
+    - node: { role: item link }
+      relation: { cardinality: "0..*" }

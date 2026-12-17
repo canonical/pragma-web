@@ -1,0 +1,9 @@
+node:
+  uri: apps.component.desk_grid_toggle
+  edges:
+    - node: { role: grid button }
+      relation: { cardinality: "1" }
+    - node: { role: track count }
+      relation: { cardinality: "1" }
+    - node: { role: column guide }
+      relation: { cardinality: "0..*" }

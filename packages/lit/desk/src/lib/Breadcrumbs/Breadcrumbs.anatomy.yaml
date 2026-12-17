@@ -1,0 +1,11 @@
+node:
+  uri: apps.component.desk_breadcrumbs
+  edges:
+    - node: { role: navigation }
+      relation: { cardinality: "1" }
+    - node: { role: current page }
+      relation: { cardinality: "0..1" }
+    - node: { role: item link }
+      relation: { cardinality: "0..*" }
+    - node: { role: authored crumb }
+      relation: { slotName: default, cardinality: "0..*" }

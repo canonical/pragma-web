@@ -429,3 +429,31 @@ src/
   controls.hover.shim.css         -- temporary shim for control selected/hover channels
   fonts.css                       -- opt-in @font-face, unlayered
 ```
+
+## A standalone desk
+
+Import `@canonical/styles/desk.css` on its own for a document with a sidebar and a scrolling reading pane.
+The file is self-contained. Link to `src/desk.css` directly when serving the package as static files.
+It reads the host's colour, spacing and typography tokens and supplies defaults for every value.
+The main package entry leaves these rules out. Unlayered local CSS overrides the `desk` layer.
+
+```html
+<body>
+  <nav aria-label="Pages"><a href="index.html">Overview</a></nav>
+  <header><a href="../index.html">All desks</a></header>
+  <main>
+    <header>
+      <h1>Research</h1>
+      <p>Findings from the last round.</p>
+      <dl><dt>Owner</dt><dd>Documentation team</dd></dl>
+    </header>
+    <section><h2>Questions</h2><p>What changed?</p></section>
+  </main>
+</body>
+```
+
+Only `main` is required. A direct `nav` or `desk-menu` owns the left column. A direct
+`aside` or `desk-outline` adds context on the right. The toolbar is an ordinary `header`.
+The grid grows in groups of four. Put metadata in the page header's `dl`, and sibling
+articles in a section for a directory. Figures, tables and desk charts can use all tracks.
+Use `class="wide"` for other full-width exhibits. Wrap wide tables in a figure for local scrolling.

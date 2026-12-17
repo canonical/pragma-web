@@ -56,3 +56,20 @@ it("synchronises a plate with its note and clears a repeated selection", async (
   expect(ids).toEqual(["a", undefined]);
   expect(root.querySelector("[aria-pressed=true]")).toBeNull();
 });
+
+it("keeps the first plate in front and previews the corresponding plate on focus", async () => {
+  const el = await mount();
+  const root = el.shadowRoot!;
+  const levels = root.querySelectorAll<HTMLElement>(".level");
+  expect(Number(levels[0].style.zIndex)).toBeGreaterThan(
+    Number(levels[1].style.zIndex),
+  );
+  const button = root.querySelector<HTMLButtonElement>("#note-1 button")!;
+  button.focus();
+  await el.updateComplete;
+  expect(levels[1].dataset.preview).toBe("true");
+  expect(el.selected).toBeUndefined();
+  button.blur();
+  await el.updateComplete;
+  expect(levels[1].dataset.preview).toBe("false");
+});

@@ -1,5 +1,5 @@
 import { html, LitElement, nothing, unsafeCSS } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import { styleMap } from "lit/directives/style-map.js";
 import styles from "./styles.css?inline";
 import type { LayerStackProps, ModelLayer } from "./types.js";
@@ -11,6 +11,8 @@ export default class LayerStack extends LitElement implements LayerStackProps {
   @property() label = "Layers";
   @property({ attribute: false }) layers: readonly ModelLayer[] = [];
   @property({ reflect: true }) selected?: string;
+
+  @state() private preview?: string;
 
   private choose(id: string) {
     this.selected = this.selected === id ? undefined : id;
@@ -26,14 +28,8 @@ export default class LayerStack extends LitElement implements LayerStackProps {
   private plate(layer: ModelLayer, i: number) {
     const next = this.layers[i + 1];
     const active = this.selected === layer.id;
-    return html`<div class="level" style=${styleMap({ "--tone": layer.color })}>
+    return html`<div class="level" data-preview=${this.preview === layer.id} style=${styleMap({ "--tone": layer.color, zIndex: this.layers.length - i })}>
      <button type="button" class="plate" aria-pressed=${active} aria-controls=${"note-" + i} @click=${() => this.choose(layer.id)}>
-       <svg viewBox="0 0 260 148" aria-hidden="true" preserveAspectRatio="none">
-         <path class="left" d="M2 68 130 134V145L2 79Z"/>
-         <path class="right" d="M258 68 130 134V145L258 79Z"/>
-         <path class="face" d="M2 68 130 2 258 68 130 134Z"/>
-         <path class="inset" d="M14 68 130 8 246 68 130 128Z"/>
-       </svg>
        <span class="caption"><strong title=${layer.label}>${layer.label}</strong><small>Layer ${i}${layer.subtitle ? " · " + layer.subtitle : ""}</small></span>
      </button>
      ${next && layer.down ? html`<span class="down" aria-hidden="true">${layer.down} ↓</span>` : nothing}
@@ -46,7 +42,15 @@ export default class LayerStack extends LitElement implements LayerStackProps {
      <div class="stack">${this.layers.map((layer, i) => this.plate(layer, i))}</div>
      <ol start="0">${this.layers.map((layer, i) => {
        const next = this.layers[i + 1];
-       return html`<li id=${"note-" + i} data-active=${this.selected === layer.id} style=${styleMap({ "--tone": layer.color })}>
+       return html`<li @pointerenter=${() => {
+         this.preview = layer.id;
+       }} @pointerleave=${() => {
+         this.preview = undefined;
+       }} @focusin=${() => {
+         this.preview = layer.id;
+       }} @focusout=${() => {
+         this.preview = undefined;
+       }} id=${"note-" + i} data-active=${this.selected === layer.id} style=${styleMap({ "--tone": layer.color })}>
          <div class="heading"><button type="button" aria-pressed=${this.selected === layer.id} @click=${() => this.choose(layer.id)}>${i}. ${layer.label}</button>
          ${layer.tag ? html`<small>${layer.tag}</small>` : nothing}</div>
          ${layer.meta ? html`<p class="meta">${layer.meta}</p>` : nothing}

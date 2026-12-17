@@ -4,6 +4,14 @@ import { components, readSpec, validate } from "../check-anatomy.mjs";
 import "./index.js";
 
 const selectors: Record<string, string> = {
+  "current page": "[aria-current=page]",
+  "item link": "a",
+  "grid button": "button",
+  "track count": "output",
+  "column guide": "i",
+  preference: "select",
+  choice: "option",
+  disclosure: "details",
   "layer model": "section",
   "layer diagram": ".stack",
   "layer level": ".level",

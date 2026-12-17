@@ -8,6 +8,7 @@ import {
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
+import { searchShortcut } from "../../utilities/shortcut.js";
 import {
   activeEntry,
   drills,
@@ -27,6 +28,7 @@ export default class Menu extends LitElement implements MenuProps {
   static styles = unsafeCSS(styles);
   @property({ type: Array }) items: DeskItem[] = [];
   @property() presentation: Presentation = "plain";
+  @property() base = document.baseURI;
   @property() current = "";
   @property({ attribute: "storage-key" }) storageKey = "";
   @property() label = "Pages";
@@ -39,6 +41,42 @@ export default class Menu extends LitElement implements MenuProps {
   private list: Entry[] = [];
   private desktopCollapsed = false;
   private savedScroll = 0;
+  private readonly narrow = window.matchMedia?.("(max-width:45rem)");
+  private resized = () => this.restoreWidth();
+  private remember = () => {
+    if (!this.storageKey || this.collapsed) return;
+    try {
+      sessionStorage.setItem(
+        this.storageKey + ":scroll",
+        String(this.query ? this.savedScroll : (this.links?.scrollTop ?? 0)),
+      );
+    } catch {}
+  };
+  protected override updated(changed: PropertyValues<this>) {
+    if (!this.links || this.collapsed || !this.items.length || this.query)
+      return;
+    const restore =
+      changed.has("items") || changed.has("storageKey") || changed.has("base");
+    if (!restore && !changed.has("current") && !changed.has("collapsed"))
+      return;
+    if (this.storageKey && (restore || changed.has("collapsed")))
+      try {
+        this.links.scrollTop = Number(
+          sessionStorage.getItem(this.storageKey + ":scroll"),
+        );
+      } catch {}
+    this.revealCurrent();
+  }
+  private revealCurrent() {
+    if (!this.links) return;
+    const current = this.links.querySelector<HTMLElement>("[aria-current]");
+    if (current && !this.collapsed) {
+      const a = current.getBoundingClientRect(),
+        nav = this.links.getBoundingClientRect();
+      if (a.top < nav.top || a.bottom > nav.bottom)
+        this.links.scrollTop += a.top - nav.top;
+    }
+  }
 
   get path() {
     return this.active ? [...this.active.parents, this.active.item] : [];
@@ -52,12 +90,20 @@ export default class Menu extends LitElement implements MenuProps {
 
   override connectedCallback() {
     super.connectedCallback();
+    this.narrow?.addEventListener("change", this.resized);
+    window.addEventListener("pagehide", this.remember);
+    window.addEventListener("pointerdown", this.outside);
+    window.addEventListener("focusin", this.outside);
     window.addEventListener("hashchange", this.navigate);
     window.addEventListener("popstate", this.navigate);
     window.addEventListener("keydown", this.shortcut);
   }
   override disconnectedCallback() {
     super.disconnectedCallback();
+    this.narrow?.removeEventListener("change", this.resized);
+    window.removeEventListener("pagehide", this.remember);
+    window.removeEventListener("pointerdown", this.outside);
+    window.removeEventListener("focusin", this.outside);
     window.removeEventListener("hashchange", this.navigate);
     window.removeEventListener("popstate", this.navigate);
     window.removeEventListener("keydown", this.shortcut);
@@ -66,6 +112,7 @@ export default class Menu extends LitElement implements MenuProps {
     if (changed.has("storageKey") || !this.hasUpdated) this.restore();
     if (
       changed.has("items") ||
+      changed.has("base") ||
       changed.has("current") ||
       changed.has("storageKey")
     ) {
@@ -76,6 +123,7 @@ export default class Menu extends LitElement implements MenuProps {
   private restore() {
     if (!this.hasUpdated && !this.inDrawer())
       this.desktopCollapsed = this.collapsed;
+    if (this.inDrawer()) this.collapsed = true;
     if (!this.storageKey) return;
     try {
       const prefs = JSON.parse(localStorage.getItem(this.storageKey) ?? "{}");
@@ -87,10 +135,7 @@ export default class Menu extends LitElement implements MenuProps {
     } catch {}
   }
   private inDrawer() {
-    return (
-      this.parentElement?.classList.contains("desk-shell") &&
-      window.matchMedia?.("(max-width:45rem)").matches
-    );
+    return this.parentElement === document.body && this.narrow?.matches;
   }
   restoreWidth() {
     this.collapsed = this.inDrawer() || this.desktopCollapsed;
@@ -111,7 +156,7 @@ export default class Menu extends LitElement implements MenuProps {
     this.active = activeEntry(
       this.list,
       this.current || location.href,
-      document.baseURI,
+      this.base,
     );
     this.trail = this.path.filter(drills);
     this.dispatchEvent(new CustomEvent("desk-path"));
@@ -120,31 +165,17 @@ export default class Menu extends LitElement implements MenuProps {
   }
   private navigate = () => {
     this.query = "";
+    if (this.inDrawer()) this.collapsed = true;
     this.resolve();
     this.requestUpdate();
+    this.updateComplete.then(() => this.revealCurrent());
+  };
+  private outside = (e: Event) => {
+    if (this.inDrawer() && !this.collapsed && !e.composedPath().includes(this))
+      this.toggle();
   };
   private shortcut = (event: KeyboardEvent) => {
-    if (
-      !this.searchable ||
-      event.defaultPrevented ||
-      event.isComposing ||
-      event.altKey ||
-      this.hidden
-    )
-      return;
-    const target = event.composedPath()[0];
-    if (
-      target instanceof HTMLElement &&
-      (target.isContentEditable || target.matches("input,textarea,select"))
-    )
-      return;
-    if (
-      (event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey)) ||
-      (event.key === "/" && !event.metaKey && !event.ctrlKey)
-    ) {
-      event.preventDefault();
-      this.focusSearch();
-    }
+    if (this.searchable) searchShortcut(event, this, () => this.focusSearch());
   };
   async focusSearch() {
     this.collapsed = false;
@@ -180,11 +211,48 @@ export default class Menu extends LitElement implements MenuProps {
   }
   private keyboard(e: KeyboardEvent) {
     if (e.isComposing) return;
+    if (e.key === "Tab" && this.inDrawer() && !this.collapsed) {
+      const controls = Array.from(
+        this.shadowRoot?.querySelectorAll<HTMLElement>("button,input,a,slot") ??
+          [],
+      )
+        .flatMap((el) =>
+          el instanceof HTMLSlotElement
+            ? el
+                .assignedElements()
+                .flatMap((item) =>
+                  item.matches("a,button,input")
+                    ? [item]
+                    : Array.from(item.querySelectorAll("a,button,input")),
+                )
+            : [el],
+        )
+        .filter(
+          (el): el is HTMLElement =>
+            el instanceof HTMLElement &&
+            el.tabIndex >= 0 &&
+            el.getClientRects().length > 0,
+        );
+      const first = controls[0],
+        last = controls.at(-1),
+        target = e.composedPath()[0];
+      if (e.shiftKey ? target === first : target === last) {
+        e.preventDefault();
+        (e.shiftKey ? last : first)?.focus();
+      }
+      return;
+    }
     if (e.key === "Escape") {
       if (this.query) {
         e.preventDefault();
         this.setQuery("");
         this.field?.focus();
+      } else if (this.inDrawer() && !this.collapsed) {
+        e.preventDefault();
+        this.toggle();
+        this.shadowRoot
+          ?.querySelector<HTMLButtonElement>("header button")
+          ?.focus();
       } else if (this.trail.length) {
         e.preventDefault();
         this.move();
@@ -208,7 +276,8 @@ export default class Menu extends LitElement implements MenuProps {
   }
   private anchor(item: DeskItem, subtitle = "") {
     const href =
-      item.url === undefined ? undefined : linkURL(item.url, document.baseURI);
+      item.url === undefined ? undefined : linkURL(item.url, this.base);
+    const icon = item.icon && linkURL(item.icon, this.base);
     const number =
       ["ids", "both"].includes(this.presentation) &&
       item.key &&
@@ -217,7 +286,20 @@ export default class Menu extends LitElement implements MenuProps {
       ? html`<a href=${href} aria-current=${ifDefined(this.active?.item === item ? "page" : undefined)}
      @click=${() => {
        if (this.query) this.setQuery("");
+       if (this.inDrawer()) this.collapsed = true;
      }}>
+     ${
+       icon
+         ? html`<img alt="" width="18" height="18" src=${icon} @error=${(
+             event: Event,
+           ) => {
+             (event.currentTarget as HTMLImageElement).style.visibility =
+               "hidden";
+           }} @load=${(event: Event) => {
+             (event.currentTarget as HTMLImageElement).style.visibility = "";
+           }}>`
+         : nothing
+     }
      ${number ? html`<small>${item.key}</small> ` : nothing}${title(item)}
      ${subtitle ? html`<small class="path">${subtitle}</small>` : nothing}</a>`
       : html`<span>${title(item)}</span>`;
@@ -258,7 +340,7 @@ export default class Menu extends LitElement implements MenuProps {
   }
   private results() {
     const matches = search(this.list, this.query, this.active).filter(
-      ({ item }) => linkURL(item.url ?? "", document.baseURI),
+      ({ item }) => linkURL(item.url ?? "", this.base),
     );
     return html`<p role="status">${matches.length ? matches.length + " " + (matches.length === 1 ? "result" : "results") : "No pages found. Try a title or ID."}</p>
    <ul>${matches.map(({ item, parents }) => html`<li>${this.anchor(item, parents.map(title).join(" › "))}</li>`)}</ul>`;
