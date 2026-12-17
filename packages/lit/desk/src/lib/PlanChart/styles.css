@@ -8,7 +8,6 @@
   --line: var(--color-border-muted, light-dark(#d5d9de, #444950));
   --accent: var(--color-text-link, light-dark(#174bbb, #a9c5ff));
   --tint: color-mix(in srgb, var(--accent) 8%, var(--paper));
-  --positive: var(--color-text-positive, light-dark(#176941, #85d9b3));
   --warning: var(--color-text-warning, light-dark(#845200, #ffcb88));
   --gap: var(--grid-gutter, 1rem);
   color: var(--ink);
@@ -153,7 +152,11 @@ nav button[aria-pressed="true"] {
 }
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(254px, 25%, 360px);
+  grid-template-columns: minmax(0, 1fr) 12px clamp(
+      240px,
+      var(--details-width, 28%),
+      55%
+    );
   border-bottom: 1px solid var(--line);
 }
 .canvas,
@@ -166,8 +169,26 @@ aside {
 .canvas {
   background: color-mix(in srgb, var(--ink) 2%, var(--paper));
 }
+.divider-handle {
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  background:
+    linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat;
+  display: grid;
+  place-items: center;
+}
+.divider-handle::after {
+  content: "";
+  width: 4px;
+  height: 36px;
+  border-radius: 2px;
+  background: var(--quiet);
+}
+.divider-handle:is(:hover, :focus-visible, :active)::after {
+  background: var(--accent);
+}
 aside {
-  border-inline-start: 1px solid var(--line);
   padding: var(--gap);
   font-size: 0.9375rem;
 }
@@ -267,12 +288,14 @@ svg {
   display: grid;
   contain: layout paint;
   content-visibility: auto;
-  grid-template-rows: 16px 1fr 16px;
-  padding: 6px 9px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 16px 18px;
+  gap: 2px 6px;
+  padding: 5px 8px;
   border: 1px solid var(--kind, var(--quiet));
   background: var(--paper);
-  width: 172px;
-  height: 86px;
+  width: var(--node-width);
+  height: var(--node-height);
   font-size: 13px;
   line-height: 1.3;
 }
@@ -281,6 +304,14 @@ svg {
   gap: 6px;
   flex-wrap: nowrap;
 }
+.node .node-top {
+  min-width: 0;
+  justify-content: flex-start;
+}
+.node .status {
+  grid-area: 1 / 2;
+  gap: 4px;
+}
 .node-top code,
 .kind {
   overflow: hidden;
@@ -288,6 +319,7 @@ svg {
   text-overflow: ellipsis;
 }
 .node-top code {
+  flex: none;
   max-width: 50%;
 }
 .criteria {
@@ -305,19 +337,31 @@ svg {
   font-size: 12px;
 }
 .node-name {
+  grid-column: 1 / -1;
   align-self: center;
   font-weight: 550;
   overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .node[data-state="done"] {
-  color: var(--quiet);
-  background: color-mix(in srgb, var(--positive) 10%, var(--paper));
+  background: color-mix(in srgb, var(--quiet) 15%, var(--paper));
+  border-color: color-mix(in srgb, var(--kind, var(--quiet)) 25%, var(--paper));
+  color: color-mix(in srgb, var(--quiet) 75%, var(--ink));
+}
+.node[data-state="done"] :is(.node-name, .status, code, .kind) {
+  color: inherit;
+  font-weight: 400;
+}
+.node[data-state="planned"] .status {
+  font-weight: 650;
+}
+.node[data-state="doing"] .status {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .status[data-state="done"] {
-  color: var(--positive);
+  color: var(--quiet);
 }
 .node[data-state="waiting"] {
   background: color-mix(in srgb, var(--quiet) 8%, var(--paper));
@@ -326,7 +370,7 @@ svg {
   background: color-mix(in srgb, var(--warning) 12%, var(--paper));
 }
 .node[data-state="doing"] {
-  background: color-mix(in srgb, var(--accent) 19%, var(--paper));
+  background: color-mix(in srgb, var(--accent) 23%, var(--paper));
 }
 .node[data-state="doing"] .node-name {
   font-weight: 700;
@@ -459,6 +503,9 @@ tbody th {
   padding: 0;
 }
 @container (max-width: 760px) {
+  .divider-handle {
+    display: none;
+  }
   .workspace {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -524,4 +571,33 @@ tbody th {
 }
 .canvas.panning {
   cursor: grabbing;
+}
+
+:host(:fullscreen),
+:host(:popover-open) {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  margin: 0;
+  border: 0;
+  overflow: auto;
+}
+@container (min-width: 761px) {
+  :host(:is(:fullscreen, :popover-open)) section {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  :host(:is(:fullscreen, :popover-open)) .workspace {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  :host(:is(:fullscreen, :popover-open)) :is(.canvas, aside) {
+    max-height: 100%;
+  }
+  :host(:is(:fullscreen, :popover-open)) .viewport {
+    height: 100% !important;
+  }
 }

@@ -90,6 +90,22 @@ describe("desk-plan-chart", () => {
     await chart.updateComplete;
     return chart;
   }
+  it("hides completed work and its edges in place", async () => {
+    const chart = await mount(
+      tasks.map((task, i) => ({ ...task, period: i ? "0.2" : "0.1" })),
+    );
+    chart.byPeriod = true;
+    await chart.updateComplete;
+    const root = chart.shadowRoot!;
+    const node = root.querySelector<HTMLElement>('[title="Prototype"]')!;
+    const before = node.style.cssText;
+    const edges = root.querySelectorAll(".edge").length;
+    chart.hideDone = true;
+    await chart.updateComplete;
+    expect(root.querySelectorAll(".period")).toHaveLength(2);
+    expect(root.querySelectorAll(".edge")).toHaveLength(edges - 1);
+    expect(node.style.cssText).toBe(before);
+  });
   it("zooms the graph in place and resets to actual size", async () => {
     const chart = await mount(tasks);
     const root = chart.shadowRoot!;

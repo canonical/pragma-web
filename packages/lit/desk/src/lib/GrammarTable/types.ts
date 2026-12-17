@@ -30,8 +30,9 @@ export interface GrammarVerb extends Word {
 }
 
 export interface GrammarTableProps {
+  hideDetails?: boolean;
   /** Column order is the supplied entity order. */
   entities: readonly GrammarEntity[];
-  /** Row order is the supplied verb order. */
+  /** Forces and verbs within each force retain first appearance order. */
   verbs: readonly GrammarVerb[];
 }

@@ -20,6 +20,9 @@ node:
                     role: zoom reset
                   relation: { cardinality: "0..1" }
                 - node:
+                    role: fullscreen toggle
+                  relation: { cardinality: "1" }
+                - node:
                     role: inspector toggle
                   relation: { cardinality: "1" }
                 - node:
@@ -64,6 +67,9 @@ node:
                 - node:
                     role: table
                   relation: { cardinality: "0..1" }
+            relation: { cardinality: "0..1" }
+          - node:
+              role: resize handle
             relation: { cardinality: "0..1" }
           - node:
               role: inspector

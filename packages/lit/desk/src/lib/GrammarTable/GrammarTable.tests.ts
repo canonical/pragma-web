@@ -106,15 +106,31 @@ describe("desk-grammar-table", () => {
       expect(root.activeElement).toBe(current());
     }
     await press("End", "open · note");
-    await press("Home", "open · list");
+    await press("Home", "open");
+    await press("ArrowRight", "open · list");
     await press("ArrowRight", "open · task");
     await press("ArrowDown", "copy · task");
+    await press("ArrowDown", "unfinished");
+    expect(root.querySelector("aside")?.textContent).toContain("missing");
     await press("ArrowDown", "back");
     expect(root.querySelector("aside")?.textContent).toContain("Escape");
     expect(root.querySelector("aside h4")).toBeNull();
-    await press("ArrowDown", "unfinished");
-    expect(root.querySelector("aside")?.textContent).toContain("missing");
-    await press("ArrowUp", "back");
+    await press("ArrowUp", "unfinished");
+  });
+  it("traces the whole verb and keeps it selected with details hidden", async () => {
+    const { root, table, current } = await mount();
+    root.querySelector<HTMLButtonElement>("th .pick")!.click();
+    await table.updateComplete;
+    expect(root.querySelectorAll("thead .active")).toHaveLength(3);
+    expect(root.querySelectorAll(".group-start")).toHaveLength(3);
+    const toggle = root.querySelector<HTMLButtonElement>(".details-toggle")!;
+    toggle.click();
+    await table.updateComplete;
+    expect(root.querySelector("aside")).toBeNull();
+    expect(current()?.getAttribute("aria-label")).toBe("open");
+    toggle.click();
+    await table.updateComplete;
+    expect(root.querySelector("aside h3")?.textContent).toBe("open");
   });
 
   it("keeps keylist focus, pressed state and current detail together across immutable updates", async () => {

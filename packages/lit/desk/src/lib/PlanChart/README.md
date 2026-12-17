@@ -56,18 +56,18 @@ chart.tasks = [
 - `doing` displays **In progress** and a solid dot. A short ripple plays only when motion is allowed. Work already started keeps its state even with unfinished prerequisites.
 - `planned` is the default. It displays **Ready** when every prerequisite is done and **Waiting** otherwise.
 - `owner` marks a task waiting on the owner. `apart` marks work set aside. `done` satisfies a prerequisite. `unknown` flags a state for review.
-- `view="now"` groups tasks by status and ranks each group by how many unique unfinished tasks depend on it. Counting stops at completed work. `view="table"` lists prerequisites explicitly. The default `view="graph"` shows dependencies from left to right.
+- `view="now"` groups tasks by status and ranks each group by how many unique unfinished tasks depend on it. Counting stops at completed work. `view="table"` lists prerequisites explicitly. The default `view="graph"` shows dependencies from left to right. Each column adds one dependency step. Tasks in the same column can proceed in parallel once their prerequisites are met. Lanes separate workstreams. Horizontal distance does not measure duration. Grouping by period restarts the step count inside each period.
 - The critical path is one longest chain of remaining work. Each duration defaults to one. Use the same positive unit throughout. Completed and set-aside work are excluded. Ties follow traversal order.
-- Use `hide-done` to fold completed work. Set `selected` to inspect a task without changing the address. User selections emit a bubbling `task-select` event with `detail.id`.
+- Use `hide-done` to hide completed work and its edges in place. Lane and period totals include hidden tasks. Set `selected` to inspect a task without changing the address. User selections emit a bubbling `task-select` event with `detail.id`.
 - Missing references, cycles, duplicate IDs, empty titles and invalid durations produce a diagnostic and leave the records readable in a table. These checks are independent of anatomy validation.
 
 ## Graph controls
 
-A green wash and check mark indicate completion. In-progress work has a stronger accent fill and a solid dot. Ready tasks use plain paper, waiting tasks a grey wash and dashed circle, and owner decisions an amber wash and diamond. Selection adds an outer ring.
+A green fill and solid check badge indicate completion. In-progress work has a stronger accent fill and a solid dot. Ready tasks use plain paper, waiting tasks a grey wash and dashed circle, and owner decisions an amber wash and diamond. Selection adds an outer ring.
 
-Use the zoom slider to scale the graph from 25% to 175% around the centre of the viewport. Click the percentage to reset. Drag anywhere in the graph to pan, including over a task. You can drag a corner task to the centre of the canvas. Click a task to select it. Touch scrolling and keyboard navigation remain native.
+Scroll over the graph to zoom around the pointer. Use Fullscreen to expand the chart and Escape to return. Use the zoom slider to scale the graph from 25% to 175% around the centre of the viewport. Click the percentage to reset. Drag anywhere in the graph to pan, including over a task. You can drag a corner task to the centre of the canvas. Click a task to select it. Touch scrolling and keyboard navigation remain native.
 
-Use **Details** to close the inspector and give the canvas the full width. Select another task and reopen Details to read its description and links. Set `hide-inspector` (`hideInspector` in JavaScript) to start closed.
+Drag the divider or focus it and use the arrow keys to resize the inspector. Home and End take it to its limits. Double-click or press Enter to reset. On small screens the inspector sits below the graph. Use **Details** to close the inspector and give the canvas the full width. Select another task and reopen Details to read its description and links. Set `hide-inspector` (`hideInspector` in JavaScript) to start closed.
 
 **By period** appears when at least one task has a `period` string such as `"0.10"` or `"2027 Q1"`. Table rows accept `data-period` and fall back to `data-release`. Use `by-period` or `byPeriod` to start grouped. Numeric versions sort by segment, so 0.2 precedes 0.10. Other labels follow their first appearance. Unscheduled work comes last.
 

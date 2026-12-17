@@ -14,6 +14,9 @@ node:
               role: force selector
             relation: { cardinality: "1" }
           - node:
+              role: details toggle
+            relation: { cardinality: "1" }
+          - node:
               role: reset
             relation: { cardinality: "1" }
           - node:
@@ -37,10 +40,10 @@ node:
                         relation: { cardinality: "1" }
                       - node:
                           role: binding
-                        relation: { cardinality: "1..*" }
+                        relation: { cardinality: "0..*" }
                   relation: { cardinality: "1..*" }
             relation: { cardinality: "1" }
           - node:
               role: selection
-            relation: { cardinality: "1" }
+            relation: { cardinality: "0..1" }
       relation: { cardinality: "0..1" }
