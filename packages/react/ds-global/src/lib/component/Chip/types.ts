@@ -1,11 +1,6 @@
 import type { IconName } from "@canonical/ds-assets";
 import type { ModifierFamily } from "@canonical/ds-types";
-import type {
-  ComponentProps,
-  MouseEventHandler,
-  ReactElement,
-  ReactNode,
-} from "react";
+import type { ComponentProps, MouseEventHandler, ReactNode } from "react";
 
 /**
  * The Chip's design-system props, shared by both of its possible roots.
@@ -32,6 +27,12 @@ type OwnProps = {
 };
 
 /**
+ * Native props forwarded to the chip's dismiss control. `onClick` belongs to
+ * `onDismiss`, and the control has no children of its own.
+ */
+type ChipDismissProps = Omit<ComponentProps<"button">, "onClick" | "children">;
+
+/**
  * Action chip — the whole chip is the action. Rendered as a `<button>`, so it
  * extends native `<button>` props.
  */
@@ -40,8 +41,14 @@ type ActionChipProps = OwnProps & {
   onClick: MouseEventHandler<HTMLButtonElement>;
 
   /** An action chip has no dismiss control. */
-  children?: never;
-} & Omit<ComponentProps<"button">, keyof OwnProps | "onClick" | "children">;
+  onDismiss?: never;
+
+  /** An action chip has no dismiss control to pass props to. */
+  dismissProps?: never;
+} & Omit<
+    ComponentProps<"button">,
+    keyof OwnProps | "onClick" | "onDismiss" | "dismissProps" | "children"
+  >;
 
 /**
  * Dismissible chip — only its dismiss control is an action. Rendered as a
@@ -51,14 +58,27 @@ type DismissibleChipProps = OwnProps & {
   /** A dismissible chip is not itself clickable. */
   onClick?: never;
 
-  /** The dismiss control: a single `Chip.Dismiss`. */
-  children: ReactElement;
-} & Omit<ComponentProps<"span">, keyof OwnProps | "onClick" | "children">;
+  /**
+   * Called when the chip's dismiss control is activated. Its presence makes
+   * the chip dismissible, and the control its one action.
+   */
+  onDismiss: () => void;
+
+  /**
+   * Native props forwarded to the dismiss control, for example
+   * `{ disabled: true }` while the removal is saving, or a custom
+   * `aria-label` when the chip's text is not context enough.
+   */
+  dismissProps?: ChipDismissProps;
+} & Omit<
+    ComponentProps<"span">,
+    keyof OwnProps | "onClick" | "onDismiss" | "dismissProps" | "children"
+  >;
 
 /**
  * Chip props: a discriminated union on the chip's one action. A chip with an
- * `onClick` renders a `<button>` and extends button props; a chip with a
- * `Chip.Dismiss` child renders a `<span>` and extends span props. A chip
- * always has exactly one of the two — use a tag for read-only metadata.
+ * `onClick` renders a `<button>` and extends button props; a chip with an
+ * `onDismiss` renders a `<span>` whose dismiss control is the only action. A
+ * chip always has exactly one of the two — use a tag for read-only metadata.
  */
 export type ChipProps = ActionChipProps | DismissibleChipProps;

@@ -1,9 +1,5 @@
 import type React from "react";
-import { useMemo } from "react";
 import { Icon } from "../Icon/index.js";
-import Context from "./common/Context.js";
-import { Dismiss } from "./common/index.js";
-import type { ChipContextValue } from "./common/types.js";
 import type { ChipProps } from "./types.js";
 import "./styles.css";
 
@@ -23,9 +19,10 @@ const componentCssClassName = "ds chip";
  *
  * - **Action chip**: pass `onClick`. The whole chip is a `<button>` and takes
  *   focus, for example to apply a filter or open a popover.
- * - **Dismissible chip**: pass one `Chip.Dismiss` child instead. The chip is a
- *   `<span>` and only its dismiss control takes focus, for example to remove
- *   an applied filter.
+ * - **Dismissible chip**: pass `onDismiss` instead. The chip is a `<span>` and
+ *   only its dismiss control takes focus, for example to remove an applied
+ *   filter. Native props for that control, such as `disabled` or a custom
+ *   `aria-label`, go through `dismissProps`.
  *
  * The full `lead: value` text is exposed as a native tooltip, so a truncated
  * value stays readable.
@@ -34,18 +31,18 @@ const componentCssClassName = "ds chip";
  *
  * @implements ds:global.component.chip
  */
-const Chip = (props: ChipProps): React.ReactElement => {
-  const { value, lead, icon, badge, criticality, className, children } = props;
+const Chip = ({
+  value,
+  lead,
+  icon,
+  badge,
+  criticality,
+  className,
+  onDismiss,
+  dismissProps,
+  ...rest
+}: ChipProps): React.ReactElement => {
   const text = lead ? `${lead}: ${value}` : value;
-
-  const contextValue = useMemo<ChipContextValue>(
-    () => ({ defaultDismissLabel: `Dismiss ${text}` }),
-    [text],
-  );
-
-  const rootClassName = [componentCssClassName, criticality, className]
-    .filter(Boolean)
-    .join(" ");
 
   const content = (
     <>
@@ -62,55 +59,55 @@ const Chip = (props: ChipProps): React.ReactElement => {
       )}
       <span className="value">{value}</span>
       {badge && <span className="badge">{badge}</span>}
+      {onDismiss && (
+        // `type` and `aria-label` are defaults placed before the spread, so a
+        // caller can override either through `dismissProps`; `onClick` comes
+        // after it, so `onDismiss` stays the control's one handler.
+        <button
+          type="button"
+          aria-label={`Dismiss ${text}`}
+          {...dismissProps}
+          onClick={onDismiss}
+          className={["ds chip-dismiss", dismissProps?.className]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          <Icon icon="close" />
+        </button>
+      )}
     </>
   );
 
-  // Remove the chip's own props, so only native props reach the element
-  // (otherwise `value="Bob"` would become an HTML attribute).
-  // This is repeated in each branch on purpose: `ChipProps` is button props
-  // or span props, and only after checking `onClick` does TypeScript know
-  // which. Destructured once above the `if`, `rest` would fit neither element.
-  if (props.onClick) {
-    const {
-      value: _value,
-      lead: _lead,
-      icon: _icon,
-      badge: _badge,
-      criticality: _criticality,
-      className: _className,
-      children: _children,
-      ...rest
-    } = props;
+  // An action chip renders a <button>: `rest` keeps every native prop, and
+  // checking `onClick` narrows it to the button props TypeScript expects.
+  if (rest.onClick) {
     return (
       // `type` and `title` are defaults placed before the spread, so a caller
       // can still override either through the native prop.
-      <button type="button" title={text} {...rest} className={rootClassName}>
+      <button
+        type="button"
+        title={text}
+        {...rest}
+        className={[componentCssClassName, criticality, className]
+          .filter(Boolean)
+          .join(" ")}
+      >
         {content}
       </button>
     );
   }
 
-  const {
-    value: _value,
-    lead: _lead,
-    icon: _icon,
-    badge: _badge,
-    criticality: _criticality,
-    className: _className,
-    children: _children,
-    onClick: _onClick,
-    ...rest
-  } = props;
   return (
-    <span title={text} {...rest} className={rootClassName}>
-      <Context.Provider value={contextValue}>
-        {content}
-        {children}
-      </Context.Provider>
+    <span
+      title={text}
+      {...rest}
+      className={[componentCssClassName, criticality, className]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {content}
     </span>
   );
 };
-
-Chip.Dismiss = Dismiss;
 
 export default Chip;
