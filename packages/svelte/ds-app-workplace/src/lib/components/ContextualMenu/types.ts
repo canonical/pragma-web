@@ -22,9 +22,7 @@ export interface ContextualMenuSeparator {
 }
 
 export type ContextualMenuEntry =
-  | ContextualMenuAction
-  | ContextualMenuSubmenu
-  | ContextualMenuSeparator;
+  ContextualMenuAction | ContextualMenuSubmenu | ContextualMenuSeparator;
 
 export interface ContextualMenuProps
   extends Omit<
