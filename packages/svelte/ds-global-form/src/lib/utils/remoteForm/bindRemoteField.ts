@@ -15,7 +15,6 @@ import type {
 const IS_MULTIPLE_KINDS: ReadonlySet<string> = new Set([
   "choices",
   "rich-choices",
-  "combobox",
 ]);
 
 /**

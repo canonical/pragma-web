@@ -112,7 +112,10 @@ export type RemoteFieldOptions<
     : [];
 
 /** The prop that makes a `Field` of `Kind` hold several values. */
-type MultipleProp<Kind extends FieldInputType> = Kind extends "select" | "file"
+type MultipleProp<Kind extends FieldInputType> = Kind extends
+  | "select"
+  | "file"
+  | "combobox"
   ? { readonly multiple: true }
   : Kind extends MultipleInputType
     ? { readonly isMultiple: true }
