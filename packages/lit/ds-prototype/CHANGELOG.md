@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.52.0](https://github.com/canonical/pragma-web/compare/v0.51.0...v0.52.0) (2026-12-17)
+
+### Bug Fixes
+
+* **monorepo:** makes the root build, check and test gates pass on Windows ([#1795](https://github.com/canonical/pragma-web/issues/1795)) ([69cb80f](https://github.com/canonical/pragma-web/commit/69cb80f9f04bc6731190e23fbbaa944f20d96404))
+* **monorepo:** stops publishing source maps without their sources ([#1643](https://github.com/canonical/pragma-web/issues/1643)) ([247664f](https://github.com/canonical/pragma-web/commit/247664f57cc2564d278b3ea8e9330c69b21dfa67))
+
+
 # [0.51.0](https://github.com/canonical/pragma-web/compare/v0.50.0...v0.51.0) (2026-12-06)
 
 **Note:** Version bump only for package @canonical/lit-ds-prototype

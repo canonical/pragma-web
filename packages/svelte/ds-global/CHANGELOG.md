@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.52.0](https://github.com/canonical/pragma-web/compare/v0.51.0...v0.52.0) (2026-12-17)
+
+* refactor(react-ds-global,svelte-ds-global)!: types the Announcement heading as plain text (#1892) ([9d58c1b](https://github.com/canonical/pragma-web/commit/9d58c1b820e3f152a53a679c7de813f365e5b479)), closes [#1892](https://github.com/canonical/pragma-web/issues/1892)
+
+### Bug Fixes
+
+* **react-ds-global:** keep Announcement content neutral and flow-safe ([#1747](https://github.com/canonical/pragma-web/issues/1747)) ([ed1f04c](https://github.com/canonical/pragma-web/commit/ed1f04c6b59f3dcd9332eeaf32615708bc8bf04c))
+
+### BREAKING CHANGES
+
+* Announcement's heading accepts a string only. Pass the heading as text instead of an element or a snippet.
+
+
 # [0.51.0](https://github.com/canonical/pragma-web/compare/v0.50.0...v0.51.0) (2026-12-06)
 
 ### Bug Fixes

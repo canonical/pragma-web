@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.52.0](https://github.com/canonical/pragma-web/compare/v0.51.0...v0.52.0) (2026-12-17)
+
+### Bug Fixes
+
+* **monorepo:** stops publishing source maps without their sources ([#1643](https://github.com/canonical/pragma-web/issues/1643)) ([247664f](https://github.com/canonical/pragma-web/commit/247664f57cc2564d278b3ea8e9330c69b21dfa67))
+
+
 # [0.51.0](https://github.com/canonical/pragma-web/compare/v0.50.0...v0.51.0) (2026-12-06)
 
 * feat(motion-control,react-motion-control)!: plays only near the viewport, as cuts under reduced motion, and lets a frame skip the cut (#1869) ([c8fd01c](https://github.com/canonical/pragma-web/commit/c8fd01c3d1628d66230801cfb4b45312faf1008f)), closes [#1869](https://github.com/canonical/pragma-web/issues/1869)

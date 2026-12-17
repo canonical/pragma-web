@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.52.0](https://github.com/canonical/pragma-web/compare/v0.51.0...v0.52.0) (2026-12-17)
+
+### Bug Fixes
+
+* **monorepo:** stops publishing source maps without their sources ([#1643](https://github.com/canonical/pragma-web/issues/1643)) ([247664f](https://github.com/canonical/pragma-web/commit/247664f57cc2564d278b3ea8e9330c69b21dfa67))
+
+### Features
+
+* **ds-assets:** add ticket and calendar icons, redraw checkmark icons ([#1912](https://github.com/canonical/pragma-web/issues/1912)) ([337d3c1](https://github.com/canonical/pragma-web/commit/337d3c1c416b656446a86c610702212135db1631))
+* **ds-assets:** redraw starred and starred-off icons ([#1887](https://github.com/canonical/pragma-web/issues/1887)) ([0fd2e50](https://github.com/canonical/pragma-web/commit/0fd2e5012617bd3096259a579970878a778ef9f3))
+
+
 # [0.51.0](https://github.com/canonical/pragma-web/compare/v0.50.0...v0.51.0) (2026-12-06)
 
 **Note:** Version bump only for package @canonical/ds-assets

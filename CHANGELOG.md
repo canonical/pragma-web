@@ -3,6 +3,31 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.52.0](https://github.com/canonical/pragma-web/compare/v0.51.0...v0.52.0) (2026-12-17)
+
+* refactor(react-ds-global,svelte-ds-global)!: types the Announcement heading as plain text (#1892) ([9d58c1b](https://github.com/canonical/pragma-web/commit/9d58c1b820e3f152a53a679c7de813f365e5b479)), closes [#1892](https://github.com/canonical/pragma-web/issues/1892)
+
+### Bug Fixes
+
+* **monorepo:** makes the root build, check and test gates pass on Windows ([#1795](https://github.com/canonical/pragma-web/issues/1795)) ([69cb80f](https://github.com/canonical/pragma-web/commit/69cb80f9f04bc6731190e23fbbaa944f20d96404))
+* **monorepo:** stops publishing source maps without their sources ([#1643](https://github.com/canonical/pragma-web/issues/1643)) ([247664f](https://github.com/canonical/pragma-web/commit/247664f57cc2564d278b3ea8e9330c69b21dfa67))
+* **pragma-docs:** raises relay-runtime-network to ^0.1.2 ([#1757](https://github.com/canonical/pragma-web/issues/1757)) ([fcf3149](https://github.com/canonical/pragma-web/commit/fcf31493da9f89c4d0aca32d9b08768f62d6ba8c))
+* **react-ds-global:** caps the accordion content text measure at 40em ([#1823](https://github.com/canonical/pragma-web/issues/1823)) ([ea4308e](https://github.com/canonical/pragma-web/commit/ea4308e67bb30185c24417c418271ca1237793da))
+* **react-ds-global:** keep Announcement content neutral and flow-safe ([#1747](https://github.com/canonical/pragma-web/issues/1747)) ([ed1f04c](https://github.com/canonical/pragma-web/commit/ed1f04c6b59f3dcd9332eeaf32615708bc8bf04c))
+* **react-ds-global:** own Modal's centring margin ([#1603](https://github.com/canonical/pragma-web/issues/1603)) ([18d59e6](https://github.com/canonical/pragma-web/commit/18d59e6e86e6c188d99f906c5264023e1e8d1f6e))
+
+### Features
+
+* **ds-assets:** add ticket and calendar icons, redraw checkmark icons ([#1912](https://github.com/canonical/pragma-web/issues/1912)) ([337d3c1](https://github.com/canonical/pragma-web/commit/337d3c1c416b656446a86c610702212135db1631))
+* **ds-assets:** redraw starred and starred-off icons ([#1887](https://github.com/canonical/pragma-web/issues/1887)) ([0fd2e50](https://github.com/canonical/pragma-web/commit/0fd2e5012617bd3096259a579970878a778ef9f3))
+* **lit-desk:** adds interactive planning and model views ([#1916](https://github.com/canonical/pragma-web/issues/1916)) ([def8f31](https://github.com/canonical/pragma-web/commit/def8f31ba4e6496bc7115912d86e56687d58a099)), closes [#1915](https://github.com/canonical/pragma-web/issues/1915) [#1914](https://github.com/canonical/pragma-web/issues/1914)
+* **lit-desk:** scaffold shared Storybook, navigation and frames ([#1914](https://github.com/canonical/pragma-web/issues/1914)) ([0d9e548](https://github.com/canonical/pragma-web/commit/0d9e54846be500dd287cf1826a771097bbad84de))
+
+### BREAKING CHANGES
+
+* Announcement's heading accepts a string only. Pass the heading as text instead of an element or a snippet.
+
+
 # [0.51.0](https://github.com/canonical/pragma-web/compare/v0.50.0...v0.51.0) (2026-12-06)
 
 * feat(dataviews-core,dataviews-react)!: types the table by collection (#1782) ([545663b](https://github.com/canonical/pragma-web/commit/545663b214f118339a6901006d928fe6ccea7f3a)), closes [#1782](https://github.com/canonical/pragma-web/issues/1782)

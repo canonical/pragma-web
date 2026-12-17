@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.52.0](https://github.com/canonical/pragma-web/compare/v0.51.0...v0.52.0) (2026-12-17)
+
+### Bug Fixes
+
+* **react-ds-global:** keep Announcement content neutral and flow-safe ([#1747](https://github.com/canonical/pragma-web/issues/1747)) ([ed1f04c](https://github.com/canonical/pragma-web/commit/ed1f04c6b59f3dcd9332eeaf32615708bc8bf04c))
+
+
 # [0.51.0](https://github.com/canonical/pragma-web/compare/v0.50.0...v0.51.0) (2026-12-06)
 
 ### Features
