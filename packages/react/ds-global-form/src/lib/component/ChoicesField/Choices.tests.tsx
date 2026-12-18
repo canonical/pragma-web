@@ -55,7 +55,7 @@ describe("Choices (presentational)", () => {
         input.getAttribute("aria-describedby"),
       );
       // Only the described option gains a description element.
-      expect(container.querySelectorAll(".ds.option-description")).toHaveLength(
+      expect(container.querySelectorAll(".ds.field-description")).toHaveLength(
         1,
       );
       unmount();
