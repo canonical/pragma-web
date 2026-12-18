@@ -82,6 +82,18 @@ describe("MotionProvider", () => {
       );
       expect(readDrawn()).toBe("drawn at 0.55, still");
     });
+    it("hands every scene below whether to start by itself, and lets a scene's own prop win", () => {
+      render(
+        <Provider lazy={false} autoPlay={false}>
+          <Figure options={{ autoPlay: undefined }} />
+          <Figure options={{ autoPlay: true }} />
+        </Provider>,
+      );
+      expect(readAllDrawn()).toEqual([
+        "drawn at 0.55, still",
+        "drawn at 0.55, playing",
+      ]);
+    });
     it("takes what it leaves out from a provider round it", () => {
       render(
         <Provider lazy={false} reducedMotion>
@@ -102,6 +114,26 @@ describe("MotionProvider", () => {
         </Provider>,
       );
       expect(readDrawn()).toBe("drawn at 1, still");
+    });
+    it("keeps a scene that would start by itself from ever starting its clock, until it is told to play", () => {
+      const frame = vi.spyOn(globalThis, "requestAnimationFrame");
+      const told: Told[] = [];
+      render(
+        <Provider
+          force
+          lazy={false}
+          autoPlay={false}
+          onMotion={(...args) => told.push(args)}
+        >
+          <Figure options={{ autoPlay: true }} />
+        </Provider>,
+      );
+      expect(readDrawn()).toBe("drawn at 0.55, still");
+      expect(frame).not.toHaveBeenCalled();
+      act(() => told.at(-1)?.[2]?.play());
+      expect(readDrawn()).toBe("drawn at 0.55, playing");
+      expect(frame).toHaveBeenCalled();
+      frame.mockRestore();
     });
     it("forces only what it sets, and leaves the rest to the scene", () => {
       render(

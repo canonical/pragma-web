@@ -10,6 +10,11 @@ interface MotionSettings {
   /** Whether a scene works only near the viewport. */
   lazy?: boolean;
   /**
+   * Whether a scene starts playing by itself. Forced off, no scene below starts its clock until it is told to
+   * play, as a tool that shows each scene at one fixed moment needs.
+   */
+  autoPlay?: boolean;
+  /**
    * What a `MotionScene` shows beside its screen, as its `show` prop says: for a scene that leaves `show` out.
    * Forced, every part it hides is hidden whatever the scene says, and the rest shows as the scene says.
    */
@@ -41,8 +46,8 @@ export interface MotionProviderProps extends MotionSettings {
   /** The part of the page whose scenes take the defaults. */
   children: ReactNode;
   /**
-   * Whether `reducedMotion`, `lazy` and `show`, where set here, win over a scene's own props, as a tool beside
-   * the page needs to show every scene one way. Off when left out: a scene's own props win. Under several providers
+   * Whether `reducedMotion`, `lazy`, `autoPlay` and `show`, where set here, win over a scene's own props, as a
+   * tool beside the page needs to show every scene one way. Off when left out: a scene's own props win. Under several providers
    * that force a setting, the outermost one's wins, so a tool round the page beats a provider inside it.
    */
   force?: boolean;

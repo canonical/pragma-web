@@ -1,5 +1,5 @@
 import { MotionScene } from "@canonical/react-motion-control";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { composeStory, setProjectAnnotations } from "storybook/preview-api";
 import { afterEach, describe, expect, it } from "vitest";
@@ -45,6 +45,19 @@ describe("preview", () => {
     expect(
       container.querySelector<HTMLElement>("[data-frame]")?.style.opacity,
     ).not.toBe("1");
+  });
+  it("holds a portable story at the pose its own global sets, and marks its figure once it is drawn", async () => {
+    const { container } = renderPortable({
+      globals: { motionControl: { pose: "settings.on" } },
+    });
+    await waitFor(() =>
+      expect(
+        container.querySelector("figure")?.getAttribute("data-motion-posed"),
+      ).toBe("settings.on"),
+    );
+    expect(
+      container.querySelector<HTMLElement>("[data-current]")?.dataset.frame,
+    ).toBe("settings.on");
   });
   it("plays a portable story as its own global says", () => {
     const { container } = renderPortable({

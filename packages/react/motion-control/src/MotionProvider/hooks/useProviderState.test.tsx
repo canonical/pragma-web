@@ -25,6 +25,23 @@ describe("useProviderState", () => {
     );
     expect(result.current.forced).toEqual({ reducedMotion: true, lazy: false });
   });
+  it("hands down whether a scene starts by itself, its own over the outer one's, and forces the outer one's when that forces it", () => {
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <Provider force autoPlay={false}>
+        {children}
+      </Provider>
+    );
+    const { result } = renderHook(
+      () => useProviderState({ force: true, autoPlay: true }),
+      { wrapper },
+    );
+    expect(result.current.autoPlay).toBe(true);
+    expect(result.current.forced.autoPlay).toBe(false);
+    const { result: unforced } = renderHook(() => useProviderState(), {
+      wrapper,
+    });
+    expect(unforced.current.autoPlay).toBe(false);
+  });
   it("hands down what a figure shows, its own over the outer one's, and forces the outer one's when that forces it", () => {
     const wrapper = ({ children }: { children: ReactNode }) => (
       <Provider force show={{ timeline: false }}>

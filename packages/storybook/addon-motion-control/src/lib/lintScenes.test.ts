@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { BROKEN, TURN_OFF, TURN_ON } from "../testing/fixtures.js";
+import {
+  BROKEN,
+  TURN_OFF,
+  TURN_ON,
+  TURN_ON_AND_OFF,
+} from "../testing/fixtures.js";
 import makeReport from "../testing/makeReport.js";
 import lintScenes from "./lintScenes.js";
 
@@ -38,6 +43,25 @@ describe("lintScenes", () => {
     expect(lint.lines.filter((line) => /no captions/.test(line))).toHaveLength(
       1,
     );
+  });
+  it("finds nothing wrong with a pose every scene has: its start, its end or a frame each shows", () => {
+    for (const pose of ["start", "end", "settings.on"]) {
+      const lint = lintScenes([
+        makeReport(TURN_ON, { pose }),
+        makeReport(TURN_OFF, { pose }),
+      ]);
+      expect(lint.errors).toBe(0);
+    }
+  });
+  it("names a scene that does not show the frame the story's pose names, and the poses it has", () => {
+    const lint = lintScenes([
+      makeReport(TURN_ON, { pose: "settings.off#2" }),
+      makeReport(TURN_ON_AND_OFF, { pose: "settings.off#2" }),
+    ]);
+    expect(lint.lines).toContain(
+      'error    scene turn-on: the pose "settings.off#2" names no frame the scene shows. Its poses are start, settings.off, settings.on, end.',
+    );
+    expect(lint.errors).toBe(1);
   });
   it("names an id that two casts share", () => {
     expect(

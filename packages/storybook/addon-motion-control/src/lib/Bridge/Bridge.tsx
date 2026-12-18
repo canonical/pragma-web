@@ -2,7 +2,15 @@ import type { Scene } from "@canonical/motion-control/cast";
 import { assertPresent, IN_VIEW } from "@canonical/motion-control/dom";
 import type { UseMotionResult } from "@canonical/react-motion-control";
 import * as motionReact from "@canonical/react-motion-control";
-import { useCallback, useContext, useEffect, useRef } from "react";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { flushSync } from "react-dom";
 import {
   EVENT_COMMAND,
   EVENT_LISTEN,
@@ -13,13 +21,26 @@ import {
   EVENT_TICKS,
   EVENT_UNSUPPORTED,
   LAPSE,
+  POSED_CLASS,
+  POSED_MARK,
   REPORT_INTERVAL,
   SCREEN_ONLY,
 } from "../../constants.js";
+import explainPose from "../explainPose.js";
+import findFigure from "../findFigure.js";
+import installPoseRules from "../installPoseRules.js";
+import keepTelling from "../keepTelling.js";
 import recordScene from "../recordScene.js";
 import reportScene from "../reportScene.js";
+import resolvePose from "../resolvePose.js";
 import tickScene from "../tickScene.js";
-import type { Command, Listening, Recording, RecordStop } from "../types.js";
+import type {
+  Command,
+  Listening,
+  Recording,
+  RecordStop,
+  SceneReport,
+} from "../types.js";
 import Context from "./Context.js";
 import type { BridgeProps } from "./types.js";
 
@@ -34,7 +55,10 @@ interface Played {
   screen: Element;
 }
 
-/** What the reader asks of a scene that makes its playing theirs: the viewport no longer starts it again. */
+/**
+ * What the reader asks of a scene that makes its playing theirs: the viewport no longer starts it again, and a
+ * pose no longer holds it.
+ */
 const TAKES_OVER: ReadonlySet<Command["type"]> = new Set([
   "play",
   "pause",
@@ -65,8 +89,16 @@ interface Listener {
  *
  * What scenes there are is told when one comes, goes or is laid out again; where they are, in small ticks of
  * the scenes that moved, gathered every `REPORT_INTERVAL`. Nothing is told while nobody listens.
+ *
+ * A story with a pose is held at it: no scene of it starts by itself, so none ever starts its clock, and each
+ * is drawn once at the moment the pose names, as a recording draws a moment, as soon as it is laid out and
+ * before the page is painted, wherever it stands on the page. Its figure carries `POSED_CLASS` from then on,
+ * under which nothing in it moves by itself and no symbol shows, and `POSED_MARK` once it is drawn, for a test
+ * to wait for. A scene stays so until the reader plays, pauses, steps, scrubs or records it from the panel,
+ * which goes on from there. A pose that names a frame one of the story's scenes does not show fails the story
+ * with an error, and no scene is drawn at any other moment.
  */
-const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
+const Bridge = ({ channel, reducedMotion, pose, children }: BridgeProps) => {
   // A story wrapped twice, as by the preview and by its own decorators, is joined to the manager once.
   const nested = useContext(Context);
   const played = useRef(new Map<string, Played>());
@@ -87,6 +119,17 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
   const told = useRef(new Map<string, string>());
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const mounted = useRef(true);
+  // The pose the story holds its scenes at, read when it is needed. The scenes that wait to be drawn at it,
+  // each with the pose it waits for, and whether they are about to be; the figure of each scene drawn at it,
+  // which carries its marks; and the scenes the reader has taken over, which the pose no longer holds.
+  const held = useRef(pose);
+  held.current = pose;
+  const posing = useRef(new Map<string, string>());
+  const drawing = useRef(false);
+  const posed = useRef(new Map<string, HTMLElement>());
+  const taken = useRef(new Set<string>());
+  // Why the story cannot be shown at its pose, once one of its scenes has not got the frame it names.
+  const [failure, setFailure] = useState<Error>();
 
   const emit = useCallback(
     (event: string, payload?: unknown): void => {
@@ -95,17 +138,20 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
     [channel],
   );
 
+  const report = useCallback(
+    (): SceneReport[] =>
+      Array.from(played.current, ([id, { scene, motion }]) =>
+        reportScene(id, scene, motion, held.current),
+      ),
+    [],
+  );
+
   const flush = useCallback((): void => {
     timer.current = undefined;
     if (listeners.current.size === 0) return;
     if (stale.current) {
       stale.current = false;
-      emit(
-        EVENT_SCENES,
-        Array.from(played.current, ([id, { scene, motion }]) =>
-          reportScene(id, scene, motion),
-        ),
-      );
+      emit(EVENT_SCENES, report());
     }
     if (!Array.from(listeners.current.values()).some(({ ticks }) => ticks)) {
       return;
@@ -119,12 +165,80 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
       return true;
     });
     if (moved.length > 0) emit(EVENT_TICKS, moved);
-  }, [emit]);
+  }, [emit, report]);
 
   const schedule = useCallback((): void => {
     if (listeners.current.size === 0) return;
     timer.current ??= setTimeout(flush, REPORT_INTERVAL);
   }, [flush]);
+
+  // Lets a scene go from its pose: it no longer waits to be drawn at it, and its figure loses the marks, so it
+  // moves and shows its symbols as any scene does.
+  const free = useCallback((id: string): void => {
+    posing.current.delete(id);
+    const figure = posed.current.get(id);
+    figure?.classList.remove(POSED_CLASS);
+    figure?.removeAttribute(POSED_MARK);
+    posed.current.delete(id);
+  }, []);
+
+  // Draws the scenes that wait at their pose, all in one go. It runs outside React's own work, where a moment
+  // can be put on the page at once, and before the page is next painted. Should one of them not show the frame
+  // the pose names, none is drawn: the manager is told what scenes there are whether or not a panel listens,
+  // and a panel that comes later is told too, so the lint panel can say what is wrong once the story is gone;
+  // and the story fails.
+  const draw = useCallback((): void => {
+    drawing.current = false;
+    const waiting = Array.from(posing.current, ([id, at]) => {
+      const { scene, motion, screen } = assertPresent(
+        played.current.get(id),
+        "the scene that waits at its pose",
+      );
+      const timeline = assertPresent(motion.timeline, "the scene's timeline");
+      const time = resolvePose(timeline, at);
+      return { id, at, scene, motion, screen, timeline, time };
+    });
+    posing.current.clear();
+    if (waiting.length === 0) return;
+    const lost = waiting.filter(({ time }) => time === undefined);
+    if (lost.length > 0) {
+      const reports = report();
+      emit(EVENT_SCENES, reports);
+      keepTelling(channel, reports);
+      const why = lost.map(({ scene, timeline, at }) =>
+        explainPose(scene, timeline, at),
+      );
+      flushSync(() => setFailure(new Error(`motion: ${why.join(" ")}`)));
+      return;
+    }
+    for (const { id, screen } of waiting) {
+      const figure = findFigure(screen);
+      installPoseRules(figure.ownerDocument);
+      figure.classList.add(POSED_CLASS);
+      posed.current.set(id, figure);
+    }
+    flushSync(() => {
+      for (const { motion, time } of waiting) {
+        motion.pause();
+        motion.seek(assertPresent(time, "the moment of the pose"));
+      }
+    });
+    for (const { id, at } of waiting) {
+      posed.current.get(id)?.setAttribute(POSED_MARK, at);
+    }
+  }, [channel, emit, report]);
+
+  // Has a scene wait to be drawn at a pose, with the others that wait, as soon as what React is doing is done.
+  const hold = useCallback(
+    (id: string, at: string): void => {
+      free(id);
+      posing.current.set(id, at);
+      if (drawing.current) return;
+      drawing.current = true;
+      queueMicrotask(draw);
+    },
+    [free, draw],
+  );
 
   // Every scene is laid out wherever it stands, but its clock runs only while its screen can be seen.
   const watch = useCallback((screen: Element): void => {
@@ -162,6 +276,8 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
         suspended.current.delete(id);
         inView.current.delete(id);
         byReader.current.delete(id);
+        free(id);
+        taken.current.delete(id);
         watcher.current?.unobserve(before.screen);
         recordings.current.get(id)?.abort("gone" satisfies RecordStop);
         stale.current = true;
@@ -179,6 +295,11 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
           stale.current = true;
           // A recording of a scene laid out again would mix two scenes in one file: it stops.
           recordings.current.get(id)?.abort("relayout" satisfies RecordStop);
+          // A scene of a story with a pose is drawn at it once it is laid out, and again when it is laid out
+          // again, which sends it back to its start, unless the reader has taken it over.
+          if (held.current !== undefined && !taken.current.has(id)) {
+            hold(id, held.current);
+          }
         } else if (before.motion.reducedMotion !== motion.reducedMotion) {
           // The panel words the caption as the figure does, which differs for a scene that plays as cuts.
           stale.current = true;
@@ -196,7 +317,7 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
       }
       schedule();
     },
-    [schedule, watch],
+    [schedule, watch, free, hold],
   );
 
   const record = useCallback(
@@ -235,6 +356,16 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
     [emit],
   );
 
+  // A story whose pose changes while it is shown has every scene drawn at the new one, those the reader had
+  // taken over too; one that loses its pose lets its scenes go, and they start by themselves as any do.
+  useLayoutEffect(() => {
+    taken.current.clear();
+    for (const id of played.current.keys()) {
+      if (pose === undefined) free(id);
+      else hold(id, pose);
+    }
+  }, [pose, free, hold]);
+
   useEffect(() => {
     if (nested) return;
     mounted.current = true;
@@ -246,7 +377,12 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
       const found = played.current.get(asked.id);
       if (found === undefined) return;
       const { motion } = found;
-      if (TAKES_OVER.has(asked.type)) suspended.current.delete(asked.id);
+      if (TAKES_OVER.has(asked.type)) {
+        suspended.current.delete(asked.id);
+        // What the reader does to a scene held at a pose lets it go, and starts from where it was held.
+        free(asked.id);
+        taken.current.add(asked.id);
+      }
       switch (asked.type) {
         case "record":
           record(asked, found);
@@ -322,8 +458,9 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
         controller.abort("gone" satisfies RecordStop);
       }
     };
-  }, [channel, emit, record, schedule, nested]);
+  }, [channel, emit, record, schedule, nested, free]);
 
+  if (failure !== undefined) throw failure;
   if (nested || MotionProvider === undefined) return children;
   return (
     <Context value>
@@ -331,6 +468,7 @@ const Bridge = ({ channel, reducedMotion, children }: BridgeProps) => {
         force
         reducedMotion={reducedMotion}
         lazy={false}
+        autoPlay={pose === undefined ? undefined : false}
         show={SCREEN_ONLY}
         onMotion={onMotion}
       >

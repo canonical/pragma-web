@@ -74,6 +74,20 @@ export const TURN_OFF: Scene = {
   ],
 };
 
+/** Turning notifications on, then off again: the scene comes back to its first frame, so it shows it twice. */
+export const TURN_ON_AND_OFF: Scene = {
+  id: "turn-on-and-off",
+  title: "Turning notifications on, then off",
+  steps: [
+    { frame: "settings.off", hold: 800 },
+    { do: "tap", on: ".demo-switch" },
+    { frame: "settings.on", hold: 1200 },
+    { do: "tap", on: ".demo-switch" },
+    { frame: "settings.off", hold: 600 },
+    { do: "wait", ms: 400 },
+  ],
+};
+
 /** A scene whose cast names a frame the page does not have. */
 export const BROKEN: Scene = {
   id: "broken",
