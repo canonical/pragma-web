@@ -3,7 +3,8 @@ import { forwardRef, type ReactElement } from "react";
 import type { SelectInputProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds input select chrome";
+const componentCssClassName =
+  "ds input select chrome spacing-control-seat stroke-paint stroke-paint-overlay stroke-block-end focus-within";
 
 /**
  * Presentational select input — pure markup, no react-hook-form.
@@ -18,17 +19,18 @@ const componentCssClassName = "ds input select chrome";
  */
 export const SelectInput = forwardRef<HTMLSelectElement, SelectInputProps>(
   function SelectInput(
-    { id, className, style, options, ...nativeProps },
+    { id, className, style, dir, options, ...nativeProps },
     ref,
   ): ReactElement {
     return (
       <div
         style={style}
+        dir={dir}
         className={[componentCssClassName, className].filter(Boolean).join(" ")}
       >
         {/* `id` goes on the <select> (not the wrapper) so the Field label's
          * `htmlFor` targets a labelable element. */}
-        <select id={id} className="p" ref={ref} {...nativeProps}>
+        <select id={id} ref={ref} dir={dir} {...nativeProps}>
           {options.map((option) => (
             <option
               key={option.value}

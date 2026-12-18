@@ -1,12 +1,16 @@
+@import url("@canonical/styles/spacing-seat.css");
+@import url("@canonical/styles/stroke-paint.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
   .ds.input.text {
     direction: inherit;
     display: flex;
-    align-items: stretch;
+    align-items: center;
     position: relative;
-    padding: 0;
+    box-sizing: border-box;
+    padding-inline: 0;
 
     & > input {
       flex: 1;
@@ -15,9 +19,10 @@
       background: transparent;
       color: inherit;
       font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
       outline: none;
-      /* Baseline engine provides font-size, line-height, padding-top,
-         padding-bottom via the .p class */
+      padding-block: 0;
       padding-inline: var(--form-input-padding-inline);
     }
 
@@ -25,10 +30,44 @@
     & > .suffix {
       display: flex;
       align-items: center;
-      padding-inline: var(--form-field-inline-gap);
+      /* An affix is a text owner in the field: it takes the field inline
+         inset on both edges, as the input's own text does. */
+      padding-inline: var(--form-input-padding-inline);
       color: var(--color-text-muted);
       white-space: nowrap;
       user-select: none;
+    }
+  }
+
+  /* The plain text chrome owns the compact seat and leaves editing on its
+     native input. Affixes and other native types have separate layouts. */
+  .ds.input.text.spacing-control-seat:where(
+    :has(> input:is([type="text"], :not([type]))):not(
+      :has(> .prefix, > .suffix)
+    )
+  ) {
+    --_control-seat-inset: var(--_compact-cell-inset);
+    --_control-seat-default-margin-block-end: var(--_compact-cell-inset);
+    --_form-focus-inset-width: var(--_compact-cell-focus-width);
+    --_form-focus-halo-width: var(--_compact-cell-inset);
+    font-size: var(
+      --_compact-cell-font-size,
+      var(--ds-control-seat-font-size, var(--ds-typography-body-font-size))
+    );
+    line-height: var(
+      --_compact-cell-line-height,
+      var(--ds-control-seat-line-height, var(--ds-typography-body-line-height))
+    );
+
+    @media (forced-colors: active) {
+      &.chrome.stroke-paint-overlay:focus-within::after {
+        --_text-input-inward-focus: var(--_form-focus-inset-width) solid
+          Highlight;
+        border: var(
+          --_text-input-inward-focus,
+          var(--ds-stroke-width) solid CanvasText
+        );
+      }
     }
   }
 }

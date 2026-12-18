@@ -58,30 +58,29 @@ export const ButtonAndInput: Story = {
 };
 
 /**
- * The same controls at both densities of the apps context. Comfortable is 32px
- * (8 baseline units) tall, dense is 24px (6 bU). In both, the label text still
- * lands on a grid line — the seat is computed against the box, so it holds as the
- * height changes.
+ * The same controls at both densities of the apps context. They render the
+ * same: on the control seat each occupies 32px (painted 30.31px) under either
+ * class, and the label text lands on a grid line in both.
  */
 export const AppsComfortableVsDense: Story = {
   render: () => (
     <div className="density-example__stack">
       <Cell context="app" density="comfortable">
         <Button importance="primary">Comfortable</Button>
-        <TextInput name="a" placeholder="32px tall" />
+        <TextInput name="a" placeholder="Occupies 32px" />
       </Cell>
       <Cell context="app" density="dense">
         <Button importance="primary">Dense</Button>
-        <TextInput name="b" placeholder="24px tall" />
+        <TextInput name="b" placeholder="Occupies 32px too" />
       </Cell>
     </div>
   ),
 };
 
 /**
- * Apps (32px) vs sites (36px) at the same comfortable density. A site surface
- * runs one baseline looser, so its controls are taller — yet the text still seats
- * on a grid line in each. Toggle the two rows against the overlay to see the
+ * Apps (32px) vs sites (40px), the control seat at each tier, with either
+ * density class. A site surface is looser, so its controls are taller — yet the
+ * text still seats on a grid line in each. Toggle the two rows against the overlay to see the
  * shared rhythm at different heights.
  */
 export const AppsVsSites: Story = {
@@ -93,7 +92,7 @@ export const AppsVsSites: Story = {
       </Cell>
       <Cell context="site" density="comfortable">
         <Button importance="primary">Sites</Button>
-        <TextInput name="d" placeholder="36px" />
+        <TextInput name="d" placeholder="40px" />
       </Cell>
     </div>
   ),

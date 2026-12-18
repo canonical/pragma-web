@@ -283,18 +283,19 @@ const MultipleCombobox = ({
             aria-label={messages.remove(convertItemToString(selectedItem))}
             disabled={disabled}
             onClick={(event) => removeChip(event, selectedItem, index)}
-            className="chip"
+            className="chip spacing-indicator-seat"
           >
-            {convertItemToString(selectedItem)}
-            <Icon icon="close" className="remove-icon" />
+            <span className="pill">
+              <span className="label">{convertItemToString(selectedItem)}</span>
+              <Icon icon="close" className="remove-icon" />
+            </span>
           </button>
         ))}
       </div>
 
       {/* Input field with reset button in chrome wrapper */}
-      <div className="ds input combobox-input chrome">
+      <div className="ds input combobox-input chrome spacing-control-seat stroke-paint stroke-paint-overlay stroke-block-end focus-within">
         <input
-          className="p"
           {...getInputProps({
             ...getDropdownProps({ preventKeyAction: isOpen, ref: inputRef }),
             "aria-label": ariaLabel,

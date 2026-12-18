@@ -1,9 +1,13 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
   /* Native popover + CSS anchor positioning.
    * Anchored to --combobox-input defined on the combobox's <input>. */
   .ds.combobox-list {
+    --_combobox-list-stroke-width: var(--dimension-stroke-thickness-medium);
+
     /* Reset popover defaults */
     margin: 0;
     padding: 0;
@@ -13,23 +17,30 @@
     position-anchor: --combobox-input;
     position-area: block-end span-inline-end;
     width: anchor-size(inline);
-    margin-block-start: 2px;
+    /* Anchored popups attach to their anchor. */
+    margin-block-start: 0;
 
     max-height: 15rem;
     overflow-y: auto;
     background-color: var(--color-background);
-    border: var(--dimension-stroke-thickness-medium) solid var(--color-border);
+    border: var(--_combobox-list-stroke-width) solid var(--color-border);
     border-radius: var(--dimension-radius-small);
     box-shadow: 0 4px 6px -1px oklch(0% 0 0 / 0.1);
     list-style: none;
 
+    /* Options are text-bearing rows painted as one set: each takes the
+       control seat without its own closure, and the list closes once.
+       The field inset includes the list border to align with the input text. */
     & > li {
-      padding: var(--component-padding-block) var(--component-padding-inline);
+      padding-inline: calc(
+        var(--ds-spacing-field) -
+        var(--_combobox-list-stroke-width)
+      );
       cursor: pointer;
       transition: background-color var(--motion-duration-fast) ease;
 
       &.selected {
-        font-weight: bold;
+        font-weight: var(--font-weight-default, 400);
       }
 
       &.highlighted,

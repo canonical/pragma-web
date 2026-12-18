@@ -4,7 +4,8 @@ import { forwardRef, type ReactElement, useId, useState } from "react";
 import type { PasswordInputProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds input password chrome";
+const componentCssClassName =
+  "ds input password chrome spacing-control-seat stroke-paint stroke-paint-overlay stroke-block-end focus-within";
 
 /**
  * Presentational password input — pure markup, no react-hook-form. The entered
@@ -27,6 +28,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
       id,
       className,
       style,
+      dir,
       revealable = true,
       revealLabel = "Show password",
       maskLabel = "Hide password",
@@ -42,11 +44,12 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
     return (
       <div
         style={style}
+        dir={dir}
         className={[componentCssClassName, className].filter(Boolean).join(" ")}
       >
         <input
           id={resolvedId}
-          className="p"
+          dir={dir}
           type={revealed ? "text" : "password"}
           ref={ref}
           disabled={disabled}
