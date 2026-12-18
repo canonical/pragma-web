@@ -6,8 +6,8 @@
    * @implements ds:global.subcomponent.accordion-item
    *
    * Rendered with native <details>/<summary>. Typography and baseline alignment
-   * come from the `.p` class on the heading and content. The header's
-   * interactive background uses the ghost surface channel (which
+   * come from the text-primary bindings on the heading and the content panel.
+   * The header's interactive background uses the ghost surface channel (which
    * auto-steps on nested .surface contexts to layer2/layer3), text uses
    * color-text, the chevron uses color-icon, and dividers use color-border-muted.
    * Vertical padding is expressed in baseline multiples.
@@ -248,10 +248,34 @@
   /* Content panel. Uses `.editorial` (a prose context) rather than `.p`, so the
      wrapper doesn't add baseline padding that would double up with content that
      is already `.p`. The wrapper owns its own vertical padding in baseline
-     multiples, and is indented inline to align under the heading. */
+     multiples, and is indented inline to align under the heading.
+
+     Body typography (text-primary, the same tier the heading binds) is set
+     here so plain-text children — which match no element rule in the
+     typography engine — inherit the tier's body size and line height instead
+     of the page default. Engine-styled descendants (p/.p, headings) keep
+     their own values, which beat inheritance. line-height prefers the
+     dimension token so revealed lines land on the baseline grid at every
+     tier; the round() fallback mirrors the engine's own. */
   .ds.accordion-item > .content {
     box-sizing: border-box;
     color: var(--accordion-item-color-text);
+
+    font-family: var(--typography-text-primary-font-family);
+    font-size: var(--typography-text-primary-font-size);
+    font-weight: var(--typography-text-primary-font-weight);
+    line-height: var(
+      --typography-text-primary-line-height-dimension,
+      round(
+        up,
+        calc(
+          var(--typography-text-primary-font-size) *
+          var(--typography-text-primary-line-height)
+        ),
+        var(--baseline-height)
+      )
+    );
+    letter-spacing: var(--typography-text-primary-letter-spacing);
 
     padding-block: var(--accordion-item-content-padding-block);
     padding-inline-start: var(--accordion-item-content-indent);
