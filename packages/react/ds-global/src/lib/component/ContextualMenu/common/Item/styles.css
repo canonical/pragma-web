@@ -1,11 +1,11 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
-  /* Component tokens — sourced from @canonical/design-tokens:
-     px = dimension-200 (16px), py = dimension-050 (4px), gap = dimension-050 (4px)
-     between icon<->text and text<->caret, text = color-text (black),
-     fills = color-foreground-ghost/-active, line-height 24px.
-     No min-height — the item is padding + line-height. */
+  /* Component tokens â€” sourced from @canonical/design-tokens.
+     Mapped to the Figma "Contextual menu item" frame: px = the action inset,
+     fills = color-foreground-ghost/-active, line-height 24px. The gap between
+     icon<->text and text<->caret is the mark gap. No min-height â€” the item is
+     padding + line-height. */
   :root {
     --contextual-menu-item-color-text: var(--color-text);
     --contextual-menu-item-color-text-disabled: var(--color-text-disabled);
@@ -16,14 +16,11 @@
     --contextual-menu-item-color-background-active: var(
       --color-foreground-ghost-active
     );
-    --contextual-menu-item-padding-block: var(--dimension-050);
-    --contextual-menu-item-padding-inline: var(--dimension-200);
-    /* 4px gap: icon<->text and text<->caret. */
-    --contextual-menu-item-gap: var(--dimension-050);
-    /* De-emphasised slot text (badge / shortcut) — muted, matching
+    --contextual-menu-item-padding-inline: var(--ds-spacing-action);
+    /* De-emphasised slot text (badge / shortcut) â€” muted, matching
        KeyboardKey / Tabs. */
     --contextual-menu-item-slot-color: var(--color-text-muted);
-    /* Keyboard focus ring (Button precedent) — the semantic focus-ring colour,
+    /* Keyboard focus ring (Button precedent) â€” the semantic focus-ring colour,
        with a currentColor backstop should the theme layer not be loaded. */
     --contextual-menu-item-focus-ring-color: var(
       --color-focus-ring,
@@ -34,21 +31,75 @@
     );
   }
 
+  /* An exported item can stand alone. The popup supplies the row inset and
+     group closure for its immediate items and submenu triggers. */
+  :where(.ds.contextual-menu-item) {
+    --_contextual-menu-item-offset: calc(
+      (var(--ds-typography-body-line-height) + 1cap) /
+      2
+    );
+    --_contextual-menu-item-nudge: round(
+      nearest,
+      calc(
+        round(
+          up,
+          var(--_contextual-menu-item-offset),
+          var(--ds-spacing-baseline)
+        ) -
+        var(--_contextual-menu-item-offset)
+      ),
+      0.015625px
+    );
+    --_contextual-menu-default-inset: calc(
+      var(--ds-spacing-control-inset) +
+      var(--_contextual-menu-item-nudge)
+    );
+    --_contextual-menu-item-size: calc(
+      var(--ds-typography-body-line-height) +
+      2 *
+      var(--_contextual-menu-default-inset)
+    );
+    --_contextual-menu-item-closure: calc(
+      round(up, var(--_contextual-menu-item-size), var(--ds-spacing-baseline)) -
+      var(--_contextual-menu-item-size)
+    );
+    /* The shared seat override takes precedence over the existing component
+       padding token. Both fall back to the inset for this placement. */
+    --_contextual-menu-seat-inset: var(
+      --ds-control-seat-padding-block,
+      var(
+        --contextual-menu-item-padding-block,
+        var(--_contextual-menu-default-inset)
+      )
+    );
+    border-width: var(--ds-control-seat-border-width, 0);
+    font-size: var(
+      --ds-control-seat-font-size,
+      var(--ds-typography-body-font-size)
+    );
+    line-height: var(
+      --ds-control-seat-line-height,
+      var(--ds-typography-body-line-height)
+    );
+    margin-block: var(--ds-control-seat-margin-block-start, 0)
+      var(
+        --ds-control-seat-margin-block-end,
+        var(--_contextual-menu-item-closure)
+      );
+    padding-block: var(--_contextual-menu-seat-inset);
+  }
+
   .ds.contextual-menu-item {
+    --contextual-menu-item-padding-inline: var(--ds-spacing-action);
     display: flex;
     /* Icon and first line of text are centre-aligned. */
     align-items: center;
-    gap: var(--contextual-menu-item-gap);
-    padding-block: var(--contextual-menu-item-padding-block);
+    /* The icon<->text and text<->caret gap is the mark gap of the context the
+       item renders in; --contextual-menu-item-gap stays a public override. */
+    gap: var(--contextual-menu-item-gap, var(--ds-spacing-mark));
     padding-inline: var(--contextual-menu-item-padding-inline);
     color: var(--contextual-menu-item-color-text);
     background-color: var(--contextual-menu-item-color-background);
-    /* The --dimension-300 (24px) fallback is load-bearing: the typography var's
-       --number-line-height-* reference is unresolved in the built tokens. */
-    line-height: var(
-      --typography-text-primary-line-height,
-      var(--dimension-300)
-    );
     cursor: pointer;
     user-select: none;
 
@@ -63,8 +114,8 @@
       outline: none;
     }
 
-    /* The active fill alone is ~1.2:1 against the resting item — below the 3:1
-       non-text minimum — so keyboard focus additionally draws a ring (WCAG
+    /* The active fill alone is ~1.2:1 against the resting item â€” below the 3:1
+       non-text minimum â€” so keyboard focus additionally draws a ring (WCAG
        1.4.11 / 2.4.13). Inset (negative offset) so the popup surface's
        `overflow-y: auto` never clips it; :focus-visible only, so pointer users
        keep the quiet look. The active fill alone fails WCAG. */
@@ -85,23 +136,22 @@
       color: var(--contextual-menu-item-slot-color);
     }
 
-    /* The submenu caret sits on the trailing edge in a fixed icon box (a
-       16px chevron in a 24px-tall wrapper). It always follows the reading
-       direction — chevron-right in LTR, mirrored to point left in RTL — rather
-       than flipping per-item with the side the submenu opens on, so sibling carets
-       stay consistent. */
+    /* The submenu caret sits on the trailing edge in a tier icon box. It always
+       follows the reading direction â€” chevron-right in LTR, mirrored to point
+       left in RTL â€” rather than flipping per-item with the side the submenu
+       opens on, so sibling carets stay consistent. */
     > .caret {
       flex: 0 0 auto;
       margin-inline-start: auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      inline-size: var(--dimension-200);
-      block-size: var(--dimension-300);
+      inline-size: var(--ds-typography-body-font-size);
+      block-size: var(--ds-typography-body-font-size);
 
       & > svg {
-        inline-size: var(--dimension-200, 16px);
-        block-size: var(--dimension-200, 16px);
+        inline-size: var(--ds-typography-body-font-size);
+        block-size: var(--ds-typography-body-font-size);
       }
     }
 
@@ -118,8 +168,8 @@
     }
   }
 
-  /* Mirror the `›` caret glyph to `‹` for right-to-left reading. Keyed on any
-     `[dir="rtl"]` ANCESTOR of the item — which, because the menu is portalled to
+  /* Mirror the `â€º` caret glyph to `â€¹` for right-to-left reading. Keyed on any
+     `[dir="rtl"]` ANCESTOR of the item â€” which, because the menu is portalled to
      the body, must be `<html>` or `<body>` (a wrapper `<div dir>` is escaped by
      the portal). Set `dir="rtl"` on `<html>` (or `<body>`) and it mirrors. */
   [dir="rtl"] .ds.contextual-menu-item > .caret {

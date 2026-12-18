@@ -89,8 +89,9 @@ const DefaultStory = () => {
 
 /**
  * The full anatomy, composed from its sections: a header with the title and
- * the dismiss icon, the content, and two actions bounded by the horizontal
- * rules. The affirmative action is first and carries the constructive
+ * the dismiss icon, the content, and two actions below the footer's rule. The
+ * header and the content have no rule between them. The affirmative action is
+ * first and carries the constructive
  * anticipation, which is where the green fill comes from. Both actions close
  * the modal: closing is what an action does once its own work is done.
  */

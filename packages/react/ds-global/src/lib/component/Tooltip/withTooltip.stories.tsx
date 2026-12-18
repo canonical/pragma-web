@@ -28,7 +28,7 @@ const primaryButtonProps = {
 
 /**
  * The tooltip is `position: fixed`, so it does not contribute to the story's
- * flow height — without this the Storybook (docs) Canvas collapses to just the
+ * flow height â€” without this the Storybook (docs) Canvas collapses to just the
  * anchor button and the tooltip renders in a cramped or clipped frame. This
  * meta-level decorator reserves a tall, centred stage AND makes it a real
  * surface: the `.surface` class defines the `--surface-color-*` channels and the
@@ -62,7 +62,7 @@ const stage: Decorator = (Story) => (
  * would pile up at the same viewport coordinates. `InStoryViewContext` carries
  * whether the current render is the isolated story view or the docs page. A
  * decorator provides it from Storybook's `viewMode`; the `Demo` helper uses it
- * to force-open ONLY in the isolated view — in docs it leaves the tooltip
+ * to force-open ONLY in the isolated view â€” in docs it leaves the tooltip
  * uncontrolled (undefined), so it stays closed but still opens on hover.
  */
 const InStoryViewContext = createContext(true);
@@ -81,7 +81,7 @@ interface DemoProps<TProps extends object> {
   Message: ReactNode;
   /** Props forwarded to the trigger component. */
   triggerProps?: TProps;
-  /** Tooltip options — everything except `open`, which `Demo` resolves. */
+  /** Tooltip options â€” everything except `open`, which `Demo` resolves. */
   options?: Omit<WithTooltipOptions, "open">;
   /**
    * Force the tooltip open/closed. When omitted, it force-opens in the isolated
@@ -95,7 +95,7 @@ interface DemoProps<TProps extends object> {
  * isolated story view and staying hover-driven (uncontrolled) on the docs page.
  * `withTooltip` bakes its options in at wrap time, so `Demo` recreates the
  * wrapped component whenever the trigger, message, or resolved options change.
- * For a hover-only story, pass `open={false}` — that LOCKS it closed
+ * For a hover-only story, pass `open={false}` â€” that LOCKS it closed
  * (controlled) and disables hover; an explicit boolean `open` always wins over
  * the view-mode default.
  */
@@ -107,7 +107,7 @@ function Demo<TProps extends object>({
   open,
 }: DemoProps<TProps>) {
   const inStoryView = useInStoryView();
-  // In docs, `open` stays undefined → uncontrolled → hover works, no stacking.
+  // In docs, `open` stays undefined â†’ uncontrolled â†’ hover works, no stacking.
   const resolvedOpen = open ?? (inStoryView ? true : undefined);
   const Tooltipped = useMemo(
     () => withTooltip(trigger, Message, { ...options, open: resolvedOpen }),
@@ -147,8 +147,8 @@ export const Default: StoryFn = () => {
 Default.storyName = "Default";
 
 /**
- * A tooltip can carry a leading icon (16px glyph, dimension-100 gap, always
- * before the text). The icon is decorative — the message carries the
+ * A tooltip can carry a tier-sized icon before the text, with the standard
+ * mark gap. The icon is decorative â€” the message carries the
  * meaning.
  */
 export const WithIcon: StoryFn = () => (
@@ -226,7 +226,7 @@ export const Chaining: StoryFn = () => (
 );
 
 /**
- * The tooltip can be aligned along a side, not only centred — the same logical
+ * The tooltip can be aligned along a side, not only centred â€” the same logical
  * `align` axis the contextual menu uses. Here it opens to the reading-flow side
  * (`inline-end`), **top-aligned** to the anchor (`align: "start"`), so the
  * tooltip's top edge lines up with the button's top rather than centring on it.
@@ -243,10 +243,10 @@ export const LateralTopAligned: StoryFn = () => (
 );
 
 /**
- * Auto-fit, shown by a 3×3 grid of the **same** wrapped component. Every cell
+ * Auto-fit, shown by a 3Ã—3 grid of the **same** wrapped component. Every cell
  * prefers to open its tooltip to the bottom-right; the cells with room do
  * exactly that, but cells near an edge auto-flip to the opposite side. All
- * closed by default — hover a button to open its tooltip and see where it lands.
+ * closed by default â€” hover a button to open its tooltip and see where it lands.
  * Same component, same props; only the available space differs.
  */
 export const AutoFit: StoryFn = () => {
@@ -256,7 +256,7 @@ export const AutoFit: StoryFn = () => {
   // than clamping against the edge.
   const AutoFitButton = withTooltip(
     Button,
-    "The standard tooltip explains an icon or control, or adds a longer clarification that runs across several lines and is wide enough that a cell near the right edge — like the ninth — has no room on its preferred side and flips to the opposite one.",
+    "The standard tooltip explains an icon or control, or adds a longer clarification that runs across several lines and is wide enough that a cell near the right edge â€” like the ninth â€” has no room on its preferred side and flips to the opposite one.",
     {
       preferredDirections: [
         "inline-end",
@@ -281,7 +281,7 @@ export const AutoFit: StoryFn = () => {
       }}
     >
       {cells.map((i) => (
-        // Uncontrolled (no `open`): closed by default, opens on hover — so the
+        // Uncontrolled (no `open`): closed by default, opens on hover â€” so the
         // grid isn't a wall of open tooltips and each can be inspected on hover.
         <AutoFitButton key={i} {...primaryButtonProps}>
           {i + 1}
@@ -292,8 +292,8 @@ export const AutoFit: StoryFn = () => {
 };
 
 /**
- * A single anchor you can move — drag the button around the stage, or use the
- * X / Y controls — to watch auto-fit flip and the arrow stay pinned to the
+ * A single anchor you can move â€” drag the button around the stage, or use the
+ * X / Y controls â€” to watch auto-fit flip and the arrow stay pinned to the
  * anchor. Push it toward an edge and the tooltip reflows to the opposite side.
  * Rendered in its own fixed stage (opts out of the shared centred decorator so
  * the absolute positioning is authoritative).
@@ -382,8 +382,8 @@ export const AutoFitPlayground: StoryFn<{ x: number; y: number }> = ({
           }}
           Message="I stay on screen and my arrow stays pinned to the anchor."
           options={{
-            // All four sides, so auto-fit can flip to whichever fits — prefer
-            // top, then bottom, then the sides — not just clamp a single
+            // All four sides, so auto-fit can flip to whichever fits â€” prefer
+            // top, then bottom, then the sides â€” not just clamp a single
             // direction.
             preferredDirections: [
               "block-start",
@@ -415,7 +415,7 @@ const changeableOptions: WindowFitmentSide[] = [
 
 /**
  * The `Message` and `preferredDirections` are baked in when `withTooltip` is
- * called, so changing direction means recreating the wrapped component — the
+ * called, so changing direction means recreating the wrapped component â€” the
  * HOC's identity carries the options. Click the button to cycle the side.
  */
 export const Changeable: StoryFn = () => {
@@ -442,9 +442,9 @@ export const Changeable: StoryFn = () => {
 };
 
 /**
- * The four placements at once: a 2×2 matrix of the same trigger, each button
+ * The four placements at once: a 2Ã—2 matrix of the same trigger, each button
  * with a manually-configured side. Top-left points up, top-right points right,
- * bottom-left points left, bottom-right points down — so every tooltip opens
+ * bottom-left points left, bottom-right points down â€” so every tooltip opens
  * into the canvas and none is clipped.
  */
 export const Placements: StoryFn = () => {
@@ -480,7 +480,7 @@ export const Placements: StoryFn = () => {
 };
 
 /**
- * A tooltip on an inline element inside a paragraph — the wrapper span sits in
+ * A tooltip on an inline element inside a paragraph â€” the wrapper span sits in
  * the text flow and the tooltip anchors to it.
  */
 export const Inline: StoryFn = () => {

@@ -5,28 +5,40 @@
    * Card.Footer styles
    * @implements ds:global.subcomponent.card-footer
    *
-   * A content-bearing section: it pads itself (the card frame applies no general
-   * padding). Vertical padding is in baseline multiples. Holds tags and labels,
-   * which flow in a wrapping row.
+   * The Card frame owns block seating; this section owns standard inline insets.
    */
-  :root {
-    --card-footer-gap: var(--dimension-100);
-    --card-footer-padding-block: var(--dimension-200);
-    --card-footer-padding-inline: var(--dimension-200);
-  }
-
   .ds.card-footer {
-    /* Inline flow: badges, chips and inline text sit on a line and wrap. Children
-     * keep their natural width (`flex: 0 0 auto` — no grow, no shrink) and are
-     * vertically centred, so a Badge is not stretched to the footer width. */
+    /* Badges, Chips and inline text keep their natural width and wrap. */
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--card-footer-gap);
+    /* In a track shared across a band, the lines pack to the start, so the
+       first line sits one unit after the divider. */
+    align-content: flex-start;
+    /* Wrapped rows are items of one unit; --card-footer-gap stays a public
+       override. */
+    row-gap: var(--card-footer-gap, var(--ds-spacing-item-block));
+    column-gap: var(--ds-spacing-item-inline);
 
-    padding-block: var(--card-footer-padding-block);
-    padding-inline: var(--card-footer-padding-inline);
+    padding-block: var(--card-footer-padding-block, 0);
+    padding-inline: var(
+      --card-footer-padding-inline,
+      var(--ds-spacing-inset-surface-standard-inline)
+    );
+
+    /* A Chip and its text-bearing peers share the first baseline. */
+    &:has(> .ds.chip) {
+      align-items: first baseline;
+
+      /* Global icon-only Buttons have an importance and an unlabelled slot. */
+      &
+        > .ds.button:where(.primary, .secondary, .tertiary):not(
+          :has(> .label)
+        ):has(> .icon, > .loading-spinner) {
+        align-self: center;
+      }
+    }
 
     & > * {
       flex: 0 0 auto;

@@ -22,12 +22,12 @@ export interface TooltipEngineProps
   Message: ReactNode;
   /**
    * An optional leading icon for the tooltip, rendered before the message
-   * (16px glyph, dimension-100 gap). Purely decorative.
+   * (tier-sized glyph with a standard mark gap). Purely decorative.
    */
   icon?: ReactNode;
   /**
    * Force the tooltip open (or closed), overriding hover/focus. When a boolean
-   * is passed the tooltip is fully controlled and ignores pointer/keyboard —
+   * is passed the tooltip is fully controlled and ignores pointer/keyboard â€”
    * useful for stories, visual tests, or driving the tooltip from outside.
    * Leave undefined for the default hover behaviour.
    */
@@ -85,7 +85,7 @@ export interface UseTooltipStateResult {
 /**
  * The tooltip options for {@link withTooltip}: everything the tooltip engine
  * accepts except the wrapped content and the message (which are supplied
- * separately). Includes `open` (force the tooltip open/closed — handy for
+ * separately). Includes `open` (force the tooltip open/closed â€” handy for
  * stories), `icon`, `preferredDirections`, `distance`, `autoFit`, timing,
  * etc.
  */
@@ -98,7 +98,7 @@ type OwnProps = {
   children: ReactNode;
   /**
    * An optional leading icon, rendered before the text and top-aligned with the
-   * first line (16px glyph, dimension-100 gap). Pass any glyph node
+   * first line (tier-sized glyph with a standard mark gap). Pass any glyph node
    * (e.g. an `<Icon>` or inline SVG).
    */
   icon?: ReactNode;
@@ -110,7 +110,7 @@ type OwnProps = {
 
 /**
  * Props for the Tooltip message element, extending the native props of its
- * `<div>` root — so `id`, `className`, `style`, `ref`, and native handlers such
+ * `<div>` root â€” so `id`, `className`, `style`, `ref`, and native handlers such
  * as `onPointerEnter`/`onFocus` are all forwarded to the DOM node.
  */
 export type TooltipProps = OwnProps &

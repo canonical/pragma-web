@@ -23,6 +23,7 @@ const Badge = ({
     pluralizeOptions,
   });
 
+  const hasTextSeat = className?.split(/\s+/).includes("spacing-text-seat");
   return (
     <span
       title={title}
@@ -31,7 +32,11 @@ const Badge = ({
         .join(" ")}
       {...props}
     >
-      {displayValue}
+      {hasTextSeat ? (
+        <span className="badge-label">{displayValue}</span>
+      ) : (
+        displayValue
+      )}
     </span>
   );
 };

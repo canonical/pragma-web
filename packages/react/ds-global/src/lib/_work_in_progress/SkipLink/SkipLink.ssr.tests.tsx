@@ -17,6 +17,8 @@ describe("SkipLink SSR", () => {
 
   it("applies className", () => {
     const html = renderToString(<Component className="test-class" />);
-    expect(html).toContain('class="ds skip-link test-class"');
+    expect(html).toContain(
+      'class="ds skip-link spacing-control-seat-metrics test-class"',
+    );
   });
 });

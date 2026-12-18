@@ -5,12 +5,17 @@
    * Breadcrumbs.Item styles
    * @implements ds:global.subcomponent.breadcrumbs-item
    *
-   * A centred row. Links use color-text-link, the current item and the
-   * separator use color-text, and the spacing around the separator is
-   * dimension-100 (8px), the nearest step of the dimension scale to 6px.
+   * DSL anatomy mapping:
+   * - layout.type: flow -> display: flex
+   * - layout.direction: horizontal -> flex-direction: row
+   * - layout.align: center -> align-items: center
+   *
+   * Tokens follow the Figma spec: links use color-text-link, the current item
+   * and the separator use color-text. The spacing around the separator
+   * follows the product context's mark-inline relationship.
    */
   .ds.breadcrumbs-item {
-    /* Component tokens — pure aliases to semantic tokens, component-scoped
+    /* Component tokens â€” pure aliases to semantic tokens, component-scoped
        per cs:styling.tokens.scoping. The separator spacing token
        (--breadcrumbs-item-separator-margin) is defined on `.ds.breadcrumbs`,
        the component root, because the list's column-gap reads it too. */
