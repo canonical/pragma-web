@@ -178,6 +178,10 @@ posts it.
   });
   ```
 
+  Print live values outside the reset form, not in an `<output>` inside it.
+  An `<output>` is itself a form control, and on a reset WebKit replaces its
+  text node, so the value Svelte writes afterwards no longer shows in Safari.
+
 - **Know what needs JavaScript.** The owner's check, its validation `mode`,
   `onSubmit`, `condition`, posting in place and the owner's messages before a
   post all need it. Without JavaScript, the native constraints, the action's
