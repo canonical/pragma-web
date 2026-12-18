@@ -26,7 +26,7 @@ export const Default: Story = {
     <>
       <p>
         Fixed-responsive grid (default): breakpoint-driven columns — 4 below
-        768px, 8 to 1279px, 12 from 1280px. Each card spans one column.
+        768px, 8 to 1279px, 16 from 1280px. Each card spans one column.
       </p>
       <ContentLayout {...args} />
     </>

@@ -1,6 +1,13 @@
 /* Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.apps {
+  /* A focused header control paints its ring above the content frame's
+     scroll indicators. */
+  .ds.side-panel-header:focus-within {
+    position: relative;
+    z-index: 1;
+  }
+
   .ds.side-panel-header {
     /*
       Title type — heading-2 for now. The tier is provisional: to change it,
@@ -13,7 +20,7 @@
     */
     --side-panel-title-font-family: var(--typography-heading-2-font-family);
     --side-panel-title-font-size: var(--typography-heading-2-font-size);
-    --side-panel-title-font-weight: var(--typography-heading-2-font-weight);
+    --side-panel-title-font-weight: var(--font-weight-default, 400);
     --side-panel-title-letter-spacing: var(
       --typography-heading-2-letter-spacing
     );
@@ -28,22 +35,28 @@
     flex: none;
 
     display: flex;
-    /*
-      Baseline-aligned: the close button sits on the title's baseline. The
-      browser lines the two baselines up itself, so nothing here needs to know
-      where the typography engine puts the title's baseline or where Button's
-      density seat puts its own.
-    */
-    align-items: baseline;
-    gap: var(--side-panel-header-gap);
+    align-items: flex-start;
+    /* Title to close is an item gap. */
+    gap: var(--side-panel-header-gap, var(--ds-spacing-item-inline));
 
-    padding-block: var(--side-panel-header-padding-block);
+    /* A major overlay pads every part's block edges by the standard surface
+       inset. The seam to the content is undivided, so it is one inset, and it
+       lives inside the scroll pane: a focus ring on the pane's first control
+       stays clear of the scroll edge. */
+    padding-block: var(
+      --side-panel-header-padding-block,
+      var(--ds-spacing-inset-surface-standard-block) 0
+    );
     /*
       Inline padding, not margin: nothing here needs the header's box itself
       inset, and padding keeps it full panel width. The footer insets its
-      actions with padding the same way.
+      actions with padding the same way. Every panel shares the panel inline
+      inset.
     */
-    padding-inline: var(--side-panel-padding-inline);
+    padding-inline: var(
+      --side-panel-padding-inline,
+      var(--ds-spacing-inset-surface-panel-inline)
+    );
 
     /*
       The title is heading text beside a control, not a control: its line box
@@ -65,29 +78,7 @@
 
     > .close {
       flex: 0 0 auto;
-      /*
-        Button tightens padding-inline-start when it has an icon, which suits an
-        icon+label button but leaves an icon-only one lopsided (8px vs 16px).
-        Equalise both sides through Button's own custom-property API, as
-        Modal's header does.
-      */
-      --button-padding-inline-start: var(--dimension-100);
-      --button-padding-inline-end: var(--dimension-100);
-
-      /*
-        An icon-only button has no text, so it has no baseline of its own and
-        the browser would make one up from the icon's box. A zero-width
-        character gives it a line of text in its seat line, so its baseline
-        lands where a label's would. The pseudo-element is a flex item like the
-        icon, so the gap is cancelled to keep the button's size.
-
-        Temporary: remove once icon-only buttons carry a seated baseline of
-        their own.
-      */
-      &::before {
-        content: "\200b";
-        margin-inline-end: calc(-1 * var(--button-gap));
-      }
+      /* The square icon-only action: Button sizes it. */
     }
   }
 }

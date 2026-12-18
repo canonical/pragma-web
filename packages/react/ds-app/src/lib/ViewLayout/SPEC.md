@@ -30,7 +30,7 @@ grid-template-columns: 1fr min-content
 |---|---|---|
 | `layout.type` | `grid` | `1fr min-content` per the ontology instance (`ds:grid`) |
 | `size.height` | `fill` | Occupies 100% of parent block size |
-| `spacing.gap` | `container/gap/default` | `--view-layout-gap` overrides |
+| `spacing.gap` | none | The content and aside regions abut; each panel pads itself (SP-11). `--view-layout-gap` adds a gutter |
 | content region | `1` · slot `default` | `min-size: 0` so it scrolls internally |
 | aside region | `0..1` · slot `aside` | When absent, the trailing column is dropped (`:has()`) |
 
@@ -48,7 +48,7 @@ element). The layout only reserves the trailing `min-content` column.
 
 | Token | Applied to | Notes |
 |---|---|---|
-| `container.gap.default` (`--container-gap-default`) | Gap between content and aside | Override knob `--view-layout-gap` |
+| _None_ | The content and aside regions abut | Each panel pads itself (SP-11); override knob `--view-layout-gap` adds a gutter |
 
 No colour pairings: layouts divide space and paint nothing.
 

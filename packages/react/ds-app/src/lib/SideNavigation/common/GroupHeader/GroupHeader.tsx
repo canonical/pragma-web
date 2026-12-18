@@ -2,7 +2,8 @@ import type React from "react";
 import type { GroupHeaderProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds side-navigation-group-header";
+const componentCssClassName =
+  "ds side-navigation-group-header spacing-text-seat";
 
 /**
  * SideNavigation.GroupHeader — the optional label above a

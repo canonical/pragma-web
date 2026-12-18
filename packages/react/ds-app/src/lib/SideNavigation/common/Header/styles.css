@@ -2,26 +2,42 @@
  * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
 @layer ds.components.apps {
   .ds.side-navigation-header {
-    /* Logo at the start, collapse toggle at the end. Both top-align at the
-     same 0.5rem inset so the collapse icon lines up with the logo and,
-     below it, every item's leading icon. */
+    /* The brand and title share the navigation rows' mark and label guides. */
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    /* 0.5rem — deliberate deviation from the upstream 24.04 design's 1rem
-     to the right of the collapse button, keeping the header reading tight
-     like the rest of the rail. */
-    gap: var(--dimension-100);
+    /* The collapse toggle is an icon beside the title: one mark gap. */
+    gap: var(--ds-spacing-mark);
 
     .brand-container {
-      display: flex;
+      display: grid;
+      grid-template-columns: var(--sidenav-label-continuation) minmax(0, 1fr);
       align-items: baseline;
-      gap: var(--dimension-050);
-      padding-inline: var(--sidenav-inset-inline);
+      min-inline-size: 0;
+      flex: 1;
 
       .brand {
+        display: grid;
+        align-items: start;
+        justify-items: center;
         block-size: var(--sidenav-logo-block-size);
         inline-size: var(--sidenav-logo-inline-size);
+        margin-inline-start: max(
+          0px,
+          calc(
+            (
+              var(--sidenav-icon-column-inline-size) -
+              var(--sidenav-logo-inline-size)
+            ) /
+            2
+          )
+        );
+
+        /* Firefox gives replacement alt text visual overflow when a brand
+           image fails. Contain that paint in the image's own box. */
+        & :where(img) {
+          overflow: clip;
+        }
       }
 
       /* `.title` (the <h1> beside the logo) is a sibling of `.brand`, not its
@@ -40,19 +56,26 @@
       }
     }
 
-    /* Collapsed: a centred column — logo on top, the collapse
-     toggle relocates below it rather than beside it. DOM order already
-     places the toggle last, so switching the axis alone moves it there; no
-     title has room, so it's dropped entirely rather than left to overflow
-     a rail this narrow. The rearrangement is instant by design — no
-     `transition` property here. */
+    /* The toggle moves below the brand. Any extra rail width stays at the
+       inline-end edge, preserving the mark guide. */
     &[data-expanded="false"] {
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: flex-start;
-
       .title {
         display: none;
+      }
+
+      .brand-container {
+        grid-template-columns: var(--sidenav-icon-column-inline-size);
+      }
+    }
+
+    @media (width >= 620px) {
+      &[data-expanded="false"] {
+        /* The track centers the brand and the toggle's tooltip wrapper. */
+        display: grid;
+        grid-template-columns: var(--sidenav-icon-column-inline-size);
+        align-items: start;
+        justify-content: start;
+        justify-items: center;
       }
     }
 
@@ -61,13 +84,18 @@
      icon rail", so the centred-column rearrangement above doesn't apply. */
     @media (width < 620px) {
       align-items: flex-start;
-      padding-inline-end: 0;
 
       &[data-expanded="false"] {
         flex-direction: row;
         align-items: stretch;
         justify-content: space-between;
-        padding-block-end: var(--dimension-100);
+
+        .brand-container {
+          grid-template-columns: var(--sidenav-label-continuation) minmax(
+              0,
+              1fr
+            );
+        }
 
         .title {
           display: block;

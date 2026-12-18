@@ -1,0 +1,32 @@
+@layer ds.components.apps {
+  /* The mark uses the same row inset as its sibling text owner.
+     This is alignment within the line, not another seat on the row. */
+  :where(.ds.side-navigation-item, .ds.side-navigation-item-button)
+    > :where(.row),
+  :where(.ds.side-navigation-item-expandable)
+    > :where(.details)
+    > :where(.row) {
+    > .side-navigation-label {
+      --ds-control-seat-padding-block: var(--_sidenav-row-inset);
+      --ds-control-seat-margin-block-end: 0px;
+    }
+
+    /* A static trailing indicator shares the label's line; the row already
+       seats it. Clickable and dismissible Chips keep their own control inset. */
+    > .end.slot > :where(span.ds.chip):not(:has(> .pill > .dismiss)) {
+      --_chip-placement-inset: 0px;
+    }
+
+    > :is(.start, .end.caret) {
+      align-self: start;
+      margin-block-start: calc(
+        var(--_sidenav-row-inset) +
+        (
+          var(--ds-typography-body-line-height) -
+          var(--icon-size, var(--ds-typography-body-font-size))
+        ) /
+        2
+      );
+    }
+  }
+}

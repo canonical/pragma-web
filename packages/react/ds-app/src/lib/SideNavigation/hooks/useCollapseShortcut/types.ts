@@ -1,3 +1,5 @@
+import type { RefObject } from "react";
+
 export interface UseCollapseShortcutProps {
   /**
    * The condition that activates the shortcut's listener — named for the
@@ -6,6 +8,8 @@ export interface UseCollapseShortcutProps {
    * `true`).
    */
   condition?: boolean;
+  /** The shortcut uses the viewport containing this element. */
+  owner?: RefObject<HTMLElement | null>;
   /** Called when the shortcut is triggered. */
   onTrigger: () => void;
 }
