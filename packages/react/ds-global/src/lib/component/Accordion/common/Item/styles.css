@@ -90,19 +90,44 @@
     /* Inline (side) borders — off by default, see the token above. */
     border-inline: var(--accordion-item-border-inline);
 
-    /* The divider and the remaining space share one baseline unit.
-       Paint the divider without adding to the item's block size. */
-    background-image: linear-gradient(
-      var(--accordion-item-color-border),
-      var(--accordion-item-color-border)
+    /* Paint the divider at the item's closing edge and extend the header
+       fill through the leading correction. Closed items fill the full item. */
+    --_accordion-item-fill: var(
+      --surface-color-foreground-ghost,
+      var(--accordion-item-header-background)
     );
+    --_accordion-item-fill-size: 100% var(--_accordion-item-start);
+    background-image:
+      linear-gradient(
+        var(--accordion-item-color-border),
+        var(--accordion-item-color-border)
+      ),
+      linear-gradient(var(--_accordion-item-fill), var(--_accordion-item-fill));
     background-repeat: no-repeat;
-    background-size: 100% var(--dimension-stroke-thickness-medium);
-    background-position: left bottom
-      calc(
-        var(--_accordion-item-end) -
-        var(--dimension-stroke-thickness-medium)
+    background-size:
+      100% var(--dimension-stroke-thickness-medium),
+      var(--_accordion-item-fill-size);
+    background-position:
+      left bottom,
+      left top;
+
+    &:not([open]) {
+      --_accordion-item-fill-size: 100% 100%;
+    }
+
+    &:has(> .header:hover) {
+      --_accordion-item-fill: var(
+        --surface-color-foreground-ghost-hover,
+        var(--accordion-item-header-background-hover)
       );
+    }
+
+    &:has(> .header:active) {
+      --_accordion-item-fill: var(
+        --surface-color-foreground-ghost-active,
+        var(--accordion-item-header-background-active)
+      );
+    }
 
     @media (forced-colors: active) {
       border-block-end: var(--dimension-stroke-thickness-medium) solid
@@ -130,26 +155,7 @@
       var(--accordion-item-header-padding-inline);
 
     color: var(--accordion-item-color-text);
-    /* Consume the ghost surface channel here on the element so it resolves in the
-       .surface context and auto-steps (surface 1 -> base, 2 -> layer2, 3 ->
-       layer3); outside any .surface it falls back to the surface-1 default. */
-    background-color: var(
-      --surface-color-foreground-ghost,
-      var(--accordion-item-header-background)
-    );
     cursor: pointer;
-
-    /* Continue the header background through the item's leading correction.
-       The summary itself retains an equal block inset on each edge. */
-    &::before {
-      content: "";
-      position: absolute;
-      inset-inline: 0;
-      inset-block-end: 100%;
-      block-size: var(--_accordion-item-start);
-      background-color: inherit;
-      pointer-events: none;
-    }
 
     /* Hide the native disclosure triangle */
     list-style: none;
@@ -157,10 +163,13 @@
     &::-webkit-details-marker {
       display: none;
     }
+  }
 
-    /* Prefer the surface hover/active channels so a future token build that
-       ships them steps automatically; today they are unset everywhere, so these
-       resolve to the fallback tokens, re-pointed per nesting depth below. */
+  /* Only the expanded header needs its own fill, since the item's background
+     covers just the leading correction before it. The content stays unfilled. */
+  .ds.accordion-item[open] > .header {
+    background-color: var(--_accordion-item-fill);
+
     &:hover {
       background-color: var(
         --surface-color-foreground-ghost-hover,
@@ -183,8 +192,8 @@
      mirror the modifier's own nesting selectors to re-point the hover/active
      tokens at the layered state tokens. Hard-coding surface depth in component
      CSS is exactly what the token block above avoids — delete both rules once
-     the surfaces modifier ships the hover/active channels (the :hover/:active
-     rules above already prefer them). */
+     the surfaces modifier ships the hover/active channels (the state rules
+     above already prefer them). */
   .surface .surface .ds.accordion-item {
     --accordion-item-header-background-hover: var(
       --color-foreground-ghost-layer2-hover
