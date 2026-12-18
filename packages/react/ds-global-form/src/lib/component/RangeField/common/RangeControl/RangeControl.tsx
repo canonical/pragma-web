@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { NumberInput } from "../../../../subcomponent/NumberInput/index.js";
+import computeRangeDefault from "./computeRangeDefault.js";
 import type { RangeControlProps } from "./types.js";
 import "./styles.css";
 
@@ -66,6 +67,9 @@ export const RangeControl = forwardRef<HTMLInputElement, RangeControlProps>(
       step,
       sliderLabel,
       onChange,
+      defaultValue,
+      required: _required,
+      "aria-required": _ariaRequired,
       ...numberProps
     },
     ref,
@@ -74,9 +78,14 @@ export const RangeControl = forwardRef<HTMLInputElement, RangeControlProps>(
     // Slider is client-only: no-JS users see just the canonical number input.
     const [mounted, setMounted] = useState(false);
 
+    // A range always has a value, as the native range input does, so it is
+    // never required. An uncontrolled number input takes the default as its
+    // `defaultValue`: react-hook-form adopts it when it holds no value of its
+    // own, and a form reset restores it.
+    const fallback = computeRangeDefault(min, max, step, defaultValue);
+
     // Mirror of the current value used to drive the (controlled) slider.
-    const initial =
-      numberProps.value ?? numberProps.defaultValue ?? String(min);
+    const initial = numberProps.value ?? fallback;
     const [sliderValue, setSliderValue] = useState<string>(
       clampToSlider(String(initial), min, max),
     );
@@ -145,6 +154,7 @@ export const RangeControl = forwardRef<HTMLInputElement, RangeControlProps>(
           min={min}
           max={max}
           step={step}
+          defaultValue={numberProps.value === undefined ? fallback : undefined}
           onChange={handleNumberChange}
         />
         {mounted && (

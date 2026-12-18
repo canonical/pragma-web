@@ -49,7 +49,11 @@ export default function bindField<P extends FieldBindingProps>(
       typeof options.additionalRegisterProps === "function"
         ? options.additionalRegisterProps(props)
         : options.additionalRegisterProps;
-    return { ...extra, ...registerProps } as RegisterOptions;
+    const merged: Record<string, unknown> = { ...extra, ...registerProps };
+    const { required: _required, ...withoutRequired } = merged;
+    return (
+      options.isAlwaysFilled ? withoutRequired : merged
+    ) as RegisterOptions;
   };
 
   let Bound: FC<P>;
