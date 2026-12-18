@@ -403,7 +403,7 @@ export default function ScopedDataTable<
                     key={column.id}
                     column={column}
                     sortable={sortable}
-                     scope={readScope(field)}
+                    scope={readScope(field)}
                     precedence={headerSort.precedences.get(field) ?? null}
                     primary={column.id === headerSort.primaryColumnId}
                     // Spelled only while it is rendered: once scripts take over

@@ -96,7 +96,7 @@ const RangeChip = ({
           onKeyDown={onEntryKeyDown}
           {...entryFormat(definition, "value", edit.typed, messages)}
           {...(edit.invalid === null
-            ? {}
+            ? ({} as { invalid?: false; description?: undefined })
             : {
                 invalid: true,
                 description: messages.clauseInvalid(edit.invalid),
