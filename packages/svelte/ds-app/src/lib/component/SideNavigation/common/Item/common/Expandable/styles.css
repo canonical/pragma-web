@@ -1,0 +1,141 @@
+/* Ported from @canonical/react-ds-app SideNavigation
+ * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
+@layer ds.components.apps {
+  /* SideNavigation.Item's expandable variant: a <details> disclosure whose
+    row — the item's, on a <summary> — opens its children inline. `.details`
+    and the root `<li>` stay auto-height, to make room for the disclosed
+    `.children` list when open. */
+  .ds.side-navigation-item[data-variant="expandable"] {
+    & > .details {
+      /* Reset the native disclosure marker — the row supplies its own chevron. */
+      & > summary {
+        list-style: none;
+
+        &::-webkit-details-marker {
+          display: none;
+        }
+      }
+    }
+
+    /* Disclosure caret — rotates open. The rotation is animated;
+      it respects reduced motion — and the
+      motion tokens are zeroed under prefers-reduced-motion anyway
+      (@canonical/styles/motion.css), as is the rail's own width transition. */
+    & > .details > .row > .end.caret {
+      color: var(--color-icon);
+    }
+
+    &[data-disabled] > .details > .row > .end.caret {
+      color: var(--color-icon-disabled);
+    }
+
+    & > .details[open] > .row > .end.caret {
+      transform: rotate(180deg);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      & > .details > .row > .end.caret {
+        transition: transform var(--motion-duration-fast)
+          var(--motion-easing-standard);
+      }
+    }
+
+    /* Children — always leaves without icons, their labels aligned with
+      the parent's label past its icon so they read as nested. */
+    & > .details > .children {
+      display: flex;
+      flex-direction: column;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+
+      & .row {
+        padding-inline-start: var(--sidenav-label-inset);
+      }
+    }
+  }
+
+  /* Collapsed rail: sub-items degrade into a floating popover on the
+     inline-end; the expanded state keeps its inline disclosure. */
+  .ds.side-navigation-primary[data-expanded="false"]
+    .ds.side-navigation-item[data-variant="expandable"] {
+    position: relative;
+
+    .children {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 100%;
+      z-index: var(--z-index-overlay, 100);
+
+      display: none;
+      inline-size: max-content;
+      min-inline-size: calc(var(--sidenav-rail-inline-size) / 2);
+      margin: 0;
+
+      background: var(--color-background);
+      border: var(--dimension-stroke-thickness-medium) solid
+        var(--color-border-muted);
+      border-radius: var(--dimension-radius-small);
+      box-shadow: var(--sidenav-popover-shadow);
+    }
+
+    .details[open] .children {
+      display: block;
+
+      /* Full rows and visible titles inside the panel. */
+      .row {
+        padding-inline: var(--sidenav-row-inset-inline);
+      }
+
+      .label {
+        display: inline-block;
+      }
+
+      .end {
+        display: flex;
+      }
+    }
+
+    /* Anchor-positioned popover (Baseline 2026; ~86% support): fixed against
+      the summary's anchor, flipped above the trigger on viewport overflow.
+      anchor(), not position-area — position-area strips reach the viewport
+      edges, which would pin the panel to a corner. Browsers without the
+      feature keep the absolute popover above. */
+    @supports (anchor-name: --a) and (position-try-fallbacks: flip-block) {
+      .children {
+        position: fixed;
+
+        /* Top-left at the summary's top-right, growing down/right. */
+        inset-block-start: anchor(top);
+        inset-inline-start: anchor(right);
+        inset-block-end: auto;
+        inset-inline-end: auto;
+
+        position-try-fallbacks: flip-block;
+
+        /* Taller than the viewport: cap and scroll internally. */
+        max-block-size: 100dvh;
+        overflow-y: auto;
+      }
+    }
+  }
+
+  /* Mobile openers point forward into the child page. Native disclosure
+    stays available as a fallback when the menu script is unavailable. */
+  @media (width <= 620px) {
+    .ds.side-navigation .ds.side-navigation-item[data-variant="expandable"] {
+      & > .details > .row > .end.caret {
+        transform: rotate(-90deg);
+        &:dir(rtl) {
+          transform: rotate(90deg);
+        }
+      }
+
+      @media (scripting: enabled) {
+        & > .details > .children {
+          display: none;
+        }
+      }
+    }
+  }
+}

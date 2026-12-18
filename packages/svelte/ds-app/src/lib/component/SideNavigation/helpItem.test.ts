@@ -17,8 +17,8 @@ describe("createHelpItem", () => {
     expect(item.items[0]).toMatchObject({
       url: "https://ubuntu.com/legal",
       label: "Legal information",
-      icon: "external-link",
     });
+    expect(item.items[0]).not.toHaveProperty("icon");
   });
 
   it("allows overriding the Help item's own label", () => {

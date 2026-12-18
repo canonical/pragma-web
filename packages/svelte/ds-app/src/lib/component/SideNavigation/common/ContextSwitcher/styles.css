@@ -3,6 +3,26 @@
 @layer ds.components.apps {
   .ds.side-navigation-context-switcher {
     display: block;
+    padding-inline: var(--sidenav-label-inset) var(--sidenav-row-inset-inline); /* Tentative awaiting v2 rediscussion */
+
+    /* The caption matches .group-header's row geometry and type style;
+       its inline padding comes from the switcher wrapper above. */
+    & > .caption {
+      display: block;
+      align-content: center;
+      box-sizing: border-box;
+      min-block-size: var(--sidenav-row-min-block-size);
+      padding-block: var(--sidenav-row-inset-block);
+      color: var(--color-text-muted);
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--typography-text-primary-font-size);
+      font-weight: var(--typography-text-primary-font-weight);
+      line-height: var(--typography-text-primary-line-height);
+      letter-spacing: var(--typography-text-primary-letter-spacing);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
     /* ContextualMenu's own root — the dropdown field fills the wrapper
        (its inline-block default is for inline placements; the rail is a
@@ -13,22 +33,26 @@
 
       & > .trigger {
         height: 100%;
-        display: grid;
-        grid-template-columns: 1fr auto;
+        display: flex;
         align-items: center;
         width: 100%;
-        padding-block: var(--sidenav-icon-gap);
-        padding-inline: var(--sidenav-icon-gap);
+        padding-block: 0;
+        padding-inline: var(--dimension-100);
         box-sizing: border-box;
         color: var(--color-text);
-        background: var(--color-foreground-input);
+        font-family: var(--typography-text-primary-font-family);
+        font-size: var(--typography-text-primary-font-size);
+        font-weight: var(--typography-text-primary-font-weight);
+        line-height: var(--typography-text-primary-line-height);
+        letter-spacing: var(--typography-text-primary-letter-spacing);
+        background: var(--color-foreground-input-layer2);
         border: none;
         border-block-end: var(--dimension-stroke-thickness-medium) solid
           var(--color-border);
         cursor: pointer;
 
         &:hover {
-          background: var(--color-foreground-input-hover);
+          background: var(--color-foreground-input-layer2-hover);
         }
 
         & > .row {
@@ -37,6 +61,7 @@
           justify-content: space-between;
           gap: var(--sidenav-icon-gap);
           width: 100%;
+          min-width: 0;
         }
       }
     }
@@ -54,6 +79,14 @@
       color: var(--color-icon);
       flex-shrink: 0;
     }
+  }
+
+  /* Override ContextualMenu's default min-width floor so the portaled surface
+     can match the context switcher trigger's width. */
+  .ds.contextual-menu__surface:has(
+    > .ds.contextual-menu-item > :is(.content, .create-context)
+  ) {
+    --contextual-menu-min-width: 0;
   }
 
   .ds.contextual-menu-item {
@@ -80,7 +113,7 @@
         align-self: flex-end;
       }
       &.current .name {
-        font-weight: var(--typography-weight-medium);
+        font-weight: var(--typography-text-primary-bold-font-weight);
       }
     }
 
@@ -88,7 +121,7 @@
     & .create-context {
       display: flex;
       align-items: center;
-      gap: var(--dimension-100);
+      gap: var(--sidenav-icon-gap);
     }
   }
 }
