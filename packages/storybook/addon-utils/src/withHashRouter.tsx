@@ -28,6 +28,8 @@ const defaultRoutes = {
 export interface WithHashRouterOptions {
   /** Custom routes for components that depend on specific route shapes. */
   readonly routes?: RouteMap;
+  /** The window that owns navigation when the story is rendered in a portal. */
+  readonly browserWindow?: Window;
 }
 
 interface StoryProps {
@@ -51,6 +53,7 @@ interface StoryProps {
 const Story = ({ StoryFn }: StoryProps): ReactNode => StoryFn() as ReactNode;
 
 interface HashRouterStoryProps extends StoryProps {
+  readonly browserWindow?: Window;
   readonly routes: RouteMap;
 }
 
@@ -62,11 +65,12 @@ interface HashRouterStoryProps extends StoryProps {
  * hash subscription and reset the location the story just navigated to.
  */
 const HashRouterStory = ({
+  browserWindow,
   routes,
   StoryFn,
 }: HashRouterStoryProps): ReactNode => {
   const [router] = useState(() =>
-    createRouter(routes, { adapter: createHashAdapter() }),
+    createRouter(routes, { adapter: createHashAdapter(browserWindow) }),
   );
 
   return (
@@ -111,7 +115,11 @@ const HashRouterStory = ({
  *   ));
  */
 export const withHashRouter =
-  ({ routes = defaultRoutes }: WithHashRouterOptions = {}) =>
+  ({ routes = defaultRoutes, browserWindow }: WithHashRouterOptions = {}) =>
   (StoryFn: StoryFunction<Renderer>, _context?: StoryContext<Renderer>) => (
-    <HashRouterStory routes={routes} StoryFn={StoryFn} />
+    <HashRouterStory
+      routes={routes}
+      browserWindow={browserWindow}
+      StoryFn={StoryFn}
+    />
   );

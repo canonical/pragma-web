@@ -19,9 +19,11 @@ import {
   KEY_GRID,
   KEY_OUTLINES,
   KEY_SCHEME,
+  KEY_SPACING_BUCKET_BASELINE,
   SCHEME_CLASSES,
   type SchemeMode,
 } from "./constants.js";
+import { useDocsTierGridGlobals } from "./docsTierGrid.js";
 
 /**
  * Apply a modifier's class from its class-name map: remove every class the map
@@ -49,6 +51,7 @@ const CONTAINER_CLASSES: readonly string[] = [
   ...Object.values(CONTEXT_CLASSES),
   "grid",
   "with-baseline-grid",
+  "with-tier-baseline-grid",
   "with-debug-outlines",
 ].filter((cls): cls is string => cls !== null);
 
@@ -88,6 +91,71 @@ function storyContainers(context: StoryContext<Renderer>): HTMLElement[] {
   return root ? [root] : [];
 }
 
+const topLayerGuides = new WeakMap<Document, { users: number; stop(): void }>();
+
+/** A document overlay cannot paint over a native top-layer element. */
+function showTopLayerGuides(doc: Document): () => void {
+  let state = topLayerGuides.get(doc);
+  if (!state) {
+    const guides = new Map<Element, HTMLElement>();
+    const positionGuide = (layer: Element, guide: HTMLElement): void => {
+      // Move the absolute box with the scrollport. Using a transform here
+      // would also move the fixed background away from the viewport grid.
+      const { scrollLeft: x, scrollTop: y } = layer;
+      guide.style.inset = `${y}px ${-x}px ${-y}px ${x}px`;
+    };
+    const onScroll = ({ target }: Event): void => {
+      if (!(target instanceof Element)) return;
+      const guide = guides.get(target);
+      if (guide) positionGuide(target, guide);
+    };
+    const update = (): void => {
+      const open = new Set(doc.querySelectorAll(":is(:modal, :popover-open)"));
+      for (const [layer, guide] of guides) {
+        if (open.has(layer) && guide.parentElement === layer) continue;
+        guide.remove();
+        guides.delete(layer);
+      }
+      for (const layer of open) {
+        if (guides.has(layer)) continue;
+        const guide = doc.createElement("span");
+        guide.dataset.storybookTierGridOverlay = "";
+        guide.setAttribute("aria-hidden", "true");
+        guide.inert = true;
+        positionGuide(layer, guide);
+        layer.append(guide);
+        guides.set(layer, guide);
+      }
+    };
+    const observer = new MutationObserver(update);
+    observer.observe(doc.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["open"],
+    });
+    doc.addEventListener("toggle", update, true);
+    doc.addEventListener("scroll", onScroll, true);
+    update();
+    state = {
+      users: 0,
+      stop() {
+        observer.disconnect();
+        doc.removeEventListener("toggle", update, true);
+        doc.removeEventListener("scroll", onScroll, true);
+        for (const guide of guides.values()) guide.remove();
+        topLayerGuides.delete(doc);
+      },
+    };
+    topLayerGuides.set(doc, state);
+  }
+  const active = state;
+  active.users++;
+  return () => {
+    if (--active.users === 0) active.stop();
+  };
+}
+
 /**
  * Framework-agnostic story decorator for the utility-styles toolbar.
  *
@@ -113,7 +181,20 @@ export const withUtilStyles = (
   StoryFn: StoryFunction<Renderer>,
   context: StoryContext<Renderer>,
 ) => {
-  const [globals] = useGlobals();
+  const [storyGlobals] = useGlobals();
+  const docsGlobals = useDocsTierGridGlobals();
+  const globals = docsGlobals
+    ? {
+        ...storyGlobals,
+        [KEY_SPACING_BUCKET_BASELINE]:
+          context.storyGlobals[KEY_SPACING_BUCKET_BASELINE] ??
+          docsGlobals[KEY_SPACING_BUCKET_BASELINE],
+        [KEY_CONTEXT]:
+          context.storyGlobals[KEY_CONTEXT] ??
+          docsGlobals[KEY_CONTEXT] ??
+          storyGlobals[KEY_CONTEXT],
+      }
+    : storyGlobals;
 
   // undefined = user hasn't touched the dropdown → fall back to story parameters
   // any string (including "none") = user explicitly chose → use it
@@ -138,6 +219,11 @@ export const withUtilStyles = (
     rawBaseline !== undefined
       ? rawBaseline
       : ((context.parameters?.baseline as boolean) ?? false);
+
+  // Bucket stories draw their own lines from measured references.
+  const tierBaseline =
+    globals[KEY_SPACING_BUCKET_BASELINE] === true &&
+    context.parameters?.[KEY_SPACING_BUCKET_BASELINE] !== true;
 
   const rawOutlines = globals[KEY_OUTLINES] as boolean | undefined;
   const outlines: boolean =
@@ -166,6 +252,7 @@ export const withUtilStyles = (
     DENSITY_CLASSES[density],
     CONTEXT_CLASSES[surface],
     baseline ? "with-baseline-grid" : null,
+    tierBaseline ? "with-tier-baseline-grid" : null,
     outlines ? "with-debug-outlines" : null,
   ].filter((cls): cls is string => cls !== null);
 
@@ -214,5 +301,9 @@ export const withUtilStyles = (
     applyModifierClass(document.documentElement, SCHEME_CLASSES, scheme);
   }, [scheme]);
 
-  return StoryFn();
+  useEffect(() => {
+    if (tierBaseline) return showTopLayerGuides(document);
+  }, [tierBaseline]);
+
+  return docsGlobals ? StoryFn({ globals }) : StoryFn();
 };

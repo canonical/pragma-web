@@ -6,13 +6,14 @@
   "license": "LGPL-3.0",
   "scripts": {
     "storybook": "storybook dev -p 6100 --no-open",
-    "build:storybook": "storybook build",
+    "build:storybook": "bun run check:spacing-buckets && storybook build",
     "build:all": "bun run build:storybook",
-    "check": "bun run check:biome && bun run check:ts",
+    "check": "bun run check:biome && bun run check:ts && bun run check:spacing-buckets",
     "check:fix": "bun run check:biome:fix && bun run check:ts",
     "check:biome": "biome check",
     "check:biome:fix": "biome check --write",
-    "check:ts": "tsc --noEmit"
+    "check:ts": "tsc --noEmit",
+    "check:spacing-buckets": "bun scripts/check-spacing-buckets.ts"
   },
   "dependencies": {
     "@canonical/dataviews-react": "^0.53.0-experimental.0",

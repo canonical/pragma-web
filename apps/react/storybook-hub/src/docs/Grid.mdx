@@ -28,7 +28,7 @@ Every grid starts with the `.grid` class. You then pick a column strategy — re
   <tbody>
     <tr><td>Small</td><td>&lt; 768px</td><td>4</td></tr>
     <tr><td>Medium</td><td>768px – 1279px</td><td>8</td></tr>
-    <tr><td>Large</td><td>≥ 1280px</td><td>12</td></tr>
+    <tr><td>Large</td><td>≥ 1280px</td><td>16</td></tr>
   </tbody>
 </table>
 
@@ -82,7 +82,7 @@ Each component defines its own grid participation in its `styles.css`, making th
 }
 ```
 
-Note the `min-width` media query. Pragma follows a **mobile-first** approach: base styles target the smallest viewport, and wider layouts are added progressively via `min-width` breakpoints. This matches how the responsive grid itself is defined — 4 columns by default, 8 at `min-width: 768px`, 12 at `min-width: 1280px`. Always use `min-width`, never `max-width`.
+Note the `min-width` media query. Pragma follows a **mobile-first** approach: base styles target the smallest viewport, and wider layouts are added progressively via `min-width` breakpoints. This matches how the responsive grid itself is defined — 4 columns by default, 8 at `min-width: 768px`, 16 at `min-width: 1280px`. Always use `min-width`, never `max-width`.
 
 ## Customisation
 
@@ -97,16 +97,36 @@ Grid gaps and intrinsic column width can be adjusted through CSS custom properti
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>--grid-gap</code></td><td><code>var(--grid-gutter)</code> (16px)</td><td>Shorthand for both row and column gap</td></tr>
-    <tr><td><code>--grid-row-gap</code></td><td>Inherits from <code>--grid-gap</code></td><td>Override row gap only</td></tr>
-    <tr><td><code>--grid-column-gap</code></td><td>Inherits from <code>--grid-gap</code></td><td>Override column gap only</td></tr>
+    <tr><td><code>--grid-gap</code></td><td><code>var(--grid-gutter)</code> on both axes</td><td>Shorthand for both row and column gap</td></tr>
+    <tr><td><code>--grid-row-gap</code></td><td>Inherits from <code>--grid-gap</code>, else <code>--grid-gutter</code></td><td>Override row gap only</td></tr>
+    <tr><td><code>--grid-column-gap</code></td><td>Inherits from <code>--grid-gap</code>, else <code>--grid-gutter</code></td><td>Override column gap only</td></tr>
     <tr><td><code>--grid-col-min</code></td><td>100px</td><td>Minimum column width in intrinsic mode</td></tr>
   </tbody>
 </table>
 
 ## Spacing
 
-The grid handles horizontal structure. Vertical spacing between elements is handled by spacing tokens, all derived from a baseline unit of **0.5rem (8px)**.
+The grid uses one gutter between items on both axes, including collections of cards. Components and layouts use semantic spacing roles for their own spacing, with values that follow the context (Sites, Docs, or Apps).
+
+<table>
+  <thead>
+    <tr>
+      <th>Role</th>
+      <th>Value</th>
+      <th>Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>--ds-spacing-mark</code></td><td>8 / 8 / 8</td><td>A mark (icon, checkbox, radio) and its text</td></tr>
+    <tr><td><code>--ds-spacing-item-inline</code></td><td>8 / 8 / 8</td><td>Items of one unit, side by side</td></tr>
+    <tr><td><code>--ds-spacing-item-block</code></td><td>8 / 4 / 4</td><td>Items of one unit, stacked or wrapped</td></tr>
+    <tr><td><code>--ds-spacing-group</code></td><td>24 / 20 / 20</td><td>Complete units: fields, panel sections</td></tr>
+    <tr><td><code>--ds-spacing-section</code></td><td>72 / 40 / 40</td><td>Page sections</td></tr>
+    <tr><td><code>--ds-spacing-field</code></td><td>16 / 12 / 12</td><td>Inline inset of entered data and table cells</td></tr>
+  </tbody>
+</table>
+
+The primitive scale below, derived from a baseline unit of **0.5rem (8px)**, and the container gap presets after it are legacy variables. Existing components still read some of them; new spacing uses the roles above.
 
 <table>
   <thead>
@@ -130,7 +150,7 @@ The grid handles horizontal structure. Vertical spacing between elements is hand
   </tbody>
 </table>
 
-For common container patterns, three gap presets are available:
+For common container patterns, three legacy gap presets are available:
 
 <table>
   <thead>
@@ -141,22 +161,21 @@ For common container patterns, three gap presets are available:
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>--container-gap-tight</code></td><td>4px</td><td>Dense key-value pairs, compact lists</td></tr>
-    <tr><td><code>--container-gap-default</code></td><td>16px</td><td>Standard card/form gap</td></tr>
-    <tr><td><code>--container-gap-loose</code></td><td>24px</td><td>Sections, visual breaks</td></tr>
+    <tr><td><code>--container-gap-tight</code></td><td>4px</td><td>Legacy; prefer the item block role</td></tr>
+    <tr><td><code>--container-gap-default</code></td><td>16px</td><td>Legacy; prefer the item or group role</td></tr>
+    <tr><td><code>--container-gap-loose</code></td><td>24px</td><td>Legacy; prefer the group role</td></tr>
   </tbody>
 </table>
 
-### Two spacing models
+### Spacing between blocks
 
-Pragma supports two approaches to vertical spacing, and the choice matters:
+Containers own the space between their children (SP-1): a container sets its `gap` from the spacing roles by the relationship between the children, in app UI and in prose alike. Elements add no space between blocks; each text block only closes its own lines on the baseline grid. In prose, the space between consecutive paragraphs and headings is the prose container's.
 
-- **Container-owned** (default) — containers set `gap` values; elements have no margins. This is the standard mode for app UI: dashboards, forms, structured layouts. The container decides the rhythm.
-- **Element-owned** (opt-in) — elements control their own `margin-block-end` via `--space-after`. Activate with the `.editorial` class on a container. This mode is for prose content — articles, documentation — where headings and paragraphs need typographic spacing that follows the content structure rather than a fixed gap.
+For compatibility, the `.editorial` class still sets each element's `--space-after` metadata. The default typography engine does not read it, so the class changes no measured spacing there; only an engine that reads `--space-after` applies it. New work does not rely on it.
 
 ## Baseline grid
 
-Typography snaps to the 8px baseline grid. Line heights are rounded up to the nearest baseline unit, ensuring vertical rhythm across headings, body text, and form elements. The baseline grid is invisible by default.
+Typography snaps to the baseline unit of its tier: 8px on Sites and 4px in Docs and Apps, the item-block role. Line heights are whole units (body text 24px on Sites, 20px in Docs and Apps), so vertical rhythm holds across headings, body text and form elements. The baseline grid is invisible by default.
 
 ## Storybook integration
 
