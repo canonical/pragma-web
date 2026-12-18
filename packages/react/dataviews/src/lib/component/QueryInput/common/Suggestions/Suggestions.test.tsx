@@ -47,6 +47,7 @@ const Harness = ({
       />
       <Suggestions
         anchorName={suggestions.anchorName}
+        fieldAnchorName={suggestions.fieldAnchorName}
         footerId={suggestions.footerId}
         getMenuProps={suggestions.getMenuProps}
         getItemProps={suggestions.getItemProps}
@@ -80,7 +81,7 @@ describe("Suggestions", () => {
     ).not.toHaveAttribute("aria-current");
   });
 
-  it("is a manual popover on a raised surface, anchored to the entry", () => {
+  it("is a manual popover on a raised surface, anchored to the entry and its field", () => {
     const { container } = render(<Harness isOpen={false} />);
     const popover = container.querySelector(
       ".query-input-suggestions",
@@ -90,6 +91,9 @@ describe("Suggestions", () => {
     expect(popover.style.getPropertyValue("position-anchor")).toBe(
       "--query-input-q",
     );
+    expect(
+      popover.style.getPropertyValue("--query-input-suggestions-field-anchor"),
+    ).toBe("--query-input-q-field");
     expect(popover.matches(":popover-open")).toBe(false);
   });
 
@@ -154,12 +158,13 @@ describe("Suggestions", () => {
     vi.restoreAllMocks();
   });
 
-  it("places the list by the entry's physical box in right-to-left text", () => {
+  it("meets the entry's inline start, its right edge, in right-to-left text", () => {
     vi.stubGlobal("CSS", { supports: () => false });
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       top: 40,
       bottom: 70,
       left: 500,
+      right: 760,
     } as DOMRect);
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
     document.documentElement.dir = "rtl";
@@ -169,7 +174,7 @@ describe("Suggestions", () => {
     const popover = container.querySelector(
       ".query-input-suggestions",
     ) as HTMLElement;
-    expect(popover.style.left).toBe("500px");
+    expect(popover.style.left).toBe("560px");
     expect(popover.style.insetInlineStart).toBe("");
     document.documentElement.dir = "";
     vi.restoreAllMocks();

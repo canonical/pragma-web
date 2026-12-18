@@ -10,16 +10,14 @@
    *
    * The selects and icon buttons are the design system's own. The bar themes
    * the selects through the form layer's input tokens and overrides only
-   * what a row of them needs: a select's width.
+   * what a row of them needs: the select's width and resting stroke.
    */
   .ds.data-table-pagination-bar {
     /* The component tokens, each a binding to a design token, set on the
        bar so no token leaks onto the page: a theme or a host retunes the
        bar by setting them, and the anatomy names what each binds. */
-    --data-table-pagination-bar-gap: var(--space-100);
-    --data-table-pagination-bar-gap-control: var(--space-050);
-    /* The inset a control keeps from the divider beside it. */
-    --data-table-pagination-bar-inset-inline: var(--space-100);
+    /* The bar's groups and their parts are items of one row. */
+    --data-table-pagination-bar-gap: var(--ds-spacing-item-inline);
     /* shim: design-tokens stroke */
     --data-table-pagination-bar-border-width: var(
       --stroke-width-border,
@@ -50,12 +48,10 @@
     --data-table-pagination-bar-divider-color: var(--color-border-muted);
 
     /* The channel-bound tokens, resolved where the channels are set: the
-       leading inset reads the density channel, as the table's cells do; the
-       colours are the surface the bar sits on, so the rows it covers do not
-       show through. */
-    --data-table-pagination-bar-padding-inline-start: var(
-      --density-padding-inline
-    );
+       leading inset is the field inset, as the table's cells' is, so the
+       bar's first control lines up with the cell text; the colours are the
+       surface the bar sits on, so the rows it covers do not show through. */
+    --data-table-pagination-bar-padding-inline-start: var(--ds-spacing-field);
     --data-table-pagination-bar-color-text: var(
       --surface-color-text,
       var(--color-text)
@@ -93,17 +89,74 @@
     & > .sizing > .page-size,
     & > .paging > .page {
       display: flex;
-      align-items: center;
-      gap: var(--data-table-pagination-bar-gap-control);
       white-space: nowrap;
     }
 
+    & > .sizing > .page-size {
+      align-items: start;
+      gap: var(
+        --data-table-pagination-bar-gap-control,
+        var(--ds-spacing-field)
+      );
+    }
+
+    & > .sizing > .page-size > label {
+      /* Continue the body-text baseline from the same origin as the Select. */
+      --data-table-pagination-label-baseline: calc(
+        (var(--ds-typography-body-line-height) + 1cap) /
+        2
+      );
+      --data-table-pagination-label-nudge: round(
+        nearest,
+        calc(
+          round(
+            up,
+            var(--data-table-pagination-label-baseline),
+            var(--ds-spacing-baseline)
+          ) -
+          var(--data-table-pagination-label-baseline)
+        ),
+        0.015625px
+      );
+      --data-table-pagination-label-line: calc(
+        var(--ds-typography-body-line-height) +
+        var(--data-table-pagination-label-nudge)
+      );
+
+      font-size: var(--ds-typography-body-font-size);
+      line-height: var(--ds-typography-body-line-height);
+      padding-block-start: calc(
+        var(--ds-spacing-control-inset) +
+        var(--data-table-pagination-label-nudge)
+      );
+      margin-block-end: calc(
+        var(--ds-spacing-control-inset) +
+        round(
+          up,
+          calc(
+            var(--data-table-pagination-label-line) +
+            var(--data-table-pagination-label-nudge)
+          ),
+          var(--ds-spacing-baseline)
+        ) -
+        var(--data-table-pagination-label-line)
+      );
+    }
+
+    /* A divider sits one item gap from what is on either side of it: the
+       groups' own gap. A theme's --data-table-pagination-bar-inset-inline
+       still adds its inset beside the divider. */
     & > .paging > .page {
-      padding-inline-end: var(--data-table-pagination-bar-inset-inline);
+      align-items: center;
+      gap: var(
+        --data-table-pagination-bar-gap-control,
+        var(--ds-spacing-item-inline)
+      );
+      padding-inline-end: var(--data-table-pagination-bar-inset-inline, 0);
     }
 
     & > .sizing > .summary {
-      padding-inline-start: var(--data-table-pagination-bar-inset-inline);
+      padding-inline-start: var(--data-table-pagination-bar-inset-inline, 0);
       white-space: nowrap;
     }
 
@@ -114,10 +167,14 @@
       background-color: var(--data-table-pagination-bar-divider-color);
     }
 
-    /* The input chrome fills its container; in a bar it takes its content. */
+    /* The select fits its content and draws its stroke only on focus. */
     & > .sizing > .page-size > .ds.input.select,
     & > .paging > .page > .ds.input.select {
       inline-size: auto;
+
+      &:not(:focus-within) {
+        --ds-stroke-width: 0px;
+      }
     }
 
     & > .paging > .navigation {

@@ -20,11 +20,12 @@
    * so an application linking only this one gets cards that read correctly and
    * line up by nothing — the recipe says so beside the layout. */
   .ds.data-cards {
-    --data-cards-gap: var(--space-200);
-    --data-cards-status-padding-block: var(--space-100);
-    --data-cards-select-all-gap: var(--space-050);
-    --data-cards-field-row-gap: var(--space-050);
-    --data-cards-field-column-gap: var(--space-200);
+    /* The status, the select-all row and the card list are parts of one
+       large block: a group gap apart (rulings, November 29 evening). */
+    --data-cards-gap: var(--ds-spacing-group);
+    --data-cards-select-all-gap: var(--ds-spacing-mark);
+    --data-cards-field-row-gap: var(--ds-spacing-item-block);
+    --data-cards-field-column-gap: var(--ds-spacing-item-inline);
 
     display: flex;
     flex-direction: column;
@@ -34,8 +35,12 @@
     font-size: var(--typography-text-primary-font-size);
     font-weight: var(--typography-text-primary-font-weight);
 
+    /* A status is a body row: one body line, no block padding, the field
+       inset. */
     & > .status {
-      padding-block: var(--data-cards-status-padding-block);
+      padding-block: var(--data-cards-status-padding-block, 0);
+      padding-inline: var(--ds-spacing-field);
+      line-height: var(--ds-typography-body-line-height);
     }
 
     & > .select-all {

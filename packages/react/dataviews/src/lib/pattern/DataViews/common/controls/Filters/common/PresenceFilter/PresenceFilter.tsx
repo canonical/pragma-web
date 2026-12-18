@@ -71,7 +71,7 @@ export default function PresenceFilter({
       <legend className="legend">{label}</legend>
       {PRESENCE_CHOICES.map((choice) => (
         <div key={String(choice.applied)} className="option">
-          <label>
+          <label className="ds spacing-text-seat">
             <input
               type="radio"
               name={spellWireKey(fieldName, "isSet")}

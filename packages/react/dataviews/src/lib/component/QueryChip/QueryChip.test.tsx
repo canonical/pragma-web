@@ -51,7 +51,7 @@ describe("QueryChip", () => {
       );
       expect(container.firstElementChild?.tagName).toBe("SPAN");
       expect(container.firstElementChild?.className).toBe(
-        "ds query-chip warning separated mine",
+        "ds query-chip warning separated spacing-text-seat mine",
       );
     });
 

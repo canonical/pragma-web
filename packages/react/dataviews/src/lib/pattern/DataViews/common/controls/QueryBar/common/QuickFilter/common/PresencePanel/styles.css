@@ -1,9 +1,12 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
   /**
-   * The quick filter's presence panel: three radios in a column, each label
-   * at least a 24 px target.
+   * The quick filter's presence panel: three radios in a column. The rows
+   * abut, each on its own text seat (SP-16), each label at least a 24 px
+   * target.
    */
   .ds.data-views-quick-filter-presence {
     display: grid;
@@ -12,17 +15,36 @@
     border: none;
     min-inline-size: 0;
 
+    /* The legend and the options it names abut, as a label and what it
+       labels do (SP-6). */
     & > .legend {
       padding: 0;
-      margin-block-end: var(--dimension-050);
+      margin-block-end: 0;
       color: var(--color-text-muted);
     }
 
+    /* A row's mark is fixed at the tier icon size, one mark gap before the
+       text and centred on the first line, so a wrapped label never shrinks
+       it or moves it down. */
     & > .option {
       display: flex;
-      align-items: center;
-      gap: var(--dimension-100);
+      align-items: baseline;
+      gap: var(--ds-spacing-mark);
       min-block-size: var(--dimension-300);
+    }
+
+    & > .option > input {
+      flex: none;
+      align-self: flex-start;
+      margin-inline: 0;
+      margin-block: calc(
+          (
+            var(--ds-typography-body-line-height) -
+            var(--ds-typography-body-font-size)
+          ) /
+          2
+        )
+        0;
     }
   }
 }

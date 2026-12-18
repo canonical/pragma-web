@@ -22,6 +22,7 @@ import {
 } from "../../../../constants.js";
 import { phraseOperator } from "../utils/index.js";
 import type { ChoicesFilterProps } from "./types.js";
+import "./styles.css";
 
 const componentCssClassName = "ds data-views-filters-choices";
 
@@ -161,7 +162,7 @@ export default function ChoicesFilter({
             : spellCount(counts.get(String(option)) ?? NO_RECORDS, messages);
         return (
           <div key={String(option)} className="option">
-            <label>
+            <label className="ds spacing-text-seat">
               <input
                 type="checkbox"
                 name={spellWireKey(fieldName, operator)}

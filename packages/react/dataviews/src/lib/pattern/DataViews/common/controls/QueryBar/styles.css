@@ -2,13 +2,14 @@
 
 @layer ds.components.global {
   /* The query bar lays out its field; the field draws itself. Its width
-     is the container the narrow form is queried against. The field takes
-     the first column; the summary button, shown only while narrow, the
-     second; every row below the field spans both. */
+     is the container the narrow form is queried against. Rows span both
+     columns until the narrow form puts the summary beside the field. */
   .ds.data-views-query-bar {
     container: data-views-query-bar / inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--ds-spacing-item-block);
+    column-gap: var(--ds-spacing-item-inline);
     align-items: start;
     inline-size: 100%;
     min-inline-size: 0;
@@ -16,7 +17,7 @@
     & > .search,
     & > .ds.query-input,
     & > .line {
-      grid-column: 1;
+      grid-column: 1 / -1;
       grid-row: 1;
     }
 
@@ -25,12 +26,10 @@
       grid-column: 1 / -1;
     }
 
-    /* The summary button shows only while narrow. */
     & > .summary {
       display: none;
       grid-column: 2;
       grid-row: 1;
-      margin-inline-start: var(--dimension-100);
     }
   }
 
@@ -62,7 +61,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--dimension-100) var(--dimension-200);
+    gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
 
     & > .search {
       display: flex;
@@ -74,16 +73,12 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: var(--dimension-100) var(--dimension-200);
+      gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
     }
   }
 
   /* The messages sit under the field; focused, they move below as far as
      the field reaches, so it never covers them. */
-  .ds.data-views-query-bar > .messages {
-    margin-block-start: var(--dimension-100);
-  }
-
   .ds.data-views-query-bar:focus-within > .messages {
     position: relative;
     translate: 0 var(--data-views-query-bar-field-overflow, 0px);
@@ -102,6 +97,14 @@
 
     .ds.data-views-query-bar > .summary {
       display: inline-flex;
+    }
+
+    .ds.data-views-query-bar:where(:has(> .summary)) {
+      & > .search,
+      & > .ds.query-input,
+      & > .line {
+        grid-column: 1;
+      }
     }
 
     /* The entry shrinks to leave the summary button its room. */

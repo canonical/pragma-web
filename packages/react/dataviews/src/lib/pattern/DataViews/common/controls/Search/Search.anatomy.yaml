@@ -18,11 +18,12 @@
 #   submit            —                    DOM `.submit`
 #
 # Tokens are `/`-paths over `@canonical/design-tokens` 0.43.0 ids. The input
-# is themed through the form layer's own channels, as the saved-views control
-# themes its name input, never restyled:
-#   --form-input-height          density/line-height-effective
-#   --form-input-padding-block   dimension/050
-#   --form-input-padding-inline  dimension/100
+# sits on the shared control seat, whose metrics the root carries
+# (`spacing-control-seat-metrics`): one body line and the seat's block
+# padding, 37/30/30 at Site, Docs and App. Its 1px frame is paint (SP-5), so
+# it takes no layout. The form layer's channels it still reads:
+#   --form-input-padding-inline  --ds-spacing-field
+#   --form-input-border-color    color/border, the painted block-end stroke
 #
 # Transport, which the DSL does not draw: the root is a GET form carrying
 # the search landmark's role, whose one named control is the search input,
@@ -42,6 +43,8 @@
 #     input draws its own affordances, and none is added here.
 #   - Conditional display is deferred in the DSL. The submit control shows
 #     only while scripting is not enabled.
+#   - The label, the query and the submit control are items of one row: its
+#     column gap is the inline item gap, `--ds-spacing-item-inline`.
 #
 # States:
 #   - applied: the input shows the applied search, empty when there is none.
@@ -64,7 +67,8 @@ node:
     layout.type: stack
     layout.direction: row
     layout.align: center
-    spacing.gap: dimension/050
+    spacing.gap.row: dimension/050
+    spacing.gap.column: "--ds-spacing-item-inline"
     typography.color: color/text
     typography.family: typography/text/primary/font-family
     typography.size: typography/text/primary/font-size

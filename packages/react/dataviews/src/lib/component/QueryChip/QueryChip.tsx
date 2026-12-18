@@ -66,7 +66,13 @@ export default function QueryChip({
       ref={rootRef}
       id={id}
       data-disabled={disabled || undefined}
-      className={[componentCssClassName, severity, unity, className]
+      className={[
+        componentCssClassName,
+        severity,
+        unity,
+        "spacing-text-seat",
+        className,
+      ]
         .filter(Boolean)
         .join(" ")}
     >

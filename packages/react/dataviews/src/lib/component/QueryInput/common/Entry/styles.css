@@ -6,8 +6,8 @@
    * @implements ds:global_dataviews.subcomponent.query_input
    */
   .ds.query-input-entry {
-    /* The house target, which the field's padding and borders make 34 px. */
-    min-block-size: var(--dimension-300);
+    /* One body line, as the field's seat expects. */
+    min-block-size: var(--ds-typography-body-line-height);
     margin: 0;
     padding: 0;
     border: none;

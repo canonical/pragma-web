@@ -1,13 +1,16 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
   /**
    * TextFilter styles
    *
-   * The input is native, themed by the page. What this sheet settles is the
-   * clear control, the enhancement's, so it appears only once scripting is
-   * enabled — at baseline the text is removed by emptying the input and
-   * submitting — and the select's target size.
+   * The input and the select of how the text matches are native, and both
+   * are text-bearing controls on the control seat (SP-2), with no minimum
+   * beyond it. This sheet also settles the clear control, the enhancement's,
+   * so it appears only once scripting is enabled — at baseline the text is
+   * removed by emptying the input and submitting.
    */
   .ds.data-views-filters-text {
     & > .clear {
@@ -20,9 +23,44 @@
       }
     }
 
-    /* The select of how the text matches is a target one row tall. */
+    /* Body type here, where the controls' seat reads its cap height. */
+    font-size: var(--ds-typography-body-font-size);
+
+    /* One body line, the seat's block padding and the seat's closure
+       (SP-2), so a wrapped input starts one occupied seat below the select;
+       the block-end stroke is paint (SP-5), so it takes no layout. */
+    & > .operator,
+    & > .input {
+      --_text-filter-stroke-color: var(--color-border);
+      box-sizing: border-box;
+      margin-block: 0 var(--ds-control-grid-compensation);
+      padding-block: var(--ds-control-padding-block);
+      padding-inline: var(--ds-spacing-field);
+      border: 0;
+      box-shadow: inset 0 calc(-1 * var(--dimension-stroke-thickness-medium)) 0
+        var(--_text-filter-stroke-color);
+      font: inherit;
+      line-height: var(--ds-typography-body-line-height);
+
+      @media (forced-colors: active) {
+        &:not(:focus-visible) {
+          outline: var(--dimension-stroke-thickness-medium) solid CanvasText;
+          outline-offset: calc(-1 * var(--dimension-stroke-thickness-medium));
+        }
+      }
+    }
+
+    & > .input[aria-invalid="true"] {
+      --_text-filter-stroke-color: var(
+        --form-input-border-color-error,
+        var(--color-border-error)
+      );
+    }
+
+    /* A drop-down select lays its text on line-height normal whatever the
+       sheet says, so it takes the seat's size outright. */
     & > .operator {
-      min-block-size: var(--density-line-height-effective);
+      block-size: var(--ds-control-occupied-size);
     }
   }
 }

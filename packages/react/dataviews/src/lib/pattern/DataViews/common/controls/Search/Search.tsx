@@ -8,7 +8,8 @@ import { HiddenQueryFields } from "../HiddenQueryFields/index.js";
 import type { DataViewsSearchProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds data-views-search";
+const componentCssClassName =
+  "ds data-views-search spacing-control-seat-metrics";
 
 /** The names the form's own control submits: the search, which the input submits itself. */
 const OWN_KEYS: readonly string[] = [QUERY_KEYS.search];

@@ -18,6 +18,7 @@
 @import url("./pattern/DataViews/common/renderers/DataTable/styles.css");
 @import url("./pattern/DataViews/common/controls/ActionBar/styles.css");
 @import url("./pattern/DataViews/common/controls/Filters/common/BoundFilter/styles.css");
+@import url("./pattern/DataViews/common/controls/Filters/common/ChoicesFilter/styles.css");
 @import url("./pattern/DataViews/common/controls/Filters/common/FurtherConjuncts/common/FurtherConjunct/styles.css");
 @import url("./pattern/DataViews/common/controls/Filters/common/LinkRefusals/styles.css");
 @import url("./pattern/DataViews/common/controls/Filters/common/PresenceFilter/styles.css");
@@ -39,6 +40,7 @@
 @import url("./pattern/DataViews/common/controls/SavedViews/common/NameForm/styles.css");
 @import url("./pattern/DataViews/common/controls/SavedViews/styles.css");
 @import url("./pattern/DataViews/common/controls/Search/styles.css");
+@import url("./pattern/DataViews/common/controls/SortPanel/styles.css");
 @import url("./component/FilterButton/styles.css");
 @import url("./component/FilterOptions/common/Grid/styles.css");
 @import url("./component/FilterOptions/styles.css");

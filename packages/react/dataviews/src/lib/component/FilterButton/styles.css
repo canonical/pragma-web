@@ -12,15 +12,14 @@
    * applied cue.
    */
   .ds.button.filter-button {
-    --filter-button-mark-size: var(--dimension-200);
-    --filter-button-gap: var(--dimension-050);
-    /* The label's gap already spaces the chevron: the two make 8 px. */
+    --filter-button-mark-size: var(--ds-typography-body-font-size);
+    --filter-button-gap: var(--ds-spacing-mark);
+    /* The label's gap already spaces the chevron: the two make one mark
+       gap. */
     --filter-button-chevron-gap: calc(
-      var(--dimension-100) -
+      var(--ds-spacing-mark) -
       var(--filter-button-gap)
     );
-    /* Through Button's variable, so a link variant keeps its own padding. */
-    --button-padding-inline-end: var(--dimension-100);
     min-block-size: var(--dimension-300);
 
     & .label {
@@ -60,7 +59,9 @@
     max-inline-size: 20rem;
     max-block-size: calc(100dvh - 2 * var(--dimension-200));
     overflow-y: auto;
-    padding: var(--dimension-200);
+    /* A compact surface: the field inset inline, the compact block inset. */
+    padding-block: var(--ds-spacing-inset-surface-compact-block);
+    padding-inline: var(--ds-spacing-inset-surface-compact-inline);
     border: none;
     background-color: var(--surface-color-background, var(--color-background));
     color: var(--surface-color-text, var(--color-text));
@@ -86,12 +87,18 @@
     }
   }
 
+  /* Tethered under the trigger, which it attaches to with no gap. */
   @supports (anchor-name: --a) {
     .ds.filter-button-panel {
       inset: auto;
-      margin: var(--dimension-050) 0;
+      margin: 0;
       position-area: block-end span-inline-end;
-      position-try-fallbacks: flip-block, flip-inline;
+      /* At a corner, flip on both axes, so the panel never covers its
+         trigger. */
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
     }
   }
 

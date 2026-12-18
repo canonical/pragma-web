@@ -11,16 +11,16 @@
    * least a 24 px target.
    */
   .ds.filter-options {
-    --filter-options-mark-size: var(--dimension-200);
-    --filter-options-gap: var(--dimension-050);
+    --filter-options-mark-size: var(--ds-typography-body-font-size);
+    --filter-options-gap: var(--ds-spacing-mark);
 
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--dimension-050) var(--dimension-200);
-    font-family: var(--typography-text-secondary-font-family);
-    font-size: var(--typography-text-secondary-font-size);
-    line-height: var(--typography-text-secondary-line-height);
+    gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
+    font-family: var(--typography-text-primary-font-family);
+    font-size: var(--ds-typography-body-font-size);
+    line-height: var(--ds-typography-body-line-height);
 
     & > .label {
       display: inline-flex;
@@ -32,7 +32,7 @@
     & > .options {
       display: flex;
       flex-wrap: wrap;
-      gap: 0 var(--dimension-200);
+      gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
       margin: 0;
       padding: 0;
       list-style: none;
@@ -61,17 +61,21 @@
       text-decoration: none;
     }
 
-    /* An inline block, so a link's underline stops before the count. */
+    /* An inline block, so a link's underline stops before the count. The
+       count abuts its word: they are closely associated text. */
     & .count {
       display: inline-block;
-      margin-inline-start: var(--dimension-050);
       color: var(--color-text-muted);
-      font-weight: var(--typography-text-secondary-font-weight);
+      font-weight: var(--typography-text-primary-font-weight);
     }
 
-    /* A Condition's mark, at the words' size, with room after it. */
+    /* A Condition's mark, at the words' size. Beside the label its gap spaces
+       it; leading a word, its own end margin does. */
     & .mark {
       --condition-mark-size: var(--filter-options-mark-size);
+    }
+
+    & .word > .mark {
       margin-inline-end: var(--filter-options-gap);
     }
 

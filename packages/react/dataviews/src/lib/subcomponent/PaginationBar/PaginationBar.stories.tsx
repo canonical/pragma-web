@@ -2,10 +2,7 @@ import { createMemoryLocation } from "@canonical/dataviews-core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
-import {
-  withAppScope,
-  withScrollingFrame,
-} from "../../../storybook/decorators/index.js";
+import { withAppScope } from "../../../storybook/decorators/index.js";
 import getHiddenButton from "../../../storybook/getHiddenButton.js";
 import type {
   Machine,
@@ -64,10 +61,14 @@ const columnsCode = `const columns = createColumns({
   ],
 });`;
 
-const pageCode = `<>
+const pageCode = `<div style={{ display: "grid", rowGap: "var(--ds-spacing-item-block)" }}>
   <DataTable provider={provider} columns={columns} label="Machines" />
-  <PaginationBar provider={provider} sizes={[5, 10, 25]} />
-</>`;
+  <PaginationBar
+    provider={provider}
+    sizes={[5, 10, 25]}
+    style={{ borderBlockStart: "none", paddingInlineStart: 0 }}
+  />
+</div>`;
 
 /**
  * The machines five to a page, the table and its bar over one provider,
@@ -75,24 +76,41 @@ const pageCode = `<>
  */
 function MachinesPage({
   options,
+  frameHeight,
   ...args
 }: Omit<PaginationBarProps<MachineFields, Machine>, "provider"> & {
   readonly options?: MachineProviderConfig | undefined;
+  readonly frameHeight?: string;
 }): ReactElement {
   const provider = useMachineProvider({
     query: "page=1&size=5",
     ...options,
   });
   return (
-    <>
+    <div
+      style={{
+        display: "grid",
+        rowGap: "var(--ds-spacing-item-block)",
+        maxHeight: frameHeight,
+        overflow: frameHeight ? "auto" : undefined,
+      }}
+    >
       <DataTable
         provider={provider}
         columns={columns}
         label="Machines"
         {...pickStoryWords(args)}
       />
-      <Component {...args} provider={provider} />
-    </>
+      <Component
+        {...args}
+        provider={provider}
+        style={{
+          borderBlockStart: "none",
+          paddingInlineStart: 0,
+          ...args.style,
+        }}
+      />
+    </div>
   );
 }
 
@@ -315,13 +333,27 @@ export const StickyInAScrollingFrame: Story = {
   parameters: showConsumerCode({
     parts: ["DataTable", "PaginationBar", "createColumns"],
     declarations: columnsCode,
-    render: `<div style={{ maxHeight: "16rem", overflow: "auto" }}>
+    render: `<div style={{
+  display: "grid",
+  rowGap: "var(--ds-spacing-item-block)",
+  maxHeight: "16rem",
+  overflow: "auto",
+}}>
   <DataTable provider={provider} columns={columns} label="Machines" />
-  <PaginationBar provider={provider} sizes={[5, 10, 25]} />
+  <PaginationBar
+    provider={provider}
+    sizes={[5, 10, 25]}
+    style={{ borderBlockStart: "none", paddingInlineStart: 0 }}
+  />
 </div>`,
   }),
-  decorators: [withScrollingFrame("16rem")],
-  render: renderWith({ query: "page=1&size=25" }),
+  render: (args) => (
+    <MachinesPage
+      {...args}
+      options={{ query: "page=1&size=25" }}
+      frameHeight="16rem"
+    />
+  ),
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(canvas.getByRole("status")).toHaveTextContent(

@@ -18,9 +18,8 @@
 #   deselect             design "Action bar icon button"   DOM `.deselect`
 #
 # Tokens are `/`-paths over `@canonical/design-tokens` 0.43.0 ids. The
-# indicator's inset reads the `@canonical/styles` density channel
-# (`density/padding-inline`, `--density-padding-inline`); the DSL cannot
-# name a channel, so the path does and this note records it.
+# indicator's inset is the field inset (`--ds-spacing-field`), as the table's
+# cells' is, so its text lines up with the cell text.
 #
 # The actions a caller places are the design system's Button, and the
 # deselect its IconButton. The Button reads `color/text` for its label rather
@@ -95,7 +94,7 @@ node:
           - node:
               role: selection indicator
               styles:
-                spacing.internal.inline: density/padding-inline
+                spacing.internal.inline: "--ds-spacing-field"
           - uri: $custom
       relation:
         cardinality: "1"

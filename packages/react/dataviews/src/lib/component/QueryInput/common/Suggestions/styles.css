@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -12,27 +14,26 @@
   .ds.query-input-suggestions {
     /* The reference design's shadow; the system has no elevation token. */
     --query-input-suggestions-shadow: 0 0 16px rgba(0, 0, 0, 0.2);
-    /* Ten option rows. */
-    --query-input-suggestions-max-block-size: 22.5rem;
 
     flex-direction: column;
     box-sizing: border-box;
     min-inline-size: 13.75rem;
     max-inline-size: 18.75rem;
     margin: 0;
-    padding: var(--dimension-050);
+    /* A listbox surface: its options carry their own insets, edge to edge. */
+    padding: 0;
     /* Transparent, so forced colours, which drop the shadow, show it. */
     border: var(--dimension-stroke-thickness-medium) solid transparent;
     border-radius: var(--dimension-radius-small);
     background-color: var(--surface-color-background, var(--color-background));
     color: var(--surface-color-text, var(--color-text));
     box-shadow: var(--query-input-suggestions-shadow);
-    font-family: var(--typography-text-secondary-font-family);
-    font-size: var(--typography-text-secondary-font-size);
-    line-height: var(--typography-text-secondary-line-height);
+    font-family: var(--typography-text-primary-font-family);
+    font-size: var(--ds-typography-body-font-size);
+    line-height: var(--ds-typography-body-line-height);
 
-    /* Without anchor positioning, script places it under the focused
-       entry; this clears the browser's centred placement. */
+    /* Without anchor positioning, script places it against the field at
+       the focused entry; this clears the browser's centred placement. */
     inset: auto;
 
     &:popover-open {
@@ -40,7 +41,17 @@
     }
 
     & [role="listbox"] {
-      max-block-size: var(--query-input-suggestions-max-block-size);
+      /* Ten abutting option rows and the set's one closure to the baseline
+         unit, unless --query-input-suggestions-max-block-size says
+         otherwise. */
+      max-block-size: var(
+        --query-input-suggestions-max-block-size,
+        round(
+          up,
+          calc(10 * var(--ds-control-occupied-size, 2.25rem)),
+          var(--ds-spacing-baseline, 0.5rem)
+        )
+      );
       margin: 0;
       padding: 0;
       overflow-block: auto;
@@ -53,12 +64,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--dimension-150);
+      /* The label and its hint are items beside each other: no mark. */
+      gap: var(--ds-spacing-item-inline);
       box-sizing: border-box;
-      /* The reference design's 36 px row. No symbol declares 36 px. */
-      min-block-size: 2.25rem;
-      padding-block: var(--dimension-050);
-      padding-inline: var(--dimension-100);
+      /* A menu row on the shared control seat: one body line and the seat's
+         block padding (37/30/30); the list closes the set once. A listbox is
+      a menu's peer, so the option takes the action inset inline. */
+      padding-block: var(--ds-control-padding-block);
+      padding-inline: var(--ds-spacing-action);
+      line-height: var(--ds-typography-body-line-height);
       border-radius: var(--dimension-radius-small);
       cursor: pointer;
 
@@ -84,29 +98,21 @@
         color: var(--color-text);
         font-weight: var(--typography-weight-bold);
       }
+    }
 
-      /* The divider between consecutive options of different groups. */
-      &[data-group-start] {
-        margin-block-start: calc(
-          2 *
-          var(--dimension-050) +
-          var(--dimension-stroke-thickness-medium)
-        );
-
-        &::before {
-          position: absolute;
-          inset-inline: 0;
-          inset-block-start: calc(
-            -1 *
-            var(--dimension-050) -
-            var(--dimension-stroke-thickness-medium)
-          );
-          /* A border, which forced colours keep. */
-          border-block-start: var(--dimension-stroke-thickness-medium) solid
-            var(--color-border-muted);
-          content: "";
-        }
-      }
+    /* The divider between groups and before the footer. The rule and the
+       space after it take one baseline unit (8/4/4): the space after is the
+       unit less the rule's own thickness, and the rows on either side touch
+       it. A border, which forced colours keep. */
+    & .separator {
+      flex: none;
+      margin: 0;
+      margin-block-end: calc(
+        var(--ds-spacing-item-block) -
+        var(--dimension-stroke-thickness-medium)
+      );
+      border-block-start: var(--dimension-stroke-thickness-medium) solid
+        var(--color-border-muted);
     }
 
     & .option-label {
@@ -118,36 +124,49 @@
     & .option-hint,
     & .footer {
       color: var(--color-text-muted);
-      font-size: var(--typography-text-tertiary-font-size);
-      line-height: var(--typography-text-tertiary-line-height);
+      font-size: var(--ds-typography-body-font-size);
+      line-height: var(--ds-typography-body-line-height);
     }
 
+    /* The empty and loading rows are body rows: one body line, no block
+       padding, the field inset. */
     & .empty {
-      padding-inline-start: var(--dimension-100);
+      padding-inline: var(--ds-spacing-field);
+      line-height: var(--ds-typography-body-line-height);
       color: var(--color-text-muted);
     }
 
     & .loading {
       display: flex;
-      justify-content: center;
-      padding-block: var(--dimension-050);
+      align-items: center;
+      justify-content: start;
+      min-block-size: var(--ds-typography-body-line-height);
+      padding-block: 0;
+      padding-inline: var(--ds-spacing-field);
     }
 
     & .footer {
-      margin-block-start: var(--dimension-050);
-      padding-block-start: var(--dimension-050);
       padding-inline: var(--dimension-100);
-      border-block-start: var(--dimension-stroke-thickness-medium) solid
-        var(--color-border-muted);
     }
   }
 
+  /* Attached to the painted field, with no gap, at the focused entry's
+     inline start: the block edge is the field's (its anchor name reaches the
+     list through a custom property), the inline edge the entry's. Near a
+     viewport edge it flips on either axis, or on both at a corner, so it
+     never covers the field. */
   @supports (anchor-name: --a) {
     .ds.query-input-suggestions {
       inset: auto;
-      margin-block: var(--dimension-050);
-      position-area: block-end span-inline-end;
-      position-try-fallbacks: flip-block, flip-inline;
+      margin-block: 0;
+      inset-block-start: anchor(
+        var(--query-input-suggestions-field-anchor,) end
+      );
+      inset-inline-start: anchor(start);
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
     }
   }
 

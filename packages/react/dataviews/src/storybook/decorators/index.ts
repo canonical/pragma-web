@@ -9,5 +9,4 @@ export { default as withAppScope } from "./withAppScope.js";
 export { default as withFrame } from "./withFrame.js";
 export { default as withMachineRoot } from "./withMachineRoot.js";
 export { default as withRightToLeft } from "./withRightToLeft.js";
-export { default as withScrollingFrame } from "./withScrollingFrame.js";
 export { default as withServerMarkup } from "./withServerMarkup.js";
