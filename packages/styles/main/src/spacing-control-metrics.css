@@ -1,0 +1,40 @@
+@layer ds.components.global {
+  /* Use the same body-control metrics in components and editorial lists.
+     Cap height is measured in the consuming element. */
+  :where(.ds, .editorial :is(ol, ul):not([class])) {
+    --ds-control-group-baseline-offset: calc(
+      (var(--ds-typography-body-line-height) + 1cap) /
+      2
+    );
+    --ds-control-group-baseline-nudge: round(
+      nearest,
+      calc(
+        round(
+          up,
+          var(--ds-control-group-baseline-offset),
+          var(--ds-spacing-baseline)
+        ) -
+        var(--ds-control-group-baseline-offset)
+      ),
+      0.015625px
+    );
+    --ds-control-group-single-row-size: calc(
+      var(--ds-typography-body-line-height) +
+      2 *
+      (var(--ds-spacing-control-inset) + var(--ds-control-group-baseline-nudge))
+    );
+    --ds-control-group-single-row-compensation: calc(
+      round(
+        up,
+        var(--ds-control-group-single-row-size),
+        var(--ds-spacing-baseline)
+      ) -
+      var(--ds-control-group-single-row-size)
+    );
+    --ds-composite-mark-column: calc(
+      var(--ds-control-group-single-row-size) +
+      2 *
+      var(--dimension-050)
+    );
+  }
+}

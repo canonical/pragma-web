@@ -1,7 +1,7 @@
 /* @canonical/styles-typography — the element rules
  *
- * The concept: what bare elements get. `body`, `h1`–`h6`, `p`, `.p`, `.code`
- * and `.editorial`.
+ * The concept: what bare elements get. `body`, `h1`–`h6`, `p`, `.p`, `hr`,
+ * `.code` and `.editorial`.
  *
  * Every rule here reads a value tokens.css declares and puts it on an element:
  * the base font on `body`, and the per-tier font size, weight, line height and
@@ -16,7 +16,7 @@
  *   --font-size       → <length>
  *   --line-height     → <length> snapped to the baseline grid
  *   --font-weight     → <number>
- *   --space-after     → <number> in baseline-height units
+ *   --space-after     → legacy editorial metadata; containers own rendered gaps
  *   --baseline-height → set at :root, in any length unit; optional, because
  *                       this file declares the 0.25rem default itself
  *
@@ -206,23 +206,51 @@
 
   p,
   .p {
-    --font-size: var(--typography-text-primary-font-size);
+    --font-size: var(
+      --ds-typography-body-font-size,
+      var(--typography-text-primary-font-size)
+    );
     --font-weight: var(--typography-text-primary-font-weight);
     --line-height: var(
-      --typography-text-primary-line-height-dimension,
-      round(
-        up,
-        calc(
-          var(--typography-text-primary-font-size) *
-          var(--typography-text-primary-line-height)
-        ),
-        var(--baseline-height)
+      --ds-typography-body-line-height,
+      var(
+        --typography-text-primary-line-height-dimension,
+        round(
+          up,
+          calc(
+            var(--typography-text-primary-font-size) *
+            var(--typography-text-primary-line-height)
+          ),
+          var(--baseline-height)
+        )
       )
     );
     --space-after: 0;
     font-family: var(--typography-text-primary-font-family);
     font-weight: var(--font-weight);
     letter-spacing: var(--typography-text-primary-letter-spacing);
+  }
+
+  /* ── Rule ──
+
+     A rule and the space after it take one baseline unit (8/4/4): the space
+     after is the unit less the rule's own thickness, and what follows abuts
+     it. It spans its container in every layout, block, flex or grid, and
+     keeps a visible stroke where only this package is loaded. */
+  hr {
+    --_rule-thickness: var(--dimension-stroke-thickness-medium, 1px);
+    box-sizing: content-box;
+    inline-size: 100%;
+    block-size: 0;
+    margin-block: 0
+      calc(
+        var(--ds-spacing-item-block, var(--baseline-height, 4px)) -
+        var(--_rule-thickness)
+      );
+    margin-inline: 0;
+    border: 0;
+    border-block-start: var(--_rule-thickness) solid
+      var(--color-border-muted, currentColor);
   }
 
   /* ── Code ── */
@@ -239,17 +267,23 @@
      snap to the grid, combine both classes: `class="p code"` gives `.p`'s block
      nudges plus `.code`'s monospace mapping. */
   .code {
-    --font-size: var(--typography-text-primary-code-font-size);
+    --font-size: var(
+      --ds-typography-body-font-size,
+      var(--typography-text-primary-code-font-size)
+    );
     --font-weight: var(--typography-text-primary-code-font-weight);
     --line-height: var(
-      --typography-text-primary-code-line-height-dimension,
-      round(
-        up,
-        calc(
-          var(--typography-text-primary-code-font-size) *
-          var(--typography-text-primary-code-line-height)
-        ),
-        var(--baseline-height)
+      --ds-typography-body-line-height,
+      var(
+        --typography-text-primary-code-line-height-dimension,
+        round(
+          up,
+          calc(
+            var(--typography-text-primary-code-font-size) *
+            var(--typography-text-primary-code-line-height)
+          ),
+          var(--baseline-height)
+        )
       )
     );
     --space-after: 0;
@@ -272,6 +306,177 @@
     p,
     .p {
       --space-after: 1;
+    }
+  }
+
+  /* A component owns its lists unless it opens a new editorial scope. */
+  @scope (.editorial) to (.ds:not(.editorial)) {
+    :where(ol, ul):not([class]) {
+      --_editorial-list-size: var(
+        --ds-typography-body-font-size,
+        var(--typography-text-primary-font-size)
+      );
+      --_editorial-list-line: var(
+        --ds-typography-body-line-height,
+        var(--typography-text-primary-line-height-dimension, 1.5em)
+      );
+      --_editorial-list-unit: var(
+        --ds-spacing-baseline,
+        var(--baseline-height)
+      );
+      /* Typography can run on its own, with its own line and baseline tokens. */
+      --_editorial-list-cap-center: calc(
+        (var(--_editorial-list-line) + 1cap) /
+        2
+      );
+      --_editorial-list-nudge: round(
+        nearest,
+        calc(
+          round(
+            up,
+            var(--_editorial-list-cap-center),
+            var(--_editorial-list-unit)
+          ) -
+          var(--_editorial-list-cap-center)
+        ),
+        0.015625px
+      );
+      --_editorial-list-mark-column: var(
+        --ds-composite-mark-column,
+        calc(
+          var(--_editorial-list-line) +
+          2 *
+          (
+            var(--ds-spacing-control-inset, 0px) +
+            var(--_editorial-list-nudge) +
+            var(--dimension-050, 0.25rem)
+          )
+        )
+      );
+      --_editorial-list-keyline: calc(
+        (var(--_editorial-list-mark-column) + var(--_editorial-list-size)) /
+        2 +
+        var(--ds-spacing-mark, 0.5rem)
+      );
+
+      --_editorial-list-bullet: 0.3em;
+      --_editorial-list-marker-end: calc(
+        (var(--_editorial-list-mark-column) + var(--_editorial-list-bullet)) /
+        2
+      );
+      --_editorial-list-style: initial;
+
+      font-size: var(--_editorial-list-size);
+      line-height: var(--_editorial-list-line);
+      margin-block: 0 var(--_editorial-list-unit);
+      list-style-position: outside;
+      padding-inline-start: var(--_editorial-list-keyline);
+
+      & > li {
+        position: relative;
+      }
+
+      & > li::before {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: calc(
+          100% +
+          var(--_editorial-list-keyline) -
+          var(--_editorial-list-marker-end)
+        );
+        white-space: nowrap;
+      }
+    }
+
+    ul:not([class]) > li::marker {
+      /* The transparent marker must not affect the line box. */
+      color: transparent;
+      font-size: 0;
+      line-height: 0;
+    }
+
+    ol:not([class]) {
+      &:is(:not([type]), [type="1"]) {
+        --_editorial-list-style: decimal;
+      }
+
+      &:where([lang="ar-u-nu-arab" i], :lang(ar-u-nu-arab)):not([type]) {
+        --_editorial-list-style: arabic-indic;
+      }
+
+      list-style-type: var(--_editorial-list-style, revert-layer);
+
+      &:is(:not([type]), [type="1"]):not([reversed]:not([start])) {
+        /* Continue numbering after an explicit item value in Chromium. */
+        & > li[value] {
+          counter-set: list-item attr(value type(<integer>));
+        }
+
+        & > li::before {
+          content: counter(list-item, var(--_editorial-list-style)) "." / "";
+        }
+
+        & > li::marker {
+          color: transparent;
+          font-size: var(--_editorial-native-marker-size, revert-layer);
+        }
+      }
+
+      /* Keep native counting for an implicit start and native case for
+         HTML letter and Roman-numeral types. Move the item's border
+         edge for its outside marker and offset that move with equal
+         padding, resolved in the same font as the item's marker. */
+      &:is([reversed]:not([start]), [type="a" i], [type="i" i]) {
+        /* Ubuntu Sans gives the marker's suffix space a 229/1000 em advance. */
+        --_editorial-list-native-gap: 0.229em;
+        --_editorial-list-native-inset: max(
+          0px,
+          calc(
+            var(--_editorial-list-keyline) -
+            var(--_editorial-list-marker-end) -
+            var(--_editorial-list-native-gap)
+          )
+        );
+        /* Pre-Safari 27 WebKit adds one third of the integer font ascent
+         to native outside markers. Ubuntu Sans has a 940/1000 em ascent. */
+        @supports (-webkit-nbsp-mode: space) and (not (position-anchor: none)) {
+          --_editorial-list-native-gap: calc(
+            0.229em +
+            round(down, calc(round(nearest, 0.94em, 1px) / 3), 1px)
+          );
+        }
+
+        & > li {
+          margin-inline-start: calc(-1 * var(--_editorial-list-native-inset));
+          padding-inline-start: var(--_editorial-list-native-inset);
+        }
+
+        & > li::marker {
+          color: currentColor;
+          font-size: 1em;
+        }
+      }
+    }
+
+    ul:not([class]) > li::before {
+      content: "" / "";
+      inset-block-start: calc((1lh - var(--_editorial-list-bullet)) / 2);
+      inline-size: var(--_editorial-list-bullet);
+      block-size: var(--_editorial-list-bullet);
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    @media (forced-colors: active) {
+      :where(ol, ul):not([class]) {
+        /* Forced colors repaints transparent native markers. */
+        --_editorial-native-marker-size: 0;
+      }
+
+      ul:not([class]) > li::before {
+        background-color: CanvasText;
+        forced-color-adjust: none;
+      }
     }
   }
 }

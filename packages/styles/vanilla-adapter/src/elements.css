@@ -150,6 +150,11 @@
       margin: 0;
     }
 
+    /* Keep native option-group labels at the UI text weight. */
+    :where(:scope, :scope *):is(optgroup) {
+      font-weight: normal;
+    }
+
     /* Correct the odd font size a browser gives the generic monospace family.
        The family is named twice on purpose, and with two different names rather
        than one repeated; pragma's file says why. */
@@ -304,7 +309,7 @@
       color: var(--color-text);
     }
 
-    :where(:scope:not(.ds *, b, strong, optgroup, th)) {
+    :where(:scope:not(.ds *, b, strong, th)) {
       font-weight: normal;
     }
 
@@ -335,7 +340,7 @@
        of pragma's own, rather than left to the host. Measured: a `<b class="ds">`
        inside a Vanilla `.p-heading--4` computed weight 400 against pragma's 700,
        and inside `.p-muted-heading` 900. */
-    :where(:scope:not(.ds *)):is(b, strong, optgroup) {
+    :where(:scope:not(.ds *)):is(b, strong) {
       font-weight: bold;
     }
 
@@ -583,17 +588,23 @@
     :where(:scope, :scope *):is(p),
     .p,
     :scope.p {
-      --font-size: var(--typography-text-primary-font-size);
+      --font-size: var(
+        --ds-typography-body-font-size,
+        var(--typography-text-primary-font-size)
+      );
       --font-weight: var(--typography-text-primary-font-weight);
       --line-height: var(
-        --typography-text-primary-line-height-dimension,
-        round(
-          up,
-          calc(
-            var(--typography-text-primary-font-size) *
-            var(--typography-text-primary-line-height)
-          ),
-          var(--baseline-height)
+        --ds-typography-body-line-height,
+        var(
+          --typography-text-primary-line-height-dimension,
+          round(
+            up,
+            calc(
+              var(--typography-text-primary-font-size) *
+              var(--typography-text-primary-line-height)
+            ),
+            var(--baseline-height)
+          )
         )
       );
       --space-after: 0;
@@ -602,23 +613,51 @@
       letter-spacing: var(--typography-text-primary-letter-spacing);
     }
 
+    /* ── Rule ──
+
+       A rule and the space after it take one baseline unit (8/4/4): the space
+       after is the unit less the rule's own thickness, and what follows abuts
+       it. It spans its container in every layout, block, flex or grid, and
+       keeps a visible stroke where only this package is loaded. */
+    :where(:scope, :scope *):is(hr) {
+      --_rule-thickness: var(--dimension-stroke-thickness-medium, 1px);
+      box-sizing: content-box;
+      inline-size: 100%;
+      block-size: 0;
+      margin-block: 0
+        calc(
+          var(--ds-spacing-item-block, var(--baseline-height, 4px)) -
+          var(--_rule-thickness)
+        );
+      margin-inline: 0;
+      border: 0;
+      border-block-start: var(--_rule-thickness) solid
+        var(--color-border-muted, currentColor);
+    }
+
     /* ── Code ── */
 
     /* Inline monospace, class-only; `<code class="ds inline-code code">` and
        `<kbd class="ds keyboard-key code">` carry `ds` on the same element. */
     .code,
     :scope.code {
-      --font-size: var(--typography-text-primary-code-font-size);
+      --font-size: var(
+        --ds-typography-body-font-size,
+        var(--typography-text-primary-code-font-size)
+      );
       --font-weight: var(--typography-text-primary-code-font-weight);
       --line-height: var(
-        --typography-text-primary-code-line-height-dimension,
-        round(
-          up,
-          calc(
-            var(--typography-text-primary-code-font-size) *
-            var(--typography-text-primary-code-line-height)
-          ),
-          var(--baseline-height)
+        --ds-typography-body-line-height,
+        var(
+          --typography-text-primary-code-line-height-dimension,
+          round(
+            up,
+            calc(
+              var(--typography-text-primary-code-font-size) *
+              var(--typography-text-primary-code-line-height)
+            ),
+            var(--baseline-height)
+          )
         )
       );
       --space-after: 0;
@@ -647,6 +686,178 @@
       }
     }
 
+    /* A component owns its lists unless it opens a new editorial scope. */
+    @scope (:scope.editorial, .editorial) to (.ds:not(.editorial)) {
+      :where(ol, ul):not([class]) {
+        --_editorial-list-size: var(
+          --ds-typography-body-font-size,
+          var(--typography-text-primary-font-size)
+        );
+        --_editorial-list-line: var(
+          --ds-typography-body-line-height,
+          var(--typography-text-primary-line-height-dimension, 1.5em)
+        );
+        --_editorial-list-unit: var(
+          --ds-spacing-baseline,
+          var(--baseline-height)
+        );
+        /* Typography can run on its own, with its own line and baseline tokens. */
+        --_editorial-list-cap-center: calc(
+          (var(--_editorial-list-line) + 1cap) /
+          2
+        );
+        --_editorial-list-nudge: round(
+          nearest,
+          calc(
+            round(
+              up,
+              var(--_editorial-list-cap-center),
+              var(--_editorial-list-unit)
+            ) -
+            var(--_editorial-list-cap-center)
+          ),
+          0.015625px
+        );
+        --_editorial-list-mark-column: var(
+          --ds-composite-mark-column,
+          calc(
+            var(--_editorial-list-line) +
+            2 *
+            (
+              var(--ds-spacing-control-inset, 0px) +
+              var(--_editorial-list-nudge) +
+              var(--dimension-050, 0.25rem)
+            )
+          )
+        );
+        --_editorial-list-keyline: calc(
+          (var(--_editorial-list-mark-column) + var(--_editorial-list-size)) /
+          2 +
+          var(--ds-spacing-mark, 0.5rem)
+        );
+
+        --_editorial-list-bullet: 0.3em;
+        --_editorial-list-marker-end: calc(
+          (var(--_editorial-list-mark-column) + var(--_editorial-list-bullet)) /
+          2
+        );
+        --_editorial-list-style: initial;
+
+        font-size: var(--_editorial-list-size);
+        line-height: var(--_editorial-list-line);
+        margin-block: 0 var(--_editorial-list-unit);
+        list-style-position: outside;
+        padding-inline-start: var(--_editorial-list-keyline);
+
+        & > li {
+          position: relative;
+        }
+
+        & > li::before {
+          position: absolute;
+          inset-block-start: 0;
+          inset-inline-end: calc(
+            100% +
+            var(--_editorial-list-keyline) -
+            var(--_editorial-list-marker-end)
+          );
+          white-space: nowrap;
+        }
+      }
+
+      ul:not([class]) > li::marker {
+        /* The transparent marker must not affect the line box. */
+        color: transparent;
+        font-size: 0;
+        line-height: 0;
+      }
+
+      ol:not([class]) {
+        &:is(:not([type]), [type="1"]) {
+          --_editorial-list-style: decimal;
+        }
+
+        &:where([lang="ar-u-nu-arab" i], :lang(ar-u-nu-arab)):not([type]) {
+          --_editorial-list-style: arabic-indic;
+        }
+
+        list-style-type: var(--_editorial-list-style, revert-layer);
+
+        &:is(:not([type]), [type="1"]):not([reversed]:not([start])) {
+          /* Continue numbering after an explicit item value in Chromium. */
+          & > li[value] {
+            counter-set: list-item attr(value type(<integer>));
+          }
+
+          & > li::before {
+            content: counter(list-item, var(--_editorial-list-style)) "." / "";
+          }
+
+          & > li::marker {
+            color: transparent;
+            font-size: var(--_editorial-native-marker-size, revert-layer);
+          }
+        }
+
+        /* Keep native counting for an implicit start and native case for
+           HTML letter and Roman-numeral types. Move the item's border
+           edge for its outside marker and offset that move with equal
+           padding, resolved in the same font as the item's marker. */
+        &:is([reversed]:not([start]), [type="a" i], [type="i" i]) {
+          /* Ubuntu Sans gives the marker's suffix space a 229/1000 em advance. */
+          --_editorial-list-native-gap: 0.229em;
+          --_editorial-list-native-inset: max(
+            0px,
+            calc(
+              var(--_editorial-list-keyline) -
+              var(--_editorial-list-marker-end) -
+              var(--_editorial-list-native-gap)
+            )
+          );
+          /* Pre-Safari 27 WebKit adds one third of the integer font ascent
+           to native outside markers. Ubuntu Sans has a 940/1000 em ascent. */
+          @supports (-webkit-nbsp-mode: space) and
+            (not (position-anchor: none)) {
+            --_editorial-list-native-gap: calc(
+              0.229em +
+              round(down, calc(round(nearest, 0.94em, 1px) / 3), 1px)
+            );
+          }
+
+          & > li {
+            margin-inline-start: calc(-1 * var(--_editorial-list-native-inset));
+            padding-inline-start: var(--_editorial-list-native-inset);
+          }
+
+          & > li::marker {
+            color: currentColor;
+            font-size: 1em;
+          }
+        }
+      }
+
+      ul:not([class]) > li::before {
+        content: "" / "";
+        inset-block-start: calc((1lh - var(--_editorial-list-bullet)) / 2);
+        inline-size: var(--_editorial-list-bullet);
+        block-size: var(--_editorial-list-bullet);
+        border-radius: 50%;
+        background-color: currentColor;
+      }
+
+      @media (forced-colors: active) {
+        :where(ol, ul):not([class]) {
+          /* Forced colors repaints transparent native markers. */
+          --_editorial-native-marker-size: 0;
+        }
+
+        ul:not([class]) > li::before {
+          background-color: CanvasText;
+          forced-color-adjust: none;
+        }
+      }
+    }
+
     /* ── The cap-unit engine ── */
 
     /* Reset */
@@ -658,8 +869,8 @@
       margin-block: 0;
     }
 
-    /* Baseline alignment: each text element's total height snaps to a multiple
-       of --baseline-height, through padding nudges inside the element's box. */
+    /* Baseline alignment: each text owner uses a cap-height start nudge and its
+       sole block-end margin to compensate the occupied size onto the grid. */
     :where(:scope, :scope *):is(h1, h2, h3, h4, h5, h6, p),
     .p,
     .code,
@@ -672,12 +883,64 @@
       line-height: var(--computed-line-height);
       font-size: var(--font-size);
 
+      --text-baseline-unit: var(--ds-spacing-baseline, var(--baseline-height));
       --baseline-position: calc((var(--computed-line-height) + 1cap) / 2);
-      --start-nudge: calc(
-        var(--baseline-height) -
-        mod(var(--baseline-position), var(--baseline-height))
+      --_text-unseated-nudge: round(
+        nearest,
+        calc(
+          round(up, var(--baseline-position), var(--text-baseline-unit)) -
+          var(--baseline-position)
+        ),
+        0.015625px
       );
-      --end-nudge: calc(var(--baseline-height) - var(--start-nudge));
+      /* Equality is evaluated on this text owner, so larger roles and nested
+         product roots never inherit another element's eligibility. Density
+         changes only the private control channel, not this tier-default inset. */
+      --_text-default-inset: var(
+        --_text-seat-inset,
+        var(--ds-spacing-control-inset, 0px)
+      );
+      /* Any nonzero font-size difference rounds up to at least the inset;
+         exact equality leaves the whole inset. The step stays nonzero even
+         for a product whose control inset is zero. */
+      --_text-seat-applied-inset: max(
+        0px,
+        calc(
+          var(--_text-default-inset) -
+          round(
+            up,
+            max(
+              calc(1em - var(--ds-typography-body-font-size, 1em)),
+              calc(var(--ds-typography-body-font-size, 1em) - 1em)
+            ),
+            max(var(--_text-default-inset), 1px)
+          )
+        )
+      );
+      --start-nudge: calc(
+        var(--_text-unseated-nudge) +
+        var(--_text-seat-applied-inset)
+      );
+      /* Every mapped line-height is a whole tier baseline: Site uses
+         24/32/40/48px on 8px; Docs and App use 20/24/32/40/48px on 4px.
+         Extra wrapped lines therefore add whole baselines and leave this
+         one-line compensation unchanged. */
+      --precompensation-size: calc(
+        var(--computed-line-height) +
+        var(--_text-unseated-nudge)
+      );
+      --_text-unseated-compensation: calc(
+        round(
+          up,
+          calc(var(--precompensation-size) + var(--_text-unseated-nudge)),
+          var(--text-baseline-unit)
+        ) -
+        var(--precompensation-size)
+      );
+      --grid-compensation: calc(
+        var(--_text-unseated-compensation) +
+        var(--_text-seat-applied-inset)
+      );
     }
 
     /* Block-level baseline nudges only: bare inline `.code` is excluded so it
@@ -685,12 +948,10 @@
     :where(:scope, :scope *):is(h1, h2, h3, h4, h5, h6, p),
     .p,
     :scope.p {
-      /* Nudges as padding — inside the box for flex/grid compatibility */
+      /* The cap nudge is inside the box; the remainder belongs to its sole margin. */
       padding-block-start: var(--start-nudge);
-      padding-block-end: var(--end-nudge);
-
-      /* Element-owned spacing — only active in .editorial contexts */
-      margin-block-end: calc(var(--space-after, 0) * var(--baseline-height));
+      padding-block-end: 0;
+      margin-block-end: var(--grid-compensation);
     }
   }
 }
