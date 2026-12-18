@@ -19,7 +19,7 @@ const countGraphemes = (text: string): number =>
  *
  * The root element is variable: a chip with an `onClick` renders a `<button>`
  * (and extends button props), one without renders a `<span>` (and extends span
- * props). Each branch spreads only the native props of its own root â€” the
+ * props). Each branch spreads only the native props of its own root — the
  * DS-owned props are destructured out first so none of them leak to the DOM.
  *
  * @implements ds:global.component.chip
@@ -64,7 +64,7 @@ const Chip = (props: ChipProps): ReactElement => {
     </span>
   );
 
-  // Interactive chip â†’ <button>. Its native button props (including onClick)
+  // Interactive chip → <button>. Its native button props (including onClick)
   // are forwarded after the DS-owned props are stripped off.
   if (props.onClick) {
     const {
@@ -87,7 +87,7 @@ const Chip = (props: ChipProps): ReactElement => {
     );
   }
 
-  // Static chip â†’ <span>.
+  // Static chip → <span>.
   const {
     severity: _severity,
     release: _release,

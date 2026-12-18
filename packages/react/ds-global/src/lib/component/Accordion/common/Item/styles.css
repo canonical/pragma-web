@@ -16,7 +16,7 @@
     --accordion-item-color-icon: var(--color-icon);
     --accordion-item-color-border: var(--color-border-muted);
 
-    /* Items have no side (inline) borders by default â€” the docs show only the
+    /* Items have no side (inline) borders by default — the docs show only the
        block-end divider. This token is an intentional extension point: it
        references a currently-undefined colour, so it resolves to no border, but
        a theme/consumer can supply `--accordion-item-border-inline-color` to turn
@@ -25,7 +25,7 @@
       solid var(--accordion-item-border-inline-color);
 
     /* Default header background (surface 1). The surface channel is applied on
-       the element below â€” NOT here â€” because a var() referencing
+       the element below — NOT here — because a var() referencing
        --surface-color-foreground-ghost resolved in :root would capture the :root
        value (where no .surface is active) and never step. The built surface
        layer re-channels only the base ghost (no hover/active channel), so
@@ -44,7 +44,7 @@
     --accordion-item-header-padding-inline: var(--dimension-200);
 
     --accordion-item-content-padding-inline: var(--dimension-200);
-    /* --accordion-item-content-padding-block: â€¦ ; */ /* space above the content; default one item unit (8/4/4) */
+    /* --accordion-item-content-padding-block: … ; */ /* space above the content; default one item unit (8/4/4) */
 
     /* The disclosure slot follows the tier body icon size, keeping headings
        aligned regardless of their heading level. */
@@ -87,7 +87,7 @@
     box-sizing: border-box;
     padding-block: var(--_accordion-item-start) var(--_accordion-item-end);
 
-    /* Inline (side) borders â€” off by default, see the token above. */
+    /* Inline (side) borders — off by default, see the token above. */
     border-inline: var(--accordion-item-border-inline);
 
     /* The divider and the remaining space share one baseline unit.
@@ -114,7 +114,7 @@
     }
   }
 
-  /* Header tab â€” the native <summary>. The tier-sized chevron column keeps
+  /* Header tab — the native <summary>. The tier-sized chevron column keeps
      headings left-aligned; align-items:center centers it on the header line. */
   .ds.accordion-item > .header {
     position: relative;
@@ -176,13 +176,13 @@
     }
   }
 
-  /* STOPGAP â€” step the header hover/active backgrounds with surface nesting.
+  /* STOPGAP — step the header hover/active backgrounds with surface nesting.
      The built surfaces modifier re-channels only the base ghost (it exposes no
      --surface-color-foreground-ghost-hover/-active), so without this, hovering
      a header on a layer-2/3 surface painted the base-layer colour. These rules
      mirror the modifier's own nesting selectors to re-point the hover/active
      tokens at the layered state tokens. Hard-coding surface depth in component
-     CSS is exactly what the token block above avoids â€” delete both rules once
+     CSS is exactly what the token block above avoids — delete both rules once
      the surfaces modifier ships the hover/active channels (the :hover/:active
      rules above already prefer them). */
   .surface .surface .ds.accordion-item {
@@ -203,7 +203,7 @@
     );
   }
 
-  /* The consumer supplies the heading content â€” plain text by default (rendered
+  /* The consumer supplies the heading content — plain text by default (rendered
      as the text-primary body tier) or an <h6>, which renders at the heading-6
      tier. Only those two type tokens are allowed on the accordion heading; any
      other heading element is normalised to the text-primary body tier. */
@@ -235,7 +235,7 @@
     }
   }
 
-  /* Control indicator (chevron) â€” fixed size for consistent alignment. */
+  /* Control indicator (chevron) — fixed size for consistent alignment. */
   .ds.accordion-item > .header > .chevron {
     flex-shrink: 0;
     width: var(--accordion-item-chevron-size);

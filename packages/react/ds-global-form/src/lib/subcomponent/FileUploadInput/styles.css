@@ -28,7 +28,7 @@
     /* The drop area group and the file list are items of one unit. */
     gap: var(--ds-spacing-item-block);
 
-    /* â”€â”€ Drop area and its field-level message â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    /* ── Drop area and its field-level message ─────────────────────── */
     /* The field error is a field part: it abuts the drop area, and its own
        text seat carries the separation. */
     & > .drop-area-group {
@@ -132,7 +132,7 @@
       padding: 0;
     }
 
-    /* â”€â”€ File list â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    /* ── File list ─────────────────────────────────────────────────── */
     /* Tiles are small boxes: one item gap apart. */
     & > .file-list {
       list-style: none;
@@ -214,7 +214,7 @@
       }
     }
 
-    /* 60Ã—36 (5:3). The image fills the box edge to edge; the height matches
+    /* 60×36 (5:3). The image fills the box edge to edge; the height matches
        the tile's. */
     & > .tile > .thumbnail,
     & > .tile > .thumbnail-preview > .target > .thumbnail {

@@ -1,10 +1,10 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
-  /* Component tokens â€” sourced from @canonical/design-tokens.
+  /* Component tokens — sourced from @canonical/design-tokens.
      Mapped to the Figma "Contextual menu item" frame: px = the action inset,
      fills = color-foreground-ghost/-active, line-height 24px. The gap between
-     icon<->text and text<->caret is the mark gap. No min-height â€” the item is
+     icon<->text and text<->caret is the mark gap. No min-height — the item is
      padding + line-height. */
   :root {
     --contextual-menu-item-color-text: var(--color-text);
@@ -17,10 +17,10 @@
       --color-foreground-ghost-active
     );
     --contextual-menu-item-padding-inline: var(--ds-spacing-action);
-    /* De-emphasised slot text (badge / shortcut) â€” muted, matching
+    /* De-emphasised slot text (badge / shortcut) — muted, matching
        KeyboardKey / Tabs. */
     --contextual-menu-item-slot-color: var(--color-text-muted);
-    /* Keyboard focus ring (Button precedent) â€” the semantic focus-ring colour,
+    /* Keyboard focus ring (Button precedent) — the semantic focus-ring colour,
        with a currentColor backstop should the theme layer not be loaded. */
     --contextual-menu-item-focus-ring-color: var(
       --color-focus-ring,
@@ -114,8 +114,8 @@
       outline: none;
     }
 
-    /* The active fill alone is ~1.2:1 against the resting item â€” below the 3:1
-       non-text minimum â€” so keyboard focus additionally draws a ring (WCAG
+    /* The active fill alone is ~1.2:1 against the resting item — below the 3:1
+       non-text minimum — so keyboard focus additionally draws a ring (WCAG
        1.4.11 / 2.4.13). Inset (negative offset) so the popup surface's
        `overflow-y: auto` never clips it; :focus-visible only, so pointer users
        keep the quiet look. The active fill alone fails WCAG. */
@@ -137,8 +137,8 @@
     }
 
     /* The submenu caret sits on the trailing edge in a tier icon box. It always
-       follows the reading direction â€” chevron-right in LTR, mirrored to point
-       left in RTL â€” rather than flipping per-item with the side the submenu
+       follows the reading direction — chevron-right in LTR, mirrored to point
+       left in RTL — rather than flipping per-item with the side the submenu
        opens on, so sibling carets stay consistent. */
     > .caret {
       flex: 0 0 auto;
@@ -168,8 +168,8 @@
     }
   }
 
-  /* Mirror the `â€º` caret glyph to `â€¹` for right-to-left reading. Keyed on any
-     `[dir="rtl"]` ANCESTOR of the item â€” which, because the menu is portalled to
+  /* Mirror the `›` caret glyph to `‹` for right-to-left reading. Keyed on any
+     `[dir="rtl"]` ANCESTOR of the item — which, because the menu is portalled to
      the body, must be `<html>` or `<body>` (a wrapper `<div dir>` is escaped by
      the portal). Set `dir="rtl"` on `<html>` (or `<body>`) and it mirrors. */
   [dir="rtl"] .ds.contextual-menu-item > .caret {

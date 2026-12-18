@@ -177,7 +177,7 @@ const TooltipEngine = ({
 
   // The message is portalled to the client only. Rendering it on the server (or
   // on the first client render) would differ from the post-mount portal output
-  // and force a hydration mismatch + full re-mount â€” which resets the fitment
+  // and force a hydration mismatch + full re-mount — which resets the fitment
   // refs to null and re-triggers the unpositioned first frame. Deferring to a
   // mounted gate makes the server and first client render identical (nothing
   // at the call site); the tooltip mounts once, cleanly, after hydration.
@@ -259,7 +259,7 @@ const TooltipEngine = ({
       // Reveal only once a position has been resolved. Until `bestPosition`
       // exists the popup would render at the fallback top:0/left:0 with no
       // placement class (and so no arrow); gating the reveal on it means that
-      // unpositioned frame stays `visibility:hidden` and never paints â€” no
+      // unpositioned frame stays `visibility:hidden` and never paints — no
       // visible 0,0 flash, and the open transition always runs from an
       // anchored spot.
       isOpen={isOpen && Boolean(bestPosition)}

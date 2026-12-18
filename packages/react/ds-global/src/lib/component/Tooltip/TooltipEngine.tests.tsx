@@ -17,7 +17,7 @@ describe("TooltipEngine", () => {
     <button type="button">{`Target (${state})`}</button>
   );
 
-  it("renders the message as a live prop â€” reactive to rerender", async () => {
+  it("renders the message as a live prop — reactive to rerender", async () => {
     const { rerender } = render(
       <TooltipEngine Message="Collapse">
         <Target state="expanded" />
@@ -52,7 +52,7 @@ describe("TooltipEngine", () => {
     const targetAfter = document.querySelector(
       ".ds.tooltip-area > .target",
     ) as HTMLElement;
-    // One stable element across prop changes â€” switching between two
+    // One stable element across prop changes — switching between two
     // withTooltip-wrapped types would remount the target.
     expect(targetAfter).toBe(targetBefore);
   });

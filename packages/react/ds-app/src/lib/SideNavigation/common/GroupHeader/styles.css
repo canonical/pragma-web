@@ -22,8 +22,8 @@
      via small-caps. `typography.heading.5` supplies the
      size/weight/line-height/letter-spacing but is a `font-variant:
      small-caps` treatment, which (for a mixed-case label like "Hardware")
-     renders differently â€” only the leading capital stays full-height, the
-     rest becomes reduced-height caps â€” not uniform block capitals. Layering
+     renders differently — only the leading capital stays full-height, the
+     rest becomes reduced-height caps — not uniform block capitals. Layering
      `text-transform: uppercase` here gives the literal upper case without revisiting which token supplies the rest of the type scale. */
     text-transform: uppercase;
     /* Group headers are single-line and truncate. */

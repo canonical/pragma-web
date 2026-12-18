@@ -1,7 +1,7 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
-  /* Component tokens â€” sourced from @canonical/design-tokens: a white
+  /* Component tokens — sourced from @canonical/design-tokens: a white
      background (color-background), a drop shadow (no border), and a muted 1px
      divider between sections. */
   :root {
@@ -24,7 +24,7 @@
     }
   }
 
-  /* A portalled surface starts a new group in its triggerâ€™s tier. */
+  /* A portalled surface starts a new group in its trigger’s tier. */
   :where(.ds.contextual-menu__surface) {
     /* Custom item renderers and slots can contain shared controls. Their
        inherited end margin closes with the popup. */
@@ -54,7 +54,7 @@
     max-width: var(--contextual-menu-max-width);
     inline-size: 100%;
     /* A menu (or submenu) taller than the viewport scrolls INSIDE itself instead
-       of overflowing off-screen â€” otherwise keyboard-navigating to an item below
+       of overflowing off-screen — otherwise keyboard-navigating to an item below
        the fold would move the highlight to an item that is not visible. The
        highlighted item is scrolled into view on keyboard nav (see Item). */
     max-block-size: calc(100dvh - 2 * var(--dimension-200, 16px));

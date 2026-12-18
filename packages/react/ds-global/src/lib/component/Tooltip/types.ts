@@ -27,7 +27,7 @@ export interface TooltipEngineProps
   icon?: ReactNode;
   /**
    * Force the tooltip open (or closed), overriding hover/focus. When a boolean
-   * is passed the tooltip is fully controlled and ignores pointer/keyboard â€”
+   * is passed the tooltip is fully controlled and ignores pointer/keyboard —
    * useful for stories, visual tests, or driving the tooltip from outside.
    * Leave undefined for the default hover behaviour.
    */
@@ -85,7 +85,7 @@ export interface UseTooltipStateResult {
 /**
  * The tooltip options for {@link withTooltip}: everything the tooltip engine
  * accepts except the wrapped content and the message (which are supplied
- * separately). Includes `open` (force the tooltip open/closed â€” handy for
+ * separately). Includes `open` (force the tooltip open/closed — handy for
  * stories), `icon`, `preferredDirections`, `distance`, `autoFit`, timing,
  * etc.
  */
@@ -110,7 +110,7 @@ type OwnProps = {
 
 /**
  * Props for the Tooltip message element, extending the native props of its
- * `<div>` root â€” so `id`, `className`, `style`, `ref`, and native handlers such
+ * `<div>` root — so `id`, `className`, `style`, `ref`, and native handlers such
  * as `onPointerEnter`/`onFocus` are all forwarded to the DOM node.
  */
 export type TooltipProps = OwnProps &

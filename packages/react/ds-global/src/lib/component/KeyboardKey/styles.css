@@ -5,7 +5,7 @@
 @layer ds.components.global {
   :root {
     /* Static (surface-independent) chrome tokens only. The COLOUR reads that
-       depend on the surface stack are NOT declared here â€” a custom property set at
+       depend on the surface stack are NOT declared here — a custom property set at
        `:root` resolves its `var(--surface-color-*)` immediately at `:root`, where
        there is no `.surface` ancestor, so it would freeze to layer1 and the
        surface stepping would never happen. Those reads live on `.ds.keyboard-key`
@@ -19,8 +19,8 @@
   }
 
   /* The `.code` baseline utility (from @canonical/styles) supplies the
-     monospace typography tier â€” font-family, font-size, font-weight and
-     line-height â€” plus the padding-block nudges that snap the box onto the
+     monospace typography tier — font-family, font-size, font-weight and
+     line-height — plus the padding-block nudges that snap the box onto the
      baseline grid. The component itself only adds inline padding and the
      key-specific chrome (colour, border, radius); it must not redeclare the
      typography properties, which would bypass the baseline-grid maths. */
@@ -30,7 +30,7 @@
     /* A key-cap sits on a surface+1 fill, like an input, with a muted border and the surface's text colour.
 
        The key establishes its own `.surface` (see KeyboardKey.tsx), so it IS the
-       next surface layer and paints ITSELF with that layer's background â€” exactly
+       next surface layer and paints ITSELF with that layer's background — exactly
        like the Tile. These reads MUST be here on the class (not `:root`) so
        `--surface-color-*` resolves against the key's own surface depth: nested in
        the ambient surface the background steps to the next layer (surface+1,

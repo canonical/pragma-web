@@ -1,7 +1,7 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
-  /* The tooltip engine wrapper (rendered by `withTooltip`) â€” a relatively
+  /* The tooltip engine wrapper (rendered by `withTooltip`) — a relatively
      positioned inline span around the target. The `.target` child carries the
      measuring ref and strips margins from its content so placement is exact. */
   .ds.tooltip-area {
@@ -18,7 +18,7 @@
     }
   }
 
-  /* Component tokens â€” sourced from @canonical/design-tokens.
+  /* Component tokens — sourced from @canonical/design-tokens.
      The tooltip runs on the `contrasted` surface so its colours invert against
      the ambient theme (dark chip on a light UI, light chip on a dark UI). The
      surface channels (--surface-color-*) are read directly on the .contrasted
@@ -145,7 +145,7 @@
     text-align: left;
     text-decoration: initial;
     pointer-events: auto;
-    /* The box stays `inline-block` â€” it is the positioning context for the arrow
+    /* The box stays `inline-block` — it is the positioning context for the arrow
        pseudo-elements, and their `50%` centring must resolve against this box.
        The icon+text layout lives in an inner `.content` flex row so the
        pseudo-elements are never flex items (which would shift the arrow and
@@ -242,7 +242,7 @@
         translateY(var(--tooltip-arrow-offset-top));
     }
 
-    /* Placed above the trigger â†’ arrow points down, on the tooltip's bottom edge. */
+    /* Placed above the trigger → arrow points down, on the tooltip's bottom edge. */
     &.top {
       transform-origin: calc(50% + var(--tooltip-arrow-offset-left)) 100%;
 
@@ -262,7 +262,7 @@
       }
     }
 
-    /* Placed below â†’ arrow points up, on the top edge. */
+    /* Placed below → arrow points up, on the top edge. */
     &.bottom {
       transform-origin: calc(50% + var(--tooltip-arrow-offset-left)) 0;
 
@@ -283,7 +283,7 @@
       }
     }
 
-    /* Placed left â†’ arrow points right, on the right edge. */
+    /* Placed left → arrow points right, on the right edge. */
     &.left {
       transform-origin: 100% calc(50% + var(--tooltip-arrow-offset-top));
 
@@ -304,7 +304,7 @@
       }
     }
 
-    /* Placed right â†’ arrow points left, on the left edge. */
+    /* Placed right → arrow points left, on the left edge. */
     &.right {
       transform-origin: 0 calc(50% + var(--tooltip-arrow-offset-top));
 

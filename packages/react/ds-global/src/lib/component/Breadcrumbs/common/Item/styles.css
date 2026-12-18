@@ -15,7 +15,7 @@
    * follows the product context's mark-inline relationship.
    */
   .ds.breadcrumbs-item {
-    /* Component tokens â€” pure aliases to semantic tokens, component-scoped
+    /* Component tokens — pure aliases to semantic tokens, component-scoped
        per cs:styling.tokens.scoping. The separator spacing token
        (--breadcrumbs-item-separator-margin) is defined on `.ds.breadcrumbs`,
        the component root, because the list's column-gap reads it too. */
