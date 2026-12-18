@@ -3,27 +3,35 @@
 
 @layer ds.components.apps-launchpad {
   .ds.git-diff-viewer {
-    --git-diff-viewer-code-default-background: #f7f7f7;
-    --git-diff-viewer-code-default-color: #000000;
-    --git-diff-viewer-code-line-number-default-color: #707070;
-    --git-diff-viewer-code-insertion-background: #dff1e2;
-    --git-diff-viewer-code-deletion-background: #f8e8ea;
+    --git-diff-viewer-code-default-background: var(--color-background-layer2);
+    --git-diff-viewer-code-default-color: var(--color-text);
+    --git-diff-viewer-code-line-number-default-color: var(--color-text-muted);
+    --git-diff-viewer-code-insertion-background: var(
+      --color-foreground-secondary-success
+    );
+    --git-diff-viewer-code-deletion-background: var(
+      --color-foreground-secondary-error
+    );
 
-    --git-diff-viewer-border-color: rgba(0, 0, 0, 0.2);
-    --git-diff-viewer-border-color-tinted: rgba(0, 0, 0, 0.1);
+    --git-diff-viewer-border-color: var(--color-border-muted);
+    --git-diff-viewer-border-color-tinted: var(--color-border-muted);
 
     --git-diff-viewer-gutter-width: 7.5em;
-    --git-diff-viewer-hunk-header-background: #ffffff;
-    --git-diff-viewer-hunk-header-color: #707070;
+    --git-diff-viewer-hunk-header-background: var(--color-background);
+    --git-diff-viewer-hunk-header-color: var(--color-text-muted);
 
     --git-diff-file-header-horizontal-padding: 1em;
     --git-diff-file-header-vertical-padding: 0.4em;
-    --git-diff-file-header-background-color: #ebebeb;
+    --git-diff-file-header-background-color: var(--color-foreground-secondary);
     --git-diff-file-header-items-gap: 0.5em;
 
     --git-diff-file-header-button-background: transparent;
-    --git-diff-file-header-button-hover-background: rgba(0, 0, 0, 0.1);
-    --git-diff-file-header-button-focus-background: rgba(0, 0, 0, 0.1);
+    --git-diff-file-header-button-hover-background: var(
+      --color-foreground-secondary-hover
+    );
+    --git-diff-file-header-button-focus-background: var(
+      --color-foreground-secondary-active
+    );
 
     border: 1px solid var(--git-diff-viewer-border-color);
   }
