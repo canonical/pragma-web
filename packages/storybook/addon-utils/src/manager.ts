@@ -9,7 +9,9 @@ addons.register(ADDON_ID, (api) => {
   addons.add(TOOL_ID, {
     type: types.TOOL,
     title: "DS Utils",
-    match: ({ viewMode }) => !!viewMode?.match(/^(story)$/),
+    // Docs pages render stories too, and the scheme is the only light/dark
+    // switch, so the tool shows in both views.
+    match: ({ viewMode }) => !!viewMode?.match(/^(story|docs)$/),
     render: () => createElement(Tool, { api }),
   });
 });
