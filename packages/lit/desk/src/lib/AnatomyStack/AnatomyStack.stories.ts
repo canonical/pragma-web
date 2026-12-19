@@ -21,7 +21,7 @@ const example = (name: string): Story => ({
 import type Component from "./AnatomyStack.js";
 
 const meta = {
-  title: "Desk/AnatomyStack",
+  title: "_work_in_progress/Desk/AnatomyStack",
   component: "desk-anatomy-stack",
   tags: ["autodocs"],
   parameters: { layout: "fullscreen" },

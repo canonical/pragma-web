@@ -10,7 +10,11 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const levels = (item: AnatomyPart): number =>
   item.parts.reduce((most, child) => Math.max(most, 1 + levels(child)), 0);
 
-/** Draw an anatomy flat, or in 3D as layers the pointer orbits around. */
+/**
+ * Draw an anatomy flat, or in 3D as layers the pointer orbits around.
+ *
+ * @experimental Its attributes, markings and drawing rules may change in any release.
+ */
 @customElement("desk-anatomy-stack")
 export default class AnatomyStack
   extends LitElement

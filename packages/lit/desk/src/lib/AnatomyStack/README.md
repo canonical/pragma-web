@@ -1,6 +1,8 @@
-# Anatomy stack
+# Anatomy stack (experimental)
 
-A prototype. Import `@canonical/lit-desk/AnatomyStack` to register `desk-anatomy-stack`. It draws an anatomy as nested boxes, flat by default, and in 3D pulls the nesting levels apart into a stack of layers.
+Experimental: its attributes, markings and drawing rules may change in any release. Its stories sit under `_work_in_progress` in Storybook.
+
+Import `@canonical/lit-desk/AnatomyStack` to register `desk-anatomy-stack`. It draws an anatomy as nested boxes, flat by default, and in 3D pulls the nesting levels apart into a stack of layers.
 
 ```html
 <desk-anatomy-stack view="3d">
