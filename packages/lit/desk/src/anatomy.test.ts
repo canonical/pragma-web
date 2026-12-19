@@ -43,6 +43,7 @@ const selectors: Record<string, string> = {
   "zoom reset": ".zoom button",
   validation: "[role=alert]",
   "ladder door": ".open-ladder",
+  "expand button": ".expand",
   canvas: ".canvas",
   diagram: ".diagram",
   connections: "svg",

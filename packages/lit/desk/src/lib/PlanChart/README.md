@@ -117,7 +117,8 @@ chart.manifest = { title: "Build", compose: [spec, build], link: { api } };
 A manifest puts ladders together in two ways.
 
 - **`compose`** embeds: every step of those ladders is drawn in the same graph. Each task id is `ladder:id`.
-- **`link`** references from a distance: each of those ladders is one special node of kind `ladder`, a doorway to a whole other graph. The node shows how many of its steps are done. Double-click it, or press **Open this ladder** in its inspector, to step through and see that ladder's full graph in place. A button above the graph leads back. Inside, the ladder you came from, and any other ladder its steps name, is a doorway in turn.
+- **`link`** references from a distance: each of those ladders is one special node of kind `ladder`, a doorway to a whole other graph. The node shows how many of its steps are done. Double-click it, or press **Open this ladder** in its inspector, to step through and see that ladder's full graph in place. A button above the graph leads back. Inside, any other ladder its steps name is a doorway in turn.
+- **Expand in place.** The **+** on a linked ladder's node draws its steps in the same graph, in a lane of their own. What the node needed, the ladder's first steps need. What waited on the whole ladder waits on its last steps. The **−** on that lane collapses it back to one node. Nothing is lost either way, since both are views of the same manifest.
 - A step may wait on the whole linked ladder (`"needs": ["api"]`) or on one step inside it (`"needs": ["api:A4"]`). Both resolve to the one node. The inspector of the node names the step it is left at.
 - A step of kind `ladder` places the node in a composed ladder and states what it needs. A linked ladder that no step places is drawn on its own.
 - Join a linked ladder at one entry and leave it at one exit where you can. Several points are allowed and drawn like any other. The chart does not comment on them.

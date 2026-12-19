@@ -18,6 +18,13 @@ node:
           - node:
               role: ladder door
             relation: { cardinality: "0..1" }
+          # On each linked ladder's node, and on the lane of each expanded one.
+          - node:
+              role: expand button
+            relation: { cardinality: "0..*" }
+          - node:
+              role: collapse button
+            relation: { cardinality: "0..*" }
           - node:
               role: navigation
               edges:

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { componentReleases, instrument } from "./portfolios.example.js";
 import "./PlanChart.js";
 import { api, build, buildWithApi, spec } from "./ladders.example.js";
-import { composePlan, enter } from "./ladders.js";
+import { composePlan, enter, expand } from "./ladders.js";
 import layout from "./layout.js";
 import { analysePlan, tasksFromTable } from "./plan.js";
 import type { PlanTask } from "./types.js";
@@ -578,5 +578,39 @@ describe("ladders", () => {
     expect(graph?.byId.get("spec")?.kind).toBe("ladder");
     expect(graph?.byId.has("api")).toBe(false);
     expect(graph?.byId.get("build:B2")?.needs).toEqual(["build:B1", "spec"]);
+  });
+  it("expands a linked ladder in place and collapses it back to one node", async () => {
+    const manifest = {
+      compose: [
+        spec,
+        buildWithApi(["B3"], ["B6", "Store", "api"], ["B7", "Ship", "api:A4"]),
+      ],
+      link: { api },
+    };
+    const open = analysePlan(composePlan(expand(manifest, ["api"])));
+    expect(open.issues).toEqual([]);
+    // What the node needed, the ladder's first step needs. What waited on the whole ladder waits on its last step.
+    expect(open.graph?.byId.has("api")).toBe(false);
+    expect(open.graph?.byId.get("api:A1")?.needs).toEqual(["build:B3"]);
+    expect(open.graph?.byId.get("build:B6")?.needs).toEqual(["api:A4"]);
+    expect(open.graph?.byId.get("build:B7")?.needs).toEqual(["api:A4"]);
+    expect(expand(expand(manifest, ["api"]), []).link).toEqual({});
+    expect(composePlan(expand(manifest, []))).toEqual(composePlan(manifest));
+
+    const chart = document.createElement("desk-plan-chart");
+    chart.manifest = manifest;
+    document.body.append(chart);
+    await chart.updateComplete;
+    const count = () => chart.shadowRoot?.querySelectorAll(".node").length;
+    const before = count();
+    chart.shadowRoot?.querySelector<HTMLElement>(".expand")?.click();
+    await chart.updateComplete;
+    expect(count()).toBe((before ?? 0) + 3);
+    expect(chart.shadowRoot?.querySelector(".expand")).toBeNull();
+    chart.shadowRoot?.querySelector<HTMLElement>(".collapse")?.click();
+    await chart.updateComplete;
+    expect(count()).toBe(before);
+    expect(chart.shadowRoot?.querySelector(".collapse")).toBeNull();
+    chart.remove();
   });
 });

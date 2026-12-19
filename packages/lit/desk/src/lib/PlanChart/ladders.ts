@@ -72,6 +72,24 @@ export function enter(manifest: PlanManifest, name: string): PlanManifest {
 }
 
 /**
+ * Expand linked ladders in place: each is drawn step by step with the rest.
+ * Nothing is lost, so leaving a name out again collapses it back to one node.
+ */
+export function expand(
+  manifest: PlanManifest,
+  names: Iterable<string>,
+): PlanManifest {
+  const link = { ...manifest.link };
+  const compose = [...manifest.compose];
+  for (const name of names) {
+    if (!link[name]) continue;
+    compose.push(link[name]);
+    delete link[name];
+  }
+  return { ...manifest, compose, link };
+}
+
+/**
  * Draw every step of the composed ladders in one graph, and each linked ladder
  * as one node: a doorway to a whole other graph. With `referenced`, a linked
  * ladder that no step names is left out.
@@ -113,6 +131,10 @@ export function composePlan(
         : step?.description,
     });
   };
+  const composed = new Map(
+    manifest.compose.map((ladder) => [ladder.ladder, ladder]),
+  );
+  const entries = new Map<string, string[]>();
   for (const ladder of manifest.compose) {
     // Inside a file an id is local. Across files it is written ladder:id.
     // A step of kind ladder is the linked ladder's own node, under its name.
@@ -128,7 +150,10 @@ export function composePlan(
     for (const { step, band } of steps(ladder)) {
       const needs = (step.needs ?? []).map(reference);
       if (step.kind === "ladder") {
-        node(step.ladder ?? step.id, step, needs);
+        const target = step.ladder ?? step.id;
+        // An expanded ladder has no node. What its node needed, its first steps need.
+        if (composed.has(target)) entries.set(target, needs);
+        else node(target, step, needs);
         continue;
       }
       tasks.push({
@@ -146,6 +171,22 @@ export function composePlan(
       });
     }
   }
+  // A need on a whole ladder that is drawn step by step waits on its last steps.
+  const inside = (name: string) =>
+    tasks.filter((t) => t.id.startsWith(name + ":"));
+  const last = (name: string) => {
+    const own = inside(name);
+    const needed = new Set(own.flatMap((task) => task.needs ?? []));
+    return own.filter((task) => !needed.has(task.id)).map((task) => task.id);
+  };
+  for (const [name, needs] of entries)
+    for (const task of inside(name))
+      if (!task.needs?.some((id) => id.startsWith(name + ":")))
+        task.needs = [...(task.needs ?? []), ...needs];
+  for (const task of tasks)
+    task.needs = task.needs?.flatMap((id) =>
+      composed.has(id) ? last(id) : [id],
+    );
   const named = (name: string) =>
     tasks.some((task) =>
       task.needs?.some((id) => id === name || id.startsWith(name + ":")),

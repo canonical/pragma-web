@@ -10,7 +10,13 @@ import { customElement, property, state } from "lit/decorators.js";
 import { guard } from "lit/directives/guard.js";
 import { styleMap } from "lit/directives/style-map.js";
 import defaultTaskKinds from "./kinds.js";
-import { composePlan, enter, laddersOf, type PlanManifest } from "./ladders.js";
+import {
+  composePlan,
+  enter,
+  expand,
+  laddersOf,
+  type PlanManifest,
+} from "./ladders.js";
 import layout from "./layout.js";
 import {
   analysePlan,
@@ -61,8 +67,28 @@ export default class PlanChart extends LitElement implements PlanChartProps {
   @state() private sourceManifest?: PlanManifest;
   /** The linked ladders stepped into, outermost first. */
   @state() private path: readonly string[] = [];
-  private get ladders() {
+  /** The linked ladders expanded in place. */
+  @state() private expanded: readonly string[] = [];
+  private get stated() {
     return this.tasks ? undefined : (this.manifest ?? this.sourceManifest);
+  }
+  private get ladders() {
+    const stated = this.stated;
+    return stated && expand(stated, this.expanded);
+  }
+  /** Expand a linked ladder in place, or collapse it back to its one node. */
+  private unfold(name: string) {
+    this.expanded = this.expanded.includes(name)
+      ? this.expanded.filter((other) => other !== name)
+      : [...this.expanded, name];
+    this.selected = undefined;
+  }
+  /** The expanded ladder a lane belongs to, if any. */
+  private lane(title: string) {
+    const stated = this.stated;
+    return this.expanded.find(
+      (name) => stated && laddersOf(stated).get(name)?.title === title,
+    );
   }
   /** Step through a linked ladder's node into its own graph, or back out to a level. */
   private go(path: readonly string[]) {
@@ -110,7 +136,8 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       changed.has("source") ||
       changed.has("sourceTasks") ||
       changed.has("sourceManifest") ||
-      changed.has("path")
+      changed.has("path") ||
+      changed.has("expanded")
     ) {
       const ladders = this.ladders;
       // Inside a linked ladder, it is drawn in full and the others are doorways.
@@ -533,7 +560,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       ${groups.length ? html`<div class="periods">${groups.map((group) => html`<div class="period" style=${styleMap({ width: group.width + "px" })} title=${group.period}><span><strong>${group.period}</strong> · ${group.count}</span></div>`)}</div>` : nothing}
       <div class="plot" style=${styleMap({ height: height + "px" })}>
       ${groups.slice(1).map((group) => html`<div class="divider" aria-hidden="true" style=${styleMap({ left: group.left + "px" })}></div>`)}
-      ${lanes.map((lane) => html`<div class="band" style=${styleMap({ top: `${lane.top}px` })}><span><strong>${lane.band}</strong> · ${lane.tasks.length}</span></div>`)}
+      ${lanes.map((lane) => html`<div class="band" style=${styleMap({ top: `${lane.top}px` })}><span><strong>${lane.band}</strong> · ${lane.tasks.length}</span>${this.lane(lane.band) ? html`<button type="button" class="collapse" aria-label=${"Collapse " + lane.band} title="Collapse to one node" @click=${() => this.unfold(this.lane(lane.band) ?? "")}>−</button>` : nothing}</div>`)}
       <svg width=${width} height=${height} aria-hidden="true">
         <defs>
           <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L6 3 L0 6Z" /></marker>
@@ -559,7 +586,11 @@ export default class PlanChart extends LitElement implements PlanChartProps {
           <span class="node-top"><code>${task.id}</code><span class="kind"><span aria-hidden="true">${kind.symbol}</span> ${kind.label}</span></span>
           <span class="node-name">${task.label}${task.summary ? html` <small>${task.summary}</small>` : nothing}</span>
           ${this.badge(progress)}
-        </button>`;
+        </button>${
+          visible && this.opens(task.id)
+            ? html`<button type="button" class="expand" aria-label=${"Expand " + task.label} title="Expand in place" style=${styleMap({ left: `${(x ?? 0) + nodeWidth - 12}px`, top: `${(y ?? 0) - 10}px` })} @click=${() => this.unfold(task.id)}>+</button>`
+            : nothing
+        }`;
         });
       })}
     </div></div></div></div>`;
