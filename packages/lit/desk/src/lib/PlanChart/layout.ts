@@ -202,24 +202,19 @@ export default function layout(
         .filter((source): source is Place => !!source)
         .map(position)
         .sort((a, b) => a.y - b.y);
-      sources.forEach((source, index) => {
+      sources.forEach((source) => {
         const x = source.x + nodeWidth;
         const y = source.y + nodeHeight / 2;
         const tx = target.x;
-        // Several lines into one task arrive at ports of their own.
-        const spread = Math.min(4, 20 / Math.max(1, sources.length - 1));
-        let ty =
-          target.y +
-          nodeHeight / 2 +
-          (index - (sources.length - 1) / 2) * spread;
+        // Every line into a task arrives at the middle of its edge, so the
+        // arrowheads sit at one height.
+        const ty = target.y + nodeHeight / 2;
         const last = source.column === source.columns - 1;
         const out = after(source.level) + slot(source);
         const into = before(target.level) - slot(target);
         const points: Point[] = [[x, y]];
         if (last && target.level === source.level + 1 && target.column === 0) {
-          // The next step: across the gutter in one move. A line that is
-          // level with its port to within the port spread runs straight.
-          if (Math.abs(ty - y) <= 10) ty = y;
+          // The next step: across the gutter in one move.
           points.push([out, y], [out, ty]);
         } else {
           // Further away: along the gutter under the source's row, clear of every task.

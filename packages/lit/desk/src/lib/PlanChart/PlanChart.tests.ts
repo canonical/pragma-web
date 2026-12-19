@@ -653,11 +653,12 @@ describe("layout", () => {
       expect(link.d).toMatch(/^M[\d. -]+( (L|Q)[\d. -]+)+$/);
       expect(link.d).not.toContain("C");
     }
-    // Two lines into one task arrive at ports of their own.
+    // Two lines into one task arrive at the same point, the middle of its edge.
     const ends = links
       .filter((l) => l.to === "C")
       .map((l) => l.d.split(" ").at(-1));
-    expect(new Set(ends).size).toBe(2);
+    expect(new Set(ends).size).toBe(1);
+    expect(ends[0]).toBe(String((nodes.get("C")?.y ?? 0) + 24));
     // A line starts at the right edge of its source.
     const first = links.find((l) => l.from === "A");
     expect(first?.d.startsWith("M" + ((nodes.get("A")?.x ?? 0) + 196))).toBe(

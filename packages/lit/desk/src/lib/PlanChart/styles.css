@@ -272,24 +272,23 @@ svg {
   pointer-events: none;
   fill: var(--quiet);
 }
+/* Lines are solid colours, never see-through, so lines that share a stretch
+   look like one line and not a heavier one. */
 .edge {
   fill: none;
-  stroke: var(--quiet);
-  opacity: 0.4;
+  stroke: color-mix(in srgb, var(--quiet) 45%, var(--paper));
   stroke-width: 1.2;
   stroke-linejoin: round;
 }
 /* The whole path of the selected task, up and down, stays readable. Its own
    edges are strongest. */
 .edge[data-path="true"] {
-  stroke: var(--accent);
-  opacity: 0.6;
+  stroke: color-mix(in srgb, var(--accent) 60%, var(--paper));
   stroke-width: 1.5;
 }
 .edge[data-near="true"] {
   stroke: var(--accent);
   stroke-width: 2;
-  opacity: 1;
 }
 .node {
   position: absolute;
