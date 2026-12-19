@@ -23,7 +23,11 @@ export default defineConfig({
     outDir: "dist/esm",
     minify: false,
     rollupOptions: {
-      external: [/^lit($|\/)/, /^@canonical\/motion-control(\/dom)?$/],
+      external: [
+        /^lit($|\/)/,
+        /^@canonical\/motion-control(\/dom)?$/,
+        /^highlight\.js\//,
+      ],
       output: { entryFileNames: "[name].js" },
     },
   },

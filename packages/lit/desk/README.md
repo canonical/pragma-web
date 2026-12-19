@@ -24,7 +24,7 @@ document.querySelector("desk-menu").items = [
 
 ## Serve an ordinary folder
 
-Load **one** classic browser bundle. Use `dist/reading.js` for the seven reading elements. Use `dist/desk.js` when you also need diagrams, charts or frames. Both register their elements and expose `window.PragmaDesk`. Use individual package imports instead when bundling your own application.
+Load **one** classic browser bundle. Use `dist/reading.js` for the eight reading elements. Use `dist/desk.js` when you also need diagrams, charts or frames. Both register their elements and expose `window.PragmaDesk`. Use individual package imports instead when bundling your own application.
 
 The following example assumes the local reading bundle and `@canonical/styles/desk.css` are available beside the HTML. The syntax works when opened directly from disk. For CDN delivery, use pinned versions of the same files and keep local links accessible when requests fail.
 
@@ -79,6 +79,7 @@ The navigation stays in place. Fallback links remain readable before registratio
 - **GridToggle** takes a CSS grid ID through `for`. Its button reports the current column count. Give it a `storage-key` to remember the overlay.
 - **ColorMode** and **FontSelector** set the document color scheme and `--typography-font-family-default`. They share preferences by `storage-key` (default `pragma-desk`). Browser storage is best effort, particularly on file URLs. The font control requests only the chosen family from Google Fonts. Set `local` to rely on installed fonts or your own font faces.
 - **Outline** takes the article ID through `for`. It reads nonempty h2 and h3 elements with IDs. Set `.hrefFor = id => "#/article~" + encodeURIComponent(id)` for a custom hash route. The outline follows article replacements and hides itself when there are no anchors.
+- **CodeSnippet** colours its own text or an authored `pre` block, with a copy button. Set `filename` to show a header. The file extension, the `language` attribute or a `language-*` class names the language. Each grammar loads on first use. Beside a classic bundle, copy the `dist/languages` folder too.
 - **Search** accepts the same `.items` as the menu, or a menu ID through `for`. Choose either a searchable menu or a standalone search field so the page has one keyboard destination. The first active control handles slash or Ctrl/Command K. Escape clears a query. Use `PragmaDesk.matcher(query)` to score a title, key and list of ancestor names yourself. Lower finite scores win.
 
 For full-text search, supply the additional corpus in your application. Document results are appended to the immediately available navigation results. Duplicate destinations are omitted. Each new query aborts the previous request and a failed provider leaves the local results available.
@@ -95,6 +96,7 @@ document.getElementById("search").provider = async (query, { signal }) => {
 ## Components and maintenance
 
 - [Menu](src/lib/Menu/README.md) and [search ranking](src/lib/Menu/Search.md)
+- [Code snippet](src/lib/CodeSnippet/README.md), its languages and its colours
 - [Frame](src/lib/Frame/README.md), [Motion frame](src/lib/MotionFrame/README.md) and [Gallery](src/lib/Gallery/README.md)
 
 Run bun run build before bun link in this package. In a consumer project run bun link @canonical/lit-desk and copy the selected bundle from node_modules/@canonical/lit-desk/dist. Refresh the file after rebuilding. Keep attribution with redistributed copies.

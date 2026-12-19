@@ -1,0 +1,24 @@
+node:
+  uri: apps.component.desk_code_snippet
+  styles:
+    typography.color: color.text
+    appearance.background: color.background.container
+  edges:
+    - node:
+        role: header
+        edges:
+          - node: { role: file name }
+            relation: { cardinality: "1" }
+      relation: { cardinality: "0..1" }
+    - node: { role: copy button }
+      relation: { cardinality: "0..1" }
+    - node:
+        role: code block
+        styles:
+          layout.overflow: auto
+        edges:
+          - node: { role: line numbers }
+            relation: { cardinality: "0..1" }
+          - node: { role: code }
+            relation: { cardinality: "1" }
+      relation: { cardinality: "1" }

@@ -268,10 +268,16 @@
     max-inline-size: 100%;
     block-size: auto;
   }
-  :where(code, pre) {
+  :where(code, pre, desk-code-snippet:not(:defined)) {
     font-family: var(--typography-font-family-code, ui-monospace, monospace);
   }
-  :where(pre, blockquote) {
+  /* Bare text in a snippet keeps its line breaks before registration. */
+  :where(desk-code-snippet:not(:defined):not(:has(pre))) {
+    display: block;
+    white-space: pre;
+    overflow: auto;
+  }
+  :where(pre, blockquote, desk-code-snippet:not(:defined):not(:has(pre))) {
     padding: var(--desk-space);
     background: var(--color-background-container, light-dark(#f6f7f8, #101215));
   }

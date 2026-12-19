@@ -1,0 +1,156 @@
+:host {
+  display: block;
+  position: relative;
+  min-inline-size: 0;
+  font-family: var(--typography-font-family-code, ui-monospace, monospace);
+  color: var(--color-text, light-dark(#191d22, #f2f3f5));
+  background: var(--color-background-container, light-dark(#f6f7f8, #101215));
+}
+header {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: 2rem;
+  /* Leave room for the copy button. */
+  padding-inline: var(--space-200, 1rem) 5rem;
+  border-block-end: 1px solid
+    var(--color-border-muted, light-dark(#d5d9de, #444950));
+  color: var(--color-text-muted, light-dark(oklch(0.5 0 0), oklch(0.64 0 0)));
+  font-size: var(--typography-text-secondary-font-size, 0.875rem);
+}
+.filename {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.copy {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  min-block-size: 2rem;
+  padding-inline: var(--space-200, 1rem);
+  font: inherit;
+  font-size: var(--typography-text-secondary-font-size, 0.875rem);
+  color: var(--color-text-muted, light-dark(oklch(0.5 0 0), oklch(0.64 0 0)));
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.copy:hover,
+.copy:focus-visible {
+  color: inherit;
+  border-color: var(--color-border-muted, light-dark(#d5d9de, #444950));
+}
+/* Without a header the button waits for the pointer or the keyboard. */
+@media (hover: hover) {
+  :host(:not([filename]):not(:hover)) .copy:not(:focus-visible) {
+    opacity: 0;
+  }
+}
+pre {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 0;
+  overflow: auto;
+  tab-size: 2;
+  font: inherit;
+}
+code {
+  grid-column: 2;
+  min-inline-size: max-content;
+  padding: var(--space-100, 0.5rem) var(--space-200, 1rem);
+  font: inherit;
+}
+/* The gutter is a column of its own, so a token that spans lines stays whole.
+   It takes a step towards the text colour to stand apart from the code. */
+.lines {
+  position: sticky;
+  inset-inline-start: 0;
+  padding: var(--space-100, 0.5rem);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted, light-dark(oklch(0.5 0 0), oklch(0.64 0 0)));
+  background: color-mix(
+    in oklab,
+    var(--color-background-container, light-dark(#f6f7f8, #101215)),
+    var(--color-text, light-dark(#191d22, #f2f3f5)) 7%
+  );
+  user-select: none;
+}
+:host([line-numbers]) code {
+  padding-inline-start: var(--space-150, 0.75rem);
+}
+
+/* The semantic text colours share one lightness per scheme, so hue alone
+   separates the token kinds. Fallbacks repeat the token values. */
+.hljs-comment,
+.hljs-quote,
+.hljs-meta {
+  color: var(--color-text-muted, light-dark(oklch(0.5 0 0), oklch(0.64 0 0)));
+}
+.hljs-comment,
+.hljs-quote,
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-doctag,
+.hljs-selector-pseudo {
+  color: var(
+    --color-text-link-visited,
+    light-dark(oklch(0.5 0.258 290), oklch(0.64 0.203 290))
+  );
+}
+.hljs-title,
+.hljs-section,
+.hljs-link {
+  color: var(
+    --color-text-link,
+    light-dark(oklch(0.5 0.145 256), oklch(0.64 0.155 256))
+  );
+}
+.hljs-string,
+.hljs-addition,
+.hljs-meta .hljs-string {
+  color: var(
+    --color-text-success,
+    light-dark(oklch(0.5 0.118 144), oklch(0.64 0.153 144))
+  );
+}
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-bullet {
+  color: var(
+    --color-text-warning,
+    light-dark(oklch(0.5 0.108 67), oklch(0.64 0.138 67))
+  );
+}
+.hljs-type,
+.hljs-built_in,
+.hljs-attr,
+.hljs-attribute,
+.hljs-property,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-selector-class,
+.hljs-selector-id,
+.hljs-selector-attr {
+  color: var(
+    --color-text-branded,
+    light-dark(oklch(0.5 0.157 38), oklch(0.64 0.194 38))
+  );
+}
+.hljs-name,
+.hljs-selector-tag,
+.hljs-regexp,
+.hljs-deletion {
+  color: var(
+    --color-text-error,
+    light-dark(oklch(0.5 0.172 24), oklch(0.64 0.195 24))
+  );
+}
+.hljs-strong,
+.hljs-section {
+  font-weight: 600;
+}

@@ -389,6 +389,7 @@
       "dependencies": {
         "@canonical/ds-types": "^0.52.0",
         "@canonical/motion-control": "^0.52.0",
+        "highlight.js": "^11.11.1",
         "lit": "^3.3.2",
       },
       "devDependencies": {
