@@ -4,8 +4,8 @@ import { MAASNavigation } from "./componentStories.js";
 import { BucketPage, bucketStory, DesktopFrame, Peer, Row } from "./measure.js";
 
 const meta = {
-  id: "spacing-buckets-06-surfaces",
-  title: "Spacing buckets/Insets/06 Surface padding",
+  id: "spacing-buckets-01-insets-01-06-surface-padding",
+  title: "Spacing buckets/01 Insets/01.06 Surface padding",
   ...bucketStory,
 } satisfies Meta;
 
@@ -23,8 +23,8 @@ export const Surfaces: Story = {
   name: "Examples",
   render: () => (
     <BucketPage
-      rule="Compact surfaces use the field and control insets. Standard surfaces use the action inset. Modal and SidePanel use the panel inset on both inline edges. SideNavigation aligns its text after the mark column and uses the panel inset at inline end."
-      why="A surface frames its content the way an action frames its label, so a standard surface pads by the action inset (16px on Sites, 12px in Documentation and Applications), and a compact one by the field and control insets."
+      rule="A surface owns its content padding."
+      why="Compare the standard inset and the panel inset."
     >
       {(tier) => (
         <Row>

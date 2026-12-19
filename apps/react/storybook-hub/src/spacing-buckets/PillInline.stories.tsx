@@ -3,8 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
 
 const meta = {
-  id: "spacing-buckets-pill-inline",
-  title: "Spacing buckets/Insets/Pill inline",
+  id: "spacing-buckets-01-insets-01-04-pill-inline",
+  title: "Spacing buckets/01 Insets/01.04 Pill inline",
   ...bucketStory,
 } satisfies Meta;
 

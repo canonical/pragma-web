@@ -15,8 +15,8 @@ import type { ReactNode } from "react";
 import { BucketPage, bucketStory, inlineInset, Peer, Row } from "./measure.js";
 
 const meta = {
-  id: "spacing-buckets-03-field-inline",
-  title: "Spacing buckets/Insets/03 Field inline",
+  id: "spacing-buckets-01-insets-01-03-field-inline",
+  title: "Spacing buckets/01 Insets/01.03 Field inline",
   ...bucketStory,
 } satisfies Meta;
 
@@ -43,7 +43,7 @@ export const FieldInline: Story = {
   render: () => (
     <BucketPage
       rule="Fields and keyboard keys use the field inset."
-      why="Compare the text inset with the square at the trailing edge of a control. Native date and time indicators follow the browser."
+      why="Compare the inset and trailing square."
     >
       {(tier) => (
         <>

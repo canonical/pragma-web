@@ -5,8 +5,8 @@ import { MixedDataTable } from "./MixedDataTable.js";
 import { BucketPage, bucketStory, DesktopFrame, Peer, Row } from "./measure.js";
 
 const meta = {
-  id: "spacing-buckets-08-density",
-  title: "Spacing buckets/Layout/08 Density by placement",
+  id: "spacing-buckets-03-layout-03-02-density",
+  title: "Spacing buckets/03 Layout/03.02 Density",
   ...bucketStory,
 } satisfies Meta;
 
@@ -37,7 +37,7 @@ export const Density: Story = {
   render: () => (
     <BucketPage
       rule="An approved parent placement automatically selects dense spacing for eligible controls."
-      why="An eligible control outside that placement and an ineligible control inside it each use their product default. Chip and Badge are always dense in supported placements."
+      why="Chip and Badge are always dense."
     >
       {(tier, label) => (
         <>
@@ -60,7 +60,6 @@ export const Density: Story = {
           </Row>
           <MixedDataTable badgeInChip />
           <h3 className="h5">Always-dense indicators</h3>
-          <p>Chip fit in a shorter native table row remains open.</p>
           <h4 className="h5">Chip</h4>
           <Row>
             <Peer name="Body text">
@@ -70,7 +69,7 @@ export const Density: Story = {
               <Chip value="24.04" />
             </Peer>
             <Peer
-              name="Chip replacing the stock Machines Badge"
+              name="Chip in SideNavigation"
               target=".side-navigation .chip"
               gridReference=".side-navigation-label"
             >
@@ -104,10 +103,7 @@ export const Density: Story = {
             <Peer name="Body text">
               <p>Body text</p>
             </Peer>
-            <Peer
-              name="Badge, standalone text-spacing opt-in"
-              target=".badge-label, .badge"
-            >
+            <Peer name="Badge, standalone" target=".badge-label, .badge">
               <Badge value={42} className="spacing-text-seat" />
             </Peer>
             {[true, false].map((withBadge) => (

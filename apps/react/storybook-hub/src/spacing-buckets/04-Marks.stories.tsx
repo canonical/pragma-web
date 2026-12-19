@@ -5,8 +5,8 @@ import { MAASNavigation, SingleItemAccordion } from "./componentStories.js";
 import { BucketPage, bucketStory, DesktopFrame, Peer, Row } from "./measure.js";
 
 const meta = {
-  id: "spacing-buckets-04-marks",
-  title: "Spacing buckets/Gaps/04 Mark to label",
+  id: "spacing-buckets-02-gaps-02-01-mark-to-label",
+  title: "Spacing buckets/02 Gaps/02.01 Mark to label",
   ...bucketStory,
 } satisfies Meta;
 
@@ -25,7 +25,7 @@ export const Marks: Story = {
           <code>spacing.gap.mark.inline</code> sets the mark gap to 8px.
         </>
       }
-      why="Magenta ticks mark the ends of the orange gap band. Horizontal ticks identify text baselines. Standard icons are 16px on Sites and 14px in Documentation and Applications. The Switch track is 32 × 16px in each tier."
+      why="Compare the gap between each mark and its label."
     >
       {(tier) => (
         <Row layout="stack">

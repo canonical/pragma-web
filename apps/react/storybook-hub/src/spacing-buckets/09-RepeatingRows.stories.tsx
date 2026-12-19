@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import * as navigationStories from "../../../../../packages/react/ds-app/src/lib/SideNavigation/common/Content/Content.stories.js";
 import { maasContentRoot } from "../../../../../packages/react/ds-app/src/storybook/navigation/fixtures.js";
 import { LongScrollable } from "../../../../../packages/react/ds-global/src/lib/component/ContextualMenu/ContextualMenu.stories.js";
+import { AccordionExample } from "./componentStories.js";
 import { MachineTablePeer, MixedDataTable } from "./MixedDataTable.js";
 import {
   BucketPage,
@@ -19,8 +20,8 @@ import {
 } from "./measure.js";
 
 const meta = {
-  id: "spacing-buckets-09-repeating-rows",
-  title: "Spacing buckets/Layout/09 Repeating rows",
+  id: "spacing-buckets-03-layout-03-03-repeating-rows",
+  title: "Spacing buckets/03 Layout/03.03 Repeating rows",
   ...bucketStory,
 } satisfies Meta;
 
@@ -51,6 +52,10 @@ function RowComparison({ tier }: { readonly tier: Tier }) {
         Repeating rows
       </h3>
       <div className="ds spacing-bucket-row" data-layout="repeating">
+        <p data-repeat-peer="body">
+          Review the machines and check that each host is ready. Verify the
+          network settings before proceeding with the next step.
+        </p>
         <div data-repeat-peer="navigation">
           <DesktopFrame
             title="Side Navigation repeating rows"
@@ -78,10 +83,6 @@ function RowComparison({ tier }: { readonly tier: Tier }) {
         <div data-repeat-peer="table">
           <MachineTablePeer kind="repeating" />
         </div>
-        <p data-repeat-peer="body">
-          Review the machines and check that each host is ready. Verify the
-          network settings before proceeding with the next step.
-        </p>
         <div data-repeating-row-guides="" aria-hidden="true" />
       </div>
     </section>
@@ -131,13 +132,25 @@ export const RepeatingRows: Story = {
   render: () => (
     <BucketPage
       rule="Compare the pitch of navigation, menu and table body rows."
-      why="Rows have equal padding above and below each label. The group aligns the first text baseline, and adjacent rows touch."
+      why="Rows touch and the group aligns their first baseline."
     >
       {(tier) => (
         <>
           <RowComparison tier={tier} />
-          <ProseListComparison />
-          <MixedDataTable />
+          <Row>
+            <Peer
+              name="Accordion headers"
+              target="summary"
+              controlField="36rem"
+            >
+              <AccordionExample />
+            </Peer>
+          </Row>
+          <details>
+            <summary>Native prose lists and mixed DataTable rows</summary>
+            <ProseListComparison />
+            <MixedDataTable />
+          </details>
         </>
       )}
     </BucketPage>

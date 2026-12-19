@@ -7,8 +7,8 @@ import {
 import { BucketPage, bucketStory, DesktopFrame, Peer, Row } from "./measure.js";
 
 const meta = {
-  id: "spacing-buckets-07-keylines",
-  title: "Spacing buckets/Layout/07 Composite spacing",
+  id: "spacing-buckets-03-layout-03-01-composite-spacing",
+  title: "Spacing buckets/03 Layout/03.01 Composite spacing",
   ...bucketStory,
 } satisfies Meta;
 
@@ -34,7 +34,7 @@ export const Keylines: Story = {
   render: () => (
     <BucketPage
       rule="The leading mark and its gap set the shared text line."
-      why="The vertical guide marks the center of the leading column. Compare the Accordion chevrons, top-level bullets, and navigation marks against it. Nested bullets are indented, and the RTL example mirrors the leading edge."
+      why="The guide marks the center of the leading column."
     >
       {(tier) => (
         <Row layout="stack" compositeMarkGuide>
@@ -103,7 +103,7 @@ export const Keylines: Story = {
             />
           </Peer>
           <Peer
-            name="SideNavigation with ContextSwitcher · expand Policies to see nested rows"
+            name="ContextSwitcher · expand Policies"
             measure="none"
             gridReference=".side-navigation-label"
           >
@@ -115,7 +115,7 @@ export const Keylines: Story = {
               rail
             />
           </Peer>
-          <Peer name="Ordered list · RTL, mirrored leading edge" measure="none">
+          <Peer name="Ordered list · RTL" measure="none">
             <div className="editorial">
               <ol dir="rtl" lang="ar-u-nu-arab" start={98}>
                 <li>تحقق من التحديثات المتاحة.</li>

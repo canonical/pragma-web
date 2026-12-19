@@ -130,20 +130,10 @@
 
 .bucket-gap-example {
   display: grid;
-  grid-template-columns: minmax(0, 20rem) minmax(0, 28rem);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-spacing-item-inline);
   align-items: start;
   padding-block: var(--ds-spacing-item-block);
-}
-
-.bucket-gap-example > p {
-  margin: 0;
-}
-
-@media (width < 620px) {
-  .bucket-gap-example {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .spacing-bucket-row[data-layout="stack"] {

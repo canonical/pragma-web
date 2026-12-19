@@ -20,8 +20,8 @@ import { SingleItemAccordion } from "./componentStories.js";
 import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
 
 const meta = {
-  id: "spacing-buckets-01-control-block",
-  title: "Spacing buckets/Insets/01 Control block",
+  id: "spacing-buckets-01-insets-01-01-control-block",
+  title: "Spacing buckets/01 Insets/01.01 Control block",
   ...bucketStory,
 } satisfies Meta;
 
@@ -52,7 +52,7 @@ export const ControlBlock: Story = {
   render: () => (
     <BucketPage
       rule="Standalone controls use symmetric block padding and close on the baseline grid."
-      why="Compare body text with these inspection samples on each row. They show the controls’ current spacing. Pink ticks mark text baselines or native controls’ CSS alignment baselines. Blue shows padding and orange shows trailing space."
+      why="Compare the text baseline and occupied height with body text."
     >
       {() => (
         <>
@@ -208,15 +208,6 @@ export const ControlBlock: Story = {
               <Button icon="edit" aria-label="Edit" />
             </Peer>
           </Row>
-          <details>
-            <summary>Control block comparisons still to add</summary>
-            <p>
-              ContextualMenu and DropdownButton rows, QueryInput suggestions,
-              DataViews Search and filters, AddFilterWalk, sheet options,
-              IconButtonStandIn, focused SkipLink, TokenTable search and legacy
-              input chrome.
-            </p>
-          </details>
         </>
       )}
     </BucketPage>
