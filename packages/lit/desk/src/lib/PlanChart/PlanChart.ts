@@ -9,14 +9,14 @@ import {
 import { customElement, property, state } from "lit/decorators.js";
 import { guard } from "lit/directives/guard.js";
 import { styleMap } from "lit/directives/style-map.js";
-import defaultTaskKinds from "./kinds.js";
 import {
   composePlan,
   enter,
   expand,
-  laddersOf,
+  graphsOf,
   type PlanManifest,
-} from "./ladders.js";
+} from "./graphs.js";
+import defaultTaskKinds from "./kinds.js";
 import layout from "./layout.js";
 import {
   analysePlan,
@@ -65,47 +65,47 @@ export default class PlanChart extends LitElement implements PlanChartProps {
   @state() private criticalOnly = false;
   @state() private sourceTasks: readonly PlanTask[] = [];
   @state() private sourceManifest?: PlanManifest;
-  /** The linked ladders stepped into, outermost first. */
+  /** The linked graphs stepped into, outermost first. */
   @state() private path: readonly string[] = [];
-  /** The linked ladders expanded in place. */
+  /** The linked graphs expanded in place. */
   @state() private expanded: readonly string[] = [];
   private get stated() {
     return this.tasks ? undefined : (this.manifest ?? this.sourceManifest);
   }
-  private get ladders() {
+  private get graphs() {
     const stated = this.stated;
     return stated && expand(stated, this.expanded);
   }
-  /** Expand a linked ladder in place, or collapse it back to its one node. */
+  /** Expand a linked graph in place, or collapse it back to its one node. */
   private unfold(name: string) {
     this.expanded = this.expanded.includes(name)
       ? this.expanded.filter((other) => other !== name)
       : [...this.expanded, name];
     this.selected = undefined;
   }
-  /** The expanded ladder a lane belongs to, if any. */
+  /** The expanded graph a lane belongs to, if any. */
   private lane(title: string) {
     const stated = this.stated;
     return this.expanded.find(
-      (name) => stated && laddersOf(stated).get(name)?.title === title,
+      (name) => stated && graphsOf(stated).get(name)?.title === title,
     );
   }
-  /** Step through a linked ladder's node into its own graph, or back out to a level. */
+  /** Step through a linked graph's node into its own graph, or back out to a level. */
   private go(path: readonly string[]) {
     this.path = path;
     this.selected = undefined;
   }
-  /** The title of the linked ladder being looked at, when inside one. */
+  /** The title of the linked graph being looked at, when inside one. */
   private get inside() {
     const name = this.path.at(-1);
-    const ladders = this.ladders;
-    return name && ladders
-      ? (laddersOf(ladders).get(name)?.title ?? name)
+    const graphs = this.graphs;
+    return name && graphs
+      ? (graphsOf(graphs).get(name)?.title ?? name)
       : undefined;
   }
   private opens(id: string) {
-    const ladders = this.ladders;
-    return !!ladders && laddersOf(ladders).has(id);
+    const graphs = this.graphs;
+    return !!graphs && graphsOf(graphs).has(id);
   }
   private plan = analysePlan([]);
   private sourceObserver?: MutationObserver;
@@ -139,11 +139,11 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       changed.has("path") ||
       changed.has("expanded")
     ) {
-      const ladders = this.ladders;
-      // Inside a linked ladder, it is drawn in full and the others are doorways.
+      const graphs = this.graphs;
+      // Inside a linked graph, it is drawn in full and the others are doorways.
       const inside = this.path.reduce(
         (manifest, name) => manifest && enter(manifest, name),
-        ladders,
+        graphs,
       );
       this.plan = analysePlan(
         this.tasks ??
@@ -172,7 +172,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     this.sourceError = "";
     if (root?.matches('script[type="application/json"]')) {
       try {
-        // A data block holds a task array, or a manifest of ladders.
+        // A data block holds a task array, or a manifest of graphs.
         const data = JSON.parse(root.textContent || "");
         this.sourceManifest = Array.isArray(data?.compose) ? data : undefined;
         this.sourceTasks = this.sourceManifest ? [] : data;
@@ -707,7 +707,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       <h3>${task.label}</h3>
       <small>${this.kind(task).label} · ${task.band}${task.period ? " · " + task.period : ""}</small>
       ${task.description ? html`<p>${task.description}</p>` : nothing}
-      ${this.opens(task.id) ? html`<p><button type="button" class="open-ladder" @click=${() => this.go([...this.path, task.id])}>Open this ladder ›</button></p>` : nothing}
+      ${this.opens(task.id) ? html`<p><button type="button" class="open-graph" @click=${() => this.go([...this.path, task.id])}>Open this graph ›</button></p>` : nothing}
       ${count && task.state !== "done" ? html`<p>Holds up <strong>${count}</strong> unfinished ${count === 1 ? "task" : "tasks"}.</p>` : nothing}
       ${graph.critical.has(task.id) ? html`<p class="critical">On the critical path</p>` : nothing}
       <dl>
@@ -749,7 +749,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     return html`<section aria-label=${this.label}>
       ${
         this.path.length
-          ? html`<nav class="ladders" aria-label="Ladders"><button type="button" class="back" @click=${() => this.go(this.path.slice(0, -1))}>← ${this.path.length > 1 ? (laddersOf(this.ladders ?? { compose: [] }).get(this.path[this.path.length - 2])?.title ?? this.path[this.path.length - 2]) : this.label}</button></nav>`
+          ? html`<nav class="graphs" aria-label="Task graphs"><button type="button" class="back" @click=${() => this.go(this.path.slice(0, -1))}>← ${this.path.length > 1 ? (graphsOf(this.graphs ?? { compose: [] }).get(this.path[this.path.length - 2])?.title ?? this.path[this.path.length - 2]) : this.label}</button></nav>`
           : nothing
       }
       ${this.toolbar(graph, done)}

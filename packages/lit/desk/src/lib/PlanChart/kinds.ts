@@ -29,9 +29,9 @@ const defaultTaskKinds = {
     color: "light-dark(#a1255a,#ffadd0)",
   },
   work: { label: "Work", symbol: "▭", color: "light-dark(#4a5560,#c3ccd6)" },
-  // A whole linked ladder, drawn as one node.
-  ladder: {
-    label: "Ladder",
+  // A whole linked graph, drawn as one node.
+  graph: {
+    label: "Task graph",
     symbol: "≡",
     color: "light-dark(#7a3b00,#ffc08a)",
   },

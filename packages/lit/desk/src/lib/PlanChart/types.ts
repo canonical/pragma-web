@@ -24,7 +24,7 @@ export interface PlanTask {
   acceptanceCriteria?: readonly string[];
   /** Absolute HTTP(S) URL of the pull request for this task. */
   pullRequest?: string;
-  /** A few words shown on the node itself, such as a linked ladder's "2 of 4". */
+  /** A few words shown on the node itself, such as a linked graph's "2 of 4". */
   summary?: string;
   /** Optional link back to the full task. */
   href?: string;
@@ -46,8 +46,8 @@ export interface PlanChartProps {
   label?: string;
   /** ID of the source table or application/json script. */
   source?: string;
-  /** Composed and linked ladders, already read. Takes precedence over a table, and gives way to explicit tasks. */
-  manifest?: import("./ladders.js").PlanManifest;
+  /** Composed and linked graphs, already read. Takes precedence over a table, and gives way to explicit tasks. */
+  manifest?: import("./graphs.js").PlanManifest;
   /** Explicit tasks take precedence over a table. Replace the array when editing it. */
   tasks?: readonly PlanTask[];
   /** Extend or replace individual default kinds, leaving the rest unchanged. */

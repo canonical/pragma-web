@@ -93,37 +93,40 @@ Criteria describe observable outcomes in the inspector. They do not change statu
 
 Use an absolute HTTP or HTTPS URL in `pullRequest` to show a review link alongside the task details. In a source table, include a visible link such as `<a data-pr href="https://github.com/canonical/pragma-web/pull/1927">PR #1927</a>` in the task row. The original source link remains available separately. The chart makes no API requests.
 
-## Ladders
+## Task graphs
 
-A plan can span several ladders kept by different people. Keep each ladder as one JSON file of facts, and draw tables and charts from the files. [`ladder.schema.json`](ladder.schema.json) describes a ladder and [`plan.schema.json`](plan.schema.json) the manifest that puts ladders together.
+A plan can span several task graphs kept by different people. A task graph is a set of work nodes and what each needs, in no particular order. Keep each one as a JSON file of facts, and draw tables and charts from the files. [`graph.schema.json`](graph.schema.json) describes a task graph and [`plan.schema.json`](plan.schema.json) the manifest that puts several together.
 
 ```json
-{ "ladder": "build", "title": "Build", "owner": "the builders",
-  "steps": [
+{ "graph": "build", "title": "Build", "owner": "the builders",
+  "nodes": [
     { "id": "B1", "kind": "code", "label": "Read a record", "needs": ["spec:S3"], "state": "open" },
-    { "id": "api", "kind": "ladder", "ladder": "api", "label": "The API ladder", "needs": ["B1"] },
+    { "id": "api", "kind": "graph", "graph": "api", "label": "The API", "needs": ["B1"] },
     { "id": "B2", "kind": "code", "label": "Ship", "needs": ["api:A4"], "state": "open" }
   ] }
 ```
 
-An id is local inside a file. A step of another ladder is written `ladder:id`. Steps may sit directly under `steps`, or under `bands` of `{ "name", "steps" }` to name workstreams.
+An id is local inside a file. A node of another graph is written `graph:id`. Nodes may sit directly under `nodes`, or under `bands` of `{ "name", "nodes" }` to name workstreams.
 
-Set `chart.manifest`, or put the same object in a data block, with every ladder already read. The chart makes no request.
+Set `chart.manifest`, or put the same object in a data block, with every graph already read. The chart makes no request.
 
 ```js
 chart.manifest = { title: "Build", compose: [spec, build], link: { api } };
 ```
 
-A manifest puts ladders together in two ways.
+A manifest puts task graphs together in two ways.
 
-- **`compose`** embeds: every step of those ladders is drawn in the same graph. Each task id is `ladder:id`.
-- **`link`** references from a distance: each of those ladders is one special node of kind `ladder`, a doorway to a whole other graph. The node shows how many of its steps are done. Double-click it, or press **Open this ladder** in its inspector, to step through and see that ladder's full graph in place. A button above the graph leads back. Inside, any other ladder its steps name is a doorway in turn.
-- **Expand in place.** The **+** on a linked ladder's node draws its steps in the same graph, in a lane of their own. What the node needed, the ladder's first steps need. What waited on the whole ladder waits on its last steps. The **−** on that lane collapses it back to one node. Nothing is lost either way, since both are views of the same manifest.
-- A step may wait on the whole linked ladder (`"needs": ["api"]`) or on one step inside it (`"needs": ["api:A4"]`). Both resolve to the one node. The inspector of the node names the step it is left at.
-- A step of kind `ladder` places the node in a composed ladder and states what it needs. A linked ladder that no step places is drawn on its own.
-- Join a linked ladder at one entry and leave it at one exit where you can. Several points are allowed and drawn like any other. The chart does not comment on them.
-- A `ladder:id` that names no composed or linked ladder is still a missing task.
+- **`compose`** embeds: every node of those graphs is drawn in the same chart. Each task id is `graph:id`.
+- **`link`** references from a distance: each of those graphs is one special node of kind `graph`, a doorway to a whole other graph. The node shows how many of its nodes are done.
+- **Step inside.** Double-click the doorway, or press **Open this graph** in its inspector, and the chart shows the linked graph in full, in place. A button above the chart leads back. Inside, any other graph its nodes name is a doorway in turn.
+- **Expand in place.** The **+** on the doorway draws the linked graph's nodes in the same chart, in a lane of their own. What the doorway needed, the linked graph's first nodes need. What waited on the whole graph waits on its last nodes. The **−** on that lane collapses it back to one node. Nothing is lost either way, since both are views of the same manifest.
+- A node may wait on the whole linked graph (`"needs": ["api"]`) or on one node inside it (`"needs": ["api:A4"]`). Both resolve to the doorway. Its inspector names the node it is left at.
+- A node of kind `graph` places the doorway in a composed graph and states what it needs. A linked graph that no node places is drawn on its own.
+- Join a linked graph at one entry and leave it at one exit where you can. Several points are allowed and drawn like any other. The chart does not comment on them.
+- A `graph:id` that names no composed or linked graph is still a missing task.
 
-In a table, a linked ladder is one row with `data-kind="ladder"` whose id is the ladder's name. Rows that need `name:id` resolve to it the same way.
+In a table, a linked graph is one row with `data-kind="graph"` whose id is the graph's name. Rows that need `name:id` resolve to it the same way.
 
-Not drawn yet: the step a need waits on is not written on the edge itself.
+A ladder is something else: one flattened ordering of a task graph, as a plan proposes it. These files carry no order, and the chart draws none.
+
+Not drawn yet: the node a need waits on is not written on the edge itself.

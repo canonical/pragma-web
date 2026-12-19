@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/canonical/pragma-web/blob/main/packages/lit/desk/src/lib/PlanChart/plan.schema.json",
-  "title": "A plan: which ladders are drawn together, and which stand as one node",
-  "description": "Every step of a composed ladder is drawn in one graph. Each linked ladder is drawn as one node. In a file the entries are paths to ladder files. The chart takes the same shape with each path replaced by the ladder it names.",
+  "title": "A plan: which graphs are drawn together, and which stand as one node",
+  "description": "Every step of a composed graph is drawn in one graph. Each linked graph is drawn as one node. In a file the entries are paths to graph files. The chart takes the same shape with each path replaced by the graph it names.",
   "type": "object",
   "required": ["compose"],
   "additionalProperties": false,
@@ -17,7 +17,7 @@
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "#/$defs/ladder"
+        "$ref": "#/$defs/graph"
       }
     },
     "link": {
@@ -26,19 +26,19 @@
         "pattern": "^[a-z][a-z0-9-]*$"
       },
       "additionalProperties": {
-        "$ref": "#/$defs/ladder"
+        "$ref": "#/$defs/graph"
       }
     }
   },
   "$defs": {
-    "ladder": {
+    "graph": {
       "anyOf": [
         {
           "type": "string",
-          "description": "A path to a ladder file."
+          "description": "A path to a graph file."
         },
         {
-          "$ref": "ladder.schema.json"
+          "$ref": "graph.schema.json"
         }
       ]
     }

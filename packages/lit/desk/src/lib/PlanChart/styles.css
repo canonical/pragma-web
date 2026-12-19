@@ -601,9 +601,9 @@ tbody th {
     height: 100% !important;
   }
 }
-/* A linked ladder is a doorway to a whole other graph, so its node is shaped
+/* A linked graph is a doorway to a whole other graph, so its node is shaped
    apart from a task: a rounded, doubled outline. */
-.node[data-kind="ladder"] {
+.node[data-kind="graph"] {
   border-style: double;
   border-width: 4px;
   border-radius: 1.5rem;
@@ -613,20 +613,20 @@ tbody th {
   font-weight: 400;
   color: var(--quiet);
 }
-.ladders {
+.graphs {
   display: flex;
   align-items: center;
   gap: var(--gap);
   padding-block: 0.5rem;
 }
-.ladders .back,
-.open-ladder {
+.graphs .back,
+.open-graph {
   display: inline-block;
   padding: 0.375rem 0.75rem;
   border: 1px solid var(--line);
   color: var(--accent);
 }
-/* Expand a linked ladder in place, and collapse it again from its lane. */
+/* Expand a linked graph in place, and collapse it again from its lane. */
 .expand,
 .collapse {
   display: grid;

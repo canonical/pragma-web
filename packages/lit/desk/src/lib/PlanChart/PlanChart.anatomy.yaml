@@ -10,15 +10,15 @@ node:
           - node:
               role: header
             relation: { cardinality: "0..1" }
-          # Shown inside a linked ladder: the way back out.
+          # Shown inside a linked graph: the way back out.
           - node:
               role: back button
             relation: { cardinality: "0..1" }
-          # Shown in the inspector of a linked ladder: the way in.
+          # Shown in the inspector of a linked graph: the way in.
           - node:
-              role: ladder door
+              role: graph door
             relation: { cardinality: "0..1" }
-          # On each linked ladder's node, and on the lane of each expanded one.
+          # On each linked graph's node, and on the lane of each expanded one.
           - node:
               role: expand button
             relation: { cardinality: "0..*" }

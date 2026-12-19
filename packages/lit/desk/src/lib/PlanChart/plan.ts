@@ -152,7 +152,7 @@ export function analysePlan(input: readonly PlanTask[]) {
     byId.set(task.id, task);
     children.set(task.id, []);
   }
-  // A linked ladder is one node. A need written ladder:id waits on a point
+  // A linked graph is one node. A need written graph:id waits on a point
   // inside it, so it resolves to that node and the point is remembered.
   const exits = new Map<string, Map<string, string[]>>();
   for (const task of tasks) {
@@ -161,7 +161,7 @@ export function analysePlan(input: readonly PlanTask[]) {
         task.needs.map((id) => {
           const colon = id.indexOf(":");
           const name = id.slice(0, colon);
-          if (byId.has(id) || colon < 1 || byId.get(name)?.kind !== "ladder")
+          if (byId.has(id) || colon < 1 || byId.get(name)?.kind !== "graph")
             return id;
           const points = exits.get(name) ?? new Map<string, string[]>();
           const point = id.slice(colon + 1);
@@ -173,7 +173,7 @@ export function analysePlan(input: readonly PlanTask[]) {
     ];
   }
   for (const task of tasks) {
-    if (task.kind !== "ladder") continue;
+    if (task.kind !== "graph") continue;
     const points = exits.get(task.id);
     if (points)
       task.description = [

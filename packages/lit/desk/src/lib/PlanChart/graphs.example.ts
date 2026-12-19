@@ -1,11 +1,11 @@
-import type { Ladder } from "./ladders.js";
+import type { TaskGraph } from "./graphs.js";
 
 // A specification, the build that follows it, and an API kept by another team.
-export const spec: Ladder = {
-  ladder: "spec",
+export const spec: TaskGraph = {
+  graph: "spec",
   title: "Specification",
   owner: "the writers",
-  steps: [
+  nodes: [
     {
       id: "S1",
       kind: "decision",
@@ -40,11 +40,11 @@ export const spec: Ladder = {
   ],
 };
 
-export const build: Ladder = {
-  ladder: "build",
+export const build: TaskGraph = {
+  graph: "build",
   title: "Build",
   owner: "the builders",
-  steps: [
+  nodes: [
     {
       id: "B1",
       kind: "infrastructure",
@@ -87,12 +87,12 @@ export const build: Ladder = {
   ],
 };
 
-export const api: Ladder = {
-  ladder: "api",
-  title: "The API ladder",
+export const api: TaskGraph = {
+  graph: "api",
+  title: "The API graph",
   owner: "the platform team",
   page: "#api",
-  steps: [
+  nodes: [
     { id: "A1", kind: "design", label: "Name the resources", state: "done" },
     {
       id: "A2",
@@ -118,19 +118,19 @@ export const api: Ladder = {
   ],
 };
 
-/** The build, with steps that hand over to the API ladder and wait on it. */
+/** The build, with nodes that hand over to the API graph and wait on it. */
 export const buildWithApi = (
   entry: string[],
   ...waits: [id: string, label: string, need: string][]
-): Ladder => ({
+): TaskGraph => ({
   ...build,
-  steps: [
-    ...(build.steps ?? []).filter((step) => step.id !== "B5"),
+  nodes: [
+    ...(build.nodes ?? []).filter((node) => node.id !== "B5"),
     {
       id: "api",
-      kind: "ladder",
-      ladder: "api",
-      label: "The API ladder",
+      kind: "graph",
+      graph: "api",
+      label: "The API graph",
       needs: entry,
     },
     ...waits.map(([id, label, need]) => ({

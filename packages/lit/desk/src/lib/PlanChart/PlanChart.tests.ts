@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { componentReleases, instrument } from "./portfolios.example.js";
 import "./PlanChart.js";
-import { api, build, buildWithApi, spec } from "./ladders.example.js";
-import { composePlan, enter, expand } from "./ladders.js";
+import { api, build, buildWithApi, spec } from "./graphs.example.js";
+import { composePlan, enter, expand } from "./graphs.js";
 import layout from "./layout.js";
 import { analysePlan, tasksFromTable } from "./plan.js";
 import type { PlanTask } from "./types.js";
@@ -428,8 +428,8 @@ it("keeps task buttons stable when regrouping and filtering large plans", async 
   }
 });
 
-describe("ladders", () => {
-  it("composes ladders into one graph with ids written ladder:id", () => {
+describe("graphs", () => {
+  it("composes graphs into one graph with ids written graph:id", () => {
     const { graph, issues } = analysePlan(
       composePlan({ compose: [spec, build] }),
     );
@@ -438,7 +438,7 @@ describe("ladders", () => {
     expect(graph?.byId.get("build:B5")?.band).toBe("Build");
     expect(graph?.byId.size).toBe(9);
   });
-  it("draws a linked ladder as one node and resolves needs on it and inside it", () => {
+  it("draws a linked graph as one node and resolves needs on it and inside it", () => {
     const manifest = {
       compose: [
         spec,
@@ -449,7 +449,7 @@ describe("ladders", () => {
     const { graph, issues } = analysePlan(composePlan(manifest));
     expect(issues).toEqual([]);
     const node = graph?.byId.get("api");
-    expect(node?.kind).toBe("ladder");
+    expect(node?.kind).toBe("graph");
     expect(node?.state).toBe("doing");
     expect(node?.href).toBe("#api");
     expect(node?.needs).toEqual(["build:B3"]);
@@ -462,7 +462,7 @@ describe("ladders", () => {
       Array.from(graph?.byId.keys() ?? []).some((id) => id.startsWith("api:")),
     ).toBe(false);
   });
-  it("draws a ladder joined at several points like any other", () => {
+  it("draws a graph joined at several points like any other", () => {
     const { graph, issues } = analysePlan(
       composePlan({
         compose: [
@@ -500,7 +500,7 @@ describe("ladders", () => {
     expect(graph).toBeUndefined();
     expect(issues).toEqual(["build:B6 needs missing task docs:D2."]);
   });
-  it("reads a manifest from a data block and a ladder row from a table", async () => {
+  it("reads a manifest from a data block and a graph row from a table", async () => {
     const data = document.createElement("script");
     data.type = "application/json";
     data.id = "plan-data";
@@ -523,14 +523,14 @@ describe("ladders", () => {
     );
     const table = document.createElement("table");
     table.innerHTML =
-      '<tr id="api" data-needs="" data-kind="ladder"><td><strong>API</strong></td></tr><tr id="B7" data-needs="api:A4"><td><strong>Ship</strong></td></tr>';
+      '<tr id="api" data-needs="" data-kind="graph"><td><strong>API</strong></td></tr><tr id="B7" data-needs="api:A4"><td><strong>Ship</strong></td></tr>';
     const { graph, issues } = analysePlan(tasksFromTable(table));
     expect(issues).toEqual([]);
     expect(graph?.byId.get("B7")?.needs).toEqual(["api"]);
     data.remove();
     chart.remove();
   });
-  it("steps through a linked ladder's node into its graph, and back", async () => {
+  it("steps through a linked graph's node into its graph, and back", async () => {
     const chart = document.createElement("desk-plan-chart");
     chart.manifest = {
       title: "Build",
@@ -548,13 +548,13 @@ describe("ladders", () => {
         (code) => code.textContent?.trim(),
       );
     const door = chart.shadowRoot?.querySelector<HTMLElement>(
-      '.node[data-kind="ladder"]',
+      '.node[data-kind="graph"]',
     );
     expect(door?.textContent).toContain("2 of 4");
     expect(ids()).toContain("build:B7");
     door?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
     await chart.updateComplete;
-    // Inside, the linked ladder is drawn step by step. No step of it names another ladder, so no doorway is drawn.
+    // Inside, the linked graph is drawn step by step. No step of it names another graph, so no doorway is drawn.
     expect(ids()).toEqual(["api:A1", "api:A2", "api:A3", "api:A4"]);
     const back = chart.shadowRoot?.querySelector<HTMLElement>(".back");
     expect(back?.textContent).toContain("Plan");
@@ -564,22 +564,22 @@ describe("ladders", () => {
     expect(ids()).toContain("api");
     chart.selected = "api";
     await chart.updateComplete;
-    chart.shadowRoot?.querySelector<HTMLElement>(".open-ladder")?.click();
+    chart.shadowRoot?.querySelector<HTMLElement>(".open-graph")?.click();
     await chart.updateComplete;
     expect(ids()).toHaveLength(4);
     chart.remove();
   });
-  it("draws the ladders a step names as doorways when inside a linked ladder", () => {
+  it("draws the graphs a step names as doorways when inside a linked graph", () => {
     const inside = enter({ compose: [spec, build], link: { api } }, "build");
     expect(inside.title).toBe("Build");
     const { graph, issues } = analysePlan(composePlan(inside, true));
     expect(issues).toEqual([]);
     // The build names steps of the specification, which is a doorway here. The API is not named, so it is left out.
-    expect(graph?.byId.get("spec")?.kind).toBe("ladder");
+    expect(graph?.byId.get("spec")?.kind).toBe("graph");
     expect(graph?.byId.has("api")).toBe(false);
     expect(graph?.byId.get("build:B2")?.needs).toEqual(["build:B1", "spec"]);
   });
-  it("expands a linked ladder in place and collapses it back to one node", async () => {
+  it("expands a linked graph in place and collapses it back to one node", async () => {
     const manifest = {
       compose: [
         spec,
@@ -589,7 +589,7 @@ describe("ladders", () => {
     };
     const open = analysePlan(composePlan(expand(manifest, ["api"])));
     expect(open.issues).toEqual([]);
-    // What the node needed, the ladder's first step needs. What waited on the whole ladder waits on its last step.
+    // What the node needed, the graph's first step needs. What waited on the whole graph waits on its last step.
     expect(open.graph?.byId.has("api")).toBe(false);
     expect(open.graph?.byId.get("api:A1")?.needs).toEqual(["build:B3"]);
     expect(open.graph?.byId.get("build:B6")?.needs).toEqual(["api:A4"]);
