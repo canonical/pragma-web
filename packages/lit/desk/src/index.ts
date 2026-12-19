@@ -1,3 +1,4 @@
+export * from "./lib/AnatomyStack/index.js";
 export * from "./lib/Frame/index.js";
 export * from "./lib/Gallery/index.js";
 export * from "./lib/GrammarTable/index.js";

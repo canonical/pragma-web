@@ -1,0 +1,212 @@
+:host {
+  --x: 0;
+  --y: 0;
+  --e: 0;
+  --t: 0;
+  --ink: var(--color-text, light-dark(#191d22, #f2f3f5));
+  --paper: var(--color-background, light-dark(#fff, #17191d));
+  --quiet: var(--color-text-muted, light-dark(oklch(0.5 0 0), oklch(0.64 0 0)));
+  --line: var(--color-border-muted, light-dark(#d5d9de, #444950));
+  --slot: var(
+    --color-text-link,
+    light-dark(oklch(0.5 0.145 256), oklch(0.64 0.155 256))
+  );
+  --component: var(
+    --color-text-link-visited,
+    light-dark(oklch(0.5 0.258 290), oklch(0.64 0.203 290))
+  );
+  display: grid;
+  grid-template-rows: auto minmax(24rem, 1fr) auto;
+  min-inline-size: 0;
+  color: var(--ink);
+  font:
+    var(--typography-text-secondary-font-size, 0.875rem) / 1.3
+    var(--typography-font-family-default, system-ui, sans-serif);
+}
+* {
+  box-sizing: border-box;
+}
+[part="controls"] {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block-end: 0.5rem;
+}
+.view {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+.view[aria-pressed="true"] {
+  border-color: var(--ink);
+  font-weight: 600;
+}
+[part="controls"],
+output {
+  color: var(--quiet);
+  min-block-size: 1.5rem;
+}
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+code {
+  font-family: var(--typography-font-family-code, ui-monospace, monospace);
+}
+.canvas {
+  position: relative;
+  padding: var(--dimension-400, 2rem);
+  overflow: hidden;
+  perspective: 2400px;
+  background: var(--color-background-container, light-dark(#f6f7f8, #101215));
+  touch-action: pan-y;
+}
+/* In 3D a drag turns the camera, on touch screens too. */
+:host([view="3d"]) .canvas {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+:host([dragging]) .canvas {
+  cursor: grabbing;
+}
+/* The camera orbits the middle of the stack: the scene first steps back by
+   half the stack's height, so the turn pivots on its centre. */
+.scene {
+  /* Out of the flow and centred on the canvas, so a drawing taller than the
+     canvas shrinks about the middle and does not push itself down. */
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  inline-size: min(100% - 2 * var(--dimension-400, 2rem), 52rem);
+  transform-style: preserve-3d;
+  transform: scale(calc(var(--fit, 1) * var(--z, 1) * (1 - var(--t) * 0.22)))
+    rotateX(calc(var(--y) * -72deg)) rotateY(calc(var(--x) * 72deg))
+    translateZ(calc(var(--e) * var(--levels, 1) * -2rem));
+}
+.part {
+  --tone: var(--line);
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--dimension-100, 0.5rem);
+  min-inline-size: 0;
+  min-block-size: 3.5rem;
+  padding: var(--dimension-100, 0.5rem);
+  border: var(--dimension-stroke-thickness-medium, 1px) solid var(--tone);
+  /* The design system's own corner. Its small radius is 0 today. */
+  border-radius: var(--dimension-radius-small, 0);
+  /* A little see-through, so lower layers show between the parts. */
+  background: color-mix(in oklab, var(--paper) 86%, transparent);
+  transform-style: preserve-3d;
+  /* Every nesting level floats one step above its parent. */
+  transform: translateZ(calc(var(--e) * var(--lift, 4rem)));
+  box-shadow: 0 calc(var(--e) * 0.5rem) calc(var(--e) * 1.25rem)
+    color-mix(in oklab, var(--ink) calc(var(--e) * 14%), transparent);
+  outline: none;
+}
+.scene > .part {
+  transform: none;
+}
+.part[data-optional] {
+  border-style: dashed;
+}
+.part:has(> .name > .slot) {
+  --tone: var(--slot);
+}
+.part.component {
+  --tone: var(--component);
+}
+.part.switch {
+  background: none;
+  border-style: dotted;
+}
+/* A repeated part shows two more of itself underneath. */
+.part[data-many]::before,
+.part[data-many]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: inherit;
+  border-radius: inherit;
+  background: inherit;
+  pointer-events: none;
+  transform: translate(0.25rem, 0.25rem)
+    translateZ(calc(var(--e) * -0.625rem - 1px));
+}
+.part[data-many]::after {
+  transform: translate(0.5rem, 0.5rem)
+    translateZ(calc(var(--e) * -1.25rem - 2px));
+}
+.part[data-inspected],
+.part:focus-visible {
+  --lift: 5rem;
+  border-color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .part {
+    transition:
+      transform 200ms ease,
+      border-color 200ms ease;
+  }
+}
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+small {
+  font-weight: 400;
+  font-size: 0.6875rem;
+  color: var(--quiet);
+}
+.slot {
+  color: var(--slot);
+}
+.parts {
+  /* Reset at every level, so a column does not flatten the rows inside it. */
+  --grow: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--dimension-100, 0.5rem);
+  transform-style: preserve-3d;
+}
+.parts > .part {
+  flex: var(--grow) 1 auto;
+}
+[role="alert"] {
+  color: var(
+    --color-text-error,
+    light-dark(oklch(0.5 0.172 24), oklch(0.64 0.195 24))
+  );
+}
+output {
+  max-block-size: 4.5rem;
+  overflow: auto;
+  padding-block-start: var(--dimension-050, 0.25rem);
+}
+/* An inline part has round corners and hugs its content. A block part is square and fills its row. */
+.part[data-inline] {
+  border-radius: 0.75rem;
+  justify-self: start;
+  align-self: start;
+}
+.parts > .part[data-inline] {
+  flex-grow: 0;
+}
+.layout,
+.position {
+  padding-inline: var(--dimension-050, 0.25rem);
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+}

@@ -112,5 +112,6 @@ Run bun run storybook for the shared Pragma Lit preview, including its theme, la
 | How do adjacent layers of a model relate? | [Layer stack](src/lib/LayerStack/README.md) |
 | Which layer handles each message? | [Request stack](src/lib/RequestStack/README.md) |
 | Which verbs apply to each entity and how are they invoked? | [Grammar table](src/lib/GrammarTable/README.md) |
+| What is a component made of, and how are its parts laid out? | [Anatomy stack](src/lib/AnatomyStack/README.md) |
 
 Keep the underlying account of the work in ordinary markup where possible. Each view accepts a fallback in its default slot. With valid data the rendered view replaces that slot.
