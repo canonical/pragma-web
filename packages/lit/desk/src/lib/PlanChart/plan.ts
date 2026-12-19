@@ -24,9 +24,9 @@ function status(text: string): TaskState {
     /^(doing|under way|building|in progress|built and reviewed)\b/i.test(text)
   )
     return "doing";
-  if (/^(owner|(open, )?with (the )?owner)\b/i.test(text)) return "owner";
-  if (/^(apart|set aside|cut|a side project|held)\b/i.test(text))
-    return "apart";
+  // Held is waiting on a decision only the owner can take. Set aside is parked.
+  if (/^(owner|held|(open, )?with (the )?owner)\b/i.test(text)) return "owner";
+  if (/^(apart|set aside|cut|a side project)\b/i.test(text)) return "apart";
   if (
     /^(planned|not started|proposed|approved|open|ready|waiting)\b/i.test(
       text,

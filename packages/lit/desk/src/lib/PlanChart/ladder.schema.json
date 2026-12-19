@@ -108,7 +108,7 @@
         },
         "state": {
           "type": "string",
-          "description": "Begins with done, doing, open or held. The chart also reads the longer wordings it reads from a table."
+          "description": "Begins with done, doing, open, held or set aside. Held is waiting on a decision only the owner can take. Set aside is deliberately parked. The chart also reads the longer wordings it reads from a table."
         },
         "ladder": {
           "$ref": "#/$defs/name",

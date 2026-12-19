@@ -485,6 +485,14 @@ describe("ladders", () => {
       "The api ladder is left at 2 points (A2, A4). One is recommended.",
     ]);
   });
+  it("reads held as waiting on the owner, not as set aside", () => {
+    const { graph } = analysePlan([
+      { id: "A", label: "Choose", state: "held" as never },
+      { id: "B", label: "Park", state: "set aside" as never },
+    ]);
+    expect(graph?.byId.get("A")?.state).toBe("owner");
+    expect(graph?.byId.get("B")?.state).toBe("apart");
+  });
   it("keeps the missing-task issue for a need that resolves nowhere", () => {
     const { graph, issues } = analysePlan(
       composePlan({
