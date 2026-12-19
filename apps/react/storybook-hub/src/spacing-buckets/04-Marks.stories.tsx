@@ -43,6 +43,20 @@ export const Marks: Story = {
           </Peer>
           <Peer
             {...markGap}
+            name="Radio to label"
+            target=".form-choices .option"
+          >
+            <Form onSubmit={submit} defaultValues={{ choice: "radio" }}>
+              <Field
+                name="choice"
+                inputType="choices"
+                label="Choice"
+                options={[{ value: "radio", label: "Radio" }]}
+              />
+            </Form>
+          </Peer>
+          <Peer
+            {...markGap}
             name="Switch to label"
             target=".field-toggle-control"
           >

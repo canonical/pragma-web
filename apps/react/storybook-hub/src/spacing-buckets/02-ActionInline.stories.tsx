@@ -1,5 +1,5 @@
 import { DataViews, QueryInput } from "@canonical/dataviews-react";
-import { Button, Tabs } from "@canonical/react-ds-global";
+import { Button, ContextualMenuItem, Tabs } from "@canonical/react-ds-global";
 import { SelectInput } from "@canonical/react-ds-global-form";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
@@ -106,6 +106,27 @@ export const ActionInline: Story = {
               controlField="20rem"
             >
               <SearchField />
+            </Peer>
+          </Row>
+          <Row>
+            <Peer
+              name="Menu item"
+              measure="inline"
+              axis="inline"
+              target=".contextual-menu-item"
+            >
+              <div role="menu" aria-label="Actions">
+                <ContextualMenuItem
+                  item={{
+                    key: "open",
+                    label: "Open",
+                    depth: 0,
+                    parentUrl: null,
+                  }}
+                  itemProps={{ role: "menuitem", tabIndex: -1 }}
+                  onSelect={() => undefined}
+                />
+              </div>
             </Peer>
           </Row>
         </>

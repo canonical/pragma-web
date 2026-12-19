@@ -1,5 +1,11 @@
 import { QueryInput } from "@canonical/dataviews-react";
-import { Badge, Button, Chip, Tabs } from "@canonical/react-ds-global";
+import {
+  Badge,
+  Button,
+  Chip,
+  ContextualMenuItem,
+  Tabs,
+} from "@canonical/react-ds-global";
 import {
   ColorInput,
   ComboboxInput,
@@ -156,6 +162,20 @@ export const ControlBlock: Story = {
                   ],
                 }}
               />
+            </Peer>
+            <Peer name="Menu item" target=".contextual-menu-item">
+              <div role="menu" aria-label="Actions">
+                <ContextualMenuItem
+                  item={{
+                    key: "open",
+                    label: "Open",
+                    depth: 0,
+                    parentUrl: null,
+                  }}
+                  itemProps={{ role: "menuitem", tabIndex: -1 }}
+                  onSelect={noop}
+                />
+              </div>
             </Peer>
             <Peer name="Accordion disclosure" target="summary">
               <SingleItemAccordion />
