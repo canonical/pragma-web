@@ -67,6 +67,10 @@
       "types": "./dist/types/lib/ColorMode/index.d.ts",
       "import": "./dist/esm/ColorMode.js"
     },
+    "./CodeSnippet": {
+      "types": "./dist/types/lib/CodeSnippet/index.d.ts",
+      "import": "./dist/esm/CodeSnippet.js"
+    },
     "./Outline": {
       "types": "./dist/types/lib/Outline/index.d.ts",
       "import": "./dist/esm/Outline.js"
@@ -133,6 +137,7 @@
   "dependencies": {
     "@canonical/ds-types": "^0.52.0",
     "@canonical/motion-control": "^0.52.0",
+    "highlight.js": "^11.11.1",
     "lit": "^3.3.2"
   }
 }

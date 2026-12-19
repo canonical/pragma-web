@@ -5,6 +5,11 @@ import "./index.js";
 
 const selectors: Record<string, string> = {
   "current page": "[aria-current=page]",
+  "code block": "pre",
+  code: "code",
+  "file name": ".filename",
+  "line numbers": ".lines",
+  "copy button": ".copy",
   "item link": "a",
   "grid button": "button",
   "track count": "output",

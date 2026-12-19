@@ -1,4 +1,5 @@
 export * from "./lib/Breadcrumbs/index.js";
+export * from "./lib/CodeSnippet/index.js";
 export * from "./lib/ColorMode/index.js";
 export * from "./lib/FontSelector/index.js";
 export * from "./lib/GridToggle/index.js";
