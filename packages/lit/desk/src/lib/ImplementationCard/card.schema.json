@@ -2,10 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/canonical/pragma-web/blob/main/packages/lit/desk/src/lib/ImplementationCard/card.schema.json",
   "title": "A card: one version of the specification of a unit of work",
-  "description": "Approval applies to this version. An amended card is a new version.",
+  "description": "Approval applies to this version. A card that supersedes it is a new version. Fields are shown in the order the card states them. A card may carry any other field as text or a list.",
   "type": "object",
   "required": ["unit", "version", "goal"],
-  "additionalProperties": false,
+  "additionalProperties": {
+    "$ref": "#/$defs/value"
+  },
   "properties": {
     "$schema": {
       "type": "string"
@@ -22,9 +24,39 @@
       "type": "string",
       "description": "Names this version within the unit."
     },
+    "kind": {
+      "type": "string",
+      "description": "What kind of work it is, such as pull request or decision."
+    },
     "goal": {
       "type": "string",
       "description": "The intended observable result."
+    },
+    "approvedBy": {
+      "type": "string",
+      "description": "Who approved this version. Without it the card authorises no work."
+    },
+    "supersedes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/reference"
+        }
+      ],
+      "description": "The earlier card this one replaces. The earlier card is kept."
+    },
+    "supersededBy": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/reference"
+        }
+      ],
+      "description": "The later card that replaces this one. A superseded card authorises no work."
     },
     "rationale": {
       "type": "string",
@@ -61,27 +93,10 @@
     },
     "governedBy": {
       "type": "array",
-      "description": "The decisions that govern this specification.",
       "items": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "object",
-            "required": ["label"],
-            "additionalProperties": false,
-            "properties": {
-              "label": {
-                "type": "string"
-              },
-              "href": {
-                "type": "string"
-              }
-            }
-          }
-        ]
-      }
+        "$ref": "#/$defs/entry"
+      },
+      "description": "The decisions that govern this specification."
     },
     "openQuestions": {
       "type": "array",
@@ -100,14 +115,44 @@
         "type": "string"
       },
       "description": "Possible adverse outcomes."
+    }
+  },
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "required": ["label"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "href": {
+          "type": "string"
+        }
+      }
     },
-    "approvedBy": {
-      "type": "string",
-      "description": "Who approved this version. Without it the card authorises no work."
+    "entry": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/reference"
+        }
+      ]
     },
-    "amends": {
-      "type": "string",
-      "description": "The version this card amends."
+    "value": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/entry"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entry"
+          }
+        }
+      ]
     }
   }
 }

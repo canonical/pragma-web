@@ -60,13 +60,17 @@ code {
 a {
   color: var(--color-text-link, light-dark(#154dbc, #a9c5ff));
 }
+.kind,
 .version,
 .approval {
   font-size: var(--typography-text-secondary-font-size, 0.875rem);
 }
+.kind,
+.version {
+  color: var(--quiet);
+}
 .version {
   margin-inline-start: auto;
-  color: var(--quiet);
 }
 /* Approval is the one thing a reader must not miss, so it reads as a word and a colour. */
 .approval {
@@ -75,22 +79,29 @@ a {
   font-weight: 600;
   color: var(--wait);
 }
-.approval[data-approved="true"] {
+.approval[data-state="approved"] {
   color: var(--go);
+}
+/* A superseded card is kept for the record and authorises nothing, so it steps back. */
+.approval[data-state="superseded"] {
+  color: var(--quiet);
+}
+[data-superseded] > :not(header) {
+  color: var(--quiet);
 }
 .goal {
   font-size: var(--typography-heading-4-font-size, 1.25rem);
   line-height: 1.35;
   max-inline-size: 60ch;
 }
-.rationale,
+p,
 li {
   max-inline-size: 68ch;
 }
 ul {
   padding-inline-start: 1.1rem;
 }
-section {
+.field {
   display: grid;
   gap: var(--dimension-050, 0.25rem);
   align-content: start;
@@ -100,31 +111,25 @@ section {
   gap: var(--dimension-200, 1rem);
 }
 @container (min-width: 40rem) {
-  .scopes:has(.out) {
+  .scopes:has([data-field="outOfScope"]):has([data-field="inScope"]) {
     grid-template-columns: 1fr 1fr;
   }
 }
-.out {
+[data-field="outOfScope"] {
   color: var(--quiet);
 }
-/* A decision still needed stops approval, so it sits above the scope. */
-.questions {
+/* A decision still needed stops approval, so it is marked wherever it sits. */
+[data-field="openQuestions"] {
   padding: var(--dimension-100, 0.5rem) var(--dimension-200, 1rem);
   border-inline-start: 3px solid var(--wait);
 }
-.questions h3 {
+[data-field="openQuestions"] h3 {
   color: var(--wait);
 }
-.depends ul,
-.rulings ul {
+.row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--dimension-050, 0.25rem) var(--dimension-200, 1rem);
   padding: 0;
   list-style: none;
-}
-.estimate strong {
-  font-size: var(--typography-text-secondary-font-size, 0.875rem);
-  color: var(--quiet);
-  margin-inline-end: var(--dimension-100, 0.5rem);
 }

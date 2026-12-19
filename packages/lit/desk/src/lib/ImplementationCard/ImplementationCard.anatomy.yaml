@@ -8,6 +8,8 @@ node:
         edges:
           - node: { role: unit reference }
             relation: { cardinality: "1" }
+          - node: { role: kind }
+            relation: { cardinality: "0..1" }
           - node: { role: version }
             relation: { cardinality: "1" }
           - node: { role: approval }
@@ -15,9 +17,6 @@ node:
       relation: { cardinality: "0..1" }
     - node: { role: goal }
       relation: { cardinality: "0..1" }
-    - node: { role: open question }
-      relation: { cardinality: "0..*" }
-    - node: { role: scope list }
-      relation: { cardinality: "0..*" }
-    - node: { role: acceptance criterion }
+    # One per field the card states, in the card's own order.
+    - node: { role: field }
       relation: { cardinality: "0..*" }

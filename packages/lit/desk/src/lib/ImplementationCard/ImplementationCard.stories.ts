@@ -5,6 +5,7 @@ import type { ImplementationCard } from "./types.js";
 
 interface Args {
   card: ImplementationCard;
+  labels?: Record<string, string>;
 }
 const card: ImplementationCard = {
   unit: "build:B2",
@@ -37,8 +38,8 @@ const meta = {
   component: "desk-implementation-card",
   parameters: { layout: "padded" },
   args: { card },
-  render: ({ card }) =>
-    html`<desk-implementation-card .card=${card} .hrefFor=${(unit: string) => "#" + unit} style="max-inline-size:56rem"></desk-implementation-card>`,
+  render: ({ card, labels }) =>
+    html`<desk-implementation-card .card=${card} .labels=${labels ?? {}} .hrefFor=${(unit: string) => "#" + unit} style="max-inline-size:56rem"></desk-implementation-card>`,
 } satisfies Meta<Args>;
 export default meta;
 type Story = StoryObj<Args>;
@@ -60,17 +61,68 @@ export const NeedsApproval: Story = {
   },
 };
 
-/** An amendment is a new version. Approval of the earlier version does not carry over. */
-export const Amendment: Story = {
+/** A card that supersedes an earlier version. Approval of the earlier version does not carry over. */
+export const Supersedes: Story = {
   args: {
     card: {
       ...card,
       version: "2",
-      amends: "1",
+      supersedes: { label: "version 1", href: "#version-1" },
       approvedBy: undefined,
       inScope: [...(card.inScope ?? []), "Reading several files at once"],
       outOfScope: ["Writing or editing records"],
       estimate: "4 days",
+    },
+  },
+};
+
+/** The earlier version, kept for the record. It says what replaced it and authorises no work. */
+export const Superseded: Story = {
+  args: {
+    card: { ...card, supersededBy: { label: "version 2", href: "#version-2" } },
+  },
+};
+
+/**
+ * A card with fields of its own, in its own order and under its own headings.
+ * Any field the element does not know is shown under its key, or under the
+ * heading the page gives it in `labels`.
+ */
+export const OwnFields: Story = {
+  args: {
+    labels: {
+      rationale: "Why now",
+      inScope: "Brings together",
+      outOfScope: "Leaves out",
+      acceptance: "Done when",
+      estimate: "Size",
+      dependsOn: "Waits for",
+      graphNodes: "Tasks of the graph",
+      openQuestions: "Open",
+    },
+    card: {
+      unit: "K2",
+      title: "The reader, for the page and then the command line",
+      version: "1",
+      kind: "pull request",
+      goal: "A record file is read through one function, and every reader shows the same fields.",
+      rationale:
+        "The page and the command line each read records today, and they disagree on dates.",
+      where: "A new package beside the page",
+      inScope: [
+        "One function that reads a record file",
+        "The page and the command line calling it",
+      ],
+      outOfScope: ["Writing records", "Reading over the network"],
+      acceptance: [
+        "Both readers show the same fields for the same file.",
+        "A file with one fault planted fails for that fault.",
+      ],
+      estimate: "Estimated 1,500 to 2,500 lines with tests. One pull request.",
+      dependsOn: ["K1"],
+      graphNodes: ["R", "B2", "T1"],
+      openQuestions: ["The package's name"],
+      risks: ["The date format was read from documentation, not tried."],
     },
   },
 };
