@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/canonical/pragma-web/blob/main/packages/lit/desk/src/lib/PlanChart/graph.schema.json",
+  "title": "A graph: the nodes of one plan, as facts",
+  "description": "One file per graph. An id is local inside a file. A node of another graph is written graph:id, a CURIE, so a JSON-LD context can be added later without changing the files. Tables and charts are views of these files.",
+  "type": "object",
+  "required": ["graph", "title"],
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "required": ["nodes"]
+    },
+    {
+      "required": ["bands"]
+    }
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "graph": {
+      "$ref": "#/$defs/name"
+    },
+    "title": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "string",
+      "description": "Who keeps this graph."
+    },
+    "page": {
+      "type": "string",
+      "description": "The page drawn from this file. A linked graph's node opens it."
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "bands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "nodes"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/node"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9.]*$"
+    },
+    "reference": {
+      "type": "string",
+      "description": "A node of this graph (id), a node of another (graph:id), or a whole linked graph (graph).",
+      "pattern": "^([a-z][a-z0-9-]*:)?[A-Za-z][A-Za-z0-9.-]*$"
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "type": "string",
+          "description": "A key of the chart's kinds, such as decision, design, code, work, infrastructure or graph."
+        },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "needs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reference"
+          },
+          "uniqueItems": true
+        },
+        "period": {
+          "type": "string"
+        },
+        "release": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "description": "Begins with done, doing, open, held or set aside. Held is waiting on a decision only the owner can take. Set aside is deliberately parked. The chart also reads the longer wordings it reads from a table."
+        },
+        "graph": {
+          "$ref": "#/$defs/name",
+          "description": "For kind graph: the linked graph this node stands for. Join a linked graph at one entry and leave it at one exit where you can. Several points are allowed and are not recommended."
+        }
+      }
+    }
+  }
+}

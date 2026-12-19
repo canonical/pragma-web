@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { componentReleases, instrument } from "./portfolios.example.js";
 import "./PlanChart.js";
+import { api, build, buildWithApi, spec } from "./graphs.example.js";
+import { composePlan, enter, expand } from "./graphs.js";
 import layout from "./layout.js";
 import { analysePlan, tasksFromTable } from "./plan.js";
 import type { PlanTask } from "./types.js";
@@ -424,4 +426,191 @@ it("keeps task buttons stable when regrouping and filtering large plans", async 
   } finally {
     chart.remove();
   }
+});
+
+describe("graphs", () => {
+  it("composes graphs into one graph with ids written graph:id", () => {
+    const { graph, issues } = analysePlan(
+      composePlan({ compose: [spec, build] }),
+    );
+    expect(issues).toEqual([]);
+    expect(graph?.byId.get("build:B2")?.needs).toEqual(["build:B1", "spec:S3"]);
+    expect(graph?.byId.get("build:B5")?.band).toBe("Build");
+    expect(graph?.byId.size).toBe(9);
+  });
+  it("draws a linked graph as one node and resolves needs on it and inside it", () => {
+    const manifest = {
+      compose: [
+        spec,
+        buildWithApi(["B3"], ["B6", "Store", "api"], ["B7", "Ship", "api:A4"]),
+      ],
+      link: { api },
+    };
+    const { graph, issues } = analysePlan(composePlan(manifest));
+    expect(issues).toEqual([]);
+    const node = graph?.byId.get("api");
+    expect(node?.kind).toBe("graph");
+    expect(node?.state).toBe("doing");
+    expect(node?.href).toBe("#api");
+    expect(node?.needs).toEqual(["build:B3"]);
+    expect(node?.description).toBe(
+      "2 of 4 done · kept by the platform team · Left at A4 for build:B7",
+    );
+    expect(graph?.byId.get("build:B6")?.needs).toEqual(["api"]);
+    expect(graph?.byId.get("build:B7")?.needs).toEqual(["api"]);
+    expect(
+      Array.from(graph?.byId.keys() ?? []).some((id) => id.startsWith("api:")),
+    ).toBe(false);
+  });
+  it("draws a graph joined at several points like any other", () => {
+    const { graph, issues } = analysePlan(
+      composePlan({
+        compose: [
+          spec,
+          buildWithApi(
+            ["B2", "B3"],
+            ["B6", "Read", "api:A2"],
+            ["B7", "Ship", "api:A4"],
+          ),
+        ],
+        link: { api },
+      }),
+    );
+    expect(issues).toEqual([]);
+    expect(graph).toBeDefined();
+    expect(graph?.byId.get("api")?.needs).toEqual(["build:B2", "build:B3"]);
+    expect(graph?.byId.get("api")?.description).toContain("Left at A2");
+    expect(graph?.byId.get("api")?.description).toContain("Left at A4");
+  });
+  it("reads held as waiting on the owner, not as set aside", () => {
+    const { graph } = analysePlan([
+      { id: "A", label: "Choose", state: "held" as never },
+      { id: "B", label: "Park", state: "set aside" as never },
+    ]);
+    expect(graph?.byId.get("A")?.state).toBe("owner");
+    expect(graph?.byId.get("B")?.state).toBe("apart");
+  });
+  it("keeps the missing-task issue for a need that resolves nowhere", () => {
+    const { graph, issues } = analysePlan(
+      composePlan({
+        compose: [spec, buildWithApi(["B3"], ["B6", "Publish", "docs:D2"])],
+        link: { api },
+      }),
+    );
+    expect(graph).toBeUndefined();
+    expect(issues).toEqual(["build:B6 needs missing task docs:D2."]);
+  });
+  it("reads a manifest from a data block and a graph row from a table", async () => {
+    const data = document.createElement("script");
+    data.type = "application/json";
+    data.id = "plan-data";
+    data.textContent = JSON.stringify({ compose: [spec, build] });
+    const chart = document.createElement("desk-plan-chart");
+    chart.source = "plan-data";
+    document.body.append(data, chart);
+    await chart.updateComplete;
+    expect(chart.shadowRoot?.querySelectorAll(".node")).toHaveLength(9);
+    chart.manifest = {
+      compose: [spec, buildWithApi(["B2", "B3"], ["B6", "Ship", "api:A4"])],
+      link: { api },
+    };
+    await chart.updateComplete;
+    expect(
+      chart.shadowRoot?.querySelector(".warnings, [role=alert]"),
+    ).toBeNull();
+    expect(chart.shadowRoot?.querySelectorAll(".node").length).toBeGreaterThan(
+      5,
+    );
+    const table = document.createElement("table");
+    table.innerHTML =
+      '<tr id="api" data-needs="" data-kind="graph"><td><strong>API</strong></td></tr><tr id="B7" data-needs="api:A4"><td><strong>Ship</strong></td></tr>';
+    const { graph, issues } = analysePlan(tasksFromTable(table));
+    expect(issues).toEqual([]);
+    expect(graph?.byId.get("B7")?.needs).toEqual(["api"]);
+    data.remove();
+    chart.remove();
+  });
+  it("steps through a linked graph's node into its graph, and back", async () => {
+    const chart = document.createElement("desk-plan-chart");
+    chart.manifest = {
+      title: "Build",
+      compose: [
+        spec,
+        buildWithApi(["B3"], ["B6", "Store", "api"], ["B7", "Ship", "api:A4"]),
+      ],
+      link: { api },
+    };
+    document.body.append(chart);
+    await chart.updateComplete;
+    const ids = () =>
+      Array.from(
+        chart.shadowRoot?.querySelectorAll(".node code") ?? [],
+        (code) => code.textContent?.trim(),
+      );
+    const door = chart.shadowRoot?.querySelector<HTMLElement>(
+      '.node[data-kind="graph"]',
+    );
+    expect(door?.textContent).toContain("2 of 4");
+    expect(ids()).toContain("build:B7");
+    door?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+    await chart.updateComplete;
+    // Inside, the linked graph is drawn step by step. No step of it names another graph, so no doorway is drawn.
+    expect(ids()).toEqual(["api:A1", "api:A2", "api:A3", "api:A4"]);
+    const back = chart.shadowRoot?.querySelector<HTMLElement>(".back");
+    expect(back?.textContent).toContain("Plan");
+    back?.click();
+    await chart.updateComplete;
+    expect(ids()).toContain("build:B7");
+    expect(ids()).toContain("api");
+    chart.selected = "api";
+    await chart.updateComplete;
+    chart.shadowRoot?.querySelector<HTMLElement>(".open-graph")?.click();
+    await chart.updateComplete;
+    expect(ids()).toHaveLength(4);
+    chart.remove();
+  });
+  it("draws the graphs a step names as doorways when inside a linked graph", () => {
+    const inside = enter({ compose: [spec, build], link: { api } }, "build");
+    expect(inside.title).toBe("Build");
+    const { graph, issues } = analysePlan(composePlan(inside, true));
+    expect(issues).toEqual([]);
+    // The build names steps of the specification, which is a doorway here. The API is not named, so it is left out.
+    expect(graph?.byId.get("spec")?.kind).toBe("graph");
+    expect(graph?.byId.has("api")).toBe(false);
+    expect(graph?.byId.get("build:B2")?.needs).toEqual(["build:B1", "spec"]);
+  });
+  it("expands a linked graph in place and collapses it back to one node", async () => {
+    const manifest = {
+      compose: [
+        spec,
+        buildWithApi(["B3"], ["B6", "Store", "api"], ["B7", "Ship", "api:A4"]),
+      ],
+      link: { api },
+    };
+    const open = analysePlan(composePlan(expand(manifest, ["api"])));
+    expect(open.issues).toEqual([]);
+    // What the node needed, the graph's first step needs. What waited on the whole graph waits on its last step.
+    expect(open.graph?.byId.has("api")).toBe(false);
+    expect(open.graph?.byId.get("api:A1")?.needs).toEqual(["build:B3"]);
+    expect(open.graph?.byId.get("build:B6")?.needs).toEqual(["api:A4"]);
+    expect(open.graph?.byId.get("build:B7")?.needs).toEqual(["api:A4"]);
+    expect(expand(expand(manifest, ["api"]), []).link).toEqual({});
+    expect(composePlan(expand(manifest, []))).toEqual(composePlan(manifest));
+
+    const chart = document.createElement("desk-plan-chart");
+    chart.manifest = manifest;
+    document.body.append(chart);
+    await chart.updateComplete;
+    const count = () => chart.shadowRoot?.querySelectorAll(".node").length;
+    const before = count();
+    chart.shadowRoot?.querySelector<HTMLElement>(".expand")?.click();
+    await chart.updateComplete;
+    expect(count()).toBe((before ?? 0) + 3);
+    expect(chart.shadowRoot?.querySelector(".expand")).toBeNull();
+    chart.shadowRoot?.querySelector<HTMLElement>(".collapse")?.click();
+    await chart.updateComplete;
+    expect(count()).toBe(before);
+    expect(chart.shadowRoot?.querySelector(".collapse")).toBeNull();
+    chart.remove();
+  });
 });
