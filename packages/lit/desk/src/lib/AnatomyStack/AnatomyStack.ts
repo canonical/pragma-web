@@ -216,7 +216,7 @@ export default class AnatomyStack
     const arranged = item.parts.length ? layout(styles) : "";
     const position = String(styles["layout.position"] ?? "");
     const placed = /^(absolute|fixed|sticky)$/.test(position);
-    return html`<div class="part ${item.kind}" style=${styleMap(declarations(styles, own))} tabindex="0" ?data-optional=${optional} ?data-many=${item.cardinality?.endsWith("*")} ?data-inline=${inline(styles)} ?data-inspected=${this.inspected === item} @pointerover=${inspect} @focus=${inspect}>
+    return html`<div class="part ${item.kind}" style=${styleMap(declarations(styles, own))} tabindex="0" ?data-optional=${optional} ?data-many=${item.cardinality?.endsWith("*")} ?data-inline=${inline(styles)} ?data-lifted=${/^(absolute|fixed)$/.test(position)} ?data-inspected=${this.inspected === item} @pointerover=${inspect} @focus=${inspect}>
       <span class="name">${item.label}${item.slot ? html`<small class="slot">slot ${item.slot}</small>` : nothing}${item.cardinality ? html`<small>${item.cardinality}</small>` : nothing}${arranged ? html`<small class="layout">${arranged}</small>` : nothing}${placed ? html`<small class="position">${position}</small>` : nothing}</span>
       ${item.parts.length ? html`<div class="parts" style=${styleMap(declarations({ ...flow, ...styles }, inner))}>${item.parts.map((child) => this.box(child))}</div>` : nothing}
     </div>`;

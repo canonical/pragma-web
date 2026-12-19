@@ -38,7 +38,7 @@ The drawing shows the general layout an anatomy states, and nothing else of its 
 | Stacked children | A part that has styles but names no `layout.type` is ordinary block flow, so its children stack. A part with no styles at all keeps a compact wrapped row. |
 | A child's place among its siblings | `layout.flex.*`, `layout.grid.column`, `layout.alignSelf`, and `size.width` when it fills |
 | Inline or block | A part whose `layout.type` starts with `inline` has round corners and hugs its content. A block part is square and fills its row. |
-| Out of the flow | A part with `layout.position` of `absolute`, `fixed` or `sticky` is tagged with that word. It is still drawn in its place in the tree. |
+| Out of the flow | A part with `layout.position` of `absolute`, `fixed` or `sticky` is tagged with that word and keeps its place in the tree. In 3D an `absolute` or `fixed` part floats one layer above its siblings. A `sticky` part still takes up room, so it stays level. |
 
 The component's own boxes use the design system's spacing and stroke tokens.
 

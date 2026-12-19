@@ -210,3 +210,11 @@ output {
   border: 1px solid var(--line);
   border-radius: 0.25rem;
 }
+/* An absolute or fixed part is out of the flow, so in 3D it floats one layer
+   above its siblings. A sticky part still takes up room and stays level. */
+.part[data-lifted] {
+  --lift: 8rem;
+}
+.part[data-lifted]:is([data-inspected], :focus-visible) {
+  --lift: 9rem;
+}

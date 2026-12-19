@@ -152,6 +152,7 @@ it("marks inline and positioned parts and names each container's layout", async 
     "sticky",
   );
   const button = root?.querySelector<HTMLElement>(".part");
+  expect(root?.hasAttribute("data-lifted")).toBe(false);
   expect(button?.hasAttribute("data-inline")).toBe(true);
   expect(button?.querySelector(".layout")).toBeNull();
   expect(button?.style.background).toBe("");
@@ -176,4 +177,29 @@ it("zooms with the wheel and restores the size on double-click", async () => {
   const left = new WheelEvent("wheel", { deltaY: -400, cancelable: true });
   canvas?.dispatchEvent(left);
   expect(left.defaultPrevented).toBe(false);
+});
+
+it("lifts absolute and fixed parts, and leaves a sticky part level", async () => {
+  const el = document.createElement("desk-anatomy-stack");
+  const child = (role: string, position: string) => ({
+    node: { role, styles: { "layout.position": position } },
+    relation: { cardinality: "1" },
+  });
+  el.anatomy = {
+    node: {
+      role: "page",
+      edges: [
+        child("spinner", "absolute"),
+        child("tooltip", "fixed"),
+        child("header", "sticky"),
+      ],
+    },
+  };
+  document.body.append(el);
+  await el.updateComplete;
+  const lifted = Array.from(
+    el.shadowRoot?.querySelectorAll(".part .part") ?? [],
+    (part) => part.hasAttribute("data-lifted"),
+  );
+  expect(lifted).toEqual([true, true, false]);
 });
