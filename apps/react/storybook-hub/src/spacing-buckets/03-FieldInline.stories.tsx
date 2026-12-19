@@ -51,7 +51,7 @@ export const FieldInline: Story = {
             Field inset · <code>spacing.inset.input.inline</code> ·{" "}
             {tier === "site" ? 16 : 12}px
           </h3>
-          <Row layout="stack" useBodyBaseline>
+          <Row useBodyBaseline>
             <FieldPeer name="Text input">
               <TextInput aria-label="Name" defaultValue="Ada Lovelace" />
             </FieldPeer>

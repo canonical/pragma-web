@@ -50,7 +50,7 @@ export const ActionInline: Story = {
             <code>spacing.inset.action.inline</code> ·{" "}
             {tier === "site" ? 16 : 12}px
           </h3>
-          <Row layout="stack">
+          <Row>
             <Peer {...inlineInset} name="Button">
               <Button>Save</Button>
             </Peer>
@@ -107,8 +107,6 @@ export const ActionInline: Story = {
             >
               <SearchField />
             </Peer>
-          </Row>
-          <Row>
             <Peer
               name="Menu item"
               measure="inline"

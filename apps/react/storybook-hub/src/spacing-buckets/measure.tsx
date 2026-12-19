@@ -871,7 +871,6 @@ export function Row({
 }
 
 export const inlineInset = {
-  aside: true,
   axis: "inline",
   measure: "inline",
 } as const;

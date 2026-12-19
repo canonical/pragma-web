@@ -28,7 +28,7 @@ export const Marks: Story = {
       why="Compare the gap between each mark and its label."
     >
       {(tier) => (
-        <Row layout="stack">
+        <Row>
           <Peer {...markGap} name="Edit icon to label" target=".button">
             <Button icon="edit">Edit</Button>
           </Peer>
