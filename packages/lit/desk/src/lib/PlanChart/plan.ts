@@ -98,7 +98,6 @@ export function analysePlan(input: readonly PlanTask[]) {
   const invalid = (message: string) => ({
     tasks: [] as Task[],
     issues: [message],
-    warnings: [] as string[],
     graph: undefined,
   });
   if (!Array.isArray(input)) return invalid("Expected a JSON array of tasks.");
@@ -155,7 +154,6 @@ export function analysePlan(input: readonly PlanTask[]) {
   }
   // A linked ladder is one node. A need written ladder:id waits on a point
   // inside it, so it resolves to that node and the point is remembered.
-  const warnings: string[] = [];
   const exits = new Map<string, Map<string, string[]>>();
   for (const task of tasks) {
     task.needs = [
@@ -187,15 +185,6 @@ export function analysePlan(input: readonly PlanTask[]) {
       ]
         .filter(Boolean)
         .join(" · ");
-    // One entry and one exit are recommended. More is drawn, and said.
-    if (task.needs.length > 1)
-      warnings.push(
-        `The ${task.id} ladder is joined at ${task.needs.length} points (${task.needs.join(", ")}). One is recommended.`,
-      );
-    if ((points?.size ?? 0) > 1)
-      warnings.push(
-        `The ${task.id} ladder is left at ${points?.size} points (${[...(points?.keys() ?? [])].join(", ")}). One is recommended.`,
-      );
   }
   for (const task of tasks) {
     for (const id of task.needs) {
@@ -204,7 +193,7 @@ export function analysePlan(input: readonly PlanTask[]) {
       else issues.push(`${task.id} needs missing task ${id}.`);
     }
   }
-  if (issues.length) return { tasks, issues, warnings, graph: undefined };
+  if (issues.length) return { tasks, issues, graph: undefined };
   const ordered = tasks.filter((task) => !task.needs.length);
   const remaining = new Map(tasks.map((t) => [t.id, t.needs.length]));
   for (const task of ordered) {
@@ -218,7 +207,7 @@ export function analysePlan(input: readonly PlanTask[]) {
   if (ordered.length !== tasks.length) {
     const affected = tasks.filter((t) => remaining.get(t.id)).map((t) => t.id);
     issues.push(`A dependency cycle prevents ordering ${affected.join(", ")}.`);
-    return { tasks, issues, warnings, graph: undefined };
+    return { tasks, issues, graph: undefined };
   }
 
   const unfinished = (id: string) => byId.get(id)?.state !== "done";
@@ -267,7 +256,6 @@ export function analysePlan(input: readonly PlanTask[]) {
   return {
     tasks,
     issues,
-    warnings,
     graph: { byId, children, ordered, impact, critical, total, progress },
   };
 }

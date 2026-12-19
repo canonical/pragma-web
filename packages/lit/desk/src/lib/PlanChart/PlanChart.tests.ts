@@ -430,11 +430,10 @@ it("keeps task buttons stable when regrouping and filtering large plans", async 
 
 describe("ladders", () => {
   it("composes ladders into one graph with ids written ladder:id", () => {
-    const { graph, issues, warnings } = analysePlan(
+    const { graph, issues } = analysePlan(
       composePlan({ compose: [spec, build] }),
     );
     expect(issues).toEqual([]);
-    expect(warnings).toEqual([]);
     expect(graph?.byId.get("build:B2")?.needs).toEqual(["build:B1", "spec:S3"]);
     expect(graph?.byId.get("build:B5")?.band).toBe("Build");
     expect(graph?.byId.size).toBe(9);
@@ -447,9 +446,8 @@ describe("ladders", () => {
       ],
       link: { api },
     };
-    const { graph, issues, warnings } = analysePlan(composePlan(manifest));
+    const { graph, issues } = analysePlan(composePlan(manifest));
     expect(issues).toEqual([]);
-    expect(warnings).toEqual([]);
     const node = graph?.byId.get("api");
     expect(node?.kind).toBe("ladder");
     expect(node?.state).toBe("doing");
@@ -464,8 +462,8 @@ describe("ladders", () => {
       Array.from(graph?.byId.keys() ?? []).some((id) => id.startsWith("api:")),
     ).toBe(false);
   });
-  it("warns about several join points and still orders the graph", () => {
-    const { graph, issues, warnings } = analysePlan(
+  it("draws a ladder joined at several points like any other", () => {
+    const { graph, issues } = analysePlan(
       composePlan({
         compose: [
           spec,
@@ -480,10 +478,9 @@ describe("ladders", () => {
     );
     expect(issues).toEqual([]);
     expect(graph).toBeDefined();
-    expect(warnings).toEqual([
-      "The api ladder is joined at 2 points (build:B2, build:B3). One is recommended.",
-      "The api ladder is left at 2 points (A2, A4). One is recommended.",
-    ]);
+    expect(graph?.byId.get("api")?.needs).toEqual(["build:B2", "build:B3"]);
+    expect(graph?.byId.get("api")?.description).toContain("Left at A2");
+    expect(graph?.byId.get("api")?.description).toContain("Left at A4");
   });
   it("reads held as waiting on the owner, not as set aside", () => {
     const { graph } = analysePlan([
@@ -518,8 +515,11 @@ describe("ladders", () => {
       link: { api },
     };
     await chart.updateComplete;
-    expect(chart.shadowRoot?.querySelector(".warnings")?.textContent).toContain(
-      "joined at 2 points",
+    expect(
+      chart.shadowRoot?.querySelector(".warnings, [role=alert]"),
+    ).toBeNull();
+    expect(chart.shadowRoot?.querySelectorAll(".node").length).toBeGreaterThan(
+      5,
     );
     const table = document.createElement("table");
     table.innerHTML =

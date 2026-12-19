@@ -44,7 +44,7 @@ export const Linked: Story = {
   },
 };
 
-/** Joining a linked ladder at several points is drawn, with a warning. One entry and one exit are recommended. */
+/** A linked ladder joined and left at several points. It is drawn like any other. One entry and one exit are recommended in the documentation only. */
 export const SeveralPoints: Story = {
   args: {
     manifest: {

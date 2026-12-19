@@ -601,13 +601,3 @@ tbody th {
     height: 100% !important;
   }
 }
-/* A warning is drawn with the graph. An issue replaces it. */
-.warnings {
-  padding: var(--gap);
-  font-size: 0.875rem;
-  color: var(--warning);
-  border-inline-start: 3px solid currentColor;
-}
-.warnings p {
-  margin: 0;
-}

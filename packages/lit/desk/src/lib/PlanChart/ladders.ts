@@ -12,7 +12,11 @@ export interface LadderStep {
   owner?: string;
   state?: string;
   description?: string;
-  /** For kind `ladder`: the linked ladder this step stands for. */
+  /**
+   * For kind `ladder`: the linked ladder this step stands for.
+   * Join a linked ladder at one entry and leave it at one exit where you can.
+   * Several points are allowed and drawn, and are not recommended.
+   */
   ladder?: string;
 }
 

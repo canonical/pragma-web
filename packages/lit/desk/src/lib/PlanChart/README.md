@@ -118,7 +118,7 @@ chart.manifest = { title: "Build", compose: [spec, build], link: { api } };
 - **`link`** draws each of those ladders as one node of kind `ladder`. The node shows how many of its steps are done and who keeps it, and links to its `page`.
 - A step may wait on the whole linked ladder (`"needs": ["api"]`) or on one step inside it (`"needs": ["api:A4"]`). Both resolve to the one node. The inspector of the node names the step it is left at.
 - A step of kind `ladder` places the node in a composed ladder and states what it needs. A linked ladder that no step places is drawn on its own.
-- One entry and one exit are recommended. A linked ladder joined or left at several points is drawn, with a warning above the graph.
+- Join a linked ladder at one entry and leave it at one exit where you can. Several points are allowed and drawn like any other. The chart does not comment on them.
 - A `ladder:id` that names no composed or linked ladder is still a missing task.
 
 In a table, a linked ladder is one row with `data-kind="ladder"` whose id is the ladder's name. Rows that need `name:id` resolve to it the same way.

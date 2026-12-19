@@ -658,7 +658,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
   }
 
   protected render() {
-    const { tasks, graph, issues, warnings } = this.plan;
+    const { tasks, graph, issues } = this.plan;
     if (this.sourceError || (!tasks.length && issues.length))
       return html`<p role="alert">${this.sourceError || issues[0]}</p><slot></slot>`;
     if (!tasks.length)
@@ -682,7 +682,6 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       visible[0];
     return html`<section aria-label=${this.label}>
       ${this.toolbar(graph, done)}
-      ${warnings.length ? html`<div class="warnings" role="status">${warnings.map((warning) => html`<p>${warning}</p>`)}</div>` : nothing}
       ${this.criticalOnly ? html`<p class="trail">${[...graph.critical].join(" → ")} · ${graph.total} remaining units</p>` : nothing}
       ${
         task
