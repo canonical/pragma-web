@@ -1,10 +1,17 @@
 import { DataViews, QueryInput } from "@canonical/dataviews-react";
-import { Button, ContextualMenuItem, Tabs } from "@canonical/react-ds-global";
+import { Button, Tabs } from "@canonical/react-ds-global";
 import { SelectInput } from "@canonical/react-ds-global-form";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import useMachineProvider from "../../../../../packages/react/dataviews/src/storybook/machines/hooks/useMachineProvider.js";
-import { BucketPage, bucketStory, inlineInset, Peer, Row } from "./measure.js";
+import {
+  BucketPage,
+  bucketStory,
+  DesktopFrame,
+  inlineInset,
+  Peer,
+  Row,
+} from "./measure.js";
 
 const meta = {
   id: "spacing-buckets-01-insets-01-02-action-inline",
@@ -111,20 +118,14 @@ export const ActionInline: Story = {
               name="Menu item"
               measure="inline"
               axis="inline"
-              target=".contextual-menu-item"
+              target=".contextual-menu__surface > .contextual-menu-item:first-child"
             >
-              <div role="menu" aria-label="Actions">
-                <ContextualMenuItem
-                  item={{
-                    key: "open",
-                    label: "Open",
-                    depth: 0,
-                    parentUrl: null,
-                  }}
-                  itemProps={{ role: "menuitem", tabIndex: -1 }}
-                  onSelect={() => undefined}
-                />
-              </div>
+              <DesktopFrame
+                title="ContextualMenu"
+                className={tier}
+                storyId="global-components-contextualmenu--default"
+                blockSize="18rem"
+              />
             </Peer>
           </Row>
         </>

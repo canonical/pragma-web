@@ -1,11 +1,5 @@
 import { QueryInput } from "@canonical/dataviews-react";
-import {
-  Badge,
-  Button,
-  Chip,
-  ContextualMenuItem,
-  Tabs,
-} from "@canonical/react-ds-global";
+import { Badge, Button, Chip, Tabs } from "@canonical/react-ds-global";
 import {
   ColorInput,
   ComboboxInput,
@@ -23,7 +17,7 @@ import {
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { SingleItemAccordion } from "./componentStories.js";
-import { BucketPage, bucketStory, Peer, Row } from "./measure.js";
+import { BucketPage, bucketStory, DesktopFrame, Peer, Row } from "./measure.js";
 
 const meta = {
   id: "spacing-buckets-01-insets-01-01-control-block",
@@ -60,7 +54,7 @@ export const ControlBlock: Story = {
       rule="Standalone controls use symmetric block padding and close on the baseline grid."
       why="Compare the text baseline and occupied height with body text."
     >
-      {() => (
+      {(tier) => (
         <>
           <h3 className="h5">Actions and indicators</h3>
           <Row layout="control">
@@ -163,19 +157,16 @@ export const ControlBlock: Story = {
                 }}
               />
             </Peer>
-            <Peer name="Menu item" target=".contextual-menu-item">
-              <div role="menu" aria-label="Actions">
-                <ContextualMenuItem
-                  item={{
-                    key: "open",
-                    label: "Open",
-                    depth: 0,
-                    parentUrl: null,
-                  }}
-                  itemProps={{ role: "menuitem", tabIndex: -1 }}
-                  onSelect={noop}
-                />
-              </div>
+            <Peer
+              name="Menu item"
+              target=".contextual-menu__surface > .contextual-menu-item:first-child"
+            >
+              <DesktopFrame
+                title="ContextualMenu"
+                className={tier}
+                storyId="global-components-contextualmenu--default"
+                blockSize="18rem"
+              />
             </Peer>
             <Peer name="Accordion disclosure" target="summary">
               <SingleItemAccordion />
