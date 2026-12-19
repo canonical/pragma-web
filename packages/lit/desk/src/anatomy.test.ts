@@ -5,6 +5,11 @@ import "./index.js";
 
 const selectors: Record<string, string> = {
   "current page": "[aria-current=page]",
+  "unit reference": "header .unit",
+  version: ".version",
+  approval: ".approval",
+  field: ".field",
+  kind: "header .kind",
   "code block": "pre",
   code: "code",
   "file name": ".filename",
@@ -219,6 +224,18 @@ describe("Anatomy contracts", () => {
             },
             ".plate",
             2,
+          ],
+          ImplementationCard: [
+            {
+              card: {
+                unit: "B1",
+                version: "1",
+                goal: "Set up",
+                acceptance: ["It runs."],
+              },
+            },
+            ".field li",
+            1,
           ],
           GrammarTable: [
             {

@@ -71,6 +71,10 @@
       "types": "./dist/types/lib/CodeSnippet/index.d.ts",
       "import": "./dist/esm/CodeSnippet.js"
     },
+    "./ImplementationCard": {
+      "types": "./dist/types/lib/ImplementationCard/index.d.ts",
+      "import": "./dist/esm/ImplementationCard.js"
+    },
     "./Outline": {
       "types": "./dist/types/lib/Outline/index.d.ts",
       "import": "./dist/esm/Outline.js"

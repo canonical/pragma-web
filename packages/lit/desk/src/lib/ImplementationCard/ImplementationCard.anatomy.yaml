@@ -1,0 +1,22 @@
+node:
+  uri: apps.component.desk_implementation_card
+  edges:
+    - node: { role: fallback }
+      relation: { slotName: default, cardinality: "0..*" }
+    - node:
+        role: header
+        edges:
+          - node: { role: unit reference }
+            relation: { cardinality: "1" }
+          - node: { role: kind }
+            relation: { cardinality: "0..1" }
+          - node: { role: version }
+            relation: { cardinality: "1" }
+          - node: { role: approval }
+            relation: { cardinality: "1" }
+      relation: { cardinality: "0..1" }
+    - node: { role: goal }
+      relation: { cardinality: "0..1" }
+    # One per field the card states, in the card's own order.
+    - node: { role: field }
+      relation: { cardinality: "0..*" }
