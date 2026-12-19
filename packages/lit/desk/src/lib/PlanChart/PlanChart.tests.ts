@@ -631,7 +631,7 @@ describe("layout", () => {
     const { nodes, height } = layout(graph, tasks);
     const xs = [
       ...new Set(tasks.slice(1, 6).map((t) => nodes.get(t.id)?.x ?? 0)),
-    ];
+    ].sort((a, b) => a - b);
     expect(xs).toHaveLength(2);
     expect(xs[1] - xs[0]).toBe(196 + 24);
     // Three rows in place of five.
@@ -663,5 +663,26 @@ describe("layout", () => {
     expect(first?.d.startsWith("M" + ((nodes.get("A")?.x ?? 0) + 196))).toBe(
       true,
     );
+  });
+  it("moves tasks within their step so that lines turn less", () => {
+    // In the given order B sits level with A, and C, which alone leads on to D, does not.
+    const { graph, tasks } = analysePlan([
+      { id: "X", label: "Other start" },
+      { id: "A", label: "Start" },
+      { id: "B", label: "Side", needs: ["X"] },
+      { id: "C", label: "Main", needs: ["A"] },
+      { id: "D", label: "End", needs: ["C"] },
+    ]);
+    if (!graph) throw new Error("No graph");
+    const { nodes, links } = layout(graph, tasks);
+    const y = (id: string) => nodes.get(id)?.y;
+    expect(y("C")).toBe(y("A"));
+    expect(y("B")).toBe(y("X"));
+    expect(y("D")).toBe(y("C"));
+    // Every line is straight: no turn anywhere.
+    expect(links.filter((link) => link.d.includes("Q"))).toEqual([]);
+    // A step keeps its tasks in its own column and its own rows.
+    expect(nodes.get("B")?.x).toBe(nodes.get("C")?.x);
+    expect(new Set([y("B"), y("C")]).size).toBe(2);
   });
 });
