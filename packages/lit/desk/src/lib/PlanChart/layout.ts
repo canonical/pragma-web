@@ -8,6 +8,8 @@ const row = nodeHeight + 24;
 const heading = 30;
 // More than this many tasks at one step of one lane are set in two columns.
 const tall = 2;
+// Under each lane runs a channel for the lines that go further than the next step.
+const bus = 20;
 // Two columns of the same step sit close, so they read as one block.
 const gap = 24;
 
@@ -19,6 +21,8 @@ interface Position {
   /** Which column of its step the task sits in, and how many its lane uses there. */
   column: number;
   columns: number;
+  /** Where the channel under its lane runs. */
+  under: number;
 }
 
 type Point = [x: number, y: number];
@@ -145,6 +149,8 @@ export default function layout(
     rows: number;
     column: number;
     row: number;
+    /** Where the lane's channel for long lines runs. */
+    under: number;
   }
   const places = new Map<string, Place>();
   const piles: string[][] = [];
@@ -159,6 +165,10 @@ export default function layout(
     const deep = (level: number) =>
       Math.ceil((steps.get(level)?.length ?? 1) / split(band, level));
     const rows = Math.max(1, ...[...steps.keys()].map(deep));
+    // In a step of two columns the first column sits half a row lower, like
+    // bricks, so every task faces a clear way through to its neighbours.
+    const bricks = [...steps.keys()].some((level) => split(band, level) === 2);
+    const under = top + heading + rows * row + (bricks ? row / 2 : 0) + bus / 2;
     for (const [level, pile] of steps) {
       const columns = split(band, level);
       pile.forEach((task, index) => {
@@ -170,22 +180,28 @@ export default function layout(
           rows,
           column: Math.floor(index / deep(level)),
           row: index % deep(level),
+          under,
         });
       });
       piles.push(pile.map((task) => task.id));
     }
-    height += heading + rows * row;
+    height = under + bus / 2;
     return { band, top, tasks };
   });
   const width = Math.max(0, left[levels] ?? 0);
 
   const position = (place: Place): Position => ({
     x: inset + left[place.level] + place.column * (nodeWidth + gap),
-    y: place.top + heading + place.row * row,
+    y:
+      place.top +
+      heading +
+      place.row * row +
+      (place.columns === 2 && place.column === 0 ? row / 2 : 0),
     task: place.task,
     level: place.level,
     column: place.column,
     columns: place.columns,
+    under: place.under,
   });
 
   // Each task keeps a channel of its own in the gutter after its step, and one
@@ -209,24 +225,18 @@ export default function layout(
         // Every line into a task arrives at the middle of its edge, so the
         // arrowheads sit at one height.
         const ty = target.y + nodeHeight / 2;
-        const last = source.column === source.columns - 1;
         const out = after(source.level) + slot(source);
         const into = before(target.level) - slot(target);
         const points: Point[] = [[x, y]];
-        if (last && target.level === source.level + 1 && target.column === 0) {
-          // The next step: across the gutter in one move.
+        if (target.level === source.level + 1) {
+          // The next step: across the gutter in one move. Bricks leave a
+          // clear way through a step of two columns at every task's height.
           points.push([out, y], [out, ty]);
         } else {
-          // Further away: along the gutter under the source's row, clear of every task.
-          const under = source.y + nodeHeight + 8 + 4 * (source.level % 3);
-          const down = last ? out : x + gap / 2;
-          points.push([down, y], [down, under], [into, under]);
-          if (target.column === 0) points.push([into, ty]);
-          else {
-            // Into the second column of a step: over its row, then down beside it.
-            const over = target.y - 12;
-            points.push([into, over], [tx - gap / 2, over], [tx - gap / 2, ty]);
-          }
+          // Further away: down the gutter to the channel under the source's
+          // lane, along it, and up the gutter before the target.
+          const along = source.under + 3 * ((source.level % 3) - 1);
+          points.push([out, y], [out, along], [into, along], [into, ty]);
         }
         points.push([tx - 5, ty]);
         routes.push({

@@ -634,8 +634,18 @@ describe("layout", () => {
     ].sort((a, b) => a - b);
     expect(xs).toHaveLength(2);
     expect(xs[1] - xs[0]).toBe(196 + 24);
-    // Three rows in place of five.
-    expect(height).toBe(30 + 3 * 72);
+    // Three rows in place of five, half a row for the bricks, and the channel under the lane.
+    expect(height).toBe(30 + 3 * 72 + 36 + 20);
+    // The first column sits half a row below the second, like bricks.
+    const ys = (x: number) =>
+      tasks
+        .slice(1, 6)
+        .map((t) => nodes.get(t.id))
+        .filter((node) => node?.x === x)
+        .map((node) => (node?.y ?? 0) - 30)
+        .sort((a, b) => a - b);
+    expect(ys(xs[0]).every((y) => y % 72 === 36)).toBe(true);
+    expect(ys(xs[1]).every((y) => y % 72 === 0)).toBe(true);
     expect(nodes.get("C")?.x).toBeGreaterThan(xs[1] + 196);
     const short = analysePlan(many(2));
     if (!short.graph) throw new Error("No graph");

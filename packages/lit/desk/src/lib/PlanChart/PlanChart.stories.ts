@@ -329,102 +329,35 @@ export const FromJson: Story = {
   ])}></script>`,
 };
 
-const pile: PlanTask[] = [
+const five: PlanTask[] = [
+  { id: "S", label: "Agree the scope", kind: "decision", state: "done" },
+  { id: "P1", label: "Draw the cover", kind: "design", needs: ["S"] },
+  { id: "P2", label: "Write the guide", needs: ["S"], state: "doing" },
+  { id: "P3", label: "Record the demo", kind: "experiment", needs: ["S"] },
+  { id: "P4", label: "Translate the guide", needs: ["S"] },
+  { id: "P5", label: "Build the index", kind: "infra", needs: ["S"] },
   {
-    id: "K1",
-    label: "Vocabulary",
-    band: "Pull requests",
-    kind: "pull-request",
-    state: "owner",
-  },
-  {
-    id: "K2",
-    label: "Plugin",
-    band: "Pull requests",
-    kind: "pull-request",
-    needs: ["K1"],
-  },
-  {
-    id: "K4",
-    label: "Adapter and fold",
-    band: "Pull requests",
-    kind: "pull-request",
-    needs: ["K1"],
-  },
-  {
-    id: "K6",
-    label: "Decisions as data",
-    band: "Pull requests",
-    kind: "pull-request",
-    needs: ["K1"],
-  },
-  {
-    id: "K3",
-    label: "Collector",
-    band: "Pull requests",
-    kind: "pull-request",
-    needs: ["K2"],
-  },
-  {
-    id: "K11",
-    label: "Page per session",
-    band: "Pull requests",
-    kind: "pull-request",
-    needs: ["K4"],
-  },
-  {
-    id: "K5",
-    label: "Other carriers",
-    band: "Pull requests",
-    kind: "pull-request",
-    needs: ["K1", "K4"],
-  },
-  {
-    id: "K12",
-    label: "Offline copy",
-    band: "Pull requests",
-    kind: "pull-request",
-    needs: ["K2"],
-  },
-  {
-    id: "K8",
-    label: "Codebook",
-    band: "Decisions",
+    id: "E",
+    label: "Publish",
     kind: "decision",
-    state: "owner",
+    needs: ["P1", "P2", "P3", "P4", "P5"],
   },
-  {
-    id: "K7",
-    label: "Principles",
-    band: "Decisions",
-    kind: "decision",
-    needs: ["K6"],
-  },
-  {
-    id: "K9",
-    label: "Questions coded",
-    band: "Studies",
-    kind: "experiment",
-    needs: ["K6", "K8"],
-  },
-  {
-    id: "K10",
-    label: "The first run",
-    band: "Studies",
-    kind: "experiment",
-    needs: ["K2", "K4", "K9"],
-  },
+  { id: "T", label: "Announce", kind: "pull-request", needs: ["E", "P2"] },
 ];
 /**
- * More than two tasks at one step of a lane are set in two columns, so the
- * graph does not grow tall. Every edge is one smooth line with its own channel
- * and its own port, and the selected task's whole path is lit.
+ * Look at the second step: it has five tasks. One column would be five rows
+ * tall, so they are set in two columns, like bricks, with the first column
+ * half a row lower. Every task then faces a clear way through: the lines into
+ * the second column run straight between the tasks of the first.
+ *
+ * The line from Write the guide to Announce skips a step, so it runs in the
+ * channel under the lane. Every line into Publish arrives at one point.
  */
-export const Piles: StoryObj<PlanChartProps> = {
+export const StepInTwoColumns: StoryObj<PlanChartProps> = {
   args: {
-    label: "Twelve cards",
-    tasks: pile,
-    selected: "K4",
+    label: "A step of five tasks",
+    tasks: five,
+    selected: "P2",
     hideInspector: true,
   },
 };
