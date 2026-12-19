@@ -47,8 +47,39 @@ const steps = (ladder: Ladder) => [
 const done = (state?: string) =>
   /^(done|met|merged|closed|ruled)\b/i.test(state ?? "");
 
-/** Draw every step of the composed ladders in one graph, and each linked ladder as one node. */
-export function composePlan(manifest: PlanManifest): PlanTask[] {
+/** Every ladder a manifest knows, composed or linked, by name. */
+export function laddersOf(manifest: PlanManifest) {
+  return new Map<string, Ladder>([
+    ...manifest.compose.map((ladder) => [ladder.ladder, ladder] as const),
+    ...Object.entries(manifest.link ?? {}),
+  ]);
+}
+
+/**
+ * Step through a linked ladder's node into its own graph. Inside, that ladder
+ * is drawn step by step and every other ladder becomes a doorway in turn.
+ */
+export function enter(manifest: PlanManifest, name: string): PlanManifest {
+  const ladders = laddersOf(manifest);
+  const ladder = ladders.get(name);
+  if (!ladder) return manifest;
+  ladders.delete(name);
+  return {
+    title: ladder.title,
+    compose: [ladder],
+    link: Object.fromEntries(ladders),
+  };
+}
+
+/**
+ * Draw every step of the composed ladders in one graph, and each linked ladder
+ * as one node: a doorway to a whole other graph. With `referenced`, a linked
+ * ladder that no step names is left out.
+ */
+export function composePlan(
+  manifest: PlanManifest,
+  referenced = false,
+): PlanTask[] {
   const link = manifest.link ?? {};
   const tasks: PlanTask[] = [];
   const stated = new Set<string>();
@@ -66,6 +97,7 @@ export function composePlan(manifest: PlanManifest): PlanTask[] {
       needs,
       period: step?.period ?? step?.release,
       href: ladder?.page,
+      summary: ladder ? `${complete} of ${all.length}` : undefined,
       state: (!ladder
         ? step?.state
         : complete === all.length && all.length
@@ -114,6 +146,11 @@ export function composePlan(manifest: PlanManifest): PlanTask[] {
       });
     }
   }
-  for (const name of Object.keys(link)) if (!stated.has(name)) node(name);
+  const named = (name: string) =>
+    tasks.some((task) =>
+      task.needs?.some((id) => id === name || id.startsWith(name + ":")),
+    );
+  for (const name of Object.keys(link))
+    if (!stated.has(name) && (!referenced || named(name))) node(name);
   return tasks;
 }

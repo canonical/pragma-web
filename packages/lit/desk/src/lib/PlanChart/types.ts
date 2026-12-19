@@ -24,6 +24,8 @@ export interface PlanTask {
   acceptanceCriteria?: readonly string[];
   /** Absolute HTTP(S) URL of the pull request for this task. */
   pullRequest?: string;
+  /** A few words shown on the node itself, such as a linked ladder's "2 of 4". */
+  summary?: string;
   /** Optional link back to the full task. */
   href?: string;
   /** Positive remaining effort in a common unit. Every unfinished task defaults to one. */

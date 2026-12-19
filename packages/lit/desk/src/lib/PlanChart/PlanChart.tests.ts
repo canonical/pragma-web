@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { componentReleases, instrument } from "./portfolios.example.js";
 import "./PlanChart.js";
 import { api, build, buildWithApi, spec } from "./ladders.example.js";
-import { composePlan } from "./ladders.js";
+import { composePlan, enter } from "./ladders.js";
 import layout from "./layout.js";
 import { analysePlan, tasksFromTable } from "./plan.js";
 import type { PlanTask } from "./types.js";
@@ -529,5 +529,54 @@ describe("ladders", () => {
     expect(graph?.byId.get("B7")?.needs).toEqual(["api"]);
     data.remove();
     chart.remove();
+  });
+  it("steps through a linked ladder's node into its graph, and back", async () => {
+    const chart = document.createElement("desk-plan-chart");
+    chart.manifest = {
+      title: "Build",
+      compose: [
+        spec,
+        buildWithApi(["B3"], ["B6", "Store", "api"], ["B7", "Ship", "api:A4"]),
+      ],
+      link: { api },
+    };
+    document.body.append(chart);
+    await chart.updateComplete;
+    const ids = () =>
+      Array.from(
+        chart.shadowRoot?.querySelectorAll(".node code") ?? [],
+        (code) => code.textContent?.trim(),
+      );
+    const door = chart.shadowRoot?.querySelector<HTMLElement>(
+      '.node[data-kind="ladder"]',
+    );
+    expect(door?.textContent).toContain("2 of 4");
+    expect(ids()).toContain("build:B7");
+    door?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+    await chart.updateComplete;
+    // Inside, the linked ladder is drawn step by step. No step of it names another ladder, so no doorway is drawn.
+    expect(ids()).toEqual(["api:A1", "api:A2", "api:A3", "api:A4"]);
+    const back = chart.shadowRoot?.querySelector<HTMLElement>(".back");
+    expect(back?.textContent).toContain("Plan");
+    back?.click();
+    await chart.updateComplete;
+    expect(ids()).toContain("build:B7");
+    expect(ids()).toContain("api");
+    chart.selected = "api";
+    await chart.updateComplete;
+    chart.shadowRoot?.querySelector<HTMLElement>(".open-ladder")?.click();
+    await chart.updateComplete;
+    expect(ids()).toHaveLength(4);
+    chart.remove();
+  });
+  it("draws the ladders a step names as doorways when inside a linked ladder", () => {
+    const inside = enter({ compose: [spec, build], link: { api } }, "build");
+    expect(inside.title).toBe("Build");
+    const { graph, issues } = analysePlan(composePlan(inside, true));
+    expect(issues).toEqual([]);
+    // The build names steps of the specification, which is a doorway here. The API is not named, so it is left out.
+    expect(graph?.byId.get("spec")?.kind).toBe("ladder");
+    expect(graph?.byId.has("api")).toBe(false);
+    expect(graph?.byId.get("build:B2")?.needs).toEqual(["build:B1", "spec"]);
   });
 });

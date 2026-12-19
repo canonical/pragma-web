@@ -601,3 +601,28 @@ tbody th {
     height: 100% !important;
   }
 }
+/* A linked ladder is a doorway to a whole other graph, so its node is shaped
+   apart from a task: a rounded, doubled outline. */
+.node[data-kind="ladder"] {
+  border-style: double;
+  border-width: 4px;
+  border-radius: 1.5rem;
+  padding-inline: 0.75rem;
+}
+.node-name small {
+  font-weight: 400;
+  color: var(--quiet);
+}
+.ladders {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding-block: 0.5rem;
+}
+.ladders .back,
+.open-ladder {
+  display: inline-block;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--line);
+  color: var(--accent);
+}

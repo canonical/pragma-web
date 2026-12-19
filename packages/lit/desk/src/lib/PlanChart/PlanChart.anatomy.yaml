@@ -10,6 +10,14 @@ node:
           - node:
               role: header
             relation: { cardinality: "0..1" }
+          # Shown inside a linked ladder: the way back out.
+          - node:
+              role: back button
+            relation: { cardinality: "0..1" }
+          # Shown in the inspector of a linked ladder: the way in.
+          - node:
+              role: ladder door
+            relation: { cardinality: "0..1" }
           - node:
               role: navigation
               edges:

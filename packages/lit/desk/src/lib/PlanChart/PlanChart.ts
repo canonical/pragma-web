@@ -10,7 +10,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import { guard } from "lit/directives/guard.js";
 import { styleMap } from "lit/directives/style-map.js";
 import defaultTaskKinds from "./kinds.js";
-import { composePlan, type PlanManifest } from "./ladders.js";
+import { composePlan, enter, laddersOf, type PlanManifest } from "./ladders.js";
 import layout from "./layout.js";
 import {
   analysePlan,
@@ -58,6 +58,29 @@ export default class PlanChart extends LitElement implements PlanChartProps {
   @property({ reflect: true }) selected?: string;
   @state() private criticalOnly = false;
   @state() private sourceTasks: readonly PlanTask[] = [];
+  @state() private sourceManifest?: PlanManifest;
+  /** The linked ladders stepped into, outermost first. */
+  @state() private path: readonly string[] = [];
+  private get ladders() {
+    return this.tasks ? undefined : (this.manifest ?? this.sourceManifest);
+  }
+  /** Step through a linked ladder's node into its own graph, or back out to a level. */
+  private go(path: readonly string[]) {
+    this.path = path;
+    this.selected = undefined;
+  }
+  /** The title of the linked ladder being looked at, when inside one. */
+  private get inside() {
+    const name = this.path.at(-1);
+    const ladders = this.ladders;
+    return name && ladders
+      ? (laddersOf(ladders).get(name)?.title ?? name)
+      : undefined;
+  }
+  private opens(id: string) {
+    const ladders = this.ladders;
+    return !!ladders && laddersOf(ladders).has(id);
+  }
   private plan = analysePlan([]);
   private sourceObserver?: MutationObserver;
 
@@ -85,11 +108,21 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       changed.has("tasks") ||
       changed.has("manifest") ||
       changed.has("source") ||
-      changed.has("sourceTasks")
+      changed.has("sourceTasks") ||
+      changed.has("sourceManifest") ||
+      changed.has("path")
     ) {
+      const ladders = this.ladders;
+      // Inside a linked ladder, it is drawn in full and the others are doorways.
+      const inside = this.path.reduce(
+        (manifest, name) => manifest && enter(manifest, name),
+        ladders,
+      );
       this.plan = analysePlan(
         this.tasks ??
-          (this.manifest ? composePlan(this.manifest) : this.sourceTasks),
+          (inside
+            ? composePlan(inside, this.path.length > 0)
+            : this.sourceTasks),
       );
     }
     const selected = this.selected
@@ -114,9 +147,8 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       try {
         // A data block holds a task array, or a manifest of ladders.
         const data = JSON.parse(root.textContent || "");
-        this.sourceTasks = Array.isArray(data?.compose)
-          ? composePlan(data)
-          : data;
+        this.sourceManifest = Array.isArray(data?.compose) ? data : undefined;
+        this.sourceTasks = this.sourceManifest ? [] : data;
       } catch {
         this.sourceError =
           "Invalid plan JSON. Check the syntax of the task array.";
@@ -352,7 +384,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
   };
   private toolbar(graph: PlanGraph, done: number) {
     return html`<header>
-      <h2>${this.label}</h2>
+      <h2>${this.inside ?? this.label}</h2>
       <div class="summary">
         <progress aria-label="Completed tasks" value=${done} max=${this.plan.tasks.length}></progress>
         <span>${done} of ${this.plan.tasks.length} done</span>
@@ -520,10 +552,12 @@ export default class PlanChart extends LitElement implements PlanChartProps {
           const visible = !!position;
           const kind = this.kind(task);
           const progress = graph.progress(task);
-          return html`<button type="button" class=${visible ? "node" : nothing} ?hidden=${!visible} data-state=${progress} aria-pressed=${active === task.id}
+          return html`<button type="button" class=${visible ? "node" : nothing} ?hidden=${!visible} data-state=${progress} data-kind=${task.kind ?? nothing} aria-pressed=${active === task.id} @dblclick=${() => {
+            if (this.opens(task.id)) this.go([...this.path, task.id]);
+          }}
           aria-description=${task.period ? "Period " + task.period : nothing} title=${task.label} style=${styleMap({ left: x === undefined ? undefined : `${x}px`, top: y === undefined ? undefined : `${y}px`, "--kind": kind.color })} @click=${() => this.choose(task.id)}>
           <span class="node-top"><code>${task.id}</code><span class="kind"><span aria-hidden="true">${kind.symbol}</span> ${kind.label}</span></span>
-          <span class="node-name">${task.label}</span>
+          <span class="node-name">${task.label}${task.summary ? html` <small>${task.summary}</small>` : nothing}</span>
           ${this.badge(progress)}
         </button>`;
         });
@@ -642,6 +676,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       <h3>${task.label}</h3>
       <small>${this.kind(task).label} · ${task.band}${task.period ? " · " + task.period : ""}</small>
       ${task.description ? html`<p>${task.description}</p>` : nothing}
+      ${this.opens(task.id) ? html`<p><button type="button" class="open-ladder" @click=${() => this.go([...this.path, task.id])}>Open this ladder ›</button></p>` : nothing}
       ${count && task.state !== "done" ? html`<p>Holds up <strong>${count}</strong> unfinished ${count === 1 ? "task" : "tasks"}.</p>` : nothing}
       ${graph.critical.has(task.id) ? html`<p class="critical">On the critical path</p>` : nothing}
       <dl>
@@ -681,6 +716,11 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       visible.find((t) => graph.progress(t) === "planned") ??
       visible[0];
     return html`<section aria-label=${this.label}>
+      ${
+        this.path.length
+          ? html`<nav class="ladders" aria-label="Ladders"><button type="button" class="back" @click=${() => this.go(this.path.slice(0, -1))}>← ${this.path.length > 1 ? (laddersOf(this.ladders ?? { compose: [] }).get(this.path[this.path.length - 2])?.title ?? this.path[this.path.length - 2]) : this.label}</button></nav>`
+          : nothing
+      }
       ${this.toolbar(graph, done)}
       ${this.criticalOnly ? html`<p class="trail">${[...graph.critical].join(" → ")} · ${graph.total} remaining units</p>` : nothing}
       ${

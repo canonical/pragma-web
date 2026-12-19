@@ -19,14 +19,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<Args>;
 
-/** Two ladders drawn as one graph. A need on a step of the other ladder is written `spec:S3`. */
+/** Two ladders embedded in the same graph. A need on a step of the other ladder is written `spec:S3`. */
 export const Composed: Story = {
   args: {
     manifest: { title: "Specification and build", compose: [spec, build] },
   },
 };
 
-/** A linked ladder is one node, with its progress and who keeps it. One step waits on the whole ladder (`api`), another on one step inside it (`api:A4`). */
+/** A linked ladder is referenced from a distance: one special node that is a doorway to a whole other graph. Double-click it, or open it from its inspector, to see that ladder in full, then go back. One step waits on the whole ladder (`api`), another on one step inside it (`api:A4`). */
 export const Linked: Story = {
   args: {
     manifest: {
