@@ -22,6 +22,8 @@ import {
 import styles from "./styles.css?inline";
 import type { DeskItem, MenuProps, Presentation } from "./types.js";
 
+const DAY = 24 * 60 * 60 * 1000;
+
 /** A searchable list of desk links with independently expanding and drill-down branches. */
 @customElement("desk-menu")
 export default class Menu extends LitElement implements MenuProps {
@@ -40,6 +42,8 @@ export default class Menu extends LitElement implements MenuProps {
   private active?: Entry;
   private list: Entry[] = [];
   private desktopCollapsed = false;
+  private width?: number;
+  private widthSet?: number;
   private savedScroll = 0;
   private readonly narrow = window.matchMedia?.("(max-width:45rem)");
   private resized = () => this.restoreWidth();
@@ -110,6 +114,11 @@ export default class Menu extends LitElement implements MenuProps {
   }
   protected override willUpdate(changed: PropertyValues<this>) {
     if (changed.has("storageKey") || !this.hasUpdated) this.restore();
+    // The reader's width applies to the open side panel only. Collapsed or as a drawer, the stylesheet decides.
+    this.style.inlineSize =
+      this.width && !this.collapsed && !this.inDrawer()
+        ? this.width + "px"
+        : "";
     if (
       changed.has("items") ||
       changed.has("base") ||
@@ -130,6 +139,12 @@ export default class Menu extends LitElement implements MenuProps {
       if (typeof prefs.collapsed === "boolean")
         this.desktopCollapsed = prefs.collapsed;
       this.collapsed = this.inDrawer() || this.desktopCollapsed;
+      // A chosen width lasts a day, then the stylesheet's width returns.
+      this.width =
+        typeof prefs.width === "number" && Date.now() - prefs.widthSet < DAY
+          ? prefs.width
+          : undefined;
+      this.widthSet = this.width === undefined ? undefined : prefs.widthSet;
       if (Array.isArray(prefs.expanded))
         this.expanded = new Set(prefs.expanded);
     } catch {}
@@ -147,11 +162,52 @@ export default class Menu extends LitElement implements MenuProps {
         this.storageKey,
         JSON.stringify({
           collapsed: this.desktopCollapsed,
+          width: this.width,
+          widthSet: this.widthSet,
           expanded: [...this.expanded],
         }),
       );
     } catch {}
   }
+  private get limits() {
+    return { min: 192, max: Math.max(192, Math.min(640, innerWidth * 0.6)) };
+  }
+  private resize(width?: number, keep = true) {
+    const { min, max } = this.limits;
+    this.width =
+      width === undefined
+        ? undefined
+        : Math.round(Math.min(max, Math.max(min, width)));
+    this.widthSet = this.width === undefined ? undefined : Date.now();
+    this.requestUpdate();
+    if (keep) this.save();
+  }
+  private drag = (event: PointerEvent) => {
+    const handle = event.currentTarget as HTMLElement;
+    if (event.type === "pointerdown")
+      handle.setPointerCapture?.(event.pointerId);
+    else if (!handle.hasPointerCapture?.(event.pointerId)) return;
+    const box = this.getBoundingClientRect();
+    const rtl = getComputedStyle(this).direction === "rtl";
+    this.resize(
+      rtl ? box.right - event.clientX : event.clientX - box.left,
+      false,
+    );
+  };
+  private nudge = (event: KeyboardEvent) => {
+    const { min, max } = this.limits;
+    const now = this.width ?? (this.getBoundingClientRect().width || 272);
+    const forward = getComputedStyle(this).direction === "rtl" ? -16 : 16;
+    const widths: Record<string, number> = {
+      ArrowRight: now + forward,
+      ArrowLeft: now - forward,
+      Home: min,
+      End: max,
+    };
+    if (!(event.key in widths)) return;
+    event.preventDefault();
+    this.resize(widths[event.key]);
+  };
   private resolve() {
     this.active = activeEntry(
       this.list,
@@ -371,6 +427,12 @@ export default class Menu extends LitElement implements MenuProps {
       }
      </nav>
      <footer><slot name="footer"></slot></footer>
+     ${
+       this.collapsed || this.inDrawer()
+         ? nothing
+         : html`<div class="divider-handle" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize menu" aria-valuemin=${this.limits.min} aria-valuemax=${this.limits.max} aria-valuenow=${ifDefined(this.width)} title="Drag or use arrow keys to resize. Double-click to reset."
+       @pointerdown=${this.drag} @pointermove=${this.drag} @pointerup=${() => this.save()} @keydown=${this.nudge} @dblclick=${() => this.resize()}></div>`
+     }
    </div>`;
   }
 }
