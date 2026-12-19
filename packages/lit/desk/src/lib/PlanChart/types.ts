@@ -44,6 +44,8 @@ export interface PlanChartProps {
   label?: string;
   /** ID of the source table or application/json script. */
   source?: string;
+  /** Composed and linked ladders, already read. Takes precedence over a table, and gives way to explicit tasks. */
+  manifest?: import("./ladders.js").PlanManifest;
   /** Explicit tasks take precedence over a table. Replace the array when editing it. */
   tasks?: readonly PlanTask[];
   /** Extend or replace individual default kinds, leaving the rest unchanged. */

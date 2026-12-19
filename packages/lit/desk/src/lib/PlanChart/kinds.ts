@@ -28,6 +28,13 @@ const defaultTaskKinds = {
     symbol: "○",
     color: "light-dark(#a1255a,#ffadd0)",
   },
+  work: { label: "Work", symbol: "▭", color: "light-dark(#4a5560,#c3ccd6)" },
+  // A whole linked ladder, drawn as one node.
+  ladder: {
+    label: "Ladder",
+    symbol: "≡",
+    color: "light-dark(#7a3b00,#ffc08a)",
+  },
   "pull-request": {
     label: "Pull request",
     symbol: "↗",

@@ -10,6 +10,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import { guard } from "lit/directives/guard.js";
 import { styleMap } from "lit/directives/style-map.js";
 import defaultTaskKinds from "./kinds.js";
+import { composePlan, type PlanManifest } from "./ladders.js";
 import layout from "./layout.js";
 import {
   analysePlan,
@@ -44,6 +45,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
   @property() label = "Plan";
   @property({ attribute: "for" }) source?: string;
   @property({ attribute: false }) tasks?: readonly PlanTask[];
+  @property({ attribute: false }) manifest?: PlanManifest;
   @property({ attribute: false }) kinds: Readonly<Record<string, TaskKind>> =
     {};
   @property({ reflect: true }) view: PlanView = "graph";
@@ -81,10 +83,14 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     if (changed.has("source") || changed.has("tasks")) this.observeSource();
     if (
       changed.has("tasks") ||
+      changed.has("manifest") ||
       changed.has("source") ||
       changed.has("sourceTasks")
     ) {
-      this.plan = analysePlan(this.tasks ?? this.sourceTasks);
+      this.plan = analysePlan(
+        this.tasks ??
+          (this.manifest ? composePlan(this.manifest) : this.sourceTasks),
+      );
     }
     const selected = this.selected
       ? this.plan.graph?.byId.get(this.selected)
@@ -106,7 +112,11 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     this.sourceError = "";
     if (root?.matches('script[type="application/json"]')) {
       try {
-        this.sourceTasks = JSON.parse(root.textContent || "");
+        // A data block holds a task array, or a manifest of ladders.
+        const data = JSON.parse(root.textContent || "");
+        this.sourceTasks = Array.isArray(data?.compose)
+          ? composePlan(data)
+          : data;
       } catch {
         this.sourceError =
           "Invalid plan JSON. Check the syntax of the task array.";
@@ -648,7 +658,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
   }
 
   protected render() {
-    const { tasks, graph, issues } = this.plan;
+    const { tasks, graph, issues, warnings } = this.plan;
     if (this.sourceError || (!tasks.length && issues.length))
       return html`<p role="alert">${this.sourceError || issues[0]}</p><slot></slot>`;
     if (!tasks.length)
@@ -672,6 +682,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       visible[0];
     return html`<section aria-label=${this.label}>
       ${this.toolbar(graph, done)}
+      ${warnings.length ? html`<div class="warnings" role="status">${warnings.map((warning) => html`<p>${warning}</p>`)}</div>` : nothing}
       ${this.criticalOnly ? html`<p class="trail">${[...graph.critical].join(" → ")} · ${graph.total} remaining units</p>` : nothing}
       ${
         task

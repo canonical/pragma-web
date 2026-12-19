@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { componentReleases, instrument } from "./portfolios.example.js";
 import "./PlanChart.js";
+import { api, build, buildWithApi, spec } from "./ladders.example.js";
+import { composePlan } from "./ladders.js";
 import layout from "./layout.js";
 import { analysePlan, tasksFromTable } from "./plan.js";
 import type { PlanTask } from "./types.js";
@@ -424,4 +426,100 @@ it("keeps task buttons stable when regrouping and filtering large plans", async 
   } finally {
     chart.remove();
   }
+});
+
+describe("ladders", () => {
+  it("composes ladders into one graph with ids written ladder:id", () => {
+    const { graph, issues, warnings } = analysePlan(
+      composePlan({ compose: [spec, build] }),
+    );
+    expect(issues).toEqual([]);
+    expect(warnings).toEqual([]);
+    expect(graph?.byId.get("build:B2")?.needs).toEqual(["build:B1", "spec:S3"]);
+    expect(graph?.byId.get("build:B5")?.band).toBe("Build");
+    expect(graph?.byId.size).toBe(9);
+  });
+  it("draws a linked ladder as one node and resolves needs on it and inside it", () => {
+    const manifest = {
+      compose: [
+        spec,
+        buildWithApi(["B3"], ["B6", "Store", "api"], ["B7", "Ship", "api:A4"]),
+      ],
+      link: { api },
+    };
+    const { graph, issues, warnings } = analysePlan(composePlan(manifest));
+    expect(issues).toEqual([]);
+    expect(warnings).toEqual([]);
+    const node = graph?.byId.get("api");
+    expect(node?.kind).toBe("ladder");
+    expect(node?.state).toBe("doing");
+    expect(node?.href).toBe("#api");
+    expect(node?.needs).toEqual(["build:B3"]);
+    expect(node?.description).toBe(
+      "2 of 4 done · kept by the platform team · Left at A4 for build:B7",
+    );
+    expect(graph?.byId.get("build:B6")?.needs).toEqual(["api"]);
+    expect(graph?.byId.get("build:B7")?.needs).toEqual(["api"]);
+    expect(
+      Array.from(graph?.byId.keys() ?? []).some((id) => id.startsWith("api:")),
+    ).toBe(false);
+  });
+  it("warns about several join points and still orders the graph", () => {
+    const { graph, issues, warnings } = analysePlan(
+      composePlan({
+        compose: [
+          spec,
+          buildWithApi(
+            ["B2", "B3"],
+            ["B6", "Read", "api:A2"],
+            ["B7", "Ship", "api:A4"],
+          ),
+        ],
+        link: { api },
+      }),
+    );
+    expect(issues).toEqual([]);
+    expect(graph).toBeDefined();
+    expect(warnings).toEqual([
+      "The api ladder is joined at 2 points (build:B2, build:B3). One is recommended.",
+      "The api ladder is left at 2 points (A2, A4). One is recommended.",
+    ]);
+  });
+  it("keeps the missing-task issue for a need that resolves nowhere", () => {
+    const { graph, issues } = analysePlan(
+      composePlan({
+        compose: [spec, buildWithApi(["B3"], ["B6", "Publish", "docs:D2"])],
+        link: { api },
+      }),
+    );
+    expect(graph).toBeUndefined();
+    expect(issues).toEqual(["build:B6 needs missing task docs:D2."]);
+  });
+  it("reads a manifest from a data block and a ladder row from a table", async () => {
+    const data = document.createElement("script");
+    data.type = "application/json";
+    data.id = "plan-data";
+    data.textContent = JSON.stringify({ compose: [spec, build] });
+    const chart = document.createElement("desk-plan-chart");
+    chart.source = "plan-data";
+    document.body.append(data, chart);
+    await chart.updateComplete;
+    expect(chart.shadowRoot?.querySelectorAll(".node")).toHaveLength(9);
+    chart.manifest = {
+      compose: [spec, buildWithApi(["B2", "B3"], ["B6", "Ship", "api:A4"])],
+      link: { api },
+    };
+    await chart.updateComplete;
+    expect(chart.shadowRoot?.querySelector(".warnings")?.textContent).toContain(
+      "joined at 2 points",
+    );
+    const table = document.createElement("table");
+    table.innerHTML =
+      '<tr id="api" data-needs="" data-kind="ladder"><td><strong>API</strong></td></tr><tr id="B7" data-needs="api:A4"><td><strong>Ship</strong></td></tr>';
+    const { graph, issues } = analysePlan(tasksFromTable(table));
+    expect(issues).toEqual([]);
+    expect(graph?.byId.get("B7")?.needs).toEqual(["api"]);
+    data.remove();
+    chart.remove();
+  });
 });

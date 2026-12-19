@@ -92,3 +92,35 @@ Use the same task array in a local data block or assign a parsed array to `chart
 Criteria describe observable outcomes in the inspector. They do not change status or dependencies. In an HTML row, put them in `<ul data-criteria><li>…</li></ul>`. When generating data blocks from arbitrary text, escape less-than signs as `\u003c` in the serialized JSON.
 
 Use an absolute HTTP or HTTPS URL in `pullRequest` to show a review link alongside the task details. In a source table, include a visible link such as `<a data-pr href="https://github.com/canonical/pragma-web/pull/1927">PR #1927</a>` in the task row. The original source link remains available separately. The chart makes no API requests.
+
+## Ladders
+
+A plan can span several ladders kept by different people. Keep each ladder as one JSON file of facts, and draw tables and charts from the files. [`ladder.schema.json`](ladder.schema.json) describes a ladder and [`plan.schema.json`](plan.schema.json) the manifest that puts ladders together.
+
+```json
+{ "ladder": "build", "title": "Build", "owner": "the builders",
+  "steps": [
+    { "id": "B1", "kind": "code", "label": "Read a record", "needs": ["spec:S3"], "state": "open" },
+    { "id": "api", "kind": "ladder", "ladder": "api", "label": "The API ladder", "needs": ["B1"] },
+    { "id": "B2", "kind": "code", "label": "Ship", "needs": ["api:A4"], "state": "open" }
+  ] }
+```
+
+An id is local inside a file. A step of another ladder is written `ladder:id`. Steps may sit directly under `steps`, or under `bands` of `{ "name", "steps" }` to name workstreams.
+
+Set `chart.manifest`, or put the same object in a data block, with every ladder already read. The chart makes no request.
+
+```js
+chart.manifest = { title: "Build", compose: [spec, build], link: { api } };
+```
+
+- **`compose`** draws every step of those ladders in one graph. Each task id is `ladder:id`.
+- **`link`** draws each of those ladders as one node of kind `ladder`. The node shows how many of its steps are done and who keeps it, and links to its `page`.
+- A step may wait on the whole linked ladder (`"needs": ["api"]`) or on one step inside it (`"needs": ["api:A4"]`). Both resolve to the one node. The inspector of the node names the step it is left at.
+- A step of kind `ladder` places the node in a composed ladder and states what it needs. A linked ladder that no step places is drawn on its own.
+- One entry and one exit are recommended. A linked ladder joined or left at several points is drawn, with a warning above the graph.
+- A `ladder:id` that names no composed or linked ladder is still a missing task.
+
+In a table, a linked ladder is one row with `data-kind="ladder"` whose id is the ladder's name. Rows that need `name:id` resolve to it the same way.
+
+Not drawn yet: the step a need waits on is not written on the edge itself.

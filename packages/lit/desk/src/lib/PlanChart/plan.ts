@@ -5,6 +5,7 @@ export type Task = PlanTask & {
   state: TaskState;
   band: string;
   needs: readonly string[];
+  description?: string;
 };
 
 export const progressLabels = {
@@ -24,7 +25,8 @@ function status(text: string): TaskState {
   )
     return "doing";
   if (/^(owner|(open, )?with (the )?owner)\b/i.test(text)) return "owner";
-  if (/^(apart|set aside|cut|a side project)\b/i.test(text)) return "apart";
+  if (/^(apart|set aside|cut|a side project|held)\b/i.test(text))
+    return "apart";
   if (
     /^(planned|not started|proposed|approved|open|ready|waiting)\b/i.test(
       text,
@@ -96,6 +98,7 @@ export function analysePlan(input: readonly PlanTask[]) {
   const invalid = (message: string) => ({
     tasks: [] as Task[],
     issues: [message],
+    warnings: [] as string[],
     graph: undefined,
   });
   if (!Array.isArray(input)) return invalid("Expected a JSON array of tasks.");
@@ -150,6 +153,50 @@ export function analysePlan(input: readonly PlanTask[]) {
     byId.set(task.id, task);
     children.set(task.id, []);
   }
+  // A linked ladder is one node. A need written ladder:id waits on a point
+  // inside it, so it resolves to that node and the point is remembered.
+  const warnings: string[] = [];
+  const exits = new Map<string, Map<string, string[]>>();
+  for (const task of tasks) {
+    task.needs = [
+      ...new Set(
+        task.needs.map((id) => {
+          const colon = id.indexOf(":");
+          const name = id.slice(0, colon);
+          if (byId.has(id) || colon < 1 || byId.get(name)?.kind !== "ladder")
+            return id;
+          const points = exits.get(name) ?? new Map<string, string[]>();
+          const point = id.slice(colon + 1);
+          points.set(point, [...(points.get(point) ?? []), task.id]);
+          exits.set(name, points);
+          return name;
+        }),
+      ),
+    ];
+  }
+  for (const task of tasks) {
+    if (task.kind !== "ladder") continue;
+    const points = exits.get(task.id);
+    if (points)
+      task.description = [
+        task.description,
+        ...Array.from(
+          points,
+          ([point, waiting]) => `Left at ${point} for ${waiting.join(", ")}`,
+        ),
+      ]
+        .filter(Boolean)
+        .join(" · ");
+    // One entry and one exit are recommended. More is drawn, and said.
+    if (task.needs.length > 1)
+      warnings.push(
+        `The ${task.id} ladder is joined at ${task.needs.length} points (${task.needs.join(", ")}). One is recommended.`,
+      );
+    if ((points?.size ?? 0) > 1)
+      warnings.push(
+        `The ${task.id} ladder is left at ${points?.size} points (${[...(points?.keys() ?? [])].join(", ")}). One is recommended.`,
+      );
+  }
   for (const task of tasks) {
     for (const id of task.needs) {
       const after = children.get(id);
@@ -157,7 +204,7 @@ export function analysePlan(input: readonly PlanTask[]) {
       else issues.push(`${task.id} needs missing task ${id}.`);
     }
   }
-  if (issues.length) return { tasks, issues, graph: undefined };
+  if (issues.length) return { tasks, issues, warnings, graph: undefined };
   const ordered = tasks.filter((task) => !task.needs.length);
   const remaining = new Map(tasks.map((t) => [t.id, t.needs.length]));
   for (const task of ordered) {
@@ -171,7 +218,7 @@ export function analysePlan(input: readonly PlanTask[]) {
   if (ordered.length !== tasks.length) {
     const affected = tasks.filter((t) => remaining.get(t.id)).map((t) => t.id);
     issues.push(`A dependency cycle prevents ordering ${affected.join(", ")}.`);
-    return { tasks, issues, graph: undefined };
+    return { tasks, issues, warnings, graph: undefined };
   }
 
   const unfinished = (id: string) => byId.get(id)?.state !== "done";
@@ -220,6 +267,7 @@ export function analysePlan(input: readonly PlanTask[]) {
   return {
     tasks,
     issues,
+    warnings,
     graph: { byId, children, ordered, impact, critical, total, progress },
   };
 }

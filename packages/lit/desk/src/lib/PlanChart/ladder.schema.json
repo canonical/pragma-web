@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/canonical/pragma-web/blob/main/packages/lit/desk/src/lib/PlanChart/ladder.schema.json",
+  "title": "A ladder: the steps of one plan, as facts",
+  "description": "One file per ladder. An id is local inside a file. A step of another ladder is written ladder:id, a CURIE, so a JSON-LD context can be added later without changing the files. Tables and charts are views of these files.",
+  "type": "object",
+  "required": ["ladder", "title"],
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "required": ["steps"]
+    },
+    {
+      "required": ["bands"]
+    }
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "ladder": {
+      "$ref": "#/$defs/name"
+    },
+    "title": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "string",
+      "description": "Who keeps this ladder."
+    },
+    "page": {
+      "type": "string",
+      "description": "The page drawn from this file. A linked ladder's node opens it."
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "bands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "steps"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/step"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9.]*$"
+    },
+    "reference": {
+      "type": "string",
+      "description": "A step of this ladder (id), a step of another (ladder:id), or a whole linked ladder (ladder).",
+      "pattern": "^([a-z][a-z0-9-]*:)?[A-Za-z][A-Za-z0-9.-]*$"
+    },
+    "step": {
+      "type": "object",
+      "required": ["id", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "type": "string",
+          "description": "A key of the chart's kinds, such as decision, design, code, work, infrastructure or ladder."
+        },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "needs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reference"
+          },
+          "uniqueItems": true
+        },
+        "period": {
+          "type": "string"
+        },
+        "release": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "description": "Begins with done, doing, open or held. The chart also reads the longer wordings it reads from a table."
+        },
+        "ladder": {
+          "$ref": "#/$defs/name",
+          "description": "For kind ladder: the linked ladder this step stands for."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,144 @@
+import type { Ladder } from "./ladders.js";
+
+// A specification, the build that follows it, and an API kept by another team.
+export const spec: Ladder = {
+  ladder: "spec",
+  title: "Specification",
+  owner: "the writers",
+  steps: [
+    {
+      id: "S1",
+      kind: "decision",
+      label: "Agree the scope",
+      state: "done",
+      period: "0.1",
+    },
+    {
+      id: "S2",
+      kind: "design",
+      label: "Draw the reading flow",
+      needs: ["S1"],
+      state: "done",
+      period: "0.1",
+    },
+    {
+      id: "S3",
+      kind: "work",
+      label: "Write the record format",
+      needs: ["S1"],
+      state: "doing",
+      period: "0.2",
+    },
+    {
+      id: "S4",
+      kind: "decision",
+      label: "Approve the specification",
+      needs: ["S2", "S3"],
+      state: "open",
+      period: "0.2",
+    },
+  ],
+};
+
+export const build: Ladder = {
+  ladder: "build",
+  title: "Build",
+  owner: "the builders",
+  steps: [
+    {
+      id: "B1",
+      kind: "infrastructure",
+      label: "Set up the workspace",
+      state: "done",
+      period: "0.1",
+    },
+    {
+      id: "B2",
+      kind: "code",
+      label: "Read a record",
+      needs: ["B1", "spec:S3"],
+      state: "open",
+      period: "0.2",
+    },
+    {
+      id: "B3",
+      kind: "code",
+      label: "Draw the reading flow",
+      needs: ["B1", "spec:S2"],
+      state: "doing",
+      period: "0.2",
+    },
+    {
+      id: "B4",
+      kind: "code",
+      label: "Join the two",
+      needs: ["B2", "B3"],
+      state: "open",
+      period: "0.3",
+    },
+    {
+      id: "B5",
+      kind: "decision",
+      label: "Release",
+      needs: ["B4", "spec:S4"],
+      state: "open",
+      period: "0.3",
+    },
+  ],
+};
+
+export const api: Ladder = {
+  ladder: "api",
+  title: "The API ladder",
+  owner: "the platform team",
+  page: "#api",
+  steps: [
+    { id: "A1", kind: "design", label: "Name the resources", state: "done" },
+    {
+      id: "A2",
+      kind: "code",
+      label: "Serve the records",
+      needs: ["A1"],
+      state: "done",
+    },
+    {
+      id: "A3",
+      kind: "code",
+      label: "Accept writes",
+      needs: ["A2"],
+      state: "doing",
+    },
+    {
+      id: "A4",
+      kind: "decision",
+      label: "Freeze the interface",
+      needs: ["A3"],
+      state: "open",
+    },
+  ],
+};
+
+/** The build, with steps that hand over to the API ladder and wait on it. */
+export const buildWithApi = (
+  entry: string[],
+  ...waits: [id: string, label: string, need: string][]
+): Ladder => ({
+  ...build,
+  steps: [
+    ...(build.steps ?? []).filter((step) => step.id !== "B5"),
+    {
+      id: "api",
+      kind: "ladder",
+      ladder: "api",
+      label: "The API ladder",
+      needs: entry,
+    },
+    ...waits.map(([id, label, need]) => ({
+      id,
+      kind: "code",
+      label,
+      needs: [need],
+      state: "open",
+    })),
+  ],
+});

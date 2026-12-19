@@ -39,6 +39,9 @@ node:
               role: validation
             relation: { cardinality: "0..1" }
           - node:
+              role: warnings
+            relation: { cardinality: "0..1" }
+          - node:
               role: canvas
               edges:
                 - node:
