@@ -614,3 +614,54 @@ describe("graphs", () => {
     chart.remove();
   });
 });
+
+describe("layout", () => {
+  const many = (count: number): PlanTask[] => [
+    { id: "A", label: "Start" },
+    ...Array.from({ length: count }, (_, i) => ({
+      id: "B" + i,
+      label: "Branch " + i,
+      needs: ["A"],
+    })),
+    { id: "C", label: "End", needs: ["B0", "B" + (count - 1)] },
+  ];
+  it("sets a tall pile of one step in two columns and moves later steps along", () => {
+    const { graph, tasks } = analysePlan(many(5));
+    if (!graph) throw new Error("No graph");
+    const { nodes, height } = layout(graph, tasks);
+    const xs = [
+      ...new Set(tasks.slice(1, 6).map((t) => nodes.get(t.id)?.x ?? 0)),
+    ];
+    expect(xs).toHaveLength(2);
+    expect(xs[1] - xs[0]).toBe(196 + 24);
+    // Three rows in place of five.
+    expect(height).toBe(30 + 3 * 72);
+    expect(nodes.get("C")?.x).toBeGreaterThan(xs[1] + 196);
+    const short = analysePlan(many(2));
+    if (!short.graph) throw new Error("No graph");
+    const flat = layout(short.graph, short.tasks);
+    expect(
+      new Set(short.tasks.slice(1, 3).map((t) => flat.nodes.get(t.id)?.x)).size,
+    ).toBe(1);
+  });
+  it("draws every edge as one line of straight stretches and rounded turns", () => {
+    const { graph, tasks } = analysePlan(many(5));
+    if (!graph) throw new Error("No graph");
+    const { links, nodes } = layout(graph, tasks);
+    expect(links).toHaveLength(7);
+    for (const link of links) {
+      expect(link.d).toMatch(/^M[\d. -]+( (L|Q)[\d. -]+)+$/);
+      expect(link.d).not.toContain("C");
+    }
+    // Two lines into one task arrive at ports of their own.
+    const ends = links
+      .filter((l) => l.to === "C")
+      .map((l) => l.d.split(" ").at(-1));
+    expect(new Set(ends).size).toBe(2);
+    // A line starts at the right edge of its source.
+    const first = links.find((l) => l.from === "A");
+    expect(first?.d.startsWith("M" + ((nodes.get("A")?.x ?? 0) + 196))).toBe(
+      true,
+    );
+  });
+});

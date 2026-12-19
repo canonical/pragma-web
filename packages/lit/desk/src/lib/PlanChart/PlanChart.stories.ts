@@ -328,3 +328,103 @@ export const FromJson: Story = {
     },
   ])}></script>`,
 };
+
+const pile: PlanTask[] = [
+  {
+    id: "K1",
+    label: "Vocabulary",
+    band: "Pull requests",
+    kind: "pull-request",
+    state: "owner",
+  },
+  {
+    id: "K2",
+    label: "Plugin",
+    band: "Pull requests",
+    kind: "pull-request",
+    needs: ["K1"],
+  },
+  {
+    id: "K4",
+    label: "Adapter and fold",
+    band: "Pull requests",
+    kind: "pull-request",
+    needs: ["K1"],
+  },
+  {
+    id: "K6",
+    label: "Decisions as data",
+    band: "Pull requests",
+    kind: "pull-request",
+    needs: ["K1"],
+  },
+  {
+    id: "K3",
+    label: "Collector",
+    band: "Pull requests",
+    kind: "pull-request",
+    needs: ["K2"],
+  },
+  {
+    id: "K11",
+    label: "Page per session",
+    band: "Pull requests",
+    kind: "pull-request",
+    needs: ["K4"],
+  },
+  {
+    id: "K5",
+    label: "Other carriers",
+    band: "Pull requests",
+    kind: "pull-request",
+    needs: ["K1", "K4"],
+  },
+  {
+    id: "K12",
+    label: "Offline copy",
+    band: "Pull requests",
+    kind: "pull-request",
+    needs: ["K2"],
+  },
+  {
+    id: "K8",
+    label: "Codebook",
+    band: "Decisions",
+    kind: "decision",
+    state: "owner",
+  },
+  {
+    id: "K7",
+    label: "Principles",
+    band: "Decisions",
+    kind: "decision",
+    needs: ["K6"],
+  },
+  {
+    id: "K9",
+    label: "Questions coded",
+    band: "Studies",
+    kind: "experiment",
+    needs: ["K6", "K8"],
+  },
+  {
+    id: "K10",
+    label: "The first run",
+    band: "Studies",
+    kind: "experiment",
+    needs: ["K2", "K4", "K9"],
+  },
+];
+/**
+ * More than two tasks at one step of a lane are set in two columns, so the
+ * graph does not grow tall. Every edge is one smooth line with its own channel
+ * and its own port, and the selected task's whole path is lit.
+ */
+export const Piles: StoryObj<PlanChartProps> = {
+  args: {
+    label: "Twelve cards",
+    tasks: pile,
+    selected: "K4",
+    hideInspector: true,
+  },
+};

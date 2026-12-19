@@ -275,8 +275,16 @@ svg {
 .edge {
   fill: none;
   stroke: var(--quiet);
-  opacity: 0.52;
+  opacity: 0.4;
   stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+/* The whole path of the selected task, up and down, stays readable. Its own
+   edges are strongest. */
+.edge[data-path="true"] {
+  stroke: var(--accent);
+  opacity: 0.6;
+  stroke-width: 1.5;
 }
 .edge[data-near="true"] {
   stroke: var(--accent);
