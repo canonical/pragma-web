@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/canonical/pragma-web/blob/main/packages/lit/desk/src/lib/ImplementationCard/card.schema.json",
+  "title": "A card: one version of the specification of a unit of work",
+  "description": "Approval applies to this version. An amended card is a new version.",
+  "type": "object",
+  "required": ["unit", "version", "goal"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "unit": {
+      "type": "string",
+      "description": "The unit this card specifies, by its stable id."
+    },
+    "title": {
+      "type": "string",
+      "description": "The unit's name."
+    },
+    "version": {
+      "type": "string",
+      "description": "Names this version within the unit."
+    },
+    "goal": {
+      "type": "string",
+      "description": "The intended observable result."
+    },
+    "rationale": {
+      "type": "string",
+      "description": "Why the work matters now."
+    },
+    "inScope": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The changes this card authorises."
+    },
+    "outOfScope": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The changes it excludes."
+    },
+    "acceptance": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Conditions against which the outcome can be assessed."
+    },
+    "dependsOn": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "description": "Ids of the units that come first."
+    },
+    "governedBy": {
+      "type": "array",
+      "description": "The decisions that govern this specification.",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "required": ["label"],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "href": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "openQuestions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Decisions still needed."
+    },
+    "estimate": {
+      "type": "string",
+      "description": "The expected effort and its unit."
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Possible adverse outcomes."
+    },
+    "approvedBy": {
+      "type": "string",
+      "description": "Who approved this version. Without it the card authorises no work."
+    },
+    "amends": {
+      "type": "string",
+      "description": "The version this card amends."
+    }
+  }
+}

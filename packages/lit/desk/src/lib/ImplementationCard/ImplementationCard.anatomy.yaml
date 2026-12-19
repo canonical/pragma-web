@@ -1,0 +1,23 @@
+node:
+  uri: apps.component.desk_implementation_card
+  edges:
+    - node: { role: fallback }
+      relation: { slotName: default, cardinality: "0..*" }
+    - node:
+        role: header
+        edges:
+          - node: { role: unit reference }
+            relation: { cardinality: "1" }
+          - node: { role: version }
+            relation: { cardinality: "1" }
+          - node: { role: approval }
+            relation: { cardinality: "1" }
+      relation: { cardinality: "0..1" }
+    - node: { role: goal }
+      relation: { cardinality: "0..1" }
+    - node: { role: open question }
+      relation: { cardinality: "0..*" }
+    - node: { role: scope list }
+      relation: { cardinality: "0..*" }
+    - node: { role: acceptance criterion }
+      relation: { cardinality: "0..*" }
