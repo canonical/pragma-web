@@ -696,4 +696,21 @@ describe("layout", () => {
     expect(nodes.get("B")?.x).toBe(nodes.get("C")?.x);
     expect(new Set([y("B"), y("C")]).size).toBe(2);
   });
+  it("takes a line that skips a step by the nearest clear way, not round the lane", () => {
+    const { graph, tasks } = analysePlan([
+      { id: "A", label: "Start" },
+      { id: "B", label: "Middle", needs: ["A"] },
+      { id: "C", label: "End", needs: ["A", "B"] },
+    ]);
+    if (!graph) throw new Error("No graph");
+    const { links, nodes, height } = layout(graph, tasks);
+    const skip = links.find((link) => link.from === "A" && link.to === "C");
+    const ys = (skip?.d.match(/-?[\d.]+ (-?[\d.]+)/g) ?? []).map((pair) =>
+      Number(pair.split(" ")[1]),
+    );
+    const middle = (nodes.get("A")?.y ?? 0) + 24;
+    // All three sit in one row. The line goes just over it or just under it.
+    expect(Math.max(...ys.map((y) => Math.abs(y - middle)))).toBeLessThan(45);
+    expect(Math.max(...ys)).toBeLessThan(height - 20);
+  });
 });

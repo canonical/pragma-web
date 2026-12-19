@@ -23,6 +23,9 @@ interface Position {
   columns: number;
   /** Where the channel under its lane runs. */
   under: number;
+  /** The top of its lane, and how many rows the lane has. */
+  top: number;
+  rows: number;
 }
 
 type Point = [x: number, y: number];
@@ -202,6 +205,8 @@ export default function layout(
     column: place.column,
     columns: place.columns,
     under: place.under,
+    top: place.top,
+    rows: place.rows,
   });
 
   // Each task keeps a channel of its own in the gutter after its step, and one
@@ -233,9 +238,29 @@ export default function layout(
           // clear way through a step of two columns at every task's height.
           points.push([out, y], [out, ty]);
         } else {
-          // Further away: down the gutter to the channel under the source's
-          // lane, along it, and up the gutter before the target.
-          const along = source.under + 3 * ((source.level % 3) - 1);
+          // Further away: along the nearest clear way through the source's
+          // lane. Over the lane's first row and under its last are always
+          // clear. Between two rows is clear unless a step on the way is set
+          // in two columns, whose bricks stand in it.
+          const bricks = Array.from(
+            { length: target.level - source.level - 1 },
+            (_, i) => split(source.task.band, source.level + 1 + i),
+          ).includes(2);
+          const ways = [
+            source.top + heading - 12,
+            ...(bricks
+              ? []
+              : Array.from(
+                  { length: source.rows },
+                  (_, line) =>
+                    source.top + heading + line * row + nodeHeight + 12,
+                )),
+            source.under,
+          ];
+          const far = (way: number) => Math.abs(y - way) + Math.abs(ty - way);
+          const along =
+            ways.reduce((near, way) => (far(way) < far(near) ? way : near)) +
+            3 * ((source.level % 3) - 1);
           points.push([out, y], [out, along], [into, along], [into, ty]);
         }
         points.push([tx - 5, ty]);
