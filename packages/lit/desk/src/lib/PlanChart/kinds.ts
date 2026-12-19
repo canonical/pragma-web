@@ -31,7 +31,7 @@ const defaultTaskKinds = {
   work: { label: "Work", symbol: "▭", color: "light-dark(#4a5560,#c3ccd6)" },
   // A whole linked graph, drawn as one node.
   graph: {
-    label: "Task graph",
+    label: "Graph",
     symbol: "≡",
     color: "light-dark(#7a3b00,#ffc08a)",
   },
