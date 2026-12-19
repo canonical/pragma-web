@@ -12,13 +12,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Card and Tile use the standard inset. The Card's 8/4/4px section gap
- * (Sites/Docs/Apps) includes a 1px divider, leaving 7/3/3px below it.
- * The rail's leading marks set its text keyline, and its rows use the
- * panel inset at inline end. The proof excludes Tooltip, Popover, Modal
- * and SidePanel.
- */
 export const Surfaces: Story = {
   name: "Examples",
   render: () => (

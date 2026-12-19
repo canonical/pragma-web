@@ -26,12 +26,6 @@ const maasWithChip = maasRoot && {
   })),
 };
 
-/**
- * Standalone Chip and Badge text align to the body baseline. Badge paint
- * stays compact. A navigation Chip aligns to its row label. The bare table
- * shows row edges, cell baselines and clearance. Shorter row fit stays open.
- * A static Badge preserves tab baseline and height. Tabs exclude Chips.
- */
 export const Density: Story = {
   name: "Examples",
   render: () => (
