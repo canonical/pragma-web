@@ -58,8 +58,8 @@
        browser's own ring, so the stroke moves to a border image, which takes
        no layout. */
     :where(
-        .ds.stroke-paint.stroke:not(.stroke-paint-overlay):not(:focus-visible)
-      ) {
+      .ds.stroke-paint.stroke:not(.stroke-paint-overlay):not(:focus-visible)
+    ) {
       outline: var(--ds-stroke-width, 0) solid CanvasText;
       outline-offset: calc(-1 * var(--ds-stroke-width, 0));
     }
@@ -76,16 +76,16 @@
     /* The browser recolours a focused button's border to Highlight in forced
        colours. A button's stroke follows, as its border did. */
     :where(
-        button.ds.stroke-paint.stroke:not(.stroke-paint-overlay):focus:not(
-          :focus-visible
-        )
-      ) {
+      button.ds.stroke-paint.stroke:not(.stroke-paint-overlay):focus:not(
+        :focus-visible
+      )
+    ) {
       outline-color: Highlight;
     }
 
     :where(
-        button.ds.stroke-paint.stroke:not(.stroke-paint-overlay):focus-visible
-      ) {
+      button.ds.stroke-paint.stroke:not(.stroke-paint-overlay):focus-visible
+    ) {
       border-image-source: linear-gradient(Highlight, Highlight);
     }
 

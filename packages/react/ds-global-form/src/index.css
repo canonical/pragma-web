@@ -384,13 +384,13 @@
   @supports (appearance: base-select) and selector(::picker(select)) {
     @media (forced-colors: none) {
       :is(
-          .ds.input.select.chrome > select,
-          .ds.input.phone.chrome
-            > .country-select:is(
-              [data-country-display="code"],
-              [data-country-display="flag"]
-            )
-        ):where(:not([multiple], [size]:not([size="0"], [size="1"]))) {
+        .ds.input.select.chrome > select,
+        .ds.input.phone.chrome
+          > .country-select:is(
+            [data-country-display="code"],
+            [data-country-display="flag"]
+          )
+      ):where(:not([multiple], [size]:not([size="0"], [size="1"]))) {
         appearance: base-select;
         align-items: center;
 
@@ -463,10 +463,10 @@
     @supports selector(input::-webkit-calendar-picker-indicator) {
       /* Native edit parts stay LTR. Move the picker without reversing segments. */
       .ds.input.chrome:is(
-          .date,
-          .time,
-          .datetime
-        )::-webkit-calendar-picker-indicator {
+        .date,
+        .time,
+        .datetime
+      )::-webkit-calendar-picker-indicator {
         order: -1;
         margin-inline-start: calc(-1 * var(--form-input-padding-inline));
         margin-inline-end: 0;
@@ -536,9 +536,9 @@
      preserve the border image and its focus colour for bare native chrome. */
   @media (forced-colors: active) {
     .ds.input.chrome.spacing-control-seat.stroke-paint-overlay:is(
-        :focus-visible,
-        :focus-within
-      )::after {
+      :focus-visible,
+      :focus-within
+    )::after {
       border: var(--ds-stroke-width) solid CanvasText;
     }
 
@@ -555,16 +555,16 @@
     }
 
     .ds.input.chrome.spacing-control-seat.stroke-paint:not(
-        .stroke-paint-overlay
-      ) {
+      .stroke-paint-overlay
+    ) {
       outline: none;
       border-image:
         linear-gradient(CanvasText, CanvasText) 1 / var(--ds-stroke-width);
     }
 
     .ds.input.chrome.spacing-control-seat.stroke-paint:not(
-        .stroke-paint-overlay
-      ):is(:focus-visible, :focus-within) {
+      .stroke-paint-overlay
+    ):is(:focus-visible, :focus-within) {
       border-image-source: linear-gradient(Highlight, Highlight);
     }
   }
