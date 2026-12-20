@@ -49,10 +49,9 @@
            and snaps to device pixels as the former border did, so it draws
            no inset stroke shadow of its own. */
         --ds-stroke-slot: 0 0 0 0 transparent;
-        /* An option is a text-bearing surface: the standard surface inset
-           plus the text's baseline nudge on both edges, and an end margin
-           that closes the one-line size onto the baseline grid. Body lines
-           are whole grid units, so a wrapped label keeps that closure. */
+        /* The surface owns its baseline correction and closing padding.
+           Wrapped body lines add whole grid units; the painted box closes
+           on the grid and adjacent boxes keep the exact item gap. */
         --_rich-choice-padding-block: calc(
           var(--ds-spacing-inset-surface-standard-block) +
           var(--_text-unseated-nudge, var(--start-nudge, 0px))
@@ -62,9 +61,7 @@
           2 *
           var(--_rich-choice-padding-block)
         );
-        /* The card's closure replaces its paragraph's, so text boundaries
-           that restore a paragraph's compensation restore this one. */
-        --grid-compensation: calc(
+        --_rich-choice-closure: calc(
           round(
             up,
             var(--_rich-choice-occupied-size),
@@ -84,8 +81,11 @@
         /* The standard surface inset, as the block's; the frame is painted
            and takes no inline room. */
         padding-inline: var(--ds-spacing-inset-surface-standard-inline);
-        padding-block: var(--_rich-choice-padding-block);
-        margin-block: 0 var(--grid-compensation);
+        padding-block: var(--_rich-choice-padding-block)
+          calc(var(--_rich-choice-padding-block) + var(--_rich-choice-closure));
+        /* Text boundaries must not restore a separate paragraph margin. */
+        --grid-compensation: 0px;
+        margin-block: 0;
         border-radius: var(--form-input-border-radius);
         background-color: var(--form-input-background);
         color: var(--form-input-color);
