@@ -545,6 +545,22 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       };
     }
     const visibleIds = new Set(tasks.map((task) => task.id));
+    // Everything the selected task waits on, and everything that waits on it.
+    const reach = (next: (id: string) => readonly string[]) => {
+      const seen = new Set([active]);
+      for (const id of seen) for (const other of next(id)) seen.add(other);
+      return seen;
+    };
+    const upstream = reach((id) => graph.byId.get(id)?.needs ?? []);
+    const downstream = reach((id) => graph.children.get(id) ?? []);
+    // Lines are solid, so the selected task's lines are drawn last, on top.
+    const weight = (link: { from: string; to: string }) =>
+      link.from === active || link.to === active
+        ? 2
+        : (upstream.has(link.from) && upstream.has(link.to)) ||
+            (downstream.has(link.from) && downstream.has(link.to))
+          ? 1
+          : 0;
     const {
       nodes,
       lanes,
@@ -565,7 +581,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
         <defs>
           <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L6 3 L0 6Z" /></marker>
         </defs>
-        ${links.map((link) => (!visibleIds.has(link.from) || !visibleIds.has(link.to) ? nothing : svg`<path class="edge" data-near=${link.from === active || link.to === active} marker-end="url(#arrow)" d=${link.d}/>`))}
+        ${[...links].sort((a, b) => weight(a) - weight(b)).map((link) => (!visibleIds.has(link.from) || !visibleIds.has(link.to) ? nothing : svg`<path class="edge" data-near=${link.from === active || link.to === active} data-path=${(upstream.has(link.from) && upstream.has(link.to)) || (downstream.has(link.from) && downstream.has(link.to))} marker-end="url(#arrow)" d=${link.d}/>`))}
       </svg>
       ${this.plan.tasks.map((task) => {
         // Keep a stable button per task across filter changes. Moving a task

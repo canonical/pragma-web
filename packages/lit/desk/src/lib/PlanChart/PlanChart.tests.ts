@@ -614,3 +614,245 @@ describe("graphs", () => {
     chart.remove();
   });
 });
+
+describe("layout", () => {
+  const many = (count: number): PlanTask[] => [
+    { id: "A", label: "Start" },
+    ...Array.from({ length: count }, (_, i) => ({
+      id: "B" + i,
+      label: "Branch " + i,
+      needs: ["A"],
+    })),
+    { id: "C", label: "End", needs: ["B0", "B" + (count - 1)] },
+  ];
+  it("sets a tall pile of one step in two columns and moves later steps along", () => {
+    const { graph, tasks } = analysePlan(many(5));
+    if (!graph) throw new Error("No graph");
+    const { nodes, height } = layout(graph, tasks);
+    const xs = [
+      ...new Set(tasks.slice(1, 6).map((t) => nodes.get(t.id)?.x ?? 0)),
+    ].sort((a, b) => a - b);
+    expect(xs).toHaveLength(2);
+    expect(xs[1] - xs[0]).toBe(196 + 24);
+    // Three rows in place of five, half a row for the bricks, and the channel under the lane.
+    expect(height).toBe(30 + 3 * 72 + 36 + 20);
+    // The first column sits half a row below the second, like bricks.
+    const ys = (x: number) =>
+      tasks
+        .slice(1, 6)
+        .map((t) => nodes.get(t.id))
+        .filter((node) => node?.x === x)
+        .map((node) => (node?.y ?? 0) - 30)
+        .sort((a, b) => a - b);
+    expect(ys(xs[0]).every((y) => y % 72 === 36)).toBe(true);
+    expect(ys(xs[1]).every((y) => y % 72 === 0)).toBe(true);
+    expect(nodes.get("C")?.x).toBeGreaterThan(xs[1] + 196);
+    const short = analysePlan(many(2));
+    if (!short.graph) throw new Error("No graph");
+    const flat = layout(short.graph, short.tasks);
+    expect(
+      new Set(short.tasks.slice(1, 3).map((t) => flat.nodes.get(t.id)?.x)).size,
+    ).toBe(1);
+  });
+  it("draws every edge as one line of straight stretches and rounded turns", () => {
+    const { graph, tasks } = analysePlan(many(5));
+    if (!graph) throw new Error("No graph");
+    const { links, nodes } = layout(graph, tasks);
+    expect(links).toHaveLength(7);
+    for (const link of links) {
+      expect(link.d).toMatch(/^M[\d. -]+( (L|Q)[\d. -]+)+$/);
+      expect(link.d).not.toContain("C");
+    }
+    // Two lines into one task arrive at the same point, the middle of its edge.
+    const ends = links
+      .filter((l) => l.to === "C")
+      .map((l) => l.d.split(" ").at(-1));
+    expect(new Set(ends).size).toBe(1);
+    expect(ends[0]).toBe(String((nodes.get("C")?.y ?? 0) + 24));
+    // A line starts at the right edge of its source.
+    const first = links.find((l) => l.from === "A");
+    expect(first?.d.startsWith("M" + ((nodes.get("A")?.x ?? 0) + 196))).toBe(
+      true,
+    );
+  });
+  it("moves tasks within their step so that lines turn less", () => {
+    // In the given order B sits level with A, and C, which alone leads on to D, does not.
+    const { graph, tasks } = analysePlan([
+      { id: "X", label: "Other start" },
+      { id: "A", label: "Start" },
+      { id: "B", label: "Side", needs: ["X"] },
+      { id: "C", label: "Main", needs: ["A"] },
+      { id: "D", label: "End", needs: ["C"] },
+    ]);
+    if (!graph) throw new Error("No graph");
+    const { nodes, links } = layout(graph, tasks);
+    const y = (id: string) => nodes.get(id)?.y;
+    expect(y("C")).toBe(y("A"));
+    expect(y("B")).toBe(y("X"));
+    expect(y("D")).toBe(y("C"));
+    // Every line is straight: no turn anywhere.
+    expect(links.filter((link) => link.d.includes("Q"))).toEqual([]);
+    // A step keeps its tasks in its own column and its own rows.
+    expect(nodes.get("B")?.x).toBe(nodes.get("C")?.x);
+    expect(new Set([y("B"), y("C")]).size).toBe(2);
+  });
+  it("takes a line that skips a step by the nearest clear way, not round the lane", () => {
+    const { graph, tasks } = analysePlan([
+      { id: "A", label: "Start" },
+      { id: "B", label: "Middle", needs: ["A"] },
+      { id: "C", label: "End", needs: ["A", "B"] },
+    ]);
+    if (!graph) throw new Error("No graph");
+    const { links, nodes, height } = layout(graph, tasks);
+    const skip = links.find((link) => link.from === "A" && link.to === "C");
+    const ys = (skip?.d.match(/-?[\d.]+ (-?[\d.]+)/g) ?? []).map((pair) =>
+      Number(pair.split(" ")[1]),
+    );
+    const middle = (nodes.get("A")?.y ?? 0) + 24;
+    // All three sit in one row. The line goes just over it or just under it.
+    expect(Math.max(...ys.map((y) => Math.abs(y - middle)))).toBeLessThan(45);
+    expect(Math.max(...ys)).toBeLessThan(height - 20);
+  });
+  it("runs a skipping line along a clear row: straight in one lane, two turns across lanes", () => {
+    const { graph, tasks } = analysePlan([
+      { id: "A", label: "Start", band: "One" },
+      { id: "B", label: "Middle", band: "Two", needs: ["A"] },
+      { id: "C", label: "End", band: "One", needs: ["A", "B"] },
+      { id: "D", label: "After", band: "Two", needs: ["C"] },
+      { id: "E", label: "Last", band: "Two", needs: ["B", "D"] },
+    ]);
+    if (!graph) throw new Error("No graph");
+    const { links } = layout(graph, tasks);
+    const turns = (from: string, to: string) =>
+      links.find((l) => l.from === from && l.to === to)?.d.match(/Q/g)
+        ?.length ?? 0;
+    // Nothing of lane One stands between A and C, so the line is straight.
+    expect(turns("A", "C")).toBe(0);
+    // B and E share a row, but D stands in it, so that line goes round: four turns.
+    expect(turns("B", "E")).toBe(4);
+    // Next steps across lanes take the two turns a change of row needs.
+    expect(turns("A", "B")).toBe(2);
+  });
+  it("keeps every turn a clear run away from the task it leaves and the task it joins", () => {
+    for (const tasks of [instrument(), componentReleases()]) {
+      const { graph, tasks: all } = analysePlan(tasks);
+      if (!graph) throw new Error("No graph");
+      const { links, nodes } = layout(graph, all);
+      for (const link of links) {
+        const turns = Array.from(link.d.matchAll(/Q(-?[\d.]+) /g), (m) =>
+          Number(m[1]),
+        );
+        if (!turns.length) continue;
+        const start = (nodes.get(link.from)?.x ?? 0) + 196;
+        const end = nodes.get(link.to)?.x ?? 0;
+        expect(turns[0] - start).toBeGreaterThanOrEqual(24);
+        expect(end - (turns.at(-1) ?? 0)).toBeGreaterThanOrEqual(24);
+      }
+    }
+  });
+  it("leaves a task as one trunk and keeps the lines of different tasks apart", () => {
+    for (const tasks of [instrument(), componentReleases()]) {
+      const { graph, tasks: all } = analysePlan(tasks);
+      if (!graph) throw new Error("No graph");
+      const { links } = layout(graph, all);
+      // Where each line first changes row, and over which heights.
+      const first = new Map<
+        string,
+        { x: number; from: number; to: number }[]
+      >();
+      for (const link of links) {
+        const turn = link.d.match(/Q(-?[\d.]+) (-?[\d.]+)/);
+        const next = link.d.match(/Q[^Q]*Q(-?[\d.]+) (-?[\d.]+)/);
+        if (!turn || !next || Number(next[1]) !== Number(turn[1])) continue;
+        const ys = [Number(turn[2]), Number(next[2])];
+        first.set(link.from, [
+          ...(first.get(link.from) ?? []),
+          { x: Number(turn[1]), from: Math.min(...ys), to: Math.max(...ys) },
+        ]);
+      }
+      const trunks = [...first.entries()].map(([id, runs]) => {
+        // One trunk: every line of a task changes row at the same place.
+        expect(new Set(runs.map((run) => run.x)).size, id).toBe(1);
+        return {
+          x: runs[0].x,
+          from: Math.min(...runs.map((run) => run.from)),
+          to: Math.max(...runs.map((run) => run.to)),
+        };
+      });
+      // Two trunks that cover the same heights are at least 8px apart, or one line.
+      for (const a of trunks)
+        for (const b of trunks) {
+          if (a === b || a.to <= b.from || b.to <= a.from) continue;
+          const distance = Math.abs(a.x - b.x);
+          expect(distance === 0 || distance >= 8 || distance > 100).toBe(true);
+        }
+    }
+  });
+  it("keeps the given order where moving a task would save no turn", () => {
+    const { graph, tasks } = analysePlan([
+      { id: "A", label: "Start" },
+      { id: "B", label: "First", needs: ["A"] },
+      { id: "C", label: "Second", needs: ["A"] },
+      { id: "D", label: "End", needs: ["B", "C"] },
+    ]);
+    if (!graph) throw new Error("No graph");
+    const { nodes } = layout(graph, tasks);
+    expect(nodes.get("B")?.y).toBeLessThan(nodes.get("C")?.y ?? 0);
+    // The first of the two is level with what it needs.
+    expect(nodes.get("B")?.y).toBe(nodes.get("A")?.y);
+  });
+  it("draws every stretch of every line level or upright, never slanted", () => {
+    const { tasks: ladders } = analysePlan(
+      composePlan({ compose: [spec, build] }),
+    );
+    for (const tasks of [instrument(), componentReleases(), ladders]) {
+      const { graph, tasks: all } = analysePlan(tasks);
+      if (!graph) throw new Error("No graph");
+      for (const link of layout(graph, all).links) {
+        // The points a line passes through: where it starts, the corner of each turn, where it ends.
+        const points = [
+          link.d.match(/^M(-?[\d.]+) (-?[\d.]+)/),
+          ...link.d.matchAll(/Q(-?[\d.]+) (-?[\d.]+)/g),
+          link.d.match(/L(-?[\d.]+) (-?[\d.]+)$/),
+        ].map((m) => [Number(m?.[1]), Number(m?.[2])]);
+        for (let i = 1; i < points.length; i++)
+          expect(
+            points[i][0] === points[i - 1][0] ||
+              points[i][1] === points[i - 1][1],
+            link.from + " to " + link.to + ": " + link.d,
+          ).toBe(true);
+      }
+    }
+  });
+  it("forks a line off a row before another line joins that row", () => {
+    const { graph, tasks } = analysePlan([
+      { id: "R6", label: "Document reader", band: "Reader" },
+      { id: "R7", label: "Integrate reader", band: "Reader", needs: ["R6"] },
+      { id: "E6", label: "Document editor", band: "Editor" },
+      {
+        id: "E7",
+        label: "Integrate editor",
+        band: "Editor",
+        needs: ["E6", "R6"],
+      },
+      { id: "H6", label: "Document history", band: "History" },
+      {
+        id: "H7",
+        label: "Integrate history",
+        band: "History",
+        needs: ["H6", "E6"],
+      },
+    ]);
+    if (!graph) throw new Error("No graph");
+    const { links } = layout(graph, tasks);
+    const turn = (from: string, to: string) =>
+      Number(
+        links
+          .find((link) => link.from === from && link.to === to)
+          ?.d.match(/Q(-?[\d.]+) /)?.[1],
+      );
+    // The line down from E6 leaves the row before the line from R6 joins it,
+    // so the two do not read as one line from R6 down to H7.
+    expect(turn("E6", "H7")).toBeLessThan(turn("R6", "E7"));
+  });
+});

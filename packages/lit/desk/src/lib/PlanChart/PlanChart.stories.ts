@@ -328,3 +328,36 @@ export const FromJson: Story = {
     },
   ])}></script>`,
 };
+
+const five: PlanTask[] = [
+  { id: "S", label: "Agree the scope", kind: "decision", state: "done" },
+  { id: "P1", label: "Draw the cover", kind: "design", needs: ["S"] },
+  { id: "P2", label: "Write the guide", needs: ["S"], state: "doing" },
+  { id: "P3", label: "Record the demo", kind: "experiment", needs: ["S"] },
+  { id: "P4", label: "Translate the guide", needs: ["S"] },
+  { id: "P5", label: "Build the index", kind: "infra", needs: ["S"] },
+  {
+    id: "E",
+    label: "Publish",
+    kind: "decision",
+    needs: ["P1", "P2", "P3", "P4", "P5"],
+  },
+  { id: "T", label: "Announce", kind: "pull-request", needs: ["E", "P2"] },
+];
+/**
+ * Look at the second step: it has five tasks. One column would be five rows
+ * tall, so they are set in two columns, like bricks, with the first column
+ * half a row lower. Every task then faces a clear way through: the lines into
+ * the second column run straight between the tasks of the first.
+ *
+ * The line from Write the guide to Announce skips a step, so it runs in the
+ * channel under the lane. Every line into Publish arrives at one point.
+ */
+export const StepInTwoColumns: StoryObj<PlanChartProps> = {
+  args: {
+    label: "A step of five tasks",
+    tasks: five,
+    selected: "P2",
+    hideInspector: true,
+  },
+};
