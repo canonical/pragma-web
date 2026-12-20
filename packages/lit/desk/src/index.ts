@@ -2,6 +2,7 @@ export * from "./lib/AnatomyStack/index.js";
 export * from "./lib/Frame/index.js";
 export * from "./lib/Gallery/index.js";
 export * from "./lib/GrammarTable/index.js";
+export * from "./lib/ImplementationCard/index.js";
 export * from "./lib/JourneyMap/index.js";
 export * from "./lib/LayerStack/index.js";
 export * from "./lib/MotionFrame/index.js";

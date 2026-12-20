@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.53.0](https://github.com/canonical/pragma-web/compare/v0.53.0-experimental.0...v0.53.0) (2026-12-20)
+
+**Note:** Version bump only for package @canonical/react-ds-global
+
+
+
+
+
+# [0.53.0-experimental.0](https://github.com/canonical/pragma-web/compare/v0.52.0...v0.53.0-experimental.0) (2026-12-20)
+
+**Note:** Version bump only for package @canonical/react-ds-global
+
+
+
+
+
 # [0.52.0](https://github.com/canonical/pragma-web/compare/v0.51.0...v0.52.0) (2026-12-17)
 
 * refactor(react-ds-global,svelte-ds-global)!: types the Announcement heading as plain text (#1892) ([9d58c1b](https://github.com/canonical/pragma-web/commit/9d58c1b820e3f152a53a679c7de813f365e5b479)), closes [#1892](https://github.com/canonical/pragma-web/issues/1892)

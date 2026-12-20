@@ -51,6 +51,40 @@ chart.tasks = [
 ];
 ```
 
+## Cards and other nodes
+
+A code node is one pull request and has exactly one card, under the same ID. Work that needs two pull requests is two nodes. Other nodes stay in the plan without a card. The chart does not check this. The `desk-plan-ladder` skill in `canonical/pragma-core` states the rule for plans.
+
+| Node | Kind | State | In the row |
+| --- | --- | --- | --- |
+| Code, one pull request | `code` | any | The ID cell links to the card. Add `a[data-pr]` once the review exists. |
+| Decision taken | `decision` | `done` | The ID cell links to the decision record. |
+| Decision still open | `decision` | `owner` | The question, and the recommendation if there is one. |
+| Check or experiment done | `experiment` | `done` | What it found. |
+| Study | a local kind such as `study`, added through `kinds` | any | Its question, and its result once done. |
+| Work left with another team | any | `apart` | The team that holds it. |
+
+```html
+<tr id="D1" data-needs="" data-kind="decision" data-state="done">
+  <td class="n"><a href="decisions.html#D1">D1</a></td>
+  <td><strong>Print on recycled paper</strong></td>
+</tr>
+<tr id="D2" data-needs="" data-kind="decision" data-state="owner">
+  <td class="n">D2</td>
+  <td><strong>Sell the guide or give it away?</strong> Recommended: give it away.</td>
+</tr>
+<tr id="B1" data-needs="D1 D2" data-kind="code">
+  <td class="n"><a href="cards.html#B1">B1</a></td>
+  <td><strong>Build the order form</strong></td>
+</tr>
+<tr id="T1" data-needs="" data-kind="infra" data-state="apart">
+  <td class="n">T1</td>
+  <td><strong>Set up the tracker</strong> Left with the operations team.</td>
+</tr>
+```
+
+The inspector leaves the `td.n` cell out of its description and links to the row through **Source row**, where the card or record link sits. With `chart.tasks`, set `href` to the card or record instead. A task graph file has no link field yet. Name the card in the node's `description`.
+
 ## Reading a plan
 
 - `doing` displays **In progress** and a solid dot. A short ripple plays only when motion is allowed. Work already started keeps its state even with unfinished prerequisites.
@@ -92,3 +126,41 @@ Use the same task array in a local data block or assign a parsed array to `chart
 Criteria describe observable outcomes in the inspector. They do not change status or dependencies. In an HTML row, put them in `<ul data-criteria><li>…</li></ul>`. When generating data blocks from arbitrary text, escape less-than signs as `\u003c` in the serialized JSON.
 
 Use an absolute HTTP or HTTPS URL in `pullRequest` to show a review link alongside the task details. In a source table, include a visible link such as `<a data-pr href="https://github.com/canonical/pragma-web/pull/1927">PR #1927</a>` in the task row. The original source link remains available separately. The chart makes no API requests.
+
+## Task graphs
+
+A plan can span several task graphs kept by different people. A task graph is a set of work nodes and what each needs, in no particular order. Keep each one as a JSON file of facts, and draw tables and charts from the files. [`graph.schema.json`](graph.schema.json) describes a task graph and [`plan.schema.json`](plan.schema.json) the manifest that puts several together.
+
+```json
+{ "graph": "build", "title": "Build", "owner": "the builders",
+  "nodes": [
+    { "id": "B1", "kind": "code", "label": "Read a record", "needs": ["spec:S3"], "state": "open" },
+    { "id": "api", "kind": "graph", "graph": "api", "label": "The API", "needs": ["B1"] },
+    { "id": "B2", "kind": "code", "label": "Ship", "needs": ["api:A4"], "state": "open" }
+  ] }
+```
+
+An id is local inside a file. A node of another graph is written `graph:id`. Nodes may sit directly under `nodes`, or under `bands` of `{ "name", "nodes" }` to name workstreams.
+
+Set `chart.manifest`, or put the same object in a data block, with every graph already read. The chart makes no request.
+
+```js
+chart.manifest = { title: "Build", compose: [spec, build], link: { api } };
+```
+
+A manifest puts task graphs together in two ways.
+
+- **`compose`** embeds: every node of those graphs is drawn in the same chart. Each task id is `graph:id`.
+- **`link`** references from a distance: each of those graphs is one special node of kind `graph`, a doorway to a whole other graph. The node shows how many of its nodes are done.
+- **Step inside.** Double-click the doorway, or press **Open this graph** in its inspector, and the chart shows the linked graph in full, in place. A button above the chart leads back. Inside, any other graph its nodes name is a doorway in turn.
+- **Expand in place.** The **+** on the doorway draws the linked graph's nodes in the same chart, in a lane of their own. What the doorway needed, the linked graph's first nodes need. What waited on the whole graph waits on its last nodes. The **−** on that lane collapses it back to one node. Nothing is lost either way, since both are views of the same manifest.
+- A node may wait on the whole linked graph (`"needs": ["api"]`) or on one node inside it (`"needs": ["api:A4"]`). Both resolve to the doorway. Its inspector names the node it is left at.
+- A node of kind `graph` places the doorway in a composed graph and states what it needs. A linked graph that no node places is drawn on its own.
+- Join a linked graph at one entry and leave it at one exit where you can. Several points are allowed and drawn like any other. The chart does not comment on them.
+- A `graph:id` that names no composed or linked graph is still a missing task.
+
+In a table, a linked graph is one row with `data-kind="graph"` whose id is the graph's name. Rows that need `name:id` resolve to it the same way.
+
+A ladder is something else: one flattened ordering of a task graph, as a plan proposes it. These files carry no order, and the chart draws none.
+
+Not drawn yet: the node a need waits on is not written on the edge itself.

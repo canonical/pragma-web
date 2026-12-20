@@ -5,6 +5,7 @@ export type Task = PlanTask & {
   state: TaskState;
   band: string;
   needs: readonly string[];
+  description?: string;
 };
 
 export const progressLabels = {
@@ -23,7 +24,8 @@ function status(text: string): TaskState {
     /^(doing|under way|building|in progress|built and reviewed)\b/i.test(text)
   )
     return "doing";
-  if (/^(owner|(open, )?with (the )?owner)\b/i.test(text)) return "owner";
+  // Held is waiting on a decision only the owner can take. Set aside is parked.
+  if (/^(owner|held|(open, )?with (the )?owner)\b/i.test(text)) return "owner";
   if (/^(apart|set aside|cut|a side project)\b/i.test(text)) return "apart";
   if (
     /^(planned|not started|proposed|approved|open|ready|waiting)\b/i.test(
@@ -149,6 +151,40 @@ export function analysePlan(input: readonly PlanTask[]) {
       issues.push(`${task.id} needs a positive duration.`);
     byId.set(task.id, task);
     children.set(task.id, []);
+  }
+  // A linked graph is one node. A need written graph:id waits on a point
+  // inside it, so it resolves to that node and the point is remembered.
+  const exits = new Map<string, Map<string, string[]>>();
+  for (const task of tasks) {
+    task.needs = [
+      ...new Set(
+        task.needs.map((id) => {
+          const colon = id.indexOf(":");
+          const name = id.slice(0, colon);
+          if (byId.has(id) || colon < 1 || byId.get(name)?.kind !== "graph")
+            return id;
+          const points = exits.get(name) ?? new Map<string, string[]>();
+          const point = id.slice(colon + 1);
+          points.set(point, [...(points.get(point) ?? []), task.id]);
+          exits.set(name, points);
+          return name;
+        }),
+      ),
+    ];
+  }
+  for (const task of tasks) {
+    if (task.kind !== "graph") continue;
+    const points = exits.get(task.id);
+    if (points)
+      task.description = [
+        task.description,
+        ...Array.from(
+          points,
+          ([point, waiting]) => `Left at ${point} for ${waiting.join(", ")}`,
+        ),
+      ]
+        .filter(Boolean)
+        .join(" · ");
   }
   for (const task of tasks) {
     for (const id of task.needs) {

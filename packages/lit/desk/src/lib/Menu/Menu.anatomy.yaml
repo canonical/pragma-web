@@ -38,3 +38,5 @@ node:
       relation: { cardinality: "1" }
     - node: { role: footer }
       relation: { slotName: footer, cardinality: "0..1" }
+    - node: { role: resize handle }
+      relation: { cardinality: "0..1" }

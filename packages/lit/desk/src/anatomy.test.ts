@@ -9,6 +9,11 @@ const selectors: Record<string, string> = {
   "view toggle": ".view",
   part: ".part",
   "part details": "output",
+  "unit reference": "header .unit",
+  version: ".version",
+  approval: ".approval",
+  field: ".field",
+  kind: "header .kind",
   "code block": "pre",
   code: "code",
   "file name": ".filename",
@@ -46,6 +51,8 @@ const selectors: Record<string, string> = {
   "zoom range": ".zoom input",
   "zoom reset": ".zoom button",
   validation: "[role=alert]",
+  "graph door": ".open-graph",
+  "expand button": ".expand",
   canvas: ".canvas",
   diagram: ".diagram",
   connections: "svg",
@@ -235,6 +242,18 @@ describe("Anatomy contracts", () => {
             },
             ".part",
             2,
+          ],
+          ImplementationCard: [
+            {
+              card: {
+                unit: "B1",
+                version: "1",
+                goal: "Set up",
+                acceptance: ["It runs."],
+              },
+            },
+            ".field li",
+            1,
           ],
           GrammarTable: [
             {

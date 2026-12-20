@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.53.0](https://github.com/canonical/pragma-web/compare/v0.53.0-experimental.0...v0.53.0) (2026-12-20)
+
+**Note:** Version bump only for package @canonical/react-motion-control
+
+
+
+
+
+# [0.53.0-experimental.0](https://github.com/canonical/pragma-web/compare/v0.52.0...v0.53.0-experimental.0) (2026-12-20)
+
+### Features
+
+* **storybook-addon-motion-control,react-motion-control:** holds a story's scenes at a fixed pose ([#1878](https://github.com/canonical/pragma-web/issues/1878)) ([5556c2c](https://github.com/canonical/pragma-web/commit/5556c2c04cab21f27e02d52c593f237b2af34f1d))
+
+
 # [0.52.0](https://github.com/canonical/pragma-web/compare/v0.51.0...v0.52.0) (2026-12-17)
 
 ### Bug Fixes

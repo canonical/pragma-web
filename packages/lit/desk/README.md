@@ -113,5 +113,6 @@ Run bun run storybook for the shared Pragma Lit preview, including its theme, la
 | Which layer handles each message? | [Request stack](src/lib/RequestStack/README.md) |
 | Which verbs apply to each entity and how are they invoked? | [Grammar table](src/lib/GrammarTable/README.md) |
 | What is a component made of, and how are its parts laid out? | [Anatomy stack](src/lib/AnatomyStack/README.md) (experimental) |
+| What does one unit of work promise, and is that version approved? | [Implementation card](src/lib/ImplementationCard/README.md) (experimental) |
 
 Keep the underlying account of the work in ordinary markup where possible. Each view accepts a fallback in its default slot. With valid data the rendered view replaces that slot.

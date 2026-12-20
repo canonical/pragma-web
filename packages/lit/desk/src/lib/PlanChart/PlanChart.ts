@@ -9,6 +9,13 @@ import {
 import { customElement, property, state } from "lit/decorators.js";
 import { guard } from "lit/directives/guard.js";
 import { styleMap } from "lit/directives/style-map.js";
+import {
+  composePlan,
+  enter,
+  expand,
+  graphsOf,
+  type PlanManifest,
+} from "./graphs.js";
 import defaultTaskKinds from "./kinds.js";
 import layout from "./layout.js";
 import {
@@ -44,6 +51,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
   @property() label = "Plan";
   @property({ attribute: "for" }) source?: string;
   @property({ attribute: false }) tasks?: readonly PlanTask[];
+  @property({ attribute: false }) manifest?: PlanManifest;
   @property({ attribute: false }) kinds: Readonly<Record<string, TaskKind>> =
     {};
   @property({ reflect: true }) view: PlanView = "graph";
@@ -56,6 +64,49 @@ export default class PlanChart extends LitElement implements PlanChartProps {
   @property({ reflect: true }) selected?: string;
   @state() private criticalOnly = false;
   @state() private sourceTasks: readonly PlanTask[] = [];
+  @state() private sourceManifest?: PlanManifest;
+  /** The linked graphs stepped into, outermost first. */
+  @state() private path: readonly string[] = [];
+  /** The linked graphs expanded in place. */
+  @state() private expanded: readonly string[] = [];
+  private get stated() {
+    return this.tasks ? undefined : (this.manifest ?? this.sourceManifest);
+  }
+  private get graphs() {
+    const stated = this.stated;
+    return stated && expand(stated, this.expanded);
+  }
+  /** Expand a linked graph in place, or collapse it back to its one node. */
+  private unfold(name: string) {
+    this.expanded = this.expanded.includes(name)
+      ? this.expanded.filter((other) => other !== name)
+      : [...this.expanded, name];
+    this.selected = undefined;
+  }
+  /** The expanded graph a lane belongs to, if any. */
+  private lane(title: string) {
+    const stated = this.stated;
+    return this.expanded.find(
+      (name) => stated && graphsOf(stated).get(name)?.title === title,
+    );
+  }
+  /** Step through a linked graph's node into its own graph, or back out to a level. */
+  private go(path: readonly string[]) {
+    this.path = path;
+    this.selected = undefined;
+  }
+  /** The title of the linked graph being looked at, when inside one. */
+  private get inside() {
+    const name = this.path.at(-1);
+    const graphs = this.graphs;
+    return name && graphs
+      ? (graphsOf(graphs).get(name)?.title ?? name)
+      : undefined;
+  }
+  private opens(id: string) {
+    const graphs = this.graphs;
+    return !!graphs && graphsOf(graphs).has(id);
+  }
   private plan = analysePlan([]);
   private sourceObserver?: MutationObserver;
 
@@ -81,10 +132,25 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     if (changed.has("source") || changed.has("tasks")) this.observeSource();
     if (
       changed.has("tasks") ||
+      changed.has("manifest") ||
       changed.has("source") ||
-      changed.has("sourceTasks")
+      changed.has("sourceTasks") ||
+      changed.has("sourceManifest") ||
+      changed.has("path") ||
+      changed.has("expanded")
     ) {
-      this.plan = analysePlan(this.tasks ?? this.sourceTasks);
+      const graphs = this.graphs;
+      // Inside a linked graph, it is drawn in full and the others are doorways.
+      const inside = this.path.reduce(
+        (manifest, name) => manifest && enter(manifest, name),
+        graphs,
+      );
+      this.plan = analysePlan(
+        this.tasks ??
+          (inside
+            ? composePlan(inside, this.path.length > 0)
+            : this.sourceTasks),
+      );
     }
     const selected = this.selected
       ? this.plan.graph?.byId.get(this.selected)
@@ -106,7 +172,10 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     this.sourceError = "";
     if (root?.matches('script[type="application/json"]')) {
       try {
-        this.sourceTasks = JSON.parse(root.textContent || "");
+        // A data block holds a task array, or a manifest of graphs.
+        const data = JSON.parse(root.textContent || "");
+        this.sourceManifest = Array.isArray(data?.compose) ? data : undefined;
+        this.sourceTasks = this.sourceManifest ? [] : data;
       } catch {
         this.sourceError =
           "Invalid plan JSON. Check the syntax of the task array.";
@@ -342,7 +411,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
   };
   private toolbar(graph: PlanGraph, done: number) {
     return html`<header>
-      <h2>${this.label}</h2>
+      <h2>${this.inside ?? this.label}</h2>
       <div class="summary">
         <progress aria-label="Completed tasks" value=${done} max=${this.plan.tasks.length}></progress>
         <span>${done} of ${this.plan.tasks.length} done</span>
@@ -476,6 +545,22 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       };
     }
     const visibleIds = new Set(tasks.map((task) => task.id));
+    // Everything the selected task waits on, and everything that waits on it.
+    const reach = (next: (id: string) => readonly string[]) => {
+      const seen = new Set([active]);
+      for (const id of seen) for (const other of next(id)) seen.add(other);
+      return seen;
+    };
+    const upstream = reach((id) => graph.byId.get(id)?.needs ?? []);
+    const downstream = reach((id) => graph.children.get(id) ?? []);
+    // Lines are solid, so the selected task's lines are drawn last, on top.
+    const weight = (link: { from: string; to: string }) =>
+      link.from === active || link.to === active
+        ? 2
+        : (upstream.has(link.from) && upstream.has(link.to)) ||
+            (downstream.has(link.from) && downstream.has(link.to))
+          ? 1
+          : 0;
     const {
       nodes,
       lanes,
@@ -491,12 +576,12 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       ${groups.length ? html`<div class="periods">${groups.map((group) => html`<div class="period" style=${styleMap({ width: group.width + "px" })} title=${group.period}><span><strong>${group.period}</strong> · ${group.count}</span></div>`)}</div>` : nothing}
       <div class="plot" style=${styleMap({ height: height + "px" })}>
       ${groups.slice(1).map((group) => html`<div class="divider" aria-hidden="true" style=${styleMap({ left: group.left + "px" })}></div>`)}
-      ${lanes.map((lane) => html`<div class="band" style=${styleMap({ top: `${lane.top}px` })}><span><strong>${lane.band}</strong> · ${lane.tasks.length}</span></div>`)}
+      ${lanes.map((lane) => html`<div class="band" style=${styleMap({ top: `${lane.top}px` })}><span><strong>${lane.band}</strong> · ${lane.tasks.length}</span>${this.lane(lane.band) ? html`<button type="button" class="collapse" aria-label=${"Collapse " + lane.band} title="Collapse to one node" @click=${() => this.unfold(this.lane(lane.band) ?? "")}>−</button>` : nothing}</div>`)}
       <svg width=${width} height=${height} aria-hidden="true">
         <defs>
           <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L6 3 L0 6Z" /></marker>
         </defs>
-        ${links.map((link) => (!visibleIds.has(link.from) || !visibleIds.has(link.to) ? nothing : svg`<path class="edge" data-near=${link.from === active || link.to === active} marker-end="url(#arrow)" d=${link.d}/>`))}
+        ${[...links].sort((a, b) => weight(a) - weight(b)).map((link) => (!visibleIds.has(link.from) || !visibleIds.has(link.to) ? nothing : svg`<path class="edge" data-near=${link.from === active || link.to === active} data-path=${(upstream.has(link.from) && upstream.has(link.to)) || (downstream.has(link.from) && downstream.has(link.to))} marker-end="url(#arrow)" d=${link.d}/>`))}
       </svg>
       ${this.plan.tasks.map((task) => {
         // Keep a stable button per task across filter changes. Moving a task
@@ -510,12 +595,18 @@ export default class PlanChart extends LitElement implements PlanChartProps {
           const visible = !!position;
           const kind = this.kind(task);
           const progress = graph.progress(task);
-          return html`<button type="button" class=${visible ? "node" : nothing} ?hidden=${!visible} data-state=${progress} aria-pressed=${active === task.id}
+          return html`<button type="button" class=${visible ? "node" : nothing} ?hidden=${!visible} data-state=${progress} data-kind=${task.kind ?? nothing} aria-pressed=${active === task.id} @dblclick=${() => {
+            if (this.opens(task.id)) this.go([...this.path, task.id]);
+          }}
           aria-description=${task.period ? "Period " + task.period : nothing} title=${task.label} style=${styleMap({ left: x === undefined ? undefined : `${x}px`, top: y === undefined ? undefined : `${y}px`, "--kind": kind.color })} @click=${() => this.choose(task.id)}>
           <span class="node-top"><code>${task.id}</code><span class="kind"><span aria-hidden="true">${kind.symbol}</span> ${kind.label}</span></span>
-          <span class="node-name">${task.label}</span>
+          <span class="node-name">${task.label}${task.summary ? html` <small>${task.summary}</small>` : nothing}</span>
           ${this.badge(progress)}
-        </button>`;
+        </button>${
+          visible && this.opens(task.id)
+            ? html`<button type="button" class="expand" aria-label=${"Expand " + task.label} title="Expand in place" style=${styleMap({ left: `${(x ?? 0) + nodeWidth - 12}px`, top: `${(y ?? 0) - 10}px` })} @click=${() => this.unfold(task.id)}>+</button>`
+            : nothing
+        }`;
         });
       })}
     </div></div></div></div>`;
@@ -632,6 +723,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       <h3>${task.label}</h3>
       <small>${this.kind(task).label} · ${task.band}${task.period ? " · " + task.period : ""}</small>
       ${task.description ? html`<p>${task.description}</p>` : nothing}
+      ${this.opens(task.id) ? html`<p><button type="button" class="open-graph" @click=${() => this.go([...this.path, task.id])}>Open this graph ›</button></p>` : nothing}
       ${count && task.state !== "done" ? html`<p>Holds up <strong>${count}</strong> unfinished ${count === 1 ? "task" : "tasks"}.</p>` : nothing}
       ${graph.critical.has(task.id) ? html`<p class="critical">On the critical path</p>` : nothing}
       <dl>
@@ -671,6 +763,11 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       visible.find((t) => graph.progress(t) === "planned") ??
       visible[0];
     return html`<section aria-label=${this.label}>
+      ${
+        this.path.length
+          ? html`<nav class="graphs" aria-label="Task graphs"><button type="button" class="back" @click=${() => this.go(this.path.slice(0, -1))}>← ${this.path.length > 1 ? (graphsOf(this.graphs ?? { compose: [] }).get(this.path[this.path.length - 2])?.title ?? this.path[this.path.length - 2]) : this.label}</button></nav>`
+          : nothing
+      }
       ${this.toolbar(graph, done)}
       ${this.criticalOnly ? html`<p class="trail">${[...graph.critical].join(" → ")} · ${graph.total} remaining units</p>` : nothing}
       ${

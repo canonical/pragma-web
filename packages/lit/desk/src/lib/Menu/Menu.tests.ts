@@ -113,3 +113,40 @@ it("restores scroll when a deferred descriptor supplies the rows", async () => {
   expect(menu.shadowRoot?.querySelector("nav")?.scrollTop).toBe(52);
   sessionStorage.removeItem("late:scroll");
 });
+
+it("resizes from the keyboard, remembers the width for a day and resets on double-click", async () => {
+  const menu = await setup();
+  const handle = menu.shadowRoot?.querySelector<HTMLElement>(".divider-handle");
+  handle?.dispatchEvent(new KeyboardEvent("keydown", { key: "Home" }));
+  handle?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+  await menu.updateComplete;
+  expect(menu.style.inlineSize).toBe("208px");
+  expect(JSON.parse(localStorage.getItem("menu-test") ?? "{}").width).toBe(208);
+  menu.remove();
+  let reopened = await setup();
+  expect(reopened.style.inlineSize).toBe("208px");
+  const saved = JSON.parse(localStorage.getItem("menu-test") ?? "{}");
+  localStorage.setItem(
+    "menu-test",
+    JSON.stringify({ ...saved, widthSet: Date.now() - 25 * 60 * 60 * 1000 }),
+  );
+  reopened.remove();
+  expect((await setup()).style.inlineSize).toBe("");
+  document.body.replaceChildren();
+  localStorage.setItem("menu-test", JSON.stringify(saved));
+  reopened = await setup();
+  reopened.collapsed = true;
+  await reopened.updateComplete;
+  expect(reopened.style.inlineSize).toBe("");
+  expect(reopened.shadowRoot?.querySelector(".divider-handle")).toBeNull();
+  reopened.collapsed = false;
+  await reopened.updateComplete;
+  reopened.shadowRoot
+    ?.querySelector(".divider-handle")
+    ?.dispatchEvent(new MouseEvent("dblclick"));
+  await reopened.updateComplete;
+  expect(reopened.style.inlineSize).toBe("");
+  expect(
+    JSON.parse(localStorage.getItem("menu-test") ?? "{}").width,
+  ).toBeUndefined();
+});
