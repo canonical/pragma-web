@@ -26,6 +26,73 @@ export const Composed: Story = {
   },
 };
 
+/** Groups can span files. Fold either platform to focus on its sibling without hiding the shared specification. */
+export const NestedBands: Story = {
+  args: {
+    byPeriod: true,
+    manifest: {
+      title: "Reader releases",
+      compose: [
+        spec,
+        {
+          graph: "reader",
+          title: "Reader",
+          bands: [
+            {
+              groups: ["Apps", "Desktop"],
+              name: "Reader",
+              nodes: [
+                {
+                  id: "D1",
+                  label: "Read a record",
+                  needs: ["spec:S3"],
+                  period: "0.2",
+                },
+                {
+                  id: "D2",
+                  label: "Show the page",
+                  needs: ["D1"],
+                  period: "0.3",
+                },
+              ],
+            },
+            {
+              groups: ["Apps", "Mobile"],
+              name: "Reader",
+              nodes: [
+                {
+                  id: "M1",
+                  label: "Open the page",
+                  needs: ["spec:S2"],
+                  period: "0.3",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          graph: "export",
+          title: "Export",
+          bands: [
+            {
+              groups: ["Apps", "Desktop"],
+              name: "Print",
+              nodes: [
+                {
+                  id: "P",
+                  label: "Print the page",
+                  needs: ["reader:D2"],
+                  period: "0.4",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  },
+};
+
 /** A linked graph is referenced from a distance: one special node that is a doorway to a whole other graph. Double-click it, or open it from its inspector, to see that graph in full, then go back. Press the plus on it to expand it in place, and the minus on its lane to collapse it. One node waits on the whole graph (`api`), another on one node inside it (`api:A4`). */
 export const Linked: Story = {
   args: {

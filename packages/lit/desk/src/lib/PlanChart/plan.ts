@@ -37,6 +37,16 @@ function status(text: string): TaskState {
   return "unknown";
 }
 
+/** A malformed group path should leave the source table usable. */
+function tableGroups(value?: string): string[] | undefined {
+  if (!value) return;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return;
+  }
+}
+
 /** Read the page's ordinary HTML without altering it or copying its markup into the chart. */
 export function tasksFromTable(root: ParentNode): PlanTask[] {
   return Array.from(
@@ -58,6 +68,7 @@ export function tasksFromTable(root: ParentNode): PlanTask[] {
         needs: dataset.needs?.trim().split(/\s+/).filter(Boolean),
         kind: dataset.kind,
         band: dataset.band,
+        groups: tableGroups(dataset.groups),
         period: dataset.period ?? dataset.release,
         acceptanceCriteria: Array.from(
           row.querySelectorAll("[data-criteria] li"),
@@ -121,7 +132,7 @@ export function analysePlan(input: readonly PlanTask[]) {
       if (entry[key] !== undefined && typeof entry[key] !== "string")
         return invalid(`Task ${index + 1} needs a string for ${key}.`);
     }
-    for (const key of ["needs", "acceptanceCriteria"]) {
+    for (const key of ["needs", "acceptanceCriteria", "groups"]) {
       const values = entry[key];
       if (
         values !== undefined &&
@@ -129,6 +140,8 @@ export function analysePlan(input: readonly PlanTask[]) {
       )
         return invalid(`Task ${index + 1} needs a string array for ${key}.`);
     }
+    if (entry.groups?.some((name: string) => !name.trim()))
+      return invalid("Band groups need non-empty names.");
   }
   const issues: string[] = [];
   const tasks: Task[] = input.map((task) => ({

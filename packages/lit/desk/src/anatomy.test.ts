@@ -47,6 +47,7 @@ const selectors: Record<string, string> = {
   "pull request link": "a.pull-request",
   "acceptance criterion": ".criteria li",
   "period heading": ".period",
+  "band group toggle": ".section button[aria-expanded]",
   "period toggle": ".period-toggle",
   "zoom range": ".zoom input",
   "zoom reset": ".zoom button",
@@ -180,6 +181,7 @@ describe("Anatomy contracts", () => {
                 {
                   id: "A",
                   label: "Build",
+                  groups: ["Apps", "Desktop"],
                   acceptanceCriteria: ["Works offline"],
                   period: "0.1",
                 },

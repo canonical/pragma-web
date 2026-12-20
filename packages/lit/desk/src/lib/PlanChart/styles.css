@@ -252,13 +252,36 @@ footer {
   isolation: isolate;
   direction: ltr;
 }
+.section,
 .band {
+  --offset: min(35%, calc(16px + var(--indent) * 16px));
   position: absolute;
   width: 100%;
-  padding: 6px 16px;
+  padding: 6px 16px 6px var(--offset);
   font-size: 13px;
   color: var(--quiet);
   border-top: 1px solid var(--line);
+}
+.section {
+  height: 30px;
+  padding-block: 0;
+  background: var(--tint);
+  color: var(--ink);
+}
+.section button {
+  position: sticky;
+  left: var(--offset);
+  z-index: 1;
+  background: var(--tint);
+  max-width: min(100%, 20rem);
+  line-height: 29px;
+  padding-inline: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.section button:hover {
+  text-decoration: underline;
 }
 .band:first-child {
   border-top: 0;
@@ -548,7 +571,7 @@ tbody th {
 .period span,
 .band span {
   position: sticky;
-  left: 16px;
+  left: var(--offset, 16px);
   display: block;
   width: max-content;
   max-width: min(100%, 16rem);

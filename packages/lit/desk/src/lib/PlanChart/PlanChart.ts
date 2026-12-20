@@ -8,7 +8,9 @@ import {
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { guard } from "lit/directives/guard.js";
+import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
+import { ancestors, bandLabel } from "./bands.js";
 import {
   composePlan,
   enter,
@@ -83,16 +85,25 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       : [...this.expanded, name];
     this.selected = undefined;
   }
-  /** The expanded graph a lane belongs to, if any. */
-  private lane(title: string) {
-    const stated = this.stated;
-    return this.expanded.find(
-      (name) => stated && graphsOf(stated).get(name)?.title === title,
-    );
+  @state() private folded: ReadonlySet<string> = new Set();
+
+  private toggleGroup(key: string) {
+    const next = new Set(this.folded);
+    if (!next.delete(key)) next.add(key);
+    this.folded = next;
   }
+
+  private showAncestors(task: Task) {
+    if (!this.folded.size) return;
+    const next = new Set(this.folded);
+    for (const path of ancestors(task)) next.delete(JSON.stringify(path));
+    if (next.size !== this.folded.size) this.folded = next;
+  }
+
   /** Step through a linked graph's node into its own graph, or back out to a level. */
   private go(path: readonly string[]) {
     this.path = path;
+    this.folded = new Set();
     this.selected = undefined;
   }
   /** The title of the linked graph being looked at, when inside one. */
@@ -161,6 +172,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
         changed.has("tasks") ||
         changed.has("sourceTasks"))
     ) {
+      this.showAncestors(selected);
       if (selected.state === "done") this.hideDone = false;
       if (!this.plan.graph?.critical.has(selected.id))
         this.criticalOnly = false;
@@ -222,6 +234,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
           "class",
           "data-title",
           "data-band",
+          "data-groups",
           "data-period",
           "data-release",
           "data-state",
@@ -252,7 +265,9 @@ export default class PlanChart extends LitElement implements PlanChartProps {
 
   private selectTask(id: string) {
     this.selected = id;
-    if (this.plan.graph?.byId.get(id)?.state === "done") this.hideDone = false;
+    const task = this.plan.graph?.byId.get(id);
+    if (task) this.showAncestors(task);
+    if (task?.state === "done") this.hideDone = false;
     if (!this.plan.graph?.critical.has(id)) this.criticalOnly = false;
   }
   protected updated(changed: PropertyValues) {
@@ -270,9 +285,30 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       canvas.scrollLeft = viewport.clientWidth / 2;
       canvas.scrollTop = viewport.clientHeight / 2;
       viewport.setAttribute("data-ready", "");
+    } else if (viewport && canvas && changed.has("folded")) {
+      // Folding can leave the viewport in the extra space reserved for panning.
+      // Keep the content in view without jumping back to the selected task.
+      const limit = (
+        offset: number,
+        size: number,
+        extent: number,
+        margin: number,
+      ) => Math.min(offset, Math.max(margin, extent - size - margin));
+      canvas.scrollLeft = limit(
+        canvas.scrollLeft,
+        canvas.clientWidth,
+        canvas.scrollWidth,
+        viewport.clientWidth / 2,
+      );
+      canvas.scrollTop = limit(
+        canvas.scrollTop,
+        canvas.clientHeight,
+        canvas.scrollHeight,
+        viewport.clientHeight / 2,
+      );
     }
     if (
-      !changed.has("hideDone") ||
+      (!changed.has("hideDone") && !changed.has("folded")) ||
       changed.has("selected") ||
       changed.has("tasks")
     )
@@ -282,7 +318,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     await this.updateComplete;
     const container = this.renderRoot.querySelector(".canvas");
     const active = this.renderRoot.querySelector<HTMLButtonElement>(
-      '.canvas button[aria-pressed="true"]',
+      '.canvas button[aria-pressed="true"]:not([hidden])',
     );
     if (!active || !container) return;
     if (scrollPage && this.selected && this.plan.graph?.byId.has(this.selected))
@@ -523,6 +559,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     graph: PlanGraph;
     grouped: boolean;
     critical: boolean;
+    folded: ReadonlySet<string>;
     result: ReturnType<typeof layout>;
   };
   private diagram(graph: PlanGraph, tasks: Task[], active: string) {
@@ -531,16 +568,19 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       !cache ||
       cache.graph !== graph ||
       cache.grouped !== this.byPeriod ||
+      cache.folded !== this.folded ||
       cache.critical !== this.criticalOnly
     ) {
       this.geometry = {
         graph,
         grouped: this.byPeriod,
         critical: this.criticalOnly,
+        folded: this.folded,
         result: layout(
           graph,
           this.criticalOnly ? tasks : this.plan.tasks,
           this.byPeriod,
+          this.folded,
         ),
       };
     }
@@ -564,6 +604,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     const {
       nodes,
       lanes,
+      sections,
       links,
       width,
       height,
@@ -576,7 +617,29 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       ${groups.length ? html`<div class="periods">${groups.map((group) => html`<div class="period" style=${styleMap({ width: group.width + "px" })} title=${group.period}><span><strong>${group.period}</strong> · ${group.count}</span></div>`)}</div>` : nothing}
       <div class="plot" style=${styleMap({ height: height + "px" })}>
       ${groups.slice(1).map((group) => html`<div class="divider" aria-hidden="true" style=${styleMap({ left: group.left + "px" })}></div>`)}
-      ${lanes.map((lane) => html`<div class="band" style=${styleMap({ top: `${lane.top}px` })}><span><strong>${lane.band}</strong> · ${lane.tasks.length}</span>${this.lane(lane.band) ? html`<button type="button" class="collapse" aria-label=${"Collapse " + lane.band} title="Collapse to one node" @click=${() => this.unfold(this.lane(lane.band) ?? "")}>−</button>` : nothing}</div>`)}
+      ${repeat(
+        sections,
+        (section) => section.key,
+        ({ key, path, count, top }) => {
+          const open = !this.folded.has(key);
+          const label = path.join(" / ");
+          return html`<div class="section" style=${styleMap({ top: top + "px", "--indent": String(path.length - 1) })}>
+          <button type="button" aria-expanded=${open} aria-label=${label} title=${label} @click=${() => this.toggleGroup(key)}>
+            <span aria-hidden="true">${open ? "▾" : "▸"}</span> <strong>${path.at(-1)}</strong> · ${count}
+          </button>
+        </div>`;
+        },
+      )}
+      ${lanes.map((lane) => {
+        const expanded = this.expanded.filter((name) =>
+          lane.tasks.some((task) => task.id.startsWith(name + ":")),
+        );
+        return html`<div class="band" style=${styleMap({ top: lane.top + "px", "--indent": String(lane.indent) })}>
+          <span><strong>${lane.band}</strong> · ${lane.tasks.length}
+          ${expanded.map((name) => html`<button type="button" class="collapse" aria-label=${"Collapse " + name} title=${"Collapse " + name + " to one node"} @click=${() => this.unfold(name)}>−</button>`)}
+          </span>
+        </div>`;
+      })}
       <svg width=${width} height=${height} aria-hidden="true">
         <defs>
           <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L6 3 L0 6Z" /></marker>
@@ -630,7 +693,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
             task,
           ) => html`<li><button type="button" aria-pressed=${active === task.id} @click=${() => this.choose(task.id)}>
           <code>${task.id}</code> ${task.label}
-          <small>${progress === "waiting" ? `Needs ${task.needs.filter((id) => graph.byId.get(id)?.state !== "done").join(", ")}` : task.band}
+          <small>${progress === "waiting" ? `Needs ${task.needs.filter((id) => graph.byId.get(id)?.state !== "done").join(", ")}` : bandLabel(task)}
           ${progress !== "done" && graph.impact.get(task.id)?.size ? ` · Holds up ${graph.impact.get(task.id)?.size}` : nothing}</small>
         </button></li>`,
         )}</ul>
@@ -646,7 +709,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       <tbody>${tasks.map(
         (task) => html`<tr>
         <th scope="row">${graph ? html`<button type="button" aria-pressed=${active === task.id} @click=${() => this.choose(task.id)}><code>${task.id}</code> ${task.label}</button>` : html`${task.id} ${task.label}`}</th>
-        <td>${task.band}</td>${periods ? html`<td>${task.period ?? "Unscheduled"}</td>` : nothing}<td>${this.kind(task).label}</td>
+        <td>${bandLabel(task)}</td>${periods ? html`<td>${task.period ?? "Unscheduled"}</td>` : nothing}<td>${this.kind(task).label}</td>
         <td>${graph ? this.badge(graph.progress(task)) : task.state}</td><td>${task.needs.join(", ") || "—"}</td>
       </tr>`,
       )}</tbody>
@@ -721,7 +784,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     return html`<aside id="details" aria-label="Task inspector" aria-live="polite">
       <div class="node-top"><code>${task.id}</code>${this.badge(graph.progress(task))}</div>
       <h3>${task.label}</h3>
-      <small>${this.kind(task).label} · ${task.band}${task.period ? " · " + task.period : ""}</small>
+      <small>${this.kind(task).label} · ${bandLabel(task)}${task.period ? " · " + task.period : ""}</small>
       ${task.description ? html`<p>${task.description}</p>` : nothing}
       ${this.opens(task.id) ? html`<p><button type="button" class="open-graph" @click=${() => this.go([...this.path, task.id])}>Open this graph ›</button></p>` : nothing}
       ${count && task.state !== "done" ? html`<p>Holds up <strong>${count}</strong> unfinished ${count === 1 ? "task" : "tasks"}.</p>` : nothing}

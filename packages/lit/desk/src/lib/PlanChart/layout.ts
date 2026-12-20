@@ -1,3 +1,4 @@
+import { bandRows } from "./bands.js";
 import type { PlanGraph, Task } from "./plan.js";
 
 /**
@@ -123,6 +124,7 @@ export default function layout(
   graph: PlanGraph,
   visible: Task[],
   byPeriod = false,
+  folded: ReadonlySet<string> = new Set(),
 ) {
   const ids = new Set(visible.map((t) => t.id));
   const depth = new Map<string, number>();
@@ -157,18 +159,21 @@ export default function layout(
   });
 
   // A step is as wide as its fullest lane needs: one column, or two for a tall pile.
-  const bands = [...new Set(visible.map((t) => t.band))];
+  // Fold only after calculating steps and periods, so hidden prerequisites still count.
+  const entries = bandRows(visible, folded);
+  const bands = entries.filter((entry) => entry.kind === "band");
   const pile = new Map<string, number>();
   const key = (band: string, level: number) => band + "\n" + level;
-  for (const task of visible) {
-    const at = key(task.band, depth.get(task.id) ?? 0);
-    pile.set(at, (pile.get(at) ?? 0) + 1);
-  }
+  for (const band of bands)
+    for (const task of band.tasks) {
+      const at = key(band.key, depth.get(task.id) ?? 0);
+      pile.set(at, (pile.get(at) ?? 0) + 1);
+    }
   const split = (band: string, level: number) =>
     (pile.get(key(band, level)) ?? 0) > tall ? 2 : 1;
   const widths: number[] = [];
   for (let level = 0; level < levels; level++) {
-    const columns = Math.max(1, ...bands.map((band) => split(band, level)));
+    const columns = Math.max(1, ...bands.map((band) => split(band.key, level)));
     widths.push(columns * nodeWidth + (columns - 1) * gap);
   }
 
@@ -186,6 +191,7 @@ export default function layout(
   }
   interface Lane {
     band: string;
+    indent: number;
     top: number;
     rows: number;
     tasks: Task[];
@@ -205,8 +211,21 @@ export default function layout(
     place.row * row +
     (place.columns === 2 && place.column === 0 ? row / 2 : 0);
   let bottom = 0;
-  const lanes = bands.map((band) => {
-    const tasks = visible.filter((t) => t.band === band);
+  const lanes: Lane[] = [];
+  const sections: {
+    key: string;
+    path: string[];
+    count: number;
+    top: number;
+  }[] = [];
+  for (const entry of entries) {
+    if (entry.kind === "group") {
+      const { key, path, count } = entry;
+      sections.push({ key, path, count, top: bottom });
+      bottom += heading;
+      continue;
+    }
+    const { key: band, tasks } = entry;
     const steps = new Map<number, Task[]>();
     for (const task of tasks) {
       const level = depth.get(task.id) ?? 0;
@@ -223,7 +242,8 @@ export default function layout(
     const top = bottom;
     const floor = top + heading + rows * row + (bricks ? row / 2 : 0);
     const lane: Lane = {
-      band,
+      band: entry.band,
+      indent: entry.indent,
       top,
       rows,
       tasks,
@@ -271,8 +291,8 @@ export default function layout(
       }
       piles.push(group);
     }
-    return lane;
-  });
+    lanes.push(lane);
+  }
 
   // The way a line takes. A way is a height at which the line can run from
   // the gutter after its step to the gutter before its target with no task
@@ -522,7 +542,13 @@ export default function layout(
   }));
   return {
     nodes,
-    lanes: lanes.map(({ band, top, tasks }) => ({ band, top, tasks })),
+    sections,
+    lanes: lanes.map(({ band, indent, top, tasks }) => ({
+      band,
+      indent,
+      top,
+      tasks,
+    })),
     links,
     width,
     height: bottom,
