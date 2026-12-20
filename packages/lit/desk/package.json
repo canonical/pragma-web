@@ -1,7 +1,7 @@
 {
   "name": "@canonical/lit-desk",
   "description": "Composable Lit components for hand-written desks",
-  "version": "0.53.0-experimental.0",
+  "version": "0.53.0",
   "type": "module",
   "main": "dist/esm/index.js",
   "module": "dist/esm/index.js",
@@ -121,9 +121,9 @@
     "@biomejs/biome": "2.6.10",
     "@canonical/anatomy-dsl": "^0.51.0",
     "@canonical/biome-config": "^0.51.0",
-    "@canonical/storybook-config": "^0.53.0-experimental.0",
-    "@canonical/styles": "^0.53.0-experimental.0",
-    "@canonical/typescript-config-lit": "^0.52.0",
+    "@canonical/storybook-config": "^0.53.0",
+    "@canonical/styles": "^0.53.0",
+    "@canonical/typescript-config-lit": "^0.53.0",
     "@canonical/webarchitect": "^0.51.0",
     "@chromatic-com/storybook": "^5.0.1",
     "@storybook/web-components-vite": "^10.6.0",
@@ -140,8 +140,8 @@
   },
   "sideEffects": true,
   "dependencies": {
-    "@canonical/ds-types": "^0.52.0",
-    "@canonical/motion-control": "^0.52.0",
+    "@canonical/ds-types": "^0.53.0",
+    "@canonical/motion-control": "^0.53.0",
     "highlight.js": "^11.11.1",
     "lit": "^3.3.2"
   }
