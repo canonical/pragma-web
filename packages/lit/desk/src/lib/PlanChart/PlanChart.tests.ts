@@ -750,4 +750,109 @@ describe("layout", () => {
       }
     }
   });
+  it("leaves a task as one trunk and keeps the lines of different tasks apart", () => {
+    for (const tasks of [instrument(), componentReleases()]) {
+      const { graph, tasks: all } = analysePlan(tasks);
+      if (!graph) throw new Error("No graph");
+      const { links } = layout(graph, all);
+      // Where each line first changes row, and over which heights.
+      const first = new Map<
+        string,
+        { x: number; from: number; to: number }[]
+      >();
+      for (const link of links) {
+        const turn = link.d.match(/Q(-?[\d.]+) (-?[\d.]+)/);
+        const next = link.d.match(/Q[^Q]*Q(-?[\d.]+) (-?[\d.]+)/);
+        if (!turn || !next || Number(next[1]) !== Number(turn[1])) continue;
+        const ys = [Number(turn[2]), Number(next[2])];
+        first.set(link.from, [
+          ...(first.get(link.from) ?? []),
+          { x: Number(turn[1]), from: Math.min(...ys), to: Math.max(...ys) },
+        ]);
+      }
+      const trunks = [...first.entries()].map(([id, runs]) => {
+        // One trunk: every line of a task changes row at the same place.
+        expect(new Set(runs.map((run) => run.x)).size, id).toBe(1);
+        return {
+          x: runs[0].x,
+          from: Math.min(...runs.map((run) => run.from)),
+          to: Math.max(...runs.map((run) => run.to)),
+        };
+      });
+      // Two trunks that cover the same heights are at least 8px apart, or one line.
+      for (const a of trunks)
+        for (const b of trunks) {
+          if (a === b || a.to <= b.from || b.to <= a.from) continue;
+          const distance = Math.abs(a.x - b.x);
+          expect(distance === 0 || distance >= 8 || distance > 100).toBe(true);
+        }
+    }
+  });
+  it("keeps the given order where moving a task would save no turn", () => {
+    const { graph, tasks } = analysePlan([
+      { id: "A", label: "Start" },
+      { id: "B", label: "First", needs: ["A"] },
+      { id: "C", label: "Second", needs: ["A"] },
+      { id: "D", label: "End", needs: ["B", "C"] },
+    ]);
+    if (!graph) throw new Error("No graph");
+    const { nodes } = layout(graph, tasks);
+    expect(nodes.get("B")?.y).toBeLessThan(nodes.get("C")?.y ?? 0);
+    // The first of the two is level with what it needs.
+    expect(nodes.get("B")?.y).toBe(nodes.get("A")?.y);
+  });
+  it("draws every stretch of every line level or upright, never slanted", () => {
+    const { tasks: ladders } = analysePlan(
+      composePlan({ compose: [spec, build] }),
+    );
+    for (const tasks of [instrument(), componentReleases(), ladders]) {
+      const { graph, tasks: all } = analysePlan(tasks);
+      if (!graph) throw new Error("No graph");
+      for (const link of layout(graph, all).links) {
+        // The points a line passes through: where it starts, the corner of each turn, where it ends.
+        const points = [
+          link.d.match(/^M(-?[\d.]+) (-?[\d.]+)/),
+          ...link.d.matchAll(/Q(-?[\d.]+) (-?[\d.]+)/g),
+          link.d.match(/L(-?[\d.]+) (-?[\d.]+)$/),
+        ].map((m) => [Number(m?.[1]), Number(m?.[2])]);
+        for (let i = 1; i < points.length; i++)
+          expect(
+            points[i][0] === points[i - 1][0] ||
+              points[i][1] === points[i - 1][1],
+            link.from + " to " + link.to + ": " + link.d,
+          ).toBe(true);
+      }
+    }
+  });
+  it("forks a line off a row before another line joins that row", () => {
+    const { graph, tasks } = analysePlan([
+      { id: "R6", label: "Document reader", band: "Reader" },
+      { id: "R7", label: "Integrate reader", band: "Reader", needs: ["R6"] },
+      { id: "E6", label: "Document editor", band: "Editor" },
+      {
+        id: "E7",
+        label: "Integrate editor",
+        band: "Editor",
+        needs: ["E6", "R6"],
+      },
+      { id: "H6", label: "Document history", band: "History" },
+      {
+        id: "H7",
+        label: "Integrate history",
+        band: "History",
+        needs: ["H6", "E6"],
+      },
+    ]);
+    if (!graph) throw new Error("No graph");
+    const { links } = layout(graph, tasks);
+    const turn = (from: string, to: string) =>
+      Number(
+        links
+          .find((link) => link.from === from && link.to === to)
+          ?.d.match(/Q(-?[\d.]+) /)?.[1],
+      );
+    // The line down from E6 leaves the row before the line from R6 joins it,
+    // so the two do not read as one line from R6 down to H7.
+    expect(turn("E6", "H7")).toBeLessThan(turn("R6", "E7"));
+  });
 });

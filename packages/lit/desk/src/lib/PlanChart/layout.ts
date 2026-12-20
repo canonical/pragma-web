@@ -1,22 +1,34 @@
 import type { PlanGraph, Task } from "./plan.js";
 
-const nodeWidth = 196;
-const nodeHeight = 48;
-// A line runs straight at least this far out of a task and into one, so no
-// turn is pressed against a task.
-const lead = 24;
-// Half the gutter between two steps. Lines leave on its left side and arrive
-// on its right, each in one of four channels 5px apart.
-const inset = lead + 16;
-// Rows and paired columns leave a gutter wide enough for a line to run down its middle.
-const row = nodeHeight + 24;
-const heading = 30;
-// More than this many tasks at one step of one lane are set in two columns.
-const tall = 2;
-// Under each lane runs a channel for the lines that go further than the next step.
-const bus = 20;
-// Two columns of the same step sit close, so they read as one block.
-const gap = 24;
+/**
+ * The sizes the layout works with. Everything else follows from the rules
+ * written beside the code below.
+ */
+const frame = {
+  nodeWidth: 196,
+  nodeHeight: 48,
+  /** From the top of one row to the top of the next. */
+  row: 72,
+  /** The strip at the top of a lane, where its name sits. */
+  heading: 30,
+  /** Between the two columns of a step. */
+  gap: 24,
+  /** A step with more tasks than this in one lane is set in two columns. */
+  tall: 2,
+  /** A line runs straight at least this far out of a task and into one. */
+  lead: 24,
+  /** Lines of different tasks keep at least this far apart where they run side by side. */
+  apart: 8,
+  /** The strip under a lane's last row, where lines may run. */
+  under: 20,
+};
+const { nodeWidth, nodeHeight, row, heading, gap, tall, lead, apart } = frame;
+
+/**
+ * What a line costs: a turn first, then each pixel it climbs. The way a line
+ * takes is the clear way that costs least.
+ */
+const price = { turn: 1000, climb: 1 };
 
 interface Position {
   x: number;
@@ -26,45 +38,28 @@ interface Position {
   /** Which column of its step the task sits in, and how many its lane uses there. */
   column: number;
   columns: number;
-  /** Where the channel under its lane runs. */
-  under: number;
-  /** The top of its lane, and how many rows the lane has. */
-  top: number;
-  rows: number;
 }
 
 type Point = [x: number, y: number];
 
 /** The points where a route starts, turns and ends: repeats and points on a straight stretch are dropped. */
 function bends(points: Point[]) {
-  return points.filter(([x, y], i) => {
-    const before = points[i - 1];
-    const after = points[i + 1];
-    if (!before) return true;
-    if (before[0] === x && before[1] === y) return false;
-    return !(
-      after &&
-      ((before[0] === x && after[0] === x) ||
-        (before[1] === y && after[1] === y))
-    );
-  });
-}
-
-/**
- * What a line costs. Both choices the layout makes, which way a line takes
- * and where a task sits, look for the least total cost, so they agree.
- */
-const price = {
-  /** A turn costs far more than any distance: fewer turns always wins. */
-  turn: 1000,
-  /** Then the shorter climb wins: each pixel a line travels up or down. */
-  climb: 1,
-};
-function cost(points: Point[]) {
-  let climb = 0;
-  for (let i = 1; i < points.length; i++)
-    climb += Math.abs(points[i][1] - points[i - 1][1]);
-  return (points.length - 2) * price.turn + climb * price.climb;
+  const kept: Point[] = [];
+  for (const point of points) {
+    const last = kept[kept.length - 1];
+    if (last && last[0] === point[0] && last[1] === point[1]) continue;
+    const before = kept[kept.length - 2];
+    // The last point kept lies on a straight stretch once the next continues it.
+    if (
+      last &&
+      before &&
+      ((before[0] === last[0] && last[0] === point[0]) ||
+        (before[1] === last[1] && last[1] === point[1]))
+    )
+      kept.pop();
+    kept.push(point);
+  }
+  return kept;
 }
 
 /** One smooth line through its bends: straight stretches joined by rounded turns. */
@@ -97,7 +92,33 @@ function line(turns: Point[], radius = 8) {
   return d + " L" + at(turns[turns.length - 1]);
 }
 
-/** Lay out each workstream separately while keeping dependency levels aligned. */
+/** Give each stretch the first track that is free over its whole length. */
+function tracks<T extends { from: number; to: number }>(stretches: T[]) {
+  const taken: number[] = [];
+  const result = new Map<T, number>();
+  for (const stretch of [...stretches].sort((a, b) => a.from - b.from)) {
+    let track = taken.findIndex((end) => end + apart <= stretch.from);
+    if (track < 0) track = taken.length;
+    taken[track] = stretch.to;
+    result.set(stretch, track);
+  }
+  return { of: (stretch: T) => result.get(stretch) ?? 0, count: taken.length };
+}
+
+/**
+ * Lay out a plan. A task's place is decided in this order:
+ *
+ * 1. Its lane is its band.
+ * 2. Its step is one more than the latest step of anything it needs.
+ * 3. Its step has one column, or two set like bricks when the lane has more
+ *    than two tasks there.
+ * 4. Within that shape it starts level with what it needs, and moves only
+ *    when moving saves a turn.
+ *
+ * Every line follows one rule: out along its own row, one change of row in
+ * the gutter after its step, along one clear way, one change of row in the
+ * gutter before its target, and in along the target's row.
+ */
 export default function layout(
   graph: PlanGraph,
   visible: Task[],
@@ -145,228 +166,370 @@ export default function layout(
   }
   const split = (band: string, level: number) =>
     (pile.get(key(band, level)) ?? 0) > tall ? 2 : 1;
-  const left: number[] = [0];
   const widths: number[] = [];
   for (let level = 0; level < levels; level++) {
     const columns = Math.max(1, ...bands.map((band) => split(band, level)));
     widths.push(columns * nodeWidth + (columns - 1) * gap);
-    left.push(left[level] + widths[level] + 2 * inset);
   }
-  const groups = spansOf.map(({ period, start, end, count }) => ({
-    period: period ?? "Unscheduled",
-    left: left[start],
-    width: left[end] - left[start],
-    count,
-  }));
-
-  // Keep the period row outside the node coordinate system. Toggling a
-  // heading alone should never invalidate every node and dependency path.
-  const headerHeight = grouped ? heading : 0;
-  let height = 0;
 
   // Every lane has a grid of places at each step: one or two columns, and as
-  // many rows as its fullest step needs. A task starts in the given order.
+  // many rows as its fullest step needs. In a step of two columns the first
+  // column sits half a row lower, like bricks, so every task faces a clear
+  // way through to the steps beside it.
   interface Place {
     task: Task;
     level: number;
-    top: number;
+    lane: Lane;
     columns: number;
-    rows: number;
     column: number;
     row: number;
-    /** Where the lane's channel for long lines runs. */
-    under: number;
+  }
+  interface Lane {
+    band: string;
+    top: number;
+    rows: number;
+    tasks: Task[];
+    /** The ways through the lane that no row occupies: over, between and under. */
+    ways: number[];
   }
   const places = new Map<string, Place>();
-  const piles: string[][] = [];
+  const piles: Place[][] = [];
+  const height = (place: {
+    lane: Lane;
+    columns: number;
+    column: number;
+    row: number;
+  }) =>
+    place.lane.top +
+    heading +
+    place.row * row +
+    (place.columns === 2 && place.column === 0 ? row / 2 : 0);
+  let bottom = 0;
   const lanes = bands.map((band) => {
     const tasks = visible.filter((t) => t.band === band);
-    const top = height;
     const steps = new Map<number, Task[]>();
     for (const task of tasks) {
       const level = depth.get(task.id) ?? 0;
       steps.set(level, [...(steps.get(level) ?? []), task]);
     }
-    const deep = (level: number) =>
-      Math.ceil((steps.get(level)?.length ?? 1) / split(band, level));
-    const rows = Math.max(1, ...[...steps.keys()].map(deep));
-    // In a step of two columns the first column sits half a row lower, like
-    // bricks, so every task faces a clear way through to its neighbours.
-    const bricks = [...steps.keys()].some((level) => split(band, level) === 2);
-    const under = top + heading + rows * row + (bricks ? row / 2 : 0) + bus / 2;
-    for (const [level, pile] of steps) {
+    const order = [...steps.keys()].sort((a, b) => a - b);
+    const rows = Math.max(
+      1,
+      ...order.map((level) =>
+        Math.ceil((steps.get(level)?.length ?? 1) / split(band, level)),
+      ),
+    );
+    const bricks = order.some((level) => split(band, level) === 2);
+    const top = bottom;
+    const floor = top + heading + rows * row + (bricks ? row / 2 : 0);
+    const lane: Lane = {
+      band,
+      top,
+      rows,
+      tasks,
+      ways: [
+        top + heading - 12,
+        ...Array.from(
+          { length: rows },
+          (_, index) => top + heading + index * row + nodeHeight + 12,
+        ),
+        floor + frame.under / 2,
+      ],
+    };
+    bottom = floor + frame.under;
+
+    // Starting places, step by step in the given order. A task takes the free
+    // place nearest to level with what it needs in its lane. A task that
+    // needs nothing there takes the first free place from the top.
+    for (const level of order) {
       const columns = split(band, level);
-      pile.forEach((task, index) => {
-        places.set(task.id, {
-          task,
-          level,
-          top,
-          columns,
-          rows,
-          column: Math.floor(index / deep(level)),
-          row: index % deep(level),
-          under,
-        });
-      });
-      piles.push(pile.map((task) => task.id));
+      const free = Array.from({ length: columns * rows }, (_, index) => ({
+        column: columns === 2 ? 1 - (index % 2) : 0,
+        row: Math.floor(index / columns),
+      }));
+      const group: Place[] = [];
+      for (const task of steps.get(level) ?? []) {
+        const near = task.needs
+          .map((id) => places.get(id))
+          .filter((place): place is Place => place?.lane === lane)
+          .map(height);
+        const wish = near.length
+          ? near.reduce((sum, value) => sum + value, 0) / near.length
+          : undefined;
+        const at = (spot: { column: number; row: number }) =>
+          height({ lane, columns, ...spot });
+        let pick = 0;
+        if (wish !== undefined)
+          free.forEach((spot, index) => {
+            if (Math.abs(at(spot) - wish) < Math.abs(at(free[pick]) - wish))
+              pick = index;
+          });
+        const [spot] = free.splice(pick, 1);
+        const place = { task, level, lane, columns, ...spot };
+        places.set(task.id, place);
+        group.push(place);
+      }
+      piles.push(group);
     }
-    height = under + bus / 2;
-    return { band, top, tasks };
-  });
-  const width = Math.max(0, left[levels] ?? 0);
-
-  const position = (place: Place): Position => ({
-    x: inset + left[place.level] + place.column * (nodeWidth + gap),
-    y:
-      place.top +
-      heading +
-      place.row * row +
-      (place.columns === 2 && place.column === 0 ? row / 2 : 0),
-    task: place.task,
-    level: place.level,
-    column: place.column,
-    columns: place.columns,
-    under: place.under,
-    top: place.top,
-    rows: place.rows,
+    return lane;
   });
 
-  // Each task keeps a channel of its own in the gutter after its step, and one
-  // in the gutter before it, so lines from different tasks run side by side.
-  const slot = (at: Position) => lead + 5 * (Math.round(at.y / row) % 4);
-  const after = (level: number) => inset + left[level] + widths[level];
-  const before = (level: number) => inset + left[level];
-  const route = () => {
-    const routes: { from: string; to: string; points: Point[] }[] = [];
-    // Where tasks stand at each step, to tell which ways are clear.
+  // The way a line takes. A way is a height at which the line can run from
+  // the gutter after its step to the gutter before its target with no task
+  // standing in it: its own row, the target's row, or a way through either
+  // lane. The target's row comes first, so of two ways that cost the same the
+  // line turns early and arrives straight.
+  const edges = [...places.values()].flatMap((target) =>
+    target.task.needs
+      .map((id) => places.get(id))
+      .filter((source): source is Place => !!source)
+      .map((source) => ({ source, target })),
+  );
+  const choose = () => {
     const standing = new Map<number, number[]>();
-    for (const place of places.values()) {
-      const at = position(place);
-      standing.set(at.level, [...(standing.get(at.level) ?? []), at.y]);
-    }
-    for (const place of places.values()) {
-      const target = position(place);
-      const sources = place.task.needs
-        .map((id) => places.get(id))
-        .filter((source): source is Place => !!source)
-        .map(position)
-        .sort((a, b) => a.y - b.y);
-      sources.forEach((source) => {
-        const x = source.x + nodeWidth;
-        const y = source.y + nodeHeight / 2;
-        const tx = target.x;
-        // Every line into a task arrives at the middle of its edge, so the
-        // arrowheads sit at one height.
-        const ty = target.y + nodeHeight / 2;
-        const out = after(source.level) + slot(source);
-        const into = before(target.level) - slot(target);
-        // One rule for every line. It leaves along its own row to the gutter
-        // after its step, changes row there if it has to, runs along one
-        // clear way to the gutter before its target, changes row again if it
-        // has to, and arrives along the target's row. The clear way that
-        // costs least is taken.
-        const clear = (way: number) => {
-          for (let level = source.level + 1; level < target.level; level++)
-            for (const top of standing.get(level) ?? [])
-              if (way > top - 6 && way < top + nodeHeight + 6) return false;
-          return true;
-        };
-        const shift = 3 * ((source.level % 3) - 1);
-        // The target's row comes first: of two ways that cost the same, the
-        // line turns early and arrives straight. To the next step no other
-        // way can cost less, so none is tried.
-        const ways =
-          target.level === source.level + 1
-            ? [ty]
-            : [
-                ty,
-                y,
-                ...[source, target].flatMap((end) => [
-                  end.top + heading - 12 + shift,
-                  ...Array.from(
-                    { length: end.rows },
-                    (_, line) =>
-                      end.top + heading + line * row + nodeHeight + 12 + shift,
-                  ),
-                  end.under + shift,
-                ]),
-              ].filter(clear);
-        let points: Point[] = [];
-        let least = Number.POSITIVE_INFINITY;
-        for (const way of ways) {
-          const through = bends([
-            [x, y],
-            [out, y],
-            [out, way],
-            [into, way],
-            [into, ty],
-            [tx - 5, ty],
-          ]);
-          const worth = cost(through);
-          if (worth < least) {
-            least = worth;
-            points = through;
-          }
+    for (const place of places.values())
+      standing.set(place.level, [
+        ...(standing.get(place.level) ?? []),
+        height(place),
+      ]);
+    return edges.map(({ source, target }) => {
+      const y = height(source) + nodeHeight / 2;
+      const ty = height(target) + nodeHeight / 2;
+      const clear = (way: number) => {
+        for (let level = source.level + 1; level < target.level; level++)
+          for (const top of standing.get(level) ?? [])
+            if (way > top - 6 && way < top + nodeHeight + 6) return false;
+        return true;
+      };
+      // To the next step nothing stands between, and no way costs less than
+      // the target's own row.
+      const ways =
+        target.level === source.level + 1
+          ? [ty]
+          : [ty, y, ...source.lane.ways, ...target.lane.ways].filter(clear);
+      let along = ty;
+      let least = Number.POSITIVE_INFINITY;
+      let turns = 0;
+      for (const way of ways) {
+        const bent = (way === y ? 0 : 2) + (way === ty ? 0 : 2);
+        const worth =
+          bent * price.turn +
+          (Math.abs(y - way) + Math.abs(ty - way)) * price.climb;
+        if (worth < least) {
+          least = worth;
+          along = way;
+          turns = bent;
         }
-        routes.push({ from: source.task.id, to: place.task.id, points });
-      });
-    }
-    return routes;
+      }
+      return { source, target, y, ty, along, turns };
+    });
   };
 
-  // Move tasks within their step to where the lines cost least in total: a
-  // task level with what it joins needs no turn at all.
-  const total = () =>
-    route().reduce((sum, { points }) => sum + cost(points), 0);
-  let best = total();
-
-  for (let pass = 0; pass < 3; pass++) {
+  // A task moves from its starting place only when moving saves a turn
+  // somewhere in the chart. Otherwise the given order stands.
+  const turns = () => choose().reduce((sum, edge) => sum + edge.turns, 0);
+  let fewest = turns();
+  for (let pass = 0; pass < 3 && fewest > 0; pass++) {
     let improved = false;
-    for (const pile of piles) {
-      const first = places.get(pile[0]);
-      if (!first || first.columns * first.rows < 2) continue;
-      for (const id of pile) {
-        const place = places.get(id);
-        if (!place) continue;
-        for (let column = 0; column < first.columns; column++)
-          for (let line = 0; line < first.rows; line++) {
+    for (const group of piles) {
+      const { columns, lane } = group[0];
+      if (columns * lane.rows < 2) continue;
+      for (const place of group)
+        for (let column = 0; column < columns; column++)
+          for (let line = 0; line < lane.rows; line++) {
             if (column === place.column && line === place.row) continue;
-            const other = pile
-              .map((otherId) => places.get(otherId))
-              .find((p) => p && p.column === column && p.row === line);
+            const other = group.find(
+              (p) => p.column === column && p.row === line,
+            );
             const from = { column: place.column, row: place.row };
             Object.assign(place, { column, row: line });
             if (other) Object.assign(other, from);
-            const next = total();
-            if (next < best - 1e-6) {
-              best = next;
+            const next = turns();
+            if (next < fewest) {
+              fewest = next;
               improved = true;
             } else {
               Object.assign(place, from);
               if (other) Object.assign(other, { column, row: line });
             }
           }
-      }
     }
     if (!improved) break;
+  }
+
+  // Lines from one task leave as one trunk and fork where they part. Lines
+  // into one task share one stem. In each gutter every trunk and stem takes
+  // the first track that is free over the heights it covers, so lines of
+  // different tasks never run closer than they may, and the gutter is as wide
+  // as its tracks need.
+  const chosen = choose();
+  interface Run {
+    gutter: number;
+    id: string;
+    stem: boolean;
+    from: number;
+    to: number;
+    /** The heights at which a line comes into the run from the left, and at which one leaves it to the right. */
+    enters: Set<number>;
+    exits: Set<number>;
+    track: number;
+  }
+  const runs: Run[] = [];
+  const trunks = new Map<string, Run>();
+  const stems = new Map<string, Run>();
+  const extend = (
+    stem: boolean,
+    gutter: number,
+    id: string,
+    enter: number,
+    exit: number,
+  ) => {
+    const known = stem ? stems : trunks;
+    let found = known.get(id);
+    if (!found) {
+      found = {
+        gutter,
+        id,
+        stem,
+        from: enter,
+        to: enter,
+        enters: new Set(),
+        exits: new Set(),
+        track: 0,
+      };
+      known.set(id, found);
+      runs.push(found);
+    }
+    found.enters.add(enter);
+    found.exits.add(exit);
+    found.from = Math.min(found.from, enter, exit);
+    found.to = Math.max(found.to, enter, exit);
+  };
+  for (const { source, target, y, ty, along } of chosen) {
+    if (along !== y) extend(false, source.level, source.task.id, y, along);
+    if (along !== ty) extend(true, target.level - 1, target.task.id, along, ty);
+  }
+  // On one row a line forks off before another joins: a run that a line
+  // enters at some height stands left of a run that a line leaves at that
+  // height. Otherwise the two corners would read as one line passing through.
+  const forks = (a: Run, b: Run) =>
+    a !== b && [...a.enters].some((height) => b.exits.has(height));
+  // Failing that, a trunk stands left of a stem it shares heights with, so
+  // neither crosses the other.
+  const leftOf = (a: Run, b: Run) =>
+    forks(a, b) ||
+    (!a.stem && b.stem && a.from <= b.to && b.from <= a.to && !forks(b, a));
+  const left: number[] = [0];
+  const trunkAt = new Map<string, number>();
+  const stemAt = new Map<string, number>();
+  for (let level = 0; level < levels; level++) {
+    const waiting = runs
+      .filter((r) => r.gutter === level)
+      .sort((a, b) => Number(a.stem) - Number(b.stem) || a.from - b.from);
+    const placed: Run[] = [];
+    let count = 1;
+    while (waiting.length) {
+      // Next comes the first run that no run still waiting must stand left of.
+      let index = waiting.findIndex(
+        (r) => !waiting.some((other) => leftOf(other, r)),
+      );
+      if (index < 0) index = 0;
+      const [next] = waiting.splice(index, 1);
+      let track = 0;
+      for (const other of placed)
+        if (leftOf(other, next)) track = Math.max(track, other.track + 1);
+      const taken = (at: number) =>
+        placed.some(
+          (other) =>
+            other.track === at &&
+            other.from < next.to + apart &&
+            next.from < other.to + apart,
+        );
+      while (taken(track)) track++;
+      next.track = track;
+      placed.push(next);
+      count = Math.max(count, track + 1);
+    }
+    const start = left[level] + lead + widths[level];
+    for (const r of placed)
+      (r.stem ? stemAt : trunkAt).set(r.id, start + lead + apart * r.track);
+    left.push(start + lead + apart * (count - 1));
+  }
+  const width = Math.max(0, left[levels] ?? 0);
+  const position = (place: Place): Position => ({
+    x: lead + left[place.level] + place.column * (nodeWidth + gap),
+    y: height(place),
+    task: place.task,
+    level: place.level,
+    column: place.column,
+    columns: place.columns,
+  });
+
+  // Lines of different tasks along the same way through a lane take tracks of
+  // their own as well, spread about the middle of that way.
+  const through = new Map<number, { from: number; to: number; id: string }[]>();
+  for (const { source, target, y, ty, along } of chosen) {
+    if (along === y || along === ty) continue;
+    const list = through.get(along) ?? [];
+    const mine = list.find((r) => r.id === source.task.id);
+    const from = trunkAt.get(source.task.id) ?? 0;
+    const to = stemAt.get(target.task.id) ?? 0;
+    if (mine) {
+      mine.from = Math.min(mine.from, from);
+      mine.to = Math.max(mine.to, to);
+    } else list.push({ from, to, id: source.task.id });
+    through.set(along, list);
+  }
+  const offset = new Map<string, number>();
+  for (const [way, list] of through) {
+    const taken = tracks(list);
+    for (const r of list)
+      offset.set(
+        way + "\n" + r.id,
+        Math.max(-8, Math.min(8, (taken.of(r) - (taken.count - 1) / 2) * 6)),
+      );
   }
 
   const nodes = new Map<string, Position>();
   for (const place of places.values())
     nodes.set(place.task.id, position(place));
-  const links = route().map(({ from, to, points }) => ({
-    from,
-    to,
-    d: line(points),
+  const links = chosen.map(({ source, target, y, ty, along }) => {
+    const x = (nodes.get(source.task.id)?.x ?? 0) + nodeWidth;
+    const tx = nodes.get(target.task.id)?.x ?? 0;
+    const way = along + (offset.get(along + "\n" + source.task.id) ?? 0);
+    const out = trunkAt.get(source.task.id) ?? x + lead;
+    const into = stemAt.get(target.task.id) ?? tx - lead;
+    return {
+      from: source.task.id,
+      to: target.task.id,
+      d: line(
+        bends([
+          [x, y],
+          [out, y],
+          [out, way],
+          [into, way],
+          [into, ty],
+          [tx - 5, ty],
+        ]),
+      ),
+    };
+  });
+  const groups = spansOf.map(({ period, start, end, count }) => ({
+    period: period ?? "Unscheduled",
+    left: left[start],
+    width: left[end] - left[start],
+    count,
   }));
   return {
     nodes,
-    lanes,
+    lanes: lanes.map(({ band, top, tasks }) => ({ band, top, tasks })),
     links,
     width,
-    height,
+    height: bottom,
     groups,
-    headerHeight,
+    // Keep the period row outside the node coordinate system. Toggling a
+    // heading alone should never invalidate every node and dependency path.
+    headerHeight: grouped ? heading : 0,
     nodeWidth,
     nodeHeight,
   };
