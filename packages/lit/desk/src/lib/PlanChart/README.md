@@ -51,6 +51,40 @@ chart.tasks = [
 ];
 ```
 
+## Cards and other nodes
+
+A code node is one pull request and has exactly one card, under the same ID. Work that needs two pull requests is two nodes. Other nodes stay in the plan without a card. The chart does not check this. The `desk-plan-ladder` skill in `canonical/pragma-core` states the rule for plans.
+
+| Node | Kind | State | In the row |
+| --- | --- | --- | --- |
+| Code, one pull request | `code` | any | The ID cell links to the card. Add `a[data-pr]` once the review exists. |
+| Decision taken | `decision` | `done` | The ID cell links to the decision record. |
+| Decision still open | `decision` | `owner` | The question, and the recommendation if there is one. |
+| Check or experiment done | `experiment` | `done` | What it found. |
+| Study | a local kind such as `study`, added through `kinds` | any | Its question, and its result once done. |
+| Work left with another team | any | `apart` | The team that holds it. |
+
+```html
+<tr id="D1" data-needs="" data-kind="decision" data-state="done">
+  <td class="n"><a href="decisions.html#D1">D1</a></td>
+  <td><strong>Print on recycled paper</strong></td>
+</tr>
+<tr id="D2" data-needs="" data-kind="decision" data-state="owner">
+  <td class="n">D2</td>
+  <td><strong>Sell the guide or give it away?</strong> Recommended: give it away.</td>
+</tr>
+<tr id="B1" data-needs="D1 D2" data-kind="code">
+  <td class="n"><a href="cards.html#B1">B1</a></td>
+  <td><strong>Build the order form</strong></td>
+</tr>
+<tr id="T1" data-needs="" data-kind="infra" data-state="apart">
+  <td class="n">T1</td>
+  <td><strong>Set up the tracker</strong> Left with the operations team.</td>
+</tr>
+```
+
+The inspector leaves the `td.n` cell out of its description and links to the row through **Source row**, where the card or record link sits. With `chart.tasks`, set `href` to the card or record instead. A task graph file has no link field yet. Name the card in the node's `description`.
+
 ## Reading a plan
 
 - `doing` displays **In progress** and a solid dot. A short ripple plays only when motion is allowed. Work already started keeps its state even with unfinished prerequisites.
