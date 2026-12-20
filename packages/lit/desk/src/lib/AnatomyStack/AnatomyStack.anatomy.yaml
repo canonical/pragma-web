@@ -1,0 +1,24 @@
+node:
+  uri: apps.component.desk_anatomy_stack
+  edges:
+    - node:
+        role: controls
+        edges:
+          - node: { role: view toggle }
+            relation: { cardinality: "1" }
+          - node: { role: separation range }
+            relation: { cardinality: "1" }
+      relation: { cardinality: "0..1" }
+    - node:
+        role: canvas
+        styles:
+          appearance.background: color.background.container
+        edges:
+          # The drawn tree can have any depth. The contract counts all descendant parts.
+          - node: { role: part }
+            relation: { cardinality: "1..*" }
+      relation: { cardinality: "0..1" }
+    - node: { role: part details }
+      relation: { cardinality: "0..1" }
+    - node: { role: validation }
+      relation: { cardinality: "0..1" }

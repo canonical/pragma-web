@@ -5,6 +5,10 @@ import "./index.js";
 
 const selectors: Record<string, string> = {
   "current page": "[aria-current=page]",
+  "separation range": "input[type=range]",
+  "view toggle": ".view",
+  part: ".part",
+  "part details": "output",
   "unit reference": "header .unit",
   version: ".version",
   approval: ".approval",
@@ -223,6 +227,20 @@ describe("Anatomy contracts", () => {
               ],
             },
             ".plate",
+            2,
+          ],
+          AnatomyStack: [
+            {
+              anatomy: {
+                node: {
+                  role: "card",
+                  edges: [
+                    { node: { role: "body" }, relation: { cardinality: "1" } },
+                  ],
+                },
+              },
+            },
+            ".part",
             2,
           ],
           ImplementationCard: [

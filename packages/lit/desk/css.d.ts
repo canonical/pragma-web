@@ -3,3 +3,10 @@ declare module "*.css?inline" {
   export default styles;
 }
 declare module "*.css" {}
+interface ImportMeta {
+  glob<T>(pattern: string, options: object): Record<string, T>;
+}
+declare module "*.yaml?raw" {
+  const text: string;
+  export default text;
+}

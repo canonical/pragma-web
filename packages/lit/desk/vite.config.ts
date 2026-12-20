@@ -27,6 +27,7 @@ export default defineConfig({
         /^lit($|\/)/,
         /^@canonical\/motion-control(\/dom)?$/,
         /^highlight\.js\//,
+        /^yaml$/,
       ],
       output: { entryFileNames: "[name].js" },
     },
