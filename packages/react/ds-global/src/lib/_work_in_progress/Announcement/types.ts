@@ -15,7 +15,11 @@ type OwnProps = {
   /** Optional heading — the subject of the announcement, as plain text. */
   heading?: string;
 
-  /** The announcement body — its detailed content. */
+  /**
+   * The announcement body. Use plain text or direct paragraphs; paragraphs
+   * inside neutral wrappers are unsupported. Place actions after the message
+   * in a separate block with the `actions` class.
+   */
   children: ReactNode;
 };
 

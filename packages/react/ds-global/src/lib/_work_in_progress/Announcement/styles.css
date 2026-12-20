@@ -139,6 +139,23 @@
         margin-block-end: 0;
       }
 
+      /* Finish the message's text layout before placing an ordinary Button
+         row. The Button owns its own block spacing and closing correction. */
+      &:has(> .actions:last-child) {
+        margin-block-end: 0;
+      }
+
+      & > :is(p, .p):has(+ .actions:last-child) {
+        margin-block-end: var(--_announcement-text-end);
+      }
+
+      & > .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: var(--ds-spacing-item-inline);
+      }
+
       /* The severity describes the announcement, not what is placed in it: unset
          its channels so a control in the content keeps its own colours. */
       --modifier-color-border: initial;

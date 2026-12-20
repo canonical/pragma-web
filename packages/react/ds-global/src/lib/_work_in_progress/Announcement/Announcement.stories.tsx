@@ -77,10 +77,12 @@ export const WithAction: Story = {
     heading: "Something went wrong",
     children: (
       <>
-        Usage request failed (500).{" "}
-        <Button type="button" importance="tertiary">
-          Try again
-        </Button>
+        <p>Usage request failed (500).</p>
+        <div className="actions">
+          <Button type="button" importance="tertiary">
+            Try again
+          </Button>
+        </div>
       </>
     ),
   },
