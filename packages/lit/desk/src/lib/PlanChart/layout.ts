@@ -2,7 +2,9 @@ import type { PlanGraph, Task } from "./plan.js";
 
 const nodeWidth = 196;
 const nodeHeight = 48;
-const inset = 24;
+// Half the gutter between two steps. Lines leave on its left side and arrive on
+// its right, far enough from the next task for the last turn to be gentle.
+const inset = 32;
 // Rows and paired columns leave a gutter wide enough for a line to run down its middle.
 const row = nodeHeight + 24;
 const heading = 30;
@@ -43,6 +45,23 @@ function bends(points: Point[]) {
         (before[1] === y && after[1] === y))
     );
   });
+}
+
+/**
+ * What a line costs. Both choices the layout makes, which way a line takes
+ * and where a task sits, look for the least total cost, so they agree.
+ */
+const price = {
+  /** A turn costs far more than any distance: fewer turns always wins. */
+  turn: 1000,
+  /** Then the shorter climb wins: each pixel a line travels up or down. */
+  climb: 1,
+};
+function cost(points: Point[]) {
+  let climb = 0;
+  for (let i = 1; i < points.length; i++)
+    climb += Math.abs(points[i][1] - points[i - 1][1]);
+  return (points.length - 2) * price.turn + climb * price.climb;
 }
 
 /** One smooth line through its bends: straight stretches joined by rounded turns. */
@@ -216,6 +235,12 @@ export default function layout(
   const before = (level: number) => inset + left[level];
   const route = () => {
     const routes: { from: string; to: string; points: Point[] }[] = [];
+    // Where tasks stand at each step, to tell which ways are clear.
+    const standing = new Map<number, number[]>();
+    for (const place of places.values()) {
+      const at = position(place);
+      standing.set(at.level, [...(standing.get(at.level) ?? []), at.y]);
+    }
     for (const place of places.values()) {
       const target = position(place);
       const sources = place.task.needs
@@ -231,61 +256,67 @@ export default function layout(
         // arrowheads sit at one height.
         const ty = target.y + nodeHeight / 2;
         const out = after(source.level) + slot(source);
-        const into = before(target.level) - slot(target);
-        const points: Point[] = [[x, y]];
-        if (target.level === source.level + 1) {
-          // The next step: across the gutter in one move. Bricks leave a
-          // clear way through a step of two columns at every task's height.
-          points.push([out, y], [out, ty]);
-        } else {
-          // Further away: along the nearest clear way through the source's
-          // lane. Over the lane's first row and under its last are always
-          // clear. Between two rows is clear unless a step on the way is set
-          // in two columns, whose bricks stand in it.
-          const bricks = Array.from(
-            { length: target.level - source.level - 1 },
-            (_, i) => split(source.task.band, source.level + 1 + i),
-          ).includes(2);
-          const ways = [
-            source.top + heading - 12,
-            ...(bricks
-              ? []
-              : Array.from(
-                  { length: source.rows },
-                  (_, line) =>
-                    source.top + heading + line * row + nodeHeight + 12,
-                )),
-            source.under,
-          ];
-          const far = (way: number) => Math.abs(y - way) + Math.abs(ty - way);
-          const along =
-            ways.reduce((near, way) => (far(way) < far(near) ? way : near)) +
-            3 * ((source.level % 3) - 1);
-          points.push([out, y], [out, along], [into, along], [into, ty]);
+        const into = before(target.level) - 16 - slot(target);
+        // One rule for every line. It leaves along its own row to the gutter
+        // after its step, changes row there if it has to, runs along one
+        // clear way to the gutter before its target, changes row again if it
+        // has to, and arrives along the target's row. The clear way that
+        // costs least is taken.
+        const clear = (way: number) => {
+          for (let level = source.level + 1; level < target.level; level++)
+            for (const top of standing.get(level) ?? [])
+              if (way > top - 6 && way < top + nodeHeight + 6) return false;
+          return true;
+        };
+        const shift = 3 * ((source.level % 3) - 1);
+        // The target's row comes first: of two ways that cost the same, the
+        // line turns early and arrives straight. To the next step no other
+        // way can cost less, so none is tried.
+        const ways =
+          target.level === source.level + 1
+            ? [ty]
+            : [
+                ty,
+                y,
+                ...[source, target].flatMap((end) => [
+                  end.top + heading - 12 + shift,
+                  ...Array.from(
+                    { length: end.rows },
+                    (_, line) =>
+                      end.top + heading + line * row + nodeHeight + 12 + shift,
+                  ),
+                  end.under + shift,
+                ]),
+              ].filter(clear);
+        let points: Point[] = [];
+        let least = Number.POSITIVE_INFINITY;
+        for (const way of ways) {
+          const through = bends([
+            [x, y],
+            [out, y],
+            [out, way],
+            [into, way],
+            [into, ty],
+            [tx - 5, ty],
+          ]);
+          const worth = cost(through);
+          if (worth < least) {
+            least = worth;
+            points = through;
+          }
         }
-        points.push([tx - 5, ty]);
-        routes.push({
-          from: source.task.id,
-          to: place.task.id,
-          points: bends(points),
-        });
+        routes.push({ from: source.task.id, to: place.task.id, points });
       });
     }
     return routes;
   };
 
-  // Move tasks within their step to where the lines turn least: a task level
-  // with what it joins needs no turn at all. Turns count first, then how far
-  // the lines travel up and down.
-  const cost = () =>
-    route().reduce(
-      (sum, { points }) =>
-        sum +
-        (points.length - 2) * 1000 +
-        Math.abs(points[points.length - 1][1] - points[0][1]) / row,
-      0,
-    );
-  let best = cost();
+  // Move tasks within their step to where the lines cost least in total: a
+  // task level with what it joins needs no turn at all.
+  const total = () =>
+    route().reduce((sum, { points }) => sum + cost(points), 0);
+  let best = total();
+
   for (let pass = 0; pass < 3; pass++) {
     let improved = false;
     for (const pile of piles) {
@@ -303,7 +334,7 @@ export default function layout(
             const from = { column: place.column, row: place.row };
             Object.assign(place, { column, row: line });
             if (other) Object.assign(other, from);
-            const next = cost();
+            const next = total();
             if (next < best - 1e-6) {
               best = next;
               improved = true;

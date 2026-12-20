@@ -713,4 +713,24 @@ describe("layout", () => {
     expect(Math.max(...ys.map((y) => Math.abs(y - middle)))).toBeLessThan(45);
     expect(Math.max(...ys)).toBeLessThan(height - 20);
   });
+  it("runs a skipping line along a clear row: straight in one lane, two turns across lanes", () => {
+    const { graph, tasks } = analysePlan([
+      { id: "A", label: "Start", band: "One" },
+      { id: "B", label: "Middle", band: "Two", needs: ["A"] },
+      { id: "C", label: "End", band: "One", needs: ["A", "B"] },
+      { id: "D", label: "After", band: "Two", needs: ["C"] },
+      { id: "E", label: "Last", band: "Two", needs: ["B", "D"] },
+    ]);
+    if (!graph) throw new Error("No graph");
+    const { links } = layout(graph, tasks);
+    const turns = (from: string, to: string) =>
+      links.find((l) => l.from === from && l.to === to)?.d.match(/Q/g)
+        ?.length ?? 0;
+    // Nothing of lane One stands between A and C, so the line is straight.
+    expect(turns("A", "C")).toBe(0);
+    // B and E share a row, but D stands in it, so that line goes round: four turns.
+    expect(turns("B", "E")).toBe(4);
+    // Next steps across lanes take the two turns a change of row needs.
+    expect(turns("A", "B")).toBe(2);
+  });
 });
