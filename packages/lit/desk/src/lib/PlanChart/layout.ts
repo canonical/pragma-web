@@ -2,9 +2,12 @@ import type { PlanGraph, Task } from "./plan.js";
 
 const nodeWidth = 196;
 const nodeHeight = 48;
-// Half the gutter between two steps. Lines leave on its left side and arrive on
-// its right, far enough from the next task for the last turn to be gentle.
-const inset = 32;
+// A line runs straight at least this far out of a task and into one, so no
+// turn is pressed against a task.
+const lead = 24;
+// Half the gutter between two steps. Lines leave on its left side and arrive
+// on its right, each in one of four channels 5px apart.
+const inset = lead + 16;
 // Rows and paired columns leave a gutter wide enough for a line to run down its middle.
 const row = nodeHeight + 24;
 const heading = 30;
@@ -230,7 +233,7 @@ export default function layout(
 
   // Each task keeps a channel of its own in the gutter after its step, and one
   // in the gutter before it, so lines from different tasks run side by side.
-  const slot = (at: Position) => 8 + 5 * (Math.round(at.y / row) % 4);
+  const slot = (at: Position) => lead + 5 * (Math.round(at.y / row) % 4);
   const after = (level: number) => inset + left[level] + widths[level];
   const before = (level: number) => inset + left[level];
   const route = () => {
@@ -256,7 +259,7 @@ export default function layout(
         // arrowheads sit at one height.
         const ty = target.y + nodeHeight / 2;
         const out = after(source.level) + slot(source);
-        const into = before(target.level) - 16 - slot(target);
+        const into = before(target.level) - slot(target);
         // One rule for every line. It leaves along its own row to the gutter
         // after its step, changes row there if it has to, runs along one
         // clear way to the gutter before its target, changes row again if it

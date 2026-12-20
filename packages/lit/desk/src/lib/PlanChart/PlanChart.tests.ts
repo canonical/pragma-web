@@ -733,4 +733,21 @@ describe("layout", () => {
     // Next steps across lanes take the two turns a change of row needs.
     expect(turns("A", "B")).toBe(2);
   });
+  it("keeps every turn a clear run away from the task it leaves and the task it joins", () => {
+    for (const tasks of [instrument(), componentReleases()]) {
+      const { graph, tasks: all } = analysePlan(tasks);
+      if (!graph) throw new Error("No graph");
+      const { links, nodes } = layout(graph, all);
+      for (const link of links) {
+        const turns = Array.from(link.d.matchAll(/Q(-?[\d.]+) /g), (m) =>
+          Number(m[1]),
+        );
+        if (!turns.length) continue;
+        const start = (nodes.get(link.from)?.x ?? 0) + 196;
+        const end = nodes.get(link.to)?.x ?? 0;
+        expect(turns[0] - start).toBeGreaterThanOrEqual(24);
+        expect(end - (turns.at(-1) ?? 0)).toBeGreaterThanOrEqual(24);
+      }
+    }
+  });
 });
