@@ -142,6 +142,8 @@
   /* Header tab — the native <summary>. The tier-sized chevron column keeps
      headings left-aligned; align-items:center centers it on the header line. */
   .ds.accordion-item > .header {
+    /* The repeating row owns its inset; nested text helpers add none. */
+    --_text-seat-inset: 0px;
     position: relative;
     box-sizing: border-box;
     line-height: var(--ds-typography-body-line-height);
