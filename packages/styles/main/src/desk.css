@@ -288,12 +288,17 @@
   :where(table) {
     border-collapse: collapse;
     text-align: start;
+    font-size: var(--typography-text-secondary-font-size, 0.875rem);
+    line-height: 1.4;
   }
   :where(th, td) {
     padding: var(--space-100, 0.5rem);
     border-block-end: var(--desk-border);
     vertical-align: top;
     text-align: start;
+    /* The body may break a word anywhere, which lets a column shrink to one
+       letter. A cell keeps its words whole. */
+    overflow-wrap: break-word;
   }
 
   @media (max-width: 68rem) {
