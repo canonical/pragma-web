@@ -1,7 +1,7 @@
 {
   "name": "@canonical/svelte-ds-app-workplace",
   "description": "Workplace-specific components for the Pragma design system.",
-  "version": "0.52.0",
+  "version": "0.53.0-experimental.0",
   "type": "module",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -64,9 +64,9 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@canonical/biome-config": "^0.51.0",
-    "@canonical/storybook-config": "^0.52.0",
+    "@canonical/storybook-config": "^0.53.0-experimental.0",
     "@canonical/storybook-helpers": "^0.52.0",
-    "@canonical/styles": "^0.52.0",
+    "@canonical/styles": "^0.53.0-experimental.0",
     "@canonical/svelte-ssr-test": "^0.52.0",
     "@canonical/typescript-config-svelte": "^0.52.0",
     "@canonical/webarchitect": "^0.51.0",
@@ -95,7 +95,7 @@
   },
   "dependencies": {
     "@canonical/ds-types": "^0.52.0",
-    "@canonical/svelte-ds-global": "^0.52.0",
+    "@canonical/svelte-ds-global": "^0.53.0-experimental.0",
     "@canonical/svelte-icons": "0.1.0",
     "@floating-ui/dom": "^1.7.6"
   },

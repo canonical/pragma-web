@@ -1,6 +1,6 @@
 {
   "name": "@canonical/react-ds-global-form",
-  "version": "0.52.0",
+  "version": "0.53.0-experimental.0",
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -48,8 +48,8 @@
   },
   "dependencies": {
     "@canonical/ds-utils": "^0.52.0",
-    "@canonical/react-ds-global": "^0.52.0",
-    "@canonical/styles": "^0.52.0",
+    "@canonical/react-ds-global": "^0.53.0-experimental.0",
+    "@canonical/styles": "^0.53.0-experimental.0",
     "@canonical/utils": "^0.51.0",
     "downshift": "^9.3.2",
     "react": "^19.2.4",
@@ -61,8 +61,8 @@
     "@canonical/biome-config": "^0.51.0",
     "@canonical/design-tokens": "^0.51.0",
     "@canonical/storybook-addon-form-state": "^0.52.0",
-    "@canonical/storybook-addon-msw": "^0.52.0",
-    "@canonical/storybook-config": "^0.52.0",
+    "@canonical/storybook-addon-msw": "^0.53.0-experimental.0",
+    "@canonical/storybook-config": "^0.53.0-experimental.0",
     "@canonical/storybook-helpers": "^0.52.0",
     "@canonical/typescript-config-react": "^0.52.0",
     "@canonical/vitest-config-react": "^0.52.0",

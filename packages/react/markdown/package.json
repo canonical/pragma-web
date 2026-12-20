@@ -1,7 +1,7 @@
 {
   "name": "@canonical/markdown-react",
   "description": "Renders Markdown and MDX through design-system elements, with one components map for both",
-  "version": "0.52.0",
+  "version": "0.53.0-experimental.0",
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -56,7 +56,7 @@
   },
   "dependencies": {
     "@canonical/markdown-core": "^0.52.0",
-    "@canonical/react-ds-global": "^0.52.0",
+    "@canonical/react-ds-global": "^0.53.0-experimental.0",
     "react": "^19.2.4"
   },
   "peerDependencies": {

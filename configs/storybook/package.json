@@ -1,6 +1,6 @@
 {
   "name": "@canonical/storybook-config",
-  "version": "0.52.0",
+  "version": "0.53.0-experimental.0",
   "type": "module",
   "description": "Canonical's standard Storybook configuration factory",
   "main": "dist/esm/index.js",
@@ -49,7 +49,7 @@
   "dependencies": {
     "@canonical/ds-assets": "^0.52.0",
     "@canonical/storybook-addon-shell-theme": "^0.52.0",
-    "@canonical/storybook-addon-utils": "^0.52.0",
+    "@canonical/storybook-addon-utils": "^0.53.0-experimental.0",
     "@canonical/styles-debug": "^0.52.0",
     "@chromatic-com/storybook": "^5.0.1",
     "@storybook/addon-a11y": "^10.6.0",

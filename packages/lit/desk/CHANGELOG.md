@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.53.0-experimental.0](https://github.com/canonical/pragma-web/compare/v0.52.0...v0.53.0-experimental.0) (2026-12-20)
+
+### Features
+
+* **lit-desk:** adds a code snippet with lazily loaded languages ([#1928](https://github.com/canonical/pragma-web/issues/1928)) ([bb2ff27](https://github.com/canonical/pragma-web/commit/bb2ff2723769149adcf75921ee909533152e9fc8))
+* **lit-desk:** adds an implementation card for one version of a unit's specification ([#1933](https://github.com/canonical/pragma-web/issues/1933)) ([7895098](https://github.com/canonical/pragma-web/commit/7895098c168a8c2cbd4ee752ab5185f7d024ae48))
+* **lit-desk:** draws composed and linked task graphs in the plan chart ([#1932](https://github.com/canonical/pragma-web/issues/1932)) ([c5c5c34](https://github.com/canonical/pragma-web/commit/c5c5c34d7fbf84404a8543aa5bf959a9c415af6b))
+* **lit-desk:** draws plan chart edges as smooth routed lines and sets piles in two columns ([#1934](https://github.com/canonical/pragma-web/issues/1934)) ([2b848cb](https://github.com/canonical/pragma-web/commit/2b848cb58671b36048b70d8b02be05eb2aac3bbc))
+* **lit-desk:** lets the reader resize the menu and keeps the width for a day ([#1931](https://github.com/canonical/pragma-web/issues/1931)) ([4430a3e](https://github.com/canonical/pragma-web/commit/4430a3e56ef2848a4b1cc9883f6259ad4015649b))
+
+
 # [0.52.0](https://github.com/canonical/pragma-web/compare/v0.51.0...v0.52.0) (2026-12-17)
 
 ### Features

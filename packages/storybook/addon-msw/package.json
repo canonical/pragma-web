@@ -1,6 +1,6 @@
 {
   "name": "@canonical/storybook-addon-msw",
-  "version": "0.52.0",
+  "version": "0.53.0-experimental.0",
   "type": "module",
   "files": [
     "dist",
@@ -58,7 +58,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@canonical/biome-config": "^0.51.0",
-    "@canonical/storybook-config": "^0.52.0",
+    "@canonical/storybook-config": "^0.53.0-experimental.0",
     "@canonical/typescript-config-react": "^0.52.0",
     "@canonical/webarchitect": "^0.51.0",
     "@storybook/addon-docs": "^10.6.0",

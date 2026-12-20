@@ -1,7 +1,7 @@
 {
   "name": "@canonical/styles",
   "description": "Canonical Design System global stylesheet. The reset, typography, and design tokens, in named cascade layers.",
-  "version": "0.52.0",
+  "version": "0.53.0-experimental.0",
   "type": "module",
   "exports": {
     ".": "./src/index.css",

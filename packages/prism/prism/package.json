@@ -1,7 +1,7 @@
 {
   "name": "@canonical/prism",
   "description": "The site engine of Prism: a site's navigation, layout, command palette, search page and server render, built on its own route table",
-  "version": "0.52.0",
+  "version": "0.53.0-experimental.0",
   "type": "module",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
@@ -58,7 +58,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@canonical/react-ds-global": "^0.52.0",
+    "@canonical/react-ds-global": "^0.53.0-experimental.0",
     "@canonical/react-ssr": "^0.52.0"
   },
   "peerDependencies": {
@@ -77,8 +77,8 @@
     "@canonical/react-hooks": "^0.52.0",
     "@canonical/router-core": "^0.52.0",
     "@canonical/router-react": "^0.52.0",
-    "@canonical/storybook-config": "^0.52.0",
-    "@canonical/styles": "^0.52.0",
+    "@canonical/storybook-config": "^0.53.0-experimental.0",
+    "@canonical/styles": "^0.53.0-experimental.0",
     "@canonical/typescript-config-react": "^0.52.0",
     "@canonical/vitest-config-react": "^0.52.0",
     "@canonical/webarchitect": "^0.51.0",

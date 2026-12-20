@@ -1,7 +1,7 @@
 {
   "name": "@canonical/svelte-ds-global",
   "description": "Global components for the Pragma design system.",
-  "version": "0.52.0",
+  "version": "0.53.0-experimental.0",
   "type": "module",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -60,14 +60,14 @@
     "@canonical/ds-assets": "^0.52.0",
     "@canonical/ds-types": "^0.52.0",
     "@canonical/ds-utils": "^0.52.0",
-    "@canonical/styles": "^0.52.0",
+    "@canonical/styles": "^0.53.0-experimental.0",
     "@floating-ui/dom": "^1.7.6"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@canonical/biome-config": "^0.51.0",
     "@canonical/design-tokens": "^0.51.0",
-    "@canonical/storybook-config": "^0.52.0",
+    "@canonical/storybook-config": "^0.53.0-experimental.0",
     "@canonical/storybook-helpers": "^0.52.0",
     "@canonical/svelte-icons": "^0.2.0",
     "@canonical/svelte-ssr-test": "^0.52.0",

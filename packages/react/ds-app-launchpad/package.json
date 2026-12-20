@@ -1,6 +1,6 @@
 {
   "name": "@canonical/react-ds-app-launchpad",
-  "version": "0.52.0",
+  "version": "0.53.0-experimental.0",
   "type": "module",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
@@ -43,8 +43,8 @@
   },
   "dependencies": {
     "@canonical/ds-utils": "^0.52.0",
-    "@canonical/markdown-react": "^0.52.0",
-    "@canonical/styles": "^0.52.0",
+    "@canonical/markdown-react": "^0.53.0-experimental.0",
+    "@canonical/styles": "^0.53.0-experimental.0",
     "@js-temporal/polyfill": "^0.5.1",
     "highlight.js": "^11.11.1",
     "react": "^19.2.4",
@@ -55,7 +55,7 @@
     "@biomejs/biome": "2.6.11",
     "@canonical/biome-config": "^0.51.0",
     "@canonical/design-tokens": "^0.51.0",
-    "@canonical/storybook-config": "^0.52.0",
+    "@canonical/storybook-config": "^0.53.0-experimental.0",
     "@canonical/storybook-helpers": "^0.52.0",
     "@canonical/typescript-config-react": "^0.52.0",
     "@canonical/vitest-config-react": "^0.52.0",
